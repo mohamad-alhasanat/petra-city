@@ -23,17 +23,17 @@
   - `apps/dashboard`: React + Vite + TypeScript, one page only.
   - `apps/api`: Express + TypeScript with a `/api/health` endpoint and the database connection (library per Q31).
   - The real sections come in Phases 1 and 2.
-- [ ] **0.3 Boundary:**
+- [x] **0.3 Boundary:**
   - [x] `pnpm boundary:fetch` downloads OSM relation 13376070 to `data/boundary/petra-district.geojson` (46-point outer ring), with provenance and `confidence: needs_check`; area places to `osm-places.geojson`. (2026-11-02)
   - [x] Boundary utilities in `packages/shared` with tests (9 passing). (2026-11-02)
   - [x] `pnpm boundary:preview` builds `data/boundary/preview.html`: the line on an OSM map, with Wadi Musa, Umm Sayhoun, Al-Baidha, Al-Taybeh and Al-Rajif all inside. (2026-11-02)
-  - [x] Dlagha is not in OpenStreetMap (Q43). The Petra Archaeological Park has no boundary in OpenStreetMap (Q44). (2026-11-02)
-  - [ ] Mohamad approves the line, or it is drawn by hand in the dashboard (Phase 1).
+  - [x] Dlagha is far away and not included (Mohamad). The Petra Archaeological Park has no boundary in OpenStreetMap (Q44). (2026-11-02)
+  - [x] Mohamad approved the line. (2026-11-02)
 - [ ] **0.4 Content check:** `pnpm check:content` fails on `[TBD]`, a record without a source, or a record outside the boundary. Release mode (`--release`) also fails while any [safety] question is open.
 - [ ] **0.5 Hosting setup** (OrangeHost cPanel, through the browser; see `HOSTING.md`):
   - [x] Read the Micro plan limits from cPanel (Q28). (2026-11-02)
   - [x] Created the subdomain `petracity.siqexperiance.com` in cPanel. (2026-11-02)
-  - [ ] Cloudflare DNS record for the subdomain (waiting for Mohamad to sign in).
+  - [x] Cloudflare DNS record `petracity` → 209.172.2.60, proxied (Claude filled it, Mohamad saved it). (2026-11-02)
   - MySQL database and user.
   - Node.js app (Setup Node.js App) serving `/api/health`.
   - Files folders.
@@ -47,7 +47,7 @@
   - [x] Mohamad chose five colors: `#000000`, `#932207`, `#d45e22`, `#1b1d26`, `#fac56e`. `brand/tokens.json` rebuilt with only these plus the site's text neutrals; dark theme; all contrast rules pass AA. (2026-11-02)
   - [x] `brand/preview.html` shows the colors on a sample app screen, with usage rules and contrast. (2026-11-02)
   - [x] Mohamad approved the color roles (Q40) and asked for a light version next to the default dark theme (Q39). Light theme added; both pass AA. (2026-11-02)
-  - [ ] Fonts Cinzel + Arimo and Lucide icons (Q41, proceeding as proposed).
+  - [x] Fonts Cinzel + Arimo and Lucide icons kept (Q41). (2026-11-02)
   - [ ] Generate a TypeScript tokens file for the app and CSS variables for the dashboard; move the contrast check into `pnpm test`.
 - [ ] **0.7 Logo** (needs the approved colors and fonts, and the direction, Q04):
   - 3 SVG concepts in `brand/logo-concepts/`, one per direction (architectural mark, monogram, rock strata) + `preview.html` (light and dark, app icon at 1024 and 48 px, splash screen, the name "Petra City"). No "by SIQ".
@@ -63,9 +63,9 @@
 
 ### Gate 0
 - [ ] Logo approved
-- [ ] Colors approved
-- [ ] Fonts approved
-- [ ] District boundary approved
+- [x] Colors approved (2026-11-02)
+- [x] Fonts approved (2026-11-02)
+- [x] District boundary approved (2026-11-02)
 - [ ] The API runs on the hosting (`/api/health` over HTTPS)
 - [ ] Mohamad wrote "approved"
 

@@ -6,7 +6,7 @@
 - **Account:** OrangeHost cPanel (Jupiter), server `server106.orangehost.com`, shared IP `209.172.2.60`, home `/home/siqexper`.
 - **Domain:** `siqexperiance.com` (main site in `public_html`). Existing subdomains: `dev.`, `vrmena.`, `nabataean.hands.`.
 - **DNS is on Cloudflare** (nameservers `clara.ns.cloudflare.com`, `rohin.ns.cloudflare.com`), and the main site is proxied through Cloudflare. DNS records are added in Cloudflare, not in cPanel's Zone Editor.
-- **Our subdomain:** `petracity.siqexperiance.com`, created 2026-11-02, document root `/home/siqexper/petracity.siqexperiance.com`. Its Cloudflare DNS record is still to be added (needs Mohamad to sign in to Cloudflare).
+- **Our subdomain:** `petracity.siqexperiance.com`, created 2026-11-02, document root `/home/siqexper/petracity.siqexperiance.com`. Its Cloudflare DNS record is live (proxied).
 - **Plan limits (Micro):** disk 4.88 GB (1.61 GB used), MySQL disk 3.28 GB, physical memory 1 GB, 100 processes, 20 entry processes, CPU 100%, IOPS 1,024, I/O 10 MB/s, bandwidth unlimited, MySQL databases unlimited, subdomains unlimited, addon domains 10. cPanel shows no inode limit or Node.js app limit.
 - **Node.js (Setup Node.js App):** versions 10 to 20; newest is **20.20.2** (cPanel recommends 18.20.8). Node 20 reached end of life in April 2026, so the API targets Node 20 now; ask OrangeHost about Node 22 or 24.
 - **Available tools:** Setup Node.js App, Terminal, SSH Access, Git Version Control, Cron Jobs.
@@ -65,7 +65,7 @@ Caching:
 Done by Claude through the browser, stopping for logins, secrets, payments, and irreversible actions (see `CLAUDE.md`).
 - [x] Read the plan limits from cPanel (see Facts). (2026-11-02)
 - [x] Create the subdomain `petracity.siqexperiance.com` in cPanel. (2026-11-02)
-- [ ] Add its DNS record in Cloudflare: `A petracity → 209.172.2.60`, proxied like the main site (Mohamad signs in first).
+- [x] Cloudflare DNS record `A petracity → 209.172.2.60`, proxied like the main site. (2026-11-02)
 - [ ] Create the MySQL database and a user with privileges on that database only.
 - [ ] Setup Node.js App: Node version, app root `petra-api`, URL `/api`, startup file.
 - [ ] Create `.env` on the server (Mohamad types the secrets).

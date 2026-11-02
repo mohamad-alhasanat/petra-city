@@ -80,8 +80,8 @@ const html = `<!doctype html>
 <body>
 <div class="layout">
   <aside>
-    <h1>Petra District: candidate boundary</h1>
-    <p>OpenStreetMap relation <a style="color:#fac56e" href="https://www.openstreetmap.org/relation/13376070" target="_blank" rel="noopener">13376070</a>, retrieved <code id="retrieved"></code>. Status: <strong>needs_check</strong>.</p>
+    <h1>Petra District boundary</h1>
+    <p>OpenStreetMap relation <a style="color:#fac56e" href="https://www.openstreetmap.org/relation/13376070" target="_blank" rel="noopener">13376070</a>, retrieved <code id="retrieved"></code>. Status: <strong id="status"></strong>.</p>
     <p>Does the red line match the official Petra District? If yes, it is approved. If not, the official line is drawn by hand in the dashboard (Phase 1).</p>
     <h2 style="font-size:15px;margin:20px 0 4px">Areas</h2>
     <div id="areas"></div>
@@ -93,6 +93,9 @@ const html = `<!doctype html>
 <script>
   const data = JSON.parse(document.getElementById('data').textContent);
   document.getElementById('retrieved').textContent = String(data.meta.retrieved_at).slice(0, 10);
+  document.getElementById('status').textContent = data.meta.confidence === 'confirmed'
+    ? 'confirmed by ' + data.meta.verified_by + ' on ' + data.meta.last_verified
+    : String(data.meta.confidence);
   const ring = data.boundary.features[0].geometry.type === 'Polygon' ? data.boundary.features[0].geometry.coordinates[0] : [];
   document.getElementById('points').textContent = ring.length;
   const rows = data.checked.map((p) => '<div class="row"><span>' + p.area + ' <small style="color:#888">(' + p.osm_name + ')</small></span>' +

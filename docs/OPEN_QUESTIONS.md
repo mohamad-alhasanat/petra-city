@@ -9,13 +9,6 @@
 
 ## Open
 
-### Brand
-
-#### Q41 · Fonts and icons
-- Phase: 0 · Asked: round 3 · Not answered explicitly
-- Cinzel (headings) + Arimo (everything else), and Lucide icons: the same as siqexperiance.com. Work continues with these until Mohamad says otherwise.
-- Answer: —
-
 ### Infrastructure
 
 ---
@@ -35,11 +28,6 @@
 - Answer: —
 
 ### Scope
-
-#### Q43 · Where is Dlagha?
-- Phase: 0 · Asked: round 4 (2026-11-02)
-- Dlagha is not in OpenStreetMap, so it cannot be checked against the boundary. A pin on Google Maps, or coordinates from the field, is enough.
-- Answer: —
 
 #### Q44 · Source for the Petra Archaeological Park boundary
 - Phase: 3 (needed for "open Google/Apple Maps outside the archaeological site") · Not asked yet
@@ -218,6 +206,18 @@
 #### Q28 · Micro plan limits
 - Answered: 2026-11-02 (read from cPanel)
 - Disk 4.88 GB (1.61 GB used), MySQL 3.28 GB, memory 1 GB, bandwidth unlimited, 100 processes. No inode or Node.js app limit shown. Newest Node.js: 20.20.2. Details in `HOSTING.md`.
+
+#### Q41 · Fonts and icons
+- Answered: 2026-11-02
+- Keep them: Cinzel (headings), Arimo (everything else), Lucide icons.
+
+#### Q43 · Dlagha
+- Answered: 2026-11-02
+- Far away; not included in the app's scope.
+
+#### Q45 · Logo concept
+- Answered: 2026-11-02
+- Concept 2 (Monogram). No red app-icon background. Add a Petra element to represent the app. Revision round 1 of 2 follows.
 
 #### Q08 · Firebase account and billing plan
 - Answered: 2026-11-02 (superseded)

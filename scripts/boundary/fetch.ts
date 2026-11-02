@@ -14,7 +14,7 @@ const USER_AGENT = 'PetraCity/0.1 (boundary import for the Petra City app)';
 const RELATION_ID = 13376070;
 
 // OSM place nodes for the areas listed in docs/SCOPE.md, found inside the relation on 2026-11-02.
-// Dlagha is not in OpenStreetMap; the Petra Archaeological Park has no boundary in OpenStreetMap.
+// Dlagha is out of scope (Mohamad, 2026-11-02). The Petra Archaeological Park has no boundary in OpenStreetMap.
 const AREAS = [
   { area: 'Wadi Musa', osm: 'N411050499' },
   { area: 'Umm Sayhoun', osm: 'N802551597' },
@@ -22,7 +22,7 @@ const AREAS = [
   { area: 'Al-Taybeh', osm: 'N802605547' },
   { area: 'Al-Rajif', osm: 'N802605697' },
 ] as const;
-const NOT_IN_OSM = ['Dlagha', 'Petra Archaeological Park (boundary)'];
+const NOT_IN_OSM = ['Petra Archaeological Park (boundary)'];
 
 interface NominatimFeature {
   properties: { osm_type: string; osm_id: number; name?: string; display_name?: string; [key: string]: unknown };
