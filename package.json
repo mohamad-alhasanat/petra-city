@@ -16,7 +16,9 @@
     "format:check": "prettier --check .",
     "brand": "node brand/scripts/build.mjs && node brand/scripts/build-logos.mjs",
     "boundary:fetch": "node scripts/boundary/fetch.ts",
-    "boundary:preview": "node scripts/boundary/build-preview.ts"
+    "boundary:preview": "node scripts/boundary/build-preview.ts",
+    "check:content": "node scripts/content/check.ts",
+    "check:release": "node scripts/content/check.ts --release"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

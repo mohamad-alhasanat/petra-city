@@ -73,8 +73,9 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - `node scripts/images/build-review.mjs`: syncs `images/review.html` from `images/manifest.json` after each image batch.
 - `pnpm test` (Vitest), `pnpm typecheck`, `pnpm lint` (ESLint), `pnpm format` / `pnpm format:check` (Prettier; Markdown docs are formatted by hand).
 - `pnpm brand`: rebuilds the color preview and the logo concepts.
-- Planned in Phase 0 (not implemented yet):
-  - `pnpm check:content`: fails if any published record contains `[TBD]`, has no source, or lies outside the district boundary. In release mode it also fails while any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open.
+- `pnpm check:content`: fails if any published record in `data/content/` contains `[TBD]`, misses a provenance field, or has a coordinate outside the district boundary.
+- `pnpm check:release`: the same, plus fails while the boundary is unconfirmed or any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open. Every release build runs it.
+- `pnpm boundary:fetch` / `pnpm boundary:preview`: re-download the OSM boundary (resets it to `needs_check`) / rebuild the boundary map.
 
 ## Data model (MySQL). Changes need Mohamad's approval.
 - Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`.

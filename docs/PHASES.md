@@ -29,7 +29,7 @@
   - [x] `pnpm boundary:preview` builds `data/boundary/preview.html`: the line on an OSM map, with Wadi Musa, Umm Sayhoun, Al-Baidha, Al-Taybeh and Al-Rajif all inside. (2026-11-02)
   - [x] Dlagha is far away and not included (Mohamad). The Petra Archaeological Park has no boundary in OpenStreetMap (Q44). (2026-11-02)
   - [x] Mohamad approved the line. (2026-11-02)
-- [ ] **0.4 Content check:** `pnpm check:content` fails on `[TBD]`, a record without a source, or a record outside the boundary. Release mode (`--release`) also fails while any [safety] question is open.
+- [x] **0.4 Content check:** `pnpm check:content` checks published records in `data/content/` for `[TBD]`, missing provenance, and coordinates outside the boundary; `pnpm check:release` also fails while the boundary is unconfirmed or any [safety] question is open (today: Q21–Q23). Logic in `packages/shared` (16 tests). (2026-11-02)
 - [ ] **0.5 Hosting setup** (OrangeHost cPanel, through the browser; see `HOSTING.md`):
   - [x] Read the Micro plan limits from cPanel (Q28). (2026-11-02)
   - [x] Created the subdomain `petracity.siqexperiance.com` in cPanel. (2026-11-02)
