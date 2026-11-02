@@ -35,7 +35,7 @@
   - [x] Created the subdomain `petracity.siqexperiance.com` in cPanel. (2026-11-02)
   - [x] Cloudflare DNS record `petracity` → 209.172.2.60, proxied (Claude filled it, Mohamad saved it). (2026-11-02)
   - [x] MySQL database `siqexper_petracity`. (2026-11-02)
-  - [ ] MySQL user `siqexper_pcapi` (Mohamad types the password).
+  - [x] MySQL user `siqexper_pcapi` (password typed by Mohamad), ALL PRIVILEGES on `siqexper_petracity` only. (2026-11-02)
   - Node.js app (Setup Node.js App) serving `/api/health`.
   - Files folders.
   - HTTPS (SSL certificate).
@@ -50,12 +50,13 @@
   - [x] Mohamad approved the color roles (Q40) and asked for a light version next to the default dark theme (Q39). Light theme added; both pass AA. (2026-11-02)
   - [x] Fonts Cinzel + Arimo and Lucide icons kept (Q41). (2026-11-02)
   - [ ] Generate a TypeScript tokens file for the app and CSS variables for the dashboard; move the contrast check into `pnpm test`.
-- [ ] **0.7 Logo** (needs the approved colors and fonts, and the direction, Q04):
+- [x] **0.7 Logo** (needs the approved colors and fonts, and the direction, Q04):
   - 3 SVG concepts in `brand/logo-concepts/`, one per direction (architectural mark, monogram, rock strata) + `preview.html` (light and dark, app icon at 1024 and 48 px, splash screen, the name "Petra City"). No "by SIQ".
   - [x] Round 1 built: Gate, Monogram, Strata; `node brand/scripts/build-logos.mjs` generates the SVGs and `brand/logo-concepts/preview.html`. (2026-11-02)
   - [x] Mohamad chose Concept 2 (Monogram): no red icon background, add a Petra element. (2026-11-02)
   - [x] Revision round 1 of 2: 2 (monogram on dark), 2A (Treasury silhouette above the monogram), 2B (monogram carved into a crow-step facade). (2026-11-02)
-  - [ ] Mohamad picks 2, 2A or 2B (or asks for the last revision) → outline the wordmark → export every Android and iOS size.
+  - [x] Mohamad chose **2A · Treasury**. (2026-11-02)
+  - [x] Final logo in `brand/logo/` (`pnpm brand`): marks (dark, light, mono), horizontal and stacked lockups with the wordmark outlined from Cinzel Bold, icon sources, and 38 PNGs for iOS (20–1024, opaque RGB), Android (legacy, round, adaptive foreground and monochrome per density, Play Store 512) and Expo. (2026-11-02)
 - [x] **0.8 Image style trial** (see `IMAGE_STYLE.md`):
   - [x] Generation tool: the Gemini app through Claude in Chrome, on Mohamad's account (Mohamad's request). (2026-11-02)
   - [x] Round 1: 3 options each for `splash` and `home-sunset`, recorded in `images/manifest.json`. (2026-11-02)
@@ -65,7 +66,7 @@
   - [x] Mohamad approved `docs/IMAGE_STYLE.md` (master style prompt). (2026-11-02)
 
 ### Gate 0
-- [ ] Logo approved
+- [x] Logo approved: 2A · Treasury (2026-11-02)
 - [x] Colors approved (2026-11-02)
 - [x] Fonts approved (2026-11-02)
 - [x] District boundary approved (2026-11-02)

@@ -72,7 +72,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - `node brand/scripts/build.mjs`: validates `brand/tokens.json` (WCAG AA for every contrast rule) and syncs `brand/preview.html`.
 - `node scripts/images/build-review.mjs`: syncs `images/review.html` from `images/manifest.json` after each image batch.
 - `pnpm test` (Vitest), `pnpm typecheck`, `pnpm lint` (ESLint), `pnpm format` / `pnpm format:check` (Prettier; Markdown docs are formatted by hand).
-- `pnpm brand`: rebuilds the color preview and the logo concepts.
+- `pnpm brand`: rebuilds the color preview and the final logo files and icon exports (`brand/logo/`).
 - `pnpm check:content`: fails if any published record in `data/content/` contains `[TBD]`, misses a provenance field, or has a coordinate outside the district boundary.
 - `pnpm check:release`: the same, plus fails while the boundary is unconfirmed or any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open. Every release build runs it.
 - `pnpm boundary:fetch` / `pnpm boundary:preview`: re-download the OSM boundary (resets it to `needs_check`) / rebuild the boundary map.
@@ -125,7 +125,7 @@ apps/mobile        Expo app (visitor)
 apps/dashboard     React + Vite dashboard (static build → public_html/admin)
 apps/api           Node.js + Express API (cPanel Setup Node.js App)
 packages/shared    types, zod schemas, A* routing, boundary utils
-brand/             tokens.json, preview.html, scripts/, siq/source/ (SIQ design system), logo-concepts/
+brand/             tokens.json, preview.html, scripts/, fonts/, logo/ (final logo + icon exports), siq/source/ (SIQ design system)
 images/            manifest.json (AI image library), review.html, drafts/ (git-ignored)
 scripts/images/    build-review.mjs
 data/boundary/     petra-district.geojson
