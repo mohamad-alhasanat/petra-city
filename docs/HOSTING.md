@@ -115,17 +115,18 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [x] Setup Node.js App: Node 20.20.2, Production, app root `~/petra-api`, URL `petracity.siqexperiance.com/api`, startup file `server.cjs`, virtual environment `~/nodevenv/petra-api/20/`. Serving cPanel's placeholder over HTTPS through Cloudflare. (2026-11-02)
 - [x] Private GitHub repo `mohamad-alhasanat/petra-city` created; `deploy` branch built locally. (2026-11-02)
 - [x] Deploy key `~/.ssh/petra_city_ed25519` created on Mohamad's computer; deploy scripts ready (`pnpm deploy`). (2026-11-02)
-- [ ] Mohamad authorises the public key in cPanel → SSH Access and adds it on GitHub as a deploy key (write).
-- [ ] First push to GitHub and first deploy over SSH.
-- [ ] Create `~/petra-api/.env` from `apps/api/.env.example`: Claude fills the non-secret lines; Mohamad types `DATABASE_PASSWORD` himself in cPanel File Manager.
-- [ ] Create the files folders.
+- [x] GitHub deploy key (write) for Mohamad's computer; `main` and `deploy` pushed. (2026-11-02)
+- [x] SSH into the server is blocked from outside, so the server pulls from GitHub: its read-only key `~/.ssh/petra_github_read` and the `github-petra` SSH entry were created. (2026-11-02)
+- [x] `~/petra-api/.env` created (600) with every setting except the password; `content/` folder created (755). (2026-11-02)
+- [ ] Mohamad adds the server key on GitHub (read-only) and types `DATABASE_PASSWORD` in File Manager.
+- [ ] First pull and deploy on the server; `/api/health` shows the database connected.
 - [ ] SSL certificate, HTTPS only.
 - [ ] Cloudflare: check the SSL mode, and add caching rules for `content/`.
 - [ ] Cron job: daily MySQL backup (retention: Q35; off-server copy: Q48).
 - [ ] `https://petracity.siqexperiance.com/api/health` responds → part of gate 0.
 
 ## Deploying (decided 2026-11-02)
-- **Code:** private GitHub repo `github.com/mohamad-alhasanat/petra-city`. Branch `main` holds the source; branch `deploy` keeps a record of every build.
+- **Code:** private GitHub repo `github.com/mohamad-alhasanat/petra-city`. Branch `main` holds the source; branch `deploy` holds only builds.
 - **Build:** `pnpm deploy:prepare` (`scripts/deploy/prepare.ts`) builds the API and the dashboard and commits only the built files to `deploy`:
   - `api/server.cjs`, `api/migrate-storage.cjs`, licences;
   - `admin/` (the dashboard build);
@@ -133,13 +134,16 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
   - `DEPLOY.md` with the source commit.
 
   It refuses to build from uncommitted changes.
-- **Ship:** `pnpm deploy:push` (`scripts/deploy/push.ts`) streams those files over SSH to `~/.petra-deploy/` and runs `deploy.sh`. That script copies the API to `~/petra-api/`, swaps `petracity.siqexperiance.com/admin/` in one move, and touches `~/petra-api/tmp/restart.txt`. `pnpm deploy` does both steps.
-- **Access:** one SSH key on Mohamad's computer, `~/.ssh/petra_city_ed25519`. Its public half is authorised in two places, **by Mohamad** (the permission system does not let Claude grant access):
-  - cPanel → SSH Access, so it can deploy;
-  - GitHub → repo → Deploy keys, with write access, so it can push.
-- **Never on the server:** sources, git history, development `node_modules`, a `.env` from a computer. There is no `npm install` on the server: mysql2 and every runtime dependency is inside the bundle. Never browser uploads (limited to 10 MB at a time).
-- **Steps for a deploy:** commit on `main` → `pnpm deploy` → `git push origin main deploy` → check `/api/health`.
-- **Alternative:** `.cpanel.yml` (runs `deploy.sh`) lets cPanel Git Version Control deploy the `deploy` branch instead. It is not used, because it would keep the whole repo's history on the server.
+- **Push from Mohamad's computer:** `git push origin main deploy`, over SSH with `~/.ssh/petra_city_ed25519`, which is a GitHub deploy key with write access (added by Mohamad).
+- **Pull on the server:** SSH *into* the server is blocked from outside (port 22 and the common alternatives time out), so the server pulls instead.
+  - Its own key `~/.ssh/petra_github_read` is a GitHub deploy key, **read-only** (added by Mohamad), used through the `Host github-petra` entry in `~/.ssh/config`.
+  - The checkout `~/petra-deploy` is a shallow, single-branch clone of `deploy`: built files only, no source, no history.
+  - First time: `git clone --branch deploy --single-branch --depth 1 git@github-petra:mohamad-alhasanat/petra-city.git ~/petra-deploy && sh ~/petra-deploy/deploy.sh`.
+  - Each deploy, run by Claude in cPanel → Terminal through the browser: `cd ~/petra-deploy && git fetch --depth 1 origin deploy && git reset --hard origin/deploy && sh deploy.sh`.
+- **`deploy.sh`:** copies the API to `~/petra-api/`, swaps `petracity.siqexperiance.com/admin/` in one move, and touches `~/petra-api/tmp/restart.txt`.
+- **Never on the server:** sources, git history of `main`, development `node_modules`, a `.env` from a computer. There is no `npm install` on the server: mysql2 and every runtime dependency is inside the bundle. Never browser uploads (limited to 10 MB at a time).
+- **Server `.env`:** `~/petra-api/.env` (permissions 600) holds every setting. Mohamad types `DATABASE_PASSWORD` himself in cPanel → File Manager.
+- **Not used:** `scripts/deploy/push.ts` (direct SSH) works only if OrangeHost opens SSH from outside. The cPanel-imported key `petra_city_ed25519` is authorised but unused for now.
 
 ### Node.js on cPanel: known issues and fixes
 - **`node_modules` in the app root:** CloudLinux's Node.js Selector manages it as a link to the app's virtual environment (`~/nodevenv/petra-api/20/`). Never create a real `node_modules` folder there; our bundle does not need one.

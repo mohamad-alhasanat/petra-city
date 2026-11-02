@@ -80,7 +80,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - Apps: `pnpm --filter @petra-city/mobile start` (Expo), `pnpm --filter @petra-city/dashboard dev`, `pnpm --filter @petra-city/api dev`; `build` in the dashboard and API.
 - `pnpm check:content`: fails if any published record in `data/content/` contains `[TBD]`, misses a provenance field, or has a coordinate outside the district boundary.
 - `pnpm check:release`: the same, plus fails while the boundary is unconfirmed or any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open. Every release build runs it.
-- `pnpm deploy`: builds the API and dashboard into the build-only `deploy` branch and ships them over SSH (`deploy:prepare` + `deploy:push`); then `git push origin main deploy`.
+- Deploy: `pnpm deploy:prepare` → `git push origin main deploy` → in cPanel → Terminal (browser): `cd ~/petra-deploy && git fetch --depth 1 origin deploy && git reset --hard origin/deploy && sh deploy.sh` → check `/api/health`. (Direct SSH into the server is blocked; see `docs/HOSTING.md` → Deploying.)
 - `pnpm boundary:fetch` / `pnpm boundary:preview`: re-download the OSM boundary (resets it to `needs_check`) / rebuild the boundary map.
 
 ## Data model (MySQL). Changes need Mohamad's approval.
