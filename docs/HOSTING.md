@@ -66,7 +66,8 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [x] Read the plan limits from cPanel (see Facts). (2026-11-02)
 - [x] Create the subdomain `petracity.siqexperiance.com` in cPanel. (2026-11-02)
 - [x] Cloudflare DNS record `A petracity → 209.172.2.60`, proxied like the main site. (2026-11-02)
-- [ ] Create the MySQL database and a user with privileges on that database only.
+- [x] MySQL database `siqexper_petracity` created. (2026-11-02)
+- [ ] MySQL user `siqexper_pcapi`: username filled in by Claude; Mohamad types the password and creates it. Then Claude grants it ALL PRIVILEGES on `siqexper_petracity` only.
 - [ ] Setup Node.js App: Node version, app root `petra-api`, URL `/api`, startup file.
 - [ ] Create `.env` on the server (Mohamad types the secrets).
 - [ ] Create the files folders.

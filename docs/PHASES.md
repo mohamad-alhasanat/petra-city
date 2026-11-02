@@ -34,7 +34,8 @@
   - [x] Read the Micro plan limits from cPanel (Q28). (2026-11-02)
   - [x] Created the subdomain `petracity.siqexperiance.com` in cPanel. (2026-11-02)
   - [x] Cloudflare DNS record `petracity` → 209.172.2.60, proxied (Claude filled it, Mohamad saved it). (2026-11-02)
-  - MySQL database and user.
+  - [x] MySQL database `siqexper_petracity`. (2026-11-02)
+  - [ ] MySQL user `siqexper_pcapi` (Mohamad types the password).
   - Node.js app (Setup Node.js App) serving `/api/health`.
   - Files folders.
   - HTTPS (SSL certificate).
