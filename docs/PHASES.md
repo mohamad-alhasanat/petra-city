@@ -36,7 +36,8 @@
   - [x] Cloudflare DNS record `petracity` → 209.172.2.60, proxied (Claude filled it, Mohamad saved it). (2026-11-02)
   - [x] MySQL database `siqexper_petracity`. (2026-11-02)
   - [x] MySQL user `siqexper_pcapi` (password typed by Mohamad), ALL PRIVILEGES on `siqexper_petracity` only. (2026-11-02)
-  - Node.js app (Setup Node.js App) serving `/api/health`.
+  - [x] Node.js app `petra-api` created (Node 20.20.2, production, `petracity.siqexperiance.com/api`); placeholder answers over HTTPS. (2026-11-02)
+  - [ ] Deploy the API bundle and `.env` (method: Q46), then `/api/health` returns our JSON.
   - Files folders.
   - HTTPS (SSL certificate).
   - Domain: a subdomain of `siqexperiance.com` (Mohamad's, on the same cPanel).

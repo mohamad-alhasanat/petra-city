@@ -4,7 +4,7 @@
 
 ## Facts (read from cPanel, DNS and OrangeHost's website on 2026-11-02)
 - **Account:** OrangeHost cPanel (Jupiter), server `server106.orangehost.com`, shared IP `209.172.2.60`, home `/home/siqexper`.
-- **Domain:** `siqexperiance.com` (main SIQ site in `public_html`). Existing subdomains: `dev.`, `vrmena.`, `nabataean.hands.`.
+- **Domain:** `siqexperiance.com`. The main SIQ website is itself a **Node.js (Express) app** in Setup Node.js App (root `~/siqexperiance.com`, Node 20.20.2, production), so Petra City's API is the account's **second** Node.js app and they share the 1 GB of memory. Existing subdomains: `dev.`, `vrmena.`, `nabataean.hands.`.
 - **DNS is on Cloudflare** (nameservers `clara.ns.cloudflare.com`, `rohin.ns.cloudflare.com`), and the main site is proxied through Cloudflare. DNS records are added in Cloudflare, not in cPanel's Zone Editor.
 - **Our subdomain:** `petracity.siqexperiance.com`, created 2026-11-02, document root `/home/siqexper/petracity.siqexperiance.com`. Its Cloudflare DNS record is live (proxied).
 - **Plan limits (Micro), from cPanel:** disk 4.88 GB (1.61 GB already used by the SIQ account), MySQL disk 3.28 GB, physical memory 1 GB, 100 processes, 20 entry processes, CPU 100% (1 core), IOPS 1,024, I/O 10 MB/s, bandwidth unlimited, addon domains 10.
@@ -111,7 +111,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [x] Cloudflare DNS record `A petracity → 209.172.2.60`, proxied like the main site. (2026-11-02)
 - [x] MySQL database `siqexper_petracity` created. (2026-11-02)
 - [x] MySQL user `siqexper_pcapi` (password typed by Mohamad, never seen by Claude), ALL PRIVILEGES on `siqexper_petracity` only. (2026-11-02)
-- [ ] Setup Node.js App: Node 20.20.2, Production, app root `petra-api`, URL `petracity.siqexperiance.com/api`, startup file `server.cjs` (form filled 2026-11-02, not yet created: the browser connection dropped).
+- [x] Setup Node.js App: Node 20.20.2, Production, app root `~/petra-api`, URL `petracity.siqexperiance.com/api`, startup file `server.cjs`, virtual environment `~/nodevenv/petra-api/20/`. Serving cPanel's placeholder over HTTPS through Cloudflare. (2026-11-02)
 - [ ] Deploy `apps/api/dist/server.cjs` to `~/petra-api/` (method: Q46).
 - [ ] Create `~/petra-api/.env` from `apps/api/.env.example`: Claude fills the non-secret lines; Mohamad types `DATABASE_PASSWORD` himself in cPanel File Manager.
 - [ ] Create the files folders.
@@ -150,7 +150,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 | **Node.js on cPanel** | Only Node 6 to 20 is offered (20.20.2 newest, end of life since April 2026). Node.js Selector quirks with `node_modules`, permissions and restarts. | The bundle targets Node 20. Pure-JavaScript libraries only (`bcryptjs`, `mysql2`, `nodemailer`). Fixes are documented above. Ask OrangeHost about Node 22 or 24. |
 | **Cold start** | The app is stopped after idling; the first dashboard request takes a few seconds. | Acceptable for editors. Visitors are not affected: they never call the API, and content packs are static files behind Cloudflare. |
 | **"Unlimited" bandwidth and fair use** | Many visitors downloading packs and audio. | OrangeHost calls it "Unmetered"; the terms have no fair-use clause but forbid image hosting scripts, file dump or mirror scripts, and commercial audio streaming on shared servers. Our files are the app's own content, cached by Cloudflare (most requests never reach the server), and audio is downloaded once, not streamed. If downloads grow, media moves to object storage (Migration plan, step 1). Asking OrangeHost support to confirm in writing would remove the doubt. |
-| **SIQ website and the app on one account** | A hack, resource spike or full disk on one affects the other. | Separate folders. The database user can only reach its own database. Strong, unique passwords that Mohamad sets, plus two-factor login on cPanel. Move the app to its own account or server as it grows (Signs it's time to upgrade). |
+| **SIQ website and the app on one account** | A hack, resource spike or full disk on one affects the other. Both are Node.js apps sharing 1 GB of memory and 20 entry processes. | Separate folders. The database user can only reach its own database. Strong, unique passwords that Mohamad sets, plus two-factor login on cPanel. Move the app to its own account or server as it grows (Signs it's time to upgrade). |
 | **Downtime** | The server or the Node.js app is down. | The app works offline, and safe points are bundled in it. Content packs already downloaded keep working. Alerts go out through Expo Push, but sending a *new* alert needs the API, so Phase 5 adds a fallback script that sends from Mohamad's computer. External uptime monitoring: Q50. |
 | **Security** | Attacks on the dashboard or API. | HTTPS only (Cloudflare plus an origin certificate). Login rate limiting, editor roles, `bcryptjs` passwords, secure cookie sessions. Secrets only in `.env`. Daily off-server backups. |
 
