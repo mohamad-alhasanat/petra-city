@@ -51,9 +51,9 @@
   - [x] Generation tool: the Gemini app through Claude in Chrome, on Mohamad's account (Mohamad's request). (2026-11-02)
   - [x] Round 1: 3 options each for `splash` and `home-sunset`, recorded in `images/manifest.json`. (2026-11-02)
   - [x] `images/review.html` + `scripts/images/build-review.mjs` show each option inside the app screen. (2026-11-02)
-  - [ ] Mohamad picks one option per slot, or asks for a revision (max 2 rounds).
+  - [x] Mohamad picked splash A and home-sunset C. Home C resembles real tombs, so it carries the "Artistic image" label. (2026-11-02)
+  - [x] Approved images exported to WebP at 1x/2x/3x (450/900/1350 px wide; home cropped to 4:5) in `images/approved/`. (2026-11-02)
   - [ ] Mohamad approves `docs/IMAGE_STYLE.md` (master style prompt).
-  - [ ] Approved images exported to WebP at 1x/2x/3x (home cropped to 4:5).
 
 ### Gate 0
 - [ ] Logo approved

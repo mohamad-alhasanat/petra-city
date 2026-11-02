@@ -93,6 +93,10 @@ Raw drafts stay out of git (`images/drafts/` is ignored; each is about 3 MB). On
 ## Budget
 - The Gemini app runs on Mohamad's existing Google plan. A separate budget (Q36) only matters if the API is used.
 
+## Decisions
+- **2026-11-02:** The Gemini app is the generation tool (Mohamad's request).
+- **2026-11-02:** Style trial round 1: Mohamad chose splash A (layered strata) and home-sunset C (rock-cut facades at sunset). Both exported to `images/approved/` as WebP at 450, 900 and 1350 px wide. Home C carries the "Artistic image" label because it resembles real Petra tombs.
+
 ## Schedule
 - **Phase 0:** style trial of the splash and the home image (sunset). Round 1 generated 2026-11-02 and waiting for Mohamad's choice; then approve this file.
 - **Phase 2:** the rest of the list, in batches.

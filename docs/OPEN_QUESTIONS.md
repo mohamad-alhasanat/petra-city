@@ -48,11 +48,6 @@
 - Update 2026-11-02: images are now made in the Gemini app on Mohamad's existing plan, so this only matters if the API is used later.
 - Answer: —
 
-#### Q42 · Style trial, round 1: pick one option per slot
-- Phase: 0 · Asked: round 4 (2026-11-02)
-- In `images/review.html`: splash A, B or C, and home-sunset A, B or C, or describe what to change.
-- Answer: —
-
 ### Scope
 
 #### Q06 · Confirm the boundary and areas
@@ -235,6 +230,10 @@
 #### Q08 · Firebase account and billing plan
 - Answered: 2026-11-02 (superseded)
 - Firebase is replaced by OrangeHost cPanel hosting. Only a free Firebase project for the Android FCM key remains (Phase 5).
+
+#### Q42 · Style trial, round 1: pick one option per slot
+- Answered: 2026-11-02
+- Splash **A** (layered strata) and home-sunset **C** (rock-cut facades). Home C resembles real Petra tombs, so it carries the "Artistic image" label.
 
 #### Q29 · Arabic type pairing
 - Answered: 2026-11-02 (withdrawn)

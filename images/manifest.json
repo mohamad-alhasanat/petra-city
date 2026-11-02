@@ -36,7 +36,8 @@
     "label",
     "generation",
     "notes",
-    "artistic_label"
+    "artistic_label",
+    "approved_at"
   ],
   "slots": [
     {
@@ -47,7 +48,7 @@
       "ai_generated": true,
       "depicts_real_landmark": false,
       "subject": "Close-up of rose-red sandstone strata in warm light; abstract, no recognizable landmark.",
-      "status": "in_review",
+      "status": "approved",
       "images": [
         {
           "file": "images/drafts/splash/splash-r1-a.jpg",
@@ -60,10 +61,11 @@
           "revision_round": 1,
           "references": [],
           "generation": "first generation",
-          "status": "draft",
-          "approved_by": null,
+          "status": "approved",
+          "approved_by": "Mohamad",
           "notes": "Layered strata close-up. Darker upper area leaves room for the logo.",
-          "artistic_label": false
+          "artistic_label": false,
+          "approved_at": "2026-11-02"
         },
         {
           "file": "images/drafts/splash/splash-r1-b.jpg",
@@ -76,7 +78,7 @@
           "revision_round": 1,
           "references": [],
           "generation": "Try again on the same prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
           "notes": "Smooth swirling bands. Reads more like Arizona slot canyons than Petra.",
           "artistic_label": false
@@ -92,12 +94,34 @@
           "revision_round": 1,
           "references": [],
           "generation": "Try again on the same prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
           "notes": "Same swirling look as B, also closer to Arizona slot canyons than Petra.",
           "artistic_label": false
         }
-      ]
+      ],
+      "approved_image": "A",
+      "exports": [
+        {
+          "file": "images/approved/splash/splash@1x.webp",
+          "scale": "1x",
+          "size": "450x806",
+          "bytes": 73114
+        },
+        {
+          "file": "images/approved/splash/splash@2x.webp",
+          "scale": "2x",
+          "size": "900x1612",
+          "bytes": 200758
+        },
+        {
+          "file": "images/approved/splash/splash@3x.webp",
+          "scale": "3x",
+          "size": "1350x2418",
+          "bytes": 378314
+        }
+      ],
+      "export_note": "WebP q82 from the native 1536x2752 frame; no crop."
     },
     {
       "slot": "onboarding-1",
@@ -149,9 +173,9 @@
       "phase": 0,
       "aspect_ratio": "4:5",
       "ai_generated": true,
-      "depicts_real_landmark": null,
+      "depicts_real_landmark": true,
       "subject": "Home image, sunset light. Style trial with three different subjects (A canyon passage, B mountain view, C rock-cut facades).",
-      "status": "in_review",
+      "status": "approved",
       "images": [
         {
           "file": "images/drafts/home-sunset/home-sunset-r1-a.jpg",
@@ -164,7 +188,7 @@
           "revision_round": 1,
           "references": [],
           "generation": "new chat, first prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
           "notes": "Narrow canyon that looks like the Siq, so it would need the \"Artistic image\" label. The upper area is bright sky; text there needs a dark scrim.",
           "artistic_label": true
@@ -180,7 +204,7 @@
           "revision_round": 1,
           "references": [],
           "generation": "same chat, second prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
           "notes": "Wide sunset view over sandstone mountains. Calm sky in the upper third suits text.",
           "artistic_label": false
@@ -196,12 +220,36 @@
           "revision_round": 1,
           "references": [],
           "generation": "same chat, third prompt",
-          "status": "draft",
-          "approved_by": null,
+          "status": "approved",
+          "approved_by": "Mohamad",
           "notes": "Rock-cut facades that closely resemble Petra's real tombs; AI can distort real architecture. Would need the \"Artistic image\" label. Riskiest of the three.",
-          "artistic_label": true
+          "artistic_label": true,
+          "approved_at": "2026-11-02"
         }
-      ]
+      ],
+      "approved_image": "C",
+      "exports": [
+        {
+          "file": "images/approved/home-sunset/home-sunset@1x.webp",
+          "scale": "1x",
+          "size": "450x562",
+          "bytes": 41984
+        },
+        {
+          "file": "images/approved/home-sunset/home-sunset@2x.webp",
+          "scale": "2x",
+          "size": "900x1126",
+          "bytes": 140476
+        },
+        {
+          "file": "images/approved/home-sunset/home-sunset@3x.webp",
+          "scale": "3x",
+          "size": "1350x1688",
+          "bytes": 299764
+        }
+      ],
+      "export_note": "Cropped 3:4 to 4:5 (1792x2240) by removing 160 px of sky from the top, then WebP q82.",
+      "review_note": "Chosen by Mohamad although it resembles real Petra tombs: it must carry the \"Artistic image\" label and never be presented as a real photo."
     },
     {
       "slot": "home-night",
