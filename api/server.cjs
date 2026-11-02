@@ -66143,14 +66143,20 @@ function databaseCheck(db2) {
 }
 
 // src/server.ts
-var envFile = (0, import_node_path.join)(process.cwd(), ".env");
-if ((0, import_node_fs.existsSync)(envFile)) process.loadEnvFile(envFile);
+function envFileCandidates() {
+  const candidates = [process.env.PETRA_ENV_FILE];
+  if (typeof __dirname !== "undefined") candidates.push((0, import_node_path.join)(__dirname, ".env"));
+  candidates.push((0, import_node_path.join)(process.cwd(), ".env"));
+  return candidates.filter((c) => Boolean(c));
+}
+var envFile = envFileCandidates().find((file) => (0, import_node_fs.existsSync)(file));
+if (envFile) process.loadEnvFile(envFile);
 var config = readConfig();
 var db = config.database ? createDatabase(config.database) : null;
 var app = createApp({ checkDatabase: databaseCheck(db), version: "0.0.0" });
 app.listen(config.port, () => {
   console.log(
-    `Petra City API listening on ${config.port} (database: ${config.database ? "configured" : "not configured"})`
+    `Petra City API listening on ${config.port}; settings ${envFile ? "loaded from .env" : "from the environment only"}; database ${config.database ? "configured" : "not configured"}`
   );
 });
 //# sourceMappingURL=server.cjs.map
