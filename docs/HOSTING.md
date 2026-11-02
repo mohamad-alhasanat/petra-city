@@ -113,7 +113,9 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [x] MySQL database `siqexper_petracity` created. (2026-11-02)
 - [x] MySQL user `siqexper_pcapi` (password typed by Mohamad, never seen by Claude), ALL PRIVILEGES on `siqexper_petracity` only. (2026-11-02)
 - [x] Setup Node.js App: Node 20.20.2, Production, app root `~/petra-api`, URL `petracity.siqexperiance.com/api`, startup file `server.cjs`, virtual environment `~/nodevenv/petra-api/20/`. Serving cPanel's placeholder over HTTPS through Cloudflare. (2026-11-02)
-- [ ] Deploy `apps/api/dist/server.cjs` to `~/petra-api/` (method: Q46).
+- [x] Private GitHub repo `mohamad-alhasanat/petra-city` created; `deploy` branch built locally. (2026-11-02)
+- [ ] Mohamad pushes `main` and `deploy` once (GitHub sign-in on his computer).
+- [ ] Server deploy key (read-only) on GitHub, then cPanel Git Version Control clones branch `deploy` and runs the first deploy.
 - [ ] Create `~/petra-api/.env` from `apps/api/.env.example`: Claude fills the non-secret lines; Mohamad types `DATABASE_PASSWORD` himself in cPanel File Manager.
 - [ ] Create the files folders.
 - [ ] SSL certificate, HTTPS only.
@@ -121,10 +123,20 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [ ] Cron job: daily MySQL backup (retention: Q35; off-server copy: Q48).
 - [ ] `https://petracity.siqexperiance.com/api/health` responds → part of gate 0.
 
-## Deploying
-- **Code:** no GitHub for now (Q09). Method: Q46 (SSH key recommended; FTP is the fallback). Never browser uploads (limited to 10 MB at a time).
-- **Dashboard:** build locally, copy the static files to `petracity.siqexperiance.com/admin`.
-- **API:** build locally (`pnpm --filter @petra-city/api build`), copy only `dist/server.cjs` (and its map) to `~/petra-api/`, run migrations, restart the app. There is no `npm install` on the server: mysql2 and every other runtime dependency is inside the bundle.
+## Deploying (GitHub + cPanel Git Version Control, decided 2026-11-02)
+- **Repository:** private `github.com/mohamad-alhasanat/petra-city`. Branch `main` holds the source.
+- **Branch `deploy`:** holds only built files, made by `pnpm deploy:prepare` (`scripts/deploy/prepare.ts`):
+  - `api/server.cjs`, `api/migrate-storage.cjs`, licences;
+  - `admin/` (the dashboard build);
+  - `.cpanel.yml`;
+  - `DEPLOY.md` with the source commit.
+
+  It refuses to build from uncommitted changes.
+- **On the server:**
+  1. cPanel → Git Version Control clones the repo on branch `deploy`, using a read-only GitHub deploy key generated on the server.
+  2. Each deploy is "Update from Remote", then "Deploy HEAD Commit". `.cpanel.yml` copies the API to `~/petra-api/`, replaces `petracity.siqexperiance.com/admin/`, and touches `~/petra-api/tmp/restart.txt`.
+- **Never on the server:** the repo's sources, development `node_modules`, `.env` from a computer. There is no `npm install` on the server: mysql2 and every runtime dependency is inside the bundle. Never browser uploads (limited to 10 MB at a time).
+- **Steps for a deploy:** commit on `main` → `pnpm deploy:prepare` → `git push origin main deploy` → cPanel "Update from Remote" + "Deploy HEAD Commit" (Claude does this through the browser) → check `/api/health`.
 
 ### Node.js on cPanel: known issues and fixes
 - **`node_modules` in the app root:** CloudLinux's Node.js Selector manages it as a link to the app's virtual environment (`~/nodevenv/petra-api/20/`). Never create a real `node_modules` folder there; our bundle does not need one.
@@ -137,7 +149,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 ## Backups
 - **OrangeHost:** daily off-site backups kept for 3 days. Their terms say these can fail and that the customer is responsible for their own copies, so we keep our own.
 - **Database:** `mysqldump` every day by cron into `~/backups/mysql/`, compressed. Keep the last 14 dumps on the server (Q35).
-- **Off-server copy:** daily. Destination: Q48.
+- **Off-server copy:** daily, to Mohamad's OneDrive (Q48; method to be chosen).
 - **Draft media:** included in the off-server copy.
 - **Restore:** written down and tested once, when backups are first set up.
 

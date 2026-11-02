@@ -15,20 +15,11 @@
 
 ### Hosting
 
-#### Q46 · How to copy code to the server
-- Phase: 0 · Asked: round 5 (2026-11-02)
-- No GitHub for now. Recommended: **SSH key**. Claude creates a key pair on this computer, adds the public key in cPanel → SSH Access (public keys are not secret), and Mohamad authorises it there. Deploys then copy the built files over SSH with no passwords. Alternative: an FTP account whose password Mohamad keeps in the local `.env`.
-- Answer: —
-
-#### Q47 · Email address for storage alerts
-- Phase: 1 · Asked: round 6 (2026-11-02)
-- The 85% storage warning is emailed to this address.
-- Answer: —
-
 #### Q48 · Where should off-server backups go?
 - Phase: 0 (first backup) · Asked: round 6 (2026-11-02)
 - Options: Google Drive, a weekly download to Mohamad's computer, or something else. OrangeHost's own backups last only 3 days and its terms make the customer responsible for copies.
-- Answer: —
+- Mohamad (2026-11-02): his OneDrive, asking which way is best. Options: (A) the server pushes the dump to OneDrive every night with rclone (works when his computer is off; he authorises OneDrive once himself; needs the rclone program installed in his account), or (B) his computer pulls the dump every night into his OneDrive folder (simpler, but only when the computer is on). Recommendation: A.
+- Answer: OneDrive (method A or B pending)
 
 #### Q50 · Free external uptime monitoring?
 - Phase: 1 · Asked: round 6 (2026-11-02)
@@ -246,6 +237,14 @@
 #### Q49 · Inode limit of the Micro plan
 - Answered: 2026-11-02 (from OrangeHost's plan page; cPanel shows no number)
 - "File Limit (Inode): Unlimited" on https://www.orangehost.com/web-hosting. We still deploy only the bundled API (no `node_modules`, no repo).
+
+#### Q46 · How to copy code to the server
+- Answered: 2026-11-02
+- Through GitHub: private repo `mohamad-alhasanat/petra-city`, a build-only `deploy` branch, and cPanel Git Version Control (see `HOSTING.md` → Deploying).
+
+#### Q47 · Email address for storage alerts
+- Answered: 2026-11-02
+- Mohamad's Gmail address (kept only in the server's `.env` as `ALERT_EMAIL`, not in the repo).
 
 #### Q08 · Firebase account and billing plan
 - Answered: 2026-11-02 (superseded)
