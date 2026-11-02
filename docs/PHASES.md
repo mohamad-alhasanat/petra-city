@@ -1,135 +1,149 @@
-# المراحل
+# Phases
 
-> **المرحلة الحالية: 0 — الهوية والأساس**
+> **Current phase: 0 — Identity and foundation**
 >
-> - نعمل على المرحلة الحالية فقط.
-> - كل مرحلة تنتهي ببوابة، ولا ننتقل للتالية قبل أن يكتب محمد «موافق».
-> - كل مهمة: خطة قصيرة ← موافقة ← تنفيذ ← commit ← خطوات تجربة (3 إلى 5) بالعربية.
+> - Work on the current phase only.
+> - Every phase ends with a gate. The next phase starts only after Mohamad writes "approved".
+> - Every task: short plan → approval → build → commit → 3–5 steps to try it.
 
 ---
 
-## المرحلة 0 — الهوية والأساس · جارية
+## Phase 0 — Identity and foundation · in progress
 
-### تمّ
-- [x] هيكل المستودع: pnpm workspaces (`apps/mobile`، `apps/dashboard`، `packages/shared`)، بلا كود بعد. (2026-11-02)
-- [x] تحويل التعليمات إلى ملفات دائمة: `CLAUDE.md` و `docs/`. (2026-11-02)
+### Done
+- [x] Repo skeleton: pnpm workspaces (`apps/mobile`, `apps/dashboard`, `packages/shared`), no code yet. (2026-11-02)
+- [x] Instructions turned into permanent files: `CLAUDE.md` and `docs/`. (2026-11-02)
+- [x] Docs switched to English; Firebase replaced by OrangeHost hosting; browser-automation rules added; `apps/api` and `docs/HOSTING.md` added. (2026-11-02)
 
-### الخطة · بانتظار موافقة محمد
-- [ ] **0.1 الأدوات:** تثبيت pnpm، و `tsconfig` مشترك بوضع strict، و ESLint و Prettier، و Vitest لأمر `pnpm test`.
-- [ ] **0.2 هياكل التطبيقات:**
-  - `apps/mobile`: Expo SDK 58 + Expo Router + TypeScript strict + i18next (العربية RTL أولًا + الإنجليزية)، بشاشة واحدة فقط.
-  - `apps/dashboard`: React + Vite + TypeScript، بصفحة واحدة فقط.
-  - الأقسام الفعلية تأتي في المرحلتين 1 و 2.
-- [ ] **0.3 الحدود:**
-  - تنزيل علاقة OSM رقم 13376070 إلى `data/boundary/petra-district.geojson`، مع حقول المصدر و `confidence: needs_check`.
-  - أدوات الحدود في `packages/shared` (هل النقطة أو الشكل داخل اللواء) مع اختبارات.
-  - صفحة خريطة تعرض الحد، والمناطق السبع كما وردت في OSM، وأيها يقع داخله.
-  - حد محمية البتراء الأثرية كطبقة منفصلة، إن وُجد في OSM.
-- [ ] **0.4 فحص المحتوى:** `pnpm check:content` يفشل عند وجود `[TBD]` أو سجل بلا مصدر أو خارج الحدود. وضع النشر (`--release`) يفشل أيضًا ما دام سؤال [سلامة] مفتوحًا.
-- [ ] **0.5 Firebase:** إنشاء المشروع، وتفعيل Auth و Firestore و Storage و Functions، وقواعد أمان ترفض كل شيء افتراضيًا. الإعدادات في `.env` فقط. موقع Firestore يُعرض على محمد قبل الإنشاء لأنه لا يتغير لاحقًا.
-- [ ] **0.6 الألوان والخطوط** (تحتاج ملفات SIQ):
-  - `brand/tokens.json` مصدرًا وحيدًا بطبقتين: قيم أساسية، وقيم دلالية للوضعين الداكن والفاتح.
-  - توليد تلقائي لملف TypeScript للتطبيق ومتغيرات CSS للوحة.
-  - فحص تباين WCAG AA آلي ضمن `pnpm test`.
-  - صفحة `brand/options.html` تعرض 2 إلى 3 لوحات لونية و 2 إلى 3 أزواج خطوط ليختار محمد.
-- [ ] **0.7 الشعار** (يحتاج ملفات SIQ والاسم العربي):
-  - 3 مفاهيم SVG في `brand/logo-concepts/` + `preview.html` (فاتح وداكن، أيقونة 1024 و 48 بكسل، شاشة بداية، الاسم بالعربية والإنجليزية).
-  - توقف لاختيار محمد ← جولتا تعديل كحد أقصى ← تصدير كل مقاسات أندرويد و iOS.
+### Plan (revised 2026-11-02, waiting for Mohamad's approval except 0.6)
+- [ ] **0.1 Tooling:** install pnpm, shared strict `tsconfig`, ESLint and Prettier, Vitest for `pnpm test`.
+- [ ] **0.2 App skeletons:**
+  - `apps/mobile`: Expo SDK 58 + Expo Router + TypeScript strict + i18next (Arabic RTL first + English), one screen only.
+  - `apps/dashboard`: React + Vite + TypeScript, one page only.
+  - `apps/api`: Express + TypeScript with a `/api/health` endpoint and the database connection (ORM per Q31).
+  - The real sections come in Phases 1 and 2.
+- [ ] **0.3 Boundary:**
+  - Download OSM relation 13376070 to `data/boundary/petra-district.geojson`, with provenance fields and `confidence: needs_check`.
+  - Boundary utilities in `packages/shared` (is a point or shape inside the district?) with tests.
+  - A map page showing the boundary, the seven areas as named in OSM, and which of them fall inside.
+  - The Petra Archaeological Park boundary as a separate layer, if it exists in OSM.
+- [ ] **0.4 Content check:** `pnpm check:content` fails on `[TBD]`, a record without a source, or a record outside the boundary. Release mode (`--release`) also fails while any [safety] question is open.
+- [ ] **0.5 Hosting setup** (OrangeHost cPanel, through the browser; see `HOSTING.md`):
+  - Read the Micro plan limits from cPanel (Q28).
+  - MySQL database and user.
+  - Node.js app (Setup Node.js App) serving `/api/health`.
+  - Files folders.
+  - HTTPS (SSL certificate).
+  - Cloudflare in front (DNS changes only after approval).
+  - Cron job for the daily MySQL backup.
+- [ ] **0.6 Colors and fonts:**
+  - [x] SIQ design system received and extracted to `brand/siq/source/`. (2026-11-02)
+  - [x] `brand/tokens.json` as the single source: SIQ primitives + 3 candidate palettes (dark and light) + 3 Arabic type pairings. (2026-11-02)
+  - [x] Automatic WCAG AA check: `node brand/scripts/build.mjs`. All 3 palettes pass in both modes. (2026-11-02)
+  - [x] `brand/options.html` shows the palettes and pairings on sample screens. (2026-11-02)
+  - [ ] Mohamad picks a palette (Q02) and an Arabic pairing (Q29).
+  - [ ] Generate a TypeScript tokens file for the app and CSS variables for the dashboard from the chosen tokens; move the contrast check into `pnpm test`.
+- [ ] **0.7 Logo** (needs the palette, fonts, Arabic name (Q05), and direction (Q04)):
+  - 3 SVG concepts in `brand/logo-concepts/` + `preview.html` (light and dark, app icon at 1024 and 48 px, splash screen, name in Arabic and English).
+  - Stop for Mohamad's choice → at most 2 revision rounds → export every Android and iOS size.
 
-### البوابة 0
-- [ ] الشعار معتمد
-- [ ] الألوان معتمدة
-- [ ] الخطوط معتمدة
-- [ ] حدود اللواء معتمدة
-- [ ] محمد كتب «موافق»
-
----
-
-## المرحلة 1 — لوحة التحكم والبيانات
-(تفاصيل كل بند في `DASHBOARD_GUIDE.md`)
-- [ ] الدخول لمحمد ولمحررين بدعوة
-- [ ] الأنواع ومخططات zod لنموذج البيانات في `packages/shared`
-- [ ] محرر المسارات: استيراد GPX/KML، أو الرسم على صورة القمر الصناعي
-- [ ] «تنظيف المسار»: إزالة قفزات GPS، وتقسيم الدرب عند التفرعات
-- [ ] سحب النقاط لتصحيحها، وتعليم العقد، وتعبئة بيانات كل مقطع
-- [ ] ربط الدرب بالأماكن، و«معاينة في التطبيق» مع تجربة زر انطلق
-- [ ] محررات الأماكن والفعاليات والخدمات والتنبيهات
-- [ ] إغلاق مقطع مؤقتًا مع ذكر السبب
-- [ ] سجل التغييرات، وتصدير GeoJSON و JSON
-- [ ] رفض النشر: خارج الحدود، أو بلا مصدر، أو فيه `[TBD]`
-- [ ] بناء حزمة البيانات دون إنترنت تلقائيًا بعد النشر
-- [ ] دالة أسبوعية تُدرج السجلات المتقادمة (أكثر من 90 يومًا، والفعاليات أكثر من 30 يومًا)
-- [ ] صفحة «دليل الاستخدام» بالعربية مع لقطات من اللوحة الحقيقية
-- [ ] وضع «سجّل مسارًا» للمحررين داخل التطبيق (توقيته في Q11)
-
-**البوابة 1:** محمد يضيف وينشر مسارين ومكانين بنفسه دون مساعدة.
+### Gate 0
+- [ ] Logo approved
+- [ ] Colors approved
+- [ ] Fonts approved
+- [ ] District boundary approved
+- [ ] The API runs on the hosting (`/api/health` over HTTPS)
+- [ ] Mohamad wrote "approved"
 
 ---
 
-## المرحلة 2 — التطبيق الأساسي
-- [ ] شاشة البداية واختيار اللغة
-- [ ] الأقسام: الرئيسية، الخريطة، استكشف، المسارات، التجارب والفعاليات، الخدمات، رحلتي (تفاصيلها في `SCOPE.md`)
-- [ ] الخريطة: بلاطات PMTiles محلية مقصوصة على حدود اللواء، مع الطبقات
-- [ ] صفحة المكان: معرض صور، نبذة، صوت، بطاقة حقائق، زر انطلق، «آخر تحقق»، «أبلغ عن خطأ»
-- [ ] البحث بالعربية والإنجليزية
-- [ ] المفضلة
-- [ ] المزامنة: expo-sqlite محليًا، والتحديث من Firebase عند توفر الشبكة (المنشور فقط)
+## Phase 1 — Dashboard and data
+(Details for each item in `DASHBOARD_GUIDE.md`)
+- [ ] MySQL schema and migrations for all tables, with types and zod schemas in `packages/shared`
+- [ ] Login in the API for Mohamad and invited editors (bcrypt, secure sessions or JWT, login rate limit)
+- [ ] Trail editor: import GPX/KML, or draw on satellite imagery
+- [ ] "Clean trail": remove GPS jumps, split the trail at junctions
+- [ ] Drag points to correct them, tag nodes, fill in each segment's data
+- [ ] Link trails to places, and "Preview in app" with a test of the Go button
+- [ ] Editors for places, events, services, and alerts
+- [ ] Temporarily close a segment, with a reason
+- [ ] Change log (`audit_log`), and export as GeoJSON and JSON
+- [ ] Refuse to publish anything outside the boundary, without a source, or containing `[TBD]`
+- [ ] Publishing builds the content pack (`content/v{n}/` + `manifest.json`) automatically
+- [ ] Weekly cron job lists stale records in the dashboard (over 90 days; events over 30 days)
+- [ ] Dashboard deployed as static files to `public_html/admin`
+- [ ] "User guide" page in Arabic, with screenshots from the real dashboard
+- [ ] "Record a trail" mode for editors inside the app (timing: Q11)
 
-**البوابة 2:** الشكل فاخر والتنقل سهل.
-
----
-
-## المرحلة 3 — الملاحة دون إنترنت
-- [ ] خوارزمية A* في `packages/shared` مع اختبارات
-- [ ] 3 أنماط: الأقصر، درجات أقل، مناسب للعربات
-- [ ] تعليمات خطوة بخطوة
-- [ ] الالتصاق بالمسار عند ضعف GPS
-- [ ] تنبيه الخروج عن المسار
-- [ ] «أعدني للمخرج» قبل الإغلاق
-- [ ] حزمة التنزيل
-- [ ] فتح Google Maps أو Apple Maps خارج الموقع الأثري
-
-**البوابة 3:** محمد يختبر المسار الرئيسي ودرب الدير ميدانيًا في وضع الطيران.
+**Gate 1:** Mohamad adds and publishes two trails and two places by himself, without help.
 
 ---
 
-## المرحلة 4 — التجارب والمصادر
-- [ ] الفعاليات الموثقة
-- [ ] جولات Viator
-- [ ] تقييمات Tripadvisor المباشرة
-- [ ] الإقامة والطعام والخدمات داخل اللواء
+## Phase 2 — Core app
+- [ ] Splash screen and language choice
+- [ ] Sections: Home, Map, Explore, Trails, Experiences and events, Services, My Trip (details in `SCOPE.md`)
+- [ ] Map: bundled PMTiles clipped to the district, with layers
+- [ ] Place page: photo gallery, description, audio, fact card, Go button, "Last verified", "Report an error"
+- [ ] Search in Arabic and English
+- [ ] Favorites
+- [ ] Content updates: read `manifest.json` when online and download only what changed into expo-sqlite
 
-**البوابة 4:** كل نشاط له مصدر وتاريخ تحقق.
-
----
-
-## المرحلة 5 — السلامة والبوصلة
-- [ ] تنبيهات السيول والحرارة والإغلاق من اللوحة كإشعار فوري
-- [ ] خريطة النقاط المرتفعة الآمنة دون إنترنت
-- [ ] SOS يرسل الإحداثيات بـ SMS
-- [ ] تذكير الإغلاق
-- [ ] بوصلة الكاميرا نحو العقدة التالية عند `ar_waypoint`
-- [ ] الدليل الصوتي التلقائي
-- [ ] مخطّط اليوم
-
-**البوابة 5:** لا أسئلة سلامة مفتوحة، واختبار البوصلة عند 3 نقاط.
+**Gate 2:** It looks premium and is easy to navigate.
 
 ---
 
-## المرحلة 6 — الفخامة والنشر
-- [ ] مراجعة تصميم شاملة
-- [ ] الأداء والبطارية
-- [ ] سياسة الخصوصية ونصوص الأذونات
-- [ ] صفحات المتاجر بالعربية والإنجليزية
-- [ ] TestFlight و Google Play Internal Testing مع 10 زوار
+## Phase 3 — Offline navigation
+- [ ] A* in `packages/shared`, with tests
+- [ ] 3 modes: shortest, fewer steps, stroller-friendly
+- [ ] Step-by-step directions
+- [ ] Snap to the trail when GPS is weak
+- [ ] Off-route warning
+- [ ] "Take me to the exit" before closing time
+- [ ] Download pack
+- [ ] Open Google Maps or Apple Maps outside the archaeological site
 
-**البوابة 6:** موافقة محمد على النشر العام.
+**Gate 3:** Mohamad field-tests the main trail and the Monastery trail in airplane mode.
 
 ---
 
-## المرحلة 7 — التميّز
-- [ ] أسهم AR مثبتة بالأرض (ARCore Geospatial، بعد اختبار التغطية في البتراء)
-- [ ] «نافذة على الماضي» بنماذج SIQ
-- [ ] سوق الحرف المحلية بالطلب عبر واتساب
-- [ ] جواز السفر النبطي
-- [ ] لغات إضافية
+## Phase 4 — Experiences and sources
+- [ ] Verified events
+- [ ] Viator tours
+- [ ] Live Tripadvisor ratings
+- [ ] Accommodation, food, and services inside the district
+
+**Gate 4:** Every activity has a source and a verification date.
+
+---
+
+## Phase 5 — Safety and compass
+- [ ] Free Firebase project for the FCM key only, and Expo Push set up
+- [ ] Flood, heat, and closure alerts sent from the dashboard as instant push notifications
+- [ ] Offline map of safe high ground, bundled in the app
+- [ ] SOS sends coordinates by SMS
+- [ ] Closing-time reminder
+- [ ] Camera compass pointing to the next node at each `ar_waypoint`
+- [ ] Automatic audio guide
+- [ ] Day planner
+
+**Gate 5:** No open safety questions, and the compass is tested at 3 points.
+
+---
+
+## Phase 6 — Polish and release
+- [ ] Full design review
+- [ ] Performance and battery
+- [ ] Privacy policy and permission texts
+- [ ] Store pages in Arabic and English
+- [ ] TestFlight and Google Play Internal Testing with 10 visitors
+
+**Gate 6:** Mohamad approves the public release.
+
+---
+
+## Phase 7 — Excellence
+- [ ] Ground-anchored AR arrows (ARCore Geospatial, after testing coverage in Petra)
+- [ ] "Window to the past" with SIQ models
+- [ ] Local crafts market, ordering through WhatsApp
+- [ ] Nabataean passport
+- [ ] More languages

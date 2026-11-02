@@ -1,36 +1,36 @@
-# النطاق
+# Scope
 
-## اللواء
-التطبيق للواء البتراء فقط، ويشمل:
-- وادي موسى (المركز)
-- أم صيحون
-- البيضاء
-- الطيبة
-- الراجف
-- دلاغة
-- محمية البتراء الأثرية
+## The district
+The app covers Petra District (لواء البتراء) only:
+- Wadi Musa (the center)
+- Umm Sayhoun
+- Al-Baidha
+- Al-Taybeh
+- Al-Rajif
+- Dlagha
+- The Petra Archaeological Park
 
-> القائمة بانتظار تأكيد محمد (Q06).
+> The list is waiting for Mohamad's confirmation (Q06).
 
-## الحدود
-- الملف: `data/boundary/petra-district.geojson` (لم يُنشأ بعد، المهمة 0.3).
-- المصدر المرشح: علاقة OpenStreetMap رقم **13376070**، باسم «لواء البتراء / Petra District»، بمستوى إداري `admin_level=5`، ضمن محافظة معان (`admin_level=4`). Wikidata: Q27126245.
-  - تحققنا من وجود العلاقة عبر Overpass في 2026-11-02، ولم تُنزَّل هندستها بعد.
-  - يوجد داخلها في OSM تقسيم أدنى (`admin_level=6`)، منه العلاقة 13376076 «Petra Sub-District».
-- الخطوات: تنزيل ← عرض على خريطة لمحمد ← اعتماد، أو رسم يدوي في اللوحة إن لم يكن دقيقًا.
-- كل خريطة وبحث ومكان وفعالية داخل الحدود. ما هو خارجها يُرفض عند النشر أو يُعلَّم.
-- الأماكن خارج اللواء: رابط خارجي أم استبعاد؟ القرار معلّق (Q07).
+## Boundary
+- File: `data/boundary/petra-district.geojson` (not created yet, task 0.3).
+- Candidate source: OpenStreetMap relation **13376070**, "لواء البتراء / Petra District", `admin_level=5`, inside Ma'an Governorate (`admin_level=4`). Wikidata: Q27126245.
+  - The relation's existence was checked through Overpass on 2026-11-02. Its geometry has not been downloaded yet.
+  - OSM has a lower level inside it (`admin_level=6`), including relation 13376076 "Petra Sub-District".
+- Steps: download → show on a map to Mohamad → approve, or Mohamad draws it by hand in the dashboard if it is not accurate.
+- Every map, search result, place, and event must be inside the boundary. Anything outside is refused at publish time or flagged.
+- Places outside the district: external link, or left out? Decision pending (Q07).
 
-## الأقسام (الإصدار الأول)
-- **الرئيسية:** صورة اللحظة، تنبيه السلامة، خطّط يومك، أبرز اليوم.
-- **الخريطة:** دون إنترنت، بطبقات: معالم، دروب، خدمات، طعام، إقامة، نقاط آمنة.
-- **استكشف:** الموقع الأثري، قرى اللواء، الطبيعة والمطلات.
-- **المسارات:** بطاقة لكل درب: المسافة، الوقت، الصعود، الدرجات، الصعوبة، زر «ابدأ».
-- **التجارب والفعاليات:** البتراء ليلًا، الطبخ، الحمام التركي، العشاء البدوي، الخيل، ورش الحرف، تجربة SIQ، جولات Viator.
-- **الخدمات:** دورات مياه، ماء، إسعاف، صرافات، صيدليات، نقل، مركز الزوار، SOS.
-- **رحلتي:** المفضلة، خطة اليوم، الحزم المنزّلة، اللغة.
+## Sections (first release)
+- **Home:** photo of the moment, safety alert, plan your day, today's highlights.
+- **Map:** offline, with layers: landmarks, trails, services, food, accommodation, safe points.
+- **Explore:** the archaeological site, the district's villages, nature and viewpoints.
+- **Trails:** a card per trail: distance, time, ascent, steps, difficulty, Start button.
+- **Experiences and events:** Petra by Night, cooking, Turkish bath, Bedouin dinner, horses, craft workshops, the SIQ experience, Viator tours.
+- **Services:** toilets, water, first aid, ATMs, pharmacies, transport, visitor center, SOS.
+- **My Trip:** favorites, day plan, downloaded packs, language.
 
-## خارج الإصدار الأول
-- بيع تذاكر الدخول (رابط للبوابة الرسمية فقط).
-- حسابات الزوار.
-- الدفع داخل التطبيق.
+## Not in the first release
+- Selling entry tickets (link to the official gateway only).
+- Visitor accounts.
+- In-app payment.

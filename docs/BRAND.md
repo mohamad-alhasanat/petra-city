@@ -1,42 +1,57 @@
-# الهوية: Petra City
+# Brand: Petra City
 
-> **الحالة: مقترح. لا شيء معتمد بعد.** كل بند يحتاج موافقة محمد. الشعار وأي تغيير في الألوان أو الخطوط يُعرض كخيارات، ولا يُختار نيابة عنه.
+> **Status: proposal. Nothing is approved yet.** Every item needs Mohamad's approval. The logo and any color or font change are presented as options and never chosen on his behalf.
 
-## المبدأ
-- Petra City علامة مستقلة تستعير جزءًا من نظام تصميم SIQ (الخطوط، الإيقاع، بعض الألوان)، بطابع فخامة هادئة مستوحاة من صخر البتراء.
-- ما يبقى من SIQ وما يتغير: بانتظار Q02.
-- ظهور «by SIQ» ومكانه: بانتظار Q03.
+## Principle
+- Petra City is an independent brand that borrows part of SIQ's design system (fonts, rhythm, some colors), with a calm luxury inspired by Petra's rock.
+- What stays from SIQ and what changes: Q02.
+- Whether "by SIQ" appears, and where: Q03.
 
-## مصدر الحقيقة
-- **ملفات SIQ:** في `brand/siq/`. المجلد فارغ حاليًا، والملفات مطلوبة من محمد (Q01). لا نخمّن الألوان ولا نأخذها من موقع SIQ.
-- **`brand/tokens.json`:** المصدر الوحيد للألوان والخطوط والمسافات والزوايا. يُولَّد منه ملف للتطبيق ومتغيرات CSS للوحة. لا قيم ثابتة في المكونات.
+## Source of truth
+- **SIQ design system:** `brand/siq/source/`, extracted from `SIQ Design System.zip` (received 2026-11-02). Never guess SIQ values, and never take them from SIQ's website.
+  - Colors: Brand Guidelines PDF p.6 and `tokens/colors.css`.
+  - Fonts: Cinzel (headlines) and Arimo (H2 and body), Brand Guidelines p.7. Both are OFL Google Fonts.
+  - Spacing, radii, motion: `tokens/spacing.css`, `tokens/effects.css`.
+  - SIQ logo rules (Brand Guidelines p.4–5): never stretch, rotate, flip, recolor, re-set in another font, or add effects.
+- **`brand/tokens.json`:** the single source for Petra City colors, fonts, spacing, radii, and motion. Each value is tagged `siq` (exact SIQ value), `derived` (adjusted from an SIQ color for contrast), or `new` (Petra City proposal). No literal values in components.
+- **`brand/scripts/build.mjs`:** checks WCAG AA for every palette in dark and light mode, and syncs `brand/options.html`. It fails if any pair falls below AA.
 
-## الاتجاه المقترح (للموافقة)
-- لون مميز واحد من الصخر الوردي، والذهبي للتفاصيل الدقيقة فقط.
-- الوضع الداكن افتراضي للملاحة الليلية، مع وضع فاتح.
-- خط عرض بنَفَس معماري للعناوين، وخط واضح للواجهة، بالعربية والإنجليزية.
-- تُعرض الخيارات في صفحة `brand/options.html`: 2 إلى 3 لوحات لونية، و 2 إلى 3 أزواج خطوط.
+## Proposed direction
+- One accent color from the rose rock. Gold (SIQ sand `#fac56e`) for fine details only.
+- Dark mode by default, for night navigation, plus a light mode.
+- A display font with an architectural feel for headings, and a clear UI font, in Arabic and English.
 
-## الشعار
-- 3 مفاهيم مختلفة بصيغة SVG في `brand/logo-concepts/`.
-- الاتجاهات المطروحة: رمز معماري مجرد، أو مونوغرام، أو طبقات الصخر (Q04).
-- صفحة `preview.html` تعرض كل مفهوم:
-  - فاتح وداكن
-  - أيقونة تطبيق 1024 و 48 بكسل
-  - شاشة بداية
-  - الاسم بالعربية (Q05) والإنجليزية
-- ثم توقف وانتظار اختيار محمد ← جولتا تعديل كحد أقصى ← تصدير كل مقاسات أندرويد و iOS.
-- الشروط:
-  - يُقرأ بوضوح في 48 بكسل.
-  - لا يشبه شعار أي جهة رسمية.
+## Options presented (round 1, 2026-11-02): `brand/options.html`
+- **Palettes** (each with dark and light mode, all AA):
+  - **A · SIQ Night Rose:** pure SIQ values: SIQ rose `#c19684` on SIQ's cool blacks.
+  - **B · Rose City:** a brighter rose-rock accent `#e08a74` (new) on warm stone darks (new).
+  - **C · Treasury Clay:** SIQ clay `#af6a4c` on umber-tinted blacks (derived), with SIQ cream type.
+- **Arabic type pairings** (Latin stays Cinzel + Arimo from SIQ):
+  - **1 · Kufi Stone:** Reem Kufi (headings) + IBM Plex Sans Arabic (UI).
+  - **2 · Calm Kufi:** Noto Kufi Arabic (headings) + Noto Sans Arabic (UI).
+  - **3 · Classic Naskh:** Amiri (headings) + Readex Pro (UI).
+  - SIQ has no Arabic typeface, and Cinzel and Arimo have no Arabic letters, so this choice is needed (Q29). All candidates are OFL.
 
-## الإحساس العام
-- صور كبيرة، وفراغات واسعة.
-- إجراء رئيسي واحد في كل شاشة.
-- زر «انطلق» في متناول الإبهام.
-- RTL أولًا.
-- أهداف لمس 44pt على الأقل.
-- تباين WCAG AA (يُفحص آليًا من `tokens.json`).
+## Logo
+- 3 distinct SVG concepts in `brand/logo-concepts/`, built after the palette and fonts are chosen.
+- Directions: abstract architectural mark, monogram, or rock strata (Q04).
+- `preview.html` shows each concept:
+  - light and dark
+  - app icon at 1024 and 48 px
+  - splash screen
+  - the name in Arabic (Q05) and English
+- Then stop and wait for Mohamad's choice → at most 2 revision rounds → export every Android and iOS size.
+- Requirements:
+  - Readable at 48 px.
+  - Must not resemble the logo of any official body.
 
-## سجل القرارات
-لا قرارات معتمدة بعد.
+## Look and feel
+- Large imagery, generous whitespace.
+- One primary action per screen.
+- The "Go" («انطلق») button within thumb reach.
+- RTL first.
+- Touch targets of at least 44pt.
+- WCAG AA contrast (checked automatically from `tokens.json`).
+
+## Decision log
+No approved decisions yet.

@@ -1,59 +1,60 @@
-# مصادر المعلومات
+# Data sources
 
-## ترتيب الأولوية (من الأعلى للأدنى)
-1. تسجيل محمد الميداني.
-2. المصادر الرسمية: visitpetra.jo و pdtra.gov.jo و visitjordan.com.
-3. دليل سياحي مرخّص.
-4. OpenStreetMap (مسموح التخزين مع ذكر المصدر).
+## Priority (highest first)
+1. Mohamad's field recording.
+2. Official sources: visitpetra.jo, pdtra.gov.jo, visitjordan.com.
+3. A licensed tour guide.
+4. OpenStreetMap (storage allowed, with attribution).
 5. Viator Partner API.
 6. Tripadvisor Content API.
 7. Google Places.
 
-## القواعد العامة
-- نستخدم Tripadvisor و Viator و Google وغيرها للبحث والتحقق المتقاطع.
-- عند التعارض بين المصادر، أو إذا لم توجد المعلومة إلا في مصدر غير رسمي: نسأل محمد ونضيف السؤال إلى `OPEN_QUESTIONS.md`.
-- لا ننسخ نصوصًا أو صورًا أو مراجعات من أي موقع إلى قاعدة بياناتنا، ولا نكشط المواقع. نكتب المعلومة بصياغتنا مع الرابط.
-- المعلومات المتغيرة (الساعات، الأسعار، الفعاليات وغيرها) تظهر للزائر مع «آخر تحقق: التاريخ».
-- زر «أبلغ عن خطأ» في كل صفحة مكان.
-- قبل التنفيذ مع أي مزوّد: نراجع شروطه الحالية ونسجّل تاريخ المراجعة في قسمه أدناه.
+## General rules
+- Tripadvisor, Viator, Google, and others are used for research and cross-checking.
+- On conflict between sources, or when a fact exists only in an unofficial source: ask Mohamad and add the question to `OPEN_QUESTIONS.md`.
+- Never copy text, photos, or reviews from any website into our database, and never scrape websites. Write the fact in our own words, with a link.
+- Browser research (Claude in Chrome) is for cross-checking only: no copying, no bulk collection.
+- Information that changes (hours, prices, events, etc.) is shown to visitors with "Last verified: date".
+- Every place page has a "Report an error" button (mechanism: Q33).
+- Before integrating with any provider: review its current terms and record the review date in its section below.
 
-## حقول المصدر في كل سجل
-- `source`: اسم المصدر.
-- `source_url`: الرابط، أو مرجع التسجيل الميداني.
-- `verified_by`: من تحقق من المعلومة.
-- `last_verified`: تاريخ آخر تحقق.
-- `confidence`: `confirmed` (مؤكد) أو `needs_check` (يحتاج تحقق).
+## Provenance fields on every record
+- `source`: name of the source.
+- `source_url`: the link, or a reference to the field recording.
+- `verified_by`: who verified the information.
+- `last_verified`: date of the last verification.
+- `confidence`: `confirmed` or `needs_check`.
 
-## التقادم
-- دالة أسبوعية (Cloud Function) تُدرج في اللوحة كل سجل مضى على تحققه أكثر من 90 يومًا.
-- الفعاليات: أكثر من 30 يومًا.
+## Staleness
+- A weekly cPanel cron job flags, in the dashboard, every record last verified more than 90 days ago.
+- Events: more than 30 days.
 
 ---
 
-## قواعد كل مزوّد
+## Provider rules
 
-> هذه سياستنا المبدئية كما حددها محمد، وليست بديلًا عن الشروط الرسمية. تُراجع الشروط الحالية قبل التنفيذ.
+> These are our starting policies as set by Mohamad. They do not replace the official terms, which are reviewed before implementation.
 
 ### OpenStreetMap
-- مسموح التخزين مع ذكر المصدر. الرخصة ODbL، ونصّ الإسناد «© OpenStreetMap contributors» يظهر في التطبيق واللوحة.
-- خريطة التطبيق: بلاطات PMTiles محلية مقصوصة على حدود اللواء.
-- مستخدم حاليًا لحدود اللواء: العلاقة رقم 13376070 (انظر `SCOPE.md`).
-- آخر مراجعة للشروط: —
+- Storage allowed with attribution. License: ODbL. The credit "© OpenStreetMap contributors" appears in the app and the dashboard.
+- App map: PMTiles clipped to the district, bundled inside the app.
+- Currently used for the district boundary: relation 13376070 (see `SCOPE.md`).
+- Terms last reviewed: —
 
 ### Viator Partner API
-- الجولات تُعرض من واجهة الشركاء، والعمولة على الحجز.
-- آخر مراجعة للشروط: —
+- Tours are shown from the partner API; commission is earned on bookings.
+- Terms last reviewed: —
 
 ### Tripadvisor Content API
-- يُخزَّن `location_id` فقط.
-- التقييمات تُعرض مباشرة من الواجهة مع شعار Tripadvisor والرابط.
-- آخر مراجعة للشروط: —
+- Only `location_id` is stored.
+- Ratings are shown live from the API, with the Tripadvisor logo and link.
+- Terms last reviewed: —
 
 ### Google Places
-- لا يُعرض محتواه فوق خريطة غير Google.
-- الإحداثيات تُخزَّن 30 يومًا كحد أقصى.
-- لذلك نستخدم زر «افتح في خرائط Google»، أو عرضًا مباشرًا مع ذكر Google.
-- آخر مراجعة للشروط: —
+- Its content is not shown on top of a non-Google map.
+- Coordinates are stored for 30 days at most.
+- So we use an "Open in Google Maps" button, or a live display that credits Google.
+- Terms last reviewed: —
 
-### المصادر الرسمية
-- visitpetra.jo و pdtra.gov.jo و visitjordan.com: نصوغ المعلومة بكلماتنا مع الرابط.
+### Official sources
+- visitpetra.jo, pdtra.gov.jo, visitjordan.com: write the fact in our own words, with the link.

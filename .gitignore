@@ -37,3 +37,6 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Archives (sources are kept extracted, e.g. brand/siq/source/)
+*.zip

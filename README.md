@@ -4,6 +4,8 @@ Visitor app for Petra District, Jordan (Android + iOS), plus a web dashboard for
 
 - `apps/mobile`: Expo app (not scaffolded yet)
 - `apps/dashboard`: React + Vite dashboard (not scaffolded yet)
+- `apps/api`: Node.js + Express API on OrangeHost cPanel (not scaffolded yet)
 - `packages/shared`: types, zod schemas, A* routing, boundary utilities (not scaffolded yet)
+- `brand/`: design tokens and brand options (`node brand/scripts/build.mjs` validates them)
 
 Start with `CLAUDE.md` (rules) and `docs/PHASES.md` (current phase).

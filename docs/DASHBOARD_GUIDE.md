@@ -1,62 +1,67 @@
-# لوحة التحكم ودليلها
+# Dashboard and its guide
 
-> هذا الملف قسمان:
-> - **أ.** مواصفات اللوحة (تُبنى في المرحلة 1).
-> - **ب.** مخطط صفحة «دليل الاستخدام» داخل اللوحة. يُكتب الدليل الفعلي بالعربية مع لقطات من اللوحة الحقيقية، بعد بناء كل شاشة.
-
----
-
-## أ. المواصفات
-
-### الدخول
-- محمد، ومحررون يدعوهم.
-
-### محرر المسارات
-- استيراد GPX أو KML، أو الرسم على صورة القمر الصناعي.
-- **«تنظيف المسار»:** يزيل قفزات GPS، ويقسم الدرب عند التفرعات.
-- سحب النقاط لتصحيحها.
-- تعليم العقد: `junction`، `stairs_start`، `stairs_end`، `viewpoint`، `water`، `toilet`، `first_aid`، `safe_high_ground`، `ar_waypoint`.
-- تعبئة بيانات كل مقطع: الطول، الصعود، النزول، عدد الدرجات (اختياري)، الصعوبة، الظل، مناسب للعربات، مفتوح، ملاحظات.
-- ربط الدرب بالأماكن.
-- «معاينة في التطبيق» مع تجربة زر انطلق.
-- لا يُولَّد شكل أي مسار تلقائيًا. المسارات من الميدان فقط.
-
-### المحررات الأخرى
-- الأماكن، الفعاليات، الخدمات، التنبيهات.
-
-### الإغلاق المؤقت
-- إغلاق مقطع مؤقتًا مع ذكر السبب.
-
-### السجل والتصدير
-- سجل تغييرات.
-- تصدير GeoJSON و JSON.
-
-### قواعد النشر
-- الحالة: مسودة (`draft`) ← قيد المراجعة (`in_review`) ← منشور (`published`).
-- يرفض النشر إن كان شيء خارج الحدود، أو بلا مصدر، أو فيه `[TBD]`.
-- بعد النشر تُبنى حزمة البيانات دون إنترنت تلقائيًا.
-
-### التقادم
-- قائمة في اللوحة بالسجلات التي مضى على تحققها أكثر من 90 يومًا (الفعاليات: 30 يومًا).
-
-### داخل التطبيق
-- وضع «سجّل مسارًا» للمحررين (توقيته في Q11).
+> This file has two parts:
+> - **A.** The dashboard specification (built in Phase 1).
+> - **B.** The outline of the in-dashboard "User guide" page. The guide page itself is written **in Arabic**, with screenshots from the real dashboard, after each screen is built.
 
 ---
 
-## ب. مخطط «دليل الاستخدام»
+## A. Specification
 
-كل قسم يُكتب بعد بناء شاشته، مع لقطة حقيقية من اللوحة.
+### Hosting
+- Static build deployed to `public_html/admin`. Talks only to our API (`/api`). See `HOSTING.md`.
 
-- [ ] **التسجيل الميداني:** نقطة مع صورة عند كل درج، وتفرع، ومطل، وماء، ونقطة آمنة.
-- [ ] **الاستيراد:** ملفات GPX و KML.
-- [ ] **التنظيف:** إزالة القفزات والتقسيم عند التفرعات.
-- [ ] **التعليم:** العقد وبيانات المقاطع.
-- [ ] **المعاينة:** في التطبيق، مع تجربة زر انطلق.
-- [ ] **النشر:** ولماذا قد يُرفض.
-- [ ] **الإغلاق:** إغلاق مقطع مؤقتًا مع السبب.
-- [ ] **إرسال التنبيه.**
-- [ ] **الأخطاء الشائعة:**
-  - قفزات السيق.
-  - تفرعان متقاربان.
-  - مقطع غير متصل.
+### Access
+- Mohamad, and editors he invites.
+- Login handled by the API: bcrypt passwords, secure sessions or JWT (Q31), login rate limiting.
+
+### Trail editor
+- Import GPX or KML, or draw on satellite imagery (provider: Q10).
+- **"Clean trail":** removes GPS jumps and splits the trail at junctions.
+- Drag points to correct them.
+- Tag nodes: `junction`, `stairs_start`, `stairs_end`, `viewpoint`, `water`, `toilet`, `first_aid`, `safe_high_ground`, `ar_waypoint`.
+- Fill in each segment's data: length, ascent, descent, step count (optional), difficulty, shade, stroller-friendly, open, notes.
+- Link the trail to places.
+- "Preview in app," including a test of the Go button.
+- A trail's shape is never generated automatically. Trails come from the field only.
+
+### Other editors
+- Places, events, services, alerts.
+- Sending an alert also sends an instant push notification through Expo Push.
+
+### Temporary closure
+- Close a segment temporarily, with a reason.
+
+### Log and export
+- Change log (`audit_log`).
+- Export as GeoJSON and JSON.
+
+### Publishing rules
+- Status: `draft` → `in_review` → `published`.
+- Publishing is refused if anything is outside the boundary, has no source, or contains `[TBD]`.
+- After publishing, the content pack is built automatically: `content/v{n}/` (JSON + images) and `content/manifest.json`.
+
+### Staleness
+- A weekly cron job lists records last verified more than 90 days ago (events: 30 days).
+
+### Inside the app
+- "Record a trail" mode for editors (timing: Q11).
+
+---
+
+## B. "User guide" outline
+
+Each section is written after its screen is built, with a real screenshot. The page is in Arabic.
+
+- [ ] **Field recording:** a point with a photo at every stair, junction, viewpoint, water point, and safe point.
+- [ ] **Import:** GPX and KML files.
+- [ ] **Clean:** removing jumps and splitting at junctions.
+- [ ] **Tag:** nodes and segment data.
+- [ ] **Preview:** in the app, with a test of the Go button.
+- [ ] **Publish:** and why it may be refused.
+- [ ] **Close:** temporarily closing a segment, with a reason.
+- [ ] **Send an alert.**
+- [ ] **Common mistakes:**
+  - Jumps in the Siq.
+  - Two junctions too close together.
+  - A disconnected segment.
