@@ -52,7 +52,9 @@
 - [ ] **0.7 Logo** (needs the approved colors and fonts, and the direction, Q04):
   - 3 SVG concepts in `brand/logo-concepts/`, one per direction (architectural mark, monogram, rock strata) + `preview.html` (light and dark, app icon at 1024 and 48 px, splash screen, the name "Petra City"). No "by SIQ".
   - [x] Round 1 built: Gate, Monogram, Strata; `node brand/scripts/build-logos.mjs` generates the SVGs and `brand/logo-concepts/preview.html`. (2026-11-02)
-  - [ ] Stop for Mohamad's choice → at most 2 revision rounds → outline the wordmark → export every Android and iOS size.
+  - [x] Mohamad chose Concept 2 (Monogram): no red icon background, add a Petra element. (2026-11-02)
+  - [x] Revision round 1 of 2: 2 (monogram on dark), 2A (Treasury silhouette above the monogram), 2B (monogram carved into a crow-step facade). (2026-11-02)
+  - [ ] Mohamad picks 2, 2A or 2B (or asks for the last revision) → outline the wordmark → export every Android and iOS size.
 - [x] **0.8 Image style trial** (see `IMAGE_STYLE.md`):
   - [x] Generation tool: the Gemini app through Claude in Chrome, on Mohamad's account (Mohamad's request). (2026-11-02)
   - [x] Round 1: 3 options each for `splash` and `home-sunset`, recorded in `images/manifest.json`. (2026-11-02)

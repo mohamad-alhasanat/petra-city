@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" fill="#000000"/><g transform="translate(204.8 204.8) scale(1.2)">
-      <defs><clipPath id="strata-clip-3"><circle cx="256" cy="256" r="176"/></clipPath></defs>
-      <g clip-path="url(#strata-clip-3)">
-        <rect x="60" y="60" width="400" height="410" fill="#fac56e"/>
-        <path fill="#d45e22" d="M60 214C150 178 230 246 320 210S430 180 460 200L460 470L60 470Z"/>
-        <path fill="#932207" d="M60 282C140 258 220 312 310 278S420 252 460 272L460 470L60 470Z"/>
-        <path fill="#1b1d26" d="M60 348C160 326 240 372 330 342S430 322 460 338L460 470L60 470Z"/>
-        <path fill="none" stroke="#000000" stroke-width="10" d="M60 214C150 178 230 246 320 210S430 180 460 200"/><path fill="none" stroke="#000000" stroke-width="10" d="M60 282C140 258 220 312 310 278S420 252 460 272"/><path fill="none" stroke="#000000" stroke-width="10" d="M60 348C160 326 240 372 330 342S430 322 460 338"/>
-      </g></g></svg>
