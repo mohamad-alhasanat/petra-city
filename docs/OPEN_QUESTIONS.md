@@ -18,11 +18,6 @@
 
 ### Infrastructure
 
-#### Q28 · Micro plan limits
-- Phase: 0 · Claude reads them from cPanel
-- Disk space, monthly transfer, inodes, number of Node.js apps.
-- Answer: —
-
 ---
 
 ## Deferred to later phases (not asked yet)
@@ -207,6 +202,10 @@
 #### Q42 · Style trial, round 1
 - Answered: 2026-11-02
 - Splash A (layered strata) and home-sunset C (rock-cut facades). Home C resembles real Petra tombs, so it carries the "Artistic image" label.
+
+#### Q28 · Micro plan limits
+- Answered: 2026-11-02 (read from cPanel)
+- Disk 4.88 GB (1.61 GB used), MySQL 3.28 GB, memory 1 GB, bandwidth unlimited, 100 processes. No inode or Node.js app limit shown. Newest Node.js: 20.20.2. Details in `HOSTING.md`.
 
 #### Q08 · Firebase account and billing plan
 - Answered: 2026-11-02 (superseded)

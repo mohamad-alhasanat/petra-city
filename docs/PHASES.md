@@ -30,7 +30,9 @@
   - The Petra Archaeological Park boundary as a separate layer, if it exists in OSM.
 - [ ] **0.4 Content check:** `pnpm check:content` fails on `[TBD]`, a record without a source, or a record outside the boundary. Release mode (`--release`) also fails while any [safety] question is open.
 - [ ] **0.5 Hosting setup** (OrangeHost cPanel, through the browser; see `HOSTING.md`):
-  - Read the Micro plan limits from cPanel (Q28).
+  - [x] Read the Micro plan limits from cPanel (Q28). (2026-11-02)
+  - [x] Created the subdomain `petracity.siqexperiance.com` in cPanel. (2026-11-02)
+  - [ ] Cloudflare DNS record for the subdomain (waiting for Mohamad to sign in).
   - MySQL database and user.
   - Node.js app (Setup Node.js App) serving `/api/health`.
   - Files folders.
