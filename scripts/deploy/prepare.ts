@@ -14,12 +14,14 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const worktree = join(root, '.deploy');
 const HOME = '/home/siqexper';
 
+// pnpm is a .cmd script on Windows and needs a shell; git does not, and must not get one
+// (a shell would split arguments such as commit messages at spaces).
 const run = (cmd: string, args: string[], cwd = root): string =>
   execFileSync(cmd, args, {
     cwd,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
-    shell: process.platform === 'win32',
+    shell: cmd === 'pnpm' && process.platform === 'win32',
   });
 const git = (args: string[], cwd = root): string => run('git', args, cwd).trim();
 
