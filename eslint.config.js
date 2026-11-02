@@ -4,7 +4,14 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/dist/**', 'brand/siq/source/**', 'images/drafts/**'],
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.expo/**',
+      '**/expo-env.d.ts',
+      'brand/siq/source/**',
+      'images/drafts/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

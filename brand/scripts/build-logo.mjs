@@ -6,7 +6,7 @@
 // Colors come from brand/tokens.json. The mark is drawn on a 512 x 512 grid.
 // Usage: node brand/scripts/build-logo.mjs
 
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
@@ -285,4 +285,14 @@ const html = `<!doctype html>
 </html>
 `;
 write('preview.html', html);
+
+// 6. The mobile app uses these files from its own assets folder (referenced by app.json).
+const mobileAssets = join(brandDir, '..', 'apps', 'mobile', 'assets');
+mkdirSync(join(mobileAssets, 'fonts'), { recursive: true });
+for (const file of ['icon.png', 'adaptive-icon.png', 'monochrome-icon.png', 'splash-icon.png']) {
+  copyFileSync(join(outDir, 'export', 'expo', file), join(mobileAssets, file));
+}
+for (const file of ['Cinzel-Bold.ttf', 'Arimo-Regular.ttf', 'Arimo-SemiBold.ttf']) {
+  copyFileSync(join(brandDir, 'fonts', file), join(mobileAssets, 'fonts', file));
+}
 console.log(`Final logo: ${exported.length} PNGs, SVG marks, lockups and icons in brand/logo/`);

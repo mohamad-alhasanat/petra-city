@@ -18,8 +18,8 @@
 
 ### Plan (approved by Mohamad on 2026-11-02)
 - [x] **0.1 Tooling:** pnpm 12.16.1, shared strict `tsconfig.base.json` (TypeScript 6.0; TypeScript 7 is not yet supported by typescript-eslint), ESLint 10 + typescript-eslint, Prettier, Vitest 5 for `pnpm test`. (2026-11-02)
-- [ ] **0.2 App skeletons:**
-  - `apps/mobile`: Expo SDK 58 + Expo Router + TypeScript strict + i18next (English only), one screen only.
+- [x] **0.2 App skeletons:**
+  - [x] `apps/mobile`: Expo SDK 58 (RN 0.88, React 19.3) + Expo Router + i18next (English), one screen with the logo; final icons, adaptive icon (#1b1d26), splash and bundled Cinzel/Arimo; Android bundle builds; expo-doctor 20/20. (2026-11-02)
   - [x] `apps/dashboard`: React 19 + Vite 8, served at `/admin/`, one page: logo, API status, dark/light switch; Latin-only self-hosted fonts; build 345 KB. (2026-11-02)
   - [x] `apps/api`: Express 5 + Knex/mysql2, `/api/health` reports the database; bundled to one CommonJS file for Node 20. (2026-11-02)
   - The real sections come in Phases 1 and 2.
