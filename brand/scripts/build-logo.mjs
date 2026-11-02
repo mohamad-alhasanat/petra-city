@@ -15,7 +15,6 @@ import { PNG } from 'pngjs';
 
 const brandDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(brandDir, 'logo');
-const exportDir = join(outDir, 'export');
 const tokens = JSON.parse(readFileSync(join(brandDir, 'tokens.json'), 'utf8'));
 const color = (name) => {
   const c = tokens.color[name];
