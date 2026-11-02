@@ -63,13 +63,14 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - **Files:** a folder on the hosting. Images as compressed WebP. Audio is an optional download. Cloudflare (free) in front as CDN.
 - **Scheduled jobs:** cPanel Cron: daily MySQL backup, weekly stale-records check.
 - **Push:** Expo Push. Android needs an FCM key from a free Firebase project used for FCM only (no database, no storage).
-- **Images:** Gemini API via `@google/genai`; generator at `scripts/images/generate.ts` (planned).
+- **Images:** generated in the Gemini app (gemini.google.com) through Claude in Chrome on Mohamad's account. Drafts go to `images/drafts/` (git-ignored). The Gemini API (`@google/genai`) is an option for large batches later.
 - **Shared** (`packages/shared`): types, zod schemas, A* routing, boundary utilities.
 - **Design tokens:** `brand/tokens.json` is the single source for colors, fonts, spacing, radii, and motion. No literal values in components.
 - **Icons:** Lucide, outline, 2px stroke (same set as siqexperiance.com; proposal).
 
 ## Commands
 - `node brand/scripts/build.mjs`: validates `brand/tokens.json` (WCAG AA for every contrast rule) and syncs `brand/preview.html`.
+- `node scripts/images/build-review.mjs`: syncs `images/review.html` from `images/manifest.json` after each image batch.
 - Planned in Phase 0 (not implemented yet):
   - `pnpm test`: all unit tests.
   - `pnpm check:content`: fails if any published record contains `[TBD]`, has no source, or lies outside the district boundary. In release mode it also fails while any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open.
@@ -98,7 +99,8 @@ Do everything that can be done on the web yourself, through Mohamad's browser, i
 - **Cloudflare:** add the domain, DNS and caching setup (any DNS change needs Mohamad's approval first).
 - **Expo/EAS:** create the project, secret variables, follow builds.
 - **Firebase Console:** the FCM-only project.
-- **Google AI Studio:** open the API key and billing pages, then stop; Mohamad creates the key and enables billing himself.
+- **Gemini app (gemini.google.com):** generate images with the master style prompt, download them, and record them in the manifest. Decline promotional offers.
+- **Google AI Studio** (only if the API is used): open the API key and billing pages, then stop; Mohamad creates the key and enables billing himself.
 - **Google Play Console and App Store Connect:** fill in app pages, descriptions, and screenshots.
 - **Testing:** the dashboard and the web build of the app; read console errors, then fix the code.
 - **Research:** cross-check facts on visitpetra.jo, pdtra.gov.jo, Tripadvisor, Google Maps, and Viator. Cross-checking only: no copying, no bulk collection (follow `docs/DATA_SOURCES.md`).
@@ -122,8 +124,8 @@ apps/dashboard     React + Vite dashboard (static build → public_html/admin)
 apps/api           Node.js + Express API (cPanel Setup Node.js App)
 packages/shared    types, zod schemas, A* routing, boundary utils
 brand/             tokens.json, preview.html, scripts/, siq/source/ (SIQ design system), logo-concepts/
-images/            manifest.json (AI image library), review.html (planned)
-scripts/images/    generate.ts (planned)
+images/            manifest.json (AI image library), review.html, drafts/ (git-ignored)
+scripts/images/    build-review.mjs
 data/boundary/     petra-district.geojson
 docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURCES, HOSTING, DASHBOARD_GUIDE
 ```

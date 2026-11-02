@@ -1,6 +1,8 @@
 # Image style and image library
 
-> **Status: draft, waiting for Mohamad's approval.** No image is generated before the brand (logo, colors, fonts) is approved and this style is approved. The master style prompt below is used, unchanged, in every request.
+> **Status: draft, waiting for Mohamad's approval.** The master style prompt below is used, unchanged, in every request.
+>
+> **2026-11-02:** Mohamad asked to generate images in the Gemini app now. Round 1 of the style trial (splash and home-sunset, 3 options each) was generated before brand approval and is in `images/review.html`.
 
 ## Principles
 - **Every image in the app is exclusive to Petra City.** No images from the internet, no stock images.
@@ -47,7 +49,16 @@ The hex values are the five brand colors in `brand/tokens.json`. If the palette 
 - Removing or hiding the SynthID watermark.
 - Changing the shape of a real landmark when a real photo is used as a reference.
 
-## Models (checked on ai.google.dev on 2026-11-02; re-check before the first run)
+## Generation tool (decided 2026-11-02)
+- **Gemini app** at gemini.google.com, driven by Claude in Chrome on Mohamad's account: "Pro" mode + "Create image" tool, a fresh chat per slot, then "Try again" or a new prompt for each extra option.
+  - The app offers 1:1, 9:16, 3:4, 4:3 and 16:9. **4:5 is made by cropping 3:4.**
+  - The app does not show which image model it used; the manifest records this.
+  - Output sizes seen so far: 1536×2752 (9:16) and 1792×2400 (3:4). No visible watermark seen; SynthID is invisible and stays.
+  - Downloads land in `Downloads/` and are moved to `images/drafts/<slot>/<slot>-r<round>-<option>.jpg`.
+- **Before release (Phase 6):** review the Gemini app's current terms for commercial use of generated images.
+- The Gemini API (`@google/genai`, `GEMINI_API_KEY`) and `scripts/images/generate.ts` remain an option for large batches later. Not needed now.
+
+## Models available through the API (checked on ai.google.dev on 2026-11-02; re-check before any API run)
 - **Finals and heroes:** Nano Banana Pro, `gemini-3-pro-image` (1K default, 2K and 4K; up to 3 style references, 6 object references, 5 character references).
 - **Fast drafts:** Nano Banana 2.1, `gemini-nano-banana-2.1` (Google's recommendation for new projects; 1K/2K/4K), or Nano Banana 2, `gemini-3.1-flash-image`.
 - SDK: `@google/genai`. All Gemini images carry a SynthID watermark.
@@ -62,27 +73,27 @@ The hex values are the five brand colors in `brand/tokens.json`. If the palette 
 | Google Play feature graphic | Per Google's current requirement, checked before generating (generate wide, then crop) |
 
 ## Workflow
-1. **Key:** `GEMINI_API_KEY` lives only in `.env`. Mohamad creates the key and enables billing in Google AI Studio himself; Claude opens the page in the browser and stops.
+1. **Tool:** the Gemini app (see above). If the API is used later: `GEMINI_API_KEY` lives only in `.env`, and Mohamad creates the key and enables billing in Google AI Studio himself (Claude opens the page and stops).
 2. **List:** every slot is defined in `images/manifest.json`.
-3. **Generate:** `scripts/images/generate.ts` makes **3 alternatives at 1K** per slot and records, for every image:
+3. **Generate:** **3 alternatives** per slot. For every image the manifest records:
    - slot and section
    - full prompt and model
    - aspect ratio and resolution
    - date and revision round
    - references used
    - status (`draft` | `approved` | `rejected`) and `approved_by`
-4. **Review:** each batch appears in `images/review.html`: the image, where it goes in the app, and a preview inside the real screen. The app is dark only for now.
+4. **Review:** `node scripts/images/build-review.mjs` syncs `images/review.html` from the manifest: each option, where it goes in the app, and a preview inside the app's dark screen.
 5. **Choose:** Claude stops and waits. Mohamad picks one alternative per slot. At most **2 revision rounds** per image.
-6. **Final:** the chosen image is re-rendered at 2K or 4K, using it as the reference with the same prompt, and reviewed once more.
+6. **Final:** the Gemini app's output is already above 2K on the long side. A 4K re-render is only needed if an image looks soft at 3x.
 7. **Consistency:** approved images become reference images for the next batches, so the whole set keeps one style. Mohamad's real photos may be used as references for composition and color, with landmark shapes kept exactly as they are.
 8. **Export:** approved images are converted to WebP at 1x, 2x and 3x, sized with the hosting's disk limits in mind (Q28).
 
-**Proposal:** keep raw drafts out of git (they are large) and commit only the approved WebP files plus `manifest.json`.
+Raw drafts stay out of git (`images/drafts/` is ignored; each is about 3 MB). Only approved WebP files and `manifest.json` are committed.
 
 ## Budget
-- Maximum monthly cost of generation: Q36.
+- The Gemini app runs on Mohamad's existing Google plan. A separate budget (Q36) only matters if the API is used.
 
 ## Schedule
-- **Phase 0** (after brand approval): approve this file, build the generator, then a style trial of the home image (proposed: sunset) and the splash screen.
+- **Phase 0:** style trial of the splash and the home image (sunset). Round 1 generated 2026-11-02 and waiting for Mohamad's choice; then approve this file.
 - **Phase 2:** the rest of the list, in batches.
 - **Phase 6:** a full consistency review of all images, plus store graphics.

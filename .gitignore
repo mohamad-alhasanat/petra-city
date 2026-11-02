@@ -40,3 +40,6 @@ Thumbs.db
 
 # Archives (sources are kept extracted, e.g. brand/siq/source/)
 *.zip
+
+# Raw AI image drafts (large; only approved WebP exports are committed)
+images/drafts/

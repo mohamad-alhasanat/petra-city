@@ -43,8 +43,14 @@
 - Answer: —
 
 #### Q36 · Monthly image generation budget
-- Phase: 0 (before the style trial) · Asked: round 3
+- Phase: 0 · Asked: round 3
 - The maximum monthly spend on Gemini image generation.
+- Update 2026-11-02: images are now made in the Gemini app on Mohamad's existing plan, so this only matters if the API is used later.
+- Answer: —
+
+#### Q42 · Style trial, round 1: pick one option per slot
+- Phase: 0 · Asked: round 4 (2026-11-02)
+- In `images/review.html`: splash A, B or C, and home-sunset A, B or C, or describe what to change.
 - Answer: —
 
 ### Scope

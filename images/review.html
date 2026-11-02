@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petra City Image Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&family=Cinzel:wght@400;600;700&display=swap">
+<style>
+  /* Page chrome is neutral grey; the phone previews use the app's dark theme from tokens.json. */
+  :root { --page-bg: #0d0d0e; --page-panel: #161618; --page-fg: #f2f2f2; --page-muted: #a6a6a6; --page-line: rgba(255,255,255,0.1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page-bg); color: var(--page-fg); font: 400 15px/1.6 Arimo, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1180px; margin: 0 auto; padding: 48px 16px 96px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--page-muted); }
+  h1 { font: 600 clamp(28px, 4vw, 40px)/1.15 Cinzel, serif; margin: 8px 0 12px; }
+  h2 { font: 600 26px/1.2 Cinzel, serif; margin: 0; }
+  .lede { color: var(--page-muted); max-width: 780px; margin: 0 0 8px; }
+  section { margin-top: 48px; border: 1px solid var(--page-line); border-radius: 20px; background: var(--page-panel); padding: 24px; }
+  .slot-meta { color: var(--page-muted); font-size: 14px; margin: 6px 0 20px; }
+  .alts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .alt-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .alt-label { font: 700 14px/1 Arimo, sans-serif; border: 1px solid var(--page-line); border-radius: 999px; padding: 6px 12px; }
+  .alt-res { font-size: 12px; color: var(--page-muted); }
+  .notes { font-size: 14px; color: #d1d5db; margin: 12px 0 6px; }
+  .raw { font-size: 13px; color: var(--page-muted); }
+  .raw a { color: #fac56e; }
+  details { margin-top: 8px; font-size: 12px; color: var(--page-muted); }
+  summary { cursor: pointer; min-height: 28px; }
+
+  /* Phone preview */
+  .phone { width: 100%; max-width: 300px; border-radius: 34px; padding: 9px; background: #050505; border: 1px solid var(--page-line); }
+  .screen { position: relative; border-radius: 26px; overflow: hidden; aspect-ratio: 9 / 19.5; background: var(--bg); color: var(--text); font-family: Arimo, sans-serif; display: flex; flex-direction: column; }
+  .full { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .splash-scrim { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, transparent 45%, transparent 70%, rgba(0,0,0,0.6) 100%); }
+  .wordmark { position: absolute; inset-inline: 0; top: 16%; text-align: center; font: 700 30px/1.1 Cinzel, serif; letter-spacing: 0.04em; color: var(--text); }
+  .wordmark small { display: block; font: 600 10px/1.4 Arimo, sans-serif; letter-spacing: 0.18em; color: var(--textMuted); margin-top: 8px; text-transform: uppercase; }
+  .hero { position: relative; aspect-ratio: 4 / 5; background-size: cover; background-position: center; flex: none; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #000 0%, rgba(0,0,0,0.45) 40%, transparent 70%); }
+  .hero-copy { position: absolute; inset-inline: 16px; bottom: 16px; z-index: 1; }
+  .hero-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--highlight); }
+  .hero-title { font: 700 26px/1.1 Cinzel, serif; margin: 4px 0 0; }
+  .artistic { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 1; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,0.6); color: var(--textBody); border: 1px solid var(--border); }
+  .sheet { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+  .card-title { font: 600 15px/1.2 Cinzel, serif; color: var(--highlight); }
+  .card-text { font-size: 12px; color: var(--textMuted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Petra City · Image review · Round 1 · 2026-11-02</div>
+  <h1>Style trial: splash and home</h1>
+  <p class="lede">Generated in the Gemini app with the master style prompt from <code>docs/IMAGE_STYLE.md</code>. Each option is shown inside the app's dark screen. Pick one per slot, or ask for changes (at most 2 revision rounds). Nothing is used in the app until you approve it.</p>
+  <p class="lede">The "Petra City" wordmark on the splash is placeholder text; the logo is not designed yet. The "Artistic image" chip shows where the label would appear on a generated landmark (scope: Q38). Home text values are <code>[TBD]</code> placeholders.</p>
+  <div id="slots"></div>
+</main>
+
+<!-- review:start -->
+<script id="review-data" type="application/json">
+{
+  "generatedFrom": [
+    "images/manifest.json",
+    "brand/tokens.json"
+  ],
+  "theme": {
+    "bg": "#000000",
+    "surface": "#1b1d26",
+    "border": "rgba(255,255,255,0.10)",
+    "text": "#ffffff",
+    "textBody": "#d1d5db",
+    "textMuted": "#9ca3af",
+    "primary": "#932207",
+    "onPrimary": "#ffffff",
+    "highlight": "#fac56e",
+    "onHighlight": "#000000",
+    "attention": "#d45e22",
+    "onAttention": "#000000"
+  },
+  "fonts": {
+    "display": {
+      "family": "Cinzel",
+      "source": "siq",
+      "license": "OFL",
+      "ref": "Brand Guidelines p.7, headlines"
+    },
+    "ui": {
+      "family": "Arimo",
+      "source": "siq",
+      "license": "OFL",
+      "ref": "Brand Guidelines p.7, H2 and body"
+    },
+    "note": "English only for now. Arabic fonts will be chosen when Arabic is added."
+  },
+  "slots": [
+    {
+      "slot": "splash",
+      "section": "splash",
+      "phase": 0,
+      "aspect_ratio": "9:16",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "Close-up of rose-red sandstone strata in warm light; abstract, no recognizable landmark.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/splash/splash-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: close-up of rose-red sandstone strata in warm light; abstract, no recognizable landmark. Vertical 9:16 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "9:16",
+          "resolution": "1536x2752",
+          "created_at": "2026-11-02",
+          "revision_round": 1,
+          "references": [],
+          "generation": "first generation",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "Layered strata close-up. Darker upper area leaves room for the logo.",
+          "artistic_label": false,
+          "src": "drafts/splash/splash-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/splash/splash-r1-b.jpg",
+          "label": "B",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: close-up of rose-red sandstone strata in warm light; abstract, no recognizable landmark. Vertical 9:16 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "9:16",
+          "resolution": "1536x2752",
+          "created_at": "2026-11-02",
+          "revision_round": 1,
+          "references": [],
+          "generation": "Try again on the same prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "Smooth swirling bands. Reads more like Arizona slot canyons than Petra.",
+          "artistic_label": false,
+          "src": "drafts/splash/splash-r1-b.jpg"
+        },
+        {
+          "file": "images/drafts/splash/splash-r1-c.jpg",
+          "label": "C",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: close-up of rose-red sandstone strata in warm light; abstract, no recognizable landmark. Vertical 9:16 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "9:16",
+          "resolution": "1536x2752",
+          "created_at": "2026-11-02",
+          "revision_round": 1,
+          "references": [],
+          "generation": "Try again on the same prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "Same swirling look as B, also closer to Arizona slot canyons than Petra.",
+          "artistic_label": false,
+          "src": "drafts/splash/splash-r1-c.jpg"
+        }
+      ]
+    },
+    {
+      "slot": "home-sunset",
+      "section": "home",
+      "phase": 0,
+      "aspect_ratio": "4:5",
+      "ai_generated": true,
+      "depicts_real_landmark": null,
+      "subject": "Home image, sunset light. Style trial with three different subjects (A canyon passage, B mountain view, C rock-cut facades).",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/home-sunset/home-sunset-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: a narrow sandstone canyon passage at sunset, warm light glowing on the high rock walls far ahead; generic, not a specific monument. Vertical frame, composed so it can be cropped to 4:5.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "3:4 (crop to 4:5)",
+          "resolution": "1792x2400",
+          "created_at": "2026-11-02",
+          "revision_round": 1,
+          "references": [],
+          "generation": "new chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "Narrow canyon that looks like the Siq, so it would need the \"Artistic image\" label. The upper area is bright sky; text there needs a dark scrim.",
+          "artistic_label": true,
+          "src": "drafts/home-sunset/home-sunset-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/home-sunset/home-sunset-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: a wide view over rugged rose-red sandstone mountains at sunset from a high viewpoint; no buildings, no specific monument. Vertical frame, composed so it can be cropped to 4:5.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "3:4 (crop to 4:5)",
+          "resolution": "1792x2400",
+          "created_at": "2026-11-02",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "Wide sunset view over sandstone mountains. Calm sky in the upper third suits text.",
+          "artistic_label": false,
+          "src": "drafts/home-sunset/home-sunset-r1-b.jpg"
+        },
+        {
+          "file": "images/drafts/home-sunset/home-sunset-r1-c.jpg",
+          "label": "C",
+          "prompt": "New image, not an edit of the previous ones. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: weathered ancient rock-cut facades carved into a rose-red sandstone cliff at sunset, seen from a distance; generic, not a copy of a specific monument. Vertical frame, composed so it can be cropped to 4:5.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "3:4 (crop to 4:5)",
+          "resolution": "1792x2400",
+          "created_at": "2026-11-02",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, third prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "Rock-cut facades that closely resemble Petra's real tombs; AI can distort real architecture. Would need the \"Artistic image\" label. Riskiest of the three.",
+          "artistic_label": true,
+          "src": "drafts/home-sunset/home-sunset-r1-c.jpg"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<!-- review:end -->
+
+<script>
+  const data = JSON.parse(document.getElementById('review-data').textContent);
+  const vars = Object.entries(data.theme).map(([role, value]) => `--${role}:${value}`).join(';');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  const previews = {
+    splash: (img) => `
+      <div class="full" style="background-image:url('${img.src}')"></div>
+      <div class="splash-scrim"></div>
+      <div class="wordmark">Petra City<small>Logo placeholder</small></div>`,
+    home: (img) => `
+      <div class="hero" style="background-image:url('${img.src}')">
+        ${img.artistic_label ? '<span class="artistic">Artistic image</span>' : ''}
+        <div class="hero-copy"><div class="hero-eyebrow">Photo of the moment</div><div class="hero-title">Petra City</div></div>
+      </div>
+      <div class="sheet">
+        <div class="card"><div class="card-title">Plan your day</div><div class="card-text">[TBD]</div></div>
+        <div class="card"><div class="card-title">Today's highlights</div><div class="card-text">[TBD]</div></div>
+      </div>`,
+  };
+
+  document.getElementById('slots').innerHTML = data.slots.map((slot) => {
+    const render = previews[slot.section];
+    return `
+      <section>
+        <div class="eyebrow">${esc(slot.section)} · ${esc(slot.aspect_ratio)} · status: ${esc(slot.status)}</div>
+        <h2>${esc(slot.slot)}</h2>
+        <p class="slot-meta">${esc(slot.subject)}</p>
+        <div class="alts">${slot.images.map((img) => `
+          <div>
+            <div class="alt-head"><span class="alt-label">${esc(img.label)}</span><span class="alt-res">${esc(img.resolution)} · ${esc(img.status)}</span></div>
+            <div class="phone"><div class="screen" style="${vars}">${render ? render(img) : ''}</div></div>
+            <p class="notes">${esc(img.notes)}</p>
+            <p class="raw"><a href="${esc(img.src)}" target="_blank" rel="noopener">Open full image</a></p>
+            <details><summary>Prompt</summary>${esc(img.prompt)}</details>
+          </div>`).join('')}
+        </div>
+      </section>`;
+  }).join('');
+</script>
+</body>
+</html>

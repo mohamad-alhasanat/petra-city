@@ -47,11 +47,13 @@
 - [ ] **0.7 Logo** (needs the approved colors and fonts, and the direction, Q04):
   - 3 SVG concepts in `brand/logo-concepts/` + `preview.html` (dark, app icon at 1024 and 48 px, splash screen, the name "Petra City").
   - Stop for Mohamad's choice → at most 2 revision rounds → export every Android and iOS size.
-- [ ] **0.8 Image style trial** (after the brand is approved; see `IMAGE_STYLE.md`):
-  - Mohamad approves `docs/IMAGE_STYLE.md` (master style prompt) and the monthly budget (Q36).
-  - Mohamad creates `GEMINI_API_KEY` and enables billing in Google AI Studio (Claude opens the page and stops).
-  - Build `scripts/images/generate.ts` (reads `images/manifest.json`, records every image) and `images/review.html`.
-  - Generate 3 alternatives at 1K for `splash` and `home-sunset` → Mohamad chooses → final at 2K/4K → WebP at 1x/2x/3x.
+- [ ] **0.8 Image style trial** (see `IMAGE_STYLE.md`):
+  - [x] Generation tool: the Gemini app through Claude in Chrome, on Mohamad's account (Mohamad's request). (2026-11-02)
+  - [x] Round 1: 3 options each for `splash` and `home-sunset`, recorded in `images/manifest.json`. (2026-11-02)
+  - [x] `images/review.html` + `scripts/images/build-review.mjs` show each option inside the app screen. (2026-11-02)
+  - [ ] Mohamad picks one option per slot, or asks for a revision (max 2 rounds).
+  - [ ] Mohamad approves `docs/IMAGE_STYLE.md` (master style prompt).
+  - [ ] Approved images exported to WebP at 1x/2x/3x (home cropped to 4:5).
 
 ### Gate 0
 - [ ] Logo approved
