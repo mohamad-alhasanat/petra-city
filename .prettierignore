@@ -13,3 +13,4 @@ data/boundary/preview.html
 # Generated token files are rebuilt by brand/scripts/build.mjs
 packages/shared/src/design-tokens.ts
 apps/dashboard/src/tokens.css
+.deploy/
