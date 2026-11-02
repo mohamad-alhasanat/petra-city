@@ -38,7 +38,8 @@
   - [x] MySQL user `siqexper_pcapi` (password typed by Mohamad), ALL PRIVILEGES on `siqexper_petracity` only. (2026-11-02)
   - [x] Node.js app `petra-api` created (Node 20.20.2, production, `petracity.siqexperiance.com/api`); placeholder answers over HTTPS. (2026-11-02)
   - [x] Deploy method: private GitHub repo + build-only `deploy` branch + cPanel Git Version Control (`pnpm deploy:prepare`). (2026-11-02)
-  - [ ] First push (Mohamad signs in to GitHub), server deploy key, first deploy, `.env` (Mohamad types the new database password), then `/api/health` returns our JSON.
+  - [x] Code on GitHub; server pulls the build-only `deploy` branch; API and dashboard deployed; `/api/health` returns our JSON over HTTPS. (2026-11-03)
+  - [ ] Database password in `.env` (Mohamad) → `/api/health` shows `database: ok`.
   - Files folders.
   - HTTPS (SSL certificate).
   - Domain: a subdomain of `siqexperiance.com` (Mohamad's, on the same cPanel).
@@ -78,7 +79,7 @@
 - [x] Colors approved (2026-11-02)
 - [x] Fonts approved (2026-11-02)
 - [x] District boundary approved (2026-11-02)
-- [ ] The API runs on the hosting (`/api/health` over HTTPS)
+- [x] The API runs on the hosting (`/api/health` over HTTPS) (2026-11-03)
 - [ ] Mohamad wrote "approved"
 
 ---

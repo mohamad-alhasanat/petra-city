@@ -118,12 +118,13 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [x] GitHub deploy key (write) for Mohamad's computer; `main` and `deploy` pushed. (2026-11-02)
 - [x] SSH into the server is blocked from outside, so the server pulls from GitHub: its read-only key `~/.ssh/petra_github_read` and the `github-petra` SSH entry were created. (2026-11-02)
 - [x] `~/petra-api/.env` created (600) with every setting except the password; `content/` folder created (755). (2026-11-02)
-- [ ] Mohamad adds the server key on GitHub (read-only) and types `DATABASE_PASSWORD` in File Manager.
-- [ ] First pull and deploy on the server; `/api/health` shows the database connected.
-- [ ] SSL certificate, HTTPS only.
+- [x] Mohamad added the server key on GitHub (read-only). (2026-11-02)
+- [x] First deploy and a repeat deploy from `~/petra-deploy`: API live at `https://petracity.siqexperiance.com/api/health` (status ok), dashboard live at `/admin/`; files 644, folders 755, `.env` 600. (2026-11-03)
+- [ ] `DATABASE_PASSWORD` typed by Mohamad in `~/petra-api/.env` (still empty on 2026-11-03 00:23), then a restart → `/api/health` shows `database: ok`.
+- [x] HTTPS works end to end through Cloudflare for `/api` and `/admin`. (2026-11-03) Still to check: Cloudflare SSL mode and the origin certificate.
 - [ ] Cloudflare: check the SSL mode, and add caching rules for `content/`.
 - [ ] Cron job: daily MySQL backup (retention: Q35; off-server copy: Q48).
-- [ ] `https://petracity.siqexperiance.com/api/health` responds → part of gate 0.
+- [x] `https://petracity.siqexperiance.com/api/health` responds with our JSON → part of gate 0. (2026-11-03)
 
 ## Deploying (decided 2026-11-02)
 - **Code:** private GitHub repo `github.com/mohamad-alhasanat/petra-city`. Branch `main` holds the source; branch `deploy` holds only builds.
