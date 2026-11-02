@@ -24,10 +24,11 @@
   - `apps/api`: Express + TypeScript with a `/api/health` endpoint and the database connection (library per Q31).
   - The real sections come in Phases 1 and 2.
 - [ ] **0.3 Boundary:**
-  - Download OSM relation 13376070 to `data/boundary/petra-district.geojson`, with provenance fields and `confidence: needs_check`.
-  - Boundary utilities in `packages/shared` (is a point or shape inside the district?) with tests.
-  - A map page showing the boundary, the seven areas as named in OSM, and which of them fall inside.
-  - The Petra Archaeological Park boundary as a separate layer, if it exists in OSM.
+  - [x] `pnpm boundary:fetch` downloads OSM relation 13376070 to `data/boundary/petra-district.geojson` (46-point outer ring), with provenance and `confidence: needs_check`; area places to `osm-places.geojson`. (2026-11-02)
+  - [x] Boundary utilities in `packages/shared` with tests (9 passing). (2026-11-02)
+  - [x] `pnpm boundary:preview` builds `data/boundary/preview.html`: the line on an OSM map, with Wadi Musa, Umm Sayhoun, Al-Baidha, Al-Taybeh and Al-Rajif all inside. (2026-11-02)
+  - [x] Dlagha is not in OpenStreetMap (Q43). The Petra Archaeological Park has no boundary in OpenStreetMap (Q44). (2026-11-02)
+  - [ ] Mohamad approves the line, or it is drawn by hand in the dashboard (Phase 1).
 - [ ] **0.4 Content check:** `pnpm check:content` fails on `[TBD]`, a record without a source, or a record outside the boundary. Release mode (`--release`) also fails while any [safety] question is open.
 - [ ] **0.5 Hosting setup** (OrangeHost cPanel, through the browser; see `HOSTING.md`):
   - [x] Read the Micro plan limits from cPanel (Q28). (2026-11-02)

@@ -1,0 +1,129 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "area": "Wadi Musa",
+        "osm_name": "وادي موسى",
+        "osm_name_en": "Wadi Musa",
+        "osm_id": "N411050499",
+        "source_url": "https://www.openstreetmap.org/node/411050499",
+        "source": "OpenStreetMap",
+        "license": "ODbL 1.0, © OpenStreetMap contributors",
+        "verified_by": null,
+        "last_verified": null,
+        "confidence": "needs_check",
+        "retrieved_at": "2026-11-02T17:04:59.791Z",
+        "retrieved_via": "Nominatim lookup API"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.480089,
+          30.321657
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "area": "Umm Sayhoun",
+        "osm_name": "أم صيحون",
+        "osm_name_en": "Umm Sayhoun",
+        "osm_id": "N802551597",
+        "source_url": "https://www.openstreetmap.org/node/802551597",
+        "source": "OpenStreetMap",
+        "license": "ODbL 1.0, © OpenStreetMap contributors",
+        "verified_by": null,
+        "last_verified": null,
+        "confidence": "needs_check",
+        "retrieved_at": "2026-11-02T17:04:59.791Z",
+        "retrieved_via": "Nominatim lookup API"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.45547,
+          30.343334
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "area": "Al-Baidha",
+        "osm_name": "Al Bayḑā",
+        "osm_name_en": null,
+        "osm_id": "N3429663472",
+        "source_url": "https://www.openstreetmap.org/node/3429663472",
+        "source": "OpenStreetMap",
+        "license": "ODbL 1.0, © OpenStreetMap contributors",
+        "verified_by": null,
+        "last_verified": null,
+        "confidence": "needs_check",
+        "retrieved_at": "2026-11-02T17:04:59.791Z",
+        "retrieved_via": "Nominatim lookup API"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.46575,
+          30.37974
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "area": "Al-Taybeh",
+        "osm_name": "الطيبة",
+        "osm_name_en": "Al Taiyibe",
+        "osm_id": "N802605547",
+        "source_url": "https://www.openstreetmap.org/node/802605547",
+        "source": "OpenStreetMap",
+        "license": "ODbL 1.0, © OpenStreetMap contributors",
+        "verified_by": null,
+        "last_verified": null,
+        "confidence": "needs_check",
+        "retrieved_at": "2026-11-02T17:04:59.791Z",
+        "retrieved_via": "Nominatim lookup API"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.466182,
+          30.250444
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "area": "Al-Rajif",
+        "osm_name": "الراجف",
+        "osm_name_en": "Al Rajif",
+        "osm_id": "N802605697",
+        "source_url": "https://www.openstreetmap.org/node/802605697",
+        "source": "OpenStreetMap",
+        "license": "ODbL 1.0, © OpenStreetMap contributors",
+        "verified_by": null,
+        "last_verified": null,
+        "confidence": "needs_check",
+        "retrieved_at": "2026-11-02T17:04:59.791Z",
+        "retrieved_via": "Nominatim lookup API"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.442995,
+          30.190041
+        ]
+      }
+    }
+  ],
+  "not_in_osm": [
+    "Dlagha",
+    "Petra Archaeological Park (boundary)"
+  ]
+}

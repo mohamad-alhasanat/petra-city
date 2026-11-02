@@ -17,6 +17,10 @@ The app covers Petra District (لواء البتراء) only:
 - Candidate source: OpenStreetMap relation **13376070**, "لواء البتراء / Petra District", `admin_level=5`, inside Ma'an Governorate (`admin_level=4`). Wikidata: Q27126245.
   - The relation's existence was checked through Overpass on 2026-11-02. Its geometry has not been downloaded yet.
   - OSM has a lower level inside it (`admin_level=6`), including relation 13376076 "Petra Sub-District".
+- Downloaded 2026-11-02 (`pnpm boundary:fetch`): a single polygon with a 46-point outer ring, which is how detailed it is in OpenStreetMap.
+- Checked 2026-11-02 (`data/boundary/preview.html`): the OSM points for Wadi Musa, Umm Sayhoun, Al-Baidha, Al-Taybeh and Al-Rajif are all inside.
+  - **Dlagha** is not in OpenStreetMap under any spelling tried, so it cannot be checked yet (Q43).
+  - **The Petra Archaeological Park** has no boundary in OpenStreetMap (Q44).
 - Steps: download → show on a map to Mohamad → approve, or Mohamad draws it by hand in the dashboard if it is not accurate.
 - Every map, search result, place, and event must be inside the boundary. Anything outside is refused at publish time or flagged.
 - Places outside the district are left out (Q07, 2026-11-02).

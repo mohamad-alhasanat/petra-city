@@ -34,6 +34,18 @@
 - On every generated image, or only on generated images of real landmarks, with a general note in the About page? (The approved home image already needs it.)
 - Answer: —
 
+### Scope
+
+#### Q43 · Where is Dlagha?
+- Phase: 0 · Asked: round 4 (2026-11-02)
+- Dlagha is not in OpenStreetMap, so it cannot be checked against the boundary. A pin on Google Maps, or coordinates from the field, is enough.
+- Answer: —
+
+#### Q44 · Source for the Petra Archaeological Park boundary
+- Phase: 3 (needed for "open Google/Apple Maps outside the archaeological site") · Not asked yet
+- It has no boundary in OpenStreetMap. Is there an official map (PDTRA), or should it be drawn in the dashboard from the field?
+- Answer: —
+
 ### Infrastructure
 
 #### Q10 · Satellite imagery provider for the dashboard
