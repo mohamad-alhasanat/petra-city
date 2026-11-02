@@ -1,0 +1,6 @@
+{
+  "name": "petra-city",
+  "private": true,
+  "description": "Petra City: visitor app for Petra District, Jordan (mobile app + content dashboard)",
+  "packageManager": "pnpm@12.16.1"
+}
