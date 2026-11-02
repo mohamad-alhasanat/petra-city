@@ -1,15 +1,13 @@
 // Bundles the API into one CommonJS file for the cPanel Node.js host (Node 20, Phusion Passenger).
 // One file keeps the server's node_modules (and inode use) small: only mysql2's runtime is bundled too.
-// Usage: pnpm --filter @petra-city/api build  →  dist/server.cjs
+// Usage: pnpm --filter @petra-city/api build  →  dist/server.cjs and dist/migrate-storage.cjs
 
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
-await build({
-  entryPoints: ['src/server.ts'],
-  outfile: 'dist/server.cjs',
+const shared = {
   bundle: true,
   platform: 'node',
   target: 'node20',
@@ -32,4 +30,8 @@ await build({
     'tedious',
   ],
   logLevel: 'info',
-});
+};
+
+await build({ ...shared, entryPoints: ['src/server.ts'], outfile: 'dist/server.cjs' });
+// Storage migration tool (scripts/migrate-storage.ts), run on the server only when moving files to S3/R2.
+await build({ ...shared, entryPoints: ['../../scripts/migrate-storage.ts'], outfile: 'dist/migrate-storage.cjs' });

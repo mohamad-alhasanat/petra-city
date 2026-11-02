@@ -66,7 +66,7 @@
   - [x] Approved images exported to WebP at 1x/2x/3x (450/900/1350 px wide; home cropped to 4:5) in `images/approved/`. (2026-11-02)
   - [x] Mohamad approved `docs/IMAGE_STYLE.md` (master style prompt). (2026-11-02)
 
-- [ ] **0.9 Storage layer and migration readiness** (see `HOSTING.md` → Storage layer):
+- [x] **0.9 Storage layer and migration readiness** (built 2026-11-02: `apps/api/src/storage/`, `local` + `s3` drivers on one 4-test contract, 33 tests in total; `scripts/migrate-storage.ts` also bundled as `dist/migrate-storage.cjs`) (see `HOSTING.md` → Storage layer):
   - One interface in the API (`put`, `get`, `delete`, `url`) with a `local` driver (used now) and an `s3` driver for Cloudflare R2 or any S3-compatible store (ready, not enabled), chosen by `STORAGE_DRIVER` in `.env`; the same tests for both drivers.
   - Every file URL built from `CONTENT_BASE_URL`; the app knows only the manifest URL.
   - `scripts/migrate-storage.ts`: copies `local` → `s3` and verifies counts and sizes before any switch.

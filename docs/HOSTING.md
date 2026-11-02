@@ -63,13 +63,14 @@ Caching:
 
 **Proposal (Q34):** store each image once by a content hash instead of copying it into every version, to save disk space and downloads.
 
-## Storage layer (Phase 0, task 0.9)
+## Storage layer (Phase 0, task 0.9, built 2026-11-02 in `apps/api/src/storage/`)
 - **One interface in the API:** `put(key, body, contentType)`, `get(key)`, `delete(key)`, `url(key)`.
 - **Two drivers, chosen by `STORAGE_DRIVER` in `.env`:**
   - `local` (used now): files under `STORAGE_LOCAL_ROOT` on the account; `url()` returns `CONTENT_BASE_URL` + key.
-  - `s3` (ready, not enabled): any S3-compatible store such as Cloudflare R2. Settings: `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (Mohamad types the keys). **Proposal:** sign requests with a small pure-JavaScript library (aws4fetch) instead of the full AWS SDK, to keep the bundle small.
-- **`scripts/migrate-storage.ts`:** copies every file from `local` to `s3`, then verifies the file count and every file's size before anything is switched. It never deletes the originals.
-- Both drivers pass the same tests, so switching is a configuration change.
+  - `s3` (ready, not enabled): any S3-compatible store such as Cloudflare R2, path-style URLs. Settings: `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION` (`auto` for R2), `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (Mohamad types the keys). Requests are signed with aws4fetch (pure JavaScript, no AWS SDK).
+  - Two helpers for migrations and the storage report: `stat(key)` and `list(prefix)`. Keys are validated (no `..`, no absolute paths, no spaces), so a key can never escape the store.
+- **`scripts/migrate-storage.ts`** (on the server: `node ~/petra-api/migrate-storage.cjs`, with `--dry-run` first): copies every file from `local` to `s3`, skips files already there with the same size, then verifies every file's presence and size before anything is switched. It never deletes the originals.
+- Both drivers pass the same tests (the `s3` driver against an in-memory S3 server), so switching is a configuration change.
 
 ## Storage monitoring (Phase 1)
 - **Daily cron job** (a small bundled script next to the API) measures and saves one row to `storage_usage`, with the date:
