@@ -17,6 +17,7 @@
 - Information that changes (hours, prices, events, etc.) is shown to visitors with "Last verified: date".
 - Every place page has a "Report an error" button (mechanism: Q33).
 - Before integrating with any provider: review its current terms and record the review date in its section below.
+- **Images:** never from the internet or stock libraries. App images are either AI-generated art or Mohamad's real photos (see `IMAGE_STYLE.md`).
 
 ## Provenance fields on every record
 - `source`: name of the source.

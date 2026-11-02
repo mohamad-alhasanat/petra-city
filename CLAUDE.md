@@ -1,21 +1,22 @@
 # Petra City — Project Rules
 
-A premium, easy-to-use mobile app (Android + iOS) for visitors to **Petra District (لواء البتراء), Jordan, and only Petra District**, plus a web dashboard for content management.
+A premium, easy-to-use mobile app (Android + iOS) for visitors to **Petra District, Jordan, and only Petra District**, plus a web dashboard for content management.
 Owner: Mohamad Riyad, founder of SIQ Experience.
 
 ## Every session starts with
 1. Read this file.
 2. Read `docs/PHASES.md` (current phase + checklist) and `docs/OPEN_QUESTIONS.md`.
-3. Read whichever of these the task touches: `docs/SCOPE.md`, `docs/BRAND.md`, `docs/DATA_SOURCES.md`, `docs/HOSTING.md`, `docs/DASHBOARD_GUIDE.md`.
+3. Read whichever of these the task touches: `docs/SCOPE.md`, `docs/BRAND.md`, `docs/IMAGE_STYLE.md`, `docs/DATA_SOURCES.md`, `docs/HOSTING.md`, `docs/DASHBOARD_GUIDE.md`.
 4. Keep the docs current as work progresses: tick checkboxes, record answers with dates, log decisions.
 
 ## Language
-- Talk to Mohamad in **English**.
-- Code, comments, commit messages, and all docs: **English**.
-- Product UI (app and dashboard) is bilingual, Arabic (RTL) + English, via i18next from day one. Never hard-code UI strings. The in-dashboard user guide page is written in Arabic.
+- Talk to Mohamad in **English**. Code, comments, commit messages, and all docs: English.
+- **The product is English only for now** (app, dashboard, dashboard user guide). Arabic may be added later.
+  - All UI strings still go through i18next (English only), never hard-coded, so Arabic can be added without rewrites.
+  - Use start/end layout properties (not left/right) so a future RTL version costs little.
 
 ## Working rules
-- **Strict phases.** Work on the current phase only. Each phase ends with a gate; never start the next phase until Mohamad writes "approved" («موافق»).
+- **Strict phases.** Work on the current phase only. Each phase ends with a gate; never start the next phase until Mohamad writes "approved".
 - **Plan before executing.** For every task, write a short plan: files to touch + what Mohamad will be able to try. Wait for approval of any change to architecture, data model, or design.
 - **Invent nothing.** No hours, prices, numbers, distances, step counts, routes, or descriptions from your own knowledge.
   - Missing or unverifiable → add to `docs/OPEN_QUESTIONS.md` and ask Mohamad (max 10 questions per round).
@@ -23,10 +24,20 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - **Provenance on every record:** `source`, `source_url`, `verified_by`, `last_verified`, `confidence` (`confirmed` | `needs_check`).
 - **Trails come from the field only.** Stairs, climbs, and paths missing from Google are entered by Mohamad via the dashboard. Never auto-generate a trail's shape.
 - **Brand by approval.** The logo and any color or font change are presented as options. Never choose on Mohamad's behalf.
+- **Five colors only:** `#000000`, `#1b1d26`, `#932207`, `#d45e22`, `#fac56e`, used the way siqexperiance.com uses them (see `docs/BRAND.md`), plus the white and grey text neutrals from that site. Nothing else.
 - **Scope is Petra District.** Map, search, places, and events must lie inside `data/boundary/petra-district.geojson`. Reject or flag anything outside.
 - **After every feature,** tell Mohamad how to try it in 3–5 steps.
 - **Commit after every task** (Conventional Commits).
-- **Secrets** live only in `.env` on the server (and local `.env`, git-ignored) and in EAS secrets. Never in the repo.
+- **Secrets** live only in `.env` on the server (and local `.env`, git-ignored) and in EAS secrets. Never in the repo. This includes `GEMINI_API_KEY`.
+
+## Images (details in `docs/IMAGE_STYLE.md`)
+- Every app image is exclusive to Petra City. No internet or stock images.
+- **AI-generated art** (Gemini / Nano Banana, `ai_generated: true`): splash, onboarding, home by time of day, section covers, experience moods, empty/offline/download states, alert illustrations, store marketing graphics.
+- **Real photos only** (Mohamad's): first gallery image of every place, node photos, service photos, store screenshots. Light and color correction only, and only after approval. Never add or remove any architectural or natural element.
+- A generated image of a real landmark shows a small "Artistic image" label and is never presented as a real photo.
+- One fixed master style prompt for every request. No text inside images.
+- Every image is tracked in `images/manifest.json`. No image is used in the app before its status is `approved`. At most 2 revision rounds per image.
+- Never remove the SynthID watermark. Generated people are fictional, with accurate, respectful local dress and no stereotypes.
 
 ## Architecture
 - **The visitor app never talks to the database while touring.** It works offline from:
@@ -43,27 +54,29 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
   - Map: MapLibre React Native with bundled OpenStreetMap PMTiles. Requires a development build (not Expo Go).
   - Local data: expo-sqlite, filled from the content pack.
   - expo-location, expo-sensors, expo-camera, expo-notifications, expo-image, react-native-reanimated.
-  - i18n: i18next, Arabic (RTL) and English.
+  - i18n: i18next, English only for now.
 - **Dashboard** (`apps/dashboard`): React + Vite + TypeScript + MapLibre GL JS with a satellite layer. Built to static files, deployed to `public_html/admin`.
 - **API** (`apps/api`): Node.js + Express, run by cPanel "Setup Node.js App".
   - MySQL (cPanel) via Prisma or Knex, with migrations (choice: Q31).
   - Auth inside the API: bcrypt + secure sessions or JWT, login rate limiting. Users are Mohamad and editors he invites. No visitor accounts.
   - Publishing builds the content pack. Sends push via the Expo Push service.
-- **Files:** a folder on the hosting. Images as compressed WebP. Audio is an optional per-language download. Cloudflare (free) in front as CDN.
+- **Files:** a folder on the hosting. Images as compressed WebP. Audio is an optional download. Cloudflare (free) in front as CDN.
 - **Scheduled jobs:** cPanel Cron: daily MySQL backup, weekly stale-records check.
 - **Push:** Expo Push. Android needs an FCM key from a free Firebase project used for FCM only (no database, no storage).
+- **Images:** Gemini API via `@google/genai`; generator at `scripts/images/generate.ts` (planned).
 - **Shared** (`packages/shared`): types, zod schemas, A* routing, boundary utilities.
 - **Design tokens:** `brand/tokens.json` is the single source for colors, fonts, spacing, radii, and motion. No literal values in components.
+- **Icons:** Lucide, outline, 2px stroke (same set as siqexperiance.com; proposal).
 
 ## Commands
-- `node brand/scripts/build.mjs`: validates `brand/tokens.json` (WCAG AA for every palette and mode) and syncs `brand/options.html`.
+- `node brand/scripts/build.mjs`: validates `brand/tokens.json` (WCAG AA for every contrast rule) and syncs `brand/preview.html`.
 - Planned in Phase 0 (not implemented yet):
   - `pnpm test`: all unit tests.
   - `pnpm check:content`: fails if any published record contains `[TBD]`, has no source, or lies outside the district boundary. In release mode it also fails while any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open.
 
 ## Data model (MySQL). Changes need Mohamad's approval.
 - Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`.
-- Text fields: `{ ar, en }`.
+- Text fields are localized objects; only `en` is filled for now (`ar` later). Proposal pending approval.
 - Coordinates: WGS84, `[lng, lat]`.
 - Units: lengths and elevations in meters, durations in minutes.
 - Status: `draft` → `in_review` → `published`. Only `published` records enter the content pack.
@@ -77,7 +90,7 @@ On conflict, or when a fact exists only in an unofficial source: ask Mohamad.
 Review each provider's current terms before implementing against it.
 
 ## UX non-negotiables (details in `docs/BRAND.md`)
-RTL first · one primary action per screen · "Go" («انطلق») button within thumb reach · touch targets ≥ 44pt · WCAG AA contrast · large imagery, generous whitespace · tokens only.
+Dark UI · one primary action per screen · "Go" button within thumb reach · touch targets ≥ 44pt · WCAG AA contrast · large imagery, generous whitespace · tokens only.
 
 ## Browser automation (Claude in Chrome)
 Do everything that can be done on the web yourself, through Mohamad's browser, instead of asking him to do it:
@@ -85,6 +98,7 @@ Do everything that can be done on the web yourself, through Mohamad's browser, i
 - **Cloudflare:** add the domain, DNS and caching setup (any DNS change needs Mohamad's approval first).
 - **Expo/EAS:** create the project, secret variables, follow builds.
 - **Firebase Console:** the FCM-only project.
+- **Google AI Studio:** open the API key and billing pages, then stop; Mohamad creates the key and enables billing himself.
 - **Google Play Console and App Store Connect:** fill in app pages, descriptions, and screenshots.
 - **Testing:** the dashboard and the web build of the app; read console errors, then fix the code.
 - **Research:** cross-check facts on visitpetra.jo, pdtra.gov.jo, Tripadvisor, Google Maps, and Viator. Cross-checking only: no copying, no bulk collection (follow `docs/DATA_SOURCES.md`).
@@ -93,7 +107,7 @@ Do everything that can be done on the web yourself, through Mohamad's browser, i
 Stop and hand over to Mohamad for:
 - Login pages, two-factor authentication, CAPTCHA.
 - Any password, API key, or secret token. Mohamad types it into the field himself. Never repeat it in chat or write it to any file other than `.env`.
-- Creating new accounts, any payment (e.g. Apple and Google Play fees), accepting terms or agreements.
+- Creating new accounts, any payment (e.g. Apple and Google Play fees, Gemini billing), accepting terms or agreements.
 - Any irreversible action: deleting files or databases, DNS changes, submitting the app for review or publishing it, sending messages or email.
 
 How to work in the browser:
@@ -107,13 +121,16 @@ apps/mobile        Expo app (visitor)
 apps/dashboard     React + Vite dashboard (static build → public_html/admin)
 apps/api           Node.js + Express API (cPanel Setup Node.js App)
 packages/shared    types, zod schemas, A* routing, boundary utils
-brand/             tokens.json, options.html, scripts/, siq/source/ (SIQ design system), logo-concepts/
+brand/             tokens.json, preview.html, scripts/, siq/source/ (SIQ design system), logo-concepts/
+images/            manifest.json (AI image library), review.html (planned)
+scripts/images/    generate.ts (planned)
 data/boundary/     petra-district.geojson
-docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, DATA_SOURCES, HOSTING, DASHBOARD_GUIDE
+docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURCES, HOSTING, DASHBOARD_GUIDE
 ```
 
 ## Never
 - Copy text, photos, or reviews from other websites into our database, or scrape websites. Write facts in our own words with a link.
+- Use internet or stock images in the app, or present a generated image of a real landmark as a real photo.
 - Sell entry tickets in the app. Link to the official gateway only.
 - Put API keys, passwords, or secrets in the repo, in chat, or upload them through the browser.
 - Ship a release build containing `[TBD]` or with an open `[safety]` question.

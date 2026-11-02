@@ -14,13 +14,14 @@
 - [x] Repo skeleton: pnpm workspaces (`apps/mobile`, `apps/dashboard`, `packages/shared`), no code yet. (2026-11-02)
 - [x] Instructions turned into permanent files: `CLAUDE.md` and `docs/`. (2026-11-02)
 - [x] Docs switched to English; Firebase replaced by OrangeHost hosting; browser-automation rules added; `apps/api` and `docs/HOSTING.md` added. (2026-11-02)
+- [x] Product set to English only for now; colors limited to the five brand colors; image-library plan added (`docs/IMAGE_STYLE.md`, `images/manifest.json`). (2026-11-02)
 
 ### Plan (revised 2026-11-02, waiting for Mohamad's approval except 0.6)
 - [ ] **0.1 Tooling:** install pnpm, shared strict `tsconfig`, ESLint and Prettier, Vitest for `pnpm test`.
 - [ ] **0.2 App skeletons:**
-  - `apps/mobile`: Expo SDK 58 + Expo Router + TypeScript strict + i18next (Arabic RTL first + English), one screen only.
+  - `apps/mobile`: Expo SDK 58 + Expo Router + TypeScript strict + i18next (English only), one screen only.
   - `apps/dashboard`: React + Vite + TypeScript, one page only.
-  - `apps/api`: Express + TypeScript with a `/api/health` endpoint and the database connection (ORM per Q31).
+  - `apps/api`: Express + TypeScript with a `/api/health` endpoint and the database connection (library per Q31).
   - The real sections come in Phases 1 and 2.
 - [ ] **0.3 Boundary:**
   - Download OSM relation 13376070 to `data/boundary/petra-district.geojson`, with provenance fields and `confidence: needs_check`.
@@ -38,14 +39,19 @@
   - Cron job for the daily MySQL backup.
 - [ ] **0.6 Colors and fonts:**
   - [x] SIQ design system received and extracted to `brand/siq/source/`. (2026-11-02)
-  - [x] `brand/tokens.json` as the single source: SIQ primitives + 3 candidate palettes (dark and light) + 3 Arabic type pairings. (2026-11-02)
-  - [x] Automatic WCAG AA check: `node brand/scripts/build.mjs`. All 3 palettes pass in both modes. (2026-11-02)
-  - [x] `brand/options.html` shows the palettes and pairings on sample screens. (2026-11-02)
-  - [ ] Mohamad picks a palette (Q02) and an Arabic pairing (Q29).
-  - [ ] Generate a TypeScript tokens file for the app and CSS variables for the dashboard from the chosen tokens; move the contrast check into `pnpm test`.
-- [ ] **0.7 Logo** (needs the palette, fonts, Arabic name (Q05), and direction (Q04)):
-  - 3 SVG concepts in `brand/logo-concepts/` + `preview.html` (light and dark, app icon at 1024 and 48 px, splash screen, name in Arabic and English).
+  - [x] Round 1 options (3 palettes, Arabic pairings) presented. Superseded: Mohamad chose the colors directly. (2026-11-02)
+  - [x] Mohamad chose five colors: `#000000`, `#932207`, `#d45e22`, `#1b1d26`, `#fac56e`. `brand/tokens.json` rebuilt with only these plus the site's text neutrals; dark theme; all contrast rules pass AA. (2026-11-02)
+  - [x] `brand/preview.html` shows the colors on a sample app screen, with usage rules and contrast. (2026-11-02)
+  - [ ] Mohamad approves the color roles and neutrals (Q40), dark only (Q39), fonts Cinzel + Arimo and Lucide icons (Q41).
+  - [ ] Generate a TypeScript tokens file for the app and CSS variables for the dashboard; move the contrast check into `pnpm test`.
+- [ ] **0.7 Logo** (needs the approved colors and fonts, and the direction, Q04):
+  - 3 SVG concepts in `brand/logo-concepts/` + `preview.html` (dark, app icon at 1024 and 48 px, splash screen, the name "Petra City").
   - Stop for Mohamad's choice → at most 2 revision rounds → export every Android and iOS size.
+- [ ] **0.8 Image style trial** (after the brand is approved; see `IMAGE_STYLE.md`):
+  - Mohamad approves `docs/IMAGE_STYLE.md` (master style prompt) and the monthly budget (Q36).
+  - Mohamad creates `GEMINI_API_KEY` and enables billing in Google AI Studio (Claude opens the page and stops).
+  - Build `scripts/images/generate.ts` (reads `images/manifest.json`, records every image) and `images/review.html`.
+  - Generate 3 alternatives at 1K for `splash` and `home-sunset` → Mohamad chooses → final at 2K/4K → WebP at 1x/2x/3x.
 
 ### Gate 0
 - [ ] Logo approved
@@ -72,7 +78,7 @@
 - [ ] Publishing builds the content pack (`content/v{n}/` + `manifest.json`) automatically
 - [ ] Weekly cron job lists stale records in the dashboard (over 90 days; events over 30 days)
 - [ ] Dashboard deployed as static files to `public_html/admin`
-- [ ] "User guide" page in Arabic, with screenshots from the real dashboard
+- [ ] "User guide" page in English, with screenshots from the real dashboard
 - [ ] "Record a trail" mode for editors inside the app (timing: Q11)
 
 **Gate 1:** Mohamad adds and publishes two trails and two places by himself, without help.
@@ -80,13 +86,15 @@
 ---
 
 ## Phase 2 — Core app
-- [ ] Splash screen and language choice
+- [ ] Splash screen and onboarding
 - [ ] Sections: Home, Map, Explore, Trails, Experiences and events, Services, My Trip (details in `SCOPE.md`)
 - [ ] Map: bundled PMTiles clipped to the district, with layers
 - [ ] Place page: photo gallery, description, audio, fact card, Go button, "Last verified", "Report an error"
-- [ ] Search in Arabic and English
+- [ ] Search
 - [ ] Favorites
 - [ ] Content updates: read `manifest.json` when online and download only what changed into expo-sqlite
+- [ ] Remaining images from `images/manifest.json`, generated and approved in batches
+- [ ] "Artistic image" label on generated images of real landmarks (scope: Q38)
 
 **Gate 2:** It looks premium and is easy to navigate.
 
@@ -132,9 +140,10 @@
 
 ## Phase 6 — Polish and release
 - [ ] Full design review
+- [ ] Full consistency review of all images; store marketing graphics
 - [ ] Performance and battery
 - [ ] Privacy policy and permission texts
-- [ ] Store pages in Arabic and English
+- [ ] Store pages
 - [ ] TestFlight and Google Play Internal Testing with 10 visitors
 
 **Gate 6:** Mohamad approves the public release.
@@ -146,4 +155,4 @@
 - [ ] "Window to the past" with SIQ models
 - [ ] Local crafts market, ordering through WhatsApp
 - [ ] Nabataean passport
-- [ ] More languages
+- [ ] Arabic and other languages

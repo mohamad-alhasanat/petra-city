@@ -28,7 +28,7 @@ The app covers Petra District (لواء البتراء) only:
 - **Trails:** a card per trail: distance, time, ascent, steps, difficulty, Start button.
 - **Experiences and events:** Petra by Night, cooking, Turkish bath, Bedouin dinner, horses, craft workshops, the SIQ experience, Viator tours.
 - **Services:** toilets, water, first aid, ATMs, pharmacies, transport, visitor center, SOS.
-- **My Trip:** favorites, day plan, downloaded packs, language.
+- **My Trip:** favorites, day plan, downloaded packs. (A language setting comes when Arabic is added.)
 
 ## Not in the first release
 - Selling entry tickets (link to the official gateway only).

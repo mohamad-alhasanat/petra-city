@@ -2,7 +2,7 @@
 
 > This file has two parts:
 > - **A.** The dashboard specification (built in Phase 1).
-> - **B.** The outline of the in-dashboard "User guide" page. The guide page itself is written **in Arabic**, with screenshots from the real dashboard, after each screen is built.
+> - **B.** The outline of the in-dashboard "User guide" page. The guide page itself is written in English (the product is English only for now), with screenshots from the real dashboard, after each screen is built.
 
 ---
 
@@ -51,7 +51,7 @@
 
 ## B. "User guide" outline
 
-Each section is written after its screen is built, with a real screenshot. The page is in Arabic.
+Each section is written after its screen is built, with a real screenshot. The page is in English.
 
 - [ ] **Field recording:** a point with a photo at every stair, junction, viewpoint, water point, and safe point.
 - [ ] **Import:** GPX and KML files.

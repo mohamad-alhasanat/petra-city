@@ -16,7 +16,7 @@
 | API | cPanel "Setup Node.js App", app root outside `public_html`, served at `/api` | Node.js + Express |
 | Database | cPanel MySQL | Knex or Prisma, with migrations (Q31) |
 | Draft media | Private folder outside `public_html`, served to editors by the API | WebP images |
-| Content pack | `public_html/content/` | JSON + WebP images + optional per-language audio |
+| Content pack | `public_html/content/` | JSON + WebP images (approved only) + optional audio download |
 | CDN | Cloudflare (free plan) in front of the domain | — |
 | Scheduled jobs | cPanel Cron Jobs | Daily MySQL backup, weekly stale-records check |
 | Push | Expo Push service, called by the API | Android needs an FCM key from a free Firebase project (FCM only, no database or storage) |
