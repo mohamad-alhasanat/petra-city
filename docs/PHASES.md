@@ -65,6 +65,12 @@
   - [x] Approved images exported to WebP at 1x/2x/3x (450/900/1350 px wide; home cropped to 4:5) in `images/approved/`. (2026-11-02)
   - [x] Mohamad approved `docs/IMAGE_STYLE.md` (master style prompt). (2026-11-02)
 
+- [ ] **0.9 Storage layer and migration readiness** (see `HOSTING.md` → Storage layer):
+  - One interface in the API (`put`, `get`, `delete`, `url`) with a `local` driver (used now) and an `s3` driver for Cloudflare R2 or any S3-compatible store (ready, not enabled), chosen by `STORAGE_DRIVER` in `.env`; the same tests for both drivers.
+  - Every file URL built from `CONTENT_BASE_URL`; the app knows only the manifest URL.
+  - `scripts/migrate-storage.ts`: copies `local` → `s3` and verifies counts and sizes before any switch.
+  - Deploy only the built API bundle (no repo, no `node_modules` on the server).
+
 ### Gate 0
 - [x] Logo approved: 2A · Treasury (2026-11-02)
 - [x] Colors approved (2026-11-02)
@@ -92,6 +98,16 @@
 - [ ] Dashboard deployed as static files to `public_html/admin`
 - [ ] "User guide" page in English, with screenshots from the real dashboard
 - [ ] "Record a trail" mode for editors inside the app (timing: Q11)
+- [ ] Login uses `bcryptjs` (pure JavaScript, no native build on the server)
+- [ ] Storage monitoring (see `HOSTING.md` → Storage monitoring):
+  - Daily cron job: sizes of content packs, images, audio, logs, backups; MySQL size from `information_schema`; account total → `storage_usage` table with the date. Quota from `STORAGE_QUOTA_BYTES`.
+  - Dashboard home card: progress bar with percentage and breakdown (content, images, audio, database, logs, backups, SIQ website + other).
+  - Thresholds: 70% yellow; 85% red plus an email (Q47); 95% blocks new uploads with a clear message.
+  - Cleanup suggestions: pack versions beyond the last 3, logs older than 30 days; nothing is deleted before Mohamad confirms; deletions go to `audit_log`.
+  - Keep only the last 3 content pack versions.
+  - 503 and 508 errors over the last 7 days, counted daily from the raw access log, shown in the same card.
+- [ ] Daily off-server backup copy (destination: Q48)
+- [ ] External uptime monitoring for the API, if wanted (Q50)
 
 **Gate 1:** Mohamad adds and publishes two trails and two places by himself, without help.
 

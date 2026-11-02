@@ -20,6 +20,21 @@
 - No GitHub for now. Recommended: **SSH key**. Claude creates a key pair on this computer, adds the public key in cPanel → SSH Access (public keys are not secret), and Mohamad authorises it there. Deploys then copy the built files over SSH with no passwords. Alternative: an FTP account whose password Mohamad keeps in the local `.env`.
 - Answer: —
 
+#### Q47 · Email address for storage alerts
+- Phase: 1 · Asked: round 6 (2026-11-02)
+- The 85% storage warning is emailed to this address.
+- Answer: —
+
+#### Q48 · Where should off-server backups go?
+- Phase: 0 (first backup) · Asked: round 6 (2026-11-02)
+- Options: Google Drive, a weekly download to Mohamad's computer, or something else. OrangeHost's own backups last only 3 days and its terms make the customer responsible for copies.
+- Answer: —
+
+#### Q50 · Free external uptime monitoring?
+- Phase: 1 · Asked: round 6 (2026-11-02)
+- A free outside service (for example UptimeRobot) checks `https://petracity.siqexperiance.com/api/health` every few minutes and emails Mohamad if it goes down. It needs an account in Mohamad's name.
+- Answer: —
+
 ---
 
 ## Deferred to later phases (not asked yet)
@@ -227,6 +242,10 @@
 #### Q45 · Logo concept
 - Answered: 2026-11-02
 - Concept 2 (Monogram). No red app-icon background. Add a Petra element to represent the app. Revision round 1 of 2 follows.
+
+#### Q49 · Inode limit of the Micro plan
+- Answered: 2026-11-02 (from OrangeHost's plan page; cPanel shows no number)
+- "File Limit (Inode): Unlimited" on https://www.orangehost.com/web-hosting. We still deploy only the bundled API (no `node_modules`, no repo).
 
 #### Q08 · Firebase account and billing plan
 - Answered: 2026-11-02 (superseded)

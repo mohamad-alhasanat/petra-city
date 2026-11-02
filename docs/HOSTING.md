@@ -2,38 +2,49 @@
 
 > Status: setup in progress (Phase 0, task 0.5). Items marked **proposal** need Mohamad's approval.
 
-## Facts (read from cPanel and DNS on 2026-11-02)
+## Facts (read from cPanel, DNS and OrangeHost's website on 2026-11-02)
 - **Account:** OrangeHost cPanel (Jupiter), server `server106.orangehost.com`, shared IP `209.172.2.60`, home `/home/siqexper`.
-- **Domain:** `siqexperiance.com` (main site in `public_html`). Existing subdomains: `dev.`, `vrmena.`, `nabataean.hands.`.
+- **Domain:** `siqexperiance.com` (main SIQ site in `public_html`). Existing subdomains: `dev.`, `vrmena.`, `nabataean.hands.`.
 - **DNS is on Cloudflare** (nameservers `clara.ns.cloudflare.com`, `rohin.ns.cloudflare.com`), and the main site is proxied through Cloudflare. DNS records are added in Cloudflare, not in cPanel's Zone Editor.
 - **Our subdomain:** `petracity.siqexperiance.com`, created 2026-11-02, document root `/home/siqexper/petracity.siqexperiance.com`. Its Cloudflare DNS record is live (proxied).
-- **Plan limits (Micro):** disk 4.88 GB (1.61 GB used), MySQL disk 3.28 GB, physical memory 1 GB, 100 processes, 20 entry processes, CPU 100%, IOPS 1,024, I/O 10 MB/s, bandwidth unlimited, MySQL databases unlimited, subdomains unlimited, addon domains 10. cPanel shows no inode limit or Node.js app limit.
-- **Node.js (Setup Node.js App):** versions 10 to 20; newest is **20.20.2** (cPanel recommends 18.20.8). Node 20 reached end of life in April 2026, so the API targets Node 20 now; ask OrangeHost about Node 22 or 24.
+- **Plan limits (Micro), from cPanel:** disk 4.88 GB (1.61 GB already used by the SIQ account), MySQL disk 3.28 GB, physical memory 1 GB, 100 processes, 20 entry processes, CPU 100% (1 core), IOPS 1,024, I/O 10 MB/s, bandwidth unlimited, addon domains 10.
+- **Plan limits, from OrangeHost's plan page** ([orangehost.com/web-hosting](https://www.orangehost.com/web-hosting)): 5 GB NVMe disk, "Unmetered" bandwidth, 1 shared CPU, 1 GB RAM, I/O 10,240 KB/s, **file limit (inodes): "Unlimited"**, Node.js 6.x to 20.x, daily off-site backups with 3-day retention. cPanel itself shows no inode number.
+- **Node.js (Setup Node.js App):** versions 10 to 20; newest is **20.20.2** (cPanel recommends 18.20.8). Node 20 reached end of life in April 2026; the API targets Node 20 now. Ask OrangeHost about Node 22 or 24.
 - **Available tools:** Setup Node.js App, Terminal, SSH Access, Git Version Control, Cron Jobs.
+- **Terms of Service** ([orangehost.com/legal/terms-of-service](https://www.orangehost.com/legal/terms-of-service)), checked 2026-11-02:
+  - No fair-use clause for "unmetered" bandwidth or disk.
+  - Not allowed on shared servers: image hosting scripts (like Photobucket), file dump or mirror scripts, commercial audio streaming (more than one or two streams), hosting torrents.
+  - High Resource User Policy: no process using 50% or more of system resources for longer than 60 seconds, no cron jobs more often than every 20 minutes, no MySQL query longer than 15 seconds, no stand-alone unattended server processes. Breaking it can lead to suspension, or a request to upgrade.
+  - Backups: OrangeHost keeps daily backups for 3 days, says they "can fail", and makes the customer responsible for their own off-site copies.
 
 ## Principles
 - **The visitor app never talks to the database while touring.** It ships with the base map and the safe-points map, and downloads a static content pack when it has a connection.
 - **The database serves the dashboard only:** drafts, review, sources, change log, alerts, editors.
 - **Safety never depends on the hosting being up.** The safe high-ground map is bundled in the app, and safety alerts arrive as push notifications.
-- **Secrets** (database password, session secret, Expo push access token, etc.) live only in `.env` on the server, outside `public_html`, and in EAS secrets. Mohamad types each secret himself. Never in the repo, never in chat, never uploaded through the browser.
+- **The server only receives finished files.** Images are converted and compressed on Mohamad's computer (or in GitHub Actions, if GitHub is added later). The server never processes images or audio.
+- **Only the built API goes to the server:** one bundled file, never the repo or development `node_modules`.
+- **Nothing is tied to this host:** files go through one storage layer (`STORAGE_DRIVER`), every file URL is built from `CONTENT_BASE_URL`, and the database is plain MySQL through Knex migrations.
+- **Secrets** (database password, session secret, Expo push access token, S3 keys) live only in `.env` on the server, outside the web root, and in EAS secrets. Mohamad types each secret himself. Never in the repo, never in chat, never uploaded through the browser.
 
 ## Components
 
 | Piece | Where | Technology |
 |---|---|---|
 | Dashboard | `petracity.siqexperiance.com/admin` | Static Vite build |
-| API | cPanel "Setup Node.js App", app root outside the web root, served at `petracity.siqexperiance.com/api` | Node.js 20 + Express |
-| Database | cPanel MySQL | Knex, with migrations (Q31) |
-| Draft media | Private folder outside `public_html`, served to editors by the API | WebP images |
-| Content pack | `petracity.siqexperiance.com/content/` | JSON + WebP images (approved only) + optional audio download |
+| API | cPanel "Setup Node.js App", app root `~/petra-api` (outside the web root), served at `petracity.siqexperiance.com/api` | Node.js 20 + Express, bundled to `server.cjs` |
+| Database | cPanel MySQL `siqexper_petracity` | Knex, with migrations (Q31) |
+| File storage | Storage layer in the API: `local` driver now (folders on the account), `s3` driver ready (Cloudflare R2 or any S3-compatible store) | `STORAGE_DRIVER`, `CONTENT_BASE_URL` |
+| Draft media | `~/petra-uploads/` (private, served to editors by the API) | WebP images, audio |
+| Content packs | `petracity.siqexperiance.com/content/` | JSON + WebP images (approved only) + optional audio download |
 | CDN | Cloudflare (free plan) in front of the domain | — |
-| Scheduled jobs | cPanel Cron Jobs | Daily MySQL backup, weekly stale-records check |
+| Scheduled jobs | cPanel Cron Jobs (daily; never more often than every 20 minutes) | MySQL backup, storage report, error counts, stale-records check |
 | Push | Expo Push service, called by the API | Android needs an FCM key from a free Firebase project (FCM only, no database or storage) |
 | Base map | Bundled inside the app, never served from the hosting | PMTiles clipped to the district |
 
 ## Database tables
-`places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`.
-Pending decisions that would add tables: `push_tokens` (Q32), `reports` (Q33).
+`places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1).
+- **Proposal:** `server_error_counts` (date, status, count) for the 503/508 counter.
+- Pending decisions that would add tables: `push_tokens` (Q32), `reports` (Q33).
 
 ## Content pack (how publishing reaches the app)
 1. An editor publishes in the dashboard.
@@ -41,22 +52,54 @@ Pending decisions that would add tables: `push_tokens` (Q32), `reports` (Q33).
 3. The API writes `content/v{n}/` (JSON + images) and updates `content/manifest.json` (current version and file list).
 4. When online, the app reads `manifest.json` and downloads only what changed.
 
+Rules:
+- **Every file URL** inside the packs and `manifest.json` is built from `CONTENT_BASE_URL`. Nothing in the app or the packs hard-codes the server's hostname.
+- **The app knows one address only:** the manifest URL, a build-time setting that stays on `petracity.siqexperiance.com`. Files can move to another store by changing `CONTENT_BASE_URL` and republishing, with no app update.
+- **Only the last 3 pack versions are kept.** Older ones are offered for deletion in the dashboard (see Storage monitoring).
+
 Caching:
 - `manifest.json`: not cached, or a very short cache, so updates show up quickly.
-- `content/v{n}/…`: cached long and treated as immutable (a version's files never change).
+- `content/v{n}/…`: cached long and treated as immutable (a version's files never change), so Cloudflare serves most requests without reaching the server.
 
 **Proposal (Q34):** store each image once by a content hash instead of copying it into every version, to save disk space and downloads.
 
-## Proposed server layout
+## Storage layer (Phase 0, task 0.9)
+- **One interface in the API:** `put(key, body, contentType)`, `get(key)`, `delete(key)`, `url(key)`.
+- **Two drivers, chosen by `STORAGE_DRIVER` in `.env`:**
+  - `local` (used now): files under `STORAGE_LOCAL_ROOT` on the account; `url()` returns `CONTENT_BASE_URL` + key.
+  - `s3` (ready, not enabled): any S3-compatible store such as Cloudflare R2. Settings: `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (Mohamad types the keys). **Proposal:** sign requests with a small pure-JavaScript library (aws4fetch) instead of the full AWS SDK, to keep the bundle small.
+- **`scripts/migrate-storage.ts`:** copies every file from `local` to `s3`, then verifies the file count and every file's size before anything is switched. It never deletes the originals.
+- Both drivers pass the same tests, so switching is a configuration change.
+
+## Storage monitoring (Phase 1)
+- **Daily cron job** (a small bundled script next to the API) measures and saves one row to `storage_usage`, with the date:
+  - content packs (`content/`), images, audio, logs, backups (`~/backups/`);
+  - the MySQL database size (from `information_schema`);
+  - the account total. First approach: `du` of the home folder plus the database size, compared once with cPanel's number. Reading cPanel's own figure through UAPI needs an API token: Claude asks Mohamad to create it and never creates one itself.
+  - "SIQ website and other" = total minus the Petra City categories.
+- **Quota:** `STORAGE_QUOTA_BYTES` in `.env`, currently 4.88 GB (`5239860101`).
+- **Dashboard home card:**
+  - a progress bar with the percentage used, broken down by content, images, audio, database, logs, backups, and SIQ website + other;
+  - the count of 503 and 508 errors over the last 7 days, parsed daily from the subdomain's raw access log (508 means the account hit a CloudLinux resource limit);
+  - cleanup suggestions: the number and size of content-pack versions beyond the last 3, and logs older than 30 days. **Nothing is deleted until Mohamad presses a confirm button**, and every deletion is written to `audit_log`.
+- **Thresholds:**
+
+| Used | What happens |
+|---|---|
+| 70% | Yellow warning in the dashboard |
+| 85% | Red warning, and an email to Mohamad (address: Q47), sent through the hosting's own mail |
+| 95% | New uploads are blocked, with a clear message, until space is freed |
+
+## Server layout
 ```
 /home/siqexper/
-├── petra-api/                         Node.js app root (Setup Node.js App). Its .env lives here.
+├── petra-api/                         Node.js app root: server.cjs (+ map), .env, logs/
 ├── petra-uploads/                     Draft media (private, served to editors by the API)
 ├── backups/mysql/                     Daily database dumps (private)
 ├── public_html/                       Main SIQ website (not touched)
 └── petracity.siqexperiance.com/       Web root of our subdomain
     ├── admin/                         Dashboard static build
-    └── content/
+    └── content/                       Content packs (local storage driver)
         ├── manifest.json
         └── v1/ …
 ```
@@ -70,27 +113,68 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [x] MySQL user `siqexper_pcapi` (password typed by Mohamad, never seen by Claude), ALL PRIVILEGES on `siqexper_petracity` only. (2026-11-02)
 - [ ] Setup Node.js App: Node 20.20.2, Production, app root `petra-api`, URL `petracity.siqexperiance.com/api`, startup file `server.cjs` (form filled 2026-11-02, not yet created: the browser connection dropped).
 - [ ] Deploy `apps/api/dist/server.cjs` to `~/petra-api/` (method: Q46).
-- [ ] Create `~/petra-api/.env` from `apps/api/.env.example`: Claude fills the non-secret lines (`DATABASE_NAME=siqexper_petracity`, `DATABASE_USER=siqexper_pcapi`); Mohamad types `DATABASE_PASSWORD` himself in cPanel File Manager.
+- [ ] Create `~/petra-api/.env` from `apps/api/.env.example`: Claude fills the non-secret lines; Mohamad types `DATABASE_PASSWORD` himself in cPanel File Manager.
 - [ ] Create the files folders.
 - [ ] SSL certificate, HTTPS only.
-- [ ] Cloudflare: the domain is already there. Check the SSL mode, and add caching rules for `content/`.
-- [ ] Cron job: daily MySQL backup (retention: Q35).
-- [ ] `https://<domain>/api/health` responds → part of gate 0.
+- [ ] Cloudflare: check the SSL mode, and add caching rules for `content/`.
+- [ ] Cron job: daily MySQL backup (retention: Q35; off-server copy: Q48).
+- [ ] `https://petracity.siqexperiance.com/api/health` responds → part of gate 0.
 
 ## Deploying
-- **Code:** no GitHub for now (Q09). **Proposal:** deploy over SSH with a key (SSH Access is available): Claude makes a key pair locally, Mohamad approves adding the public key in cPanel, then builds are copied with `scp`/`rsync`. FTP is the fallback. Never browser uploads (limited to 10 MB at a time).
-- **Dashboard:** build locally, deploy the static files to `public_html/admin`.
-- **API:** deploy, install dependencies, run migrations, restart the app from Setup Node.js App.
-- **Proposal:** bundle the API into a few files before deploying, so the server needs only a small `node_modules` (inodes are limited on shared plans).
+- **Code:** no GitHub for now (Q09). Method: Q46 (SSH key recommended; FTP is the fallback). Never browser uploads (limited to 10 MB at a time).
+- **Dashboard:** build locally, copy the static files to `petracity.siqexperiance.com/admin`.
+- **API:** build locally (`pnpm --filter @petra-city/api build`), copy only `dist/server.cjs` (and its map) to `~/petra-api/`, run migrations, restart the app. There is no `npm install` on the server: mysql2 and every other runtime dependency is inside the bundle.
+
+### Node.js on cPanel: known issues and fixes
+- **`node_modules` in the app root:** CloudLinux's Node.js Selector manages it as a link to the app's virtual environment (`~/nodevenv/petra-api/20/`). Never create a real `node_modules` folder there; our bundle does not need one.
+- **Restart after a deploy:** the Restart button in Setup Node.js App, or `touch ~/petra-api/tmp/restart.txt`.
+- **Permissions:** files 644, folders 755, `.env` 600. A 500 error right after a deploy is often a permission or startup-file-name problem.
+- **Startup file:** must match exactly (`server.cjs`). A wrong name makes the selector serve its placeholder page.
+- **Logs:** the app's stdout and stderr (Passenger log) and cPanel → Errors. Claude reads them through the browser.
+- **Libraries:** pure JavaScript only, no native add-ons that need compiling on the server (e.g. `bcryptjs`, not `bcrypt`; `mysql2`; `nodemailer`).
 
 ## Backups
-- **Database:** `mysqldump` every day by cron into `~/backups/mysql/`, compressed.
-- **Retention (proposal, Q35):** keep the last 14 dumps on the server, and copy them off the server regularly.
+- **OrangeHost:** daily off-site backups kept for 3 days. Their terms say these can fail and that the customer is responsible for their own copies, so we keep our own.
+- **Database:** `mysqldump` every day by cron into `~/backups/mysql/`, compressed. Keep the last 14 dumps on the server (Q35).
+- **Off-server copy:** daily. Destination: Q48.
 - **Draft media:** included in the off-server copy.
 - **Restore:** written down and tested once, when backups are first set up.
 
-## Logs and troubleshooting
-- The Node.js app's logs and cPanel's error logs. Claude reads them through the browser and fixes the code.
+## Risks and mitigations
 
-## Plan limits (Micro)
-- Read 2026-11-02 (see Facts). The images, the dashboard, and content packs must fit in the 4.88 GB disk, about 3.2 GB of which is free.
+| Problem | When it shows up | Mitigation |
+|---|---|---|
+| **Disk filling up** | As images, audio, content packs, logs and backups grow. They share 4.88 GB with the SIQ website, which already uses 1.61 GB. | Daily storage report with warnings at 70/85/95% and uploads blocked at 95% (Phase 1). Only the last 3 pack versions are kept. Images are compressed WebP. Audio is an optional download. Logs over 30 days and old packs are offered for cleanup. Media moves to object storage when content passes 50% of the disk (Migration plan, step 1). |
+| **File count (inodes)** | Copying the repo or development `node_modules` to the server, which is tens of thousands of files. | OrangeHost's plan page says "Unlimited" (checked 2026-11-02), but cPanel shows no number, so we stay lean anyway. The API is one bundled file, with no `node_modules` on the server. The dashboard is about 10 files. The repo is never uploaded. |
+| **1 GB RAM, 1 CPU, 10 MB/s I/O** | Image or audio processing on the server, large uploads, many requests at once. | Never process images on the server: conversion and compression happen on Mohamad's computer, or in GitHub Actions if GitHub is added (ask first). Database pool of at most 5 connections. Upload size limits. Heavy work (building a pack) runs in small steps. The terms forbid a process over 50% of resources for more than 60 seconds, and queries over 15 seconds. |
+| **Node.js on cPanel** | Only Node 6 to 20 is offered (20.20.2 newest, end of life since April 2026). Node.js Selector quirks with `node_modules`, permissions and restarts. | The bundle targets Node 20. Pure-JavaScript libraries only (`bcryptjs`, `mysql2`, `nodemailer`). Fixes are documented above. Ask OrangeHost about Node 22 or 24. |
+| **Cold start** | The app is stopped after idling; the first dashboard request takes a few seconds. | Acceptable for editors. Visitors are not affected: they never call the API, and content packs are static files behind Cloudflare. |
+| **"Unlimited" bandwidth and fair use** | Many visitors downloading packs and audio. | OrangeHost calls it "Unmetered"; the terms have no fair-use clause but forbid image hosting scripts, file dump or mirror scripts, and commercial audio streaming on shared servers. Our files are the app's own content, cached by Cloudflare (most requests never reach the server), and audio is downloaded once, not streamed. If downloads grow, media moves to object storage (Migration plan, step 1). Asking OrangeHost support to confirm in writing would remove the doubt. |
+| **SIQ website and the app on one account** | A hack, resource spike or full disk on one affects the other. | Separate folders. The database user can only reach its own database. Strong, unique passwords that Mohamad sets, plus two-factor login on cPanel. Move the app to its own account or server as it grows (Signs it's time to upgrade). |
+| **Downtime** | The server or the Node.js app is down. | The app works offline, and safe points are bundled in it. Content packs already downloaded keep working. Alerts go out through Expo Push, but sending a *new* alert needs the API, so Phase 5 adds a fallback script that sends from Mohamad's computer. External uptime monitoring: Q50. |
+| **Security** | Attacks on the dashboard or API. | HTTPS only (Cloudflare plus an origin certificate). Login rate limiting, editor roles, `bcryptjs` passwords, secure cookie sessions. Secrets only in `.env`. Daily off-server backups. |
+
+## Signs it's time to upgrade
+- cPanel → Resource Usage shows the memory, entry-process or process limits being hit repeatedly.
+- 503 or 508 errors appear in the dashboard's error counter.
+- Petra City content passes 50% of the disk.
+- Any usage warning from OrangeHost.
+
+Next step up on the same host: the Mini plan (10 GB disk, 2 GB RAM, per OrangeHost's plan page). Beyond that, follow the Migration plan.
+
+## Migration plan (no rebuild needed)
+1. **Images and content packs to object storage** (for example Cloudflare R2). **No downtime.**
+   1. Create the bucket and its public custom domain. The DNS record needs Mohamad's approval. Mohamad types the access keys into `.env`.
+   2. Run `scripts/migrate-storage.ts`: it copies everything and verifies counts and sizes. The old files keep serving meanwhile.
+   3. Set `STORAGE_DRIVER=s3` and the new `CONTENT_BASE_URL`, then republish. The new manifest points to the new URLs, and installed apps pick it up on their next manifest check. The manifest URL itself does not change.
+   4. Keep the old files for two weeks, then offer them for deletion.
+2. **When needed: a small VPS for the API and database.** **Short downtime for editors only.**
+   1. Set up the VPS with Node.js LTS and MySQL, and deploy the same API bundle. No downtime.
+   2. Freeze dashboard edits, dump the database, and restore it on the VPS. **Editors cannot save for a few minutes.**
+   3. Switch the Cloudflare DNS record for `petracity` to the VPS (proxied, so the change is near-instant), and test `/api/health` and the dashboard.
+   4. Keep the old setup read-only for a week as a rollback, then shut it down.
+   - Visitors see no downtime at any step: the app works offline, and content is on object storage.
+
+## Logs and troubleshooting
+- The Node.js app's logs (Passenger) and cPanel → Errors. Claude reads them through the browser and fixes the code.
+- Raw access logs for the subdomain feed the 503/508 counter (Phase 1).

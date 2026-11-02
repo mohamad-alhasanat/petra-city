@@ -46,7 +46,11 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
   - a static **content pack** downloaded when online: it reads `content/manifest.json` and fetches only what changed in `content/v{n}/`.
 - **Safety never depends on the hosting being up:** the safe-points map is in the app, and safety alerts arrive as push notifications.
 - **The database serves the dashboard only:** drafts, review, sources, change log, alerts, editors.
-- Hosting is OrangeHost cPanel (Micro plan). Details in `docs/HOSTING.md`.
+- **The server only receives finished files.** Never process images or audio on the server; convert and compress them locally.
+- **Only the built API is deployed** (one bundled file): never the repo or development `node_modules`. Pure-JavaScript libraries only (e.g. `bcryptjs`, not `bcrypt`).
+- **Nothing is tied to this host:** files go through the API's storage layer (`STORAGE_DRIVER`: `local` now, `s3` ready); every file URL is built from `CONTENT_BASE_URL`, never a hard-coded hostname; MySQL only through Knex migrations, no host-specific features.
+- **Never delete files or data without Mohamad's confirmation** (cleanup suggestions in the dashboard need a confirm click).
+- Hosting is OrangeHost cPanel (Micro plan): 4.88 GB disk shared with the SIQ website, 1 GB RAM, Node.js 20. Risks, monitoring and the migration plan are in `docs/HOSTING.md`.
 
 ## Tech stack
 - Monorepo: pnpm workspaces: `apps/mobile`, `apps/dashboard`, `apps/api`, `packages/shared`.
@@ -79,7 +83,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - `pnpm boundary:fetch` / `pnpm boundary:preview`: re-download the OSM boundary (resets it to `needs_check`) / rebuild the boundary map.
 
 ## Data model (MySQL). Changes need Mohamad's approval.
-- Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`.
+- Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1).
 - Text fields are localized objects; only `en` is filled for now (`ar` later). Proposal pending approval.
 - Coordinates: WGS84, `[lng, lat]`.
 - Units: lengths and elevations in meters, durations in minutes.
