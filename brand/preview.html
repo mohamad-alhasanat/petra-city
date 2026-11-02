@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petra City Colors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&family=Cinzel:wght@400;600;700&display=swap">
+<style>
+  /* Page chrome is neutral grey; everything inside the samples comes from tokens.json. */
+  :root {
+    --page-bg: #0d0d0e;
+    --page-panel: #161618;
+    --page-fg: #f2f2f2;
+    --page-muted: #a6a6a6;
+    --page-line: rgba(255, 255, 255, 0.1);
+    --page-ok: #4ade80;
+    --page-bad: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page-bg); color: var(--page-fg); font: 400 15px/1.6 Arimo, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1120px; margin: 0 auto; padding: 48px 16px 96px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--page-muted); }
+  h1 { font: 600 clamp(28px, 4vw, 40px)/1.15 Cinzel, serif; margin: 8px 0 16px; }
+  h2 { font: 600 24px/1.2 Cinzel, serif; margin: 0 0 16px; }
+  p.lede { max-width: 760px; color: var(--page-muted); margin: 0 0 8px; }
+  section { margin-top: 48px; }
+  .panel { border: 1px solid var(--page-line); border-radius: 20px; background: var(--page-panel); padding: 24px; }
+  code { font-size: 13px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .swatch .chip { height: 72px; border-radius: 12px; border: 1px solid var(--page-line); margin-bottom: 8px; }
+  .swatch strong { display: block; }
+  .swatch small { color: var(--page-muted); display: block; line-height: 1.4; }
+  .tag { display: inline-block; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--page-line); color: var(--page-muted); margin-inline-start: 4px; }
+  .tag.brand { color: #fac56e; border-color: rgba(250, 197, 110, 0.4); }
+
+  .layout { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: 32px; align-items: start; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+
+  /* Sample app screen: all colors are CSS variables set from tokens. */
+  .phone { width: 100%; max-width: 340px; border-radius: 36px; padding: 10px; background: #050505; border: 1px solid var(--page-line); }
+  .screen { border-radius: 28px; overflow: hidden; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 640px; font-family: Arimo, sans-serif; }
+  .hero { position: relative; height: 280px; background-size: cover; background-position: center; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #000 0%, rgba(0,0,0,0.5) 50%, transparent 100%); }
+  .hero-copy { position: absolute; inset-inline: 20px; bottom: 20px; z-index: 1; }
+  .hero-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--highlight); }
+  .hero-title { font: 700 34px/1.1 Cinzel, serif; margin: 6px 0 0; color: var(--text); }
+  .hero-title span { color: var(--highlight); }
+  .sheet { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 20px; background: var(--surface); }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .fact { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .fact-label { display: block; font-size: 12px; color: var(--textMuted); }
+  .fact-value { display: block; font-size: 15px; font-weight: 600; margin-top: 2px; }
+  .alert { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--bg); font-size: 14px; color: var(--textBody); }
+  .alert svg { color: var(--attention); flex: none; margin-top: 1px; }
+  .para { margin: 0; font-size: 15px; line-height: 1.65; color: var(--textBody); }
+  .link { color: var(--highlight); font-weight: 600; text-decoration: none; }
+  .verified { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--textMuted); }
+  .verified svg { color: var(--highlight); flex: none; }
+  .actions { margin-top: auto; display: flex; gap: 10px; }
+  .icon-btn { width: 52px; height: 52px; flex: none; border-radius: 999px; display: grid; place-items: center; border: 1px solid var(--border); color: var(--text); }
+  .go { flex: 1; height: 52px; border: 0; border-radius: 999px; background: var(--primary); color: var(--onPrimary); font: 700 17px/1 Arimo, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+  .parts { display: grid; gap: 16px; }
+  .part { border: 1px solid var(--page-line); border-radius: 16px; padding: 16px; background: #000; }
+  .part-label { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--page-muted); margin-bottom: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn { height: 44px; padding: 0 20px; border-radius: 999px; border: 0; font: 600 15px/1 Arimo, sans-serif; display: inline-flex; align-items: center; }
+  .chip-f { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--page-line); display: inline-flex; align-items: center; font-size: 14px; color: #d1d5db; }
+  .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 4px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .dont { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .dont .x { color: var(--page-bad); font-size: 13px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: start; padding: 6px 8px; border-bottom: 1px solid var(--page-line); white-space: nowrap; }
+  .ok { color: var(--page-ok); } .bad { color: var(--page-bad); }
+  .table-wrap { overflow-x: auto; }
+  ul.usage { margin: 0; padding-inline-start: 18px; color: var(--page-muted); }
+  ul.usage strong { color: var(--page-fg); }
+  .type-spec p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Petra City · Brand · Colors chosen 2026-11-02</div>
+  <h1>Five colors, used the SIQ way</h1>
+  <p class="lede">The five colors Mohamad chose, applied the way siqexperiance.com uses them. Dark only, English only. The role mapping, the white and grey text neutrals, the fonts and the icons are proposals waiting for approval.</p>
+  <p class="lede">The sample screen uses SIQ's website photo as a placeholder only. App images will be exclusive (see <code>docs/IMAGE_STYLE.md</code>). Values shown as <code>[TBD]</code> are placeholders, not trail data.</p>
+
+  <section>
+    <h2>Palette</h2>
+    <div class="panel"><div class="swatches" id="swatches"></div></div>
+  </section>
+
+  <section>
+    <h2>In the app</h2>
+    <div class="layout">
+      <div class="phone"><div class="screen" id="screen"></div></div>
+      <div class="parts" id="parts"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Usage rules</h2>
+    <div class="panel"><ul class="usage" id="usage"></ul></div>
+  </section>
+
+  <section>
+    <h2>Contrast (WCAG AA)</h2>
+    <div class="panel table-wrap" id="contrast"></div>
+  </section>
+
+  <section>
+    <h2>Fonts</h2>
+    <div class="panel type-spec">
+      <p style="font: 700 44px/1.1 Cinzel, serif">The Treasury</p>
+      <p style="font: 400 26px/1.2 Cinzel, serif; color:#fac56e">Plan Your Day</p>
+      <p style="font: 400 16px/1.65 Arimo, sans-serif; color:#d1d5db; max-width: 640px">Sample paragraph in Arimo to preview body text in the app. It must stay clear in midday sun on a small screen.</p>
+      <p style="font: 600 14px/1.4 Arimo, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color:#9ca3af">Trails · Services · My Trip</p>
+      <p style="color: var(--page-muted); font-size: 13px; margin-top: 16px">Cinzel for headings and Arimo for everything else, as in SIQ Brand Guidelines p.7. Both are free (OFL) and can be bundled in the app. Icons: Lucide, outline, 2px stroke, the same set as siqexperiance.com.</p>
+    </div>
+  </section>
+</main>
+
+<!-- tokens:start -->
+<script id="tokens-data" type="application/json">
+{
+  "generatedFrom": "brand/tokens.json",
+  "status": "colors chosen by Mohamad (2026-11-02); role mapping, neutrals, fonts and dark-only are proposals awaiting approval",
+  "colors": {
+    "black": {
+      "value": "#000000",
+      "source": "brand",
+      "ref": "Page background (as on siqexperiance.com)"
+    },
+    "dark": {
+      "value": "#1b1d26",
+      "source": "brand",
+      "ref": "Alternate sections, cards, footer (as on siqexperiance.com)"
+    },
+    "red": {
+      "value": "#932207",
+      "source": "brand",
+      "ref": "Primary action fill (as on siqexperiance.com)"
+    },
+    "ember": {
+      "value": "#d45e22",
+      "source": "brand",
+      "ref": "Not used on siqexperiance.com; proposed for attention and warnings"
+    },
+    "sand": {
+      "value": "#fac56e",
+      "source": "brand",
+      "ref": "Highlighted words, titles, active states, secondary button (as on siqexperiance.com)"
+    },
+    "white": {
+      "value": "#ffffff",
+      "source": "siq",
+      "ref": "Headings and labels on red (siqexperiance.com)"
+    },
+    "gray-300": {
+      "value": "#d1d5db",
+      "source": "siq",
+      "ref": "Body text (SIQ tokens/colors.css, siqexperiance.com)"
+    },
+    "gray-400": {
+      "value": "#9ca3af",
+      "source": "siq",
+      "ref": "Supporting text (SIQ tokens/colors.css, siqexperiance.com)"
+    },
+    "white-10": {
+      "value": "rgba(255,255,255,0.10)",
+      "source": "siq",
+      "ref": "1px hairline borders (SIQ tokens/colors.css)"
+    }
+  },
+  "themes": {
+    "dark": {
+      "roles": {
+        "bg": {
+          "ref": "black",
+          "value": "#000000",
+          "source": "brand"
+        },
+        "surface": {
+          "ref": "dark",
+          "value": "#1b1d26",
+          "source": "brand"
+        },
+        "border": {
+          "ref": "white-10",
+          "value": "rgba(255,255,255,0.10)",
+          "source": "siq"
+        },
+        "text": {
+          "ref": "white",
+          "value": "#ffffff",
+          "source": "siq"
+        },
+        "textBody": {
+          "ref": "gray-300",
+          "value": "#d1d5db",
+          "source": "siq"
+        },
+        "textMuted": {
+          "ref": "gray-400",
+          "value": "#9ca3af",
+          "source": "siq"
+        },
+        "primary": {
+          "ref": "red",
+          "value": "#932207",
+          "source": "brand"
+        },
+        "onPrimary": {
+          "ref": "white",
+          "value": "#ffffff",
+          "source": "siq"
+        },
+        "highlight": {
+          "ref": "sand",
+          "value": "#fac56e",
+          "source": "brand"
+        },
+        "onHighlight": {
+          "ref": "black",
+          "value": "#000000",
+          "source": "brand"
+        },
+        "attention": {
+          "ref": "ember",
+          "value": "#d45e22",
+          "source": "brand"
+        },
+        "onAttention": {
+          "ref": "black",
+          "value": "#000000",
+          "source": "brand"
+        }
+      },
+      "checks": [
+        {
+          "fg": "text",
+          "bg": "bg",
+          "min": 4.5,
+          "ratio": 21,
+          "pass": true
+        },
+        {
+          "fg": "text",
+          "bg": "surface",
+          "min": 4.5,
+          "ratio": 16.8,
+          "pass": true
+        },
+        {
+          "fg": "textBody",
+          "bg": "bg",
+          "min": 4.5,
+          "ratio": 14.25,
+          "pass": true
+        },
+        {
+          "fg": "textBody",
+          "bg": "surface",
+          "min": 4.5,
+          "ratio": 11.4,
+          "pass": true
+        },
+        {
+          "fg": "textMuted",
+          "bg": "bg",
+          "min": 4.5,
+          "ratio": 8.27,
+          "pass": true
+        },
+        {
+          "fg": "textMuted",
+          "bg": "surface",
+          "min": 4.5,
+          "ratio": 6.62,
+          "pass": true
+        },
+        {
+          "fg": "onPrimary",
+          "bg": "primary",
+          "min": 4.5,
+          "ratio": 8.49,
+          "pass": true
+        },
+        {
+          "fg": "highlight",
+          "bg": "bg",
+          "min": 4.5,
+          "ratio": 13.28,
+          "pass": true
+        },
+        {
+          "fg": "highlight",
+          "bg": "surface",
+          "min": 4.5,
+          "ratio": 10.62,
+          "pass": true
+        },
+        {
+          "fg": "onHighlight",
+          "bg": "highlight",
+          "min": 4.5,
+          "ratio": 13.28,
+          "pass": true
+        },
+        {
+          "fg": "attention",
+          "bg": "bg",
+          "min": 4.5,
+          "ratio": 5.42,
+          "pass": true
+        },
+        {
+          "fg": "attention",
+          "bg": "surface",
+          "min": 3,
+          "ratio": 4.34,
+          "pass": true
+        },
+        {
+          "fg": "onAttention",
+          "bg": "attention",
+          "min": 4.5,
+          "ratio": 5.42,
+          "pass": true
+        }
+      ]
+    }
+  },
+  "usage": {
+    "primary (red)": "Fill for the one main action per screen (e.g. Go), always with a white label. Never as text or icon color on black or dark: 2.47:1 and 1.98:1 fail WCAG AA.",
+    "highlight (sand)": "Highlighted words, card titles, active tab and filter states, links, secondary buttons (black label), fine gold details.",
+    "attention (ember)": "Warnings, closures, off-route: icons, badges with a black label, and text on black. On dark (#1b1d26) only for icons or large text (4.34:1).",
+    "text": "White for headings, gray-300 for body, gray-400 for supporting text. Never pure white for long body text (as on siqexperiance.com).",
+    "surfaces": "Black page; dark (#1b1d26) for cards, sheets and alternate sections; 1px white-10 hairlines; no heavy shadows."
+  },
+  "font": {
+    "display": {
+      "family": "Cinzel",
+      "source": "siq",
+      "license": "OFL",
+      "ref": "Brand Guidelines p.7, headlines"
+    },
+    "ui": {
+      "family": "Arimo",
+      "source": "siq",
+      "license": "OFL",
+      "ref": "Brand Guidelines p.7, H2 and body"
+    },
+    "note": "English only for now. Arabic fonts will be chosen when Arabic is added."
+  }
+}
+</script>
+<!-- tokens:end -->
+
+<script>
+  const data = JSON.parse(document.getElementById('tokens-data').textContent);
+  const theme = data.themes.dark;
+  const v = (role) => theme.roles[role].value;
+  const HERO_IMAGE = 'siq/source/assets/images/hero-petra.jpg';
+  const icon = {
+    check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+    bookmark: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
+    navigate: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
+    alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  // Palette swatches: brand colors first, then neutrals.
+  const roleOf = Object.fromEntries(Object.entries(theme.roles).map(([role, r]) => [r.ref, role]));
+  document.getElementById('swatches').innerHTML = Object.entries(data.colors).map(([name, c]) => `
+    <div class="swatch">
+      <div class="chip" style="background:${c.value}"></div>
+      <strong>${esc(name)}<span class="tag ${c.source}">${c.source}</span></strong>
+      <small><code>${esc(c.value)}</code></small>
+      <small>${esc(c.ref)}</small>
+    </div>`).join('');
+
+  // Sample screen.
+  const screen = document.getElementById('screen');
+  screen.style.cssText = Object.entries(theme.roles).map(([role, r]) => `--${role}:${r.value}`).join(';');
+  screen.innerHTML = `
+    <div class="hero" style="background-image:url('${HERO_IMAGE}')">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">Explore</div>
+        <h3 class="hero-title">The <span>Treasury</span></h3>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="facts">
+        <div class="fact"><span class="fact-label">Distance</span><span class="fact-value">[TBD]</span></div>
+        <div class="fact"><span class="fact-label">Time</span><span class="fact-value">[TBD]</span></div>
+        <div class="fact"><span class="fact-label">Steps</span><span class="fact-value">[TBD]</span></div>
+      </div>
+      <div class="alert">${icon.alert}<span>Sample alert style. Not real information.</span></div>
+      <p class="para">Sample text to preview paragraphs in the app. It carries no information about the place. <a class="link" href="#" onclick="return false">Read more</a></p>
+      <p class="verified">${icon.check}<span>Last verified: [TBD]</span></p>
+      <div class="actions">
+        <span class="icon-btn" role="img" aria-label="Save">${icon.bookmark}</span>
+        <button class="go" type="button">${icon.navigate}<span>Go</span></button>
+      </div>
+    </div>`;
+
+  // Component parts and what not to do.
+  document.getElementById('parts').innerHTML = `
+    <div class="part"><div class="part-label">Buttons</div><div class="row">
+      <button class="btn" style="background:${v('primary')};color:${v('onPrimary')}">Primary · Go</button>
+      <button class="btn" style="background:${v('highlight')};color:${v('onHighlight')}">Secondary</button>
+      <button class="btn" style="background:transparent;color:${v('text')};border:1px solid ${v('border')}">Tertiary</button>
+    </div></div>
+    <div class="part"><div class="part-label">Filter chips and badges</div><div class="row">
+      <span class="chip-f" style="border-color:${v('highlight')};color:${v('highlight')}">Active filter</span>
+      <span class="chip-f">Filter</span>
+      <span class="badge" style="background:${v('attention')};color:${v('onAttention')}">Closed</span>
+    </div></div>
+    <div class="part" style="background:${v('surface')}"><div class="part-label">Text on dark (#1b1d26)</div>
+      <div style="font: 700 22px/1.2 Cinzel, serif; color:${v('text')}">Heading in white</div>
+      <div style="color:${v('textBody')}">Body text in gray-300</div>
+      <div style="color:${v('textMuted')}; font-size: 13px">Supporting text in gray-400</div>
+      <div style="color:${v('highlight')}; font-weight: 600">Highlight and links in sand</div>
+    </div>
+    <div class="part"><div class="part-label">Don't</div>
+      <div class="dont"><span style="color:${v('primary')}; font-weight: 700; font-size: 18px">Red text on black</span><span class="x">✗ 2.47:1</span></div>
+      <div class="dont" style="background:${v('surface')}; padding: 6px 8px; border-radius: 8px; margin-top: 6px"><span style="color:${v('primary')}">${icon.alert}</span><span style="color:${v('primary')}; font-weight: 700">Red icon or text on dark</span><span class="x">✗ 1.98:1</span></div>
+      <div class="dont" style="margin-top: 6px"><span class="badge" style="background:${v('attention')};color:#fff">White on ember</span><span class="x">✗ 3.87:1</span></div>
+    </div>`;
+
+  document.getElementById('usage').innerHTML = Object.entries(data.usage)
+    .map(([k, text]) => `<li><strong>${esc(k)}:</strong> ${esc(text)}</li>`).join('');
+
+  const passed = theme.checks.filter((c) => c.pass).length;
+  document.getElementById('contrast').innerHTML = `
+    <p style="margin-top:0">${passed} of ${theme.checks.length} pairs pass. Checked by <code>node brand/scripts/build.mjs</code>.</p>
+    <table><thead><tr><th>Pair</th><th>Colors</th><th>Needs</th><th>Ratio</th></tr></thead><tbody>
+    ${theme.checks.map((c) => `<tr><td>${c.fg} on ${c.bg}</td><td><code>${theme.roles[c.fg].value}</code> on <code>${theme.roles[c.bg].value}</code></td><td>${c.min}:1</td>
+      <td class="${c.pass ? 'ok' : 'bad'}">${c.ratio.toFixed(2)}:1 ${c.pass ? '✓' : '✗'}</td></tr>`).join('')}
+    </tbody></table>`;
+</script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Validates brand/tokens.json and syncs the resolved token data into brand/options.html.
+// Validates brand/tokens.json and syncs the resolved token data into brand/preview.html.
 //
-// - Resolves every palette role to a concrete color value.
-// - Checks every contrast rule (WCAG 2.x) for every palette in dark and light mode.
-// - Rewrites the data block between the `tokens:start` / `tokens:end` markers in options.html.
+// - Resolves every theme role to a concrete color value.
+// - Checks every contrast rule (WCAG 2.x) for every theme mode.
+// - Rewrites the data block between the `tokens:start` / `tokens:end` markers in preview.html.
 //
 // Exits with code 1 if any reference is unknown or any contrast rule fails.
 // Usage: node brand/scripts/build.mjs
@@ -14,9 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const brandDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tokensPath = join(brandDir, 'tokens.json');
-const optionsPath = join(brandDir, 'options.html');
-
-const MODES = ['dark', 'light'];
+const previewPath = join(brandDir, 'preview.html');
 
 function hexToRgb(hex) {
   const match = /^#([0-9a-f]{6})$/i.exec(hex);
@@ -38,70 +36,62 @@ export function contrastRatio(a, b) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-function resolvePalettes(tokens, errors) {
+function resolveThemes(tokens, errors) {
   const resolved = {};
-  for (const [id, palette] of Object.entries(tokens.palette)) {
-    const out = { name: palette.name, idea: palette.idea };
-    for (const mode of MODES) {
-      const roles = {};
-      for (const [role, ref] of Object.entries(palette[mode])) {
-        const color = tokens.color[ref];
-        if (!color) {
-          errors.push(`Palette ${id}/${mode}: role "${role}" references unknown color "${ref}"`);
-          continue;
-        }
-        roles[role] = { ref, value: color.value, source: color.source };
+  for (const [mode, roleRefs] of Object.entries(tokens.theme)) {
+    const roles = {};
+    for (const [role, ref] of Object.entries(roleRefs)) {
+      const color = tokens.color[ref];
+      if (!color) {
+        errors.push(`Theme ${mode}: role "${role}" references unknown color "${ref}"`);
+        continue;
       }
-      const checks = tokens.contrastRules.map(({ fg, bg, min }) => {
-        if (!roles[fg] || !roles[bg]) {
-          errors.push(`Palette ${id}/${mode}: contrast rule ${fg}/${bg} has a missing role`);
-          return { fg, bg, min, ratio: 0, pass: false };
-        }
-        const ratio = contrastRatio(roles[fg].value, roles[bg].value);
-        const pass = ratio >= min;
-        if (!pass) {
-          errors.push(`Palette ${id}/${mode}: ${fg} on ${bg} = ${ratio.toFixed(2)}:1 (needs ${min}:1)`);
-        }
-        return { fg, bg, min, ratio: Math.round(ratio * 100) / 100, pass };
-      });
-      out[mode] = { roles, checks };
+      roles[role] = { ref, value: color.value, source: color.source };
     }
-    resolved[id] = out;
+    const checks = tokens.contrastRules.map(({ fg, bg, min }) => {
+      if (!roles[fg] || !roles[bg]) {
+        errors.push(`Theme ${mode}: contrast rule ${fg}/${bg} has a missing role`);
+        return { fg, bg, min, ratio: 0, pass: false };
+      }
+      const ratio = contrastRatio(roles[fg].value, roles[bg].value);
+      const pass = ratio >= min;
+      if (!pass) errors.push(`Theme ${mode}: ${fg} on ${bg} = ${ratio.toFixed(2)}:1 (needs ${min}:1)`);
+      return { fg, bg, min, ratio: Math.round(ratio * 100) / 100, pass };
+    });
+    resolved[mode] = { roles, checks };
   }
   return resolved;
 }
 
-function syncOptionsPage(data) {
-  const html = readFileSync(optionsPath, 'utf8');
+function syncPreviewPage(data) {
+  const html = readFileSync(previewPath, 'utf8');
   const block = /<!-- tokens:start -->[\s\S]*?<!-- tokens:end -->/;
-  if (!block.test(html)) throw new Error('options.html is missing the tokens:start / tokens:end markers');
+  if (!block.test(html)) throw new Error('preview.html is missing the tokens:start / tokens:end markers');
   // Escape "<" so the JSON can never close the surrounding <script> tag.
   const json = JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
   const replacement = `<!-- tokens:start -->\n<script id="tokens-data" type="application/json">\n${json}\n</script>\n<!-- tokens:end -->`;
-  writeFileSync(optionsPath, html.replace(block, () => replacement));
+  writeFileSync(previewPath, html.replace(block, () => replacement));
 }
 
 const tokens = JSON.parse(readFileSync(tokensPath, 'utf8'));
 const errors = [];
-const palettes = resolvePalettes(tokens, errors);
+const themes = resolveThemes(tokens, errors);
 
-for (const [id, palette] of Object.entries(palettes)) {
-  for (const mode of MODES) {
-    const { checks } = palette[mode];
-    const worst = Math.min(...checks.map((c) => c.ratio));
-    const failed = checks.filter((c) => !c.pass).length;
-    console.log(`${id} ${palette.name.padEnd(16)} ${mode.padEnd(5)} ${failed === 0 ? 'AA pass' : `${failed} FAIL`}  (lowest ${worst.toFixed(2)}:1)`);
-  }
+for (const [mode, { checks }] of Object.entries(themes)) {
+  const worst = Math.min(...checks.map((c) => c.ratio));
+  const failed = checks.filter((c) => !c.pass).length;
+  console.log(`${mode.padEnd(6)} ${failed === 0 ? 'AA pass' : `${failed} FAIL`}  (${checks.length} pairs, lowest ${worst.toFixed(2)}:1)`);
 }
 
-syncOptionsPage({
+syncPreviewPage({
   generatedFrom: 'brand/tokens.json',
   status: tokens.meta.status,
-  sourceLegend: tokens.meta.sourceLegend,
-  palettes,
+  colors: tokens.color,
+  themes,
+  usage: tokens.usage,
   font: tokens.font,
 });
-console.log('Synced brand/options.html');
+console.log('Synced brand/preview.html');
 
 if (errors.length > 0) {
   console.error(`\n${errors.length} problem(s):\n- ${errors.join('\n- ')}`);
