@@ -7,81 +7,20 @@
 
 ---
 
-## Asked (latest: round 3, 2026-11-02)
+## Open
 
 ### Brand
 
-#### Q40 · Color roles and text neutrals
-- Phase: 0 · Asked: round 3
-- Proposal (see `BRAND.md` and `brand/preview.html`):
-  - red = primary action fill only, with a white label (red text or icons fail AA on black and dark);
-  - sand = highlights, titles, active states, links, secondary buttons;
-  - ember = warnings and attention;
-  - black and dark = surfaces;
-  - white and the website's greys (`#d1d5db`, `#9ca3af`) for text.
-- Answer: —
-
-#### Q39 · Dark only?
-- Phase: 0 · Asked: round 3
-- The website and the five colors are dark-first. Dark only for now, or should a light or high-contrast mode for midday sun be planned for later?
-- Answer: —
-
 #### Q41 · Fonts and icons
-- Phase: 0 · Asked: round 3
-- Cinzel (headings) + Arimo (everything else), and Lucide icons: the same as siqexperiance.com?
-- Answer: —
-
-#### Q03 · Does "by SIQ" appear, and where?
-- Phase: 0 · Asked: rounds 1, 2, 3
-- Options: splash screen, About page, store listing, next to the logo, or nowhere.
-- Answer: —
-
-#### Q04 · Logo direction
-- Phase: 0 · Asked: rounds 1, 2, 3
-- Abstract architectural mark, monogram, or rock strata?
-- Proposal: one concept per direction, so the three concepts are truly different.
-- Answer: —
-
-#### Q36 · Monthly image generation budget
-- Phase: 0 · Asked: round 3
-- The maximum monthly spend on Gemini image generation.
-- Update 2026-11-02: images are now made in the Gemini app on Mohamad's existing plan, so this only matters if the API is used later.
-- Answer: —
-
-### Scope
-
-#### Q06 · Confirm the boundary and areas
-- Phase: 0 · Asked: rounds 1, 2, 3
-- Is the list of areas complete? Wadi Musa, Umm Sayhoun, Al-Baidha, Al-Taybeh, Al-Rajif, Dlagha, the Petra Archaeological Park.
-- OpenStreetMap has relation 13376070, "Petra District" (admin_level 5, in Ma'an Governorate). It will be shown on a map in task 0.3.
-- Answer: —
-
-#### Q07 · Places outside the district
-- Phase: 0 · Asked: rounds 1, 2, 3
-- Show them as external links, or leave them out entirely?
+- Phase: 0 · Asked: round 3 · Not answered explicitly
+- Cinzel (headings) + Arimo (everything else), and Lucide icons: the same as siqexperiance.com. Work continues with these until Mohamad says otherwise.
 - Answer: —
 
 ### Infrastructure
 
-#### Q09 · GitHub repository
-- Phase: 0 · Asked: rounds 1, 2, 3
-- A private GitHub repo, or stay local for now?
-- cPanel Git Version Control deploys by pulling from a remote repo, so deployment through it needs one. The alternative is FTP.
-- Answer: —
-
-#### Q30 · Domain
-- Phase: 0 · Asked: rounds 2, 3
-- Which domain will the hosting use (for HTTPS, Cloudflare, `/api`, `/admin`, and the content pack)? Is it already on OrangeHost?
-- Answer: —
-
-#### Q31 · Database library and dashboard login
-- Phase: 0 · Asked: rounds 2, 3 (as part of the plan approval)
-- Recommendation: **Knex** (pure JavaScript and light, which suits shared hosting and inode limits) and **secure cookie sessions** stored in MySQL (the dashboard and API share one domain, so cookies are simpler and safer than JWT here).
-- Answer: —
-
-#### Q35 · Backup retention
-- Phase: 0 · Asked: rounds 2, 3 (as part of the plan approval)
-- Proposal: keep the last 14 daily MySQL dumps on the server, and also copy them off the server regularly (backups on the same account don't survive losing the account).
+#### Q28 · Micro plan limits
+- Phase: 0 · Claude reads them from cPanel
+- Disk space, monthly transfer, inodes, number of Node.js apps.
 - Answer: —
 
 ---
@@ -97,15 +36,10 @@
 
 #### Q38 · Scope of the "Artistic image" label
 - Phase: 2 · Not asked yet
-- On every generated image, or only on generated images of real landmarks, with a general note in the About page?
+- On every generated image, or only on generated images of real landmarks, with a general note in the About page? (The approved home image already needs it.)
 - Answer: —
 
 ### Infrastructure
-
-#### Q28 · Micro plan limits
-- Phase: 0 · Not asked: Claude reads them from cPanel once Mohamad logs in
-- Disk space, monthly transfer, inodes, number of Node.js apps.
-- Answer: —
 
 #### Q10 · Satellite imagery provider for the dashboard
 - Phase: 1 · Not asked yet
@@ -220,21 +154,64 @@
 
 #### Q01 · SIQ design system files
 - Answered: 2026-11-02
-- Mohamad provided `SIQ Design System.zip`, extracted to `brand/siq/source/` (tokens, guideline cards, components, logos, photos, and the 11-page Brand Guidelines PDF).
-- Fonts: Cinzel and Arimo, both Google Fonts under the SIL Open Font License. No font files included.
+- Mohamad provided `SIQ Design System.zip`, extracted to `brand/siq/source/`. Fonts: Cinzel and Arimo, both OFL Google Fonts.
 
 #### Q02 · What stays from SIQ (palette)
 - Answered: 2026-11-02
-- Mohamad chose five colors only: `#000000`, `#932207`, `#d45e22`, `#1b1d26`, `#fac56e`, used the way siqexperiance.com uses them. Round 1 palettes A/B/C are superseded. Role mapping: Q40.
+- Five colors only: `#000000`, `#932207`, `#d45e22`, `#1b1d26`, `#fac56e`, used the way siqexperiance.com uses them.
+
+#### Q40 · Color roles and text neutrals
+- Answered: 2026-11-02
+- "Use the colors I gave you." Roles as proposed (red fill for the main action, sand accent, ember attention, black/dark surfaces, white and grey text).
+
+#### Q39 · Dark only?
+- Answered: 2026-11-02
+- Dark theme is the default, plus a light version. Light theme added to `tokens.json` (red becomes the text accent; sand stays a fill).
+
+#### Q03 · Does "by SIQ" appear?
+- Answered: 2026-11-02
+- No. "by SIQ" is not shown anywhere.
+
+#### Q04 · Logo direction
+- Answered: 2026-11-02
+- "Make our new logo." No direction given, so three concepts are made, one per proposed direction (architectural mark, monogram, rock strata).
+
+#### Q06 · Boundary and areas
+- Answered: 2026-11-02
+- "Area: Petra gov only." Read as: only the official government boundary of Petra District (OSM relation 13376070, to be confirmed on the map in task 0.3). If Mohamad meant the Petra Development and Tourism Region Authority's boundary instead, this changes.
+
+#### Q07 · Places outside the district
+- Answered: 2026-11-02 (from Q06)
+- Left out: Petra District only.
+
+#### Q09 · GitHub repository
+- Answered: 2026-11-02
+- Not now. If a remote repo becomes necessary, ask Mohamad first. Deploy without GitHub (see `HOSTING.md`).
+
+#### Q30 · Domain
+- Answered: 2026-11-02
+- Mohamad's domain `siqexperiance.com`, already on the OrangeHost cPanel. Claude may create subdomains through the browser.
+
+#### Q31 · Database library and dashboard login
+- Answered: 2026-11-02 (approved with the Phase 0 plan)
+- Knex, and secure cookie sessions stored in MySQL.
+
+#### Q35 · Backup retention
+- Answered: 2026-11-02 (approved with the Phase 0 plan)
+- Keep the last 14 daily MySQL dumps on the server, plus a regular copy off the server.
+
+#### Q36 · Monthly image generation budget
+- Answered: 2026-11-02 (not needed)
+- Images are made in the Gemini app on Mohamad's existing plan.
+
+#### Q42 · Style trial, round 1
+- Answered: 2026-11-02
+- Splash A (layered strata) and home-sunset C (rock-cut facades). Home C resembles real Petra tombs, so it carries the "Artistic image" label.
 
 #### Q08 · Firebase account and billing plan
 - Answered: 2026-11-02 (superseded)
 - Firebase is replaced by OrangeHost cPanel hosting. Only a free Firebase project for the Android FCM key remains (Phase 5).
 
-#### Q42 · Style trial, round 1: pick one option per slot
-- Answered: 2026-11-02
-- Splash **A** (layered strata) and home-sunset **C** (rock-cut facades). Home C resembles real Petra tombs, so it carries the "Artistic image" label.
-
 #### Q29 · Arabic type pairing
 - Answered: 2026-11-02 (withdrawn)
-- The product is English only for now. Arabic fonts will be chosen when Arabic is added.
+- The product is English only for now.

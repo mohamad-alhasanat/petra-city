@@ -1,6 +1,6 @@
 # Image style and image library
 
-> **Status: draft, waiting for Mohamad's approval.** The master style prompt below is used, unchanged, in every request.
+> **Status: approved by Mohamad on 2026-11-02.** The master style prompt below is used, unchanged, in every request.
 >
 > **2026-11-02:** Mohamad asked to generate images in the Gemini app now. Round 1 of the style trial (splash and home-sunset, 3 options each) was generated before brand approval and is in `images/review.html`.
 
@@ -25,7 +25,7 @@
 - **Any generated image of a real landmark** shows a small "Artistic image" label in the app and is never presented as a real photo. Label scope: Q38.
 - **No image is used in the app before its status is `approved`.**
 
-## Master style prompt (proposal)
+## Master style prompt (approved 2026-11-02)
 Used verbatim at the start of every request, followed by the slot's subject:
 
 > Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders.
@@ -82,7 +82,7 @@ The hex values are the five brand colors in `brand/tokens.json`. If the palette 
    - date and revision round
    - references used
    - status (`draft` | `approved` | `rejected`) and `approved_by`
-4. **Review:** `node scripts/images/build-review.mjs` syncs `images/review.html` from the manifest: each option, where it goes in the app, and a preview inside the app's dark screen.
+4. **Review:** `node scripts/images/build-review.mjs` syncs `images/review.html` from the manifest: each option, where it goes in the app, and a preview inside the app screen.
 5. **Choose:** Claude stops and waits. Mohamad picks one alternative per slot. At most **2 revision rounds** per image.
 6. **Final:** the Gemini app's output is already above 2K on the long side. A 4K re-render is only needed if an image looks soft at 3x.
 7. **Consistency:** approved images become reference images for the next batches, so the whole set keeps one style. Mohamad's real photos may be used as references for composition and color, with landmark shapes kept exactly as they are.

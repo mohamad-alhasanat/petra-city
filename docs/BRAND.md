@@ -1,11 +1,11 @@
 # Brand: Petra City
 
-> **Status:** colors chosen by Mohamad (2026-11-02). Color roles, text neutrals, dark-only, fonts, and icons are proposals waiting for approval. The logo is not started. The logo and any color or font change are presented as options and never chosen on Mohamad's behalf.
+> **Status:** colors, color roles, dark theme (default) and light theme approved by Mohamad (2026-11-02). Fonts and icons proceed as proposed (Q41). Logo concepts in progress. The logo and any color or font change are presented as options and never chosen on Mohamad's behalf.
 
 ## Principle
 - Petra City is an independent brand that borrows from SIQ's design system, with a calm luxury inspired by Petra's rock.
 - English only for now. Arabic may come later.
-- Whether "by SIQ" appears, and where: Q03.
+- "by SIQ" is not shown anywhere (2026-11-02).
 
 ## Source of truth
 - **`brand/tokens.json`:** the single source for colors, fonts, spacing, radii, and motion. No literal values in components.
@@ -29,7 +29,11 @@ Text neutrals, as on the website (proposal, Q40): white `#ffffff` for headings, 
 - Ember is 5.42:1 on black (fine for text) but 4.34:1 on dark (icons and large text only). Labels on ember are black (5.42:1); white on ember fails (3.87:1).
 - Sand passes everywhere (10.6:1 or more).
 
-**Theme:** dark only, like the website. A light or high-contrast mode for midday sun is an open question (Q39).
+**Themes:** dark is the default, like the website. A light theme is also available (approved 2026-11-02):
+- Page `#f9fafb` (neutral grey), cards white, 1px black-at-10% hairlines.
+- Headings `#1b1d26`, body `#374151`, supporting `#6b7280`.
+- Red is the text accent in light theme (8.49:1 on white), as SIQ highlights words in red. Sand stays a fill with a black label (sand text on white fails at 1.58:1).
+- Ember for icons and badges only (3.87:1 on white).
 
 **Status colors** (safety alerts and so on) use only these five. They will be designed with the alert screens in Phase 5.
 
@@ -48,7 +52,7 @@ Text neutrals, as on the website (proposal, Q40): white `#ffffff` for headings, 
 - 3 distinct SVG concepts in `brand/logo-concepts/`, built after the colors and fonts are approved.
 - Directions: abstract architectural mark, monogram, or rock strata (Q04).
 - `preview.html` shows each concept:
-  - on dark
+  - on dark and on light
   - app icon at 1024 and 48 px
   - splash screen
   - the name "Petra City"
@@ -58,7 +62,7 @@ Text neutrals, as on the website (proposal, Q40): white `#ffffff` for headings, 
   - Must not resemble the logo of any official body.
 
 ## Look and feel
-- Dark UI, as on siqexperiance.com.
+- Dark UI by default, as on siqexperiance.com; light theme available.
 - Large imagery, generous whitespace.
 - One primary action per screen.
 - The "Go" button within thumb reach.
@@ -68,3 +72,4 @@ Text neutrals, as on the website (proposal, Q40): white `#ffffff` for headings, 
 ## Decision log
 - **2026-11-02:** Round 1 options (palettes A/B/C, Arabic pairings) superseded. Mohamad chose five colors: `#000000`, `#932207`, `#d45e22`, `#1b1d26`, `#fac56e`, used as on siqexperiance.com.
 - **2026-11-02:** Product is English only for now.
+- **2026-11-02:** Color roles approved; light theme added next to the default dark theme; no "by SIQ"; logo concepts requested.

@@ -2,7 +2,7 @@
   "description": "Petra City AI-generated image library. One entry per slot; each generated alternative is appended to the slot's images[] by scripts/images/generate.ts. Real photos are not listed here (they come from the field through the dashboard).",
   "style": {
     "doc": "docs/IMAGE_STYLE.md",
-    "status": "draft"
+    "status": "approved 2026-11-02"
   },
   "models": {
     "final": "gemini-3-pro-image",

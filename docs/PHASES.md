@@ -16,7 +16,7 @@
 - [x] Docs switched to English; Firebase replaced by OrangeHost hosting; browser-automation rules added; `apps/api` and `docs/HOSTING.md` added. (2026-11-02)
 - [x] Product set to English only for now; colors limited to the five brand colors; image-library plan added (`docs/IMAGE_STYLE.md`, `images/manifest.json`). (2026-11-02)
 
-### Plan (revised 2026-11-02, waiting for Mohamad's approval except 0.6)
+### Plan (approved by Mohamad on 2026-11-02)
 - [ ] **0.1 Tooling:** install pnpm, shared strict `tsconfig`, ESLint and Prettier, Vitest for `pnpm test`.
 - [ ] **0.2 App skeletons:**
   - `apps/mobile`: Expo SDK 58 + Expo Router + TypeScript strict + i18next (English only), one screen only.
@@ -35,6 +35,7 @@
   - Node.js app (Setup Node.js App) serving `/api/health`.
   - Files folders.
   - HTTPS (SSL certificate).
+  - Domain: a subdomain of `siqexperiance.com` (Mohamad's, on the same cPanel).
   - Cloudflare in front (DNS changes only after approval).
   - Cron job for the daily MySQL backup.
 - [ ] **0.6 Colors and fonts:**
@@ -42,18 +43,19 @@
   - [x] Round 1 options (3 palettes, Arabic pairings) presented. Superseded: Mohamad chose the colors directly. (2026-11-02)
   - [x] Mohamad chose five colors: `#000000`, `#932207`, `#d45e22`, `#1b1d26`, `#fac56e`. `brand/tokens.json` rebuilt with only these plus the site's text neutrals; dark theme; all contrast rules pass AA. (2026-11-02)
   - [x] `brand/preview.html` shows the colors on a sample app screen, with usage rules and contrast. (2026-11-02)
-  - [ ] Mohamad approves the color roles and neutrals (Q40), dark only (Q39), fonts Cinzel + Arimo and Lucide icons (Q41).
+  - [x] Mohamad approved the color roles (Q40) and asked for a light version next to the default dark theme (Q39). Light theme added; both pass AA. (2026-11-02)
+  - [ ] Fonts Cinzel + Arimo and Lucide icons (Q41, proceeding as proposed).
   - [ ] Generate a TypeScript tokens file for the app and CSS variables for the dashboard; move the contrast check into `pnpm test`.
 - [ ] **0.7 Logo** (needs the approved colors and fonts, and the direction, Q04):
-  - 3 SVG concepts in `brand/logo-concepts/` + `preview.html` (dark, app icon at 1024 and 48 px, splash screen, the name "Petra City").
+  - 3 SVG concepts in `brand/logo-concepts/`, one per direction (architectural mark, monogram, rock strata) + `preview.html` (light and dark, app icon at 1024 and 48 px, splash screen, the name "Petra City"). No "by SIQ".
   - Stop for Mohamad's choice → at most 2 revision rounds → export every Android and iOS size.
-- [ ] **0.8 Image style trial** (see `IMAGE_STYLE.md`):
+- [x] **0.8 Image style trial** (see `IMAGE_STYLE.md`):
   - [x] Generation tool: the Gemini app through Claude in Chrome, on Mohamad's account (Mohamad's request). (2026-11-02)
   - [x] Round 1: 3 options each for `splash` and `home-sunset`, recorded in `images/manifest.json`. (2026-11-02)
   - [x] `images/review.html` + `scripts/images/build-review.mjs` show each option inside the app screen. (2026-11-02)
   - [x] Mohamad picked splash A and home-sunset C. Home C resembles real tombs, so it carries the "Artistic image" label. (2026-11-02)
   - [x] Approved images exported to WebP at 1x/2x/3x (450/900/1350 px wide; home cropped to 4:5) in `images/approved/`. (2026-11-02)
-  - [ ] Mohamad approves `docs/IMAGE_STYLE.md` (master style prompt).
+  - [x] Mohamad approved `docs/IMAGE_STYLE.md` (master style prompt). (2026-11-02)
 
 ### Gate 0
 - [ ] Logo approved

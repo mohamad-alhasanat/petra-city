@@ -24,7 +24,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - **Provenance on every record:** `source`, `source_url`, `verified_by`, `last_verified`, `confidence` (`confirmed` | `needs_check`).
 - **Trails come from the field only.** Stairs, climbs, and paths missing from Google are entered by Mohamad via the dashboard. Never auto-generate a trail's shape.
 - **Brand by approval.** The logo and any color or font change are presented as options. Never choose on Mohamad's behalf.
-- **Five colors only:** `#000000`, `#1b1d26`, `#932207`, `#d45e22`, `#fac56e`, used the way siqexperiance.com uses them (see `docs/BRAND.md`), plus the white and grey text neutrals from that site. Nothing else.
+- **Five colors only:** `#000000`, `#1b1d26`, `#932207`, `#d45e22`, `#fac56e`, used the way siqexperiance.com uses them (see `docs/BRAND.md`), plus neutral white and greys. Dark theme by default, light theme available. Never show "by SIQ".
 - **Scope is Petra District.** Map, search, places, and events must lie inside `data/boundary/petra-district.geojson`. Reject or flag anything outside.
 - **After every feature,** tell Mohamad how to try it in 3–5 steps.
 - **Commit after every task** (Conventional Commits).
@@ -91,7 +91,7 @@ On conflict, or when a fact exists only in an unofficial source: ask Mohamad.
 Review each provider's current terms before implementing against it.
 
 ## UX non-negotiables (details in `docs/BRAND.md`)
-Dark UI · one primary action per screen · "Go" button within thumb reach · touch targets ≥ 44pt · WCAG AA contrast · large imagery, generous whitespace · tokens only.
+Dark UI by default, light theme available · one primary action per screen · "Go" button within thumb reach · touch targets ≥ 44pt · WCAG AA contrast · large imagery, generous whitespace · tokens only.
 
 ## Browser automation (Claude in Chrome)
 Do everything that can be done on the web yourself, through Mohamad's browser, instead of asking him to do it:

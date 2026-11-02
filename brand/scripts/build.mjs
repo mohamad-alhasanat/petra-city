@@ -48,7 +48,13 @@ function resolveThemes(tokens, errors) {
       }
       roles[role] = { ref, value: color.value, source: color.source };
     }
-    const checks = tokens.contrastRules.map(({ fg, bg, min }) => {
+    const checks = tokens.contrastRules.map(({ fg, bg, min: minByMode }) => {
+      // `min` is either a number or a per-theme object such as { "dark": 4.5, "light": 3.0 }.
+      const min = typeof minByMode === 'number' ? minByMode : minByMode[mode];
+      if (typeof min !== 'number') {
+        errors.push(`Theme ${mode}: contrast rule ${fg}/${bg} has no minimum for this theme`);
+        return { fg, bg, min: 0, ratio: 0, pass: false };
+      }
       if (!roles[fg] || !roles[bg]) {
         errors.push(`Theme ${mode}: contrast rule ${fg}/${bg} has a missing role`);
         return { fg, bg, min, ratio: 0, pass: false };
@@ -88,6 +94,7 @@ syncPreviewPage({
   status: tokens.meta.status,
   colors: tokens.color,
   themes,
+  defaultTheme: tokens.defaultTheme,
   usage: tokens.usage,
   font: tokens.font,
 });

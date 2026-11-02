@@ -10,7 +10,7 @@ The app covers Petra District (لواء البتراء) only:
 - Dlagha
 - The Petra Archaeological Park
 
-> The list is waiting for Mohamad's confirmation (Q06).
+> Mohamad (2026-11-02): "Petra gov only": the official government boundary of Petra District. The areas above are checked against that boundary in task 0.3.
 
 ## Boundary
 - File: `data/boundary/petra-district.geojson` (not created yet, task 0.3).
@@ -19,7 +19,7 @@ The app covers Petra District (لواء البتراء) only:
   - OSM has a lower level inside it (`admin_level=6`), including relation 13376076 "Petra Sub-District".
 - Steps: download → show on a map to Mohamad → approve, or Mohamad draws it by hand in the dashboard if it is not accurate.
 - Every map, search result, place, and event must be inside the boundary. Anything outside is refused at publish time or flagged.
-- Places outside the district: external link, or left out? Decision pending (Q07).
+- Places outside the district are left out (Q07, 2026-11-02).
 
 ## Sections (first release)
 - **Home:** photo of the moment, safety alert, plan your day, today's highlights.
