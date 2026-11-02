@@ -1,11 +1,5 @@
 ---
-# Run by cPanel Git Version Control ("Deploy HEAD Commit"). Copies the built files into place.
+# Run by cPanel Git Version Control ("Deploy HEAD Commit"), if that route is used.
 deployment:
   tasks:
-    - export API=/home/siqexper/petra-api
-    - export WEB=/home/siqexper/petracity.siqexperiance.com
-    - /bin/mkdir -p $API/tmp $WEB
-    - /bin/cp -f api/server.cjs api/migrate-storage.cjs api/server.cjs.LEGAL.txt $API/
-    - /bin/rm -rf $WEB/admin
-    - /bin/cp -R admin $WEB/admin
-    - /bin/touch $API/tmp/restart.txt
+    - /bin/sh deploy.sh
