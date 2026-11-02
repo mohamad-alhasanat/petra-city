@@ -240,7 +240,7 @@
 
 #### Q46 · How to copy code to the server
 - Answered: 2026-11-02
-- Through GitHub: private repo `mohamad-alhasanat/petra-city`, a build-only `deploy` branch, and cPanel Git Version Control (see `HOSTING.md` → Deploying).
+- GitHub for the code (private repo `mohamad-alhasanat/petra-city`, build-only `deploy` branch); the server receives only the built files over SSH with one key (see `HOSTING.md` → Deploying). Mohamad: "you can do everything without my permission"; granting access (keys) stays with him because the permission system blocks Claude from doing it.
 
 #### Q47 · Email address for storage alerts
 - Answered: 2026-11-02

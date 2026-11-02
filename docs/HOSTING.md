@@ -114,8 +114,9 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [x] MySQL user `siqexper_pcapi` (password typed by Mohamad, never seen by Claude), ALL PRIVILEGES on `siqexper_petracity` only. (2026-11-02)
 - [x] Setup Node.js App: Node 20.20.2, Production, app root `~/petra-api`, URL `petracity.siqexperiance.com/api`, startup file `server.cjs`, virtual environment `~/nodevenv/petra-api/20/`. Serving cPanel's placeholder over HTTPS through Cloudflare. (2026-11-02)
 - [x] Private GitHub repo `mohamad-alhasanat/petra-city` created; `deploy` branch built locally. (2026-11-02)
-- [ ] Mohamad pushes `main` and `deploy` once (GitHub sign-in on his computer).
-- [ ] Server deploy key (read-only) on GitHub, then cPanel Git Version Control clones branch `deploy` and runs the first deploy.
+- [x] Deploy key `~/.ssh/petra_city_ed25519` created on Mohamad's computer; deploy scripts ready (`pnpm deploy`). (2026-11-02)
+- [ ] Mohamad authorises the public key in cPanel → SSH Access and adds it on GitHub as a deploy key (write).
+- [ ] First push to GitHub and first deploy over SSH.
 - [ ] Create `~/petra-api/.env` from `apps/api/.env.example`: Claude fills the non-secret lines; Mohamad types `DATABASE_PASSWORD` himself in cPanel File Manager.
 - [ ] Create the files folders.
 - [ ] SSL certificate, HTTPS only.
@@ -123,20 +124,22 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [ ] Cron job: daily MySQL backup (retention: Q35; off-server copy: Q48).
 - [ ] `https://petracity.siqexperiance.com/api/health` responds → part of gate 0.
 
-## Deploying (GitHub + cPanel Git Version Control, decided 2026-11-02)
-- **Repository:** private `github.com/mohamad-alhasanat/petra-city`. Branch `main` holds the source.
-- **Branch `deploy`:** holds only built files, made by `pnpm deploy:prepare` (`scripts/deploy/prepare.ts`):
+## Deploying (decided 2026-11-02)
+- **Code:** private GitHub repo `github.com/mohamad-alhasanat/petra-city`. Branch `main` holds the source; branch `deploy` keeps a record of every build.
+- **Build:** `pnpm deploy:prepare` (`scripts/deploy/prepare.ts`) builds the API and the dashboard and commits only the built files to `deploy`:
   - `api/server.cjs`, `api/migrate-storage.cjs`, licences;
   - `admin/` (the dashboard build);
-  - `.cpanel.yml`;
+  - `deploy.sh`, `.cpanel.yml`;
   - `DEPLOY.md` with the source commit.
 
   It refuses to build from uncommitted changes.
-- **On the server:**
-  1. cPanel → Git Version Control clones the repo on branch `deploy`, using a read-only GitHub deploy key generated on the server.
-  2. Each deploy is "Update from Remote", then "Deploy HEAD Commit". `.cpanel.yml` copies the API to `~/petra-api/`, replaces `petracity.siqexperiance.com/admin/`, and touches `~/petra-api/tmp/restart.txt`.
-- **Never on the server:** the repo's sources, development `node_modules`, `.env` from a computer. There is no `npm install` on the server: mysql2 and every runtime dependency is inside the bundle. Never browser uploads (limited to 10 MB at a time).
-- **Steps for a deploy:** commit on `main` → `pnpm deploy:prepare` → `git push origin main deploy` → cPanel "Update from Remote" + "Deploy HEAD Commit" (Claude does this through the browser) → check `/api/health`.
+- **Ship:** `pnpm deploy:push` (`scripts/deploy/push.ts`) streams those files over SSH to `~/.petra-deploy/` and runs `deploy.sh`. That script copies the API to `~/petra-api/`, swaps `petracity.siqexperiance.com/admin/` in one move, and touches `~/petra-api/tmp/restart.txt`. `pnpm deploy` does both steps.
+- **Access:** one SSH key on Mohamad's computer, `~/.ssh/petra_city_ed25519`. Its public half is authorised in two places, **by Mohamad** (the permission system does not let Claude grant access):
+  - cPanel → SSH Access, so it can deploy;
+  - GitHub → repo → Deploy keys, with write access, so it can push.
+- **Never on the server:** sources, git history, development `node_modules`, a `.env` from a computer. There is no `npm install` on the server: mysql2 and every runtime dependency is inside the bundle. Never browser uploads (limited to 10 MB at a time).
+- **Steps for a deploy:** commit on `main` → `pnpm deploy` → `git push origin main deploy` → check `/api/health`.
+- **Alternative:** `.cpanel.yml` (runs `deploy.sh`) lets cPanel Git Version Control deploy the `deploy` branch instead. It is not used, because it would keep the whole repo's history on the server.
 
 ### Node.js on cPanel: known issues and fixes
 - **`node_modules` in the app root:** CloudLinux's Node.js Selector manages it as a link to the app's virtual environment (`~/nodevenv/petra-api/20/`). Never create a real `node_modules` folder there; our bundle does not need one.
