@@ -1,10 +1,13 @@
-# ملفات نظام تصميم SIQ
+# SIQ design system (source)
 
-ضع هنا ملفات نظام تصميم SIQ، بأي صيغة متاحة لديك:
+`source/` is the unmodified content of `SIQ Design System.zip`, received from Mohamad on 2026-11-02.
+It is the only source for SIQ values. Never guess SIQ values or take them from SIQ's website.
 
-- **الألوان** بقيمها: ملف tokens، أو تصدير من Figma، أو PDF دليل الهوية.
-- **ملفات الخطوط** العربية والإنجليزية، **مع رخصها**.
-- **المسافات والشبكة والزوايا**، إن وُجدت.
-- **قواعد استخدام شعار SIQ**، إن كان «by SIQ» سيظهر في التطبيق.
+Key files:
+- `source/uploads/Brand Guidline.pdf`: the 11-page Brand Guidelines (palette p.6, typography p.7, logo misuse p.5).
+- `source/tokens/*.css`: colors, typography, spacing, radii, effects, motion.
+- `source/readme.md`: summary of the visual foundations.
+- `source/assets/`: SIQ logos and photography.
 
-هذا المجلد هو المصدر الوحيد لقيم SIQ. لا تُخمَّن أي قيمة، ولا تؤخذ من موقع SIQ.
+Fonts (Cinzel, Arimo) are Google Fonts under the SIL Open Font License. No font files are included.
+Petra City's own tokens live in `brand/tokens.json`.

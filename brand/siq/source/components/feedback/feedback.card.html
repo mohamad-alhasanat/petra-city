@@ -1,0 +1,19 @@
+<!-- @dsCard group="Components" viewport="700x300" name="Feedback" subtitle="Badge, Alert, Modal" -->
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/lucide@0.546.0/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{padding:24px;box-sizing:border-box}*{box-sizing:border-box}.lbl{font:400 11px/14px var(--font-sans);color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const NS=window.SIQDesignSystem_322a09;
+const {Badge,Alert,Modal}=NS;
+function App(){return <div style={{display:'flex',flexDirection:'column',gap:12}}>
+<div style={{display:'flex',gap:12}}><Badge>Coming Soon</Badge><Badge tone="sand">New</Badge><Badge tone="glass">Multiplayer</Badge></div>
+<Alert>Your message has been sent successfully! We'll get back to you soon.</Alert>
+<Alert tone="error">There was an error sending your message. Please try again later.</Alert>
+<div style={{position:'relative',height:90,transform:'translateZ(0)',borderRadius:12,overflow:'hidden'}}><Modal onClose={()=>{}}><div style={{padding:'20px 24px',font:'700 24px var(--font-sans)'}}>Modal panel</div></Modal></div>
+</div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>

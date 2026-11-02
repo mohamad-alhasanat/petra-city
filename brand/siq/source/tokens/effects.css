@@ -1,0 +1,24 @@
+:root{
+--shadow-lg:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
+--shadow-2xl:0 25px 50px -12px rgba(0,0,0,.25);
+--shadow-2xl-black:0 25px 50px -12px rgba(0,0,0,.5);
+--glow-sand-sm:0 0 15px rgba(250,197,110,.4);
+--glow-sand:0 0 20px rgba(250,197,110,.3);
+--glow-sand-hover:0 0 30px rgba(250,197,110,.5);
+--blur-sm:4px;--blur-md:12px;--blur-lg:16px;
+--glass-bg:rgba(255,255,255,.05);
+--glass-border:1px solid rgba(255,255,255,.10);/* @kind other */
+--glass-blur:blur(12px);/* @kind other */
+--scrim-hero:linear-gradient(to top,#000 0%,rgba(0,0,0,.5) 50%,transparent 100%);/* @kind color */
+--scrim-cta:linear-gradient(to bottom,rgba(0,0,0,.8) 0%,rgba(0,0,0,.4) 50%,rgba(0,0,0,.9) 100%);/* @kind color */
+--scrim-image:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 50%,transparent 100%);/* @kind color */
+--ease-standard:cubic-bezier(.4,0,.2,1);/* @kind other */
+--duration-fast:150ms;/* @kind other */
+--duration-base:300ms;/* @kind other */
+--duration-slow:500ms;/* @kind other */
+--duration-page:400ms;/* @kind other */
+--duration-hero:800ms;/* @kind other */
+--hover-scale-button:1.05;/* @kind other */
+--hover-scale-image:1.1;/* @kind other */
+--hover-scale-image-sm:1.05;/* @kind other */
+}

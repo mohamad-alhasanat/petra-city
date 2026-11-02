@@ -1,0 +1,4 @@
+body{background:var(--surface-page);color:var(--text-primary);font-family:var(--font-sans);margin:0;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--font-serif)}
+a{color:var(--siq-sand);text-decoration:none;transition:color var(--duration-fast) var(--ease-standard)}
+a:hover{color:var(--siq-white)}

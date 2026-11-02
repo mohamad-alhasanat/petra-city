@@ -1,0 +1,60 @@
+:root{
+/* Primary (Brand Guidelines p.6) */
+--siq-black:#000000;
+--siq-dark:#1b1d26;
+--siq-red:#932207;
+--siq-sand:#fac56e;
+/* Secondary — rocky hues */
+--siq-ember:#d45e22;
+--siq-clay:#af6a4c;
+--siq-umber:#7c4633;
+--siq-rose:#c19684;
+--siq-cream:#fef7de;
+/* Neutrals used on site (Tailwind gray scale) */
+--siq-white:#ffffff;
+--siq-gray-300:#d1d5db;
+--siq-gray-400:#9ca3af;
+--siq-gray-500:#6b7280;
+--siq-gray-700:#374151;
+--siq-modal:#0f0f11;
+/* Translucent whites */
+--siq-white-5:rgba(255,255,255,.05);
+--siq-white-10:rgba(255,255,255,.10);
+--siq-white-20:rgba(255,255,255,.20);
+/* Status */
+--siq-success:#4ade80;
+--siq-success-bg:rgba(34,197,94,.10);
+--siq-success-border:rgba(34,197,94,.20);
+--siq-error:#f87171;
+--siq-error-bg:rgba(239,68,68,.10);
+--siq-error-border:rgba(239,68,68,.20);
+--siq-rating:#eab308;
+--siq-rating-bg:rgba(234,179,8,.10);
+--siq-rating-border:rgba(234,179,8,.20);
+
+/* Semantic aliases */
+--surface-page:var(--siq-black);
+--surface-alt:var(--siq-dark);
+--surface-card:var(--siq-white-5);
+--surface-card-hover:var(--siq-white-10);
+--surface-input:var(--siq-dark);
+--surface-modal:var(--siq-modal);
+--surface-nav:rgba(0,0,0,.8);
+--text-primary:var(--siq-white);
+--text-body:var(--siq-gray-300);
+--text-muted:var(--siq-gray-400);
+--text-subtle:var(--siq-gray-500);
+--text-accent:var(--siq-sand);
+--text-emphasis:var(--siq-red);
+--text-on-sand:var(--siq-black);
+--border-subtle:rgba(255,255,255,.05);
+--border-default:rgba(255,255,255,.10);
+--border-focus:var(--siq-red);
+--border-focus-sand:rgba(250,197,110,.5);
+--action-primary:var(--siq-red);
+--action-primary-hover:rgba(147,34,7,.9);
+--action-secondary:var(--siq-sand);
+--action-secondary-hover:rgba(250,197,110,.9);
+--icon-accent:var(--siq-red);
+--icon-tile:rgba(147,34,7,.2);
+}

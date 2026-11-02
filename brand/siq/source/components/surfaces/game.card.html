@@ -1,0 +1,17 @@
+<!-- @dsCard group="Components" viewport="700x400" name="Game card" subtitle="VR Games catalog tile" -->
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/lucide@0.546.0/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{padding:24px;box-sizing:border-box}*{box-sizing:border-box}.lbl{font:400 11px/14px var(--font-sans);color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const NS=window.SIQDesignSystem_322a09;
+const {GameCard}=NS;
+function App(){return <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:24,maxWidth:600}}>
+<GameCard title="Exorcism Agency Mini" developer="AtomBits Studio" image="https://static2.vrdb.app/images/2c04fc3a-7b0b-4637-8228-759ad03e2318.webp" rating="4.8★ (96 reviews)" tags={['Action','Horror','Multiplayer','Puzzle','Co-op']} platforms={['Meta Quest 3S','Meta Quest 3','Meta Quest 2']}/>
+<GameCard title="Nabataean Trails" developer="SIQ" image="../../assets/images/daily-life.jpeg" rating="4.9★" tags={['Education','History']} platforms={['Meta Quest 3S']}/>
+</div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>
