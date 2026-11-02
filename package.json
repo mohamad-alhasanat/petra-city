@@ -18,7 +18,8 @@
     "boundary:fetch": "node scripts/boundary/fetch.ts",
     "boundary:preview": "node scripts/boundary/build-preview.ts",
     "check:content": "node scripts/content/check.ts",
-    "check:release": "node scripts/content/check.ts --release"
+    "check:release": "node scripts/content/check.ts --release",
+    "deploy:prepare": "node scripts/deploy/prepare.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

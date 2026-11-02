@@ -43,3 +43,6 @@ Thumbs.db
 
 # Raw AI image drafts (large; only approved WebP exports are committed)
 images/drafts/
+
+# Worktree of the deploy branch (built files only), made by scripts/deploy/prepare.ts
+.deploy/
