@@ -20,8 +20,20 @@ const color = (name) => {
 
 // Color sets a mark can use, per theme.
 const ink = {
-  dark: { main: color('sand'), alt: color('white'), bg: color('black'), text: color('white'), muted: color('gray-400') },
-  light: { main: color('red'), alt: color('dark'), bg: color('gray-50'), text: color('dark'), muted: color('gray-500') },
+  dark: {
+    main: color('sand'),
+    alt: color('white'),
+    bg: color('black'),
+    text: color('white'),
+    muted: color('gray-400'),
+  },
+  light: {
+    main: color('red'),
+    alt: color('dark'),
+    bg: color('gray-50'),
+    text: color('dark'),
+    muted: color('gray-500'),
+  },
 };
 const strata = [color('sand'), color('ember'), color('red'), color('dark')];
 // Deterministic ids, so rebuilding produces identical files and inline SVGs never share an id.
@@ -109,7 +121,9 @@ const lockup = (concept, theme, stacked = false) => {
   return `<div class="lockup ${stacked ? 'stacked' : ''}">${inline(concept.mark(c), stacked ? 112 : 64, `${concept.name} mark`)}<span class="word" style="color:${c.text}">Petra City</span></div>`;
 };
 
-const sections = concepts.map((concept, i) => `
+const sections = concepts
+  .map(
+    (concept, i) => `
   <section>
     <div class="eyebrow">Concept ${i + 1} · ${concept.direction}</div>
     <h2>${concept.name}</h2>
@@ -142,10 +156,16 @@ const sections = concepts.map((concept, i) => `
       <div><div class="tile-label">System splash (Android 12+) · dark</div><div class="phone"><div class="screen plain" style="background:${ink.dark.bg}">${inline(concept.mark(ink.dark), 120, '')}</div></div></div>
       <div><div class="tile-label">System splash · light</div><div class="phone"><div class="screen plain" style="background:${ink.light.bg}">${inline(concept.mark(ink.light), 120, '')}</div></div></div>
     </div>
-  </section>`).join('');
+  </section>`,
+  )
+  .join('');
 
-const compare = concepts.map((concept, i) => `
-  <div class="cmp"><div class="pad" style="background:${ink.dark.bg}">${inlineIcon(concept, 48, '22.4%')}</div><span>${i + 1} · ${concept.name}</span></div>`).join('');
+const compare = concepts
+  .map(
+    (concept, i) => `
+  <div class="cmp"><div class="pad" style="background:${ink.dark.bg}">${inlineIcon(concept, 48, '22.4%')}</div><span>${i + 1} · ${concept.name}</span></div>`,
+  )
+  .join('');
 
 const html = `<!doctype html>
 <html lang="en">

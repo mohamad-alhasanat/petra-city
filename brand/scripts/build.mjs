@@ -76,7 +76,10 @@ function syncPreviewPage(data) {
   // Escape "<" so the JSON can never close the surrounding <script> tag.
   const json = JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
   const replacement = `<!-- tokens:start -->\n<script id="tokens-data" type="application/json">\n${json}\n</script>\n<!-- tokens:end -->`;
-  writeFileSync(previewPath, html.replace(block, () => replacement));
+  writeFileSync(
+    previewPath,
+    html.replace(block, () => replacement),
+  );
 }
 
 const tokens = JSON.parse(readFileSync(tokensPath, 'utf8'));
@@ -86,7 +89,9 @@ const themes = resolveThemes(tokens, errors);
 for (const [mode, { checks }] of Object.entries(themes)) {
   const worst = Math.min(...checks.map((c) => c.ratio));
   const failed = checks.filter((c) => !c.pass).length;
-  console.log(`${mode.padEnd(6)} ${failed === 0 ? 'AA pass' : `${failed} FAIL`}  (${checks.length} pairs, lowest ${worst.toFixed(2)}:1)`);
+  console.log(
+    `${mode.padEnd(6)} ${failed === 0 ? 'AA pass' : `${failed} FAIL`}  (${checks.length} pairs, lowest ${worst.toFixed(2)}:1)`,
+  );
 }
 
 syncPreviewPage({

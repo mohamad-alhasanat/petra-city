@@ -71,8 +71,9 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 ## Commands
 - `node brand/scripts/build.mjs`: validates `brand/tokens.json` (WCAG AA for every contrast rule) and syncs `brand/preview.html`.
 - `node scripts/images/build-review.mjs`: syncs `images/review.html` from `images/manifest.json` after each image batch.
+- `pnpm test` (Vitest), `pnpm typecheck`, `pnpm lint` (ESLint), `pnpm format` / `pnpm format:check` (Prettier; Markdown docs are formatted by hand).
+- `pnpm brand`: rebuilds the color preview and the logo concepts.
 - Planned in Phase 0 (not implemented yet):
-  - `pnpm test`: all unit tests.
   - `pnpm check:content`: fails if any published record contains `[TBD]`, has no source, or lies outside the district boundary. In release mode it also fails while any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open.
 
 ## Data model (MySQL). Changes need Mohamad's approval.
@@ -139,4 +140,6 @@ docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURC
 - Invent any route or fact.
 
 ## Environment notes
-- Dev machine: Windows 11, Node 26 (ships without corepack, so pnpm is installed via npm).
+- Dev machine: Windows 11, Node 26 (ships without corepack, so pnpm is installed via npm). Node 26 runs `.ts` scripts directly (type stripping), so repo scripts can be TypeScript; imports use explicit `.ts` extensions.
+- Server: Node.js 20.20.2 is the newest on the cPanel host, so the API is bundled to JavaScript targeting Node 20.
+- TypeScript is pinned to 6.0 (typescript-eslint does not support 7 yet).

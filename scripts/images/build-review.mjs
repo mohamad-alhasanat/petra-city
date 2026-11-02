@@ -35,6 +35,12 @@ const block = /<!-- review:start -->[\s\S]*?<!-- review:end -->/;
 if (!block.test(html)) throw new Error('review.html is missing the review:start / review:end markers');
 writeFileSync(
   reviewPath,
-  html.replace(block, () => `<!-- review:start -->\n<script id="review-data" type="application/json">\n${json}\n</script>\n<!-- review:end -->`),
+  html.replace(
+    block,
+    () =>
+      `<!-- review:start -->\n<script id="review-data" type="application/json">\n${json}\n</script>\n<!-- review:end -->`,
+  ),
 );
-console.log(`Synced images/review.html: ${slots.map((s) => `${s.slot} (${s.images.length})`).join(', ') || 'no images yet'}`);
+console.log(
+  `Synced images/review.html: ${slots.map((s) => `${s.slot} (${s.images.length})`).join(', ') || 'no images yet'}`,
+);

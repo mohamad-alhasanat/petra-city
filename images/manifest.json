@@ -17,11 +17,7 @@
     "finalResolution": "2K or 4K",
     "maxRevisionRounds": 2
   },
-  "imageStatuses": [
-    "draft",
-    "approved",
-    "rejected"
-  ],
+  "imageStatuses": ["draft", "approved", "rejected"],
   "imageFields": [
     "file",
     "prompt",

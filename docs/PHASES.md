@@ -17,7 +17,7 @@
 - [x] Product set to English only for now; colors limited to the five brand colors; image-library plan added (`docs/IMAGE_STYLE.md`, `images/manifest.json`). (2026-11-02)
 
 ### Plan (approved by Mohamad on 2026-11-02)
-- [ ] **0.1 Tooling:** install pnpm, shared strict `tsconfig`, ESLint and Prettier, Vitest for `pnpm test`.
+- [x] **0.1 Tooling:** pnpm 12.16.1, shared strict `tsconfig.base.json` (TypeScript 6.0; TypeScript 7 is not yet supported by typescript-eslint), ESLint 10 + typescript-eslint, Prettier, Vitest 5 for `pnpm test`. (2026-11-02)
 - [ ] **0.2 App skeletons:**
   - `apps/mobile`: Expo SDK 58 + Expo Router + TypeScript strict + i18next (English only), one screen only.
   - `apps/dashboard`: React + Vite + TypeScript, one page only.
