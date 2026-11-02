@@ -68,8 +68,9 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [x] Cloudflare DNS record `A petracity → 209.172.2.60`, proxied like the main site. (2026-11-02)
 - [x] MySQL database `siqexper_petracity` created. (2026-11-02)
 - [x] MySQL user `siqexper_pcapi` (password typed by Mohamad, never seen by Claude), ALL PRIVILEGES on `siqexper_petracity` only. (2026-11-02)
-- [ ] Setup Node.js App: Node version, app root `petra-api`, URL `/api`, startup file.
-- [ ] Create `.env` on the server (Mohamad types the secrets).
+- [ ] Setup Node.js App: Node 20.20.2, Production, app root `petra-api`, URL `petracity.siqexperiance.com/api`, startup file `server.cjs` (form filled 2026-11-02, not yet created: the browser connection dropped).
+- [ ] Deploy `apps/api/dist/server.cjs` to `~/petra-api/` (method: Q46).
+- [ ] Create `~/petra-api/.env` from `apps/api/.env.example`: Claude fills the non-secret lines (`DATABASE_NAME=siqexper_petracity`, `DATABASE_USER=siqexper_pcapi`); Mohamad types `DATABASE_PASSWORD` himself in cPanel File Manager.
 - [ ] Create the files folders.
 - [ ] SSL certificate, HTTPS only.
 - [ ] Cloudflare: the domain is already there. Check the SSL mode, and add caching rules for `content/`.

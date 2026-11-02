@@ -13,6 +13,15 @@
 
 ---
 
+### Hosting
+
+#### Q46 · How to copy code to the server
+- Phase: 0 · Asked: round 5 (2026-11-02)
+- No GitHub for now. Recommended: **SSH key**. Claude creates a key pair on this computer, adds the public key in cPanel → SSH Access (public keys are not secret), and Mohamad authorises it there. Deploys then copy the built files over SSH with no passwords. Alternative: an FTP account whose password Mohamad keeps in the local `.env`.
+- Answer: —
+
+---
+
 ## Deferred to later phases (not asked yet)
 
 ### Images
