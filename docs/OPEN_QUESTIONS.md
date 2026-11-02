@@ -18,8 +18,8 @@
 #### Q48 · Where should off-server backups go?
 - Phase: 0 (first backup) · Asked: round 6 (2026-11-02)
 - Options: Google Drive, a weekly download to Mohamad's computer, or something else. OrangeHost's own backups last only 3 days and its terms make the customer responsible for copies.
-- Mohamad (2026-11-02): his OneDrive, asking which way is best. Options: (A) the server pushes the dump to OneDrive every night with rclone (works when his computer is off; he authorises OneDrive once himself; needs the rclone program installed in his account), or (B) his computer pulls the dump every night into his OneDrive folder (simpler, but only when the computer is on). Recommendation: A.
-- Answer: OneDrive (method A or B pending)
+- Mohamad (2026-11-02): his OneDrive, asking which way is best. Options: (A) the server pushes the dump to OneDrive every night with rclone (works when his computer is off; he authorises OneDrive once himself; needs the rclone program installed in his account), or (B) his computer pulls the dump every night into his OneDrive folder (simpler, but only when the computer is on). Recommendation: A. Update 2026-11-02: B is not possible for now, because SSH into the server is blocked from outside, so A is the way.
+- Answer: OneDrive (method A, pending Mohamad's go-ahead to install rclone and his one-time OneDrive authorisation)
 
 #### Q50 · Free external uptime monitoring?
 - Phase: 1 · Asked: round 6 (2026-11-02)
