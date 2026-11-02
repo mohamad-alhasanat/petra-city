@@ -20,8 +20,8 @@
 - [x] **0.1 Tooling:** pnpm 12.16.1, shared strict `tsconfig.base.json` (TypeScript 6.0; TypeScript 7 is not yet supported by typescript-eslint), ESLint 10 + typescript-eslint, Prettier, Vitest 5 for `pnpm test`. (2026-11-02)
 - [ ] **0.2 App skeletons:**
   - `apps/mobile`: Expo SDK 58 + Expo Router + TypeScript strict + i18next (English only), one screen only.
-  - `apps/dashboard`: React + Vite + TypeScript, one page only.
-  - `apps/api`: Express + TypeScript with a `/api/health` endpoint and the database connection (library per Q31).
+  - [x] `apps/dashboard`: React 19 + Vite 8, served at `/admin/`, one page: logo, API status, dark/light switch; Latin-only self-hosted fonts; build 345 KB. (2026-11-02)
+  - [x] `apps/api`: Express 5 + Knex/mysql2, `/api/health` reports the database; bundled to one CommonJS file for Node 20. (2026-11-02)
   - The real sections come in Phases 1 and 2.
 - [x] **0.3 Boundary:**
   - [x] `pnpm boundary:fetch` downloads OSM relation 13376070 to `data/boundary/petra-district.geojson` (46-point outer ring), with provenance and `confidence: needs_check`; area places to `osm-places.geojson`. (2026-11-02)
@@ -49,7 +49,7 @@
   - [x] `brand/preview.html` shows the colors on a sample app screen, with usage rules and contrast. (2026-11-02)
   - [x] Mohamad approved the color roles (Q40) and asked for a light version next to the default dark theme (Q39). Light theme added; both pass AA. (2026-11-02)
   - [x] Fonts Cinzel + Arimo and Lucide icons kept (Q41). (2026-11-02)
-  - [ ] Generate a TypeScript tokens file for the app and CSS variables for the dashboard; move the contrast check into `pnpm test`.
+  - [x] `pnpm brand` also writes `packages/shared/src/design-tokens.ts` (apps) and `apps/dashboard/src/tokens.css` (CSS variables, dark and light). (2026-11-02)
 - [x] **0.7 Logo** (needs the approved colors and fonts, and the direction, Q04):
   - 3 SVG concepts in `brand/logo-concepts/`, one per direction (architectural mark, monogram, rock strata) + `preview.html` (light and dark, app icon at 1024 and 48 px, splash screen, the name "Petra City"). No "by SIQ".
   - [x] Round 1 built: Gate, Monogram, Strata; `node brand/scripts/build-logos.mjs` generates the SVGs and `brand/logo-concepts/preview.html`. (2026-11-02)

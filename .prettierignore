@@ -9,3 +9,7 @@ images/review.html
 data/boundary/preview.html
 # Prose docs are formatted by hand
 *.md
+
+# Generated token files are rebuilt by brand/scripts/build.mjs
+packages/shared/src/design-tokens.ts
+apps/dashboard/src/tokens.css
