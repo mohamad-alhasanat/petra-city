@@ -15,12 +15,6 @@
 
 ### Hosting
 
-#### Q48 · Where should off-server backups go?
-- Phase: 0 (first backup) · Asked: round 6 (2026-11-02)
-- Options: Google Drive, a weekly download to Mohamad's computer, or something else. OrangeHost's own backups last only 3 days and its terms make the customer responsible for copies.
-- Mohamad (2026-11-02): his OneDrive, asking which way is best. Options: (A) the server pushes the dump to OneDrive every night with rclone (works when his computer is off; he authorises OneDrive once himself; needs the rclone program installed in his account), or (B) his computer pulls the dump every night into his OneDrive folder (simpler, but only when the computer is on). Recommendation: A. Update 2026-11-02: B is not possible for now, because SSH into the server is blocked from outside, so A is the way.
-- Answer: OneDrive (method A, pending Mohamad's go-ahead to install rclone and his one-time OneDrive authorisation)
-
 #### Q50 · Free external uptime monitoring?
 - Phase: 1 · Asked: round 6 (2026-11-02)
 - A free outside service (for example UptimeRobot) checks `https://petracity.siqexperiance.com/api/health` every few minutes and emails Mohamad if it goes down. It needs an account in Mohamad's name.
@@ -245,6 +239,10 @@
 #### Q47 · Email address for storage alerts
 - Answered: 2026-11-02
 - Mohamad's Gmail address (kept only in the server's `.env` as `ALERT_EMAIL`, not in the repo).
+
+#### Q48 · Off-server backups
+- Answered: 2026-11-03
+- To Mohamad's OneDrive, pushed nightly by the server (method A: rclone, his one-time OneDrive authorisation). He wants it set up **as the last step, when the app is finished** (Phase 6). Until then: daily MySQL dumps on the server plus OrangeHost's 3-day backups only.
 
 #### Q08 · Firebase account and billing plan
 - Answered: 2026-11-02 (superseded)

@@ -157,7 +157,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 ## Backups
 - **OrangeHost:** daily off-site backups kept for 3 days. Their terms say these can fail and that the customer is responsible for their own copies, so we keep our own.
 - **Database:** `mysqldump` every day by cron into `~/backups/mysql/`, compressed. Keep the last 14 dumps on the server (Q35).
-- **Off-server copy:** daily, to Mohamad's OneDrive (Q48; method to be chosen).
+- **Off-server copy:** nightly, pushed by the server to Mohamad's OneDrive with rclone. Set up as the last step, when the app is finished (Mohamad, 2026-11-03; Phase 6). **Until then there is no off-server copy**, only the daily dumps on the server and OrangeHost's 3-day backups, so the risk of losing data before Phase 6 is accepted.
 - **Draft media:** included in the off-server copy.
 - **Restore:** written down and tested once, when backups are first set up.
 

@@ -109,7 +109,6 @@
   - Cleanup suggestions: pack versions beyond the last 3, logs older than 30 days; nothing is deleted before Mohamad confirms; deletions go to `audit_log`.
   - Keep only the last 3 content pack versions.
   - 503 and 508 errors over the last 7 days, counted daily from the raw access log, shown in the same card.
-- [ ] Daily off-server backup copy (destination: Q48)
 - [ ] External uptime monitoring for the API, if wanted (Q50)
 
 **Gate 1:** Mohamad adds and publishes two trails and two places by himself, without help.
@@ -176,6 +175,7 @@
 - [ ] Privacy policy and permission texts
 - [ ] Store pages
 - [ ] TestFlight and Google Play Internal Testing with 10 visitors
+- [ ] Last step: nightly off-server backups to Mohamad's OneDrive (rclone from the server, he authorises OneDrive once) (Q48)
 
 **Gate 6:** Mohamad approves the public release.
 

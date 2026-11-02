@@ -27,7 +27,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - **Five colors only:** `#000000`, `#1b1d26`, `#932207`, `#d45e22`, `#fac56e`, used the way siqexperiance.com uses them (see `docs/BRAND.md`), plus neutral white and greys. Dark theme by default, light theme available. Never show "by SIQ".
 - **Scope is Petra District.** Map, search, places, and events must lie inside `data/boundary/petra-district.geojson`. Reject or flag anything outside.
 - **After every feature,** tell Mohamad how to try it in 3–5 steps.
-- **Commit after every task** (Conventional Commits).
+- **Commit after every task** (Conventional Commits). Stage files **by name** after reading `git status`: never `git add -A` or `git commit -a`, because Mohamad edits files at the same time and a secret can slip in. `pnpm test` fails if an example env file holds a secret or a private key is tracked.
 - **Secrets** live only in `.env` on the server (and local `.env`, git-ignored) and in EAS secrets. Never in the repo. This includes `GEMINI_API_KEY`.
 
 ## Images (details in `docs/IMAGE_STYLE.md`)
