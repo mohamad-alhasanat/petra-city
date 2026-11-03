@@ -66085,10 +66085,11 @@ function createApp({ checkDatabase, version }) {
 
 // src/config.ts
 function readConfig(env = process.env) {
-  const { DATABASE_HOST, DATABASE_PORT, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
+  const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
   const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
     host: DATABASE_HOST || "localhost",
     port: Number(DATABASE_PORT || 3306),
+    ...DATABASE_SOCKET ? { socketPath: DATABASE_SOCKET } : {},
     database: DATABASE_NAME,
     user: DATABASE_USER,
     password: DATABASE_PASSWORD
@@ -66122,9 +66123,11 @@ function readConfig(env = process.env) {
 // src/db.ts
 var import_knex = __toESM(require_knex(), 1);
 function createDatabase(config2) {
+  const { socketPath, host, port, ...credentials } = config2;
   return (0, import_knex.default)({
     client: "mysql2",
-    connection: { ...config2, charset: "utf8mb4" },
+    // A socket, when configured, replaces host and port (see DatabaseConfig.socketPath).
+    connection: { ...socketPath ? { socketPath } : { host, port }, ...credentials, charset: "utf8mb4" },
     // Shared hosting: keep the pool small (the plan allows 20 entry processes and 1 GB of memory).
     pool: { min: 0, max: 5 }
   });

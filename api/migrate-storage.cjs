@@ -5,10 +5,11 @@ var import_node_fs = require("node:fs");
 
 // src/config.ts
 function readConfig(env = process.env) {
-  const { DATABASE_HOST, DATABASE_PORT, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
+  const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
   const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
     host: DATABASE_HOST || "localhost",
     port: Number(DATABASE_PORT || 3306),
+    ...DATABASE_SOCKET ? { socketPath: DATABASE_SOCKET } : {},
     database: DATABASE_NAME,
     user: DATABASE_USER,
     password: DATABASE_PASSWORD
