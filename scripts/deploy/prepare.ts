@@ -6,7 +6,7 @@
 // The repo, the sources and node_modules never reach the server.
 
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -51,6 +51,11 @@ for (const file of ['server.cjs', 'migrate-storage.cjs', 'server.cjs.LEGAL.txt']
   cpSync(join(root, 'apps', 'api', 'dist', file), join(worktree, 'api', file));
 }
 cpSync(join(root, 'apps', 'dashboard', 'dist'), join(worktree, 'admin'), { recursive: true });
+// Server scripts (run by cPanel cron), with Unix line endings.
+writeFileSync(
+  join(worktree, 'api', 'backup-db.sh'),
+  readFileSync(join(root, 'scripts', 'server', 'backup-db.sh'), 'utf8').replace(/\r\n/g, '\n'),
+);
 
 // deploy.sh puts the files in place on the server. It is run on the server from the ~/petra-deploy checkout
 // (see docs/HOSTING.md → Deploying), or by cPanel Git Version Control through .cpanel.yml.
@@ -65,8 +70,9 @@ SRC=$(cd "$(dirname "$0")" && pwd)
 API=${HOME}/petra-api
 WEB=${HOME}/petracity.siqexperiance.com
 mkdir -p "$API/tmp" "$WEB"
-cp -f "$SRC/api/server.cjs" "$SRC/api/migrate-storage.cjs" "$SRC/api/server.cjs.LEGAL.txt" "$API/"
+cp -f "$SRC/api/server.cjs" "$SRC/api/migrate-storage.cjs" "$SRC/api/server.cjs.LEGAL.txt" "$SRC/api/backup-db.sh" "$API/"
 chmod 644 "$API/server.cjs" "$API/migrate-storage.cjs" "$API/server.cjs.LEGAL.txt"
+chmod 700 "$API/backup-db.sh"
 chmod 600 "$API/.env" 2>/dev/null || true
 rm -rf "$WEB/admin.new"
 cp -R "$SRC/admin" "$WEB/admin.new"
