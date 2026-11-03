@@ -30,7 +30,7 @@
   - [x] Dlagha is far away and not included (Mohamad). The Petra Archaeological Park has no boundary in OpenStreetMap (Q44). (2026-11-02)
   - [x] Mohamad approved the line. (2026-11-02)
 - [x] **0.4 Content check:** `pnpm check:content` checks published records in `data/content/` for `[TBD]`, missing provenance, and coordinates outside the boundary; `pnpm check:release` also fails while the boundary is unconfirmed or any [safety] question is open (today: Q21–Q23). Logic in `packages/shared` (16 tests). (2026-11-02)
-- [ ] **0.5 Hosting setup** (OrangeHost cPanel, through the browser; see `HOSTING.md`):
+- [x] **0.5 Hosting setup** (OrangeHost cPanel, through the browser; see `HOSTING.md`):
   - [x] Read the Micro plan limits from cPanel (Q28). (2026-11-02)
   - [x] Created the subdomain `petracity.siqexperiance.com` in cPanel. (2026-11-02)
   - [x] Cloudflare DNS record `petracity` → 209.172.2.60, proxied (Claude filled it, Mohamad saved it). (2026-11-02)
@@ -39,13 +39,15 @@
   - [x] Node.js app `petra-api` created (Node 20.20.2, production, `petracity.siqexperiance.com/api`); placeholder answers over HTTPS. (2026-11-02)
   - [x] Deploy method: private GitHub repo + build-only `deploy` branch + cPanel Git Version Control (`pnpm deploy:prepare`). (2026-11-02)
   - [x] Code on GitHub; server pulls the build-only `deploy` branch; API and dashboard deployed; `/api/health` returns our JSON over HTTPS. (2026-11-03)
-  - [ ] Database password in `.env` (Mohamad) → `/api/health` shows `database: ok`.
+  - [x] Database connected: password in `.env` (Mohamad), MySQL socket, quoted value → `/api/health` shows `database: ok`. (2026-11-03)
+  - [x] Daily MySQL backup cron (03:15, newest 14 kept), first run verified. (2026-11-03)
+  - [x] Cloudflare SSL mode: Full. "Full (strict)" and caching rules for `content/` are later items. (2026-11-03)
   - Files folders.
   - HTTPS (SSL certificate).
   - Domain: a subdomain of `siqexperiance.com` (Mohamad's, on the same cPanel).
   - Cloudflare in front (DNS changes only after approval).
   - Cron job for the daily MySQL backup.
-- [ ] **0.6 Colors and fonts:**
+- [x] **0.6 Colors and fonts:**
   - [x] SIQ design system received and extracted to `brand/siq/source/`. (2026-11-02)
   - [x] Round 1 options (3 palettes, Arabic pairings) presented. Superseded: Mohamad chose the colors directly. (2026-11-02)
   - [x] Mohamad chose five colors: `#000000`, `#932207`, `#d45e22`, `#1b1d26`, `#fac56e`. `brand/tokens.json` rebuilt with only these plus the site's text neutrals; dark theme; all contrast rules pass AA. (2026-11-02)

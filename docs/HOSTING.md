@@ -122,10 +122,12 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [x] First deploy and a repeat deploy from `~/petra-deploy`: API live at `https://petracity.siqexperiance.com/api/health` (status ok), dashboard live at `/admin/`; files 644, folders 755, `.env` 600. (2026-11-03)
 - [x] `DATABASE_PASSWORD` typed by Mohamad in `~/petra-api/.env` (2026-11-03 00:30).
 - [x] API loads `.env` next to `server.cjs`; MySQL refused TCP (`@'::1'`), so the API now supports `DATABASE_SOCKET`. (2026-11-03)
-- [ ] Add `DATABASE_SOCKET=/var/lib/mysql/mysql.sock` to the server `.env`, deploy build `060a731`, then `/api/health` shows `database: ok`.
+- [x] `DATABASE_SOCKET=/var/lib/mysql/mysql.sock` added to the server `.env`; the password (it contains `#`) wrapped in single quotes without being displayed; `/api/health` shows `database: ok`, and the live dashboard shows "Online, database ok". (2026-11-03)
 - [x] HTTPS works end to end through Cloudflare for `/api` and `/admin`. (2026-11-03) Still to check: Cloudflare SSL mode and the origin certificate.
-- [ ] Cloudflare: check the SSL mode, and add caching rules for `content/`.
-- [ ] Cron job: daily MySQL backup (retention: Q35; off-server copy: Q48).
+- [x] Cloudflare SSL mode checked: **Full** (encrypted to the server). (2026-11-03)
+  - **Later:** "Full (strict)" would also check the server certificate. It applies to the whole domain, SIQ site included, so check every proxied hostname's certificate first; with Mohamad's approval.
+  - Caching rules for `content/` come in Phase 1, when content packs exist.
+- [x] Daily MySQL backup: `~/petra-api/backup-db.sh` (deployed with the API) via cron `15 3 * * *`, log `~/backups/backup.log`, dumps in `~/backups/mysql/`, newest 14 kept; first run verified (exit 0, "Dump completed"). (2026-11-03)
 - [x] `https://petracity.siqexperiance.com/api/health` responds with our JSON → part of gate 0. (2026-11-03)
 
 ## Deploying (decided 2026-11-02)
@@ -154,6 +156,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - **Permissions:** files 644, folders 755, `.env` 600. A 500 error right after a deploy is often a permission or startup-file-name problem.
 - **Startup file:** must match exactly (`server.cjs`). A wrong name makes the selector serve its placeholder page.
 - **Working directory:** under Passenger it is *not* the app folder, so the API loads `.env` from next to `server.cjs` (fixed 2026-11-03).
+- **Passwords with `#` in `.env`:** an unquoted `#` starts a comment, so the value is cut short ("Access denied … using password: YES"). Wrap such values in single quotes (found 2026-11-03).
 - **MySQL needs the socket:** cPanel creates database users for `localhost` only, which MySQL matches for socket connections. Node's TCP connection to `localhost` arrives as `::1` and is refused ("Access denied … @'::1'"). Set `DATABASE_SOCKET=/var/lib/mysql/mysql.sock` in `.env` (found 2026-11-03).
 - **Browser Terminal lag:** cPanel's web Terminal can drop characters of a long command. Keep commands short, and check the echoed line before trusting the output.
 - **cPanel session:** the session expires; then cPanel asks for the account password, which only Mohamad types.
@@ -162,7 +165,10 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 
 ## Backups
 - **OrangeHost:** daily off-site backups kept for 3 days. Their terms say these can fail and that the customer is responsible for their own copies, so we keep our own.
-- **Database:** `mysqldump` every day by cron into `~/backups/mysql/`, compressed. Keep the last 14 dumps on the server (Q35).
+- **Database:** `~/petra-api/backup-db.sh` (source `scripts/server/backup-db.sh`) runs every day at 03:15 by cron into `~/backups/mysql/petracity-YYYY-MM-DD.sql.gz`, and keeps the newest 14 (Q35).
+  - It reads `.env` on the server and puts the credentials in a private temporary option file. Nothing secret is on the command line or in the log.
+  - It uses table locks, not `--single-transaction`: shared hosting has no RELOAD privilege.
+  - A failed dump stops the script (exit ≠ 0), and no partial file is kept.
 - **Off-server copy:** nightly, pushed by the server to Mohamad's OneDrive with rclone. Set up as the last step, when the app is finished (Mohamad, 2026-11-03; Phase 6). **Until then there is no off-server copy**, only the daily dumps on the server and OrangeHost's 3-day backups, so the risk of losing data before Phase 6 is accepted.
 - **Draft media:** included in the off-server copy.
 - **Restore:** written down and tested once, when backups are first set up.
