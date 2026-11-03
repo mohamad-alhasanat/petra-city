@@ -2,6 +2,7 @@
 # Daily MySQL backup for Petra City, run by a cPanel cron job (see docs/HOSTING.md → Backups).
 # Reads the database settings from ~/petra-api/.env on the server; the password never leaves the server
 # and is never printed. Keeps the newest 14 dumps (retention approved by Mohamad, Q35).
+# Any failure stops the script with a non-zero exit, and no partial dump is kept.
 set -eu
 umask 077
 APP="$HOME/petra-api"
@@ -19,14 +20,25 @@ DB_USER=$(val DATABASE_USER)
 SOCKET=$(val DATABASE_SOCKET)
 [ -n "$DB" ] && [ -n "$DB_USER" ] || { echo "DATABASE_NAME and DATABASE_USER must be set in $APP/.env" >&2; exit 1; }
 
-# Credentials go into a private temporary option file (never on the command line), removed on exit.
-CNF=$(mktemp "$HOME/.petra-backup-XXXXXX")
-trap 'rm -f "$CNF"' EXIT
-printf '[client]\nuser=%s\npassword="%s"\nsocket=%s\n' "$DB_USER" "$(val DATABASE_PASSWORD)" "${SOCKET:-/var/lib/mysql/mysql.sock}" > "$CNF"
-
 STAMP=$(date +%Y-%m-%d)
 TARGET="$OUT/petracity-$STAMP.sql.gz"
-mysqldump --defaults-extra-file="$CNF" --single-transaction --quick --routines --no-tablespaces "$DB" | gzip -9 > "$TARGET.tmp"
+SQL="$OUT/.petracity-$STAMP.sql.tmp"
+
+# Credentials go into a private temporary option file (never on the command line). Everything temporary
+# is removed on exit, including a half-written dump after a failure.
+CNF=$(mktemp "$HOME/.petra-backup-XXXXXX")
+trap 'rm -f "$CNF" "$SQL" "$TARGET.tmp"' EXIT
+printf '[client]\nuser=%s\npassword="%s"\nsocket=%s\n' "$DB_USER" "$(val DATABASE_PASSWORD)" "${SOCKET:-/var/lib/mysql/mysql.sock}" > "$CNF"
+
+# MySQL 8's mysqldump runs FLUSH TABLES (needs the RELOAD privilege, which shared hosting does not grant)
+# unless GTID output is turned off.
+GTID=""
+if mysqldump --help 2>/dev/null | grep -q -- '--set-gtid-purged'; then GTID="--set-gtid-purged=OFF"; fi
+
+# Dump to a file first (not a pipe), so a mysqldump failure stops the script instead of being hidden by gzip.
+# shellcheck disable=SC2086
+mysqldump --defaults-extra-file="$CNF" --single-transaction --quick --routines --no-tablespaces $GTID "$DB" > "$SQL"
+gzip -9 -c "$SQL" > "$TARGET.tmp"
 mv "$TARGET.tmp" "$TARGET"
 
 # Retention: keep the newest $KEEP dumps.
