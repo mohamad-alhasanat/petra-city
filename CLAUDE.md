@@ -6,7 +6,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 ## Every session starts with
 1. Read this file.
 2. Read `docs/PHASES.md` (current phase + checklist) and `docs/OPEN_QUESTIONS.md`.
-3. Read whichever of these the task touches: `docs/SCOPE.md`, `docs/BRAND.md`, `docs/IMAGE_STYLE.md`, `docs/DATA_SOURCES.md`, `docs/HOSTING.md`, `docs/DASHBOARD_GUIDE.md`.
+3. Read whichever of these the task touches: `docs/SCOPE.md`, `docs/BRAND.md`, `docs/IMAGE_STYLE.md`, `docs/DATA_SOURCES.md`, `docs/DATA_MODEL.md`, `docs/HOSTING.md`, `docs/DASHBOARD_GUIDE.md`.
 4. Keep the docs current as work progresses: tick checkboxes, record answers with dates, log decisions.
 
 ## Language
@@ -83,7 +83,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - Deploy: `pnpm deploy:prepare` → `git push origin main deploy` → in cPanel → Terminal (browser): `cd ~/petra-deploy && git fetch --depth 1 origin deploy && git reset --hard origin/deploy && sh deploy.sh` → check `/api/health`. (Direct SSH into the server is blocked; see `docs/HOSTING.md` → Deploying.)
 - `pnpm boundary:fetch` / `pnpm boundary:preview`: re-download the OSM boundary (resets it to `needs_check`) / rebuild the boundary map.
 
-## Data model (MySQL). Changes need Mohamad's approval.
+## Data model (MySQL). Changes need Mohamad's approval. Full proposal: `docs/DATA_MODEL.md`.
 - Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1).
 - Text fields are localized objects; only `en` is filled for now (`ar` later). Proposal pending approval.
 - Coordinates: WGS84, `[lng, lat]`.

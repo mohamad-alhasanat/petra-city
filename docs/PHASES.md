@@ -1,6 +1,6 @@
 # Phases
 
-> **Current phase: 0 — Identity and foundation**
+> **Current phase: 1 — Dashboard and data** (Phase 0 approved by Mohamad on 2026-11-03)
 >
 > - Work on the current phase only.
 > - Every phase ends with a gate. The next phase starts only after Mohamad writes "approved".
@@ -8,7 +8,7 @@
 
 ---
 
-## Phase 0 — Identity and foundation · in progress
+## Phase 0 — Identity and foundation · approved 2026-11-03
 
 ### Done
 - [x] Repo skeleton: pnpm workspaces (`apps/mobile`, `apps/dashboard`, `packages/shared`), no code yet. (2026-11-02)
@@ -82,36 +82,44 @@
 - [x] Fonts approved (2026-11-02)
 - [x] District boundary approved (2026-11-02)
 - [x] The API runs on the hosting (`/api/health` over HTTPS) (2026-11-03)
-- [ ] Mohamad wrote "approved"
+- [x] Mohamad wrote "approved" (2026-11-03)
 
 ---
 
-## Phase 1 — Dashboard and data
-(Details for each item in `DASHBOARD_GUIDE.md`)
-- [ ] MySQL schema and migrations for all tables, with types and zod schemas in `packages/shared`
-- [ ] Login in the API for Mohamad and invited editors (bcrypt, secure sessions or JWT, login rate limit)
-- [ ] Trail editor: import GPX/KML, or draw on satellite imagery
-- [ ] "Clean trail": remove GPS jumps, split the trail at junctions
-- [ ] Drag points to correct them, tag nodes, fill in each segment's data
-- [ ] Link trails to places, and "Preview in app" with a test of the Go button
-- [ ] Editors for places, events, services, and alerts
-- [ ] Temporarily close a segment, with a reason
-- [ ] Change log (`audit_log`), and export as GeoJSON and JSON
-- [ ] Refuse to publish anything outside the boundary, without a source, or containing `[TBD]`
-- [ ] Publishing builds the content pack (`content/v{n}/` + `manifest.json`) automatically
-- [ ] Weekly cron job lists stale records in the dashboard (over 90 days; events over 30 days)
-- [ ] Dashboard deployed as static files to `public_html/admin`
-- [ ] "User guide" page in English, with screenshots from the real dashboard
-- [ ] "Record a trail" mode for editors inside the app (timing: Q11)
-- [ ] Login uses `bcryptjs` (pure JavaScript, no native build on the server)
-- [ ] Storage monitoring (see `HOSTING.md` → Storage monitoring):
+## Phase 1 — Dashboard and data · planning (plan below waits for Mohamad's approval)
+(Details in `DASHBOARD_GUIDE.md`; tables in `DATA_MODEL.md`.)
+
+- [ ] **1.1 Data model:** Knex migrations for every table in `DATA_MODEL.md`, with matching TypeScript types and zod schemas in `packages/shared` (one definition, used by the API and the dashboard). Migrations run on deploy.
+- [ ] **1.2 Login and editors:**
+  - Login with `bcryptjs` passwords, secure HTTP-only cookie sessions stored in MySQL, and a login rate limit.
+  - Roles: `owner` (Mohamad) and `editor`.
+  - First owner account: a one-time setup page, open only while no user exists and protected by a setup code that Mohamad types into `.env`. He chooses his own password there.
+  - Invite flow for editors.
+- [ ] **1.3 Dashboard shell:** sign-in screen, navigation (Trails, Places, Events, Experiences, Services, Alerts, Sources, Change log, Storage, Guide), list → edit screens, provenance fields on every form, and the status workflow (`draft` → `in_review` → `published`).
+- [ ] **1.4 Map:** MapLibre in the dashboard with satellite imagery (provider: Q10), the OSM base map, and the approved district boundary always shown.
+- [ ] **1.5 Trail editor:**
+  - Import GPX or KML, or draw on the satellite map.
+  - **"Clean trail":** removes GPS jumps (points implying an impossible walking speed or distance) and splits the trail where it meets another trail.
+  - Drag points to correct them.
+  - Tag nodes: stairs, junction, viewpoint, water, toilet, first aid, safe high ground, AR waypoint.
+  - Fill in each segment's data, and link the trail to places.
+  - Close a segment temporarily, with a reason.
+  - Shapes always come from the file or from Mohamad's drawing, never generated.
+- [ ] **1.6 Other editors:** places (with a photo gallery and audio), events, experiences, services, alerts, and sources.
+- [ ] **1.7 Publish:**
+  - The same checks as `pnpm check:content`: refuse anything outside the boundary, without a source, or containing `[TBD]`.
+  - Then build the content pack (`content/v{n}/` + `manifest.json`), keep the last 3 packs, and write `audit_log`.
+  - Change-log screen, and export as GeoJSON and JSON.
+- [ ] **1.8 Preview in app:** a phone-sized preview of a trail or place in the dashboard, including a test of the Go button along the trail.
+- [ ] **1.9 Stale records:** weekly cron job; the dashboard lists records last verified more than 90 days ago (events: 30 days).
+- [ ] **1.10 Storage monitoring** (see `HOSTING.md` → Storage monitoring):
   - Daily cron job: sizes of content packs, images, audio, logs, backups; MySQL size from `information_schema`; account total → `storage_usage` table with the date. Quota from `STORAGE_QUOTA_BYTES`.
   - Dashboard home card: progress bar with percentage and breakdown (content, images, audio, database, logs, backups, SIQ website + other).
-  - Thresholds: 70% yellow; 85% red plus an email (Q47); 95% blocks new uploads with a clear message.
-  - Cleanup suggestions: pack versions beyond the last 3, logs older than 30 days; nothing is deleted before Mohamad confirms; deletions go to `audit_log`.
-  - Keep only the last 3 content pack versions.
+  - Thresholds: 70% yellow; 85% red plus an email to Mohamad; 95% blocks new uploads with a clear message.
+  - Cleanup suggestions: pack versions beyond the last 3, logs older than 30 days. Nothing is deleted before Mohamad confirms; deletions go to `audit_log`.
   - 503 and 508 errors over the last 7 days, counted daily from the raw access log, shown in the same card.
-- [ ] External uptime monitoring for the API, if wanted (Q50)
+- [ ] **1.11 User guide page** in the dashboard, in English, with screenshots from the real dashboard (outline in `DASHBOARD_GUIDE.md`).
+- [ ] **1.12 Recording trails in the field** (Q11), and external uptime monitoring for the API, if wanted (Q50).
 
 **Gate 1:** Mohamad adds and publishes two trails and two places by himself, without help.
 

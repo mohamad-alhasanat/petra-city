@@ -16,8 +16,23 @@
 ### Hosting
 
 #### Q50 · Free external uptime monitoring?
-- Phase: 1 · Asked: round 6 (2026-11-02)
+- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
 - A free outside service (for example UptimeRobot) checks `https://petracity.siqexperiance.com/api/health` every few minutes and emails Mohamad if it goes down. It needs an account in Mohamad's name.
+- Answer: —
+
+#### Q51 · Approve the data model
+- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
+- `docs/DATA_MODEL.md`: every original table plus the **new** ones marked there (trail segments and places links, segment closures, media, invitations, sessions, login attempts, server error counts), ULID ids, `{en}` text, `archived` instead of deleting.
+- Answer: —
+
+#### Q52 · Who may publish?
+- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
+- Proposal: editors create and edit drafts and send them for review; only Mohamad (owner) publishes, closes segments and sends alerts. Or may editors publish too?
+- Answer: —
+
+#### Q53 · How are editors invited?
+- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
+- Proposal: the dashboard makes a one-time invite link that Mohamad sends himself (WhatsApp or email), so the server sends no mail. Or should the server email it (it needs a sender address on siqexperiance.com)?
 - Answer: —
 
 ---
@@ -46,17 +61,17 @@
 ### Infrastructure
 
 #### Q10 · Satellite imagery provider for the dashboard
-- Phase: 1 · Not asked yet
+- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
 - Needs an account and key with a provider. Current terms are reviewed and options presented at the start of Phase 1.
 - Answer: —
 
 #### Q11 · When to build "Record a trail" inside the app
-- Phase: 1 · Not asked yet
+- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
 - It is listed with the dashboard items (Phase 1), but the app is built in Phase 2. Build an early editor-only version in Phase 1, or wait and record in the field with an external GPX app until then?
 - Answer: —
 
 #### Q12 · Source of ascent and descent per segment
-- Phase: 1 · Not asked yet
+- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
 - From field recording only (GPS altitude can be inaccurate), or computed from an open elevation model and marked `needs_check` until Mohamad verifies?
 - Answer: —
 
@@ -71,7 +86,7 @@
 - Answer: —
 
 #### Q34 · Images in content packs
-- Phase: 1 · Not asked yet
+- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
 - Copying all images into every `content/v{n}/` repeats unchanged images in each version and uses disk space. Proposal: store each image once by a content hash and have `v{n}` reference them, so the app only downloads new images.
 - Answer: —
 
@@ -83,7 +98,7 @@
 ### Trails
 
 #### Q14 · GPX files for the trails
-- Phase: 1 · Not asked yet
+- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
 - Main trail, Monastery (Ad Deir), back trail to the Monastery, High Place of Sacrifice, Wadi al-Farasa, Al-Khubtha, Umm al-Biyara, Al-Madras, Little Petra.
 - Answer: —
 
