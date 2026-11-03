@@ -6,8 +6,9 @@ SRC=$(cd "$(dirname "$0")" && pwd)
 API=/home/siqexper/petra-api
 WEB=/home/siqexper/petracity.siqexperiance.com
 mkdir -p "$API/tmp" "$WEB"
-cp -f "$SRC/api/server.cjs" "$SRC/api/migrate-storage.cjs" "$SRC/api/server.cjs.LEGAL.txt" "$API/"
+cp -f "$SRC/api/server.cjs" "$SRC/api/migrate-storage.cjs" "$SRC/api/server.cjs.LEGAL.txt" "$SRC/api/backup-db.sh" "$API/"
 chmod 644 "$API/server.cjs" "$API/migrate-storage.cjs" "$API/server.cjs.LEGAL.txt"
+chmod 700 "$API/backup-db.sh"
 chmod 600 "$API/.env" 2>/dev/null || true
 rm -rf "$WEB/admin.new"
 cp -R "$SRC/admin" "$WEB/admin.new"
