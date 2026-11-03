@@ -15286,14 +15286,14 @@ var require_mimeScore = __commonJS({
       video: 3,
       default: 0
     };
-    module2.exports = function mimeScore(mimeType, source = "default") {
+    module2.exports = function mimeScore(mimeType, source2 = "default") {
       if (mimeType === "application/octet-stream") {
         return 0;
       }
       const [type, subtype] = mimeType.split("/");
       const facet = subtype.replace(/(\.|x-).*/, "$1");
       const facetScore = FACET_SCORES[facet] || FACET_SCORES.default;
-      const sourceScore = SOURCE_SCORES[source] || SOURCE_SCORES.default;
+      const sourceScore = SOURCE_SCORES[source2] || SOURCE_SCORES.default;
       const typeScore = TYPE_SCORES[type] || TYPE_SCORES.default;
       const lengthScore = 1 - mimeType.length / 100;
       return facetScore + sourceScore + typeScore + lengthScore;
@@ -15305,7 +15305,7 @@ var require_mimeScore = __commonJS({
 var require_mime_types = __commonJS({
   "../../node_modules/.pnpm/mime-types@3.0.2/node_modules/mime-types/index.js"(exports2) {
     "use strict";
-    var db2 = require_mime_db();
+    var db = require_mime_db();
     var extname = require("path").extname;
     var mimeScore = require_mimeScore();
     var EXTRACT_TYPE_REGEXP = /^\s*([^;\s]*)(?:;|\s|$)/;
@@ -15324,7 +15324,7 @@ var require_mime_types = __commonJS({
         return false;
       }
       var match = EXTRACT_TYPE_REGEXP.exec(type);
-      var mime = match && db2[match[1].toLowerCase()];
+      var mime = match && db[match[1].toLowerCase()];
       if (mime && mime.charset) {
         return mime.charset;
       }
@@ -15369,8 +15369,8 @@ var require_mime_types = __commonJS({
       return exports2.types[extension2] || false;
     }
     function populateMaps(extensions, types) {
-      Object.keys(db2).forEach(function forEachMimeType(type) {
-        var mime = db2[type];
+      Object.keys(db).forEach(function forEachMimeType(type) {
+        var mime = db[type];
         var exts = mime.extensions;
         if (!exts || !exts.length) {
           return;
@@ -15391,14 +15391,14 @@ var require_mime_types = __commonJS({
       });
     }
     function _preferredType(ext, type0, type1) {
-      var score0 = type0 ? mimeScore(type0, db2[type0].source) : 0;
-      var score1 = type1 ? mimeScore(type1, db2[type1].source) : 0;
+      var score0 = type0 ? mimeScore(type0, db[type0].source) : 0;
+      var score1 = type1 ? mimeScore(type1, db[type1].source) : 0;
       return score0 > score1 ? type0 : type1;
     }
     function _preferredTypeLegacy(ext, type0, type1) {
       var SOURCE_RANK = ["nginx", "apache", void 0, "iana"];
-      var score0 = type0 ? SOURCE_RANK.indexOf(db2[type0].source) : 0;
-      var score1 = type1 ? SOURCE_RANK.indexOf(db2[type1].source) : 0;
+      var score0 = type0 ? SOURCE_RANK.indexOf(db[type0].source) : 0;
+      var score1 = type1 ? SOURCE_RANK.indexOf(db[type1].source) : 0;
       if (exports2.types[extension] !== "application/octet-stream" && (score0 > score1 || score0 === score1 && exports2.types[extension]?.slice(0, 12) === "application/")) {
         return type0;
       }
@@ -17631,11 +17631,11 @@ var require_utils2 = __commonJS({
         }
       }
     };
-    var arrayToObject = function arrayToObject2(source, options) {
+    var arrayToObject = function arrayToObject2(source2, options) {
       var obj = options && options.plainObjects ? { __proto__: null } : {};
-      for (var i = 0; i < source.length; ++i) {
-        if (typeof source[i] !== "undefined") {
-          obj[i] = source[i];
+      for (var i = 0; i < source2.length; ++i) {
+        if (typeof source2[i] !== "undefined") {
+          obj[i] = source2[i];
         }
       }
       return obj;
@@ -17682,54 +17682,54 @@ var require_utils2 = __commonJS({
       }
       return pair;
     };
-    var merge = function merge2(target, source, options) {
-      if (!source) {
+    var merge = function merge2(target, source2, options) {
+      if (!source2) {
         return target;
       }
-      if (typeof source !== "object" && typeof source !== "function") {
+      if (typeof source2 !== "object" && typeof source2 !== "function") {
         if (isArray(target)) {
           var nextIndex = target.length;
           if (options && typeof options.arrayLimit === "number" && countElements(target) >= options.arrayLimit) {
             if (options.throwOnLimitExceeded) {
               throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
             }
-            return markOverflow(arrayToObject(target.concat(source), options), nextIndex);
+            return markOverflow(arrayToObject(target.concat(source2), options), nextIndex);
           }
-          target[nextIndex] = source;
+          target[nextIndex] = source2;
         } else if (target && typeof target === "object") {
           if (isOverflow(target)) {
             var newIndex = getMaxIndex(target) + 1;
-            target[newIndex] = source;
+            target[newIndex] = source2;
             setMaxIndex(target, newIndex);
           } else if (options && options.strictMerge && isConflict(target)) {
             var nextConflict = getConflictIndex(target) + 1;
             if (options.throwOnLimitExceeded && typeof options.arrayLimit === "number" && nextConflict >= options.arrayLimit) {
               throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
             }
-            target[nextConflict] = source;
+            target[nextConflict] = source2;
             markConflict(target, nextConflict);
           } else if (options && options.strictMerge) {
-            var conflict = limitedPair(target, source, options);
+            var conflict = limitedPair(target, source2, options);
             return isArray(conflict) ? markConflict(conflict, 1) : conflict;
-          } else if (options && (options.plainObjects || options.allowPrototypes) || !has.call(Object.prototype, source)) {
-            target[source] = true;
+          } else if (options && (options.plainObjects || options.allowPrototypes) || !has.call(Object.prototype, source2)) {
+            target[source2] = true;
           }
         } else {
-          return limitedPair(target, source, options);
+          return limitedPair(target, source2, options);
         }
         return target;
       }
       if (!target || typeof target !== "object") {
-        if (isOverflow(source)) {
-          var sourceKeys = Object.keys(source);
+        if (isOverflow(source2)) {
+          var sourceKeys = Object.keys(source2);
           var result = options && options.plainObjects ? { __proto__: null, 0: target } : { 0: target };
           for (var m = 0; m < sourceKeys.length; m++) {
             var oldKey = parseInt(sourceKeys[m], 10);
-            result[oldKey + 1] = source[sourceKeys[m]];
+            result[oldKey + 1] = source2[sourceKeys[m]];
           }
-          return markOverflow(result, getMaxIndex(source) + 1);
+          return markOverflow(result, getMaxIndex(source2) + 1);
         }
-        var combined = [target].concat(source);
+        var combined = [target].concat(source2);
         if (options && typeof options.arrayLimit === "number" && combined.length > options.arrayLimit) {
           if (options.throwOnLimitExceeded) {
             throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
@@ -17739,14 +17739,14 @@ var require_utils2 = __commonJS({
         return combined;
       }
       var mergeTarget = target;
-      if (isArray(target) && !isArray(source)) {
+      if (isArray(target) && !isArray(source2)) {
         mergeTarget = arrayToObject(target, options);
         if (isConflict(target)) {
           markConflict(mergeTarget, target.length - 1);
         }
       }
-      if (isArray(target) && isArray(source)) {
-        source.forEach(function(item, i) {
+      if (isArray(target) && isArray(source2)) {
+        source2.forEach(function(item, i) {
           if (has.call(target, i)) {
             var targetItem = target[i];
             if (targetItem && typeof targetItem === "object" && item && typeof item === "object") {
@@ -17766,15 +17766,15 @@ var require_utils2 = __commonJS({
         }
         return target;
       }
-      return Object.keys(source).reduce(function(acc, key) {
-        var value = source[key];
+      return Object.keys(source2).reduce(function(acc, key) {
+        var value = source2[key];
         if (has.call(acc, key)) {
           setProperty(acc, key, merge2(acc[key], value, options));
         } else {
           setProperty(acc, key, value);
         }
-        if (isOverflow(source) && !isOverflow(acc)) {
-          markOverflow(acc, maxNumericIndex(acc, getMaxIndex(source)));
+        if (isOverflow(source2) && !isOverflow(acc)) {
+          markOverflow(acc, maxNumericIndex(acc, getMaxIndex(source2)));
         }
         if (isOverflow(acc)) {
           var keyNum = parseInt(key, 10);
@@ -17791,9 +17791,9 @@ var require_utils2 = __commonJS({
         return acc;
       }, mergeTarget);
     };
-    var assign = function assignSingleSource(target, source) {
-      return Object.keys(source).reduce(function(acc, key) {
-        setProperty(acc, key, source[key]);
+    var assign = function assignSingleSource(target, source2) {
+      return Object.keys(source2).reduce(function(acc, key) {
+        setProperty(acc, key, source2[key]);
         return acc;
       }, target);
     };
@@ -18325,11 +18325,11 @@ var require_parse = __commonJS({
       var result = {};
       var queue = [{ source: input, target: result }];
       for (var i = 0; i < queue.length; ++i) {
-        var source = queue[i].source;
+        var source2 = queue[i].source;
         var target = queue[i].target;
-        var keys = Object.keys(source);
+        var keys = Object.keys(source2);
         for (var j = 0; j < keys.length; ++j) {
-          var value = source[keys[j]];
+          var value = source2[keys[j]];
           if (isPlainContainer(value)) {
             if (!copies.has(value)) {
               var copy = emptyCopyOf(value);
@@ -18823,18 +18823,18 @@ var require_body_parser = __commonJS({
 var require_merge_descriptors = __commonJS({
   "../../node_modules/.pnpm/merge-descriptors@2.0.0/node_modules/merge-descriptors/index.js"(exports2, module2) {
     "use strict";
-    function mergeDescriptors(destination, source, overwrite = true) {
+    function mergeDescriptors(destination, source2, overwrite = true) {
       if (!destination) {
         throw new TypeError("The `destination` argument is required.");
       }
-      if (!source) {
+      if (!source2) {
         throw new TypeError("The `source` argument is required.");
       }
-      for (const name of Object.getOwnPropertyNames(source)) {
+      for (const name of Object.getOwnPropertyNames(source2)) {
         if (!overwrite && Object.hasOwn(destination, name)) {
           continue;
         }
-        const descriptor = Object.getOwnPropertyDescriptor(source, name);
+        const descriptor = Object.getOwnPropertyDescriptor(source2, name);
         Object.defineProperty(destination, name, descriptor);
       }
       return destination;
@@ -20529,7 +20529,7 @@ var require_dist2 = __commonJS({
     function pathToRegexp(path, options = {}) {
       const { delimiter = DEFAULT_DELIMITER, end = true, sensitive = false, trailing = true } = options;
       const keys = [];
-      let source = "";
+      let source2 = "";
       let combinations = 0;
       function process2(path2) {
         if (Array.isArray(path2)) {
@@ -20543,13 +20543,13 @@ var require_dist2 = __commonJS({
             throw new PathError("Too many path combinations", data.originalPath);
           }
           if (combinations > 0)
-            source += "|";
-          source += toRegExpSource(tokens, delimiter, keys, data.originalPath);
+            source2 += "|";
+          source2 += toRegExpSource(tokens, delimiter, keys, data.originalPath);
           combinations++;
         });
       }
       process2(path);
-      let pattern = `^(?:${source})`;
+      let pattern = `^(?:${source2})`;
       if (trailing)
         pattern += "(?:" + escape2(delimiter) + "$)?";
       pattern += end ? "$" : "(?=" + escape2(delimiter) + "|$)";
@@ -21362,9 +21362,9 @@ var require_application = __commonJS({
     var Router = require_router();
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
-    var app2 = exports2 = module2.exports = {};
+    var app = exports2 = module2.exports = {};
     var trustProxyDefaultSymbol = "@@symbol:trust_proxy_default";
-    app2.init = function init() {
+    app.init = function init() {
       var router = null;
       this.cache = /* @__PURE__ */ Object.create(null);
       this.engines = /* @__PURE__ */ Object.create(null);
@@ -21384,7 +21384,7 @@ var require_application = __commonJS({
         }
       });
     };
-    app2.defaultConfiguration = function defaultConfiguration() {
+    app.defaultConfiguration = function defaultConfiguration() {
       var env = process.env.NODE_ENV || "development";
       this.enable("x-powered-by");
       this.set("etag", "weak");
@@ -21417,7 +21417,7 @@ var require_application = __commonJS({
         this.enable("view cache");
       }
     };
-    app2.handle = function handle(req, res, callback) {
+    app.handle = function handle(req, res, callback) {
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
@@ -21434,7 +21434,7 @@ var require_application = __commonJS({
       }
       this.router.handle(req, res, done);
     };
-    app2.use = function use(fn) {
+    app.use = function use(fn) {
       var offset = 0;
       var path = "/";
       if (typeof fn !== "function") {
@@ -21471,10 +21471,10 @@ var require_application = __commonJS({
       }, this);
       return this;
     };
-    app2.route = function route(path) {
+    app.route = function route(path) {
       return this.router.route(path);
     };
-    app2.engine = function engine(ext, fn) {
+    app.engine = function engine(ext, fn) {
       if (typeof fn !== "function") {
         throw new Error("callback function required");
       }
@@ -21482,7 +21482,7 @@ var require_application = __commonJS({
       this.engines[extension] = fn;
       return this;
     };
-    app2.param = function param(name, fn) {
+    app.param = function param(name, fn) {
       if (Array.isArray(name)) {
         for (var i = 0; i < name.length; i++) {
           this.param(name[i], fn);
@@ -21492,7 +21492,7 @@ var require_application = __commonJS({
       this.router.param(name, fn);
       return this;
     };
-    app2.set = function set(setting, val) {
+    app.set = function set(setting, val) {
       if (arguments.length === 1) {
         return this.settings[setting];
       }
@@ -21515,23 +21515,23 @@ var require_application = __commonJS({
       }
       return this;
     };
-    app2.path = function path() {
+    app.path = function path() {
       return this.parent ? this.parent.path() + this.mountpath : "";
     };
-    app2.enabled = function enabled(setting) {
+    app.enabled = function enabled(setting) {
       return Boolean(this.set(setting));
     };
-    app2.disabled = function disabled(setting) {
+    app.disabled = function disabled(setting) {
       return !this.set(setting);
     };
-    app2.enable = function enable(setting) {
+    app.enable = function enable(setting) {
       return this.set(setting, true);
     };
-    app2.disable = function disable(setting) {
+    app.disable = function disable(setting) {
       return this.set(setting, false);
     };
     methods.forEach(function(method) {
-      app2[method] = function(path) {
+      app[method] = function(path) {
         if (method === "get" && arguments.length === 1) {
           return this.set(path);
         }
@@ -21540,7 +21540,7 @@ var require_application = __commonJS({
         return this;
       };
     });
-    app2.all = function all(path) {
+    app.all = function all(path) {
       var route = this.route(path);
       var args = slice.call(arguments, 1);
       for (var i = 0; i < methods.length; i++) {
@@ -21548,7 +21548,7 @@ var require_application = __commonJS({
       }
       return this;
     };
-    app2.render = function render(name, options, callback) {
+    app.render = function render(name, options, callback) {
       var cache = this.cache;
       var done = callback;
       var engines = this.engines;
@@ -21584,7 +21584,7 @@ var require_application = __commonJS({
       }
       tryRender(view, renderOptions, done);
     };
-    app2.listen = function listen() {
+    app.listen = function listen() {
       var server = http.createServer(this);
       var args = slice.call(arguments);
       if (typeof args[args.length - 1] === "function") {
@@ -23521,7 +23521,7 @@ var require_response = __commonJS({
       var chunk = body;
       var encoding;
       var req = this.req;
-      var app2 = this.app;
+      var app = this.app;
       switch (typeof chunk) {
         // string defaulting to html
         case "string":
@@ -23547,7 +23547,7 @@ var require_response = __commonJS({
           }
           break;
       }
-      var etagFn = app2.get("etag fn");
+      var etagFn = app.get("etag fn");
       var generateETag = !this.get("ETag") && typeof etagFn === "function";
       var len;
       if (chunk !== void 0) {
@@ -23590,10 +23590,10 @@ var require_response = __commonJS({
       return this;
     };
     res.json = function json(obj) {
-      var app2 = this.app;
-      var escape2 = app2.get("json escape");
-      var replacer = app2.get("json replacer");
-      var spaces = app2.get("json spaces");
+      var app = this.app;
+      var escape2 = app.get("json escape");
+      var replacer = app.get("json replacer");
+      var spaces = app.get("json spaces");
       var body = stringify(obj, replacer, spaces, escape2);
       if (!this.get("Content-Type")) {
         this.set("Content-Type", "application/json");
@@ -23601,12 +23601,12 @@ var require_response = __commonJS({
       return this.send(body);
     };
     res.jsonp = function jsonp(obj) {
-      var app2 = this.app;
-      var escape2 = app2.get("json escape");
-      var replacer = app2.get("json replacer");
-      var spaces = app2.get("json spaces");
+      var app = this.app;
+      var escape2 = app.get("json escape");
+      var replacer = app.get("json replacer");
+      var spaces = app.get("json spaces");
       var body = stringify(obj, replacer, spaces, escape2);
-      var callback = this.req.query[app2.get("jsonp callback name")];
+      var callback = this.req.query[app.get("jsonp callback name")];
       if (!this.get("Content-Type")) {
         this.set("X-Content-Type-Options", "nosniff");
         this.set("Content-Type", "application/json");
@@ -23833,7 +23833,7 @@ var require_response = __commonJS({
       return this;
     };
     res.render = function render(view, options, callback) {
-      var app2 = this.req.app;
+      var app = this.req.app;
       var done = callback;
       var opts = options || {};
       var req = this.req;
@@ -23847,7 +23847,7 @@ var require_response = __commonJS({
         if (err) return req.next(err);
         self2.send(str);
       };
-      app2.render(view, opts, done);
+      app.render(view, opts, done);
     };
     function sendfile(res2, file, options, callback) {
       var done = false;
@@ -24053,19 +24053,19 @@ var require_express = __commonJS({
     var res = require_response();
     exports2 = module2.exports = createApplication;
     function createApplication() {
-      var app2 = function(req2, res2, next) {
-        app2.handle(req2, res2, next);
+      var app = function(req2, res2, next) {
+        app.handle(req2, res2, next);
       };
-      mixin(app2, EventEmitter.prototype, false);
-      mixin(app2, proto, false);
-      app2.request = Object.create(req, {
-        app: { configurable: true, enumerable: true, writable: true, value: app2 }
+      mixin(app, EventEmitter.prototype, false);
+      mixin(app, proto, false);
+      app.request = Object.create(req, {
+        app: { configurable: true, enumerable: true, writable: true, value: app }
       });
-      app2.response = Object.create(res, {
-        app: { configurable: true, enumerable: true, writable: true, value: app2 }
+      app.response = Object.create(res, {
+        app: { configurable: true, enumerable: true, writable: true, value: app }
       });
-      app2.init();
-      return app2;
+      app.init();
+      return app;
     }
     exports2.application = proto;
     exports2.request = req;
@@ -24161,14 +24161,14 @@ var require_utils4 = __commonJS({
     function duration(t1, t2) {
       return Math.abs(t2 - t1);
     }
-    function checkOptionalTime(time) {
-      if (typeof time === "undefined") {
+    function checkOptionalTime(time2) {
+      if (typeof time2 === "undefined") {
         return true;
       }
-      return checkRequiredTime(time);
+      return checkRequiredTime(time2);
     }
-    function checkRequiredTime(time) {
-      return typeof time === "number" && time === Math.round(time) && time > 0;
+    function checkRequiredTime(time2) {
+      return typeof time2 === "number" && time2 === Math.round(time2) && time2 > 0;
     }
     function delay(millis) {
       return new Promise((resolve) => setTimeout(resolve, millis));
@@ -24229,9 +24229,9 @@ var require_PendingOperation = __commonJS({
       }
     };
     exports2.PendingOperation = PendingOperation;
-    function timeout(promise, time) {
+    function timeout(promise, time2) {
       return new Promise((resolve, reject) => {
-        const timeoutHandle = setTimeout(() => reject(new TimeoutError_1.TimeoutError()), time);
+        const timeoutHandle = setTimeout(() => reject(new TimeoutError_1.TimeoutError()), time2);
         promise.then((result) => {
           clearTimeout(timeoutHandle);
           resolve(result);
@@ -24740,8 +24740,8 @@ var require_pool = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/pool.js"(exports2, module2) {
     var { Pool } = require_tarn();
     var KnexPool = class extends Pool {
-      constructor(config2) {
-        super(config2);
+      constructor(config) {
+        super(config);
       }
     };
     function isTarnPool(obj) {
@@ -24772,13 +24772,13 @@ var require_string = __commonJS({
         return escapeFn(val, finalEscape, ctx);
       };
     }
-    function makeEscape(config2 = {}) {
-      const finalEscapeDate = config2.escapeDate || dateToString;
-      const finalEscapeArray = config2.escapeArray || arrayToList;
-      const finalEscapeBuffer = config2.escapeBuffer || bufferToString;
-      const finalEscapeString = config2.escapeString || escapeString;
-      const finalEscapeObject = config2.escapeObject || escapeObject;
-      const finalWrap = config2.wrap || wrapEscape;
+    function makeEscape(config = {}) {
+      const finalEscapeDate = config.escapeDate || dateToString;
+      const finalEscapeArray = config.escapeArray || arrayToList;
+      const finalEscapeBuffer = config.escapeBuffer || bufferToString;
+      const finalEscapeString = config.escapeString || escapeString;
+      const finalEscapeObject = config.escapeObject || escapeObject;
+      const finalWrap = config.wrap || wrapEscape;
       function escapeFn(val, finalEscape, ctx) {
         if (val === void 0 || val === null) {
           return "NULL";
@@ -25643,15 +25643,15 @@ var require_copyObject = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_copyObject.js"(exports2, module2) {
     var assignValue = require_assignValue();
     var baseAssignValue = require_baseAssignValue();
-    function copyObject(source, props, object, customizer) {
+    function copyObject(source2, props, object, customizer) {
       var isNew = !object;
       object || (object = {});
       var index = -1, length = props.length;
       while (++index < length) {
         var key = props[index];
-        var newValue = customizer ? customizer(object[key], source[key], key, object, source) : void 0;
+        var newValue = customizer ? customizer(object[key], source2[key], key, object, source2) : void 0;
         if (newValue === void 0) {
-          newValue = source[key];
+          newValue = source2[key];
         }
         if (isNew) {
           baseAssignValue(object, key, newValue);
@@ -25977,8 +25977,8 @@ var require_baseAssign = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseAssign.js"(exports2, module2) {
     var copyObject = require_copyObject();
     var keys = require_keys();
-    function baseAssign(object, source) {
-      return object && copyObject(source, keys(source), object);
+    function baseAssign(object, source2) {
+      return object && copyObject(source2, keys(source2), object);
     }
     module2.exports = baseAssign;
   }
@@ -26042,8 +26042,8 @@ var require_baseAssignIn = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseAssignIn.js"(exports2, module2) {
     var copyObject = require_copyObject();
     var keysIn = require_keysIn();
-    function baseAssignIn(object, source) {
-      return object && copyObject(source, keysIn(source), object);
+    function baseAssignIn(object, source2) {
+      return object && copyObject(source2, keysIn(source2), object);
     }
     module2.exports = baseAssignIn;
   }
@@ -26073,11 +26073,11 @@ var require_cloneBuffer = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_copyArray.js
 var require_copyArray = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_copyArray.js"(exports2, module2) {
-    function copyArray(source, array) {
-      var index = -1, length = source.length;
+    function copyArray(source2, array) {
+      var index = -1, length = source2.length;
       array || (array = Array(length));
       while (++index < length) {
-        array[index] = source[index];
+        array[index] = source2[index];
       }
       return array;
     }
@@ -26138,8 +26138,8 @@ var require_copySymbols = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_copySymbols.js"(exports2, module2) {
     var copyObject = require_copyObject();
     var getSymbols = require_getSymbols();
-    function copySymbols(source, object) {
-      return copyObject(source, getSymbols(source), object);
+    function copySymbols(source2, object) {
+      return copyObject(source2, getSymbols(source2), object);
     }
     module2.exports = copySymbols;
   }
@@ -26193,8 +26193,8 @@ var require_copySymbolsIn = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_copySymbolsIn.js"(exports2, module2) {
     var copyObject = require_copyObject();
     var getSymbolsIn = require_getSymbolsIn();
-    function copySymbolsIn(source, object) {
-      return copyObject(source, getSymbolsIn(source), object);
+    function copySymbolsIn(source2, object) {
+      return copyObject(source2, getSymbolsIn(source2), object);
     }
     module2.exports = copySymbolsIn;
   }
@@ -26873,15 +26873,15 @@ var require_defaults = __commonJS({
         length = 1;
       }
       while (++index < length) {
-        var source = sources[index];
-        var props = keysIn(source);
+        var source2 = sources[index];
+        var props = keysIn(source2);
         var propsIndex = -1;
         var propsLength = props.length;
         while (++propsIndex < propsLength) {
           var key = props[propsIndex];
           var value = object[key];
           if (value === void 0 || eq(value, objectProto[key]) && !hasOwnProperty.call(object, key)) {
-            object[key] = source[key];
+            object[key] = source2[key];
           }
         }
       }
@@ -26962,8 +26962,8 @@ var require_uniqueId = __commonJS({
     var toString = require_toString();
     var idCounter = 0;
     function uniqueId(prefix) {
-      var id = ++idCounter;
-      return toString(prefix) + id;
+      var id2 = ++idCounter;
+      return toString(prefix) + id2;
     }
     module2.exports = uniqueId;
   }
@@ -26980,15 +26980,15 @@ var require_timeout = __commonJS({
     };
     function timeout(promise, ms) {
       return new Promise(function(resolve, reject) {
-        const id = setTimeout(function() {
+        const id2 = setTimeout(function() {
           reject(new KnexTimeoutError("operation timed out"));
         }, ms);
         function wrappedResolve(value) {
-          clearTimeout(id);
+          clearTimeout(id2);
           resolve(value);
         }
         function wrappedReject(err) {
-          clearTimeout(id);
+          clearTimeout(id2);
           reject(err);
         }
         promise.then(wrappedResolve, wrappedReject);
@@ -28508,10 +28508,10 @@ var require_migration_list_resolver = __commonJS({
       await ensureTable(tableName, schemaName, trxOrKnex);
       return await trxOrKnex.from(getTableName(tableName, schemaName)).orderBy("id").select("name");
     }
-    function listAllAndCompleted(config2, trxOrKnex) {
+    function listAllAndCompleted(config, trxOrKnex) {
       return Promise.all([
-        listAll(config2.migrationSource, config2.loadExtensions),
-        listCompleted(config2.tableName, config2.schemaName, trxOrKnex)
+        listAll(config.migrationSource, config.loadExtensions),
+        listCompleted(config.tableName, config.schemaName, trxOrKnex)
       ]);
     }
     module2.exports = {
@@ -28537,9 +28537,9 @@ var require_createAssigner = __commonJS({
         }
         object = Object(object);
         while (++index < length) {
-          var source = sources[index];
-          if (source) {
-            assigner(object, source, index, customizer);
+          var source2 = sources[index];
+          if (source2) {
+            assigner(object, source2, index, customizer);
           }
         }
         return object;
@@ -28555,8 +28555,8 @@ var require_assignWith = __commonJS({
     var copyObject = require_copyObject();
     var createAssigner = require_createAssigner();
     var keys = require_keys();
-    var assignWith = createAssigner(function(object, source, srcIndex, customizer) {
-      copyObject(source, keys(source), object, customizer);
+    var assignWith = createAssigner(function(object, source2, srcIndex, customizer) {
+      copyObject(source2, keys(source2), object, customizer);
     });
     module2.exports = assignWith;
   }
@@ -28834,7 +28834,7 @@ var require_template = __commonJS({
           throw new Error(INVALID_TEMPL_IMPORTS_ERROR_TEXT);
         }
       });
-      var isEscaping, isEvaluating, index = 0, interpolate = options.interpolate || reNoMatch, source = "__p += '";
+      var isEscaping, isEvaluating, index = 0, interpolate = options.interpolate || reNoMatch, source2 = "__p += '";
       var reDelimiters = RegExp(
         (options.escape || reNoMatch).source + "|" + interpolate.source + "|" + (interpolate === reInterpolate ? reEsTemplate : reNoMatch).source + "|" + (options.evaluate || reNoMatch).source + "|$",
         "g"
@@ -28842,34 +28842,34 @@ var require_template = __commonJS({
       var sourceURL = hasOwnProperty.call(options, "sourceURL") ? "//# sourceURL=" + (options.sourceURL + "").replace(/\s/g, " ") + "\n" : "";
       string.replace(reDelimiters, function(match, escapeValue, interpolateValue, esTemplateValue, evaluateValue, offset) {
         interpolateValue || (interpolateValue = esTemplateValue);
-        source += string.slice(index, offset).replace(reUnescapedString, escapeStringChar);
+        source2 += string.slice(index, offset).replace(reUnescapedString, escapeStringChar);
         if (escapeValue) {
           isEscaping = true;
-          source += "' +\n__e(" + escapeValue + ") +\n'";
+          source2 += "' +\n__e(" + escapeValue + ") +\n'";
         }
         if (evaluateValue) {
           isEvaluating = true;
-          source += "';\n" + evaluateValue + ";\n__p += '";
+          source2 += "';\n" + evaluateValue + ";\n__p += '";
         }
         if (interpolateValue) {
-          source += "' +\n((__t = (" + interpolateValue + ")) == null ? '' : __t) +\n'";
+          source2 += "' +\n((__t = (" + interpolateValue + ")) == null ? '' : __t) +\n'";
         }
         index = offset + match.length;
         return match;
       });
-      source += "';\n";
+      source2 += "';\n";
       var variable = hasOwnProperty.call(options, "variable") && options.variable;
       if (!variable) {
-        source = "with (obj) {\n" + source + "\n}\n";
+        source2 = "with (obj) {\n" + source2 + "\n}\n";
       } else if (reForbiddenIdentifierChars.test(variable)) {
         throw new Error(INVALID_TEMPL_VAR_ERROR_TEXT);
       }
-      source = (isEvaluating ? source.replace(reEmptyStringLeading, "") : source).replace(reEmptyStringMiddle, "$1").replace(reEmptyStringTrailing, "$1;");
-      source = "function(" + (variable || "obj") + ") {\n" + (variable ? "" : "obj || (obj = {});\n") + "var __t, __p = ''" + (isEscaping ? ", __e = _.escape" : "") + (isEvaluating ? ", __j = Array.prototype.join;\nfunction print() { __p += __j.call(arguments, '') }\n" : ";\n") + source + "return __p\n}";
+      source2 = (isEvaluating ? source2.replace(reEmptyStringLeading, "") : source2).replace(reEmptyStringMiddle, "$1").replace(reEmptyStringTrailing, "$1;");
+      source2 = "function(" + (variable || "obj") + ") {\n" + (variable ? "" : "obj || (obj = {});\n") + "var __t, __p = ''" + (isEscaping ? ", __e = _.escape" : "") + (isEvaluating ? ", __j = Array.prototype.join;\nfunction print() { __p += __j.call(arguments, '') }\n" : ";\n") + source2 + "return __p\n}";
       var result = attempt(function() {
-        return Function(importsKeys, sourceURL + "return " + source).apply(void 0, importsValues);
+        return Function(importsKeys, sourceURL + "return " + source2).apply(void 0, importsValues);
       });
-      result.source = source;
+      result.source = source2;
       if (isError(result)) {
         throw result;
       }
@@ -29277,7 +29277,7 @@ var require_baseIsMatch = __commonJS({
     var baseIsEqual = require_baseIsEqual();
     var COMPARE_PARTIAL_FLAG = 1;
     var COMPARE_UNORDERED_FLAG = 2;
-    function baseIsMatch(object, source, matchData, customizer) {
+    function baseIsMatch(object, source2, matchData, customizer) {
       var index = matchData.length, length = index, noCustomizer = !customizer;
       if (object == null) {
         return !length;
@@ -29299,7 +29299,7 @@ var require_baseIsMatch = __commonJS({
         } else {
           var stack = new Stack();
           if (customizer) {
-            var result = customizer(objValue, srcValue, key, object, source, stack);
+            var result = customizer(objValue, srcValue, key, object, source2, stack);
           }
           if (!(result === void 0 ? baseIsEqual(srcValue, objValue, COMPARE_PARTIAL_FLAG | COMPARE_UNORDERED_FLAG, customizer, stack) : result)) {
             return false;
@@ -29361,13 +29361,13 @@ var require_baseMatches = __commonJS({
     var baseIsMatch = require_baseIsMatch();
     var getMatchData = require_getMatchData();
     var matchesStrictComparable = require_matchesStrictComparable();
-    function baseMatches(source) {
-      var matchData = getMatchData(source);
+    function baseMatches(source2) {
+      var matchData = getMatchData(source2);
       if (matchData.length == 1 && matchData[0][2]) {
         return matchesStrictComparable(matchData[0][0], matchData[0][1]);
       }
       return function(object) {
-        return object === source || baseIsMatch(object, source, matchData);
+        return object === source2 || baseIsMatch(object, source2, matchData);
       };
     }
     module2.exports = baseMatches;
@@ -29946,16 +29946,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration) {
-        return migration.file;
+      getMigrationName(migration4) {
+        return migration4.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration) => {
-        const migrationName = migrationSource.getMigrationName(migration);
+      return migrations.filter((migration4) => {
+        const migrationName = migrationSource.getMigrationName(migration4);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -30189,7 +30189,7 @@ var require_logger = __commonJS({
     var { inspect } = require("util");
     var { isString, isFunction } = require_is();
     var Logger = class {
-      constructor(config2 = {}) {
+      constructor(config = {}) {
         const {
           log: {
             debug,
@@ -30199,7 +30199,7 @@ var require_logger = __commonJS({
             inspectionDepth,
             enableColors
           } = {}
-        } = config2;
+        } = config;
         this._inspectionDepth = inspectionDepth || 5;
         this._enableColors = resolveIsEnabledColors(enableColors);
         this._debug = debug;
@@ -30267,17 +30267,17 @@ var require_migrator_configuration_merger = __commonJS({
       disableMigrationsListValidation: false,
       sortDirsSeparately: false
     });
-    function getMergedConfig(config2, currentConfig, logger = defaultLogger) {
+    function getMergedConfig(config, currentConfig, logger = defaultLogger) {
       const mergedConfig = Object.assign(
         {},
         CONFIG_DEFAULT,
         currentConfig || {},
-        config2
+        config
       );
-      if (config2 && // If user specifies any FS related config,
+      if (config && // If user specifies any FS related config,
       // clear specified migrationSource to avoid ambiguity
-      (config2.directory || config2.sortDirsSeparately !== void 0 || config2.loadExtensions)) {
-        if (config2.migrationSource) {
+      (config.directory || config.sortDirsSeparately !== void 0 || config.loadExtensions)) {
+        if (config.migrationSource) {
           logger.warn(
             "FS-related option specified for migration configuration. This resets migrationSource to default FsMigrations"
           );
@@ -30323,8 +30323,8 @@ var require_MigrationGenerator = __commonJS({
         this.config = getMergedConfig(migrationConfig, void 0, logger);
       }
       // Creates a new migration, with a given name.
-      async make(name, config2, logger) {
-        this.config = getMergedConfig(config2, this.config, logger);
+      async make(name, config, logger) {
+        this.config = getMergedConfig(config, this.config, logger);
         if (!name) {
           return Promise.reject(
             new Error("A name must be specified for the generated migration")
@@ -30433,9 +30433,9 @@ var require_Migrator = __commonJS({
         };
       }
       // Migrators to the latest configuration.
-      async latest(config2) {
+      async latest(config) {
         this._disableProcessing();
-        this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
+        this.config = getMergedConfig(config, this.config, this.knex.client.logger);
         const allAndCompleted = await migrationListResolver.listAllAndCompleted(
           this.config,
           this.knex
@@ -30450,8 +30450,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration);
+          migrations.map(async (migration4) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration4);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -30464,9 +30464,9 @@ var require_Migrator = __commonJS({
         }
       }
       // Runs the next migration that has not yet been run
-      async up(config2) {
+      async up(config) {
         this._disableProcessing();
-        this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
+        this.config = getMergedConfig(config, this.config, this.knex.client.logger);
         const allAndCompleted = await migrationListResolver.listAllAndCompleted(
           this.config,
           this.knex
@@ -30484,8 +30484,8 @@ var require_Migrator = __commonJS({
         const name = this.config.name;
         if (name) {
           if (!completed.map((m) => m.name).includes(name)) {
-            migrationToRun = newMigrations.find((migration) => {
-              return this.config.migrationSource.getMigrationName(migration) === name;
+            migrationToRun = newMigrations.find((migration4) => {
+              return this.config.migrationSource.getMigrationName(migration4) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" not found.`);
@@ -30511,12 +30511,12 @@ var require_Migrator = __commonJS({
         }
       }
       // Rollback the last "batch", or all, of migrations that were run.
-      rollback(config2, all = false) {
+      rollback(config, all = false) {
         this._disableProcessing();
         return new Promise((resolve, reject) => {
           try {
             this.config = getMergedConfig(
-              config2,
+              config,
               this.config,
               this.knex.client.logger
             );
@@ -30530,9 +30530,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration) => {
-              return completedMigrations.map((migration2) => migration2.name).includes(
-                this.config.migrationSource.getMigrationName(migration)
+            return all ? allMigrations.filter((migration4) => {
+              return completedMigrations.map((migration5) => migration5.name).includes(
+                this.config.migrationSource.getMigrationName(migration4)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -30540,23 +30540,23 @@ var require_Migrator = __commonJS({
           }).then(resolve, reject);
         });
       }
-      down(config2) {
+      down(config) {
         this._disableProcessing();
-        this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
+        this.config = getMergedConfig(config, this.config, this.knex.client.logger);
         return migrationListResolver.listAllAndCompleted(this.config, this.knex).then((value) => {
           if (!this.config.disableMigrationsListValidation) {
             validateMigrationList(this.config.migrationSource, value);
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration) => {
-            return completed.map((migration2) => migration2.name).includes(this.config.migrationSource.getMigrationName(migration));
+          const completedMigrations = all.filter((migration4) => {
+            return completed.map((migration5) => migration5.name).includes(this.config.migrationSource.getMigrationName(migration4));
           });
           let migrationToRun;
           const name = this.config.name;
           if (name) {
-            migrationToRun = completedMigrations.find((migration) => {
-              return this.config.migrationSource.getMigrationName(migration) === name;
+            migrationToRun = completedMigrations.find((migration4) => {
+              return this.config.migrationSource.getMigrationName(migration4) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" was not run.`);
@@ -30573,9 +30573,9 @@ var require_Migrator = __commonJS({
       }
       // Migrate up to a specific migration (inclusive).
       // Runs all pending migrations up to and including the specified one.
-      async to(config2) {
+      async to(config) {
         this._disableProcessing();
-        this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
+        this.config = getMergedConfig(config, this.config, this.knex.client.logger);
         const name = this.config.name;
         if (!name) {
           throw new Error(
@@ -30591,20 +30591,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration) => this.config.migrationSource.getMigrationName(migration) === name
+          (migration4) => this.config.migrationSource.getMigrationName(migration4) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration4) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration)
+            this.config.migrationSource.getMigrationName(migration4)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration);
+          migrationsToRun.map(async (migration4) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration4);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -30618,9 +30618,9 @@ var require_Migrator = __commonJS({
       }
       // Migrate up to just before a specific migration (exclusive).
       // Runs all pending migrations before the specified one.
-      async before(config2) {
+      async before(config) {
         this._disableProcessing();
-        this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
+        this.config = getMergedConfig(config, this.config, this.knex.client.logger);
         const name = this.config.name;
         if (!name) {
           throw new Error(
@@ -30636,7 +30636,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration) => this.config.migrationSource.getMigrationName(migration) === name
+          (migration4) => this.config.migrationSource.getMigrationName(migration4) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
@@ -30645,14 +30645,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration4) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration)
+            this.config.migrationSource.getMigrationName(migration4)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration);
+          migrationsToRun.map(async (migration4) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration4);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -30664,30 +30664,30 @@ var require_Migrator = __commonJS({
           return this._runBatch(migrationsToRun, "up");
         }
       }
-      status(config2) {
+      status(config) {
         this._disableProcessing();
-        this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
+        this.config = getMergedConfig(config, this.config, this.knex.client.logger);
         return Promise.all([
           getTable(this.knex, this.config.tableName, this.config.schemaName).select(
             "*"
           ),
           migrationListResolver.listAll(this.config.migrationSource)
-        ]).then(([db2, code]) => db2.length - code.length);
+        ]).then(([db, code]) => db.length - code.length);
       }
       // Retrieves and returns the current migration version we're on, as a promise.
       // If no migrations have been run yet, return "none".
-      currentVersion(config2) {
+      currentVersion(config) {
         this._disableProcessing();
-        this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
+        this.config = getMergedConfig(config, this.config, this.knex.client.logger);
         return migrationListResolver.listCompleted(this.config.tableName, this.config.schemaName, this.knex).then((completed) => {
           const val = max(completed.map((value) => value.name.split("_")[0]));
           return val === void 0 ? "none" : val;
         });
       }
       // list all migrations
-      async list(config2) {
+      async list(config) {
         this._disableProcessing();
-        this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
+        this.config = getMergedConfig(config, this.config, this.knex.client.logger);
         const [all, completed] = await migrationListResolver.listAllAndCompleted(
           this.config,
           this.knex
@@ -30702,9 +30702,9 @@ var require_Migrator = __commonJS({
         );
         return [completed, newMigrations];
       }
-      async forceFreeMigrationsLock(config2) {
+      async forceFreeMigrationsLock(config) {
         this._disableProcessing();
-        this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
+        this.config = getMergedConfig(config, this.config, this.knex.client.logger);
         const { schemaName, tableName } = this.config;
         const lockTableName = getLockTableName(tableName);
         const { knex: knex2 } = this;
@@ -30720,8 +30720,8 @@ var require_Migrator = __commonJS({
         }
       }
       // Creates a new migration, with a given name.
-      make(name, config2) {
-        return this.generator.make(name, config2, this.knex.client.logger);
+      make(name, config) {
+        return this.generator.make(name, config, this.knex.client.logger);
       }
       _disableProcessing() {
         if (this.knex.disableProcessing) {
@@ -30813,17 +30813,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration);
+      async _validateMigrationStructure(migration4) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration4);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration
+          migration4
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration;
+        return migration4;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -30832,9 +30832,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration) => {
+        const lastBatchMigrations = migrationNames.map((migration4) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration4.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -30859,10 +30859,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration) => {
-          const name = this.config.migrationSource.getMigrationName(migration);
+        migrations.forEach((migration4) => {
+          const name = this.config.migrationSource.getMigrationName(migration4);
           this._activeMigration.fileName = name;
-          const migrationContent = this.config.migrationSource.getMigration(migration);
+          const migrationContent = this.config.migrationSource.getMigration(migration4);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -30872,24 +30872,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration]);
+                await beforeEach(trx2, [migration4]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name
                 );
-                await afterEach(trx2, [migration]);
+                await afterEach(trx2, [migration4]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration]);
+            await beforeEach(trxOrKnex, [migration4]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name
             );
-            await afterEach(trxOrKnex, [migration]);
+            await afterEach(trxOrKnex, [migration4]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -31120,11 +31120,11 @@ var require_fs_seeds = __commonJS({
           return path.resolve(process.cwd(), directory);
         });
       }
-      async getSeeds(config2) {
-        const { loadExtensions, recursive, specific } = config2;
+      async getSeeds(config) {
+        const { loadExtensions, recursive, specific } = config;
         const seeds = flatten(
           await Promise.all(
-            this._getConfigDirectories(config2.logger).map(
+            this._getConfigDirectories(config.logger).map(
               (d) => getFilepathsInFolder(d, recursive)
             )
           )
@@ -31171,20 +31171,20 @@ var require_seeder_configuration_merger = __commonJS({
       recursive: false,
       sortDirsSeparately: false
     });
-    function getMergedConfig(config2, currentConfig, logger = defaultLogger) {
+    function getMergedConfig(config, currentConfig, logger = defaultLogger) {
       const mergedConfig = Object.assign(
         {},
         CONFIG_DEFAULT,
         currentConfig || {},
-        config2,
+        config,
         {
           logger
         }
       );
-      if (config2 && // If user specifies any FS related config,
+      if (config && // If user specifies any FS related config,
       // clear specified migrationSource to avoid ambiguity
-      (config2.directory || config2.sortDirsSeparately !== void 0 || config2.loadExtensions)) {
-        if (config2.seedSource) {
+      (config.directory || config.sortDirsSeparately !== void 0 || config.loadExtensions)) {
+        if (config.seedSource) {
           logger.warn(
             "FS-related option specified for seed configuration. This resets seedSource to default FsMigrations"
           );
@@ -31220,17 +31220,17 @@ var require_Seeder = __commonJS({
         this.config = this.resolveConfig(knex2.client.config.seeds);
       }
       // Runs seed files for the given environment.
-      async run(config2) {
-        this.config = this.resolveConfig(config2);
+      async run(config) {
+        this.config = this.resolveConfig(config);
         const files = await this.config.seedSource.getSeeds(this.config);
         return this._runSeeds(files);
       }
       // Creates a new seed file, with a given name.
-      async make(name, config2) {
-        this.config = this.resolveConfig(config2);
+      async make(name, config) {
+        this.config = this.resolveConfig(config);
         if (!name)
           throw new Error("A name must be specified for the generated seed");
-        await this._ensureFolder(config2);
+        await this._ensureFolder(config);
         const seedPath = await this._writeNewSeed(name);
         return seedPath;
       }
@@ -31289,8 +31289,8 @@ var require_Seeder = __commonJS({
         );
         return seedPath;
       }
-      async _listAll(config2) {
-        this.config = this.resolveConfig(config2);
+      async _listAll(config) {
+        this.config = this.resolveConfig(config);
         return this.config.seedSource.getSeeds(this.config);
       }
       // Runs a batch of seed files.
@@ -31313,8 +31313,8 @@ var require_Seeder = __commonJS({
         }
         return [log];
       }
-      resolveConfig(config2) {
-        return getMergedConfig(config2, this.config, this.knex.client.logger);
+      resolveConfig(config) {
+        return getMergedConfig(config, this.config, this.knex.client.logger);
       }
     };
     module2.exports = Seeder;
@@ -31589,13 +31589,13 @@ var require_baseMergeDeep = __commonJS({
     var isTypedArray = require_isTypedArray();
     var safeGet = require_safeGet();
     var toPlainObject = require_toPlainObject();
-    function baseMergeDeep(object, source, key, srcIndex, mergeFunc, customizer, stack) {
-      var objValue = safeGet(object, key), srcValue = safeGet(source, key), stacked = stack.get(srcValue);
+    function baseMergeDeep(object, source2, key, srcIndex, mergeFunc, customizer, stack) {
+      var objValue = safeGet(object, key), srcValue = safeGet(source2, key), stacked = stack.get(srcValue);
       if (stacked) {
         assignMergeValue(object, key, stacked);
         return;
       }
-      var newValue = customizer ? customizer(objValue, srcValue, key + "", object, source, stack) : void 0;
+      var newValue = customizer ? customizer(objValue, srcValue, key + "", object, source2, stack) : void 0;
       var isCommon = newValue === void 0;
       if (isCommon) {
         var isArr = isArray(srcValue), isBuff = !isArr && isBuffer(srcValue), isTyped = !isArr && !isBuff && isTypedArray(srcValue);
@@ -31646,16 +31646,16 @@ var require_baseMerge = __commonJS({
     var isObject = require_isObject();
     var keysIn = require_keysIn();
     var safeGet = require_safeGet();
-    function baseMerge(object, source, srcIndex, customizer, stack) {
-      if (object === source) {
+    function baseMerge(object, source2, srcIndex, customizer, stack) {
+      if (object === source2) {
         return;
       }
-      baseFor(source, function(srcValue, key) {
+      baseFor(source2, function(srcValue, key) {
         stack || (stack = new Stack());
         if (isObject(srcValue)) {
-          baseMergeDeep(object, source, key, srcIndex, baseMerge, customizer, stack);
+          baseMergeDeep(object, source2, key, srcIndex, baseMerge, customizer, stack);
         } else {
-          var newValue = customizer ? customizer(safeGet(object, key), srcValue, key + "", object, source, stack) : void 0;
+          var newValue = customizer ? customizer(safeGet(object, key), srcValue, key + "", object, source2, stack) : void 0;
           if (newValue === void 0) {
             newValue = srcValue;
           }
@@ -31672,8 +31672,8 @@ var require_merge = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/merge.js"(exports2, module2) {
     var baseMerge = require_baseMerge();
     var createAssigner = require_createAssigner();
-    var merge = createAssigner(function(object, source, srcIndex) {
-      baseMerge(object, source, srcIndex);
+    var merge = createAssigner(function(object, source2, srcIndex) {
+      baseMerge(object, source2, srcIndex);
     });
     module2.exports = merge;
   }
@@ -31791,13 +31791,13 @@ var require_batch_insert = __commonJS({
 // ../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/util/security.js
 var require_security = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/util/security.js"(exports2, module2) {
-    function setHiddenProperty(target, source, propertyName = "password") {
-      if (!source) {
-        source = target;
+    function setHiddenProperty(target, source2, propertyName = "password") {
+      if (!source2) {
+        source2 = target;
       }
       Object.defineProperty(target, propertyName, {
         enumerable: false,
-        value: source[propertyName]
+        value: source2[propertyName]
       });
     }
     var hasOwn = /* @__PURE__ */ (() => {
@@ -31916,37 +31916,37 @@ var require_make_knex = __commonJS({
             _config = container;
             container = null;
           }
-          const config2 = Object.assign({}, _config);
-          config2.userParams = this.userParams || {};
-          if (config2.doNotRejectOnRollback === void 0) {
-            config2.doNotRejectOnRollback = true;
+          const config = Object.assign({}, _config);
+          config.userParams = this.userParams || {};
+          if (config.doNotRejectOnRollback === void 0) {
+            config.doNotRejectOnRollback = true;
           }
-          return this._transaction(container, config2);
+          return this._transaction(container, config);
         },
         // Internal method that actually establishes the Transaction.  It makes no assumptions
         // about the `config` or `outerTx`, and expects the caller to handle these details.
-        _transaction(container, config2, outerTx = null) {
+        _transaction(container, config, outerTx = null) {
           if (container) {
-            const trx = this.client.transaction(container, config2, outerTx);
+            const trx = this.client.transaction(container, config, outerTx);
             return trx;
           } else {
             return new Promise((resolve, reject) => {
-              this.client.transaction(resolve, config2, outerTx).catch(reject);
+              this.client.transaction(resolve, config, outerTx).catch(reject);
             });
           }
         },
-        transactionProvider(config2) {
+        transactionProvider(config) {
           let trx;
           return () => {
             if (!trx) {
-              trx = this.transaction(void 0, config2);
+              trx = this.transaction(void 0, config);
             }
             return trx;
           };
         },
         // Typically never needed, initializes the pool for a knex client.
-        initialize(config2) {
-          return this.client.initializePool(config2);
+        initialize(config) {
+          return this.client.initializePool(config);
         },
         // Convenience method for tearing down the pool.
         destroy(callback) {
@@ -32127,10 +32127,10 @@ var require_transaction = __commonJS({
       "serializable"
     ];
     var Transaction = class extends EventEmitter {
-      constructor(client, container, config2 = DEFAULT_CONFIG(), outerTx = null) {
+      constructor(client, container, config = DEFAULT_CONFIG(), outerTx = null) {
         super();
-        this.userParams = config2.userParams;
-        this.doNotRejectOnRollback = config2.doNotRejectOnRollback;
+        this.userParams = config.userParams;
+        this.doNotRejectOnRollback = config.doNotRejectOnRollback;
         const txid = this.txid = uniqueId("trx");
         this.client = client;
         this.logger = client.logger;
@@ -32138,9 +32138,9 @@ var require_transaction = __commonJS({
         this.trxClient = void 0;
         this._completed = false;
         this._debug = client.config && client.config.debug;
-        this.readOnly = config2.readOnly;
-        if (config2.isolationLevel) {
-          this.setIsolationLevel(config2.isolationLevel);
+        this.readOnly = config.readOnly;
+        if (config.isolationLevel) {
+          this.setIsolationLevel(config.isolationLevel);
         }
         debug(
           "%s: Starting %s transaction",
@@ -32150,7 +32150,7 @@ var require_transaction = __commonJS({
         this._lastChild = Promise.resolve();
         const _previousSibling = outerTx ? outerTx._lastChild : Promise.resolve();
         const basePromise = _previousSibling.then(
-          () => this._evaluateContainer(config2, container)
+          () => this._evaluateContainer(config, container)
         );
         this._promise = basePromise.then((x) => x);
         if (outerTx) {
@@ -32283,17 +32283,17 @@ var require_transaction = __commonJS({
         });
         return executionPromise;
       }
-      _evaluateContainer(config2, container) {
+      _evaluateContainer(config, container) {
         return this.acquireConnection(
-          config2,
+          config,
           (connection) => this._onAcquire(container, connection)
         );
       }
       // Acquire a connection and create a disposer - either using the one passed
       // via config or getting one off the client. The disposer will be called once
       // the original promise is marked completed.
-      async acquireConnection(config2, cb) {
-        const configConnection = config2 && config2.connection;
+      async acquireConnection(config, cb) {
+        const configConnection = config && config.connection;
         const connection = configConnection || await this.client.acquireConnection();
         try {
           connection.__knexTxId = this.txid;
@@ -32490,14 +32490,14 @@ var require_assign = __commonJS({
     var keys = require_keys();
     var objectProto = Object.prototype;
     var hasOwnProperty = objectProto.hasOwnProperty;
-    var assign = createAssigner(function(object, source) {
-      if (isPrototype(source) || isArrayLike(source)) {
-        copyObject(source, keys(source), object);
+    var assign = createAssigner(function(object, source2) {
+      if (isPrototype(source2) || isArrayLike(source2)) {
+        copyObject(source2, keys(source2), object);
         return;
       }
-      for (var key in source) {
-        if (hasOwnProperty.call(source, key)) {
-          assignValue(object, key, source[key]);
+      for (var key in source2) {
+        if (hasOwnProperty.call(source2, key)) {
+          assignValue(object, key, source2[key]);
         }
       }
     });
@@ -35237,20 +35237,20 @@ var require_nanoid = __commonJS({
     var urlAlphabet = "ModuleSymbhasOwnPr-0123456789ABCDEFGHNRVfgctiUvz_KqYTJkLxpZXIjQW";
     var numberAlphabet = "0123456789";
     function nanoid(size = 21) {
-      let id = "";
+      let id2 = "";
       let i = size;
       while (i--) {
-        id += urlAlphabet[Math.random() * 64 | 0];
+        id2 += urlAlphabet[Math.random() * 64 | 0];
       }
-      return id;
+      return id2;
     }
     function nanonum(size = 21) {
-      let id = "";
+      let id2 = "";
       let i = size;
       while (i--) {
-        id += numberAlphabet[Math.random() * 10 | 0];
+        id2 += numberAlphabet[Math.random() * 10 | 0];
       }
-      return id;
+      return id2;
     }
     module2.exports = { nanoid, nanonum };
   }
@@ -37160,8 +37160,8 @@ var require_assignIn = __commonJS({
     var copyObject = require_copyObject();
     var createAssigner = require_createAssigner();
     var keysIn = require_keysIn();
-    var assignIn = createAssigner(function(object, source) {
-      copyObject(source, keysIn(source), object);
+    var assignIn = createAssigner(function(object, source2) {
+      copyObject(source2, keysIn(source2), object);
     });
     module2.exports = assignIn;
   }
@@ -38511,15 +38511,15 @@ var require_client = __commonJS({
       }
     }
     var Client = class extends EventEmitter {
-      constructor(config2 = {}) {
+      constructor(config = {}) {
         super();
-        this.config = { ...config2 };
-        if (config2.connection && typeof config2.connection === "object") {
-          this.config.connection = { ...config2.connection };
+        this.config = { ...config };
+        if (config.connection && typeof config.connection === "object") {
+          this.config.connection = { ...config.connection };
         }
         this.logger = new Logger(this.config);
-        if (this.config.connection && config2.connection.password) {
-          setHiddenProperty(this.config.connection, config2.connection);
+        if (this.config.connection && config.connection.password) {
+          setHiddenProperty(this.config.connection, config.connection);
         }
         if (this.dialect && !this.config.client) {
           this.logger.warn(
@@ -38532,8 +38532,8 @@ var require_client = __commonJS({
             `knex: Required configuration option 'client' is missing.`
           );
         }
-        if (config2.version) {
-          this.version = config2.version;
+        if (config.version) {
+          this.version = config.version;
         }
         if (this.config.connection && this.config.connection instanceof Function) {
           this.connectionConfigProvider = this.config.connection;
@@ -38543,22 +38543,22 @@ var require_client = __commonJS({
             this.config.connection || {},
             preserveClassInstances
           );
-          if (config2.connection && config2.connection.password) {
+          if (config.connection && config.connection.password) {
             setHiddenProperty(this.connectionSettings, this.config.connection);
           }
           this.connectionConfigExpirationChecker = null;
         }
-        if (this.driverName && config2.connection) {
+        if (this.driverName && config.connection) {
           this.initializeDriver();
         }
-        const shouldInitPool = this.driverName && (config2.connection || config2.connectionPool);
+        const shouldInitPool = this.driverName && (config.connection || config.connectionPool);
         if (shouldInitPool) {
-          if (!config2.pool || config2.pool && config2.pool.max !== 0) {
+          if (!config.pool || config.pool && config.pool.max !== 0) {
             this.initializePool(this.config);
           }
         }
         this.valueForUndefined = this.raw("DEFAULT");
-        if (config2.useNullAsDefault) {
+        if (config.useNullAsDefault) {
           this.valueForUndefined = null;
         }
       }
@@ -38598,8 +38598,8 @@ var require_client = __commonJS({
       runner(builder) {
         return new Runner(this, builder);
       }
-      transaction(container, config2, outerTx) {
-        return new Transaction(this, container, config2, outerTx);
+      transaction(container, config, outerTx) {
+        return new Transaction(this, container, config, outerTx);
       }
       raw() {
         return new Raw(this).set(...arguments);
@@ -38793,20 +38793,20 @@ ${e.message}`);
         }
         return tarnPoolConfig;
       }
-      initializePool(config2 = this.config) {
+      initializePool(config = this.config) {
         if (this.pool) {
           this.logger.warn("The pool has already been initialized");
           return;
         }
-        if (config2.connectionPool) {
+        if (config.connectionPool) {
           this.connectionSettings = {};
           this.connectionConfigExpirationChecker = null;
           if (this.driverName) {
             this.initializeDriver();
           }
-          this.initializeExternalPool(config2.connectionPool);
+          this.initializeExternalPool(config.connectionPool);
         } else {
-          this.pool = new KnexPool(this.getPoolSettings(config2.pool));
+          this.pool = new KnexPool(this.getPoolSettings(config.pool));
           this._ownsPool = true;
         }
       }
@@ -39002,10 +39002,10 @@ var require_pg_connection_string = __commonJS({
     "use strict";
     function parse(str) {
       if (str.charAt(0) === "/") {
-        const config3 = str.split(" ");
-        return { host: config3[0], database: config3[1] };
+        const config2 = str.split(" ");
+        return { host: config2[0], database: config2[1] };
       }
-      const config2 = {};
+      const config = {};
       let result;
       let dummyHost = false;
       if (/ |%[^a-f0-9]|%[a-f0-9][^a-f0-9]/i.test(str)) {
@@ -39018,49 +39018,49 @@ var require_pg_connection_string = __commonJS({
         dummyHost = true;
       }
       for (const entry of result.searchParams.entries()) {
-        config2[entry[0]] = entry[1];
+        config[entry[0]] = entry[1];
       }
-      config2.user = config2.user || decodeURIComponent(result.username);
-      config2.password = config2.password || decodeURIComponent(result.password);
+      config.user = config.user || decodeURIComponent(result.username);
+      config.password = config.password || decodeURIComponent(result.password);
       if (result.protocol == "socket:") {
-        config2.host = decodeURI(result.pathname);
-        config2.database = result.searchParams.get("db");
-        config2.client_encoding = result.searchParams.get("encoding");
-        return config2;
+        config.host = decodeURI(result.pathname);
+        config.database = result.searchParams.get("db");
+        config.client_encoding = result.searchParams.get("encoding");
+        return config;
       }
       const hostname = dummyHost ? "" : result.hostname;
-      if (!config2.host) {
-        config2.host = decodeURIComponent(hostname);
+      if (!config.host) {
+        config.host = decodeURIComponent(hostname);
       } else if (hostname && /^%2f/i.test(hostname)) {
         result.pathname = hostname + result.pathname;
       }
-      if (!config2.port) {
-        config2.port = result.port;
+      if (!config.port) {
+        config.port = result.port;
       }
       const pathname = result.pathname.slice(1) || null;
-      config2.database = pathname ? decodeURI(pathname) : null;
-      if (config2.ssl === "true" || config2.ssl === "1") {
-        config2.ssl = true;
+      config.database = pathname ? decodeURI(pathname) : null;
+      if (config.ssl === "true" || config.ssl === "1") {
+        config.ssl = true;
       }
-      if (config2.ssl === "0") {
-        config2.ssl = false;
+      if (config.ssl === "0") {
+        config.ssl = false;
       }
-      if (config2.sslcert || config2.sslkey || config2.sslrootcert || config2.sslmode) {
-        config2.ssl = {};
+      if (config.sslcert || config.sslkey || config.sslrootcert || config.sslmode) {
+        config.ssl = {};
       }
-      const fs = config2.sslcert || config2.sslkey || config2.sslrootcert ? require("fs") : null;
-      if (config2.sslcert) {
-        config2.ssl.cert = fs.readFileSync(config2.sslcert).toString();
+      const fs = config.sslcert || config.sslkey || config.sslrootcert ? require("fs") : null;
+      if (config.sslcert) {
+        config.ssl.cert = fs.readFileSync(config.sslcert).toString();
       }
-      if (config2.sslkey) {
-        config2.ssl.key = fs.readFileSync(config2.sslkey).toString();
+      if (config.sslkey) {
+        config.ssl.key = fs.readFileSync(config.sslkey).toString();
       }
-      if (config2.sslrootcert) {
-        config2.ssl.ca = fs.readFileSync(config2.sslrootcert).toString();
+      if (config.sslrootcert) {
+        config.ssl.ca = fs.readFileSync(config.sslrootcert).toString();
       }
-      switch (config2.sslmode) {
+      switch (config.sslmode) {
         case "disable": {
-          config2.ssl = false;
+          config.ssl = false;
           break;
         }
         case "prefer":
@@ -39070,11 +39070,11 @@ var require_pg_connection_string = __commonJS({
           break;
         }
         case "no-verify": {
-          config2.ssl.rejectUnauthorized = false;
+          config.ssl.rejectUnauthorized = false;
           break;
         }
       }
-      return config2;
+      return config;
     }
     module2.exports = parse;
     parse.parse = parse;
@@ -39117,11 +39117,11 @@ var require_parse_connection = __commonJS({
     };
     function connectionObject(parsed) {
       const connection = {};
-      let db2 = parsed.pathname;
-      if (db2[0] === "/") {
-        db2 = db2.slice(1);
+      let db = parsed.pathname;
+      if (db[0] === "/") {
+        db = db.slice(1);
       }
-      connection.database = db2;
+      connection.database = db;
       if (parsed.hostname) {
         if (parsed.protocol.indexOf("mssql") === 0) {
           connection.server = parsed.hostname;
@@ -39226,16 +39226,16 @@ var require_sqlite_transaction = __commonJS({
       // To deal with this, we introduce a config option "enforceForeignCheck". When set to a value, Transaction_Sqlite
       // ensures that the transaction received by the caller has this pragma enabled or disabled, and puts it back
       // when the transaction is done.
-      async _evaluateContainer(config2, container) {
+      async _evaluateContainer(config, container) {
         const hasOuterTransaction = this.client.transacting;
         const strictForeignKeyPragma = this.client.strictForeignKeyPragma;
-        const enforceForeignCheck = config2.enforceForeignCheck;
+        const enforceForeignCheck = config.enforceForeignCheck;
         if (strictForeignKeyPragma === true && enforceForeignCheck === void 0) {
           throw new Error(
             "Refusing to create an unsafe transaction: client.strictForeignKeyPragma is true, but check.enforceForeignCheck is unspecified"
           );
         }
-        return this.acquireConnection(config2, async (conn) => {
+        return this.acquireConnection(config, async (conn) => {
           let restoreForeignCheck = void 0;
           try {
             restoreForeignCheck = await this._setForeignCheck(
@@ -40232,7 +40232,7 @@ var require_parser = __commonJS({
       _ws: /\s+/
     };
     function parseCreateTable(sql) {
-      const result = createTable({ input: tokenize(sql, TOKENS) });
+      const result = createTable2({ input: tokenize(sql, TOKENS) });
       if (!result.success) {
         throw new Error(
           `Parsing CREATE TABLE failed at [${result.input.slice(result.index).map((t2) => t2.text).join(" ")}] of "${sql}"`
@@ -40249,7 +40249,7 @@ var require_parser = __commonJS({
       }
       return result.ast;
     }
-    function createTable(ctx) {
+    function createTable2(ctx) {
       return s(
         [
           t({ text: "CREATE" }, (v) => null),
@@ -40799,12 +40799,12 @@ var require_parser = __commonJS({
 var require_compiler2 = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/compiler.js"(exports2, module2) {
     function compileCreateTable(ast, wrap = (v) => v) {
-      return createTable(ast, wrap);
+      return createTable2(ast, wrap);
     }
     function compileCreateIndex(ast, wrap = (v) => v) {
       return createIndex(ast, wrap);
     }
-    function createTable(ast, wrap) {
+    function createTable2(ast, wrap) {
       return `CREATE${temporary(ast, wrap)} TABLE${exists(ast, wrap)} ${schema(
         ast,
         wrap
@@ -41044,8 +41044,8 @@ var require_utils5 = __commonJS({
     function isEqualId(first, second) {
       return first.toLowerCase() === second.toLowerCase();
     }
-    function includesId(list, id) {
-      return list.some((item) => isEqualId(item, id));
+    function includesId(list, id2) {
+      return list.some((item) => isEqualId(item, id2));
     }
     module2.exports = {
       isEqualId,
@@ -41120,8 +41120,8 @@ var require_ddl = __commonJS({
         return trx.raw(copyData(this.tableName(), this.alteredName, columns));
       }
       async alterColumn(columns) {
-        const { createTable, createIndices } = await this.getTableSql();
-        const parsedTable = parseCreateTable(createTable);
+        const { createTable: createTable2, createIndices } = await this.getTableSql();
+        const parsedTable = parseCreateTable(createTable2);
         parsedTable.table = this.alteredName;
         parsedTable.columns = parsedTable.columns.map((column) => {
           const newColumnInfo = columns.find((c) => isEqualId(c.name, column.name));
@@ -41141,8 +41141,8 @@ var require_ddl = __commonJS({
         return this.generateAlterCommands(newTable, createIndices);
       }
       async dropColumn(columns) {
-        const { createTable, createIndices } = await this.getTableSql();
-        const parsedTable = parseCreateTable(createTable);
+        const { createTable: createTable2, createIndices } = await this.getTableSql();
+        const parsedTable = parseCreateTable(createTable2);
         parsedTable.table = this.alteredName;
         parsedTable.columns = parsedTable.columns.filter(
           (parsedColumn) => parsedColumn.expression || !includesId(columns, parsedColumn.name)
@@ -41180,8 +41180,8 @@ var require_ddl = __commonJS({
         return this.alter(newTable, newIndices, newColumns);
       }
       async dropForeign(columns, foreignKeyName) {
-        const { createTable, createIndices } = await this.getTableSql();
-        const parsedTable = parseCreateTable(createTable);
+        const { createTable: createTable2, createIndices } = await this.getTableSql();
+        const parsedTable = parseCreateTable(createTable2);
         parsedTable.table = this.alteredName;
         if (!foreignKeyName) {
           parsedTable.columns = parsedTable.columns.map((column) => ({
@@ -41205,8 +41205,8 @@ var require_ddl = __commonJS({
         return this.alter(newTable, createIndices);
       }
       async dropPrimary(constraintName) {
-        const { createTable, createIndices } = await this.getTableSql();
-        const parsedTable = parseCreateTable(createTable);
+        const { createTable: createTable2, createIndices } = await this.getTableSql();
+        const parsedTable = parseCreateTable(createTable2);
         parsedTable.table = this.alteredName;
         parsedTable.columns = parsedTable.columns.map((column) => ({
           ...column,
@@ -41227,8 +41227,8 @@ var require_ddl = __commonJS({
         return this.alter(newTable, createIndices);
       }
       async primary(columns, constraintName) {
-        const { createTable, createIndices } = await this.getTableSql();
-        const parsedTable = parseCreateTable(createTable);
+        const { createTable: createTable2, createIndices } = await this.getTableSql();
+        const parsedTable = parseCreateTable(createTable2);
         parsedTable.table = this.alteredName;
         parsedTable.columns = parsedTable.columns.map((column) => ({
           ...column,
@@ -41252,8 +41252,8 @@ var require_ddl = __commonJS({
         return this.alter(newTable, createIndices);
       }
       async foreign(foreignInfo) {
-        const { createTable, createIndices } = await this.getTableSql();
-        const parsedTable = parseCreateTable(createTable);
+        const { createTable: createTable2, createIndices } = await this.getTableSql();
+        const parsedTable = parseCreateTable(createTable2);
         parsedTable.table = this.alteredName;
         parsedTable.constraints.push({
           type: "FOREIGN KEY",
@@ -41272,8 +41272,8 @@ var require_ddl = __commonJS({
         return this.generateAlterCommands(newTable, createIndices);
       }
       async setNullable(column, isNullable) {
-        const { createTable, createIndices } = await this.getTableSql();
-        const parsedTable = parseCreateTable(createTable);
+        const { createTable: createTable2, createIndices } = await this.getTableSql();
+        const parsedTable = parseCreateTable(createTable2);
         parsedTable.table = this.alteredName;
         const parsedColumn = parsedTable.columns.find(
           (c) => isEqualId(column, c.name)
@@ -41383,14 +41383,14 @@ var require_sqlite3 = __commonJS({
     var Formatter = require_formatter();
     var QueryBuilder = require_sqlite_querybuilder();
     var Client_SQLite3 = class extends Client {
-      constructor(config2) {
-        super(config2);
-        if (config2.connection && config2.connection.filename === void 0) {
+      constructor(config) {
+        super(config);
+        if (config.connection && config.connection.filename === void 0) {
           this.logger.warn(
             "Could not find `connection.filename` in config. Please specify the database path and name to avoid errors. (see docs https://knexjs.org/guide/#configuration-options)"
           );
         }
-        if (config2.useNullAsDefault === void 0) {
+        if (config.useNullAsDefault === void 0) {
           this.logger.warn(
             "sqlite does not support inserting default values. Set the `useNullAsDefault` flag to hide this warning. (see docs https://knexjs.org/guide/query-builder.html#insert)."
           );
@@ -41449,14 +41449,14 @@ var require_sqlite3 = __commonJS({
               flags = flags | this.driver[_flag];
             });
           }
-          const db2 = new this.driver.Database(
+          const db = new this.driver.Database(
             this.connectionSettings.filename,
             flags,
             (err) => {
               if (err) {
                 return reject(err);
               }
-              resolve(db2);
+              resolve(db);
             }
           );
         });
@@ -41588,15 +41588,15 @@ var require_better_sqlite3 = __commonJS({
       // Get a raw connection from the database, returning a promise with the connection object.
       async acquireRawConnection() {
         const options = this.connectionSettings.options || {};
-        const db2 = new this.driver(this.connectionSettings.filename, {
+        const db = new this.driver(this.connectionSettings.filename, {
           nativeBinding: options.nativeBinding,
           readonly: !!options.readonly
         });
         const safeIntegers = this._optSafeIntegers(options);
         if (safeIntegers !== void 0) {
-          db2.defaultSafeIntegers(safeIntegers);
+          db.defaultSafeIntegers(safeIntegers);
         }
-        return db2;
+        return db;
       }
       // Used to explicitly close a connection, called internally by the pool when
       // a connection times out or the pool is shutdown.
@@ -42568,13 +42568,13 @@ var require_postgres = __commonJS({
     var { makeEscape } = require_string();
     var { isString } = require_is();
     var Client_PG = class extends Client {
-      constructor(config2) {
-        super(config2);
-        if (config2.returning) {
-          this.defaultReturning = config2.returning;
+      constructor(config) {
+        super(config);
+        if (config.returning) {
+          this.defaultReturning = config.returning;
         }
-        if (config2.searchPath) {
-          this.searchPath = config2.searchPath;
+        if (config.searchPath) {
+          this.searchPath = config.searchPath;
         }
       }
       transaction() {
@@ -44352,8 +44352,8 @@ var require_mssql = __commonJS({
     var SQL_INT4 = { MIN: -2147483648, MAX: 2147483647 };
     var SQL_BIGINT_SAFE = { MIN: -9007199254740991, MAX: 9007199254740991 };
     var Client_MSSQL = class extends Client {
-      constructor(config2 = {}) {
-        super(config2);
+      constructor(config = {}) {
+        super(config);
       }
       /**
        * @param {import('knex').Config} options
@@ -45877,16 +45877,16 @@ var require_mysql = __commonJS({
         }
         return this._applyParsedVersion(versionString, { source: "config" });
       }
-      _applyParsedVersion(versionString, { source }) {
+      _applyParsedVersion(versionString, { source: source2 }) {
         const { version, isMariaDB } = this._parseVersion(versionString);
         if (typeof isMariaDB !== "undefined") {
           this.isMariaDB = isMariaDB;
         }
         if (!version) {
-          const reason = source === "config" ? `Invalid MySQL/MariaDB version "${versionString}" in configuration` : `Unable to parse MySQL/MariaDB version string "${versionString}"`;
+          const reason = source2 === "config" ? `Invalid MySQL/MariaDB version "${versionString}" in configuration` : `Unable to parse MySQL/MariaDB version string "${versionString}"`;
           return this._assumeLatestVersion({ reason });
         }
-        if (!this.version || source === "server") {
+        if (!this.version || source2 === "server") {
           this.version = version;
         }
         return this.version;
@@ -46466,10 +46466,10 @@ var require_lib3 = __commonJS({
         millisecond = date.getMilliseconds();
       } else {
         const timezoneOffsetMinutes = convertTimezone(timezone);
-        let time = date.getTime();
+        let time2 = date.getTime();
         if (timezoneOffsetMinutes !== false && timezoneOffsetMinutes !== 0)
-          time += timezoneOffsetMinutes * 6e4;
-        const adjustedDate = new Date(time);
+          time2 += timezoneOffsetMinutes * 6e4;
+        const adjustedDate = new Date(time2);
         year = adjustedDate.getUTCFullYear();
         month = adjustedDate.getUTCMonth() + 1;
         day = adjustedDate.getUTCDate();
@@ -47465,56 +47465,56 @@ var require_connection_config = __commonJS({
       // and every later options read stays a monomorphic in-object load. The
       // key list mirrors the constructor above; test/unit/connection/
       // test-query-options.test.mts fails when the two drift apart.
-      static queryOptions(config2, overrides) {
-        if (!(config2 instanceof _ConnectionConfig)) {
-          return Object.assign({}, config2, overrides);
+      static queryOptions(config, overrides) {
+        if (!(config instanceof _ConnectionConfig)) {
+          return Object.assign({}, config, overrides);
         }
         const options = {
-          isServer: config2.isServer,
-          stream: config2.stream,
-          host: config2.host,
-          port: config2.port,
-          localAddress: config2.localAddress,
-          socketPath: config2.socketPath,
-          user: config2.user,
-          password: config2.password,
-          password2: config2.password2,
-          password3: config2.password3,
-          passwordSha1: config2.passwordSha1,
-          database: config2.database,
-          connectTimeout: config2.connectTimeout,
-          insecureAuth: config2.insecureAuth,
-          infileStreamFactory: config2.infileStreamFactory,
-          supportBigNumbers: config2.supportBigNumbers,
-          bigNumberStrings: config2.bigNumberStrings,
-          decimalNumbers: config2.decimalNumbers,
-          dateStrings: config2.dateStrings,
-          debug: config2.debug,
-          trace: config2.trace,
-          stringifyObjects: config2.stringifyObjects,
-          enableKeepAlive: config2.enableKeepAlive,
-          keepAliveInitialDelay: config2.keepAliveInitialDelay,
-          timezone: config2.timezone,
-          queryFormat: config2.queryFormat,
-          pool: config2.pool,
-          ssl: config2.ssl,
-          multipleStatements: config2.multipleStatements,
-          rowsAsArray: config2.rowsAsArray,
-          namedPlaceholders: config2.namedPlaceholders,
-          nestTables: config2.nestTables,
-          typeCast: config2.typeCast,
-          disableEval: config2.disableEval,
-          enableCleartextPlugin: config2.enableCleartextPlugin,
-          maxPacketSize: config2.maxPacketSize,
-          charsetNumber: config2.charsetNumber,
-          compress: config2.compress,
-          authPlugins: config2.authPlugins,
-          authSwitchHandler: config2.authSwitchHandler,
-          clientFlags: config2.clientFlags,
-          connectAttributes: config2.connectAttributes,
-          maxPreparedStatements: config2.maxPreparedStatements,
-          jsonStrings: config2.jsonStrings,
-          gracefulEnd: config2.gracefulEnd
+          isServer: config.isServer,
+          stream: config.stream,
+          host: config.host,
+          port: config.port,
+          localAddress: config.localAddress,
+          socketPath: config.socketPath,
+          user: config.user,
+          password: config.password,
+          password2: config.password2,
+          password3: config.password3,
+          passwordSha1: config.passwordSha1,
+          database: config.database,
+          connectTimeout: config.connectTimeout,
+          insecureAuth: config.insecureAuth,
+          infileStreamFactory: config.infileStreamFactory,
+          supportBigNumbers: config.supportBigNumbers,
+          bigNumberStrings: config.bigNumberStrings,
+          decimalNumbers: config.decimalNumbers,
+          dateStrings: config.dateStrings,
+          debug: config.debug,
+          trace: config.trace,
+          stringifyObjects: config.stringifyObjects,
+          enableKeepAlive: config.enableKeepAlive,
+          keepAliveInitialDelay: config.keepAliveInitialDelay,
+          timezone: config.timezone,
+          queryFormat: config.queryFormat,
+          pool: config.pool,
+          ssl: config.ssl,
+          multipleStatements: config.multipleStatements,
+          rowsAsArray: config.rowsAsArray,
+          namedPlaceholders: config.namedPlaceholders,
+          nestTables: config.nestTables,
+          typeCast: config.typeCast,
+          disableEval: config.disableEval,
+          enableCleartextPlugin: config.enableCleartextPlugin,
+          maxPacketSize: config.maxPacketSize,
+          charsetNumber: config.charsetNumber,
+          compress: config.compress,
+          authPlugins: config.authPlugins,
+          authSwitchHandler: config.authSwitchHandler,
+          clientFlags: config.clientFlags,
+          connectAttributes: config.connectAttributes,
+          maxPreparedStatements: config.maxPreparedStatements,
+          jsonStrings: config.jsonStrings,
+          gracefulEnd: config.gracefulEnd
         };
         return Object.assign(options, overrides);
       }
@@ -47900,8 +47900,8 @@ var require_parser_cache = __commonJS({
       }
       return Boolean(nestTables);
     }
-    function optionBits(type, options, config2, nestTables, dateStrings) {
-      return (type === "binary" ? 1 : 0) | (options.rowsAsArray ? 2 : 0) | (options.supportBigNumbers || config2.supportBigNumbers ? 4 : 0) | (options.bigNumberStrings || config2.bigNumberStrings ? 8 : 0) | typeCastKind(options.typeCast) << 4 | (options.decimalNumbers ? 64 : 0) | (config2.jsonStrings ? 128 : 0) | (nestTables === true ? 256 : 0) | (typeof nestTables === "string" ? 512 : 0) | (dateStrings === true ? 1024 : 0) | (Array.isArray(dateStrings) ? 2048 : 0);
+    function optionBits(type, options, config, nestTables, dateStrings) {
+      return (type === "binary" ? 1 : 0) | (options.rowsAsArray ? 2 : 0) | (options.supportBigNumbers || config.supportBigNumbers ? 4 : 0) | (options.bigNumberStrings || config.bigNumberStrings ? 8 : 0) | typeCastKind(options.typeCast) << 4 | (options.decimalNumbers ? 64 : 0) | (config.jsonStrings ? 128 : 0) | (nestTables === true ? 256 : 0) | (typeof nestTables === "string" ? 512 : 0) | (dateStrings === true ? 1024 : 0) | (Array.isArray(dateStrings) ? 2048 : 0);
     }
     function mixNumber(hash, value) {
       return Math.imul(hash ^ (value | 0), 2654435761) | 0;
@@ -47916,15 +47916,15 @@ var require_parser_cache = __commonJS({
       }
       return hash;
     }
-    function hashKey(type, fields, options, config2) {
+    function hashKey(type, fields, options, config) {
       const nestTables = nestTablesKey(options.nestTables);
-      const dateStrings = dateStringsKey(options.dateStrings || config2.dateStrings);
+      const dateStrings = dateStringsKey(options.dateStrings || config.dateStrings);
       const includeTable = nestTables !== false;
       let hash = mixNumber(
         2166136261,
-        optionBits(type, options, config2, nestTables, dateStrings)
+        optionBits(type, options, config, nestTables, dateStrings)
       );
-      hash = mixString(hash, String(options.timezone || config2.timezone));
+      hash = mixString(hash, String(options.timezone || config.timezone));
       if (typeof nestTables === "string") {
         hash = mixString(hash, nestTables);
       }
@@ -47966,20 +47966,20 @@ var require_parser_cache = __commonJS({
       return true;
     }
     var Entry = class {
-      constructor(parser, type, fields, options, config2) {
+      constructor(parser, type, fields, options, config) {
         this.parser = parser;
         this.nestTables = nestTablesKey(options.nestTables);
         this.dateStrings = dateStringsKey(
-          options.dateStrings || config2.dateStrings
+          options.dateStrings || config.dateStrings
         );
         this.optionBits = optionBits(
           type,
           options,
-          config2,
+          config,
           this.nestTables,
           this.dateStrings
         );
-        this.timezone = String(options.timezone || config2.timezone);
+        this.timezone = String(options.timezone || config.timezone);
         const count = fields.length;
         this.columnTypes = new Array(count);
         this.characterSets = new Array(count);
@@ -48003,12 +48003,12 @@ var require_parser_cache = __commonJS({
           }
         }
       }
-      matches(type, fields, options, config2) {
+      matches(type, fields, options, config) {
         const nestTables = nestTablesKey(options.nestTables);
         const dateStrings = dateStringsKey(
-          options.dateStrings || config2.dateStrings
+          options.dateStrings || config.dateStrings
         );
-        if (this.optionBits !== optionBits(type, options, config2, nestTables, dateStrings) || this.nestTables !== nestTables || this.timezone !== String(options.timezone || config2.timezone) || this.names.length !== fields.length) {
+        if (this.optionBits !== optionBits(type, options, config, nestTables, dateStrings) || this.nestTables !== nestTables || this.timezone !== String(options.timezone || config.timezone) || this.names.length !== fields.length) {
           return false;
         }
         if (Array.isArray(dateStrings) && !sameList(this.dateStrings, dateStrings)) {
@@ -48023,22 +48023,22 @@ var require_parser_cache = __commonJS({
         return true;
       }
     };
-    function getParser(type, fields, options, config2, compiler) {
-      const hash = hashKey(type, fields, options, config2);
+    function getParser(type, fields, options, config, compiler) {
+      const hash = hashKey(type, fields, options, config);
       let entries = parserCache.get(hash);
       if (entries !== void 0) {
         for (let i = 0; i < entries.length; ++i) {
-          if (entries[i].matches(type, fields, options, config2)) {
+          if (entries[i].matches(type, fields, options, config)) {
             return entries[i].parser;
           }
         }
       }
-      const parser = compiler(fields, options, config2);
+      const parser = compiler(fields, options, config);
       if (entries === void 0) {
         entries = [];
         parserCache.set(hash, entries);
       }
-      entries.push(new Entry(parser, type, fields, options, config2));
+      entries.push(new Entry(parser, type, fields, options, config));
       return parser;
     }
     function setMaxCache(max) {
@@ -53659,8 +53659,8 @@ var require_local_date = __commonJS({
       }
       return new Date(wallTime - offset);
     }
-    function usesLocalDate(field, options, config2) {
-      const timezone = options.timezone || config2.timezone;
+    function usesLocalDate(field, options, config) {
+      const timezone = options.timezone || config.timezone;
       if (timezone && timezone !== "local") {
         return false;
       }
@@ -53670,7 +53670,7 @@ var require_local_date = __commonJS({
       }
       return !helpers.typeMatch(
         type,
-        options.dateStrings || config2.dateStrings,
+        options.dateStrings || config.dateStrings,
         Types
       );
     }
@@ -53742,8 +53742,8 @@ var require_packet = __commonJS({
       return offset;
     }
     var Packet = class _Packet {
-      constructor(id, buffer, start, end) {
-        this.sequenceId = id;
+      constructor(id2, buffer, start, end) {
+        this.sequenceId = id2;
         this.numPackets = 1;
         this.buffer = buffer;
         this.start = start;
@@ -55494,8 +55494,8 @@ var require_charset_encodings = __commonJS({
       "utf8"
     ];
     var padSpaceLength = encodings.length;
-    for (let id = 1025; id < 1024 + padSpaceLength; id++) {
-      encodings[id] = encodings[id - 1024];
+    for (let id2 = 1025; id2 < 1024 + padSpaceLength; id2++) {
+      encodings[id2] = encodings[id2 - 1024];
     }
     var uca1400Blocks = [
       [2048, "cesu8"],
@@ -55510,8 +55510,8 @@ var require_charset_encodings = __commonJS({
       // utf32
     ];
     for (const [start, encoding] of uca1400Blocks) {
-      for (let id = start; id < start + 256; id++) {
-        encodings[id] = encoding;
+      for (let id2 = start; id2 < start + 256; id2++) {
+        encodings[id2] = encoding;
       }
     }
     module2.exports = encodings;
@@ -55620,8 +55620,8 @@ var require_close_statement = __commonJS({
     var Packet = require_packet();
     var CommandCodes = require_commands();
     var CloseStatement = class {
-      constructor(id) {
-        this.id = id;
+      constructor(id2) {
+        this.id = id2;
       }
       // note: no response sent back
       toPacket() {
@@ -55713,11 +55713,11 @@ var require_column_definition = __commonJS({
           packet.end
         );
         while (packet.offset < extendedMetadataEnd) {
-          const id = packet.readInt8();
+          const id2 = packet.readInt8();
           const value = packet.readLengthCodedString("ascii");
-          if (id === 0) {
+          if (id2 === 0) {
             this.extendedTypeName = value;
-          } else if (id === 1) {
+          } else if (id2 === 1) {
             this.extendedFormat = value;
           }
         }
@@ -56404,8 +56404,8 @@ var require_execute = __commonJS({
     var CharsetToEncoding = require_charset_encodings();
     var { toParameter } = require_encode_parameter();
     var Execute = class {
-      constructor(id, parameters, charsetNumber, timezone, attributes, clientFlags, jsonAsString, parameterDefinitions) {
-        this.id = id;
+      constructor(id2, parameters, charsetNumber, timezone, attributes, clientFlags, jsonAsString, parameterDefinitions) {
+        this.id = id2;
         this.parameters = parameters;
         this.encoding = CharsetToEncoding[charsetNumber];
         this.timezone = timezone;
@@ -58653,19 +58653,19 @@ var require_text_parser = __commonJS({
     for (const t in Types) {
       typeNames[Types[t]] = t;
     }
-    function readCodeFor(field, encodingExpr, config2, options) {
+    function readCodeFor(field, encodingExpr, config, options) {
       const type = field.columnType;
       const charset = field.characterSet;
       const supportBigNumbers = Boolean(
-        options.supportBigNumbers || config2.supportBigNumbers
+        options.supportBigNumbers || config.supportBigNumbers
       );
       const bigNumberStrings = Boolean(
-        options.bigNumberStrings || config2.bigNumberStrings
+        options.bigNumberStrings || config.bigNumberStrings
       );
-      const timezone = options.timezone || config2.timezone;
-      const dateStrings = options.dateStrings || config2.dateStrings;
+      const timezone = options.timezone || config.timezone;
+      const dateStrings = options.dateStrings || config.dateStrings;
       if (field.extendedFormat === "json") {
-        return config2.jsonStrings ? `packet.readLengthCodedString(${encodingExpr})` : `packet.parseJson(${encodingExpr}, ${supportBigNumbers})`;
+        return config.jsonStrings ? `packet.readLengthCodedString(${encodingExpr})` : `packet.parseJson(${encodingExpr}, ${supportBigNumbers})`;
       }
       switch (type) {
         case Types.TINY:
@@ -58686,7 +58686,7 @@ var require_text_parser = __commonJS({
           return "packet.readLengthCodedNumber()";
         case Types.DECIMAL:
         case Types.NEWDECIMAL:
-          if (config2.decimalNumbers) {
+          if (config.decimalNumbers) {
             return "packet.parseLengthCodedFloat()";
           }
           return 'packet.readLengthCodedString("ascii")';
@@ -58708,7 +58708,7 @@ var require_text_parser = __commonJS({
         case Types.VECTOR:
           return "packet.parseVector()";
         case Types.JSON:
-          return config2.jsonStrings ? 'packet.readLengthCodedString("utf8")' : `packet.parseJson("utf8", ${supportBigNumbers})`;
+          return config.jsonStrings ? 'packet.readLengthCodedString("utf8")' : `packet.parseJson("utf8", ${supportBigNumbers})`;
         default:
           if (charset === Charsets.BINARY) {
             return "packet.readLengthCodedBuffer()";
@@ -58716,9 +58716,9 @@ var require_text_parser = __commonJS({
           return `packet.readLengthCodedString(${encodingExpr})`;
       }
     }
-    function compile(fields, options, config2) {
-      if (typeof config2.typeCast === "function" && typeof options.typeCast !== "function") {
-        options.typeCast = config2.typeCast;
+    function compile(fields, options, config) {
+      if (typeof config.typeCast === "function" && typeof options.typeCast !== "function") {
+        options.typeCast = config.typeCast;
       }
       function wrap(field, _this) {
         return {
@@ -58754,7 +58754,7 @@ var require_text_parser = __commonJS({
         parserFn("this[`wrap${i}`] = wrap(fields[i], _this);");
         parserFn("}");
       }
-      if (fields.some((field) => LocalDate.usesLocalDate(field, options, config2))) {
+      if (fields.some((field) => LocalDate.usesLocalDate(field, options, config))) {
         parserFn("LocalDate.checkTimezone();");
       }
       parserFn("}");
@@ -58796,7 +58796,7 @@ var require_text_parser = __commonJS({
           parserFn(`${lvalue} = packet.readLengthCodedBuffer();`);
         } else {
           const encodingExpr = `fields[${i}].encoding`;
-          const readCode = readCodeFor(fields[i], encodingExpr, config2, options);
+          const readCode = readCodeFor(fields[i], encodingExpr, config, options);
           if (typeof options.typeCast === "function") {
             parserFn(
               `${lvalue} = options.typeCast(this.wrap${i}, function() { return ${readCode} });`
@@ -58809,7 +58809,7 @@ var require_text_parser = __commonJS({
       parserFn("return result;");
       parserFn("}");
       parserFn("};")("})()");
-      if (config2.debug) {
+      if (config.debug) {
         helpers.printDebugWithCode(
           "Compiled text protocol row parser",
           parserFn.toString()
@@ -58817,8 +58817,8 @@ var require_text_parser = __commonJS({
       }
       return parserFn.toFunction({ wrap, LocalDate });
     }
-    function getTextParser(fields, options, config2) {
-      return parserCache.getParser("text", fields, options, config2, compile);
+    function getTextParser(fields, options, config) {
+      return parserCache.getParser("text", fields, options, config, compile);
     }
     module2.exports = getTextParser;
   }
@@ -58842,19 +58842,19 @@ var require_static_text_parser = __commonJS({
       type,
       charset,
       encoding,
-      config: config2,
+      config,
       options
     }) {
       const supportBigNumbers = Boolean(
-        options.supportBigNumbers || config2.supportBigNumbers
+        options.supportBigNumbers || config.supportBigNumbers
       );
       const bigNumberStrings = Boolean(
-        options.bigNumberStrings || config2.bigNumberStrings
+        options.bigNumberStrings || config.bigNumberStrings
       );
-      const timezone = options.timezone || config2.timezone;
-      const dateStrings = options.dateStrings || config2.dateStrings;
+      const timezone = options.timezone || config.timezone;
+      const dateStrings = options.dateStrings || config.dateStrings;
       if (field.extendedFormat === "json") {
-        return config2.jsonStrings ? packet.readLengthCodedString(encoding) : packet.parseJson(encoding, supportBigNumbers);
+        return config.jsonStrings ? packet.readLengthCodedString(encoding) : packet.parseJson(encoding, supportBigNumbers);
       }
       switch (type) {
         case Types.TINY:
@@ -58874,7 +58874,7 @@ var require_static_text_parser = __commonJS({
         case Types.NULL:
         case Types.DECIMAL:
         case Types.NEWDECIMAL:
-          if (config2.decimalNumbers) {
+          if (config.decimalNumbers) {
             return packet.parseLengthCodedFloat();
           }
           return packet.readLengthCodedString("ascii");
@@ -58896,7 +58896,7 @@ var require_static_text_parser = __commonJS({
         case Types.VECTOR:
           return packet.parseVector();
         case Types.JSON:
-          return config2.jsonStrings ? packet.readLengthCodedString("utf8") : packet.parseJson("utf8", supportBigNumbers);
+          return config.jsonStrings ? packet.readLengthCodedString("utf8") : packet.parseJson("utf8", supportBigNumbers);
         default:
           if (charset === Charsets.BINARY) {
             return packet.readLengthCodedBuffer();
@@ -58929,8 +58929,8 @@ var require_static_text_parser = __commonJS({
         }
       };
     }
-    function getTextParser(fields, options, config2) {
-      if (fields.some((field) => LocalDate.usesLocalDate(field, options, config2))) {
+    function getTextParser(fields, options, config) {
+      if (fields.some((field) => LocalDate.usesLocalDate(field, options, config))) {
         LocalDate.checkTimezone();
       }
       return {
@@ -58938,14 +58938,14 @@ var require_static_text_parser = __commonJS({
           const result = options2.rowsAsArray ? [] : {};
           for (let i = 0; i < fields2.length; i++) {
             const field = fields2[i];
-            const typeCast = options2.typeCast ? options2.typeCast : config2.typeCast;
+            const typeCast = options2.typeCast ? options2.typeCast : config.typeCast;
             const next = () => readField({
               packet,
               field,
               type: field.columnType,
               encoding: field.encoding,
               charset: field.characterSet,
-              config: config2,
+              config,
               options: options2
             });
             let value;
@@ -59312,9 +59312,9 @@ var require_close_statement2 = __commonJS({
     var Command = require_command();
     var Packets = require_packets();
     var CloseStatement = class extends Command {
-      constructor(id) {
+      constructor(id2) {
         super();
-        this.id = id;
+        this.id = id2;
       }
       start(packet, connection) {
         connection.writePacket(new Packets.CloseStatement(this.id).toPacket(1));
@@ -59340,18 +59340,18 @@ var require_binary_parser = __commonJS({
     for (const t in Types) {
       typeNames[Types[t]] = t;
     }
-    function readCodeFor(field, config2, options, fieldNum) {
+    function readCodeFor(field, config, options, fieldNum) {
       const supportBigNumbers = Boolean(
-        options.supportBigNumbers || config2.supportBigNumbers
+        options.supportBigNumbers || config.supportBigNumbers
       );
       const bigNumberStrings = Boolean(
-        options.bigNumberStrings || config2.bigNumberStrings
+        options.bigNumberStrings || config.bigNumberStrings
       );
-      const timezone = options.timezone || config2.timezone;
-      const dateStrings = options.dateStrings || config2.dateStrings;
+      const timezone = options.timezone || config.timezone;
+      const dateStrings = options.dateStrings || config.dateStrings;
       const unsigned = field.flags & FieldFlags.UNSIGNED;
       if (field.extendedFormat === "json") {
-        return config2.jsonStrings ? `packet.readLengthCodedString(fields[${fieldNum}].encoding)` : `packet.parseJson(fields[${fieldNum}].encoding, ${supportBigNumbers});`;
+        return config.jsonStrings ? `packet.readLengthCodedString(fields[${fieldNum}].encoding)` : `packet.parseJson(fields[${fieldNum}].encoding, ${supportBigNumbers});`;
       }
       switch (field.columnType) {
         case Types.TINY:
@@ -59381,7 +59381,7 @@ var require_binary_parser = __commonJS({
           return "packet.readTimeString()";
         case Types.DECIMAL:
         case Types.NEWDECIMAL:
-          if (config2.decimalNumbers) {
+          if (config.decimalNumbers) {
             return "packet.parseLengthCodedFloat();";
           }
           return 'packet.readLengthCodedString("ascii");';
@@ -59390,7 +59390,7 @@ var require_binary_parser = __commonJS({
         case Types.VECTOR:
           return "packet.parseVector()";
         case Types.JSON:
-          return config2.jsonStrings ? 'packet.readLengthCodedString("utf8")' : `packet.parseJson("utf8", ${supportBigNumbers});`;
+          return config.jsonStrings ? 'packet.readLengthCodedString("utf8")' : `packet.parseJson("utf8", ${supportBigNumbers});`;
         case Types.LONGLONG:
           if (!supportBigNumbers) {
             return unsigned ? "packet.readInt64JSNumber();" : "packet.readSInt64JSNumber();";
@@ -59406,7 +59406,7 @@ var require_binary_parser = __commonJS({
           return `packet.readLengthCodedString(fields[${fieldNum}].encoding)`;
       }
     }
-    function compile(fields, options, config2) {
+    function compile(fields, options, config) {
       const parserFn = genFunc();
       const nullBitmapLength = Math.floor((fields.length + 7 + 2) / 8);
       function fieldMetadata(field) {
@@ -59472,7 +59472,7 @@ var require_binary_parser = __commonJS({
       parserFn("(function(){");
       parserFn("return class BinaryRow {");
       parserFn("constructor() {");
-      if (fields.some((field) => LocalDate.usesLocalDate(field, options, config2))) {
+      if (fields.some((field) => LocalDate.usesLocalDate(field, options, config))) {
         parserFn("LocalDate.checkTimezone();");
       }
       parserFn("}");
@@ -59482,8 +59482,8 @@ var require_binary_parser = __commonJS({
       } else {
         parserFn("const result = {};");
       }
-      if (typeof config2.typeCast === "function" && typeof options.typeCast !== "function") {
-        options.typeCast = config2.typeCast;
+      if (typeof config.typeCast === "function" && typeof options.typeCast !== "function") {
+        options.typeCast = config.typeCast;
       }
       parserFn("packet.readInt8();");
       for (let i = 0; i < nullBitmapLength; ++i) {
@@ -59521,7 +59521,7 @@ var require_binary_parser = __commonJS({
         if (options.typeCast === false) {
           parserFn(`${lvalue} = packet.readLengthCodedBuffer();`);
         } else {
-          const readCode = readCodeFor(fields[i], config2, options, i);
+          const readCode = readCodeFor(fields[i], config, options, i);
           if (typeof options.typeCast === "function") {
             const fieldWrapperVar = `fieldWrapper${i}`;
             parserFn(`const ${fieldWrapperVar} = wrap(fields[${i}], packet);`);
@@ -59542,7 +59542,7 @@ var require_binary_parser = __commonJS({
       parserFn("return result;");
       parserFn("}");
       parserFn("};")("})()");
-      if (config2.debug) {
+      if (config.debug) {
         helpers.printDebugWithCode(
           "Compiled binary protocol row parser",
           parserFn.toString()
@@ -59550,8 +59550,8 @@ var require_binary_parser = __commonJS({
       }
       return parserFn.toFunction({ wrap, wrapNull, LocalDate });
     }
-    function getBinaryParser(fields, options, config2) {
-      return parserCache.getParser("binary", fields, options, config2, compile);
+    function getBinaryParser(fields, options, config) {
+      return parserCache.getParser("binary", fields, options, config, compile);
     }
     module2.exports = getBinaryParser;
   }
@@ -59570,22 +59570,22 @@ var require_static_binary_parser = __commonJS({
     for (const t in Types) {
       typeNames[Types[t]] = t;
     }
-    function getBinaryParser(fields, queryOptions, config2) {
-      if (fields.some((field) => LocalDate.usesLocalDate(field, queryOptions, config2))) {
+    function getBinaryParser(fields, queryOptions, config) {
+      if (fields.some((field) => LocalDate.usesLocalDate(field, queryOptions, config))) {
         LocalDate.checkTimezone();
       }
-      function readCode(field, config3, options, fieldNum, packet) {
+      function readCode(field, config2, options, fieldNum, packet) {
         const supportBigNumbers = Boolean(
-          options.supportBigNumbers || config3.supportBigNumbers
+          options.supportBigNumbers || config2.supportBigNumbers
         );
         const bigNumberStrings = Boolean(
-          options.bigNumberStrings || config3.bigNumberStrings
+          options.bigNumberStrings || config2.bigNumberStrings
         );
-        const timezone = options.timezone || config3.timezone;
-        const dateStrings = options.dateStrings || config3.dateStrings;
+        const timezone = options.timezone || config2.timezone;
+        const dateStrings = options.dateStrings || config2.dateStrings;
         const unsigned = field.flags & FieldFlags.UNSIGNED;
         if (field.extendedFormat === "json") {
-          return config3.jsonStrings ? packet.readLengthCodedString(field.encoding) : packet.parseJson(field.encoding, supportBigNumbers);
+          return config2.jsonStrings ? packet.readLengthCodedString(field.encoding) : packet.parseJson(field.encoding, supportBigNumbers);
         }
         switch (field.columnType) {
           case Types.TINY:
@@ -59616,13 +59616,13 @@ var require_static_binary_parser = __commonJS({
             return packet.readTimeString();
           case Types.DECIMAL:
           case Types.NEWDECIMAL:
-            return config3.decimalNumbers ? packet.parseLengthCodedFloat() : packet.readLengthCodedString("ascii");
+            return config2.decimalNumbers ? packet.parseLengthCodedFloat() : packet.readLengthCodedString("ascii");
           case Types.GEOMETRY:
             return packet.parseGeometryValue();
           case Types.VECTOR:
             return packet.parseVector();
           case Types.JSON:
-            return config3.jsonStrings ? packet.readLengthCodedString("utf8") : packet.parseJson("utf8", supportBigNumbers);
+            return config2.jsonStrings ? packet.readLengthCodedString("utf8") : packet.parseJson("utf8", supportBigNumbers);
           case Types.LONGLONG:
             if (!supportBigNumbers)
               return unsigned ? packet.readInt64JSNumber() : packet.readSInt64JSNumber();
@@ -59666,14 +59666,14 @@ var require_static_binary_parser = __commonJS({
           let nullByteIndex = 0;
           for (let i = 0; i < fields2.length; i++) {
             const field = fields2[i];
-            const typeCast = options.typeCast !== void 0 ? options.typeCast : config2.typeCast;
+            const typeCast = options.typeCast !== void 0 ? options.typeCast : config.typeCast;
             let value;
             if (nullBitmaskBytes[nullByteIndex] & currentFieldNullBit) {
               value = typeof typeCast === "function" ? typeCast(wrapNull(field), () => null) : null;
             } else if (options.typeCast === false) {
               value = packet.readLengthCodedBuffer();
             } else {
-              const next = () => readCode(field, config2, options, i, packet);
+              const next = () => readCode(field, config, options, i, packet);
               value = typeof typeCast === "function" ? typeCast(
                 {
                   type: typeNames[field.columnType],
@@ -59881,9 +59881,9 @@ var require_prepare = __commonJS({
     var CloseStatement = require_close_statement2();
     var Execute = require_execute2();
     var PreparedStatementInfo = class {
-      constructor(query, id, columns, parameters, connection) {
+      constructor(query, id2, columns, parameters, connection) {
         this.query = query;
-        this.id = id;
+        this.id = id2;
         this.columns = columns;
         this.parameters = parameters;
         this.rowParser = null;
@@ -60508,13 +60508,13 @@ var require_tracing = __commonJS({
     var executeChannel = hasTracingChannel ? dc.tracingChannel("mysql2:execute") : void 0;
     var connectChannel = hasTracingChannel ? dc.tracingChannel("mysql2:connect") : void 0;
     var poolConnectChannel = hasTracingChannel ? dc.tracingChannel("mysql2:pool:connect") : void 0;
-    function getServerContext(config2) {
-      if (config2.socketPath) {
-        return { serverAddress: config2.socketPath, serverPort: void 0 };
+    function getServerContext(config) {
+      if (config.socketPath) {
+        return { serverAddress: config.socketPath, serverPort: void 0 };
       }
       return {
-        serverAddress: config2.host || "localhost",
-        serverPort: config2.port || 3306
+        serverAddress: config.host || "localhost",
+        serverPort: config.port || 3306
       };
     }
     function shouldTrace(channel) {
@@ -60610,20 +60610,20 @@ var require_named_placeholders = __commonJS({
       }
       return [query];
     }
-    function createCompiler(config2) {
-      if (!config2) config2 = {};
-      if (!config2.placeholder) {
-        config2.placeholder = "?";
+    function createCompiler(config) {
+      if (!config) config = {};
+      if (!config.placeholder) {
+        config.placeholder = "?";
       }
       let ncache = 100;
       let cache;
-      if (typeof config2.cache === "number") {
-        ncache = config2.cache;
+      if (typeof config.cache === "number") {
+        ncache = config.cache;
       }
-      if (typeof config2.cache === "object") {
-        cache = config2.cache;
+      if (typeof config.cache === "object") {
+        cache = config.cache;
       }
-      if (config2.cache !== false && !cache) {
+      if (config.cache !== false && !cache) {
         cache = require_lib5().createLRU({ max: ncache });
       }
       function toArrayParams(tree, params) {
@@ -60654,17 +60654,17 @@ var require_named_placeholders = __commonJS({
         let unnamed = noTailingSemicolon(tree[0][0]);
         for (let i = 1; i < tree[0].length; ++i) {
           if (tree[0][i - 1].slice(-1) === ":") {
-            unnamed += config2.placeholder;
+            unnamed += config.placeholder;
           }
-          unnamed += config2.placeholder;
+          unnamed += config.placeholder;
           unnamed += noTailingSemicolon(tree[0][i]);
         }
         const last = tree[0][tree[0].length - 1];
         if (tree[0].length === tree[1].length) {
           if (last.slice(-1) === ":") {
-            unnamed += config2.placeholder;
+            unnamed += config.placeholder;
           }
-          unnamed += config2.placeholder;
+          unnamed += config.placeholder;
         }
         return [unnamed, tree[1]];
       }
@@ -60861,7 +60861,7 @@ var require_connection = __commonJS({
           });
           this.addCommand(handshakeCommand);
           if (shouldTrace(connectChannel)) {
-            const config2 = this.config;
+            const config = this.config;
             tracePromise(
               connectChannel,
               () => new Promise((resolve, reject) => {
@@ -60878,12 +60878,12 @@ var require_connection = __commonJS({
                 this.once("error", onError);
               }),
               () => {
-                const server = getServerContext(config2);
+                const server = getServerContext(config);
                 return {
-                  database: config2.database || "",
+                  database: config.database || "",
                   serverAddress: server.serverAddress,
                   serverPort: server.serverPort,
-                  user: config2.user || ""
+                  user: config.user || ""
                 };
               }
             ).catch(() => {
@@ -61676,10 +61676,10 @@ var require_connection = __commonJS({
         this.addCommand = this._addCommandClosedState;
         return quitCmd;
       }
-      static createQuery(sql, values, cb, config2) {
+      static createQuery(sql, values, cb, config) {
         let options = {
-          rowsAsArray: config2.rowsAsArray,
-          infileStreamFactory: config2.infileStreamFactory
+          rowsAsArray: config.rowsAsArray,
+          infileStreamFactory: config.infileStreamFactory
         };
         if (typeof sql === "object") {
           options = {
@@ -61788,11 +61788,11 @@ var require_prepared_statement_info = __commonJS({
 var require_inherit_events = __commonJS({
   "../../node_modules/.pnpm/mysql2@3.24.6_@types+node@26.6.6/node_modules/mysql2/lib/promise/inherit_events.js"(exports2, module2) {
     "use strict";
-    function inheritEvents(source, target, events) {
+    function inheritEvents(source2, target, events) {
       const listeners = {};
       target.on("newListener", (eventName) => {
         if (events.indexOf(eventName) >= 0 && !target.listenerCount(eventName)) {
-          source.on(
+          source2.on(
             eventName,
             listeners[eventName] = function() {
               const args = [].slice.call(arguments);
@@ -61803,7 +61803,7 @@ var require_inherit_events = __commonJS({
         }
       }).on("removeListener", (eventName) => {
         if (events.indexOf(eventName) >= 0 && !target.listenerCount(eventName)) {
-          source.removeListener(eventName, listeners[eventName]);
+          source2.removeListener(eventName, listeners[eventName]);
           delete listeners[eventName];
         }
       });
@@ -62242,15 +62242,15 @@ var require_pool2 = __commonJS({
           this.emit("enqueue");
           return this._connectionQueue.push(cb2);
         };
-        const config2 = this.config.connectionConfig;
+        const config = this.config.connectionConfig;
         traceCallback(
           poolConnectChannel,
           _getConnection,
           0,
           () => {
-            const server = getServerContext(config2);
+            const server = getServerContext(config);
             return {
-              database: config2.database || "",
+              database: config.database || "",
               serverAddress: server.serverAddress,
               serverPort: server.serverPort
             };
@@ -62643,8 +62643,8 @@ var require_pool_cluster = __commonJS({
       if (pattern instanceof RegExp) {
         return pattern;
       }
-      const source = pattern.replace(/([.+?^=!:${}()|[\]/\\])/g, "\\$1").replace(/\*/g, ".*");
-      return new RegExp(`^${source}$`);
+      const source2 = pattern.replace(/([.+?^=!:${}()|[\]/\\])/g, "\\$1").replace(/\*/g, ".*");
+      return new RegExp(`^${source2}$`);
     };
     var PoolNamespace = class {
       constructor(cluster, pattern, selector) {
@@ -62748,13 +62748,13 @@ var require_pool_cluster = __commonJS({
       }
     };
     var PoolCluster = class extends EventEmitter {
-      constructor(config2) {
+      constructor(config) {
         super();
-        config2 = config2 || {};
-        this._canRetry = typeof config2.canRetry === "undefined" ? true : config2.canRetry;
-        this._removeNodeErrorCount = config2.removeNodeErrorCount || 5;
-        this._restoreNodeTimeout = config2.restoreNodeTimeout || 0;
-        this._defaultSelector = config2.defaultSelector || "RR";
+        config = config || {};
+        this._canRetry = typeof config.canRetry === "undefined" ? true : config.canRetry;
+        this._removeNodeErrorCount = config.removeNodeErrorCount || 5;
+        this._restoreNodeTimeout = config.restoreNodeTimeout || 0;
+        this._defaultSelector = config.defaultSelector || "RR";
         this._closed = false;
         this._lastId = 0;
         this._nodes = {};
@@ -62775,19 +62775,19 @@ var require_pool_cluster = __commonJS({
         }
         return this._namespaces[key];
       }
-      add(id, config2) {
-        if (typeof id === "object") {
-          config2 = id;
-          id = `CLUSTER::${++this._lastId}`;
+      add(id2, config) {
+        if (typeof id2 === "object") {
+          config = id2;
+          id2 = `CLUSTER::${++this._lastId}`;
         }
-        if (typeof this._nodes[id] === "undefined") {
-          this._nodes[id] = {
-            id,
+        if (typeof this._nodes[id2] === "undefined") {
+          this._nodes[id2] = {
+            id: id2,
             errorCount: 0,
-            pool: new Pool({ config: new PoolConfig(config2) }),
+            pool: new Pool({ config: new PoolConfig(config) }),
             _offlineUntil: 0
           };
-          this._serviceableNodeIds.push(id);
+          this._serviceableNodeIds.push(id2);
           this._clearFindCaches();
         }
       }
@@ -62838,9 +62838,9 @@ var require_pool_cluster = __commonJS({
             return cb(err);
           }
         };
-        for (const id in this._nodes) {
+        for (const id2 in this._nodes) {
           waitingClose++;
-          this._nodes[id].pool.end(onEnd);
+          this._nodes[id2].pool.end(onEnd);
         }
         if (waitingClose === 0) {
           process2.nextTick(onEnd);
@@ -62852,7 +62852,7 @@ var require_pool_cluster = __commonJS({
         if (foundNodeIds === void 0) {
           const expression = patternRegExp(pattern);
           foundNodeIds = this._serviceableNodeIds.filter(
-            (id) => id.match(expression)
+            (id2) => id2.match(expression)
           );
         }
         this._findCaches[pattern] = foundNodeIds;
@@ -62870,8 +62870,8 @@ var require_pool_cluster = __commonJS({
           return node._offlineUntil <= currentTime;
         });
       }
-      _getNode(id) {
-        return this._nodes[id] || null;
+      _getNode(id2) {
+        return this._nodes[id2] || null;
       }
       _increaseErrorCount(node) {
         const errorCount = ++node.errorCount;
@@ -62934,8 +62934,8 @@ var require_create_pool = __commonJS({
     "use strict";
     var Pool = require_pool4();
     var PoolConfig = require_pool_config();
-    function createPool(config2) {
-      return new Pool({ config: new PoolConfig(config2) });
+    function createPool(config) {
+      return new Pool({ config: new PoolConfig(config) });
     }
     module2.exports = createPool;
   }
@@ -62946,8 +62946,8 @@ var require_create_pool_cluster = __commonJS({
   "../../node_modules/.pnpm/mysql2@3.24.6_@types+node@26.6.6/node_modules/mysql2/lib/create_pool_cluster.js"(exports2, module2) {
     "use strict";
     var PoolCluster = require_pool_cluster();
-    function createPoolCluster(config2) {
-      return new PoolCluster(config2);
+    function createPoolCluster(config) {
+      return new PoolCluster(config);
     }
     module2.exports = createPoolCluster;
   }
@@ -65032,8 +65032,8 @@ var require_transaction6 = __commonJS({
       savepoint(conn) {
         return this.query(conn, `SAVEPOINT ${this.txid}`);
       }
-      async acquireConnection(config2, cb) {
-        const configConnection = config2 && config2.connection;
+      async acquireConnection(config, cb) {
+        const configConnection = config && config.connection;
         const connection = configConnection || await this.client.acquireConnection();
         try {
           connection.__knexTxId = this.txid;
@@ -65084,8 +65084,8 @@ var require_oracledb = __commonJS({
     var { outputQuery, unwrapRaw } = require_wrappingFormatter();
     var { compileCallback } = require_formatterUtils();
     var Client_Oracledb = class extends Client_Oracle {
-      constructor(config2) {
-        super(config2);
+      constructor(config) {
+        super(config);
         if (this.version) {
           this.version = parseVersion(this.version);
         }
@@ -65937,10 +65937,10 @@ var require_config_resolver = __commonJS({
     var { SUPPORTED_CLIENTS } = require_constants();
     var parseConnection = require_parse_connection();
     var { getDialectByNameOrAlias } = require_dialects();
-    function resolveConfig(config2) {
+    function resolveConfig(config) {
       let Dialect;
       let resolvedConfig;
-      const parsedConfig = typeof config2 === "string" ? Object.assign(parseConnection(config2), arguments[2]) : config2;
+      const parsedConfig = typeof config === "string" ? Object.assign(parseConnection(config), arguments[2]) : config;
       if (arguments.length === 0 || !parsedConfig.client && !parsedConfig.dialect) {
         Dialect = Client;
       } else if (typeof parsedConfig.client === "function") {
@@ -65991,7 +65991,7 @@ var require_Knex = __commonJS({
     var ViewBuilder = require_viewbuilder();
     var ColumnBuilder = require_columnbuilder();
     var TableBuilder = require_tablebuilder();
-    function knex2(config2) {
+    function knex2(config) {
       const { resolvedConfig, Dialect } = resolveConfig(...arguments);
       const newKnex = makeKnex(new Dialect(resolvedConfig));
       if (resolvedConfig.userParams) {
@@ -66056,31 +66056,512 @@ var import_node_path = require("node:path");
 
 // src/app.ts
 var import_express = __toESM(require_express2(), 1);
-function createApp({ checkDatabase, version }) {
-  const app2 = (0, import_express.default)();
-  app2.disable("x-powered-by");
-  app2.use(import_express.default.json({ limit: "1mb" }));
+
+// src/migrations/helpers.ts
+var isMysql = (knex2) => knex2.client.dialect === "mysql";
+function createTable(knex2, name, build) {
+  return knex2.schema.createTable(name, (t) => {
+    if (isMysql(knex2)) {
+      t.engine("InnoDB");
+      t.charset("utf8mb4");
+      t.collate("utf8mb4_unicode_ci");
+    }
+    build(t);
+  });
+}
+var id = (t, name) => t.specificType(name, "char(26)");
+var time = (t, name) => t.datetime(name, { precision: 3 });
+function lngLat(t, nullable) {
+  const lng = t.decimal("lng", 10, 7);
+  const lat = t.decimal("lat", 10, 7);
+  if (nullable) {
+    lng.nullable();
+    lat.nullable();
+  } else {
+    lng.notNullable();
+    lat.notNullable();
+  }
+}
+function contentColumns(t) {
+  t.enu("status", ["draft", "in_review", "published", "archived"]).notNullable().defaultTo("draft");
+  id(t, "source_id").nullable();
+  t.string("source_url", 2048).nullable();
+  t.string("verified_by", 120).nullable();
+  t.date("last_verified").nullable();
+  t.enu("confidence", ["confirmed", "needs_check"]).notNullable().defaultTo("needs_check");
+  id(t, "created_by").notNullable();
+  id(t, "updated_by").nullable();
+  time(t, "created_at").notNullable();
+  time(t, "updated_at").notNullable();
+  time(t, "published_at").nullable();
+  t.integer("revision").unsigned().notNullable().defaultTo(1);
+  t.foreign("source_id").references("sources.id");
+  t.foreign("created_by").references("users.id");
+  t.foreign("updated_by").references("users.id");
+  t.index(["status"]);
+}
+
+// src/migrations/001_users_and_access.ts
+var migration = {
+  name: "001_users_and_access",
+  async up(knex2) {
+    await createTable(knex2, "users", (t) => {
+      id(t, "id").primary();
+      t.string("email", 254).notNullable().unique();
+      t.string("name", 120).notNullable();
+      t.enu("role", ["owner", "editor"]).notNullable();
+      t.string("password_hash", 100).nullable();
+      t.enu("status", ["invited", "active", "disabled"]).notNullable();
+      id(t, "invited_by").nullable();
+      time(t, "last_login_at").nullable();
+      time(t, "created_at").notNullable();
+      time(t, "updated_at").notNullable();
+      t.foreign("invited_by").references("users.id");
+    });
+    await createTable(knex2, "sessions", (t) => {
+      t.specificType("token_hash", "char(64)").primary();
+      id(t, "user_id").notNullable();
+      time(t, "created_at").notNullable();
+      time(t, "last_seen_at").notNullable();
+      time(t, "expires_at").notNullable();
+      t.string("ip", 45).nullable();
+      t.string("user_agent", 255).nullable();
+      t.foreign("user_id").references("users.id");
+      t.index(["user_id"]);
+      t.index(["expires_at"]);
+    });
+    await createTable(knex2, "invitations", (t) => {
+      id(t, "id").primary();
+      t.string("email", 254).notNullable();
+      t.enu("role", ["owner", "editor"]).notNullable();
+      t.specificType("token_hash", "char(64)").notNullable().unique();
+      time(t, "expires_at").notNullable();
+      time(t, "used_at").nullable();
+      id(t, "created_by").notNullable();
+      time(t, "created_at").notNullable();
+      t.foreign("created_by").references("users.id");
+      t.index(["email"]);
+    });
+    await createTable(knex2, "login_attempts", (t) => {
+      t.bigIncrements("id");
+      t.string("email", 254).nullable();
+      t.string("ip", 45).nullable();
+      time(t, "at").notNullable();
+      t.boolean("success").notNullable();
+      t.index(["email", "at"]);
+      t.index(["ip", "at"]);
+    });
+    await createTable(knex2, "audit_log", (t) => {
+      t.bigIncrements("id");
+      time(t, "at").notNullable();
+      id(t, "user_id").nullable();
+      t.string("action", 64).notNullable();
+      t.string("entity_type", 40).notNullable();
+      t.string("entity_id", 64).nullable();
+      t.json("before").nullable();
+      t.json("after").nullable();
+      t.text("note").nullable();
+      t.foreign("user_id").references("users.id");
+      t.index(["entity_type", "entity_id"]);
+      t.index(["at"]);
+    });
+  },
+  async down(knex2) {
+    for (const table of ["audit_log", "login_attempts", "invitations", "sessions", "users"]) {
+      await knex2.schema.dropTable(table);
+    }
+  }
+};
+
+// src/migrations/002_content.ts
+var DIFFICULTIES = ["easy", "moderate", "hard"];
+var MEDIA_KINDS = ["image", "audio"];
+var migration2 = {
+  name: "002_content",
+  async up(knex2) {
+    await createTable(knex2, "sources", (t) => {
+      id(t, "id").primary();
+      t.string("name", 200).notNullable();
+      t.enu("type", ["field", "official", "licensed_guide", "osm", "viator", "tripadvisor", "google"]).notNullable();
+      t.string("url", 2048).nullable();
+      t.date("terms_reviewed_at").nullable();
+      t.text("notes").nullable();
+      id(t, "created_by").notNullable();
+      time(t, "created_at").notNullable();
+      time(t, "updated_at").notNullable();
+      t.foreign("created_by").references("users.id");
+    });
+    await createTable(knex2, "media", (t) => {
+      id(t, "id").primary();
+      t.enu("kind", MEDIA_KINDS).notNullable();
+      t.specificType("sha256", "char(64)").notNullable().unique();
+      t.string("storage_key", 512).notNullable();
+      t.string("mime", 100).notNullable();
+      t.bigInteger("bytes").unsigned().notNullable();
+      t.integer("width").unsigned().nullable();
+      t.integer("height").unsigned().nullable();
+      t.decimal("duration_s", 8, 2).nullable();
+      t.json("alt").nullable();
+      t.enu("origin", ["real_photo", "ai_generated"]).notNullable();
+      t.boolean("depicts_real_landmark").notNullable().defaultTo(false);
+      t.boolean("artistic_label").notNullable().defaultTo(false);
+      t.string("credit", 200).nullable();
+      contentColumns(t);
+    });
+    await createTable(knex2, "places", (t) => {
+      id(t, "id").primary();
+      t.json("name").notNullable();
+      t.json("summary").nullable();
+      t.json("description").nullable();
+      t.enu("category", [
+        "landmark",
+        "village",
+        "nature_viewpoint",
+        "food",
+        "accommodation",
+        "visitor_center",
+        "other"
+      ]).notNullable();
+      lngLat(t, true);
+      t.string("official_url", 2048).nullable();
+      t.json("hours").nullable();
+      t.json("ticket_info").nullable();
+      t.string("tripadvisor_location_id", 32).nullable();
+      contentColumns(t);
+    });
+    await createTable(knex2, "place_media", (t) => {
+      id(t, "place_id").notNullable();
+      id(t, "media_id").notNullable();
+      t.integer("position").unsigned().notNullable();
+      t.enu("role", ["gallery", "audio_guide"]).notNullable();
+      t.primary(["place_id", "media_id", "role"]);
+      t.foreign("place_id").references("places.id");
+      t.foreign("media_id").references("media.id");
+      t.index(["media_id"]);
+    });
+    await createTable(knex2, "trail_nodes", (t) => {
+      id(t, "id").primary();
+      t.enu("type", [
+        "junction",
+        "stairs_start",
+        "stairs_end",
+        "viewpoint",
+        "water",
+        "toilet",
+        "first_aid",
+        "safe_high_ground",
+        "ar_waypoint"
+      ]).notNullable();
+      lngLat(t, false);
+      t.decimal("elevation_m", 7, 1).nullable();
+      t.json("name").nullable();
+      id(t, "photo_media_id").nullable();
+      t.json("notes").nullable();
+      contentColumns(t);
+      t.foreign("photo_media_id").references("media.id");
+      t.index(["type"]);
+    });
+    await createTable(knex2, "trail_edges", (t) => {
+      id(t, "id").primary();
+      id(t, "from_node_id").notNullable();
+      id(t, "to_node_id").notNullable();
+      t.json("geometry").notNullable();
+      t.decimal("length_m", 9, 1).nullable();
+      t.decimal("ascent_m", 7, 1).nullable();
+      t.decimal("descent_m", 7, 1).nullable();
+      t.integer("steps_count").unsigned().nullable();
+      t.enu("difficulty", DIFFICULTIES).nullable();
+      t.enu("shade", ["none", "partial", "full"]).nullable();
+      t.boolean("stroller_ok").nullable();
+      t.boolean("open").notNullable().defaultTo(true);
+      t.json("notes").nullable();
+      contentColumns(t);
+      t.foreign("from_node_id").references("trail_nodes.id");
+      t.foreign("to_node_id").references("trail_nodes.id");
+      t.index(["from_node_id"]);
+      t.index(["to_node_id"]);
+    });
+    await createTable(knex2, "trails", (t) => {
+      id(t, "id").primary();
+      t.json("name").notNullable();
+      t.json("summary").nullable();
+      t.enu("difficulty", DIFFICULTIES).nullable();
+      id(t, "start_node_id").nullable();
+      id(t, "end_node_id").nullable();
+      t.boolean("needs_guide").nullable();
+      t.boolean("needs_extra_ticket").nullable();
+      t.decimal("length_m", 9, 1).nullable();
+      t.decimal("ascent_m", 7, 1).nullable();
+      t.decimal("descent_m", 7, 1).nullable();
+      t.integer("steps_count").unsigned().nullable();
+      t.integer("duration_min").unsigned().nullable();
+      contentColumns(t);
+      t.foreign("start_node_id").references("trail_nodes.id");
+      t.foreign("end_node_id").references("trail_nodes.id");
+    });
+    await createTable(knex2, "trail_segments", (t) => {
+      id(t, "trail_id").notNullable();
+      id(t, "edge_id").notNullable();
+      t.integer("position").unsigned().notNullable();
+      t.enu("direction", ["forward", "reverse"]).notNullable();
+      t.primary(["trail_id", "position"]);
+      t.foreign("trail_id").references("trails.id");
+      t.foreign("edge_id").references("trail_edges.id");
+      t.index(["edge_id"]);
+    });
+    await createTable(knex2, "trail_places", (t) => {
+      id(t, "trail_id").notNullable();
+      id(t, "place_id").notNullable();
+      t.enu("role", ["start", "along", "end"]).notNullable();
+      t.primary(["trail_id", "place_id"]);
+      t.foreign("trail_id").references("trails.id");
+      t.foreign("place_id").references("places.id");
+      t.index(["place_id"]);
+    });
+    await createTable(knex2, "segment_closures", (t) => {
+      id(t, "id").primary();
+      id(t, "edge_id").notNullable();
+      t.json("reason").notNullable();
+      time(t, "starts_at").notNullable();
+      time(t, "ends_at").nullable();
+      id(t, "created_by").notNullable();
+      time(t, "created_at").notNullable();
+      time(t, "reopened_at").nullable();
+      t.foreign("edge_id").references("trail_edges.id");
+      t.foreign("created_by").references("users.id");
+      t.index(["edge_id"]);
+    });
+    await createTable(knex2, "amenities", (t) => {
+      id(t, "id").primary();
+      t.enu("type", [
+        "toilet",
+        "water",
+        "first_aid",
+        "atm",
+        "pharmacy",
+        "transport",
+        "visitor_center",
+        "sos"
+      ]).notNullable();
+      lngLat(t, true);
+      t.json("name").notNullable();
+      t.json("hours").nullable();
+      t.json("notes").nullable();
+      contentColumns(t);
+    });
+    await createTable(knex2, "events", (t) => {
+      id(t, "id").primary();
+      t.json("title").notNullable();
+      t.json("description").nullable();
+      time(t, "starts_at").nullable();
+      time(t, "ends_at").nullable();
+      t.json("recurrence").nullable();
+      id(t, "place_id").nullable();
+      lngLat(t, true);
+      t.string("booking_url", 2048).nullable();
+      t.json("price_info").nullable();
+      contentColumns(t);
+      t.foreign("place_id").references("places.id");
+      t.index(["starts_at"]);
+    });
+    await createTable(knex2, "activities", (t) => {
+      id(t, "id").primary();
+      t.json("title").notNullable();
+      t.json("description").nullable();
+      t.enu("kind", [
+        "petra_by_night",
+        "cooking",
+        "turkish_bath",
+        "bedouin_dinner",
+        "horses",
+        "craft_workshop",
+        "siq_experience",
+        "viator_tour"
+      ]).notNullable();
+      t.string("provider", 200).nullable();
+      id(t, "place_id").nullable();
+      lngLat(t, true);
+      t.string("booking_url", 2048).nullable();
+      t.string("viator_product_code", 64).nullable();
+      t.integer("duration_min").unsigned().nullable();
+      t.json("price_info").nullable();
+      contentColumns(t);
+      t.foreign("place_id").references("places.id");
+    });
+    await createTable(knex2, "alerts", (t) => {
+      id(t, "id").primary();
+      t.enu("type", ["flood", "heat", "closure", "other"]).notNullable();
+      t.enu("severity", ["info", "warning", "danger"]).notNullable();
+      t.json("title").notNullable();
+      t.json("message").notNullable();
+      t.json("scope").notNullable();
+      time(t, "starts_at").nullable();
+      time(t, "ends_at").nullable();
+      time(t, "push_sent_at").nullable();
+      contentColumns(t);
+    });
+  },
+  async down(knex2) {
+    for (const table of [
+      "alerts",
+      "activities",
+      "events",
+      "amenities",
+      "segment_closures",
+      "trail_places",
+      "trail_segments",
+      "trails",
+      "trail_edges",
+      "trail_nodes",
+      "place_media",
+      "places",
+      "media",
+      "sources"
+    ]) {
+      await knex2.schema.dropTable(table);
+    }
+  }
+};
+
+// src/migrations/003_operations.ts
+var migration3 = {
+  name: "003_operations",
+  async up(knex2) {
+    await createTable(knex2, "content_versions", (t) => {
+      id(t, "id").primary();
+      t.integer("n").unsigned().notNullable().unique();
+      t.enu("status", ["building", "published", "failed"]).notNullable();
+      t.json("manifest").nullable();
+      t.integer("files").unsigned().nullable();
+      t.bigInteger("bytes").unsigned().nullable();
+      id(t, "published_by").nullable();
+      time(t, "published_at").nullable();
+      t.text("notes").nullable();
+      time(t, "created_at").notNullable();
+      t.foreign("published_by").references("users.id");
+    });
+    await createTable(knex2, "storage_usage", (t) => {
+      t.bigIncrements("id");
+      time(t, "measured_at").notNullable();
+      for (const column of [
+        "content_bytes",
+        "images_bytes",
+        "audio_bytes",
+        "database_bytes",
+        "logs_bytes",
+        "backups_bytes",
+        "other_bytes",
+        "total_bytes"
+      ]) {
+        t.bigInteger(column).unsigned().notNullable();
+      }
+      t.bigInteger("quota_bytes").unsigned().nullable();
+      t.index(["measured_at"]);
+    });
+    await createTable(knex2, "server_error_counts", (t) => {
+      t.date("date").notNullable();
+      t.smallint("status").unsigned().notNullable();
+      t.integer("count").unsigned().notNullable();
+      t.primary(["date", "status"]);
+    });
+  },
+  async down(knex2) {
+    for (const table of ["server_error_counts", "storage_usage", "content_versions"]) {
+      await knex2.schema.dropTable(table);
+    }
+  }
+};
+
+// src/migrations/index.ts
+var MIGRATIONS = [migration, migration2, migration3];
+
+// src/migrate.ts
+var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
+var source = (migrations) => ({
+  getMigrations: async () => [...migrations],
+  getMigrationName: (migration4) => migration4.name,
+  getMigration: async (migration4) => migration4
+});
+var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function runMigrations(db, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
+  const config = { migrationSource: source(migrations), tableName: "knex_migrations" };
+  const latest = migrations.at(-1)?.name ?? null;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const [, applied] = await db.migrate.latest(config);
+      if (applied.length > 0) console.log(`Database migrations applied: ${applied.join(", ")}`);
+      return { status: "ok", latest, applied };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/already locked/i.test(message) && attempt < retries) {
+        await sleep(retryDelayMs);
+        continue;
+      }
+      console.error("Database migration failed:", message);
+      return { status: "error", latest: null, applied: [], error: message };
+    }
+  }
+}
+function schemaKeeper(db, retryAfterMs = 6e4) {
+  let report = NOT_CONFIGURED;
+  let lastRun = 0;
+  let running = null;
+  const run = () => {
+    if (!db) return Promise.resolve(NOT_CONFIGURED);
+    running ??= runMigrations(db).then((result) => {
+      report = result;
+      lastRun = Date.now();
+      running = null;
+      return result;
+    });
+    return running;
+  };
+  return {
+    /** Migrates now (called once at startup). */
+    start: run,
+    /** The current status, retrying a failed migration when it is due. */
+    async status() {
+      if (report.status === "error" && Date.now() - lastRun >= retryAfterMs) return run();
+      return report;
+    }
+  };
+}
+
+// src/app.ts
+function createApp({
+  checkDatabase,
+  version,
+  schemaStatus = async () => NOT_CONFIGURED
+}) {
+  const app = (0, import_express.default)();
+  app.disable("x-powered-by");
+  app.use(import_express.default.json({ limit: "1mb" }));
   const router = import_express.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
-    res.status(database === "error" ? 503 : 200).json({
-      status: database === "error" ? "degraded" : "ok",
+    const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
+    const degraded = database === "error" || schema.status === "error";
+    res.status(degraded ? 503 : 200).json({
+      status: degraded ? "degraded" : "ok",
       service: "petra-city-api",
       version,
       database,
+      // "ok" once every migration has run; "migration" names the newest one.
+      schema: schema.status,
+      migration: schema.latest,
       time: (/* @__PURE__ */ new Date()).toISOString()
     });
   });
-  app2.use("/api", router);
-  app2.use("/", router);
-  app2.use((_req, res) => {
+  app.use("/api", router);
+  app.use("/", router);
+  app.use((_req, res) => {
     res.status(404).json({ error: "not_found" });
   });
-  app2.use((err, _req, res, _next) => {
+  app.use((err, _req, res, _next) => {
     console.error(err);
     res.status(500).json({ error: "internal_error" });
   });
-  return app2;
+  return app;
 }
 
 // src/config.ts
@@ -66122,21 +66603,36 @@ function readConfig(env = process.env) {
 
 // src/db.ts
 var import_knex = __toESM(require_knex(), 1);
-function createDatabase(config2) {
-  const { socketPath, host, port, ...credentials } = config2;
+function createDatabase(config) {
+  const { socketPath, host, port, ...credentials } = config;
   return (0, import_knex.default)({
     client: "mysql2",
-    // A socket, when configured, replaces host and port (see DatabaseConfig.socketPath).
-    connection: { ...socketPath ? { socketPath } : { host, port }, ...credentials, charset: "utf8mb4" },
+    connection: {
+      // A socket, when configured, replaces host and port (see DatabaseConfig.socketPath).
+      ...socketPath ? { socketPath } : { host, port },
+      ...credentials,
+      charset: "utf8mb4",
+      // Times are UTC text (see time.ts); DECIMAL columns (coordinates, meters) come back as numbers.
+      timezone: "Z",
+      dateStrings: true,
+      decimalNumbers: true
+    },
     // Shared hosting: keep the pool small (the plan allows 20 entry processes and 1 GB of memory).
-    pool: { min: 0, max: 5 }
+    pool: {
+      min: 0,
+      max: 5,
+      // Every connection works in UTC, whatever the server's own time zone is.
+      afterCreate: (connection, done) => {
+        connection.query("SET time_zone = '+00:00'", (error) => done(error, connection));
+      }
+    }
   });
 }
-function databaseCheck(db2) {
+function databaseCheck(db) {
   return async () => {
-    if (!db2) return "not_configured";
+    if (!db) return "not_configured";
     try {
-      await db2.raw("SELECT 1");
+      await db.raw("SELECT 1");
       return "ok";
     } catch (error) {
       console.error("Database check failed:", error instanceof Error ? error.message : error);
@@ -66154,12 +66650,21 @@ function envFileCandidates() {
 }
 var envFile = envFileCandidates().find((file) => (0, import_node_fs.existsSync)(file));
 if (envFile) process.loadEnvFile(envFile);
-var config = readConfig();
-var db = config.database ? createDatabase(config.database) : null;
-var app = createApp({ checkDatabase: databaseCheck(db), version: "0.0.0" });
-app.listen(config.port, () => {
-  console.log(
-    `Petra City API listening on ${config.port}; settings ${envFile ? "loaded from .env" : "from the environment only"}; database ${config.database ? "configured" : "not configured"}`
-  );
-});
+async function main() {
+  const config = readConfig();
+  const db = config.database ? createDatabase(config.database) : null;
+  const schema = schemaKeeper(db);
+  await schema.start();
+  const app = createApp({
+    checkDatabase: databaseCheck(db),
+    version: "0.0.0",
+    schemaStatus: schema.status
+  });
+  app.listen(config.port, () => {
+    console.log(
+      `Petra City API listening on ${config.port}; settings ${envFile ? "loaded from .env" : "from the environment only"}; database ${config.database ? "configured" : "not configured"}`
+    );
+  });
+}
+void main();
 //# sourceMappingURL=server.cjs.map

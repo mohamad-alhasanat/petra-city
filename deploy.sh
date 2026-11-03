@@ -5,7 +5,18 @@ umask 022
 SRC=$(cd "$(dirname "$0")" && pwd)
 API=/home/siqexper/petra-api
 WEB=/home/siqexper/petracity.siqexperiance.com
-mkdir -p "$API/tmp" "$WEB"
+mkdir -p "$API/tmp" "$WEB" "$HOME/backups"
+# 1. Back up the database before anything changes: the restarted API applies new migrations by itself.
+#    If the backup fails, stop here and leave the running version untouched.
+if [ -f "$API/.env" ]; then
+  if sh "$SRC/api/backup-db.sh" >> "$HOME/backups/backup.log" 2>&1; then
+    echo "Database backed up before the deploy."
+  else
+    echo "Deploy stopped: the database backup failed (see ~/backups/backup.log). Nothing was changed." >&2
+    exit 1
+  fi
+fi
+# 2. Put the new files in place.
 cp -f "$SRC/api/server.cjs" "$SRC/api/migrate-storage.cjs" "$SRC/api/server.cjs.LEGAL.txt" "$SRC/api/backup-db.sh" "$API/"
 chmod 644 "$API/server.cjs" "$API/migrate-storage.cjs" "$API/server.cjs.LEGAL.txt"
 chmod 700 "$API/backup-db.sh"
@@ -18,5 +29,6 @@ rm -rf "$WEB/admin.old"
 if [ -d "$WEB/admin" ]; then mv "$WEB/admin" "$WEB/admin.old"; fi
 mv "$WEB/admin.new" "$WEB/admin"
 rm -rf "$WEB/admin.old"
+# 3. Restart the API (it migrates the database on start; check /api/health → "schema": "ok").
 touch "$API/tmp/restart.txt"
 echo "Deployed: $(tail -n 1 "$SRC/DEPLOY.md")"
