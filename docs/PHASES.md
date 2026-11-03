@@ -86,10 +86,13 @@
 
 ---
 
-## Phase 1 — Dashboard and data · planning (plan below waits for Mohamad's approval)
+## Phase 1 — Dashboard and data · in progress (plan approved 2026-11-03)
 (Details in `DASHBOARD_GUIDE.md`; tables in `DATA_MODEL.md`.)
 
-- [ ] **1.1 Data model:** Knex migrations for every table in `DATA_MODEL.md`, with matching TypeScript types and zod schemas in `packages/shared` (one definition, used by the API and the dashboard). Migrations run on deploy.
+- [x] **1.1 Data model:** Knex migrations for every table in `DATA_MODEL.md`, with matching TypeScript types and zod schemas in `packages/shared` (one definition, used by the API and the dashboard). Migrations run on deploy. (2026-11-03)
+  - 22 tables in 3 migrations. Tests run them on SQLite and check every column, NULL rule and allowed value against the shared schemas.
+  - Live: `/api/health` shows `"schema": "ok"`, `"migration": "003_operations"`; MySQL has the 22 tables (plus Knex's 2).
+  - `deploy.sh` backs up the database before every deploy and stops if the backup fails; verified on the server.
 - [ ] **1.2 Login and editors:**
   - Login with `bcryptjs` passwords, secure HTTP-only cookie sessions stored in MySQL, and a login rate limit.
   - Roles: `owner` (Mohamad) and `editor`.
