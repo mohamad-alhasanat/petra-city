@@ -62,4 +62,14 @@ describe('readConfig', () => {
       password: 'p',
     });
   });
+
+  it('uses the MySQL socket when DATABASE_SOCKET is set (cPanel users exist only for localhost)', () => {
+    const config = readConfig({
+      DATABASE_NAME: 'db',
+      DATABASE_USER: 'u',
+      DATABASE_PASSWORD: 'p',
+      DATABASE_SOCKET: '/var/lib/mysql/mysql.sock',
+    });
+    expect(config.database?.socketPath).toBe('/var/lib/mysql/mysql.sock');
+  });
 });

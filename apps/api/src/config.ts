@@ -2,6 +2,12 @@
 export interface DatabaseConfig {
   readonly host: string;
   readonly port: number;
+  /**
+   * DATABASE_SOCKET: MySQL's Unix socket. On cPanel the database users exist only for "localhost",
+   * which MySQL matches for socket connections; a TCP connection arrives as ::1 or 127.0.0.1 and is refused.
+   * When set, host and port are ignored.
+   */
+  readonly socketPath?: string;
   readonly database: string;
   readonly user: string;
   readonly password: string;
@@ -33,12 +39,13 @@ export interface Config {
 }
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const { DATABASE_HOST, DATABASE_PORT, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
+  const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
   const database =
     DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD
       ? {
           host: DATABASE_HOST || 'localhost',
           port: Number(DATABASE_PORT || 3306),
+          ...(DATABASE_SOCKET ? { socketPath: DATABASE_SOCKET } : {}),
           database: DATABASE_NAME,
           user: DATABASE_USER,
           password: DATABASE_PASSWORD,
