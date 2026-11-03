@@ -24,7 +24,7 @@
   - **Invitation page:** an editor opens the link and chooses a password.
 
 ### Trail editor
-- Import GPX or KML, or draw on satellite imagery (provider: Q10).
+- Import GPX or KML from field recordings, shown on the OpenStreetMap base map. No satellite imagery and no tracing (Q54, 2026-11-03).
 - **"Clean trail":** removes GPS jumps and splits the trail at junctions.
 - Drag points to correct them.
 - Tag nodes: `junction`, `stairs_start`, `stairs_end`, `viewpoint`, `water`, `toilet`, `first_aid`, `safe_high_ground`, `ar_waypoint`.

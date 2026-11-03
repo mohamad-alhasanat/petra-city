@@ -11,17 +11,6 @@
 
 ### Infrastructure
 
-#### Q54 · Satellite imagery: MapTiler's terms do not fit as they stand
-- Phase: 1 (tasks 1.4 and 1.5) · Asked: 2026-11-03 (Phase 1, round 2)
-- Checked on maptiler.com (pricing page and terms) on 2026-11-03:
-  - The pricing page describes the free plan as for "testing, PoC, prototyping, personal, or non-commercial use". Commercial use starts with the Flex plan ($30 a month).
-  - Terms §4.3, "No Commercial Derivative Work": derived vector data is allowed only for non-commercial purposes or for OpenStreetMap. On any plan, drawing or correcting our trail lines over MapTiler's imagery would make commercial derived data, unless MapTiler agrees in writing.
-- Options:
-  - **A (recommended):** Phase 1 without satellite. Trails come only from field GPX (Q11), shown on the OpenStreetMap base map, with no tracing. Meanwhile Claude drafts a written question to MapTiler, which Mohamad sends.
-  - **B:** Flex, $30 a month, as a view-only background, once MapTiler confirms in writing.
-  - **C:** Claude checks other providers' terms (for example Esri, Mapbox) next round.
-- Answer: —
-
 ---
 
 ### Hosting
@@ -137,6 +126,20 @@
 
 ## Answered
 
+#### Q54 · Satellite imagery: MapTiler's terms do not fit as they stand
+- Checked on maptiler.com (pricing page and terms) on 2026-11-03:
+  - The pricing page describes the free plan as for "testing, PoC, prototyping, personal, or non-commercial use". Commercial use starts with the Flex plan ($30 a month).
+  - Terms §4.3, "No Commercial Derivative Work": derived vector data is allowed only for non-commercial purposes or for OpenStreetMap. On any plan, drawing or correcting our trail lines over MapTiler's imagery would make commercial derived data, unless MapTiler agrees in writing.
+- Options:
+  - **A (recommended):** Phase 1 without satellite. Trails come only from field GPX (Q11), shown on the OpenStreetMap base map, with no tracing. Meanwhile Claude drafts a written question to MapTiler, which Mohamad sends.
+  - **B:** Flex, $30 a month, as a view-only background, once MapTiler confirms in writing.
+  - **C:** Claude checks other providers' terms (for example Esri, Mapbox) next round.
+- Answered: 2026-11-03
+- **OpenStreetMap, no satellite imagery** (Mohamad, 2026-11-03).
+  - Trails come only from field GPX recordings (Q11), shown on an OpenStreetMap base map; nothing is traced from imagery.
+  - Tiles, decided in task 1.4: either OpenStreetMap's own tile server, or our own map file of the district (the same one the app bundles).
+  - OpenStreetMap's tile policy was checked 2026-11-03. It allows light, interactive use with "© OpenStreetMap contributors" always visible. It forbids pre-downloading and offline use, and access is best-effort and can be blocked without notice.
+
 #### Q51 · Approve the data model
 - Answered: 2026-11-03
 - Approved (2026-11-03).
@@ -153,6 +156,7 @@
 - Answered: 2026-11-03
 - MapTiler (2026-11-03). Check the current free-plan terms first, then guide Mohamad through signing up.
 - Terms checked 2026-11-03: they do not fit as they stand. Follow-up question Q54.
+- **Replaced by Q54 (2026-11-03): OpenStreetMap, no satellite imagery.**
 
 #### Q34 · Images in content packs
 - Answered: 2026-11-03

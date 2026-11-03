@@ -59,7 +59,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
   - Local data: expo-sqlite, filled from the content pack.
   - expo-location, expo-sensors, expo-camera, expo-notifications, expo-image, react-native-reanimated.
   - i18n: i18next, English only for now.
-- **Dashboard** (`apps/dashboard`): React + Vite + TypeScript + MapLibre GL JS with a satellite layer. Built to static files, deployed to `public_html/admin`.
+- **Dashboard** (`apps/dashboard`): React + Vite + TypeScript + MapLibre GL JS on the OpenStreetMap base map (no satellite imagery, Q54). Built to static files, deployed to `public_html/admin`.
 - **API** (`apps/api`): Node.js + Express, run by cPanel "Setup Node.js App".
   - MySQL (cPanel) via Prisma or Knex, with migrations (choice: Q31).
   - Auth inside the API: bcrypt + secure sessions or JWT, login rate limiting. Users are Mohamad and editors he invites. No visitor accounts.

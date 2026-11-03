@@ -176,7 +176,12 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 ### Uptime monitoring (Q50)
 - UptimeRobot. Terms checked 2026-11-03: section 3 allows any use, including commercial. The free plan has 50 monitors and checks every 5 minutes.
 - Planned monitor: a keyword check on `https://petracity.siqexperiance.com/api/health` for `"database":"ok"`, alerting Mohamad by email when it is missing.
-- Status: waiting for Mohamad's account (he creates it; Claude then sets up the monitor in his browser).
+- Status (2026-11-03): Mohamad has an account. Claude could not set up the monitor: UptimeRobot's dashboard would not render through browser automation (every screenshot timed out, and the New form did not open). Mohamad creates the monitor himself with these settings:
+  - Type **Keyword**.
+  - URL `https://petracity.siqexperiance.com/api/health`.
+  - Keyword `"database":"ok"`, alerting when the keyword is **missing**.
+  - Name "Petra City API", interval 5 minutes, alerts to his email.
+- If the monitor shows Down while `/api/health` opens fine in a browser, Cloudflare may be challenging UptimeRobot. Claude checks that read-only; any Cloudflare change needs Mohamad's approval.
 
 ### Node.js on cPanel: known issues and fixes
 - **`node_modules` in the app root:** CloudLinux's Node.js Selector manages it as a link to the app's virtual environment (`~/nodevenv/petra-api/20/`). Never create a real `node_modules` folder there; our bundle does not need one.
