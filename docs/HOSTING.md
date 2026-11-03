@@ -120,7 +120,9 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - [x] `~/petra-api/.env` created (600) with every setting except the password; `content/` folder created (755). (2026-11-02)
 - [x] Mohamad added the server key on GitHub (read-only). (2026-11-02)
 - [x] First deploy and a repeat deploy from `~/petra-deploy`: API live at `https://petracity.siqexperiance.com/api/health` (status ok), dashboard live at `/admin/`; files 644, folders 755, `.env` 600. (2026-11-03)
-- [ ] `DATABASE_PASSWORD` typed by Mohamad in `~/petra-api/.env` (still empty on 2026-11-03 00:23), then a restart → `/api/health` shows `database: ok`.
+- [x] `DATABASE_PASSWORD` typed by Mohamad in `~/petra-api/.env` (2026-11-03 00:30).
+- [x] API loads `.env` next to `server.cjs`; MySQL refused TCP (`@'::1'`), so the API now supports `DATABASE_SOCKET`. (2026-11-03)
+- [ ] Add `DATABASE_SOCKET=/var/lib/mysql/mysql.sock` to the server `.env`, deploy build `060a731`, then `/api/health` shows `database: ok`.
 - [x] HTTPS works end to end through Cloudflare for `/api` and `/admin`. (2026-11-03) Still to check: Cloudflare SSL mode and the origin certificate.
 - [ ] Cloudflare: check the SSL mode, and add caching rules for `content/`.
 - [ ] Cron job: daily MySQL backup (retention: Q35; off-server copy: Q48).
@@ -151,6 +153,10 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - **Restart after a deploy:** the Restart button in Setup Node.js App, or `touch ~/petra-api/tmp/restart.txt`.
 - **Permissions:** files 644, folders 755, `.env` 600. A 500 error right after a deploy is often a permission or startup-file-name problem.
 - **Startup file:** must match exactly (`server.cjs`). A wrong name makes the selector serve its placeholder page.
+- **Working directory:** under Passenger it is *not* the app folder, so the API loads `.env` from next to `server.cjs` (fixed 2026-11-03).
+- **MySQL needs the socket:** cPanel creates database users for `localhost` only, which MySQL matches for socket connections. Node's TCP connection to `localhost` arrives as `::1` and is refused ("Access denied … @'::1'"). Set `DATABASE_SOCKET=/var/lib/mysql/mysql.sock` in `.env` (found 2026-11-03).
+- **Browser Terminal lag:** cPanel's web Terminal can drop characters of a long command. Keep commands short, and check the echoed line before trusting the output.
+- **cPanel session:** the session expires; then cPanel asks for the account password, which only Mohamad types.
 - **Logs:** the app's stdout and stderr (Passenger log) and cPanel → Errors. Claude reads them through the browser.
 - **Libraries:** pure JavaScript only, no native add-ons that need compiling on the server (e.g. `bcryptjs`, not `bcrypt`; `mysql2`; `nodemailer`).
 
