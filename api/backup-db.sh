@@ -30,14 +30,15 @@ CNF=$(mktemp "$HOME/.petra-backup-XXXXXX")
 trap 'rm -f "$CNF" "$SQL" "$TARGET.tmp"' EXIT
 printf '[client]\nuser=%s\npassword="%s"\nsocket=%s\n' "$DB_USER" "$(val DATABASE_PASSWORD)" "${SOCKET:-/var/lib/mysql/mysql.sock}" > "$CNF"
 
-# MySQL 8's mysqldump runs FLUSH TABLES (needs the RELOAD privilege, which shared hosting does not grant)
-# unless GTID output is turned off.
+# Shared hosting does not grant RELOAD, and mysqldump's --single-transaction runs FLUSH TABLES, which needs it
+# ("Access denied … RELOAD", seen 2026-11-03). So the dump uses table locks instead (the database user has
+# LOCK TABLES), which is consistent for a database this size. GTID output is turned off when supported.
 GTID=""
 if mysqldump --help 2>/dev/null | grep -q -- '--set-gtid-purged'; then GTID="--set-gtid-purged=OFF"; fi
 
 # Dump to a file first (not a pipe), so a mysqldump failure stops the script instead of being hidden by gzip.
 # shellcheck disable=SC2086
-mysqldump --defaults-extra-file="$CNF" --single-transaction --quick --routines --no-tablespaces $GTID "$DB" > "$SQL"
+mysqldump --defaults-extra-file="$CNF" --lock-tables --quick --no-tablespaces $GTID "$DB" > "$SQL"
 gzip -9 -c "$SQL" > "$TARGET.tmp"
 mv "$TARGET.tmp" "$TARGET"
 
