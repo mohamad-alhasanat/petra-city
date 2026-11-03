@@ -27,6 +27,10 @@ function readConfig(env = process.env) {
     secretAccessKey: S3_SECRET_ACCESS_KEY
   } : null;
   const quota = Number(env.STORAGE_QUOTA_BYTES);
+  const bcryptCost = Number(env.BCRYPT_COST || 12);
+  if (!Number.isInteger(bcryptCost) || bcryptCost < 4 || bcryptCost > 15) {
+    throw new Error(`BCRYPT_COST must be a whole number from 4 to 15, got "${env.BCRYPT_COST}"`);
+  }
   return {
     port: Number(env.PORT || 3e3),
     database,
@@ -36,6 +40,11 @@ function readConfig(env = process.env) {
       contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000/content",
       s3,
       quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null
+    },
+    auth: {
+      setupCode: env.SETUP_CODE?.trim() || null,
+      cookieSecure: env.COOKIE_SECURE !== "false",
+      bcryptCost
     }
   };
 }
