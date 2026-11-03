@@ -93,11 +93,13 @@
   - 22 tables in 3 migrations. Tests run them on SQLite and check every column, NULL rule and allowed value against the shared schemas.
   - Live: `/api/health` shows `"schema": "ok"`, `"migration": "003_operations"`; MySQL has the 22 tables (plus Knex's 2).
   - `deploy.sh` backs up the database before every deploy and stops if the backup fails; verified on the server.
-- [ ] **1.2 Login and editors:**
+- [x] **1.2 Login and editors:** (built and deployed 2026-11-03; details in `HOSTING.md` → Dashboard login)
   - Login with `bcryptjs` passwords, secure HTTP-only cookie sessions stored in MySQL, and a login rate limit.
   - Roles: `owner` (Mohamad) and `editor`.
   - First owner account: a one-time setup page, open only while no user exists and protected by a setup code that Mohamad types into `.env`. He chooses his own password there.
   - Invite flow for editors.
+  - Live: the dashboard shows the setup page; the login answers correctly behind Cloudflare. 20 tests; the whole flow was also tried in a browser on a local test database.
+  - [ ] Mohamad adds `SETUP_CODE` to the server `.env` and creates his owner account.
 - [ ] **1.3 Dashboard shell:** sign-in screen, navigation (Trails, Places, Events, Experiences, Services, Alerts, Sources, Change log, Storage, Guide), list → edit screens, provenance fields on every form, and the status workflow (`draft` → `in_review` → `published`).
 - [ ] **1.4 Map:** MapLibre in the dashboard with satellite imagery (provider: Q10), the OSM base map, and the approved district boundary always shown.
 - [ ] **1.5 Trail editor:**
