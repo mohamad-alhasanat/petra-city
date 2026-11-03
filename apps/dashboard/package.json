@@ -12,8 +12,11 @@
   "dependencies": {
     "@fontsource/arimo": "^5.3.0",
     "@fontsource/cinzel": "^5.3.0",
+    "@petra-city/shared": "workspace:*",
+    "i18next": "^26.6.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-i18next": "^17.1.10"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

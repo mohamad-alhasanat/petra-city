@@ -1,0 +1,455 @@
+// The data model (docs/DATA_MODEL.md, approved by Mohamad 2026-11-03, Q51): the allowed values and the
+// zod schema of every table. One definition, used by the API and the dashboard. The database migrations
+// (apps/api/src/migrations) create exactly these columns; a test checks that the two never drift apart.
+//
+// Records use the database's column names (snake_case). Times are ISO 8601 strings in UTC, dates are
+// YYYY-MM-DD, coordinates are WGS84, lengths and elevations in meters, durations in minutes.
+import { z } from 'zod';
+import { CONFIDENCE_VALUES } from './content-check.ts';
+import { ULID_PATTERN } from './ulid.ts';
+
+// ── Allowed values ──────────────────────────────────────────────────────────────────────────────
+
+/** Only `published` records enter the content pack. `archived` replaces deleting. */
+export const CONTENT_STATUSES = ['draft', 'in_review', 'published', 'archived'] as const;
+export const ROLES = ['owner', 'editor'] as const;
+export const USER_STATUSES = ['invited', 'active', 'disabled'] as const;
+
+export const PLACE_CATEGORIES = [
+  'landmark',
+  'village',
+  'nature_viewpoint',
+  'food',
+  'accommodation',
+  'visitor_center',
+  'other',
+] as const;
+export const NODE_TYPES = [
+  'junction',
+  'stairs_start',
+  'stairs_end',
+  'viewpoint',
+  'water',
+  'toilet',
+  'first_aid',
+  'safe_high_ground',
+  'ar_waypoint',
+] as const;
+export const DIFFICULTIES = ['easy', 'moderate', 'hard'] as const;
+export const SHADE_LEVELS = ['none', 'partial', 'full'] as const;
+/** Whether a trail walks a shared segment from its `from` node to its `to` node, or the other way. */
+export const SEGMENT_DIRECTIONS = ['forward', 'reverse'] as const;
+export const TRAIL_PLACE_ROLES = ['start', 'along', 'end'] as const;
+export const AMENITY_TYPES = [
+  'toilet',
+  'water',
+  'first_aid',
+  'atm',
+  'pharmacy',
+  'transport',
+  'visitor_center',
+  'sos',
+] as const;
+export const ACTIVITY_KINDS = [
+  'petra_by_night',
+  'cooking',
+  'turkish_bath',
+  'bedouin_dinner',
+  'horses',
+  'craft_workshop',
+  'siq_experience',
+  'viator_tour',
+] as const;
+export const ALERT_TYPES = ['flood', 'heat', 'closure', 'other'] as const;
+export const ALERT_SEVERITIES = ['info', 'warning', 'danger'] as const;
+export const MEDIA_KINDS = ['image', 'audio'] as const;
+export const MEDIA_ORIGINS = ['real_photo', 'ai_generated'] as const;
+export const PLACE_MEDIA_ROLES = ['gallery', 'audio_guide'] as const;
+/** Source types, highest priority first (docs/DATA_SOURCES.md). On a conflict, Mohamad decides. */
+export const SOURCE_TYPES = ['field', 'official', 'licensed_guide', 'osm', 'viator', 'tripadvisor', 'google'] as const;
+export const CONTENT_VERSION_STATUSES = ['building', 'published', 'failed'] as const;
+/** Server errors counted daily from the access log (docs/HOSTING.md → Storage monitoring). */
+export const COUNTED_ERROR_STATUSES = [503, 508] as const;
+
+export type ContentStatus = (typeof CONTENT_STATUSES)[number];
+export type Role = (typeof ROLES)[number];
+export type UserStatus = (typeof USER_STATUSES)[number];
+export type SourceType = (typeof SOURCE_TYPES)[number];
+
+/** Lower number = higher priority. */
+export const sourcePriority = (type: SourceType): number => SOURCE_TYPES.indexOf(type) + 1;
+
+// ── Building blocks ─────────────────────────────────────────────────────────────────────────────
+
+export const IdSchema = z.string().regex(ULID_PATTERN, 'Not a valid record ID');
+export const DateTimeSchema = z.iso.datetime({ offset: false });
+export const DateSchema = z.iso.date();
+const UrlSchema = z.url({ protocol: /^https?$/ }).max(2048);
+const Sha256Schema = z.string().regex(/^[0-9a-f]{64}$/);
+
+/** Visitor-facing text. Only `en` is filled for now; `ar` is added later without a migration. */
+export const LocalizedTextSchema = z.strictObject({ en: z.string(), ar: z.string().optional() });
+export type LocalizedText = z.infer<typeof LocalizedTextSchema>;
+
+export const LngSchema = z.number().min(-180).max(180);
+export const LatSchema = z.number().min(-90).max(90);
+
+export const LineStringSchema = z.strictObject({
+  type: z.literal('LineString'),
+  coordinates: z.array(z.tuple([LngSchema, LatSchema])).min(2),
+});
+
+/** Opening hours, kept loose until the first real hours are entered (shown with "Last verified"). */
+export const HoursSchema = z.record(z.string(), z.unknown());
+
+/** Where an alert applies: the whole district, or listed trails and segments. */
+export const AlertScopeSchema = z.union([
+  z.strictObject({ district: z.literal(true) }),
+  z.strictObject({ trails: z.array(IdSchema), edges: z.array(IdSchema) }),
+]);
+
+/** Provenance: on every content record (CLAUDE.md). Drafts may leave it empty; publishing requires it. */
+export const provenanceShape = {
+  source_id: IdSchema.nullable(),
+  source_url: UrlSchema.nullable(),
+  verified_by: z.string().max(120).nullable(),
+  last_verified: DateSchema.nullable(),
+  confidence: z.enum(CONFIDENCE_VALUES),
+};
+
+/** Workflow and bookkeeping: on every content record. `revision` stops silent overwrites. */
+export const bookkeepingShape = {
+  status: z.enum(CONTENT_STATUSES),
+  created_by: IdSchema,
+  updated_by: IdSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+  published_at: DateTimeSchema.nullable(),
+  revision: z.int().min(1),
+};
+
+const contentRecord = <T extends z.ZodRawShape>(shape: T) =>
+  z.strictObject({ id: IdSchema, ...shape, ...provenanceShape, ...bookkeepingShape });
+
+const lengthM = z.number().min(0).nullable();
+const elevationDeltaM = z.number().min(0).nullable();
+const minutes = z.int().min(0).nullable();
+
+// ── Content tables ──────────────────────────────────────────────────────────────────────────────
+
+export const PlaceSchema = contentRecord({
+  name: LocalizedTextSchema,
+  summary: LocalizedTextSchema.nullable(),
+  description: LocalizedTextSchema.nullable(),
+  category: z.enum(PLACE_CATEGORIES),
+  lng: LngSchema.nullable(),
+  lat: LatSchema.nullable(),
+  official_url: UrlSchema.nullable(),
+  hours: HoursSchema.nullable(),
+  ticket_info: LocalizedTextSchema.nullable(),
+  /** Phase 4: the only Tripadvisor field stored. */
+  tripadvisor_location_id: z.string().max(32).nullable(),
+});
+
+export const TrailSchema = contentRecord({
+  name: LocalizedTextSchema,
+  summary: LocalizedTextSchema.nullable(),
+  difficulty: z.enum(DIFFICULTIES).nullable(),
+  start_node_id: IdSchema.nullable(),
+  end_node_id: IdSchema.nullable(),
+  needs_guide: z.boolean().nullable(),
+  needs_extra_ticket: z.boolean().nullable(),
+  // Totals: computed by the API from the trail's segments, never typed by hand.
+  length_m: lengthM,
+  ascent_m: elevationDeltaM,
+  descent_m: elevationDeltaM,
+  steps_count: z.int().min(0).nullable(),
+  /** Stays empty ([TBD]) until it has a source. */
+  duration_min: minutes,
+});
+
+export const TrailNodeSchema = contentRecord({
+  type: z.enum(NODE_TYPES),
+  lng: LngSchema,
+  lat: LatSchema,
+  elevation_m: z.number().nullable(),
+  name: LocalizedTextSchema.nullable(),
+  /** A real field photo. */
+  photo_media_id: IdSchema.nullable(),
+  notes: LocalizedTextSchema.nullable(),
+});
+
+/** A segment of the one shared path network: trails that use the same path share the same segment. */
+export const TrailEdgeSchema = contentRecord({
+  from_node_id: IdSchema,
+  to_node_id: IdSchema,
+  geometry: LineStringSchema,
+  length_m: lengthM,
+  ascent_m: elevationDeltaM,
+  descent_m: elevationDeltaM,
+  steps_count: z.int().min(0).nullable(),
+  difficulty: z.enum(DIFFICULTIES).nullable(),
+  shade: z.enum(SHADE_LEVELS).nullable(),
+  stroller_ok: z.boolean().nullable(),
+  /** Follows the active closure in segment_closures. */
+  open: z.boolean(),
+  notes: LocalizedTextSchema.nullable(),
+});
+
+/** The ordered segments that make up a trail. */
+export const TrailSegmentSchema = z.strictObject({
+  trail_id: IdSchema,
+  edge_id: IdSchema,
+  position: z.int().min(0),
+  direction: z.enum(SEGMENT_DIRECTIONS),
+});
+
+export const TrailPlaceSchema = z.strictObject({
+  trail_id: IdSchema,
+  place_id: IdSchema,
+  role: z.enum(TRAIL_PLACE_ROLES),
+});
+
+/** A temporary closure of a segment, with its reason. Kept as history after it is reopened. */
+export const SegmentClosureSchema = z.strictObject({
+  id: IdSchema,
+  edge_id: IdSchema,
+  reason: LocalizedTextSchema,
+  starts_at: DateTimeSchema,
+  ends_at: DateTimeSchema.nullable(),
+  created_by: IdSchema,
+  created_at: DateTimeSchema,
+  reopened_at: DateTimeSchema.nullable(),
+});
+
+export const AmenitySchema = contentRecord({
+  type: z.enum(AMENITY_TYPES),
+  lng: LngSchema.nullable(),
+  lat: LatSchema.nullable(),
+  name: LocalizedTextSchema,
+  hours: HoursSchema.nullable(),
+  notes: LocalizedTextSchema.nullable(),
+});
+
+export const EventSchema = contentRecord({
+  title: LocalizedTextSchema,
+  description: LocalizedTextSchema.nullable(),
+  starts_at: DateTimeSchema.nullable(),
+  ends_at: DateTimeSchema.nullable(),
+  recurrence: z.record(z.string(), z.unknown()).nullable(),
+  place_id: IdSchema.nullable(),
+  lng: LngSchema.nullable(),
+  lat: LatSchema.nullable(),
+  booking_url: UrlSchema.nullable(),
+  price_info: LocalizedTextSchema.nullable(),
+});
+
+export const ActivitySchema = contentRecord({
+  title: LocalizedTextSchema,
+  description: LocalizedTextSchema.nullable(),
+  kind: z.enum(ACTIVITY_KINDS),
+  provider: z.string().max(200).nullable(),
+  place_id: IdSchema.nullable(),
+  lng: LngSchema.nullable(),
+  lat: LatSchema.nullable(),
+  booking_url: UrlSchema.nullable(),
+  /** Phase 4. */
+  viator_product_code: z.string().max(64).nullable(),
+  duration_min: minutes,
+  price_info: LocalizedTextSchema.nullable(),
+});
+
+/** Safety alerts. Never blocked by content rules, but the text is always written by an editor. */
+export const AlertSchema = contentRecord({
+  type: z.enum(ALERT_TYPES),
+  severity: z.enum(ALERT_SEVERITIES),
+  title: LocalizedTextSchema,
+  message: LocalizedTextSchema,
+  scope: AlertScopeSchema,
+  starts_at: DateTimeSchema.nullable(),
+  ends_at: DateTimeSchema.nullable(),
+  push_sent_at: DateTimeSchema.nullable(),
+});
+
+/** An image or audio file, stored once by its SHA-256 fingerprint (Q34) and reused across versions. */
+export const MediaSchema = contentRecord({
+  kind: z.enum(MEDIA_KINDS),
+  sha256: Sha256Schema,
+  storage_key: z.string().max(512),
+  mime: z.string().max(100),
+  bytes: z.int().min(0),
+  width: z.int().min(1).nullable(),
+  height: z.int().min(1).nullable(),
+  duration_s: z.number().min(0).nullable(),
+  alt: LocalizedTextSchema.nullable(),
+  origin: z.enum(MEDIA_ORIGINS),
+  /** A generated image of a real landmark shows the "Artistic image" label (docs/IMAGE_STYLE.md). */
+  depicts_real_landmark: z.boolean(),
+  artistic_label: z.boolean(),
+  credit: z.string().max(200).nullable(),
+});
+
+export const PlaceMediaSchema = z.strictObject({
+  place_id: IdSchema,
+  media_id: IdSchema,
+  position: z.int().min(0),
+  role: z.enum(PLACE_MEDIA_ROLES),
+});
+
+// ── Support tables ──────────────────────────────────────────────────────────────────────────────
+
+export const SourceSchema = z.strictObject({
+  id: IdSchema,
+  name: z.string().min(1).max(200),
+  type: z.enum(SOURCE_TYPES),
+  url: UrlSchema.nullable(),
+  terms_reviewed_at: DateSchema.nullable(),
+  notes: z.string().nullable(),
+  created_by: IdSchema,
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
+
+export const ContentVersionSchema = z.strictObject({
+  id: IdSchema,
+  n: z.int().min(1),
+  status: z.enum(CONTENT_VERSION_STATUSES),
+  manifest: z.record(z.string(), z.unknown()).nullable(),
+  files: z.int().min(0).nullable(),
+  bytes: z.int().min(0).nullable(),
+  published_by: IdSchema.nullable(),
+  published_at: DateTimeSchema.nullable(),
+  notes: z.string().nullable(),
+  created_at: DateTimeSchema,
+});
+
+/** A dashboard user as the API returns it. The password hash never leaves the database. */
+export const UserSchema = z.strictObject({
+  id: IdSchema,
+  email: z.string().max(254),
+  name: z.string().min(1).max(120),
+  role: z.enum(ROLES),
+  status: z.enum(USER_STATUSES),
+  invited_by: IdSchema.nullable(),
+  last_login_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
+
+/** An editor invitation. Only a hash of the one-time link's token is stored. */
+export const InvitationSchema = z.strictObject({
+  id: IdSchema,
+  email: z.string().max(254),
+  role: z.enum(ROLES),
+  token_hash: Sha256Schema,
+  expires_at: DateTimeSchema,
+  used_at: DateTimeSchema.nullable(),
+  created_by: IdSchema,
+  created_at: DateTimeSchema,
+});
+
+/** A login session. The cookie holds a random token; only its hash is stored. */
+export const SessionSchema = z.strictObject({
+  token_hash: Sha256Schema,
+  user_id: IdSchema,
+  created_at: DateTimeSchema,
+  last_seen_at: DateTimeSchema,
+  expires_at: DateTimeSchema,
+  ip: z.string().max(45).nullable(),
+  user_agent: z.string().max(255).nullable(),
+});
+
+/** Every login attempt, for the rate limit (kept in the database because cPanel may run several processes). */
+export const LoginAttemptSchema = z.strictObject({
+  id: z.int().min(1),
+  email: z.string().max(254).nullable(),
+  ip: z.string().max(45).nullable(),
+  at: DateTimeSchema,
+  success: z.boolean(),
+});
+
+export const AuditEntrySchema = z.strictObject({
+  id: z.int().min(1),
+  at: DateTimeSchema,
+  user_id: IdSchema.nullable(),
+  action: z.string().max(64),
+  entity_type: z.string().max(40),
+  entity_id: z.string().max(64).nullable(),
+  before: z.unknown().nullable(),
+  after: z.unknown().nullable(),
+  note: z.string().nullable(),
+});
+
+const bytesColumn = z.int().min(0);
+export const StorageUsageSchema = z.strictObject({
+  id: z.int().min(1),
+  measured_at: DateTimeSchema,
+  content_bytes: bytesColumn,
+  images_bytes: bytesColumn,
+  audio_bytes: bytesColumn,
+  database_bytes: bytesColumn,
+  logs_bytes: bytesColumn,
+  backups_bytes: bytesColumn,
+  /** The SIQ website and everything else on the account. */
+  other_bytes: bytesColumn,
+  total_bytes: bytesColumn,
+  quota_bytes: bytesColumn.nullable(),
+});
+
+export const ServerErrorCountSchema = z.strictObject({
+  date: DateSchema,
+  status: z.literal(COUNTED_ERROR_STATUSES),
+  count: z.int().min(0),
+});
+
+/**
+ * Every table and the schema of its rows. `extraColumns` are stored but never sent to the dashboard.
+ * The migration test checks each table's columns against this list.
+ */
+export const TABLES = {
+  users: { schema: UserSchema, extraColumns: ['password_hash'] },
+  sessions: { schema: SessionSchema, extraColumns: [] },
+  invitations: { schema: InvitationSchema, extraColumns: [] },
+  login_attempts: { schema: LoginAttemptSchema, extraColumns: [] },
+  audit_log: { schema: AuditEntrySchema, extraColumns: [] },
+  sources: { schema: SourceSchema, extraColumns: [] },
+  media: { schema: MediaSchema, extraColumns: [] },
+  places: { schema: PlaceSchema, extraColumns: [] },
+  place_media: { schema: PlaceMediaSchema, extraColumns: [] },
+  trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
+  trail_edges: { schema: TrailEdgeSchema, extraColumns: [] },
+  trails: { schema: TrailSchema, extraColumns: [] },
+  trail_segments: { schema: TrailSegmentSchema, extraColumns: [] },
+  trail_places: { schema: TrailPlaceSchema, extraColumns: [] },
+  segment_closures: { schema: SegmentClosureSchema, extraColumns: [] },
+  amenities: { schema: AmenitySchema, extraColumns: [] },
+  events: { schema: EventSchema, extraColumns: [] },
+  activities: { schema: ActivitySchema, extraColumns: [] },
+  alerts: { schema: AlertSchema, extraColumns: [] },
+  content_versions: { schema: ContentVersionSchema, extraColumns: [] },
+  storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
+  server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] },
+} as const satisfies Record<string, { schema: z.ZodObject; extraColumns: readonly string[] }>;
+
+export type TableName = keyof typeof TABLES;
+
+export type Place = z.infer<typeof PlaceSchema>;
+export type Trail = z.infer<typeof TrailSchema>;
+export type TrailNode = z.infer<typeof TrailNodeSchema>;
+export type TrailEdge = z.infer<typeof TrailEdgeSchema>;
+export type TrailSegment = z.infer<typeof TrailSegmentSchema>;
+export type TrailPlace = z.infer<typeof TrailPlaceSchema>;
+export type SegmentClosure = z.infer<typeof SegmentClosureSchema>;
+export type Amenity = z.infer<typeof AmenitySchema>;
+export type ContentEvent = z.infer<typeof EventSchema>;
+export type Activity = z.infer<typeof ActivitySchema>;
+export type Alert = z.infer<typeof AlertSchema>;
+export type Media = z.infer<typeof MediaSchema>;
+export type PlaceMedia = z.infer<typeof PlaceMediaSchema>;
+export type Source = z.infer<typeof SourceSchema>;
+export type ContentVersion = z.infer<typeof ContentVersionSchema>;
+export type User = z.infer<typeof UserSchema>;
+export type Invitation = z.infer<typeof InvitationSchema>;
+export type AuditEntry = z.infer<typeof AuditEntrySchema>;
+export type StorageUsage = z.infer<typeof StorageUsageSchema>;
+export type ServerErrorCount = z.infer<typeof ServerErrorCountSchema>;

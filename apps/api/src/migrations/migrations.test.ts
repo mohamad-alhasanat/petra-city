@@ -1,0 +1,147 @@
+import knex from 'knex';
+import type { Knex } from 'knex';
+import { TABLES } from '@petra-city/shared';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { runMigrations } from '../migrate.ts';
+import { createSqliteDatabase } from '../testing/sqlite.ts';
+import { fromDbTime, toDbTime } from '../time.ts';
+import { MIGRATIONS } from './index.ts';
+
+interface ColumnInfo {
+  name: string;
+  notnull: number;
+  pk: number;
+}
+
+let db: Knex;
+
+beforeAll(async () => {
+  db = createSqliteDatabase();
+  const report = await runMigrations(db);
+  expect(report).toMatchObject({ status: 'ok', latest: '003_operations' });
+});
+
+afterAll(async () => {
+  await db.destroy();
+});
+
+async function columns(table: string): Promise<ColumnInfo[]> {
+  return (await db.raw(`PRAGMA table_info(${table})`)) as ColumnInfo[];
+}
+
+async function createSql(table: string): Promise<string> {
+  const row = (await db('sqlite_master').where({ type: 'table', name: table }).first('sql')) as { sql: string };
+  return row.sql;
+}
+
+/** The values of an enum-like zod field, or null for other fields. */
+function enumValues(field: unknown): string[] | null {
+  const def = (field as { def?: { type?: string; innerType?: unknown; entries?: Record<string, string> } }).def;
+  if (def?.type === 'nullable') return enumValues(def.innerType);
+  return def?.type === 'enum' && def.entries ? Object.values(def.entries) : null;
+}
+
+describe('database migrations', () => {
+  it('apply nothing the second time', async () => {
+    expect(await runMigrations(db)).toMatchObject({ status: 'ok', applied: [] });
+  });
+
+  describe.each(Object.entries(TABLES))('table %s', (table, { schema, extraColumns }) => {
+    const shape = schema.shape as Record<string, { safeParse(value: unknown): { success: boolean } }>;
+
+    it('has exactly the columns of its shared schema', async () => {
+      const actual = (await columns(table)).map((c) => c.name).sort();
+      expect(actual).toEqual([...Object.keys(shape), ...extraColumns].sort());
+    });
+
+    it('allows NULL exactly where the schema does', async () => {
+      for (const column of await columns(table)) {
+        const field = shape[column.name];
+        if (!field) continue; // extra columns (password_hash) are checked by the API's own tests
+        const columnAllowsNull = column.notnull === 0 && column.pk === 0;
+        expect({ column: column.name, nullable: columnAllowsNull }).toEqual({
+          column: column.name,
+          nullable: field.safeParse(null).success,
+        });
+      }
+    });
+
+    it('allows the same values as the schema in every enum column', async () => {
+      const sql = await createSql(table);
+      for (const [name, field] of Object.entries(shape)) {
+        const values = enumValues(field);
+        if (!values) continue;
+        const match = new RegExp('`' + name + '` in \\(([^)]*)\\)').exec(sql);
+        expect(match, `${table}.${name} has no allowed-values check`).not.toBeNull();
+        const allowed = (match?.[1] ?? '').split(',').map((v) => v.trim().replace(/^'|'$/g, ''));
+        expect({ column: name, allowed }).toEqual({ column: name, allowed: values });
+      }
+    });
+  });
+
+  it('creates every table in TABLES and nothing else', async () => {
+    const rows = (await db('sqlite_master').where({ type: 'table' }).select('name')) as { name: string }[];
+    const tables = rows.map((r) => r.name).filter((n) => !n.startsWith('knex_') && !n.startsWith('sqlite_'));
+    expect(tables.sort()).toEqual(Object.keys(TABLES).sort());
+  });
+
+  it('roll back cleanly, newest first', async () => {
+    const scratch = createSqliteDatabase();
+    try {
+      await runMigrations(scratch);
+      for (const migration of [...MIGRATIONS].reverse()) await migration.down(scratch);
+      const rows = (await scratch('sqlite_master').where({ type: 'table' }).select('name')) as { name: string }[];
+      expect(rows.map((r) => r.name).filter((n) => !n.startsWith('knex_') && !n.startsWith('sqlite_'))).toEqual([]);
+    } finally {
+      await scratch.destroy();
+    }
+  });
+});
+
+describe('MySQL statements', () => {
+  /** Runs the migrations against a MySQL client that records the SQL instead of sending it. */
+  async function mysqlStatements(): Promise<string[]> {
+    const mysql = knex({ client: 'mysql2' });
+    const statements: string[] = [];
+    const client = mysql.client as unknown as Record<string, unknown>;
+    client.acquireConnection = async () => ({});
+    client.releaseConnection = async () => undefined;
+    client._query = async (_connection: unknown, query: { sql: string; response?: unknown }) => {
+      statements.push(query.sql);
+      query.response = [[], []];
+      return query;
+    };
+    client.processResponse = () => [];
+    try {
+      for (const migration of MIGRATIONS) await migration.up(mysql);
+    } finally {
+      await mysql.destroy();
+    }
+    return statements;
+  }
+
+  it('create every table as InnoDB with full Unicode (utf8mb4)', async () => {
+    const creates = (await mysqlStatements()).filter((sql) => sql.startsWith('create table'));
+    expect(creates).toHaveLength(Object.keys(TABLES).length);
+    for (const sql of creates) {
+      expect(sql).toMatch(/default character set utf8mb4 collate utf8mb4_unicode_ci engine = InnoDB$/);
+    }
+  });
+
+  it('give no JSON or TEXT column a default (MySQL 8.0.12 and older refuse it)', async () => {
+    for (const sql of await mysqlStatements()) {
+      // One column definition runs to the next comma or the closing parenthesis.
+      expect(sql).not.toMatch(/`\w+` (json|text)\b[^,)]*\bdefault\b/i);
+    }
+  });
+});
+
+describe('database times', () => {
+  it('round-trip between JavaScript dates and UTC DATETIME(3) text', () => {
+    const date = new Date('2026-11-03T12:09:05.042Z');
+    expect(toDbTime(date)).toBe('2026-11-03 12:09:05.042');
+    expect(fromDbTime('2026-11-03 12:09:05.042')).toBe('2026-11-03T12:09:05.042Z');
+    expect(fromDbTime('2026-11-03 12:09:05')).toBe('2026-11-03T12:09:05.000Z');
+    expect(fromDbTime(null)).toBeNull();
+  });
+});

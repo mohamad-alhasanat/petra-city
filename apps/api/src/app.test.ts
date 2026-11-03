@@ -42,6 +42,22 @@ describe('GET /api/health', () => {
     expect(await res.json()).toMatchObject({ status: 'degraded', database: 'error' });
   });
 
+  it('reports the schema, and is degraded when a migration failed', async () => {
+    const app = createApp({
+      checkDatabase: async () => 'ok',
+      version: 'test',
+      schemaStatus: async () => ({ status: 'error', latest: null, applied: [], error: 'boom' }),
+    });
+    server = await new Promise<Server>((resolve) => {
+      const s = app.listen(0, () => resolve(s));
+    });
+    const res = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/health`);
+    expect(res.status).toBe(503);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body).toMatchObject({ status: 'degraded', database: 'ok', schema: 'error', migration: null });
+    expect(JSON.stringify(body)).not.toContain('boom');
+  });
+
   it('returns JSON 404 for unknown routes and hides the framework header', async () => {
     const base = await start('ok');
     const res = await fetch(`${base}/api/nope`);

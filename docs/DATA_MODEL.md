@@ -1,6 +1,12 @@
 # Data model (MySQL)
 
-> **Status: proposal for Phase 1, waiting for Mohamad's approval.** Items marked **new** are not in the original table list and need approval. Nothing here is a fact about Petra; it is the structure the facts will go into.
+> **Status: approved by Mohamad on 2026-11-03 (Q51); built in task 1.1.** Items marked **new** were added to the original table list with that approval. Nothing here is a fact about Petra; it is the structure the facts will go into.
+>
+> **Where it lives:**
+> - Allowed values and zod schemas: `packages/shared/src/model.ts`, one definition for the API and the dashboard.
+> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`).
+> - A test runs every migration and checks each table's columns, NULL rules and allowed values against the shared schemas, so the two cannot drift apart.
+> - A migration is frozen once it has run on the server. Changes come as new migrations, with Mohamad's approval.
 
 ## Conventions
 - **IDs:** ULIDs (26-character, sortable, safe in URLs), so records can be created offline (e.g. "Record a trail") without clashes.
@@ -10,7 +16,11 @@
 - **Status** on every content record: `draft` → `in_review` → `published`, plus `archived` (**new**: replaces deleting; only `published` enters the content pack).
 - **Provenance** on every content record: `source_id` (→ `sources`), `source_url`, `verified_by`, `last_verified` (date), `confidence` (`confirmed` | `needs_check`).
 - **Bookkeeping** on every content record: `created_by`, `updated_by`, `created_at`, `updated_at`, `published_at`, `revision` (an integer, so two editors cannot silently overwrite each other).
-- **Migrations:** Knex, plain MySQL 8 / MariaDB-compatible SQL.
+- **Migrations:** Knex, plain MySQL 8 / MariaDB-compatible SQL; InnoDB, utf8mb4.
+  - The API applies new migrations when it starts. `deploy.sh` backs up the database first and stops if the backup fails.
+  - `/api/health` shows `"schema": "ok"` and the newest migration.
+- **Times:** UTC, stored as `DATETIME(3)`. Every MySQL session uses time zone `+00:00`; the API sends ISO 8601 (`…Z`).
+- **Allowed values** (status, categories, node types…) are database enums, so MySQL itself refuses anything else.
 
 ## Content tables
 

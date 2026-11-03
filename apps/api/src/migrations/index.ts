@@ -1,0 +1,9 @@
+// Every migration, in order. They are imported (not read from a folder) so they are bundled into server.cjs.
+// Add new migrations at the end; never edit or reorder one that has run on the server.
+import type { Migration } from './helpers.ts';
+import { migration as m001 } from './001_users_and_access.ts';
+import { migration as m002 } from './002_content.ts';
+import { migration as m003 } from './003_operations.ts';
+
+export type { Migration } from './helpers.ts';
+export const MIGRATIONS: readonly Migration[] = [m001, m002, m003];

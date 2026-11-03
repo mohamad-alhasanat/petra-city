@@ -15,26 +15,6 @@
 
 ### Hosting
 
-#### Q50 · Free external uptime monitoring?
-- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
-- A free outside service (for example UptimeRobot) checks `https://petracity.siqexperiance.com/api/health` every few minutes and emails Mohamad if it goes down. It needs an account in Mohamad's name.
-- Answer: —
-
-#### Q51 · Approve the data model
-- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
-- `docs/DATA_MODEL.md`: every original table plus the **new** ones marked there (trail segments and places links, segment closures, media, invitations, sessions, login attempts, server error counts), ULID ids, `{en}` text, `archived` instead of deleting.
-- Answer: —
-
-#### Q52 · Who may publish?
-- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
-- Proposal: editors create and edit drafts and send them for review; only Mohamad (owner) publishes, closes segments and sends alerts. Or may editors publish too?
-- Answer: —
-
-#### Q53 · How are editors invited?
-- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
-- Proposal: the dashboard makes a one-time invite link that Mohamad sends himself (WhatsApp or email), so the server sends no mail. Or should the server email it (it needs a sender address on siqexperiance.com)?
-- Answer: —
-
 ---
 
 ## Deferred to later phases (not asked yet)
@@ -60,21 +40,6 @@
 
 ### Infrastructure
 
-#### Q10 · Satellite imagery provider for the dashboard
-- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
-- Needs an account and key with a provider. Current terms are reviewed and options presented at the start of Phase 1.
-- Answer: —
-
-#### Q11 · When to build "Record a trail" inside the app
-- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
-- It is listed with the dashboard items (Phase 1), but the app is built in Phase 2. Build an early editor-only version in Phase 1, or wait and record in the field with an external GPX app until then?
-- Answer: —
-
-#### Q12 · Source of ascent and descent per segment
-- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
-- From field recording only (GPS altitude can be inaccurate), or computed from an open elevation model and marked `needs_check` until Mohamad verifies?
-- Answer: —
-
 #### Q32 · Storing push tokens
 - Phase: 1 (schema), used in Phase 5 · Not asked yet
 - Sending alerts through Expo Push needs each device's push token. That means a `push_tokens` table and a public, rate-limited endpoint where the app registers its token (anonymous, no visitor accounts). This adds a table and must be mentioned in the privacy policy.
@@ -85,22 +50,12 @@
 - A rate-limited API endpoint + `reports` table shown in the dashboard, or a link that opens email or WhatsApp?
 - Answer: —
 
-#### Q34 · Images in content packs
-- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
-- Copying all images into every `content/v{n}/` repeats unchanged images in each version and uses disk space. Proposal: store each image once by a content hash and have `v{n}` reference them, so the app only downloads new images.
-- Answer: —
-
 #### Q13 · Expo, Apple, and Google Play accounts
 - Phase: 2 · Not asked yet
 - An Expo account to build the development build with EAS (the MapLibre map does not run in Expo Go). Apple Developer and Google Play Console accounts are needed in Phase 6.
 - Answer: —
 
 ### Trails
-
-#### Q14 · GPX files for the trails
-- Phase: 1 · Asked: 2026-11-03 (Phase 1, round 1)
-- Main trail, Monastery (Ad Deir), back trail to the Monastery, High Place of Sacrifice, Wadi al-Farasa, Al-Khubtha, Umm al-Biyara, Al-Madras, Little Petra.
-- Answer: —
 
 #### Q15 · Approved step count for each trail, and its source
 - Phase: 1 · Not asked yet
@@ -170,6 +125,42 @@
 ---
 
 ## Answered
+
+#### Q51 · Approve the data model
+- Answered: 2026-11-03
+- Approved (2026-11-03).
+
+#### Q52 · Who may publish?
+- Answered: 2026-11-03
+- Approved (2026-11-03): editors draft and submit for review; only Mohamad publishes, closes segments and sends alerts.
+
+#### Q53 · How are editors invited?
+- Answered: 2026-11-03
+- One-time invite link generated in the dashboard; Mohamad sends it himself by WhatsApp. No server email for now (2026-11-03).
+
+#### Q10 · Satellite imagery provider for the dashboard
+- Answered: 2026-11-03
+- MapTiler (2026-11-03). Check the current free-plan terms first, then guide Mohamad through signing up.
+
+#### Q34 · Images in content packs
+- Answered: 2026-11-03
+- Yes (2026-11-03): store each image once by its fingerprint (SHA-256) and reuse it across versions.
+
+#### Q11 · When to build "Record a trail" inside the app
+- Answered: 2026-11-03
+- Option 1 (2026-11-03): Mohamad records with a free GPX app on his phone and imports the files. Claude recommends one app.
+
+#### Q12 · Source of ascent and descent per segment
+- Answered: 2026-11-03
+- Yes (2026-11-03): calculate from a free elevation model and mark `needs_check` until Mohamad confirms.
+
+#### Q14 · GPX files for the trails
+- Answered: 2026-11-03
+- No GPX recordings yet (2026-11-03). They will be recorded in the field with the GPX app (Q11).
+
+#### Q50 · Free external uptime monitoring?
+- Answered: 2026-11-03
+- Yes, UptimeRobot (2026-11-03). Claude guides Mohamad through creating the account (after checking the current free-plan terms).
 
 #### Q01 · SIQ design system files
 - Answered: 2026-11-02

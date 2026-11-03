@@ -4,3 +4,5 @@ export { boundingBox, containsAllPositions, containsPosition, positionsOutside }
 export type { CheckIssue, CheckRule } from './content-check.ts';
 export { CONFIDENCE_VALUES, PROVENANCE_FIELDS, TBD_MARKER, checkRecord, openSafetyQuestions } from './content-check.ts';
 export * from './design-tokens.ts';
+export * from './model.ts';
+export { ULID_PATTERN, isUlid, newId } from './ulid.ts';
