@@ -3,6 +3,7 @@ import '@fontsource/arimo/latin-600.css';
 import '@fontsource/cinzel/latin-700.css';
 import './tokens.css';
 import './app.css';
+import './i18n.ts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';

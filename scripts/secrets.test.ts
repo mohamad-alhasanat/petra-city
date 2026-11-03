@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
-const SECRET_NAME = /(PASSWORD|SECRET|TOKEN|PRIVATE|ACCESS_KEY|API_KEY)/i;
+const SECRET_NAME = /(PASSWORD|SECRET|TOKEN|PRIVATE|ACCESS_KEY|API_KEY|SETUP_CODE)/i;
 
 describe('no secrets in the repository', () => {
   it('example env files leave secret settings empty', () => {

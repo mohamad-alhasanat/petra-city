@@ -1,0 +1,61 @@
+// Small HTTP helpers shared by the API's routes.
+import type { NextFunction, Request, Response } from 'express';
+import type { ApiErrorCode } from '@petra-city/shared';
+import type { z } from 'zod';
+
+/** Sends `{ "error": code, ...extra }`. Error responses never include internals. */
+export function sendError(res: Response, status: number, error: ApiErrorCode, extra: Record<string, unknown> = {}) {
+  res.status(status).json({ error, ...extra });
+}
+
+/**
+ * Validates the JSON body against a schema. On failure it answers 400 with the problem fields and their
+ * message codes (never the submitted values), and returns null.
+ */
+export function readBody<T extends z.ZodType>(schema: T, req: Request, res: Response): z.infer<T> | null {
+  const result = schema.safeParse(req.body ?? {});
+  if (result.success) return result.data as z.infer<T>;
+  sendError(res, 400, 'invalid_request', {
+    fields: result.error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message })),
+  });
+  return null;
+}
+
+/**
+ * Cross-site request protection for every request that changes something (besides the SameSite=Strict cookie):
+ * the body must be JSON (an HTML form on another site cannot send that without the browser asking first),
+ * and when the browser says where the request comes from, it must be this site.
+ */
+export function sameSiteJsonOnly(req: Request, res: Response, next: NextFunction) {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  if (!req.is('application/json')) return sendError(res, 415, 'json_required');
+  const origin = req.get('origin');
+  if (origin && originHost(origin) !== req.get('host')) return sendError(res, 403, 'bad_origin');
+  next();
+}
+
+function originHost(origin: string): string | null {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
+}
+
+/** The value of one cookie from the request, or null. */
+export function readCookie(req: Request, name: string): string | null {
+  for (const part of (req.get('cookie') ?? '').split(';')) {
+    const [key, ...rest] = part.trim().split('=');
+    if (key === name) return decodeURIComponent(rest.join('='));
+  }
+  return null;
+}
+
+/**
+ * The visitor's IP address. Behind Cloudflare the real address is in CF-Connecting-IP. That header can be faked
+ * by someone calling the server directly, so it only feeds the per-IP limit; the per-account limits do not use it.
+ */
+export function clientIp(req: Request): string | null {
+  const value = req.get('cf-connecting-ip') ?? req.socket.remoteAddress ?? null;
+  return value ? value.slice(0, 45) : null;
+}

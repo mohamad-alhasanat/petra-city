@@ -1,0 +1,36 @@
+// Local development: `pnpm --filter @petra-city/api dev` (with the dashboard: `pnpm --filter @petra-city/dashboard dev`).
+// Uses MySQL when apps/api/.env configures it; otherwise a local SQLite file, apps/api/.data/dev.sqlite
+// (git-ignored; delete it to start again). Never used on the server.
+import { mkdirSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { readConfig } from './config.ts';
+import { createDatabase } from './db.ts';
+import { loadEnvFile } from './env.ts';
+import { startServer } from './start.ts';
+import { createSqliteDatabase } from './testing/sqlite.ts';
+
+const envFile = loadEnvFile();
+const base = readConfig();
+
+let db;
+if (base.database) {
+  db = createDatabase(base.database);
+} else {
+  mkdirSync('.data', { recursive: true });
+  db = createSqliteDatabase('.data/dev.sqlite');
+}
+
+// A local setup code is made up when none is set, and shown here, so the setup page can be tried locally.
+const setupCode = base.auth.setupCode ?? randomBytes(12).toString('base64url');
+if (!base.auth.setupCode) console.log(`Local setup code (this run only): ${setupCode}`);
+
+void startServer({
+  // http://localhost has no HTTPS, so the session cookie cannot be Secure here.
+  config: {
+    ...base,
+    auth: { ...base.auth, setupCode, cookieSecure: false, bcryptCost: Math.min(base.auth.bcryptCost, 10) },
+  },
+  db,
+  version: 'dev',
+  describe: `development; settings ${envFile ? 'from .env' : 'defaults'}; database ${base.database ? 'MySQL' : 'local SQLite (.data/dev.sqlite)'}`,
+});

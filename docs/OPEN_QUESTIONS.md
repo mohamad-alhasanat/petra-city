@@ -11,6 +11,17 @@
 
 ### Infrastructure
 
+#### Q54 · Satellite imagery: MapTiler's terms do not fit as they stand
+- Phase: 1 (tasks 1.4 and 1.5) · Asked: 2026-11-03 (Phase 1, round 2)
+- Checked on maptiler.com (pricing page and terms) on 2026-11-03:
+  - The pricing page describes the free plan as for "testing, PoC, prototyping, personal, or non-commercial use". Commercial use starts with the Flex plan ($30 a month).
+  - Terms §4.3, "No Commercial Derivative Work": derived vector data is allowed only for non-commercial purposes or for OpenStreetMap. On any plan, drawing or correcting our trail lines over MapTiler's imagery would make commercial derived data, unless MapTiler agrees in writing.
+- Options:
+  - **A (recommended):** Phase 1 without satellite. Trails come only from field GPX (Q11), shown on the OpenStreetMap base map, with no tracing. Meanwhile Claude drafts a written question to MapTiler, which Mohamad sends.
+  - **B:** Flex, $30 a month, as a view-only background, once MapTiler confirms in writing.
+  - **C:** Claude checks other providers' terms (for example Esri, Mapbox) next round.
+- Answer: —
+
 ---
 
 ### Hosting
@@ -141,6 +152,7 @@
 #### Q10 · Satellite imagery provider for the dashboard
 - Answered: 2026-11-03
 - MapTiler (2026-11-03). Check the current free-plan terms first, then guide Mohamad through signing up.
+- Terms checked 2026-11-03: they do not fit as they stand. Follow-up question Q54.
 
 #### Q34 · Images in content packs
 - Answered: 2026-11-03
@@ -149,6 +161,7 @@
 #### Q11 · When to build "Record a trail" inside the app
 - Answered: 2026-11-03
 - Option 1 (2026-11-03): Mohamad records with a free GPX app on his phone and imports the files. Claude recommends one app.
+- Recommended app: **OsmAnd**, free on Android and iOS (2026-11-03). See `DASHBOARD_GUIDE.md` → Field recording.
 
 #### Q12 · Source of ascent and descent per segment
 - Answered: 2026-11-03
@@ -161,6 +174,7 @@
 #### Q50 · Free external uptime monitoring?
 - Answered: 2026-11-03
 - Yes, UptimeRobot (2026-11-03). Claude guides Mohamad through creating the account (after checking the current free-plan terms).
+- Terms checked 2026-11-03: commercial use is allowed (section 3); the free plan has 50 monitors and checks every 5 minutes. See `HOSTING.md` → Uptime monitoring.
 
 #### Q01 · SIQ design system files
 - Answered: 2026-11-02

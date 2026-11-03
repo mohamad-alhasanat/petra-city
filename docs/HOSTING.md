@@ -145,10 +145,38 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
   - The checkout `~/petra-deploy` is a shallow, single-branch clone of `deploy`: built files only, no source, no history.
   - First time: `git clone --branch deploy --single-branch --depth 1 git@github-petra:mohamad-alhasanat/petra-city.git ~/petra-deploy && sh ~/petra-deploy/deploy.sh`.
   - Each deploy, run by Claude in cPanel → Terminal through the browser: `cd ~/petra-deploy && git fetch --depth 1 origin deploy && git reset --hard origin/deploy && sh deploy.sh`.
-- **`deploy.sh`:** copies the API to `~/petra-api/`, swaps `petracity.siqexperiance.com/admin/` in one move, and touches `~/petra-api/tmp/restart.txt`.
+- **`deploy.sh`:**
+  1. Backs up the database (`backup-db.sh`). If the backup fails, it stops and changes nothing.
+  2. Copies the API to `~/petra-api/` and swaps `petracity.siqexperiance.com/admin/` in one move.
+  3. Touches `~/petra-api/tmp/restart.txt`. The API applies any new database migrations when it starts; check `/api/health` → `"schema": "ok"`.
 - **Never on the server:** sources, git history of `main`, development `node_modules`, a `.env` from a computer. There is no `npm install` on the server: mysql2 and every runtime dependency is inside the bundle. Never browser uploads (limited to 10 MB at a time).
 - **Server `.env`:** `~/petra-api/.env` (permissions 600) holds every setting. Mohamad types `DATABASE_PASSWORD` himself in cPanel → File Manager.
 - **Not used:** `scripts/deploy/push.ts` (direct SSH) works only if OrangeHost opens SSH from outside. The cPanel-imported key `petra_city_ed25519` is authorised but unused for now.
+
+### Dashboard login (task 1.2, built 2026-11-03)
+- **First owner account, once:**
+  1. Mohamad opens `~/petra-api/.env` in cPanel → File Manager and adds `SETUP_CODE=` followed by a code of his own choice (at least 12 characters).
+  2. Restart the API (Setup Node.js App → Restart).
+  3. Open `/admin/` and fill in the setup page with the same code, his name, email and password.
+
+  Setup closes for good once any account exists. The `SETUP_CODE` line can then be removed.
+- **Sessions:**
+  - A random token in an HTTP-only, Secure, SameSite=Strict cookie, sent only to `/api`. MySQL (`sessions`) stores only its SHA-256 hash.
+  - A session ends after 7 days unused, and after 30 days in any case.
+  - Changing the password signs out the other sessions. Disabling an editor signs them out at once.
+- **Passwords:** bcryptjs, cost 12, 12 characters minimum (72 bytes maximum, bcrypt's limit).
+- **Rate limit** (`login_attempts`), failures in 15 minutes: 5 per account from one address, 20 per account, 30 per address. Then 429 "try again in 15 minutes".
+- **Cross-site protection:** every change must be JSON, and the browser's Origin must match the site.
+- **Editors (Q52, Q53):**
+  - Only the owner invites. The dashboard builds a one-time link (`/admin/#invite=…`) that Mohamad sends himself by WhatsApp.
+  - The link works once, for 7 days. The token is in the part after `#`, so it never reaches server or Cloudflare logs.
+  - A new link replaces the old one.
+- **Local development:** `pnpm --filter @petra-city/api dev` uses MySQL if `apps/api/.env` has it. Otherwise it uses a local SQLite file (`apps/api/.data/`, git-ignored) and prints a local setup code.
+
+### Uptime monitoring (Q50)
+- UptimeRobot. Terms checked 2026-11-03: section 3 allows any use, including commercial. The free plan has 50 monitors and checks every 5 minutes.
+- Planned monitor: a keyword check on `https://petracity.siqexperiance.com/api/health` for `"database":"ok"`, alerting Mohamad by email when it is missing.
+- Status: waiting for Mohamad's account (he creates it; Claude then sets up the monitor in his browser).
 
 ### Node.js on cPanel: known issues and fixes
 - **`node_modules` in the app root:** CloudLinux's Node.js Selector manages it as a link to the app's virtual environment (`~/nodevenv/petra-api/20/`). Never create a real `node_modules` folder there; our bundle does not need one.

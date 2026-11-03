@@ -28,6 +28,9 @@ firebase-debug.log*
 firestore-debug.log*
 ui-debug.log*
 
+# Local development database of the API (pnpm --filter @petra-city/api dev)
+apps/api/.data/
+
 # Logs
 *.log
 

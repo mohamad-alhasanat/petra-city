@@ -1,0 +1,142 @@
+{
+  "app": {
+    "name": "Petra City",
+    "loading": "Loading…",
+    "themeLight": "Light theme",
+    "themeDark": "Dark theme"
+  },
+  "nav": {
+    "label": "Dashboard sections",
+    "home": "Home",
+    "editors": "Editors",
+    "account": "Account",
+    "signOut": "Sign out",
+    "roles": {
+      "owner": "Owner",
+      "editor": "Editor"
+    }
+  },
+  "home": {
+    "eyebrow": "Dashboard",
+    "title": "Content management",
+    "lede": "Signed in as {{name}}. Trails, places, events and alerts arrive in the next steps of Phase 1.",
+    "statusTitle": "API status",
+    "checking": "Checking…",
+    "online": "Online",
+    "offline": "Offline",
+    "statusLine": "Version {{version}}, database {{database}}, schema {{schema}}."
+  },
+  "signIn": {
+    "eyebrow": "Dashboard",
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "working": "Signing in…"
+  },
+  "setup": {
+    "eyebrow": "First setup",
+    "title": "Create the owner account",
+    "lede": "This page appears only once, while no account exists. The account you create here is the owner: the only one who can publish, close segments, send alerts and invite editors.",
+    "code": "Setup code",
+    "codeHint": "The SETUP_CODE you wrote in the API's .env file on the server.",
+    "name": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 12 characters. A short sentence is easy to remember.",
+    "confirm": "Repeat the password",
+    "submit": "Create the owner account",
+    "working": "Creating…",
+    "disabledTitle": "Setup is not switched on yet",
+    "disabledStep1": "In cPanel, open File Manager and edit ~/petra-api/.env.",
+    "disabledStep2": "Add a line SETUP_CODE= followed by a code of your choice, at least 12 characters. Save.",
+    "disabledStep3": "In Setup Node.js App, click Restart for petracity.siqexperiance.com/api.",
+    "disabledStep4": "Reload this page and enter the same code.",
+    "reload": "Reload"
+  },
+  "invitation": {
+    "eyebrow": "Invitation",
+    "title": "Join the Petra City dashboard",
+    "lede": "You were invited as an editor. Choose your password to finish.",
+    "checking": "Checking your invitation…",
+    "email": "Email",
+    "name": "Your name",
+    "password": "Password",
+    "passwordHint": "At least 12 characters.",
+    "confirm": "Repeat the password",
+    "submit": "Create my account",
+    "working": "Creating…",
+    "expires": "This link works once and expires on {{date}}.",
+    "toSignIn": "Go to sign in"
+  },
+  "editors": {
+    "eyebrow": "Owner",
+    "title": "Editors",
+    "lede": "Editors write drafts and send them for review. Only you publish, close segments and send alerts.",
+    "inviteTitle": "Invite an editor",
+    "name": "Name",
+    "email": "Email",
+    "submit": "Create invitation link",
+    "working": "Creating…",
+    "linkTitle": "Invitation link for {{name}}",
+    "linkHelp": "Send this link to {{name}} yourself, for example by WhatsApp. It works once and expires on {{date}}. It is shown only now: if it is lost, create a new one.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "peopleTitle": "People",
+    "pendingTitle": "Invitations waiting",
+    "noPending": "No invitations are waiting.",
+    "expiresOn": "expires {{date}}",
+    "lastLogin": "Last sign-in {{date}}",
+    "neverSignedIn": "Not signed in yet",
+    "you": "you",
+    "disable": "Disable",
+    "enable": "Enable",
+    "status": {
+      "invited": "Invited",
+      "active": "Active",
+      "disabled": "Disabled"
+    }
+  },
+  "account": {
+    "eyebrow": "Account",
+    "title": "Your account",
+    "passwordTitle": "Change your password",
+    "current": "Current password",
+    "new": "New password",
+    "newHint": "At least 12 characters.",
+    "confirm": "Repeat the new password",
+    "submit": "Change password",
+    "working": "Changing…",
+    "changed": "Password changed. Your other sessions were signed out."
+  },
+  "errors": {
+    "invalid_request": "Please check the fields marked below.",
+    "json_required": "The request was refused. Reload the page and try again.",
+    "bad_origin": "The request was refused. Reload the page and try again.",
+    "not_found": "Not found.",
+    "internal_error": "Something went wrong on the server. Try again.",
+    "database_unavailable": "The database is not available right now. Try again in a minute.",
+    "not_signed_in": "Please sign in again.",
+    "forbidden": "Only the owner can do this.",
+    "invalid_credentials": "Email or password is incorrect.",
+    "account_disabled": "This account is disabled. Ask the owner to enable it.",
+    "too_many_attempts": "Too many tries. Wait 15 minutes, then try again.",
+    "setup_closed": "Setup is already done. Sign in instead.",
+    "setup_disabled": "Setup is not switched on yet.",
+    "invalid_setup_code": "That setup code is not right.",
+    "invalid_invitation": "This invitation link is not valid any more. Ask for a new one.",
+    "user_exists": "Someone with this email already has an account.",
+    "password_incorrect": "Your current password is not right.",
+    "cannot_change_own_account": "You cannot disable your own account.",
+    "network": "Cannot reach the API. Check your connection and try again.",
+    "unknown": "Something went wrong. Try again.",
+    "passwords_differ": "The two passwords are not the same."
+  },
+  "fields": {
+    "password_too_short": "At least 12 characters.",
+    "password_too_long": "Too long: at most 72 bytes (about 72 letters).",
+    "email_invalid": "Enter a valid email address.",
+    "name_required": "Enter a name.",
+    "invalid_invitation": "This invitation link is not valid any more."
+  }
+}

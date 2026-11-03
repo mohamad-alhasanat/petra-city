@@ -31,11 +31,26 @@ export interface StorageConfig {
   readonly quotaBytes: number | null;
 }
 
+export interface AuthConfig {
+  /**
+   * SETUP_CODE: Mohamad types a code of his choice into the server's .env (at least 12 characters) and enters it
+   * on the one-time setup page to create the owner account. Setup closes for good once an account exists.
+   */
+  readonly setupCode: string | null;
+  /** COOKIE_SECURE: the session cookie's Secure flag (HTTPS only). Default true; local development turns it off. */
+  readonly cookieSecure: boolean;
+  /** BCRYPT_COST: bcryptjs work factor (default 12). */
+  readonly bcryptCost: number;
+}
+
+export const SETUP_CODE_MIN_LENGTH = 12;
+
 export interface Config {
   readonly port: number;
   /** null when the database variables are not set (local development without MySQL). */
   readonly database: DatabaseConfig | null;
   readonly storage: StorageConfig;
+  readonly auth: AuthConfig;
 }
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -68,6 +83,10 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
         }
       : null;
   const quota = Number(env.STORAGE_QUOTA_BYTES);
+  const bcryptCost = Number(env.BCRYPT_COST || 12);
+  if (!Number.isInteger(bcryptCost) || bcryptCost < 4 || bcryptCost > 15) {
+    throw new Error(`BCRYPT_COST must be a whole number from 4 to 15, got "${env.BCRYPT_COST}"`);
+  }
 
   return {
     port: Number(env.PORT || 3000),
@@ -78,6 +97,11 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
       contentBaseUrl: env.CONTENT_BASE_URL || 'http://localhost:3000/content',
       s3,
       quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
+    },
+    auth: {
+      setupCode: env.SETUP_CODE?.trim() || null,
+      cookieSecure: env.COOKIE_SECURE !== 'false',
+      bcryptCost,
     },
   };
 }

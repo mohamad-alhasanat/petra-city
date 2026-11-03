@@ -1,5 +1,9 @@
 import express from 'express';
 import type { Express, NextFunction, Request, Response } from 'express';
+import type { Knex } from 'knex';
+import { accessRoutes } from './auth/routes.ts';
+import type { AuthConfig } from './config.ts';
+import { sameSiteJsonOnly, sendError } from './http.ts';
 import type { MigrationReport } from './migrate.ts';
 import { NOT_CONFIGURED } from './migrate.ts';
 
@@ -11,7 +15,14 @@ export interface AppDependencies {
   readonly version: string;
   /** The database schema's migration status (see migrate.ts). */
   readonly schemaStatus?: () => Promise<MigrationReport>;
+  /** The database, for the login and content routes; null when it is not configured. */
+  readonly db?: Knex | null;
+  readonly auth?: AuthConfig;
+  /** The clock (tests move it forward). */
+  readonly now?: () => Date;
 }
+
+const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
 
 /**
  * The Petra City API. It serves the dashboard only; the visitor app never calls it while touring.
@@ -21,10 +32,19 @@ export function createApp({
   checkDatabase,
   version,
   schemaStatus = async () => NOT_CONFIGURED,
+  db = null,
+  auth = DEFAULT_AUTH,
+  now = () => new Date(),
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '1mb' }));
+  app.use(sameSiteJsonOnly);
+  // Nothing the API answers may be stored by a browser or by Cloudflare.
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
 
   const router = express.Router();
 
@@ -44,17 +64,26 @@ export function createApp({
     });
   });
 
+  // The login and user routes need the database with an up-to-date schema.
+  router.use(['/auth', '/users'], async (_req: Request, res: Response, next: NextFunction) => {
+    if (!db || (await schemaStatus()).status !== 'ok') return sendError(res, 503, 'database_unavailable');
+    next();
+  });
+  if (db) router.use(accessRoutes({ db, config: auth, now }));
+
   app.use('/api', router);
   app.use('/', router);
 
   app.use((_req: Request, res: Response) => {
-    res.status(404).json({ error: 'not_found' });
+    sendError(res, 404, 'not_found');
   });
 
   // Never leak internals (stack traces, SQL) to the client.
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    // A body that is not valid JSON is the client's mistake, not ours.
+    if ((err as { type?: string }).type === 'entity.parse.failed') return sendError(res, 400, 'invalid_request');
     console.error(err);
-    res.status(500).json({ error: 'internal_error' });
+    sendError(res, 500, 'internal_error');
   });
 
   return app;

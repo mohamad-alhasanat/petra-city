@@ -11,9 +11,17 @@
 ### Hosting
 - Static build deployed to `public_html/admin`. Talks only to our API (`/api`). See `HOSTING.md`.
 
-### Access
-- Mohamad, and editors he invites.
-- Login handled by the API: bcrypt passwords, secure sessions or JWT (Q31), login rate limiting.
+### Access (built in task 1.2, 2026-11-03; details in `HOSTING.md` → Dashboard login)
+- Mohamad (owner), and editors he invites.
+- Login handled by the API: bcryptjs passwords, secure cookie sessions stored in MySQL (Q31), login rate limiting.
+- **Roles (Q52):** editors write drafts and send them for review. Only the owner publishes, closes segments, sends alerts and manages editors.
+- **Pages so far:**
+  - **Setup:** once, creates the owner account; needs `SETUP_CODE`.
+  - **Sign in.**
+  - **Home:** API status.
+  - **Editors** (owner only): invite with a one-time link, disable or enable.
+  - **Account:** change password.
+  - **Invitation page:** an editor opens the link and chooses a password.
 
 ### Trail editor
 - Import GPX or KML, or draw on satellite imagery (provider: Q10).
@@ -53,7 +61,11 @@
 
 Each section is written after its screen is built, with a real screenshot. The page is in English.
 
+- [ ] **Signing in and editors:** first setup, signing in, inviting an editor by WhatsApp, disabling an editor, changing your password.
 - [ ] **Field recording:** a point with a photo at every stair, junction, viewpoint, water point, and safe point.
+  - Recording app (Q11): **OsmAnd** (free on Android and iOS), checked 2026-11-03.
+  - Trip recording and GPX export are in the free version. The free version allows 7 map downloads on Android and 5 on iOS; Jordan needs one.
+  - Recording can continue with the screen off. iOS may pause background apps, so keep the app open while recording.
 - [ ] **Import:** GPX and KML files.
 - [ ] **Clean:** removing jumps and splitting at junctions.
 - [ ] **Tag:** nodes and segment data.

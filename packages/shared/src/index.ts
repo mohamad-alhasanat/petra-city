@@ -6,3 +6,4 @@ export { CONFIDENCE_VALUES, PROVENANCE_FIELDS, TBD_MARKER, checkRecord, openSafe
 export * from './design-tokens.ts';
 export * from './model.ts';
 export { ULID_PATTERN, isUlid, newId } from './ulid.ts';
+export * from './auth.ts';

@@ -78,6 +78,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - `pnpm test` (Vitest), `pnpm typecheck`, `pnpm lint` (ESLint), `pnpm format` / `pnpm format:check` (Prettier; Markdown docs are formatted by hand).
 - `pnpm brand`: rebuilds the color preview, the token files for the apps, and the final logo files and icon exports (`brand/logo/`, copied into `apps/mobile/assets/`).
 - Apps: `pnpm --filter @petra-city/mobile start` (Expo), `pnpm --filter @petra-city/dashboard dev`, `pnpm --filter @petra-city/api dev`; `build` in the dashboard and API.
+  - Without MySQL settings in `apps/api/.env`, the dev API uses a local SQLite file (`apps/api/.data/`, git-ignored) and prints a local setup code. Tests use in-memory SQLite (`node:sqlite`), so they need no MySQL.
 - `pnpm check:content`: fails if any published record in `data/content/` contains `[TBD]`, misses a provenance field, or has a coordinate outside the district boundary.
 - `pnpm check:release`: the same, plus fails while the boundary is unconfirmed or any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open. Every release build runs it.
 - Deploy: `pnpm deploy:prepare` → `git push origin main deploy` → in cPanel → Terminal (browser): `cd ~/petra-deploy && git fetch --depth 1 origin deploy && git reset --hard origin/deploy && sh deploy.sh` → check `/api/health`. (Direct SSH into the server is blocked; see `docs/HOSTING.md` → Deploying.)

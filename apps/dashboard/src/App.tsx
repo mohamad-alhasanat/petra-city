@@ -1,77 +1,139 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { can } from '@petra-city/shared';
+import type { AuthStatus, User } from '@petra-city/shared';
 import lockupDark from '../../../brand/logo/lockup-horizontal-dark.svg';
 import lockupLight from '../../../brand/logo/lockup-horizontal-light.svg';
+import { api, post, setSessionEndedHandler } from './api.ts';
+import { AcceptInvitation } from './screens/AcceptInvitation.tsx';
+import { Account } from './screens/Account.tsx';
+import { Editors } from './screens/Editors.tsx';
+import { Home } from './screens/Home.tsx';
+import { Setup } from './screens/Setup.tsx';
+import { SignIn } from './screens/SignIn.tsx';
+import { Notice, ThemeToggle, errorMessage, useTheme } from './ui.tsx';
 
-type Theme = 'dark' | 'light';
-type Health =
-  { state: 'loading' } | { state: 'ok'; database: string; version: string } | { state: 'error'; message: string };
+type View =
+  | { kind: 'loading' }
+  | { kind: 'error'; error: unknown }
+  | { kind: 'invitation'; token: string }
+  | { kind: 'setup'; status: AuthStatus }
+  | { kind: 'signIn' }
+  | { kind: 'app'; user: User };
 
-const THEME_KEY = 'petra-city-dashboard-theme';
+type Page = 'home' | 'editors' | 'account';
 
-function readSavedTheme(): Theme {
-  try {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
-  } catch {
-    return 'dark';
-  }
+/** An invitation link opens the dashboard as …/admin/#invite=TOKEN (the token never reaches the server's logs). */
+function invitationToken(): string | null {
+  const match = /^#invite=([A-Za-z0-9_-]+)$/.exec(window.location.hash);
+  return match?.[1] ?? null;
+}
+
+function forgetInvitationLink() {
+  window.history.replaceState(null, '', window.location.pathname);
 }
 
 export function App() {
-  const [theme, setTheme] = useState<Theme>(readSavedTheme);
-  const [health, setHealth] = useState<Health>({ state: 'loading' });
+  const { t } = useTranslation();
+  const [theme, toggleTheme] = useTheme();
+  const [view, setView] = useState<View>({ kind: 'loading' });
+  const [page, setPage] = useState<Page>('home');
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // Storage may be blocked; the theme still applies for this visit.
-    }
-  }, [theme]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/health', { signal: controller.signal })
-      .then(async (res) => {
-        const body = (await res.json()) as { database?: string; version?: string };
-        setHealth({ state: 'ok', database: body.database ?? 'unknown', version: body.version ?? 'unknown' });
-      })
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          setHealth({ state: 'error', message: error instanceof Error ? error.message : 'Request failed' });
-        }
-      });
-    return () => controller.abort();
+  const refresh = useCallback(() => {
+    const token = invitationToken();
+    if (token) return setView({ kind: 'invitation', token });
+    api<AuthStatus>('/auth/status').then(
+      (status) => {
+        if (status.user) setView({ kind: 'app', user: status.user });
+        else if (status.setup_required) setView({ kind: 'setup', status });
+        else setView({ kind: 'signIn' });
+      },
+      (error: unknown) => setView({ kind: 'error', error }),
+    );
   }, []);
+
+  useEffect(refresh, [refresh]);
+  useEffect(() => {
+    setSessionEndedHandler(() => setView({ kind: 'signIn' }));
+    return () => setSessionEndedHandler(null);
+  }, []);
+
+  const signedIn = (user: User) => {
+    setPage('home');
+    setView({ kind: 'app', user });
+  };
+
+  async function signOut() {
+    try {
+      await post('/auth/logout');
+    } finally {
+      setView({ kind: 'signIn' });
+    }
+  }
+
+  const lockup = <img src={theme === 'dark' ? lockupDark : lockupLight} alt={t('app.name')} className="lockup" />;
+
+  if (view.kind !== 'app') {
+    return (
+      <div className="shell">
+        <header className="top">
+          {lockup}
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
+        </header>
+        <main className="content auth">
+          {view.kind === 'loading' && <p className="muted">{t('app.loading')}</p>}
+          {view.kind === 'error' && <Notice kind="error">{errorMessage(view.error)}</Notice>}
+          {view.kind === 'signIn' && <SignIn onSignedIn={signedIn} />}
+          {view.kind === 'setup' && <Setup status={view.status} onDone={signedIn} />}
+          {view.kind === 'invitation' && (
+            <AcceptInvitation
+              token={view.token}
+              onDone={(user) => {
+                forgetInvitationLink();
+                signedIn(user);
+              }}
+              onLeave={() => {
+                forgetInvitationLink();
+                refresh();
+              }}
+            />
+          )}
+        </main>
+      </div>
+    );
+  }
+
+  const { user } = view;
+  const pages: Page[] = can(user.role, 'users.manage') ? ['home', 'editors', 'account'] : ['home', 'account'];
 
   return (
     <div className="shell">
       <header className="top">
-        <img src={theme === 'dark' ? lockupDark : lockupLight} alt="Petra City" className="lockup" />
-        <button type="button" className="ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-          {theme === 'dark' ? 'Light theme' : 'Dark theme'}
-        </button>
+        {lockup}
+        <nav aria-label={t('nav.label')} className="nav">
+          {pages.map((p) => (
+            <button
+              key={p}
+              type="button"
+              className="nav-item"
+              aria-current={page === p ? 'page' : undefined}
+              onClick={() => setPage(p)}
+            >
+              {t(`nav.${p}`)}
+            </button>
+          ))}
+        </nav>
+        <div className="top-actions">
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          <button type="button" className="ghost" onClick={signOut}>
+            {t('nav.signOut')}
+          </button>
+        </div>
       </header>
-
       <main className="content">
-        <p className="eyebrow">Dashboard</p>
-        <h1>Content management</h1>
-        <p className="lede">This is the Phase 0 skeleton. Trails, places, events and alerts arrive in Phase 1.</p>
-
-        <section className="card" aria-live="polite">
-          <h2>API status</h2>
-          {health.state === 'loading' && <p className="muted">Checking…</p>}
-          {health.state === 'ok' && (
-            <p>
-              <span className="badge ok">Online</span> version {health.version}, database {health.database}
-            </p>
-          )}
-          {health.state === 'error' && (
-            <p>
-              <span className="badge attention">Offline</span> {health.message}
-            </p>
-          )}
-        </section>
+        {page === 'home' && <Home user={user} />}
+        {page === 'editors' && can(user.role, 'users.manage') && <Editors me={user} />}
+        {page === 'account' && <Account user={user} />}
       </main>
     </div>
   );
