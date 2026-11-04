@@ -89,6 +89,8 @@
 ## Phase 1 — Dashboard and data · in progress (plan approved 2026-11-03)
 (Details in `DASHBOARD_GUIDE.md`; tables in `DATA_MODEL.md`.)
 
+- **Seeing the app** (Mohamad, 2026-11-04): on his phone through **Expo Go** (option 1). The computer runs `pnpm --filter @petra-city/mobile start` and the phone, on the same Wi-Fi, opens it in Expo Go. Until Phase 2 it shows the Phase 0 start screen; when the MapLibre map arrives in Phase 2, a development build from EAS replaces Expo Go. Seeing entered content as the app will show it comes with task 1.8 (preview in the dashboard).
+
 - [x] **1.1 Data model:** Knex migrations for every table in `DATA_MODEL.md`, with matching TypeScript types and zod schemas in `packages/shared` (one definition, used by the API and the dashboard). Migrations run on deploy. (2026-11-03)
   - 22 tables in 3 migrations. Tests run them on SQLite and check every column, NULL rule and allowed value against the shared schemas.
   - Live: `/api/health` shows `"schema": "ok"`, `"migration": "003_operations"`; MySQL has the 22 tables (plus Knex's 2).

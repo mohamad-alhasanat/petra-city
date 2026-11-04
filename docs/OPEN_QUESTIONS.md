@@ -24,6 +24,7 @@
 - The district map in dark (default) and light, built only from our tokens: dark surface land, black outside, see-through sand for parks and open ground, greys for roads and water, white and grey labels. The district line is sand on the dark map and red on the light map; outside the district is dimmed. A record's pin is red, and ember when it is outside the district.
 - Labels use Noto Sans (the map's standard open font). Using our Arimo font for map labels instead is possible later.
 - Options: approve as shown, or say what to change.
+- Note (2026-11-04): Mohamad's earlier "Q56: 1" meant the way to see the app (Expo Go, recorded in `PHASES.md` → Phase 1), not this question.
 - Answer: —
 
 ---
