@@ -138,6 +138,7 @@
   - **Trail points:** a field photo.
   - Links must point at existing records; a point photo must be an uploaded image.
   - 6 new tests (204 in all). Tried locally in the browser with a generated test pattern and a test tone (not real content): photo and audio upload, description, hours, a repeating event linked to a place, an alert on a chosen segment, and a point photo. The same photo used twice was stored once.
+  - Deployed 2026-11-04 (database backed up first): `/api/health` ok, the dashboard serves the new build, and the media routes answer on the live site (a fake file is refused; no test file was uploaded there).
 - [ ] **1.7 Publish:**
   - The same checks as `pnpm check:content`: refuse anything outside the boundary, without a source, or containing `[TBD]`.
   - Then build the content pack (`content/v{n}/` + `manifest.json`), keep the last 3 packs, and write `audit_log`.
