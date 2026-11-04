@@ -40,7 +40,9 @@
 - Storage allowed with attribution. License: ODbL. The credit "© OpenStreetMap contributors" appears in the app and the dashboard.
 - App map: PMTiles clipped to the district, bundled inside the app.
 - Currently used for the district boundary: relation 13376070 (see `SCOPE.md`).
-- Terms last reviewed: —
+- **Base map** (task 1.4, Q54): `data/map/petra-district.pmtiles`, cut by `pnpm map:build` from the Protomaps daily build of OpenStreetMap (`build.protomaps.com`, list at `build-metadata.protomaps.dev/builds.json`). An ODbL Produced Work: the credit "© OpenStreetMap contributors" is always visible. Protomaps asks users to copy the file to their own storage, which is what we do. `data/map/map.json` records the build, its date and checksums.
+- Map label fonts: Noto Sans glyphs from `github.com/protomaps/basemaps-assets` (SIL Open Font License), only the ranges our labels use.
+- Terms last reviewed: 2026-11-04 (Protomaps downloads page; OpenStreetMap tile policy 2026-11-03).
 
 ### Viator Partner API
 - Tours are shown from the partner API; commission is earned on bookings.

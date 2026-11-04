@@ -13,7 +13,10 @@
     "@fontsource/arimo": "^5.3.0",
     "@fontsource/cinzel": "^5.3.0",
     "@petra-city/shared": "workspace:*",
+    "@protomaps/basemaps": "^5.7.2",
     "i18next": "^26.6.0",
+    "maplibre-gl": "^6.16.0",
+    "pmtiles": "^4.5.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "^17.1.10"
@@ -22,6 +25,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "sirv": "^3.0.2",
     "vite": "^8.3.5"
   }
 }

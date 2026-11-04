@@ -184,6 +184,11 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - Creating a monitor in the browser: open it from **New ▾ → Single monitor**. The plain New button and a direct `/monitors/new/…` link both bounce back to the list.
 - If the monitor shows Down while `/api/health` opens fine in a browser, Cloudflare may be challenging UptimeRobot. Claude checks that read-only; any Cloudflare change needs Mohamad's approval.
 
+### District map files (task 1.4)
+- `public_html/admin/map/`: the district map (1.6 MB) and its label fonts (about 3 MB), deployed with the dashboard. Served as plain files; the map is read in parts (range requests), which Apache and Cloudflare support.
+- `public_html/admin/.htaccess` declares the file types: `.mjs` (the map's worker script, which browsers run only as JavaScript), `.pmtiles`, `.pbf`.
+- Refresh: `pnpm map:build`, then deploy as usual.
+
 ### Node.js on cPanel: known issues and fixes
 - **`node_modules` in the app root:** CloudLinux's Node.js Selector manages it as a link to the app's virtual environment (`~/nodevenv/petra-api/20/`). Never create a real `node_modules` folder there; our bundle does not need one.
 - **Restart after a deploy:** the Restart button in Setup Node.js App, or `touch ~/petra-api/tmp/restart.txt`.

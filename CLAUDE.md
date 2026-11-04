@@ -82,7 +82,8 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - `pnpm check:content`: fails if any published record in `data/content/` contains `[TBD]`, misses a provenance field, or has a coordinate outside the district boundary.
 - `pnpm check:release`: the same, plus fails while the boundary is unconfirmed or any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open. Every release build runs it.
 - Deploy: `pnpm deploy:prepare` → `git push origin main deploy` → in cPanel → Terminal (browser): `cd ~/petra-deploy && git fetch --depth 1 origin deploy && git reset --hard origin/deploy && sh deploy.sh` → check `/api/health`. (Direct SSH into the server is blocked; see `docs/HOSTING.md` → Deploying.)
-- `pnpm boundary:fetch` / `pnpm boundary:preview`: re-download the OSM boundary (resets it to `needs_check`) / rebuild the boundary map.
+- `pnpm boundary:fetch` / `pnpm boundary:preview`: re-download the OSM boundary (resets it to `needs_check`) / rebuild the boundary map. After an approved boundary change, `node scripts/boundary/write-shared.ts` copies it into `packages/shared` (a test fails until it matches).
+- `pnpm map:build`: re-cut our district base map (`data/map/`: PMTiles, label fonts, `map.json` provenance) from the latest Protomaps OpenStreetMap build. Needs the `pmtiles` tool (`%LOCALAPPDATA%/petra-city/tools/go-pmtiles/pmtiles.exe`, or `PMTILES_BIN`).
 
 ## Data model (MySQL). Changes need Mohamad's approval. Full proposal: `docs/DATA_MODEL.md`.
 - Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1).
@@ -136,6 +137,7 @@ brand/             tokens.json, preview.html, scripts/, fonts/, logo/ (final log
 images/            manifest.json (AI image library), review.html, drafts/ (git-ignored)
 scripts/images/    build-review.mjs
 data/boundary/     petra-district.geojson
+data/map/          petra-district.pmtiles, fonts/, map.json (our district base map, pnpm map:build)
 docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURCES, HOSTING, DASHBOARD_GUIDE
 ```
 

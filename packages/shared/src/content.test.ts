@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { PERMISSIONS } from './auth.ts';
-import { CONTENT_TYPES, PlaceInputSchema, TRANSITIONS, allowedActions, canEdit, publishProblems } from './content.ts';
+import {
+  CONTENT_TYPES,
+  PlaceInputSchema,
+  TRANSITIONS,
+  allowedActions,
+  canEdit,
+  locationInDistrict,
+  publishProblems,
+} from './content.ts';
 import { TABLES } from './model.ts';
 
 describe('the status workflow (Q52)', () => {
@@ -73,8 +81,8 @@ describe('publish checks', () => {
     source_url: 'https://example.test',
     verified_by: 'Test',
     last_verified: '2026-11-04',
-    lng: 35.4,
-    lat: 30.3,
+    lng: 35.44,
+    lat: 30.32,
     name: { en: 'Test' },
   };
 
@@ -86,6 +94,16 @@ describe('publish checks', () => {
     expect(
       publishProblems('places', { ...complete, ticket_info: { en: 'Price [TBD]' } }, { sourceType: 'official' }),
     ).toEqual([{ field: 'ticket_info.en', message: 'tbd_present' }]);
+  });
+
+  it('refuse a location outside Petra District, for every type with a location', () => {
+    const outside = { ...complete, lng: 35.2, lat: 30.32 };
+    for (const type of ['places', 'amenities', 'events', 'activities'] as const) {
+      expect(
+        publishProblems(type, { ...outside, starts_at: '2026-12-01T18:00:00.000Z' }, { sourceType: 'official' }),
+      ).toEqual([{ field: 'lng', message: 'outside_boundary' }]);
+    }
+    expect(locationInDistrict({ lng: null, lat: null })).toBe(true);
   });
 
   it('never block an alert (safety)', () => {

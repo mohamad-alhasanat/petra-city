@@ -5,7 +5,9 @@
 import { z } from 'zod';
 import type { Permission } from './auth.ts';
 import { can } from './auth.ts';
+import { containsPosition } from './boundary.ts';
 import { CONFIDENCE_VALUES, TBD_MARKER } from './content-check.ts';
+import { PETRA_DISTRICT } from './district.ts';
 import type { Activity, Alert, Amenity, ContentEvent, ContentStatus, Place, Role, SourceType, Trail } from './model.ts';
 import {
   ACTIVITY_KINDS,
@@ -294,8 +296,17 @@ function findTbd(value: unknown, path: string, found: FieldProblem[]) {
 const isBlank = (value: unknown) => value === null || value === undefined || value === '';
 
 /**
- * Why a record cannot be published yet; empty when it can. The district-boundary check joins in task 1.4,
- * and the full content-pack checks in task 1.7.
+ * True when a record's location (if it has one) lies inside Petra District or on its line (CLAUDE.md: scope).
+ * Records without a location are not outside.
+ */
+export function locationInDistrict(record: Readonly<Record<string, unknown>>): boolean {
+  const { lng, lat } = record;
+  if (typeof lng !== 'number' || typeof lat !== 'number') return true;
+  return containsPosition(PETRA_DISTRICT, [lng, lat]);
+}
+
+/**
+ * Why a record cannot be published yet; empty when it can. The full content-pack checks follow in task 1.7.
  *
  * Alerts are safety: they are never blocked by these content rules (docs/DATA_MODEL.md → alerts).
  */
@@ -317,6 +328,8 @@ export function publishProblems(
   if ((type === 'places' || type === 'amenities') && isBlank(record.lng)) {
     problems.push({ field: 'lng', message: 'location_missing' });
   }
+  // Everything in the app lies inside Petra District.
+  if (!locationInDistrict(record)) problems.push({ field: 'lng', message: 'outside_boundary' });
   if (type === 'events' && isBlank(record.starts_at) && isBlank(record.recurrence)) {
     problems.push({ field: 'starts_at', message: 'starts_at_missing' });
   }

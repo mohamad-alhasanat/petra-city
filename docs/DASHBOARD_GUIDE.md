@@ -29,7 +29,8 @@
 - **Lists:** newest change first; filters Active (everything but archived), Draft, In review, Published, Archived; search by name. "+ live version" marks a record whose published version is in the app while a change waits.
 - **Edit page:**
   - The status panel says where the record stands and what the app shows, lists what still stops publishing, and offers only the actions the person may take now. Status actions wait until changes are saved.
-  - Details, Location (numbers for now; the map comes in 1.4), and **Source and verification** on every record.
+  - Details, Location, and **Source and verification** on every record.
+  - **Location** (task 1.4): the district map (our own map file, the district line always shown). Click to place the pin, drag to correct it, or type the numbers. Plain scrolling scrolls the page; Ctrl + scroll zooms the map (two fingers on a phone). A point outside the district turns ember, with a warning, and Publish refuses it.
   - Archive asks once more; Send back asks for a note for the editor.
   - Two people editing at once: the second save is refused with "Reload", never silently overwritten.
 - **Sources:** name, type (in priority order), link, terms reviewed on, notes.

@@ -19,6 +19,7 @@ import {
 } from '../../ui.tsx';
 import type { FieldSpec, FormValues } from './fields.ts';
 import { FIELDS, dataFromForm, fieldOf, formFromRecord } from './fields.ts';
+import { LocationSection } from './LocationSection.tsx';
 
 type Detail = ContentDetail;
 
@@ -210,23 +211,17 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
         </fieldset>
 
         {CONTENT_TYPES[type].location && (
-          <fieldset className="card" disabled={!editable || busy}>
-            <legend className="card-title">{t('edit.location')}</legend>
-            <p className="hint block">{t('edit.locationHint')}</p>
-            <div className="row">
-              {(['lng', 'lat'] as const).map((key) => (
-                <Field
-                  key={key}
-                  id={key}
-                  label={t(`field.${key}`)}
-                  inputMode="decimal"
-                  value={values[key] ?? ''}
-                  onChange={set(key)}
-                  error={fieldError(error, key)}
-                />
-              ))}
-            </div>
-          </fieldset>
+          <LocationSection
+            lng={values.lng ?? ''}
+            lat={values.lat ?? ''}
+            editable={editable}
+            busy={busy}
+            error={error}
+            onChange={(lng, lat) => {
+              setSaved(null);
+              setValues((v) => ({ ...v, lng, lat }));
+            }}
+          />
         )}
 
         <fieldset className="card" disabled={!editable || busy}>

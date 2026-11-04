@@ -256,6 +256,22 @@ describe('the status workflow', () => {
     expect(created.problems).toEqual([]);
   });
 
+  it('refuses to publish a location outside Petra District', async () => {
+    const { owner } = await team();
+    const sourceId = await addSource(owner, 'field');
+    const outside = await create(owner, 'places', {
+      ...PLACE,
+      lng: 35.2,
+      lat: 30.32,
+      source_id: sourceId,
+      verified_by: OWNER.name,
+      last_verified: '2026-11-04',
+    });
+    expect(outside.problems).toEqual([{ field: 'lng', message: 'outside_boundary' }]);
+    const refused = await act(owner, 'places', outside, 'publish');
+    expect(refused).toMatchObject({ status: 422, body: { problems: [{ field: 'lng', message: 'outside_boundary' }] } });
+  });
+
   it('keeps the published version live while a change waits, and can discard the change', async () => {
     const { owner, editor } = await team();
     const sourceId = await addSource(owner, 'field');

@@ -19,7 +19,7 @@ import { Home } from './screens/Home.tsx';
 import { Setup } from './screens/Setup.tsx';
 import { SignIn } from './screens/SignIn.tsx';
 import { SourceEdit, SourceList } from './screens/Sources.tsx';
-import { Notice, ThemeToggle, errorMessage, useTheme } from './ui.tsx';
+import { Notice, ThemeContext, ThemeToggle, errorMessage, useTheme } from './ui.tsx';
 
 type View =
   | { kind: 'loading' }
@@ -107,7 +107,9 @@ export function App() {
   }
 
   return (
-    <SignedInShell user={view.user} lockup={lockup} theme={theme} onToggleTheme={toggleTheme} onSignOut={signOut} />
+    <ThemeContext.Provider value={theme}>
+      <SignedInShell user={view.user} lockup={lockup} theme={theme} onToggleTheme={toggleTheme} onSignOut={signOut} />
+    </ThemeContext.Provider>
   );
 }
 

@@ -1,5 +1,5 @@
 // Small building blocks shared by the dashboard's screens.
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from './i18n.ts';
@@ -29,6 +29,10 @@ export function useTheme(): [Theme, () => void] {
   }, [theme]);
   return [theme, () => setTheme(theme === 'dark' ? 'light' : 'dark')];
 }
+
+/** The theme in use, for parts that draw their own colours (the map). App.tsx provides it. */
+export const ThemeContext = createContext<Theme>('dark');
+export const useCurrentTheme = () => useContext(ThemeContext);
 
 export function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
   const { t } = useTranslation();

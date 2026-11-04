@@ -8,3 +8,5 @@ export * from './model.ts';
 export { ULID_PATTERN, isUlid, newId } from './ulid.ts';
 export * from './auth.ts';
 export * from './content.ts';
+export { PETRA_DISTRICT } from './district.ts';
+export { DISTRICT_MAP, districtMapBounds } from './district-map.ts';

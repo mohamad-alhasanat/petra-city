@@ -17,6 +17,17 @@
 
 ---
 
+### Dashboard
+
+#### Q56 · Approve the map's look
+- Phase: 1 (task 1.4) · Asked 2026-11-04
+- The district map in dark (default) and light, built only from our tokens: dark surface land, black outside, see-through sand for parks and open ground, greys for roads and water, white and grey labels. The district line is sand on the dark map and red on the light map; outside the district is dimmed. A record's pin is red, and ember when it is outside the district.
+- Labels use Noto Sans (the map's standard open font). Using our Arimo font for map labels instead is possible later.
+- Options: approve as shown, or say what to change.
+- Answer: —
+
+---
+
 ## Deferred to later phases (not asked yet)
 
 ### Images

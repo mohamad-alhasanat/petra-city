@@ -99,7 +99,7 @@
   "edit": {
     "details": "Details",
     "location": "Location",
-    "locationHint": "Longitude and latitude in decimal degrees (WGS84), for example from your GPS app. Choosing the point on the map arrives with task 1.4.",
+    "locationHint": "Click the map to place the point, or drag the pin to correct it. You can also type the numbers (decimal degrees, WGS84), for example from your GPS app.",
     "provenance": "Source and verification",
     "provenanceHint": "Every fact needs a source. A draft may leave this empty; publishing needs it.",
     "noSource": "No source yet",
@@ -155,6 +155,26 @@
     "meta": "Created by {{created}}, {{createdAt}} · Last changed by {{updated}}, {{updatedAt}} · Revision {{revision}}.",
     "publishedAt": "Last published {{date}}.",
     "editorNoActions": "Only the owner can publish or archive."
+  },
+  "map": {
+    "label": "Map of Petra District",
+    "pin": "Location pin",
+    "viewOnly": "The record's location on the district map.",
+    "outside": "This point is outside Petra District. Everything in the app lies inside the district line, so publishing will be refused.",
+    "clear": "Clear the location",
+    "ui": {
+      "toggleAttribution": "Show or hide the map credits",
+      "mapFeedback": "Map feedback",
+      "title": "Map",
+      "marker": "Map marker",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetBearing": "Reset to north",
+      "windowsHelp": "Use Ctrl + scroll to zoom the map",
+      "macHelp": "Use ⌘ + scroll to zoom the map",
+      "mobileHelp": "Use two fingers to move the map"
+    },
+    "failed": "The map cannot be shown on this computer. Type the longitude and latitude below instead."
   },
   "field": {
     "name": "Name",
@@ -468,6 +488,7 @@
     "tbd_present": "still contains [TBD].",
     "location_missing": "add the location.",
     "starts_at_missing": "add when it starts.",
-    "segments_missing": "import the route first (trail editor, task 1.5)."
+    "segments_missing": "import the route first (trail editor, task 1.5).",
+    "outside_boundary": "it is outside Petra District: move it inside the line."
   }
 }
