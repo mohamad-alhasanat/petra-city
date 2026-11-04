@@ -146,6 +146,7 @@
 - **OpenStreetMap, no satellite imagery** (Mohamad, 2026-11-03).
   - Trails come only from field GPX recordings (Q11), shown on an OpenStreetMap base map; nothing is traced from imagery.
   - Tiles, decided in task 1.4: either OpenStreetMap's own tile server, or our own map file of the district (the same one the app bundles).
+  - **Tiles: our own map file of the district** (Mohamad, 2026-11-04), served from our hosting and reused by the app. Source checked 2026-11-04: Protomaps' OpenStreetMap builds (`maps.protomaps.com/builds`), an ODbL Produced Work with OpenStreetMap credit required; Protomaps asks users to copy the file to their own storage rather than link to theirs.
   - OpenStreetMap's tile policy was checked 2026-11-03. It allows light, interactive use with "© OpenStreetMap contributors" always visible. It forbids pre-downloading and offline use, and access is best-effort and can be blocked without notice.
 
 #### Q51 · Approve the data model
