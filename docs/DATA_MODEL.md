@@ -4,7 +4,8 @@
 >
 > **Where it lives:**
 > - Allowed values and zod schemas: `packages/shared/src/model.ts`, one definition for the API and the dashboard.
-> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`).
+> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`).
+> - Changes since approval: `published_data` on every content table (Q55, approved 2026-11-04).
 > - A test runs every migration and checks each table's columns, NULL rules and allowed values against the shared schemas, so the two cannot drift apart.
 > - A migration is frozen once it has run on the server. Changes come as new migrations, with Mohamad's approval.
 
@@ -13,9 +14,17 @@
 - **Text:** localized JSON objects, `{ "en": "…" }` now, `ar` added later without a migration.
 - **Coordinates:** WGS84 `[lng, lat]`. Points are stored as `lng` and `lat` numeric columns (fast bounding-box queries). Lines are GeoJSON in a JSON column. Standard MySQL only, no spatial extensions, so the database can move anywhere.
 - **Units:** meters for lengths and elevations, minutes for durations.
-- **Status** on every content record: `draft` → `in_review` → `published`, plus `archived` (**new**: replaces deleting; only `published` enters the content pack).
+- **Status** on every content record: `draft` → `in_review` → `published`, plus `archived` (**new**: replaces deleting).
+- **Published copy** (`published_data`, JSON, Q55, 2026-11-04): the record exactly as it was last published.
+  - The content pack is built from this copy: every record that has one and is not `archived`.
+  - Saving a published record makes the change a `draft`; the copy stays in the app until the change is published. "Discard changes" brings the copy back.
+  - Archiving clears it (the change log keeps the old version).
+- **Workflow** (Q52; rules in `packages/shared/src/content.ts`):
+  - Editors create drafts, edit, send for review, and take a record back to draft.
+  - Only the owner publishes (from review, or a draft), sends back with a note, archives and restores.
+  - Publishing needs a source, a source link (unless the source is a field recording), who verified it and when, a location for places and services, a start time for events, and at least one segment for trails, and no `[TBD]` anywhere. Alerts are never blocked by these rules. The boundary check joins in task 1.4.
 - **Provenance** on every content record: `source_id` (→ `sources`), `source_url`, `verified_by`, `last_verified` (date), `confidence` (`confirmed` | `needs_check`).
-- **Bookkeeping** on every content record: `created_by`, `updated_by`, `created_at`, `updated_at`, `published_at`, `revision` (an integer, so two editors cannot silently overwrite each other).
+- **Bookkeeping** on every content record: `created_by`, `updated_by`, `created_at`, `updated_at`, `published_at`, `revision` (an integer, so two editors cannot silently overwrite each other: every save and status change needs the revision the person saw, and raises it by one).
 - **Migrations:** Knex, plain MySQL 8 / MariaDB-compatible SQL; InnoDB, utf8mb4.
   - The API applies new migrations when it starts. `deploy.sh` backs up the database first and stops if the backup fails.
   - `/api/health` shows `"schema": "ok"` and the newest migration.

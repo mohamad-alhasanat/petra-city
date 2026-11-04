@@ -1,0 +1,150 @@
+// The fields of each content form, and the conversion between a record and the form's text boxes.
+// Every value in a form is a string; empty boxes are sent as empty and stored as null by the API.
+import type { ContentType, LocalizedText } from '@petra-city/shared';
+import {
+  ACTIVITY_KINDS,
+  ALERT_SEVERITIES,
+  ALERT_TYPES,
+  AMENITY_TYPES,
+  CONTENT_TYPES,
+  DIFFICULTIES,
+  PLACE_CATEGORIES,
+  editableFields,
+} from '@petra-city/shared';
+
+export type FieldSpec =
+  | { readonly key: string; readonly kind: 'text'; readonly required?: boolean; readonly lines?: number }
+  | { readonly key: string; readonly kind: 'plain' }
+  | { readonly key: string; readonly kind: 'url' }
+  | { readonly key: string; readonly kind: 'number' }
+  | { readonly key: string; readonly kind: 'datetime' }
+  | { readonly key: string; readonly kind: 'yesno' }
+  | {
+      readonly key: string;
+      readonly kind: 'choice';
+      /** The i18n group of the option labels (options.<group>.<value>). */
+      readonly group: string;
+      readonly options: readonly string[];
+      /** May stay empty ("Not set"). */
+      readonly optional?: boolean;
+    };
+
+/** The type-specific fields, in form order. Location and "Source and verification" are added by the form. */
+export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
+  trails: [
+    { key: 'name', kind: 'text', required: true },
+    { key: 'summary', kind: 'text', lines: 3 },
+    { key: 'difficulty', kind: 'choice', group: 'difficulty', options: DIFFICULTIES, optional: true },
+    { key: 'needs_guide', kind: 'yesno' },
+    { key: 'needs_extra_ticket', kind: 'yesno' },
+  ],
+  places: [
+    { key: 'name', kind: 'text', required: true },
+    { key: 'category', kind: 'choice', group: 'place_category', options: PLACE_CATEGORIES },
+    { key: 'summary', kind: 'text', lines: 3 },
+    { key: 'description', kind: 'text', lines: 8 },
+    { key: 'official_url', kind: 'url' },
+    { key: 'ticket_info', kind: 'text', lines: 3 },
+  ],
+  events: [
+    { key: 'title', kind: 'text', required: true },
+    { key: 'starts_at', kind: 'datetime' },
+    { key: 'ends_at', kind: 'datetime' },
+    { key: 'description', kind: 'text', lines: 8 },
+    { key: 'booking_url', kind: 'url' },
+    { key: 'price_info', kind: 'text', lines: 3 },
+  ],
+  activities: [
+    { key: 'title', kind: 'text', required: true },
+    { key: 'kind', kind: 'choice', group: 'activity_kind', options: ACTIVITY_KINDS },
+    { key: 'provider', kind: 'plain' },
+    { key: 'duration_min', kind: 'number' },
+    { key: 'description', kind: 'text', lines: 8 },
+    { key: 'booking_url', kind: 'url' },
+    { key: 'price_info', kind: 'text', lines: 3 },
+  ],
+  amenities: [
+    { key: 'type', kind: 'choice', group: 'amenity_type', options: AMENITY_TYPES },
+    { key: 'name', kind: 'text', required: true },
+    { key: 'notes', kind: 'text', lines: 3 },
+  ],
+  alerts: [
+    { key: 'type', kind: 'choice', group: 'alert_type', options: ALERT_TYPES },
+    { key: 'severity', kind: 'choice', group: 'alert_severity', options: ALERT_SEVERITIES },
+    { key: 'title', kind: 'text', required: true },
+    { key: 'message', kind: 'text', required: true, lines: 5 },
+    { key: 'starts_at', kind: 'datetime' },
+    { key: 'ends_at', kind: 'datetime' },
+  ],
+};
+
+export const PROVENANCE_KEYS = ['source_id', 'source_url', 'verified_by', 'last_verified', 'confidence'] as const;
+export const LOCATION_KEYS = ['lng', 'lat'] as const;
+
+export type FormValues = Record<string, string>;
+
+/** The kind of every editable field of a type, including location and provenance. */
+function kinds(type: ContentType): Map<string, FieldSpec['kind'] | 'date' | 'raw'> {
+  const map = new Map<string, FieldSpec['kind'] | 'date' | 'raw'>(FIELDS[type].map((f) => [f.key, f.kind]));
+  if (CONTENT_TYPES[type].location) for (const key of LOCATION_KEYS) map.set(key, 'number');
+  map.set('source_id', 'raw');
+  map.set('source_url', 'url');
+  map.set('verified_by', 'plain');
+  map.set('last_verified', 'date');
+  map.set('confidence', 'raw');
+  return map;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** An ISO time as the value of a datetime-local box (this computer's time zone). */
+function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** The form's starting values: a record's, or empty for a new one. */
+export function formFromRecord(type: ContentType, record: Readonly<Record<string, unknown>> | null): FormValues {
+  const values: FormValues = {};
+  for (const [key, kind] of kinds(type)) {
+    const value = record?.[key] ?? null;
+    if (value === null) values[key] = kind === 'raw' && key === 'confidence' ? 'needs_check' : '';
+    else if (kind === 'text') values[key] = (value as LocalizedText).en;
+    else if (kind === 'yesno') values[key] = value ? 'yes' : 'no';
+    else if (kind === 'datetime') values[key] = toLocalInput(String(value));
+    else values[key] = String(value);
+  }
+  return values;
+}
+
+/** The form's values as the API expects them. Keeps text in other languages (`ar`) that the form does not show. */
+export function dataFromForm(
+  type: ContentType,
+  values: FormValues,
+  record: Readonly<Record<string, unknown>> | null,
+): Record<string, unknown> {
+  const data: Record<string, unknown> = {};
+  for (const key of editableFields(type)) {
+    const kind = kinds(type).get(key) ?? 'raw';
+    const value = values[key] ?? '';
+    const blank = value.trim() === '';
+    if (kind === 'text') {
+      const before = (record?.[key] as LocalizedText | null | undefined) ?? null;
+      data[key] = { ...(before ?? {}), en: value };
+    } else if (kind === 'yesno') {
+      data[key] = blank ? null : value === 'yes';
+    } else if (kind === 'number') {
+      // Not a number: sent as typed, so the API names the problem.
+      data[key] = blank ? null : Number.isFinite(Number(value)) ? Number(value) : value;
+    } else if (kind === 'datetime') {
+      const time = new Date(value);
+      data[key] = blank ? null : Number.isNaN(time.getTime()) ? value : time.toISOString();
+    } else {
+      data[key] = blank ? null : value;
+    }
+  }
+  return data;
+}
+
+/** The form field an API problem belongs to ("name.en" → "name"). */
+export const fieldOf = (path: string) => path.split('.')[0] ?? path;

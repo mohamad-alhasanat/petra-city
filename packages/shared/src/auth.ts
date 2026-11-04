@@ -90,12 +90,13 @@ export interface InvitationDetails {
 
 /**
  * Who may do what (Q52, 2026-11-03): editors draft and send for review; only the owner publishes,
- * closes segments, sends alerts, and manages editors.
+ * archives (takes records out of the app), closes segments, sends alerts, and manages editors.
  */
 export const PERMISSIONS = {
   'content.edit': ['owner', 'editor'],
   'content.submit_for_review': ['owner', 'editor'],
   'content.publish': ['owner'],
+  'content.archive': ['owner'],
   'segment.close': ['owner'],
   'alert.send': ['owner'],
   'users.manage': ['owner'],
@@ -126,5 +127,10 @@ export const API_ERRORS = [
   'user_exists',
   'password_incorrect',
   'cannot_change_own_account',
+  // Content editing (task 1.3)
+  'revision_conflict',
+  'not_allowed_now',
+  'publish_blocked',
+  'record_archived',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

@@ -84,7 +84,7 @@ export const sourcePriority = (type: SourceType): number => SOURCE_TYPES.indexOf
 export const IdSchema = z.string().regex(ULID_PATTERN, 'Not a valid record ID');
 export const DateTimeSchema = z.iso.datetime({ offset: false });
 export const DateSchema = z.iso.date();
-const UrlSchema = z.url({ protocol: /^https?$/ }).max(2048);
+export const UrlSchema = z.url({ protocol: /^https?$/ }).max(2048);
 const Sha256Schema = z.string().regex(/^[0-9a-f]{64}$/);
 
 /** Visitor-facing text. Only `en` is filled for now; `ar` is added later without a migration. */
@@ -126,6 +126,11 @@ export const bookkeepingShape = {
   updated_at: DateTimeSchema,
   published_at: DateTimeSchema.nullable(),
   revision: z.int().min(1),
+  /**
+   * The record as it was last published (Q55, 2026-11-04): the content pack uses this copy, so the app keeps
+   * the live version while a change waits for review. Null when the record is not live.
+   */
+  published_data: z.record(z.string(), z.unknown()).nullable(),
 };
 
 const contentRecord = <T extends z.ZodRawShape>(shape: T) =>

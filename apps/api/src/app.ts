@@ -1,8 +1,10 @@
 import express from 'express';
 import type { Express, NextFunction, Request, Response } from 'express';
 import type { Knex } from 'knex';
+import { loadSession } from './auth/guard.ts';
 import { accessRoutes } from './auth/routes.ts';
 import type { AuthConfig } from './config.ts';
+import { contentRoutes } from './content/routes.ts';
 import { sameSiteJsonOnly, sendError } from './http.ts';
 import type { MigrationReport } from './migrate.ts';
 import { NOT_CONFIGURED } from './migrate.ts';
@@ -64,12 +66,17 @@ export function createApp({
     });
   });
 
-  // The login and user routes need the database with an up-to-date schema.
-  router.use(['/auth', '/users'], async (_req: Request, res: Response, next: NextFunction) => {
+  // Everything except /health needs the database with an up-to-date schema, and knows who is signed in.
+  const withDatabase = ['/auth', '/users', '/content', '/sources', '/audit'];
+  router.use(withDatabase, async (_req: Request, res: Response, next: NextFunction) => {
     if (!db || (await schemaStatus()).status !== 'ok') return sendError(res, 503, 'database_unavailable');
     next();
   });
-  if (db) router.use(accessRoutes({ db, config: auth, now }));
+  if (db) {
+    router.use(withDatabase, loadSession(db, now, { secure: auth.cookieSecure }));
+    router.use(accessRoutes({ db, config: auth, now }));
+    router.use(contentRoutes({ db, now }));
+  }
 
   app.use('/api', router);
   app.use('/', router);

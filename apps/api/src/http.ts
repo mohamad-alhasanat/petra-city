@@ -13,7 +13,12 @@ export function sendError(res: Response, status: number, error: ApiErrorCode, ex
  * message codes (never the submitted values), and returns null.
  */
 export function readBody<T extends z.ZodType>(schema: T, req: Request, res: Response): z.infer<T> | null {
-  const result = schema.safeParse(req.body ?? {});
+  return validate(schema, req.body ?? {}, res);
+}
+
+/** Like readBody, for a value inside the body (field names are relative to it). */
+export function validate<T extends z.ZodType>(schema: T, value: unknown, res: Response): z.infer<T> | null {
+  const result = schema.safeParse(value);
   if (result.success) return result.data as z.infer<T>;
   sendError(res, 400, 'invalid_request', {
     fields: result.error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message })),

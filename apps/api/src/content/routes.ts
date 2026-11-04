@@ -1,0 +1,508 @@
+// Content editing (task 1.3): lists, records, saving and the status workflow, plus sources and the change log.
+//
+//   GET  /content/summary              how many records of each type are in each status
+//   GET  /content/:type                one line per record (newest change first)
+//   POST /content/:type                create a draft
+//   GET  /content/:type/:id            one record, with what stops publishing and the actions allowed now
+//   POST /content/:type/:id            save (needs the revision the person saw)
+//   POST /content/:type/:id/:action    submit, withdraw, send_back, publish, discard, archive, restore
+//   GET  /sources                      every source
+//   POST /sources                      add a source
+//   GET  /sources/:id                  one source
+//   POST /sources/:id                  save a source (needs the updated_at the person saw)
+//   GET  /audit                        the change log, newest first (?before=<id> for older lines)
+//
+// Rules (Q52, Q55): editors draft and send for review; only the owner publishes, sends back and archives.
+// Saving a published record makes a draft of the change; the published copy (published_data) stays in the
+// app until the change is published. Every change is written to the change log.
+import express from 'express';
+import type { Request, Response, Router } from 'express';
+import type { Knex } from 'knex';
+import {
+  CONTENT_ACTIONS,
+  CONTENT_STATUSES,
+  CONTENT_TYPES,
+  CONTENT_TYPE_NAMES,
+  ContentActionRequestSchema,
+  CreateContentRequestSchema,
+  CreateSourceRequestSchema,
+  SaveContentRequestSchema,
+  SaveSourceRequestSchema,
+  SourceInputSchema,
+  TRANSITIONS,
+  allowedActions,
+  can,
+  canEdit,
+  editableFields,
+  isContentType,
+  isUlid,
+  newId,
+  publishProblems,
+} from '@petra-city/shared';
+import type {
+  ChangeLogEntry,
+  ContentAction,
+  ContentDetail,
+  ContentListItem,
+  ContentRecord,
+  ContentStatus,
+  ContentSummary,
+  ContentType,
+  FieldProblem,
+  LocalizedText,
+  Role,
+  Source,
+  SourceType,
+} from '@petra-city/shared';
+import type { z } from 'zod';
+import { writeAudit } from '../audit.ts';
+import { me, requirePermission, requireUser } from '../auth/guard.ts';
+import { readBody, sendError, validate } from '../http.ts';
+import { fromDbTime, toDbTime } from '../time.ts';
+import { canonical, fromRow, isTimeColumn, parseJson, toRow } from './rows.ts';
+
+export interface ContentDependencies {
+  readonly db: Knex;
+  readonly now: () => Date;
+}
+
+/** More records than this per type is far beyond Petra's content; the list stays one page. */
+const LIST_LIMIT = 2000;
+const CHANGE_LOG_PAGE = 50;
+/** What editors see in the change log: content and sources (not the owner's user management). */
+const EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, 'sources'];
+
+type Values = Record<string, unknown>;
+
+const titleOf = (value: unknown): string => {
+  const text = parseJson(value) as LocalizedText | null;
+  return text?.en ?? '';
+};
+
+const pick = (values: Readonly<Values>, keys: readonly string[]): Values =>
+  Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
+
+export function contentRoutes({ db, now }: ContentDependencies): Router {
+  const router = express.Router();
+
+  function typeParam(req: Request, res: Response): ContentType | null {
+    const type = String(req.params.type ?? '');
+    if (isContentType(type)) return type;
+    sendError(res, 404, 'not_found');
+    return null;
+  }
+
+  async function load(type: ContentType, id: string): Promise<ContentRecord | null> {
+    if (!isUlid(id)) return null;
+    const row = (await db(type).where({ id }).first()) as Values | undefined;
+    return row ? fromRow<ContentRecord>(type, row) : null;
+  }
+
+  async function userNames(ids: readonly (string | null)[]): Promise<Map<string, string>> {
+    const unique = [...new Set(ids.filter((id): id is string => id !== null))];
+    if (unique.length === 0) return new Map();
+    const rows = (await db('users').whereIn('id', unique).select('id', 'name')) as { id: string; name: string }[];
+    return new Map(rows.map((row) => [row.id, row.name]));
+  }
+
+  async function sourceType(id: string | null): Promise<SourceType | null> {
+    if (!id) return null;
+    const row = (await db('sources').where({ id }).first('type')) as { type: SourceType } | undefined;
+    return row?.type ?? null;
+  }
+
+  async function problemsFor(type: ContentType, record: ContentRecord): Promise<FieldProblem[]> {
+    let segmentCount: number | undefined;
+    if (type === 'trails') {
+      const row = (await db('trail_segments').where({ trail_id: record.id }).count({ n: '*' }).first()) as
+        { n: number | string } | undefined;
+      segmentCount = Number(row?.n ?? 0);
+    }
+    return publishProblems(type, record as unknown as Values, {
+      sourceType: await sourceType(record.source_id),
+      segmentCount,
+    });
+  }
+
+  async function detail(type: ContentType, record: ContentRecord, role: Role): Promise<ContentDetail> {
+    const names = await userNames([record.created_by, record.updated_by]);
+    const live = record.published_data !== null;
+    return {
+      record,
+      live,
+      created_by_name: names.get(record.created_by) ?? null,
+      updated_by_name: record.updated_by ? (names.get(record.updated_by) ?? null) : null,
+      problems: await problemsFor(type, record),
+      actions: allowedActions(role, record.status, live),
+      editable: canEdit(role, record.status),
+    };
+  }
+
+  /** The form's fields, checked against the type's input schema. Times are normalized to full ISO. */
+  function readInput(type: ContentType, data: unknown, res: Response): Values | null {
+    const input = validate(CONTENT_TYPES[type].input as z.ZodType<Values>, data, res);
+    if (!input) return null;
+    for (const [key, value] of Object.entries(input)) {
+      if (typeof value === 'string' && isTimeColumn(type, key)) input[key] = new Date(value).toISOString();
+    }
+    return input;
+  }
+
+  /** A record may only point at a source that exists. */
+  async function sourceKnown(sourceId: unknown, res: Response): Promise<boolean> {
+    if (sourceId === null || sourceId === undefined) return true;
+    if (await db('sources').where({ id: sourceId }).first('id')) return true;
+    sendError(res, 400, 'invalid_request', { fields: [{ field: 'source_id', message: 'source_unknown' }] });
+    return false;
+  }
+
+  // ── Content ─────────────────────────────────────────────────────────────────────────────────
+
+  router.get('/content/summary', requireUser, async (_req, res) => {
+    const summary = {} as Record<ContentType, Partial<Record<ContentStatus, number>>>;
+    for (const type of CONTENT_TYPE_NAMES) {
+      const rows = (await db(type).select('status').count({ n: '*' }).groupBy('status')) as {
+        status: ContentStatus;
+        n: number | string;
+      }[];
+      summary[type] = Object.fromEntries(rows.map((row) => [row.status, Number(row.n)]));
+    }
+    res.json(summary satisfies ContentSummary);
+  });
+
+  router.get('/content/:type', requireUser, async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const status = typeof req.query.status === 'string' ? req.query.status : null;
+    if (status !== null && !(CONTENT_STATUSES as readonly string[]).includes(status)) {
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'status', message: 'choice_required' }] });
+    }
+    const titleField = CONTENT_TYPES[type].title;
+    const query = db(type)
+      .select(
+        'id',
+        `${titleField} as title`,
+        'status',
+        'confidence',
+        'last_verified',
+        'updated_at',
+        'updated_by',
+        db.raw('(?? is not null) as ??', ['published_data', 'live']),
+      )
+      .orderBy('updated_at', 'desc')
+      .limit(LIST_LIMIT);
+    if (status) query.where({ status });
+    const rows = (await query) as (Values & { updated_by: string | null })[];
+    const names = await userNames(rows.map((row) => row.updated_by));
+    const items: ContentListItem[] = rows.map((row) => ({
+      id: String(row.id),
+      title: titleOf(row.title),
+      status: row.status as ContentStatus,
+      live: Boolean(row.live),
+      confidence: row.confidence as ContentListItem['confidence'],
+      last_verified: (row.last_verified as string | null) ?? null,
+      updated_at: fromDbTime(String(row.updated_at)),
+      updated_by_name: row.updated_by ? (names.get(row.updated_by) ?? null) : null,
+    }));
+    res.json({ items });
+  });
+
+  router.post('/content/:type', requirePermission('content.edit'), async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const body = readBody(CreateContentRequestSchema, req, res);
+    if (!body) return;
+    const data = readInput(type, body.data, res);
+    if (!data || !(await sourceKnown(data.source_id, res))) return;
+    const { user } = me(res);
+    const t = now();
+    const id = newId(t.getTime());
+    await db(type).insert({
+      id,
+      ...toRow(type, data),
+      // Alerts apply to the whole district until scopes can be chosen on the map (task 1.6).
+      ...(type === 'alerts' ? toRow(type, { scope: { district: true } }) : {}),
+      status: 'draft',
+      created_by: user.id,
+      updated_by: user.id,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t),
+      published_at: null,
+      revision: 1,
+      published_data: null,
+    });
+    await writeAudit(db, { userId: user.id, action: 'content.create', entityType: type, entityId: id, after: data }, t);
+    res.status(201).json(await detail(type, (await load(type, id)) as ContentRecord, user.role));
+  });
+
+  router.get('/content/:type/:id', requireUser, async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const record = await load(type, String(req.params.id));
+    if (!record) return sendError(res, 404, 'not_found');
+    res.json(await detail(type, record, me(res).user.role));
+  });
+
+  router.post('/content/:type/:id', requirePermission('content.edit'), async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const body = readBody(SaveContentRequestSchema, req, res);
+    if (!body) return;
+    const data = readInput(type, body.data, res);
+    if (!data || !(await sourceKnown(data.source_id, res))) return;
+    const id = String(req.params.id);
+    const current = await load(type, id);
+    if (!current) return sendError(res, 404, 'not_found');
+    if (current.status === 'archived') return sendError(res, 409, 'record_archived');
+    if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
+
+    const { user } = me(res);
+    const before = current as unknown as Values;
+    const changed = Object.keys(data).filter((key) => canonical(data[key]) !== canonical(before[key]));
+    if (changed.length === 0) return res.json(await detail(type, current, user.role));
+
+    // A change to a published record is a draft; the published copy stays in the app until it is published.
+    const status: ContentStatus = current.status === 'published' ? 'draft' : current.status;
+    const t = now();
+    const updated = await db(type)
+      .where({ id, revision: body.revision })
+      .update({
+        ...toRow(type, pick(data, changed)),
+        status,
+        updated_by: user.id,
+        updated_at: toDbTime(t),
+        revision: body.revision + 1,
+      });
+    if (updated !== 1) return sendError(res, 409, 'revision_conflict');
+    const statusChange = status !== current.status;
+    await writeAudit(
+      db,
+      {
+        userId: user.id,
+        action: 'content.update',
+        entityType: type,
+        entityId: id,
+        before: { ...pick(before, changed), ...(statusChange ? { status: current.status } : {}) },
+        after: { ...pick(data, changed), ...(statusChange ? { status } : {}) },
+      },
+      t,
+    );
+    res.json(await detail(type, (await load(type, id)) as ContentRecord, user.role));
+  });
+
+  router.post('/content/:type/:id/:action', requireUser, async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const action = String(req.params.action) as ContentAction;
+    if (!(CONTENT_ACTIONS as readonly string[]).includes(action)) return sendError(res, 404, 'not_found');
+    const { user } = me(res);
+    const transition = TRANSITIONS[action];
+    if (!can(user.role, transition.permission)) return sendError(res, 403, 'forbidden');
+    const body = readBody(ContentActionRequestSchema, req, res);
+    if (!body) return;
+    const id = String(req.params.id);
+    const current = await load(type, id);
+    if (!current) return sendError(res, 404, 'not_found');
+    if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
+    const live = current.published_data !== null;
+    if (!allowedActions(user.role, current.status, live).includes(action)) {
+      return sendError(res, 409, 'not_allowed_now');
+    }
+
+    const t = now();
+    const at = toDbTime(t);
+    let changes: Values = { status: transition.to };
+    if (action === 'publish') {
+      const problems = await problemsFor(type, current);
+      if (problems.length > 0) return sendError(res, 422, 'publish_blocked', { problems });
+      // The copy the content pack uses: the record exactly as published.
+      const { published_data: _previous, ...record } = current as unknown as Values;
+      const snapshot = {
+        ...record,
+        status: 'published',
+        published_at: t.toISOString(),
+        updated_by: user.id,
+        updated_at: t.toISOString(),
+        revision: body.revision + 1,
+      };
+      changes = { status: 'published', published_at: at, published_data: JSON.stringify(snapshot) };
+    } else if (action === 'discard') {
+      // Back to the published version: its fields replace the unpublished changes.
+      const published = current.published_data as Values;
+      changes = { ...toRow(type, pick(published, editableFields(type))), status: 'published' };
+    } else if (action === 'archive') {
+      // Out of the app at the next content pack. The change log keeps what it was.
+      changes = { status: 'archived', published_data: null };
+    }
+
+    const updated = await db(type)
+      .where({ id, revision: body.revision })
+      .update({ ...changes, updated_by: user.id, updated_at: at, revision: body.revision + 1 });
+    if (updated !== 1) return sendError(res, 409, 'revision_conflict');
+    await writeAudit(
+      db,
+      {
+        userId: user.id,
+        action: `content.${action}`,
+        entityType: type,
+        entityId: id,
+        before: { status: current.status },
+        after: { status: transition.to },
+        note: body.note ?? null,
+      },
+      t,
+    );
+    res.json(await detail(type, (await load(type, id)) as ContentRecord, user.role));
+  });
+
+  // ── Sources ─────────────────────────────────────────────────────────────────────────────────
+
+  async function loadSource(id: string): Promise<Source | null> {
+    if (!isUlid(id)) return null;
+    const row = (await db('sources').where({ id }).first()) as Values | undefined;
+    return row ? fromRow<Source>('sources', row) : null;
+  }
+
+  router.get('/sources', requireUser, async (_req, res) => {
+    const rows = (await db('sources').orderBy('name')) as Values[];
+    res.json({ sources: rows.map((row) => fromRow<Source>('sources', row)) });
+  });
+
+  router.get('/sources/:id', requireUser, async (req, res) => {
+    const source = await loadSource(String(req.params.id));
+    if (!source) return sendError(res, 404, 'not_found');
+    res.json({ source });
+  });
+
+  router.post('/sources', requirePermission('content.edit'), async (req, res) => {
+    const body = readBody(CreateSourceRequestSchema, req, res);
+    if (!body) return;
+    const data = validate(SourceInputSchema, body.data, res);
+    if (!data) return;
+    const { user } = me(res);
+    const t = now();
+    const id = newId(t.getTime());
+    await db('sources').insert({
+      id,
+      ...data,
+      created_by: user.id,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t),
+    });
+    await writeAudit(
+      db,
+      { userId: user.id, action: 'source.create', entityType: 'sources', entityId: id, after: data },
+      t,
+    );
+    res.status(201).json({ source: await loadSource(id) });
+  });
+
+  router.post('/sources/:id', requirePermission('content.edit'), async (req, res) => {
+    const body = readBody(SaveSourceRequestSchema, req, res);
+    if (!body) return;
+    const data = validate(SourceInputSchema, body.data, res);
+    if (!data) return;
+    const id = String(req.params.id);
+    const current = await loadSource(id);
+    if (!current) return sendError(res, 404, 'not_found');
+    if (current.updated_at !== new Date(body.updated_at).toISOString()) {
+      return sendError(res, 409, 'revision_conflict');
+    }
+    const before = current as unknown as Values;
+    const changed = Object.keys(data).filter((key) => canonical((data as Values)[key]) !== canonical(before[key]));
+    const { user } = me(res);
+    if (changed.length > 0) {
+      const t = now();
+      const updated = await db('sources')
+        .where({ id, updated_at: toDbTime(new Date(current.updated_at)) })
+        .update({ ...pick(data, changed), updated_at: toDbTime(t) });
+      if (updated !== 1) return sendError(res, 409, 'revision_conflict');
+      await writeAudit(
+        db,
+        {
+          userId: user.id,
+          action: 'source.update',
+          entityType: 'sources',
+          entityId: id,
+          before: pick(before, changed),
+          after: pick(data, changed),
+        },
+        t,
+      );
+    }
+    res.json({ source: await loadSource(id) });
+  });
+
+  // ── Change log ──────────────────────────────────────────────────────────────────────────────
+
+  router.get('/audit', requireUser, async (req, res) => {
+    const { user } = me(res);
+    const before = Number(req.query.before);
+    const query = db('audit_log')
+      .leftJoin('users', 'users.id', 'audit_log.user_id')
+      .select(
+        'audit_log.id',
+        'audit_log.at',
+        'audit_log.action',
+        'audit_log.entity_type',
+        'audit_log.entity_id',
+        'audit_log.after',
+        'audit_log.note',
+        'users.name as user_name',
+      )
+      .orderBy('audit_log.id', 'desc')
+      .limit(CHANGE_LOG_PAGE + 1);
+    if (Number.isInteger(before) && before > 0) query.where('audit_log.id', '<', before);
+    if (user.role !== 'owner') query.whereIn('audit_log.entity_type', EDITOR_LOG_TYPES);
+    const rows = (await query) as {
+      id: number;
+      at: string;
+      action: string;
+      entity_type: string;
+      entity_id: string | null;
+      after: unknown;
+      note: string | null;
+      user_name: string | null;
+    }[];
+    const page = rows.slice(0, CHANGE_LOG_PAGE);
+
+    // The current title of each record the page mentions.
+    const titles = new Map<string, string>();
+    const idsByType = new Map<string, string[]>();
+    for (const row of page) {
+      if (!row.entity_id) continue;
+      idsByType.set(row.entity_type, [...(idsByType.get(row.entity_type) ?? []), row.entity_id]);
+    }
+    for (const [entityType, ids] of idsByType) {
+      if (entityType === 'sources') {
+        const found = (await db('sources').whereIn('id', ids).select('id', 'name')) as { id: string; name: string }[];
+        for (const s of found) titles.set(`sources:${s.id}`, s.name);
+      } else if (isContentType(entityType)) {
+        const field = CONTENT_TYPES[entityType].title;
+        const found = (await db(entityType).whereIn('id', ids).select('id', `${field} as title`)) as Values[];
+        for (const r of found) titles.set(`${entityType}:${String(r.id)}`, titleOf(r.title));
+      } else if (entityType === 'user') {
+        const found = (await db('users').whereIn('id', ids).select('id', 'name')) as { id: string; name: string }[];
+        for (const u of found) titles.set(`user:${u.id}`, u.name);
+      }
+    }
+
+    const entries: ChangeLogEntry[] = page.map((row) => {
+      const after = parseJson(row.after) as Values | null;
+      return {
+        id: Number(row.id),
+        at: fromDbTime(row.at),
+        user_name: row.user_name,
+        action: row.action,
+        entity_type: row.entity_type,
+        entity_id: row.entity_id,
+        title: row.entity_id ? (titles.get(`${row.entity_type}:${row.entity_id}`) ?? null) : null,
+        fields: row.action.endsWith('.update') && after ? Object.keys(after).filter((key) => key !== 'status') : [],
+        note: row.note,
+      };
+    });
+    res.json({ entries, next: rows.length > CHANGE_LOG_PAGE ? (page.at(-1)?.id ?? null) : null });
+  });
+
+  return router;
+}

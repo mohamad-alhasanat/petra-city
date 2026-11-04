@@ -17,18 +17,6 @@
 
 ---
 
-### Dashboard
-
-#### Q55 · Editing a record that is already published
-- Phase: 1 (task 1.3) · Asked 2026-11-04
-- The content pack takes only `published` records. When someone edits a published place (a typo fix, new hours), what does the app show until the change is approved?
-- Options:
-  - **A (recommended):** the app keeps the last published version until the owner publishes the change. Needs one new column on each content table, `published_data` (a copy of the record as last published), in a new migration `004`. This changes the approved data model.
-  - **B:** the edit turns the record back into a draft. No data model change, but the record leaves the app at the next publish until it is approved again.
-- Answer: —
-
----
-
 ## Deferred to later phases (not asked yet)
 
 ### Images
@@ -137,6 +125,14 @@
 ---
 
 ## Answered
+
+#### Q55 · Editing a record that is already published
+- Asked 2026-11-04 (task 1.3). The content pack takes only published records: when someone edits a published place, what does the app show until the change is approved?
+- Options:
+  - **A (recommended):** the app keeps the last published version until the owner publishes the change. One new column on each content table, `published_data`, in migration `004`.
+  - **B:** the edit turns the record back into a draft, and it leaves the app at the next publish until approved again.
+- Answered: 2026-11-04
+- **A** (Mohamad, 2026-11-04). Built in task 1.3: migration `004_published_copy`; see `DATA_MODEL.md` → Conventions.
 
 #### Q54 · Satellite imagery: MapTiler's terms do not fit as they stand
 - Checked on maptiler.com (pricing page and terms) on 2026-11-03:

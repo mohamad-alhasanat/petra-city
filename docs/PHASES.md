@@ -100,7 +100,12 @@
   - Invite flow for editors.
   - Live: the dashboard shows the setup page; the login answers correctly behind Cloudflare. 20 tests; the whole flow was also tried in a browser on a local test database.
   - [x] Mohamad adds `SETUP_CODE` to the server `.env` and creates his owner account (account exists, checked 2026-11-04).
-- [ ] **1.3 Dashboard shell:** sign-in screen, navigation (Trails, Places, Events, Experiences, Services, Alerts, Sources, Change log, Storage, Guide), list → edit screens, provenance fields on every form, and the status workflow (`draft` → `in_review` → `published`).
+- [x] **1.3 Dashboard shell:** sign-in screen, navigation (Trails, Places, Events, Experiences, Services, Alerts, Sources, Change log, Storage, Guide), list → edit screens, provenance fields on every form, and the status workflow (`draft` → `in_review` → `published`). (built 2026-11-04)
+  - Side menu (folds behind a Menu button on a phone); every screen has its own link.
+  - Lists with status filters and search; edit forms with "Source and verification" on every record; Sources; Change log; Storage and Guide say which task fills them.
+  - Workflow from Q52, live copy from Q55 (migration `004_published_copy`). Details in `DATA_MODEL.md` → Conventions.
+  - Not yet: map picking (1.4), trail shapes (1.5), photos, audio, hours, event repeats, links between records and alert scope (1.6).
+  - 27 new tests (161 in all); the whole flow was tried in a browser on a local test database, as owner and as editor, in both themes and at phone width.
 - [ ] **1.4 Map:** MapLibre in the dashboard with the OpenStreetMap base map (no satellite imagery: Q54, 2026-11-03) and the approved district boundary always shown.
 - [ ] **1.5 Trail editor:**
   - Import GPX or KML from field recordings (no satellite imagery, Q54).

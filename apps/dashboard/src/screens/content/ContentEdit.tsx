@@ -1,0 +1,483 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { ContentAction, ContentDetail, FieldProblem, Source, User } from '@petra-city/shared';
+import { CONFIDENCE_VALUES, CONTENT_TYPES } from '@petra-city/shared';
+import { ApiError, api, post } from '../../api.ts';
+import type { Section } from '../../router.ts';
+import { go, listPath, recordPath } from '../../router.ts';
+import {
+  Field,
+  Notice,
+  SelectField,
+  StatusBadge,
+  TextAreaField,
+  errorMessage,
+  fieldError,
+  fieldMessage,
+  formatDate,
+} from '../../ui.tsx';
+import type { FieldSpec, FormValues } from './fields.ts';
+import { FIELDS, dataFromForm, fieldOf, formFromRecord } from './fields.ts';
+
+type Detail = ContentDetail;
+
+/** Actions that ask once more before they happen: archiving (out of the app) and sending back (with a note). */
+const ASKS_FIRST: readonly ContentAction[] = ['archive', 'send_back'];
+
+/** Create or edit one record: its fields, "Source and verification", and the status workflow. */
+export function ContentEdit({ section, id, me }: { section: Section; id: string; me: User }) {
+  const { t } = useTranslation();
+  const type = section.type;
+  const isNew = id === 'new';
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [initial, setInitial] = useState<FormValues>(() => formFromRecord(type, null));
+  const [values, setValues] = useState<FormValues>(initial);
+  const [sources, setSources] = useState<Source[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+  const [asking, setAsking] = useState<ContentAction | null>(null);
+  const [note, setNote] = useState('');
+  /** The record just created here: its new address needs no reload. */
+  const created = useRef<string | null>(null);
+
+  const show = useCallback(
+    (next: Detail) => {
+      const form = formFromRecord(type, next.record as unknown as Record<string, unknown>);
+      setDetail(next);
+      setInitial(form);
+      setValues(form);
+    },
+    [type],
+  );
+
+  useEffect(() => {
+    if (created.current === id) {
+      created.current = null;
+      return;
+    }
+    let active = true;
+    setLoadError(null);
+    setError(null);
+    setSaved(null);
+    if (isNew) {
+      const empty = formFromRecord(type, null);
+      setDetail(null);
+      setInitial(empty);
+      setValues(empty);
+    } else {
+      setDetail(null);
+      api<Detail>(`/content/${type}/${id}`).then(
+        (found) => active && show(found),
+        (e: unknown) => active && setLoadError(e),
+      );
+    }
+    return () => {
+      active = false;
+    };
+  }, [type, id, isNew, show]);
+
+  const loadSources = useCallback(() => {
+    api<{ sources: Source[] }>('/sources').then(
+      (res) => setSources(res.sources),
+      () => setSources([]),
+    );
+  }, []);
+  useEffect(loadSources, [loadSources]);
+
+  const dirty = JSON.stringify(values) !== JSON.stringify(initial);
+  // Closing or reloading the tab with unsaved changes asks first (the browser's own question).
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  const editable = isNew || (detail?.editable ?? false);
+  const record = (detail?.record ?? null) as Record<string, unknown> | null;
+  const set = (key: string) => (e: { target: { value: string } }) => {
+    setSaved(null);
+    setValues((v) => ({ ...v, [key]: e.target.value }));
+  };
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    setSaved(null);
+    try {
+      const data = dataFromForm(type, values, record);
+      if (isNew) {
+        const made = await post<Detail>(`/content/${type}`, { data });
+        show(made);
+        created.current = made.record.id;
+        go(recordPath(section, made.record.id), { replace: true });
+      } else if (detail) {
+        show(await post<Detail>(`/content/${type}/${id}`, { revision: detail.record.revision, data }));
+      }
+      setSaved(t('edit.saved'));
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function act(action: ContentAction) {
+    if (!detail) return;
+    setBusy(true);
+    setError(null);
+    setSaved(null);
+    try {
+      const next = await post<Detail>(`/content/${type}/${id}/${action}`, {
+        revision: detail.record.revision,
+        ...(action === 'send_back' && note.trim() ? { note } : {}),
+      });
+      show(next);
+      setAsking(null);
+      setNote('');
+      setSaved(t(`edit.done.${action}`));
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loadError !== null) {
+    return (
+      <>
+        <BackLink section={section} />
+        <Notice kind="error">{errorMessage(loadError)}</Notice>
+      </>
+    );
+  }
+  if (!isNew && !detail) return <p className="muted">{t('app.loading')}</p>;
+
+  const title = isNew
+    ? t(`sections.${section.slug}.new`)
+    : String(initial[CONTENT_TYPES[type].title] || t('list.untitled'));
+  const conflict = error instanceof ApiError && error.code === 'revision_conflict';
+
+  return (
+    <>
+      <BackLink section={section} />
+      <h1>{title}</h1>
+
+      {detail && (
+        <StatusPanel
+          detail={detail}
+          dirty={dirty}
+          busy={busy}
+          asking={asking}
+          note={note}
+          onNote={setNote}
+          onAsk={setAsking}
+          onAct={act}
+        />
+      )}
+
+      {saved && <Notice kind="success">{saved}</Notice>}
+      {error !== null && (
+        <Notice kind="error">
+          {/* For a refused publish, the reasons are the checklist in the status panel above. */}
+          <p>{errorMessage(error)}</p>
+          {conflict && (
+            <button type="button" className="ghost on-notice" onClick={() => window.location.reload()}>
+              {t('edit.reload')}
+            </button>
+          )}
+        </Notice>
+      )}
+
+      <form onSubmit={save} noValidate>
+        <fieldset className="card" disabled={!editable || busy}>
+          <legend className="card-title">{t('edit.details')}</legend>
+          {type === 'trails' && <p className="hint block">{t('edit.trailNote')}</p>}
+          {type === 'alerts' && <p className="hint block">{t('edit.alertNote')}</p>}
+          {FIELDS[type].map((spec) => (
+            <FormField
+              key={spec.key}
+              spec={spec}
+              value={values[spec.key] ?? ''}
+              onChange={set(spec.key)}
+              error={error}
+            />
+          ))}
+        </fieldset>
+
+        {CONTENT_TYPES[type].location && (
+          <fieldset className="card" disabled={!editable || busy}>
+            <legend className="card-title">{t('edit.location')}</legend>
+            <p className="hint block">{t('edit.locationHint')}</p>
+            <div className="row">
+              {(['lng', 'lat'] as const).map((key) => (
+                <Field
+                  key={key}
+                  id={key}
+                  label={t(`field.${key}`)}
+                  inputMode="decimal"
+                  value={values[key] ?? ''}
+                  onChange={set(key)}
+                  error={fieldError(error, key)}
+                />
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        <fieldset className="card" disabled={!editable || busy}>
+          <legend className="card-title">{t('edit.provenance')}</legend>
+          <p className="hint block">{t('edit.provenanceHint')}</p>
+          <SelectField
+            id="source_id"
+            label={t('field.source_id')}
+            value={values.source_id ?? ''}
+            onChange={set('source_id')}
+            error={fieldError(error, 'source_id')}
+            options={[
+              { value: '', label: sources ? t('edit.noSource') : t('app.loading') },
+              ...(sources ?? []).map((s) => ({
+                value: s.id,
+                label: `${s.name} · ${t(`options.source_type.${s.type}`)}`,
+              })),
+            ]}
+          />
+          <p className="inline-links">
+            <a href="#/sources/new" target="_blank" rel="noopener">
+              {t('edit.addSource')}
+            </a>
+            <button type="button" className="text-button" onClick={loadSources}>
+              {t('edit.refreshSources')}
+            </button>
+          </p>
+          <Field
+            id="source_url"
+            label={t('field.source_url')}
+            hint={t('fieldHint.source_url')}
+            type="url"
+            inputMode="url"
+            placeholder="https://"
+            value={values.source_url ?? ''}
+            onChange={set('source_url')}
+            error={fieldError(error, 'source_url')}
+          />
+          <div className="row">
+            <Field
+              id="verified_by"
+              label={t('field.verified_by')}
+              hint={t('fieldHint.verified_by')}
+              value={values.verified_by ?? ''}
+              onChange={set('verified_by')}
+              error={fieldError(error, 'verified_by')}
+            />
+            <Field
+              id="last_verified"
+              label={t('field.last_verified')}
+              type="date"
+              value={values.last_verified ?? ''}
+              onChange={set('last_verified')}
+              error={fieldError(error, 'last_verified')}
+            />
+          </div>
+          <SelectField
+            id="confidence"
+            label={t('field.confidence')}
+            hint={t('fieldHint.confidence')}
+            value={values.confidence ?? 'needs_check'}
+            onChange={set('confidence')}
+            error={fieldError(error, 'confidence')}
+            options={CONFIDENCE_VALUES.map((value) => ({ value, label: t(`options.confidence.${value}`) }))}
+          />
+        </fieldset>
+
+        {editable && (
+          <div className="save-bar">
+            <button type="submit" className="primary" disabled={busy || (!isNew && !dirty)}>
+              {busy ? t('edit.saving') : isNew ? t('edit.create') : t('edit.save')}
+            </button>
+            {dirty && !isNew && <span className="muted">{t('edit.unsaved')}</span>}
+          </div>
+        )}
+      </form>
+
+      {detail && (
+        <p className="meta muted">
+          {t('edit.meta', {
+            created: detail.created_by_name ?? '—',
+            createdAt: formatDate(detail.record.created_at),
+            updated: detail.updated_by_name ?? '—',
+            updatedAt: formatDate(detail.record.updated_at),
+            revision: detail.record.revision,
+          })}
+          {detail.record.published_at && ` ${t('edit.publishedAt', { date: formatDate(detail.record.published_at) })}`}
+          {me.role === 'editor' && detail.actions.length === 0 && ` ${t('edit.editorNoActions')}`}
+        </p>
+      )}
+    </>
+  );
+}
+
+function BackLink({ section }: { section: Section }) {
+  const { t } = useTranslation();
+  return (
+    <a className="back" href={`#${listPath(section)}`}>
+      ← {t(`sections.${section.slug}.title`)}
+    </a>
+  );
+}
+
+function FormField({
+  spec,
+  value,
+  onChange,
+  error,
+}: {
+  spec: FieldSpec;
+  value: string;
+  onChange: (e: { target: { value: string } }) => void;
+  error: unknown;
+}) {
+  const { t } = useTranslation();
+  const required = (spec.kind === 'text' && spec.required) || (spec.kind === 'choice' && !spec.optional);
+  const label = t(`field.${spec.key}`) + (required ? ` ${t('edit.required')}` : '');
+  const hint = t(`fieldHint.${spec.key}`, { defaultValue: '' }) || undefined;
+  const common = { id: spec.key, label, hint, value, onChange, error: fieldError(error, spec.key) };
+  switch (spec.kind) {
+    case 'text':
+      return spec.lines ? <TextAreaField {...common} rows={spec.lines} /> : <Field {...common} />;
+    case 'plain':
+      return <Field {...common} />;
+    case 'url':
+      return <Field {...common} type="url" inputMode="url" placeholder="https://" />;
+    case 'number':
+      return <Field {...common} inputMode="numeric" />;
+    case 'datetime':
+      return <Field {...common} type="datetime-local" hint={hint ?? t('edit.localTime')} />;
+    case 'yesno':
+      return (
+        <SelectField
+          {...common}
+          options={[
+            { value: '', label: t('edit.unknown') },
+            { value: 'yes', label: t('edit.yes') },
+            { value: 'no', label: t('edit.no') },
+          ]}
+        />
+      );
+    case 'choice':
+      return (
+        <SelectField
+          {...common}
+          options={[
+            { value: '', label: spec.optional ? t('edit.notSet') : t('edit.choose') },
+            ...spec.options.map((option) => ({ value: option, label: t(`options.${spec.group}.${option}`) })),
+          ]}
+        />
+      );
+  }
+}
+
+/** What stops publishing, as "Field: what to do". A missing location is reported on longitude. */
+function ProblemList({ problems }: { problems: readonly FieldProblem[] }) {
+  const { t } = useTranslation();
+  const label = (path: string) => {
+    const key = fieldOf(path);
+    return key === 'lng' ? t('edit.location') : t(`field.${key}`, { defaultValue: key });
+  };
+  return (
+    <ul className="problems">
+      {problems.map((p) => (
+        <li key={`${p.field}:${p.message}`}>
+          <strong>{label(p.field)}:</strong> {fieldMessage(p.message)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Where the record stands, what the app shows, and the status actions the person may take now. */
+function StatusPanel({
+  detail,
+  dirty,
+  busy,
+  asking,
+  note,
+  onNote,
+  onAsk,
+  onAct,
+}: {
+  detail: Detail;
+  dirty: boolean;
+  busy: boolean;
+  asking: ContentAction | null;
+  note: string;
+  onNote: (note: string) => void;
+  onAsk: (action: ContentAction | null) => void;
+  onAct: (action: ContentAction) => void;
+}) {
+  const { t } = useTranslation();
+  const { status } = detail.record;
+  const explain = detail.live && status !== 'published' ? `${status}Live` : status;
+  const showChecklist = (status === 'draft' || status === 'in_review') && detail.problems.length > 0;
+
+  return (
+    <section className="card status-panel" aria-live="polite">
+      <div className="status-line">
+        <StatusBadge status={status} />
+        <span>{t(`edit.status.${explain}`)}</span>
+      </div>
+
+      {showChecklist && (
+        <div className="checklist">
+          <p className="hint">{t('edit.beforePublishing')}</p>
+          <ProblemList problems={detail.problems} />
+        </div>
+      )}
+
+      {detail.actions.length > 0 && (
+        <div className="actions wrap">
+          {asking ? (
+            <div className="ask">
+              {asking === 'send_back' && (
+                <TextAreaField
+                  id="send-back-note"
+                  label={t('edit.noteLabel')}
+                  hint={t('edit.noteHint')}
+                  rows={3}
+                  value={note}
+                  onChange={(e) => onNote(e.target.value)}
+                />
+              )}
+              {asking === 'archive' && <p>{t('edit.archiveQuestion')}</p>}
+              <div className="actions">
+                <button type="button" className="ghost strong" disabled={busy} onClick={() => onAct(asking)}>
+                  {t(`edit.action.${asking}`)}
+                </button>
+                <button type="button" className="ghost" disabled={busy} onClick={() => onAsk(null)}>
+                  {t('edit.cancel')}
+                </button>
+              </div>
+            </div>
+          ) : (
+            detail.actions.map((action) => (
+              <button
+                key={action}
+                type="button"
+                className="ghost strong"
+                disabled={busy || dirty}
+                onClick={() => (ASKS_FIRST.includes(action) ? onAsk(action) : onAct(action))}
+              >
+                {t(`edit.action.${action}`)}
+              </button>
+            ))
+          )}
+          {dirty && !asking && <span className="muted">{t('edit.saveFirst')}</span>}
+        </div>
+      )}
+    </section>
+  );
+}

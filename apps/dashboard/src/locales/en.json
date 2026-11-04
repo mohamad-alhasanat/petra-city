@@ -7,10 +7,16 @@
   },
   "nav": {
     "label": "Dashboard sections",
+    "accountLabel": "Your account",
     "home": "Home",
+    "content": "Content",
+    "records": "Records",
+    "system": "System",
     "editors": "Editors",
     "account": "Account",
     "signOut": "Sign out",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
     "roles": {
       "owner": "Owner",
       "editor": "Editor"
@@ -18,13 +24,314 @@
   },
   "home": {
     "eyebrow": "Dashboard",
-    "title": "Content management",
-    "lede": "Signed in as {{name}}. Trails, places, events and alerts arrive in the next steps of Phase 1.",
+    "title": "Petra City dashboard",
+    "lede": "Signed in as {{name}}.",
+    "contentTitle": "Content",
+    "section": "Section",
+    "waitingOwner_one": "{{count}} record is waiting for your review.",
+    "waitingOwner_other": "{{count}} records are waiting for your review.",
+    "waitingEditor_one": "{{count}} record is waiting for the owner's review.",
+    "waitingEditor_other": "{{count}} records are waiting for the owner's review.",
     "statusTitle": "API status",
     "checking": "Checking…",
     "online": "Online",
     "offline": "Offline",
     "statusLine": "Version {{version}}, database {{database}}, schema {{schema}}."
+  },
+  "sections": {
+    "eyebrow": "Content",
+    "trails": {
+      "title": "Trails",
+      "new": "New trail",
+      "lede": "Walking routes. Their shape comes only from field recordings (GPX), imported in the trail editor.",
+      "empty": "No trails yet."
+    },
+    "places": {
+      "title": "Places",
+      "new": "New place",
+      "lede": "Landmarks, villages, nature and viewpoints, food and places to stay, inside Petra District.",
+      "empty": "No places yet."
+    },
+    "events": {
+      "title": "Events",
+      "new": "New event",
+      "lede": "Happenings with a date, inside Petra District.",
+      "empty": "No events yet."
+    },
+    "experiences": {
+      "title": "Experiences",
+      "new": "New experience",
+      "lede": "Things visitors can join or book.",
+      "empty": "No experiences yet."
+    },
+    "services": {
+      "title": "Services",
+      "new": "New service",
+      "lede": "Toilets, water, first aid, ATMs, pharmacies, transport, the visitor center and SOS points.",
+      "empty": "No services yet."
+    },
+    "alerts": {
+      "title": "Alerts",
+      "new": "New alert",
+      "lede": "Safety messages for visitors. Only the owner publishes them.",
+      "empty": "No alerts yet."
+    }
+  },
+  "list": {
+    "filterLabel": "Show",
+    "filter": {
+      "active": "Active",
+      "draft": "Draft",
+      "in_review": "In review",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "search": "Search by name",
+    "noMatch": "Nothing matches.",
+    "name": "Name",
+    "status": "Status",
+    "confidence": "Confidence",
+    "lastVerified": "Last verified",
+    "lastChange": "Last change",
+    "untitled": "(no name)",
+    "live": "+ live version"
+  },
+  "edit": {
+    "details": "Details",
+    "location": "Location",
+    "locationHint": "Longitude and latitude in decimal degrees (WGS84), for example from your GPS app. Choosing the point on the map arrives with task 1.4.",
+    "provenance": "Source and verification",
+    "provenanceHint": "Every fact needs a source. A draft may leave this empty; publishing needs it.",
+    "noSource": "No source yet",
+    "addSource": "Add a source (opens a new tab)",
+    "refreshSources": "Refresh the list",
+    "trailNote": "The route itself (points, segments, length, climb, steps) comes only from field recordings, imported in the trail editor (task 1.5). Totals are computed, never typed.",
+    "alertNote": "For now an alert covers the whole district: choosing trails comes in task 1.6, and push notifications to phones in Phase 5. Alerts are never blocked by the content checks.",
+    "required": "(required)",
+    "choose": "Choose…",
+    "notSet": "Not set",
+    "unknown": "Not known yet",
+    "yes": "Yes",
+    "no": "No",
+    "localTime": "In this computer's time zone.",
+    "save": "Save",
+    "create": "Create draft",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "unsaved": "Unsaved changes",
+    "saveFirst": "Save your changes first.",
+    "reload": "Reload",
+    "cancel": "Cancel",
+    "beforePublishing": "Before this can be published:",
+    "status": {
+      "draft": "Draft: not in the app.",
+      "draftLive": "Changes in draft. The published version stays in the app until these changes are published.",
+      "in_review": "Waiting for the owner's review.",
+      "in_reviewLive": "Changes waiting for the owner's review. The published version stays in the app meanwhile.",
+      "published": "Published. Visitors see it once content packs are built (task 1.7).",
+      "archived": "Archived: not in the app. Restore it to edit."
+    },
+    "action": {
+      "submit": "Send for review",
+      "withdraw": "Back to draft",
+      "send_back": "Send back",
+      "publish": "Publish",
+      "discard": "Discard changes",
+      "archive": "Archive",
+      "restore": "Restore"
+    },
+    "done": {
+      "submit": "Sent for review.",
+      "withdraw": "Back to draft.",
+      "send_back": "Sent back to draft.",
+      "publish": "Published.",
+      "discard": "Changes discarded: the published version is back.",
+      "archive": "Archived.",
+      "restore": "Restored as a draft."
+    },
+    "noteLabel": "Note for the editor",
+    "noteHint": "What should change? The note is kept in the change log.",
+    "archiveQuestion": "Archive this record? It leaves the app at the next content pack. Nothing is deleted, and you can restore it.",
+    "meta": "Created by {{created}}, {{createdAt}} · Last changed by {{updated}}, {{updatedAt}} · Revision {{revision}}.",
+    "publishedAt": "Last published {{date}}.",
+    "editorNoActions": "Only the owner can publish or archive."
+  },
+  "field": {
+    "name": "Name",
+    "title": "Title",
+    "summary": "Summary",
+    "description": "Description",
+    "category": "Category",
+    "official_url": "Official website",
+    "ticket_info": "Ticket information",
+    "starts_at": "Starts",
+    "ends_at": "Ends",
+    "booking_url": "Booking link",
+    "price_info": "Price information",
+    "kind": "Kind",
+    "provider": "Provider",
+    "duration_min": "Duration (minutes)",
+    "type": "Type",
+    "notes": "Notes",
+    "severity": "Severity",
+    "message": "Message",
+    "difficulty": "Difficulty",
+    "needs_guide": "Needs a guide",
+    "needs_extra_ticket": "Needs an extra ticket",
+    "lng": "Longitude",
+    "lat": "Latitude",
+    "source_id": "Source",
+    "source_url": "Source link",
+    "verified_by": "Verified by",
+    "last_verified": "Last verified",
+    "confidence": "Confidence",
+    "url": "Link",
+    "terms_reviewed_at": "Terms reviewed on",
+    "segments": "Route",
+    "status": "Status"
+  },
+  "fieldHint": {
+    "summary": "One or two sentences, shown on cards in the app.",
+    "ticket_info": "In your own words. The source goes below.",
+    "price_info": "In your own words. The source goes below.",
+    "provider": "Who runs it.",
+    "message": "What visitors should know and do. Always written by a person.",
+    "source_url": "The exact page the fact comes from. Not needed for a field recording.",
+    "verified_by": "Who checked this information.",
+    "confidence": "Confirmed: checked against the source. Needs check: not confirmed yet."
+  },
+  "options": {
+    "status": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "confidence": {
+      "confirmed": "Confirmed",
+      "needs_check": "Needs check"
+    },
+    "place_category": {
+      "landmark": "Landmark",
+      "village": "Village",
+      "nature_viewpoint": "Nature and viewpoints",
+      "food": "Food",
+      "accommodation": "Accommodation",
+      "visitor_center": "Visitor center",
+      "other": "Other (needs approval)"
+    },
+    "amenity_type": {
+      "toilet": "Toilets",
+      "water": "Water",
+      "first_aid": "First aid",
+      "atm": "ATM",
+      "pharmacy": "Pharmacy",
+      "transport": "Transport",
+      "visitor_center": "Visitor center",
+      "sos": "SOS"
+    },
+    "activity_kind": {
+      "petra_by_night": "Petra by Night",
+      "cooking": "Cooking",
+      "turkish_bath": "Turkish bath",
+      "bedouin_dinner": "Bedouin dinner",
+      "horses": "Horses",
+      "craft_workshop": "Craft workshop",
+      "siq_experience": "The SIQ experience",
+      "viator_tour": "Viator tour"
+    },
+    "alert_type": {
+      "flood": "Flood",
+      "heat": "Heat",
+      "closure": "Closure",
+      "other": "Other"
+    },
+    "alert_severity": {
+      "info": "Information",
+      "warning": "Warning",
+      "danger": "Danger"
+    },
+    "difficulty": {
+      "easy": "Easy",
+      "moderate": "Moderate",
+      "hard": "Hard"
+    },
+    "source_type": {
+      "field": "Field recording",
+      "official": "Official source",
+      "licensed_guide": "Licensed tour guide",
+      "osm": "OpenStreetMap",
+      "viator": "Viator",
+      "tripadvisor": "Tripadvisor",
+      "google": "Google Places"
+    }
+  },
+  "sources": {
+    "eyebrow": "Records",
+    "title": "Sources",
+    "lede": "Where every fact comes from. Every record points to one.",
+    "new": "New source",
+    "empty": "No sources yet. Add one before publishing anything.",
+    "nameHint": "For example the website's name, or your own field recordings.",
+    "typeHint": "Listed from highest priority. When sources disagree, the owner decides.",
+    "termsHint": "When this source's terms of use were last read."
+  },
+  "changes": {
+    "eyebrow": "Records",
+    "title": "Change log",
+    "lede": "Every save, status change and account change, newest first.",
+    "empty": "Nothing has changed yet.",
+    "more": "Show older changes",
+    "system": "System",
+    "removedItem": "(no longer exists)",
+    "fields": "Changed: {{fields}}",
+    "note": "Note: {{note}}",
+    "action": {
+      "content": {
+        "create": "created",
+        "update": "changed",
+        "submit": "sent for review",
+        "withdraw": "took back to draft",
+        "send_back": "sent back",
+        "publish": "published",
+        "discard": "discarded the changes to",
+        "archive": "archived",
+        "restore": "restored"
+      },
+      "source": {
+        "create": "added",
+        "update": "changed"
+      },
+      "user": {
+        "setup_owner": "set up the owner account",
+        "invited": "invited",
+        "invitation_accepted": "accepted the invitation",
+        "password_changed": "changed the password",
+        "disabled": "disabled",
+        "enabled": "enabled"
+      }
+    },
+    "type": {
+      "trails": "trail",
+      "places": "place",
+      "events": "event",
+      "activities": "experience",
+      "amenities": "service",
+      "alerts": "alert",
+      "sources": "source",
+      "user": "user"
+    }
+  },
+  "soon": {
+    "eyebrow": "Coming in Phase 1",
+    "storage": {
+      "title": "Storage",
+      "text": "Disk use of the hosting, with warnings before it fills up. Built in task 1.10."
+    },
+    "guide": {
+      "title": "Guide",
+      "text": "The dashboard user guide, with screenshots of the real screens. Written in task 1.11."
+    }
   },
   "signIn": {
     "eyebrow": "Dashboard",
@@ -130,13 +437,37 @@
     "cannot_change_own_account": "You cannot disable your own account.",
     "network": "Cannot reach the API. Check your connection and try again.",
     "unknown": "Something went wrong. Try again.",
-    "passwords_differ": "The two passwords are not the same."
+    "passwords_differ": "The two passwords are not the same.",
+    "revision_conflict": "Someone else changed this after you opened it. Reload to see their version; your unsaved changes here will be lost.",
+    "not_allowed_now": "That is not possible in this status any more. Reload the page.",
+    "publish_blocked": "Not published yet: complete the items listed above first.",
+    "record_archived": "This record is archived. Restore it before editing."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",
     "password_too_long": "Too long: at most 72 bytes (about 72 letters).",
     "email_invalid": "Enter a valid email address.",
     "name_required": "Enter a name.",
-    "invalid_invitation": "This invitation link is not valid any more."
+    "invalid_invitation": "This invitation link is not valid any more.",
+    "text_required": "Fill this in.",
+    "text_too_long": "Too long.",
+    "choice_required": "Choose one.",
+    "url_invalid": "Enter a full link starting with https://",
+    "date_invalid": "Enter a valid date.",
+    "datetime_invalid": "Enter a valid date and time.",
+    "number_invalid": "Enter a number.",
+    "lng_invalid": "Longitude is between -180 and 180.",
+    "lat_invalid": "Latitude is between -90 and 90.",
+    "location_incomplete": "Enter both longitude and latitude, or neither.",
+    "ends_before_start": "The end is before the start.",
+    "source_unknown": "This source does not exist any more. Choose another.",
+    "source_missing": "choose where this comes from.",
+    "source_url_missing": "add the link to the page it comes from.",
+    "verified_by_missing": "say who checked it.",
+    "last_verified_missing": "add the date it was checked.",
+    "tbd_present": "still contains [TBD].",
+    "location_missing": "add the location.",
+    "starts_at_missing": "add when it starts.",
+    "segments_missing": "import the route first (trail editor, task 1.5)."
   }
 }

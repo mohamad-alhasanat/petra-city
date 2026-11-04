@@ -13,7 +13,7 @@
 //   POST /users/:id/disable        owner: disable an editor (ends their sessions)
 //   POST /users/:id/enable         owner: enable again
 import express from 'express';
-import type { NextFunction, Request, Response, Router } from 'express';
+import type { Request, Response, Router } from 'express';
 import type { Knex } from 'knex';
 import {
   AcceptInvitationRequestSchema,
@@ -22,20 +22,19 @@ import {
   InviteRequestSchema,
   LoginRequestSchema,
   SetupRequestSchema,
-  can,
   isUlid,
   newId,
 } from '@petra-city/shared';
-import type { AuthStatus, InvitationDetails, InviteResponse, Permission, PendingInvitation } from '@petra-city/shared';
+import type { AuthStatus, InvitationDetails, InviteResponse, PendingInvitation } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
 import type { AuthConfig } from '../config.ts';
 import { SETUP_CODE_MIN_LENGTH } from '../config.ts';
 import { clientIp, readBody, sendError } from '../http.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
+import { me, requirePermission, requireUser, signedIn } from './guard.ts';
 import { LIMIT_WINDOW_MS, isRateLimited, recordAttempt } from './rate-limit.ts';
 import { dummyHash, hashPassword, newToken, sameSecret, tokenHash, verifyPassword } from './secrets.ts';
-import type { SignedIn } from './sessions.ts';
-import { clearSessionCookie, currentSession, endSession, endUserSessions, startSession } from './sessions.ts';
+import { clearSessionCookie, endSession, endUserSessions, startSession } from './sessions.ts';
 import type { UserRow } from './users.ts';
 import { USER_COLUMNS, countUsers, findUserByEmail, findUserById, toUser } from './users.ts';
 
@@ -59,41 +58,17 @@ interface InvitationRow {
   created_at: string;
 }
 
-const signedIn = (res: Response): SignedIn | null => (res.locals.signedIn as SignedIn | null | undefined) ?? null;
-
-/** Only for routes behind requireUser / requirePermission. */
-function me(res: Response): SignedIn {
-  const session = signedIn(res);
-  if (!session) throw new Error('No signed-in user on a protected route');
-  return session;
-}
-
 function tooManyAttempts(res: Response) {
   const seconds = LIMIT_WINDOW_MS / 1000;
   res.set('Retry-After', String(seconds));
   sendError(res, 429, 'too_many_attempts', { retry_after_s: seconds });
 }
 
+/** Login and user routes. The signed-in user is loaded by app.ts (auth/guard.ts → loadSession). */
 export function accessRoutes({ db, config, now }: AccessDependencies): Router {
   const router = express.Router();
   const cookie = { secure: config.cookieSecure };
   const setupCode = config.setupCode && config.setupCode.length >= SETUP_CODE_MIN_LENGTH ? config.setupCode : null;
-
-  // Who is signed in, for every login and user route.
-  router.use(['/auth', '/users'], async (req: Request, res: Response, next: NextFunction) => {
-    res.locals.signedIn = await currentSession(db, req, res, now(), cookie);
-    next();
-  });
-
-  const requireUser = (_req: Request, res: Response, next: NextFunction) =>
-    signedIn(res) ? next() : sendError(res, 401, 'not_signed_in');
-
-  const requirePermission = (permission: Permission) => (_req: Request, res: Response, next: NextFunction) => {
-    const session = signedIn(res);
-    if (!session) return sendError(res, 401, 'not_signed_in');
-    if (!can(session.user.role, permission)) return sendError(res, 403, 'forbidden');
-    next();
-  };
 
   router.get('/auth/status', async (_req, res) => {
     const setupRequired = (await countUsers(db)) === 0;

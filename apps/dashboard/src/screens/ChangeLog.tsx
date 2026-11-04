@@ -1,0 +1,93 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { ChangeLogEntry } from '@petra-city/shared';
+import { api } from '../api.ts';
+import { recordPath, sectionByType } from '../router.ts';
+import { Notice, errorMessage, formatDate } from '../ui.tsx';
+
+interface Page {
+  entries: ChangeLogEntry[];
+  next: number | null;
+}
+
+/** Who changed what, and when (audit_log), newest first. Filters and export come in task 1.7. */
+export function ChangeLog() {
+  const { t } = useTranslation();
+  const [entries, setEntries] = useState<ChangeLogEntry[] | null>(null);
+  const [next, setNext] = useState<number | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback((before: number | null) => {
+    setBusy(true);
+    api<Page>(`/audit${before ? `?before=${before}` : ''}`)
+      .then(
+        (page) => {
+          setEntries((current) => [...(before ? (current ?? []) : []), ...page.entries]);
+          setNext(page.next);
+        },
+        (e: unknown) => setError(e),
+      )
+      .finally(() => setBusy(false));
+  }, []);
+  useEffect(() => load(null), [load]);
+
+  return (
+    <>
+      <p className="eyebrow">{t('changes.eyebrow')}</p>
+      <h1>{t('changes.title')}</h1>
+      <p className="lede">{t('changes.lede')}</p>
+      {error !== null && <Notice kind="error">{errorMessage(error)}</Notice>}
+      {!entries && error === null && <p className="muted">{t('app.loading')}</p>}
+      {entries?.length === 0 && (
+        <section className="card empty">
+          <p>{t('changes.empty')}</p>
+        </section>
+      )}
+      {entries && entries.length > 0 && (
+        <ol className="log">
+          {entries.map((entry) => (
+            <LogLine key={entry.id} entry={entry} />
+          ))}
+        </ol>
+      )}
+      {next !== null && (
+        <button type="button" className="ghost" disabled={busy} onClick={() => load(next)}>
+          {busy ? t('app.loading') : t('changes.more')}
+        </button>
+      )}
+    </>
+  );
+}
+
+function LogLine({ entry }: { entry: ChangeLogEntry }) {
+  const { t } = useTranslation();
+  const section = sectionByType(entry.entity_type);
+  const item = entry.title ?? t('changes.removedItem');
+  const href = !entry.entity_id
+    ? null
+    : section
+      ? `#${recordPath(section, entry.entity_id)}`
+      : entry.entity_type === 'sources'
+        ? `#/sources/${entry.entity_id}`
+        : null;
+  return (
+    <li className="log-line">
+      <span className="log-when muted">{formatDate(entry.at)}</span>
+      <span className="log-what">
+        <strong>{entry.user_name ?? t('changes.system')}</strong>{' '}
+        {t(`changes.action.${entry.action}`, { defaultValue: entry.action })}{' '}
+        <span className="muted">{t(`changes.type.${entry.entity_type}`, { defaultValue: entry.entity_type })}</span>{' '}
+        {href ? <a href={href}>{item}</a> : <span>{item}</span>}
+        {entry.fields.length > 0 && (
+          <span className="log-detail muted">
+            {t('changes.fields', {
+              fields: entry.fields.map((f) => t(`field.${f}`, { defaultValue: f })).join(', '),
+            })}
+          </span>
+        )}
+        {entry.note && <span className="log-detail">{t('changes.note', { note: entry.note })}</span>}
+      </span>
+    </li>
+  );
+}

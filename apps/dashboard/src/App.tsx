@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { can } from '@petra-city/shared';
 import type { AuthStatus, User } from '@petra-city/shared';
 import lockupDark from '../../../brand/logo/lockup-horizontal-dark.svg';
 import lockupLight from '../../../brand/logo/lockup-horizontal-light.svg';
 import { api, post, setSessionEndedHandler } from './api.ts';
+import type { Route } from './router.ts';
+import { SECTIONS, listPath, useRoute } from './router.ts';
 import { AcceptInvitation } from './screens/AcceptInvitation.tsx';
 import { Account } from './screens/Account.tsx';
+import { ChangeLog } from './screens/ChangeLog.tsx';
+import { ComingSoon } from './screens/ComingSoon.tsx';
+import { ContentEdit } from './screens/content/ContentEdit.tsx';
+import { ContentList } from './screens/content/ContentList.tsx';
 import { Editors } from './screens/Editors.tsx';
 import { Home } from './screens/Home.tsx';
 import { Setup } from './screens/Setup.tsx';
 import { SignIn } from './screens/SignIn.tsx';
+import { SourceEdit, SourceList } from './screens/Sources.tsx';
 import { Notice, ThemeToggle, errorMessage, useTheme } from './ui.tsx';
 
 type View =
@@ -20,8 +28,6 @@ type View =
   | { kind: 'setup'; status: AuthStatus }
   | { kind: 'signIn' }
   | { kind: 'app'; user: User };
-
-type Page = 'home' | 'editors' | 'account';
 
 /** An invitation link opens the dashboard as …/admin/#invite=TOKEN (the token never reaches the server's logs). */
 function invitationToken(): string | null {
@@ -37,7 +43,6 @@ export function App() {
   const { t } = useTranslation();
   const [theme, toggleTheme] = useTheme();
   const [view, setView] = useState<View>({ kind: 'loading' });
-  const [page, setPage] = useState<Page>('home');
 
   const refresh = useCallback(() => {
     const token = invitationToken();
@@ -58,10 +63,8 @@ export function App() {
     return () => setSessionEndedHandler(null);
   }, []);
 
-  const signedIn = (user: User) => {
-    setPage('home');
-    setView({ kind: 'app', user });
-  };
+  // After signing in, the dashboard opens the screen whose link was followed (or Home).
+  const signedIn = (user: User) => setView({ kind: 'app', user });
 
   async function signOut() {
     try {
@@ -103,38 +106,130 @@ export function App() {
     );
   }
 
-  const { user } = view;
-  const pages: Page[] = can(user.role, 'users.manage') ? ['home', 'editors', 'account'] : ['home', 'account'];
+  return (
+    <SignedInShell user={view.user} lockup={lockup} theme={theme} onToggleTheme={toggleTheme} onSignOut={signOut} />
+  );
+}
+
+/** Which menu entry a screen belongs to. */
+function menuKey(route: Route): string {
+  if (route.page === 'list' || route.page === 'record') return route.section.slug;
+  if (route.page === 'source') return 'sources';
+  return route.page;
+}
+
+function SignedInShell({
+  user,
+  lockup,
+  theme,
+  onToggleTheme,
+  onSignOut,
+}: {
+  user: User;
+  lockup: ReactNode;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
+  onSignOut: () => void;
+}) {
+  const { t } = useTranslation();
+  const route = useRoute();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const current = menuKey(route);
+
+  // On a phone the menu closes when a screen opens.
+  useEffect(() => setMenuOpen(false), [route]);
+
+  const link = (key: string, href: string, label: string) => (
+    <a key={key} className="nav-item" href={href} aria-current={current === key ? 'page' : undefined}>
+      {label}
+    </a>
+  );
 
   return (
-    <div className="shell">
-      <header className="top">
-        {lockup}
-        <nav aria-label={t('nav.label')} className="nav">
-          {pages.map((p) => (
-            <button
-              key={p}
-              type="button"
-              className="nav-item"
-              aria-current={page === p ? 'page' : undefined}
-              onClick={() => setPage(p)}
-            >
-              {t(`nav.${p}`)}
-            </button>
-          ))}
-        </nav>
-        <div className="top-actions">
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
-          <button type="button" className="ghost" onClick={signOut}>
-            {t('nav.signOut')}
+    <div className="app">
+      <aside className="sidebar" data-open={menuOpen}>
+        <div className="sidebar-top">
+          <a href="#/" className="home-link" aria-label={t('nav.home')}>
+            {lockup}
+          </a>
+          <button
+            type="button"
+            className="ghost menu-button"
+            aria-expanded={menuOpen}
+            aria-controls="main-menu"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? t('nav.closeMenu') : t('nav.menu')}
           </button>
         </div>
-      </header>
-      <main className="content">
-        {page === 'home' && <Home user={user} />}
-        {page === 'editors' && can(user.role, 'users.manage') && <Editors me={user} />}
-        {page === 'account' && <Account user={user} />}
+        <div id="main-menu" className="sidebar-menu">
+          <nav aria-label={t('nav.label')} className="nav">
+            {link('home', '#/', t('nav.home'))}
+            <p className="nav-group">{t('nav.content')}</p>
+            {SECTIONS.map((section) =>
+              link(section.slug, `#${listPath(section)}`, t(`sections.${section.slug}.title`)),
+            )}
+            <p className="nav-group">{t('nav.records')}</p>
+            {link('sources', '#/sources', t('sources.title'))}
+            {link('changes', '#/changes', t('changes.title'))}
+            <p className="nav-group">{t('nav.system')}</p>
+            {link('storage', '#/storage', t('soon.storage.title'))}
+            {link('guide', '#/guide', t('soon.guide.title'))}
+          </nav>
+          <div className="sidebar-foot">
+            <p className="who">
+              <strong>{user.name}</strong>
+              <span className="muted"> · {t(`nav.roles.${user.role}`)}</span>
+            </p>
+            <nav aria-label={t('nav.accountLabel')} className="nav">
+              {can(user.role, 'users.manage') && link('editors', '#/editors', t('nav.editors'))}
+              {link('account', '#/account', t('nav.account'))}
+            </nav>
+            <div className="top-actions">
+              <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+              <button type="button" className="ghost" onClick={onSignOut}>
+                {t('nav.signOut')}
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main className="main">
+        <div className="content wide">
+          <Screen route={route} user={user} />
+        </div>
       </main>
     </div>
   );
+}
+
+function Screen({ route, user }: { route: Route; user: User }) {
+  const { t } = useTranslation();
+  switch (route.page) {
+    case 'home':
+      return <Home user={user} />;
+    case 'list':
+      return <ContentList key={route.section.slug} section={route.section} status={route.status} />;
+    case 'record':
+      return <ContentEdit key={route.section.slug} section={route.section} id={route.id} me={user} />;
+    case 'sources':
+      return <SourceList />;
+    case 'source':
+      return <SourceEdit id={route.id} />;
+    case 'changes':
+      return <ChangeLog />;
+    case 'storage':
+    case 'guide':
+      return <ComingSoon page={route.page} />;
+    case 'editors':
+      return can(user.role, 'users.manage') ? (
+        <Editors me={user} />
+      ) : (
+        <Notice kind="error">{t('errors.forbidden')}</Notice>
+      );
+    case 'account':
+      return <Account user={user} />;
+    case 'notFound':
+      return <Notice kind="error">{t('errors.not_found')}</Notice>;
+  }
 }

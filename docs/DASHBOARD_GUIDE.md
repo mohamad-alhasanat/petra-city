@@ -23,6 +23,18 @@
   - **Account:** change password.
   - **Invitation page:** an editor opens the link and chooses a password.
 
+### Content screens (built in task 1.3, 2026-11-04)
+- **Menu:** Home · Content (Trails, Places, Events, Experiences, Services, Alerts) · Records (Sources, Change log) · System (Storage, Guide). Editors and Account sit under the user's name. On a phone the menu folds behind a Menu button.
+- **Home:** how many records of each section are draft, in review and published, with links; how many wait for review.
+- **Lists:** newest change first; filters Active (everything but archived), Draft, In review, Published, Archived; search by name. "+ live version" marks a record whose published version is in the app while a change waits.
+- **Edit page:**
+  - The status panel says where the record stands and what the app shows, lists what still stops publishing, and offers only the actions the person may take now. Status actions wait until changes are saved.
+  - Details, Location (numbers for now; the map comes in 1.4), and **Source and verification** on every record.
+  - Archive asks once more; Send back asks for a note for the editor.
+  - Two people editing at once: the second save is refused with "Reload", never silently overwritten.
+- **Sources:** name, type (in priority order), link, terms reviewed on, notes.
+- **Change log:** who did what and when, with the changed fields and send-back notes. Editors see content and sources; the owner also sees account changes.
+
 ### Trail editor
 - Import GPX or KML from field recordings, shown on the OpenStreetMap base map. No satellite imagery and no tracing (Q54, 2026-11-03).
 - **"Clean trail":** removes GPS jumps and splits the trail at junctions.
@@ -45,8 +57,9 @@
 - Export as GeoJSON and JSON.
 
 ### Publishing rules
-- Status: `draft` → `in_review` → `published`.
-- Publishing is refused if anything is outside the boundary, has no source, or contains `[TBD]`.
+- Status: `draft` → `in_review` → `published`, plus `archived` (out of the app; never deleted).
+- Publishing is refused if anything is outside the boundary (from task 1.4), has no source, or contains `[TBD]`. The full list is in `DATA_MODEL.md` → Conventions → Workflow.
+- A change to a published record waits as a draft; the published version stays in the app until the change is published (Q55).
 - After publishing, the content pack is built automatically: `content/v{n}/` (JSON + images) and `content/manifest.json`.
 
 ### Staleness

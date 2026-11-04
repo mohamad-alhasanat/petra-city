@@ -1,6 +1,6 @@
 // Small building blocks shared by the dashboard's screens.
 import { useEffect, useState } from 'react';
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from './i18n.ts';
 import { ApiError } from './api.ts';
@@ -45,31 +45,42 @@ export function errorMessage(error: unknown): string {
   return i18n.t(`errors.${code}`, { defaultValue: i18n.t('errors.unknown') });
 }
 
-/** The message for one field, from the API's field problems. */
+/** The words for a field message code (from the API or a publish check). */
+export const fieldMessage = (code: string): string => i18n.t(`fields.${code}`, { defaultValue: code });
+
+/** The message for one field (or anything inside it, like "name.en"), from the API's field problems. */
 export function fieldError(error: unknown, field: string): string | undefined {
   if (!(error instanceof ApiError)) return undefined;
-  const problem = error.fields.find((f) => f.field === field);
-  return problem ? i18n.t(`fields.${problem.message}`, { defaultValue: problem.message }) : undefined;
+  const problem = error.fields.find((f) => f.field === field || f.field.startsWith(`${field}.`));
+  return problem ? fieldMessage(problem.message) : undefined;
 }
 
 export function formatDate(iso: string): string {
   return new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 }
 
-interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
+/** A calendar date (YYYY-MM-DD) in words, without moving it across time zones. */
+export function formatDay(day: string): string {
+  const [y = 0, m = 1, d = 1] = day.split('-').map(Number);
+  return new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
+
+interface Labels {
   readonly id: string;
   readonly label: string;
   readonly hint?: string;
   readonly error?: string;
 }
 
-/** A labelled input with an optional hint and error, linked for screen readers. */
-export function Field({ id, label, hint, error, ...input }: FieldProps) {
+/** The label, hint and error around a form control, linked for screen readers. */
+function Labelled({ id, label, hint, error, children }: Labels & { children: (describedBy?: string) => ReactNode }) {
   const described = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ');
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <input id={id} aria-invalid={error ? true : undefined} aria-describedby={described || undefined} {...input} />
+      {children(described || undefined)}
       {hint && (
         <p id={`${id}-hint`} className="hint">
           {hint}
@@ -84,10 +95,60 @@ export function Field({ id, label, hint, error, ...input }: FieldProps) {
   );
 }
 
+type FieldProps = Labels & InputHTMLAttributes<HTMLInputElement>;
+
+/** A labelled input with an optional hint and error. */
+export function Field({ id, label, hint, error, ...input }: FieldProps) {
+  return (
+    <Labelled id={id} label={label} hint={hint} error={error}>
+      {(described) => <input id={id} aria-invalid={error ? true : undefined} aria-describedby={described} {...input} />}
+    </Labelled>
+  );
+}
+
+type TextAreaProps = Labels & TextareaHTMLAttributes<HTMLTextAreaElement>;
+
+export function TextAreaField({ id, label, hint, error, ...textarea }: TextAreaProps) {
+  return (
+    <Labelled id={id} label={label} hint={hint} error={error}>
+      {(described) => (
+        <textarea id={id} aria-invalid={error ? true : undefined} aria-describedby={described} {...textarea} />
+      )}
+    </Labelled>
+  );
+}
+
+type SelectProps = Labels &
+  SelectHTMLAttributes<HTMLSelectElement> & {
+    readonly options: readonly { readonly value: string; readonly label: string }[];
+  };
+
+export function SelectField({ id, label, hint, error, options, ...select }: SelectProps) {
+  return (
+    <Labelled id={id} label={label} hint={hint} error={error}>
+      {(described) => (
+        <select id={id} aria-invalid={error ? true : undefined} aria-describedby={described} {...select}>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </Labelled>
+  );
+}
+
 export function Notice({ kind, children }: { kind: 'error' | 'success'; children: ReactNode }) {
   return (
-    <p className={`notice ${kind}`} role={kind === 'error' ? 'alert' : 'status'}>
+    <div className={`notice ${kind}`} role={kind === 'error' ? 'alert' : 'status'}>
       {children}
-    </p>
+    </div>
   );
+}
+
+/** A record's status as a coloured label. */
+export function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation();
+  return <span className={`badge status-${status}`}>{t(`options.status.${status}`)}</span>;
 }

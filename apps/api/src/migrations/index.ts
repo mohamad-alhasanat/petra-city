@@ -4,6 +4,7 @@ import type { Migration } from './helpers.ts';
 import { migration as m001 } from './001_users_and_access.ts';
 import { migration as m002 } from './002_content.ts';
 import { migration as m003 } from './003_operations.ts';
+import { migration as m004 } from './004_published_copy.ts';
 
 export type { Migration } from './helpers.ts';
-export const MIGRATIONS: readonly Migration[] = [m001, m002, m003];
+export const MIGRATIONS: readonly Migration[] = [m001, m002, m003, m004];
