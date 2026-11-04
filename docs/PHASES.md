@@ -112,6 +112,7 @@
   - Served from our hosting (`/admin/map/`); nothing loads from third parties. "© OpenStreetMap contributors" always visible.
   - Places, Services, Events and Experiences: click the map or drag the pin; the numbers stay editable. A point outside the district turns ember with a warning, and **publishing refuses it** (`outside_boundary`).
   - Map look in dark and light, from our tokens only: **proposal, waiting for Mohamad's approval (Q56)**.
+  - Deployed 2026-11-04 (database backed up first): the live dashboard shows the map; the worker is served as JavaScript, the map file in parts (206), and the fonts load.
   - [ ] Mohamad approves the map's look (Q56).
 - [ ] **1.5 Trail editor:**
   - Import GPX or KML from field recordings (no satellite imagery, Q54).
