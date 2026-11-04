@@ -183,7 +183,11 @@
     - Cleanup: app content versions beyond the last 3 published, and Petra City logs older than 30 days. The owner confirms ("Yes, delete") before anything is deleted; each deletion goes to the change log. Emptied folders are removed too.
     - 5 new tests (229 in all). Tried locally: measuring and the breakdown.
     - Deployed 2026-11-04 (database backed up first). Cron added: `45 3 * * *`, output to `~/petra-api/logs/storage-report.log`. First run by hand on the server: 7.5 s; 1,726 MB used (35% of 4.88 GB), matching cPanel's own 1.68 GB; 2 answers 503 and none 508 in the last 7 days. The 85% email has not been sent (not needed); a test email waits for Mohamad's yes.
-- [ ] **1.11 User guide page** in the dashboard, in English, with screenshots from the real dashboard (outline in `DASHBOARD_GUIDE.md`).
+- [x] **1.11 User guide page** in the dashboard, in English, with screenshots from the real dashboard (outline in `DASHBOARD_GUIDE.md`). (built 2026-11-04)
+  - Guide screen (menu → Guide): 14 sections, from signing in to common mistakes, with 9 screenshots (`apps/dashboard/public/guide/`, WebP, about 200 KB in all). Texts are in the locale file.
+  - Screenshots come from the live dashboard where they show no photos or private data, and from local test records otherwise. No email addresses, invitation links or account pages are shown.
+  - The trail sections (import, describe, close) have their text; their screenshots wait for the first real trail, because the only trail so far is a private test walk.
+  - The "coming soon" placeholder screen is gone: Storage and Guide are built.
 - [ ] **1.12 Recording trails in the field** (Q11), and external uptime monitoring for the API, if wanted (Q50).
   - [x] Uptime monitoring: UptimeRobot keyword monitor on `/api/health`, live since 2026-11-04.
 

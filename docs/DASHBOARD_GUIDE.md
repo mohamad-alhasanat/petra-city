@@ -94,19 +94,21 @@
 
 Each section is written after its screen is built, with a real screenshot. The page is in English.
 
-- [ ] **Signing in and editors:** first setup, signing in, inviting an editor by WhatsApp, disabling an editor, changing your password.
-- [ ] **Field recording:** a point with a photo at every stair, junction, viewpoint, water point, and safe point.
+**Written 2026-11-04 (task 1.11):** the Guide screen covers every item below, plus places (hours, photos, audio), other records, preview, app content, records to check again and storage. Screenshots for Import, Clean, Tag and Close are added once the first real trail is in the dashboard.
+
+- [x] **Signing in and editors:** first setup, signing in, inviting an editor by WhatsApp, disabling an editor, changing your password.
+- [x] **Field recording:** a point with a photo at every stair, junction, viewpoint, water point, and safe point.
   - Recording app (Q11): **OsmAnd** (free on Android and iOS), checked 2026-11-03.
   - Trip recording and GPX export are in the free version. The free version allows 7 map downloads on Android and 5 on iOS; Jordan needs one.
   - Recording can continue with the screen off. iOS may pause background apps, so keep the app open while recording.
 - [ ] **Import:** GPX and KML files.
 - [ ] **Clean:** removing jumps and splitting at junctions.
 - [ ] **Tag:** nodes and segment data.
-- [ ] **Preview:** in the app, with a test of the Go button.
-- [ ] **Publish:** and why it may be refused.
+- [x] **Preview:** in the app, with a test of the Go button.
+- [x] **Publish:** and why it may be refused.
 - [ ] **Close:** temporarily closing a segment, with a reason.
-- [ ] **Send an alert.**
-- [ ] **Common mistakes:**
+- [x] **Send an alert.**
+- [x] **Common mistakes:**
   - Jumps in the Siq.
   - Two junctions too close together.
   - A disconnected segment.

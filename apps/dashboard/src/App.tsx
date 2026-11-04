@@ -11,7 +11,7 @@ import { SECTIONS, listPath, useRoute } from './router.ts';
 import { AcceptInvitation } from './screens/AcceptInvitation.tsx';
 import { Account } from './screens/Account.tsx';
 import { ChangeLog } from './screens/ChangeLog.tsx';
-import { ComingSoon } from './screens/ComingSoon.tsx';
+import { Guide } from './screens/Guide.tsx';
 import { StorageScreen } from './screens/Storage.tsx';
 import { ContentEdit } from './screens/content/ContentEdit.tsx';
 import { ContentList } from './screens/content/ContentList.tsx';
@@ -176,8 +176,8 @@ function SignedInShell({
             {link('sources', '#/sources', t('sources.title'))}
             {link('changes', '#/changes', t('changes.title'))}
             <p className="nav-group">{t('nav.system')}</p>
-            {link('storage', '#/storage', t('soon.storage.title'))}
-            {link('guide', '#/guide', t('soon.guide.title'))}
+            {link('storage', '#/storage', t('storage.title'))}
+            {link('guide', '#/guide', t('guide.title'))}
           </nav>
           <div className="sidebar-foot">
             <p className="who">
@@ -224,7 +224,7 @@ function Screen({ route, user }: { route: Route; user: User }) {
     case 'storage':
       return <StorageScreen me={user} />;
     case 'guide':
-      return <ComingSoon page={route.page} />;
+      return <Guide />;
     case 'editors':
       return can(user.role, 'users.manage') ? (
         <Editors me={user} />

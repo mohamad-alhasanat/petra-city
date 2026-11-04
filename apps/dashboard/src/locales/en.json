@@ -610,17 +610,6 @@
     "weeklyCheck_one": "ran the weekly check: {{count}} record to check again",
     "weeklyCheck_other": "ran the weekly check: {{count}} records to check again"
   },
-  "soon": {
-    "eyebrow": "Coming in Phase 1",
-    "storage": {
-      "title": "Storage",
-      "text": "Disk use of the hosting, with warnings before it fills up. Built in task 1.10."
-    },
-    "guide": {
-      "title": "Guide",
-      "text": "The dashboard user guide, with screenshots of the real screens. Written in task 1.11."
-    }
-  },
   "signIn": {
     "eyebrow": "Dashboard",
     "title": "Sign in",
@@ -976,5 +965,219 @@
       "yes": "Yes, delete",
       "cancel": "Cancel"
     }
+  },
+  "guide": {
+    "eyebrow": "Help",
+    "title": "Guide",
+    "intro": "How to add Petra City's content and get it into the app. Every fact comes from a source you can name, written in your own words; every trail comes from walking it.",
+    "contents": "Contents",
+    "owner": "Owner",
+    "pending": "A screenshot of this screen will be added once the first real trail is in the dashboard.",
+    "sections": [
+      {
+        "id": "start",
+        "title": "Signing in and Home",
+        "paragraphs": [
+          "Open petracity.siqexperiance.com/admin and sign in with your email and password.",
+          "Home shows how many records are in draft, in review and published, what the app has now, the records to check again, and how full the hosting disk is.",
+          "Forgot your password? Ask the owner: the dashboard sends no email, and the owner resets it on the server."
+        ],
+        "images": [
+          {
+            "src": "home",
+            "alt": "Home: the number of records in each section and status."
+          }
+        ]
+      },
+      {
+        "id": "editors",
+        "title": "Editors",
+        "owner": true,
+        "paragraphs": [
+          "Editors write records and send them for review. Only the owner publishes, archives, closes segments, sends alerts and cleans up storage."
+        ],
+        "steps": [
+          "Open Editors, type the person's name and email, and create the invitation link.",
+          "Send the link yourself, for example by WhatsApp. It works once and expires after 7 days. It is shown only once: if it is lost, create a new one.",
+          "To stop someone, Disable their account. To let them back, Enable it.",
+          "Everyone changes their own password under Account."
+        ]
+      },
+      {
+        "id": "workflow",
+        "title": "How a record reaches the app",
+        "paragraphs": [
+          "Every record starts as a draft. An editor sends it for review; the owner publishes it.",
+          "A change to a published record waits as a draft: the app keeps showing the published version until the change is published. \"Discard changes\" brings the published version back.",
+          "Archive takes a record out of the app. Nothing is ever deleted: the change log keeps every version.",
+          "If someone else saved the record after you opened it, your save is refused with \"Reload\", so nobody overwrites anyone."
+        ],
+        "images": [
+          {
+            "src": "record-top",
+            "alt": "The top of a record's page: its status, what the app shows, and the actions you may take now."
+          }
+        ]
+      },
+      {
+        "id": "places",
+        "title": "Places: details, location, hours, photos and audio",
+        "steps": [
+          "Fill in the name, category, summary and description, in your own words.",
+          "Location: click the map to place the pin and drag it to correct it. A pin outside Petra District turns orange and cannot be published.",
+          "Opening hours: Add opening hours, then one period for the whole year or one for each season. Each day is Open (with times), Closed, or Not known yet. Type exactly what the source says; never guess. Holidays and Ramadan hours go under Exceptions, in words.",
+          "Photos: Add photos. Only your own real photos: never photos from the internet. Each photo needs a description of what it shows: type it under the photo and click the Save under that photo. The first photo opens the place in the app; Move earlier and Move later change the order.",
+          "Audio guide (optional): an MP3, M4A, AAC or OGG recording.",
+          "Source and verification: choose the source, paste the link to the exact page (not needed for your own field recording), say who checked it and when, and how sure it is."
+        ],
+        "images": [
+          {
+            "src": "hours",
+            "alt": "Opening hours: a period, and each day open with times, closed, or not known yet."
+          },
+          {
+            "src": "photos",
+            "alt": "Photos and audio: each photo with its description and credit. The first photo opens the place."
+          }
+        ]
+      },
+      {
+        "id": "others",
+        "title": "Events, experiences, services and alerts",
+        "steps": [
+          "Events: give a start time, or Make it repeat: every day, or every week on chosen days, with a start time and an optional date range. Choose the Place if it happens at one.",
+          "Experiences: choose the Place if it happens at one.",
+          "Services: the location and opening hours, as for places.",
+          "Alerts: choose where it applies, the whole district or chosen trails and segments (click segments on the map). Alerts are never held back by the content checks."
+        ],
+        "images": [
+          {
+            "src": "repeats",
+            "alt": "An event that repeats every week on Monday and Wednesday at 8:30 PM."
+          }
+        ]
+      },
+      {
+        "id": "field",
+        "title": "Recording a trail in the field",
+        "paragraphs": [
+          "A trail's shape comes only from walking it: never drawn by hand, never made up.",
+          "Use OsmAnd, free on Android and iPhone: trip recording and GPX export are in the free version. Download the Jordan map once before you go (the free version allows 7 map downloads on Android and 5 on iPhone)."
+        ],
+        "steps": [
+          "Start trip recording at the start of the trail.",
+          "Take a photo at every stairs start and end, junction, viewpoint, water point, toilet, first aid point and safe high ground, and note what each one is.",
+          "Recording continues with the screen off. On an iPhone keep OsmAnd open, because iOS may pause apps in the background.",
+          "At the end, stop recording and export the trip as a GPX file to your computer."
+        ]
+      },
+      {
+        "id": "import",
+        "title": "Importing and cleaning a trail",
+        "pending": true,
+        "steps": [
+          "Create the trail, fill in its details and source, and save.",
+          "Under Route, choose the GPX or KML file. It is read in your browser; only the cleaned line is sent.",
+          "Clean trail marks GPS jumps and repeated points in orange. Remove them, or change the walking-speed setting if a real fast stretch was marked.",
+          "Drag a point to move it; click a point to select and delete it. Rings show where your walk will join existing trails: it joins any path it passes within 10 m of.",
+          "Save route. The length is measured; ascent and descent come from the elevation model and say \"needs check\" until someone confirms them."
+        ]
+      },
+      {
+        "id": "describe",
+        "title": "Describing segments and points",
+        "pending": true,
+        "steps": [
+          "Click a segment on the route map: steps, difficulty, shade, stroller-friendly, ascent and descent (a typed figure replaces the model), notes and source. Save.",
+          "Click a point: its kind (junction, stairs start or end, viewpoint, water, toilet, first aid, safe high ground, AR waypoint), name, notes, photo and source. Save.",
+          "Add a point: choose its kind, then click the spot on the segment. Remove a point to join its two segments (not where a trail starts or ends, or where paths meet).",
+          "Places on this trail: link places as Start, Along the way or End."
+        ]
+      },
+      {
+        "id": "close",
+        "title": "Closing a segment for now",
+        "owner": true,
+        "pending": true,
+        "steps": [
+          "Click the segment, write the reason, add an end date if you know it, and close it.",
+          "The closure reaches the app at once, without review, and shows as an orange dashed line.",
+          "When the path reopens, open the segment again. Every closure is kept in its history."
+        ]
+      },
+      {
+        "id": "preview",
+        "title": "Preview in app, and the Go test",
+        "steps": [
+          "On a place or trail page: Preview in app → Show the preview. It shows the saved version, as phones would get it. Switch Dark and Light.",
+          "If the record would be left out of the app, the reasons are listed above the phone.",
+          "On a trail, press Go: a dot walks the saved route, and the panel shows the next point and how far it is, the segment you are on, closures here or ahead, and the arrival. Pause, change the speed, or drag the slider. It shows distances only, never walking times."
+        ],
+        "images": [
+          {
+            "src": "preview",
+            "alt": "Preview in app: a place in a phone frame, with the reason it would be left out of the app above it."
+          }
+        ]
+      },
+      {
+        "id": "publish",
+        "title": "Publishing, and why it may be refused",
+        "paragraphs": [
+          "The status panel lists what still stops publishing. If Publish is refused anyway, the red box says each reason and where to fix it."
+        ],
+        "points": [
+          "A source, the link to the source page (not needed for your own field recording), who checked it and when.",
+          "Places and services: a location inside Petra District. Events: a start time, or repeats. Trails: a saved route inside the district.",
+          "Places: at least one photo, the first one a real photo, and a description for every photo.",
+          "No [TBD] anywhere. Alerts are the exception: safety is never held back."
+        ],
+        "images": [
+          {
+            "src": "refusal",
+            "alt": "A refused publish: the status panel and the red box list each reason and where to fix it."
+          }
+        ]
+      },
+      {
+        "id": "app",
+        "title": "What the app has now, and records to check again",
+        "paragraphs": [
+          "Home → App content shows the version phones download, what is in it, and any record left out, with the reason. Publishing, archiving and closing a segment update it at once; the owner can also press Update the app's content now. Download as JSON or GeoJSON for a copy.",
+          "Records to check again lists every record in the app last verified more than 90 days ago (events: 30). To fix one: check every fact against its source, set Last verified to the day you checked, save and publish."
+        ],
+        "images": [
+          {
+            "src": "home-cards",
+            "alt": "Home: the App content card and the Records to check again card."
+          }
+        ]
+      },
+      {
+        "id": "storage",
+        "title": "Storage",
+        "paragraphs": [
+          "The hosting disk is shared with the SIQ website. It is measured every day. At 70% a warning shows; at 85% an orange warning and an email to the owner; at 95% new photo and audio uploads pause until space is freed.",
+          "Cleanup suggestions (owner): old app content versions and logs older than 30 days. Nothing is deleted until you press \"Yes, delete\", and every deletion is written to the change log."
+        ],
+        "images": [
+          {
+            "src": "storage",
+            "alt": "Storage: how full the disk is, and what takes the space."
+          }
+        ]
+      },
+      {
+        "id": "mistakes",
+        "title": "Common mistakes",
+        "points": [
+          "Jumps in the Siq: the high walls make GPS jump. Clean trail marks the jumps in orange; remove them before you save the route.",
+          "Two junctions too close together: mark a junction only where paths really meet, and import walks that start or end on an existing path, so they join it there.",
+          "A disconnected segment: a walk that never comes within 10 m of another path stands alone, and Go cannot lead from it to the rest. Start or end the recording on an existing trail.",
+          "Photos from the internet, or generated images, as a place's photo: never. Only your own real photos.",
+          "Guessing hours, prices or distances: never. Leave it \"Not known yet\" and find a source."
+        ]
+      }
+    ]
   }
 }
