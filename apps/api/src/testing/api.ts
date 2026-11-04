@@ -7,6 +7,7 @@ import { expect } from 'vitest';
 import { createApp } from '../app.ts';
 import { SESSION_COOKIE } from '../auth/sessions.ts';
 import { runMigrations } from '../migrate.ts';
+import type { MonitoringConfig } from '../config.ts';
 import type { Storage } from '../storage/index.ts';
 import { createSqliteDatabase } from './sqlite.ts';
 
@@ -25,7 +26,8 @@ export function memoryStorage(): Storage & { files: Map<string, Uint8Array> } {
     },
     url: (key) => `http://localhost/uploads/${key}`,
     stat: async (key) => (files.has(key) ? { size: (files.get(key) as Uint8Array).byteLength } : null),
-    list: async () => [...files].map(([key, v]) => ({ key, size: v.byteLength })),
+    list: async (prefix = '') =>
+      [...files].filter(([key]) => key.startsWith(prefix)).map(([key, v]) => ({ key, size: v.byteLength })),
   };
 }
 
@@ -115,6 +117,7 @@ const servers: { server: Server; db: Knex }[] = [];
 export async function startApi({
   setupCode = SETUP_CODE as string | null,
   elevation = null as ElevationGrid | null,
+  monitoring = null as { config: MonitoringConfig; quotaBytes: number | null } | null,
 } = {}): Promise<TestApi> {
   const db = createSqliteDatabase();
   await runMigrations(db);
@@ -131,6 +134,7 @@ export async function startApi({
     elevation,
     uploads,
     content,
+    monitoring,
   });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));

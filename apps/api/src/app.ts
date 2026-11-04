@@ -11,6 +11,8 @@ import { createPackBuilder } from './content/pack.ts';
 import { packRoutes } from './content/pack-routes.ts';
 import { previewRoutes } from './content/preview.ts';
 import { staleRoutes } from './content/stale.ts';
+import type { MonitoringConfig } from './config.ts';
+import { storageRoutes } from './monitoring/routes.ts';
 import { trailPartRoutes } from './content/trail-parts.ts';
 import type { Storage } from './storage/index.ts';
 import { sameSiteJsonOnly, sendError } from './http.ts';
@@ -36,6 +38,8 @@ export interface AppDependencies {
   readonly uploads?: Storage | null;
   /** The public content store (STORAGE_DRIVER, CONTENT_BASE_URL), where publishing writes the content pack. */
   readonly content?: Storage | null;
+  /** Storage monitoring (task 1.10): the account's folders and the quota; without it the storage routes are off. */
+  readonly monitoring?: { readonly config: MonitoringConfig; readonly quotaBytes: number | null } | null;
 }
 
 const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
@@ -54,6 +58,7 @@ export function createApp({
   elevation = null,
   uploads = null,
   content = null,
+  monitoring = null,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -100,6 +105,7 @@ export function createApp({
     '/content-pack',
     '/export',
     '/stale-records',
+    '/storage',
   ];
   router.use(withDatabase, async (_req: Request, res: Response, next: NextFunction) => {
     if (!db || (await schemaStatus()).status !== 'ok') return sendError(res, 503, 'database_unavailable');
@@ -116,6 +122,11 @@ export function createApp({
     router.use(trailPartRoutes({ db, now, elevation, pack }));
     if (uploads) router.use(mediaRoutes({ db, now, uploads }));
     if (content && pack) router.use(packRoutes({ db, content, pack }));
+    if (monitoring) {
+      router.use(
+        storageRoutes({ db, content, uploads, monitoring: monitoring.config, quotaBytes: monitoring.quotaBytes, now }),
+      );
+    }
   }
 
   app.use('/api', router);

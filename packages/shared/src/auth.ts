@@ -90,7 +90,7 @@ export interface InvitationDetails {
 
 /**
  * Who may do what (Q52, 2026-11-03): editors draft and send for review; only the owner publishes,
- * archives (takes records out of the app), closes segments, sends alerts, and manages editors.
+ * archives (takes records out of the app), closes segments, sends alerts, manages editors, and cleans up storage.
  */
 export const PERMISSIONS = {
   'content.edit': ['owner', 'editor'],
@@ -100,6 +100,8 @@ export const PERMISSIONS = {
   'segment.close': ['owner'],
   'alert.send': ['owner'],
   'users.manage': ['owner'],
+  /** Measure storage now and delete confirmed cleanup suggestions (task 1.10). */
+  'storage.manage': ['owner'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -136,5 +138,7 @@ export const API_ERRORS = [
   'route_too_short',
   // Trail points and segments (task 1.5b)
   'point_in_use',
+  'storage_full',
+  'measure_too_slow',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

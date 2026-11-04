@@ -363,7 +363,7 @@
     "ends_at": "Ends",
     "booking_url": "Booking link",
     "price_info": "Price information",
-    "kind": "Kind",
+    "kind": "What to clean up",
     "provider": "Provider",
     "duration_min": "Duration (minutes)",
     "type": "Type",
@@ -412,7 +412,8 @@
     "note": "Note",
     "role": "Role",
     "at": "Position",
-    "join_m": "Join distance"
+    "join_m": "Join distance",
+    "items": "Items"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -584,6 +585,10 @@
       },
       "pack": {
         "build": "updated the app content to"
+      },
+      "storage": {
+        "alert": "sent the storage warning email:",
+        "cleanup": "deleted, after confirming:"
       }
     },
     "type": {
@@ -599,7 +604,8 @@
       "trail_edges": "segment",
       "media": "file",
       "content_versions": "version",
-      "stale_check": ""
+      "stale_check": "",
+      "storage": ""
     },
     "weeklyCheck_one": "ran the weekly check: {{count}} record to check again",
     "weeklyCheck_other": "ran the weekly check: {{count}} records to check again"
@@ -728,7 +734,9 @@
     "point_in_use": "This point cannot be removed, because:",
     "invalid_request_plain": "The request was refused. Reload the page and try again.",
     "publish_blocked_plain": "Not published yet: complete the items listed in the status panel first.",
-    "point_in_use_plain": "This point cannot be removed. Only a point in the middle of a path can be removed."
+    "point_in_use_plain": "This point cannot be removed. Only a point in the middle of a path can be removed.",
+    "storage_full": "The hosting disk is 95% full or more, so new uploads are paused. Free space under Storage (cleanup suggestions), then try again.",
+    "measure_too_slow": "Measuring took too long and was stopped, so nothing was saved. Try again later; the daily check also measures it."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",
@@ -909,5 +917,64 @@
     "lastWeekly": "Weekly check: last run {{date}}, found {{count}}.",
     "noWeekly": "The weekly check has not run yet.",
     "note": "In the app, this was last verified on {{date}}: {{days}} days ago. Records are checked again after {{limit}} days. Check every fact against its source, set Last verified to the day you checked, save, and publish."
+  },
+  "storage": {
+    "eyebrow": "System",
+    "title": "Storage",
+    "intro": "The hosting account's disk is shared with the SIQ website. It is measured every day: a warning at 70%, a strong warning and an email to you at 85%, and at 95% new photo and audio uploads pause until space is freed.",
+    "notMeasured": "Not measured yet. The daily check measures it, or the owner can measure it now.",
+    "used": "Disk used",
+    "summary": "{{used}} of {{quota}} used ({{percent}}%).",
+    "summaryNoQuota": "{{used}} used (no quota set).",
+    "measured": "Measured {{date}}.",
+    "measureNow": "Measure now",
+    "measuring": "Measuring…",
+    "levels": {
+      "warning": "The disk is more than {{at}}% full. Look at the cleanup suggestions below.",
+      "danger": "The disk is more than {{at}}% full. An email has gone to you; free space soon (cleanup suggestions below).",
+      "full": "The disk is {{at}}% full or more: new photo and audio uploads are paused until space is freed."
+    },
+    "breakdown": "What takes the space",
+    "rows": {
+      "content": "App content (versions phones download)",
+      "images": "Photos (published and drafts)",
+      "audio": "Audio guides (published and drafts)",
+      "database": "Database",
+      "logs": "Logs",
+      "backups": "Database backups",
+      "other": "SIQ website and other"
+    },
+    "otherHint": "\"SIQ website and other\" is everything else on the account, including the app's own server files. Percentages are of the account's quota.",
+    "errorsTitle": "Server errors in the last 7 days",
+    "errors503_one": "{{count}} answer 503 (the app server was not available)",
+    "errors503_other": "{{count}} answers 503 (the app server was not available)",
+    "errors508_one": "{{count}} answer 508 (the account hit the hosting's resource limit)",
+    "errors508_other": "{{count}} answers 508 (the account hit the hosting's resource limit)",
+    "errorsHint": "Counted every day from the subdomain's access logs. A few are normal during a deploy; many mean the hosting is too small.",
+    "suggestions_one": "{{count}} cleanup suggestion.",
+    "suggestions_other": "{{count}} cleanup suggestions.",
+    "details": "Details and cleanup",
+    "cleaned_one": "Deleted {{count}} item ({{size}}).",
+    "cleaned_other": "Deleted {{count}} items ({{size}}).",
+    "cleanup": {
+      "title": "Cleanup suggestions",
+      "intro": "Nothing is deleted until you confirm. Every deletion is written to the change log.",
+      "ownerOnly": "Only the owner can delete these.",
+      "none": "Nothing to clean up.",
+      "versions": {
+        "title": "App content versions phones no longer need",
+        "hint": "Phones only use the newest version; the last 3 are always kept."
+      },
+      "logs": {
+        "title": "Logs older than 30 days",
+        "hint": "Petra City's own logs: the app server's, and the subdomain's monthly access logs."
+      },
+      "delete_one": "Delete it ({{size}})…",
+      "delete_other": "Delete these {{count}} ({{size}})…",
+      "confirm_one": "Delete this item ({{size}})? This cannot be undone.",
+      "confirm_other": "Delete these {{count}} items ({{size}})? This cannot be undone.",
+      "yes": "Yes, delete",
+      "cancel": "Cancel"
+    }
   }
 }

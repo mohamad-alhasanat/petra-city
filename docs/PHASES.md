@@ -169,12 +169,19 @@
   - The change log now names app content versions ("updated the app content to version 3").
   - 2 new tests (224 in all). Tried locally: the Home card, and the weekly check's line in the change log.
   - Deployed 2026-11-04 (database backed up first). Cron added in cPanel: `0 4 * * 1` (Mondays 04:00, server time), output to `~/petra-api/logs/stale-check.log`. Run once by hand on the server: it found 1 record, The Treasury, last verified 2026-04-11.
-- [ ] **1.10 Storage monitoring** (see `HOSTING.md` → Storage monitoring):
+- [x] **1.10 Storage monitoring** (see `HOSTING.md` → Storage monitoring): (built 2026-11-04)
   - Daily cron job: sizes of content packs, images, audio, logs, backups; MySQL size from `information_schema`; account total → `storage_usage` table with the date. Quota from `STORAGE_QUOTA_BYTES`.
   - Dashboard home card: progress bar with percentage and breakdown (content, images, audio, database, logs, backups, SIQ website + other).
   - Thresholds: 70% yellow; 85% red plus an email to Mohamad; 95% blocks new uploads with a clear message.
   - Cleanup suggestions: pack versions beyond the last 3, logs older than 30 days. Nothing is deleted before Mohamad confirms; deletions go to `audit_log`.
   - 503 and 508 errors over the last 7 days, counted daily from the raw access log, shown in the same card.
+  - **Built:**
+    - `storage-report.cjs` (from `scripts/storage-report.ts`), daily by cPanel cron after the backup: one `storage_usage` row (app content, photos, audio, database, logs, backups; the account total is the home folder, walked without following links and stopped after 40 s, plus the database; "SIQ website and other" is the rest, including the app's own server files), and the week's 503 and 508 answers from cPanel's monthly access log archives in `~/logs` (there is no live log folder on this host).
+    - At 85% or more it emails `ALERT_EMAIL` through `/usr/sbin/sendmail`, at most once a week, sooner if it reaches 95%; each email goes to the change log.
+    - At 95% the API refuses new photo and audio uploads (`storage_full`, with the reason in words).
+    - Dashboard: **Storage** screen (bar, breakdown, errors, cleanup) and a Home card. Colours: the first warning is sand, from 85% ember (five colours only).
+    - Cleanup: app content versions beyond the last 3 published, and Petra City logs older than 30 days. The owner confirms ("Yes, delete") before anything is deleted; each deletion goes to the change log. Emptied folders are removed too.
+    - 5 new tests (229 in all). Tried locally: measuring and the breakdown.
 - [ ] **1.11 User guide page** in the dashboard, in English, with screenshots from the real dashboard (outline in `DASHBOARD_GUIDE.md`).
 - [ ] **1.12 Recording trails in the field** (Q11), and external uptime monitoring for the API, if wanted (Q50).
   - [x] Uptime monitoring: UptimeRobot keyword monitor on `/api/health`, live since 2026-11-04.

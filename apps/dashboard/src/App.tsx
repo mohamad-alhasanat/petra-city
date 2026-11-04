@@ -12,6 +12,7 @@ import { AcceptInvitation } from './screens/AcceptInvitation.tsx';
 import { Account } from './screens/Account.tsx';
 import { ChangeLog } from './screens/ChangeLog.tsx';
 import { ComingSoon } from './screens/ComingSoon.tsx';
+import { StorageScreen } from './screens/Storage.tsx';
 import { ContentEdit } from './screens/content/ContentEdit.tsx';
 import { ContentList } from './screens/content/ContentList.tsx';
 import { Editors } from './screens/Editors.tsx';
@@ -221,6 +222,7 @@ function Screen({ route, user }: { route: Route; user: User }) {
     case 'changes':
       return <ChangeLog />;
     case 'storage':
+      return <StorageScreen me={user} />;
     case 'guide':
       return <ComingSoon page={route.page} />;
     case 'editors':

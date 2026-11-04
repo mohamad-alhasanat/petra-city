@@ -1,5 +1,5 @@
-import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { dirname, join, relative, sep } from 'node:path';
+import { mkdir, readFile, readdir, rename, rm, rmdir, stat, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import type { Storage } from './types.ts';
 import { assertValidKey, joinUrl } from './types.ts';
 
@@ -50,7 +50,17 @@ export function createLocalStorage({ root, baseUrl }: { root: string; baseUrl: s
       }
     },
     async delete(key) {
-      await rm(pathOf(key), { force: true });
+      const path = pathOf(key);
+      await rm(path, { force: true });
+      // Folders left empty go too (a deleted content version leaves nothing behind); a folder with files stays.
+      const top = resolve(root);
+      for (let dir = resolve(dirname(path)); dir.startsWith(top + sep); dir = dirname(dir)) {
+        try {
+          await rmdir(dir);
+        } catch {
+          break;
+        }
+      }
     },
     url: (key) => joinUrl(baseUrl, key),
     async stat(key) {

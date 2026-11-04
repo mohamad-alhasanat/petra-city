@@ -36,6 +36,15 @@ void startServer({
       uploadsDir: process.env.UPLOADS_DIR || '.data/uploads',
       localRoot: process.env.STORAGE_LOCAL_ROOT || '.data/public',
     },
+    // Storage monitoring measures the git-ignored .data folder, never this computer's home folder.
+    monitoring: {
+      ...base.monitoring,
+      home: '.data',
+      backupsDir: '.data/backups',
+      appLogsDir: '.data/logs',
+      rawLogsDir: '.data/raw-logs',
+      alertEmail: null,
+    },
   },
   db,
   version: 'dev',

@@ -1218,3 +1218,35 @@ fieldset.card:disabled {
 .stale-list .badge.stale {
   margin-inline-start: 0;
 }
+
+/* Storage (task 1.10). The bar is sand, ember from 85%. */
+.notice.warning {
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+}
+.meter {
+  height: 14px;
+  margin: var(--space-2) 0 var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--color-highlight-fill);
+}
+.meter.level-danger span,
+.meter.level-full span {
+  background: var(--color-attention);
+}
+.storage-table td {
+  text-align: end;
+}
+.cleanup-group {
+  margin-top: var(--space-4);
+}
+.cleanup-group h3 {
+  margin-bottom: var(--space-1);
+}

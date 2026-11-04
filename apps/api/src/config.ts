@@ -49,6 +49,22 @@ export interface AuthConfig {
   readonly bcryptCost: number;
 }
 
+/** Storage monitoring (task 1.10; docs/HOSTING.md → Storage monitoring). Paths are on the hosting account. */
+export interface MonitoringConfig {
+  /** The account's home folder: its size plus the database is the account total. ACCOUNT_HOME, default HOME. */
+  readonly home: string;
+  /** Database dumps (~/backups). */
+  readonly backupsDir: string;
+  /** The API's own logs (~/petra-api/logs). */
+  readonly appLogsDir: string;
+  /** cPanel's monthly raw access log archives (~/logs), read for 503 and 508 counts. */
+  readonly rawLogsDir: string;
+  /** The subdomain whose raw logs are ours (from CONTENT_BASE_URL), e.g. petracity.siqexperiance.com. */
+  readonly siteName: string | null;
+  /** ALERT_EMAIL (Q47): where the 85% warning goes. Kept only in the server's .env. */
+  readonly alertEmail: string | null;
+}
+
 export const SETUP_CODE_MIN_LENGTH = 12;
 
 export interface Config {
@@ -57,6 +73,16 @@ export interface Config {
   readonly database: DatabaseConfig | null;
   readonly storage: StorageConfig;
   readonly auth: AuthConfig;
+  readonly monitoring: MonitoringConfig;
+}
+
+/** The host name of a URL, or null. */
+function hostOf(url: string | undefined): string | null {
+  try {
+    return url ? new URL(url).hostname : null;
+  } catch {
+    return null;
+  }
 }
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -94,6 +120,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     throw new Error(`BCRYPT_COST must be a whole number from 4 to 15, got "${env.BCRYPT_COST}"`);
   }
 
+  const home = env.ACCOUNT_HOME || env.HOME || env.USERPROFILE || '.';
   return {
     port: Number(env.PORT || 3000),
     database,
@@ -105,6 +132,14 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
       s3,
       quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
       uploadsDir: env.UPLOADS_DIR || join(env.HOME || env.USERPROFILE || '.', 'petra-uploads'),
+    },
+    monitoring: {
+      home,
+      backupsDir: join(home, 'backups'),
+      appLogsDir: join(home, 'petra-api', 'logs'),
+      rawLogsDir: join(home, 'logs'),
+      siteName: hostOf(env.CONTENT_BASE_URL),
+      alertEmail: env.ALERT_EMAIL?.trim() || null,
     },
     auth: {
       setupCode: env.SETUP_CODE?.trim() || null,

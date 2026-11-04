@@ -36,6 +36,7 @@ export async function startServer({
     uploads,
     // The content pack goes to the public store: on the server, the subdomain's web root (docs/HOSTING.md).
     content: createStorage(config.storage),
+    monitoring: { config: config.monitoring, quotaBytes: config.storage.quotaBytes },
   });
 
   // cPanel's Node.js hosting (Phusion Passenger) provides the port; locally it defaults to 3000.

@@ -64,6 +64,11 @@
 ### Temporary closure
 - Close a segment temporarily, with a reason.
 
+### Storage (built in 1.10, 2026-11-04)
+- **Storage** (menu, and a card on Home): how full the hosting disk is, what takes the space, the week's server errors, and cleanup suggestions.
+- At 70% a sand warning, at 85% an ember warning and an email to Mohamad, at 95% new uploads pause.
+- Cleanup: old app content versions and logs older than 30 days. Only the owner can delete them, after "Yes, delete"; each deletion is in the change log.
+
 ### Log and export
 - Change log (`audit_log`).
 - Export as GeoJSON and JSON.

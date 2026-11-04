@@ -103,6 +103,14 @@ Caching:
 | 85% | Red warning, and an email to Mohamad (address: Q47), sent through the hosting's own mail |
 | 95% | New uploads are blocked, with a clear message, until space is freed |
 
+**Built in task 1.10 (2026-11-04):**
+- Daily cron, after the 03:15 backup:
+  `/home/siqexper/nodevenv/petra-api/20/bin/node /home/siqexper/petra-api/storage-report.cjs >> /home/siqexper/petra-api/logs/storage-report.log 2>&1`
+- It measures, saves one `storage_usage` row, recounts the last 8 days of 503 and 508 answers from `~/logs/petracity.siqexperiance.com-*.gz` (cPanel's monthly archives, refreshed daily), and sends the 85% email when needed. It deletes nothing.
+- The account total is the home folder plus the MySQL database. Walking the home folder stops after 40 seconds (the host's limit is 60), and then nothing is saved for that day.
+- Colours within our five: the 70% warning is sand, from 85% ember.
+- The owner can also measure now from the dashboard (Storage → Measure now).
+
 ## Server layout
 ```
 /home/siqexper/

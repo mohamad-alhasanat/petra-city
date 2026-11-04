@@ -31,6 +31,7 @@ import type { Media, MediaView, PlaceMediaView } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
+import { currentLevel } from '../monitoring/storage.ts';
 import type { Storage } from '../storage/index.ts';
 import { toDbTime } from '../time.ts';
 import { canonical, fromRow, toRow } from './rows.ts';
@@ -145,6 +146,8 @@ export function mediaRoutes({ db, now, uploads }: MediaDependencies): Router {
         return sendError(res, 400, 'invalid_request', { fields: [{ field: 'file', message: 'file_size_unknown' }] });
       }
 
+      // At 95% of the disk, new files wait until space is freed (task 1.10).
+      if ((await currentLevel(db)) === 'full') return sendError(res, 507, 'storage_full');
       const sha256 = createHash('sha256').update(bytes).digest('hex');
       // The same file again: the stored one is reused (Q34).
       const existing = (await db('media').where({ sha256 }).first()) as Values | undefined;

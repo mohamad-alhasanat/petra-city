@@ -201,7 +201,8 @@ export function SelectField({ id, label, hint, error, options, ...select }: Sele
   );
 }
 
-export function Notice({ kind, children }: { kind: 'error' | 'success'; children: ReactNode }) {
+/** error: ember (refusals, strong warnings); warning: sand (a first warning); success: sand. */
+export function Notice({ kind, children }: { kind: 'error' | 'warning' | 'success'; children: ReactNode }) {
   return (
     <div className={`notice ${kind}`} role={kind === 'error' ? 'alert' : 'status'}>
       {children}
