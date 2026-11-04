@@ -66160,7 +66160,7 @@ function loadEnvFile() {
 }
 
 // src/app.ts
-var import_express6 = __toESM(require_express2(), 1);
+var import_express7 = __toESM(require_express2(), 1);
 
 // ../../packages/shared/src/geo.ts
 function isValidPosition(value) {
@@ -89786,6 +89786,38 @@ var INTERNAL = /* @__PURE__ */ new Set([
   "linked_places",
   "media"
 ]);
+function prepareRecord(type, id2, pd, source2) {
+  const location2 = typeof pd.lng === "number" && typeof pd.lat === "number" ? [pd.lng, pd.lat] : null;
+  const route = pd.route ?? null;
+  const issues = type === "alerts" ? [] : checkRecord(
+    {
+      ...pd,
+      status: "published",
+      source: source2?.name ?? null,
+      source_type: source2?.type ?? null,
+      location: location2,
+      route: route ? { edges: route.edges, nodes: route.nodes } : void 0
+    },
+    PETRA_DISTRICT,
+    `${type}/${id2}`
+  ).map((i) => ({ rule: i.rule, detail: i.message }));
+  const record2 = {};
+  for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record2[key] = value;
+  if (CONTENT_TYPES[type].location) record2.location = location2;
+  record2.source = source2;
+  record2.confidence = pd.confidence ?? "needs_check";
+  if (type === "places") {
+    const m = pd.media;
+    record2.gallery = m?.gallery ?? [];
+    record2.audio = m?.audio ?? [];
+  }
+  if (type === "trails") {
+    record2.segments = route?.segments ?? [];
+    record2.places = pd.linked_places ?? [];
+  }
+  const media = pd.media?.files ?? [];
+  return { record: record2, issues, media, route };
+}
 var sha256 = (bytes) => (0, import_node_crypto3.createHash)("sha256").update(bytes).digest("hex");
 var encode3 = (value) => new TextEncoder().encode(`${JSON.stringify(value)}
 `);
@@ -89859,54 +89891,24 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
             }
           }
           const source2 = typeof pd.source_id === "string" ? sources.get(pd.source_id) ?? null : null;
-          const location2 = typeof pd.lng === "number" && typeof pd.lat === "number" ? [pd.lng, pd.lat] : null;
-          const route = pd.route;
-          if (type !== "alerts") {
-            const checked = {
-              ...pd,
-              status: "published",
-              source: source2?.name ?? null,
-              source_type: source2?.type ?? null,
-              location: location2,
-              route: route ? { edges: route.edges, nodes: route.nodes } : void 0
-            };
-            const issues = checkRecord(checked, PETRA_DISTRICT, `${type}/${String(row.id)}`);
-            if (issues.length > 0) {
-              excluded.push({
-                type,
-                id: String(row.id),
-                title: titleOf(type, pd),
-                reasons: issues.map((i) => ({ rule: i.rule, detail: i.message }))
-              });
-              continue;
-            }
+          const prepared = prepareRecord(type, String(row.id), pd, source2);
+          if (prepared.issues.length > 0) {
+            excluded.push({ type, id: String(row.id), title: titleOf(type, pd), reasons: prepared.issues });
+            continue;
           }
-          const record2 = {};
-          for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record2[key] = value;
-          if (CONTENT_TYPES[type].location) record2.location = location2;
-          record2.source = source2;
-          record2.confidence = pd.confidence ?? "needs_check";
-          const copies = pd.media?.files ?? [];
-          for (const copy of copies) media.set(copy.id, copy);
-          if (type === "places") {
-            const m = pd.media;
-            record2.gallery = m?.gallery ?? [];
-            record2.audio = m?.audio ?? [];
-          }
-          if (type === "trails") {
-            record2.segments = route?.segments ?? [];
-            record2.places = pd.linked_places ?? [];
+          for (const copy of prepared.media) media.set(copy.id, copy);
+          if (prepared.route) {
             const when = String(pd.published_at ?? "");
-            for (const edge of route?.edges ?? []) {
+            for (const edge of prepared.route.edges) {
               const seen = edges.get(edge.id);
               if (!seen || seen.at < when) edges.set(edge.id, { edge, at: when });
             }
-            for (const node2 of route?.nodes ?? []) {
+            for (const node2 of prepared.route.nodes) {
               const seen = nodes.get(node2.id);
               if (!seen || seen.at < when) nodes.set(node2.id, { node: node2, at: when });
             }
           }
-          files[type].push(record2);
+          files[type].push(prepared.record);
         }
       }
       files.network = [
@@ -90867,12 +90869,62 @@ function packRoutes({ db: db2, content, pack }) {
   return router;
 }
 
-// src/content/trail-parts.ts
+// src/content/preview.ts
 var import_express5 = __toESM(require_express2(), 1);
+function previewRoutes({ db: db2, now }) {
+  const router = import_express5.default.Router();
+  router.get("/content/:type/:id/preview", requireUser, async (req, res) => {
+    const type = String(req.params.type);
+    const id2 = String(req.params.id);
+    if (!isContentType(type) || !isUlid(id2)) return sendError(res, 404, "not_found");
+    const row = await db2(type).where({ id: id2 }).first();
+    if (!row) return sendError(res, 404, "not_found");
+    const { published_data: _published, ...current } = fromRow(type, row);
+    const pd = { ...current, ...await snapshotFor(db2, type, id2) };
+    const sourceRow = typeof pd.source_id === "string" ? await db2("sources").where({ id: pd.source_id }).first("name", "type") : void 0;
+    const prepared = prepareRecord(type, id2, pd, sourceRow ?? null);
+    const edgeIds = prepared.route?.edges.map((e) => e.id) ?? [];
+    const closures = edgeIds.length ? (await db2("segment_closures").whereIn("edge_id", edgeIds).whereNull("reopened_at")).map((r) => fromRow("segment_closures", r)).filter((c) => c.ends_at === null || Date.parse(c.ends_at) > now().getTime()).map((c) => ({ id: c.id, edge_id: c.edge_id, reason: c.reason, starts_at: c.starts_at, ends_at: c.ends_at })) : [];
+    const links = pd.linked_places ?? [];
+    const titles = links.length ? await db2("places").whereIn(
+      "id",
+      links.map((l) => l.place_id)
+    ).select("id", CONTENT_TYPES.places.title) : [];
+    const titleOf3 = (placeId) => {
+      const found = titles.find((t) => t.id === placeId);
+      const name = found ? fromRow("places", { ...found, id: placeId }).name : null;
+      return name?.en ?? "";
+    };
+    const preview = {
+      record: { ...prepared.record, published_at: current.published_at ?? null },
+      issues: prepared.issues,
+      media: prepared.media.map((m) => ({
+        id: m.id,
+        kind: m.kind,
+        width: m.width,
+        height: m.height,
+        duration_s: m.duration_s,
+        alt: m.alt,
+        credit: m.credit,
+        origin: m.origin,
+        artistic_label: m.artistic_label,
+        url: `/api/media/${m.id}/file`
+      })),
+      route: prepared.route,
+      closures,
+      places: links.map((l) => ({ id: l.place_id, title: titleOf3(l.place_id), role: l.role }))
+    };
+    res.json(preview);
+  });
+  return router;
+}
+
+// src/content/trail-parts.ts
+var import_express6 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
 function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
-  const router = import_express5.default.Router();
+  const router = import_express6.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -91872,15 +91924,15 @@ function createApp({
   uploads = null,
   content = null
 }) {
-  const app = (0, import_express6.default)();
+  const app = (0, import_express7.default)();
   app.disable("x-powered-by");
-  app.use(import_express6.default.json({ limit: "1mb" }));
+  app.use(import_express7.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express6.default.Router();
+  const router = import_express7.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -91920,6 +91972,7 @@ function createApp({
     router.use(withDatabase, loadSession(db2, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db: db2, config: auth, now }));
     const pack = content ? createPackBuilder({ db: db2, now, uploads, content }) : null;
+    router.use(previewRoutes({ db: db2, now }));
     router.use(contentRoutes({ db: db2, now, elevation, pack }));
     router.use(trailPartRoutes({ db: db2, now, elevation, pack }));
     if (uploads) router.use(mediaRoutes({ db: db2, now, uploads }));
