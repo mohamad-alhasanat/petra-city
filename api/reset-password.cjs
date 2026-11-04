@@ -2189,8 +2189,8 @@ var require_DataView = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_DataView.js"(exports2, module2) {
     var getNative = require_getNative();
     var root = require_root();
-    var DataView = getNative(root, "DataView");
-    module2.exports = DataView;
+    var DataView2 = getNative(root, "DataView");
+    module2.exports = DataView2;
   }
 });
 
@@ -2227,7 +2227,7 @@ var require_WeakMap = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_getTag.js
 var require_getTag = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_getTag.js"(exports2, module2) {
-    var DataView = require_DataView();
+    var DataView2 = require_DataView();
     var Map2 = require_Map();
     var Promise2 = require_Promise();
     var Set2 = require_Set();
@@ -2240,13 +2240,13 @@ var require_getTag = __commonJS({
     var setTag = "[object Set]";
     var weakMapTag = "[object WeakMap]";
     var dataViewTag = "[object DataView]";
-    var dataViewCtorString = toSource(DataView);
+    var dataViewCtorString = toSource(DataView2);
     var mapCtorString = toSource(Map2);
     var promiseCtorString = toSource(Promise2);
     var setCtorString = toSource(Set2);
     var weakMapCtorString = toSource(WeakMap2);
     var getTag = baseGetTag;
-    if (DataView && getTag(new DataView(new ArrayBuffer(1))) != dataViewTag || Map2 && getTag(new Map2()) != mapTag || Promise2 && getTag(Promise2.resolve()) != promiseTag || Set2 && getTag(new Set2()) != setTag || WeakMap2 && getTag(new WeakMap2()) != weakMapTag) {
+    if (DataView2 && getTag(new DataView2(new ArrayBuffer(1))) != dataViewTag || Map2 && getTag(new Map2()) != mapTag || Promise2 && getTag(Promise2.resolve()) != promiseTag || Set2 && getTag(new Set2()) != setTag || WeakMap2 && getTag(new WeakMap2()) != weakMapTag) {
       getTag = function(value) {
         var result = baseGetTag(value), Ctor = result == objectTag ? value.constructor : void 0, ctorString = Ctor ? toSource(Ctor) : "";
         if (ctorString) {
@@ -4906,9 +4906,9 @@ var require_template = __commonJS({
           throw new Error(INVALID_TEMPL_IMPORTS_ERROR_TEXT);
         }
       });
-      var isEscaping, isEvaluating, index = 0, interpolate = options.interpolate || reNoMatch, source = "__p += '";
+      var isEscaping, isEvaluating, index = 0, interpolate2 = options.interpolate || reNoMatch, source = "__p += '";
       var reDelimiters = RegExp(
-        (options.escape || reNoMatch).source + "|" + interpolate.source + "|" + (interpolate === reInterpolate ? reEsTemplate : reNoMatch).source + "|" + (options.evaluate || reNoMatch).source + "|$",
+        (options.escape || reNoMatch).source + "|" + interpolate2.source + "|" + (interpolate2 === reInterpolate ? reEsTemplate : reNoMatch).source + "|" + (options.evaluate || reNoMatch).source + "|$",
         "g"
       );
       var sourceURL = hasOwnProperty.call(options, "sourceURL") ? "//# sourceURL=" + (options.sourceURL + "").replace(/\s/g, " ") + "\n" : "";
@@ -66216,6 +66216,24 @@ var CreateSourceRequestSchema = external_exports.strictObject({ data: external_e
 var SaveSourceRequestSchema = external_exports.strictObject({
   updated_at: external_exports.iso.datetime({ offset: false }),
   data: external_exports.unknown()
+});
+
+// ../../packages/shared/src/geo-math.ts
+var RAD = Math.PI / 180;
+
+// ../../packages/shared/src/network.ts
+var JOIN_DISTANCE_M = 10;
+
+// ../../packages/shared/src/route.ts
+var LngLat = external_exports.tuple([
+  external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid"),
+  external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")
+]);
+var SaveRouteRequestSchema = external_exports.strictObject({
+  revision: external_exports.int().min(1),
+  line: external_exports.array(LngLat).min(2, "route_too_short").max(2e4, "route_too_long"),
+  /** Join distance to the existing network (m). */
+  join_m: external_exports.number().min(1).max(50).default(JOIN_DISTANCE_M)
 });
 
 // src/time.ts

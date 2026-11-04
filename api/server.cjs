@@ -4906,9 +4906,9 @@ var require_template = __commonJS({
           throw new Error(INVALID_TEMPL_IMPORTS_ERROR_TEXT);
         }
       });
-      var isEscaping, isEvaluating, index = 0, interpolate = options.interpolate || reNoMatch, source2 = "__p += '";
+      var isEscaping, isEvaluating, index = 0, interpolate2 = options.interpolate || reNoMatch, source2 = "__p += '";
       var reDelimiters = RegExp(
-        (options.escape || reNoMatch).source + "|" + interpolate.source + "|" + (interpolate === reInterpolate ? reEsTemplate : reNoMatch).source + "|" + (options.evaluate || reNoMatch).source + "|$",
+        (options.escape || reNoMatch).source + "|" + interpolate2.source + "|" + (interpolate2 === reInterpolate ? reEsTemplate : reNoMatch).source + "|" + (options.evaluate || reNoMatch).source + "|$",
         "g"
       );
       var sourceURL = hasOwnProperty.call(options, "sourceURL") ? "//# sourceURL=" + (options.sourceURL + "").replace(/\s/g, " ") + "\n" : "";
@@ -4976,7 +4976,7 @@ var require_fs = __commonJS({
     var writeFile = promisify(fs.writeFile);
     var readdir = promisify(fs.readdir);
     var mkdir = promisify(fs.mkdir);
-    function existsSync2(path2) {
+    function existsSync3(path2) {
       try {
         fs.accessSync(path2);
         return true;
@@ -5009,7 +5009,7 @@ var require_fs = __commonJS({
       );
     }
     module2.exports = {
-      existsSync: existsSync2,
+      existsSync: existsSync3,
       stat,
       readdir,
       readFile,
@@ -5872,7 +5872,7 @@ var require_sync = __commonJS({
   "../../node_modules/.pnpm/get-package-type@0.1.0/node_modules/get-package-type/sync.cjs"(exports2, module2) {
     "use strict";
     var path = require("path");
-    var { readFileSync } = require("fs");
+    var { readFileSync: readFileSync2 } = require("fs");
     var isNodeModules = require_is_node_modules();
     var resultsCache = require_cache();
     function getDirectoryTypeActual(directory) {
@@ -5880,7 +5880,7 @@ var require_sync = __commonJS({
         return "commonjs";
       }
       try {
-        return JSON.parse(readFileSync(path.resolve(directory, "package.json"))).type || "commonjs";
+        return JSON.parse(readFileSync2(path.resolve(directory, "package.json"))).type || "commonjs";
       } catch (_) {
       }
       const parent = path.dirname(directory);
@@ -9627,21 +9627,21 @@ var require_querybuilder = __commonJS({
       // Adds a join clause to the query, allowing for advanced joins
       // with an anonymous function as the second argument.
       join(table, first, ...args) {
-        let join2;
+        let join3;
         const schema = table instanceof _Builder || typeof table === "function" ? void 0 : this._single.schema;
         const joinType = this._joinType();
         if (typeof first === "function") {
-          join2 = new JoinClause(table, joinType, schema);
-          first.call(join2, join2);
+          join3 = new JoinClause(table, joinType, schema);
+          first.call(join3, join3);
         } else if (joinType === "raw") {
-          join2 = new JoinClause(this.client.raw(table, first), "raw");
+          join3 = new JoinClause(this.client.raw(table, first), "raw");
         } else {
-          join2 = new JoinClause(table, joinType, schema);
+          join3 = new JoinClause(table, joinType, schema);
           if (first) {
-            join2.on(first, ...args);
+            join3.on(first, ...args);
           }
         }
-        this._statements.push(join2);
+        this._statements.push(join3);
         return this;
       }
       using(tables) {
@@ -12021,8 +12021,8 @@ var require_querycompiler = __commonJS({
           this.bindingsHolder
         )})`;
       }
-      _joinTable(join2) {
-        return join2.schema && !(join2.table instanceof Raw) ? `${join2.schema}.${join2.table}` : join2.table;
+      _joinTable(join3) {
+        return join3.schema && !(join3.table instanceof Raw) ? `${join3.schema}.${join3.table}` : join3.table;
       }
       // Compiles all each of the `join` clauses on the query,
       // including any nested join queries.
@@ -12032,19 +12032,19 @@ var require_querycompiler = __commonJS({
         const joins = this.grouped.join;
         if (!joins) return "";
         while (++i < joins.length) {
-          const join2 = joins[i];
-          const table = this._joinTable(join2);
+          const join3 = joins[i];
+          const table = this._joinTable(join3);
           if (i > 0) sql += " ";
-          if (join2.joinType === "raw") {
+          if (join3.joinType === "raw") {
             sql += unwrapRaw_(
-              join2.table,
+              join3.table,
               void 0,
               this.builder,
               this.client,
               this.bindingsHolder
             );
           } else {
-            sql += join2.joinType + " join " + wrap_(
+            sql += join3.joinType + " join " + wrap_(
               table,
               void 0,
               this.builder,
@@ -12052,8 +12052,8 @@ var require_querycompiler = __commonJS({
               this.bindingsHolder
             );
             let ii = -1;
-            while (++ii < join2.clauses.length) {
-              const clause = join2.clauses[ii];
+            while (++ii < join3.clauses.length) {
+              const clause = join3.clauses[ii];
               if (ii > 0) {
                 sql += ` ${clause.bool} `;
               } else {
@@ -17824,17 +17824,17 @@ var require_pg_querycompiler = __commonJS({
         const tableJoins = [];
         const joinWhereStatements = [];
         if (Array.isArray(joins)) {
-          for (const join2 of joins) {
+          for (const join3 of joins) {
             tableJoins.push(
               wrap_(
-                this._joinTable(join2),
+                this._joinTable(join3),
                 void 0,
                 this.builder,
                 this.client,
                 this.bindingsHolder
               )
             );
-            for (const clause of join2.clauses) {
+            for (const clause of join3.clauses) {
               joinWhereStatements.push({
                 column: clause.column,
                 operator: "=",
@@ -19564,13 +19564,13 @@ var require_mssql_querycompiler = __commonJS({
         const withSQL = this.with();
         const top = this.top();
         const updates = this._prepUpdate(this.single.update);
-        const join2 = this.join();
+        const join3 = this.join();
         const where = this.where();
         const order = this.order();
         const { returning } = this.single;
         const declaredTemp = this._buildTempTable(returning);
         return {
-          sql: withSQL + declaredTemp + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning, true)}` : "") + (join2 ? ` from ${this.tableName} ${join2}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : this._buildReturningSelect(returning)),
+          sql: withSQL + declaredTemp + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning, true)}` : "") + (join3 ? ` from ${this.tableName} ${join3}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : this._buildReturningSelect(returning)),
           returning: returning || "@@rowcount"
         };
       }
@@ -19590,12 +19590,12 @@ var require_mssql_querycompiler = __commonJS({
         const withSQL = this.with();
         const top = this.top();
         const updates = this._prepUpdate(this.single.update);
-        const join2 = this.join();
+        const join3 = this.join();
         const where = this.where();
         const order = this.order();
         const { returning } = this.single;
         return {
-          sql: withSQL + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning)}` : "") + (join2 ? ` from ${this.tableName} ${join2}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : ""),
+          sql: withSQL + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning)}` : "") + (join3 ? ` from ${this.tableName} ${join3}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : ""),
           returning: returning || "@@rowcount"
         };
       }
@@ -20980,12 +20980,12 @@ var require_mysql_querycompiler = __commonJS({
       update() {
         const comments = this.comments();
         const withSQL = this.with();
-        const join2 = this.join();
+        const join3 = this.join();
         const updates = this._prepUpdate(this.single.update);
         const where = this.where();
         const order = this.order();
         const limit = this.limit();
-        return (comments === "" ? "" : comments + " ") + withSQL + `update ${this.tableName}` + (join2 ? ` ${join2}` : "") + " set " + updates.join(", ") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (limit ? ` ${limit}` : "");
+        return (comments === "" ? "" : comments + " ") + withSQL + `update ${this.tableName}` + (join3 ? ` ${join3}` : "") + " set " + updates.join(", ") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (limit ? ` ${limit}` : "");
       }
       forUpdate() {
         return "for update";
@@ -40507,7 +40507,7 @@ var require_named_placeholders = __commonJS({
         }
         return s;
       }
-      function join2(tree) {
+      function join3(tree) {
         if (tree.length === 1) {
           return tree;
         }
@@ -40533,7 +40533,7 @@ var require_named_placeholders = __commonJS({
         if (cache && (tree = cache.get(query))) {
           return toArrayParams(tree, paramsObj);
         }
-        tree = join2(parse3(query));
+        tree = join3(parse3(query));
         if (cache) {
           cache.set(query, tree);
         }
@@ -61092,7 +61092,7 @@ var require_view = __commonJS({
     var dirname = path.dirname;
     var basename = path.basename;
     var extname = path.extname;
-    var join2 = path.join;
+    var join3 = path.join;
     var resolve = path.resolve;
     module2.exports = View;
     function View(name, options) {
@@ -61154,12 +61154,12 @@ var require_view = __commonJS({
     };
     View.prototype.resolve = function resolve2(dir, file2) {
       var ext = this.ext;
-      var path2 = join2(dir, file2);
+      var path2 = join3(dir, file2);
       var stat = tryStat(path2);
       if (stat && stat.isFile()) {
         return path2;
       }
-      path2 = join2(dir, basename(file2, ext), "index" + ext);
+      path2 = join3(dir, basename(file2, ext), "index" + ext);
       stat = tryStat(path2);
       if (stat && stat.isFile()) {
         return path2;
@@ -64896,7 +64896,7 @@ var require_send = __commonJS({
     var Stream = require("stream");
     var util = require("util");
     var extname = path.extname;
-    var join2 = path.join;
+    var join3 = path.join;
     var normalize = path.normalize;
     var resolve = path.resolve;
     var sep = path.sep;
@@ -65068,7 +65068,7 @@ var require_send = __commonJS({
           return res;
         }
         parts = path2.split(sep);
-        path2 = normalize(join2(root, path2));
+        path2 = normalize(join3(root, path2));
       } else {
         if (UP_PATH_REGEXP.test(path2)) {
           debug('malicious path "%s"', path2);
@@ -65201,7 +65201,7 @@ var require_send = __commonJS({
           if (err) return self2.onStatError(err);
           return self2.error(404);
         }
-        var p = join2(path2, self2._index[i]);
+        var p = join3(path2, self2._index[i]);
         debug('stat "%s"', p);
         fs.stat(p, function(err2, stat) {
           if (err2) return next(err2);
@@ -66145,10 +66145,10 @@ function databaseCheck(db2) {
 var import_node_fs = require("node:fs");
 var import_node_path = require("node:path");
 function envFileCandidates() {
-  const candidates = [process.env.PETRA_ENV_FILE];
-  if (typeof __dirname !== "undefined") candidates.push((0, import_node_path.join)(__dirname, ".env"));
-  candidates.push((0, import_node_path.join)(process.cwd(), ".env"));
-  return candidates.filter((c) => Boolean(c));
+  const candidates2 = [process.env.PETRA_ENV_FILE];
+  if (typeof __dirname !== "undefined") candidates2.push((0, import_node_path.join)(__dirname, ".env"));
+  candidates2.push((0, import_node_path.join)(process.cwd(), ".env"));
+  return candidates2.filter((c) => Boolean(c));
 }
 function loadEnvFile() {
   const file2 = envFileCandidates().find((candidate) => (0, import_node_fs.existsSync)(candidate)) ?? null;
@@ -86584,9 +86584,402 @@ function publishProblems(type, record2, context) {
   if (type === "trails" && (context.segmentCount ?? 0) === 0) {
     problems.push({ field: "segments", message: "segments_missing" });
   }
+  if (type === "trails" && context.routeOutside) problems.push({ field: "segments", message: "outside_boundary" });
   for (const field of editableFields(type)) findTbd(record2[field], field, problems);
   return problems;
 }
+
+// ../../packages/shared/src/geo-math.ts
+var EARTH_RADIUS_M = 63710088e-1;
+var RAD = Math.PI / 180;
+function distanceM(a, b) {
+  const dLat = (b[1] - a[1]) * RAD;
+  const dLng = (b[0] - a[0]) * RAD;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * RAD) * Math.cos(b[1] * RAD) * Math.sin(dLng / 2) ** 2;
+  return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function lineLengthM(coordinates) {
+  let total = 0;
+  for (let i = 1; i < coordinates.length; i++)
+    total += distanceM(coordinates[i - 1], coordinates[i]);
+  return total;
+}
+function toXY(p, origin) {
+  return [
+    (p[0] - origin[0]) * RAD * EARTH_RADIUS_M * Math.cos(origin[1] * RAD),
+    (p[1] - origin[1]) * RAD * EARTH_RADIUS_M
+  ];
+}
+function fromXY(xy, origin) {
+  return [
+    origin[0] + xy[0] / (RAD * EARTH_RADIUS_M * Math.cos(origin[1] * RAD)),
+    origin[1] + xy[1] / (RAD * EARTH_RADIUS_M)
+  ];
+}
+function interpolate(a, b, t) {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+function nearestOnSegment(p, a, b) {
+  const [bx, by] = toXY(b, a);
+  const [px, py] = toXY(p, a);
+  const lengthSq = bx * bx + by * by;
+  const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, (px * bx + py * by) / lengthSq));
+  const point = interpolate(a, b, t);
+  return { t, point, distanceM: distanceM(p, point) };
+}
+function nearestOnLine(p, coordinates) {
+  let best = null;
+  let along = 0;
+  for (let i = 0; i < coordinates.length - 1; i++) {
+    const a = coordinates[i];
+    const b = coordinates[i + 1];
+    const near = nearestOnSegment(p, a, b);
+    const length = distanceM(a, b);
+    if (!best || near.distanceM < best.distanceM) best = { ...near, index: i, alongM: along + near.t * length };
+    along += length;
+  }
+  if (!best) {
+    const only = coordinates[0] ?? p;
+    return { t: 0, point: only, distanceM: distanceM(p, only), index: 0, alongM: 0 };
+  }
+  return best;
+}
+function segmentIntersection(a, b, c, d) {
+  const [bx, by] = toXY(b, a);
+  const [cx, cy] = toXY(c, a);
+  const [dx, dy] = toXY(d, a);
+  const ex = dx - cx;
+  const ey = dy - cy;
+  const denominator = bx * ey - by * ex;
+  if (denominator === 0) return null;
+  const t = (cx * ey - cy * ex) / denominator;
+  const u = (cx * by - cy * bx) / denominator;
+  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+  return fromXY([bx * t, by * t], a);
+}
+function splitLine(coordinates, cutsM) {
+  const pieces = [];
+  let current = [coordinates[0]];
+  let travelled = 0;
+  let cut = 0;
+  for (let i = 0; i < coordinates.length - 1; i++) {
+    const a = coordinates[i];
+    const b = coordinates[i + 1];
+    const length = distanceM(a, b);
+    while (cut < cutsM.length && cutsM[cut] <= travelled + length) {
+      const at = interpolate(a, b, length === 0 ? 0 : (cutsM[cut] - travelled) / length);
+      current.push(at);
+      pieces.push(current);
+      current = [at];
+      cut++;
+    }
+    current.push(b);
+    travelled += length;
+  }
+  pieces.push(current);
+  return pieces;
+}
+
+// ../../packages/shared/src/elevation.ts
+function elevationGrid(header, bytes) {
+  const buffer = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+  const count = header.width * header.height;
+  if (buffer.byteLength !== count * 2)
+    throw new Error(`Elevation file has ${buffer.byteLength} bytes, expected ${count * 2}`);
+  const values = new Int16Array(count);
+  for (let i = 0; i < count; i++) values[i] = view.getInt16(i * 2, true);
+  return { ...header, values };
+}
+function cell(grid, col, row) {
+  if (col < 0 || row < 0 || col >= grid.width || row >= grid.height) return null;
+  const value = grid.values[row * grid.width + col];
+  return value === grid.nodata ? null : value * grid.scale;
+}
+function heightAt(grid, [lng, lat]) {
+  const x = (lng - grid.west) / grid.dx - 0.5;
+  const y = (grid.north - lat) / grid.dy - 0.5;
+  const col = Math.floor(x);
+  const row = Math.floor(y);
+  const fx = x - col;
+  const fy = y - row;
+  const corners = [
+    cell(grid, col, row),
+    cell(grid, col + 1, row),
+    cell(grid, col, row + 1),
+    cell(grid, col + 1, row + 1)
+  ];
+  if (corners.some((c2) => c2 === null)) {
+    return cell(grid, Math.round(x), Math.round(y));
+  }
+  const [a, b, c, d] = corners;
+  return a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy;
+}
+function heightsAlong(grid, coordinates, stepM = 10) {
+  const heights = [];
+  const add = (p) => {
+    const h = heightAt(grid, p);
+    if (h !== null) heights.push(h);
+  };
+  for (let i = 0; i < coordinates.length; i++) {
+    const a = coordinates[i];
+    add(a);
+    const b = coordinates[i + 1];
+    if (!b) break;
+    const steps = Math.floor(distanceM(a, b) / stepM);
+    for (let s = 1; s <= steps; s++) add(interpolate(a, b, s * stepM / distanceM(a, b)));
+  }
+  return heights;
+}
+function climb(heights, thresholdM = 2) {
+  let ascent = 0;
+  let descent = 0;
+  let reference = heights[0];
+  for (const h of heights) {
+    if (reference === void 0) break;
+    if (h - reference >= thresholdM) {
+      ascent += h - reference;
+      reference = h;
+    } else if (reference - h >= thresholdM) {
+      descent += reference - h;
+      reference = h;
+    }
+  }
+  const last = heights.at(-1);
+  if (reference !== void 0 && last !== void 0) {
+    if (last > reference) ascent += last - reference;
+    else descent += reference - last;
+  }
+  return { ascentM: Math.round(ascent * 10) / 10, descentM: Math.round(descent * 10) / 10 };
+}
+function lineClimb(grid, coordinates) {
+  if (!grid) return null;
+  const heights = heightsAlong(grid, coordinates);
+  return heights.length >= 2 ? climb(heights) : null;
+}
+
+// ../../packages/shared/src/network.ts
+var JOIN_DISTANCE_M = 10;
+var nodePosition = (n) => [n.lng, n.lat];
+function locate(p, network, joinM) {
+  let bestNode = null;
+  for (const node2 of network.nodes) {
+    const d = distanceM(p, nodePosition(node2));
+    if (d <= joinM && (!bestNode || d < bestNode.d)) bestNode = { node: node2, d };
+  }
+  if (bestNode) return { kind: "node", nodeId: bestNode.node.id, position: nodePosition(bestNode.node) };
+  let bestEdge = null;
+  for (const edge of network.edges) {
+    const near = nearestOnLine(p, edge.coordinates);
+    if (near.distanceM <= joinM && (!bestEdge || near.distanceM < bestEdge.d)) {
+      bestEdge = { edge, alongM: near.alongM, position: near.point, d: near.distanceM };
+    }
+  }
+  if (!bestEdge) return null;
+  const length = lineLengthM(bestEdge.edge.coordinates);
+  const byId = new Map(network.nodes.map((n) => [n.id, n]));
+  const end = bestEdge.alongM < joinM ? byId.get(bestEdge.edge.from) : length - bestEdge.alongM < joinM ? byId.get(bestEdge.edge.to) : null;
+  if (end) return { kind: "node", nodeId: end.id, position: nodePosition(end) };
+  return { kind: "edge", edgeId: bestEdge.edge.id, alongM: bestEdge.alongM, position: bestEdge.position };
+}
+function withCrossings(line, network) {
+  const points = [];
+  for (let i = 0; i < line.length; i++) {
+    const a = line[i];
+    points.push(a);
+    const b = line[i + 1];
+    if (!b) break;
+    const crossings = [];
+    for (const edge of network.edges) {
+      for (let k = 0; k < edge.coordinates.length - 1; k++) {
+        const x = segmentIntersection(a, b, edge.coordinates[k], edge.coordinates[k + 1]);
+        if (x) crossings.push(x);
+      }
+    }
+    crossings.sort((p, q) => distanceM(a, p) - distanceM(a, q));
+    points.push(...crossings);
+  }
+  return points;
+}
+var sameAnchor = (a, b) => distanceM(a.position, b.position) < 0.01;
+function planRoute(line, network, joinM = JOIN_DISTANCE_M) {
+  if (line.length < 2) return { pieces: [] };
+  const points = withCrossings(line, network);
+  const anchors = points.map((p) => locate(p, network, joinM));
+  const pieces = [];
+  const first = anchors[0] ?? { kind: "free", position: points[0] };
+  let current = first;
+  let buffer = [current.position];
+  const pushNew = (to, coordinates) => {
+    if (current.kind !== "free" && to.kind !== "free" && lineLengthM(coordinates) < joinM) return;
+    if (sameAnchor(current, to) && lineLengthM(coordinates) < joinM) return;
+    pieces.push({ kind: "new", from: current, to, coordinates });
+  };
+  let i = anchors[0] ? 0 : 1;
+  while (i < points.length) {
+    const here = anchors[i];
+    if (!here) {
+      buffer.push(points[i]);
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j + 1 < points.length && anchors[j + 1]) j++;
+    const entry = here;
+    const exit = anchors[j];
+    if (buffer.length > 1 || !sameAnchor(current, entry)) pushNew(entry, [...buffer, entry.position]);
+    if (distanceM(entry.position, exit.position) >= joinM) {
+      pieces.push({ kind: "along", from: entry, to: exit, coordinates: points.slice(i, j + 1) });
+      current = exit;
+    } else {
+      current = entry;
+    }
+    buffer = [current.position];
+    i = j + 1;
+  }
+  if (buffer.length > 1) {
+    const lastPoint = points.at(-1);
+    const end = distanceM(lastPoint, first.position) < joinM ? first : { kind: "free", position: lastPoint };
+    pushNew(end, end === first ? [...buffer, first.position] : buffer);
+  }
+  return { pieces };
+}
+function shortestPath(edges, from, to) {
+  if (from === to) return [];
+  const lengths = new Map(edges.map((e) => [e.id, lineLengthM(e.coordinates)]));
+  const distance = /* @__PURE__ */ new Map([[from, 0]]);
+  const previous = /* @__PURE__ */ new Map();
+  const done = /* @__PURE__ */ new Set();
+  for (; ; ) {
+    let node2 = null;
+    for (const [n, d] of distance) if (!done.has(n) && (node2 === null || d < distance.get(node2))) node2 = n;
+    if (node2 === null) return null;
+    if (node2 === to) break;
+    done.add(node2);
+    for (const edge of edges) {
+      const next = edge.from === node2 ? edge.to : edge.to === node2 ? edge.from : null;
+      if (next === null || done.has(next)) continue;
+      const d = distance.get(node2) + lengths.get(edge.id);
+      if (d < (distance.get(next) ?? Infinity)) {
+        distance.set(next, d);
+        previous.set(next, { edgeId: edge.id, direction: edge.from === node2 ? "forward" : "reverse", node: node2 });
+      }
+    }
+  }
+  const path = [];
+  for (let n = to; n !== from; ) {
+    const step = previous.get(n);
+    if (!step) return null;
+    path.unshift({ edgeId: step.edgeId, direction: step.direction });
+    n = step.node;
+  }
+  return path;
+}
+function applyPlan(network, plan, newId2) {
+  const newNodes = [];
+  const nodeOf = /* @__PURE__ */ new Map();
+  const addNode = (position) => {
+    const node2 = { id: newId2(), lng: position[0], lat: position[1] };
+    newNodes.push(node2);
+    return node2.id;
+  };
+  const anchors = [];
+  for (const piece of plan.pieces) for (const a of [piece.from, piece.to]) if (!anchors.includes(a)) anchors.push(a);
+  for (const a of anchors) {
+    if (a.kind === "node") nodeOf.set(a, a.nodeId);
+    else if (a.kind === "free") nodeOf.set(a, addNode(a.position));
+  }
+  const edgesById = new Map(network.edges.map((e) => [e.id, e]));
+  const cuts = /* @__PURE__ */ new Map();
+  for (const a of anchors) if (a.kind === "edge") cuts.set(a.edgeId, [...cuts.get(a.edgeId) ?? [], a]);
+  const splits = [];
+  const working = new Map(network.edges.map((e) => [e.id, e]));
+  for (const [edgeId, onEdge] of cuts) {
+    const edge = edgesById.get(edgeId);
+    const sorted = [...onEdge].sort((p, q) => p.alongM - q.alongM);
+    const cutNodes = [];
+    const cutAt = [];
+    for (const a of sorted) {
+      const along = a.alongM;
+      const last = cutAt.at(-1);
+      if (last !== void 0 && along - last < 0.5) {
+        nodeOf.set(a, cutNodes.at(-1));
+        continue;
+      }
+      const id2 = addNode(a.position);
+      nodeOf.set(a, id2);
+      cutNodes.push(id2);
+      cutAt.push(along);
+    }
+    const lines = splitLine(edge.coordinates, cutAt);
+    const ends = [edge.from, ...cutNodes, edge.to];
+    const parts = lines.map((coordinates, k) => ({
+      id: k === 0 ? edge.id : newId2(),
+      from: ends[k],
+      to: ends[k + 1],
+      coordinates
+    }));
+    splits.push({ edgeId, parts });
+    working.delete(edgeId);
+    for (const part of parts) working.set(part.id, part);
+  }
+  const allNodes = new Map([...network.nodes, ...newNodes].map((n) => [n.id, n]));
+  const snap = (coordinates, from, to) => {
+    const a = allNodes.get(from);
+    const b = allNodes.get(to);
+    return [nodePosition(a), ...coordinates.slice(1, -1), nodePosition(b)];
+  };
+  const newEdges = [];
+  const segments = [];
+  const addEdge = (from, to, coordinates) => {
+    const line = snap(coordinates, from, to);
+    if (from === to && lineLengthM(line) < 1) return;
+    const edge = { id: newId2(), from, to, coordinates: line };
+    newEdges.push(edge);
+    segments.push({ edgeId: edge.id, direction: "forward" });
+  };
+  const existing = [...working.values()];
+  for (const piece of plan.pieces) {
+    const from = nodeOf.get(piece.from);
+    const to = nodeOf.get(piece.to);
+    if (piece.kind === "new") {
+      addEdge(from, to, piece.coordinates);
+    } else {
+      const path = shortestPath(existing, from, to);
+      if (path) segments.push(...path);
+      else addEdge(from, to, [piece.from.position, ...piece.coordinates, piece.to.position]);
+    }
+  }
+  const firstPiece = plan.pieces[0];
+  const lastPiece = plan.pieces.at(-1);
+  return {
+    newNodes,
+    newEdges,
+    splits,
+    segments,
+    startNodeId: firstPiece ? nodeOf.get(firstPiece.from) ?? null : null,
+    endNodeId: lastPiece ? nodeOf.get(lastPiece.to) ?? null : null
+  };
+}
+function replaceSplitSegments(segments, edgeId, partIds) {
+  return segments.flatMap((s) => {
+    if (s.edgeId !== edgeId) return [s];
+    const ordered = s.direction === "forward" ? partIds : [...partIds].reverse();
+    return ordered.map((id2) => ({ edgeId: id2, direction: s.direction }));
+  });
+}
+
+// ../../packages/shared/src/route.ts
+var LngLat = external_exports.tuple([
+  external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid"),
+  external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")
+]);
+var SaveRouteRequestSchema = external_exports.strictObject({
+  revision: external_exports.int().min(1),
+  line: external_exports.array(LngLat).min(2, "route_too_short").max(2e4, "route_too_long"),
+  /** Join distance to the existing network (m). */
+  join_m: external_exports.number().min(1).max(50).default(JOIN_DISTANCE_M)
+});
 
 // src/http.ts
 function sendError(res, status, error62, extra = {}) {
@@ -88807,6 +89200,249 @@ function canonical(value) {
   );
 }
 
+// src/content/network-store.ts
+var RouteError = class extends Error {
+};
+var round7 = (n) => Math.round(n * 1e7) / 1e7;
+var roundLine = (line) => line.map(([x, y]) => [round7(x), round7(y)]);
+var round1 = (n) => Math.round(n * 10) / 10;
+async function liveNodes(db2) {
+  const rows = await db2("trail_nodes").whereNot({ status: "archived" });
+  return rows.map((row) => fromRow("trail_nodes", row));
+}
+async function liveEdges(db2) {
+  const rows = await db2("trail_edges").whereNot({ status: "archived" });
+  return rows.map((row) => fromRow("trail_edges", row));
+}
+var toRouteNode = (n) => ({
+  id: n.id,
+  type: n.type,
+  lng: n.lng,
+  lat: n.lat,
+  elevation_m: n.elevation_m
+});
+async function networkView(db2) {
+  const [nodes, edges] = await Promise.all([liveNodes(db2), liveEdges(db2)]);
+  return {
+    nodes: nodes.map(toRouteNode),
+    edges: edges.map((e) => ({
+      id: e.id,
+      from: e.from_node_id,
+      to: e.to_node_id,
+      coordinates: e.geometry.coordinates
+    }))
+  };
+}
+async function segmentRefs(db2, trailId) {
+  const rows = await db2("trail_segments").where({ trail_id: trailId }).orderBy("position");
+  return rows.map((r) => ({ edgeId: r.edge_id, direction: r.direction }));
+}
+async function writeSegments(db2, trailId, segments) {
+  await db2("trail_segments").where({ trail_id: trailId }).delete();
+  if (segments.length === 0) return;
+  await db2("trail_segments").insert(
+    segments.map((s, position) => ({ trail_id: trailId, edge_id: s.edgeId, position, direction: s.direction }))
+  );
+}
+async function trailRoute(db2, trailId) {
+  const refs = await segmentRefs(db2, trailId);
+  if (refs.length === 0) return { segments: [], nodes: [] };
+  const edgeRows = await db2("trail_edges").whereIn(
+    "id",
+    refs.map((r) => r.edgeId)
+  );
+  const edges = new Map(edgeRows.map((row) => [String(row.id), fromRow("trail_edges", row)]));
+  const segments = refs.map((ref) => {
+    const edge = edges.get(ref.edgeId);
+    const forward = ref.direction === "forward";
+    return {
+      edge_id: edge.id,
+      direction: ref.direction,
+      coordinates: forward ? edge.geometry.coordinates : [...edge.geometry.coordinates].reverse(),
+      length_m: edge.length_m,
+      ascent_m: forward ? edge.ascent_m : edge.descent_m,
+      descent_m: forward ? edge.descent_m : edge.ascent_m,
+      steps_count: edge.steps_count
+    };
+  });
+  const nodeIds = [...new Set([...edges.values()].flatMap((e) => [e.from_node_id, e.to_node_id]))];
+  const nodeRows = await db2("trail_nodes").whereIn("id", nodeIds);
+  return { segments, nodes: nodeRows.map((row) => toRouteNode(fromRow("trail_nodes", row))) };
+}
+async function routeFacts(db2, trailId) {
+  const route = await trailRoute(db2, trailId);
+  const outside = route.segments.some((s) => s.coordinates.some((p) => !containsPosition(PETRA_DISTRICT, p)));
+  return { segmentCount: route.segments.length, routeOutside: outside };
+}
+async function trailTotals(db2, trailId) {
+  const route = await trailRoute(db2, trailId);
+  const sum = (values) => values.length > 0 && values.every((v) => v !== null) ? round1(values.reduce((a, v) => a + v, 0)) : null;
+  return {
+    length_m: sum(route.segments.map((s) => s.length_m)),
+    ascent_m: sum(route.segments.map((s) => s.ascent_m)),
+    descent_m: sum(route.segments.map((s) => s.descent_m)),
+    // A step count is a fact from the field: the total is known only when every segment has one.
+    steps_count: sum(route.segments.map((s) => s.steps_count))
+  };
+}
+function measured(line, elevation) {
+  const climb2 = lineClimb(elevation, line);
+  return { length_m: round1(lineLengthM(line)), ascent_m: climb2?.ascentM ?? null, descent_m: climb2?.descentM ?? null };
+}
+var lineString = (coordinates) => ({
+  type: "LineString",
+  coordinates: roundLine(coordinates)
+});
+async function saveRoute(trx, input2) {
+  const { trail, line, joinM, userId, now, elevation } = input2;
+  const t = toDbTime(now);
+  const [nodes, edges] = await Promise.all([liveNodes(trx), liveEdges(trx)]);
+  const network = {
+    nodes: nodes.map((n) => ({ id: n.id, lng: n.lng, lat: n.lat })),
+    edges: edges.map((e) => ({
+      id: e.id,
+      from: e.from_node_id,
+      to: e.to_node_id,
+      coordinates: e.geometry.coordinates
+    }))
+  };
+  const plan = planRoute(line, network, joinM);
+  const applied = applyPlan(network, plan, () => newId(now.getTime()));
+  if (applied.segments.length === 0) throw new RouteError("route_too_short");
+  const provenance = {
+    source_id: trail.source_id,
+    source_url: trail.source_url,
+    verified_by: trail.verified_by,
+    last_verified: trail.last_verified,
+    confidence: "needs_check"
+  };
+  const bookkeeping = {
+    status: "draft",
+    created_by: userId,
+    updated_by: userId,
+    created_at: t,
+    updated_at: t,
+    published_at: null,
+    revision: 1,
+    published_data: null
+  };
+  for (const node2 of applied.newNodes) {
+    const height = elevation ? heightAt(elevation, [node2.lng, node2.lat]) : null;
+    await trx("trail_nodes").insert({
+      id: node2.id,
+      type: "junction",
+      lng: round7(node2.lng),
+      lat: round7(node2.lat),
+      elevation_m: height === null ? null : round1(height),
+      name: null,
+      photo_media_id: null,
+      notes: null,
+      ...provenance,
+      ...bookkeeping
+    });
+  }
+  const edgeById = new Map(edges.map((e) => [e.id, e]));
+  for (const split of applied.splits) {
+    const original = edgeById.get(split.edgeId);
+    const [first, ...rest] = split.parts;
+    await trx("trail_edges").where({ id: first.id }).update({
+      ...toRow("trail_edges", { to_node_id: first.to, geometry: lineString(first.coordinates) }),
+      ...measured(first.coordinates, elevation),
+      steps_count: null,
+      updated_by: userId,
+      updated_at: t,
+      revision: original.revision + 1
+    });
+    for (const part of rest) {
+      await trx("trail_edges").insert({
+        id: part.id,
+        from_node_id: part.from,
+        to_node_id: part.to,
+        ...toRow("trail_edges", { geometry: lineString(part.coordinates), notes: original.notes }),
+        ...measured(part.coordinates, elevation),
+        steps_count: null,
+        difficulty: original.difficulty,
+        shade: original.shade,
+        stroller_ok: original.stroller_ok,
+        open: original.open,
+        source_id: original.source_id,
+        source_url: original.source_url,
+        verified_by: original.verified_by,
+        last_verified: original.last_verified,
+        confidence: original.confidence,
+        ...bookkeeping,
+        status: original.status
+      });
+    }
+    const trailIds = await trx("trail_segments").where({ edge_id: split.edgeId }).distinct("trail_id");
+    for (const { trail_id } of trailIds) {
+      const refs = await segmentRefs(trx, trail_id);
+      await writeSegments(
+        trx,
+        trail_id,
+        replaceSplitSegments(
+          refs,
+          split.edgeId,
+          split.parts.map((p) => p.id)
+        )
+      );
+    }
+  }
+  for (const edge of applied.newEdges) {
+    await trx("trail_edges").insert({
+      id: edge.id,
+      from_node_id: edge.from,
+      to_node_id: edge.to,
+      ...toRow("trail_edges", { geometry: lineString(edge.coordinates), notes: null }),
+      ...measured(edge.coordinates, elevation),
+      steps_count: null,
+      difficulty: null,
+      shade: null,
+      stroller_ok: null,
+      open: true,
+      ...provenance,
+      ...bookkeeping
+    });
+  }
+  const before = new Set((await segmentRefs(trx, trail.id)).map((s) => s.edgeId));
+  await writeSegments(trx, trail.id, applied.segments);
+  const stillUsed = new Set(
+    (await trx("trail_segments").whereIn("edge_id", [...before]).distinct("edge_id")).map((r) => r.edge_id)
+  );
+  const unused = [...before].filter((id2) => !stillUsed.has(id2));
+  if (unused.length > 0) {
+    await trx("trail_edges").whereIn("id", unused).update({ status: "archived", updated_by: userId, updated_at: t });
+    const endpoints = unused.flatMap((id2) => {
+      const e = edgeById.get(id2);
+      return e ? [e.from_node_id, e.to_node_id] : [];
+    });
+    for (const nodeId of new Set(endpoints)) {
+      const inUse = await trx("trail_edges").whereNot({ status: "archived" }).andWhere((q) => q.where({ from_node_id: nodeId }).orWhere({ to_node_id: nodeId })).first("id");
+      if (!inUse)
+        await trx("trail_nodes").where({ id: nodeId }).update({ status: "archived", updated_by: userId, updated_at: t });
+    }
+  }
+  const totals = await trailTotals(trx, trail.id);
+  const updated = await trx("trails").where({ id: trail.id, revision: input2.revision }).update({
+    ...totals,
+    start_node_id: applied.startNodeId,
+    end_node_id: applied.endNodeId,
+    status: trail.status === "published" ? "draft" : trail.status,
+    updated_by: userId,
+    updated_at: t,
+    revision: input2.revision + 1
+  });
+  if (updated !== 1) throw new RouteError("revision_conflict");
+  const newEdgeIds = new Set(applied.newEdges.map((e) => e.id));
+  return {
+    segments: applied.segments.length,
+    new_segments: applied.newEdges.length,
+    reused_segments: applied.segments.filter((s) => !newEdgeIds.has(s.edgeId)).length,
+    split_segments: applied.splits.length,
+    new_points: applied.newNodes.length
+  };
+}
+
 // src/content/routes.ts
 var LIST_LIMIT = 2e3;
 var CHANGE_LOG_PAGE = 50;
@@ -88816,7 +89452,7 @@ var titleOf = (value) => {
   return text?.en ?? "";
 };
 var pick2 = (values, keys) => Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
-function contentRoutes({ db: db2, now }) {
+function contentRoutes({ db: db2, now, elevation = null }) {
   const router = import_express2.default.Router();
   function typeParam(req, res) {
     const type = String(req.params.type ?? "");
@@ -88841,14 +89477,10 @@ function contentRoutes({ db: db2, now }) {
     return row?.type ?? null;
   }
   async function problemsFor(type, record2) {
-    let segmentCount;
-    if (type === "trails") {
-      const row = await db2("trail_segments").where({ trail_id: record2.id }).count({ n: "*" }).first();
-      segmentCount = Number(row?.n ?? 0);
-    }
+    const route = type === "trails" ? await routeFacts(db2, record2.id) : {};
     return publishProblems(type, record2, {
       sourceType: await sourceType(record2.source_id),
-      segmentCount
+      ...route
     });
   }
   async function detail(type, record2, role) {
@@ -89050,6 +89682,62 @@ function contentRoutes({ db: db2, now }) {
       t
     );
     res.json(await detail(type, await load(type, id2), user.role));
+  });
+  router.get("/network", requireUser, async (_req, res) => {
+    res.json(await networkView(db2));
+  });
+  router.get("/trails/:id/route", requireUser, async (req, res) => {
+    const trail = await load("trails", String(req.params.id));
+    if (!trail) return sendError(res, 404, "not_found");
+    res.json(await trailRoute(db2, trail.id));
+  });
+  router.post("/trails/:id/route", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(SaveRouteRequestSchema, req, res);
+    if (!body) return;
+    const trail = await load("trails", String(req.params.id));
+    if (!trail) return sendError(res, 404, "not_found");
+    if (trail.status === "archived") return sendError(res, 409, "record_archived");
+    if (trail.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    const { user } = me(res);
+    const t = now();
+    let summary;
+    try {
+      summary = await db2.transaction(
+        (trx) => saveRoute(trx, {
+          trail,
+          revision: body.revision,
+          line: body.line,
+          joinM: body.join_m,
+          userId: user.id,
+          now: t,
+          elevation
+        })
+      );
+    } catch (error62) {
+      if (error62 instanceof RouteError && error62.message === "revision_conflict") {
+        return sendError(res, 409, "revision_conflict");
+      }
+      if (error62 instanceof RouteError) return sendError(res, 400, "route_too_short");
+      throw error62;
+    }
+    const saved = await load("trails", trail.id);
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "trail.route_saved",
+        entityType: "trails",
+        entityId: trail.id,
+        before: { length_m: trail.length_m, status: trail.status },
+        after: { ...summary, length_m: saved.length_m, status: saved.status }
+      },
+      t
+    );
+    res.json({
+      detail: await detail("trails", saved, user.role),
+      route: await trailRoute(db2, trail.id),
+      summary
+    });
   });
   async function loadSource(id2) {
     if (!isUlid(id2)) return null;
@@ -89683,7 +90371,8 @@ function createApp({
   schemaStatus = async () => NOT_CONFIGURED,
   db: db2 = null,
   auth = DEFAULT_AUTH,
-  now = () => /* @__PURE__ */ new Date()
+  now = () => /* @__PURE__ */ new Date(),
+  elevation = null
 }) {
   const app = (0, import_express3.default)();
   app.disable("x-powered-by");
@@ -89709,7 +90398,7 @@ function createApp({
       time: (/* @__PURE__ */ new Date()).toISOString()
     });
   });
-  const withDatabase = ["/auth", "/users", "/content", "/sources", "/audit"];
+  const withDatabase = ["/auth", "/users", "/content", "/sources", "/audit", "/network", "/trails"];
   router.use(withDatabase, async (_req, res, next) => {
     if (!db2 || (await schemaStatus()).status !== "ok") return sendError(res, 503, "database_unavailable");
     next();
@@ -89717,7 +90406,7 @@ function createApp({
   if (db2) {
     router.use(withDatabase, loadSession(db2, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db: db2, config: auth, now }));
-    router.use(contentRoutes({ db: db2, now }));
+    router.use(contentRoutes({ db: db2, now, elevation }));
   }
   app.use("/api", router);
   app.use("/", router);
@@ -89732,6 +90421,25 @@ function createApp({
   return app;
 }
 
+// src/elevation.ts
+var import_node_fs2 = require("node:fs");
+var import_node_path2 = require("node:path");
+function candidates() {
+  const dirs = [process.env.ELEVATION_DIR];
+  if (typeof __dirname !== "undefined") dirs.push((0, import_node_path2.join)(__dirname, "elevation"));
+  dirs.push((0, import_node_path2.join)(process.cwd(), "elevation"), (0, import_node_path2.join)(process.cwd(), "..", "..", "data", "elevation"));
+  return dirs.filter((d) => Boolean(d));
+}
+function loadElevation() {
+  for (const dir of candidates()) {
+    const headerFile = (0, import_node_path2.join)(dir, "elevation.json");
+    if (!(0, import_node_fs2.existsSync)(headerFile)) continue;
+    const header = JSON.parse((0, import_node_fs2.readFileSync)(headerFile, "utf8"));
+    return elevationGrid(header, (0, import_node_fs2.readFileSync)((0, import_node_path2.join)(dir, header.file)));
+  }
+  return null;
+}
+
 // src/start.ts
 async function startServer({
   config: config3,
@@ -89741,15 +90449,19 @@ async function startServer({
 }) {
   const schema = schemaKeeper(db2);
   await schema.start();
+  const elevation = loadElevation();
   const app = createApp({
     checkDatabase: databaseCheck(db2),
     version: version2,
     schemaStatus: schema.status,
     db: db2,
-    auth: config3.auth
+    auth: config3.auth,
+    elevation
   });
   app.listen(config3.port, () => {
-    console.log(`Petra City API listening on ${config3.port}; ${describe3}`);
+    console.log(
+      `Petra City API listening on ${config3.port}; ${describe3}; elevation ${elevation ? "loaded" : "file missing"}`
+    );
   });
 }
 

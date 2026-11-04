@@ -20,6 +20,12 @@ fi
 cp -f "$SRC/api/server.cjs" "$SRC/api/migrate-storage.cjs" "$SRC/api/reset-password.cjs" "$SRC/api/server.cjs.LEGAL.txt" "$SRC/api/backup-db.sh" "$API/"
 chmod 644 "$API/server.cjs" "$API/migrate-storage.cjs" "$API/server.cjs.LEGAL.txt"
 chmod 600 "$API/reset-password.cjs"
+rm -rf "$API/elevation.new"
+cp -R "$SRC/api/elevation" "$API/elevation.new"
+chmod 755 "$API/elevation.new"
+chmod 644 "$API/elevation.new"/*
+rm -rf "$API/elevation"
+mv "$API/elevation.new" "$API/elevation"
 chmod 700 "$API/backup-db.sh"
 chmod 600 "$API/.env" 2>/dev/null || true
 rm -rf "$WEB/admin.new"
