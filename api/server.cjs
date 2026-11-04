@@ -66159,6 +66159,51 @@ function loadEnvFile() {
 // src/app.ts
 var import_express3 = __toESM(require_express2(), 1);
 
+// ../../packages/shared/src/geo.ts
+function isValidPosition(value) {
+  if (!Array.isArray(value) || value.length < 2) return false;
+  const [lng, lat] = value;
+  return typeof lng === "number" && typeof lat === "number" && Number.isFinite(lng) && Number.isFinite(lat) && lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90;
+}
+
+// ../../packages/shared/src/boundary.ts
+var EDGE_EPSILON = 1e-7;
+function isOnSegment(point, a, b) {
+  const [px, py] = point;
+  const [ax, ay] = a;
+  const [bx, by] = b;
+  const cross = (px - ax) * (by - ay) - (py - ay) * (bx - ax);
+  const length = Math.hypot(bx - ax, by - ay);
+  if (length === 0) return Math.hypot(px - ax, py - ay) <= EDGE_EPSILON;
+  if (Math.abs(cross) / length > EDGE_EPSILON) return false;
+  return px >= Math.min(ax, bx) - EDGE_EPSILON && px <= Math.max(ax, bx) + EDGE_EPSILON && py >= Math.min(ay, by) - EDGE_EPSILON && py <= Math.max(ay, by) + EDGE_EPSILON;
+}
+function relationToRing(point, ring) {
+  const [px, py] = point;
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i];
+    const b = ring[j];
+    if (a === void 0 || b === void 0) continue;
+    if (isOnSegment(point, a, b)) return "edge";
+    const [ax, ay] = a;
+    const [bx, by] = b;
+    const crosses = ay > py !== by > py && px < (bx - ax) * (py - ay) / (by - ay) + ax;
+    if (crosses) inside = !inside;
+  }
+  return inside ? "inside" : "outside";
+}
+function polygonContains(rings, point) {
+  const [outer, ...holes] = rings;
+  if (outer === void 0 || relationToRing(point, outer) === "outside") return false;
+  return holes.every((hole) => relationToRing(point, hole) !== "inside");
+}
+function containsPosition(area, position) {
+  if (!isValidPosition(position)) return false;
+  const polygons = area.type === "Polygon" ? [area.coordinates] : area.coordinates;
+  return polygons.some((rings) => polygonContains(rings, position));
+}
+
 // ../../packages/shared/src/content-check.ts
 var TBD_MARKER = "[TBD]";
 var CONFIDENCE_VALUES = ["confirmed", "needs_check"];
@@ -86303,6 +86348,61 @@ var PERMISSIONS = {
 };
 var can = (role, permission) => PERMISSIONS[permission].includes(role);
 
+// ../../packages/shared/src/district.ts
+var PETRA_DISTRICT = {
+  type: "Polygon",
+  coordinates: [
+    [
+      [35.384021, 30.148227],
+      [35.443267, 30.127907],
+      [35.45494, 30.151065],
+      [35.490303, 30.223475],
+      [35.521545, 30.256992],
+      [35.528755, 30.335547],
+      [35.522232, 30.35288],
+      [35.523262, 30.373468],
+      [35.485153, 30.379688],
+      [35.467472, 30.410042],
+      [35.45007, 30.423171],
+      [35.439974, 30.419795],
+      [35.436917, 30.41881],
+      [35.43224, 30.415817],
+      [35.428159, 30.412053],
+      [35.4248, 30.407632],
+      [35.422267, 30.402694],
+      [35.42064, 30.397386],
+      [35.419065, 30.381014],
+      [35.417496, 30.365917],
+      [35.417164, 30.343158],
+      [35.413289, 30.334451],
+      [35.405778, 30.321718],
+      [35.404295, 30.31785],
+      [35.403717, 30.313748],
+      [35.404074, 30.309623],
+      [35.405347, 30.305685],
+      [35.407471, 30.302135],
+      [35.410338, 30.299153],
+      [35.420702, 30.288054],
+      [35.425768, 30.28078],
+      [35.429897, 30.272935],
+      [35.433024, 30.264639],
+      [35.435104, 30.256017],
+      [35.436103, 30.247204],
+      [35.436005, 30.238332],
+      [35.434815, 30.229539],
+      [35.432547, 30.22096],
+      [35.429238, 30.212723],
+      [35.407991, 30.176429],
+      [35.405004, 30.171836],
+      [35.401257, 30.167839],
+      [35.396868, 30.164559],
+      [35.391817, 30.159751],
+      [35.387505, 30.154269],
+      [35.384021, 30.148227]
+    ]
+  ]
+};
+
 // ../../packages/shared/src/content.ts
 function emptyToNull(value) {
   if (value === void 0) return null;
@@ -86460,6 +86560,11 @@ function findTbd(value, path, found) {
   }
 }
 var isBlank = (value) => value === null || value === void 0 || value === "";
+function locationInDistrict(record2) {
+  const { lng, lat } = record2;
+  if (typeof lng !== "number" || typeof lat !== "number") return true;
+  return containsPosition(PETRA_DISTRICT, [lng, lat]);
+}
 function publishProblems(type, record2, context) {
   if (type === "alerts") return [];
   const problems = [];
@@ -86472,6 +86577,7 @@ function publishProblems(type, record2, context) {
   if ((type === "places" || type === "amenities") && isBlank(record2.lng)) {
     problems.push({ field: "lng", message: "location_missing" });
   }
+  if (!locationInDistrict(record2)) problems.push({ field: "lng", message: "outside_boundary" });
   if (type === "events" && isBlank(record2.starts_at) && isBlank(record2.recurrence)) {
     problems.push({ field: "starts_at", message: "starts_at_missing" });
   }

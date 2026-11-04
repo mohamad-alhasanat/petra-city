@@ -1,0 +1,6 @@
+# Petra City dashboard: copied into public_html/admin with each deploy (task 1.4).
+# The map's worker is a module script (.mjs): browsers run it only when it is served as JavaScript.
+AddType text/javascript .mjs
+# The district map file and its label fonts (data/map, built by pnpm map:build).
+AddType application/octet-stream .pmtiles
+AddType application/x-protobuf .pbf
