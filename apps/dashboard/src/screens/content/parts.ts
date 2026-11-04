@@ -63,6 +63,7 @@ export const edgeData = (v: PartValues, e: TrailEdge) => ({
 
 export const nodeForm = (n: TrailNode): PartValues => ({
   type: n.type,
+  photo_media_id: n.photo_media_id ?? '',
   name: text(n.name),
   notes: text(n.notes),
   ...provenanceForm(n),
@@ -70,6 +71,7 @@ export const nodeForm = (n: TrailNode): PartValues => ({
 
 export const nodeData = (v: PartValues, n: TrailNode) => ({
   type: v.type,
+  photo_media_id: v.photo_media_id || null,
   name: toText(v.name ?? '', n.name),
   notes: toText(v.notes ?? '', n.notes),
   ...provenanceData(v),

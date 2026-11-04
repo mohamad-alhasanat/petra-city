@@ -4,6 +4,7 @@ import type { Config } from './config.ts';
 import { databaseCheck } from './db.ts';
 import { loadElevation } from './elevation.ts';
 import { schemaKeeper } from './migrate.ts';
+import { createLocalStorage } from './storage/index.ts';
 
 /** Migrates the database, then starts answering requests. */
 export async function startServer({
@@ -23,6 +24,8 @@ export async function startServer({
   await schema.start();
   // Trail ascent and descent (Q57); without the file they stay empty.
   const elevation = loadElevation();
+  // Draft photos and audio: a private folder, never the public web root (docs/HOSTING.md → Server layout).
+  const uploads = createLocalStorage({ root: config.storage.uploadsDir, baseUrl: 'http://localhost/uploads' });
   const app = createApp({
     checkDatabase: databaseCheck(db),
     version,
@@ -30,6 +33,7 @@ export async function startServer({
     db,
     auth: config.auth,
     elevation,
+    uploads,
   });
 
   // cPanel's Node.js hosting (Phusion Passenger) provides the port; locally it defaults to 3000.

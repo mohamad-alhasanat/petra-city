@@ -179,6 +179,12 @@ export function trailPartRoutes({ db, now, elevation = null }: TrailPartDependen
     if (!body) return;
     const data = validate(NodeInputSchema, body.data, res);
     if (!data || !(await sourceKnown(data.source_id, res))) return;
+    // A point's photo is an uploaded image (task 1.6).
+    if (data.photo_media_id) {
+      const photo = await db('media').where({ id: data.photo_media_id, kind: 'image' }).first('id');
+      if (!photo)
+        return sendError(res, 400, 'invalid_request', { fields: [{ field: 'photo_media_id', message: 'file_type' }] });
+    }
     const current = await node(String(req.params.id));
     if (!current) return sendError(res, 404, 'not_found');
     if (current.status === 'archived') return sendError(res, 409, 'record_archived');

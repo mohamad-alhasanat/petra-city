@@ -20,7 +20,9 @@ import {
 import type { FieldSpec, FormValues } from './fields.ts';
 import { FIELDS, dataFromForm, fieldOf, formFromRecord } from './fields.ts';
 import { LocationSection } from './LocationSection.tsx';
+import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
+import { HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
 import { TrailPlaces } from './TrailPlaces.tsx';
 
 type Detail = ContentDetail;
@@ -309,6 +311,10 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
         )}
       </form>
 
+      {type === 'places' && detail && (
+        <MediaSection placeId={detail.record.id} editable={detail.editable} onChanged={refresh} />
+      )}
+
       {type === 'trails' &&
         (detail ? (
           <>
@@ -393,6 +399,14 @@ function FormField({
           ]}
         />
       );
+    case 'place':
+      return <PlaceSelect {...common} />;
+    case 'hours':
+      return <HoursEditor {...common} />;
+    case 'recurrence':
+      return <RecurrenceEditor {...common} />;
+    case 'scope':
+      return <ScopeEditor {...common} />;
     case 'choice':
       return (
         <SelectField

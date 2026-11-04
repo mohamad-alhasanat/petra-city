@@ -124,10 +124,22 @@
   - Fill in each segment's data, and link the trail to places.
   - Close a segment temporarily, with a reason.
   - Shapes always come from the file or from Mohamad's drawing, never generated.
-- [ ] **1.6 Other editors:** places (with a photo gallery and audio), events, experiences, services, alerts, and sources.
+- [x] **1.6 Other editors:** places (with a photo gallery and audio), events, experiences, services, alerts, and sources. (built 2026-11-04, no separate plan at Mohamad's request)
+  - **Photos and audio for places.** Photos are turned upright, scaled to at most 2048 px and saved as WebP in the browser. Saving them again also drops hidden camera details such as where the photo was taken. Audio (MP3, M4A, AAC, OGG) is sent as recorded.
+    - Each file is stored once, by its SHA-256 fingerprint (Q34), in the private `~/petra-uploads/` folder, and served only to signed-in editors.
+    - Gallery order; a description (needed to publish) and a credit for each file. "Remove from this place" keeps the file and its record.
+    - Publishing a place now needs at least one real photo, and a description for every photo.
+  - **Opening hours** for places and services: one or more periods (the whole year, or seasons by month and day). Each day is open with times, closed, or not known yet. Exceptions are written in words.
+  - **Events:** a linked place, and repeats (every day, or every week on chosen days; a start time, an optional end time and an optional date range). A repeat counts as the start for publishing.
+  - **Experiences:** a linked place.
+  - **Alerts:** the whole district, or chosen trails and segments (click segments on the path-network map).
+  - **Trail points:** a field photo.
+  - Links must point at existing records; a point photo must be an uploaded image.
+  - 6 new tests (204 in all). Tried locally in the browser with a generated test pattern and a test tone (not real content): photo and audio upload, description, hours, a repeating event linked to a place, an alert on a chosen segment, and a point photo. The same photo used twice was stored once.
 - [ ] **1.7 Publish:**
   - The same checks as `pnpm check:content`: refuse anything outside the boundary, without a source, or containing `[TBD]`.
   - Then build the content pack (`content/v{n}/` + `manifest.json`), keep the last 3 packs, and write `audit_log`.
+  - Photos and audio (from 1.6): published files are copied from the private uploads folder into the pack. A place's gallery, its audio and point photos have no live copy yet: a change to them returns a published place to draft, so 1.7 must take the gallery as it was when the place was last published.
   - Change-log screen, and export as GeoJSON and JSON.
 - [ ] **1.8 Preview in app:** a phone-sized preview of a trail or place in the dashboard, including a test of the Go button along the trail.
 - [ ] **1.9 Stale records:** weekly cron job; the dashboard lists records last verified more than 90 days ago (events: 30 days).

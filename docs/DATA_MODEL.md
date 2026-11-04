@@ -22,7 +22,7 @@
 - **Workflow** (Q52; rules in `packages/shared/src/content.ts`):
   - Editors create drafts, edit, send for review, and take a record back to draft.
   - Only the owner publishes (from review, or a draft), sends back with a note, archives and restores.
-  - Publishing needs a source, a source link (unless the source is a field recording), who verified it and when, a location for places and services, a start time for events, and at least one segment for trails, and no `[TBD]` anywhere. Alerts are never blocked by these rules. The boundary check joins in task 1.4.
+  - Publishing needs a source, a source link (unless the source is a field recording), who verified it and when, a location for places and services, a start time or a repeat for events, and at least one segment for trails, and no `[TBD]` anywhere. A place also needs at least one photo, the first a real photo, and a description for every photo (task 1.6). Alerts are never blocked by these rules. The boundary check joins in task 1.4.
 - **Provenance** on every content record: `source_id` (→ `sources`), `source_url`, `verified_by`, `last_verified` (date), `confidence` (`confirmed` | `needs_check`).
 - **Bookkeeping** on every content record: `created_by`, `updated_by`, `created_at`, `updated_at`, `published_at`, `revision` (an integer, so two editors cannot silently overwrite each other: every save and status change needs the revision the person saw, and raises it by one).
 - **Migrations:** Knex, plain MySQL 8 / MariaDB-compatible SQL; InnoDB, utf8mb4.
@@ -40,7 +40,7 @@
   - `other` (needs approval).
 - Location: `lng`, `lat`.
 - `official_url`.
-- Hours as structured JSON. Shown with "Last verified".
+- Hours as structured JSON (see Structured fields below). Shown with "Last verified".
 - `ticket_info` (text, sourced).
 - `tripadvisor_location_id`: Phase 4, the only Tripadvisor field stored.
 - Gallery: via `place_media`. The first image must be a real photo.
@@ -112,8 +112,27 @@
 - `credit`, provenance, status.
 - Stored once, by its hash (Q34).
 
+- Uploads through the dashboard (task 1.6) are always `real_photo`; AI-generated art comes through the image library (`images/`).
+  - Images: WebP, converted in the browser, at most 2048 px on the long side and 3 MB.
+  - Audio: MP3, M4A, AAC or OGG, at most 40 MB.
+  - The API checks a file's first bytes against its type.
+  - Draft files live in the private uploads folder (`UPLOADS_DIR`, default `~/petra-uploads/`) as `media/<sha256>.<ext>`.
+
 ### `place_media` (**new**)
 - `place_id`, `media_id`, `position`, `role` (`gallery` | `audio_guide`).
+- A gallery photo must be an image and an audio guide a recording. Adding, reordering or removing returns a published place to draft.
+
+### Structured fields (task 1.6)
+Rules in `packages/shared/src/content.ts`. Every time and date is typed by an editor from a source.
+- **Opening hours** (`places.hours`, `amenities.hours`): `{ periods: [{ label, from, to, days }], note }`.
+  - 1 to 6 periods. `from` and `to` are month and day (`MM-DD`), both empty for the whole year.
+  - `days` has `mon` to `sun`. Each is `{ open: "HH:MM", close: "HH:MM" }`, `"closed"`, or `null` (not known yet).
+  - `label` (such as "Summer") and `note` (exceptions such as holidays) are localized text.
+- **Event repeats** (`events.recurrence`): `{ freq, days, from, until, start_time, end_time }`.
+  - `freq` is `daily` or `weekly`; weekly needs at least one day (`mon` to `sun`).
+  - `from` and `until` are optional dates; `until` may not be before `from`. `start_time` is required, `end_time` optional (`HH:MM`).
+- **Alert scope** (`alerts.scope`): `{ district: true }` (the default), or `{ trails: [ids], edges: [ids] }` with at least one id. Every id must exist.
+- **Links:** `events.place_id` and `activities.place_id` must name a place that is not archived.
 
 ## Support tables
 - **`sources`:**

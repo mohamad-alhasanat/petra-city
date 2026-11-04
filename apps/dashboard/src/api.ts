@@ -44,6 +44,11 @@ export async function api<T>(path: string, options: { method?: 'GET' | 'POST'; b
   } catch {
     throw new ApiError(0, 'network');
   }
+  return answer<T>(res);
+}
+
+/** The API's answer: the JSON body, or an ApiError with the code, field problems and publish problems. */
+async function answer<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T;
   const data = (await res.json().catch(() => null)) as {
     error?: ApiErrorCode;
@@ -59,3 +64,22 @@ export async function api<T>(path: string, options: { method?: 'GET' | 'POST'; b
 }
 
 export const post = <T>(path: string, body: unknown = {}) => api<T>(path, { method: 'POST', body });
+
+/**
+ * Sends a finished file (task 1.6): a WebP photo converted in this browser, or an audio recording as it is. The file
+ * itself is the body; the browser adds this site as the origin, which the API checks.
+ */
+export async function uploadFile<T>(path: string, file: Blob, contentType: string): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': contentType },
+      body: file,
+    });
+  } catch {
+    throw new ApiError(0, 'network');
+  }
+  return answer<T>(res);
+}

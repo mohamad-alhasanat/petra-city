@@ -7,7 +7,27 @@ import { expect } from 'vitest';
 import { createApp } from '../app.ts';
 import { SESSION_COOKIE } from '../auth/sessions.ts';
 import { runMigrations } from '../migrate.ts';
+import type { Storage } from '../storage/index.ts';
 import { createSqliteDatabase } from './sqlite.ts';
+
+/** A store that keeps files in memory (tests only). */
+export function memoryStorage(): Storage & { files: Map<string, Uint8Array> } {
+  const files = new Map<string, Uint8Array>();
+  return {
+    driver: 'local',
+    files,
+    put: async (key, body) => {
+      files.set(key, typeof body === 'string' ? new TextEncoder().encode(body) : body);
+    },
+    get: async (key) => files.get(key) ?? null,
+    delete: async (key) => {
+      files.delete(key);
+    },
+    url: (key) => `http://localhost/uploads/${key}`,
+    stat: async (key) => (files.has(key) ? { size: (files.get(key) as Uint8Array).byteLength } : null),
+    list: async () => [...files].map(([key, v]) => ({ key, size: v.byteLength })),
+  };
+}
 
 // Test values only (local in-memory database).
 export const SETUP_CODE = 'test-setup-code-123';
@@ -54,6 +74,30 @@ export class Browser {
     };
   }
   get = (path: string) => this.send('GET', path);
+  /** Sends a file as the dashboard does (task 1.6): raw bytes, with this site as the origin. */
+  async upload(
+    path: string,
+    bytes: Uint8Array,
+    contentType: string,
+    origin: string | null = this.base,
+  ): Promise<Reply> {
+    const res = await fetch(`${this.base}/api${path}`, {
+      method: 'POST',
+      headers: {
+        'content-type': contentType,
+        ...(origin ? { origin } : {}),
+        ...(this.cookie ? { cookie: this.cookie } : {}),
+      },
+      body: bytes,
+    });
+    const text = await res.text();
+    return {
+      status: res.status,
+      body: text ? (JSON.parse(text) as Record<string, unknown>) : null,
+      headers: res.headers,
+      setCookie: [],
+    };
+  }
   post = (path: string, body: unknown = {}) => this.send('POST', path, body);
 }
 
@@ -80,6 +124,7 @@ export async function startApi({
     auth: { setupCode, cookieSecure: true, bcryptCost: 4 },
     now: () => clock,
     elevation,
+    uploads: memoryStorage(),
   });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));
@@ -93,6 +138,35 @@ export async function startApi({
       clock = new Date(clock.getTime() + ms);
     },
   };
+}
+
+/** A tiny made-up WebP file (its first bytes say WebP; enough for the upload checks). `seed` makes it unique. */
+export function testWebp(seed = 0): Uint8Array {
+  const bytes = new Uint8Array(32);
+  bytes.set(new TextEncoder().encode('RIFF'), 0);
+  bytes.set(new TextEncoder().encode('WEBPVP8 '), 8);
+  bytes[20] = seed;
+  return bytes;
+}
+
+/** Gives a place a gallery photo with a description, so it can be published (task 1.6). */
+export async function addPhoto(browser: Browser, placeId: string, seed = 0): Promise<void> {
+  const up = await browser.upload('/media/upload?kind=image&width=800&height=600', testWebp(seed), 'image/webp');
+  expect([200, 201]).toContain(up.status);
+  const media = up.body?.media as { id: string; revision: number };
+  await browser.post(`/media/${media.id}`, {
+    revision: media.revision,
+    data: {
+      alt: { en: 'Test photo' },
+      credit: null,
+      source_id: null,
+      source_url: null,
+      verified_by: null,
+      last_verified: null,
+      confidence: 'needs_check',
+    },
+  });
+  expect((await browser.post(`/places/${placeId}/media`, { media_id: media.id, role: 'gallery' })).status).toBe(200);
 }
 
 /** Stops every API started by startApi (call in afterEach). */

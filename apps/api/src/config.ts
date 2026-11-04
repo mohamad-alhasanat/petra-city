@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 /** Runtime configuration, read from environment variables (on the server: the app's .env file). */
 export interface DatabaseConfig {
   readonly host: string;
@@ -29,6 +30,11 @@ export interface StorageConfig {
   } | null;
   /** STORAGE_QUOTA_BYTES: the account's disk quota, for the storage report (null when unset). */
   readonly quotaBytes: number | null;
+  /**
+   * UPLOADS_DIR: private folder for draft photos and audio (never public; the API serves them to signed-in editors).
+   * Default ~/petra-uploads (docs/HOSTING.md → Server layout).
+   */
+  readonly uploadsDir: string;
 }
 
 export interface AuthConfig {
@@ -97,6 +103,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
       contentBaseUrl: env.CONTENT_BASE_URL || 'http://localhost:3000/content',
       s3,
       quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
+      uploadsDir: env.UPLOADS_DIR || join(env.HOME || env.USERPROFILE || '.', 'petra-uploads'),
     },
     auth: {
       setupCode: env.SETUP_CODE?.trim() || null,

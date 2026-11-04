@@ -194,6 +194,11 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - `public_html/admin/.htaccess` declares the file types: `.mjs` (the map's worker script, which browsers run only as JavaScript), `.pmtiles`, `.pbf`.
 - Refresh: `pnpm map:build`, then deploy as usual.
 
+### Draft photos and audio (task 1.6)
+- `~/petra-uploads/media/` (`UPLOADS_DIR` in `.env` to change it): photos (WebP, converted in the editor's browser) and audio, each stored once under its SHA-256 fingerprint. Private: the API serves them only to signed-in editors.
+- Sizes: photos up to 3 MB (usually a few hundred KB), audio up to 40 MB. The folder is created on the first upload.
+- Never deleted by the API: removing a photo from a place keeps the file. Cleanup comes with storage monitoring (1.10), and always needs Mohamad's confirmation.
+
 ### Elevation file (task 1.5a)
 - `~/petra-api/elevation/` (1.6 MB, from `data/elevation`): read by the API for trail ascent and descent. Deployed with the API; refresh with `pnpm elevation:build`, then deploy.
 - Without it the API still runs; ascent and descent then stay empty (the start log says "elevation file missing").
@@ -221,6 +226,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
   - It reads `.env` on the server and puts the credentials in a private temporary option file. Nothing secret is on the command line or in the log.
   - It uses table locks, not `--single-transaction`: shared hosting has no RELOAD privilege.
   - A failed dump stops the script (exit ≠ 0), and no partial file is kept.
+- **Photos and audio:** `~/petra-uploads/` is not in the database dump. Until the off-server copy exists, only OrangeHost's daily backups cover it (the files are named by their fingerprint, so copying the folder is enough).
 - **Off-server copy:** nightly, pushed by the server to Mohamad's OneDrive with rclone. Set up as the last step, when the app is finished (Mohamad, 2026-11-03; Phase 6). **Until then there is no off-server copy**, only the daily dumps on the server and OrangeHost's 3-day backups, so the risk of losing data before Phase 6 is accepted.
 - **Draft media:** included in the off-server copy.
 - **Restore:** written down and tested once, when backups are first set up.

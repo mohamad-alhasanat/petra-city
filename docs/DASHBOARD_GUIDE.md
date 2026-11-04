@@ -52,6 +52,13 @@
 ### Other editors
 - Places, events, services, alerts.
 - Sending an alert also sends an instant push notification through Expo Push.
+- **Built in 1.6 (2026-11-04):**
+  - **Photos and audio** (place page): Add photos converts each photo in the browser (upright, at most 2048 px, WebP) before sending it. The first photo opens the place in the app. Each photo has a description (needed to publish) and a credit; Move earlier / Move later set the order. An optional audio guide (MP3, M4A, AAC, OGG) is sent as recorded. "Remove from this place" keeps the file.
+  - **Opening hours** (places and services): Add opening hours, then a period per season or one for the whole year. Each day is Open (with times), Closed, or Not known yet. "Copy Monday to every day" saves typing. Exceptions go in words.
+  - **Events:** Place (optional) and Repeats: every day or every week on chosen days, a start time, and an optional end time and date range.
+  - **Experiences:** Place (optional).
+  - **Alerts:** "Where it applies": the whole district, or chosen trails and segments. Segments are clicked on the path-network map, which zooms to the paths.
+  - **Trail points:** Add a photo in the point panel, then Save.
 
 ### Temporary closure
 - Close a segment temporarily, with a reason.

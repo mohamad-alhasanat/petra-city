@@ -26,6 +26,10 @@ export function validate<T extends z.ZodType>(schema: T, value: unknown, res: Re
   return null;
 }
 
+/** The one route that takes a file instead of JSON, and the file types it takes. */
+const UPLOAD_PATH = /\/media\/upload$/;
+export const UPLOAD_TYPES = ['image/webp', 'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg'];
+
 /**
  * Cross-site request protection for every request that changes something (besides the SameSite=Strict cookie):
  * the body must be JSON (an HTML form on another site cannot send that without the browser asking first),
@@ -33,6 +37,13 @@ export function validate<T extends z.ZodType>(schema: T, value: unknown, res: Re
  */
 export function sameSiteJsonOnly(req: Request, res: Response, next: NextFunction) {
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  // A photo or recording upload (task 1.6) sends the file itself. Another site cannot send these types without the
+  // browser asking first, and this one must also say where it comes from: this site, and nowhere else.
+  if (UPLOAD_PATH.test(req.path) && req.is(UPLOAD_TYPES)) {
+    const from = req.get('origin');
+    if (!from || originHost(from) !== req.get('host')) return sendError(res, 403, 'bad_origin');
+    return next();
+  }
   if (!req.is('application/json')) return sendError(res, 415, 'json_required');
   const origin = req.get('origin');
   if (origin && originHost(origin) !== req.get('host')) return sendError(res, 403, 'bad_origin');

@@ -63,6 +63,7 @@ import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
+import { placeMedia } from './media.ts';
 import { RouteError, networkView, routeFacts, saveRoute, trailRoute } from './network-store.ts';
 import { canonical, fromRow, isTimeColumn, parseJson, toRow } from './rows.ts';
 
@@ -77,7 +78,7 @@ export interface ContentDependencies {
 const LIST_LIMIT = 2000;
 const CHANGE_LOG_PAGE = 50;
 /** What editors see in the change log: content and sources (not the owner's user management). */
-const EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, 'sources', 'trail_nodes', 'trail_edges'];
+const EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, 'sources', 'trail_nodes', 'trail_edges', 'media'];
 
 type Values = Record<string, unknown>;
 
@@ -121,9 +122,20 @@ export function contentRoutes({ db, now, elevation = null }: ContentDependencies
   async function problemsFor(type: ContentType, record: ContentRecord): Promise<FieldProblem[]> {
     // Trails: how many segments, and whether the route leaves the district.
     const route = type === 'trails' ? await routeFacts(db, record.id) : {};
+    // Places: the gallery in order, for the photo checks (task 1.6).
+    const gallery =
+      type === 'places'
+        ? {
+            gallery: (await placeMedia(db, record.id)).gallery.map((m) => ({
+              origin: m.origin,
+              hasAlt: m.alt.trim() !== '',
+            })),
+          }
+        : {};
     return publishProblems(type, record as unknown as Values, {
       sourceType: await sourceType(record.source_id),
       ...route,
+      ...gallery,
     });
   }
 
@@ -152,6 +164,34 @@ export function contentRoutes({ db, now, elevation = null }: ContentDependencies
   }
 
   /** A record may only point at a source that exists. */
+  /** Links to other records (a place, alert trails and segments) must point at records that exist (task 1.6). */
+  async function linksKnown(data: Values, res: Response): Promise<boolean> {
+    if (!(await sourceKnown(data.source_id, res))) return false;
+    if (typeof data.place_id === 'string') {
+      const found = await db('places').where({ id: data.place_id }).whereNot({ status: 'archived' }).first('id');
+      if (!found) {
+        sendError(res, 400, 'invalid_request', { fields: [{ field: 'place_id', message: 'choice_required' }] });
+        return false;
+      }
+    }
+    const scope = data.scope as { trails?: string[]; edges?: string[] } | undefined;
+    if (scope?.trails || scope?.edges) {
+      const trails = scope.trails ?? [];
+      const edges = scope.edges ?? [];
+      const foundTrails = trails.length
+        ? ((await db('trails').whereIn('id', trails).count({ n: '*' }).first()) as { n: number })
+        : { n: 0 };
+      const foundEdges = edges.length
+        ? ((await db('trail_edges').whereIn('id', edges).count({ n: '*' }).first()) as { n: number })
+        : { n: 0 };
+      if (Number(foundTrails.n) !== new Set(trails).size || Number(foundEdges.n) !== new Set(edges).size) {
+        sendError(res, 400, 'invalid_request', { fields: [{ field: 'scope', message: 'choice_required' }] });
+        return false;
+      }
+    }
+    return true;
+  }
+
   async function sourceKnown(sourceId: unknown, res: Response): Promise<boolean> {
     if (sourceId === null || sourceId === undefined) return true;
     if (await db('sources').where({ id: sourceId }).first('id')) return true;
@@ -216,15 +256,13 @@ export function contentRoutes({ db, now, elevation = null }: ContentDependencies
     const body = readBody(CreateContentRequestSchema, req, res);
     if (!body) return;
     const data = readInput(type, body.data, res);
-    if (!data || !(await sourceKnown(data.source_id, res))) return;
+    if (!data || !(await linksKnown(data, res))) return;
     const { user } = me(res);
     const t = now();
     const id = newId(t.getTime());
     await db(type).insert({
       id,
       ...toRow(type, data),
-      // Alerts apply to the whole district until scopes can be chosen on the map (task 1.6).
-      ...(type === 'alerts' ? toRow(type, { scope: { district: true } }) : {}),
       status: 'draft',
       created_by: user.id,
       updated_by: user.id,
@@ -252,7 +290,7 @@ export function contentRoutes({ db, now, elevation = null }: ContentDependencies
     const body = readBody(SaveContentRequestSchema, req, res);
     if (!body) return;
     const data = readInput(type, body.data, res);
-    if (!data || !(await sourceKnown(data.source_id, res))) return;
+    if (!data || !(await linksKnown(data, res))) return;
     const id = String(req.params.id);
     const current = await load(type, id);
     if (!current) return sendError(res, 404, 'not_found');
@@ -551,6 +589,10 @@ export function contentRoutes({ db, now, elevation = null }: ContentDependencies
       } else if (entityType === 'trail_edges') {
         // Segments have no name: the change log names the kind of record only.
         for (const id of ids) titles.set(`trail_edges:${id}`, '');
+      } else if (entityType === 'media') {
+        // A photo or recording is named by its description.
+        const found = (await db('media').whereIn('id', ids).select('id', 'alt')) as Values[];
+        for (const m of found) titles.set(`media:${String(m.id)}`, titleOf(m.alt));
       } else if (entityType === 'user') {
         const found = (await db('users').whereIn('id', ids).select('id', 'name')) as { id: string; name: string }[];
         for (const u of found) titles.set(`user:${u.id}`, u.name);

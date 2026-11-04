@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Browser, Reply } from '../testing/api.ts';
-import { EDITOR, OWNER, addEditor, setUpOwner, startApi, stopApis } from '../testing/api.ts';
+import { EDITOR, OWNER, addEditor, addPhoto, setUpOwner, startApi, stopApis } from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -54,6 +54,12 @@ async function save(browser: Browser, type: string, d: Detail, changes: Record<s
     Object.keys(type === 'places' ? PLACE : changes).map((key) => [key, key in changes ? changes[key] : record[key]]),
   );
   return browser.post(`/content/${type}/${record.id}`, { revision: record.revision, data });
+}
+
+/** The place with a gallery photo (task 1.6: a place opens with a real photo), as it is now. */
+async function withPhoto(browser: Browser, d: Detail): Promise<Detail> {
+  await addPhoto(browser, d.record.id);
+  return detail(await browser.get(`/content/places/${d.record.id}`));
 }
 
 const act = (browser: Browser, type: string, d: Detail, action: string, note?: string) =>
@@ -212,27 +218,31 @@ describe('the status workflow', () => {
       'verified_by_missing',
       'last_verified_missing',
       'location_missing',
+      'photo_missing',
     ]);
     expect(created.problems).toEqual(blocked.body?.problems);
 
     const sourceId = await addSource(owner, 'official');
-    const withTbd = detail(
-      await save(owner, 'places', created, {
-        summary: { en: 'Opening hours [TBD]' },
-        lng: 35.44,
-        lat: 30.32,
-        source_id: sourceId,
-        source_url: 'https://example.test/page',
-        verified_by: OWNER.name,
-        last_verified: '2026-11-04',
-      }),
+    const withTbd = await withPhoto(
+      owner,
+      detail(
+        await save(owner, 'places', created, {
+          summary: { en: 'Opening hours [TBD]' },
+          lng: 35.44,
+          lat: 30.32,
+          source_id: sourceId,
+          source_url: 'https://example.test/page',
+          verified_by: OWNER.name,
+          last_verified: '2026-11-04',
+        }),
+      ),
     );
     expect(withTbd.problems).toEqual([{ field: 'summary.en', message: 'tbd_present' }]);
     expect((await act(owner, 'places', withTbd, 'publish')).status).toBe(422);
 
     const ready = detail(await save(owner, 'places', withTbd, { summary: { en: 'A short summary' } }));
     expect(ready.problems).toEqual([]);
-    const published = detail(await act(owner, 'places', ready, 'publish'));
+    const published = detail(await act(owner, 'places', await withPhoto(owner, ready), 'publish'));
     expect(published).toMatchObject({ live: true, record: { status: 'published' } });
     expect(published.record.published_data).toMatchObject({
       id: created.record.id,
@@ -253,7 +263,8 @@ describe('the status workflow', () => {
       verified_by: OWNER.name,
       last_verified: '2026-11-04',
     });
-    expect(created.problems).toEqual([]);
+    expect(created.problems).toEqual([{ field: 'gallery', message: 'photo_missing' }]);
+    expect((await withPhoto(owner, created)).problems).toEqual([]);
   });
 
   it('refuses to publish a location outside Petra District', async () => {
@@ -267,8 +278,8 @@ describe('the status workflow', () => {
       verified_by: OWNER.name,
       last_verified: '2026-11-04',
     });
-    expect(outside.problems).toEqual([{ field: 'lng', message: 'outside_boundary' }]);
-    const refused = await act(owner, 'places', outside, 'publish');
+    expect(outside.problems).toContainEqual({ field: 'lng', message: 'outside_boundary' });
+    const refused = await act(owner, 'places', await withPhoto(owner, outside), 'publish');
     expect(refused).toMatchObject({ status: 422, body: { problems: [{ field: 'lng', message: 'outside_boundary' }] } });
   });
 
@@ -283,7 +294,7 @@ describe('the status workflow', () => {
       verified_by: OWNER.name,
       last_verified: '2026-11-04',
     });
-    const published = detail(await act(owner, 'places', ready, 'publish'));
+    const published = detail(await act(owner, 'places', await withPhoto(owner, ready), 'publish'));
 
     const changed = detail(await save(editor, 'places', published, { name: { en: 'New name' } }));
     expect(changed).toMatchObject({ live: true, record: { status: 'draft', name: { en: 'New name' } } });
@@ -311,7 +322,7 @@ describe('the status workflow', () => {
       verified_by: OWNER.name,
       last_verified: '2026-11-04',
     });
-    const published = detail(await act(owner, 'places', ready, 'publish'));
+    const published = detail(await act(owner, 'places', await withPhoto(owner, ready), 'publish'));
     expect((await act(editor, 'places', published, 'archive')).status).toBe(403);
 
     const archived = detail(await act(owner, 'places', published, 'archive'));

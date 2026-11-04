@@ -10,7 +10,7 @@ import type {
   TrailRoute,
 } from '@petra-city/shared';
 import type { Browser } from '../testing/api.ts';
-import { addEditor, setUpOwner, startApi, stopApis } from '../testing/api.ts';
+import { addEditor, setUpOwner, startApi, stopApis, testWebp } from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -87,6 +87,26 @@ describe('trail points', () => {
     expect((await routeOf(owner, trail.id)).nodes.find((n) => n.id === node.record.id)).toMatchObject({
       name: 'Test viewpoint',
     });
+  });
+
+  it('take an uploaded photo, and only an image that exists', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    const trail = await trailWithRoute(owner, [at(0, 0), at(200, 0)]);
+    const node = await nodeOf(owner, trail.route.nodes[0]?.id as string);
+    const photo = (await owner.upload('/media/upload?kind=image&width=10&height=10', testWebp(7), 'image/webp')).body
+      ?.media as { id: string };
+    const data = { type: 'junction', name: null, notes: null, ...PROVENANCE };
+    const unknown = await owner.post(`/trail-nodes/${node.record.id}`, {
+      revision: node.record.revision,
+      data: { ...data, photo_media_id: '01JB0000000000000000000000' },
+    });
+    expect(unknown.body?.fields).toEqual([{ field: 'photo_media_id', message: 'file_type' }]);
+    const saved = await owner.post(`/trail-nodes/${node.record.id}`, {
+      revision: node.record.revision,
+      data: { ...data, photo_media_id: photo.id },
+    });
+    expect((saved.body as { record: TrailNode }).record.photo_media_id).toBe(photo.id);
   });
 
   it('can be added on a segment and removed again, keeping the trail whole', async () => {

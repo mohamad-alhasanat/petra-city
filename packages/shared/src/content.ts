@@ -72,6 +72,68 @@ const provenanceInput = {
 
 const location = { lng: optional(LngInput), lat: optional(LatInput) };
 
+// ── Opening hours and repeats (task 1.6) ────────────────────────────────────────────────────────
+// Structure only: every time is typed by an editor from a source (CLAUDE.md: invent nothing).
+
+export const WEEK_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+export type WeekDay = (typeof WEEK_DAYS)[number];
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const MONTH_DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const TimeInput = z.string().regex(TIME, 'time_invalid');
+
+/** One day: closed, open from–to, or not known (null). */
+const DayHoursInput = z.union([z.literal('closed'), z.strictObject({ open: TimeInput, close: TimeInput }), z.null()]);
+
+/**
+ * Opening hours: one or more periods of the year (for example summer and winter), each with its week. A period without
+ * dates applies all year. The note holds exceptions in words (holidays, Ramadan hours), with the source.
+ */
+export const HoursInputSchema = z.strictObject({
+  periods: z
+    .array(
+      z.strictObject({
+        label: optionalText(80),
+        from: optional(z.string().regex(MONTH_DAY, 'month_day_invalid')),
+        to: optional(z.string().regex(MONTH_DAY, 'month_day_invalid')),
+        days: z.strictObject(
+          Object.fromEntries(WEEK_DAYS.map((d) => [d, DayHoursInput])) as Record<WeekDay, typeof DayHoursInput>,
+        ),
+      }),
+    )
+    .min(1, 'hours_empty')
+    .max(6, 'hours_too_many'),
+  note: optionalText(1000),
+});
+export type HoursInput = z.infer<typeof HoursInputSchema>;
+
+/** A repeating event: on these week days (or every day), between two dates, at these times. */
+export const RecurrenceInputSchema = z
+  .strictObject({
+    freq: choice(['daily', 'weekly'] as const),
+    days: z.array(choice(WEEK_DAYS)).max(7),
+    from: optional(DateInput),
+    until: optional(DateInput),
+    start_time: TimeInput,
+    end_time: optional(TimeInput),
+  })
+  .superRefine((value, ctx) => {
+    if (value.freq === 'weekly' && value.days.length === 0) {
+      ctx.addIssue({ code: 'custom', path: ['days'], message: 'days_required' });
+    }
+    if (value.from && value.until && value.until < value.from) {
+      ctx.addIssue({ code: 'custom', path: ['until'], message: 'ends_before_start' });
+    }
+  });
+export type RecurrenceInput = z.infer<typeof RecurrenceInputSchema>;
+
+/** Where an alert applies (task 1.6): the whole district, or chosen trails and segments. */
+const AlertScopeInput = z.union([
+  z.strictObject({ district: z.literal(true) }),
+  z
+    .strictObject({ trails: z.array(IdSchema).max(500), edges: z.array(IdSchema).max(5000) })
+    .refine((v) => v.trails.length + v.edges.length > 0, 'scope_empty'),
+]);
+
 type Refinement = z.core.$RefinementCtx;
 
 /** A location is both numbers or neither. */
@@ -99,6 +161,7 @@ export const PlaceInputSchema = z
     category: choice(PLACE_CATEGORIES),
     ...location,
     official_url: optional(UrlInput),
+    hours: optional(HoursInputSchema),
     ticket_info: optionalText(2000),
     ...provenanceInput,
   })
@@ -110,6 +173,8 @@ export const EventInputSchema = z
     description: optionalText(20000),
     starts_at: optional(DateTimeInput),
     ends_at: optional(DateTimeInput),
+    recurrence: optional(RecurrenceInputSchema),
+    place_id: optional(IdSchema),
     ...location,
     booking_url: optional(UrlInput),
     price_info: optionalText(2000),
@@ -127,6 +192,7 @@ export const ActivityInputSchema = z
     kind: choice(ACTIVITY_KINDS),
     provider: optional(z.string().max(200, 'text_too_long')),
     duration_min: optional(z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(100000, 'number_invalid')),
+    place_id: optional(IdSchema),
     ...location,
     booking_url: optional(UrlInput),
     price_info: optionalText(2000),
@@ -139,6 +205,7 @@ export const AmenityInputSchema = z
     type: choice(AMENITY_TYPES),
     name: requiredText(200),
     ...location,
+    hours: optional(HoursInputSchema),
     notes: optionalText(2000),
     ...provenanceInput,
   })
@@ -150,6 +217,7 @@ export const AlertInputSchema = z
     severity: choice(ALERT_SEVERITIES),
     title: requiredText(200),
     message: requiredText(5000),
+    scope: AlertScopeInput.default({ district: true }),
     starts_at: optional(DateTimeInput),
     ends_at: optional(DateTimeInput),
     ...provenanceInput,
@@ -286,6 +354,8 @@ export interface PublishContext {
   readonly segmentCount?: number;
   /** Trails only: some point of the route lies outside Petra District. */
   readonly routeOutside?: boolean;
+  /** Places only: the gallery in order (task 1.6). */
+  readonly gallery?: readonly { readonly origin: string; readonly hasAlt: boolean }[];
 }
 
 function findTbd(value: unknown, path: string, found: FieldProblem[]) {
@@ -342,6 +412,13 @@ export function publishProblems(
     problems.push({ field: 'segments', message: 'segments_missing' });
   }
   if (type === 'trails' && context.routeOutside) problems.push({ field: 'segments', message: 'outside_boundary' });
+  // Every place opens with a real photo (CLAUDE.md: images); every photo has a description for screen readers.
+  if (type === 'places' && context.gallery) {
+    const first = context.gallery[0];
+    if (!first) problems.push({ field: 'gallery', message: 'photo_missing' });
+    else if (first.origin !== 'real_photo') problems.push({ field: 'gallery', message: 'first_photo_not_real' });
+    if (context.gallery.some((g) => !g.hasAlt)) problems.push({ field: 'gallery', message: 'alt_missing' });
+  }
   for (const field of editableFields(type)) findTbd(record[field], field, problems);
   return problems;
 }
@@ -400,6 +477,8 @@ export const NodeInputSchema = z.strictObject({
   type: choice(NODE_TYPES),
   name: optionalText(200),
   notes: optionalText(2000),
+  /** A real field photo (task 1.6). */
+  photo_media_id: optional(IdSchema),
   ...provenanceInput,
 });
 export type NodeInput = z.infer<typeof NodeInputSchema>;
@@ -466,4 +545,53 @@ export interface TrailPartDetail<T> {
   readonly record: T;
   readonly trails: readonly { readonly id: string; readonly title: string }[];
   readonly closures?: readonly ClosureView[];
+}
+
+// ── Photos and audio (task 1.6) ─────────────────────────────────────────────────────────────────
+// Files are converted and compressed in the browser (CLAUDE.md: the server only receives finished files): photos to
+// WebP, at most 2048 px on the long side. Each file is stored once, by its SHA-256 fingerprint (Q34).
+
+/** Long side of a stored photo, in pixels. */
+export const MAX_IMAGE_EDGE = 2048;
+export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+export const MAX_AUDIO_BYTES = 40 * 1024 * 1024;
+/** Audio is uploaded as recorded or exported (already compressed); nothing is converted on the server. */
+export const AUDIO_TYPES = { 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg' } as const;
+export const IMAGE_TYPES = { 'image/webp': 'webp' } as const;
+
+/** What an editor writes about a photo or a recording. */
+export const MediaInputSchema = z.strictObject({
+  alt: optionalText(300),
+  credit: optional(z.string().max(200, 'text_too_long')),
+  ...provenanceInput,
+});
+export type MediaInput = z.infer<typeof MediaInputSchema>;
+
+export const PlaceMediaLinkSchema = z.strictObject({
+  media_id: IdSchema,
+  role: choice(['gallery', 'audio_guide'] as const),
+});
+export const PlaceMediaOrderSchema = z.strictObject({ media_ids: z.array(IdSchema).max(100) });
+
+/** A photo or recording as the dashboard shows it. */
+export interface MediaView {
+  readonly id: string;
+  readonly kind: 'image' | 'audio';
+  /** Served to signed-in editors by the API until it is published in a content pack. */
+  readonly url: string;
+  readonly mime: string;
+  readonly bytes: number;
+  readonly width: number | null;
+  readonly height: number | null;
+  readonly duration_s: number | null;
+  readonly alt: string;
+  readonly credit: string | null;
+  readonly origin: 'real_photo' | 'ai_generated';
+  readonly revision: number;
+}
+
+/** GET /places/:id/media */
+export interface PlaceMediaView {
+  readonly gallery: readonly MediaView[];
+  readonly audio: readonly MediaView[];
 }

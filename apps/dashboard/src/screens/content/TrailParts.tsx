@@ -8,6 +8,7 @@ import type { Source, TrailEdge, TrailNode, TrailPartDetail } from '@petra-city/
 import { ApiError, api, post } from '../../api.ts';
 import type { Part } from '../../map/RouteMap.tsx';
 import { Field, Notice, SelectField, TextAreaField, errorMessage, fieldError, formatDate } from '../../ui.tsx';
+import { uploadPhoto } from '../../media/convert.ts';
 import type { PartValues } from './parts.ts';
 import { edgeData, edgeForm, nodeData, nodeForm } from './parts.ts';
 
@@ -266,7 +267,50 @@ export function PartPanel({
                 />
                 <Field id="part-name" label={t('field.name')} value={values.name ?? ''} onChange={set('name')} />
               </div>
-              <p className="hint block">{t('parts.photoLater')}</p>
+              <div className="point-photo">
+                <span className="field-label">{t('parts.photo')}</span>
+                {values.photo_media_id ? (
+                  <img
+                    src={`/api/media/${values.photo_media_id}/file`}
+                    alt={values.name || t('parts.photo')}
+                    className="gallery-thumb"
+                  />
+                ) : (
+                  <p className="hint">{t('parts.noPhoto')}</p>
+                )}
+                {canEdit && (
+                  <div className="actions wrap">
+                    <label className={`ghost file-button${busy ? ' disabled' : ''}`}>
+                      {values.photo_media_id ? t('parts.replacePhoto') : t('parts.addPhoto')}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={busy}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (file) {
+                            void run(
+                              () => uploadPhoto(file),
+                              (m) => setValues((v) => ({ ...v, photo_media_id: m.id })),
+                            );
+                          }
+                        }}
+                      />
+                    </label>
+                    {values.photo_media_id && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() => setValues((v) => ({ ...v, photo_media_id: '' }))}
+                      >
+                        {t('parts.removePhoto')}
+                      </button>
+                    )}
+                  </div>
+                )}
+                <p className="hint">{t('parts.photoHint')}</p>
+              </div>
             </>
           )}
           <TextAreaField

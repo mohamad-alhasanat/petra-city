@@ -234,7 +234,6 @@
     "descent": "Descent (m)",
     "climbHint": "Ascent and descent come from the elevation model and need checking. Type your own figure to correct one, then set Confidence to Confirmed.",
     "pointType": "Kind of point",
-    "photoLater": "A real photo of this point comes with photos (task 1.6).",
     "remove": "Remove this point",
     "removeQuestion": "Remove it? The two segments on each side become one.",
     "pointInUseHint": "Only a point in the middle of a path can be removed: not where a trail starts or ends, and not where paths meet.",
@@ -258,7 +257,13 @@
     "close": "Close this segment",
     "closed": "Segment closed. It takes effect at once, without review.",
     "reopened": "Segment open again.",
-    "ownerCloses": "Only the owner closes and opens segments."
+    "ownerCloses": "Only the owner closes and opens segments.",
+    "photo": "Photo",
+    "noPhoto": "No photo yet.",
+    "addPhoto": "Add a photo",
+    "replacePhoto": "Replace the photo",
+    "removePhoto": "Remove the photo",
+    "photoHint": "A real photo of this point, taken in the field. Click Save after choosing it."
   },
   "trailPlaces": {
     "title": "Places on this trail",
@@ -269,6 +274,84 @@
     "link": "Link",
     "unlink": "Unlink",
     "noPlaces": "No places to link yet"
+  },
+  "structured": {
+    "placeHint": "The place where it happens, if it has one. The app links to that place.",
+    "noPlace": "No place",
+    "noHours": "No opening hours entered yet.",
+    "addHours": "Add opening hours",
+    "hoursHint": "One period for the whole year, or one for each season (for example summer and winter). Type the times from the source; leave a day \"Not known yet\" rather than guess.",
+    "periodLabel": "Period name (optional)",
+    "periodLabelExample": "Summer",
+    "from": "From (MM-DD)",
+    "to": "To (MM-DD)",
+    "monthDayHint": "Month and day, for example 04-01. Leave both empty for the whole year.",
+    "open": "Open",
+    "closed": "Closed",
+    "opens": "Opens",
+    "closes": "Closes",
+    "copyMonday": "Copy Monday to every day",
+    "removePeriod": "Remove this period",
+    "addPeriod": "Add a period",
+    "removeHours": "Remove the opening hours",
+    "hoursNote": "Exceptions",
+    "hoursNoteHint": "Holidays, Ramadan hours and other changes, in words, from the source.",
+    "noRepeat": "Does not repeat.",
+    "addRepeat": "Make it repeat",
+    "freq": "How often",
+    "weekly": "Every week",
+    "daily": "Every day",
+    "startTime": "Starts at",
+    "endTime": "Ends at (optional)",
+    "onDays": "On",
+    "fromDate": "From (optional)",
+    "untilDate": "Until (optional)",
+    "removeRepeat": "Stop repeating",
+    "wholeDistrict": "The whole district",
+    "chosen": "Chosen trails and segments",
+    "trails": "Trails",
+    "noTrails": "No trails yet.",
+    "segmentsHint_one": "{{count}} segment chosen. Click segments on the map to choose them or leave them out.",
+    "segmentsHint_other": "{{count}} segments chosen. Click segments on the map to choose them or leave them out.",
+    "segmentsMap": "Path network map",
+    "day": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    }
+  },
+  "media": {
+    "title": "Photos and audio",
+    "intro": "Real photos only (no internet or stock images). The first photo opens the place in the app. Photos are made smaller and saved as WebP in this browser before they are sent; this also removes hidden camera details such as where the photo was taken.",
+    "photos": "Photos",
+    "noPhotos": "No photos yet. A place needs at least one real photo before it can be published.",
+    "opensPlace": "Opens the place",
+    "addPhotos": "Add photos",
+    "preparing": "Preparing and sending photo {{n}} of {{total}}…",
+    "uploadingAudio": "Sending recording {{n}} of {{total}}…",
+    "added_one": "{{count}} file added.",
+    "added_other": "{{count}} files added.",
+    "earlier": "Move earlier",
+    "later": "Move later",
+    "detach": "Remove from this place",
+    "alt": "Description",
+    "altHint": "What the photo shows, for people who cannot see it. Needed before publishing.",
+    "audioTitle": "Title",
+    "credit": "Credit",
+    "audio": "Audio guide",
+    "noAudio": "No audio guide. It is optional; visitors download it only if they want it.",
+    "addAudio": "Add an audio guide (MP3, M4A, AAC or OGG)",
+    "errors": {
+      "photo_unreadable": "This photo could not be read here. If it is a HEIC photo from an iPhone, export it as JPEG first.",
+      "webp_unsupported": "This browser cannot save WebP photos. Use a recent Chrome, Edge or Firefox.",
+      "file_too_big": "This file is too big.",
+      "audio_type": "Choose an MP3, M4A, AAC or OGG recording.",
+      "audio_unreadable": "This recording could not be read."
+    }
   },
   "field": {
     "name": "Name",
@@ -307,7 +390,15 @@
     "shade": "Shade",
     "stroller_ok": "Stroller-friendly",
     "ascent_m": "Ascent",
-    "descent_m": "Descent"
+    "descent_m": "Descent",
+    "place_id": "Place",
+    "hours": "Opening hours",
+    "recurrence": "Repeats",
+    "scope": "Where it applies",
+    "gallery": "Photos",
+    "alt": "Description",
+    "credit": "Credit",
+    "photo_media_id": "Photo"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -467,6 +558,15 @@
       "segment": {
         "close": "closed",
         "reopen": "opened again"
+      },
+      "media": {
+        "upload": "uploaded",
+        "update": "described"
+      },
+      "place": {
+        "media_add": "added a photo or recording to",
+        "media_order": "reordered the photos of",
+        "media_remove": "removed a photo or recording from"
       }
     },
     "type": {
@@ -479,7 +579,8 @@
       "sources": "source",
       "user": "user",
       "trail_nodes": "point",
-      "trail_edges": "segment"
+      "trail_edges": "segment",
+      "media": "file"
     }
   },
   "soon": {
@@ -632,6 +733,18 @@
     "starts_at_missing": "add when it starts.",
     "segments_missing": "import the route first (trail editor, task 1.5).",
     "outside_boundary": "it is outside Petra District: move it inside the line.",
-    "too_close_to_end": "Too close to the end of the segment."
+    "too_close_to_end": "Too close to the end of the segment.",
+    "time_invalid": "Enter a time such as 06:30.",
+    "month_day_invalid": "Enter a month and day such as 04-01.",
+    "hours_empty": "Add at least one period.",
+    "hours_too_many": "At most 6 periods.",
+    "days_required": "Choose at least one day.",
+    "scope_empty": "Choose at least one trail or segment.",
+    "file_type": "This kind of file is not accepted.",
+    "file_too_big": "This file is too big.",
+    "file_size_unknown": "The file could not be measured. Try again.",
+    "photo_missing": "add at least one real photo.",
+    "first_photo_not_real": "the first photo must be a real photo.",
+    "alt_missing": "every photo needs a description."
   }
 }

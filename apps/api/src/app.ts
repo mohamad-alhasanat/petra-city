@@ -6,7 +6,9 @@ import { loadSession } from './auth/guard.ts';
 import { accessRoutes } from './auth/routes.ts';
 import type { AuthConfig } from './config.ts';
 import { contentRoutes } from './content/routes.ts';
+import { mediaRoutes } from './content/media.ts';
 import { trailPartRoutes } from './content/trail-parts.ts';
+import type { Storage } from './storage/index.ts';
 import { sameSiteJsonOnly, sendError } from './http.ts';
 import type { MigrationReport } from './migrate.ts';
 import { NOT_CONFIGURED } from './migrate.ts';
@@ -26,6 +28,8 @@ export interface AppDependencies {
   readonly now?: () => Date;
   /** The district elevation file (Q57) for trail ascent and descent. */
   readonly elevation?: ElevationGrid | null;
+  /** The private folder for draft photos and audio (UPLOADS_DIR); without it the media routes are off. */
+  readonly uploads?: Storage | null;
 }
 
 const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
@@ -42,6 +46,7 @@ export function createApp({
   auth = DEFAULT_AUTH,
   now = () => new Date(),
   elevation = null,
+  uploads = null,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -83,6 +88,8 @@ export function createApp({
     '/trail-nodes',
     '/trail-edges',
     '/segment-closures',
+    '/media',
+    '/places',
   ];
   router.use(withDatabase, async (_req: Request, res: Response, next: NextFunction) => {
     if (!db || (await schemaStatus()).status !== 'ok') return sendError(res, 503, 'database_unavailable');
@@ -93,6 +100,7 @@ export function createApp({
     router.use(accessRoutes({ db, config: auth, now }));
     router.use(contentRoutes({ db, now, elevation }));
     router.use(trailPartRoutes({ db, now, elevation }));
+    if (uploads) router.use(mediaRoutes({ db, now, uploads }));
   }
 
   app.use('/api', router);

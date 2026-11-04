@@ -19,6 +19,12 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'number' }
   | { readonly key: string; readonly kind: 'datetime' }
   | { readonly key: string; readonly kind: 'yesno' }
+  /** A place to link to (a select of the places). */
+  | { readonly key: string; readonly kind: 'place' }
+  /** Structured values with their own editors (task 1.6), kept in the form as JSON text. */
+  | { readonly key: string; readonly kind: 'hours' }
+  | { readonly key: string; readonly kind: 'recurrence' }
+  | { readonly key: string; readonly kind: 'scope' }
   | {
       readonly key: string;
       readonly kind: 'choice';
@@ -45,11 +51,14 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'description', kind: 'text', lines: 8 },
     { key: 'official_url', kind: 'url' },
     { key: 'ticket_info', kind: 'text', lines: 3 },
+    { key: 'hours', kind: 'hours' },
   ],
   events: [
     { key: 'title', kind: 'text', required: true },
+    { key: 'place_id', kind: 'place' },
     { key: 'starts_at', kind: 'datetime' },
     { key: 'ends_at', kind: 'datetime' },
+    { key: 'recurrence', kind: 'recurrence' },
     { key: 'description', kind: 'text', lines: 8 },
     { key: 'booking_url', kind: 'url' },
     { key: 'price_info', kind: 'text', lines: 3 },
@@ -58,6 +67,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'title', kind: 'text', required: true },
     { key: 'kind', kind: 'choice', group: 'activity_kind', options: ACTIVITY_KINDS },
     { key: 'provider', kind: 'plain' },
+    { key: 'place_id', kind: 'place' },
     { key: 'duration_min', kind: 'number' },
     { key: 'description', kind: 'text', lines: 8 },
     { key: 'booking_url', kind: 'url' },
@@ -67,16 +77,20 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'type', kind: 'choice', group: 'amenity_type', options: AMENITY_TYPES },
     { key: 'name', kind: 'text', required: true },
     { key: 'notes', kind: 'text', lines: 3 },
+    { key: 'hours', kind: 'hours' },
   ],
   alerts: [
     { key: 'type', kind: 'choice', group: 'alert_type', options: ALERT_TYPES },
     { key: 'severity', kind: 'choice', group: 'alert_severity', options: ALERT_SEVERITIES },
     { key: 'title', kind: 'text', required: true },
     { key: 'message', kind: 'text', required: true, lines: 5 },
+    { key: 'scope', kind: 'scope' },
     { key: 'starts_at', kind: 'datetime' },
     { key: 'ends_at', kind: 'datetime' },
   ],
 };
+
+const JSON_KINDS = new Set(['hours', 'recurrence', 'scope']);
 
 export const PROVENANCE_KEYS = ['source_id', 'source_url', 'verified_by', 'last_verified', 'confidence'] as const;
 export const LOCATION_KEYS = ['lng', 'lat'] as const;
@@ -108,10 +122,17 @@ export function formFromRecord(type: ContentType, record: Readonly<Record<string
   const values: FormValues = {};
   for (const [key, kind] of kinds(type)) {
     const value = record?.[key] ?? null;
-    if (value === null) values[key] = kind === 'raw' && key === 'confidence' ? 'needs_check' : '';
-    else if (kind === 'text') values[key] = (value as LocalizedText).en;
+    if (value === null) {
+      values[key] =
+        kind === 'raw' && key === 'confidence'
+          ? 'needs_check'
+          : kind === 'scope'
+            ? JSON.stringify({ district: true })
+            : '';
+    } else if (kind === 'text') values[key] = (value as LocalizedText).en;
     else if (kind === 'yesno') values[key] = value ? 'yes' : 'no';
     else if (kind === 'datetime') values[key] = toLocalInput(String(value));
+    else if (JSON_KINDS.has(kind)) values[key] = JSON.stringify(value);
     else values[key] = String(value);
   }
   return values;
@@ -139,6 +160,8 @@ export function dataFromForm(
     } else if (kind === 'datetime') {
       const time = new Date(value);
       data[key] = blank ? null : Number.isNaN(time.getTime()) ? value : time.toISOString();
+    } else if (JSON_KINDS.has(kind)) {
+      data[key] = blank ? null : JSON.parse(value);
     } else {
       data[key] = blank ? null : value;
     }
