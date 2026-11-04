@@ -106,6 +106,7 @@
   - Workflow from Q52, live copy from Q55 (migration `004_published_copy`). Details in `DATA_MODEL.md` → Conventions.
   - Not yet: map picking (1.4), trail shapes (1.5), photos, audio, hours, event repeats, links between records and alert scope (1.6).
   - 27 new tests (161 in all); the whole flow was tried in a browser on a local test database, as owner and as editor, in both themes and at phone width.
+  - Deployed 2026-11-04: database backed up first; live `/api/health` shows `"migration": "004_published_copy"`, and the dashboard serves the new build.
 - [ ] **1.4 Map:** MapLibre in the dashboard with the OpenStreetMap base map (no satellite imagery: Q54, 2026-11-03) and the approved district boundary always shown.
 - [ ] **1.5 Trail editor:**
   - Import GPX or KML from field recordings (no satellite imagery, Q54).
