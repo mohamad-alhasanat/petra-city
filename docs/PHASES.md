@@ -99,7 +99,7 @@
   - First owner account: a one-time setup page, open only while no user exists and protected by a setup code that Mohamad types into `.env`. He chooses his own password there.
   - Invite flow for editors.
   - Live: the dashboard shows the setup page; the login answers correctly behind Cloudflare. 20 tests; the whole flow was also tried in a browser on a local test database.
-  - [ ] Mohamad adds `SETUP_CODE` to the server `.env` and creates his owner account.
+  - [x] Mohamad adds `SETUP_CODE` to the server `.env` and creates his owner account (account exists, checked 2026-11-04).
 - [ ] **1.3 Dashboard shell:** sign-in screen, navigation (Trails, Places, Events, Experiences, Services, Alerts, Sources, Change log, Storage, Guide), list → edit screens, provenance fields on every form, and the status workflow (`draft` → `in_review` → `published`).
 - [ ] **1.4 Map:** MapLibre in the dashboard with the OpenStreetMap base map (no satellite imagery: Q54, 2026-11-03) and the approved district boundary always shown.
 - [ ] **1.5 Trail editor:**

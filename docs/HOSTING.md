@@ -160,6 +160,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
   3. Open `/admin/` and fill in the setup page with the same code, his name, email and password.
 
   Setup closes for good once any account exists. The `SETUP_CODE` line can then be removed.
+  - Done: the owner account exists (`/api/auth/status` → `setup_required: false`, checked 2026-11-04).
 - **Sessions:**
   - A random token in an HTTP-only, Secure, SameSite=Strict cookie, sent only to `/api`. MySQL (`sessions`) stores only its SHA-256 hash.
   - A session ends after 7 days unused, and after 30 days in any case.
