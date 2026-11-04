@@ -1,5 +1,5 @@
 // Password reset from the server (2026-11-04). The dashboard sends no email (Q53), so a forgotten password is reset by
-// someone with access to the server: in cPanel → Terminal, `node ~/petra-api/reset-password.cjs`. The new password is
+// someone with access to the server: in cPanel → Terminal, `~/nodevenv/petra-api/20/bin/node ~/petra-api/reset-password.cjs`. The new password is
 // typed there and never shown, logged or stored anywhere but as a bcrypt hash.
 import type { Knex } from 'knex';
 import { PasswordSchema } from '@petra-city/shared';

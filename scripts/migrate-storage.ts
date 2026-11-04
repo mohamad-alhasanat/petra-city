@@ -3,7 +3,7 @@
 // It never deletes the originals. Switching STORAGE_DRIVER / CONTENT_BASE_URL is a separate, manual step.
 //
 // Locally:       node scripts/migrate-storage.ts [--dry-run] [--env path/to/.env]
-// On the server: node ~/petra-api/migrate-storage.cjs [--dry-run]   (bundled by apps/api/build.mjs)
+// On the server: ~/nodevenv/petra-api/20/bin/node ~/petra-api/migrate-storage.cjs [--dry-run]   (bundled by apps/api/build.mjs)
 // Needs in .env: STORAGE_LOCAL_ROOT, CONTENT_BASE_URL, S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY.
 
 import { existsSync } from 'node:fs';

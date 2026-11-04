@@ -1,6 +1,7 @@
 // Resets a dashboard password from the server, for a forgotten password (the dashboard sends no email, Q53).
 //
-// On the server (cPanel → Terminal):  node ~/petra-api/reset-password.cjs [email]
+// On the server (cPanel → Terminal):  ~/nodevenv/petra-api/20/bin/node ~/petra-api/reset-password.cjs [email]
+//   (the API's Node 20; the Terminal's plain `node` is version 16)
 //   - without an email it resets the owner's password;
 //   - it asks for the new password twice; what you type is not shown;
 //   - every session of the account ends, so all devices sign in again with the new password.

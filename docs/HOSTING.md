@@ -162,7 +162,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
   Setup closes for good once any account exists. The `SETUP_CODE` line can then be removed.
   - Done: the owner account exists (`/api/auth/status` → `setup_required: false`, checked 2026-11-04).
 - **Forgotten password** (added 2026-11-04; the dashboard sends no email, Q53):
-  1. cPanel → Terminal: `node ~/petra-api/reset-password.cjs` resets the owner; add an email to reset an editor (`node ~/petra-api/reset-password.cjs editor@…`).
+  1. cPanel → Terminal: `~/nodevenv/petra-api/20/bin/node ~/petra-api/reset-password.cjs` resets the owner; add an email to reset an editor. Use this Node 20 path: the Terminal's plain `node` is version 16, which cannot read `.env`.
   2. Type the new password twice (at least 12 characters). Nothing is shown while typing; only the person resetting types it.
   3. Every session of that account ends; the login limit for it is cleared; the change log records "password reset on the server" (never the password).
   - The tool (`scripts/reset-password.ts`, bundled to `reset-password.cjs`, file mode 600) only works with server access, which is the safeguard.
