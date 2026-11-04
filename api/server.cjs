@@ -88,15 +88,15 @@ var require_utils = __commonJS({
     exports2.tryPromise = tryPromise;
     var PromiseInspection_1 = require_PromiseInspection();
     function defer() {
-      let resolve = null;
+      let resolve2 = null;
       let reject = null;
       const promise2 = new Promise((resolver, rejecter) => {
-        resolve = resolver;
+        resolve2 = resolver;
         reject = rejecter;
       });
       return {
         promise: promise2,
-        resolve,
+        resolve: resolve2,
         reject
       };
     }
@@ -116,7 +116,7 @@ var require_utils = __commonJS({
       return typeof time4 === "number" && time4 === Math.round(time4) && time4 > 0;
     }
     function delay(millis) {
-      return new Promise((resolve) => setTimeout(resolve, millis));
+      return new Promise((resolve2) => setTimeout(resolve2, millis));
     }
     function reflect(promise2) {
       return promise2.then((value) => {
@@ -175,11 +175,11 @@ var require_PendingOperation = __commonJS({
     };
     exports2.PendingOperation = PendingOperation;
     function timeout(promise2, time4) {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         const timeoutHandle = setTimeout(() => reject(new TimeoutError_1.TimeoutError()), time4);
         promise2.then((result) => {
           clearTimeout(timeoutHandle);
-          resolve(result);
+          resolve2(result);
         }).catch((err) => {
           clearTimeout(timeoutHandle);
           reject(err);
@@ -396,15 +396,15 @@ var require_Pool = __commonJS({
         this.pendingRetryTimers.forEach((timer) => clearTimeout(timer));
         this.pendingRetryTimers = [];
         return (0, utils_1.reflect)(Promise.all(this.pendingCreates.map((create) => (0, utils_1.reflect)(create.promise))).then(() => {
-          return new Promise((resolve, reject) => {
+          return new Promise((resolve2, reject) => {
             if (this.numPendingValidations() === 0) {
-              resolve();
+              resolve2();
               return;
             }
             const interval = setInterval(() => {
               if (this.numPendingValidations() === 0) {
                 (0, timers_1.clearInterval)(interval);
-                resolve();
+                resolve2();
               }
             }, 100);
           });
@@ -639,17 +639,17 @@ var require_Pool = __commonJS({
       }
     }
     function callbackOrPromise(func) {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         const callback = (err, resource) => {
           if (err) {
             reject(err);
           } else {
-            resolve(resource);
+            resolve2(resource);
           }
         };
         (0, utils_1.tryPromise)(() => func(callback)).then((res) => {
           if (res) {
-            resolve(res);
+            resolve2(res);
           }
         }).catch((err) => {
           reject(err);
@@ -2924,13 +2924,13 @@ var require_timeout = __commonJS({
       }
     };
     function timeout(promise2, ms) {
-      return new Promise(function(resolve, reject) {
+      return new Promise(function(resolve2, reject) {
         const id2 = setTimeout(function() {
           reject(new KnexTimeoutError("operation timed out"));
         }, ms);
         function wrappedResolve(value) {
           clearTimeout(id2);
-          resolve(value);
+          resolve2(value);
         }
         function wrappedReject(err) {
           clearTimeout(id2);
@@ -4972,9 +4972,9 @@ var require_fs = __commonJS({
     var path = require("path");
     var { promisify } = require("util");
     var stat2 = promisify(fs.stat);
-    var readFile2 = promisify(fs.readFile);
+    var readFile3 = promisify(fs.readFile);
     var writeFile2 = promisify(fs.writeFile);
-    var readdir2 = promisify(fs.readdir);
+    var readdir3 = promisify(fs.readdir);
     var mkdir2 = promisify(fs.mkdir);
     function existsSync3(path2) {
       try {
@@ -4991,7 +4991,7 @@ var require_fs = __commonJS({
       return stat2(dir).catch(() => mkdir2(dir, { recursive: true }));
     }
     async function getFilepathsInFolder(dir, recursive2 = false) {
-      const pathsList = await readdir2(dir);
+      const pathsList = await readdir3(dir);
       return flatten(
         await Promise.all(
           pathsList.sort().map(async (currentPath) => {
@@ -5011,8 +5011,8 @@ var require_fs = __commonJS({
     module2.exports = {
       existsSync: existsSync3,
       stat: stat2,
-      readdir: readdir2,
-      readFile: readFile2,
+      readdir: readdir3,
+      readFile: readFile3,
       writeFile: writeFile2,
       createTemp,
       ensureDirectoryExists,
@@ -5025,13 +5025,13 @@ var require_fs = __commonJS({
 var require_template2 = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/migrations/util/template.js"(exports2, module2) {
     var template = require_template();
-    var { readFile: readFile2, writeFile: writeFile2 } = require_fs();
+    var { readFile: readFile3, writeFile: writeFile2 } = require_fs();
     var jsSourceTemplate = (content, options) => template(content, {
       interpolate: /<%=([\s\S]+?)%>/g,
       ...options
     });
     var jsFileTemplate = async (filePath, options) => {
-      const contentBuffer = await readFile2(filePath);
+      const contentBuffer = await readFile3(filePath);
       return jsSourceTemplate(contentBuffer.toString(), options);
     };
     var writeJsFileUsingTemplate = async (targetFilePath, sourceFilePath, options, variables) => writeFile2(
@@ -5828,7 +5828,7 @@ var require_async = __commonJS({
     "use strict";
     var path = require("path");
     var { promisify } = require("util");
-    var readFile2 = promisify(require("fs").readFile);
+    var readFile3 = promisify(require("fs").readFile);
     var isNodeModules = require_is_node_modules();
     var resultsCache = require_cache();
     var promiseCache = /* @__PURE__ */ new Map();
@@ -5837,7 +5837,7 @@ var require_async = __commonJS({
         return "commonjs";
       }
       try {
-        return JSON.parse(await readFile2(path.resolve(directory, "package.json"))).type || "commonjs";
+        return JSON.parse(await readFile3(path.resolve(directory, "package.json"))).type || "commonjs";
       } catch (_) {
       }
       const parent = path.dirname(directory);
@@ -5978,7 +5978,7 @@ var require_fs_migrations = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/migrations/migrate/sources/fs-migrations.js"(exports2, module2) {
     var path = require("path");
     var sortBy = require_sortBy();
-    var { readdir: readdir2 } = require_fs();
+    var { readdir: readdir3 } = require_fs();
     var { AbstractMigrationsLoader } = require_MigrationsLoader();
     var FsMigrations = class extends AbstractMigrationsLoader {
       /**
@@ -5988,7 +5988,7 @@ var require_fs_migrations = __commonJS({
       getMigrations(loadExtensions) {
         const readMigrationsPromises = this.migrationsPaths.map((configDir) => {
           const absoluteDir = path.resolve(process.cwd(), configDir);
-          return readdir2(absoluteDir).then((files) => ({
+          return readdir3(absoluteDir).then((files) => ({
             files,
             configDir,
             absoluteDir
@@ -6585,7 +6585,7 @@ var require_Migrator = __commonJS({
       // Rollback the last "batch", or all, of migrations that were run.
       rollback(config3, all = false) {
         this._disableProcessing();
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           try {
             this.config = getMergedConfig(
               config3,
@@ -6609,7 +6609,7 @@ var require_Migrator = __commonJS({
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
             return this._runBatch(migrations, "down");
-          }).then(resolve, reject);
+          }).then(resolve2, reject);
         });
       }
       down(config3) {
@@ -7806,7 +7806,7 @@ var require_chunk = __commonJS({
 // ../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/execution/internal/delay.js
 var require_delay = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/execution/internal/delay.js"(exports2, module2) {
-    module2.exports = (delay) => new Promise((resolve) => setTimeout(resolve, delay));
+    module2.exports = (delay) => new Promise((resolve2) => setTimeout(resolve2, delay));
   }
 });
 
@@ -8002,8 +8002,8 @@ var require_make_knex = __commonJS({
             const trx = this.client.transaction(container, config3, outerTx);
             return trx;
           } else {
-            return new Promise((resolve, reject) => {
-              this.client.transaction(resolve, config3, outerTx).catch(reject);
+            return new Promise((resolve2, reject) => {
+              this.client.transaction(resolve2, config3, outerTx).catch(reject);
             });
           }
         },
@@ -8450,12 +8450,12 @@ var require_transaction = __commonJS({
       const _query = trxClient.query;
       trxClient.query = function(conn, obj) {
         const completed = trx.isCompleted();
-        return new Promise(function(resolve, reject) {
+        return new Promise(function(resolve2, reject) {
           try {
             if (conn !== connection)
               throw new Error("Invalid connection for transaction query.");
             if (completed) completedError(trx, obj);
-            resolve(_query.call(trxClient, conn, obj));
+            resolve2(_query.call(trxClient, conn, obj));
           } catch (e) {
             reject(e);
           }
@@ -8464,12 +8464,12 @@ var require_transaction = __commonJS({
       const _stream = trxClient.stream;
       trxClient.stream = function(conn, obj, stream, options) {
         const completed = trx.isCompleted();
-        return new Promise(function(resolve, reject) {
+        return new Promise(function(resolve2, reject) {
           try {
             if (conn !== connection)
               throw new Error("Invalid connection for transaction query.");
             if (completed) completedError(trx, obj);
-            resolve(_stream.call(trxClient, conn, obj, stream, options));
+            resolve2(_stream.call(trxClient, conn, obj, stream, options));
           } catch (e) {
             reject(e);
           }
@@ -9627,21 +9627,21 @@ var require_querybuilder = __commonJS({
       // Adds a join clause to the query, allowing for advanced joins
       // with an anonymous function as the second argument.
       join(table, first, ...args) {
-        let join5;
+        let join6;
         const schema = table instanceof _Builder || typeof table === "function" ? void 0 : this._single.schema;
         const joinType = this._joinType();
         if (typeof first === "function") {
-          join5 = new JoinClause(table, joinType, schema);
-          first.call(join5, join5);
+          join6 = new JoinClause(table, joinType, schema);
+          first.call(join6, join6);
         } else if (joinType === "raw") {
-          join5 = new JoinClause(this.client.raw(table, first), "raw");
+          join6 = new JoinClause(this.client.raw(table, first), "raw");
         } else {
-          join5 = new JoinClause(table, joinType, schema);
+          join6 = new JoinClause(table, joinType, schema);
           if (first) {
-            join5.on(first, ...args);
+            join6.on(first, ...args);
           }
         }
-        this._statements.push(join5);
+        this._statements.push(join6);
         return this;
       }
       using(tables) {
@@ -12021,8 +12021,8 @@ var require_querycompiler = __commonJS({
           this.bindingsHolder
         )})`;
       }
-      _joinTable(join5) {
-        return join5.schema && !(join5.table instanceof Raw) ? `${join5.schema}.${join5.table}` : join5.table;
+      _joinTable(join6) {
+        return join6.schema && !(join6.table instanceof Raw) ? `${join6.schema}.${join6.table}` : join6.table;
       }
       // Compiles all each of the `join` clauses on the query,
       // including any nested join queries.
@@ -12032,19 +12032,19 @@ var require_querycompiler = __commonJS({
         const joins = this.grouped.join;
         if (!joins) return "";
         while (++i < joins.length) {
-          const join5 = joins[i];
-          const table = this._joinTable(join5);
+          const join6 = joins[i];
+          const table = this._joinTable(join6);
           if (i > 0) sql += " ";
-          if (join5.joinType === "raw") {
+          if (join6.joinType === "raw") {
             sql += unwrapRaw_(
-              join5.table,
+              join6.table,
               void 0,
               this.builder,
               this.client,
               this.bindingsHolder
             );
           } else {
-            sql += join5.joinType + " join " + wrap_(
+            sql += join6.joinType + " join " + wrap_(
               table,
               void 0,
               this.builder,
@@ -12052,8 +12052,8 @@ var require_querycompiler = __commonJS({
               this.bindingsHolder
             );
             let ii = -1;
-            while (++ii < join5.clauses.length) {
-              const clause = join5.clauses[ii];
+            while (++ii < join6.clauses.length) {
+              const clause = join6.clauses[ii];
               if (ii > 0) {
                 sql += ` ${clause.bool} `;
               } else {
@@ -17508,7 +17508,7 @@ var require_sqlite3 = __commonJS({
       }
       // Get a raw connection from the database, returning a promise with the connection object.
       acquireRawConnection() {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           let flags = this.driver.OPEN_READWRITE | this.driver.OPEN_CREATE;
           if (this.connectionSettings.flags) {
             if (!Array.isArray(this.connectionSettings.flags)) {
@@ -17528,7 +17528,7 @@ var require_sqlite3 = __commonJS({
               if (err) {
                 return reject(err);
               }
-              resolve(db2);
+              resolve2(db2);
             }
           );
         });
@@ -17824,17 +17824,17 @@ var require_pg_querycompiler = __commonJS({
         const tableJoins = [];
         const joinWhereStatements = [];
         if (Array.isArray(joins)) {
-          for (const join5 of joins) {
+          for (const join6 of joins) {
             tableJoins.push(
               wrap_(
-                this._joinTable(join5),
+                this._joinTable(join6),
                 void 0,
                 this.builder,
                 this.client,
                 this.bindingsHolder
               )
             );
-            for (const clause of join5.clauses) {
+            for (const clause of join6.clauses) {
               joinWhereStatements.push({
                 column: clause.column,
                 operator: "=",
@@ -18753,10 +18753,10 @@ var require_postgres = __commonJS({
       // In PostgreSQL, we need to do a version check to do some feature
       // checking on the database.
       checkVersion(connection) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           connection.query("select version();", (err, resp) => {
             if (err) return reject(err);
-            resolve(this._parseVersion(resp.rows[0].version));
+            resolve2(this._parseVersion(resp.rows[0].version));
           });
         });
       }
@@ -19275,7 +19275,7 @@ var require_transaction2 = __commonJS({
     var Transaction_MSSQL = class extends Transaction {
       begin(conn) {
         debug("transaction::begin id=%s", this.txid);
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           conn.beginTransaction(
             (err) => {
               if (err) {
@@ -19286,7 +19286,7 @@ var require_transaction2 = __commonJS({
                 );
                 return reject(err);
               }
-              resolve();
+              resolve2();
             },
             this.outerTx ? this.txid : void 0,
             nameToIsolationLevelEnum(this.isolationLevel)
@@ -19295,7 +19295,7 @@ var require_transaction2 = __commonJS({
       }
       savepoint(conn) {
         debug("transaction::savepoint id=%s", this.txid);
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           conn.saveTransaction(
             (err) => {
               if (err) {
@@ -19312,7 +19312,7 @@ var require_transaction2 = __commonJS({
                 autogenerated: true,
                 sql: this.outerTx ? `SAVE TRANSACTION [${this.txid}]` : `SAVE TRANSACTION`
               });
-              resolve();
+              resolve2();
             },
             this.outerTx ? this.txid : void 0
           );
@@ -19320,7 +19320,7 @@ var require_transaction2 = __commonJS({
       }
       commit(conn, value) {
         debug("transaction::commit id=%s", this.txid);
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           conn.commitTransaction(
             (err) => {
               if (err) {
@@ -19332,7 +19332,7 @@ var require_transaction2 = __commonJS({
                 return reject(err);
               }
               this._completed = true;
-              resolve(value);
+              resolve2(value);
             },
             this.outerTx ? this.txid : void 0
           );
@@ -19564,13 +19564,13 @@ var require_mssql_querycompiler = __commonJS({
         const withSQL = this.with();
         const top = this.top();
         const updates = this._prepUpdate(this.single.update);
-        const join5 = this.join();
+        const join6 = this.join();
         const where = this.where();
         const order = this.order();
         const { returning } = this.single;
         const declaredTemp = this._buildTempTable(returning);
         return {
-          sql: withSQL + declaredTemp + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning, true)}` : "") + (join5 ? ` from ${this.tableName} ${join5}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : this._buildReturningSelect(returning)),
+          sql: withSQL + declaredTemp + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning, true)}` : "") + (join6 ? ` from ${this.tableName} ${join6}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : this._buildReturningSelect(returning)),
           returning: returning || "@@rowcount"
         };
       }
@@ -19590,12 +19590,12 @@ var require_mssql_querycompiler = __commonJS({
         const withSQL = this.with();
         const top = this.top();
         const updates = this._prepUpdate(this.single.update);
-        const join5 = this.join();
+        const join6 = this.join();
         const where = this.where();
         const order = this.order();
         const { returning } = this.single;
         return {
-          sql: withSQL + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning)}` : "") + (join5 ? ` from ${this.tableName} ${join5}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : ""),
+          sql: withSQL + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning)}` : "") + (join6 ? ` from ${this.tableName} ${join6}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : ""),
           returning: returning || "@@rowcount"
         };
       }
@@ -20552,9 +20552,9 @@ var require_mssql = __commonJS({
       // when a connection times out or the pool is shutdown.
       destroyRawConnection(connection) {
         debug("connection::destroy");
-        return new Promise((resolve) => {
+        return new Promise((resolve2) => {
           connection.once("end", () => {
-            resolve();
+            resolve2();
           });
           connection.close();
         });
@@ -20635,13 +20635,13 @@ var require_mssql = __commonJS({
       // Grab a connection, run the query via the MSSQL streaming interface,
       // and pass that through to the stream we've sent back to the client.
       _stream(connection, query, stream) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           const request = this._makeRequest(query, (err) => {
             if (err) {
               stream.emit("error", err);
               return reject(err);
             }
-            resolve();
+            resolve2();
           });
           request.on("row", (row) => {
             stream.write(
@@ -20657,7 +20657,7 @@ var require_mssql = __commonJS({
           });
           request.once("requestCompleted", () => {
             stream.end();
-            resolve();
+            resolve2();
           });
           this._assignBindings(request, query.bindings);
           this._enqueueRequest(request, connection);
@@ -20718,7 +20718,7 @@ var require_mssql = __commonJS({
       // Runs the query on the specified connection, providing the bindings
       // and any other necessary prep work.
       _query(connection, query) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           const rows = [];
           const request = this._makeRequest(query, (err, count) => {
             if (err) {
@@ -20726,7 +20726,7 @@ var require_mssql = __commonJS({
             }
             query.response = rows;
             process.nextTick(() => this._chomp(connection));
-            resolve(query);
+            resolve2(query);
           });
           request.on("row", (row) => {
             debug("request::row");
@@ -20980,12 +20980,12 @@ var require_mysql_querycompiler = __commonJS({
       update() {
         const comments = this.comments();
         const withSQL = this.with();
-        const join5 = this.join();
+        const join6 = this.join();
         const updates = this._prepUpdate(this.single.update);
         const where = this.where();
         const order = this.order();
         const limit = this.limit();
-        return (comments === "" ? "" : comments + " ") + withSQL + `update ${this.tableName}` + (join5 ? ` ${join5}` : "") + " set " + updates.join(", ") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (limit ? ` ${limit}` : "");
+        return (comments === "" ? "" : comments + " ") + withSQL + `update ${this.tableName}` + (join6 ? ` ${join6}` : "") + " set " + updates.join(", ") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (limit ? ` ${limit}` : "");
       }
       forUpdate() {
         return "for update";
@@ -21243,12 +21243,12 @@ var require_mysql_tablecompiler = __commonJS({
             const column = resp[0];
             const runner = this;
             return compiler.getFKRefs(runner).then(
-              ([refs]) => new Promise((resolve, reject) => {
+              ([refs]) => new Promise((resolve2, reject) => {
                 try {
                   if (!refs.length) {
-                    resolve();
+                    resolve2();
                   }
-                  resolve(compiler.dropFKRefs(runner, refs));
+                  resolve2(compiler.dropFKRefs(runner, refs));
                 } catch (e) {
                   reject(e);
                 }
@@ -21801,11 +21801,11 @@ var require_mysql = __commonJS({
         return {
           acquire() {
             return {
-              promise: new Promise((resolve, reject) => {
+              promise: new Promise((resolve2, reject) => {
                 nativePool.getConnection((err, connection) => {
                   if (err) return reject(err);
                   connection.__knexUid = uniqueId("__knexUid");
-                  resolve(connection);
+                  resolve2(connection);
                 });
               })
             };
@@ -40507,7 +40507,7 @@ var require_named_placeholders = __commonJS({
         }
         return s;
       }
-      function join5(tree) {
+      function join6(tree) {
         if (tree.length === 1) {
           return tree;
         }
@@ -40533,7 +40533,7 @@ var require_named_placeholders = __commonJS({
         if (cache && (tree = cache.get(query))) {
           return toArrayParams(tree, paramsObj);
         }
-        tree = join5(parse3(query));
+        tree = join6(parse3(query));
         if (cache) {
           cache.set(query, tree);
         }
@@ -40724,11 +40724,11 @@ var require_connection = __commonJS({
             const config3 = this.config;
             tracePromise(
               connectChannel,
-              () => new Promise((resolve, reject) => {
+              () => new Promise((resolve2, reject) => {
                 let onConnect, onError;
                 onConnect = (param) => {
                   this.removeListener("error", onError);
-                  resolve(param);
+                  resolve2(param);
                 };
                 onError = (err) => {
                   this.removeListener("connect", onConnect);
@@ -41175,9 +41175,9 @@ var require_connection = __commonJS({
         } else if (shouldTrace(queryChannel)) {
           tracePromise(
             queryChannel,
-            () => new Promise((resolve, reject) => {
+            () => new Promise((resolve2, reject) => {
               cmdQuery.once("error", reject);
-              cmdQuery.once("end", () => resolve());
+              cmdQuery.once("end", () => resolve2());
               this.addCommand(cmdQuery);
             }),
             () => {
@@ -41324,12 +41324,12 @@ var require_connection = __commonJS({
         } else if (shouldTrace(executeChannel)) {
           tracePromise(
             executeChannel,
-            () => new Promise((resolve, reject) => {
+            () => new Promise((resolve2, reject) => {
               prepareAndExecute((err) => {
                 executeCommand.emit("error", err);
               });
               executeCommand.once("error", reject);
-              executeCommand.once("end", () => resolve());
+              executeCommand.once("end", () => resolve2());
             }),
             () => {
               const server = getServerContext(this.config);
@@ -41596,13 +41596,13 @@ var require_make_done_cb = __commonJS({
   "../../node_modules/.pnpm/mysql2@3.24.6_@types+node@26.6.6/node_modules/mysql2/lib/promise/make_done_cb.js"(exports2, module2) {
     "use strict";
     var { applyCapturedStack } = require_capture_local_err();
-    function makeDoneCb(resolve, reject, stackHolder) {
+    function makeDoneCb(resolve2, reject, stackHolder) {
       return function(err, rows, fields) {
         if (err) {
           applyCapturedStack(err, stackHolder);
           reject(err);
         } else {
-          resolve([rows, fields]);
+          resolve2([rows, fields]);
         }
       };
     }
@@ -41624,8 +41624,8 @@ var require_prepared_statement_info = __commonJS({
       execute(parameters) {
         const s = this.statement;
         const stackHolder = s._connection.config.trace ? captureStackHolder(_PromisePreparedStatementInfo.prototype.execute) : void 0;
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           if (parameters) {
             s.execute(parameters, done);
           } else {
@@ -41634,9 +41634,9 @@ var require_prepared_statement_info = __commonJS({
         });
       }
       close() {
-        return new this.Promise((resolve) => {
+        return new this.Promise((resolve2) => {
           this.statement.close();
-          resolve();
+          resolve2();
         });
       }
     };
@@ -41709,8 +41709,8 @@ var require_connection2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           if (params !== void 0) {
             c.query(query, params, done);
           } else {
@@ -41726,8 +41726,8 @@ var require_connection2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           if (params !== void 0) {
             c.execute(query, params, done);
           } else {
@@ -41736,8 +41736,8 @@ var require_connection2 = __commonJS({
         });
       }
       end() {
-        return new this.Promise((resolve) => {
-          this.connection.end(resolve);
+        return new this.Promise((resolve2) => {
+          this.connection.end(resolve2);
         });
       }
       async [Symbol.asyncDispose]() {
@@ -41748,37 +41748,37 @@ var require_connection2 = __commonJS({
       beginTransaction() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.beginTransaction) : void 0;
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           c.beginTransaction(done);
         });
       }
       commit() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.commit) : void 0;
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           c.commit(done);
         });
       }
       rollback() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.rollback) : void 0;
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           c.rollback(done);
         });
       }
       ping() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.ping) : void 0;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           c.ping((err) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve(true);
+              resolve2(true);
             }
           });
         });
@@ -41786,13 +41786,13 @@ var require_connection2 = __commonJS({
       reset() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.reset) : void 0;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           c.reset((err) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve();
+              resolve2();
             }
           });
         });
@@ -41800,13 +41800,13 @@ var require_connection2 = __commonJS({
       connect() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.connect) : void 0;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           c.connect((err, param) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve(param);
+              resolve2(param);
             }
           });
         });
@@ -41815,7 +41815,7 @@ var require_connection2 = __commonJS({
         const c = this.connection;
         const promiseImpl = this.Promise;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.prepare) : void 0;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           c.prepare(options, (err, statement) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
@@ -41825,7 +41825,7 @@ var require_connection2 = __commonJS({
                 statement,
                 promiseImpl
               );
-              resolve(wrappedStatement);
+              resolve2(wrappedStatement);
             }
           });
         });
@@ -41833,13 +41833,13 @@ var require_connection2 = __commonJS({
       changeUser(options) {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.changeUser) : void 0;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           c.changeUser(options, (err) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve();
+              resolve2();
             }
           });
         });
@@ -42342,12 +42342,12 @@ var require_pool3 = __commonJS({
       }
       getConnection() {
         const corePool = this.pool;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           corePool.getConnection((err, coreConnection) => {
             if (err) {
               reject(err);
             } else {
-              resolve(new PromisePoolConnection(coreConnection, this.Promise));
+              resolve2(new PromisePoolConnection(coreConnection, this.Promise));
             }
           });
         });
@@ -42363,8 +42363,8 @@ var require_pool3 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           if (args !== void 0) {
             corePool.query(sql, args, done);
           } else {
@@ -42380,8 +42380,8 @@ var require_pool3 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           if (args) {
             corePool.execute(sql, args, done);
           } else {
@@ -42392,13 +42392,13 @@ var require_pool3 = __commonJS({
       end() {
         const corePool = this.pool;
         const stackHolder = corePool.config.connectionConfig.trace ? captureStackHolder(_PromisePool.prototype.end) : void 0;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           corePool.end((err) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve();
+              resolve2();
             }
           });
         });
@@ -42875,12 +42875,12 @@ var require_pool_cluster2 = __commonJS({
       }
       getConnection() {
         const corePoolNamespace = this.poolNamespace;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           corePoolNamespace.getConnection((err, coreConnection) => {
             if (err) {
               reject(err);
             } else {
-              resolve(new PromisePoolConnection(coreConnection, this.Promise));
+              resolve2(new PromisePoolConnection(coreConnection, this.Promise));
             }
           });
         });
@@ -42893,8 +42893,8 @@ var require_pool_cluster2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           corePoolNamespace.query(sql, values, done);
         });
       }
@@ -42906,8 +42906,8 @@ var require_pool_cluster2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           corePoolNamespace.execute(sql, values, done);
         });
       }
@@ -42946,9 +42946,9 @@ var require_promise = __commonJS({
           "no Promise implementation available.Use promise-enabled node version or pass userland Promise implementation as parameter, for example: { Promise: require('bluebird') }"
         );
       }
-      return new thePromise((resolve, reject) => {
+      return new thePromise((resolve2, reject) => {
         coreConnection.once("connect", () => {
-          resolve(new PromiseConnection(coreConnection, thePromise));
+          resolve2(new PromiseConnection(coreConnection, thePromise));
         });
         coreConnection.once("error", (err) => {
           applyCapturedStack(err, stackHolder);
@@ -42975,7 +42975,7 @@ var require_promise = __commonJS({
       }
       getConnection(pattern, selector) {
         const corePoolCluster = this.poolCluster;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           corePoolCluster.getConnection(
             pattern,
             selector,
@@ -42983,7 +42983,7 @@ var require_promise = __commonJS({
               if (err) {
                 reject(err);
               } else {
-                resolve(new PromisePoolConnection(coreConnection, this.Promise));
+                resolve2(new PromisePoolConnection(coreConnection, this.Promise));
               }
             }
           );
@@ -42997,8 +42997,8 @@ var require_promise = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           corePoolCluster.query(sql, args, done);
         });
       }
@@ -43012,8 +43012,8 @@ var require_promise = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           corePoolCluster.execute(sql, args, done);
         });
       }
@@ -43026,13 +43026,13 @@ var require_promise = __commonJS({
       end() {
         const corePoolCluster = this.poolCluster;
         const stackHolder = captureStackHolder(_PromisePoolCluster.prototype.end);
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           corePoolCluster.end((err) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve();
+              resolve2();
             }
           });
         });
@@ -44205,7 +44205,7 @@ var require_utils4 = __commonJS({
       return "[object BlobHelper:" + this.columnName + "]";
     };
     function readStream(stream2, type) {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         let data = type === "string" ? "" : Buffer.alloc(0);
         stream2.on("error", function(err) {
           reject(err);
@@ -44218,7 +44218,7 @@ var require_utils4 = __commonJS({
           }
         });
         stream2.on("end", function() {
-          resolve(data);
+          resolve2(data);
         });
       });
     }
@@ -45298,13 +45298,13 @@ var require_pgnative = __commonJS({
         }
       }
       _wrappedCancelQueryCall(emptyConnection, connectionToKill) {
-        return new Promise(function(resolve, reject) {
+        return new Promise(function(resolve2, reject) {
           connectionToKill.native.cancel(function(err) {
             if (err) {
               reject(err);
               return;
             }
-            resolve(true);
+            resolve2(true);
           });
         });
       }
@@ -47428,10 +47428,10 @@ var require_raw_body = __commonJS({
       if (done) {
         return readStream(stream, encoding, length, limit, wrap(done));
       }
-      return new Promise(function executor(resolve, reject) {
+      return new Promise(function executor(resolve2, reject) {
         readStream(stream, encoding, length, limit, function onRead(err, buf) {
           if (err) return reject(err);
-          resolve(buf);
+          resolve2(buf);
         });
       });
     }
@@ -61092,8 +61092,8 @@ var require_view = __commonJS({
     var dirname2 = path.dirname;
     var basename = path.basename;
     var extname = path.extname;
-    var join5 = path.join;
-    var resolve = path.resolve;
+    var join6 = path.join;
+    var resolve2 = path.resolve;
     module2.exports = View;
     function View(name, options) {
       var opts = options || {};
@@ -61127,7 +61127,7 @@ var require_view = __commonJS({
       debug('lookup "%s"', name);
       for (var i = 0; i < roots.length && !path2; i++) {
         var root = roots[i];
-        var loc = resolve(root, name);
+        var loc = resolve2(root, name);
         var dir = dirname2(loc);
         var file2 = basename(loc);
         path2 = this.resolve(dir, file2);
@@ -61152,14 +61152,14 @@ var require_view = __commonJS({
       });
       sync = false;
     };
-    View.prototype.resolve = function resolve2(dir, file2) {
+    View.prototype.resolve = function resolve3(dir, file2) {
       var ext = this.ext;
-      var path2 = join5(dir, file2);
+      var path2 = join6(dir, file2);
       var stat2 = tryStat(path2);
       if (stat2 && stat2.isFile()) {
         return path2;
       }
-      path2 = join5(dir, basename(file2, ext), "index" + ext);
+      path2 = join6(dir, basename(file2, ext), "index" + ext);
       stat2 = tryStat(path2);
       if (stat2 && stat2.isFile()) {
         return path2;
@@ -63323,7 +63323,7 @@ var require_application = __commonJS({
     var compileETag = require_utils7().compileETag;
     var compileQueryParser = require_utils7().compileQueryParser;
     var compileTrust = require_utils7().compileTrust;
-    var resolve = require("node:path").resolve;
+    var resolve2 = require("node:path").resolve;
     var once = require_once();
     var Router = require_router();
     var slice = Array.prototype.slice;
@@ -63377,7 +63377,7 @@ var require_application = __commonJS({
       this.mountpath = "/";
       this.locals.settings = this.settings;
       this.set("view", View);
-      this.set("views", resolve("views"));
+      this.set("views", resolve2("views"));
       this.set("jsonp callback name", "callback");
       if (env === "production") {
         this.enable("view cache");
@@ -64896,9 +64896,9 @@ var require_send = __commonJS({
     var Stream = require("stream");
     var util = require("util");
     var extname = path.extname;
-    var join5 = path.join;
+    var join6 = path.join;
     var normalize = path.normalize;
-    var resolve = path.resolve;
+    var resolve2 = path.resolve;
     var sep2 = path.sep;
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
@@ -64927,7 +64927,7 @@ var require_send = __commonJS({
       this._maxage = opts.maxAge || opts.maxage;
       this._maxage = typeof this._maxage === "string" ? ms(this._maxage) : Number(this._maxage);
       this._maxage = !isNaN(this._maxage) ? Math.min(Math.max(0, this._maxage), MAX_MAXAGE) : 0;
-      this._root = opts.root ? resolve(opts.root) : null;
+      this._root = opts.root ? resolve2(opts.root) : null;
     }
     util.inherits(SendStream, Stream);
     SendStream.prototype.error = function error62(status, err) {
@@ -65068,7 +65068,7 @@ var require_send = __commonJS({
           return res;
         }
         parts = path2.split(sep2);
-        path2 = normalize(join5(root, path2));
+        path2 = normalize(join6(root, path2));
       } else {
         if (UP_PATH_REGEXP.test(path2)) {
           debug('malicious path "%s"', path2);
@@ -65076,7 +65076,7 @@ var require_send = __commonJS({
           return res;
         }
         parts = normalize(path2).split(sep2);
-        path2 = resolve(path2);
+        path2 = resolve2(path2);
       }
       if (containsDotFile(parts)) {
         debug('%s dotfile "%s"', this._dotfiles, path2);
@@ -65201,7 +65201,7 @@ var require_send = __commonJS({
           if (err) return self2.onStatError(err);
           return self2.error(404);
         }
-        var p = join5(path2, self2._index[i]);
+        var p = join6(path2, self2._index[i]);
         debug('stat "%s"', p);
         fs.stat(p, function(err2, stat2) {
           if (err2) return next(err2);
@@ -65454,7 +65454,7 @@ var require_response = __commonJS({
     var cookie = require_cookie();
     var send = require_send();
     var extname = path.extname;
-    var resolve = path.resolve;
+    var resolve2 = path.resolve;
     var basename = path.basename;
     var vary = require_vary();
     var { Buffer: Buffer2 } = require("node:buffer");
@@ -65659,7 +65659,7 @@ var require_response = __commonJS({
       }
       opts = Object.create(opts);
       opts.headers = headers;
-      var fullPath = !opts.root ? resolve(path2) : path2;
+      var fullPath = !opts.root ? resolve2(path2) : path2;
       return this.sendFile(fullPath, opts, done);
     };
     res.contentType = res.type = function contentType(type) {
@@ -65909,7 +65909,7 @@ var require_serve_static = __commonJS({
     var encodeUrl = require_encodeurl();
     var escapeHtml = require_escape_html();
     var parseUrl = require_parseurl();
-    var resolve = require("path").resolve;
+    var resolve2 = require("path").resolve;
     var send = require_send();
     var url2 = require("url");
     module2.exports = serveStatic;
@@ -65928,7 +65928,7 @@ var require_serve_static = __commonJS({
         throw new TypeError("option setHeaders must be function");
       }
       opts.maxage = opts.maxage || opts.maxAge || 0;
-      opts.root = resolve(root);
+      opts.root = resolve2(root);
       var onDirectory = redirect ? createRedirectDirectoryListener() : createNotFoundDirectoryListener();
       return function serveStatic2(req, res, next) {
         if (req.method !== "GET" && req.method !== "HEAD") {
@@ -66057,6 +66057,13 @@ var require_express2 = __commonJS({
 // src/config.ts
 var import_node_path = require("node:path");
 var SETUP_CODE_MIN_LENGTH = 12;
+function hostOf(url2) {
+  try {
+    return url2 ? new URL(url2).hostname : null;
+  } catch {
+    return null;
+  }
+}
 function readConfig(env = process.env) {
   const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
   const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
@@ -66084,6 +66091,7 @@ function readConfig(env = process.env) {
   if (!Number.isInteger(bcryptCost) || bcryptCost < 4 || bcryptCost > 15) {
     throw new Error(`BCRYPT_COST must be a whole number from 4 to 15, got "${env.BCRYPT_COST}"`);
   }
+  const home = env.ACCOUNT_HOME || env.HOME || env.USERPROFILE || ".";
   return {
     port: Number(env.PORT || 3e3),
     database,
@@ -66095,6 +66103,14 @@ function readConfig(env = process.env) {
       s3,
       quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
       uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
+    },
+    monitoring: {
+      home,
+      backupsDir: (0, import_node_path.join)(home, "backups"),
+      appLogsDir: (0, import_node_path.join)(home, "petra-api", "logs"),
+      rawLogsDir: (0, import_node_path.join)(home, "logs"),
+      siteName: hostOf(env.CONTENT_BASE_URL),
+      alertEmail: env.ALERT_EMAIL?.trim() || null
     },
     auth: {
       setupCode: env.SETUP_CODE?.trim() || null,
@@ -66160,7 +66176,7 @@ function loadEnvFile() {
 }
 
 // src/app.ts
-var import_express8 = __toESM(require_express2(), 1);
+var import_express9 = __toESM(require_express2(), 1);
 
 // ../../packages/shared/src/geo.ts
 function isValidPosition(value) {
@@ -71342,7 +71358,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve) {
+function isRecursive(inst, stack, resolve2) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -71352,7 +71368,7 @@ function isRecursive(inst, stack, resolve) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve);
+      const answer = isRecursive(child, stack, resolve2);
       if (answer > result)
         result = answer;
     }
@@ -71363,7 +71379,7 @@ function isRecursive(inst, stack, resolve) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve2) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -71427,7 +71443,7 @@ function isRecursive(inst, stack, resolve) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve2 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -86411,7 +86427,9 @@ var PERMISSIONS = {
   "content.archive": ["owner"],
   "segment.close": ["owner"],
   "alert.send": ["owner"],
-  "users.manage": ["owner"]
+  "users.manage": ["owner"],
+  /** Measure storage now and delete confirmed cleanup suggestions (task 1.10). */
+  "storage.manage": ["owner"]
 };
 var can = (role, permission) => PERMISSIONS[permission].includes(role);
 
@@ -87210,6 +87228,22 @@ function isStale(type, lastVerified, today) {
   return !lastVerified || daysSince(lastVerified, today) > staleLimit(type);
 }
 
+// ../../packages/shared/src/monitoring.ts
+var STORAGE_LEVELS = { warning: 0.7, danger: 0.85, full: 0.95 };
+function storageLevel(totalBytes, quotaBytes) {
+  if (!totalBytes || !quotaBytes) return "unknown";
+  const used = totalBytes / quotaBytes;
+  if (used >= STORAGE_LEVELS.full) return "full";
+  if (used >= STORAGE_LEVELS.danger) return "danger";
+  if (used >= STORAGE_LEVELS.warning) return "warning";
+  return "ok";
+}
+var CLEANUP_KINDS = ["versions", "logs"];
+var CleanupRequestSchema = external_exports.strictObject({
+  kind: external_exports.enum(CLEANUP_KINDS, { error: "choice_required" }),
+  items: external_exports.array(external_exports.string().min(1).max(300)).min(1).max(500)
+});
+
 // src/http.ts
 useMessageCodes();
 function sendError(res, status, error62, extra = {}) {
@@ -87327,13 +87361,13 @@ function genSalt(rounds, seed_length, callback) {
       throw Error("Illegal callback: " + typeof callback);
     _async(callback);
   } else
-    return new Promise(function(resolve, reject) {
+    return new Promise(function(resolve2, reject) {
       _async(function(err, res) {
         if (err) {
           reject(err);
           return;
         }
-        resolve(res);
+        resolve2(res);
       });
     });
 }
@@ -87358,13 +87392,13 @@ function hash2(password, salt, callback, progressCallback) {
       throw Error("Illegal callback: " + typeof callback);
     _async(callback);
   } else
-    return new Promise(function(resolve, reject) {
+    return new Promise(function(resolve2, reject) {
       _async(function(err, res) {
         if (err) {
           reject(err);
           return;
         }
-        resolve(res);
+        resolve2(res);
       });
     });
 }
@@ -87407,13 +87441,13 @@ function compare(password, hashValue, callback, progressCallback) {
       throw Error("Illegal callback: " + typeof callback);
     _async(callback);
   } else
-    return new Promise(function(resolve, reject) {
+    return new Promise(function(resolve2, reject) {
       _async(function(err, res) {
         if (err) {
           reject(err);
           return;
         }
-        resolve(res);
+        resolve2(res);
       });
     });
 }
@@ -89379,12 +89413,247 @@ var import_express3 = __toESM(require_express2(), 1);
 var import_node_crypto2 = require("node:crypto");
 var import_express2 = __toESM(require_express2(), 1);
 
+// src/monitoring/storage.ts
+var import_promises = require("node:fs/promises");
+var import_node_path3 = require("node:path");
+var import_node_zlib = require("node:zlib");
+var MeasureTimeout = class extends Error {
+};
+async function folderBytes(path, deadline = Infinity) {
+  let total = 0;
+  const stack = [path];
+  while (stack.length > 0) {
+    if (Date.now() > deadline) throw new MeasureTimeout(`Measuring took too long (in ${path})`);
+    const dir = stack.pop();
+    let entries;
+    try {
+      entries = await (0, import_promises.readdir)(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (entry.isSymbolicLink()) continue;
+      const full = (0, import_node_path3.join)(dir, entry.name);
+      try {
+        const info = await (0, import_promises.lstat)(full);
+        total += info.blocks ? info.blocks * 512 : info.size;
+      } catch {
+        continue;
+      }
+      if (entry.isDirectory()) stack.push(full);
+    }
+  }
+  return total;
+}
+var IMAGE_EXT = new Set(Object.values(IMAGE_TYPES));
+var AUDIO_EXT = new Set(Object.values(AUDIO_TYPES));
+var kindOf = (key) => {
+  const ext = key.split(".").pop()?.toLowerCase() ?? "";
+  return IMAGE_EXT.has(ext) ? "images" : AUDIO_EXT.has(ext) ? "audio" : "content";
+};
+async function databaseBytes(db2) {
+  const client = db2.client.config?.client;
+  if (typeof client !== "string" || !client.startsWith("mysql")) return 0;
+  const [rows] = await db2.raw(
+    "SELECT COALESCE(SUM(data_length + index_length), 0) AS b FROM information_schema.tables WHERE table_schema = DATABASE()"
+  );
+  return Number(rows[0]?.b ?? 0);
+}
+async function rawLogFiles(monitoring) {
+  if (!monitoring.siteName) return [];
+  try {
+    return (await (0, import_promises.readdir)(monitoring.rawLogsDir)).filter((name) => name.startsWith(`${monitoring.siteName}-`)).map((name) => ({ name, path: (0, import_node_path3.join)(monitoring.rawLogsDir, name) }));
+  } catch {
+    return [];
+  }
+}
+async function measureUsage(deps, deadlineMs = 4e4) {
+  const deadline = Date.now() + deadlineMs;
+  const sizes = { content: 0, images: 0, audio: 0 };
+  for (const file2 of deps.content ? await deps.content.list("content/") : []) sizes[kindOf(file2.key)] += file2.size;
+  for (const file2 of deps.uploads ? await deps.uploads.list("media/") : []) sizes[kindOf(file2.key)] += file2.size;
+  const database = await databaseBytes(deps.db);
+  let logs = await folderBytes(deps.monitoring.appLogsDir, deadline);
+  for (const file2 of await rawLogFiles(deps.monitoring)) logs += (await (0, import_promises.lstat)(file2.path)).size;
+  const backups = await folderBytes(deps.monitoring.backupsDir, deadline);
+  const total = await folderBytes(deps.monitoring.home, deadline) + database;
+  const known = sizes.content + sizes.images + sizes.audio + database + logs + backups;
+  return { ...sizes, database, logs, backups, other: Math.max(0, total - known), total, quota: deps.quotaBytes };
+}
+async function saveUsage(db2, usage, at) {
+  await db2("storage_usage").insert({
+    measured_at: toDbTime(at),
+    content_bytes: usage.content,
+    images_bytes: usage.images,
+    audio_bytes: usage.audio,
+    database_bytes: usage.database,
+    logs_bytes: usage.logs,
+    backups_bytes: usage.backups,
+    other_bytes: usage.other,
+    total_bytes: usage.total,
+    quota_bytes: usage.quota
+  });
+}
+async function latestUsage(db2) {
+  const row = await db2("storage_usage").orderBy("id", "desc").first();
+  if (!row) return null;
+  const n = (column) => Number(row[column] ?? 0);
+  return {
+    at: fromDbTime(String(row.measured_at)),
+    usage: {
+      content: n("content_bytes"),
+      images: n("images_bytes"),
+      audio: n("audio_bytes"),
+      database: n("database_bytes"),
+      logs: n("logs_bytes"),
+      backups: n("backups_bytes"),
+      other: n("other_bytes"),
+      total: n("total_bytes"),
+      quota: row.quota_bytes === null ? null : n("quota_bytes")
+    }
+  };
+}
+async function currentLevel(db2) {
+  const latest = await latestUsage(db2);
+  return latest ? storageLevel(latest.usage.total, latest.usage.quota) : "unknown";
+}
+var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+var LINE = /\[(\d{2})\/([A-Z][a-z]{2})\/(\d{4}):[^\]]*\] "[^"]*" (\d{3}) /;
+function countErrors(text) {
+  const days = /* @__PURE__ */ new Map();
+  for (const line of text.split("\n")) {
+    const m = LINE.exec(line);
+    if (!m) continue;
+    const status = Number(m[4]);
+    if (status !== 503 && status !== 508) continue;
+    const month = MONTHS.indexOf(m[2]) + 1;
+    if (month === 0) continue;
+    const day = `${m[3]}-${String(month).padStart(2, "0")}-${m[1]}`;
+    const counts = days.get(day) ?? /* @__PURE__ */ new Map();
+    counts.set(status, (counts.get(status) ?? 0) + 1);
+    days.set(day, counts);
+  }
+  return days;
+}
+async function updateErrorCounts(db2, monitoring, now) {
+  if (!monitoring.siteName) return;
+  const wanted = [];
+  for (const back of [0, 1]) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1));
+    const stamp = `${MONTHS[d.getUTCMonth()]}-${d.getUTCFullYear()}.gz`;
+    wanted.push(`${monitoring.siteName}-${stamp}`, `${monitoring.siteName}-ssl_log-${stamp}`);
+  }
+  const totals = /* @__PURE__ */ new Map();
+  for (const name of wanted) {
+    let text;
+    try {
+      text = (0, import_node_zlib.gunzipSync)(await (0, import_promises.readFile)((0, import_node_path3.join)(monitoring.rawLogsDir, name))).toString("utf8");
+    } catch {
+      continue;
+    }
+    for (const [day, counts] of countErrors(text)) {
+      const into = totals.get(day) ?? /* @__PURE__ */ new Map();
+      for (const [status, count] of counts) into.set(status, (into.get(status) ?? 0) + count);
+      totals.set(day, into);
+    }
+  }
+  const since = new Date(now.getTime() - 8 * 864e5).toISOString().slice(0, 10);
+  await db2.transaction(async (trx) => {
+    await trx("server_error_counts").where("date", ">=", since).delete();
+    for (const [day, counts] of totals) {
+      if (day < since) continue;
+      for (const [status, count] of counts) await trx("server_error_counts").insert({ date: day, status, count });
+    }
+  });
+}
+async function errorsSince(db2, now) {
+  const since = new Date(now.getTime() - 7 * 864e5).toISOString().slice(0, 10);
+  const rows = await db2("server_error_counts").where("date", ">=", since).groupBy("status").select("status").sum({ n: "count" });
+  const count = (status) => Number(rows.find((r) => Number(r.status) === status)?.n ?? 0);
+  return { since, counts: { "503": count(503), "508": count(508) } };
+}
+var VERSION_KEY = /^content\/v(\d+)\//;
+var LOG_AGE_MS = 30 * 864e5;
+async function cleanupSuggestions(deps, now) {
+  const versions = [];
+  if (deps.content) {
+    const keep = new Set(
+      (await deps.db("content_versions").where({ status: "published" }).orderBy("n", "desc").limit(3).select("n")).map((r) => Number(r.n))
+    );
+    const newest = Math.max(0, ...keep);
+    const sizes = /* @__PURE__ */ new Map();
+    for (const file2 of await deps.content.list("content/v")) {
+      const m = VERSION_KEY.exec(file2.key);
+      if (m) sizes.set(Number(m[1]), (sizes.get(Number(m[1])) ?? 0) + file2.size);
+    }
+    for (const [n, bytes] of [...sizes].sort((a, b) => a[0] - b[0])) {
+      if (!keep.has(n) && n < newest) versions.push({ id: `v${n}`, label: `Version ${n}`, bytes });
+    }
+  }
+  const logs = [];
+  const old = async (dir, prefix, filter) => {
+    let names;
+    try {
+      names = await (0, import_promises.readdir)(dir);
+    } catch {
+      return;
+    }
+    for (const name of names.filter(filter)) {
+      const info = await (0, import_promises.lstat)((0, import_node_path3.join)(dir, name));
+      if (info.isFile() && now.getTime() - info.mtimeMs > LOG_AGE_MS) {
+        logs.push({ id: `${prefix}/${name}`, label: name, bytes: info.size });
+      }
+    }
+  };
+  await old(deps.monitoring.appLogsDir, "app", () => true);
+  const site = deps.monitoring.siteName;
+  if (site) await old(deps.monitoring.rawLogsDir, "raw", (name) => name.startsWith(`${site}-`));
+  return { versions, logs };
+}
+async function cleanUp(deps, kind, ids, userId, now) {
+  const suggested = (await cleanupSuggestions(deps, now))[kind];
+  const chosen = suggested.filter((item) => ids.includes(item.id));
+  for (const item of chosen) {
+    if (kind === "versions" && deps.content) {
+      for (const file2 of await deps.content.list(`content/${item.id}/`)) await deps.content.delete(file2.key);
+    } else if (kind === "logs") {
+      const [where, name] = item.id.split("/");
+      await (0, import_promises.rm)((0, import_node_path3.join)(where === "app" ? deps.monitoring.appLogsDir : deps.monitoring.rawLogsDir, name), { force: true });
+    }
+  }
+  const bytes = chosen.reduce((sum, item) => sum + item.bytes, 0);
+  if (chosen.length > 0) {
+    await writeAudit(
+      deps.db,
+      {
+        userId,
+        action: "storage.cleanup",
+        entityType: "storage",
+        after: { kind, items: chosen.map((i) => i.label), bytes },
+        note: chosen.map((i) => i.label).join(", ")
+      },
+      now
+    );
+  }
+  return { deleted: chosen.length, bytes };
+}
+async function storageStatus(deps, now) {
+  const latest = await latestUsage(deps.db);
+  return {
+    measured_at: latest?.at ?? null,
+    usage: latest?.usage ?? null,
+    level: latest ? storageLevel(latest.usage.total, latest.usage.quota) : "unknown",
+    errors: await errorsSince(deps.db, now),
+    cleanup: await cleanupSuggestions(deps, now)
+  };
+}
+
 // src/content/rows.ts
 var JSON_TYPES = /* @__PURE__ */ new Set(["object", "record", "union", "array", "tuple", "unknown"]);
-function kindOf(field) {
+function kindOf2(field) {
   const def = field.def;
   if (!def?.type) return "plain";
-  if (def.type === "nullable" || def.type === "optional") return kindOf(def.innerType);
+  if (def.type === "nullable" || def.type === "optional") return kindOf2(def.innerType);
   if (JSON_TYPES.has(def.type)) return "json";
   if (def.type === "boolean") return "bool";
   if (def.type === "string" && def.format === "datetime") return "datetime";
@@ -89395,7 +89664,7 @@ function columnKinds(table) {
   let kinds = kindsCache.get(table);
   if (!kinds) {
     const shape = TABLES[table].schema.shape;
-    kinds = new Map(Object.entries(shape).map(([column, field]) => [column, kindOf(field)]));
+    kinds = new Map(Object.entries(shape).map(([column, field]) => [column, kindOf2(field)]));
     kindsCache.set(table, kinds);
   }
   return kinds;
@@ -89522,6 +89791,7 @@ function mediaRoutes({ db: db2, now, uploads }) {
       if (duration3 !== null && !(Number.isFinite(duration3) && duration3 > 0 && duration3 < 36e3)) {
         return sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: "file_size_unknown" }] });
       }
+      if (await currentLevel(db2) === "full") return sendError(res, 507, "storage_full");
       const sha2562 = (0, import_node_crypto2.createHash)("sha256").update(bytes).digest("hex");
       const existing = await db2("media").where({ sha256: sha2562 }).first();
       if (existing) return res.json({ media: toMediaView(fromRow("media", existing)), reused: true });
@@ -90984,12 +91254,42 @@ function staleRoutes({ db: db2, now }) {
   return router;
 }
 
-// src/content/trail-parts.ts
+// src/monitoring/routes.ts
 var import_express7 = __toESM(require_express2(), 1);
+function storageRoutes(deps) {
+  const router = import_express7.default.Router();
+  router.get("/storage", requireUser, async (_req, res) => {
+    res.json(await storageStatus(deps, deps.now()));
+  });
+  router.post("/storage/measure", requirePermission("storage.manage"), async (_req, res) => {
+    const at = deps.now();
+    try {
+      await saveUsage(deps.db, await measureUsage(deps), at);
+    } catch (error62) {
+      if (error62 instanceof MeasureTimeout) return sendError(res, 503, "measure_too_slow");
+      throw error62;
+    }
+    await updateErrorCounts(deps.db, deps.monitoring, at);
+    res.json(await storageStatus(deps, at));
+  });
+  router.post("/storage/cleanup", requirePermission("storage.manage"), async (req, res) => {
+    const body = readBody(CleanupRequestSchema, req, res);
+    if (!body) return;
+    const { user } = me(res);
+    const at = deps.now();
+    const done = await cleanUp(deps, body.kind, body.items, user.id, at);
+    const result = { ...done, status: await storageStatus(deps, at) };
+    res.json(result);
+  });
+  return router;
+}
+
+// src/content/trail-parts.ts
+var import_express8 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
 function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
-  const router = import_express7.default.Router();
+  const router = import_express8.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -91931,7 +92231,7 @@ var source = (migrations) => ({
   getMigrationName: (migration5) => migration5.name,
   getMigration: async (migration5) => migration5
 });
-var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
   const config3 = { migrationSource: source(migrations), tableName: "knex_migrations" };
   const latest = migrations.at(-1)?.name ?? null;
@@ -91987,17 +92287,18 @@ function createApp({
   now = () => /* @__PURE__ */ new Date(),
   elevation = null,
   uploads = null,
-  content = null
+  content = null,
+  monitoring = null
 }) {
-  const app = (0, import_express8.default)();
+  const app = (0, import_express9.default)();
   app.disable("x-powered-by");
-  app.use(import_express8.default.json({ limit: "1mb" }));
+  app.use(import_express9.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express8.default.Router();
+  const router = import_express9.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -92028,7 +92329,8 @@ function createApp({
     "/places",
     "/content-pack",
     "/export",
-    "/stale-records"
+    "/stale-records",
+    "/storage"
   ];
   router.use(withDatabase, async (_req, res, next) => {
     if (!db2 || (await schemaStatus()).status !== "ok") return sendError(res, 503, "database_unavailable");
@@ -92044,6 +92346,11 @@ function createApp({
     router.use(trailPartRoutes({ db: db2, now, elevation, pack }));
     if (uploads) router.use(mediaRoutes({ db: db2, now, uploads }));
     if (content && pack) router.use(packRoutes({ db: db2, content, pack }));
+    if (monitoring) {
+      router.use(
+        storageRoutes({ db: db2, content, uploads, monitoring: monitoring.config, quotaBytes: monitoring.quotaBytes, now })
+      );
+    }
   }
   app.use("/api", router);
   app.use("/", router);
@@ -92060,26 +92367,26 @@ function createApp({
 
 // src/elevation.ts
 var import_node_fs2 = require("node:fs");
-var import_node_path3 = require("node:path");
+var import_node_path4 = require("node:path");
 function candidates() {
   const dirs = [process.env.ELEVATION_DIR];
-  if (typeof __dirname !== "undefined") dirs.push((0, import_node_path3.join)(__dirname, "elevation"));
-  dirs.push((0, import_node_path3.join)(process.cwd(), "elevation"), (0, import_node_path3.join)(process.cwd(), "..", "..", "data", "elevation"));
+  if (typeof __dirname !== "undefined") dirs.push((0, import_node_path4.join)(__dirname, "elevation"));
+  dirs.push((0, import_node_path4.join)(process.cwd(), "elevation"), (0, import_node_path4.join)(process.cwd(), "..", "..", "data", "elevation"));
   return dirs.filter((d) => Boolean(d));
 }
 function loadElevation() {
   for (const dir of candidates()) {
-    const headerFile = (0, import_node_path3.join)(dir, "elevation.json");
+    const headerFile = (0, import_node_path4.join)(dir, "elevation.json");
     if (!(0, import_node_fs2.existsSync)(headerFile)) continue;
     const header = JSON.parse((0, import_node_fs2.readFileSync)(headerFile, "utf8"));
-    return elevationGrid(header, (0, import_node_fs2.readFileSync)((0, import_node_path3.join)(dir, header.file)));
+    return elevationGrid(header, (0, import_node_fs2.readFileSync)((0, import_node_path4.join)(dir, header.file)));
   }
   return null;
 }
 
 // src/storage/local.ts
-var import_promises = require("node:fs/promises");
-var import_node_path4 = require("node:path");
+var import_promises2 = require("node:fs/promises");
+var import_node_path5 = require("node:path");
 
 // src/storage/types.ts
 var SAFE_KEY = /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/;
@@ -92098,22 +92405,22 @@ var isMissing = (error62) => error62?.code === "ENOENT";
 function createLocalStorage({ root, baseUrl }) {
   const pathOf = (key) => {
     assertValidKey(key);
-    return (0, import_node_path4.join)(root, ...key.split("/"));
+    return (0, import_node_path5.join)(root, ...key.split("/"));
   };
   async function walk(dir) {
     let entries;
     try {
-      entries = await (0, import_promises.readdir)(dir, { withFileTypes: true });
+      entries = await (0, import_promises2.readdir)(dir, { withFileTypes: true });
     } catch (error62) {
       if (isMissing(error62)) return [];
       throw error62;
     }
     const files = [];
     for (const entry of entries) {
-      const full = (0, import_node_path4.join)(dir, entry.name);
+      const full = (0, import_node_path5.join)(dir, entry.name);
       if (entry.isDirectory()) files.push(...await walk(full));
       else if (entry.isFile() && !entry.name.endsWith(".tmp")) {
-        files.push({ key: (0, import_node_path4.relative)(root, full).split(import_node_path4.sep).join("/"), size: (await (0, import_promises.stat)(full)).size });
+        files.push({ key: (0, import_node_path5.relative)(root, full).split(import_node_path5.sep).join("/"), size: (await (0, import_promises2.stat)(full)).size });
       }
     }
     return files;
@@ -92122,26 +92429,35 @@ function createLocalStorage({ root, baseUrl }) {
     driver: "local",
     async put(key, body) {
       const path = pathOf(key);
-      await (0, import_promises.mkdir)((0, import_node_path4.dirname)(path), { recursive: true });
+      await (0, import_promises2.mkdir)((0, import_node_path5.dirname)(path), { recursive: true });
       const temp = `${path}.${process.pid}.${Date.now()}.tmp`;
-      await (0, import_promises.writeFile)(temp, body);
-      await (0, import_promises.rename)(temp, path);
+      await (0, import_promises2.writeFile)(temp, body);
+      await (0, import_promises2.rename)(temp, path);
     },
     async get(key) {
       try {
-        return new Uint8Array(await (0, import_promises.readFile)(pathOf(key)));
+        return new Uint8Array(await (0, import_promises2.readFile)(pathOf(key)));
       } catch (error62) {
         if (isMissing(error62)) return null;
         throw error62;
       }
     },
     async delete(key) {
-      await (0, import_promises.rm)(pathOf(key), { force: true });
+      const path = pathOf(key);
+      await (0, import_promises2.rm)(path, { force: true });
+      const top = (0, import_node_path5.resolve)(root);
+      for (let dir = (0, import_node_path5.resolve)((0, import_node_path5.dirname)(path)); dir.startsWith(top + import_node_path5.sep); dir = (0, import_node_path5.dirname)(dir)) {
+        try {
+          await (0, import_promises2.rmdir)(dir);
+        } catch {
+          break;
+        }
+      }
     },
     url: (key) => joinUrl(baseUrl, key),
     async stat(key) {
       try {
-        const info = await (0, import_promises.stat)(pathOf(key));
+        const info = await (0, import_promises2.stat)(pathOf(key));
         return info.isFile() ? { size: info.size } : null;
       } catch (error62) {
         if (isMissing(error62)) return null;
@@ -92224,7 +92540,7 @@ var AwsClient = class {
       if (res.status < 500 && res.status !== 429) {
         return res;
       }
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * this.initRetryMs * Math.pow(2, i)));
+      await new Promise((resolve2) => setTimeout(resolve2, Math.random() * this.initRetryMs * Math.pow(2, i)));
     }
     throw new Error("An unknown error occurred, ensure retries is not negative");
   }
@@ -92529,7 +92845,8 @@ async function startServer({
     elevation,
     uploads,
     // The content pack goes to the public store: on the server, the subdomain's web root (docs/HOSTING.md).
-    content: createStorage(config3.storage)
+    content: createStorage(config3.storage),
+    monitoring: { config: config3.monitoring, quotaBytes: config3.storage.quotaBytes }
   });
   app.listen(config3.port, () => {
     console.log(

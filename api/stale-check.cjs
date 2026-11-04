@@ -66056,6 +66056,13 @@ var require_knex = __commonJS({
 
 // src/config.ts
 var import_node_path = require("node:path");
+function hostOf(url2) {
+  try {
+    return url2 ? new URL(url2).hostname : null;
+  } catch {
+    return null;
+  }
+}
 function readConfig(env = process.env) {
   const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
   const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
@@ -66083,6 +66090,7 @@ function readConfig(env = process.env) {
   if (!Number.isInteger(bcryptCost) || bcryptCost < 4 || bcryptCost > 15) {
     throw new Error(`BCRYPT_COST must be a whole number from 4 to 15, got "${env.BCRYPT_COST}"`);
   }
+  const home = env.ACCOUNT_HOME || env.HOME || env.USERPROFILE || ".";
   return {
     port: Number(env.PORT || 3e3),
     database,
@@ -66094,6 +66102,14 @@ function readConfig(env = process.env) {
       s3,
       quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
       uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
+    },
+    monitoring: {
+      home,
+      backupsDir: (0, import_node_path.join)(home, "backups"),
+      appLogsDir: (0, import_node_path.join)(home, "petra-api", "logs"),
+      rawLogsDir: (0, import_node_path.join)(home, "logs"),
+      siteName: hostOf(env.CONTENT_BASE_URL),
+      alertEmail: env.ALERT_EMAIL?.trim() || null
     },
     auth: {
       setupCode: env.SETUP_CODE?.trim() || null,
@@ -86481,6 +86497,13 @@ function daysSince(day, today) {
 function isStale(type, lastVerified, today) {
   return !lastVerified || daysSince(lastVerified, today) > staleLimit(type);
 }
+
+// ../../packages/shared/src/monitoring.ts
+var CLEANUP_KINDS = ["versions", "logs"];
+var CleanupRequestSchema = external_exports.strictObject({
+  kind: external_exports.enum(CLEANUP_KINDS, { error: "choice_required" }),
+  items: external_exports.array(external_exports.string().min(1).max(300)).min(1).max(500)
+});
 
 // src/time.ts
 var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");

@@ -5,6 +5,13 @@ var import_node_fs = require("node:fs");
 
 // src/config.ts
 var import_node_path = require("node:path");
+function hostOf(url) {
+  try {
+    return url ? new URL(url).hostname : null;
+  } catch {
+    return null;
+  }
+}
 function readConfig(env = process.env) {
   const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
   const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
@@ -32,6 +39,7 @@ function readConfig(env = process.env) {
   if (!Number.isInteger(bcryptCost) || bcryptCost < 4 || bcryptCost > 15) {
     throw new Error(`BCRYPT_COST must be a whole number from 4 to 15, got "${env.BCRYPT_COST}"`);
   }
+  const home = env.ACCOUNT_HOME || env.HOME || env.USERPROFILE || ".";
   return {
     port: Number(env.PORT || 3e3),
     database,
@@ -43,6 +51,14 @@ function readConfig(env = process.env) {
       s3,
       quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
       uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
+    },
+    monitoring: {
+      home,
+      backupsDir: (0, import_node_path.join)(home, "backups"),
+      appLogsDir: (0, import_node_path.join)(home, "petra-api", "logs"),
+      rawLogsDir: (0, import_node_path.join)(home, "logs"),
+      siteName: hostOf(env.CONTENT_BASE_URL),
+      alertEmail: env.ALERT_EMAIL?.trim() || null
     },
     auth: {
       setupCode: env.SETUP_CODE?.trim() || null,
@@ -111,7 +127,16 @@ function createLocalStorage({ root, baseUrl }) {
       }
     },
     async delete(key) {
-      await (0, import_promises.rm)(pathOf(key), { force: true });
+      const path = pathOf(key);
+      await (0, import_promises.rm)(path, { force: true });
+      const top = (0, import_node_path2.resolve)(root);
+      for (let dir = (0, import_node_path2.resolve)((0, import_node_path2.dirname)(path)); dir.startsWith(top + import_node_path2.sep); dir = (0, import_node_path2.dirname)(dir)) {
+        try {
+          await (0, import_promises.rmdir)(dir);
+        } catch {
+          break;
+        }
+      }
     },
     url: (key) => joinUrl(baseUrl, key),
     async stat(key) {
@@ -199,7 +224,7 @@ var AwsClient = class {
       if (res.status < 500 && res.status !== 429) {
         return res;
       }
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * this.initRetryMs * Math.pow(2, i)));
+      await new Promise((resolve2) => setTimeout(resolve2, Math.random() * this.initRetryMs * Math.pow(2, i)));
     }
     throw new Error("An unknown error occurred, ensure retries is not negative");
   }
