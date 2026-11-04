@@ -38,7 +38,8 @@ function readConfig(env = process.env) {
     storage: {
       driver,
       localRoot: env.STORAGE_LOCAL_ROOT || "storage",
-      contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000/content",
+      // Keys start with content/ (the pack, task 1.7), so the base is the site's root: …/content/manifest.json.
+      contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000",
       s3,
       quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
       uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")

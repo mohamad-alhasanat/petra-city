@@ -1111,11 +1111,11 @@ var require_baseGetTag = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isObject.js
 var require_isObject = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isObject.js"(exports2, module2) {
-    function isObject2(value) {
+    function isObject3(value) {
       var type = typeof value;
       return value != null && (type == "object" || type == "function");
     }
-    module2.exports = isObject2;
+    module2.exports = isObject3;
   }
 });
 
@@ -1123,13 +1123,13 @@ var require_isObject = __commonJS({
 var require_isFunction = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isFunction.js"(exports2, module2) {
     var baseGetTag = require_baseGetTag();
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     var asyncTag = "[object AsyncFunction]";
     var funcTag = "[object Function]";
     var genTag = "[object GeneratorFunction]";
     var proxyTag = "[object Proxy]";
     function isFunction(value) {
-      if (!isObject2(value)) {
+      if (!isObject3(value)) {
         return false;
       }
       var tag = baseGetTag(value);
@@ -1190,7 +1190,7 @@ var require_baseIsNative = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseIsNative.js"(exports2, module2) {
     var isFunction = require_isFunction();
     var isMasked = require_isMasked();
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     var toSource = require_toSource();
     var reRegExpChar = /[\\^$.*+?()[\]{}|]/g;
     var reIsHostCtor = /^\[object .+?Constructor\]$/;
@@ -1202,7 +1202,7 @@ var require_baseIsNative = __commonJS({
       "^" + funcToString.call(hasOwnProperty).replace(reRegExpChar, "\\$&").replace(/hasOwnProperty|(function).*?(?=\\\()| for .+?(?=\\\])/g, "$1.*?") + "$"
     );
     function baseIsNative(value) {
-      if (!isObject2(value) || isMasked(value)) {
+      if (!isObject3(value) || isMasked(value)) {
         return false;
       }
       var pattern = isFunction(value) ? reIsNative : reIsHostCtor;
@@ -1948,13 +1948,13 @@ var require_nativeKeysIn = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseKeysIn.js
 var require_baseKeysIn = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseKeysIn.js"(exports2, module2) {
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     var isPrototype = require_isPrototype();
     var nativeKeysIn = require_nativeKeysIn();
     var objectProto = Object.prototype;
     var hasOwnProperty = objectProto.hasOwnProperty;
     function baseKeysIn(object2) {
-      if (!isObject2(object2)) {
+      if (!isObject3(object2)) {
         return nativeKeysIn(object2);
       }
       var isProto = isPrototype(object2), result = [];
@@ -2426,13 +2426,13 @@ var require_initCloneByTag = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseCreate.js
 var require_baseCreate = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseCreate.js"(exports2, module2) {
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     var objectCreate = Object.create;
     var baseCreate = /* @__PURE__ */ (function() {
       function object2() {
       }
       return function(proto) {
-        if (!isObject2(proto)) {
+        if (!isObject3(proto)) {
           return {};
         }
         if (objectCreate) {
@@ -2532,7 +2532,7 @@ var require_baseClone = __commonJS({
     var isArray = require_isArray();
     var isBuffer = require_isBuffer();
     var isMap = require_isMap();
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     var isSet = require_isSet();
     var keys = require_keys();
     var keysIn = require_keysIn();
@@ -2576,7 +2576,7 @@ var require_baseClone = __commonJS({
       if (result !== void 0) {
         return result;
       }
-      if (!isObject2(value)) {
+      if (!isObject3(value)) {
         return value;
       }
       var isArr = isArray(value);
@@ -2785,9 +2785,9 @@ var require_isIterateeCall = __commonJS({
     var eq = require_eq();
     var isArrayLike = require_isArrayLike();
     var isIndex = require_isIndex();
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     function isIterateeCall(value, index, object2) {
-      if (!isObject2(object2)) {
+      if (!isObject3(object2)) {
         return false;
       }
       var type = typeof index;
@@ -3366,12 +3366,12 @@ var require_common = __commonJS({
       createDebug.skips = [];
       createDebug.formatters = {};
       function selectColor(namespace) {
-        let hash3 = 0;
+        let hash4 = 0;
         for (let i = 0; i < namespace.length; i++) {
-          hash3 = (hash3 << 5) - hash3 + namespace.charCodeAt(i);
-          hash3 |= 0;
+          hash4 = (hash4 << 5) - hash4 + namespace.charCodeAt(i);
+          hash4 |= 0;
         }
-        return createDebug.colors[Math.abs(hash3) % createDebug.colors.length];
+        return createDebug.colors[Math.abs(hash4) % createDebug.colors.length];
       }
       createDebug.selectColor = selectColor;
       function createDebug(namespace) {
@@ -5387,9 +5387,9 @@ var require_baseIsMatch = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_isStrictComparable.js
 var require_isStrictComparable = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_isStrictComparable.js"(exports2, module2) {
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     function isStrictComparable(value) {
-      return value === value && !isObject2(value);
+      return value === value && !isObject3(value);
     }
     module2.exports = isStrictComparable;
   }
@@ -6237,7 +6237,7 @@ var require_is = __commonJS({
     function isUndefined(value) {
       return typeof value === "undefined";
     }
-    function isObject2(value) {
+    function isObject3(value) {
       return typeof value === "object" && value !== null;
     }
     function isFunction(value) {
@@ -6248,7 +6248,7 @@ var require_is = __commonJS({
       isNumber,
       isBoolean,
       isUndefined,
-      isObject: isObject2,
+      isObject: isObject3,
       isFunction
     };
   }
@@ -7072,7 +7072,7 @@ var require_baseTrim = __commonJS({
 var require_toNumber = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/toNumber.js"(exports2, module2) {
     var baseTrim = require_baseTrim();
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     var isSymbol = require_isSymbol();
     var NAN = 0 / 0;
     var reIsBadHex = /^[-+]0x[0-9a-f]+$/i;
@@ -7086,9 +7086,9 @@ var require_toNumber = __commonJS({
       if (isSymbol(value)) {
         return NAN;
       }
-      if (isObject2(value)) {
+      if (isObject3(value)) {
         var other = typeof value.valueOf == "function" ? value.valueOf() : value;
-        value = isObject2(other) ? other + "" : other;
+        value = isObject3(other) ? other + "" : other;
       }
       if (typeof value != "string") {
         return value === 0 ? value : +value;
@@ -7656,7 +7656,7 @@ var require_baseMergeDeep = __commonJS({
     var isArrayLikeObject = require_isArrayLikeObject();
     var isBuffer = require_isBuffer();
     var isFunction = require_isFunction();
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     var isPlainObject2 = require_isPlainObject();
     var isTypedArray = require_isTypedArray();
     var safeGet = require_safeGet();
@@ -7690,7 +7690,7 @@ var require_baseMergeDeep = __commonJS({
           newValue = objValue;
           if (isArguments(objValue)) {
             newValue = toPlainObject(objValue);
-          } else if (!isObject2(objValue) || isFunction(objValue)) {
+          } else if (!isObject3(objValue) || isFunction(objValue)) {
             newValue = initCloneObject(srcValue);
           }
         } else {
@@ -7715,7 +7715,7 @@ var require_baseMerge = __commonJS({
     var assignMergeValue = require_assignMergeValue();
     var baseFor = require_baseFor();
     var baseMergeDeep = require_baseMergeDeep();
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     var keysIn = require_keysIn();
     var safeGet = require_safeGet();
     function baseMerge(object2, source2, srcIndex, customizer, stack) {
@@ -7724,7 +7724,7 @@ var require_baseMerge = __commonJS({
       }
       baseFor(source2, function(srcValue, key) {
         stack || (stack = new Stack());
-        if (isObject2(srcValue)) {
+        if (isObject3(srcValue)) {
           baseMergeDeep(object2, source2, key, srcIndex, baseMerge, customizer, stack);
         } else {
           var newValue = customizer ? customizer(safeGet(object2, key), srcValue, key + "", object2, source2, stack) : void 0;
@@ -7893,7 +7893,7 @@ var require_make_knex = __commonJS({
     var QueryInterface = require_method_constants();
     var merge2 = require_merge();
     var batchInsert = require_batch_insert();
-    var { isObject: isObject2 } = require_is();
+    var { isObject: isObject3 } = require_is();
     var { setHiddenProperty } = require_security();
     var KNEX_PROPERTY_DEFINITIONS = {
       client: {
@@ -7984,7 +7984,7 @@ var require_make_knex = __commonJS({
         // If container is not provided, returns a promise with a transaction that is resolved
         // when transaction is ready to be used.
         transaction(container, _config) {
-          if (!_config && isObject2(container)) {
+          if (!_config && isObject3(container)) {
             _config = container;
             container = null;
           }
@@ -9375,7 +9375,7 @@ var require_querybuilder = __commonJS({
     var {
       isBoolean,
       isNumber,
-      isObject: isObject2,
+      isObject: isObject3,
       isString,
       isFunction
     } = require_is();
@@ -9695,7 +9695,7 @@ var require_querybuilder = __commonJS({
         if (typeof column === "function") {
           return this.whereWrapped(column);
         }
-        if (isObject2(column) && !column.isRawInstance)
+        if (isObject3(column) && !column.isRawInstance)
           return this._objectWhere(column);
         if (column && column.isRawInstance && argsLength === 1)
           return this.whereRaw(column);
@@ -9745,7 +9745,7 @@ var require_querybuilder = __commonJS({
       orWhere(column, ...args) {
         this._bool("or");
         const obj = column;
-        if (isObject2(obj) && !obj.isRawInstance) {
+        if (isObject3(obj) && !obj.isRawInstance) {
           return this.whereWrapped(function() {
             for (const key in obj) {
               this.andWhere(key, obj[key]);
@@ -9757,7 +9757,7 @@ var require_querybuilder = __commonJS({
       orWhereColumn(column, ...args) {
         this._bool("or");
         const obj = column;
-        if (isObject2(obj) && !obj.isRawInstance) {
+        if (isObject3(obj) && !obj.isRawInstance) {
           return this.whereWrapped(function() {
             for (const key in obj) {
               this.andWhereColumn(key, "=", obj[key]);
@@ -9994,7 +9994,7 @@ var require_querybuilder = __commonJS({
       _orderByArray(columnDefs) {
         for (let i = 0; i < columnDefs.length; i++) {
           const columnInfo = columnDefs[i];
-          if (isObject2(columnInfo)) {
+          if (isObject3(columnInfo)) {
             this._statements.push({
               grouping: "order",
               type: "orderByBasic",
@@ -10084,7 +10084,7 @@ var require_querybuilder = __commonJS({
       orHaving(column, ...args) {
         this._bool("or");
         const obj = column;
-        if (isObject2(obj) && !obj.isRawInstance) {
+        if (isObject3(obj) && !obj.isRawInstance) {
           return this.havingWrapped(function() {
             for (const key in obj) {
               this.andHaving(key, obj[key]);
@@ -10213,7 +10213,7 @@ var require_querybuilder = __commonJS({
       // set the skip binding parameter (= insert the raw value in the query) for an attribute.
       _setSkipBinding(attribute, options) {
         let skipBinding = options;
-        if (isObject2(options)) {
+        if (isObject3(options)) {
           skipBinding = options.skipBinding;
         }
         this._single.skipBinding = this._single.skipBinding || {};
@@ -10290,7 +10290,7 @@ var require_querybuilder = __commonJS({
       }
       // Increments a column's value by the specified amount.
       increment(column, amount = 1) {
-        if (isObject2(column)) {
+        if (isObject3(column)) {
           for (const key in column) {
             this._counter(key, column[key]);
           }
@@ -10300,7 +10300,7 @@ var require_querybuilder = __commonJS({
       }
       // Decrements a column's value by the specified amount.
       decrement(column, amount = 1) {
-        if (isObject2(column)) {
+        if (isObject3(column)) {
           for (const key in column) {
             this._counter(key, -column[key]);
           }
@@ -10603,7 +10603,7 @@ var require_querybuilder = __commonJS({
       }
       // Wheres for JSON
       _isJsonObject(jsonValue) {
-        return isObject2(jsonValue) && !(jsonValue instanceof _Builder);
+        return isObject3(jsonValue) && !(jsonValue instanceof _Builder);
       }
       _whereJsonWrappedValue(type, column, value) {
         const whereJsonClause = {
@@ -10925,7 +10925,7 @@ var require_transform = __commonJS({
     var isArray = require_isArray();
     var isBuffer = require_isBuffer();
     var isFunction = require_isFunction();
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     var isTypedArray = require_isTypedArray();
     function transform2(object2, iteratee, accumulator) {
       var isArr = isArray(object2), isArrLike = isArr || isBuffer(object2) || isTypedArray(object2);
@@ -10934,7 +10934,7 @@ var require_transform = __commonJS({
         var Ctor = object2 && object2.constructor;
         if (isArrLike) {
           accumulator = isArr ? new Ctor() : [];
-        } else if (isObject2(object2)) {
+        } else if (isObject3(object2)) {
           accumulator = isFunction(Ctor) ? baseCreate(getPrototype(object2)) : {};
         } else {
           accumulator = {};
@@ -10952,7 +10952,7 @@ var require_transform = __commonJS({
 // ../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/formatter/formatterUtils.js
 var require_formatterUtils = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/formatter/formatterUtils.js"(exports2, module2) {
-    var { isObject: isObject2 } = require_is();
+    var { isObject: isObject3 } = require_is();
     function compileCallback(callback, method, client, bindingsHolder) {
       const builder = client.queryBuilder();
       callback.call(builder, builder);
@@ -10973,7 +10973,7 @@ var require_formatterUtils = __commonJS({
       } else if (type === "bool") {
         if (value === "false") value = 0;
         return `'${value ? 1 : 0}'`;
-      } else if ((type === "json" || type === "jsonb") && isObject2(value)) {
+      } else if ((type === "json" || type === "jsonb") && isObject3(value)) {
         return `'${JSON.stringify(value)}'`;
       } else {
         return client._escapeBinding(value.toString());
@@ -11343,7 +11343,7 @@ var require_raw = __commonJS({
     var helpers = require_helpers();
     var saveAsyncStack = require_save_async_stack();
     var { nanoid: nanoid3 } = require_nanoid();
-    var { isNumber, isObject: isObject2 } = require_is();
+    var { isNumber, isObject: isObject3 } = require_is();
     var {
       augmentWithBuilderInterface
     } = require_builder_interface_augmenter();
@@ -11363,7 +11363,7 @@ var require_raw = __commonJS({
       }
       set(sql, bindings) {
         this.sql = sql;
-        this.bindings = isObject2(bindings) && !bindings.toSQL || bindings === void 0 ? bindings : [bindings];
+        this.bindings = isObject3(bindings) && !bindings.toSQL || bindings === void 0 ? bindings : [bindings];
         return this;
       }
       timeout(ms, { cancel } = {}) {
@@ -11569,10 +11569,10 @@ var require_baseSet = __commonJS({
     var assignValue = require_assignValue();
     var castPath = require_castPath();
     var isIndex = require_isIndex();
-    var isObject2 = require_isObject();
+    var isObject3 = require_isObject();
     var toKey = require_toKey();
     function baseSet(object2, path, value, customizer) {
-      if (!isObject2(object2)) {
+      if (!isObject3(object2)) {
         return object2;
       }
       path = castPath(path, object2);
@@ -11586,7 +11586,7 @@ var require_baseSet = __commonJS({
           var objValue = nested[key];
           newValue = customizer ? customizer(objValue, key, nested) : void 0;
           if (newValue === void 0) {
-            newValue = isObject2(objValue) ? objValue : isIndex(path[index + 1]) ? [] : {};
+            newValue = isObject3(objValue) ? objValue : isIndex(path[index + 1]) ? [] : {};
           }
         }
         assignValue(nested, key, newValue);
@@ -13254,7 +13254,7 @@ var require_tablebuilder = __commonJS({
     var assign = require_assign();
     var toArray = require_toArray();
     var helpers = require_helpers();
-    var { isString, isFunction, isObject: isObject2 } = require_is();
+    var { isString, isFunction, isObject: isObject3 } = require_is();
     var TableBuilder = class {
       constructor(client, method, tableName, tableNameLike, fn) {
         this.client = client;
@@ -13288,7 +13288,7 @@ var require_tablebuilder = __commonJS({
       }
       // The "timestamps" call is really just sets the `created_at` and `updated_at` columns.
       timestamps(useTimestamps, defaultToNow, useCamelCase) {
-        if (isObject2(useTimestamps)) {
+        if (isObject3(useTimestamps)) {
           ({ useTimestamps, defaultToNow, useCamelCase } = useTimestamps);
         }
         const method = useTimestamps === true ? "timestamp" : "datetime";
@@ -15817,7 +15817,7 @@ var require_sqlite_tablecompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/sqlite-tablecompiler.js"(exports2, module2) {
     var filter = require_filter();
     var identity = require_identity();
-    var { isObject: isObject2 } = require_is();
+    var { isObject: isObject3 } = require_is();
     var { normalizeArr } = require_helpers();
     var TableCompiler = require_tablecompiler();
     var { formatDefault } = require_formatterUtils();
@@ -15922,7 +15922,7 @@ var require_sqlite_tablecompiler = __commonJS({
       unique(columns, indexName) {
         let deferrable;
         let predicate;
-        if (isObject2(indexName)) {
+        if (isObject3(indexName)) {
           ({ indexName, deferrable, predicate } = indexName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -15942,7 +15942,7 @@ var require_sqlite_tablecompiler = __commonJS({
         indexName = indexName ? this.formatter.wrap(indexName) : this._indexCommand("index", this.tableNameRaw, columns);
         columns = this.formatter.columnize(columns);
         let predicate;
-        if (isObject2(options)) {
+        if (isObject3(options)) {
           ({ predicate } = options);
         }
         const predicateQuery = predicate ? " " + this.client.queryCompiler(predicate).where() : "";
@@ -15966,7 +15966,7 @@ var require_sqlite_tablecompiler = __commonJS({
           (column) => this.client.customWrapIdentifier(column, identity)
         );
         let deferrable;
-        if (isObject2(constraintName)) {
+        if (isObject3(constraintName)) {
           ({ constraintName, deferrable } = constraintName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -18112,7 +18112,7 @@ var require_pg_querybuilder = __commonJS({
 var require_pg_columncompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/postgres/schema/pg-columncompiler.js"(exports2, module2) {
     var ColumnCompiler = require_columncompiler();
-    var { isObject: isObject2, isNumber } = require_is();
+    var { isObject: isObject3, isNumber } = require_is();
     var { toNumber } = require_helpers();
     var commentEscapeRegex = /(?<!')'(?!')/g;
     var ColumnCompiler_PG = class extends ColumnCompiler {
@@ -18171,7 +18171,7 @@ var require_pg_columncompiler = __commonJS({
           this.client.config.defaultDateTimePrecision
         ) ? `(${this.client.config.defaultDateTimePrecision})` : "";
         let useTz;
-        if (isObject2(withoutTz)) {
+        if (isObject3(withoutTz)) {
           ({ useTz, precision } = withoutTz);
         } else {
           useTz = !withoutTz;
@@ -18226,7 +18226,7 @@ var require_pg_tablecompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/postgres/schema/pg-tablecompiler.js"(exports2, module2) {
     var has = require_has();
     var TableCompiler = require_tablecompiler();
-    var { isObject: isObject2, isString } = require_is();
+    var { isObject: isObject3, isString } = require_is();
     var TableCompiler_PG = class extends TableCompiler {
       constructor(client, tableBuilder) {
         super(client, tableBuilder);
@@ -18277,7 +18277,7 @@ var require_pg_tablecompiler = __commonJS({
           const columns = pks[0].args[0];
           let constraintName = pks[0].args[1] || "";
           let deferrable;
-          if (isObject2(constraintName)) {
+          if (isObject3(constraintName)) {
             ({ constraintName, deferrable } = constraintName);
           }
           deferrable = deferrable ? ` deferrable initially ${deferrable}` : "";
@@ -18350,7 +18350,7 @@ var require_pg_tablecompiler = __commonJS({
       // -------
       primary(columns, constraintName) {
         let deferrable;
-        if (isObject2(constraintName)) {
+        if (isObject3(constraintName)) {
           ({ constraintName, deferrable } = constraintName);
         }
         deferrable = deferrable ? ` deferrable initially ${deferrable}` : "";
@@ -18367,7 +18367,7 @@ var require_pg_tablecompiler = __commonJS({
         let deferrable;
         let useConstraint = true;
         let predicate;
-        if (isObject2(indexName)) {
+        if (isObject3(indexName)) {
           ({ indexName, deferrable, useConstraint, predicate } = indexName);
           if (useConstraint === void 0) {
             useConstraint = !!deferrable || !predicate;
@@ -18401,7 +18401,7 @@ var require_pg_tablecompiler = __commonJS({
         let indexType;
         if (isString(options)) {
           storageEngineIndexType = options;
-        } else if (isObject2(options)) {
+        } else if (isObject3(options)) {
           ({ indexType, storageEngineIndexType, predicate } = options);
         }
         const predicateQuery = predicate ? " " + this.client.queryCompiler(predicate).where() : "";
@@ -19929,7 +19929,7 @@ var require_mssql_tablecompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/mssql/schema/mssql-tablecompiler.js"(exports2, module2) {
     var TableCompiler = require_tablecompiler();
     var helpers = require_helpers();
-    var { isObject: isObject2 } = require_is();
+    var { isObject: isObject3 } = require_is();
     var TableCompiler_MSSQL = class extends TableCompiler {
       constructor(client, tableBuilder) {
         super(client, tableBuilder);
@@ -20089,7 +20089,7 @@ ELSE
       index(columns, indexName, options) {
         indexName = indexName ? this.formatter.wrap(indexName) : this._indexCommand("index", this.tableNameRaw, columns);
         let predicate;
-        if (isObject2(options)) {
+        if (isObject3(options)) {
           ({ predicate } = options);
         }
         const predicateQuery = predicate ? " " + this.client.queryCompiler(predicate).where() : "";
@@ -20107,7 +20107,7 @@ ELSE
        */
       primary(columns, constraintName) {
         let deferrable;
-        if (isObject2(constraintName)) {
+        if (isObject3(constraintName)) {
           ({ constraintName, deferrable } = constraintName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -20140,7 +20140,7 @@ ELSE
         let deferrable;
         let useConstraint = false;
         let predicate;
-        if (isObject2(indexName)) {
+        if (isObject3(indexName)) {
           ({ indexName, deferrable, useConstraint, predicate } = indexName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -21189,7 +21189,7 @@ var require_mysql_compiler = __commonJS({
 var require_mysql_tablecompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/mysql/schema/mysql-tablecompiler.js"(exports2, module2) {
     var TableCompiler = require_tablecompiler();
-    var { isObject: isObject2, isString } = require_is();
+    var { isObject: isObject3, isString } = require_is();
     var TableCompiler_MySQL = class extends TableCompiler {
       constructor(client, tableBuilder) {
         super(client, tableBuilder);
@@ -21391,7 +21391,7 @@ var require_mysql_tablecompiler = __commonJS({
         let indexType;
         if (isString(options)) {
           indexType = options;
-        } else if (isObject2(options)) {
+        } else if (isObject3(options)) {
           ({ indexType, storageEngineIndexType } = options);
         }
         indexName = indexName ? this.formatter.wrap(indexName) : this._indexCommand("index", this.tableNameRaw, columns);
@@ -21404,7 +21404,7 @@ var require_mysql_tablecompiler = __commonJS({
       }
       primary(columns, constraintName) {
         let deferrable;
-        if (isObject2(constraintName)) {
+        if (isObject3(constraintName)) {
           ({ constraintName, deferrable } = constraintName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -21459,7 +21459,7 @@ var require_mysql_tablecompiler = __commonJS({
       unique(columns, indexName) {
         let storageEngineIndexType;
         let deferrable;
-        if (isObject2(indexName)) {
+        if (isObject3(indexName)) {
           ({ indexName, deferrable, storageEngineIndexType } = indexName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -21524,7 +21524,7 @@ var require_mysql_tablecompiler = __commonJS({
 var require_mysql_columncompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/mysql/schema/mysql-columncompiler.js"(exports2, module2) {
     var ColumnCompiler = require_columncompiler();
-    var { isObject: isObject2 } = require_is();
+    var { isObject: isObject3 } = require_is();
     var { toNumber } = require_helpers();
     var commentEscapeRegex = /(?<!\\)'/g;
     var ColumnCompiler_MySQL = class extends ColumnCompiler {
@@ -21577,19 +21577,19 @@ var require_mysql_columncompiler = __commonJS({
         return `enum('${allowed.join("', '")}')`;
       }
       datetime(precision) {
-        if (isObject2(precision)) {
+        if (isObject3(precision)) {
           ({ precision } = precision);
         }
         return typeof precision === "number" ? `datetime(${precision})` : "datetime";
       }
       timestamp(precision) {
-        if (isObject2(precision)) {
+        if (isObject3(precision)) {
           ({ precision } = precision);
         }
         return typeof precision === "number" ? `timestamp(${precision})` : "timestamp";
       }
       time(precision) {
-        if (isObject2(precision)) {
+        if (isObject3(precision)) {
           ({ precision } = precision);
         }
         return typeof precision === "number" ? `time(${precision})` : "time";
@@ -21612,7 +21612,7 @@ var require_mysql_columncompiler = __commonJS({
         if (value === null || value === void 0) {
           return;
         }
-        if ((this.type === "json" || this.type === "jsonb") && isObject2(value)) {
+        if ((this.type === "json" || this.type === "jsonb") && isObject3(value)) {
           return `default ('${JSON.stringify(value)}')`;
         }
         const defaultVal = super.defaultTo.apply(this, arguments);
@@ -23975,56 +23975,56 @@ var require_parser_cache = __commonJS({
     function optionBits(type, options, config3, nestTables, dateStrings) {
       return (type === "binary" ? 1 : 0) | (options.rowsAsArray ? 2 : 0) | (options.supportBigNumbers || config3.supportBigNumbers ? 4 : 0) | (options.bigNumberStrings || config3.bigNumberStrings ? 8 : 0) | typeCastKind(options.typeCast) << 4 | (options.decimalNumbers ? 64 : 0) | (config3.jsonStrings ? 128 : 0) | (nestTables === true ? 256 : 0) | (typeof nestTables === "string" ? 512 : 0) | (dateStrings === true ? 1024 : 0) | (Array.isArray(dateStrings) ? 2048 : 0);
     }
-    function mixNumber(hash3, value) {
-      return Math.imul(hash3 ^ (value | 0), 2654435761) | 0;
+    function mixNumber(hash4, value) {
+      return Math.imul(hash4 ^ (value | 0), 2654435761) | 0;
     }
-    function mixString(hash3, string4) {
+    function mixString(hash4, string4) {
       if (typeof string4 !== "string") {
-        return mixNumber(hash3, string4 === void 0 ? -1 : -2);
+        return mixNumber(hash4, string4 === void 0 ? -1 : -2);
       }
-      hash3 = mixNumber(hash3, string4.length);
+      hash4 = mixNumber(hash4, string4.length);
       for (let i = 0; i < string4.length; ++i) {
-        hash3 = Math.imul(hash3, 31) + string4.charCodeAt(i) | 0;
+        hash4 = Math.imul(hash4, 31) + string4.charCodeAt(i) | 0;
       }
-      return hash3;
+      return hash4;
     }
     function hashKey(type, fields, options, config3) {
       const nestTables = nestTablesKey(options.nestTables);
       const dateStrings = dateStringsKey(options.dateStrings || config3.dateStrings);
       const includeTable = nestTables !== false;
-      let hash3 = mixNumber(
+      let hash4 = mixNumber(
         2166136261,
         optionBits(type, options, config3, nestTables, dateStrings)
       );
-      hash3 = mixString(hash3, String(options.timezone || config3.timezone));
+      hash4 = mixString(hash4, String(options.timezone || config3.timezone));
       if (typeof nestTables === "string") {
-        hash3 = mixString(hash3, nestTables);
+        hash4 = mixString(hash4, nestTables);
       }
       if (Array.isArray(dateStrings)) {
         for (let i = 0; i < dateStrings.length; ++i) {
-          hash3 = mixString(hash3, dateStrings[i]);
+          hash4 = mixString(hash4, dateStrings[i]);
         }
       }
-      hash3 = mixNumber(hash3, fields.length);
+      hash4 = mixNumber(hash4, fields.length);
       for (let i = 0; i < fields.length; ++i) {
         const field = fields[i];
-        hash3 = mixNumber(
-          hash3,
+        hash4 = mixNumber(
+          hash4,
           field.columnType | field.characterSet << 8 | field.decimals << 24
         );
-        hash3 = mixNumber(hash3, field.flags);
-        hash3 = mixString(hash3, field.name);
+        hash4 = mixNumber(hash4, field.flags);
+        hash4 = mixString(hash4, field.name);
         if (field.extendedTypeName !== void 0) {
-          hash3 = mixString(hash3, field.extendedTypeName);
+          hash4 = mixString(hash4, field.extendedTypeName);
         }
         if (field.extendedFormat !== void 0) {
-          hash3 = mixString(hash3, field.extendedFormat);
+          hash4 = mixString(hash4, field.extendedFormat);
         }
         if (includeTable) {
-          hash3 = mixString(hash3, field.table);
+          hash4 = mixString(hash4, field.table);
         }
       }
-      return hash3 & 1073741823;
+      return hash4 & 1073741823;
     }
     function sameList(a, b) {
       if (a.length !== b.length) {
@@ -24096,8 +24096,8 @@ var require_parser_cache = __commonJS({
       }
     };
     function getParser(type, fields, options, config3, compiler) {
-      const hash3 = hashKey(type, fields, options, config3);
-      let entries = parserCache.get(hash3);
+      const hash4 = hashKey(type, fields, options, config3);
+      let entries = parserCache.get(hash4);
       if (entries !== void 0) {
         for (let i = 0; i < entries.length; ++i) {
           if (entries[i].matches(type, fields, options, config3)) {
@@ -24108,7 +24108,7 @@ var require_parser_cache = __commonJS({
       const parser = compiler(fields, options, config3);
       if (entries === void 0) {
         entries = [];
-        parserCache.set(hash3, entries);
+        parserCache.set(hash4, entries);
       }
       entries.push(new Entry(parser, type, fields, options, config3));
       return parser;
@@ -32985,7 +32985,7 @@ var require_lib4 = __commonJS({
     module2.exports.encodings = null;
     module2.exports.defaultCharUnicode = "\uFFFD";
     module2.exports.defaultCharSingleByte = "?";
-    module2.exports.encode = function encode3(str, encoding, options) {
+    module2.exports.encode = function encode4(str, encoding, options) {
       str = "" + (str || "");
       var encoder2 = module2.exports.getEncoder(encoding, options);
       var res = encoder2.write(str);
@@ -34984,15 +34984,15 @@ var require_auth_41 = __commonJS({
     "use strict";
     var crypto2 = require("crypto");
     function sha1(msg, msg1, msg2) {
-      const hash3 = crypto2.createHash("sha1");
-      hash3.update(msg);
+      const hash4 = crypto2.createHash("sha1");
+      hash4.update(msg);
       if (msg1) {
-        hash3.update(msg1);
+        hash4.update(msg1);
       }
       if (msg2) {
-        hash3.update(msg2);
+        hash4.update(msg2);
       }
-      return hash3.digest();
+      return hash4.digest();
     }
     function xor2(a, b) {
       const result = Buffer.allocUnsafe(a.length);
@@ -37480,18 +37480,18 @@ var require_caching_sha2_password = __commonJS({
     var STATE_TOKEN_SENT = 1;
     var STATE_WAIT_SERVER_KEY = 2;
     var STATE_FINAL = -1;
-    function sha256(msg) {
-      const hash3 = crypto2.createHash("sha256");
-      hash3.update(msg);
-      return hash3.digest();
+    function sha2562(msg) {
+      const hash4 = crypto2.createHash("sha256");
+      hash4.update(msg);
+      return hash4.digest();
     }
     function calculateToken(password, scramble) {
       if (!password) {
         return Buffer.alloc(0);
       }
-      const stage1 = sha256(Buffer.from(password));
-      const stage2 = sha256(stage1);
-      const stage3 = sha256(Buffer.concat([stage2, scramble]));
+      const stage1 = sha2562(Buffer.from(password));
+      const stage2 = sha2562(stage1);
+      const stage3 = sha2562(Buffer.concat([stage2, scramble]));
       return xor2(stage1, stage3);
     }
     function encrypt(password, scramble, key) {
@@ -43735,7 +43735,7 @@ var require_oracle_tablecompiler = __commonJS({
     var TableCompiler = require_tablecompiler();
     var helpers = require_helpers();
     var Trigger = require_trigger();
-    var { isObject: isObject2 } = require_is();
+    var { isObject: isObject3 } = require_is();
     var TableCompiler_Oracle = class extends TableCompiler {
       constructor() {
         super(...arguments);
@@ -43811,7 +43811,7 @@ var require_oracle_tablecompiler = __commonJS({
       }
       primary(columns, constraintName) {
         let deferrable;
-        if (isObject2(constraintName)) {
+        if (isObject3(constraintName)) {
           ({ constraintName, deferrable } = constraintName);
         }
         deferrable = deferrable ? ` deferrable initially ${deferrable}` : "";
@@ -43852,7 +43852,7 @@ var require_oracle_tablecompiler = __commonJS({
       }
       unique(columns, indexName) {
         let deferrable;
-        if (isObject2(indexName)) {
+        if (isObject3(indexName)) {
           ({ indexName, deferrable } = indexName);
         }
         deferrable = deferrable ? ` deferrable initially ${deferrable}` : "";
@@ -44743,7 +44743,7 @@ var require_oracledb_tablecompiler = __commonJS({
 var require_oracledb_columncompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/oracledb/schema/oracledb-columncompiler.js"(exports2, module2) {
     var ColumnCompiler_Oracle = require_oracle_columncompiler();
-    var { isObject: isObject2 } = require_is();
+    var { isObject: isObject3 } = require_is();
     var ColumnCompiler_Oracledb = class extends ColumnCompiler_Oracle {
       constructor() {
         super(...arguments);
@@ -44752,7 +44752,7 @@ var require_oracledb_columncompiler = __commonJS({
       }
       datetime(withoutTz) {
         let useTz;
-        if (isObject2(withoutTz)) {
+        if (isObject3(withoutTz)) {
           ({ useTz } = withoutTz);
         } else {
           useTz = !withoutTz;
@@ -44761,7 +44761,7 @@ var require_oracledb_columncompiler = __commonJS({
       }
       timestamp(withoutTz) {
         let useTz;
-        if (isObject2(withoutTz)) {
+        if (isObject3(withoutTz)) {
           ({ useTz } = withoutTz);
         } else {
           useTz = !withoutTz;
@@ -46045,12 +46045,12 @@ var require_common2 = __commonJS({
       createDebug.skips = [];
       createDebug.formatters = {};
       function selectColor(namespace) {
-        let hash3 = 0;
+        let hash4 = 0;
         for (let i = 0; i < namespace.length; i++) {
-          hash3 = (hash3 << 5) - hash3 + namespace.charCodeAt(i);
-          hash3 |= 0;
+          hash4 = (hash4 << 5) - hash4 + namespace.charCodeAt(i);
+          hash4 |= 0;
         }
-        return createDebug.colors[Math.abs(hash3) % createDebug.colors.length];
+        return createDebug.colors[Math.abs(hash4) % createDebug.colors.length];
       }
       createDebug.selectColor = selectColor;
       function createDebug(namespace) {
@@ -59824,7 +59824,7 @@ var require_utils6 = __commonJS({
       return objectToString.call(value);
     };
     var limit = 1024;
-    var encode3 = function encode4(str, defaultEncoder, charset, kind, format) {
+    var encode4 = function encode5(str, defaultEncoder, charset, kind, format) {
       if (str.length === 0) {
         return str;
       }
@@ -59948,7 +59948,7 @@ var require_utils6 = __commonJS({
       combine,
       compact,
       decode: decode3,
-      encode: encode3,
+      encode: encode4,
       isBuffer,
       isOverflow,
       isRegExp,
@@ -61188,9 +61188,9 @@ var require_etag = __commonJS({
       if (entity.length === 0) {
         return '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"';
       }
-      var hash3 = crypto2.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
+      var hash4 = crypto2.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
       var len = typeof entity === "string" ? Buffer.byteLength(entity, "utf8") : entity.length;
-      return '"' + len.toString(16) + "-" + hash3 + '"';
+      return '"' + len.toString(16) + "-" + hash4 + '"';
     }
     function etag(entity, options) {
       if (entity == null) {
@@ -62395,9 +62395,9 @@ var require_dist2 = __commonJS({
       return new TokenData(consumeUntil(""), str);
     }
     function compile2(path, options = {}) {
-      const { encode: encode3 = encodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
+      const { encode: encode4 = encodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
       const data = typeof path === "object" ? path : parse3(path, options);
-      const fn = tokensToFunction(data.tokens, delimiter, encode3);
+      const fn = tokensToFunction(data.tokens, delimiter, encode4);
       return function path2(params = {}) {
         const missing = [];
         const path3 = fn(params, missing);
@@ -62407,8 +62407,8 @@ var require_dist2 = __commonJS({
         return path3;
       };
     }
-    function tokensToFunction(tokens, delimiter, encode3) {
-      const encoders = tokens.map((token) => tokenToFunction(token, delimiter, encode3));
+    function tokensToFunction(tokens, delimiter, encode4) {
+      const encoders = tokens.map((token) => tokenToFunction(token, delimiter, encode4));
       return (data, missing) => {
         let result = "";
         for (const encoder2 of encoders) {
@@ -62417,11 +62417,11 @@ var require_dist2 = __commonJS({
         return result;
       };
     }
-    function tokenToFunction(token, delimiter, encode3) {
+    function tokenToFunction(token, delimiter, encode4) {
       if (token.type === "text")
         return () => token.value;
       if (token.type === "group") {
-        const fn = tokensToFunction(token.tokens, delimiter, encode3);
+        const fn = tokensToFunction(token.tokens, delimiter, encode4);
         return (data, missing) => {
           const len = missing.length;
           const value = fn(data, missing);
@@ -62431,8 +62431,8 @@ var require_dist2 = __commonJS({
           return "";
         };
       }
-      const encodeValue = encode3 || NOOP_VALUE;
-      if (token.type === "wildcard" && encode3 !== false) {
+      const encodeValue = encode4 || NOOP_VALUE;
+      if (token.type === "wildcard" && encode4 !== false) {
         return (data, missing) => {
           const value = data[token.name];
           if (value == null) {
@@ -66090,7 +66090,8 @@ function readConfig(env = process.env) {
     storage: {
       driver,
       localRoot: env.STORAGE_LOCAL_ROOT || "storage",
-      contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000/content",
+      // Keys start with content/ (the pack, task 1.7), so the base is the site's root: …/content/manifest.json.
+      contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000",
       s3,
       quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
       uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
@@ -66159,7 +66160,7 @@ function loadEnvFile() {
 }
 
 // src/app.ts
-var import_express5 = __toESM(require_express2(), 1);
+var import_express6 = __toESM(require_express2(), 1);
 
 // ../../packages/shared/src/geo.ts
 function isValidPosition(value) {
@@ -66208,7 +66209,71 @@ function containsPosition(area, position) {
 
 // ../../packages/shared/src/content-check.ts
 var TBD_MARKER = "[TBD]";
+var PROVENANCE_FIELDS = ["source", "source_url", "verified_by", "last_verified", "confidence"];
 var CONFIDENCE_VALUES = ["confirmed", "needs_check"];
+var GEO_KEYS = /* @__PURE__ */ new Set(["location", "position", "coordinates", "geometry", "path", "points", "line"]);
+var isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+function findTbd(value, path, found) {
+  if (typeof value === "string") {
+    if (value.includes(TBD_MARKER)) found.push(path || "(value)");
+  } else if (Array.isArray(value)) {
+    value.forEach((item, i) => findTbd(item, `${path}[${i}]`, found));
+  } else if (isObject(value)) {
+    for (const [key, item] of Object.entries(value)) findTbd(item, path ? `${path}.${key}` : key, found);
+  }
+}
+var looksLikePair = (value) => Array.isArray(value) && value.length === 2 && value.every((n) => typeof n === "number");
+function collectPositions(value, path, insideGeoKey, out) {
+  if (insideGeoKey && looksLikePair(value)) {
+    if (isValidPosition(value)) out.valid.push({ path, position: value });
+    else out.invalid.push(path);
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, i) => collectPositions(item, `${path}[${i}]`, insideGeoKey, out));
+  } else if (isObject(value)) {
+    for (const [key, item] of Object.entries(value)) {
+      collectPositions(item, path ? `${path}.${key}` : key, insideGeoKey || GEO_KEYS.has(key), out);
+    }
+  }
+}
+var isNonEmptyString = (value) => typeof value === "string" && value.trim() !== "";
+var ISO_DATE = /^\d{4}-\d{2}-\d{2}/;
+function checkRecord(record2, boundary, label) {
+  if (!isObject(record2)) return [{ record: label, rule: "provenance", message: "Record is not an object" }];
+  if (record2.status !== "published") return [];
+  const issues = [];
+  const tbd = [];
+  findTbd(record2, "", tbd);
+  for (const path of tbd) issues.push({ record: label, rule: "tbd", message: `${TBD_MARKER} in ${path}` });
+  for (const field of PROVENANCE_FIELDS) {
+    if (field === "source_url" && record2.source_type === "field") continue;
+    if (!isNonEmptyString(record2[field])) {
+      issues.push({ record: label, rule: "provenance", message: `Missing ${field}` });
+    }
+  }
+  if (isNonEmptyString(record2.last_verified) && !ISO_DATE.test(record2.last_verified)) {
+    issues.push({ record: label, rule: "provenance", message: `last_verified is not a YYYY-MM-DD date` });
+  }
+  if (isNonEmptyString(record2.confidence) && !CONFIDENCE_VALUES.includes(record2.confidence)) {
+    issues.push({ record: label, rule: "provenance", message: `confidence must be confirmed or needs_check` });
+  }
+  const positions = { valid: [], invalid: [] };
+  collectPositions(record2, "", false, positions);
+  for (const path of positions.invalid) {
+    issues.push({ record: label, rule: "invalid_coordinates", message: `Invalid [lng, lat] at ${path}` });
+  }
+  for (const { path, position } of positions.valid) {
+    if (!containsPosition(boundary, position)) {
+      issues.push({
+        record: label,
+        rule: "outside_boundary",
+        message: `[${position.join(", ")}] at ${path} is outside Petra District`
+      });
+    }
+  }
+  return issues;
+}
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -66834,7 +66899,7 @@ __export(util_exports, {
   hexToUint8Array: () => hexToUint8Array,
   hide: () => hide,
   installLazyProp: () => installLazyProp,
-  isObject: () => isObject,
+  isObject: () => isObject2,
   isPlainObject: () => isPlainObject,
   issue: () => issue,
   joinValues: () => joinValues,
@@ -67059,7 +67124,7 @@ function slugify(input2) {
 }
 var captureStackTrace = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {
 };
-function isObject(data) {
+function isObject2(data) {
   return typeof data === "object" && data !== null && !Array.isArray(data);
 }
 var allowsEval = /* @__PURE__ */ cached(() => {
@@ -67078,7 +67143,7 @@ var allowsEval = /* @__PURE__ */ cached(() => {
   }
 });
 function isPlainObject(o) {
-  if (isObject(o) === false)
+  if (isObject2(o) === false)
     return false;
   const ctor = o.constructor;
   if (ctor === void 0)
@@ -67086,7 +67151,7 @@ function isPlainObject(o) {
   if (typeof ctor !== "function")
     return true;
   const prot = ctor.prototype;
-  if (isObject(prot) === false)
+  if (isObject2(prot) === false)
     return false;
   if (Object.prototype.hasOwnProperty.call(prot, "isPrototypeOf") === false) {
     return false;
@@ -69772,7 +69837,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     return propValues;
   });
-  const isObject2 = isObject;
+  const isObject3 = isObject2;
   const catchall = def.catchall;
   let value;
   const memo2 = globalConfig.memoizer;
@@ -69780,7 +69845,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject2(input2)) {
+    if (!isObject3(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -69916,7 +69981,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     return doc.compile();
   };
   let fastpass;
-  const isObject2 = isObject;
+  const isObject3 = isObject2;
   const jit = !globalConfig.jitless;
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
@@ -69925,7 +69990,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject2(input2)) {
+    if (!isObject3(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -70133,7 +70198,7 @@ var $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnio
   const disc = cached(() => discriminatorMap(def));
   inst._zod.parse = (payload, ctx) => {
     const input2 = payload.value;
-    if (!isObject(input2)) {
+    if (!isObject2(input2)) {
       payload.issues.push({
         code: "invalid_type",
         expected: "object",
@@ -86595,13 +86660,13 @@ function allowedActions(role, status, live) {
   return actions.includes("send_back") ? actions.filter((action) => action !== "withdraw") : actions;
 }
 var canEdit = (role, status) => status !== "archived" && can(role, "content.edit");
-function findTbd(value, path, found) {
+function findTbd2(value, path, found) {
   if (typeof value === "string") {
     if (value.includes(TBD_MARKER)) found.push({ field: path, message: "tbd_present" });
   } else if (Array.isArray(value)) {
-    value.forEach((item, i) => findTbd(item, `${path}.${i}`, found));
+    value.forEach((item, i) => findTbd2(item, `${path}.${i}`, found));
   } else if (value !== null && typeof value === "object") {
-    for (const [key, item] of Object.entries(value)) findTbd(item, `${path}.${key}`, found);
+    for (const [key, item] of Object.entries(value)) findTbd2(item, `${path}.${key}`, found);
   }
 }
 var isBlank = (value) => value === null || value === void 0 || value === "";
@@ -86636,7 +86701,7 @@ function publishProblems(type, record2, context) {
     else if (first.origin !== "real_photo") problems.push({ field: "gallery", message: "first_photo_not_real" });
     if (context.gallery.some((g) => !g.hasAlt)) problems.push({ field: "gallery", message: "alt_missing" });
   }
-  for (const field of editableFields(type)) findTbd(record2[field], field, problems);
+  for (const field of editableFields(type)) findTbd2(record2[field], field, problems);
   return problems;
 }
 var NodeInputSchema = external_exports.strictObject({
@@ -87108,6 +87173,20 @@ function builtInMessage(issue2) {
 function useMessageCodes() {
   external_exports.config({ customError: (issue2) => builtInMessage(issue2) });
 }
+
+// ../../packages/shared/src/pack.ts
+var PACK_SCHEMA = 1;
+var PACK_FILES = [
+  "places",
+  "events",
+  "activities",
+  "amenities",
+  "alerts",
+  "trails",
+  "network",
+  "closures",
+  "media"
+];
 
 // src/http.ts
 useMessageCodes();
@@ -89421,19 +89500,19 @@ function mediaRoutes({ db: db2, now, uploads }) {
       if (duration3 !== null && !(Number.isFinite(duration3) && duration3 > 0 && duration3 < 36e3)) {
         return sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: "file_size_unknown" }] });
       }
-      const sha256 = (0, import_node_crypto2.createHash)("sha256").update(bytes).digest("hex");
-      const existing = await db2("media").where({ sha256 }).first();
+      const sha2562 = (0, import_node_crypto2.createHash)("sha256").update(bytes).digest("hex");
+      const existing = await db2("media").where({ sha256: sha2562 }).first();
       if (existing) return res.json({ media: toMediaView(fromRow("media", existing)), reused: true });
       const { user } = me(res);
       const t = now();
       const at = toDbTime(t);
-      const key = `media/${sha256}.${ext}`;
+      const key = `media/${sha2562}.${ext}`;
       await uploads.put(key, bytes, mime);
       const id2 = newId(t.getTime());
       await db2("media").insert({
         id: id2,
         kind,
-        sha256,
+        sha256: sha2562,
         storage_key: key,
         mime,
         bytes: bytes.byteLength,
@@ -89610,6 +89689,337 @@ function mediaRoutes({ db: db2, now, uploads }) {
     res.json(await placeMedia(db2, found.id));
   });
   return router;
+}
+
+// src/content/pack.ts
+var import_node_crypto3 = require("node:crypto");
+var PACK_PREFIX = "content";
+var MEDIA_EXT = { ...IMAGE_TYPES, ...AUDIO_TYPES };
+async function mediaCopies(db2, ids) {
+  if (ids.length === 0) return [];
+  const rows = await db2("media").whereIn("id", [...new Set(ids)]);
+  return rows.map((row) => {
+    const m = fromRow("media", row);
+    return {
+      id: m.id,
+      kind: m.kind,
+      width: m.width,
+      height: m.height,
+      duration_s: m.duration_s,
+      alt: m.alt,
+      credit: m.credit,
+      origin: m.origin,
+      artistic_label: m.artistic_label,
+      sha256: m.sha256,
+      mime: m.mime,
+      bytes: m.bytes
+    };
+  });
+}
+async function snapshotFor(db2, type, id2) {
+  if (type === "places") {
+    const links = await db2("place_media").where({ place_id: id2 }).orderBy("position");
+    const gallery = links.filter((l) => l.role === "gallery").map((l) => l.media_id);
+    const audio = links.filter((l) => l.role === "audio_guide").map((l) => l.media_id);
+    return { media: { gallery, audio, files: await mediaCopies(db2, [...gallery, ...audio]) } };
+  }
+  if (type === "trails") {
+    const segments = await db2("trail_segments").where({ trail_id: id2 }).orderBy("position");
+    const edgeRows = segments.length ? await db2("trail_edges").whereIn(
+      "id",
+      segments.map((s) => s.edge_id)
+    ) : [];
+    const edges = edgeRows.map((row) => packEdge(fromRow("trail_edges", row)));
+    const nodeIds = [...new Set(edges.flatMap((e) => [e.from_node_id, e.to_node_id]))];
+    const nodeRows = nodeIds.length ? await db2("trail_nodes").whereIn("id", nodeIds) : [];
+    const nodes = nodeRows.map((row) => packNode(fromRow("trail_nodes", row)));
+    const places = await db2("trail_places").where({ trail_id: id2 }).select("place_id", "role");
+    const photos = nodes.map((n) => n.photo_media_id).filter((m) => m !== null);
+    return {
+      route: { segments: segments.map((s) => ({ edge_id: s.edge_id, direction: s.direction })), edges, nodes },
+      linked_places: places,
+      media: { files: await mediaCopies(db2, photos) }
+    };
+  }
+  return {};
+}
+function packEdge(e) {
+  return {
+    id: e.id,
+    from_node_id: e.from_node_id,
+    to_node_id: e.to_node_id,
+    geometry: { type: "LineString", coordinates: e.geometry.coordinates.map((p) => [p[0], p[1]]) },
+    length_m: e.length_m,
+    ascent_m: e.ascent_m,
+    descent_m: e.descent_m,
+    steps_count: e.steps_count,
+    difficulty: e.difficulty,
+    shade: e.shade,
+    stroller_ok: e.stroller_ok,
+    notes: e.notes
+  };
+}
+function packNode(n) {
+  return {
+    id: n.id,
+    type: n.type,
+    name: n.name,
+    notes: n.notes,
+    location: [n.lng, n.lat],
+    elevation_m: n.elevation_m,
+    photo_media_id: n.photo_media_id
+  };
+}
+var INTERNAL = /* @__PURE__ */ new Set([
+  "status",
+  "created_by",
+  "updated_by",
+  "created_at",
+  "updated_at",
+  "revision",
+  "published_data",
+  "verified_by",
+  "source_id",
+  "lng",
+  "lat",
+  "route",
+  "linked_places",
+  "media"
+]);
+var sha256 = (bytes) => (0, import_node_crypto3.createHash)("sha256").update(bytes).digest("hex");
+var encode3 = (value) => new TextEncoder().encode(`${JSON.stringify(value)}
+`);
+var titleOf = (type, pd) => (pd[CONTENT_TYPES[type].title]?.en ?? "").trim();
+var HTACCESS_ROOT = `# Written by the Petra City API (content pack). The manifest must never be cached.
+Options -Indexes
+<IfModule mod_headers.c>
+  <Files "manifest.json">
+    Header set Cache-Control "no-cache, max-age=0"
+  </Files>
+</IfModule>
+`;
+var HTACCESS_IMMUTABLE = `# Written by the Petra City API (content pack). These files never change.
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
+`;
+function createPackBuilder({ db: db2, now, uploads, content }) {
+  let queue = Promise.resolve();
+  async function nextVersion(at) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const last = await db2("content_versions").max({ n: "n" }).first();
+      const n = Number(last?.n ?? 0) + 1;
+      const id2 = newId(now().getTime());
+      try {
+        await db2("content_versions").insert({ id: id2, n, status: "building", created_at: at });
+        return { id: id2, n };
+      } catch {
+      }
+    }
+    throw new Error("Could not reserve a version number");
+  }
+  async function writeHtaccess(n) {
+    if (content.driver !== "local") return;
+    if (!await content.stat(`${PACK_PREFIX}/.htaccess`)) {
+      await content.put(`${PACK_PREFIX}/.htaccess`, HTACCESS_ROOT, "text/plain");
+    }
+    if (!await content.stat(`${PACK_PREFIX}/media/.htaccess`)) {
+      await content.put(`${PACK_PREFIX}/media/.htaccess`, HTACCESS_IMMUTABLE, "text/plain");
+    }
+    await content.put(`${PACK_PREFIX}/v${n}/.htaccess`, HTACCESS_IMMUTABLE, "text/plain");
+  }
+  async function run(userId, reason) {
+    const started = now();
+    const at = toDbTime(started);
+    let version2 = null;
+    try {
+      version2 = await nextVersion(at);
+      const { n } = version2;
+      const sources = new Map(
+        (await db2("sources").select("id", "name", "type")).map((s) => [
+          s.id,
+          { name: s.name, type: s.type }
+        ])
+      );
+      const files = Object.fromEntries(PACK_FILES.map((f) => [f, []]));
+      const excluded = [];
+      const media = /* @__PURE__ */ new Map();
+      const edges = /* @__PURE__ */ new Map();
+      const nodes = /* @__PURE__ */ new Map();
+      for (const type of Object.keys(CONTENT_TYPES)) {
+        const rows = await db2(type).whereNotNull("published_data").select("id", "status", "published_data");
+        for (const row of rows) {
+          let pd = parseJson(row.published_data);
+          if (!pd) continue;
+          if (type === "places" && pd.media === void 0 || type === "trails" && pd.route === void 0) {
+            pd = { ...pd, ...await snapshotFor(db2, type, String(row.id)) };
+            if (row.status === "published") {
+              await db2(type).where({ id: row.id }).update({ published_data: JSON.stringify(pd) });
+            }
+          }
+          const source2 = typeof pd.source_id === "string" ? sources.get(pd.source_id) ?? null : null;
+          const location2 = typeof pd.lng === "number" && typeof pd.lat === "number" ? [pd.lng, pd.lat] : null;
+          const route = pd.route;
+          if (type !== "alerts") {
+            const checked = {
+              ...pd,
+              status: "published",
+              source: source2?.name ?? null,
+              source_type: source2?.type ?? null,
+              location: location2,
+              route: route ? { edges: route.edges, nodes: route.nodes } : void 0
+            };
+            const issues = checkRecord(checked, PETRA_DISTRICT, `${type}/${String(row.id)}`);
+            if (issues.length > 0) {
+              excluded.push({
+                type,
+                id: String(row.id),
+                title: titleOf(type, pd),
+                reasons: issues.map((i) => ({ rule: i.rule, detail: i.message }))
+              });
+              continue;
+            }
+          }
+          const record2 = {};
+          for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record2[key] = value;
+          if (CONTENT_TYPES[type].location) record2.location = location2;
+          record2.source = source2;
+          record2.confidence = pd.confidence ?? "needs_check";
+          const copies = pd.media?.files ?? [];
+          for (const copy of copies) media.set(copy.id, copy);
+          if (type === "places") {
+            const m = pd.media;
+            record2.gallery = m?.gallery ?? [];
+            record2.audio = m?.audio ?? [];
+          }
+          if (type === "trails") {
+            record2.segments = route?.segments ?? [];
+            record2.places = pd.linked_places ?? [];
+            const when = String(pd.published_at ?? "");
+            for (const edge of route?.edges ?? []) {
+              const seen = edges.get(edge.id);
+              if (!seen || seen.at < when) edges.set(edge.id, { edge, at: when });
+            }
+            for (const node2 of route?.nodes ?? []) {
+              const seen = nodes.get(node2.id);
+              if (!seen || seen.at < when) nodes.set(node2.id, { node: node2, at: when });
+            }
+          }
+          files[type].push(record2);
+        }
+      }
+      files.network = [
+        { nodes: [...nodes.values()].map((v) => v.node), edges: [...edges.values()].map((v) => v.edge) }
+      ];
+      const closureRows = edges.size ? await db2("segment_closures").whereIn("edge_id", [...edges.keys()]).whereNull("reopened_at") : [];
+      files.closures = closureRows.map((row) => fromRow("segment_closures", row)).filter((c) => c.ends_at === null || Date.parse(c.ends_at) > started.getTime()).map((c) => ({
+        id: c.id,
+        edge_id: c.edge_id,
+        reason: c.reason,
+        starts_at: c.starts_at,
+        ends_at: c.ends_at
+      }));
+      const mediaEntries = [];
+      const missing = [];
+      for (const copy of media.values()) {
+        const ext = MEDIA_EXT[copy.mime];
+        const key = `${PACK_PREFIX}/media/${copy.sha256}.${ext}`;
+        if (!await content.stat(key)) {
+          const bytes2 = uploads ? await uploads.get(`media/${copy.sha256}.${ext}`) : null;
+          if (!bytes2) {
+            missing.push(copy.id);
+            continue;
+          }
+          await content.put(key, bytes2, copy.mime);
+        }
+        mediaEntries.push({
+          id: copy.id,
+          kind: copy.kind,
+          url: content.url(key),
+          sha256: copy.sha256,
+          mime: copy.mime,
+          bytes: copy.bytes
+        });
+      }
+      files.media = [...media.values()].filter((c) => !missing.includes(c.id)).map((c) => ({
+        id: c.id,
+        kind: c.kind,
+        width: c.width,
+        height: c.height,
+        duration_s: c.duration_s,
+        alt: c.alt,
+        credit: c.credit,
+        origin: c.origin,
+        artistic_label: c.artistic_label
+      }));
+      await writeHtaccess(n);
+      const entries = [];
+      for (const name of PACK_FILES) {
+        const records = name === "network" ? files.network : files[name];
+        const body = encode3(name === "network" ? { version: n, ...records[0] } : { version: n, records });
+        const key = `${PACK_PREFIX}/v${n}/${name}.json`;
+        await content.put(key, body, "application/json");
+        entries.push({
+          name,
+          url: content.url(key),
+          sha256: sha256(body),
+          bytes: body.byteLength,
+          records: name === "network" ? edges.size : records.length
+        });
+      }
+      const manifest = {
+        schema: PACK_SCHEMA,
+        version: n,
+        built_at: started.toISOString(),
+        files: entries,
+        media: mediaEntries
+      };
+      const newer = await db2("content_versions").where("n", ">", n).where({ status: "published" }).first("n");
+      const notes = JSON.stringify({ reason, excluded, missing_media: missing });
+      if (newer) {
+        await db2("content_versions").where({ id: version2.id }).update({ status: "failed", notes: JSON.stringify({ reason, error: "superseded" }) });
+        return { ok: true, version: Number(newer.n), error: null, excluded, missing_media: missing };
+      }
+      await content.put(`${PACK_PREFIX}/manifest.json`, encode3(manifest), "application/json");
+      const bytes = entries.reduce((sum, f) => sum + f.bytes, 0);
+      await db2("content_versions").where({ id: version2.id }).update({
+        status: "published",
+        manifest: JSON.stringify(manifest),
+        files: entries.length,
+        bytes,
+        published_by: userId,
+        published_at: toDbTime(now()),
+        notes
+      });
+      await writeAudit(
+        db2,
+        {
+          userId,
+          action: "pack.build",
+          entityType: "content_versions",
+          entityId: version2.id,
+          after: { version: n, reason, bytes, excluded: excluded.length, missing_media: missing.length }
+        },
+        now()
+      );
+      return { ok: true, version: n, error: null, excluded, missing_media: missing };
+    } catch (error62) {
+      const message = error62 instanceof Error ? error62.message : String(error62);
+      console.error(`Content pack build failed: ${message}`);
+      if (version2) {
+        await db2("content_versions").where({ id: version2.id }).update({ status: "failed", notes: JSON.stringify({ reason, error: message }) }).catch(() => void 0);
+      }
+      return { ok: false, version: null, error: message, excluded: [], missing_media: [] };
+    }
+  }
+  return {
+    build(userId, reason) {
+      const result = queue.then(() => run(userId, reason));
+      queue = result.catch(() => void 0);
+      return result;
+    }
+  };
 }
 
 // src/content/network-store.ts
@@ -89875,12 +90285,12 @@ async function afterNetworkChange(db2, trailIds, userId, at) {
 var LIST_LIMIT = 2e3;
 var CHANGE_LOG_PAGE = 50;
 var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources", "trail_nodes", "trail_edges", "media"];
-var titleOf = (value) => {
+var titleOf2 = (value) => {
   const text = parseJson(value);
   return text?.en ?? "";
 };
 var pick2 = (values, keys) => Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
-function contentRoutes({ db: db2, now, elevation = null }) {
+function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
   const router = import_express3.default.Router();
   function typeParam(req, res) {
     const type = String(req.params.type ?? "");
@@ -89998,7 +90408,7 @@ function contentRoutes({ db: db2, now, elevation = null }) {
     const names = await userNames(rows.map((row) => row.updated_by));
     const items = rows.map((row) => ({
       id: String(row.id),
-      title: titleOf(row.title),
+      title: titleOf2(row.title),
       status: row.status,
       live: Boolean(row.live),
       confidence: row.confidence,
@@ -90108,6 +90518,7 @@ function contentRoutes({ db: db2, now, elevation = null }) {
       const { published_data: _previous, ...record2 } = current;
       const snapshot = {
         ...record2,
+        ...await snapshotFor(db2, type, id2),
         status: "published",
         published_at: t.toISOString(),
         updated_by: user.id,
@@ -90136,7 +90547,9 @@ function contentRoutes({ db: db2, now, elevation = null }) {
       },
       t
     );
-    res.json(await detail(type, await load(type, id2), user.role));
+    const changesApp = action === "publish" || action === "archive" && live;
+    const packResult = changesApp && pack ? await pack.build(user.id, `${type}.${action}`) : null;
+    res.json({ ...await detail(type, await load(type, id2), user.role), pack: packResult });
   });
   router.get("/network", requireUser, async (_req, res) => {
     res.json(await networkView(db2));
@@ -90293,15 +90706,15 @@ function contentRoutes({ db: db2, now, elevation = null }) {
       } else if (isContentType(entityType)) {
         const field = CONTENT_TYPES[entityType].title;
         const found = await db2(entityType).whereIn("id", ids).select("id", `${field} as title`);
-        for (const r of found) titles.set(`${entityType}:${String(r.id)}`, titleOf(r.title));
+        for (const r of found) titles.set(`${entityType}:${String(r.id)}`, titleOf2(r.title));
       } else if (entityType === "trail_nodes") {
         const found = await db2("trail_nodes").whereIn("id", ids).select("id", "name");
-        for (const n of found) titles.set(`trail_nodes:${String(n.id)}`, titleOf(n.name));
+        for (const n of found) titles.set(`trail_nodes:${String(n.id)}`, titleOf2(n.name));
       } else if (entityType === "trail_edges") {
         for (const id2 of ids) titles.set(`trail_edges:${id2}`, "");
       } else if (entityType === "media") {
         const found = await db2("media").whereIn("id", ids).select("id", "alt");
-        for (const m of found) titles.set(`media:${String(m.id)}`, titleOf(m.alt));
+        for (const m of found) titles.set(`media:${String(m.id)}`, titleOf2(m.alt));
       } else if (entityType === "user") {
         const found = await db2("users").whereIn("id", ids).select("id", "name");
         for (const u of found) titles.set(`user:${u.id}`, u.name);
@@ -90326,12 +90739,140 @@ function contentRoutes({ db: db2, now, elevation = null }) {
   return router;
 }
 
-// src/content/trail-parts.ts
+// src/content/pack-routes.ts
 var import_express4 = __toESM(require_express2(), 1);
+var notesOf = (value) => {
+  try {
+    return typeof value === "string" ? JSON.parse(value) : value ?? {};
+  } catch {
+    return {};
+  }
+};
+var noteLine = (notes) => notes.error ?? notes.reason ?? null;
+function packRoutes({ db: db2, content, pack }) {
+  const router = import_express4.default.Router();
+  async function current() {
+    const row = await db2("content_versions").leftJoin("users", "users.id", "content_versions.published_by").where("content_versions.status", "published").orderBy("content_versions.n", "desc").first("content_versions.*", "users.name as by_name");
+    if (!row) return null;
+    return { row, manifest: parseJson(row.manifest), notes: notesOf(row.notes) };
+  }
+  async function currentFiles() {
+    const found = await current();
+    if (!found) return null;
+    const files = {};
+    for (const name of PACK_FILES) {
+      const bytes = await content.get(`${PACK_PREFIX}/v${found.manifest.version}/${name}.json`);
+      files[name] = bytes ? JSON.parse(new TextDecoder().decode(bytes)) : {};
+    }
+    return { manifest: found.manifest, files };
+  }
+  router.get("/content-pack", requireUser, async (_req, res) => {
+    const found = await current();
+    const rows = await db2("content_versions").leftJoin("users", "users.id", "content_versions.published_by").orderBy("content_versions.n", "desc").limit(10).select("content_versions.*", "users.name as by_name");
+    const status = {
+      current: found && {
+        version: found.manifest.version,
+        built_at: found.manifest.built_at,
+        built_by: found.row.by_name ?? null,
+        manifest_url: content.url(`${PACK_PREFIX}/manifest.json`),
+        files: found.manifest.files,
+        media: found.manifest.media.length,
+        bytes: found.manifest.files.reduce((sum, f) => sum + f.bytes, 0) + found.manifest.media.reduce((sum, m) => sum + m.bytes, 0),
+        excluded: found.notes.excluded ?? [],
+        missing_media: found.notes.missing_media ?? []
+      },
+      versions: rows.map((row) => ({
+        version: Number(row.n),
+        status: row.status,
+        at: fromDbTime(String(row.published_at ?? row.created_at)),
+        by: row.by_name ?? null,
+        bytes: row.bytes === null ? null : Number(row.bytes),
+        notes: noteLine(notesOf(row.notes))
+      }))
+    };
+    res.json(status);
+  });
+  router.post("/content-pack/build", requirePermission("content.publish"), async (_req, res) => {
+    const { user } = me(res);
+    res.json(await pack.build(user.id, "manual"));
+  });
+  router.get("/export/content.json", requireUser, async (_req, res) => {
+    const found = await currentFiles();
+    if (!found) return sendError(res, 404, "not_found");
+    res.attachment(`petra-city-content-v${found.manifest.version}.json`);
+    res.type("application/json").send(`${JSON.stringify({ manifest: found.manifest, ...found.files }, null, 2)}
+`);
+  });
+  router.get("/export/content.geojson", requireUser, async (_req, res) => {
+    const found = await currentFiles();
+    if (!found) return sendError(res, 404, "not_found");
+    const features = [];
+    const text = (value) => value?.en ?? null;
+    for (const kind of ["places", "amenities", "events", "activities"]) {
+      for (const record2 of found.files[kind]?.records ?? []) {
+        const location2 = record2.location;
+        if (!location2) continue;
+        features.push({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: location2 },
+          properties: {
+            kind,
+            id: record2.id,
+            name: text(record2.name) ?? text(record2.title),
+            category: record2.category ?? record2.type ?? record2.kind ?? null,
+            last_verified: record2.last_verified ?? null,
+            confidence: record2.confidence ?? null
+          }
+        });
+      }
+    }
+    const trailsOfEdge = /* @__PURE__ */ new Map();
+    for (const trail of found.files.trails?.records ?? []) {
+      for (const segment of trail.segments ?? []) {
+        trailsOfEdge.set(segment.edge_id, [...trailsOfEdge.get(segment.edge_id) ?? [], text(trail.name) ?? ""]);
+      }
+    }
+    const closed = new Set(
+      (found.files.closures?.records ?? []).map((c) => c.edge_id)
+    );
+    const network = found.files.network;
+    for (const edge of network.edges ?? []) {
+      features.push({
+        type: "Feature",
+        geometry: edge.geometry,
+        properties: {
+          kind: "segment",
+          id: edge.id,
+          trails: trailsOfEdge.get(String(edge.id)) ?? [],
+          length_m: edge.length_m,
+          ascent_m: edge.ascent_m,
+          descent_m: edge.descent_m,
+          steps_count: edge.steps_count,
+          difficulty: edge.difficulty,
+          closed: closed.has(String(edge.id))
+        }
+      });
+    }
+    for (const node2 of network.nodes ?? []) {
+      features.push({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: node2.location },
+        properties: { kind: "point", id: node2.id, type: node2.type, name: text(node2.name) }
+      });
+    }
+    res.attachment(`petra-city-content-v${found.manifest.version}.geojson`);
+    res.type("application/geo+json").send(`${JSON.stringify({ type: "FeatureCollection", features }, null, 2)}
+`);
+  });
+  return router;
+}
+
+// src/content/trail-parts.ts
+var import_express5 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
-function trailPartRoutes({ db: db2, now, elevation = null }) {
-  const router = import_express4.default.Router();
+function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
+  const router = import_express5.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -90723,7 +91264,8 @@ function trailPartRoutes({ db: db2, now, elevation = null }) {
       },
       t
     );
-    res.status(201).json(await edgeDetail(await edge(found.id)));
+    const packResult = pack ? await pack.build(user.id, "segment.close") : null;
+    res.status(201).json({ ...await edgeDetail(await edge(found.id)), pack: packResult });
   });
   router.post("/segment-closures/:id/reopen", requirePermission("segment.close"), async (req, res) => {
     const id2 = String(req.params.id);
@@ -90747,7 +91289,8 @@ function trailPartRoutes({ db: db2, now, elevation = null }) {
       },
       t
     );
-    res.json(await edgeDetail(await edge(closure.edge_id)));
+    const packResult = pack ? await pack.build(user.id, "segment.reopen") : null;
+    res.json({ ...await edgeDetail(await edge(closure.edge_id)), pack: packResult });
   });
   async function links(trailId) {
     const rows = await db2("trail_places").join("places", "places.id", "trail_places.place_id").where({ trail_id: trailId }).select("trail_places.place_id", "trail_places.role", "places.name", "places.status");
@@ -91326,17 +91869,18 @@ function createApp({
   auth = DEFAULT_AUTH,
   now = () => /* @__PURE__ */ new Date(),
   elevation = null,
-  uploads = null
+  uploads = null,
+  content = null
 }) {
-  const app = (0, import_express5.default)();
+  const app = (0, import_express6.default)();
   app.disable("x-powered-by");
-  app.use(import_express5.default.json({ limit: "1mb" }));
+  app.use(import_express6.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express5.default.Router();
+  const router = import_express6.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -91364,7 +91908,9 @@ function createApp({
     "/trail-edges",
     "/segment-closures",
     "/media",
-    "/places"
+    "/places",
+    "/content-pack",
+    "/export"
   ];
   router.use(withDatabase, async (_req, res, next) => {
     if (!db2 || (await schemaStatus()).status !== "ok") return sendError(res, 503, "database_unavailable");
@@ -91373,9 +91919,11 @@ function createApp({
   if (db2) {
     router.use(withDatabase, loadSession(db2, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db: db2, config: auth, now }));
-    router.use(contentRoutes({ db: db2, now, elevation }));
-    router.use(trailPartRoutes({ db: db2, now, elevation }));
+    const pack = content ? createPackBuilder({ db: db2, now, uploads, content }) : null;
+    router.use(contentRoutes({ db: db2, now, elevation, pack }));
+    router.use(trailPartRoutes({ db: db2, now, elevation, pack }));
     if (uploads) router.use(mediaRoutes({ db: db2, now, uploads }));
+    if (content && pack) router.use(packRoutes({ db: db2, content, pack }));
   }
   app.use("/api", router);
   app.use("/", router);
@@ -91489,6 +92037,357 @@ function createLocalStorage({ root, baseUrl }) {
 
 // ../../node_modules/.pnpm/aws4fetch@1.0.20/node_modules/aws4fetch/dist/aws4fetch.esm.mjs
 var encoder = new TextEncoder();
+var HOST_SERVICES = {
+  appstream2: "appstream",
+  cloudhsmv2: "cloudhsm",
+  email: "ses",
+  marketplace: "aws-marketplace",
+  mobile: "AWSMobileHubService",
+  pinpoint: "mobiletargeting",
+  queue: "sqs",
+  "git-codecommit": "codecommit",
+  "mturk-requester-sandbox": "mturk-requester",
+  "personalize-runtime": "personalize"
+};
+var UNSIGNABLE_HEADERS = /* @__PURE__ */ new Set([
+  "authorization",
+  "content-type",
+  "content-length",
+  "user-agent",
+  "presigned-expires",
+  "expect",
+  "x-amzn-trace-id",
+  "range",
+  "connection"
+]);
+var AwsClient = class {
+  constructor({ accessKeyId, secretAccessKey, sessionToken, service, region, cache, retries, initRetryMs }) {
+    if (accessKeyId == null) throw new TypeError("accessKeyId is a required option");
+    if (secretAccessKey == null) throw new TypeError("secretAccessKey is a required option");
+    this.accessKeyId = accessKeyId;
+    this.secretAccessKey = secretAccessKey;
+    this.sessionToken = sessionToken;
+    this.service = service;
+    this.region = region;
+    this.cache = cache || /* @__PURE__ */ new Map();
+    this.retries = retries != null ? retries : 10;
+    this.initRetryMs = initRetryMs || 50;
+  }
+  async sign(input2, init) {
+    if (input2 instanceof Request) {
+      const { method, url: url2, headers, body } = input2;
+      init = Object.assign({ method, url: url2, headers }, init);
+      if (init.body == null && headers.has("Content-Type")) {
+        init.body = body != null && headers.has("X-Amz-Content-Sha256") ? body : await input2.clone().arrayBuffer();
+      }
+      input2 = url2;
+    }
+    const signer = new AwsV4Signer(Object.assign({ url: input2.toString() }, init, this, init && init.aws));
+    const signed = Object.assign({}, init, await signer.sign());
+    delete signed.aws;
+    try {
+      return new Request(signed.url.toString(), signed);
+    } catch (e) {
+      if (e instanceof TypeError) {
+        return new Request(signed.url.toString(), Object.assign({ duplex: "half" }, signed));
+      }
+      throw e;
+    }
+  }
+  async fetch(input2, init) {
+    for (let i = 0; i <= this.retries; i++) {
+      const fetched = fetch(await this.sign(input2, init));
+      if (i === this.retries) {
+        return fetched;
+      }
+      const res = await fetched;
+      if (res.status < 500 && res.status !== 429) {
+        return res;
+      }
+      await new Promise((resolve) => setTimeout(resolve, Math.random() * this.initRetryMs * Math.pow(2, i)));
+    }
+    throw new Error("An unknown error occurred, ensure retries is not negative");
+  }
+};
+var AwsV4Signer = class {
+  constructor({ method, url: url2, headers, body, accessKeyId, secretAccessKey, sessionToken, service, region, cache, datetime: datetime3, signQuery, appendSessionToken, allHeaders, singleEncode }) {
+    if (url2 == null) throw new TypeError("url is a required option");
+    if (accessKeyId == null) throw new TypeError("accessKeyId is a required option");
+    if (secretAccessKey == null) throw new TypeError("secretAccessKey is a required option");
+    this.method = method || (body ? "POST" : "GET");
+    this.url = new URL(url2);
+    this.headers = new Headers(headers || {});
+    this.body = body;
+    this.accessKeyId = accessKeyId;
+    this.secretAccessKey = secretAccessKey;
+    this.sessionToken = sessionToken;
+    let guessedService, guessedRegion;
+    if (!service || !region) {
+      [guessedService, guessedRegion] = guessServiceRegion(this.url, this.headers);
+    }
+    this.service = service || guessedService || "";
+    this.region = region || guessedRegion || "us-east-1";
+    this.cache = cache || /* @__PURE__ */ new Map();
+    this.datetime = datetime3 || (/* @__PURE__ */ new Date()).toISOString().replace(/[:-]|\.\d{3}/g, "");
+    this.signQuery = signQuery;
+    this.appendSessionToken = appendSessionToken || this.service === "iotdevicegateway";
+    this.headers.delete("Host");
+    if (this.service === "s3" && !this.signQuery && !this.headers.has("X-Amz-Content-Sha256")) {
+      this.headers.set("X-Amz-Content-Sha256", "UNSIGNED-PAYLOAD");
+    }
+    const params = this.signQuery ? this.url.searchParams : this.headers;
+    params.set("X-Amz-Date", this.datetime);
+    if (this.sessionToken && !this.appendSessionToken) {
+      params.set("X-Amz-Security-Token", this.sessionToken);
+    }
+    this.signableHeaders = ["host", ...this.headers.keys()].filter((header) => allHeaders || !UNSIGNABLE_HEADERS.has(header)).sort();
+    this.signedHeaders = this.signableHeaders.join(";");
+    this.canonicalHeaders = this.signableHeaders.map((header) => header + ":" + (header === "host" ? this.url.host : (this.headers.get(header) || "").replace(/\s+/g, " "))).join("\n");
+    this.credentialString = [this.datetime.slice(0, 8), this.region, this.service, "aws4_request"].join("/");
+    if (this.signQuery) {
+      if (this.service === "s3" && !params.has("X-Amz-Expires")) {
+        params.set("X-Amz-Expires", "86400");
+      }
+      params.set("X-Amz-Algorithm", "AWS4-HMAC-SHA256");
+      params.set("X-Amz-Credential", this.accessKeyId + "/" + this.credentialString);
+      params.set("X-Amz-SignedHeaders", this.signedHeaders);
+    }
+    if (this.service === "s3") {
+      try {
+        this.encodedPath = decodeURIComponent(this.url.pathname.replace(/\+/g, " "));
+      } catch (e) {
+        this.encodedPath = this.url.pathname;
+      }
+    } else {
+      this.encodedPath = this.url.pathname.replace(/\/+/g, "/");
+    }
+    if (!singleEncode) {
+      this.encodedPath = encodeURIComponent(this.encodedPath).replace(/%2F/g, "/");
+    }
+    this.encodedPath = encodeRfc3986(this.encodedPath);
+    const seenKeys = /* @__PURE__ */ new Set();
+    this.encodedSearch = [...this.url.searchParams].filter(([k]) => {
+      if (!k) return false;
+      if (this.service === "s3") {
+        if (seenKeys.has(k)) return false;
+        seenKeys.add(k);
+      }
+      return true;
+    }).map((pair) => pair.map((p) => encodeRfc3986(encodeURIComponent(p)))).sort(([k1, v1], [k2, v2]) => k1 < k2 ? -1 : k1 > k2 ? 1 : v1 < v2 ? -1 : v1 > v2 ? 1 : 0).map((pair) => pair.join("=")).join("&");
+  }
+  async sign() {
+    if (this.signQuery) {
+      this.url.searchParams.set("X-Amz-Signature", await this.signature());
+      if (this.sessionToken && this.appendSessionToken) {
+        this.url.searchParams.set("X-Amz-Security-Token", this.sessionToken);
+      }
+    } else {
+      this.headers.set("Authorization", await this.authHeader());
+    }
+    return {
+      method: this.method,
+      url: this.url,
+      headers: this.headers,
+      body: this.body
+    };
+  }
+  async authHeader() {
+    return [
+      "AWS4-HMAC-SHA256 Credential=" + this.accessKeyId + "/" + this.credentialString,
+      "SignedHeaders=" + this.signedHeaders,
+      "Signature=" + await this.signature()
+    ].join(", ");
+  }
+  async signature() {
+    const date5 = this.datetime.slice(0, 8);
+    const cacheKey = [this.secretAccessKey, date5, this.region, this.service].join();
+    let kCredentials = this.cache.get(cacheKey);
+    if (!kCredentials) {
+      const kDate = await hmac("AWS4" + this.secretAccessKey, date5);
+      const kRegion = await hmac(kDate, this.region);
+      const kService = await hmac(kRegion, this.service);
+      kCredentials = await hmac(kService, "aws4_request");
+      this.cache.set(cacheKey, kCredentials);
+    }
+    return buf2hex(await hmac(kCredentials, await this.stringToSign()));
+  }
+  async stringToSign() {
+    return [
+      "AWS4-HMAC-SHA256",
+      this.datetime,
+      this.credentialString,
+      buf2hex(await hash3(await this.canonicalString()))
+    ].join("\n");
+  }
+  async canonicalString() {
+    return [
+      this.method.toUpperCase(),
+      this.encodedPath,
+      this.encodedSearch,
+      this.canonicalHeaders + "\n",
+      this.signedHeaders,
+      await this.hexBodyHash()
+    ].join("\n");
+  }
+  async hexBodyHash() {
+    let hashHeader = this.headers.get("X-Amz-Content-Sha256") || (this.service === "s3" && this.signQuery ? "UNSIGNED-PAYLOAD" : null);
+    if (hashHeader == null) {
+      if (this.body && typeof this.body !== "string" && !("byteLength" in this.body)) {
+        throw new Error("body must be a string, ArrayBuffer or ArrayBufferView, unless you include the X-Amz-Content-Sha256 header");
+      }
+      hashHeader = buf2hex(await hash3(this.body || ""));
+    }
+    return hashHeader;
+  }
+};
+async function hmac(key, string4) {
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    typeof key === "string" ? encoder.encode(key) : key,
+    { name: "HMAC", hash: { name: "SHA-256" } },
+    false,
+    ["sign"]
+  );
+  return crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(string4));
+}
+async function hash3(content) {
+  return crypto.subtle.digest("SHA-256", typeof content === "string" ? encoder.encode(content) : content);
+}
+var HEX_CHARS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"];
+function buf2hex(arrayBuffer) {
+  const buffer = new Uint8Array(arrayBuffer);
+  let out = "";
+  for (let idx = 0; idx < buffer.length; idx++) {
+    const n = buffer[idx];
+    out += HEX_CHARS[n >>> 4 & 15];
+    out += HEX_CHARS[n & 15];
+  }
+  return out;
+}
+function encodeRfc3986(urlEncodedStr) {
+  return urlEncodedStr.replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+}
+function guessServiceRegion(url2, headers) {
+  const { hostname: hostname3, pathname } = url2;
+  if (hostname3.endsWith(".on.aws")) {
+    const match2 = hostname3.match(/^[^.]{1,63}\.lambda-url\.([^.]{1,63})\.on\.aws$/);
+    return match2 != null ? ["lambda", match2[1] || ""] : ["", ""];
+  }
+  if (hostname3.endsWith(".r2.cloudflarestorage.com")) {
+    return ["s3", "auto"];
+  }
+  if (hostname3.endsWith(".backblazeb2.com")) {
+    const match2 = hostname3.match(/^(?:[^.]{1,63}\.)?s3\.([^.]{1,63})\.backblazeb2\.com$/);
+    return match2 != null ? ["s3", match2[1] || ""] : ["", ""];
+  }
+  const match = hostname3.replace("dualstack.", "").match(/([^.]{1,63})\.(?:([^.]{0,63})\.)?amazonaws\.com(?:\.cn)?$/);
+  let service = match && match[1] || "";
+  let region = match && match[2];
+  if (region === "us-gov") {
+    region = "us-gov-west-1";
+  } else if (region === "s3" || region === "s3-accelerate") {
+    region = "us-east-1";
+    service = "s3";
+  } else if (service === "iot") {
+    if (hostname3.startsWith("iot.")) {
+      service = "execute-api";
+    } else if (hostname3.startsWith("data.jobs.iot.")) {
+      service = "iot-jobs-data";
+    } else {
+      service = pathname === "/mqtt" ? "iotdevicegateway" : "iotdata";
+    }
+  } else if (service === "autoscaling") {
+    const targetPrefix = (headers.get("X-Amz-Target") || "").split(".")[0];
+    if (targetPrefix === "AnyScaleFrontendService") {
+      service = "application-autoscaling";
+    } else if (targetPrefix === "AnyScaleScalingPlannerFrontendService") {
+      service = "autoscaling-plans";
+    }
+  } else if (region == null && service.startsWith("s3-")) {
+    region = service.slice(3).replace(/^fips-|^external-1/, "");
+    service = "s3";
+  } else if (service.endsWith("-fips")) {
+    service = service.slice(0, -5);
+  } else if (region && /-\d$/.test(service) && !/-\d$/.test(region)) {
+    [service, region] = [region, service];
+  }
+  return [HOST_SERVICES[service] || service, region || ""];
+}
+
+// src/storage/s3.ts
+var xmlValues = (xml, tag) => [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => decodeXml(m[1] ?? ""));
+var decodeXml = (text) => text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+function createS3Storage(config3, fetchImpl = fetch) {
+  const client = new AwsClient({
+    accessKeyId: config3.accessKeyId,
+    secretAccessKey: config3.secretAccessKey,
+    region: config3.region,
+    service: "s3"
+  });
+  const bucketUrl = `${config3.endpoint.replace(/\/+$/, "")}/${encodeURIComponent(config3.bucket)}`;
+  const objectUrl = (key) => {
+    assertValidKey(key);
+    return `${bucketUrl}/${key.split("/").map(encodeURIComponent).join("/")}`;
+  };
+  const send = async (url2, init = {}) => fetchImpl(await client.sign(url2, init));
+  const fail = async (action, key, res) => {
+    throw new Error(`S3 ${action} ${key} failed: ${res.status} ${(await res.text()).slice(0, 200)}`);
+  };
+  return {
+    driver: "s3",
+    async put(key, body, contentType) {
+      const res = await send(objectUrl(key), { method: "PUT", body, headers: { "content-type": contentType } });
+      if (!res.ok) await fail("PUT", key, res);
+    },
+    async get(key) {
+      const res = await send(objectUrl(key));
+      if (res.status === 404) return null;
+      if (!res.ok) await fail("GET", key, res);
+      return new Uint8Array(await res.arrayBuffer());
+    },
+    async delete(key) {
+      const res = await send(objectUrl(key), { method: "DELETE" });
+      if (!res.ok && res.status !== 404) await fail("DELETE", key, res);
+    },
+    url: (key) => joinUrl(config3.baseUrl, key),
+    async stat(key) {
+      const res = await send(objectUrl(key), { method: "HEAD" });
+      if (res.status === 404) return null;
+      if (!res.ok) await fail("HEAD", key, res);
+      return { size: Number(res.headers.get("content-length") ?? 0) };
+    },
+    async list(prefix = "") {
+      const files = [];
+      let token;
+      do {
+        const url2 = new URL(bucketUrl);
+        url2.searchParams.set("list-type", "2");
+        if (prefix) url2.searchParams.set("prefix", prefix);
+        if (token) url2.searchParams.set("continuation-token", token);
+        const res = await send(url2.toString());
+        if (!res.ok) await fail("LIST", prefix || "(all)", res);
+        const xml = await res.text();
+        for (const block of xmlValues(xml, "Contents")) {
+          const [key] = xmlValues(block, "Key");
+          const [size] = xmlValues(block, "Size");
+          if (key !== void 0) files.push({ key, size: Number(size ?? 0) });
+        }
+        token = xmlValues(xml, "IsTruncated")[0] === "true" ? xmlValues(xml, "NextContinuationToken")[0] : void 0;
+      } while (token);
+      return files.sort((a, b) => a.key.localeCompare(b.key));
+    }
+  };
+}
+
+// src/storage/index.ts
+function createStorage(config3) {
+  if (config3.driver === "s3") {
+    if (!config3.s3)
+      throw new Error("STORAGE_DRIVER=s3 needs S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY");
+    return createS3Storage({ ...config3.s3, baseUrl: config3.contentBaseUrl });
+  }
+  return createLocalStorage({ root: config3.localRoot, baseUrl: config3.contentBaseUrl });
+}
 
 // src/start.ts
 async function startServer({
@@ -91508,7 +92407,9 @@ async function startServer({
     db: db2,
     auth: config3.auth,
     elevation,
-    uploads
+    uploads,
+    // The content pack goes to the public store: on the server, the subdomain's web root (docs/HOSTING.md).
+    content: createStorage(config3.storage)
   });
   app.listen(config3.port, () => {
     console.log(
