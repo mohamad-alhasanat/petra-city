@@ -168,6 +168,7 @@
   - Weekly check: `stale-check.cjs` (from `scripts/stale-check.ts`) runs by cPanel cron and writes the result to the change log ("ran the weekly check: n records to check again"); Home shows when it last ran. It changes no record and sends no email (Q53).
   - The change log now names app content versions ("updated the app content to version 3").
   - 2 new tests (224 in all). Tried locally: the Home card, and the weekly check's line in the change log.
+  - Deployed 2026-11-04 (database backed up first). Cron added in cPanel: `0 4 * * 1` (Mondays 04:00, server time), output to `~/petra-api/logs/stale-check.log`. Run once by hand on the server: it found 1 record, The Treasury, last verified 2026-04-11.
 - [ ] **1.10 Storage monitoring** (see `HOSTING.md` → Storage monitoring):
   - Daily cron job: sizes of content packs, images, audio, logs, backups; MySQL size from `information_schema`; account total → `storage_usage` table with the date. Quota from `STORAGE_QUOTA_BYTES`.
   - Dashboard home card: progress bar with percentage and breakdown (content, images, audio, database, logs, backups, SIQ website + other).
