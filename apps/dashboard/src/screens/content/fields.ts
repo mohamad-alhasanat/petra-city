@@ -168,6 +168,3 @@ export function dataFromForm(
   }
   return data;
 }
-
-/** The form field an API problem belongs to ("name.en" → "name"). */
-export const fieldOf = (path: string) => path.split('.')[0] ?? path;

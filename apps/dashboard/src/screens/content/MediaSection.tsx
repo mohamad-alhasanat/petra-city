@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import type { MediaView, PlaceMediaView } from '@petra-city/shared';
 import { api, post } from '../../api.ts';
 import { MediaError, uploadAudio, uploadPhoto } from '../../media/convert.ts';
-import { Field, Notice, errorMessage } from '../../ui.tsx';
+import { ErrorNotice, Field, Notice } from '../../ui.tsx';
 
 /** A file size in KB, or in MB from 1 MB. */
 const fileSize = (bytes: number) =>
@@ -87,8 +87,6 @@ export function MediaSection({
     void act(() => post(`/places/${placeId}/media/order`, { media_ids: ids }));
   };
 
-  const errorText = (e: unknown) => (e instanceof MediaError ? t(`media.errors.${e.message}`) : errorMessage(e));
-
   return (
     <section className="card" aria-labelledby="media-title">
       <h2 id="media-title" className="card-title">
@@ -101,7 +99,12 @@ export function MediaSection({
         </p>
       )}
       {message && <Notice kind="success">{message}</Notice>}
-      {error !== null && <Notice kind="error">{errorText(error)}</Notice>}
+      {error !== null &&
+        (error instanceof MediaError ? (
+          <Notice kind="error">{t(`media.errors.${error.message}`)}</Notice>
+        ) : (
+          <ErrorNotice error={error} />
+        ))}
 
       <h3>{t('media.photos')}</h3>
       {media && media.gallery.length === 0 && <p className="muted">{t('media.noPhotos')}</p>}

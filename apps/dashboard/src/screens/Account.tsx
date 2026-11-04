@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@petra-city/shared';
 import { post } from '../api.ts';
-import { Field, Notice, errorMessage, fieldError } from '../ui.tsx';
+import { ErrorNotice, Field, Notice, fieldError } from '../ui.tsx';
 
 export function Account({ user }: { user: User }) {
   const { t } = useTranslation();
@@ -45,7 +45,7 @@ export function Account({ user }: { user: User }) {
 
       <form className="card" onSubmit={submit} noValidate>
         <h2>{t('account.passwordTitle')}</h2>
-        {error !== null && <Notice kind="error">{errorMessage(error)}</Notice>}
+        {error !== null && <ErrorNotice error={error} />}
         {done && <Notice kind="success">{t('account.changed')}</Notice>}
         <Field
           id="current-password"

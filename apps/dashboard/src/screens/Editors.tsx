@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { InviteResponse, PendingInvitation, User } from '@petra-city/shared';
 import { api, post } from '../api.ts';
-import { Field, Notice, errorMessage, fieldError, formatDate } from '../ui.tsx';
+import { ErrorNotice, Field, fieldError, formatDate } from '../ui.tsx';
 
 interface People {
   users: User[];
@@ -73,7 +73,7 @@ export function Editors({ me }: { me: User }) {
 
       <form className="card" onSubmit={invite} noValidate>
         <h2>{t('editors.inviteTitle')}</h2>
-        {error !== null && <Notice kind="error">{errorMessage(error)}</Notice>}
+        {error !== null && <ErrorNotice error={error} />}
         <div className="row">
           <Field
             id="invite-name"
@@ -116,7 +116,7 @@ export function Editors({ me }: { me: User }) {
 
       <section className="card">
         <h2>{t('editors.peopleTitle')}</h2>
-        {loadError !== null && <Notice kind="error">{errorMessage(loadError)}</Notice>}
+        {loadError !== null && <ErrorNotice error={loadError} />}
         {!people && loadError === null && <p className="muted">{t('app.loading')}</p>}
         {people && (
           <ul className="people">

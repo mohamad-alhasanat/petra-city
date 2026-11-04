@@ -81,7 +81,7 @@ export const sourcePriority = (type: SourceType): number => SOURCE_TYPES.indexOf
 
 // ── Building blocks ─────────────────────────────────────────────────────────────────────────────
 
-export const IdSchema = z.string().regex(ULID_PATTERN, 'Not a valid record ID');
+export const IdSchema = z.string().regex(ULID_PATTERN, 'id_invalid');
 export const DateTimeSchema = z.iso.datetime({ offset: false });
 export const DateSchema = z.iso.date();
 export const UrlSchema = z.url({ protocol: /^https?$/ }).max(2048);

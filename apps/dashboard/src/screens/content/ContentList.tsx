@@ -5,7 +5,7 @@ import { CONTENT_STATUSES } from '@petra-city/shared';
 import { api } from '../../api.ts';
 import type { Section } from '../../router.ts';
 import { listPath, recordPath } from '../../router.ts';
-import { Notice, StatusBadge, errorMessage, formatDate, formatDay } from '../../ui.tsx';
+import { ErrorNotice, StatusBadge, formatDate, formatDay } from '../../ui.tsx';
 
 /** "active" shows everything except archived records. */
 type Filter = 'active' | ContentStatus;
@@ -81,7 +81,7 @@ export function ContentList({ section, status }: { section: Section; status: Con
         />
       </div>
 
-      {error !== null && <Notice kind="error">{errorMessage(error)}</Notice>}
+      {error !== null && <ErrorNotice error={error} />}
       {!items && error === null && <p className="muted">{t('app.loading')}</p>}
       {items && shown.length === 0 && (
         <section className="card empty">

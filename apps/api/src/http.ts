@@ -1,7 +1,11 @@
 // Small HTTP helpers shared by the API's routes.
 import type { NextFunction, Request, Response } from 'express';
 import type { ApiErrorCode } from '@petra-city/shared';
+import { useMessageCodes } from '@petra-city/shared';
 import type { z } from 'zod';
+
+// Every field problem is sent as a code the dashboard can put into words, zod's built-in checks included.
+useMessageCodes();
 
 /** Sends `{ "error": code, ...extra }`. Error responses never include internals. */
 export function sendError(res: Response, status: number, error: ApiErrorCode, extra: Record<string, unknown> = {}) {

@@ -33,7 +33,7 @@ import { MapFallback } from '../../map/MapFallback.tsx';
 import type { Part } from '../../map/RouteMap.tsx';
 import { readTrackFile } from '../../route/track.ts';
 import { PartPanel } from './TrailParts.tsx';
-import { Field, Notice, errorMessage, useCurrentTheme } from '../../ui.tsx';
+import { ErrorNotice, Field, Notice, useCurrentTheme } from '../../ui.tsx';
 
 const RouteMap = lazy(() => import('../../map/RouteMap.tsx').then((m) => ({ default: m.RouteMap })));
 
@@ -229,9 +229,12 @@ export function RouteSection({
       <p className="hint block">{t('route.intro')}</p>
 
       {message && <Notice kind="success">{message}</Notice>}
-      {error !== null && (
-        <Notice kind="error">{fileError ? t(`route.${(error as Error).message}`) : errorMessage(error)}</Notice>
-      )}
+      {error !== null &&
+        (fileError ? (
+          <Notice kind="error">{t(`route.${(error as Error).message}`)}</Notice>
+        ) : (
+          <ErrorNotice error={error} />
+        ))}
 
       {hasRoute && !points && (
         <div className="route-stats">

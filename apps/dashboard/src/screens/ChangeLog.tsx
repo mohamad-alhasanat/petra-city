@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { ChangeLogEntry } from '@petra-city/shared';
 import { api } from '../api.ts';
 import { recordPath, sectionByType } from '../router.ts';
-import { Notice, errorMessage, formatDate } from '../ui.tsx';
+import { ErrorNotice, formatDate } from '../ui.tsx';
 
 interface Page {
   entries: ChangeLogEntry[];
@@ -37,7 +37,7 @@ export function ChangeLog() {
       <p className="eyebrow">{t('changes.eyebrow')}</p>
       <h1>{t('changes.title')}</h1>
       <p className="lede">{t('changes.lede')}</p>
-      {error !== null && <Notice kind="error">{errorMessage(error)}</Notice>}
+      {error !== null && <ErrorNotice error={error} />}
       {!entries && error === null && <p className="muted">{t('app.loading')}</p>}
       {entries?.length === 0 && (
         <section className="card empty">

@@ -19,7 +19,7 @@ import { Home } from './screens/Home.tsx';
 import { Setup } from './screens/Setup.tsx';
 import { SignIn } from './screens/SignIn.tsx';
 import { SourceEdit, SourceList } from './screens/Sources.tsx';
-import { Notice, ThemeContext, ThemeToggle, errorMessage, useTheme } from './ui.tsx';
+import { ErrorNotice, Notice, ThemeContext, ThemeToggle, useTheme } from './ui.tsx';
 
 type View =
   | { kind: 'loading' }
@@ -85,7 +85,7 @@ export function App() {
         </header>
         <main className="content auth">
           {view.kind === 'loading' && <p className="muted">{t('app.loading')}</p>}
-          {view.kind === 'error' && <Notice kind="error">{errorMessage(view.error)}</Notice>}
+          {view.kind === 'error' && <ErrorNotice error={view.error} />}
           {view.kind === 'signIn' && <SignIn onSignedIn={signedIn} />}
           {view.kind === 'setup' && <Setup status={view.status} onDone={signedIn} />}
           {view.kind === 'invitation' && (

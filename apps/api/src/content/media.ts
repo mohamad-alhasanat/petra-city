@@ -279,8 +279,10 @@ export function mediaRoutes({ db, now, uploads }: MediaDependencies): Router {
     if (!found) return sendError(res, 404, 'not_found');
     if (found.status === 'archived') return sendError(res, 409, 'record_archived');
     const media = await load(body.media_id);
-    if (!media || media.kind !== (body.role === 'gallery' ? 'image' : 'audio')) {
-      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'media_id', message: 'file_type' }] });
+    if (!media)
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'media_id', message: 'media_unknown' }] });
+    if (media.kind !== (body.role === 'gallery' ? 'image' : 'audio')) {
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'media_id', message: 'media_wrong_kind' }] });
     }
     const already = await db('place_media')
       .where({ place_id: found.id, media_id: media.id, role: body.role })

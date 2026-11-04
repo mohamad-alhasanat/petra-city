@@ -5,7 +5,7 @@ import type { Source } from '@petra-city/shared';
 import { SOURCE_TYPES } from '@petra-city/shared';
 import { ApiError, api, post } from '../api.ts';
 import { go } from '../router.ts';
-import { Field, Notice, SelectField, TextAreaField, errorMessage, fieldError, formatDay } from '../ui.tsx';
+import { ErrorNotice, Field, Notice, SelectField, TextAreaField, fieldError, formatDay } from '../ui.tsx';
 
 /** Every source, highest priority type first (docs/DATA_SOURCES.md). */
 export function SourceList() {
@@ -37,7 +37,7 @@ export function SourceList() {
           {t('sources.new')}
         </a>
       </div>
-      {error !== null && <Notice kind="error">{errorMessage(error)}</Notice>}
+      {error !== null && <ErrorNotice error={error} />}
       {!sources && error === null && <p className="muted">{t('app.loading')}</p>}
       {sources?.length === 0 && (
         <section className="card empty">
@@ -159,7 +159,7 @@ export function SourceEdit({ id }: { id: string }) {
     return (
       <>
         {back}
-        <Notice kind="error">{errorMessage(loadError)}</Notice>
+        <ErrorNotice error={loadError} />
       </>
     );
   }
@@ -172,14 +172,13 @@ export function SourceEdit({ id }: { id: string }) {
       <h1>{isNew ? t('sources.new') : initial.name}</h1>
       {saved && <Notice kind="success">{t('edit.saved')}</Notice>}
       {error !== null && (
-        <Notice kind="error">
-          <p>{errorMessage(error)}</p>
+        <ErrorNotice error={error}>
           {conflict && (
             <button type="button" className="ghost on-notice" onClick={() => window.location.reload()}>
               {t('edit.reload')}
             </button>
           )}
-        </Notice>
+        </ErrorNotice>
       )}
       <form onSubmit={save} noValidate>
         <fieldset className="card" disabled={busy}>

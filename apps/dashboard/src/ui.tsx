@@ -52,6 +52,64 @@ export function errorMessage(error: unknown): string {
 /** The words for a field message code (from the API or a publish check). */
 export const fieldMessage = (code: string): string => i18n.t(`fields.${code}`, { defaultValue: code });
 
+/** The label of the field a problem belongs to ("name.en" → "Name"), or null when it has no label to show. */
+export function fieldLabel(path: string): string | null {
+  const key = path.split('.')[0] ?? path;
+  if (key === 'lng' || key === 'lat') return i18n.t('edit.location');
+  return i18n.exists(`field.${key}`) ? i18n.t(`field.${key}`) : null;
+}
+
+export interface Reason {
+  readonly key: string;
+  readonly label: string | null;
+  readonly text: string;
+}
+
+/** Why something was refused: the API's publish problems and field problems, each once. */
+export function reasonsOf(error: unknown): Reason[] {
+  if (!(error instanceof ApiError)) return [];
+  const seen = new Set<string>();
+  const reasons: Reason[] = [];
+  for (const problem of [...error.problems, ...error.fields]) {
+    const key = `${problem.field}:${problem.message}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    reasons.push({ key, label: fieldLabel(problem.field), text: fieldMessage(problem.message) });
+  }
+  return reasons;
+}
+
+/** Refusals that are followed by their reasons ("Not published, for these reasons:"). */
+const REFUSALS_WITH_REASONS = new Set(['invalid_request', 'publish_blocked', 'point_in_use']);
+
+/**
+ * An error as every screen shows it: what happened, then each reason as "Field: reason", so the person always knows
+ * why and what to change. `children` adds a button such as Reload.
+ */
+export function ErrorNotice({ error, children }: { error: unknown; children?: ReactNode }) {
+  const reasons = reasonsOf(error);
+  const code = error instanceof ApiError ? error.code : 'unknown';
+  // A refusal whose reasons did not come with it is worded on its own.
+  const headline =
+    reasons.length === 0 && REFUSALS_WITH_REASONS.has(code) ? i18n.t(`errors.${code}_plain`) : errorMessage(error);
+  return (
+    <Notice kind="error">
+      <p>{headline}</p>
+      {reasons.length > 0 && (
+        <ul className="problems">
+          {reasons.map((reason) => (
+            <li key={reason.key}>
+              {reason.label && <strong>{reason.label}: </strong>}
+              {reason.text}
+            </li>
+          ))}
+        </ul>
+      )}
+      {children}
+    </Notice>
+  );
+}
+
 /** The message for one field (or anything inside it, like "name.en"), from the API's field problems. */
 export function fieldError(error: unknown, field: string): string | undefined {
   if (!(error instanceof ApiError)) return undefined;

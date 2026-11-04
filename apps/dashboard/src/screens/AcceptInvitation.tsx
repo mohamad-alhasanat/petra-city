@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { InvitationDetails, User } from '@petra-city/shared';
 import { post } from '../api.ts';
-import { Field, Notice, errorMessage, fieldError, formatDate } from '../ui.tsx';
+import { ErrorNotice, Field, fieldError, formatDate } from '../ui.tsx';
 
 /** Opened from an invitation link (…/admin/#invite=TOKEN): the editor chooses a password. */
 export function AcceptInvitation({
@@ -60,7 +60,7 @@ export function AcceptInvitation({
       <section className="card auth-card">
         <p className="eyebrow">{t('invitation.eyebrow')}</p>
         <h1>{t('invitation.title')}</h1>
-        <Notice kind="error">{errorMessage(lookupError)}</Notice>
+        <ErrorNotice error={lookupError} />
         <button type="button" className="primary" onClick={onLeave}>
           {t('invitation.toSignIn')}
         </button>
@@ -81,7 +81,7 @@ export function AcceptInvitation({
       <p className="eyebrow">{t('invitation.eyebrow')}</p>
       <h1>{t('invitation.title')}</h1>
       <p className="lede">{t('invitation.lede')}</p>
-      {error !== null && <Notice kind="error">{errorMessage(error)}</Notice>}
+      {error !== null && <ErrorNotice error={error} />}
       <Field
         id="email"
         label={t('invitation.email')}

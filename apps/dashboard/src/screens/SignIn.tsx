@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@petra-city/shared';
 import { post } from '../api.ts';
-import { Field, Notice, errorMessage, fieldError } from '../ui.tsx';
+import { ErrorNotice, Field, fieldError } from '../ui.tsx';
 
 export function SignIn({ onSignedIn }: { onSignedIn: (user: User) => void }) {
   const { t } = useTranslation();
@@ -31,7 +31,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (user: User) => void }) {
     <form className="card auth-card" onSubmit={submit} noValidate>
       <p className="eyebrow">{t('signIn.eyebrow')}</p>
       <h1>{t('signIn.title')}</h1>
-      {error !== null && <Notice kind="error">{errorMessage(error)}</Notice>}
+      {error !== null && <ErrorNotice error={error} />}
       <Field
         id="email"
         label={t('signIn.email')}

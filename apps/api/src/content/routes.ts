@@ -170,7 +170,7 @@ export function contentRoutes({ db, now, elevation = null }: ContentDependencies
     if (typeof data.place_id === 'string') {
       const found = await db('places').where({ id: data.place_id }).whereNot({ status: 'archived' }).first('id');
       if (!found) {
-        sendError(res, 400, 'invalid_request', { fields: [{ field: 'place_id', message: 'choice_required' }] });
+        sendError(res, 400, 'invalid_request', { fields: [{ field: 'place_id', message: 'place_unknown' }] });
         return false;
       }
     }
@@ -185,7 +185,7 @@ export function contentRoutes({ db, now, elevation = null }: ContentDependencies
         ? ((await db('trail_edges').whereIn('id', edges).count({ n: '*' }).first()) as { n: number })
         : { n: 0 };
       if (Number(foundTrails.n) !== new Set(trails).size || Number(foundEdges.n) !== new Set(edges).size) {
-        sendError(res, 400, 'invalid_request', { fields: [{ field: 'scope', message: 'choice_required' }] });
+        sendError(res, 400, 'invalid_request', { fields: [{ field: 'scope', message: 'scope_unknown' }] });
         return false;
       }
     }

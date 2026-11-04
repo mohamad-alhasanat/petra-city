@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AuthStatus, User } from '@petra-city/shared';
 import { post } from '../api.ts';
-import { Field, Notice, errorMessage, fieldError } from '../ui.tsx';
+import { ErrorNotice, Field, fieldError } from '../ui.tsx';
 
 /** The one-time page that creates the owner account (only while no account exists). */
 export function Setup({ status, onDone }: { status: AuthStatus; onDone: (user: User) => void }) {
@@ -55,7 +55,7 @@ export function Setup({ status, onDone }: { status: AuthStatus; onDone: (user: U
       <p className="eyebrow">{t('setup.eyebrow')}</p>
       <h1>{t('setup.title')}</h1>
       <p className="lede">{t('setup.lede')}</p>
-      {error !== null && <Notice kind="error">{errorMessage(error)}</Notice>}
+      {error !== null && <ErrorNotice error={error} />}
       <Field
         id="setup-code"
         label={t('setup.code')}

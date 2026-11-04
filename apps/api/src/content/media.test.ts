@@ -102,7 +102,9 @@ describe("a place's photos and audio", () => {
     expect(withAudio.gallery.map((m) => m.id)).toEqual([a.id, b.id]);
     expect(withAudio.audio.map((m) => m.id)).toEqual([voice.id]);
     // A photo cannot be the audio guide.
-    expect((await owner.post(`/places/${placeId}/media`, { media_id: a.id, role: 'audio_guide' })).status).toBe(400);
+    expect(
+      (await owner.post(`/places/${placeId}/media`, { media_id: a.id, role: 'audio_guide' })).body?.fields,
+    ).toEqual([{ field: 'media_id', message: 'media_wrong_kind' }]);
 
     const problems = async () =>
       ((await owner.get(`/content/places/${placeId}`)).body as { problems: { field: string; message: string }[] })
@@ -172,7 +174,7 @@ describe('links between records (task 1.6)', () => {
       recurrence: { days: ['mon', 'wed'] },
     });
     const missing = await owner.post('/content/events', { data: { ...event, place_id: '01JB0000000000000000000000' } });
-    expect(missing.body?.fields).toEqual([{ field: 'place_id', message: 'choice_required' }]);
+    expect(missing.body?.fields).toEqual([{ field: 'place_id', message: 'place_unknown' }]);
 
     const alert = {
       type: 'other',
@@ -192,7 +194,7 @@ describe('links between records (task 1.6)', () => {
     const unknown = await owner.post('/content/alerts', {
       data: { ...alert, scope: { trails: ['01JB0000000000000000000000'], edges: [] } },
     });
-    expect(unknown.body?.fields).toEqual([{ field: 'scope', message: 'choice_required' }]);
+    expect(unknown.body?.fields).toEqual([{ field: 'scope', message: 'scope_unknown' }]);
     const empty = await owner.post('/content/alerts', { data: { ...alert, scope: { trails: [], edges: [] } } });
     expect(empty.status).toBe(400);
   });

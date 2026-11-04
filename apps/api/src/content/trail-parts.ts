@@ -181,9 +181,18 @@ export function trailPartRoutes({ db, now, elevation = null }: TrailPartDependen
     if (!data || !(await sourceKnown(data.source_id, res))) return;
     // A point's photo is an uploaded image (task 1.6).
     if (data.photo_media_id) {
-      const photo = await db('media').where({ id: data.photo_media_id, kind: 'image' }).first('id');
-      if (!photo)
-        return sendError(res, 400, 'invalid_request', { fields: [{ field: 'photo_media_id', message: 'file_type' }] });
+      const photo = (await db('media').where({ id: data.photo_media_id }).first('kind')) as
+        { kind: string } | undefined;
+      if (!photo) {
+        return sendError(res, 400, 'invalid_request', {
+          fields: [{ field: 'photo_media_id', message: 'media_unknown' }],
+        });
+      }
+      if (photo.kind !== 'image') {
+        return sendError(res, 400, 'invalid_request', {
+          fields: [{ field: 'photo_media_id', message: 'media_wrong_kind' }],
+        });
+      }
     }
     const current = await node(String(req.params.id));
     if (!current) return sendError(res, 404, 'not_found');
@@ -232,7 +241,10 @@ export function trailPartRoutes({ db, now, elevation = null }: TrailPartDependen
       const touching = await edgesAtNode(n.id, trx);
       const isEnd = await trx('trails').where({ start_node_id: n.id }).orWhere({ end_node_id: n.id }).first('id');
       // Only a point in the middle of a path (exactly two segments, not where a trail starts or ends) can go.
-      if (touching.length !== 2 || isEnd) return 'point_in_use' as const;
+      // The refusal names the reason, so the editor knows why.
+      if (isEnd) return { refused: 'point_trail_end' } as const;
+      if (touching.length > 2) return { refused: 'point_junction' } as const;
+      if (touching.length < 2) return { refused: 'point_path_end' } as const;
       const [first, second] = touching as [TrailEdge, TrailEdge];
       // The first segment, turned to end at the point, then the second, turned to start there.
       const a = first.to_node_id === n.id ? first.geometry.coordinates : [...first.geometry.coordinates].reverse();
@@ -284,7 +296,9 @@ export function trailPartRoutes({ db, now, elevation = null }: TrailPartDependen
     });
     if (result === 'not_found') return sendError(res, 404, 'not_found');
     if (result === 'revision_conflict') return sendError(res, 409, 'revision_conflict');
-    if (result === 'point_in_use') return sendError(res, 409, 'point_in_use');
+    if ('refused' in result) {
+      return sendError(res, 409, 'point_in_use', { fields: [{ field: 'point', message: result.refused }] });
+    }
     await writeAudit(
       db,
       {

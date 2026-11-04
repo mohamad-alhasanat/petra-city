@@ -7,18 +7,19 @@ import { ApiError, api, post } from '../../api.ts';
 import type { Section } from '../../router.ts';
 import { go, listPath, recordPath } from '../../router.ts';
 import {
+  ErrorNotice,
   Field,
   Notice,
   SelectField,
   StatusBadge,
   TextAreaField,
-  errorMessage,
   fieldError,
+  fieldLabel,
   fieldMessage,
   formatDate,
 } from '../../ui.tsx';
 import type { FieldSpec, FormValues } from './fields.ts';
-import { FIELDS, dataFromForm, fieldOf, formFromRecord } from './fields.ts';
+import { FIELDS, dataFromForm, formFromRecord } from './fields.ts';
 import { LocationSection } from './LocationSection.tsx';
 import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
@@ -164,7 +165,7 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
     return (
       <>
         <BackLink section={section} />
-        <Notice kind="error">{errorMessage(loadError)}</Notice>
+        <ErrorNotice error={loadError} />
       </>
     );
   }
@@ -195,15 +196,13 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
 
       {saved && <Notice kind="success">{saved}</Notice>}
       {error !== null && (
-        <Notice kind="error">
-          {/* For a refused publish, the reasons are the checklist in the status panel above. */}
-          <p>{errorMessage(error)}</p>
+        <ErrorNotice error={error}>
           {conflict && (
             <button type="button" className="ghost on-notice" onClick={() => window.location.reload()}>
               {t('edit.reload')}
             </button>
           )}
-        </Notice>
+        </ErrorNotice>
       )}
 
       <form onSubmit={save} noValidate>
@@ -422,18 +421,17 @@ function FormField({
 
 /** What stops publishing, as "Field: what to do". A missing location is reported on longitude. */
 function ProblemList({ problems }: { problems: readonly FieldProblem[] }) {
-  const { t } = useTranslation();
-  const label = (path: string) => {
-    const key = fieldOf(path);
-    return key === 'lng' ? t('edit.location') : t(`field.${key}`, { defaultValue: key });
-  };
   return (
     <ul className="problems">
-      {problems.map((p) => (
-        <li key={`${p.field}:${p.message}`}>
-          <strong>{label(p.field)}:</strong> {fieldMessage(p.message)}
-        </li>
-      ))}
+      {problems.map((p) => {
+        const label = fieldLabel(p.field);
+        return (
+          <li key={`${p.field}:${p.message}`}>
+            {label && <strong>{label}: </strong>}
+            {fieldMessage(p.message)}
+          </li>
+        );
+      })}
     </ul>
   );
 }

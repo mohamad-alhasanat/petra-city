@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CONFIDENCE_VALUES, DIFFICULTIES, NODE_TYPES, SHADE_LEVELS } from '@petra-city/shared';
 import type { Source, TrailEdge, TrailNode, TrailPartDetail } from '@petra-city/shared';
-import { ApiError, api, post } from '../../api.ts';
+import { api, post } from '../../api.ts';
 import type { Part } from '../../map/RouteMap.tsx';
-import { Field, Notice, SelectField, TextAreaField, errorMessage, fieldError, formatDate } from '../../ui.tsx';
+import { ErrorNotice, Field, Notice, SelectField, TextAreaField, fieldError, formatDate } from '../../ui.tsx';
 import { uploadPhoto } from '../../media/convert.ts';
 import type { PartValues } from './parts.ts';
 import { edgeData, edgeForm, nodeData, nodeForm } from './parts.ts';
@@ -147,11 +147,7 @@ export function PartPanel({
   if (!detail) {
     return (
       <div className="part-panel">
-        {error !== null ? (
-          <Notice kind="error">{errorMessage(error)}</Notice>
-        ) : (
-          <p className="muted">{t('app.loading')}</p>
-        )}
+        {error !== null ? <ErrorNotice error={error} /> : <p className="muted">{t('app.loading')}</p>}
       </div>
     );
   }
@@ -187,13 +183,7 @@ export function PartPanel({
         {detail.trails.length > 0 && t('parts.usedBy', { trails: detail.trails.map((x) => x.title).join(', ') })}
       </p>
       {message && <Notice kind="success">{message}</Notice>}
-      {error !== null && (
-        <Notice kind="error">
-          {error instanceof ApiError && error.fields.some((f) => f.message === 'too_close_to_end')
-            ? t('parts.tooClose')
-            : errorMessage(error)}
-        </Notice>
-      )}
+      {error !== null && <ErrorNotice error={error} />}
 
       <form onSubmit={save} noValidate>
         <fieldset disabled={!canEdit || busy} className="part-fields">
@@ -374,9 +364,6 @@ export function PartPanel({
           )}
         </fieldset>
       </form>
-      {error instanceof ApiError && error.code === 'point_in_use' && (
-        <p className="hint">{t('parts.pointInUseHint')}</p>
-      )}
 
       {isEdge && canEdit && (
         <div className="part-block">

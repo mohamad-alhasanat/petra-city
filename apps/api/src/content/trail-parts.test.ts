@@ -101,7 +101,7 @@ describe('trail points', () => {
       revision: node.record.revision,
       data: { ...data, photo_media_id: '01JB0000000000000000000000' },
     });
-    expect(unknown.body?.fields).toEqual([{ field: 'photo_media_id', message: 'file_type' }]);
+    expect(unknown.body?.fields).toEqual([{ field: 'photo_media_id', message: 'media_unknown' }]);
     const saved = await owner.post(`/trail-nodes/${node.record.id}`, {
       revision: node.record.revision,
       data: { ...data, photo_media_id: photo.id },
@@ -147,7 +147,7 @@ describe('trail points', () => {
     const startNode = await nodeOf(owner, start.id);
     expect(await owner.post(`/trail-nodes/${start.id}/remove`, { revision: startNode.record.revision })).toMatchObject({
       status: 409,
-      body: { error: 'point_in_use' },
+      body: { error: 'point_in_use', fields: [{ field: 'point', message: 'point_trail_end' }] },
     });
     const added = await nodeOf(owner, node_id);
     expect((await owner.post(`/trail-nodes/${node_id}/remove`, { revision: added.record.revision })).status).toBe(200);

@@ -68,6 +68,7 @@
 - Export as GeoJSON and JSON.
 
 ### Publishing rules
+- **Every refusal says why** (2026-11-04): when Publish, Save, an upload or removing a point is refused, the red box lists each reason as "Field: reason" and where to fix it (for example "Photos: every photo needs a description: type it under the photo in Photos and audio, then click the Save button under that photo"). The status panel also lists what still stops publishing before you click.
 - Status: `draft` → `in_review` → `published`, plus `archived` (out of the app; never deleted).
 - Publishing is refused if anything is outside the boundary (from task 1.4), has no source, or contains `[TBD]`. The full list is in `DATA_MODEL.md` → Conventions → Workflow.
 - A change to a published record waits as a draft; the published version stays in the app until the change is published (Q55).

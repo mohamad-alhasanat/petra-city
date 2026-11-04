@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { ContentStatus, ContentSummary, User } from '@petra-city/shared';
 import { api } from '../api.ts';
 import { SECTIONS, listPath } from '../router.ts';
-import { Notice, errorMessage } from '../ui.tsx';
+import { ErrorNotice } from '../ui.tsx';
 
 type Health =
   | { state: 'loading' }
@@ -49,7 +49,7 @@ export function Home({ user }: { user: User }) {
 
       <section className="card">
         <h2>{t('home.contentTitle')}</h2>
-        {summaryError !== null && <Notice kind="error">{errorMessage(summaryError)}</Notice>}
+        {summaryError !== null && <ErrorNotice error={summaryError} />}
         {!summary && summaryError === null && <p className="muted">{t('app.loading')}</p>}
         {summary && (
           <>

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { TRAIL_PLACE_ROLES } from '@petra-city/shared';
 import type { ContentListItem, TrailPlaceLink } from '@petra-city/shared';
 import { api, post } from '../../api.ts';
-import { Notice, SelectField, StatusBadge, errorMessage } from '../../ui.tsx';
+import { ErrorNotice, SelectField, StatusBadge } from '../../ui.tsx';
 
 export function TrailPlaces({
   trailId,
@@ -57,7 +57,7 @@ export function TrailPlaces({
         {t('trailPlaces.title')}
       </h2>
       <p className="hint block">{t('trailPlaces.intro')}</p>
-      {error !== null && <Notice kind="error">{errorMessage(error)}</Notice>}
+      {error !== null && <ErrorNotice error={error} />}
       {links && links.length === 0 && <p className="muted">{t('trailPlaces.none')}</p>}
       {links && links.length > 0 && (
         <ul className="people">
