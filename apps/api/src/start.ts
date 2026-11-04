@@ -2,6 +2,7 @@ import type { Knex } from 'knex';
 import { createApp } from './app.ts';
 import type { Config } from './config.ts';
 import { databaseCheck } from './db.ts';
+import { loadElevation } from './elevation.ts';
 import { schemaKeeper } from './migrate.ts';
 
 /** Migrates the database, then starts answering requests. */
@@ -20,16 +21,21 @@ export async function startServer({
   // The schema is brought up to date before the API answers (a deploy applies new migrations this way).
   const schema = schemaKeeper(db);
   await schema.start();
+  // Trail ascent and descent (Q57); without the file they stay empty.
+  const elevation = loadElevation();
   const app = createApp({
     checkDatabase: databaseCheck(db),
     version,
     schemaStatus: schema.status,
     db,
     auth: config.auth,
+    elevation,
   });
 
   // cPanel's Node.js hosting (Phusion Passenger) provides the port; locally it defaults to 3000.
   app.listen(config.port, () => {
-    console.log(`Petra City API listening on ${config.port}; ${describe}`);
+    console.log(
+      `Petra City API listening on ${config.port}; ${describe}; elevation ${elevation ? 'loaded' : 'file missing'}`,
+    );
   });
 }

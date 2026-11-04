@@ -132,5 +132,7 @@ export const API_ERRORS = [
   'not_allowed_now',
   'publish_blocked',
   'record_archived',
+  // Trail routes (task 1.5a)
+  'route_too_short',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

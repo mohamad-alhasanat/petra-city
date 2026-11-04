@@ -44,6 +44,11 @@
 - Map label fonts: Noto Sans glyphs from `github.com/protomaps/basemaps-assets` (SIL Open Font License), only the ranges our labels use.
 - Terms last reviewed: 2026-11-04 (Protomaps downloads page; OpenStreetMap tile policy 2026-11-03).
 
+### Copernicus DEM GLO-30 (elevation, Q57)
+- Used only for segment ascent and descent, and point heights: `data/elevation/` (`pnpm elevation:build`, 1.6 MB, the district's window of tile N30 E035 from AWS Open Data). Every figure is `needs_check` until Mohamad confirms it.
+- Licence: ESA "COP-DEM-GLO-30-F", free, commercial use allowed; accepted by Mohamad on 2026-11-04. Notices in `data/elevation/elevation.json`; the app's legal notice must carry them (Phase 6).
+- Terms last reviewed: 2026-11-04.
+
 ### Viator Partner API
 - Tours are shown from the partner API; commission is earned on bookings.
 - Terms last reviewed: —

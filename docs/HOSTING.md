@@ -194,6 +194,10 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - `public_html/admin/.htaccess` declares the file types: `.mjs` (the map's worker script, which browsers run only as JavaScript), `.pmtiles`, `.pbf`.
 - Refresh: `pnpm map:build`, then deploy as usual.
 
+### Elevation file (task 1.5a)
+- `~/petra-api/elevation/` (1.6 MB, from `data/elevation`): read by the API for trail ascent and descent. Deployed with the API; refresh with `pnpm elevation:build`, then deploy.
+- Without it the API still runs; ascent and descent then stay empty (the start log says "elevation file missing").
+
 ### Node.js on cPanel: known issues and fixes
 - **`node_modules` in the app root:** CloudLinux's Node.js Selector manages it as a link to the app's virtual environment (`~/nodevenv/petra-api/20/`). Never create a real `node_modules` folder there; our bundle does not need one.
 - **Restart after a deploy:** the Restart button in Setup Node.js App, or `touch ~/petra-api/tmp/restart.txt`.

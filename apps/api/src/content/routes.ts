@@ -27,6 +27,7 @@ import {
   CreateContentRequestSchema,
   CreateSourceRequestSchema,
   SaveContentRequestSchema,
+  SaveRouteRequestSchema,
   SaveSourceRequestSchema,
   SourceInputSchema,
   TRANSITIONS,
@@ -48,22 +49,28 @@ import type {
   ContentStatus,
   ContentSummary,
   ContentType,
+  ElevationGrid,
   FieldProblem,
   LocalizedText,
   Role,
+  RouteSaveSummary,
   Source,
   SourceType,
+  Trail,
 } from '@petra-city/shared';
 import type { z } from 'zod';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
+import { RouteError, networkView, routeFacts, saveRoute, trailRoute } from './network-store.ts';
 import { canonical, fromRow, isTimeColumn, parseJson, toRow } from './rows.ts';
 
 export interface ContentDependencies {
   readonly db: Knex;
   readonly now: () => Date;
+  /** The district elevation file (Q57), for trail ascent and descent; null when missing. */
+  readonly elevation?: ElevationGrid | null;
 }
 
 /** More records than this per type is far beyond Petra's content; the list stays one page. */
@@ -82,7 +89,7 @@ const titleOf = (value: unknown): string => {
 const pick = (values: Readonly<Values>, keys: readonly string[]): Values =>
   Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
 
-export function contentRoutes({ db, now }: ContentDependencies): Router {
+export function contentRoutes({ db, now, elevation = null }: ContentDependencies): Router {
   const router = express.Router();
 
   function typeParam(req: Request, res: Response): ContentType | null {
@@ -112,15 +119,11 @@ export function contentRoutes({ db, now }: ContentDependencies): Router {
   }
 
   async function problemsFor(type: ContentType, record: ContentRecord): Promise<FieldProblem[]> {
-    let segmentCount: number | undefined;
-    if (type === 'trails') {
-      const row = (await db('trail_segments').where({ trail_id: record.id }).count({ n: '*' }).first()) as
-        { n: number | string } | undefined;
-      segmentCount = Number(row?.n ?? 0);
-    }
+    // Trails: how many segments, and whether the route leaves the district.
+    const route = type === 'trails' ? await routeFacts(db, record.id) : {};
     return publishProblems(type, record as unknown as Values, {
       sourceType: await sourceType(record.source_id),
-      segmentCount,
+      ...route,
     });
   }
 
@@ -353,6 +356,67 @@ export function contentRoutes({ db, now }: ContentDependencies): Router {
       t,
     );
     res.json(await detail(type, (await load(type, id)) as ContentRecord, user.role));
+  });
+
+  // ── Trail routes (task 1.5a) ────────────────────────────────────────────────────────────────
+
+  router.get('/network', requireUser, async (_req, res) => {
+    res.json(await networkView(db));
+  });
+
+  router.get('/trails/:id/route', requireUser, async (req, res) => {
+    const trail = await load('trails', String(req.params.id));
+    if (!trail) return sendError(res, 404, 'not_found');
+    res.json(await trailRoute(db, trail.id));
+  });
+
+  router.post('/trails/:id/route', requirePermission('content.edit'), async (req, res) => {
+    const body = readBody(SaveRouteRequestSchema, req, res);
+    if (!body) return;
+    const trail = (await load('trails', String(req.params.id))) as Trail | null;
+    if (!trail) return sendError(res, 404, 'not_found');
+    if (trail.status === 'archived') return sendError(res, 409, 'record_archived');
+    if (trail.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
+    const { user } = me(res);
+    const t = now();
+    let summary: RouteSaveSummary;
+    try {
+      summary = await db.transaction((trx) =>
+        saveRoute(trx, {
+          trail,
+          revision: body.revision,
+          line: body.line,
+          joinM: body.join_m,
+          userId: user.id,
+          now: t,
+          elevation,
+        }),
+      );
+    } catch (error) {
+      if (error instanceof RouteError && error.message === 'revision_conflict') {
+        return sendError(res, 409, 'revision_conflict');
+      }
+      if (error instanceof RouteError) return sendError(res, 400, 'route_too_short');
+      throw error;
+    }
+    const saved = (await load('trails', trail.id)) as Trail;
+    await writeAudit(
+      db,
+      {
+        userId: user.id,
+        action: 'trail.route_saved',
+        entityType: 'trails',
+        entityId: trail.id,
+        before: { length_m: trail.length_m, status: trail.status },
+        after: { ...summary, length_m: saved.length_m, status: saved.status },
+      },
+      t,
+    );
+    res.json({
+      detail: await detail('trails', saved, user.role),
+      route: await trailRoute(db, trail.id),
+      summary,
+    });
   });
 
   // ── Sources ─────────────────────────────────────────────────────────────────────────────────

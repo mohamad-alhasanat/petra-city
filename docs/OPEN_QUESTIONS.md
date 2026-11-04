@@ -141,7 +141,7 @@
 - Asked 2026-11-04. Answered 2026-11-04: **Copernicus DEM GLO-30** (30 m), cut to the district once and kept with our files (like the map), values marked `needs_check` (Q12).
 - Terms checked 2026-11-04 (ESA licence "COP-DEM-GLO-30-F Global 30m Full, Free & Open"):
   - Free, worldwide, no time limit; reproduction, distribution, publication and modification allowed, commercial use included.
-  - Article 1: the user must accept the licence. **Mohamad accepts it himself** (accepting terms is his, per CLAUDE.md): pending.
+  - Article 1: the user must accept the licence. **Accepted by Mohamad on 2026-11-04** ("I accept the Copernicus licence"); recorded in `data/elevation/elevation.json`.
   - Modified data must carry: "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved".
   - The app's legal notice must add: "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30". No suggestion of official endorsement.
 - Data: AWS Open Data, tile `Copernicus_DSM_COG_10_N30_00_E035_00_DEM` (42.9 MB, Cloud Optimized GeoTIFF; only the district's part is read). It is a surface model (buildings and trees included) with 30 m cells: heights in narrow canyons such as the Siq are rough, so every figure stays `needs_check` until Mohamad confirms.

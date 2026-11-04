@@ -2,6 +2,7 @@
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import type { Knex } from 'knex';
+import type { ElevationGrid } from '@petra-city/shared';
 import { expect } from 'vitest';
 import { createApp } from '../app.ts';
 import { SESSION_COOKIE } from '../auth/sessions.ts';
@@ -64,7 +65,10 @@ export interface TestApi {
 
 const servers: { server: Server; db: Knex }[] = [];
 
-export async function startApi({ setupCode = SETUP_CODE as string | null } = {}): Promise<TestApi> {
+export async function startApi({
+  setupCode = SETUP_CODE as string | null,
+  elevation = null as ElevationGrid | null,
+} = {}): Promise<TestApi> {
   const db = createSqliteDatabase();
   await runMigrations(db);
   let clock = new Date('2026-11-03T10:00:00.000Z');
@@ -75,6 +79,7 @@ export async function startApi({ setupCode = SETUP_CODE as string | null } = {})
     db,
     auth: { setupCode, cookieSecure: true, bcryptCost: 4 },
     now: () => clock,
+    elevation,
   });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));

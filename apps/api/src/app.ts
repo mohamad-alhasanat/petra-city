@@ -1,6 +1,7 @@
 import express from 'express';
 import type { Express, NextFunction, Request, Response } from 'express';
 import type { Knex } from 'knex';
+import type { ElevationGrid } from '@petra-city/shared';
 import { loadSession } from './auth/guard.ts';
 import { accessRoutes } from './auth/routes.ts';
 import type { AuthConfig } from './config.ts';
@@ -22,6 +23,8 @@ export interface AppDependencies {
   readonly auth?: AuthConfig;
   /** The clock (tests move it forward). */
   readonly now?: () => Date;
+  /** The district elevation file (Q57) for trail ascent and descent. */
+  readonly elevation?: ElevationGrid | null;
 }
 
 const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
@@ -37,6 +40,7 @@ export function createApp({
   db = null,
   auth = DEFAULT_AUTH,
   now = () => new Date(),
+  elevation = null,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -67,7 +71,7 @@ export function createApp({
   });
 
   // Everything except /health needs the database with an up-to-date schema, and knows who is signed in.
-  const withDatabase = ['/auth', '/users', '/content', '/sources', '/audit'];
+  const withDatabase = ['/auth', '/users', '/content', '/sources', '/audit', '/network', '/trails'];
   router.use(withDatabase, async (_req: Request, res: Response, next: NextFunction) => {
     if (!db || (await schemaStatus()).status !== 'ok') return sendError(res, 503, 'database_unavailable');
     next();
@@ -75,7 +79,7 @@ export function createApp({
   if (db) {
     router.use(withDatabase, loadSession(db, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db, config: auth, now }));
-    router.use(contentRoutes({ db, now }));
+    router.use(contentRoutes({ db, now, elevation }));
   }
 
   app.use('/api', router);

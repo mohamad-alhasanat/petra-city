@@ -66,6 +66,7 @@
 - `difficulty` (`easy` | `moderate` | `hard`), `shade` (`none` | `partial` | `full`).
 - `stroller_ok`, `open`, `notes`.
 - Segments form **one shared network**: two trails that use the same path share the same segment, which is what the A* route finder needs in Phase 3.
+- **Saving a route** (task 1.5a, rules in `packages/shared/src/network.ts`): a walk joins the network within the join distance (default 10 m): it uses existing points, reuses segments it runs along, and splits segments it crosses (the first part keeps the segment's id; other trails then walk the parts; a step count is cleared on a split because it cannot be divided). New points start as `junction`. Length is measured from the line; ascent and descent come from the elevation model (Q57) and are `needs_check`. Segments and points no trail uses any more are archived, never deleted.
 
 ### `trail_segments` (**new**)
 - `trail_id`, `edge_id`, `position`, `direction`.

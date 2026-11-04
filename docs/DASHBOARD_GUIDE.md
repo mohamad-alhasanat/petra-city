@@ -38,6 +38,7 @@
 - **Change log:** who did what and when, with the changed fields and send-back notes. Editors see content and sources; the owner also sees account changes.
 
 ### Trail editor
+- **Built in 1.5a (2026-11-04):** the trail page has a **Route** section. Import a GPX or KML file (read in the browser; only the cleaned line is sent). The walk shows on the map with every point; "Clean trail" marks GPS jumps and repeated points in orange (Remove them, or change the walking-speed setting); drag a point to move it, click it to select and delete it; rings show where it will join existing trails. Save route is allowed once no orange points remain and the details form is saved. The saved route shows its length, ascent and descent ("needs check") and the Copernicus credit.
 - Import GPX or KML from field recordings, shown on the OpenStreetMap base map. No satellite imagery and no tracing (Q54, 2026-11-03).
 - **"Clean trail":** removes GPS jumps and splits the trail at junctions.
 - Drag points to correct them.

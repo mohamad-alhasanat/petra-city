@@ -281,6 +281,8 @@ export interface PublishContext {
   readonly sourceType: SourceType | null;
   /** Trails only: how many segments the trail has. */
   readonly segmentCount?: number;
+  /** Trails only: some point of the route lies outside Petra District. */
+  readonly routeOutside?: boolean;
 }
 
 function findTbd(value: unknown, path: string, found: FieldProblem[]) {
@@ -336,6 +338,7 @@ export function publishProblems(
   if (type === 'trails' && (context.segmentCount ?? 0) === 0) {
     problems.push({ field: 'segments', message: 'segments_missing' });
   }
+  if (type === 'trails' && context.routeOutside) problems.push({ field: 'segments', message: 'outside_boundary' });
   for (const field of editableFields(type)) findTbd(record[field], field, problems);
   return problems;
 }

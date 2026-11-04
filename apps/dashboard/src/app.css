@@ -715,3 +715,54 @@ fieldset.card:disabled {
     height: 320px;
   }
 }
+
+/* Trail route (task 1.5a) */
+.route-section .route-map {
+  height: 480px;
+}
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.file-button input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-button:focus-within {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.file-button.disabled {
+  opacity: 0.6;
+}
+.route-stats p,
+.route-work p {
+  margin: 0 0 var(--space-3);
+}
+.segment-list {
+  margin: 0 0 var(--space-3);
+  padding-inline-start: var(--space-6);
+  font-size: 14px;
+  color: var(--color-text-body);
+}
+.route-panel {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.route-panel h3 {
+  margin-top: 0;
+}
+.selected-point {
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .route-section .route-map {
+    height: 360px;
+  }
+}

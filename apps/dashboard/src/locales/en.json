@@ -105,7 +105,7 @@
     "noSource": "No source yet",
     "addSource": "Add a source (opens a new tab)",
     "refreshSources": "Refresh the list",
-    "trailNote": "The route itself (points, segments, length, climb, steps) comes only from field recordings, imported in the trail editor (task 1.5). Totals are computed, never typed.",
+    "trailNote": "The route (points, segments, length, climb) is imported below from a field recording. Totals are computed, never typed.",
     "alertNote": "For now an alert covers the whole district: choosing trails comes in task 1.6, and push notifications to phones in Phase 5. Alerts are never blocked by the content checks.",
     "required": "(required)",
     "choose": "Choose…",
@@ -175,6 +175,46 @@
       "mobileHelp": "Use two fingers to move the map"
     },
     "failed": "The map cannot be shown on this computer. Type the longitude and latitude below instead."
+  },
+  "route": {
+    "title": "Route",
+    "intro": "The trail's shape comes only from a field recording. Import the GPX or KML file from OsmAnd, clean it, then save. Lengths are measured; ascent and descent come from the elevation model and stay \"needs check\" until confirmed.",
+    "createFirst": "Create the draft first; then import the trail's route from your recording.",
+    "import": "Import a GPX or KML file",
+    "replace": "Replace the route from a GPX or KML file",
+    "replaceHint": "Saving replaces this trail's route. Segments that other trails use stay; segments only this trail used are archived.",
+    "no_track": "No track found in this file. Choose the GPX or KML file of a recording.",
+    "unreadable": "This file could not be read. Choose a GPX or KML file.",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "outside_one": "{{count}} point is outside Petra District. The trail can be saved as a draft, but publishing will be refused.",
+    "outside_other": "{{count}} points are outside Petra District. The trail can be saved as a draft, but publishing will be refused.",
+    "cleanTitle": "Clean trail",
+    "flagged": "Found {{jumps}} GPS jumps and {{repeats}} repeated points (orange on the map).",
+    "clean": "No GPS jumps or repeated points with these settings.",
+    "maxSpeed": "Fastest walking speed (m/s)",
+    "maxSpeedHint": "A point that would need a faster speed is a GPS jump. 3 m/s is about 11 km/h.",
+    "joinDistance": "Join distance (m)",
+    "joinHint": "Closer than this to an existing trail, the walk joins it.",
+    "removeFlagged_one": "Remove {{count}} point",
+    "removeFlagged_other": "Remove {{count}} points",
+    "joins": "Joins existing trails at {{junctions}} points (rings on the map). Shared stretches: {{along}}.",
+    "joinsNone": "Does not touch any existing trail.",
+    "selected": "Point {{n}} selected: drag it to move it, or",
+    "deletePoint": "delete it",
+    "dragHint": "Drag a point to move it. Click a point to select it.",
+    "mapLabel": "Trail route map",
+    "save": "Save route",
+    "cleanFirst": "Remove the orange points first, or change the settings.",
+    "saved": "Route saved. Segments: {{segments}} (new: {{new_segments}}, shared: {{reused_segments}}). New points: {{new_points}}. Existing segments split: {{split_segments}}.",
+    "ascent": "ascent",
+    "descent": "descent",
+    "segmentCount_one": "{{count}} segment",
+    "segmentCount_other": "{{count}} segments",
+    "segment": "Segment {{n}}",
+    "meters": "{{value}} m",
+    "km": "{{value}} km",
+    "elevationNotice": "Heights produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved."
   },
   "field": {
     "name": "Name",
@@ -330,6 +370,9 @@
         "disabled": "disabled",
         "enabled": "enabled",
         "password_reset": "reset on the server the password of"
+      },
+      "trail": {
+        "route_saved": "saved the route of"
       }
     },
     "type": {
@@ -462,7 +505,8 @@
     "revision_conflict": "Someone else changed this after you opened it. Reload to see their version; your unsaved changes here will be lost.",
     "not_allowed_now": "That is not possible in this status any more. Reload the page.",
     "publish_blocked": "Not published yet: complete the items listed above first.",
-    "record_archived": "This record is archived. Restore it before editing."
+    "record_archived": "This record is archived. Restore it before editing.",
+    "route_too_short": "The route is too short to save, or it only touches existing trails without going anywhere."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",

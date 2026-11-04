@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ContentAction, ContentDetail, FieldProblem, Source, User } from '@petra-city/shared';
+import type { ContentAction, ContentDetail, FieldProblem, Source, Trail, User } from '@petra-city/shared';
 import { CONFIDENCE_VALUES, CONTENT_TYPES } from '@petra-city/shared';
 import { ApiError, api, post } from '../../api.ts';
 import type { Section } from '../../router.ts';
@@ -20,6 +20,7 @@ import {
 import type { FieldSpec, FormValues } from './fields.ts';
 import { FIELDS, dataFromForm, fieldOf, formFromRecord } from './fields.ts';
 import { LocationSection } from './LocationSection.tsx';
+import { RouteSection } from './RouteSection.tsx';
 
 type Detail = ContentDetail;
 
@@ -298,6 +299,16 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
           </div>
         )}
       </form>
+
+      {type === 'trails' &&
+        (detail ? (
+          <RouteSection trail={detail.record as Trail} editable={detail.editable} dirty={dirty} onSaved={show} />
+        ) : (
+          <section className="card">
+            <h2 className="card-title">{t('route.title')}</h2>
+            <p className="hint">{t('route.createFirst')}</p>
+          </section>
+        ))}
 
       {detail && (
         <p className="meta muted">
