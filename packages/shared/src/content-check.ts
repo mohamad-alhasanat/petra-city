@@ -76,6 +76,8 @@ export function checkRecord(record: unknown, boundary: AreaGeometry, label: stri
   for (const path of tbd) issues.push({ record: label, rule: 'tbd', message: `${TBD_MARKER} in ${path}` });
 
   for (const field of PROVENANCE_FIELDS) {
+    // A field recording has no web page (the same rule as publishing in content.ts).
+    if (field === 'source_url' && record.source_type === 'field') continue;
     if (!isNonEmptyString(record[field])) {
       issues.push({ record: label, rule: 'provenance', message: `Missing ${field}` });
     }

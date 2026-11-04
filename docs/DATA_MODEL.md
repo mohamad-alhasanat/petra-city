@@ -16,6 +16,7 @@
 - **Units:** meters for lengths and elevations, minutes for durations.
 - **Status** on every content record: `draft` → `in_review` → `published`, plus `archived` (**new**: replaces deleting).
 - **Published copy** (`published_data`, JSON, Q55, 2026-11-04): the record exactly as it was last published.
+  - From task 1.7 it also holds what the content pack needs from other tables, as it was at that moment: a place's `media` (gallery and audio ids, and each file's details) and a trail's `route` (segments in order, their segments and points), `linked_places` and point photos. A record published before 1.7 gets these at its next pack build.
   - The content pack is built from this copy: every record that has one and is not `archived`.
   - Saving a published record makes the change a `draft`; the copy stays in the app until the change is published. "Discard changes" brings the copy back.
   - Archiving clears it (the change log keeps the old version).
@@ -139,7 +140,8 @@ Rules in `packages/shared/src/content.ts`. Every time and date is typed by an ed
   - `name`;
   - `type`: `field` | `official` | `licensed_guide` | `osm` | `viator` | `tripadvisor` | `google`, with the priority order from `DATA_SOURCES.md`;
   - `url`, `terms_reviewed_at`, `notes`.
-- **`content_versions`:** `n`, `status` (`building` | `published` | `failed`), `manifest` (JSON), `files`, `bytes`, `published_by`, `published_at`, `notes`. Only the last 3 published packs are kept on disk.
+- **`content_versions`:** `n`, `status` (`building` | `published` | `failed`), `manifest` (JSON), `files`, `bytes`, `published_by`, `published_at`, `notes`. Only the last 3 published packs are needed; older ones are offered for cleanup (task 1.10).
+  - `notes` (JSON, task 1.7): why the version was built (`places.publish`, `segment.close`, `manual`…), the records left out with their reasons, and any missing files; or the error when it failed.
 - **`users`:** `email` (unique), `name`, `role` (`owner` | `editor`), `password_hash` (bcryptjs), `status` (`invited` | `active` | `disabled`), `invited_by`, `last_login_at`.
 - **`invitations`** (**new**): `email`, `role`, `token_hash` (the link itself is never stored), `expires_at`, `used_at`, `created_by`.
 - **`sessions`** (**new**): the login session store (secure, HTTP-only cookies; Q31).

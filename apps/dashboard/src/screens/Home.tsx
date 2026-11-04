@@ -4,6 +4,7 @@ import type { ContentStatus, ContentSummary, User } from '@petra-city/shared';
 import { api } from '../api.ts';
 import { SECTIONS, listPath } from '../router.ts';
 import { ErrorNotice } from '../ui.tsx';
+import { PackCard } from './PackCard.tsx';
 
 type Health =
   | { state: 'loading' }
@@ -90,6 +91,8 @@ export function Home({ user }: { user: User }) {
           </>
         )}
       </section>
+
+      <PackCard user={user} />
 
       <section className="card" aria-live="polite">
         <h2>{t('home.statusTitle')}</h2>

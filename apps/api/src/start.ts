@@ -4,7 +4,7 @@ import type { Config } from './config.ts';
 import { databaseCheck } from './db.ts';
 import { loadElevation } from './elevation.ts';
 import { schemaKeeper } from './migrate.ts';
-import { createLocalStorage } from './storage/index.ts';
+import { createLocalStorage, createStorage } from './storage/index.ts';
 
 /** Migrates the database, then starts answering requests. */
 export async function startServer({
@@ -34,6 +34,8 @@ export async function startServer({
     auth: config.auth,
     elevation,
     uploads,
+    // The content pack goes to the public store: on the server, the subdomain's web root (docs/HOSTING.md).
+    content: createStorage(config.storage),
   });
 
   // cPanel's Node.js hosting (Phusion Passenger) provides the port; locally it defaults to 3000.

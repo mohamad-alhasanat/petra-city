@@ -38,6 +38,14 @@ describe('checkRecord', () => {
     expect(checkRecord(goodPlace, district, 'place-1')).toEqual([]);
   });
 
+  it('needs no source link for a field recording, as publishing does', () => {
+    const { source_url: _link, ...withoutLink } = goodPlace as Record<string, unknown>;
+    expect(checkRecord({ ...withoutLink, source_type: 'field' }, district, 'p')).toEqual([]);
+    expect(checkRecord({ ...withoutLink, source_type: 'official' }, district, 'p')).toEqual([
+      { record: 'p', rule: 'provenance', message: 'Missing source_url' },
+    ]);
+  });
+
   it('ignores drafts and records in review', () => {
     expect(checkRecord({ ...goodPlace, status: 'draft', name: { en: '[TBD]' } }, district, 'p')).toEqual([]);
     expect(checkRecord({ ...goodPlace, status: 'in_review', source: '' }, district, 'p')).toEqual([]);

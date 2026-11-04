@@ -103,6 +103,9 @@ export class Browser {
 
 export interface TestApi {
   db: Knex;
+  /** The private uploads folder and the public content store, in memory. */
+  uploads: ReturnType<typeof memoryStorage>;
+  content: ReturnType<typeof memoryStorage>;
   browser: () => Browser;
   advance: (ms: number) => void;
 }
@@ -115,6 +118,8 @@ export async function startApi({
 } = {}): Promise<TestApi> {
   const db = createSqliteDatabase();
   await runMigrations(db);
+  const uploads = memoryStorage();
+  const content = memoryStorage();
   let clock = new Date('2026-11-03T10:00:00.000Z');
   const app = createApp({
     checkDatabase: async () => 'ok',
@@ -124,7 +129,8 @@ export async function startApi({
     auth: { setupCode, cookieSecure: true, bcryptCost: 4 },
     now: () => clock,
     elevation,
-    uploads: memoryStorage(),
+    uploads,
+    content,
   });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));
@@ -133,6 +139,8 @@ export async function startApi({
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return {
     db,
+    uploads,
+    content,
     browser: () => new Browser(base),
     advance: (ms) => {
       clock = new Date(clock.getTime() + ms);

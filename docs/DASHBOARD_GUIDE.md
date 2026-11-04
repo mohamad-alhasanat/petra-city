@@ -73,6 +73,7 @@
 - Publishing is refused if anything is outside the boundary (from task 1.4), has no source, or contains `[TBD]`. The full list is in `DATA_MODEL.md` → Conventions → Workflow.
 - A change to a published record waits as a draft; the published version stays in the app until the change is published (Q55).
 - After publishing, the content pack is built automatically: `content/v{n}/` (JSON + images) and `content/manifest.json`.
+- **Built in 1.7 (2026-11-04):** after Publish, Archive, or closing or reopening a segment, the page says "The app's content is now version n", or why it could not be updated. Home → **App content** shows the version phones get, what is in it, any record left out and why, recent versions, "Update the app's content now" (owner), and downloads as JSON and GeoJSON.
 
 ### Staleness
 - A weekly cron job lists records last verified more than 90 days ago (events: 30 days).

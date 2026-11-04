@@ -14,6 +14,7 @@
 //   POST /trails/:id/places/:placeId/remove  unlink it
 import express from 'express';
 import type { Response, Router } from 'express';
+import type { PackBuilder } from './pack.ts';
 import type { Knex } from 'knex';
 import {
   CloseSegmentRequestSchema,
@@ -64,6 +65,8 @@ export interface TrailPartDependencies {
   readonly db: Knex;
   readonly now: () => Date;
   readonly elevation?: ElevationGrid | null;
+  /** Builds the content pack after a closure changes (task 1.7). */
+  readonly pack?: PackBuilder | null;
 }
 
 /** Points closer than this to a segment's end are its end point, not a new point (m). */
@@ -71,7 +74,7 @@ const MIN_PART_M = 1;
 
 const textOf = (value: unknown) => (parseJson(value) as LocalizedText | null)?.en ?? '';
 
-export function trailPartRoutes({ db, now, elevation = null }: TrailPartDependencies): Router {
+export function trailPartRoutes({ db, now, elevation = null, pack = null }: TrailPartDependencies): Router {
   const router = express.Router();
 
   async function node(id: string, trx: Knex = db): Promise<TrailNode | null> {
@@ -526,7 +529,9 @@ export function trailPartRoutes({ db, now, elevation = null }: TrailPartDependen
       },
       t,
     );
-    res.status(201).json(await edgeDetail((await edge(found.id)) as TrailEdge));
+    // A closure applies at once: the app hears of it with the next content pack, built now (task 1.7).
+    const packResult = pack ? await pack.build(user.id, 'segment.close') : null;
+    res.status(201).json({ ...(await edgeDetail((await edge(found.id)) as TrailEdge)), pack: packResult });
   });
 
   router.post('/segment-closures/:id/reopen', requirePermission('segment.close'), async (req, res) => {
@@ -555,7 +560,8 @@ export function trailPartRoutes({ db, now, elevation = null }: TrailPartDependen
       },
       t,
     );
-    res.json(await edgeDetail((await edge(closure.edge_id)) as TrailEdge));
+    const packResult = pack ? await pack.build(user.id, 'segment.reopen') : null;
+    res.json({ ...(await edgeDetail((await edge(closure.edge_id)) as TrailEdge)), pack: packResult });
   });
 
   // ── Places a trail links to ─────────────────────────────────────────────────────────────────

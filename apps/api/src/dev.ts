@@ -30,7 +30,12 @@ void startServer({
     ...base,
     auth: { ...base.auth, setupCode, cookieSecure: false, bcryptCost: Math.min(base.auth.bcryptCost, 10) },
     // Draft photos and audio stay in the git-ignored local folder unless UPLOADS_DIR says otherwise.
-    storage: { ...base.storage, uploadsDir: process.env.UPLOADS_DIR || '.data/uploads' },
+    // The content pack goes to .data/public unless STORAGE_LOCAL_ROOT says otherwise (both git-ignored).
+    storage: {
+      ...base.storage,
+      uploadsDir: process.env.UPLOADS_DIR || '.data/uploads',
+      localRoot: process.env.STORAGE_LOCAL_ROOT || '.data/public',
+    },
   },
   db,
   version: 'dev',

@@ -1,0 +1,162 @@
+// The content pack (task 1.7): what the visitor app downloads when online and uses offline (CLAUDE.md → Architecture).
+//
+//   content/manifest.json              the current version and every file, with its fingerprint (never cached)
+//   content/v{n}/{name}.json           one file per kind of record: { "version": n, "records": [...] } (never changes)
+//   content/media/{sha256}.{ext}       photos and audio, stored once by fingerprint (Q34; never changes)
+//
+// The app reads the manifest and downloads only files whose fingerprint it does not have yet. Every URL is built from
+// CONTENT_BASE_URL. Records are each record's published copy (Q55): a change waiting for review never reaches the app.
+import type { LocalizedText } from './model.ts';
+import type { Position } from './geo.ts';
+
+/** Raised when the pack's shape changes in a way an older app cannot read. */
+export const PACK_SCHEMA = 1;
+
+/** The files of a version, in this order. Records are the published copies; closures and alerts apply at once. */
+export const PACK_FILES = [
+  'places',
+  'events',
+  'activities',
+  'amenities',
+  'alerts',
+  'trails',
+  'network',
+  'closures',
+  'media',
+] as const;
+export type PackFileName = (typeof PACK_FILES)[number];
+
+export interface PackFileEntry {
+  readonly name: PackFileName;
+  readonly url: string;
+  readonly sha256: string;
+  readonly bytes: number;
+  readonly records: number;
+}
+
+export interface PackMediaEntry {
+  readonly id: string;
+  readonly kind: 'image' | 'audio';
+  readonly url: string;
+  readonly sha256: string;
+  readonly mime: string;
+  readonly bytes: number;
+}
+
+/** content/manifest.json */
+export interface PackManifest {
+  readonly schema: typeof PACK_SCHEMA;
+  readonly version: number;
+  readonly built_at: string;
+  readonly files: readonly PackFileEntry[];
+  /** Every photo and recording the records use. Audio is an optional download (CLAUDE.md). */
+  readonly media: readonly PackMediaEntry[];
+}
+
+/** Where a fact comes from, as the app may show it ("Last verified …"). Who checked it stays in the dashboard. */
+export interface PackProvenance {
+  readonly source: { readonly name: string; readonly type: string } | null;
+  readonly source_url: string | null;
+  readonly last_verified: string | null;
+  readonly confidence: 'confirmed' | 'needs_check';
+}
+
+/** A record in a pack file: its published fields, its location as [lng, lat], and its provenance. */
+export type PackRecord = PackProvenance & {
+  readonly id: string;
+  readonly published_at: string | null;
+  readonly location?: Position | null;
+  readonly [field: string]: unknown;
+};
+
+/** A segment of the path network (network.json → edges), as it was when its trail was last published. */
+export interface PackEdge {
+  readonly id: string;
+  readonly from_node_id: string;
+  readonly to_node_id: string;
+  readonly geometry: { readonly type: 'LineString'; readonly coordinates: readonly Position[] };
+  readonly length_m: number | null;
+  readonly ascent_m: number | null;
+  readonly descent_m: number | null;
+  readonly steps_count: number | null;
+  readonly difficulty: string | null;
+  readonly shade: string | null;
+  readonly stroller_ok: boolean | null;
+  readonly notes: LocalizedText | null;
+}
+
+/** A point of the path network (network.json → nodes). */
+export interface PackNode {
+  readonly id: string;
+  readonly type: string;
+  readonly name: LocalizedText | null;
+  readonly notes: LocalizedText | null;
+  readonly location: Position;
+  readonly elevation_m: number | null;
+  readonly photo_media_id: string | null;
+}
+
+/** A segment closed now (closures.json): it applies from the next pack, without waiting for review. */
+export interface PackClosure {
+  readonly id: string;
+  readonly edge_id: string;
+  readonly reason: LocalizedText;
+  readonly starts_at: string;
+  readonly ends_at: string | null;
+}
+
+/** A photo or recording's details (media.json). */
+export interface PackMedia {
+  readonly id: string;
+  readonly kind: 'image' | 'audio';
+  readonly width: number | null;
+  readonly height: number | null;
+  readonly duration_s: number | null;
+  readonly alt: LocalizedText | null;
+  readonly credit: string | null;
+  readonly origin: 'real_photo' | 'ai_generated';
+  /** A generated image of a real landmark shows a small "Artistic image" label (CLAUDE.md → Images). */
+  readonly artistic_label: boolean;
+}
+
+/** Why a published record was left out of a pack (the dashboard puts the rule into words). */
+export interface PackExclusion {
+  readonly type: string;
+  readonly id: string;
+  readonly title: string;
+  readonly reasons: readonly { readonly rule: string; readonly detail: string }[];
+}
+
+/** The answer after a pack is built (or could not be). */
+export interface PackResult {
+  readonly ok: boolean;
+  readonly version: number | null;
+  /** Why the pack could not be built (ok: false). */
+  readonly error: string | null;
+  readonly excluded: readonly PackExclusion[];
+  /** Files that could not be copied into the pack (missing from the uploads folder). */
+  readonly missing_media: readonly string[];
+}
+
+/** GET /content-pack */
+export interface PackStatus {
+  readonly current: {
+    readonly version: number;
+    readonly built_at: string;
+    readonly built_by: string | null;
+    readonly manifest_url: string;
+    readonly files: readonly PackFileEntry[];
+    readonly media: number;
+    readonly bytes: number;
+    readonly excluded: readonly PackExclusion[];
+    readonly missing_media: readonly string[];
+  } | null;
+  readonly versions: readonly {
+    readonly version: number;
+    readonly status: 'building' | 'published' | 'failed';
+    readonly at: string;
+    readonly by: string | null;
+    readonly bytes: number | null;
+    readonly notes: string | null;
+  }[];
+}

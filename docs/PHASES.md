@@ -140,11 +140,20 @@
   - 6 new tests (204 in all). Tried locally in the browser with a generated test pattern and a test tone (not real content): photo and audio upload, description, hours, a repeating event linked to a place, an alert on a chosen segment, and a point photo. The same photo used twice was stored once.
   - Deployed 2026-11-04 (database backed up first): `/api/health` ok, the dashboard serves the new build, and the media routes answer on the live site (a fake file is refused; no test file was uploaded there).
 - **Every refusal says why** (Mohamad, 2026-11-04): a refused publish, save, upload or point removal shows "Not published, for these reasons:" (or "Not saved…") followed by each reason as "Field: reason", with where to fix it. Every check the API makes sends a reason code, zod's built-in checks included (`packages/shared/src/messages.ts`). The test `scripts/i18n/reasons.test.ts` fails if any error or reason code, or any form field, has no words in the dashboard. Deployed 2026-11-04 (database backed up first).
-- [ ] **1.7 Publish:**
+- [x] **1.7 Publish:** (built 2026-11-04, no separate plan at Mohamad's request)
   - The same checks as `pnpm check:content`: refuse anything outside the boundary, without a source, or containing `[TBD]`.
   - Then build the content pack (`content/v{n}/` + `manifest.json`), keep the last 3 packs, and write `audit_log`.
   - Photos and audio (from 1.6): published files are copied from the private uploads folder into the pack. A place's gallery, its audio and point photos have no live copy yet: a change to them returns a published place to draft, so 1.7 must take the gallery as it was when the place was last published.
   - Change-log screen, and export as GeoJSON and JSON.
+  - **Built:**
+    - Publishing a record, archiving a published one, and closing or reopening a segment build the next version at once.
+    - Format in `packages/shared/src/pack.ts`, layout in `HOSTING.md` → Content pack: one JSON file per kind of record, the path network, closures and media details; a manifest with each file's SHA-256; photos and audio stored once by fingerprint (Q34).
+    - Only published copies go in. A trail's route, points and linked places, and a place's photos, are copied into the published copy when it is published, so later changes wait for review (Q55). Closures apply at once.
+    - Every record is checked again with `checkRecord` (the `pnpm check:content` rules; a field recording needs no link, as when publishing). One that fails is **left out, with its reasons** shown on Home, so one bad record never holds back a safety update. Alerts are never held back.
+    - Who verified a record stays in the dashboard; the app gets the source, the date and the confidence.
+    - Home → **App content**: the current version, what is in it, what was left out and why, recent versions with the reason for each, "Update the app's content now" (owner), and downloads as JSON and GeoJSON.
+    - Versions are never deleted automatically: the last 3 are what matters, and older ones are offered for cleanup with storage monitoring (1.10), removed only after Mohamad confirms.
+    - 7 new tests (217 in all). Tried locally in the browser: publishing an alert built version 1, a manual update built version 2, and both downloads worked.
 - [ ] **1.8 Preview in app:** a phone-sized preview of a trail or place in the dashboard, including a test of the Go button along the trail.
 - [ ] **1.9 Stale records:** weekly cron job; the dashboard lists records last verified more than 90 days ago (events: 30 days).
 - [ ] **1.10 Storage monitoring** (see `HOSTING.md` → Storage monitoring):

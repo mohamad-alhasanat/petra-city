@@ -1,0 +1,473 @@
+// The content pack (task 1.7): publishing turns each record's published copy into the static files the visitor app
+// downloads (packages/shared/src/pack.ts has the format). The API writes them through the storage layer, so they can
+// move to another store by changing STORAGE_DRIVER and CONTENT_BASE_URL. The app never calls the API or the database.
+//
+// When a trail or a place is published, its route or its photos are copied into its published copy (`snapshotFor`), so
+// a later change waits for review like any other (Q55). Closures apply at once (task 1.5b) and are read live.
+//
+// Every record is checked again before it goes in (the same rules as `pnpm check:content`); one that fails is left
+// out, with its reasons, so a single bad record never stops a safety update. Old versions are never deleted here:
+// they are offered for cleanup with storage monitoring (task 1.10), and only removed after Mohamad confirms.
+import { createHash } from 'node:crypto';
+import type { Knex } from 'knex';
+import {
+  AUDIO_TYPES,
+  CONTENT_TYPES,
+  IMAGE_TYPES,
+  PACK_FILES,
+  PACK_SCHEMA,
+  PETRA_DISTRICT,
+  checkRecord,
+  newId,
+} from '@petra-city/shared';
+import type {
+  ContentType,
+  LocalizedText,
+  Media,
+  PackClosure,
+  PackEdge,
+  PackExclusion,
+  PackFileEntry,
+  PackFileName,
+  PackManifest,
+  PackMedia,
+  PackMediaEntry,
+  PackNode,
+  PackResult,
+  Position,
+  SegmentClosure,
+  TrailEdge,
+  TrailNode,
+} from '@petra-city/shared';
+import { writeAudit } from '../audit.ts';
+import type { Storage } from '../storage/index.ts';
+import { toDbTime } from '../time.ts';
+import { fromRow, parseJson } from './rows.ts';
+
+type Values = Record<string, unknown>;
+
+/** Where the pack lives inside the content store (the subdomain's web root on the server). */
+export const PACK_PREFIX = 'content';
+const MEDIA_EXT: Record<string, string> = { ...IMAGE_TYPES, ...AUDIO_TYPES };
+
+// ── Copies taken when a record is published ─────────────────────────────────────────────────────────────────────
+
+/** A photo or recording as copied into a published record: enough to put it in the pack later. */
+interface MediaCopy extends PackMedia {
+  readonly sha256: string;
+  readonly mime: string;
+  readonly bytes: number;
+}
+
+async function mediaCopies(db: Knex, ids: readonly string[]): Promise<MediaCopy[]> {
+  if (ids.length === 0) return [];
+  const rows = (await db('media').whereIn('id', [...new Set(ids)])) as Values[];
+  return rows.map((row) => {
+    const m = fromRow<Media>('media', row);
+    return {
+      id: m.id,
+      kind: m.kind,
+      width: m.width,
+      height: m.height,
+      duration_s: m.duration_s,
+      alt: m.alt,
+      credit: m.credit,
+      origin: m.origin,
+      artistic_label: m.artistic_label,
+      sha256: m.sha256,
+      mime: m.mime,
+      bytes: m.bytes,
+    };
+  });
+}
+
+/** What a published place or trail carries besides its own fields: its photos, or its route and linked places. */
+export async function snapshotFor(db: Knex, type: ContentType, id: string): Promise<Values> {
+  if (type === 'places') {
+    const links = (await db('place_media').where({ place_id: id }).orderBy('position')) as {
+      media_id: string;
+      role: string;
+    }[];
+    const gallery = links.filter((l) => l.role === 'gallery').map((l) => l.media_id);
+    const audio = links.filter((l) => l.role === 'audio_guide').map((l) => l.media_id);
+    return { media: { gallery, audio, files: await mediaCopies(db, [...gallery, ...audio]) } };
+  }
+  if (type === 'trails') {
+    const segments = (await db('trail_segments').where({ trail_id: id }).orderBy('position')) as {
+      edge_id: string;
+      direction: 'forward' | 'reverse';
+    }[];
+    const edgeRows = segments.length
+      ? ((await db('trail_edges').whereIn(
+          'id',
+          segments.map((s) => s.edge_id),
+        )) as Values[])
+      : [];
+    const edges = edgeRows.map((row) => packEdge(fromRow<TrailEdge>('trail_edges', row)));
+    const nodeIds = [...new Set(edges.flatMap((e) => [e.from_node_id, e.to_node_id]))];
+    const nodeRows = nodeIds.length ? ((await db('trail_nodes').whereIn('id', nodeIds)) as Values[]) : [];
+    const nodes = nodeRows.map((row) => packNode(fromRow<TrailNode>('trail_nodes', row)));
+    const places = (await db('trail_places').where({ trail_id: id }).select('place_id', 'role')) as Values[];
+    const photos = nodes.map((n) => n.photo_media_id).filter((m): m is string => m !== null);
+    return {
+      route: { segments: segments.map((s) => ({ edge_id: s.edge_id, direction: s.direction })), edges, nodes },
+      linked_places: places,
+      media: { files: await mediaCopies(db, photos) },
+    };
+  }
+  return {};
+}
+
+function packEdge(e: TrailEdge): PackEdge {
+  return {
+    id: e.id,
+    from_node_id: e.from_node_id,
+    to_node_id: e.to_node_id,
+    geometry: { type: 'LineString', coordinates: e.geometry.coordinates.map((p) => [p[0], p[1]] as Position) },
+    length_m: e.length_m,
+    ascent_m: e.ascent_m,
+    descent_m: e.descent_m,
+    steps_count: e.steps_count,
+    difficulty: e.difficulty,
+    shade: e.shade,
+    stroller_ok: e.stroller_ok,
+    notes: e.notes,
+  };
+}
+
+function packNode(n: TrailNode): PackNode {
+  return {
+    id: n.id,
+    type: n.type,
+    name: n.name,
+    notes: n.notes,
+    location: [n.lng, n.lat],
+    elevation_m: n.elevation_m,
+    photo_media_id: n.photo_media_id,
+  };
+}
+
+// ── Building a pack ─────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Fields of a published copy the app does not need: bookkeeping, and who checked it (that stays in the dashboard). */
+const INTERNAL = new Set([
+  'status',
+  'created_by',
+  'updated_by',
+  'created_at',
+  'updated_at',
+  'revision',
+  'published_data',
+  'verified_by',
+  'source_id',
+  'lng',
+  'lat',
+  'route',
+  'linked_places',
+  'media',
+]);
+
+interface Source {
+  readonly name: string;
+  readonly type: string;
+}
+
+export interface PackDependencies {
+  readonly db: Knex;
+  readonly now: () => Date;
+  /** The private uploads folder, where published files are copied from. */
+  readonly uploads: Storage | null;
+  /** The public content store (STORAGE_DRIVER, CONTENT_BASE_URL). */
+  readonly content: Storage;
+}
+
+export interface PackBuilder {
+  /** Builds the next version from every published copy. Never throws: a failure is reported in the result. */
+  build(userId: string | null, reason: string): Promise<PackResult>;
+}
+
+const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+const encode = (value: unknown) => new TextEncoder().encode(`${JSON.stringify(value)}\n`);
+const titleOf = (type: ContentType, pd: Values): string =>
+  ((pd[CONTENT_TYPES[type].title] as LocalizedText | null)?.en ?? '').trim();
+
+/** Cache rules for Apache or LiteSpeed (local driver): the manifest is always fresh; versions and media never change. */
+const HTACCESS_ROOT = `# Written by the Petra City API (content pack). The manifest must never be cached.
+Options -Indexes
+<IfModule mod_headers.c>
+  <Files "manifest.json">
+    Header set Cache-Control "no-cache, max-age=0"
+  </Files>
+</IfModule>
+`;
+const HTACCESS_IMMUTABLE = `# Written by the Petra City API (content pack). These files never change.
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
+`;
+
+export function createPackBuilder({ db, now, uploads, content }: PackDependencies): PackBuilder {
+  // One build at a time in this process; versions from other processes are handled by their numbers.
+  let queue: Promise<unknown> = Promise.resolve();
+
+  async function nextVersion(at: string): Promise<{ id: string; n: number }> {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const last = (await db('content_versions').max({ n: 'n' }).first()) as { n: number | null } | undefined;
+      const n = Number(last?.n ?? 0) + 1;
+      const id = newId(now().getTime());
+      try {
+        await db('content_versions').insert({ id, n, status: 'building', created_at: at });
+        return { id, n };
+      } catch {
+        // Another process took this number: try the next one.
+      }
+    }
+    throw new Error('Could not reserve a version number');
+  }
+
+  async function writeHtaccess(n: number): Promise<void> {
+    if (content.driver !== 'local') return;
+    if (!(await content.stat(`${PACK_PREFIX}/.htaccess`))) {
+      await content.put(`${PACK_PREFIX}/.htaccess`, HTACCESS_ROOT, 'text/plain');
+    }
+    if (!(await content.stat(`${PACK_PREFIX}/media/.htaccess`))) {
+      await content.put(`${PACK_PREFIX}/media/.htaccess`, HTACCESS_IMMUTABLE, 'text/plain');
+    }
+    await content.put(`${PACK_PREFIX}/v${n}/.htaccess`, HTACCESS_IMMUTABLE, 'text/plain');
+  }
+
+  async function run(userId: string | null, reason: string): Promise<PackResult> {
+    const started = now();
+    const at = toDbTime(started);
+    let version: { id: string; n: number } | null = null;
+    try {
+      version = await nextVersion(at);
+      const { n } = version;
+      const sources = new Map(
+        ((await db('sources').select('id', 'name', 'type')) as (Source & { id: string })[]).map((s) => [
+          s.id,
+          { name: s.name, type: s.type },
+        ]),
+      );
+
+      const files = Object.fromEntries(PACK_FILES.map((f) => [f, [] as unknown[]])) as unknown as Record<
+        PackFileName,
+        unknown[]
+      >;
+      const excluded: PackExclusion[] = [];
+      const media = new Map<string, MediaCopy>();
+      const edges = new Map<string, { edge: PackEdge; at: string }>();
+      const nodes = new Map<string, { node: PackNode; at: string }>();
+
+      for (const type of Object.keys(CONTENT_TYPES) as ContentType[]) {
+        const rows = (await db(type)
+          .whereNotNull('published_data')
+          .select('id', 'status', 'published_data')) as Values[];
+        for (const row of rows) {
+          let pd = parseJson(row.published_data) as Values | null;
+          if (!pd) continue;
+          // Published before task 1.7: its photos or route were not copied into the published copy then. They are
+          // taken as they are now, and kept in the copy when nothing is waiting for review (then they are the same).
+          if ((type === 'places' && pd.media === undefined) || (type === 'trails' && pd.route === undefined)) {
+            pd = { ...pd, ...(await snapshotFor(db, type, String(row.id))) };
+            if (row.status === 'published') {
+              await db(type)
+                .where({ id: row.id })
+                .update({ published_data: JSON.stringify(pd) });
+            }
+          }
+          const source = typeof pd.source_id === 'string' ? (sources.get(pd.source_id) ?? null) : null;
+          const location: Position | null =
+            typeof pd.lng === 'number' && typeof pd.lat === 'number' ? [pd.lng, pd.lat] : null;
+          const route = pd.route as { segments: unknown[]; edges: PackEdge[]; nodes: PackNode[] } | undefined;
+
+          // The same checks as `pnpm check:content`. Alerts are safety: they are never held back by content rules.
+          if (type !== 'alerts') {
+            const checked = {
+              ...pd,
+              status: 'published',
+              source: source?.name ?? null,
+              source_type: source?.type ?? null,
+              location,
+              route: route ? { edges: route.edges, nodes: route.nodes } : undefined,
+            };
+            const issues = checkRecord(checked, PETRA_DISTRICT, `${type}/${String(row.id)}`);
+            if (issues.length > 0) {
+              excluded.push({
+                type,
+                id: String(row.id),
+                title: titleOf(type, pd),
+                reasons: issues.map((i) => ({ rule: i.rule, detail: i.message })),
+              });
+              continue;
+            }
+          }
+
+          const record: Values = {};
+          for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record[key] = value;
+          if (CONTENT_TYPES[type].location) record.location = location;
+          record.source = source;
+          record.confidence = pd.confidence ?? 'needs_check';
+
+          const copies = ((pd.media as { files?: MediaCopy[] } | undefined)?.files ?? []) as MediaCopy[];
+          for (const copy of copies) media.set(copy.id, copy);
+          if (type === 'places') {
+            const m = pd.media as { gallery?: string[]; audio?: string[] } | undefined;
+            record.gallery = m?.gallery ?? [];
+            record.audio = m?.audio ?? [];
+          }
+          if (type === 'trails') {
+            record.segments = route?.segments ?? [];
+            record.places = pd.linked_places ?? [];
+            const when = String(pd.published_at ?? '');
+            // A segment shared by several trails: the copy from the trail published last.
+            for (const edge of route?.edges ?? []) {
+              const seen = edges.get(edge.id);
+              if (!seen || seen.at < when) edges.set(edge.id, { edge, at: when });
+            }
+            for (const node of route?.nodes ?? []) {
+              const seen = nodes.get(node.id);
+              if (!seen || seen.at < when) nodes.set(node.id, { node, at: when });
+            }
+          }
+          files[type].push(record);
+        }
+      }
+
+      files.network = [
+        { nodes: [...nodes.values()].map((v) => v.node), edges: [...edges.values()].map((v) => v.edge) },
+      ];
+      // Closures apply at once, without review (task 1.5b): every one not reopened and not over yet.
+      const closureRows = edges.size
+        ? ((await db('segment_closures')
+            .whereIn('edge_id', [...edges.keys()])
+            .whereNull('reopened_at')) as Values[])
+        : [];
+      files.closures = closureRows
+        .map((row) => fromRow<SegmentClosure>('segment_closures', row))
+        .filter((c) => c.ends_at === null || Date.parse(c.ends_at) > started.getTime())
+        .map((c): PackClosure => ({
+          id: c.id,
+          edge_id: c.edge_id,
+          reason: c.reason,
+          starts_at: c.starts_at,
+          ends_at: c.ends_at,
+        }));
+
+      // Photos and audio: copied once into the public store, named by their fingerprint (Q34).
+      const mediaEntries: PackMediaEntry[] = [];
+      const missing: string[] = [];
+      for (const copy of media.values()) {
+        const ext = MEDIA_EXT[copy.mime];
+        const key = `${PACK_PREFIX}/media/${copy.sha256}.${ext}`;
+        if (!(await content.stat(key))) {
+          const bytes = uploads ? await uploads.get(`media/${copy.sha256}.${ext}`) : null;
+          if (!bytes) {
+            missing.push(copy.id);
+            continue;
+          }
+          await content.put(key, bytes, copy.mime);
+        }
+        mediaEntries.push({
+          id: copy.id,
+          kind: copy.kind,
+          url: content.url(key),
+          sha256: copy.sha256,
+          mime: copy.mime,
+          bytes: copy.bytes,
+        });
+      }
+      files.media = [...media.values()]
+        .filter((c) => !missing.includes(c.id))
+        .map((c): PackMedia => ({
+          id: c.id,
+          kind: c.kind,
+          width: c.width,
+          height: c.height,
+          duration_s: c.duration_s,
+          alt: c.alt,
+          credit: c.credit,
+          origin: c.origin,
+          artistic_label: c.artistic_label,
+        }));
+
+      // The version's files, then the manifest that points to them.
+      await writeHtaccess(n);
+      const entries: PackFileEntry[] = [];
+      for (const name of PACK_FILES) {
+        const records = name === 'network' ? files.network : files[name];
+        const body = encode(name === 'network' ? { version: n, ...(records[0] as Values) } : { version: n, records });
+        const key = `${PACK_PREFIX}/v${n}/${name}.json`;
+        await content.put(key, body, 'application/json');
+        entries.push({
+          name,
+          url: content.url(key),
+          sha256: sha256(body),
+          bytes: body.byteLength,
+          records: name === 'network' ? edges.size : records.length,
+        });
+      }
+      const manifest: PackManifest = {
+        schema: PACK_SCHEMA,
+        version: n,
+        built_at: started.toISOString(),
+        files: entries,
+        media: mediaEntries,
+      };
+
+      // A newer version finished first (another process): it already holds everything this one has.
+      const newer = await db('content_versions').where('n', '>', n).where({ status: 'published' }).first('n');
+      const notes = JSON.stringify({ reason, excluded, missing_media: missing });
+      if (newer) {
+        await db('content_versions')
+          .where({ id: version.id })
+          .update({ status: 'failed', notes: JSON.stringify({ reason, error: 'superseded' }) });
+        return { ok: true, version: Number((newer as { n: number }).n), error: null, excluded, missing_media: missing };
+      }
+      await content.put(`${PACK_PREFIX}/manifest.json`, encode(manifest), 'application/json');
+      const bytes = entries.reduce((sum, f) => sum + f.bytes, 0);
+      await db('content_versions')
+        .where({ id: version.id })
+        .update({
+          status: 'published',
+          manifest: JSON.stringify(manifest),
+          files: entries.length,
+          bytes,
+          published_by: userId,
+          published_at: toDbTime(now()),
+          notes,
+        });
+      await writeAudit(
+        db,
+        {
+          userId,
+          action: 'pack.build',
+          entityType: 'content_versions',
+          entityId: version.id,
+          after: { version: n, reason, bytes, excluded: excluded.length, missing_media: missing.length },
+        },
+        now(),
+      );
+      return { ok: true, version: n, error: null, excluded, missing_media: missing };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`Content pack build failed: ${message}`);
+      if (version) {
+        await db('content_versions')
+          .where({ id: version.id })
+          .update({ status: 'failed', notes: JSON.stringify({ reason, error: message }) })
+          .catch(() => undefined);
+      }
+      return { ok: false, version: null, error: message, excluded: [], missing_media: [] };
+    }
+  }
+
+  return {
+    build(userId, reason) {
+      const result = queue.then(() => run(userId, reason));
+      queue = result.catch(() => undefined);
+      return result;
+    },
+  };
+}

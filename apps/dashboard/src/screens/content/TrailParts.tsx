@@ -4,11 +4,12 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CONFIDENCE_VALUES, DIFFICULTIES, NODE_TYPES, SHADE_LEVELS } from '@petra-city/shared';
-import type { Source, TrailEdge, TrailNode, TrailPartDetail } from '@petra-city/shared';
+import type { PackResult, Source, TrailEdge, TrailNode, TrailPartDetail } from '@petra-city/shared';
 import { api, post } from '../../api.ts';
 import type { Part } from '../../map/RouteMap.tsx';
 import { ErrorNotice, Field, Notice, SelectField, TextAreaField, fieldError, formatDate } from '../../ui.tsx';
 import { uploadPhoto } from '../../media/convert.ts';
+import { PackResultNotice } from '../PackNotices.tsx';
 import type { PartValues } from './parts.ts';
 import { edgeData, edgeForm, nodeData, nodeForm } from './parts.ts';
 
@@ -49,6 +50,8 @@ export function PartPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [message, setMessage] = useState<string | null>(null);
+  /** A closure reaches the app with the next content pack, built at once (task 1.7). */
+  const [packResult, setPackResult] = useState<PackResult | null>(null);
   const [asking, setAsking] = useState(false);
   const [newType, setNewType] = useState<string>('stairs_start');
   const [reason, setReason] = useState('');
@@ -84,6 +87,7 @@ export function PartPanel({
     setBusy(true);
     setError(null);
     setMessage(null);
+    setPackResult(null);
     try {
       done(await work());
     } catch (e) {
@@ -122,9 +126,10 @@ export function PartPanel({
     event.preventDefault();
     const endsAt = until ? new Date(until).toISOString() : null;
     void run(
-      () => post<Detail>(`${path}/close`, { reason: { en: reason }, ends_at: endsAt }),
+      () => post<Detail & { pack?: PackResult | null }>(`${path}/close`, { reason: { en: reason }, ends_at: endsAt }),
       (next) => {
         show(next);
+        setPackResult(next.pack ?? null);
         setReason('');
         setUntil('');
         setMessage(t('parts.closed'));
@@ -135,9 +140,10 @@ export function PartPanel({
 
   function reopen(closureId: string) {
     void run(
-      () => post<Detail>(`/segment-closures/${closureId}/reopen`, {}),
+      () => post<Detail & { pack?: PackResult | null }>(`/segment-closures/${closureId}/reopen`, {}),
       (next) => {
         show(next);
+        setPackResult(next.pack ?? null);
         setMessage(t('parts.reopened'));
         onChanged();
       },
@@ -183,6 +189,7 @@ export function PartPanel({
         {detail.trails.length > 0 && t('parts.usedBy', { trails: detail.trails.map((x) => x.title).join(', ') })}
       </p>
       {message && <Notice kind="success">{message}</Notice>}
+      <PackResultNotice result={packResult} />
       {error !== null && <ErrorNotice error={error} />}
 
       <form onSubmit={save} noValidate>

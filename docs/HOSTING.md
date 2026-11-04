@@ -52,6 +52,18 @@
 3. The API writes `content/v{n}/` (JSON + images) and updates `content/manifest.json` (current version and file list).
 4. When online, the app reads `manifest.json` and downloads only what changed.
 
+Built in task 1.7 (2026-11-04), through the storage layer (on the server: `STORAGE_LOCAL_ROOT` is the subdomain's web root and `CONTENT_BASE_URL` is `https://petracity.siqexperiance.com`):
+```
+content/
+├── manifest.json            current version, each file's URL, size and SHA-256, and every photo and recording
+├── .htaccess                written by the API: the manifest is never cached; no folder listings
+├── v{n}/                    places, events, activities, amenities, alerts, trails, network, closures, media (.json)
+│   └── .htaccess            cached for a year, immutable
+└── media/{sha256}.{ext}     photos (WebP) and audio, once each (Q34); .htaccess as above
+```
+- Each version's JSON is small (a few KB to a few hundred KB). Photos are copied from `~/petra-uploads/` only once.
+- A failed build leaves the previous manifest in place, so phones keep the last good version.
+
 Rules:
 - **Every file URL** inside the packs and `manifest.json` is built from `CONTENT_BASE_URL`. Nothing in the app or the packs hard-codes the server's hostname.
 - **The app knows one address only:** the manifest URL, a build-time setting that stays on `petracity.siqexperiance.com`. Files can move to another store by changing `CONTENT_BASE_URL` and republishing, with no app update.

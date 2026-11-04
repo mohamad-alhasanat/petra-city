@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ContentAction, ContentDetail, FieldProblem, Source, Trail, User } from '@petra-city/shared';
+import type { ContentAction, ContentDetail, FieldProblem, PackResult, Source, Trail, User } from '@petra-city/shared';
 import { CONFIDENCE_VALUES, CONTENT_TYPES, can } from '@petra-city/shared';
 import { ApiError, api, post } from '../../api.ts';
 import type { Section } from '../../router.ts';
@@ -20,6 +20,7 @@ import {
 } from '../../ui.tsx';
 import type { FieldSpec, FormValues } from './fields.ts';
 import { FIELDS, dataFromForm, formFromRecord } from './fields.ts';
+import { PackResultNotice } from '../PackNotices.tsx';
 import { LocationSection } from './LocationSection.tsx';
 import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
@@ -44,6 +45,8 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  /** What happened to the app's content after the last publish or archive (task 1.7). */
+  const [packResult, setPackResult] = useState<PackResult | null>(null);
   const [asking, setAsking] = useState<ContentAction | null>(null);
   const [note, setNote] = useState('');
   /** The record just created here: its new address needs no reload. */
@@ -145,8 +148,9 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
     setBusy(true);
     setError(null);
     setSaved(null);
+    setPackResult(null);
     try {
-      const next = await post<Detail>(`/content/${type}/${id}/${action}`, {
+      const next = await post<Detail & { pack?: PackResult | null }>(`/content/${type}/${id}/${action}`, {
         revision: detail.record.revision,
         ...(action === 'send_back' && note.trim() ? { note } : {}),
       });
@@ -154,6 +158,7 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
       setAsking(null);
       setNote('');
       setSaved(t(`edit.done.${action}`));
+      setPackResult(next.pack ?? null);
     } catch (e) {
       setError(e);
     } finally {
@@ -195,6 +200,7 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
       )}
 
       {saved && <Notice kind="success">{saved}</Notice>}
+      <PackResultNotice result={packResult} />
       {error !== null && (
         <ErrorNotice error={error}>
           {conflict && (

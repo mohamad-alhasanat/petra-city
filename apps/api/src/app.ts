@@ -7,6 +7,8 @@ import { accessRoutes } from './auth/routes.ts';
 import type { AuthConfig } from './config.ts';
 import { contentRoutes } from './content/routes.ts';
 import { mediaRoutes } from './content/media.ts';
+import { createPackBuilder } from './content/pack.ts';
+import { packRoutes } from './content/pack-routes.ts';
 import { trailPartRoutes } from './content/trail-parts.ts';
 import type { Storage } from './storage/index.ts';
 import { sameSiteJsonOnly, sendError } from './http.ts';
@@ -30,6 +32,8 @@ export interface AppDependencies {
   readonly elevation?: ElevationGrid | null;
   /** The private folder for draft photos and audio (UPLOADS_DIR); without it the media routes are off. */
   readonly uploads?: Storage | null;
+  /** The public content store (STORAGE_DRIVER, CONTENT_BASE_URL), where publishing writes the content pack. */
+  readonly content?: Storage | null;
 }
 
 const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
@@ -47,6 +51,7 @@ export function createApp({
   now = () => new Date(),
   elevation = null,
   uploads = null,
+  content = null,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -90,6 +95,8 @@ export function createApp({
     '/segment-closures',
     '/media',
     '/places',
+    '/content-pack',
+    '/export',
   ];
   router.use(withDatabase, async (_req: Request, res: Response, next: NextFunction) => {
     if (!db || (await schemaStatus()).status !== 'ok') return sendError(res, 503, 'database_unavailable');
@@ -98,9 +105,12 @@ export function createApp({
   if (db) {
     router.use(withDatabase, loadSession(db, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db, config: auth, now }));
-    router.use(contentRoutes({ db, now, elevation }));
-    router.use(trailPartRoutes({ db, now, elevation }));
+    // Publishing builds the content pack the app downloads (task 1.7).
+    const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
+    router.use(contentRoutes({ db, now, elevation, pack }));
+    router.use(trailPartRoutes({ db, now, elevation, pack }));
     if (uploads) router.use(mediaRoutes({ db, now, uploads }));
+    if (content && pack) router.use(packRoutes({ db, content, pack }));
   }
 
   app.use('/api', router);

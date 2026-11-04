@@ -64,6 +64,8 @@ import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 import { placeMedia } from './media.ts';
+import { snapshotFor } from './pack.ts';
+import type { PackBuilder } from './pack.ts';
 import { RouteError, networkView, routeFacts, saveRoute, trailRoute } from './network-store.ts';
 import { canonical, fromRow, isTimeColumn, parseJson, toRow } from './rows.ts';
 
@@ -72,6 +74,8 @@ export interface ContentDependencies {
   readonly now: () => Date;
   /** The district elevation file (Q57), for trail ascent and descent; null when missing. */
   readonly elevation?: ElevationGrid | null;
+  /** Builds the content pack after publishing (task 1.7); null when no content store is set. */
+  readonly pack?: PackBuilder | null;
 }
 
 /** More records than this per type is far beyond Petra's content; the list stays one page. */
@@ -90,7 +94,7 @@ const titleOf = (value: unknown): string => {
 const pick = (values: Readonly<Values>, keys: readonly string[]): Values =>
   Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
 
-export function contentRoutes({ db, now, elevation = null }: ContentDependencies): Router {
+export function contentRoutes({ db, now, elevation = null, pack = null }: ContentDependencies): Router {
   const router = express.Router();
 
   function typeParam(req: Request, res: Response): ContentType | null {
@@ -356,10 +360,12 @@ export function contentRoutes({ db, now, elevation = null }: ContentDependencies
     if (action === 'publish') {
       const problems = await problemsFor(type, current);
       if (problems.length > 0) return sendError(res, 422, 'publish_blocked', { problems });
-      // The copy the content pack uses: the record exactly as published.
+      // The copy the content pack uses: the record exactly as published, with a trail's route and linked places or a
+      // place's photos as they are now, so later changes to them wait for review too (Q55).
       const { published_data: _previous, ...record } = current as unknown as Values;
       const snapshot = {
         ...record,
+        ...(await snapshotFor(db, type, id)),
         status: 'published',
         published_at: t.toISOString(),
         updated_by: user.id,
@@ -393,7 +399,10 @@ export function contentRoutes({ db, now, elevation = null }: ContentDependencies
       },
       t,
     );
-    res.json(await detail(type, (await load(type, id)) as ContentRecord, user.role));
+    // What the app has changes: build the next content pack (a draft, review or restore changes nothing there).
+    const changesApp = action === 'publish' || (action === 'archive' && live);
+    const packResult = changesApp && pack ? await pack.build(user.id, `${type}.${action}`) : null;
+    res.json({ ...(await detail(type, (await load(type, id)) as ContentRecord, user.role)), pack: packResult });
   });
 
   // ── Trail routes (task 1.5a) ────────────────────────────────────────────────────────────────

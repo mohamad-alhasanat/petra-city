@@ -106,7 +106,7 @@
     "addSource": "Add a source (opens a new tab)",
     "refreshSources": "Refresh the list",
     "trailNote": "The route (points, segments, length, climb) is imported below from a field recording. Totals are computed, never typed.",
-    "alertNote": "For now an alert covers the whole district: choosing trails comes in task 1.6, and push notifications to phones in Phase 5. Alerts are never blocked by the content checks.",
+    "alertNote": "Alerts are never blocked by the content checks. They reach phones with the app content; instant push notifications come in Phase 5.",
     "required": "(required)",
     "choose": "Choose…",
     "notSet": "Not set",
@@ -128,7 +128,7 @@
       "draftLive": "Changes in draft. The published version stays in the app until these changes are published.",
       "in_review": "Waiting for the owner's review.",
       "in_reviewLive": "Changes waiting for the owner's review. The published version stays in the app meanwhile.",
-      "published": "Published. Visitors see it once content packs are built (task 1.7).",
+      "published": "Published: in the app. Phones get it the next time they are online.",
       "archived": "Archived: not in the app. Restore it to edit."
     },
     "action": {
@@ -581,6 +581,9 @@
         "media_add": "added a photo or recording to",
         "media_order": "reordered the photos of",
         "media_remove": "removed a photo or recording from"
+      },
+      "pack": {
+        "build": "updated the app content"
       }
     },
     "type": {
@@ -594,7 +597,8 @@
       "user": "user",
       "trail_nodes": "point",
       "trail_edges": "segment",
-      "media": "file"
+      "media": "file",
+      "content_versions": "version"
     }
   },
   "soon": {
@@ -779,6 +783,53 @@
     "media_wrong_kind": "Wrong kind of file here: photos go in the gallery and on points, recordings in the audio guide.",
     "point_trail_end": "A trail starts or ends here. Change that trail's route instead.",
     "point_junction": "Paths meet here (more than two segments). Only a point in the middle of one path can be removed.",
-    "point_path_end": "This is the end of a path. Only a point in the middle of a path can be removed."
+    "point_path_end": "This is the end of a path. Only a point in the middle of a path can be removed.",
+    "superseded": "A newer version finished at the same time, and it already holds these changes."
+  },
+  "pack": {
+    "title": "App content",
+    "intro": "What visitors' phones download when they are online and use offline: every published record, as it was published. Publishing, archiving and closing a segment update it at once.",
+    "none": "Nothing has reached the app yet. Publish a record to build the first version.",
+    "current": "Version {{version}}, built {{date}} by {{name}}.",
+    "automatic": "the system",
+    "segments": "path segments",
+    "closures": "closures",
+    "media": "photos and recordings",
+    "size": "About {{kb}} KB of text, plus the photos and recordings.",
+    "excludedTitle_one": "{{count}} published record was left out of the app, because:",
+    "excludedTitle_other": "{{count}} published records were left out of the app, because:",
+    "missingMedia_one": "{{count}} photo or recording could not be copied into the app: its file is missing from the uploads folder. Upload it again and publish once more.",
+    "missingMedia_other": "{{count}} photos or recordings could not be copied into the app: their files are missing from the uploads folder. Upload them again and publish once more.",
+    "updated": "The app's content is now version {{version}}.",
+    "failed": "Saved, but the app's content could not be updated, because:",
+    "failedNext": "Visitors keep the previous version. Try \"Update the app's content now\" on Home; if it fails again, the server log has the details.",
+    "buildNow": "Update the app's content now",
+    "building": "Updating…",
+    "downloadJson": "Download as JSON",
+    "downloadGeojson": "Download as GeoJSON",
+    "versions": "Recent versions",
+    "version": "Version",
+    "when": "When",
+    "who": "By",
+    "why": "Why",
+    "keepHint": "Phones only need the newest version. The last 3 are kept; older ones will be offered for cleanup with storage monitoring, and are only removed after you confirm.",
+    "status": {
+      "building": "being built",
+      "failed": "not used",
+      "published": "published"
+    },
+    "reason": {
+      "manual": "Updated by hand",
+      "publish": "{{section}}: a record was published",
+      "archive": "{{section}}: a record was archived",
+      "segment_close": "A segment was closed",
+      "segment_reopen": "A segment was opened again"
+    },
+    "rule": {
+      "tbd": "it still contains [TBD]",
+      "provenance": "its source details are incomplete",
+      "outside_boundary": "it is outside Petra District",
+      "invalid_coordinates": "it has a location that is not valid"
+    }
   }
 }
