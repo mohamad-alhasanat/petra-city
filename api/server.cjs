@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration4) {
-        return migration4.file;
+      getMigrationName(migration5) {
+        return migration5.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration4) => {
-        const migrationName = migrationSource.getMigrationName(migration4);
+      return migrations.filter((migration5) => {
+        const migrationName = migrationSource.getMigrationName(migration5);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration4) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration4);
+          migrations.map(async (migration5) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration5);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name = this.config.name;
         if (name) {
           if (!completed.map((m) => m.name).includes(name)) {
-            migrationToRun = newMigrations.find((migration4) => {
-              return this.config.migrationSource.getMigrationName(migration4) === name;
+            migrationToRun = newMigrations.find((migration5) => {
+              return this.config.migrationSource.getMigrationName(migration5) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration4) => {
-              return completedMigrations.map((migration5) => migration5.name).includes(
-                this.config.migrationSource.getMigrationName(migration4)
+            return all ? allMigrations.filter((migration5) => {
+              return completedMigrations.map((migration6) => migration6.name).includes(
+                this.config.migrationSource.getMigrationName(migration5)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration4) => {
-            return completed.map((migration5) => migration5.name).includes(this.config.migrationSource.getMigrationName(migration4));
+          const completedMigrations = all.filter((migration5) => {
+            return completed.map((migration6) => migration6.name).includes(this.config.migrationSource.getMigrationName(migration5));
           });
           let migrationToRun;
           const name = this.config.name;
           if (name) {
-            migrationToRun = completedMigrations.find((migration4) => {
-              return this.config.migrationSource.getMigrationName(migration4) === name;
+            migrationToRun = completedMigrations.find((migration5) => {
+              return this.config.migrationSource.getMigrationName(migration5) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration4) => this.config.migrationSource.getMigrationName(migration4) === name
+          (migration5) => this.config.migrationSource.getMigrationName(migration5) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration4) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration5) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration4)
+            this.config.migrationSource.getMigrationName(migration5)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration4) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration4);
+          migrationsToRun.map(async (migration5) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration5);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration4) => this.config.migrationSource.getMigrationName(migration4) === name
+          (migration5) => this.config.migrationSource.getMigrationName(migration5) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration4) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration5) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration4)
+            this.config.migrationSource.getMigrationName(migration5)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration4) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration4);
+          migrationsToRun.map(async (migration5) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration5);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration4) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration4);
+      async _validateMigrationStructure(migration5) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration5);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration4
+          migration5
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration4;
+        return migration5;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration4) => {
+        const lastBatchMigrations = migrationNames.map((migration5) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration4.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration5.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration4) => {
-          const name = this.config.migrationSource.getMigrationName(migration4);
+        migrations.forEach((migration5) => {
+          const name = this.config.migrationSource.getMigrationName(migration5);
           this._activeMigration.fileName = name;
-          const migrationContent = this.config.migrationSource.getMigration(migration4);
+          const migrationContent = this.config.migrationSource.getMigration(migration5);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration4]);
+                await beforeEach(trx2, [migration5]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name
                 );
-                await afterEach(trx2, [migration4]);
+                await afterEach(trx2, [migration5]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration4]);
+            await beforeEach(trxOrKnex, [migration5]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name
             );
-            await afterEach(trxOrKnex, [migration4]);
+            await afterEach(trxOrKnex, [migration5]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -16214,9 +16214,9 @@ var require_parser_combinator = __commonJS({
         }
       };
     }
-    function o(optional2, post = (v) => v) {
+    function o(optional3, post = (v) => v) {
       return function({ index = 0, input: input2 }) {
-        const result = optional2({ index, input: input2 });
+        const result = optional3({ index, input: input2 });
         if (result.success) {
           return {
             success: true,
@@ -65753,7 +65753,7 @@ var require_response = __commonJS({
       this.append("Set-Cookie", cookie.serialize(name, String(val), opts));
       return this;
     };
-    res.location = function location(url2) {
+    res.location = function location2(url2) {
       return this.set("Location", encodeUrl(url2));
     };
     res.redirect = function redirect(url2) {
@@ -66157,12 +66157,10 @@ function loadEnvFile() {
 }
 
 // src/app.ts
-var import_express2 = __toESM(require_express2(), 1);
-
-// src/auth/routes.ts
-var import_express = __toESM(require_express2(), 1);
+var import_express3 = __toESM(require_express2(), 1);
 
 // ../../packages/shared/src/content-check.ts
+var TBD_MARKER = "[TBD]";
 var CONFIDENCE_VALUES = ["confirmed", "needs_check"];
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/external.js
@@ -82727,8 +82725,8 @@ var tupleProcessor = (schema, ctx, _json, params) => {
   let minItems = def.items.length;
   while (minItems > 0) {
     const item = def.items[minItems - 1];
-    const optional2 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
-    if (!optional2)
+    const optional3 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
+    if (!optional3)
       break;
     minItems--;
   }
@@ -85990,7 +85988,12 @@ var bookkeepingShape = {
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
   published_at: DateTimeSchema.nullable(),
-  revision: external_exports.int().min(1)
+  revision: external_exports.int().min(1),
+  /**
+   * The record as it was last published (Q55, 2026-11-04): the content pack uses this copy, so the app keeps
+   * the live version while a change waits for review. Null when the record is not live.
+   */
+  published_data: external_exports.record(external_exports.string(), external_exports.unknown()).nullable()
 };
 var contentRecord = (shape) => external_exports.strictObject({ id: IdSchema, ...shape, ...provenanceShape, ...bookkeepingShape });
 var lengthM = external_exports.number().min(0).nullable();
@@ -86228,6 +86231,30 @@ var ServerErrorCountSchema = external_exports.strictObject({
   status: external_exports.literal(COUNTED_ERROR_STATUSES),
   count: external_exports.int().min(0)
 });
+var TABLES = {
+  users: { schema: UserSchema, extraColumns: ["password_hash"] },
+  sessions: { schema: SessionSchema, extraColumns: [] },
+  invitations: { schema: InvitationSchema, extraColumns: [] },
+  login_attempts: { schema: LoginAttemptSchema, extraColumns: [] },
+  audit_log: { schema: AuditEntrySchema, extraColumns: [] },
+  sources: { schema: SourceSchema, extraColumns: [] },
+  media: { schema: MediaSchema, extraColumns: [] },
+  places: { schema: PlaceSchema, extraColumns: [] },
+  place_media: { schema: PlaceMediaSchema, extraColumns: [] },
+  trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
+  trail_edges: { schema: TrailEdgeSchema, extraColumns: [] },
+  trails: { schema: TrailSchema, extraColumns: [] },
+  trail_segments: { schema: TrailSegmentSchema, extraColumns: [] },
+  trail_places: { schema: TrailPlaceSchema, extraColumns: [] },
+  segment_closures: { schema: SegmentClosureSchema, extraColumns: [] },
+  amenities: { schema: AmenitySchema, extraColumns: [] },
+  events: { schema: EventSchema, extraColumns: [] },
+  activities: { schema: ActivitySchema, extraColumns: [] },
+  alerts: { schema: AlertSchema, extraColumns: [] },
+  content_versions: { schema: ContentVersionSchema, extraColumns: [] },
+  storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
+  server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] }
+};
 
 // ../../packages/shared/src/auth.ts
 var PASSWORD_MIN_LENGTH = 12;
@@ -86269,33 +86296,190 @@ var PERMISSIONS = {
   "content.edit": ["owner", "editor"],
   "content.submit_for_review": ["owner", "editor"],
   "content.publish": ["owner"],
+  "content.archive": ["owner"],
   "segment.close": ["owner"],
   "alert.send": ["owner"],
   "users.manage": ["owner"]
 };
 var can = (role, permission) => PERMISSIONS[permission].includes(role);
 
-// src/time.ts
-var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
-function fromDbTime(value) {
-  if (value === null || value === void 0) return null;
-  const [date5, clock = "00:00:00"] = value.split(" ");
-  const [hms, ms = "0"] = clock.split(".");
-  return `${date5}T${hms}.${ms.padEnd(3, "0").slice(0, 3)}Z`;
+// ../../packages/shared/src/content.ts
+function emptyToNull(value) {
+  if (value === void 0) return null;
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
 }
-
-// src/audit.ts
-async function writeAudit(db2, entry, now = /* @__PURE__ */ new Date()) {
-  await db2("audit_log").insert({
-    at: toDbTime(now),
-    user_id: entry.userId,
-    action: entry.action,
-    entity_type: entry.entityType,
-    entity_id: entry.entityId ?? null,
-    before: entry.before === void 0 ? null : JSON.stringify(entry.before),
-    after: entry.after === void 0 ? null : JSON.stringify(entry.after),
-    note: entry.note ?? null
+var optional2 = (schema) => external_exports.preprocess(emptyToNull, schema.nullable());
+var isBlankText = (value) => value === void 0 || value === null || typeof value === "object" && !Array.isArray(value) && Object.values(value).every((v) => typeof v !== "string" || v.trim() === "");
+var textObject = (max, required2) => external_exports.strictObject({
+  en: required2 ? external_exports.string().trim().min(1, "text_required").max(max, "text_too_long") : external_exports.string().trim().max(max, "text_too_long"),
+  ar: external_exports.string().trim().max(max, "text_too_long").optional()
+});
+var requiredText = (max) => textObject(max, true);
+var optionalText = (max) => external_exports.preprocess((value) => isBlankText(value) ? null : value, textObject(max, false).nullable());
+var UrlInput = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
+var DateInput = external_exports.iso.date({ error: "date_invalid" });
+var DateTimeInput = external_exports.iso.datetime({ offset: false, error: "datetime_invalid" });
+var LngInput = external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid");
+var LatInput = external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid");
+var choice = (values) => external_exports.enum(values, { error: "choice_required" });
+var provenanceInput = {
+  source_id: optional2(IdSchema),
+  source_url: optional2(UrlInput),
+  verified_by: optional2(external_exports.string().max(120, "text_too_long")),
+  last_verified: optional2(DateInput),
+  confidence: choice(CONFIDENCE_VALUES)
+};
+var location = { lng: optional2(LngInput), lat: optional2(LatInput) };
+function locationComplete(value, ctx) {
+  if (value.lng === null !== (value.lat === null)) {
+    ctx.addIssue({ code: "custom", path: [value.lng === null ? "lng" : "lat"], message: "location_incomplete" });
+  }
+}
+function endsAfterStart(value, ctx) {
+  if (value.starts_at && value.ends_at && Date.parse(value.ends_at) < Date.parse(value.starts_at)) {
+    ctx.addIssue({ code: "custom", path: ["ends_at"], message: "ends_before_start" });
+  }
+}
+var PlaceInputSchema = external_exports.strictObject({
+  name: requiredText(200),
+  summary: optionalText(600),
+  description: optionalText(2e4),
+  category: choice(PLACE_CATEGORIES),
+  ...location,
+  official_url: optional2(UrlInput),
+  ticket_info: optionalText(2e3),
+  ...provenanceInput
+}).superRefine(locationComplete);
+var EventInputSchema = external_exports.strictObject({
+  title: requiredText(200),
+  description: optionalText(2e4),
+  starts_at: optional2(DateTimeInput),
+  ends_at: optional2(DateTimeInput),
+  ...location,
+  booking_url: optional2(UrlInput),
+  price_info: optionalText(2e3),
+  ...provenanceInput
+}).superRefine((value, ctx) => {
+  locationComplete(value, ctx);
+  endsAfterStart(value, ctx);
+});
+var ActivityInputSchema = external_exports.strictObject({
+  title: requiredText(200),
+  description: optionalText(2e4),
+  kind: choice(ACTIVITY_KINDS),
+  provider: optional2(external_exports.string().max(200, "text_too_long")),
+  duration_min: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  ...location,
+  booking_url: optional2(UrlInput),
+  price_info: optionalText(2e3),
+  ...provenanceInput
+}).superRefine(locationComplete);
+var AmenityInputSchema = external_exports.strictObject({
+  type: choice(AMENITY_TYPES),
+  name: requiredText(200),
+  ...location,
+  notes: optionalText(2e3),
+  ...provenanceInput
+}).superRefine(locationComplete);
+var AlertInputSchema = external_exports.strictObject({
+  type: choice(ALERT_TYPES),
+  severity: choice(ALERT_SEVERITIES),
+  title: requiredText(200),
+  message: requiredText(5e3),
+  starts_at: optional2(DateTimeInput),
+  ends_at: optional2(DateTimeInput),
+  ...provenanceInput
+}).superRefine(endsAfterStart);
+var TrailInputSchema = external_exports.strictObject({
+  name: requiredText(200),
+  summary: optionalText(600),
+  difficulty: optional2(choice(DIFFICULTIES)),
+  needs_guide: optional2(external_exports.boolean()),
+  needs_extra_ticket: optional2(external_exports.boolean()),
+  ...provenanceInput
+});
+var CONTENT_TYPES = {
+  trails: { input: TrailInputSchema, title: "name", location: false },
+  places: { input: PlaceInputSchema, title: "name", location: true },
+  events: { input: EventInputSchema, title: "title", location: true },
+  activities: { input: ActivityInputSchema, title: "title", location: true },
+  amenities: { input: AmenityInputSchema, title: "name", location: true },
+  alerts: { input: AlertInputSchema, title: "title", location: false }
+};
+var CONTENT_TYPE_NAMES = Object.keys(CONTENT_TYPES);
+var isContentType = (value) => Object.hasOwn(CONTENT_TYPES, value);
+var editableFields = (type) => Object.keys(CONTENT_TYPES[type].input.shape);
+var CreateContentRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
+var SaveContentRequestSchema = external_exports.strictObject({
+  revision: external_exports.int().min(1),
+  data: external_exports.unknown()
+});
+var ContentActionRequestSchema = external_exports.strictObject({
+  revision: external_exports.int().min(1),
+  note: optional2(external_exports.string().max(1e3, "text_too_long"))
+});
+var SourceInputSchema = external_exports.strictObject({
+  name: external_exports.string().trim().min(1, "text_required").max(200, "text_too_long"),
+  type: choice(SOURCE_TYPES),
+  url: optional2(UrlInput),
+  terms_reviewed_at: optional2(DateInput),
+  notes: optional2(external_exports.string().max(5e3, "text_too_long"))
+});
+var CreateSourceRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
+var SaveSourceRequestSchema = external_exports.strictObject({
+  updated_at: external_exports.iso.datetime({ offset: false }),
+  data: external_exports.unknown()
+});
+var CONTENT_ACTIONS = ["submit", "withdraw", "send_back", "publish", "discard", "archive", "restore"];
+var TRANSITIONS = {
+  submit: { from: ["draft"], to: "in_review", permission: "content.submit_for_review" },
+  withdraw: { from: ["in_review"], to: "draft", permission: "content.edit" },
+  send_back: { from: ["in_review"], to: "draft", permission: "content.publish" },
+  publish: { from: ["draft", "in_review"], to: "published", permission: "content.publish" },
+  discard: { from: ["draft", "in_review"], to: "published", permission: "content.edit", needsLive: true },
+  archive: { from: ["draft", "in_review", "published"], to: "archived", permission: "content.archive" },
+  restore: { from: ["archived"], to: "draft", permission: "content.archive" }
+};
+function allowedActions(role, status, live) {
+  const actions = CONTENT_ACTIONS.filter((action) => {
+    const t = TRANSITIONS[action];
+    return t.from.includes(status) && can(role, t.permission) && (!t.needsLive || live);
   });
+  return actions.includes("send_back") ? actions.filter((action) => action !== "withdraw") : actions;
+}
+var canEdit = (role, status) => status !== "archived" && can(role, "content.edit");
+function findTbd(value, path, found) {
+  if (typeof value === "string") {
+    if (value.includes(TBD_MARKER)) found.push({ field: path, message: "tbd_present" });
+  } else if (Array.isArray(value)) {
+    value.forEach((item, i) => findTbd(item, `${path}.${i}`, found));
+  } else if (value !== null && typeof value === "object") {
+    for (const [key, item] of Object.entries(value)) findTbd(item, `${path}.${key}`, found);
+  }
+}
+var isBlank = (value) => value === null || value === void 0 || value === "";
+function publishProblems(type, record2, context) {
+  if (type === "alerts") return [];
+  const problems = [];
+  if (isBlank(record2.source_id)) problems.push({ field: "source_id", message: "source_missing" });
+  if (isBlank(record2.source_url) && context.sourceType !== "field") {
+    problems.push({ field: "source_url", message: "source_url_missing" });
+  }
+  if (isBlank(record2.verified_by)) problems.push({ field: "verified_by", message: "verified_by_missing" });
+  if (isBlank(record2.last_verified)) problems.push({ field: "last_verified", message: "last_verified_missing" });
+  if ((type === "places" || type === "amenities") && isBlank(record2.lng)) {
+    problems.push({ field: "lng", message: "location_missing" });
+  }
+  if (type === "events" && isBlank(record2.starts_at) && isBlank(record2.recurrence)) {
+    problems.push({ field: "starts_at", message: "starts_at_missing" });
+  }
+  if (type === "trails" && (context.segmentCount ?? 0) === 0) {
+    problems.push({ field: "segments", message: "segments_missing" });
+  }
+  for (const field of editableFields(type)) findTbd(record2[field], field, problems);
+  return problems;
 }
 
 // src/http.ts
@@ -86303,7 +86487,10 @@ function sendError(res, status, error62, extra = {}) {
   res.status(status).json({ error: error62, ...extra });
 }
 function readBody(schema, req, res) {
-  const result = schema.safeParse(req.body ?? {});
+  return validate2(schema, req.body ?? {}, res);
+}
+function validate2(schema, value, res) {
+  const result = schema.safeParse(value);
   if (result.success) return result.data;
   sendError(res, 400, "invalid_request", {
     fields: result.error.issues.map((issue2) => ({ field: issue2.path.join("."), message: issue2.message }))
@@ -86336,30 +86523,13 @@ function clientIp(req) {
   return value ? value.slice(0, 45) : null;
 }
 
-// src/auth/rate-limit.ts
-var LIMIT_WINDOW_MS = 15 * 60 * 1e3;
-var LIMITS = { accountAndIp: 5, account: 20, ip: 30 };
-var KEEP_ATTEMPTS_MS = 30 * 24 * 60 * 60 * 1e3;
-async function countFailures(db2, where, since, afterId = 0) {
-  const row = await db2("login_attempts").where(where).andWhere("success", false).andWhere("at", ">", since).andWhere("id", ">", afterId).count({ n: "*" }).first();
-  return Number(row?.n ?? 0);
-}
-async function isRateLimited(db2, { email: email3, ip }, now) {
-  const since = toDbTime(new Date(now.getTime() - LIMIT_WINDOW_MS));
-  if (email3) {
-    const lastSuccess = await db2("login_attempts").where({ email: email3, success: true }).max({ id: "id" }).first();
-    const afterId = Number(lastSuccess?.id ?? 0);
-    if (ip && await countFailures(db2, { email: email3, ip }, since, afterId) >= LIMITS.accountAndIp) return true;
-    if (await countFailures(db2, { email: email3 }, since, afterId) >= LIMITS.account) return true;
-  }
-  if (ip && await countFailures(db2, { ip }, since) >= LIMITS.ip) return true;
-  return false;
-}
-async function recordAttempt(db2, { email: email3, ip, success: success2 }, now) {
-  await db2("login_attempts").insert({ email: email3, ip, at: toDbTime(now), success: success2 });
-  if (success2) {
-    await db2("login_attempts").where("at", "<", toDbTime(new Date(now.getTime() - KEEP_ATTEMPTS_MS))).delete();
-  }
+// src/time.ts
+var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
+function fromDbTime(value) {
+  if (value === null || value === void 0) return null;
+  const [date5, clock = "00:00:00"] = value.split(" ");
+  const [hms, ms = "0"] = clock.split(".");
+  return `${date5}T${hms}.${ms.padEnd(3, "0").slice(0, 3)}Z`;
 }
 
 // src/auth/secrets.ts
@@ -88141,14 +88311,70 @@ function endUserSessions(db2, userId, keepSessionHash) {
   return query.delete();
 }
 
-// src/auth/routes.ts
-var INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1e3;
+// src/auth/guard.ts
 var signedIn = (res) => res.locals.signedIn ?? null;
 function me(res) {
   const session = signedIn(res);
   if (!session) throw new Error("No signed-in user on a protected route");
   return session;
 }
+var loadSession = (db2, now, cookie) => async (req, res, next) => {
+  res.locals.signedIn = await currentSession(db2, req, res, now(), cookie);
+  next();
+};
+var requireUser = (_req, res, next) => signedIn(res) ? next() : sendError(res, 401, "not_signed_in");
+var requirePermission = (permission) => (_req, res, next) => {
+  const session = signedIn(res);
+  if (!session) return sendError(res, 401, "not_signed_in");
+  if (!can(session.user.role, permission)) return sendError(res, 403, "forbidden");
+  next();
+};
+
+// src/auth/routes.ts
+var import_express = __toESM(require_express2(), 1);
+
+// src/audit.ts
+async function writeAudit(db2, entry, now = /* @__PURE__ */ new Date()) {
+  await db2("audit_log").insert({
+    at: toDbTime(now),
+    user_id: entry.userId,
+    action: entry.action,
+    entity_type: entry.entityType,
+    entity_id: entry.entityId ?? null,
+    before: entry.before === void 0 ? null : JSON.stringify(entry.before),
+    after: entry.after === void 0 ? null : JSON.stringify(entry.after),
+    note: entry.note ?? null
+  });
+}
+
+// src/auth/rate-limit.ts
+var LIMIT_WINDOW_MS = 15 * 60 * 1e3;
+var LIMITS = { accountAndIp: 5, account: 20, ip: 30 };
+var KEEP_ATTEMPTS_MS = 30 * 24 * 60 * 60 * 1e3;
+async function countFailures(db2, where, since, afterId = 0) {
+  const row = await db2("login_attempts").where(where).andWhere("success", false).andWhere("at", ">", since).andWhere("id", ">", afterId).count({ n: "*" }).first();
+  return Number(row?.n ?? 0);
+}
+async function isRateLimited(db2, { email: email3, ip }, now) {
+  const since = toDbTime(new Date(now.getTime() - LIMIT_WINDOW_MS));
+  if (email3) {
+    const lastSuccess = await db2("login_attempts").where({ email: email3, success: true }).max({ id: "id" }).first();
+    const afterId = Number(lastSuccess?.id ?? 0);
+    if (ip && await countFailures(db2, { email: email3, ip }, since, afterId) >= LIMITS.accountAndIp) return true;
+    if (await countFailures(db2, { email: email3 }, since, afterId) >= LIMITS.account) return true;
+  }
+  if (ip && await countFailures(db2, { ip }, since) >= LIMITS.ip) return true;
+  return false;
+}
+async function recordAttempt(db2, { email: email3, ip, success: success2 }, now) {
+  await db2("login_attempts").insert({ email: email3, ip, at: toDbTime(now), success: success2 });
+  if (success2) {
+    await db2("login_attempts").where("at", "<", toDbTime(new Date(now.getTime() - KEEP_ATTEMPTS_MS))).delete();
+  }
+}
+
+// src/auth/routes.ts
+var INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1e3;
 function tooManyAttempts(res) {
   const seconds = LIMIT_WINDOW_MS / 1e3;
   res.set("Retry-After", String(seconds));
@@ -88158,17 +88384,6 @@ function accessRoutes({ db: db2, config: config3, now }) {
   const router = import_express.default.Router();
   const cookie = { secure: config3.cookieSecure };
   const setupCode = config3.setupCode && config3.setupCode.length >= SETUP_CODE_MIN_LENGTH ? config3.setupCode : null;
-  router.use(["/auth", "/users"], async (req, res, next) => {
-    res.locals.signedIn = await currentSession(db2, req, res, now(), cookie);
-    next();
-  });
-  const requireUser = (_req, res, next) => signedIn(res) ? next() : sendError(res, 401, "not_signed_in");
-  const requirePermission = (permission) => (_req, res, next) => {
-    const session = signedIn(res);
-    if (!session) return sendError(res, 401, "not_signed_in");
-    if (!can(session.user.role, permission)) return sendError(res, 403, "forbidden");
-    next();
-  };
   router.get("/auth/status", async (_req, res) => {
     const setupRequired = await countUsers(db2) === 0;
     const session = signedIn(res);
@@ -88418,6 +88633,439 @@ function accessRoutes({ db: db2, config: config3, now }) {
   }
   router.post("/users/:id/disable", requirePermission("users.manage"), (req, res) => setDisabled(req, res, true));
   router.post("/users/:id/enable", requirePermission("users.manage"), (req, res) => setDisabled(req, res, false));
+  return router;
+}
+
+// src/content/routes.ts
+var import_express2 = __toESM(require_express2(), 1);
+
+// src/content/rows.ts
+var JSON_TYPES = /* @__PURE__ */ new Set(["object", "record", "union", "array", "tuple", "unknown"]);
+function kindOf(field) {
+  const def = field.def;
+  if (!def?.type) return "plain";
+  if (def.type === "nullable" || def.type === "optional") return kindOf(def.innerType);
+  if (JSON_TYPES.has(def.type)) return "json";
+  if (def.type === "boolean") return "bool";
+  if (def.type === "string" && def.format === "datetime") return "datetime";
+  return "plain";
+}
+var kindsCache = /* @__PURE__ */ new Map();
+function columnKinds(table) {
+  let kinds = kindsCache.get(table);
+  if (!kinds) {
+    const shape = TABLES[table].schema.shape;
+    kinds = new Map(Object.entries(shape).map(([column, field]) => [column, kindOf(field)]));
+    kindsCache.set(table, kinds);
+  }
+  return kinds;
+}
+var parseJson = (value) => typeof value === "string" ? JSON.parse(value) : value;
+function fromRow(table, row) {
+  const record2 = {};
+  for (const [column, kind] of columnKinds(table)) {
+    const value = row[column];
+    if (value === null || value === void 0) {
+      record2[column] = null;
+    } else if (kind === "json") {
+      record2[column] = parseJson(value);
+    } else if (kind === "bool") {
+      record2[column] = Boolean(value);
+    } else if (kind === "datetime") {
+      record2[column] = fromDbTime(String(value));
+    } else {
+      record2[column] = value;
+    }
+  }
+  return record2;
+}
+function toRow(table, values) {
+  const kinds = columnKinds(table);
+  const row = {};
+  for (const [column, value] of Object.entries(values)) {
+    const kind = kinds.get(column) ?? "plain";
+    if (value === null || value === void 0) row[column] = null;
+    else if (kind === "json") row[column] = JSON.stringify(value);
+    else if (kind === "datetime") row[column] = toDbTime(new Date(String(value)));
+    else row[column] = value;
+  }
+  return row;
+}
+var isTimeColumn = (table, column) => columnKinds(table).get(column) === "datetime";
+function canonical(value) {
+  return JSON.stringify(
+    value,
+    (_key2, v) => v !== null && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(
+      Object.entries(v).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    ) : v
+  );
+}
+
+// src/content/routes.ts
+var LIST_LIMIT = 2e3;
+var CHANGE_LOG_PAGE = 50;
+var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources"];
+var titleOf = (value) => {
+  const text = parseJson(value);
+  return text?.en ?? "";
+};
+var pick2 = (values, keys) => Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
+function contentRoutes({ db: db2, now }) {
+  const router = import_express2.default.Router();
+  function typeParam(req, res) {
+    const type = String(req.params.type ?? "");
+    if (isContentType(type)) return type;
+    sendError(res, 404, "not_found");
+    return null;
+  }
+  async function load(type, id2) {
+    if (!isUlid(id2)) return null;
+    const row = await db2(type).where({ id: id2 }).first();
+    return row ? fromRow(type, row) : null;
+  }
+  async function userNames(ids) {
+    const unique = [...new Set(ids.filter((id2) => id2 !== null))];
+    if (unique.length === 0) return /* @__PURE__ */ new Map();
+    const rows = await db2("users").whereIn("id", unique).select("id", "name");
+    return new Map(rows.map((row) => [row.id, row.name]));
+  }
+  async function sourceType(id2) {
+    if (!id2) return null;
+    const row = await db2("sources").where({ id: id2 }).first("type");
+    return row?.type ?? null;
+  }
+  async function problemsFor(type, record2) {
+    let segmentCount;
+    if (type === "trails") {
+      const row = await db2("trail_segments").where({ trail_id: record2.id }).count({ n: "*" }).first();
+      segmentCount = Number(row?.n ?? 0);
+    }
+    return publishProblems(type, record2, {
+      sourceType: await sourceType(record2.source_id),
+      segmentCount
+    });
+  }
+  async function detail(type, record2, role) {
+    const names = await userNames([record2.created_by, record2.updated_by]);
+    const live = record2.published_data !== null;
+    return {
+      record: record2,
+      live,
+      created_by_name: names.get(record2.created_by) ?? null,
+      updated_by_name: record2.updated_by ? names.get(record2.updated_by) ?? null : null,
+      problems: await problemsFor(type, record2),
+      actions: allowedActions(role, record2.status, live),
+      editable: canEdit(role, record2.status)
+    };
+  }
+  function readInput(type, data, res) {
+    const input2 = validate2(CONTENT_TYPES[type].input, data, res);
+    if (!input2) return null;
+    for (const [key, value] of Object.entries(input2)) {
+      if (typeof value === "string" && isTimeColumn(type, key)) input2[key] = new Date(value).toISOString();
+    }
+    return input2;
+  }
+  async function sourceKnown(sourceId, res) {
+    if (sourceId === null || sourceId === void 0) return true;
+    if (await db2("sources").where({ id: sourceId }).first("id")) return true;
+    sendError(res, 400, "invalid_request", { fields: [{ field: "source_id", message: "source_unknown" }] });
+    return false;
+  }
+  router.get("/content/summary", requireUser, async (_req, res) => {
+    const summary = {};
+    for (const type of CONTENT_TYPE_NAMES) {
+      const rows = await db2(type).select("status").count({ n: "*" }).groupBy("status");
+      summary[type] = Object.fromEntries(rows.map((row) => [row.status, Number(row.n)]));
+    }
+    res.json(summary);
+  });
+  router.get("/content/:type", requireUser, async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const status = typeof req.query.status === "string" ? req.query.status : null;
+    if (status !== null && !CONTENT_STATUSES.includes(status)) {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "status", message: "choice_required" }] });
+    }
+    const titleField = CONTENT_TYPES[type].title;
+    const query = db2(type).select(
+      "id",
+      `${titleField} as title`,
+      "status",
+      "confidence",
+      "last_verified",
+      "updated_at",
+      "updated_by",
+      db2.raw("(?? is not null) as ??", ["published_data", "live"])
+    ).orderBy("updated_at", "desc").limit(LIST_LIMIT);
+    if (status) query.where({ status });
+    const rows = await query;
+    const names = await userNames(rows.map((row) => row.updated_by));
+    const items = rows.map((row) => ({
+      id: String(row.id),
+      title: titleOf(row.title),
+      status: row.status,
+      live: Boolean(row.live),
+      confidence: row.confidence,
+      last_verified: row.last_verified ?? null,
+      updated_at: fromDbTime(String(row.updated_at)),
+      updated_by_name: row.updated_by ? names.get(row.updated_by) ?? null : null
+    }));
+    res.json({ items });
+  });
+  router.post("/content/:type", requirePermission("content.edit"), async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const body = readBody(CreateContentRequestSchema, req, res);
+    if (!body) return;
+    const data = readInput(type, body.data, res);
+    if (!data || !await sourceKnown(data.source_id, res)) return;
+    const { user } = me(res);
+    const t = now();
+    const id2 = newId(t.getTime());
+    await db2(type).insert({
+      id: id2,
+      ...toRow(type, data),
+      // Alerts apply to the whole district until scopes can be chosen on the map (task 1.6).
+      ...type === "alerts" ? toRow(type, { scope: { district: true } }) : {},
+      status: "draft",
+      created_by: user.id,
+      updated_by: user.id,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t),
+      published_at: null,
+      revision: 1,
+      published_data: null
+    });
+    await writeAudit(db2, { userId: user.id, action: "content.create", entityType: type, entityId: id2, after: data }, t);
+    res.status(201).json(await detail(type, await load(type, id2), user.role));
+  });
+  router.get("/content/:type/:id", requireUser, async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const record2 = await load(type, String(req.params.id));
+    if (!record2) return sendError(res, 404, "not_found");
+    res.json(await detail(type, record2, me(res).user.role));
+  });
+  router.post("/content/:type/:id", requirePermission("content.edit"), async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const body = readBody(SaveContentRequestSchema, req, res);
+    if (!body) return;
+    const data = readInput(type, body.data, res);
+    if (!data || !await sourceKnown(data.source_id, res)) return;
+    const id2 = String(req.params.id);
+    const current = await load(type, id2);
+    if (!current) return sendError(res, 404, "not_found");
+    if (current.status === "archived") return sendError(res, 409, "record_archived");
+    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    const { user } = me(res);
+    const before = current;
+    const changed = Object.keys(data).filter((key) => canonical(data[key]) !== canonical(before[key]));
+    if (changed.length === 0) return res.json(await detail(type, current, user.role));
+    const status = current.status === "published" ? "draft" : current.status;
+    const t = now();
+    const updated = await db2(type).where({ id: id2, revision: body.revision }).update({
+      ...toRow(type, pick2(data, changed)),
+      status,
+      updated_by: user.id,
+      updated_at: toDbTime(t),
+      revision: body.revision + 1
+    });
+    if (updated !== 1) return sendError(res, 409, "revision_conflict");
+    const statusChange = status !== current.status;
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "content.update",
+        entityType: type,
+        entityId: id2,
+        before: { ...pick2(before, changed), ...statusChange ? { status: current.status } : {} },
+        after: { ...pick2(data, changed), ...statusChange ? { status } : {} }
+      },
+      t
+    );
+    res.json(await detail(type, await load(type, id2), user.role));
+  });
+  router.post("/content/:type/:id/:action", requireUser, async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const action = String(req.params.action);
+    if (!CONTENT_ACTIONS.includes(action)) return sendError(res, 404, "not_found");
+    const { user } = me(res);
+    const transition = TRANSITIONS[action];
+    if (!can(user.role, transition.permission)) return sendError(res, 403, "forbidden");
+    const body = readBody(ContentActionRequestSchema, req, res);
+    if (!body) return;
+    const id2 = String(req.params.id);
+    const current = await load(type, id2);
+    if (!current) return sendError(res, 404, "not_found");
+    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    const live = current.published_data !== null;
+    if (!allowedActions(user.role, current.status, live).includes(action)) {
+      return sendError(res, 409, "not_allowed_now");
+    }
+    const t = now();
+    const at = toDbTime(t);
+    let changes = { status: transition.to };
+    if (action === "publish") {
+      const problems = await problemsFor(type, current);
+      if (problems.length > 0) return sendError(res, 422, "publish_blocked", { problems });
+      const { published_data: _previous, ...record2 } = current;
+      const snapshot = {
+        ...record2,
+        status: "published",
+        published_at: t.toISOString(),
+        updated_by: user.id,
+        updated_at: t.toISOString(),
+        revision: body.revision + 1
+      };
+      changes = { status: "published", published_at: at, published_data: JSON.stringify(snapshot) };
+    } else if (action === "discard") {
+      const published = current.published_data;
+      changes = { ...toRow(type, pick2(published, editableFields(type))), status: "published" };
+    } else if (action === "archive") {
+      changes = { status: "archived", published_data: null };
+    }
+    const updated = await db2(type).where({ id: id2, revision: body.revision }).update({ ...changes, updated_by: user.id, updated_at: at, revision: body.revision + 1 });
+    if (updated !== 1) return sendError(res, 409, "revision_conflict");
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: `content.${action}`,
+        entityType: type,
+        entityId: id2,
+        before: { status: current.status },
+        after: { status: transition.to },
+        note: body.note ?? null
+      },
+      t
+    );
+    res.json(await detail(type, await load(type, id2), user.role));
+  });
+  async function loadSource(id2) {
+    if (!isUlid(id2)) return null;
+    const row = await db2("sources").where({ id: id2 }).first();
+    return row ? fromRow("sources", row) : null;
+  }
+  router.get("/sources", requireUser, async (_req, res) => {
+    const rows = await db2("sources").orderBy("name");
+    res.json({ sources: rows.map((row) => fromRow("sources", row)) });
+  });
+  router.get("/sources/:id", requireUser, async (req, res) => {
+    const source2 = await loadSource(String(req.params.id));
+    if (!source2) return sendError(res, 404, "not_found");
+    res.json({ source: source2 });
+  });
+  router.post("/sources", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(CreateSourceRequestSchema, req, res);
+    if (!body) return;
+    const data = validate2(SourceInputSchema, body.data, res);
+    if (!data) return;
+    const { user } = me(res);
+    const t = now();
+    const id2 = newId(t.getTime());
+    await db2("sources").insert({
+      id: id2,
+      ...data,
+      created_by: user.id,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t)
+    });
+    await writeAudit(
+      db2,
+      { userId: user.id, action: "source.create", entityType: "sources", entityId: id2, after: data },
+      t
+    );
+    res.status(201).json({ source: await loadSource(id2) });
+  });
+  router.post("/sources/:id", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(SaveSourceRequestSchema, req, res);
+    if (!body) return;
+    const data = validate2(SourceInputSchema, body.data, res);
+    if (!data) return;
+    const id2 = String(req.params.id);
+    const current = await loadSource(id2);
+    if (!current) return sendError(res, 404, "not_found");
+    if (current.updated_at !== new Date(body.updated_at).toISOString()) {
+      return sendError(res, 409, "revision_conflict");
+    }
+    const before = current;
+    const changed = Object.keys(data).filter((key) => canonical(data[key]) !== canonical(before[key]));
+    const { user } = me(res);
+    if (changed.length > 0) {
+      const t = now();
+      const updated = await db2("sources").where({ id: id2, updated_at: toDbTime(new Date(current.updated_at)) }).update({ ...pick2(data, changed), updated_at: toDbTime(t) });
+      if (updated !== 1) return sendError(res, 409, "revision_conflict");
+      await writeAudit(
+        db2,
+        {
+          userId: user.id,
+          action: "source.update",
+          entityType: "sources",
+          entityId: id2,
+          before: pick2(before, changed),
+          after: pick2(data, changed)
+        },
+        t
+      );
+    }
+    res.json({ source: await loadSource(id2) });
+  });
+  router.get("/audit", requireUser, async (req, res) => {
+    const { user } = me(res);
+    const before = Number(req.query.before);
+    const query = db2("audit_log").leftJoin("users", "users.id", "audit_log.user_id").select(
+      "audit_log.id",
+      "audit_log.at",
+      "audit_log.action",
+      "audit_log.entity_type",
+      "audit_log.entity_id",
+      "audit_log.after",
+      "audit_log.note",
+      "users.name as user_name"
+    ).orderBy("audit_log.id", "desc").limit(CHANGE_LOG_PAGE + 1);
+    if (Number.isInteger(before) && before > 0) query.where("audit_log.id", "<", before);
+    if (user.role !== "owner") query.whereIn("audit_log.entity_type", EDITOR_LOG_TYPES);
+    const rows = await query;
+    const page = rows.slice(0, CHANGE_LOG_PAGE);
+    const titles = /* @__PURE__ */ new Map();
+    const idsByType = /* @__PURE__ */ new Map();
+    for (const row of page) {
+      if (!row.entity_id) continue;
+      idsByType.set(row.entity_type, [...idsByType.get(row.entity_type) ?? [], row.entity_id]);
+    }
+    for (const [entityType, ids] of idsByType) {
+      if (entityType === "sources") {
+        const found = await db2("sources").whereIn("id", ids).select("id", "name");
+        for (const s of found) titles.set(`sources:${s.id}`, s.name);
+      } else if (isContentType(entityType)) {
+        const field = CONTENT_TYPES[entityType].title;
+        const found = await db2(entityType).whereIn("id", ids).select("id", `${field} as title`);
+        for (const r of found) titles.set(`${entityType}:${String(r.id)}`, titleOf(r.title));
+      } else if (entityType === "user") {
+        const found = await db2("users").whereIn("id", ids).select("id", "name");
+        for (const u of found) titles.set(`user:${u.id}`, u.name);
+      }
+    }
+    const entries = page.map((row) => {
+      const after = parseJson(row.after);
+      return {
+        id: Number(row.id),
+        at: fromDbTime(row.at),
+        user_name: row.user_name,
+        action: row.action,
+        entity_type: row.entity_type,
+        entity_id: row.entity_id,
+        title: row.entity_id ? titles.get(`${row.entity_type}:${row.entity_id}`) ?? null : null,
+        fields: row.action.endsWith(".update") && after ? Object.keys(after).filter((key) => key !== "status") : [],
+        note: row.note
+      };
+    });
+    res.json({ entries, next: rows.length > CHANGE_LOG_PAGE ? page.at(-1)?.id ?? null : null });
+  });
   return router;
 }
 
@@ -88836,15 +89484,45 @@ var migration3 = {
   }
 };
 
+// src/migrations/004_published_copy.ts
+var CONTENT_TABLES = [
+  "media",
+  "places",
+  "trail_nodes",
+  "trail_edges",
+  "trails",
+  "amenities",
+  "events",
+  "activities",
+  "alerts"
+];
+var migration4 = {
+  name: "004_published_copy",
+  async up(knex2) {
+    for (const table of CONTENT_TABLES) {
+      await knex2.schema.alterTable(table, (t) => {
+        t.json("published_data").nullable();
+      });
+    }
+  },
+  async down(knex2) {
+    for (const table of [...CONTENT_TABLES].reverse()) {
+      await knex2.schema.alterTable(table, (t) => {
+        t.dropColumn("published_data");
+      });
+    }
+  }
+};
+
 // src/migrations/index.ts
-var MIGRATIONS = [migration, migration2, migration3];
+var MIGRATIONS = [migration, migration2, migration3, migration4];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration4) => migration4.name,
-  getMigration: async (migration4) => migration4
+  getMigrationName: (migration5) => migration5.name,
+  getMigration: async (migration5) => migration5
 });
 var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
@@ -88901,15 +89579,15 @@ function createApp({
   auth = DEFAULT_AUTH,
   now = () => /* @__PURE__ */ new Date()
 }) {
-  const app = (0, import_express2.default)();
+  const app = (0, import_express3.default)();
   app.disable("x-powered-by");
-  app.use(import_express2.default.json({ limit: "1mb" }));
+  app.use(import_express3.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express2.default.Router();
+  const router = import_express3.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -88925,11 +89603,16 @@ function createApp({
       time: (/* @__PURE__ */ new Date()).toISOString()
     });
   });
-  router.use(["/auth", "/users"], async (_req, res, next) => {
+  const withDatabase = ["/auth", "/users", "/content", "/sources", "/audit"];
+  router.use(withDatabase, async (_req, res, next) => {
     if (!db2 || (await schemaStatus()).status !== "ok") return sendError(res, 503, "database_unavailable");
     next();
   });
-  if (db2) router.use(accessRoutes({ db: db2, config: auth, now }));
+  if (db2) {
+    router.use(withDatabase, loadSession(db2, now, { secure: auth.cookieSecure }));
+    router.use(accessRoutes({ db: db2, config: auth, now }));
+    router.use(contentRoutes({ db: db2, now }));
+  }
   app.use("/api", router);
   app.use("/", router);
   app.use((_req, res) => {
