@@ -154,13 +154,14 @@
     - Home → **App content**: the current version, what is in it, what was left out and why, recent versions with the reason for each, "Update the app's content now" (owner), and downloads as JSON and GeoJSON.
     - Versions are never deleted automatically: the last 3 are what matters, and older ones are offered for cleanup with storage monitoring (1.10), removed only after Mohamad confirms.
     - 7 new tests (217 in all). Tried locally in the browser: publishing an alert built version 1, a manual update built version 2, and both downloads worked.
-    - Deployed 2026-11-04 (database backed up first): the live API answers `/content-pack` and Home shows App content. The first live version is built when Mohamad next publishes, or presses "Update the app's content now".
+    - Deployed 2026-11-04 (database backed up first): the live API answers `/content-pack` and Home shows App content. Version 1 was built on the live site on 2026-11-04 and checked: the manifest is never cached, version files and photos are cached as unchanging, folder listing is refused (403), The Treasury went in with its photo, and who verified it is not public.
 - [x] **1.8 Preview in app:** a phone-sized preview of a trail or place in the dashboard, including a test of the Go button along the trail. (built 2026-11-04, no separate plan at Mohamad's request)
   - Place and trail pages → **Preview in app**: the saved version in a 390 px phone frame, in the app's dark or light theme, built by the same code as the content pack (`prepareRecord`), so what it shows is what the app would get. It also says whether the record would be left out of the app, and why.
   - Place: photos, category, name, today's opening hours (taken in Petra's time zone, from the hours typed), summary, audio, tickets, website, description, "Last verified", "Report an error", Go.
   - Trail: route map (closed parts dashed), facts, closures, points along the way with distances, linked places. **Go test**: a walker follows the saved route; the panel shows the next point and its distance, the segment's facts, closures here or ahead, distance walked and arrival. It shows distances only: walking times would be invented.
   - The layout is a proposal for Phase 2 (Q58).
   - 5 new tests (222 in all). Tried locally in the browser: a trail's Go test from start to arrival, and a place in dark and light.
+  - Deployed 2026-11-04 (database backed up first); the live preview of a published place answers with no problems.
 - [ ] **1.9 Stale records:** weekly cron job; the dashboard lists records last verified more than 90 days ago (events: 30 days).
 - [ ] **1.10 Storage monitoring** (see `HOSTING.md` → Storage monitoring):
   - Daily cron job: sizes of content packs, images, audio, logs, backups; MySQL size from `information_schema`; account total → `storage_usage` table with the date. Quota from `STORAGE_QUOTA_BYTES`.
