@@ -66160,7 +66160,7 @@ function loadEnvFile() {
 }
 
 // src/app.ts
-var import_express7 = __toESM(require_express2(), 1);
+var import_express8 = __toESM(require_express2(), 1);
 
 // ../../packages/shared/src/geo.ts
 function isValidPosition(value) {
@@ -87188,6 +87188,28 @@ var PACK_FILES = [
   "media"
 ];
 
+// ../../packages/shared/src/stale.ts
+var STALE_AFTER_DAYS = 90;
+var STALE_AFTER_DAYS_BY_TYPE = { events: 30 };
+var STALE_TYPES = [
+  "trails",
+  "places",
+  "events",
+  "activities",
+  "amenities"
+];
+var staleLimit = (type) => STALE_AFTER_DAYS_BY_TYPE[type] ?? STALE_AFTER_DAYS;
+var DAY_MS = 864e5;
+function daysSince(day, today) {
+  const [y = 0, m = 1, d = 1] = day.slice(0, 10).split("-").map(Number);
+  const then = Date.UTC(y, m - 1, d);
+  const now = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  return Math.floor((now - then) / DAY_MS);
+}
+function isStale(type, lastVerified, today) {
+  return !lastVerified || daysSince(lastVerified, today) > staleLimit(type);
+}
+
 // src/http.ts
 useMessageCodes();
 function sendError(res, status, error62, extra = {}) {
@@ -90286,7 +90308,7 @@ async function afterNetworkChange(db2, trailIds, userId, at) {
 // src/content/routes.ts
 var LIST_LIMIT = 2e3;
 var CHANGE_LOG_PAGE = 50;
-var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources", "trail_nodes", "trail_edges", "media"];
+var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources", "trail_nodes", "trail_edges", "media", "stale_check"];
 var titleOf2 = (value) => {
   const text = parseJson(value);
   return text?.en ?? "";
@@ -90714,6 +90736,9 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
         for (const n of found) titles.set(`trail_nodes:${String(n.id)}`, titleOf2(n.name));
       } else if (entityType === "trail_edges") {
         for (const id2 of ids) titles.set(`trail_edges:${id2}`, "");
+      } else if (entityType === "content_versions") {
+        const found = await db2("content_versions").whereIn("id", ids).select("id", "n");
+        for (const v of found) titles.set(`content_versions:${String(v.id)}`, String(v.n));
       } else if (entityType === "media") {
         const found = await db2("media").whereIn("id", ids).select("id", "alt");
         for (const m of found) titles.set(`media:${String(m.id)}`, titleOf2(m.alt));
@@ -90919,12 +90944,52 @@ function previewRoutes({ db: db2, now }) {
   return router;
 }
 
-// src/content/trail-parts.ts
+// src/content/stale.ts
 var import_express6 = __toESM(require_express2(), 1);
+async function staleRecords(db2, now) {
+  const items = [];
+  for (const type of STALE_TYPES) {
+    const rows = await db2(type).whereNotNull("published_data").whereNot({ status: "archived" }).select("id", "status", "last_verified", "published_data");
+    for (const row of rows) {
+      const published = parseJson(row.published_data);
+      const shown = published?.last_verified ?? null;
+      if (!isStale(type, shown, now)) continue;
+      const current = row.last_verified ? String(row.last_verified).slice(0, 10) : null;
+      items.push({
+        type,
+        id: String(row.id),
+        title: published?.[CONTENT_TYPES[type].title]?.en ?? "",
+        status: row.status,
+        last_verified: shown,
+        days: shown ? daysSince(shown, now) : null,
+        limit: staleLimit(type),
+        checked_again: current && (!shown || current > shown) ? current : null
+      });
+    }
+  }
+  return items.sort((a, b) => (b.days ?? Infinity) - b.limit - ((a.days ?? Infinity) - a.limit));
+}
+function staleRoutes({ db: db2, now }) {
+  const router = import_express6.default.Router();
+  router.get("/stale-records", requireUser, async (_req, res) => {
+    const at = now();
+    const last = await db2("audit_log").where({ action: "stale.weekly" }).orderBy("id", "desc").first("at", "note");
+    const report = {
+      checked_at: at.toISOString(),
+      items: await staleRecords(db2, at),
+      last_weekly: last ? { at: fromDbTime(String(last.at)), count: Number(last.note ?? 0) } : null
+    };
+    res.json(report);
+  });
+  return router;
+}
+
+// src/content/trail-parts.ts
+var import_express7 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
 function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
-  const router = import_express6.default.Router();
+  const router = import_express7.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -91924,15 +91989,15 @@ function createApp({
   uploads = null,
   content = null
 }) {
-  const app = (0, import_express7.default)();
+  const app = (0, import_express8.default)();
   app.disable("x-powered-by");
-  app.use(import_express7.default.json({ limit: "1mb" }));
+  app.use(import_express8.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express7.default.Router();
+  const router = import_express8.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -91962,7 +92027,8 @@ function createApp({
     "/media",
     "/places",
     "/content-pack",
-    "/export"
+    "/export",
+    "/stale-records"
   ];
   router.use(withDatabase, async (_req, res, next) => {
     if (!db2 || (await schemaStatus()).status !== "ok") return sendError(res, 503, "database_unavailable");
@@ -91973,6 +92039,7 @@ function createApp({
     router.use(accessRoutes({ db: db2, config: auth, now }));
     const pack = content ? createPackBuilder({ db: db2, now, uploads, content }) : null;
     router.use(previewRoutes({ db: db2, now }));
+    router.use(staleRoutes({ db: db2, now }));
     router.use(contentRoutes({ db: db2, now, elevation, pack }));
     router.use(trailPartRoutes({ db: db2, now, elevation, pack }));
     if (uploads) router.use(mediaRoutes({ db: db2, now, uploads }));

@@ -17,8 +17,10 @@ if [ -f "$API/.env" ]; then
   fi
 fi
 # 2. Put the new files in place.
-cp -f "$SRC/api/server.cjs" "$SRC/api/migrate-storage.cjs" "$SRC/api/reset-password.cjs" "$SRC/api/server.cjs.LEGAL.txt" "$SRC/api/backup-db.sh" "$API/"
+cp -f "$SRC/api/server.cjs" "$SRC/api/migrate-storage.cjs" "$SRC/api/reset-password.cjs" "$SRC/api/stale-check.cjs" "$SRC/api/server.cjs.LEGAL.txt" "$SRC/api/backup-db.sh" "$API/"
 chmod 644 "$API/server.cjs" "$API/migrate-storage.cjs" "$API/server.cjs.LEGAL.txt"
+chmod 600 "$API/stale-check.cjs"
+mkdir -p "$API/logs"
 chmod 600 "$API/reset-password.cjs"
 rm -rf "$API/elevation.new"
 cp -R "$SRC/api/elevation" "$API/elevation.new"
