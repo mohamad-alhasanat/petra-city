@@ -188,6 +188,7 @@
   - Screenshots come from the live dashboard where they show no photos or private data, and from local test records otherwise. No email addresses, invitation links or account pages are shown.
   - The trail sections (import, describe, close) have their text; their screenshots wait for the first real trail, because the only trail so far is a private test walk.
   - The "coming soon" placeholder screen is gone: Storage and Guide are built.
+  - Deployed 2026-11-04: the live Guide shows its 14 sections and all 9 screenshots load.
 - [ ] **1.12 Recording trails in the field** (Q11), and external uptime monitoring for the API, if wanted (Q50).
   - [x] Uptime monitoring: UptimeRobot keyword monitor on `/api/health`, live since 2026-11-04.
 
