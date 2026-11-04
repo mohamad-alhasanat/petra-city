@@ -4971,11 +4971,11 @@ var require_fs = __commonJS({
     var os = require("os");
     var path = require("path");
     var { promisify } = require("util");
-    var stat = promisify(fs.stat);
-    var readFile = promisify(fs.readFile);
-    var writeFile = promisify(fs.writeFile);
-    var readdir = promisify(fs.readdir);
-    var mkdir = promisify(fs.mkdir);
+    var stat2 = promisify(fs.stat);
+    var readFile2 = promisify(fs.readFile);
+    var writeFile2 = promisify(fs.writeFile);
+    var readdir2 = promisify(fs.readdir);
+    var mkdir2 = promisify(fs.mkdir);
     function existsSync3(path2) {
       try {
         fs.accessSync(path2);
@@ -4988,15 +4988,15 @@ var require_fs = __commonJS({
       return promisify(fs.mkdtemp)(`${os.tmpdir()}${path.sep}`);
     }
     function ensureDirectoryExists(dir) {
-      return stat(dir).catch(() => mkdir(dir, { recursive: true }));
+      return stat2(dir).catch(() => mkdir2(dir, { recursive: true }));
     }
     async function getFilepathsInFolder(dir, recursive2 = false) {
-      const pathsList = await readdir(dir);
+      const pathsList = await readdir2(dir);
       return flatten(
         await Promise.all(
           pathsList.sort().map(async (currentPath) => {
             const currentFile = path.resolve(dir, currentPath);
-            const statFile = await stat(currentFile);
+            const statFile = await stat2(currentFile);
             if (statFile && statFile.isDirectory()) {
               if (recursive2) {
                 return await getFilepathsInFolder(currentFile, true);
@@ -5010,10 +5010,10 @@ var require_fs = __commonJS({
     }
     module2.exports = {
       existsSync: existsSync3,
-      stat,
-      readdir,
-      readFile,
-      writeFile,
+      stat: stat2,
+      readdir: readdir2,
+      readFile: readFile2,
+      writeFile: writeFile2,
       createTemp,
       ensureDirectoryExists,
       getFilepathsInFolder
@@ -5025,16 +5025,16 @@ var require_fs = __commonJS({
 var require_template2 = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/migrations/util/template.js"(exports2, module2) {
     var template = require_template();
-    var { readFile, writeFile } = require_fs();
+    var { readFile: readFile2, writeFile: writeFile2 } = require_fs();
     var jsSourceTemplate = (content, options) => template(content, {
       interpolate: /<%=([\s\S]+?)%>/g,
       ...options
     });
     var jsFileTemplate = async (filePath, options) => {
-      const contentBuffer = await readFile(filePath);
+      const contentBuffer = await readFile2(filePath);
       return jsSourceTemplate(contentBuffer.toString(), options);
     };
-    var writeJsFileUsingTemplate = async (targetFilePath, sourceFilePath, options, variables) => writeFile(
+    var writeJsFileUsingTemplate = async (targetFilePath, sourceFilePath, options, variables) => writeFile2(
       targetFilePath,
       (await jsFileTemplate(sourceFilePath, options))(variables)
     );
@@ -5828,7 +5828,7 @@ var require_async = __commonJS({
     "use strict";
     var path = require("path");
     var { promisify } = require("util");
-    var readFile = promisify(require("fs").readFile);
+    var readFile2 = promisify(require("fs").readFile);
     var isNodeModules = require_is_node_modules();
     var resultsCache = require_cache();
     var promiseCache = /* @__PURE__ */ new Map();
@@ -5837,7 +5837,7 @@ var require_async = __commonJS({
         return "commonjs";
       }
       try {
-        return JSON.parse(await readFile(path.resolve(directory, "package.json"))).type || "commonjs";
+        return JSON.parse(await readFile2(path.resolve(directory, "package.json"))).type || "commonjs";
       } catch (_) {
       }
       const parent = path.dirname(directory);
@@ -5978,7 +5978,7 @@ var require_fs_migrations = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/migrations/migrate/sources/fs-migrations.js"(exports2, module2) {
     var path = require("path");
     var sortBy = require_sortBy();
-    var { readdir } = require_fs();
+    var { readdir: readdir2 } = require_fs();
     var { AbstractMigrationsLoader } = require_MigrationsLoader();
     var FsMigrations = class extends AbstractMigrationsLoader {
       /**
@@ -5988,7 +5988,7 @@ var require_fs_migrations = __commonJS({
       getMigrations(loadExtensions) {
         const readMigrationsPromises = this.migrationsPaths.map((configDir) => {
           const absoluteDir = path.resolve(process.cwd(), configDir);
-          return readdir(absoluteDir).then((files) => ({
+          return readdir2(absoluteDir).then((files) => ({
             files,
             configDir,
             absoluteDir
@@ -9627,21 +9627,21 @@ var require_querybuilder = __commonJS({
       // Adds a join clause to the query, allowing for advanced joins
       // with an anonymous function as the second argument.
       join(table, first, ...args) {
-        let join3;
+        let join5;
         const schema = table instanceof _Builder || typeof table === "function" ? void 0 : this._single.schema;
         const joinType = this._joinType();
         if (typeof first === "function") {
-          join3 = new JoinClause(table, joinType, schema);
-          first.call(join3, join3);
+          join5 = new JoinClause(table, joinType, schema);
+          first.call(join5, join5);
         } else if (joinType === "raw") {
-          join3 = new JoinClause(this.client.raw(table, first), "raw");
+          join5 = new JoinClause(this.client.raw(table, first), "raw");
         } else {
-          join3 = new JoinClause(table, joinType, schema);
+          join5 = new JoinClause(table, joinType, schema);
           if (first) {
-            join3.on(first, ...args);
+            join5.on(first, ...args);
           }
         }
-        this._statements.push(join3);
+        this._statements.push(join5);
         return this;
       }
       using(tables) {
@@ -12021,8 +12021,8 @@ var require_querycompiler = __commonJS({
           this.bindingsHolder
         )})`;
       }
-      _joinTable(join3) {
-        return join3.schema && !(join3.table instanceof Raw) ? `${join3.schema}.${join3.table}` : join3.table;
+      _joinTable(join5) {
+        return join5.schema && !(join5.table instanceof Raw) ? `${join5.schema}.${join5.table}` : join5.table;
       }
       // Compiles all each of the `join` clauses on the query,
       // including any nested join queries.
@@ -12032,19 +12032,19 @@ var require_querycompiler = __commonJS({
         const joins = this.grouped.join;
         if (!joins) return "";
         while (++i < joins.length) {
-          const join3 = joins[i];
-          const table = this._joinTable(join3);
+          const join5 = joins[i];
+          const table = this._joinTable(join5);
           if (i > 0) sql += " ";
-          if (join3.joinType === "raw") {
+          if (join5.joinType === "raw") {
             sql += unwrapRaw_(
-              join3.table,
+              join5.table,
               void 0,
               this.builder,
               this.client,
               this.bindingsHolder
             );
           } else {
-            sql += join3.joinType + " join " + wrap_(
+            sql += join5.joinType + " join " + wrap_(
               table,
               void 0,
               this.builder,
@@ -12052,8 +12052,8 @@ var require_querycompiler = __commonJS({
               this.bindingsHolder
             );
             let ii = -1;
-            while (++ii < join3.clauses.length) {
-              const clause = join3.clauses[ii];
+            while (++ii < join5.clauses.length) {
+              const clause = join5.clauses[ii];
               if (ii > 0) {
                 sql += ` ${clause.bool} `;
               } else {
@@ -17824,17 +17824,17 @@ var require_pg_querycompiler = __commonJS({
         const tableJoins = [];
         const joinWhereStatements = [];
         if (Array.isArray(joins)) {
-          for (const join3 of joins) {
+          for (const join5 of joins) {
             tableJoins.push(
               wrap_(
-                this._joinTable(join3),
+                this._joinTable(join5),
                 void 0,
                 this.builder,
                 this.client,
                 this.bindingsHolder
               )
             );
-            for (const clause of join3.clauses) {
+            for (const clause of join5.clauses) {
               joinWhereStatements.push({
                 column: clause.column,
                 operator: "=",
@@ -19564,13 +19564,13 @@ var require_mssql_querycompiler = __commonJS({
         const withSQL = this.with();
         const top = this.top();
         const updates = this._prepUpdate(this.single.update);
-        const join3 = this.join();
+        const join5 = this.join();
         const where = this.where();
         const order = this.order();
         const { returning } = this.single;
         const declaredTemp = this._buildTempTable(returning);
         return {
-          sql: withSQL + declaredTemp + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning, true)}` : "") + (join3 ? ` from ${this.tableName} ${join3}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : this._buildReturningSelect(returning)),
+          sql: withSQL + declaredTemp + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning, true)}` : "") + (join5 ? ` from ${this.tableName} ${join5}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : this._buildReturningSelect(returning)),
           returning: returning || "@@rowcount"
         };
       }
@@ -19590,12 +19590,12 @@ var require_mssql_querycompiler = __commonJS({
         const withSQL = this.with();
         const top = this.top();
         const updates = this._prepUpdate(this.single.update);
-        const join3 = this.join();
+        const join5 = this.join();
         const where = this.where();
         const order = this.order();
         const { returning } = this.single;
         return {
-          sql: withSQL + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning)}` : "") + (join3 ? ` from ${this.tableName} ${join3}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : ""),
+          sql: withSQL + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning)}` : "") + (join5 ? ` from ${this.tableName} ${join5}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : ""),
           returning: returning || "@@rowcount"
         };
       }
@@ -20980,12 +20980,12 @@ var require_mysql_querycompiler = __commonJS({
       update() {
         const comments = this.comments();
         const withSQL = this.with();
-        const join3 = this.join();
+        const join5 = this.join();
         const updates = this._prepUpdate(this.single.update);
         const where = this.where();
         const order = this.order();
         const limit = this.limit();
-        return (comments === "" ? "" : comments + " ") + withSQL + `update ${this.tableName}` + (join3 ? ` ${join3}` : "") + " set " + updates.join(", ") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (limit ? ` ${limit}` : "");
+        return (comments === "" ? "" : comments + " ") + withSQL + `update ${this.tableName}` + (join5 ? ` ${join5}` : "") + " set " + updates.join(", ") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (limit ? ` ${limit}` : "");
       }
       forUpdate() {
         return "for update";
@@ -29393,8 +29393,8 @@ var require_bom_handling = __commonJS({
     "use strict";
     var BOMChar = "\uFEFF";
     exports2.PrependBOM = PrependBOMWrapper;
-    function PrependBOMWrapper(encoder, options) {
-      this.encoder = encoder;
+    function PrependBOMWrapper(encoder2, options) {
+      this.encoder = encoder2;
       this.addBOM = true;
     }
     PrependBOMWrapper.prototype.write = function(str) {
@@ -32987,9 +32987,9 @@ var require_lib4 = __commonJS({
     module2.exports.defaultCharSingleByte = "?";
     module2.exports.encode = function encode3(str, encoding, options) {
       str = "" + (str || "");
-      var encoder = module2.exports.getEncoder(encoding, options);
-      var res = encoder.write(str);
-      var trail = encoder.end();
+      var encoder2 = module2.exports.getEncoder(encoding, options);
+      var res = encoder2.write(str);
+      var trail = encoder2.end();
       return trail && trail.length > 0 ? Buffer2.concat([res, trail]) : res;
     };
     module2.exports.decode = function decode3(buf, encoding, options) {
@@ -33060,11 +33060,11 @@ var require_lib4 = __commonJS({
     };
     module2.exports.getEncoder = function getEncoder(encoding, options) {
       var codec2 = module2.exports.getCodec(encoding);
-      var encoder = new codec2.encoder(options, codec2);
+      var encoder2 = new codec2.encoder(options, codec2);
       if (codec2.bomAware && options && options.addBOM) {
-        encoder = new bomHandling.PrependBOM(encoder, options);
+        encoder2 = new bomHandling.PrependBOM(encoder2, options);
       }
-      return encoder;
+      return encoder2;
     };
     module2.exports.getDecoder = function getDecoder(encoding, options) {
       var codec2 = module2.exports.getCodec(encoding);
@@ -33269,9 +33269,9 @@ var require_string2 = __commonJS({
       if (Buffer.isEncoding(encoding)) {
         return Buffer.from(string4, encoding);
       }
-      const encoder = Iconv.getEncoder(encoding, options || {});
-      const res = encoder.write(string4);
-      const trail = encoder.end();
+      const encoder2 = Iconv.getEncoder(encoding, options || {});
+      const res = encoder2.write(string4);
+      const trail = encoder2.end();
       return trail && trail.length > 0 ? Buffer.concat([res, trail]) : res;
     };
   }
@@ -40507,7 +40507,7 @@ var require_named_placeholders = __commonJS({
         }
         return s;
       }
-      function join3(tree) {
+      function join5(tree) {
         if (tree.length === 1) {
           return tree;
         }
@@ -40533,7 +40533,7 @@ var require_named_placeholders = __commonJS({
         if (cache && (tree = cache.get(query))) {
           return toArrayParams(tree, paramsObj);
         }
-        tree = join3(parse3(query));
+        tree = join5(parse3(query));
         if (cache) {
           cache.set(query, tree);
         }
@@ -46561,7 +46561,7 @@ var require_src2 = __commonJS({
 // ../../node_modules/.pnpm/depd@2.0.0/node_modules/depd/index.js
 var require_depd = __commonJS({
   "../../node_modules/.pnpm/depd@2.0.0/node_modules/depd/index.js"(exports2, module2) {
-    var relative = require("path").relative;
+    var relative2 = require("path").relative;
     module2.exports = depd;
     var basePath = process.cwd();
     function containsNamespace(str, namespace) {
@@ -46753,7 +46753,7 @@ var require_depd = __commonJS({
       return formatted;
     }
     function formatLocation(callSite) {
-      return relative(basePath, callSite[0]) + ":" + callSite[1] + ":" + callSite[2];
+      return relative2(basePath, callSite[0]) + ":" + callSite[1] + ":" + callSite[2];
     }
     function getStack() {
       var limit = Error.stackTraceLimit;
@@ -60017,7 +60017,7 @@ var require_stringify = __commonJS({
       return typeof v === "string" || typeof v === "number" || typeof v === "boolean" || typeof v === "symbol" || typeof v === "bigint";
     };
     var sentinel = {};
-    var stringify = function stringify2(object2, prefix, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder, filter, sort, allowDots, serializeDate, format, formatter, encodeValuesOnly, charset, sideChannel, depth, currentDepth) {
+    var stringify = function stringify2(object2, prefix, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder2, filter, sort, allowDots, serializeDate, format, formatter, encodeValuesOnly, charset, sideChannel, depth, currentDepth) {
       var obj = object2;
       if (currentDepth > depth) {
         throw new RangeError("Input depth exceeded depth option of " + depth);
@@ -60052,14 +60052,14 @@ var require_stringify = __commonJS({
       }
       if (obj === null) {
         if (strictNullHandling) {
-          return formatter(encoder && !encodeValuesOnly ? encoder(prefix, defaults.encoder, charset, "key", format) : prefix);
+          return formatter(encoder2 && !encodeValuesOnly ? encoder2(prefix, defaults.encoder, charset, "key", format) : prefix);
         }
         obj = "";
       }
       if (isNonNullishPrimitive(obj) || utils.isBuffer(obj)) {
-        if (encoder) {
-          var keyValue = encodeValuesOnly ? prefix : encoder(prefix, defaults.encoder, charset, "key", format);
-          return [formatter(keyValue) + "=" + formatter(encoder(obj, defaults.encoder, charset, "value", format))];
+        if (encoder2) {
+          var keyValue = encodeValuesOnly ? prefix : encoder2(prefix, defaults.encoder, charset, "key", format);
+          return [formatter(keyValue) + "=" + formatter(encoder2(obj, defaults.encoder, charset, "value", format))];
         }
         return [formatter(prefix) + "=" + formatter(String(obj))];
       }
@@ -60069,9 +60069,9 @@ var require_stringify = __commonJS({
       }
       var objKeys;
       if (generateArrayPrefix === "comma" && isArray(obj)) {
-        if (encodeValuesOnly && encoder) {
+        if (encodeValuesOnly && encoder2) {
           obj = utils.maybeMap(obj, function(v) {
-            return v == null ? v : encoder(v, defaults.encoder, charset, "value", format);
+            return v == null ? v : encoder2(v, defaults.encoder, charset, "value", format);
           });
         }
         objKeys = [{ value: obj.length > 0 ? utils.toCoercible(obj).join(",") || null : void 0 }];
@@ -60084,7 +60084,7 @@ var require_stringify = __commonJS({
       var encodedPrefix = String(prefix);
       var adjustedPrefix = commaRoundTrip && isArray(obj) && obj.length === 1 ? encodedPrefix + "[]" : encodedPrefix;
       if (allowEmptyArrays && isArray(obj) && obj.length === 0 && Object.keys(obj).length === 0) {
-        return formatter(encoder && !encodeValuesOnly ? encoder(adjustedPrefix, defaults.encoder, charset, "key", format) : adjustedPrefix) + "[]";
+        return formatter(encoder2 && !encodeValuesOnly ? encoder2(adjustedPrefix, defaults.encoder, charset, "key", format) : adjustedPrefix) + "[]";
       }
       for (var j = 0; j < objKeys.length; ++j) {
         var key = objKeys[j];
@@ -60106,7 +60106,7 @@ var require_stringify = __commonJS({
           strictNullHandling,
           skipNulls,
           encodeDotInKeys,
-          generateArrayPrefix === "comma" && encodeValuesOnly && isArray(obj) ? null : encoder,
+          generateArrayPrefix === "comma" && encodeValuesOnly && isArray(obj) ? null : encoder2,
           filter,
           sort,
           allowDots,
@@ -61089,10 +61089,10 @@ var require_view = __commonJS({
     var debug = require_src2()("express:view");
     var path = require("node:path");
     var fs = require("node:fs");
-    var dirname = path.dirname;
+    var dirname2 = path.dirname;
     var basename = path.basename;
     var extname = path.extname;
-    var join3 = path.join;
+    var join5 = path.join;
     var resolve = path.resolve;
     module2.exports = View;
     function View(name, options) {
@@ -61128,7 +61128,7 @@ var require_view = __commonJS({
       for (var i = 0; i < roots.length && !path2; i++) {
         var root = roots[i];
         var loc = resolve(root, name);
-        var dir = dirname(loc);
+        var dir = dirname2(loc);
         var file2 = basename(loc);
         path2 = this.resolve(dir, file2);
       }
@@ -61154,14 +61154,14 @@ var require_view = __commonJS({
     };
     View.prototype.resolve = function resolve2(dir, file2) {
       var ext = this.ext;
-      var path2 = join3(dir, file2);
-      var stat = tryStat(path2);
-      if (stat && stat.isFile()) {
+      var path2 = join5(dir, file2);
+      var stat2 = tryStat(path2);
+      if (stat2 && stat2.isFile()) {
         return path2;
       }
-      path2 = join3(dir, basename(file2, ext), "index" + ext);
-      stat = tryStat(path2);
-      if (stat && stat.isFile()) {
+      path2 = join5(dir, basename(file2, ext), "index" + ext);
+      stat2 = tryStat(path2);
+      if (stat2 && stat2.isFile()) {
         return path2;
       }
     };
@@ -61210,9 +61210,9 @@ var require_etag = __commonJS({
       }
       return obj && typeof obj === "object" && "ctime" in obj && toString.call(obj.ctime) === "[object Date]" && "mtime" in obj && toString.call(obj.mtime) === "[object Date]" && "ino" in obj && typeof obj.ino === "number" && "size" in obj && typeof obj.size === "number";
     }
-    function stattag(stat) {
-      var mtime = stat.mtime.getTime().toString(16);
-      var size = stat.size.toString(16);
+    function stattag(stat2) {
+      var mtime = stat2.mtime.getTime().toString(16);
+      var size = stat2.size.toString(16);
       return '"' + size + "-" + mtime + '"';
     }
   }
@@ -62411,8 +62411,8 @@ var require_dist2 = __commonJS({
       const encoders = tokens.map((token) => tokenToFunction(token, delimiter, encode3));
       return (data, missing) => {
         let result = "";
-        for (const encoder of encoders) {
-          result += encoder(data, missing);
+        for (const encoder2 of encoders) {
+          result += encoder2(data, missing);
         }
         return result;
       };
@@ -64896,10 +64896,10 @@ var require_send = __commonJS({
     var Stream = require("stream");
     var util = require("util");
     var extname = path.extname;
-    var join3 = path.join;
+    var join5 = path.join;
     var normalize = path.normalize;
     var resolve = path.resolve;
-    var sep = path.sep;
+    var sep2 = path.sep;
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
     var UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
@@ -65060,22 +65060,22 @@ var require_send = __commonJS({
       var parts;
       if (root !== null) {
         if (path2) {
-          path2 = normalize("." + sep + path2);
+          path2 = normalize("." + sep2 + path2);
         }
         if (UP_PATH_REGEXP.test(path2)) {
           debug('malicious path "%s"', path2);
           this.error(403);
           return res;
         }
-        parts = path2.split(sep);
-        path2 = normalize(join3(root, path2));
+        parts = path2.split(sep2);
+        path2 = normalize(join5(root, path2));
       } else {
         if (UP_PATH_REGEXP.test(path2)) {
           debug('malicious path "%s"', path2);
           this.error(403);
           return res;
         }
-        parts = normalize(path2).split(sep);
+        parts = normalize(path2).split(sep2);
         path2 = resolve(path2);
       }
       if (containsDotFile(parts)) {
@@ -65099,8 +65099,8 @@ var require_send = __commonJS({
       this.sendFile(path2);
       return res;
     };
-    SendStream.prototype.send = function send2(path2, stat) {
-      var len = stat.size;
+    SendStream.prototype.send = function send2(path2, stat2) {
+      var len = stat2.size;
       var options = this.options;
       var opts = {};
       var res = this.res;
@@ -65112,7 +65112,7 @@ var require_send = __commonJS({
         return;
       }
       debug('pipe "%s"', path2);
-      this.setHeader(path2, stat);
+      this.setHeader(path2, stat2);
       this.type(path2);
       if (this.isConditionalGET()) {
         if (this.isPreconditionFailure()) {
@@ -65168,16 +65168,16 @@ var require_send = __commonJS({
       var i = 0;
       var self2 = this;
       debug('stat "%s"', path2);
-      fs.stat(path2, function onstat(err, stat) {
-        var pathEndsWithSep = path2[path2.length - 1] === sep;
+      fs.stat(path2, function onstat(err, stat2) {
+        var pathEndsWithSep = path2[path2.length - 1] === sep2;
         if (err && err.code === "ENOENT" && !extname(path2) && !pathEndsWithSep) {
           return next(err);
         }
         if (err) return self2.onStatError(err);
-        if (stat.isDirectory()) return self2.redirect(path2);
+        if (stat2.isDirectory()) return self2.redirect(path2);
         if (pathEndsWithSep) return self2.error(404);
-        self2.emit("file", path2, stat);
-        self2.send(path2, stat);
+        self2.emit("file", path2, stat2);
+        self2.send(path2, stat2);
       });
       function next(err) {
         if (self2._extensions.length <= i) {
@@ -65185,11 +65185,11 @@ var require_send = __commonJS({
         }
         var p = path2 + "." + self2._extensions[i++];
         debug('stat "%s"', p);
-        fs.stat(p, function(err2, stat) {
+        fs.stat(p, function(err2, stat2) {
           if (err2) return next(err2);
-          if (stat.isDirectory()) return next();
-          self2.emit("file", p, stat);
-          self2.send(p, stat);
+          if (stat2.isDirectory()) return next();
+          self2.emit("file", p, stat2);
+          self2.send(p, stat2);
         });
       }
     };
@@ -65201,13 +65201,13 @@ var require_send = __commonJS({
           if (err) return self2.onStatError(err);
           return self2.error(404);
         }
-        var p = join3(path2, self2._index[i]);
+        var p = join5(path2, self2._index[i]);
         debug('stat "%s"', p);
-        fs.stat(p, function(err2, stat) {
+        fs.stat(p, function(err2, stat2) {
           if (err2) return next(err2);
-          if (stat.isDirectory()) return next();
-          self2.emit("file", p, stat);
-          self2.send(p, stat);
+          if (stat2.isDirectory()) return next();
+          self2.emit("file", p, stat2);
+          self2.send(p, stat2);
         });
       }
       next();
@@ -65238,9 +65238,9 @@ var require_send = __commonJS({
       debug("content-type %s", type2);
       res.setHeader("Content-Type", type2);
     };
-    SendStream.prototype.setHeader = function setHeader(path2, stat) {
+    SendStream.prototype.setHeader = function setHeader(path2, stat2) {
       var res = this.res;
-      this.emit("headers", res, path2, stat);
+      this.emit("headers", res, path2, stat2);
       if (this._acceptRanges && !res.getHeader("Accept-Ranges")) {
         debug("accept ranges");
         res.setHeader("Accept-Ranges", "bytes");
@@ -65254,12 +65254,12 @@ var require_send = __commonJS({
         res.setHeader("Cache-Control", cacheControl);
       }
       if (this._lastModified && !res.getHeader("Last-Modified")) {
-        var modified = stat.mtime.toUTCString();
+        var modified = stat2.mtime.toUTCString();
         debug("modified %s", modified);
         res.setHeader("Last-Modified", modified);
       }
       if (this._etag && !res.getHeader("ETag")) {
-        var val = etag(stat);
+        var val = etag(stat2);
         debug("etag %s", val);
         res.setHeader("ETag", val);
       }
@@ -66055,6 +66055,7 @@ var require_express2 = __commonJS({
 });
 
 // src/config.ts
+var import_node_path = require("node:path");
 var SETUP_CODE_MIN_LENGTH = 12;
 function readConfig(env = process.env) {
   const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
@@ -66091,7 +66092,8 @@ function readConfig(env = process.env) {
       localRoot: env.STORAGE_LOCAL_ROOT || "storage",
       contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000/content",
       s3,
-      quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null
+      quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
+      uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
     },
     auth: {
       setupCode: env.SETUP_CODE?.trim() || null,
@@ -66143,11 +66145,11 @@ function databaseCheck(db2) {
 
 // src/env.ts
 var import_node_fs = require("node:fs");
-var import_node_path = require("node:path");
+var import_node_path2 = require("node:path");
 function envFileCandidates() {
   const candidates2 = [process.env.PETRA_ENV_FILE];
-  if (typeof __dirname !== "undefined") candidates2.push((0, import_node_path.join)(__dirname, ".env"));
-  candidates2.push((0, import_node_path.join)(process.cwd(), ".env"));
+  if (typeof __dirname !== "undefined") candidates2.push((0, import_node_path2.join)(__dirname, ".env"));
+  candidates2.push((0, import_node_path2.join)(process.cwd(), ".env"));
   return candidates2.filter((c) => Boolean(c));
 }
 function loadEnvFile() {
@@ -66157,7 +66159,7 @@ function loadEnvFile() {
 }
 
 // src/app.ts
-var import_express4 = __toESM(require_express2(), 1);
+var import_express5 = __toESM(require_express2(), 1);
 
 // ../../packages/shared/src/geo.ts
 function isValidPosition(value) {
@@ -86432,6 +86434,43 @@ var provenanceInput = {
   confidence: choice(CONFIDENCE_VALUES)
 };
 var location = { lng: optional2(LngInput), lat: optional2(LatInput) };
+var WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+var MONTH_DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+var TimeInput = external_exports.string().regex(TIME, "time_invalid");
+var DayHoursInput = external_exports.union([external_exports.literal("closed"), external_exports.strictObject({ open: TimeInput, close: TimeInput }), external_exports.null()]);
+var HoursInputSchema = external_exports.strictObject({
+  periods: external_exports.array(
+    external_exports.strictObject({
+      label: optionalText(80),
+      from: optional2(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      to: optional2(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      days: external_exports.strictObject(
+        Object.fromEntries(WEEK_DAYS.map((d) => [d, DayHoursInput]))
+      )
+    })
+  ).min(1, "hours_empty").max(6, "hours_too_many"),
+  note: optionalText(1e3)
+});
+var RecurrenceInputSchema = external_exports.strictObject({
+  freq: choice(["daily", "weekly"]),
+  days: external_exports.array(choice(WEEK_DAYS)).max(7),
+  from: optional2(DateInput),
+  until: optional2(DateInput),
+  start_time: TimeInput,
+  end_time: optional2(TimeInput)
+}).superRefine((value, ctx) => {
+  if (value.freq === "weekly" && value.days.length === 0) {
+    ctx.addIssue({ code: "custom", path: ["days"], message: "days_required" });
+  }
+  if (value.from && value.until && value.until < value.from) {
+    ctx.addIssue({ code: "custom", path: ["until"], message: "ends_before_start" });
+  }
+});
+var AlertScopeInput = external_exports.union([
+  external_exports.strictObject({ district: external_exports.literal(true) }),
+  external_exports.strictObject({ trails: external_exports.array(IdSchema).max(500), edges: external_exports.array(IdSchema).max(5e3) }).refine((v) => v.trails.length + v.edges.length > 0, "scope_empty")
+]);
 function locationComplete(value, ctx) {
   if (value.lng === null !== (value.lat === null)) {
     ctx.addIssue({ code: "custom", path: [value.lng === null ? "lng" : "lat"], message: "location_incomplete" });
@@ -86449,6 +86488,7 @@ var PlaceInputSchema = external_exports.strictObject({
   category: choice(PLACE_CATEGORIES),
   ...location,
   official_url: optional2(UrlInput),
+  hours: optional2(HoursInputSchema),
   ticket_info: optionalText(2e3),
   ...provenanceInput
 }).superRefine(locationComplete);
@@ -86457,6 +86497,8 @@ var EventInputSchema = external_exports.strictObject({
   description: optionalText(2e4),
   starts_at: optional2(DateTimeInput),
   ends_at: optional2(DateTimeInput),
+  recurrence: optional2(RecurrenceInputSchema),
+  place_id: optional2(IdSchema),
   ...location,
   booking_url: optional2(UrlInput),
   price_info: optionalText(2e3),
@@ -86471,6 +86513,7 @@ var ActivityInputSchema = external_exports.strictObject({
   kind: choice(ACTIVITY_KINDS),
   provider: optional2(external_exports.string().max(200, "text_too_long")),
   duration_min: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  place_id: optional2(IdSchema),
   ...location,
   booking_url: optional2(UrlInput),
   price_info: optionalText(2e3),
@@ -86480,6 +86523,7 @@ var AmenityInputSchema = external_exports.strictObject({
   type: choice(AMENITY_TYPES),
   name: requiredText(200),
   ...location,
+  hours: optional2(HoursInputSchema),
   notes: optionalText(2e3),
   ...provenanceInput
 }).superRefine(locationComplete);
@@ -86488,6 +86532,7 @@ var AlertInputSchema = external_exports.strictObject({
   severity: choice(ALERT_SEVERITIES),
   title: requiredText(200),
   message: requiredText(5e3),
+  scope: AlertScopeInput.default({ district: true }),
   starts_at: optional2(DateTimeInput),
   ends_at: optional2(DateTimeInput),
   ...provenanceInput
@@ -86585,6 +86630,12 @@ function publishProblems(type, record2, context) {
     problems.push({ field: "segments", message: "segments_missing" });
   }
   if (type === "trails" && context.routeOutside) problems.push({ field: "segments", message: "outside_boundary" });
+  if (type === "places" && context.gallery) {
+    const first = context.gallery[0];
+    if (!first) problems.push({ field: "gallery", message: "photo_missing" });
+    else if (first.origin !== "real_photo") problems.push({ field: "gallery", message: "first_photo_not_real" });
+    if (context.gallery.some((g) => !g.hasAlt)) problems.push({ field: "gallery", message: "alt_missing" });
+  }
   for (const field of editableFields(type)) findTbd(record2[field], field, problems);
   return problems;
 }
@@ -86592,6 +86643,8 @@ var NodeInputSchema = external_exports.strictObject({
   type: choice(NODE_TYPES),
   name: optionalText(200),
   notes: optionalText(2e3),
+  /** A real field photo (task 1.6). */
+  photo_media_id: optional2(IdSchema),
   ...provenanceInput
 });
 var EdgeInputSchema = external_exports.strictObject({
@@ -86619,6 +86672,21 @@ var TrailPlaceRequestSchema = external_exports.strictObject({
   place_id: IdSchema,
   role: choice(TRAIL_PLACE_ROLES)
 });
+var MAX_IMAGE_EDGE = 2048;
+var MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+var MAX_AUDIO_BYTES = 40 * 1024 * 1024;
+var AUDIO_TYPES = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/aac": "aac", "audio/ogg": "ogg" };
+var IMAGE_TYPES = { "image/webp": "webp" };
+var MediaInputSchema = external_exports.strictObject({
+  alt: optionalText(300),
+  credit: optional2(external_exports.string().max(200, "text_too_long")),
+  ...provenanceInput
+});
+var PlaceMediaLinkSchema = external_exports.strictObject({
+  media_id: IdSchema,
+  role: choice(["gallery", "audio_guide"])
+});
+var PlaceMediaOrderSchema = external_exports.strictObject({ media_ids: external_exports.array(IdSchema).max(100) });
 
 // ../../packages/shared/src/geo-math.ts
 var EARTH_RADIUS_M = 63710088e-1;
@@ -87027,8 +87095,15 @@ function validate2(schema, value, res) {
   });
   return null;
 }
+var UPLOAD_PATH = /\/media\/upload$/;
+var UPLOAD_TYPES = ["image/webp", "audio/mpeg", "audio/mp4", "audio/aac", "audio/ogg"];
 function sameSiteJsonOnly(req, res, next) {
   if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
+  if (UPLOAD_PATH.test(req.path) && req.is(UPLOAD_TYPES)) {
+    const from = req.get("origin");
+    if (!from || originHost(from) !== req.get("host")) return sendError(res, 403, "bad_origin");
+    return next();
+  }
   if (!req.is("application/json")) return sendError(res, 415, "json_required");
   const origin = req.get("origin");
   if (origin && originHost(origin) !== req.get("host")) return sendError(res, 403, "bad_origin");
@@ -89167,6 +89242,10 @@ function accessRoutes({ db: db2, config: config3, now }) {
 }
 
 // src/content/routes.ts
+var import_express3 = __toESM(require_express2(), 1);
+
+// src/content/media.ts
+var import_node_crypto2 = require("node:crypto");
 var import_express2 = __toESM(require_express2(), 1);
 
 // src/content/rows.ts
@@ -89229,6 +89308,276 @@ function canonical(value) {
       Object.entries(v).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
     ) : v
   );
+}
+
+// src/content/media.ts
+var TYPES = { ...IMAGE_TYPES, ...AUDIO_TYPES };
+function looksLike(mime, bytes) {
+  const ascii = (from, to) => String.fromCharCode(...bytes.subarray(from, to));
+  switch (mime) {
+    case "image/webp":
+      return ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+    case "audio/mpeg":
+      return ascii(0, 3) === "ID3" || bytes[0] === 255 && ((bytes[1] ?? 0) & 224) === 224;
+    case "audio/mp4":
+      return ascii(4, 8) === "ftyp";
+    case "audio/aac":
+      return bytes[0] === 255 && ((bytes[1] ?? 0) & 246) === 240;
+    case "audio/ogg":
+      return ascii(0, 4) === "OggS";
+    default:
+      return false;
+  }
+}
+var intParam = (value, min, max) => {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+};
+function toMediaView(m) {
+  return {
+    id: m.id,
+    kind: m.kind,
+    url: `/api/media/${m.id}/file`,
+    mime: m.mime,
+    bytes: m.bytes,
+    width: m.width,
+    height: m.height,
+    duration_s: m.duration_s,
+    alt: m.alt?.en ?? "",
+    credit: m.credit,
+    origin: m.origin,
+    revision: m.revision
+  };
+}
+async function placeMedia(db2, placeId) {
+  const rows = await db2("place_media").join("media", "media.id", "place_media.media_id").where({ place_id: placeId }).orderBy("place_media.position").select("media.*", "place_media.role");
+  const views = rows.map((row) => ({ role: row.role, view: toMediaView(fromRow("media", row)) }));
+  return {
+    gallery: views.filter((v) => v.role === "gallery").map((v) => v.view),
+    audio: views.filter((v) => v.role === "audio_guide").map((v) => v.view)
+  };
+}
+function mediaRoutes({ db: db2, now, uploads }) {
+  const router = import_express2.default.Router();
+  async function load(id2) {
+    if (!isUlid(id2)) return null;
+    const row = await db2("media").where({ id: id2 }).first();
+    return row ? fromRow("media", row) : null;
+  }
+  async function placeChanged(placeId, userId, at) {
+    await db2("places").where({ id: placeId, status: "published" }).update({ status: "draft", updated_by: userId, updated_at: at });
+  }
+  router.post(
+    "/media/upload",
+    requirePermission("content.edit"),
+    import_express2.default.raw({ type: Object.keys(TYPES), limit: MAX_AUDIO_BYTES }),
+    async (req, res) => {
+      const mime = String(req.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
+      const bytes = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : null;
+      const kind = req.query.kind === "audio" ? "audio" : req.query.kind === "image" ? "image" : null;
+      const ext = TYPES[mime];
+      if (!bytes || !kind || !ext || kind === "image" !== mime.startsWith("image/") || !looksLike(mime, bytes)) {
+        return sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: "file_type" }] });
+      }
+      if (bytes.byteLength > (kind === "image" ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES)) {
+        return sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: "file_too_big" }] });
+      }
+      const width = kind === "image" ? intParam(req.query.width, 1, MAX_IMAGE_EDGE) : null;
+      const height = kind === "image" ? intParam(req.query.height, 1, MAX_IMAGE_EDGE) : null;
+      const duration3 = kind === "audio" ? Number(req.query.duration) : null;
+      if (kind === "image" && (width === null || height === null)) {
+        return sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: "file_size_unknown" }] });
+      }
+      if (duration3 !== null && !(Number.isFinite(duration3) && duration3 > 0 && duration3 < 36e3)) {
+        return sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: "file_size_unknown" }] });
+      }
+      const sha256 = (0, import_node_crypto2.createHash)("sha256").update(bytes).digest("hex");
+      const existing = await db2("media").where({ sha256 }).first();
+      if (existing) return res.json({ media: toMediaView(fromRow("media", existing)), reused: true });
+      const { user } = me(res);
+      const t = now();
+      const at = toDbTime(t);
+      const key = `media/${sha256}.${ext}`;
+      await uploads.put(key, bytes, mime);
+      const id2 = newId(t.getTime());
+      await db2("media").insert({
+        id: id2,
+        kind,
+        sha256,
+        storage_key: key,
+        mime,
+        bytes: bytes.byteLength,
+        width,
+        height,
+        duration_s: duration3 === null ? null : Math.round(duration3 * 100) / 100,
+        alt: null,
+        // Uploaded here: a real photo or recording. AI-generated art comes through the image library (images/).
+        origin: "real_photo",
+        depicts_real_landmark: false,
+        artistic_label: false,
+        credit: null,
+        source_id: null,
+        source_url: null,
+        verified_by: null,
+        last_verified: null,
+        confidence: "needs_check",
+        status: "draft",
+        created_by: user.id,
+        updated_by: user.id,
+        created_at: at,
+        updated_at: at,
+        published_at: null,
+        revision: 1,
+        published_data: null
+      });
+      await writeAudit(
+        db2,
+        {
+          userId: user.id,
+          action: "media.upload",
+          entityType: "media",
+          entityId: id2,
+          after: { kind, mime, bytes: bytes.byteLength }
+        },
+        t
+      );
+      res.status(201).json({ media: toMediaView(await load(id2)), reused: false });
+    }
+  );
+  router.get("/media/:id", requireUser, async (req, res) => {
+    const found = await load(String(req.params.id));
+    if (!found) return sendError(res, 404, "not_found");
+    res.json({ media: toMediaView(found) });
+  });
+  router.get("/media/:id/file", requireUser, async (req, res) => {
+    const found = await load(String(req.params.id));
+    const bytes = found ? await uploads.get(found.storage_key) : null;
+    if (!found || !bytes) return sendError(res, 404, "not_found");
+    res.set("Cache-Control", "private, max-age=31536000, immutable");
+    res.type(found.mime).send(Buffer.from(bytes));
+  });
+  router.post("/media/:id", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(PartSaveRequestSchema, req, res);
+    if (!body) return;
+    const data = validate2(MediaInputSchema, body.data, res);
+    if (!data) return;
+    const current = await load(String(req.params.id));
+    if (!current) return sendError(res, 404, "not_found");
+    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    const before = current;
+    const changed = Object.keys(data).filter((k) => canonical(data[k]) !== canonical(before[k]));
+    const { user } = me(res);
+    if (changed.length > 0) {
+      const t = now();
+      const updated = await db2("media").where({ id: current.id, revision: body.revision }).update({
+        ...toRow("media", Object.fromEntries(changed.map((k) => [k, data[k]]))),
+        updated_by: user.id,
+        updated_at: toDbTime(t),
+        revision: body.revision + 1
+      });
+      if (updated !== 1) return sendError(res, 409, "revision_conflict");
+      const places = await db2("place_media").where({ media_id: current.id }).distinct("place_id");
+      for (const p of places) await placeChanged(p.place_id, user.id, toDbTime(t));
+      await writeAudit(
+        db2,
+        {
+          userId: user.id,
+          action: "media.update",
+          entityType: "media",
+          entityId: current.id,
+          before: Object.fromEntries(changed.map((k) => [k, before[k]])),
+          after: Object.fromEntries(changed.map((k) => [k, data[k]]))
+        },
+        t
+      );
+    }
+    res.json({ media: toMediaView(await load(current.id)) });
+  });
+  async function place(id2) {
+    return isUlid(id2) ? await db2("places").where({ id: id2 }).first("id", "status") : void 0;
+  }
+  router.get("/places/:id/media", requireUser, async (req, res) => {
+    const found = await place(String(req.params.id));
+    if (!found) return sendError(res, 404, "not_found");
+    res.json(await placeMedia(db2, found.id));
+  });
+  router.post("/places/:id/media", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(PlaceMediaLinkSchema, req, res);
+    if (!body) return;
+    const found = await place(String(req.params.id));
+    if (!found) return sendError(res, 404, "not_found");
+    if (found.status === "archived") return sendError(res, 409, "record_archived");
+    const media = await load(body.media_id);
+    if (!media || media.kind !== (body.role === "gallery" ? "image" : "audio")) {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "media_id", message: "file_type" }] });
+    }
+    const already = await db2("place_media").where({ place_id: found.id, media_id: media.id, role: body.role }).first("position");
+    const { user } = me(res);
+    const t = now();
+    if (!already) {
+      const last = await db2("place_media").where({ place_id: found.id, role: body.role }).max({ p: "position" }).first();
+      await db2("place_media").insert({
+        place_id: found.id,
+        media_id: media.id,
+        role: body.role,
+        position: (last?.p ?? -1) + 1
+      });
+      await placeChanged(found.id, user.id, toDbTime(t));
+      await writeAudit(
+        db2,
+        { userId: user.id, action: "place.media_add", entityType: "places", entityId: found.id, after: body },
+        t
+      );
+    }
+    res.json(await placeMedia(db2, found.id));
+  });
+  router.post("/places/:id/media/order", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(PlaceMediaOrderSchema, req, res);
+    if (!body) return;
+    const found = await place(String(req.params.id));
+    if (!found) return sendError(res, 404, "not_found");
+    const current = (await placeMedia(db2, found.id)).gallery.map((m) => m.id);
+    if ([...body.media_ids].sort().join() !== [...current].sort().join()) {
+      return sendError(res, 409, "revision_conflict");
+    }
+    const { user } = me(res);
+    const t = now();
+    await db2.transaction(async (trx) => {
+      for (const [i, mediaId] of body.media_ids.entries()) {
+        await trx("place_media").where({ place_id: found.id, media_id: mediaId, role: "gallery" }).update({ position: i });
+      }
+    });
+    await placeChanged(found.id, user.id, toDbTime(t));
+    await writeAudit(
+      db2,
+      { userId: user.id, action: "place.media_order", entityType: "places", entityId: found.id, after: body },
+      t
+    );
+    res.json(await placeMedia(db2, found.id));
+  });
+  router.post("/places/:id/media/:mediaId/remove", requirePermission("content.edit"), async (req, res) => {
+    const found = await place(String(req.params.id));
+    if (!found) return sendError(res, 404, "not_found");
+    const mediaId = String(req.params.mediaId);
+    const { user } = me(res);
+    const t = now();
+    const removed = await db2("place_media").where({ place_id: found.id, media_id: mediaId }).delete();
+    if (removed === 0) return sendError(res, 404, "not_found");
+    await placeChanged(found.id, user.id, toDbTime(t));
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "place.media_remove",
+        entityType: "places",
+        entityId: found.id,
+        before: { media_id: mediaId }
+      },
+      t
+    );
+    res.json(await placeMedia(db2, found.id));
+  });
+  return router;
 }
 
 // src/content/network-store.ts
@@ -89493,14 +89842,14 @@ async function afterNetworkChange(db2, trailIds, userId, at) {
 // src/content/routes.ts
 var LIST_LIMIT = 2e3;
 var CHANGE_LOG_PAGE = 50;
-var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources", "trail_nodes", "trail_edges"];
+var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources", "trail_nodes", "trail_edges", "media"];
 var titleOf = (value) => {
   const text = parseJson(value);
   return text?.en ?? "";
 };
 var pick2 = (values, keys) => Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
 function contentRoutes({ db: db2, now, elevation = null }) {
-  const router = import_express2.default.Router();
+  const router = import_express3.default.Router();
   function typeParam(req, res) {
     const type = String(req.params.type ?? "");
     if (isContentType(type)) return type;
@@ -89525,9 +89874,16 @@ function contentRoutes({ db: db2, now, elevation = null }) {
   }
   async function problemsFor(type, record2) {
     const route = type === "trails" ? await routeFacts(db2, record2.id) : {};
+    const gallery = type === "places" ? {
+      gallery: (await placeMedia(db2, record2.id)).gallery.map((m) => ({
+        origin: m.origin,
+        hasAlt: m.alt.trim() !== ""
+      }))
+    } : {};
     return publishProblems(type, record2, {
       sourceType: await sourceType(record2.source_id),
-      ...route
+      ...route,
+      ...gallery
     });
   }
   async function detail(type, record2, role) {
@@ -89550,6 +89906,28 @@ function contentRoutes({ db: db2, now, elevation = null }) {
       if (typeof value === "string" && isTimeColumn(type, key)) input2[key] = new Date(value).toISOString();
     }
     return input2;
+  }
+  async function linksKnown(data, res) {
+    if (!await sourceKnown(data.source_id, res)) return false;
+    if (typeof data.place_id === "string") {
+      const found = await db2("places").where({ id: data.place_id }).whereNot({ status: "archived" }).first("id");
+      if (!found) {
+        sendError(res, 400, "invalid_request", { fields: [{ field: "place_id", message: "choice_required" }] });
+        return false;
+      }
+    }
+    const scope = data.scope;
+    if (scope?.trails || scope?.edges) {
+      const trails = scope.trails ?? [];
+      const edges = scope.edges ?? [];
+      const foundTrails = trails.length ? await db2("trails").whereIn("id", trails).count({ n: "*" }).first() : { n: 0 };
+      const foundEdges = edges.length ? await db2("trail_edges").whereIn("id", edges).count({ n: "*" }).first() : { n: 0 };
+      if (Number(foundTrails.n) !== new Set(trails).size || Number(foundEdges.n) !== new Set(edges).size) {
+        sendError(res, 400, "invalid_request", { fields: [{ field: "scope", message: "choice_required" }] });
+        return false;
+      }
+    }
+    return true;
   }
   async function sourceKnown(sourceId, res) {
     if (sourceId === null || sourceId === void 0) return true;
@@ -89604,15 +89982,13 @@ function contentRoutes({ db: db2, now, elevation = null }) {
     const body = readBody(CreateContentRequestSchema, req, res);
     if (!body) return;
     const data = readInput(type, body.data, res);
-    if (!data || !await sourceKnown(data.source_id, res)) return;
+    if (!data || !await linksKnown(data, res)) return;
     const { user } = me(res);
     const t = now();
     const id2 = newId(t.getTime());
     await db2(type).insert({
       id: id2,
       ...toRow(type, data),
-      // Alerts apply to the whole district until scopes can be chosen on the map (task 1.6).
-      ...type === "alerts" ? toRow(type, { scope: { district: true } }) : {},
       status: "draft",
       created_by: user.id,
       updated_by: user.id,
@@ -89638,7 +90014,7 @@ function contentRoutes({ db: db2, now, elevation = null }) {
     const body = readBody(SaveContentRequestSchema, req, res);
     if (!body) return;
     const data = readInput(type, body.data, res);
-    if (!data || !await sourceKnown(data.source_id, res)) return;
+    if (!data || !await linksKnown(data, res)) return;
     const id2 = String(req.params.id);
     const current = await load(type, id2);
     if (!current) return sendError(res, 404, "not_found");
@@ -89891,6 +90267,9 @@ function contentRoutes({ db: db2, now, elevation = null }) {
         for (const n of found) titles.set(`trail_nodes:${String(n.id)}`, titleOf(n.name));
       } else if (entityType === "trail_edges") {
         for (const id2 of ids) titles.set(`trail_edges:${id2}`, "");
+      } else if (entityType === "media") {
+        const found = await db2("media").whereIn("id", ids).select("id", "alt");
+        for (const m of found) titles.set(`media:${String(m.id)}`, titleOf(m.alt));
       } else if (entityType === "user") {
         const found = await db2("users").whereIn("id", ids).select("id", "name");
         for (const u of found) titles.set(`user:${u.id}`, u.name);
@@ -89916,11 +90295,11 @@ function contentRoutes({ db: db2, now, elevation = null }) {
 }
 
 // src/content/trail-parts.ts
-var import_express3 = __toESM(require_express2(), 1);
+var import_express4 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
 function trailPartRoutes({ db: db2, now, elevation = null }) {
-  const router = import_express3.default.Router();
+  const router = import_express4.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -89995,6 +90374,11 @@ function trailPartRoutes({ db: db2, now, elevation = null }) {
     if (!body) return;
     const data = validate2(NodeInputSchema, body.data, res);
     if (!data || !await sourceKnown(data.source_id, res)) return;
+    if (data.photo_media_id) {
+      const photo = await db2("media").where({ id: data.photo_media_id, kind: "image" }).first("id");
+      if (!photo)
+        return sendError(res, 400, "invalid_request", { fields: [{ field: "photo_media_id", message: "file_type" }] });
+    }
     const current = await node2(String(req.params.id));
     if (!current) return sendError(res, 404, "not_found");
     if (current.status === "archived") return sendError(res, 409, "record_archived");
@@ -90897,17 +91281,18 @@ function createApp({
   db: db2 = null,
   auth = DEFAULT_AUTH,
   now = () => /* @__PURE__ */ new Date(),
-  elevation = null
+  elevation = null,
+  uploads = null
 }) {
-  const app = (0, import_express4.default)();
+  const app = (0, import_express5.default)();
   app.disable("x-powered-by");
-  app.use(import_express4.default.json({ limit: "1mb" }));
+  app.use(import_express5.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express4.default.Router();
+  const router = import_express5.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -90933,7 +91318,9 @@ function createApp({
     "/trails",
     "/trail-nodes",
     "/trail-edges",
-    "/segment-closures"
+    "/segment-closures",
+    "/media",
+    "/places"
   ];
   router.use(withDatabase, async (_req, res, next) => {
     if (!db2 || (await schemaStatus()).status !== "ok") return sendError(res, 503, "database_unavailable");
@@ -90944,6 +91331,7 @@ function createApp({
     router.use(accessRoutes({ db: db2, config: auth, now }));
     router.use(contentRoutes({ db: db2, now, elevation }));
     router.use(trailPartRoutes({ db: db2, now, elevation }));
+    if (uploads) router.use(mediaRoutes({ db: db2, now, uploads }));
   }
   app.use("/api", router);
   app.use("/", router);
@@ -90960,22 +91348,103 @@ function createApp({
 
 // src/elevation.ts
 var import_node_fs2 = require("node:fs");
-var import_node_path2 = require("node:path");
+var import_node_path3 = require("node:path");
 function candidates() {
   const dirs = [process.env.ELEVATION_DIR];
-  if (typeof __dirname !== "undefined") dirs.push((0, import_node_path2.join)(__dirname, "elevation"));
-  dirs.push((0, import_node_path2.join)(process.cwd(), "elevation"), (0, import_node_path2.join)(process.cwd(), "..", "..", "data", "elevation"));
+  if (typeof __dirname !== "undefined") dirs.push((0, import_node_path3.join)(__dirname, "elevation"));
+  dirs.push((0, import_node_path3.join)(process.cwd(), "elevation"), (0, import_node_path3.join)(process.cwd(), "..", "..", "data", "elevation"));
   return dirs.filter((d) => Boolean(d));
 }
 function loadElevation() {
   for (const dir of candidates()) {
-    const headerFile = (0, import_node_path2.join)(dir, "elevation.json");
+    const headerFile = (0, import_node_path3.join)(dir, "elevation.json");
     if (!(0, import_node_fs2.existsSync)(headerFile)) continue;
     const header = JSON.parse((0, import_node_fs2.readFileSync)(headerFile, "utf8"));
-    return elevationGrid(header, (0, import_node_fs2.readFileSync)((0, import_node_path2.join)(dir, header.file)));
+    return elevationGrid(header, (0, import_node_fs2.readFileSync)((0, import_node_path3.join)(dir, header.file)));
   }
   return null;
 }
+
+// src/storage/local.ts
+var import_promises = require("node:fs/promises");
+var import_node_path4 = require("node:path");
+
+// src/storage/types.ts
+var SAFE_KEY = /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/;
+function assertValidKey(key) {
+  if (!SAFE_KEY.test(key) || key.split("/").some((segment) => segment === "." || segment === "..")) {
+    throw new Error(`Invalid storage key: ${JSON.stringify(key)}`);
+  }
+}
+function joinUrl(baseUrl, key) {
+  assertValidKey(key);
+  return `${baseUrl.replace(/\/+$/, "")}/${key.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+// src/storage/local.ts
+var isMissing = (error62) => error62?.code === "ENOENT";
+function createLocalStorage({ root, baseUrl }) {
+  const pathOf = (key) => {
+    assertValidKey(key);
+    return (0, import_node_path4.join)(root, ...key.split("/"));
+  };
+  async function walk(dir) {
+    let entries;
+    try {
+      entries = await (0, import_promises.readdir)(dir, { withFileTypes: true });
+    } catch (error62) {
+      if (isMissing(error62)) return [];
+      throw error62;
+    }
+    const files = [];
+    for (const entry of entries) {
+      const full = (0, import_node_path4.join)(dir, entry.name);
+      if (entry.isDirectory()) files.push(...await walk(full));
+      else if (entry.isFile() && !entry.name.endsWith(".tmp")) {
+        files.push({ key: (0, import_node_path4.relative)(root, full).split(import_node_path4.sep).join("/"), size: (await (0, import_promises.stat)(full)).size });
+      }
+    }
+    return files;
+  }
+  return {
+    driver: "local",
+    async put(key, body) {
+      const path = pathOf(key);
+      await (0, import_promises.mkdir)((0, import_node_path4.dirname)(path), { recursive: true });
+      const temp = `${path}.${process.pid}.${Date.now()}.tmp`;
+      await (0, import_promises.writeFile)(temp, body);
+      await (0, import_promises.rename)(temp, path);
+    },
+    async get(key) {
+      try {
+        return new Uint8Array(await (0, import_promises.readFile)(pathOf(key)));
+      } catch (error62) {
+        if (isMissing(error62)) return null;
+        throw error62;
+      }
+    },
+    async delete(key) {
+      await (0, import_promises.rm)(pathOf(key), { force: true });
+    },
+    url: (key) => joinUrl(baseUrl, key),
+    async stat(key) {
+      try {
+        const info = await (0, import_promises.stat)(pathOf(key));
+        return info.isFile() ? { size: info.size } : null;
+      } catch (error62) {
+        if (isMissing(error62)) return null;
+        throw error62;
+      }
+    },
+    async list(prefix = "") {
+      const files = await walk(root);
+      return files.filter((f) => f.key.startsWith(prefix)).sort((a, b) => a.key.localeCompare(b.key));
+    }
+  };
+}
+
+// ../../node_modules/.pnpm/aws4fetch@1.0.20/node_modules/aws4fetch/dist/aws4fetch.esm.mjs
+var encoder = new TextEncoder();
 
 // src/start.ts
 async function startServer({
@@ -90987,13 +91456,15 @@ async function startServer({
   const schema = schemaKeeper(db2);
   await schema.start();
   const elevation = loadElevation();
+  const uploads = createLocalStorage({ root: config3.storage.uploadsDir, baseUrl: "http://localhost/uploads" });
   const app = createApp({
     checkDatabase: databaseCheck(db2),
     version: version2,
     schemaStatus: schema.status,
     db: db2,
     auth: config3.auth,
-    elevation
+    elevation,
+    uploads
   });
   app.listen(config3.port, () => {
     console.log(

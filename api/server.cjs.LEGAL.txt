@@ -308,3 +308,9 @@ serve-static/index.js:
    * Copyright(c) 2014-2016 Douglas Christopher Wilson
    * MIT Licensed
    */
+
+aws4fetch/dist/aws4fetch.esm.mjs:
+  /**
+   * @license MIT <https://opensource.org/licenses/MIT>
+   * @copyright Michael Hart 2024
+   */

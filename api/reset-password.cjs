@@ -9627,21 +9627,21 @@ var require_querybuilder = __commonJS({
       // Adds a join clause to the query, allowing for advanced joins
       // with an anonymous function as the second argument.
       join(table, first, ...args) {
-        let join2;
+        let join3;
         const schema = table instanceof _Builder || typeof table === "function" ? void 0 : this._single.schema;
         const joinType = this._joinType();
         if (typeof first === "function") {
-          join2 = new JoinClause(table, joinType, schema);
-          first.call(join2, join2);
+          join3 = new JoinClause(table, joinType, schema);
+          first.call(join3, join3);
         } else if (joinType === "raw") {
-          join2 = new JoinClause(this.client.raw(table, first), "raw");
+          join3 = new JoinClause(this.client.raw(table, first), "raw");
         } else {
-          join2 = new JoinClause(table, joinType, schema);
+          join3 = new JoinClause(table, joinType, schema);
           if (first) {
-            join2.on(first, ...args);
+            join3.on(first, ...args);
           }
         }
-        this._statements.push(join2);
+        this._statements.push(join3);
         return this;
       }
       using(tables) {
@@ -12021,8 +12021,8 @@ var require_querycompiler = __commonJS({
           this.bindingsHolder
         )})`;
       }
-      _joinTable(join2) {
-        return join2.schema && !(join2.table instanceof Raw) ? `${join2.schema}.${join2.table}` : join2.table;
+      _joinTable(join3) {
+        return join3.schema && !(join3.table instanceof Raw) ? `${join3.schema}.${join3.table}` : join3.table;
       }
       // Compiles all each of the `join` clauses on the query,
       // including any nested join queries.
@@ -12032,19 +12032,19 @@ var require_querycompiler = __commonJS({
         const joins = this.grouped.join;
         if (!joins) return "";
         while (++i < joins.length) {
-          const join2 = joins[i];
-          const table = this._joinTable(join2);
+          const join3 = joins[i];
+          const table = this._joinTable(join3);
           if (i > 0) sql += " ";
-          if (join2.joinType === "raw") {
+          if (join3.joinType === "raw") {
             sql += unwrapRaw_(
-              join2.table,
+              join3.table,
               void 0,
               this.builder,
               this.client,
               this.bindingsHolder
             );
           } else {
-            sql += join2.joinType + " join " + wrap_(
+            sql += join3.joinType + " join " + wrap_(
               table,
               void 0,
               this.builder,
@@ -12052,8 +12052,8 @@ var require_querycompiler = __commonJS({
               this.bindingsHolder
             );
             let ii = -1;
-            while (++ii < join2.clauses.length) {
-              const clause = join2.clauses[ii];
+            while (++ii < join3.clauses.length) {
+              const clause = join3.clauses[ii];
               if (ii > 0) {
                 sql += ` ${clause.bool} `;
               } else {
@@ -17824,17 +17824,17 @@ var require_pg_querycompiler = __commonJS({
         const tableJoins = [];
         const joinWhereStatements = [];
         if (Array.isArray(joins)) {
-          for (const join2 of joins) {
+          for (const join3 of joins) {
             tableJoins.push(
               wrap_(
-                this._joinTable(join2),
+                this._joinTable(join3),
                 void 0,
                 this.builder,
                 this.client,
                 this.bindingsHolder
               )
             );
-            for (const clause of join2.clauses) {
+            for (const clause of join3.clauses) {
               joinWhereStatements.push({
                 column: clause.column,
                 operator: "=",
@@ -19564,13 +19564,13 @@ var require_mssql_querycompiler = __commonJS({
         const withSQL = this.with();
         const top = this.top();
         const updates = this._prepUpdate(this.single.update);
-        const join2 = this.join();
+        const join3 = this.join();
         const where = this.where();
         const order = this.order();
         const { returning } = this.single;
         const declaredTemp = this._buildTempTable(returning);
         return {
-          sql: withSQL + declaredTemp + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning, true)}` : "") + (join2 ? ` from ${this.tableName} ${join2}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : this._buildReturningSelect(returning)),
+          sql: withSQL + declaredTemp + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning, true)}` : "") + (join3 ? ` from ${this.tableName} ${join3}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : this._buildReturningSelect(returning)),
           returning: returning || "@@rowcount"
         };
       }
@@ -19590,12 +19590,12 @@ var require_mssql_querycompiler = __commonJS({
         const withSQL = this.with();
         const top = this.top();
         const updates = this._prepUpdate(this.single.update);
-        const join2 = this.join();
+        const join3 = this.join();
         const where = this.where();
         const order = this.order();
         const { returning } = this.single;
         return {
-          sql: withSQL + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning)}` : "") + (join2 ? ` from ${this.tableName} ${join2}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : ""),
+          sql: withSQL + `update ${top ? top + " " : ""}${this.tableName} set ` + updates.join(", ") + (returning ? ` ${this._returning("update", returning)}` : "") + (join3 ? ` from ${this.tableName} ${join3}` : "") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (!returning ? this._returning("rowcount", "@@rowcount") : ""),
           returning: returning || "@@rowcount"
         };
       }
@@ -20980,12 +20980,12 @@ var require_mysql_querycompiler = __commonJS({
       update() {
         const comments = this.comments();
         const withSQL = this.with();
-        const join2 = this.join();
+        const join3 = this.join();
         const updates = this._prepUpdate(this.single.update);
         const where = this.where();
         const order = this.order();
         const limit = this.limit();
-        return (comments === "" ? "" : comments + " ") + withSQL + `update ${this.tableName}` + (join2 ? ` ${join2}` : "") + " set " + updates.join(", ") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (limit ? ` ${limit}` : "");
+        return (comments === "" ? "" : comments + " ") + withSQL + `update ${this.tableName}` + (join3 ? ` ${join3}` : "") + " set " + updates.join(", ") + (where ? ` ${where}` : "") + (order ? ` ${order}` : "") + (limit ? ` ${limit}` : "");
       }
       forUpdate() {
         return "for update";
@@ -40507,7 +40507,7 @@ var require_named_placeholders = __commonJS({
         }
         return s;
       }
-      function join2(tree) {
+      function join3(tree) {
         if (tree.length === 1) {
           return tree;
         }
@@ -40533,7 +40533,7 @@ var require_named_placeholders = __commonJS({
         if (cache && (tree = cache.get(query))) {
           return toArrayParams(tree, paramsObj);
         }
-        tree = join2(parse3(query));
+        tree = join3(parse3(query));
         if (cache) {
           cache.set(query, tree);
         }
@@ -45911,6 +45911,7 @@ var require_knex = __commonJS({
 });
 
 // src/config.ts
+var import_node_path = require("node:path");
 function readConfig(env = process.env) {
   const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
   const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
@@ -45946,7 +45947,8 @@ function readConfig(env = process.env) {
       localRoot: env.STORAGE_LOCAL_ROOT || "storage",
       contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000/content",
       s3,
-      quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null
+      quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
+      uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
     },
     auth: {
       setupCode: env.SETUP_CODE?.trim() || null,
@@ -45986,11 +45988,11 @@ function createDatabase(config2) {
 
 // src/env.ts
 var import_node_fs = require("node:fs");
-var import_node_path = require("node:path");
+var import_node_path2 = require("node:path");
 function envFileCandidates() {
   const candidates = [process.env.PETRA_ENV_FILE];
-  if (typeof __dirname !== "undefined") candidates.push((0, import_node_path.join)(__dirname, ".env"));
-  candidates.push((0, import_node_path.join)(process.cwd(), ".env"));
+  if (typeof __dirname !== "undefined") candidates.push((0, import_node_path2.join)(__dirname, ".env"));
+  candidates.push((0, import_node_path2.join)(process.cwd(), ".env"));
   return candidates.filter((c) => Boolean(c));
 }
 function loadEnvFile() {
@@ -66119,6 +66121,43 @@ var provenanceInput = {
   confidence: choice(CONFIDENCE_VALUES)
 };
 var location = { lng: optional2(LngInput), lat: optional2(LatInput) };
+var WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+var MONTH_DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+var TimeInput = external_exports.string().regex(TIME, "time_invalid");
+var DayHoursInput = external_exports.union([external_exports.literal("closed"), external_exports.strictObject({ open: TimeInput, close: TimeInput }), external_exports.null()]);
+var HoursInputSchema = external_exports.strictObject({
+  periods: external_exports.array(
+    external_exports.strictObject({
+      label: optionalText(80),
+      from: optional2(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      to: optional2(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      days: external_exports.strictObject(
+        Object.fromEntries(WEEK_DAYS.map((d) => [d, DayHoursInput]))
+      )
+    })
+  ).min(1, "hours_empty").max(6, "hours_too_many"),
+  note: optionalText(1e3)
+});
+var RecurrenceInputSchema = external_exports.strictObject({
+  freq: choice(["daily", "weekly"]),
+  days: external_exports.array(choice(WEEK_DAYS)).max(7),
+  from: optional2(DateInput),
+  until: optional2(DateInput),
+  start_time: TimeInput,
+  end_time: optional2(TimeInput)
+}).superRefine((value, ctx) => {
+  if (value.freq === "weekly" && value.days.length === 0) {
+    ctx.addIssue({ code: "custom", path: ["days"], message: "days_required" });
+  }
+  if (value.from && value.until && value.until < value.from) {
+    ctx.addIssue({ code: "custom", path: ["until"], message: "ends_before_start" });
+  }
+});
+var AlertScopeInput = external_exports.union([
+  external_exports.strictObject({ district: external_exports.literal(true) }),
+  external_exports.strictObject({ trails: external_exports.array(IdSchema).max(500), edges: external_exports.array(IdSchema).max(5e3) }).refine((v) => v.trails.length + v.edges.length > 0, "scope_empty")
+]);
 function locationComplete(value, ctx) {
   if (value.lng === null !== (value.lat === null)) {
     ctx.addIssue({ code: "custom", path: [value.lng === null ? "lng" : "lat"], message: "location_incomplete" });
@@ -66136,6 +66175,7 @@ var PlaceInputSchema = external_exports.strictObject({
   category: choice(PLACE_CATEGORIES),
   ...location,
   official_url: optional2(UrlInput),
+  hours: optional2(HoursInputSchema),
   ticket_info: optionalText(2e3),
   ...provenanceInput
 }).superRefine(locationComplete);
@@ -66144,6 +66184,8 @@ var EventInputSchema = external_exports.strictObject({
   description: optionalText(2e4),
   starts_at: optional2(DateTimeInput),
   ends_at: optional2(DateTimeInput),
+  recurrence: optional2(RecurrenceInputSchema),
+  place_id: optional2(IdSchema),
   ...location,
   booking_url: optional2(UrlInput),
   price_info: optionalText(2e3),
@@ -66158,6 +66200,7 @@ var ActivityInputSchema = external_exports.strictObject({
   kind: choice(ACTIVITY_KINDS),
   provider: optional2(external_exports.string().max(200, "text_too_long")),
   duration_min: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  place_id: optional2(IdSchema),
   ...location,
   booking_url: optional2(UrlInput),
   price_info: optionalText(2e3),
@@ -66167,6 +66210,7 @@ var AmenityInputSchema = external_exports.strictObject({
   type: choice(AMENITY_TYPES),
   name: requiredText(200),
   ...location,
+  hours: optional2(HoursInputSchema),
   notes: optionalText(2e3),
   ...provenanceInput
 }).superRefine(locationComplete);
@@ -66175,6 +66219,7 @@ var AlertInputSchema = external_exports.strictObject({
   severity: choice(ALERT_SEVERITIES),
   title: requiredText(200),
   message: requiredText(5e3),
+  scope: AlertScopeInput.default({ district: true }),
   starts_at: optional2(DateTimeInput),
   ends_at: optional2(DateTimeInput),
   ...provenanceInput
@@ -66221,6 +66266,8 @@ var NodeInputSchema = external_exports.strictObject({
   type: choice(NODE_TYPES),
   name: optionalText(200),
   notes: optionalText(2e3),
+  /** A real field photo (task 1.6). */
+  photo_media_id: optional2(IdSchema),
   ...provenanceInput
 });
 var EdgeInputSchema = external_exports.strictObject({
@@ -66248,6 +66295,18 @@ var TrailPlaceRequestSchema = external_exports.strictObject({
   place_id: IdSchema,
   role: choice(TRAIL_PLACE_ROLES)
 });
+var MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+var MAX_AUDIO_BYTES = 40 * 1024 * 1024;
+var MediaInputSchema = external_exports.strictObject({
+  alt: optionalText(300),
+  credit: optional2(external_exports.string().max(200, "text_too_long")),
+  ...provenanceInput
+});
+var PlaceMediaLinkSchema = external_exports.strictObject({
+  media_id: IdSchema,
+  role: choice(["gallery", "audio_guide"])
+});
+var PlaceMediaOrderSchema = external_exports.strictObject({ media_ids: external_exports.array(IdSchema).max(100) });
 
 // ../../packages/shared/src/geo-math.ts
 var RAD = Math.PI / 180;

@@ -4,6 +4,7 @@
 var import_node_fs = require("node:fs");
 
 // src/config.ts
+var import_node_path = require("node:path");
 function readConfig(env = process.env) {
   const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
   const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
@@ -39,7 +40,8 @@ function readConfig(env = process.env) {
       localRoot: env.STORAGE_LOCAL_ROOT || "storage",
       contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000/content",
       s3,
-      quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null
+      quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
+      uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
     },
     auth: {
       setupCode: env.SETUP_CODE?.trim() || null,
@@ -51,7 +53,7 @@ function readConfig(env = process.env) {
 
 // src/storage/local.ts
 var import_promises = require("node:fs/promises");
-var import_node_path = require("node:path");
+var import_node_path2 = require("node:path");
 
 // src/storage/types.ts
 var SAFE_KEY = /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/;
@@ -70,7 +72,7 @@ var isMissing = (error) => error?.code === "ENOENT";
 function createLocalStorage({ root, baseUrl }) {
   const pathOf = (key) => {
     assertValidKey(key);
-    return (0, import_node_path.join)(root, ...key.split("/"));
+    return (0, import_node_path2.join)(root, ...key.split("/"));
   };
   async function walk(dir) {
     let entries;
@@ -82,10 +84,10 @@ function createLocalStorage({ root, baseUrl }) {
     }
     const files = [];
     for (const entry of entries) {
-      const full = (0, import_node_path.join)(dir, entry.name);
+      const full = (0, import_node_path2.join)(dir, entry.name);
       if (entry.isDirectory()) files.push(...await walk(full));
       else if (entry.isFile() && !entry.name.endsWith(".tmp")) {
-        files.push({ key: (0, import_node_path.relative)(root, full).split(import_node_path.sep).join("/"), size: (await (0, import_promises.stat)(full)).size });
+        files.push({ key: (0, import_node_path2.relative)(root, full).split(import_node_path2.sep).join("/"), size: (await (0, import_promises.stat)(full)).size });
       }
     }
     return files;
@@ -94,7 +96,7 @@ function createLocalStorage({ root, baseUrl }) {
     driver: "local",
     async put(key, body) {
       const path = pathOf(key);
-      await (0, import_promises.mkdir)((0, import_node_path.dirname)(path), { recursive: true });
+      await (0, import_promises.mkdir)((0, import_node_path2.dirname)(path), { recursive: true });
       const temp = `${path}.${process.pid}.${Date.now()}.tmp`;
       await (0, import_promises.writeFile)(temp, body);
       await (0, import_promises.rename)(temp, path);
