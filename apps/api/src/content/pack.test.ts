@@ -1,6 +1,6 @@
 // The content pack (task 1.7). Test records and made-up files only.
 import { afterEach, describe, expect, it } from 'vitest';
-import type { PackManifest, PackResult, PackStatus, Position } from '@petra-city/shared';
+import type { PackManifest, PackPreview, PackResult, PackStatus, Position } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
 import { addEditor, addPhoto, setUpOwner, startApi, stopApis } from '../testing/api.ts';
 
@@ -249,6 +249,54 @@ describe('the content pack', () => {
       trails: ['Test trail'],
       closed: true,
     });
+  });
+
+  it('can be previewed for one record: its current version as the app would get it, and what would stop it', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    const { editor } = await addEditor(api, owner);
+    const sourceId = await fieldSource(owner);
+    const { record } = await publishedPlace(owner, sourceId);
+    // A change waiting for review shows in the preview, not in the app.
+    const fresh = ((await editor.get(`/content/places/${record.id}`)).body as { record: Record }).record;
+    await editor.post(`/content/places/${record.id}`, {
+      revision: fresh.revision,
+      data: {
+        name: { en: 'Renamed [TBD]' },
+        summary: null,
+        description: null,
+        category: 'landmark',
+        lng: ORIGIN[0],
+        lat: ORIGIN[1],
+        official_url: null,
+        hours: null,
+        ticket_info: null,
+        ...provenance(sourceId),
+      },
+    });
+    const preview = (await editor.get(`/content/places/${record.id}/preview`)).body as unknown as PackPreview;
+    expect(preview.record).toMatchObject({ id: record.id, name: { en: 'Renamed [TBD]' }, location: ORIGIN });
+    expect(preview.issues).toEqual([{ rule: 'tbd', detail: '[TBD] in name.en' }]);
+    expect(preview.media[0]?.url).toBe(`/api/media/${preview.media[0]?.id}/file`);
+    expect(recordsOf(api, 1, 'places')[0]?.name).toEqual({ en: 'Test place' });
+
+    const trail = await owner.post('/content/trails', {
+      data: {
+        name: { en: 'Test trail' },
+        summary: null,
+        difficulty: null,
+        needs_guide: null,
+        needs_extra_ticket: null,
+        ...provenance(sourceId),
+      },
+    });
+    const t = (trail.body as { record: Record }).record;
+    await owner.post(`/trails/${t.id}/route`, { revision: t.revision, line: [at(0, 0), at(200, 0)] });
+    await owner.post(`/trails/${t.id}/places`, { place_id: record.id, role: 'end' });
+    const trailPreview = (await owner.get(`/content/trails/${t.id}/preview`)).body as unknown as PackPreview;
+    expect(trailPreview.route?.edges).toHaveLength(1);
+    expect(trailPreview.places).toEqual([{ id: record.id, title: 'Renamed [TBD]', role: 'end' }]);
+    expect((await owner.get('/content/trails/01JB0000000000000000000000/preview')).status).toBe(404);
   });
 
   it('is built by hand by the owner only, and exports need a pack', async () => {

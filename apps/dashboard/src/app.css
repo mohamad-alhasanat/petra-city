@@ -940,3 +940,264 @@ fieldset.card:disabled {
   cursor: pointer;
   font-weight: 600;
 }
+
+/* Preview in app (task 1.8). Inside the phone, colours come from the app's theme (data-theme on .phone-screen). */
+.segmented {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+.segmented [aria-pressed='true'] {
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+}
+.phone-bezel {
+  width: 390px;
+  max-width: 100%;
+  margin: var(--space-4) auto 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3xl);
+  background: var(--color-surface);
+}
+.phone-screen {
+  display: flex;
+  flex-direction: column;
+  height: 760px;
+  max-height: 80vh;
+  overflow-y: auto;
+  border-radius: var(--radius-2xl);
+  background: var(--color-bg);
+  color: var(--color-text-body);
+  font: 400 16px/1.55 var(--font-ui);
+}
+.phone-screen p {
+  margin: 0 0 var(--space-3);
+}
+.app-hero {
+  position: relative;
+  flex: none;
+}
+.app-hero img {
+  display: block;
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+}
+.app-hero-empty {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 200px;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.app-label,
+.app-gallery-nav span {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 13px;
+}
+.app-label {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  top: var(--space-3);
+}
+.app-gallery-nav {
+  position: absolute;
+  inset-inline: var(--space-3);
+  bottom: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.app-gallery-nav button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+}
+.app-body {
+  flex: 1;
+  padding: var(--space-5) var(--space-5) var(--space-6);
+}
+.phone-screen .app-eyebrow {
+  margin: 0;
+  color: var(--color-highlight);
+  font: 600 12px var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.app-title {
+  margin: var(--space-1) 0 var(--space-3);
+  color: var(--color-text);
+  font: 700 26px/1.2 var(--font-display);
+}
+.phone-screen .app-today,
+.phone-screen .app-facts {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.phone-screen .app-today.closed {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-attention);
+  color: var(--color-on-attention);
+}
+.phone-screen .app-lede {
+  font-size: 17px;
+}
+.app-card {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+.phone-screen .app-card-title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-highlight);
+  font: 700 15px var(--font-display);
+}
+.phone-screen .app-fact-label {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.app-hours {
+  width: 100%;
+  margin-bottom: var(--space-2);
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.app-hours th {
+  padding: 2px 0;
+  color: var(--color-text-muted);
+  font-weight: 400;
+  text-align: start;
+}
+.app-hours td {
+  color: var(--color-text);
+  text-align: end;
+}
+.app-link,
+.app-text-link {
+  color: var(--color-highlight);
+  font-weight: 600;
+}
+.app-text-link {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: 600 15px var(--font-ui);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.phone-screen .app-verified {
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.app-muted {
+  color: var(--color-text-muted);
+}
+.app-alert {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-attention);
+  color: var(--color-on-attention);
+}
+.phone-screen .app-alert p {
+  margin: var(--space-1) 0 0;
+}
+.app-stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-stops li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.app-stops li:last-child {
+  border-bottom: none;
+}
+.app-action-bar {
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+.app-go {
+  width: 100%;
+  min-height: 56px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: 700 18px var(--font-ui);
+  cursor: pointer;
+}
+.app-go:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.phone-screen .app-note {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.preview-map {
+  flex: none;
+  height: 260px;
+}
+.phone-screen .go-big {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+.go-progress {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.go-progress input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--color-highlight-fill);
+}
+.go-controls {
+  display: flex;
+  gap: var(--space-2);
+}
+.go-controls button,
+.go-controls select {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 600 14px var(--font-ui);
+}
+.app-card audio {
+  width: 100%;
+}

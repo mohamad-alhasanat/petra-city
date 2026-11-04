@@ -1,0 +1,47 @@
+// Today's opening hours from the hours an editor typed (task 1.6), as the app will show them. Petra keeps Jordan's
+// time, so "today" is taken in Asia/Amman whatever the computer's time zone.
+import { WEEK_DAYS } from '@petra-city/shared';
+import type { HoursInput, WeekDay } from '@petra-city/shared';
+
+export const PETRA_TIME_ZONE = 'Asia/Amman';
+
+type Period = HoursInput['periods'][number];
+
+/** The month-day ("MM-DD") and week day of a moment in Petra. */
+export function petraDay(at: Date): { monthDay: string; day: WeekDay } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: PETRA_TIME_ZONE,
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+  }).formatToParts(at);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  const day = get('weekday').slice(0, 3).toLowerCase() as WeekDay;
+  return { monthDay: `${get('month')}-${get('day')}`, day: WEEK_DAYS.includes(day) ? day : 'mon' };
+}
+
+/** Whether a period covers a month-day; a period may run across the new year (11-01 to 03-31). */
+export function periodCovers(period: Period, monthDay: string): boolean {
+  if (!period.from || !period.to) return true;
+  return period.from <= period.to
+    ? monthDay >= period.from && monthDay <= period.to
+    : monthDay >= period.from || monthDay <= period.to;
+}
+
+export type Today =
+  | { readonly state: 'none' }
+  | { readonly state: 'unknown'; readonly period: Period }
+  | { readonly state: 'closed'; readonly period: Period }
+  | { readonly state: 'open'; readonly period: Period; readonly open: string; readonly close: string };
+
+/** Today's hours: open (with times), closed, not known, or no hours entered for today's season. */
+export function todayHours(hours: HoursInput | null | undefined, at: Date): Today {
+  if (!hours) return { state: 'none' };
+  const { monthDay, day } = petraDay(at);
+  const period = hours.periods.find((p) => periodCovers(p, monthDay));
+  if (!period) return { state: 'none' };
+  const value = period.days[day];
+  if (value === null || value === undefined) return { state: 'unknown', period };
+  if (value === 'closed') return { state: 'closed', period };
+  return { state: 'open', period, open: value.open, close: value.close };
+}

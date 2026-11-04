@@ -19,6 +19,15 @@
 
 ### Dashboard
 
+#### Q58 · Place and trail page layout (preview in the dashboard)
+- Phase: 2 (shown in task 1.8) · Asked 2026-11-04
+- The dashboard's "Preview in app" shows a proposed layout for the app's place and trail pages, from our tokens only:
+  - Place: large first photo (with "Artistic image" on generated art), category, name, today's opening hours, summary, audio guide, "Good to know" (week's hours, tickets, official website), description, "Last verified", "Report an error", and the red Go button fixed at the bottom.
+  - Trail: map with the route (closed parts dashed in ember), difficulty, name, length, ascent, descent and steps, closures, points along the way with their distance from the start, linked places, and Go.
+  - Go test: next point and its distance, the current segment's facts, closures here or ahead, distance walked, arrival. Distances only, no walking times.
+- Options: approve as the starting point for Phase 2, or say what to change. Nothing in the app is built from it before Phase 2.
+- Answer: —
+
 #### Q56 · Approve the map's look
 - Phase: 1 (task 1.4) · Asked 2026-11-04
 - The district map in dark (default) and light, built only from our tokens: dark surface land, black outside, see-through sand for parks and open ground, greys for roads and water, white and grey labels. The district line is sand on the dark map and red on the light map; outside the district is dimmed. A record's pin is red, and ember when it is outside the district.

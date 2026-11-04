@@ -34,6 +34,7 @@ import type {
   PackMediaEntry,
   PackNode,
   PackResult,
+  PackRoute,
   Position,
   SegmentClosure,
   TrailEdge,
@@ -53,7 +54,7 @@ const MEDIA_EXT: Record<string, string> = { ...IMAGE_TYPES, ...AUDIO_TYPES };
 // ── Copies taken when a record is published ─────────────────────────────────────────────────────────────────────
 
 /** A photo or recording as copied into a published record: enough to put it in the pack later. */
-interface MediaCopy extends PackMedia {
+export interface MediaCopy extends PackMedia {
   readonly sha256: string;
   readonly mime: string;
   readonly bytes: number;
@@ -167,9 +168,61 @@ const INTERNAL = new Set([
   'media',
 ]);
 
-interface Source {
+export interface Source {
   readonly name: string;
   readonly type: string;
+}
+
+/** A record as it goes into the pack, or why it would be left out. */
+export interface PreparedRecord {
+  readonly record: Values;
+  /** Why it would be left out of the app; empty when it goes in. */
+  readonly issues: readonly { readonly rule: string; readonly detail: string }[];
+  readonly media: readonly MediaCopy[];
+  readonly route: PackRoute | null;
+}
+
+/**
+ * One record (its published copy, or for a preview its current version with a fresh snapshot) as the app gets it, and
+ * the `pnpm check:content` rules it fails. The pack and the dashboard's preview (task 1.8) both use this.
+ */
+export function prepareRecord(type: ContentType, id: string, pd: Values, source: Source | null): PreparedRecord {
+  const location: Position | null = typeof pd.lng === 'number' && typeof pd.lat === 'number' ? [pd.lng, pd.lat] : null;
+  const route = (pd.route as PackRoute | undefined) ?? null;
+
+  // Alerts are safety: they are never held back by content rules.
+  const issues =
+    type === 'alerts'
+      ? []
+      : checkRecord(
+          {
+            ...pd,
+            status: 'published',
+            source: source?.name ?? null,
+            source_type: source?.type ?? null,
+            location,
+            route: route ? { edges: route.edges, nodes: route.nodes } : undefined,
+          },
+          PETRA_DISTRICT,
+          `${type}/${id}`,
+        ).map((i) => ({ rule: i.rule, detail: i.message }));
+
+  const record: Values = {};
+  for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record[key] = value;
+  if (CONTENT_TYPES[type].location) record.location = location;
+  record.source = source;
+  record.confidence = pd.confidence ?? 'needs_check';
+  if (type === 'places') {
+    const m = pd.media as { gallery?: string[]; audio?: string[] } | undefined;
+    record.gallery = m?.gallery ?? [];
+    record.audio = m?.audio ?? [];
+  }
+  if (type === 'trails') {
+    record.segments = route?.segments ?? [];
+    record.places = pd.linked_places ?? [];
+  }
+  const media = ((pd.media as { files?: MediaCopy[] } | undefined)?.files ?? []) as MediaCopy[];
+  return { record, issues, media, route };
 }
 
 export interface PackDependencies {
@@ -278,60 +331,25 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
             }
           }
           const source = typeof pd.source_id === 'string' ? (sources.get(pd.source_id) ?? null) : null;
-          const location: Position | null =
-            typeof pd.lng === 'number' && typeof pd.lat === 'number' ? [pd.lng, pd.lat] : null;
-          const route = pd.route as { segments: unknown[]; edges: PackEdge[]; nodes: PackNode[] } | undefined;
-
-          // The same checks as `pnpm check:content`. Alerts are safety: they are never held back by content rules.
-          if (type !== 'alerts') {
-            const checked = {
-              ...pd,
-              status: 'published',
-              source: source?.name ?? null,
-              source_type: source?.type ?? null,
-              location,
-              route: route ? { edges: route.edges, nodes: route.nodes } : undefined,
-            };
-            const issues = checkRecord(checked, PETRA_DISTRICT, `${type}/${String(row.id)}`);
-            if (issues.length > 0) {
-              excluded.push({
-                type,
-                id: String(row.id),
-                title: titleOf(type, pd),
-                reasons: issues.map((i) => ({ rule: i.rule, detail: i.message })),
-              });
-              continue;
-            }
+          const prepared = prepareRecord(type, String(row.id), pd, source);
+          if (prepared.issues.length > 0) {
+            excluded.push({ type, id: String(row.id), title: titleOf(type, pd), reasons: prepared.issues });
+            continue;
           }
-
-          const record: Values = {};
-          for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record[key] = value;
-          if (CONTENT_TYPES[type].location) record.location = location;
-          record.source = source;
-          record.confidence = pd.confidence ?? 'needs_check';
-
-          const copies = ((pd.media as { files?: MediaCopy[] } | undefined)?.files ?? []) as MediaCopy[];
-          for (const copy of copies) media.set(copy.id, copy);
-          if (type === 'places') {
-            const m = pd.media as { gallery?: string[]; audio?: string[] } | undefined;
-            record.gallery = m?.gallery ?? [];
-            record.audio = m?.audio ?? [];
-          }
-          if (type === 'trails') {
-            record.segments = route?.segments ?? [];
-            record.places = pd.linked_places ?? [];
+          for (const copy of prepared.media) media.set(copy.id, copy);
+          if (prepared.route) {
             const when = String(pd.published_at ?? '');
             // A segment shared by several trails: the copy from the trail published last.
-            for (const edge of route?.edges ?? []) {
+            for (const edge of prepared.route.edges) {
               const seen = edges.get(edge.id);
               if (!seen || seen.at < when) edges.set(edge.id, { edge, at: when });
             }
-            for (const node of route?.nodes ?? []) {
+            for (const node of prepared.route.nodes) {
               const seen = nodes.get(node.id);
               if (!seen || seen.at < when) nodes.set(node.id, { node, at: when });
             }
           }
-          files[type].push(record);
+          files[type].push(prepared.record);
         }
       }
 

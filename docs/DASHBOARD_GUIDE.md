@@ -47,6 +47,7 @@
 - Fill in each segment's data: length, ascent, descent, step count (optional), difficulty, shade, stroller-friendly, open, notes.
 - Link the trail to places.
 - "Preview in app," including a test of the Go button.
+- **Built in 1.8 (2026-11-04):** on a place or trail page, **Preview in app → Show the preview** shows the saved version in a phone frame (Dark or Light), and says whether it would be left out of the app and why. On a trail, **Go** starts the Go test: a dot walks the saved route on the map while the panel shows the next point and its distance, the segment's facts, closures, and arrival; Pause, speed and the slider move it; Stop ends it.
 - A trail's shape is never generated automatically. Trails come from the field only.
 
 ### Other editors

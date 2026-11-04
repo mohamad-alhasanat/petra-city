@@ -160,3 +160,24 @@ export interface PackStatus {
     readonly notes: string | null;
   }[];
 }
+
+/** A trail's route in a pack record's published copy: its segments in walking order, and their segments and points. */
+export interface PackRoute {
+  readonly segments: readonly { readonly edge_id: string; readonly direction: 'forward' | 'reverse' }[];
+  readonly edges: readonly PackEdge[];
+  readonly nodes: readonly PackNode[];
+}
+
+/** GET /content/:type/:id/preview (task 1.8): the current saved version, as the app would get it if published now. */
+export interface PackPreview {
+  readonly record: PackRecord;
+  /** Why it would be left out of the app (the content pack's checks); empty when it would go in. */
+  readonly issues: readonly { readonly rule: string; readonly detail: string }[];
+  /** Its photos and recordings, with addresses only signed-in editors can open (drafts are private). */
+  readonly media: readonly (PackMedia & { readonly url: string })[];
+  readonly route: PackRoute | null;
+  /** Closures active now on the trail's segments. */
+  readonly closures: readonly PackClosure[];
+  /** A trail's linked places, with their names. */
+  readonly places: readonly { readonly id: string; readonly title: string; readonly role: string }[];
+}

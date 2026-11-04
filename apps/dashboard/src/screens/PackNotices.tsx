@@ -28,7 +28,7 @@ export function ExclusionList({ excluded }: { excluded: readonly PackExclusion[]
           {x.reasons.map((r, i) => (
             <span key={i}>
               {i > 0 && '; '}
-              {t(`pack.rule.${r.rule}`, { defaultValue: r.rule })} <span className="muted">({r.detail})</span>
+              {t(`pack.rule.${r.rule}`, { defaultValue: r.rule })} ({r.detail})
             </span>
           ))}
         </li>

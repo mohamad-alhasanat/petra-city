@@ -9,6 +9,7 @@ import { contentRoutes } from './content/routes.ts';
 import { mediaRoutes } from './content/media.ts';
 import { createPackBuilder } from './content/pack.ts';
 import { packRoutes } from './content/pack-routes.ts';
+import { previewRoutes } from './content/preview.ts';
 import { trailPartRoutes } from './content/trail-parts.ts';
 import type { Storage } from './storage/index.ts';
 import { sameSiteJsonOnly, sendError } from './http.ts';
@@ -107,6 +108,7 @@ export function createApp({
     router.use(accessRoutes({ db, config: auth, now }));
     // Publishing builds the content pack the app downloads (task 1.7).
     const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
+    router.use(previewRoutes({ db, now }));
     router.use(contentRoutes({ db, now, elevation, pack }));
     router.use(trailPartRoutes({ db, now, elevation, pack }));
     if (uploads) router.use(mediaRoutes({ db, now, uploads }));
