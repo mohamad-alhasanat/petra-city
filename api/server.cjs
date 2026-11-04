@@ -86004,7 +86004,7 @@ var PLACE_MEDIA_ROLES = ["gallery", "audio_guide"];
 var SOURCE_TYPES = ["field", "official", "licensed_guide", "osm", "viator", "tripadvisor", "google"];
 var CONTENT_VERSION_STATUSES = ["building", "published", "failed"];
 var COUNTED_ERROR_STATUSES = [503, 508];
-var IdSchema = external_exports.string().regex(ULID_PATTERN, "Not a valid record ID");
+var IdSchema = external_exports.string().regex(ULID_PATTERN, "id_invalid");
 var DateTimeSchema = external_exports.iso.datetime({ offset: false });
 var DateSchema = external_exports.iso.date();
 var UrlSchema = external_exports.url({ protocol: /^https?$/ }).max(2048);
@@ -87080,7 +87080,37 @@ var SaveRouteRequestSchema = external_exports.strictObject({
   join_m: external_exports.number().min(1).max(50).default(JOIN_DISTANCE_M)
 });
 
+// ../../packages/shared/src/messages.ts
+function builtInMessage(issue2) {
+  switch (issue2.code) {
+    case "invalid_type":
+      return issue2.input === void 0 ? "value_required" : "value_invalid";
+    case "unrecognized_keys":
+      return "field_unknown";
+    case "too_big":
+      if (issue2.origin === "string") return "text_too_long";
+      if (issue2.origin === "array" || issue2.origin === "set") return "too_many";
+      return "number_too_big";
+    case "too_small":
+      if (issue2.origin === "string") return "text_required";
+      if (issue2.origin === "array" || issue2.origin === "set") return "too_few";
+      return "number_too_small";
+    case "invalid_format":
+      if (issue2.format === "url") return "url_invalid";
+      if (issue2.format === "email") return "email_invalid";
+      return "format_invalid";
+    case "invalid_value":
+      return "choice_required";
+    default:
+      return "value_invalid";
+  }
+}
+function useMessageCodes() {
+  external_exports.config({ customError: (issue2) => builtInMessage(issue2) });
+}
+
 // src/http.ts
+useMessageCodes();
 function sendError(res, status, error62, extra = {}) {
   res.status(status).json({ error: error62, ...extra });
 }
@@ -89508,8 +89538,10 @@ function mediaRoutes({ db: db2, now, uploads }) {
     if (!found) return sendError(res, 404, "not_found");
     if (found.status === "archived") return sendError(res, 409, "record_archived");
     const media = await load(body.media_id);
-    if (!media || media.kind !== (body.role === "gallery" ? "image" : "audio")) {
-      return sendError(res, 400, "invalid_request", { fields: [{ field: "media_id", message: "file_type" }] });
+    if (!media)
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "media_id", message: "media_unknown" }] });
+    if (media.kind !== (body.role === "gallery" ? "image" : "audio")) {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "media_id", message: "media_wrong_kind" }] });
     }
     const already = await db2("place_media").where({ place_id: found.id, media_id: media.id, role: body.role }).first("position");
     const { user } = me(res);
@@ -89912,7 +89944,7 @@ function contentRoutes({ db: db2, now, elevation = null }) {
     if (typeof data.place_id === "string") {
       const found = await db2("places").where({ id: data.place_id }).whereNot({ status: "archived" }).first("id");
       if (!found) {
-        sendError(res, 400, "invalid_request", { fields: [{ field: "place_id", message: "choice_required" }] });
+        sendError(res, 400, "invalid_request", { fields: [{ field: "place_id", message: "place_unknown" }] });
         return false;
       }
     }
@@ -89923,7 +89955,7 @@ function contentRoutes({ db: db2, now, elevation = null }) {
       const foundTrails = trails.length ? await db2("trails").whereIn("id", trails).count({ n: "*" }).first() : { n: 0 };
       const foundEdges = edges.length ? await db2("trail_edges").whereIn("id", edges).count({ n: "*" }).first() : { n: 0 };
       if (Number(foundTrails.n) !== new Set(trails).size || Number(foundEdges.n) !== new Set(edges).size) {
-        sendError(res, 400, "invalid_request", { fields: [{ field: "scope", message: "choice_required" }] });
+        sendError(res, 400, "invalid_request", { fields: [{ field: "scope", message: "scope_unknown" }] });
         return false;
       }
     }
@@ -90375,9 +90407,17 @@ function trailPartRoutes({ db: db2, now, elevation = null }) {
     const data = validate2(NodeInputSchema, body.data, res);
     if (!data || !await sourceKnown(data.source_id, res)) return;
     if (data.photo_media_id) {
-      const photo = await db2("media").where({ id: data.photo_media_id, kind: "image" }).first("id");
-      if (!photo)
-        return sendError(res, 400, "invalid_request", { fields: [{ field: "photo_media_id", message: "file_type" }] });
+      const photo = await db2("media").where({ id: data.photo_media_id }).first("kind");
+      if (!photo) {
+        return sendError(res, 400, "invalid_request", {
+          fields: [{ field: "photo_media_id", message: "media_unknown" }]
+        });
+      }
+      if (photo.kind !== "image") {
+        return sendError(res, 400, "invalid_request", {
+          fields: [{ field: "photo_media_id", message: "media_wrong_kind" }]
+        });
+      }
     }
     const current = await node2(String(req.params.id));
     if (!current) return sendError(res, 404, "not_found");
@@ -90424,7 +90464,9 @@ function trailPartRoutes({ db: db2, now, elevation = null }) {
       if (n.revision !== body.revision) return "revision_conflict";
       const touching = await edgesAtNode(n.id, trx);
       const isEnd = await trx("trails").where({ start_node_id: n.id }).orWhere({ end_node_id: n.id }).first("id");
-      if (touching.length !== 2 || isEnd) return "point_in_use";
+      if (isEnd) return { refused: "point_trail_end" };
+      if (touching.length > 2) return { refused: "point_junction" };
+      if (touching.length < 2) return { refused: "point_path_end" };
       const [first, second] = touching;
       const a = first.to_node_id === n.id ? first.geometry.coordinates : [...first.geometry.coordinates].reverse();
       const b = second.from_node_id === n.id ? second.geometry.coordinates : [...second.geometry.coordinates].reverse();
@@ -90468,7 +90510,9 @@ function trailPartRoutes({ db: db2, now, elevation = null }) {
     });
     if (result === "not_found") return sendError(res, 404, "not_found");
     if (result === "revision_conflict") return sendError(res, 409, "revision_conflict");
-    if (result === "point_in_use") return sendError(res, 409, "point_in_use");
+    if ("refused" in result) {
+      return sendError(res, 409, "point_in_use", { fields: [{ field: "point", message: result.refused }] });
+    }
     await writeAudit(
       db2,
       {

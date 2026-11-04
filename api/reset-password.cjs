@@ -65780,7 +65780,7 @@ var PLACE_MEDIA_ROLES = ["gallery", "audio_guide"];
 var SOURCE_TYPES = ["field", "official", "licensed_guide", "osm", "viator", "tripadvisor", "google"];
 var CONTENT_VERSION_STATUSES = ["building", "published", "failed"];
 var COUNTED_ERROR_STATUSES = [503, 508];
-var IdSchema = external_exports.string().regex(ULID_PATTERN, "Not a valid record ID");
+var IdSchema = external_exports.string().regex(ULID_PATTERN, "id_invalid");
 var DateTimeSchema = external_exports.iso.datetime({ offset: false });
 var DateSchema = external_exports.iso.date();
 var UrlSchema = external_exports.url({ protocol: /^https?$/ }).max(2048);
@@ -66325,6 +66325,35 @@ var SaveRouteRequestSchema = external_exports.strictObject({
   /** Join distance to the existing network (m). */
   join_m: external_exports.number().min(1).max(50).default(JOIN_DISTANCE_M)
 });
+
+// ../../packages/shared/src/messages.ts
+function builtInMessage(issue2) {
+  switch (issue2.code) {
+    case "invalid_type":
+      return issue2.input === void 0 ? "value_required" : "value_invalid";
+    case "unrecognized_keys":
+      return "field_unknown";
+    case "too_big":
+      if (issue2.origin === "string") return "text_too_long";
+      if (issue2.origin === "array" || issue2.origin === "set") return "too_many";
+      return "number_too_big";
+    case "too_small":
+      if (issue2.origin === "string") return "text_required";
+      if (issue2.origin === "array" || issue2.origin === "set") return "too_few";
+      return "number_too_small";
+    case "invalid_format":
+      if (issue2.format === "url") return "url_invalid";
+      if (issue2.format === "email") return "email_invalid";
+      return "format_invalid";
+    case "invalid_value":
+      return "choice_required";
+    default:
+      return "value_invalid";
+  }
+}
+function useMessageCodes() {
+  external_exports.config({ customError: (issue2) => builtInMessage(issue2) });
+}
 
 // src/time.ts
 var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
@@ -67973,6 +68002,9 @@ function _hash(password, salt, callback, progressCallback) {
 
 // src/auth/secrets.ts
 var hashPassword = (password, cost) => hash2(password, cost);
+
+// src/http.ts
+useMessageCodes();
 
 // src/auth/users.ts
 var USER_COLUMNS = [
