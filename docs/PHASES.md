@@ -162,7 +162,12 @@
   - The layout is a proposal for Phase 2 (Q58).
   - 5 new tests (222 in all). Tried locally in the browser: a trail's Go test from start to arrival, and a place in dark and light.
   - Deployed 2026-11-04 (database backed up first); the live preview of a published place answers with no problems.
-- [ ] **1.9 Stale records:** weekly cron job; the dashboard lists records last verified more than 90 days ago (events: 30 days).
+- [x] **1.9 Stale records:** weekly cron job; the dashboard lists records last verified more than 90 days ago (events: 30 days). (built 2026-11-04)
+  - Rules in `packages/shared/src/stale.ts`: records in the app (trails, places, events, experiences, services) whose published copy was last verified more than 90 days ago, events 30. Alerts are left out: they are time-bound safety notices with their own end.
+  - Home → **Records to check again**: always computed fresh, most overdue first, with a link to each and what to do; a record checked again but not yet published says so. Section lists mark them **Check again**; a record's page says when it was last verified and what to do.
+  - Weekly check: `stale-check.cjs` (from `scripts/stale-check.ts`) runs by cPanel cron and writes the result to the change log ("ran the weekly check: n records to check again"); Home shows when it last ran. It changes no record and sends no email (Q53).
+  - The change log now names app content versions ("updated the app content to version 3").
+  - 2 new tests (224 in all). Tried locally: the Home card, and the weekly check's line in the change log.
 - [ ] **1.10 Storage monitoring** (see `HOSTING.md` → Storage monitoring):
   - Daily cron job: sizes of content packs, images, audio, logs, backups; MySQL size from `information_schema`; account total → `storage_usage` table with the date. Quota from `STORAGE_QUOTA_BYTES`.
   - Dashboard home card: progress bar with percentage and breakdown (content, images, audio, database, logs, backups, SIQ website + other).

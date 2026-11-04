@@ -1,6 +1,6 @@
 // Bundles the API into one CommonJS file for the cPanel Node.js host (Node 20, Phusion Passenger).
 // One file keeps the server's node_modules (and inode use) small: only mysql2's runtime is bundled too.
-// Usage: pnpm --filter @petra-city/api build  →  dist/server.cjs, dist/migrate-storage.cjs and dist/reset-password.cjs
+// Usage: pnpm --filter @petra-city/api build  →  dist/server.cjs, migrate-storage.cjs, reset-password.cjs, stale-check.cjs
 
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
@@ -37,3 +37,5 @@ await build({ ...shared, entryPoints: ['src/server.ts'], outfile: 'dist/server.c
 await build({ ...shared, entryPoints: ['../../scripts/migrate-storage.ts'], outfile: 'dist/migrate-storage.cjs' });
 // Password reset for a forgotten dashboard password (scripts/reset-password.ts), run in cPanel → Terminal.
 await build({ ...shared, entryPoints: ['../../scripts/reset-password.ts'], outfile: 'dist/reset-password.cjs' });
+// The weekly check for records to check again (scripts/stale-check.ts), run by cPanel cron (task 1.9).
+await build({ ...shared, entryPoints: ['../../scripts/stale-check.ts'], outfile: 'dist/stale-check.cjs' });

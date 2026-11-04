@@ -78,6 +78,7 @@
 
 ### Staleness
 - A weekly cron job lists records last verified more than 90 days ago (events: 30 days).
+- **Built in 1.9 (2026-11-04):** Home → **Records to check again** lists every record in the app past its limit, most overdue first. To fix one: open it, check every fact against its source, set Last verified to the day you checked, save, and publish. Until it is published the list says "Checked again on …: publish it". Section lists show a **Check again** mark, and the record's page explains what to do.
 
 ### Inside the app
 - "Record a trail" mode for editors (timing: Q11).

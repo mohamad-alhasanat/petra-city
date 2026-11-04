@@ -583,7 +583,7 @@
         "media_remove": "removed a photo or recording from"
       },
       "pack": {
-        "build": "updated the app content"
+        "build": "updated the app content to"
       }
     },
     "type": {
@@ -598,8 +598,11 @@
       "trail_nodes": "point",
       "trail_edges": "segment",
       "media": "file",
-      "content_versions": "version"
-    }
+      "content_versions": "version",
+      "stale_check": ""
+    },
+    "weeklyCheck_one": "ran the weekly check: {{count}} record to check again",
+    "weeklyCheck_other": "ran the weekly check: {{count}} records to check again"
   },
   "soon": {
     "eyebrow": "Coming in Phase 1",
@@ -891,5 +894,20 @@
       "medium": "Medium",
       "fast": "Fast"
     }
+  },
+  "stale": {
+    "title": "Records to check again",
+    "intro": "Facts change. Every record in the app is checked against its source again 90 days after it was last verified; events after 30 days.",
+    "none": "Everything in the app was verified recently enough.",
+    "count_one": "{{count}} record in the app needs checking again:",
+    "count_other": "{{count}} records in the app need checking again:",
+    "badge": "Check again",
+    "lastVerified": "Last verified {{date}}: {{days}} days ago (limit {{limit}} days).",
+    "never": "Never verified.",
+    "checkedAgain": "Checked again on {{date}}: publish it so the app shows the new date.",
+    "howTo": "To fix one: open it, check every fact against its source, set Last verified to the day you checked, save, and publish.",
+    "lastWeekly": "Weekly check: last run {{date}}, found {{count}}.",
+    "noWeekly": "The weekly check has not run yet.",
+    "note": "In the app, this was last verified on {{date}}: {{days}} days ago. Records are checked again after {{limit}} days. Check every fact against its source, set Last verified to the day you checked, save, and publish."
   }
 }

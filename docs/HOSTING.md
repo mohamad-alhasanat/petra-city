@@ -212,6 +212,11 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - Sizes: photos up to 3 MB (usually a few hundred KB), audio up to 40 MB. The folder is created on the first upload.
 - Never deleted by the API: removing a photo from a place keeps the file. Cleanup comes with storage monitoring (1.10), and always needs Mohamad's confirmation.
 
+### Weekly check of records to check again (task 1.9)
+- `~/petra-api/stale-check.cjs` (deployed with the API) runs every Monday at 04:00 by cPanel cron:
+  `/home/siqexper/nodevenv/petra-api/20/bin/node /home/siqexper/petra-api/stale-check.cjs >> /home/siqexper/petra-api/logs/stale-check.log 2>&1`
+- It reads the database settings from `~/petra-api/.env`, writes one line to the change log, and changes no record. Run it by hand the same way to check it.
+
 ### Elevation file (task 1.5a)
 - `~/petra-api/elevation/` (1.6 MB, from `data/elevation`): read by the API for trail ascent and descent. Deployed with the API; refresh with `pnpm elevation:build`, then deploy.
 - Without it the API still runs; ascent and descent then stay empty (the start log says "elevation file missing").

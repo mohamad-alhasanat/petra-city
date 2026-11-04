@@ -63,7 +63,9 @@ export function ChangeLog() {
 function LogLine({ entry }: { entry: ChangeLogEntry }) {
   const { t } = useTranslation();
   const section = sectionByType(entry.entity_type);
-  const item = entry.title ?? t('changes.removedItem');
+  // A system summary (the weekly check) is about no single record.
+  const item = entry.title ?? (entry.entity_id ? t('changes.removedItem') : null);
+  const weekly = entry.action === 'stale.weekly';
   const href = !entry.entity_id
     ? null
     : section
@@ -76,9 +78,11 @@ function LogLine({ entry }: { entry: ChangeLogEntry }) {
       <span className="log-when muted">{formatDate(entry.at)}</span>
       <span className="log-what">
         <strong>{entry.user_name ?? t('changes.system')}</strong>{' '}
-        {t(`changes.action.${entry.action}`, { defaultValue: entry.action })}{' '}
+        {weekly
+          ? t('changes.weeklyCheck', { count: Number(entry.note ?? 0) })
+          : t(`changes.action.${entry.action}`, { defaultValue: entry.action })}{' '}
         <span className="muted">{t(`changes.type.${entry.entity_type}`, { defaultValue: entry.entity_type })}</span>{' '}
-        {href ? <a href={href}>{item}</a> : <span>{item}</span>}
+        {item !== null && (href ? <a href={href}>{item}</a> : <span>{item}</span>)}
         {entry.fields.length > 0 && (
           <span className="log-detail muted">
             {t('changes.fields', {
@@ -86,7 +90,7 @@ function LogLine({ entry }: { entry: ChangeLogEntry }) {
             })}
           </span>
         )}
-        {entry.note && <span className="log-detail">{t('changes.note', { note: entry.note })}</span>}
+        {entry.note && !weekly && <span className="log-detail">{t('changes.note', { note: entry.note })}</span>}
       </span>
     </li>
   );

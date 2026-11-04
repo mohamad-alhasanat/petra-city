@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ContentListItem, ContentStatus } from '@petra-city/shared';
-import { CONTENT_STATUSES } from '@petra-city/shared';
+import { CONTENT_STATUSES, STALE_TYPES, isStale } from '@petra-city/shared';
 import { api } from '../../api.ts';
 import type { Section } from '../../router.ts';
 import { listPath, recordPath } from '../../router.ts';
@@ -13,6 +13,12 @@ const FILTERS: readonly Filter[] = ['active', ...CONTENT_STATUSES];
 
 /** One content section: its records, newest change first, with a status filter and a search box. */
 export function ContentList({ section, status }: { section: Section; status: ContentStatus | null }) {
+  /** In the app and last verified too long ago (task 1.9). */
+  const stale = (item: ContentListItem) =>
+    item.live &&
+    item.status !== 'archived' &&
+    (STALE_TYPES as readonly string[]).includes(section.type) &&
+    isStale(section.type, item.last_verified, new Date());
   const { t } = useTranslation();
   const [items, setItems] = useState<ContentListItem[] | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -111,6 +117,7 @@ export function ContentList({ section, status }: { section: Section; status: Con
               </span>
               <span role="cell" className="muted">
                 {item.last_verified ? formatDay(item.last_verified) : '—'}
+                {stale(item) && <span className="badge stale">{t('stale.badge')}</span>}
               </span>
               <span role="cell" className="muted">
                 {formatDate(item.updated_at)}

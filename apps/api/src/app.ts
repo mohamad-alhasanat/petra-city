@@ -10,6 +10,7 @@ import { mediaRoutes } from './content/media.ts';
 import { createPackBuilder } from './content/pack.ts';
 import { packRoutes } from './content/pack-routes.ts';
 import { previewRoutes } from './content/preview.ts';
+import { staleRoutes } from './content/stale.ts';
 import { trailPartRoutes } from './content/trail-parts.ts';
 import type { Storage } from './storage/index.ts';
 import { sameSiteJsonOnly, sendError } from './http.ts';
@@ -98,6 +99,7 @@ export function createApp({
     '/places',
     '/content-pack',
     '/export',
+    '/stale-records',
   ];
   router.use(withDatabase, async (_req: Request, res: Response, next: NextFunction) => {
     if (!db || (await schemaStatus()).status !== 'ok') return sendError(res, 503, 'database_unavailable');
@@ -109,6 +111,7 @@ export function createApp({
     // Publishing builds the content pack the app downloads (task 1.7).
     const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
     router.use(previewRoutes({ db, now }));
+    router.use(staleRoutes({ db, now }));
     router.use(contentRoutes({ db, now, elevation, pack }));
     router.use(trailPartRoutes({ db, now, elevation, pack }));
     if (uploads) router.use(mediaRoutes({ db, now, uploads }));

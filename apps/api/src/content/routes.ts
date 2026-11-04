@@ -82,7 +82,7 @@ export interface ContentDependencies {
 const LIST_LIMIT = 2000;
 const CHANGE_LOG_PAGE = 50;
 /** What editors see in the change log: content and sources (not the owner's user management). */
-const EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, 'sources', 'trail_nodes', 'trail_edges', 'media'];
+const EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, 'sources', 'trail_nodes', 'trail_edges', 'media', 'stale_check'];
 
 type Values = Record<string, unknown>;
 
@@ -598,6 +598,10 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
       } else if (entityType === 'trail_edges') {
         // Segments have no name: the change log names the kind of record only.
         for (const id of ids) titles.set(`trail_edges:${id}`, '');
+      } else if (entityType === 'content_versions') {
+        // An app content version is named by its number.
+        const found = (await db('content_versions').whereIn('id', ids).select('id', 'n')) as Values[];
+        for (const v of found) titles.set(`content_versions:${String(v.id)}`, String(v.n));
       } else if (entityType === 'media') {
         // A photo or recording is named by its description.
         const found = (await db('media').whereIn('id', ids).select('id', 'alt')) as Values[];

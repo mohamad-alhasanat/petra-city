@@ -22,6 +22,7 @@ import type { FieldSpec, FormValues } from './fields.ts';
 import { FIELDS, dataFromForm, formFromRecord } from './fields.ts';
 import { PackResultNotice } from '../PackNotices.tsx';
 import { PreviewSection } from '../../preview/PreviewSection.tsx';
+import { StaleNote } from './StaleNote.tsx';
 import { LocationSection } from './LocationSection.tsx';
 import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
@@ -202,6 +203,7 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
 
       {saved && <Notice kind="success">{saved}</Notice>}
       <PackResultNotice result={packResult} />
+      {detail && <StaleNote type={type} record={detail.record as unknown as Record<string, unknown>} />}
 
       {(type === 'places' || type === 'trails') && detail && (
         <PreviewSection type={type} id={detail.record.id} revision={detail.record.revision} />

@@ -5,6 +5,7 @@ import { api } from '../api.ts';
 import { SECTIONS, listPath } from '../router.ts';
 import { ErrorNotice } from '../ui.tsx';
 import { PackCard } from './PackCard.tsx';
+import { StaleCard } from './StaleCard.tsx';
 
 type Health =
   | { state: 'loading' }
@@ -93,6 +94,8 @@ export function Home({ user }: { user: User }) {
       </section>
 
       <PackCard user={user} />
+
+      <StaleCard />
 
       <section className="card" aria-live="polite">
         <h2>{t('home.statusTitle')}</h2>

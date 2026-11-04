@@ -17,3 +17,4 @@ export * from './network.ts';
 export * from './route.ts';
 export * from './messages.ts';
 export * from './pack.ts';
+export * from './stale.ts';
