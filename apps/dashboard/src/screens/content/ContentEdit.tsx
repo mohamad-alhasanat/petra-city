@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ContentAction, ContentDetail, FieldProblem, Source, Trail, User } from '@petra-city/shared';
-import { CONFIDENCE_VALUES, CONTENT_TYPES } from '@petra-city/shared';
+import { CONFIDENCE_VALUES, CONTENT_TYPES, can } from '@petra-city/shared';
 import { ApiError, api, post } from '../../api.ts';
 import type { Section } from '../../router.ts';
 import { go, listPath, recordPath } from '../../router.ts';
@@ -21,6 +21,7 @@ import type { FieldSpec, FormValues } from './fields.ts';
 import { FIELDS, dataFromForm, fieldOf, formFromRecord } from './fields.ts';
 import { LocationSection } from './LocationSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
+import { TrailPlaces } from './TrailPlaces.tsx';
 
 type Detail = ContentDetail;
 
@@ -54,6 +55,14 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
     },
     [type],
   );
+
+  /**
+   * After a change to the trail's segments, points or linked places: its totals and status are loaded again. The form is
+   * left as it is (those changes touch no form field and keep the trail's revision), so unsaved typing is not lost.
+   */
+  const refresh = useCallback(() => {
+    api<Detail>(`/content/${type}/${id}`).then(setDetail, setError);
+  }, [type, id]);
 
   useEffect(() => {
     if (created.current === id) {
@@ -302,7 +311,17 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
 
       {type === 'trails' &&
         (detail ? (
-          <RouteSection trail={detail.record as Trail} editable={detail.editable} dirty={dirty} onSaved={show} />
+          <>
+            <RouteSection
+              trail={detail.record as Trail}
+              editable={detail.editable}
+              canClose={can(me.role, 'segment.close')}
+              dirty={dirty}
+              onSaved={show}
+              onTrailChanged={refresh}
+            />
+            <TrailPlaces trailId={detail.record.id} editable={detail.editable} onChanged={refresh} />
+          </>
         ) : (
           <section className="card">
             <h2 className="card-title">{t('route.title')}</h2>

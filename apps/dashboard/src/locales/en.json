@@ -216,6 +216,60 @@
     "km": "{{value}} km",
     "elevationNotice": "Heights produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved."
   },
+  "parts": {
+    "pickHint": "Click a segment or a point on the map to describe it.",
+    "segmentTitle": "Segment",
+    "pointTitle": "Point",
+    "closePanel": "Close",
+    "segmentFacts": "{{length}} m long, {{open}}.",
+    "pointFacts": "Height {{height}} m (elevation model, needs check).",
+    "usedBy": "Used by: {{trails}}.",
+    "open": "open",
+    "isClosed": "closed",
+    "steps": "Steps",
+    "stepsHint": "Counted in the field. Leave empty until counted.",
+    "shade": "Shade",
+    "stroller": "Stroller-friendly",
+    "ascent": "Ascent (m)",
+    "descent": "Descent (m)",
+    "climbHint": "Ascent and descent come from the elevation model and need checking. Type your own figure to correct one, then set Confidence to Confirmed.",
+    "pointType": "Kind of point",
+    "photoLater": "A real photo of this point comes with photos (task 1.6).",
+    "remove": "Remove this point",
+    "removeQuestion": "Remove it? The two segments on each side become one.",
+    "pointInUseHint": "Only a point in the middle of a path can be removed: not where a trail starts or ends, and not where paths meet.",
+    "addPointTitle": "Add a point on this segment",
+    "addPoint": "Add a point",
+    "addPointNow": "Now click the segment on the map where the {{type}} is.",
+    "added": "Point added. Choose its details below.",
+    "addedStepsCleared": "Point added. The segment had a step count: enter it again for each of the two parts.",
+    "stepsCleared": "Adding a point splits this segment; its step count is then cleared, because it cannot be divided.",
+    "tooClose": "That spot is the segment’s end point already. Click further along the segment.",
+    "closuresTitle": "Temporary closure",
+    "noClosures": "This segment has never been closed.",
+    "closedNow": "Closed",
+    "ended": "Ended",
+    "reopenedAt": "opened again {{date}}",
+    "reopen": "Open again",
+    "reason": "Reason",
+    "reasonHint": "Shown to visitors. Say what is happening, in a few words.",
+    "until": "Until (optional)",
+    "untilHint": "Leave empty to keep it closed until you open it again.",
+    "close": "Close this segment",
+    "closed": "Segment closed. It takes effect at once, without review.",
+    "reopened": "Segment open again.",
+    "ownerCloses": "Only the owner closes and opens segments."
+  },
+  "trailPlaces": {
+    "title": "Places on this trail",
+    "intro": "Link the places where the trail starts, what it passes, and where it ends.",
+    "none": "No places linked yet.",
+    "place": "Place",
+    "role": "Where on the trail",
+    "link": "Link",
+    "unlink": "Unlink",
+    "noPlaces": "No places to link yet"
+  },
   "field": {
     "name": "Name",
     "title": "Title",
@@ -248,7 +302,12 @@
     "url": "Link",
     "terms_reviewed_at": "Terms reviewed on",
     "segments": "Route",
-    "status": "Status"
+    "status": "Status",
+    "steps_count": "Steps",
+    "shade": "Shade",
+    "stroller_ok": "Stroller-friendly",
+    "ascent_m": "Ascent",
+    "descent_m": "Descent"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -324,6 +383,27 @@
       "viator": "Viator",
       "tripadvisor": "Tripadvisor",
       "google": "Google Places"
+    },
+    "node_type": {
+      "junction": "Junction",
+      "stairs_start": "Stairs start",
+      "stairs_end": "Stairs end",
+      "viewpoint": "Viewpoint",
+      "water": "Water",
+      "toilet": "Toilet",
+      "first_aid": "First aid",
+      "safe_high_ground": "Safe high ground",
+      "ar_waypoint": "AR waypoint"
+    },
+    "shade": {
+      "none": "No shade",
+      "partial": "Some shade",
+      "full": "Shaded"
+    },
+    "place_role": {
+      "start": "Start",
+      "along": "Along the way",
+      "end": "End"
     }
   },
   "sources": {
@@ -372,7 +452,21 @@
         "password_reset": "reset on the server the password of"
       },
       "trail": {
-        "route_saved": "saved the route of"
+        "route_saved": "saved the route of",
+        "place_link": "linked a place to",
+        "place_unlink": "unlinked a place from"
+      },
+      "trail_node": {
+        "update": "described",
+        "remove": "removed"
+      },
+      "trail_edge": {
+        "update": "described",
+        "split": "added a point on"
+      },
+      "segment": {
+        "close": "closed",
+        "reopen": "opened again"
       }
     },
     "type": {
@@ -383,7 +477,9 @@
       "amenities": "service",
       "alerts": "alert",
       "sources": "source",
-      "user": "user"
+      "user": "user",
+      "trail_nodes": "point",
+      "trail_edges": "segment"
     }
   },
   "soon": {
@@ -506,7 +602,8 @@
     "not_allowed_now": "That is not possible in this status any more. Reload the page.",
     "publish_blocked": "Not published yet: complete the items listed above first.",
     "record_archived": "This record is archived. Restore it before editing.",
-    "route_too_short": "The route is too short to save, or it only touches existing trails without going anywhere."
+    "route_too_short": "The route is too short to save, or it only touches existing trails without going anywhere.",
+    "point_in_use": "This point cannot be removed."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",
@@ -534,6 +631,7 @@
     "location_missing": "add the location.",
     "starts_at_missing": "add when it starts.",
     "segments_missing": "import the route first (trail editor, task 1.5).",
-    "outside_boundary": "it is outside Petra District: move it inside the line."
+    "outside_boundary": "it is outside Petra District: move it inside the line.",
+    "too_close_to_end": "Too close to the end of the segment."
   }
 }

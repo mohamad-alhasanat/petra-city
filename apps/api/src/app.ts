@@ -6,6 +6,7 @@ import { loadSession } from './auth/guard.ts';
 import { accessRoutes } from './auth/routes.ts';
 import type { AuthConfig } from './config.ts';
 import { contentRoutes } from './content/routes.ts';
+import { trailPartRoutes } from './content/trail-parts.ts';
 import { sameSiteJsonOnly, sendError } from './http.ts';
 import type { MigrationReport } from './migrate.ts';
 import { NOT_CONFIGURED } from './migrate.ts';
@@ -71,7 +72,18 @@ export function createApp({
   });
 
   // Everything except /health needs the database with an up-to-date schema, and knows who is signed in.
-  const withDatabase = ['/auth', '/users', '/content', '/sources', '/audit', '/network', '/trails'];
+  const withDatabase = [
+    '/auth',
+    '/users',
+    '/content',
+    '/sources',
+    '/audit',
+    '/network',
+    '/trails',
+    '/trail-nodes',
+    '/trail-edges',
+    '/segment-closures',
+  ];
   router.use(withDatabase, async (_req: Request, res: Response, next: NextFunction) => {
     if (!db || (await schemaStatus()).status !== 'ok') return sendError(res, 503, 'database_unavailable');
     next();
@@ -80,6 +92,7 @@ export function createApp({
     router.use(withDatabase, loadSession(db, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db, config: auth, now }));
     router.use(contentRoutes({ db, now, elevation }));
+    router.use(trailPartRoutes({ db, now, elevation }));
   }
 
   app.use('/api', router);

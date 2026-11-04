@@ -19,14 +19,20 @@ import type {
   Network,
   NetworkView,
   Position,
+  RouteNode,
   RouteSaveSummary,
+  Source,
   TrackPoint,
   Trail,
+  TrailEdge,
+  TrailPartDetail,
   TrailRoute,
 } from '@petra-city/shared';
 import { api, post } from '../../api.ts';
 import { MapFallback } from '../../map/MapFallback.tsx';
+import type { Part } from '../../map/RouteMap.tsx';
 import { readTrackFile } from '../../route/track.ts';
+import { PartPanel } from './TrailParts.tsx';
 import { Field, Notice, errorMessage, useCurrentTheme } from '../../ui.tsx';
 
 const RouteMap = lazy(() => import('../../map/RouteMap.tsx').then((m) => ({ default: m.RouteMap })));
@@ -54,14 +60,20 @@ interface Saved {
 export function RouteSection({
   trail,
   editable,
+  canClose,
   dirty,
   onSaved,
+  onTrailChanged,
 }: {
   trail: Trail;
   editable: boolean;
+  /** The owner closes and opens segments (Q52). */
+  canClose: boolean;
   /** The trail's form has unsaved changes: they are saved first, so the route is saved on the latest version. */
   dirty: boolean;
   onSaved: (detail: ContentDetail) => void;
+  /** A segment or point changed: the trail's totals and status are loaded again. */
+  onTrailChanged: () => void;
 }) {
   const { t } = useTranslation();
   const theme = useCurrentTheme();
@@ -75,12 +87,53 @@ export function RouteSection({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [message, setMessage] = useState<string | null>(null);
+  /** The segment or point being described (1.5b), and the kind of point being added. */
+  const [part, setPart] = useState<Part | null>(null);
+  const [addingType, setAddingType] = useState<string | null>(null);
+  const [sources, setSources] = useState<Source[]>([]);
 
   const load = useCallback(() => {
     api<TrailRoute>(`/trails/${trail.id}/route`).then(setRoute, setError);
     api<NetworkView>('/network').then(setNetwork, setError);
   }, [trail.id]);
   useEffect(load, [load]);
+  useEffect(() => {
+    api<{ sources: Source[] }>('/sources').then((r) => setSources(r.sources), setError);
+  }, []);
+
+  const partChanged = useCallback(() => {
+    load();
+    onTrailChanged();
+  }, [load, onTrailChanged]);
+
+  /** "Add a point": the click on the segment says where; the segment is split there. */
+  async function addPoint(edgeId: string, at: Position) {
+    if (!addingType) return;
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const edge = await api<TrailPartDetail<TrailEdge>>(`/trail-edges/${edgeId}`);
+      const added = await post<{ node_id: string; steps_cleared: boolean }>(`/trail-edges/${edgeId}/split`, {
+        revision: edge.record.revision,
+        at,
+        type: addingType,
+      });
+      setAddingType(null);
+      setPart({ kind: 'node', id: added.node_id });
+      setMessage(added.steps_cleared ? t('parts.addedStepsCleared') : t('parts.added'));
+      partChanged();
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const nodeLabel = useCallback(
+    (n: RouteNode) => n.name ?? (n.type === 'junction' ? '' : t(`options.node_type.${n.type}`)),
+    [t],
+  );
 
   const settings = useMemo(() => {
     const speed = Number(maxSpeed);
@@ -274,10 +327,35 @@ export function RouteSection({
             editable={editable && !busy}
             onSelect={setSelected}
             onMove={move}
+            part={points ? null : part}
+            onPart={(p) => {
+              setAddingType(null);
+              setPart(p);
+            }}
+            addPoint={addingType !== null}
+            onAddPoint={(edgeId, at) => void addPoint(edgeId, at)}
+            nodeLabel={nodeLabel}
           />
         </Suspense>
       </MapFallback>
       {points && <p className="hint block">{t('route.dragHint')}</p>}
+      {!points && hasRoute && !part && <p className="hint block">{t('parts.pickHint')}</p>}
+      {!points && part && (
+        <PartPanel
+          key={`${part.kind}:${part.id}`}
+          part={part}
+          sources={sources}
+          editable={editable}
+          canClose={canClose}
+          addingType={addingType}
+          onAddPoint={setAddingType}
+          onChanged={partChanged}
+          onDone={() => {
+            setPart(null);
+            setAddingType(null);
+          }}
+        />
+      )}
 
       {editable && (
         <div className="actions wrap">

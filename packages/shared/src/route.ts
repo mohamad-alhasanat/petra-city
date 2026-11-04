@@ -27,11 +27,14 @@ export interface RouteSegment {
   readonly ascent_m: number | null;
   readonly descent_m: number | null;
   readonly steps_count: number | null;
+  /** False while a closure is active (task 1.5b). */
+  readonly open: boolean;
 }
 
 export interface RouteNode {
   readonly id: string;
   readonly type: string;
+  readonly name: string | null;
   readonly lng: number;
   readonly lat: number;
   readonly elevation_m: number | null;

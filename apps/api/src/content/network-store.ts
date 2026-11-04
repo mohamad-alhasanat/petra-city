@@ -35,9 +35,9 @@ type Values = Record<string, unknown>;
 export class RouteError extends Error {}
 
 /** Coordinates are kept to 7 decimals (about 1 cm), as in the lng/lat columns. */
-const round7 = (n: number) => Math.round(n * 1e7) / 1e7;
+export const round7 = (n: number) => Math.round(n * 1e7) / 1e7;
 const roundLine = (line: readonly Position[]): Position[] => line.map(([x, y]) => [round7(x), round7(y)]);
-const round1 = (n: number) => Math.round(n * 10) / 10;
+export const round1 = (n: number) => Math.round(n * 10) / 10;
 
 async function liveNodes(db: Knex): Promise<TrailNode[]> {
   const rows = (await db('trail_nodes').whereNot({ status: 'archived' })) as Values[];
@@ -52,6 +52,7 @@ async function liveEdges(db: Knex): Promise<TrailEdge[]> {
 const toRouteNode = (n: TrailNode): RouteNode => ({
   id: n.id,
   type: n.type,
+  name: n.name?.en ?? null,
   lng: n.lng,
   lat: n.lat,
   elevation_m: n.elevation_m,
@@ -71,7 +72,7 @@ export async function networkView(db: Knex): Promise<NetworkView> {
   };
 }
 
-async function segmentRefs(db: Knex, trailId: string): Promise<SegmentRef[]> {
+export async function segmentRefs(db: Knex, trailId: string): Promise<SegmentRef[]> {
   const rows = (await db('trail_segments').where({ trail_id: trailId }).orderBy('position')) as {
     edge_id: string;
     direction: 'forward' | 'reverse';
@@ -79,7 +80,7 @@ async function segmentRefs(db: Knex, trailId: string): Promise<SegmentRef[]> {
   return rows.map((r) => ({ edgeId: r.edge_id, direction: r.direction }));
 }
 
-async function writeSegments(db: Knex, trailId: string, segments: readonly SegmentRef[]) {
+export async function writeSegments(db: Knex, trailId: string, segments: readonly SegmentRef[]) {
   await db('trail_segments').where({ trail_id: trailId }).delete();
   if (segments.length === 0) return;
   await db('trail_segments').insert(
@@ -107,6 +108,7 @@ export async function trailRoute(db: Knex, trailId: string): Promise<TrailRoute>
       ascent_m: forward ? edge.ascent_m : edge.descent_m,
       descent_m: forward ? edge.descent_m : edge.ascent_m,
       steps_count: edge.steps_count,
+      open: edge.open,
     };
   });
   const nodeIds = [...new Set([...edges.values()].flatMap((e) => [e.from_node_id, e.to_node_id]))];
@@ -122,7 +124,7 @@ export async function routeFacts(db: Knex, trailId: string): Promise<{ segmentCo
 }
 
 /** The trail's totals from its segments: lengths add up; ascent and descent follow the walking direction. */
-async function trailTotals(db: Knex, trailId: string) {
+export async function trailTotals(db: Knex, trailId: string) {
   const route = await trailRoute(db, trailId);
   const sum = (values: (number | null)[]) =>
     values.length > 0 && values.every((v) => v !== null)
@@ -137,12 +139,12 @@ async function trailTotals(db: Knex, trailId: string) {
   };
 }
 
-function measured(line: readonly Position[], elevation: ElevationGrid | null) {
+export function measured(line: readonly Position[], elevation: ElevationGrid | null) {
   const climb = lineClimb(elevation, line);
   return { length_m: round1(lineLengthM(line)), ascent_m: climb?.ascentM ?? null, descent_m: climb?.descentM ?? null };
 }
 
-const lineString = (coordinates: readonly Position[]) => ({
+export const lineString = (coordinates: readonly Position[]) => ({
   type: 'LineString' as const,
   coordinates: roundLine(coordinates),
 });
@@ -337,4 +339,33 @@ export async function saveRoute(trx: Knex, input: SaveRouteInput): Promise<Route
     split_segments: applied.splits.length,
     new_points: applied.newNodes.length,
   };
+}
+
+/** Writes a trail's totals again after its segments changed (computed values: the trail's revision stays). */
+export async function refreshTrailTotals(db: Knex, trailId: string): Promise<void> {
+  await db('trails')
+    .where({ id: trailId })
+    .update(await trailTotals(db, trailId));
+}
+
+/** The trails that walk any of these segments. */
+export async function trailsUsingEdges(db: Knex, edgeIds: readonly string[]): Promise<string[]> {
+  if (edgeIds.length === 0) return [];
+  const rows = (await db('trail_segments')
+    .whereIn('edge_id', [...edgeIds])
+    .distinct('trail_id')) as { trail_id: string }[];
+  return rows.map((r) => r.trail_id);
+}
+
+/**
+ * After a change to points or segments: the trails that use them get their totals again, and a published one returns
+ * to draft (Q55: the change waits for the owner; the published copy stays in the app).
+ */
+export async function afterNetworkChange(db: Knex, trailIds: readonly string[], userId: string, at: string) {
+  for (const id of new Set(trailIds)) {
+    await refreshTrailTotals(db, id);
+    await db('trails')
+      .where({ id, status: 'published' })
+      .update({ status: 'draft', updated_by: userId, updated_at: at });
+  }
 }

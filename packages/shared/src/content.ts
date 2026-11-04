@@ -16,8 +16,11 @@ import {
   AMENITY_TYPES,
   DIFFICULTIES,
   IdSchema,
+  NODE_TYPES,
   PLACE_CATEGORIES,
+  SHADE_LEVELS,
   SOURCE_TYPES,
+  TRAIL_PLACE_ROLES,
 } from './model.ts';
 
 // ── Building blocks ─────────────────────────────────────────────────────────────────────────────
@@ -387,4 +390,80 @@ export interface ChangeLogEntry {
   /** For a save: which fields changed. */
   readonly fields: readonly string[];
   readonly note: string | null;
+}
+
+// ── Trail points and segments (task 1.5b) ───────────────────────────────────────────────────────
+// Their shape comes from the route import (1.5a); here only their details are edited.
+
+/** A point of the path network: what it is (stairs, viewpoint, safe high ground…), its name and notes. */
+export const NodeInputSchema = z.strictObject({
+  type: choice(NODE_TYPES),
+  name: optionalText(200),
+  notes: optionalText(2000),
+  ...provenanceInput,
+});
+export type NodeInput = z.infer<typeof NodeInputSchema>;
+
+/**
+ * A segment's details. Length is measured from the line, never typed. Ascent and descent start from the elevation
+ * model (needs check); a value typed here replaces it (Q12: Mohamad confirms or corrects).
+ */
+export const EdgeInputSchema = z.strictObject({
+  steps_count: optional(z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(100000, 'number_invalid')),
+  difficulty: optional(choice(DIFFICULTIES)),
+  shade: optional(choice(SHADE_LEVELS)),
+  stroller_ok: optional(z.boolean()),
+  ascent_m: optional(z.number({ error: 'number_invalid' }).min(0, 'number_invalid').max(5000, 'number_invalid')),
+  descent_m: optional(z.number({ error: 'number_invalid' }).min(0, 'number_invalid').max(5000, 'number_invalid')),
+  notes: optionalText(2000),
+  ...provenanceInput,
+});
+export type EdgeInput = z.infer<typeof EdgeInputSchema>;
+
+export const PartSaveRequestSchema = z.strictObject({ revision: z.int().min(1), data: z.unknown() });
+export const RevisionRequestSchema = z.strictObject({ revision: z.int().min(1) });
+
+/** Add a point on a segment, where the editor clicked (the segment is split there). */
+export const SplitEdgeRequestSchema = z.strictObject({
+  revision: z.int().min(1),
+  at: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]),
+  type: choice(NODE_TYPES),
+});
+
+/** Owner only (Q52): close a segment for now, with a reason; open again later. */
+export const CloseSegmentRequestSchema = z.strictObject({
+  reason: requiredText(500),
+  ends_at: optional(DateTimeInput),
+});
+
+export const TrailPlaceRequestSchema = z.strictObject({
+  place_id: IdSchema,
+  role: choice(TRAIL_PLACE_ROLES),
+});
+
+/** GET /trails/:id/places */
+export interface TrailPlaceLink {
+  readonly place_id: string;
+  readonly role: (typeof TRAIL_PLACE_ROLES)[number];
+  readonly title: string;
+  readonly status: ContentStatus;
+}
+
+/** A closure as the editor sees it. */
+export interface ClosureView {
+  readonly id: string;
+  readonly reason: string;
+  readonly starts_at: string;
+  readonly ends_at: string | null;
+  readonly reopened_at: string | null;
+  readonly created_by_name: string | null;
+  /** Closed right now. */
+  readonly active: boolean;
+}
+
+/** GET /trail-nodes/:id and /trail-edges/:id: the record and the trails that use it. */
+export interface TrailPartDetail<T> {
+  readonly record: T;
+  readonly trails: readonly { readonly id: string; readonly title: string }[];
+  readonly closures?: readonly ClosureView[];
 }

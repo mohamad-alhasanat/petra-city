@@ -77,7 +77,7 @@ export interface ContentDependencies {
 const LIST_LIMIT = 2000;
 const CHANGE_LOG_PAGE = 50;
 /** What editors see in the change log: content and sources (not the owner's user management). */
-const EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, 'sources'];
+const EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, 'sources', 'trail_nodes', 'trail_edges'];
 
 type Values = Record<string, unknown>;
 
@@ -545,6 +545,12 @@ export function contentRoutes({ db, now, elevation = null }: ContentDependencies
         const field = CONTENT_TYPES[entityType].title;
         const found = (await db(entityType).whereIn('id', ids).select('id', `${field} as title`)) as Values[];
         for (const r of found) titles.set(`${entityType}:${String(r.id)}`, titleOf(r.title));
+      } else if (entityType === 'trail_nodes') {
+        const found = (await db('trail_nodes').whereIn('id', ids).select('id', 'name')) as Values[];
+        for (const n of found) titles.set(`trail_nodes:${String(n.id)}`, titleOf(n.name));
+      } else if (entityType === 'trail_edges') {
+        // Segments have no name: the change log names the kind of record only.
+        for (const id of ids) titles.set(`trail_edges:${id}`, '');
       } else if (entityType === 'user') {
         const found = (await db('users').whereIn('id', ids).select('id', 'name')) as { id: string; name: string }[];
         for (const u of found) titles.set(`user:${u.id}`, u.name);

@@ -766,3 +766,62 @@ fieldset.card:disabled {
     height: 360px;
   }
 }
+
+/* Trail points and segments (task 1.5b) */
+.part-panel {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-highlight);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+.part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.part-head h3 {
+  margin: 0;
+}
+.part-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.part-block {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.part-block h4 {
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+}
+.closures {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.closures li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.inline-select {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 15px var(--font-ui);
+}
+.trail-place-add {
+  margin-top: var(--space-4);
+}
+.field-spacer {
+  font-size: 14px;
+}

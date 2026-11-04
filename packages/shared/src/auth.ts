@@ -134,5 +134,7 @@ export const API_ERRORS = [
   'record_archived',
   // Trail routes (task 1.5a)
   'route_too_short',
+  // Trail points and segments (task 1.5b)
+  'point_in_use',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

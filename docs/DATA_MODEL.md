@@ -67,6 +67,7 @@
 - `stroller_ok`, `open`, `notes`.
 - Segments form **one shared network**: two trails that use the same path share the same segment, which is what the A* route finder needs in Phase 3.
 - **Saving a route** (task 1.5a, rules in `packages/shared/src/network.ts`): a walk joins the network within the join distance (default 10 m): it uses existing points, reuses segments it runs along, and splits segments it crosses (the first part keeps the segment's id; other trails then walk the parts; a step count is cleared on a split because it cannot be divided). New points start as `junction`. Length is measured from the line; ascent and descent come from the elevation model (Q57) and are `needs_check`. Segments and points no trail uses any more are archived, never deleted.
+- **Describing** (task 1.5b): adding a point on a segment splits it (as above); removing a point joins its two segments (step counts add up when both are known). Any change to a trail's segments, points or linked places recomputes its totals and returns a published trail to draft (Q55). Closures do not, so they reach visitors without waiting for review.
 
 ### `trail_segments` (**new**)
 - `trail_id`, `edge_id`, `position`, `direction`.
@@ -76,6 +77,7 @@
 - `trail_id`, `place_id`, `role` (`start` | `along` | `end`).
 
 ### `segment_closures` (**new**)
+- Built in 1.5b: the owner closes a segment with a reason (visitor-facing text) and an optional end; it takes effect at once, without review (safety). Opening it again sets `reopened_at`; the history stays. The content pack (1.7) works out "closed now" from the closures, so a closure whose end has passed counts as open.
 - `edge_id`, `reason` (text), `starts_at`, `ends_at` (nullable), `created_by`, `reopened_at`.
 - Keeps the history. `trail_edges.open` follows the active closure.
 
