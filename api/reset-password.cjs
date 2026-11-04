@@ -66217,6 +66217,37 @@ var SaveSourceRequestSchema = external_exports.strictObject({
   updated_at: external_exports.iso.datetime({ offset: false }),
   data: external_exports.unknown()
 });
+var NodeInputSchema = external_exports.strictObject({
+  type: choice(NODE_TYPES),
+  name: optionalText(200),
+  notes: optionalText(2e3),
+  ...provenanceInput
+});
+var EdgeInputSchema = external_exports.strictObject({
+  steps_count: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  difficulty: optional2(choice(DIFFICULTIES)),
+  shade: optional2(choice(SHADE_LEVELS)),
+  stroller_ok: optional2(external_exports.boolean()),
+  ascent_m: optional2(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  descent_m: optional2(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  notes: optionalText(2e3),
+  ...provenanceInput
+});
+var PartSaveRequestSchema = external_exports.strictObject({ revision: external_exports.int().min(1), data: external_exports.unknown() });
+var RevisionRequestSchema = external_exports.strictObject({ revision: external_exports.int().min(1) });
+var SplitEdgeRequestSchema = external_exports.strictObject({
+  revision: external_exports.int().min(1),
+  at: external_exports.tuple([external_exports.number().min(-180).max(180), external_exports.number().min(-90).max(90)]),
+  type: choice(NODE_TYPES)
+});
+var CloseSegmentRequestSchema = external_exports.strictObject({
+  reason: requiredText(500),
+  ends_at: optional2(DateTimeInput)
+});
+var TrailPlaceRequestSchema = external_exports.strictObject({
+  place_id: IdSchema,
+  role: choice(TRAIL_PLACE_ROLES)
+});
 
 // ../../packages/shared/src/geo-math.ts
 var RAD = Math.PI / 180;

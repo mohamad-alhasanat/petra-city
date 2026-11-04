@@ -66157,7 +66157,7 @@ function loadEnvFile() {
 }
 
 // src/app.ts
-var import_express3 = __toESM(require_express2(), 1);
+var import_express4 = __toESM(require_express2(), 1);
 
 // ../../packages/shared/src/geo.ts
 function isValidPosition(value) {
@@ -86588,6 +86588,37 @@ function publishProblems(type, record2, context) {
   for (const field of editableFields(type)) findTbd(record2[field], field, problems);
   return problems;
 }
+var NodeInputSchema = external_exports.strictObject({
+  type: choice(NODE_TYPES),
+  name: optionalText(200),
+  notes: optionalText(2e3),
+  ...provenanceInput
+});
+var EdgeInputSchema = external_exports.strictObject({
+  steps_count: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  difficulty: optional2(choice(DIFFICULTIES)),
+  shade: optional2(choice(SHADE_LEVELS)),
+  stroller_ok: optional2(external_exports.boolean()),
+  ascent_m: optional2(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  descent_m: optional2(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  notes: optionalText(2e3),
+  ...provenanceInput
+});
+var PartSaveRequestSchema = external_exports.strictObject({ revision: external_exports.int().min(1), data: external_exports.unknown() });
+var RevisionRequestSchema = external_exports.strictObject({ revision: external_exports.int().min(1) });
+var SplitEdgeRequestSchema = external_exports.strictObject({
+  revision: external_exports.int().min(1),
+  at: external_exports.tuple([external_exports.number().min(-180).max(180), external_exports.number().min(-90).max(90)]),
+  type: choice(NODE_TYPES)
+});
+var CloseSegmentRequestSchema = external_exports.strictObject({
+  reason: requiredText(500),
+  ends_at: optional2(DateTimeInput)
+});
+var TrailPlaceRequestSchema = external_exports.strictObject({
+  place_id: IdSchema,
+  role: choice(TRAIL_PLACE_ROLES)
+});
 
 // ../../packages/shared/src/geo-math.ts
 var EARTH_RADIUS_M = 63710088e-1;
@@ -89217,6 +89248,7 @@ async function liveEdges(db2) {
 var toRouteNode = (n) => ({
   id: n.id,
   type: n.type,
+  name: n.name?.en ?? null,
   lng: n.lng,
   lat: n.lat,
   elevation_m: n.elevation_m
@@ -89262,7 +89294,8 @@ async function trailRoute(db2, trailId) {
       length_m: edge.length_m,
       ascent_m: forward ? edge.ascent_m : edge.descent_m,
       descent_m: forward ? edge.descent_m : edge.ascent_m,
-      steps_count: edge.steps_count
+      steps_count: edge.steps_count,
+      open: edge.open
     };
   });
   const nodeIds = [...new Set([...edges.values()].flatMap((e) => [e.from_node_id, e.to_node_id]))];
@@ -89442,11 +89475,25 @@ async function saveRoute(trx, input2) {
     new_points: applied.newNodes.length
   };
 }
+async function refreshTrailTotals(db2, trailId) {
+  await db2("trails").where({ id: trailId }).update(await trailTotals(db2, trailId));
+}
+async function trailsUsingEdges(db2, edgeIds) {
+  if (edgeIds.length === 0) return [];
+  const rows = await db2("trail_segments").whereIn("edge_id", [...edgeIds]).distinct("trail_id");
+  return rows.map((r) => r.trail_id);
+}
+async function afterNetworkChange(db2, trailIds, userId, at) {
+  for (const id2 of new Set(trailIds)) {
+    await refreshTrailTotals(db2, id2);
+    await db2("trails").where({ id: id2, status: "published" }).update({ status: "draft", updated_by: userId, updated_at: at });
+  }
+}
 
 // src/content/routes.ts
 var LIST_LIMIT = 2e3;
 var CHANGE_LOG_PAGE = 50;
-var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources"];
+var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources", "trail_nodes", "trail_edges"];
 var titleOf = (value) => {
   const text = parseJson(value);
   return text?.en ?? "";
@@ -89839,6 +89886,11 @@ function contentRoutes({ db: db2, now, elevation = null }) {
         const field = CONTENT_TYPES[entityType].title;
         const found = await db2(entityType).whereIn("id", ids).select("id", `${field} as title`);
         for (const r of found) titles.set(`${entityType}:${String(r.id)}`, titleOf(r.title));
+      } else if (entityType === "trail_nodes") {
+        const found = await db2("trail_nodes").whereIn("id", ids).select("id", "name");
+        for (const n of found) titles.set(`trail_nodes:${String(n.id)}`, titleOf(n.name));
+      } else if (entityType === "trail_edges") {
+        for (const id2 of ids) titles.set(`trail_edges:${id2}`, "");
       } else if (entityType === "user") {
         const found = await db2("users").whereIn("id", ids).select("id", "name");
         for (const u of found) titles.set(`user:${u.id}`, u.name);
@@ -89859,6 +89911,479 @@ function contentRoutes({ db: db2, now, elevation = null }) {
       };
     });
     res.json({ entries, next: rows.length > CHANGE_LOG_PAGE ? page.at(-1)?.id ?? null : null });
+  });
+  return router;
+}
+
+// src/content/trail-parts.ts
+var import_express3 = __toESM(require_express2(), 1);
+var MIN_PART_M = 1;
+var textOf = (value) => parseJson(value)?.en ?? "";
+function trailPartRoutes({ db: db2, now, elevation = null }) {
+  const router = import_express3.default.Router();
+  async function node2(id2, trx = db2) {
+    if (!isUlid(id2)) return null;
+    const row = await trx("trail_nodes").where({ id: id2 }).first();
+    return row ? fromRow("trail_nodes", row) : null;
+  }
+  async function edge(id2, trx = db2) {
+    if (!isUlid(id2)) return null;
+    const row = await trx("trail_edges").where({ id: id2 }).first();
+    return row ? fromRow("trail_edges", row) : null;
+  }
+  async function trailTitles(ids) {
+    if (ids.length === 0) return [];
+    const rows = await db2("trails").whereIn("id", [...new Set(ids)]).select("id", "name");
+    return rows.map((r) => ({ id: String(r.id), title: textOf(r.name) }));
+  }
+  async function edgesAtNode(nodeId, trx = db2) {
+    const rows = await trx("trail_edges").whereNot({ status: "archived" }).andWhere((q) => q.where({ from_node_id: nodeId }).orWhere({ to_node_id: nodeId }));
+    return rows.map((r) => fromRow("trail_edges", r));
+  }
+  async function trailsAtNode(nodeId, trx = db2) {
+    const viaEdges = await trailsUsingEdges(
+      trx,
+      (await edgesAtNode(nodeId, trx)).map((e) => e.id)
+    );
+    const ends = await trx("trails").where({ start_node_id: nodeId }).orWhere({ end_node_id: nodeId }).select("id");
+    return [.../* @__PURE__ */ new Set([...viaEdges, ...ends.map((r) => r.id)])];
+  }
+  async function sourceKnown(sourceId, res) {
+    if (sourceId === null || sourceId === void 0) return true;
+    if (await db2("sources").where({ id: sourceId }).first("id")) return true;
+    sendError(res, 400, "invalid_request", { fields: [{ field: "source_id", message: "source_unknown" }] });
+    return false;
+  }
+  async function closures(edgeId) {
+    const rows = await db2("segment_closures").leftJoin("users", "users.id", "segment_closures.created_by").where({ edge_id: edgeId }).orderBy("segment_closures.created_at", "desc").select("segment_closures.*", "users.name as user_name");
+    const t = now().toISOString();
+    return rows.map((row) => {
+      const c = fromRow("segment_closures", row);
+      return {
+        id: c.id,
+        reason: c.reason.en,
+        starts_at: c.starts_at,
+        ends_at: c.ends_at,
+        reopened_at: c.reopened_at,
+        created_by_name: row.user_name ?? null,
+        active: c.reopened_at === null && c.starts_at <= t && (c.ends_at === null || c.ends_at > t)
+      };
+    });
+  }
+  async function saveDetails(table, current, data, revision, userId) {
+    const changed = Object.keys(data).filter((key) => canonical(data[key]) !== canonical(current[key]));
+    if (changed.length === 0) return [];
+    const updated = await db2(table).where({ id: current.id, revision }).update({
+      ...toRow(table, Object.fromEntries(changed.map((k) => [k, data[k]]))),
+      updated_by: userId,
+      updated_at: toDbTime(now()),
+      revision: revision + 1
+    });
+    return updated === 1 ? changed : null;
+  }
+  router.get("/trail-nodes/:id", requireUser, async (req, res) => {
+    const found = await node2(String(req.params.id));
+    if (!found) return sendError(res, 404, "not_found");
+    const detail = {
+      record: found,
+      trails: await trailTitles(await trailsAtNode(found.id))
+    };
+    res.json(detail);
+  });
+  router.post("/trail-nodes/:id", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(PartSaveRequestSchema, req, res);
+    if (!body) return;
+    const data = validate2(NodeInputSchema, body.data, res);
+    if (!data || !await sourceKnown(data.source_id, res)) return;
+    const current = await node2(String(req.params.id));
+    if (!current) return sendError(res, 404, "not_found");
+    if (current.status === "archived") return sendError(res, 409, "record_archived");
+    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    const { user } = me(res);
+    const changed = await saveDetails(
+      "trail_nodes",
+      current,
+      data,
+      body.revision,
+      user.id
+    );
+    if (changed === null) return sendError(res, 409, "revision_conflict");
+    if (changed.length > 0) {
+      const t = now();
+      await afterNetworkChange(db2, await trailsAtNode(current.id), user.id, toDbTime(t));
+      const before = current;
+      await writeAudit(
+        db2,
+        {
+          userId: user.id,
+          action: "trail_node.update",
+          entityType: "trail_nodes",
+          entityId: current.id,
+          before: Object.fromEntries(changed.map((k) => [k, before[k]])),
+          after: Object.fromEntries(changed.map((k) => [k, data[k]]))
+        },
+        t
+      );
+    }
+    const saved = await node2(current.id);
+    res.json({ record: saved, trails: await trailTitles(await trailsAtNode(saved.id)) });
+  });
+  router.post("/trail-nodes/:id/remove", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(RevisionRequestSchema, req, res);
+    if (!body) return;
+    const { user } = me(res);
+    const t = now();
+    const at = toDbTime(t);
+    const result = await db2.transaction(async (trx) => {
+      const n = await node2(String(req.params.id), trx);
+      if (!n) return "not_found";
+      if (n.revision !== body.revision) return "revision_conflict";
+      const touching = await edgesAtNode(n.id, trx);
+      const isEnd = await trx("trails").where({ start_node_id: n.id }).orWhere({ end_node_id: n.id }).first("id");
+      if (touching.length !== 2 || isEnd) return "point_in_use";
+      const [first, second] = touching;
+      const a = first.to_node_id === n.id ? first.geometry.coordinates : [...first.geometry.coordinates].reverse();
+      const b = second.from_node_id === n.id ? second.geometry.coordinates : [...second.geometry.coordinates].reverse();
+      const startNode = first.to_node_id === n.id ? first.from_node_id : first.to_node_id;
+      const endNode = second.from_node_id === n.id ? second.to_node_id : second.from_node_id;
+      const merged = [...a, ...b.slice(1)];
+      const steps = first.steps_count !== null && second.steps_count !== null ? first.steps_count + second.steps_count : null;
+      await trx("trail_edges").where({ id: first.id }).update({
+        from_node_id: startNode,
+        to_node_id: endNode,
+        ...toRow("trail_edges", { geometry: lineString(merged) }),
+        ...measured(merged, elevation),
+        steps_count: steps,
+        open: first.open && second.open,
+        updated_by: user.id,
+        updated_at: at,
+        revision: first.revision + 1
+      });
+      await trx("trail_edges").where({ id: second.id }).update({ status: "archived", updated_by: user.id, updated_at: at });
+      await trx("trail_nodes").where({ id: n.id }).update({ status: "archived", updated_by: user.id, updated_at: at });
+      await trx("segment_closures").where({ edge_id: second.id }).update({ edge_id: first.id });
+      const trailIds = await trailsUsingEdges(trx, [first.id, second.id]);
+      for (const trailId of trailIds) {
+        const refs = await segmentRefs(trx, trailId);
+        const next = [];
+        for (let i = 0; i < refs.length; i++) {
+          const here = refs[i];
+          const after = refs[i + 1];
+          const pair = after && [here.edgeId, after.edgeId].sort().join() === [first.id, second.id].sort().join();
+          if (pair) {
+            next.push({ edgeId: first.id, direction: here.edgeId === first.id ? "forward" : "reverse" });
+            i++;
+          } else {
+            next.push(here);
+          }
+        }
+        await writeSegments(trx, trailId, next);
+      }
+      await afterNetworkChange(trx, trailIds, user.id, at);
+      return { removed: n.id, kept: first.id };
+    });
+    if (result === "not_found") return sendError(res, 404, "not_found");
+    if (result === "revision_conflict") return sendError(res, 409, "revision_conflict");
+    if (result === "point_in_use") return sendError(res, 409, "point_in_use");
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "trail_node.remove",
+        entityType: "trail_nodes",
+        entityId: result.removed,
+        after: result
+      },
+      t
+    );
+    res.json(result);
+  });
+  async function edgeDetail(found) {
+    return {
+      record: found,
+      trails: await trailTitles(await trailsUsingEdges(db2, [found.id])),
+      closures: await closures(found.id)
+    };
+  }
+  router.get("/trail-edges/:id", requireUser, async (req, res) => {
+    const found = await edge(String(req.params.id));
+    if (!found) return sendError(res, 404, "not_found");
+    res.json(await edgeDetail(found));
+  });
+  router.post("/trail-edges/:id", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(PartSaveRequestSchema, req, res);
+    if (!body) return;
+    const data = validate2(EdgeInputSchema, body.data, res);
+    if (!data || !await sourceKnown(data.source_id, res)) return;
+    const current = await edge(String(req.params.id));
+    if (!current) return sendError(res, 404, "not_found");
+    if (current.status === "archived") return sendError(res, 409, "record_archived");
+    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    const { user } = me(res);
+    const changed = await saveDetails(
+      "trail_edges",
+      current,
+      data,
+      body.revision,
+      user.id
+    );
+    if (changed === null) return sendError(res, 409, "revision_conflict");
+    if (changed.length > 0) {
+      const t = now();
+      await afterNetworkChange(db2, await trailsUsingEdges(db2, [current.id]), user.id, toDbTime(t));
+      const before = current;
+      await writeAudit(
+        db2,
+        {
+          userId: user.id,
+          action: "trail_edge.update",
+          entityType: "trail_edges",
+          entityId: current.id,
+          before: Object.fromEntries(changed.map((k) => [k, before[k]])),
+          after: Object.fromEntries(changed.map((k) => [k, data[k]]))
+        },
+        t
+      );
+    }
+    res.json(await edgeDetail(await edge(current.id)));
+  });
+  router.post("/trail-edges/:id/split", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(SplitEdgeRequestSchema, req, res);
+    if (!body) return;
+    const { user } = me(res);
+    const t = now();
+    const at = toDbTime(t);
+    const result = await db2.transaction(async (trx) => {
+      const e = await edge(String(req.params.id), trx);
+      if (!e) return "not_found";
+      if (e.status === "archived") return "record_archived";
+      if (e.revision !== body.revision) return "revision_conflict";
+      const line = e.geometry.coordinates;
+      const near = nearestOnLine(body.at, line);
+      const length = lineLengthM(line);
+      if (near.alongM < MIN_PART_M || length - near.alongM < MIN_PART_M) return "too_close";
+      const [firstPart, secondPart] = splitLine(line, [near.alongM]);
+      const nodeId = newId(t.getTime());
+      const height = elevation ? heightAt(elevation, near.point) : null;
+      await trx("trail_nodes").insert({
+        id: nodeId,
+        type: body.type,
+        lng: round7(near.point[0]),
+        lat: round7(near.point[1]),
+        elevation_m: height === null ? null : round1(height),
+        name: null,
+        photo_media_id: null,
+        notes: null,
+        source_id: e.source_id,
+        source_url: e.source_url,
+        verified_by: e.verified_by,
+        last_verified: e.last_verified,
+        confidence: "needs_check",
+        status: "draft",
+        created_by: user.id,
+        updated_by: user.id,
+        created_at: at,
+        updated_at: at,
+        published_at: null,
+        revision: 1,
+        published_data: null
+      });
+      await trx("trail_edges").where({ id: e.id }).update({
+        to_node_id: nodeId,
+        ...toRow("trail_edges", { geometry: lineString(firstPart) }),
+        ...measured(firstPart, elevation),
+        steps_count: null,
+        updated_by: user.id,
+        updated_at: at,
+        revision: e.revision + 1
+      });
+      const secondId = newId(t.getTime());
+      await trx("trail_edges").insert({
+        id: secondId,
+        from_node_id: nodeId,
+        to_node_id: e.to_node_id,
+        ...toRow("trail_edges", { geometry: lineString(secondPart), notes: e.notes }),
+        ...measured(secondPart, elevation),
+        steps_count: null,
+        difficulty: e.difficulty,
+        shade: e.shade,
+        stroller_ok: e.stroller_ok,
+        open: e.open,
+        source_id: e.source_id,
+        source_url: e.source_url,
+        verified_by: e.verified_by,
+        last_verified: e.last_verified,
+        confidence: e.confidence,
+        status: e.status,
+        created_by: user.id,
+        updated_by: user.id,
+        created_at: at,
+        updated_at: at,
+        published_at: null,
+        revision: 1,
+        published_data: null
+      });
+      const active = await trx("segment_closures").where({ edge_id: e.id }).whereNull("reopened_at");
+      for (const row of active) {
+        const c = fromRow("segment_closures", row);
+        await trx("segment_closures").insert({
+          ...toRow("segment_closures", c),
+          id: newId(t.getTime()),
+          edge_id: secondId
+        });
+      }
+      const trailIds = await trailsUsingEdges(trx, [e.id]);
+      for (const trailId of trailIds) {
+        await writeSegments(
+          trx,
+          trailId,
+          replaceSplitSegments(await segmentRefs(trx, trailId), e.id, [e.id, secondId])
+        );
+      }
+      await afterNetworkChange(trx, trailIds, user.id, at);
+      return { node_id: nodeId, edge_ids: [e.id, secondId], steps_cleared: e.steps_count !== null };
+    });
+    if (result === "not_found") return sendError(res, 404, "not_found");
+    if (result === "record_archived") return sendError(res, 409, "record_archived");
+    if (result === "revision_conflict") return sendError(res, 409, "revision_conflict");
+    if (result === "too_close") {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "at", message: "too_close_to_end" }] });
+    }
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "trail_edge.split",
+        entityType: "trail_edges",
+        entityId: result.edge_ids[0],
+        after: result
+      },
+      t
+    );
+    res.status(201).json(result);
+  });
+  router.post("/trail-edges/:id/close", requirePermission("segment.close"), async (req, res) => {
+    const body = readBody(CloseSegmentRequestSchema, req, res);
+    if (!body) return;
+    const found = await edge(String(req.params.id));
+    if (!found) return sendError(res, 404, "not_found");
+    if (found.status === "archived") return sendError(res, 409, "record_archived");
+    const { user } = me(res);
+    const t = now();
+    if (body.ends_at && Date.parse(body.ends_at) <= t.getTime()) {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "ends_at", message: "ends_before_start" }] });
+    }
+    const id2 = newId(t.getTime());
+    await db2("segment_closures").insert({
+      id: id2,
+      edge_id: found.id,
+      ...toRow("segment_closures", { reason: body.reason, starts_at: t.toISOString(), ends_at: body.ends_at }),
+      created_by: user.id,
+      created_at: toDbTime(t),
+      reopened_at: null
+    });
+    await db2("trail_edges").where({ id: found.id }).update({ open: false, updated_by: user.id, updated_at: toDbTime(t) });
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "segment.close",
+        entityType: "trail_edges",
+        entityId: found.id,
+        after: { closure: id2, ends_at: body.ends_at },
+        note: body.reason.en
+      },
+      t
+    );
+    res.status(201).json(await edgeDetail(await edge(found.id)));
+  });
+  router.post("/segment-closures/:id/reopen", requirePermission("segment.close"), async (req, res) => {
+    const id2 = String(req.params.id);
+    const row = isUlid(id2) ? await db2("segment_closures").where({ id: id2 }).first() : void 0;
+    if (!row) return sendError(res, 404, "not_found");
+    const closure = fromRow("segment_closures", row);
+    if (closure.reopened_at) return sendError(res, 409, "not_allowed_now");
+    const { user } = me(res);
+    const t = now();
+    await db2("segment_closures").where({ id: id2 }).update({ reopened_at: toDbTime(t) });
+    const stillClosed = (await closures(closure.edge_id)).some((c) => c.active);
+    await db2("trail_edges").where({ id: closure.edge_id }).update({ open: !stillClosed, updated_by: user.id, updated_at: toDbTime(t) });
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "segment.reopen",
+        entityType: "trail_edges",
+        entityId: closure.edge_id,
+        after: { closure: id2 }
+      },
+      t
+    );
+    res.json(await edgeDetail(await edge(closure.edge_id)));
+  });
+  async function links(trailId) {
+    const rows = await db2("trail_places").join("places", "places.id", "trail_places.place_id").where({ trail_id: trailId }).select("trail_places.place_id", "trail_places.role", "places.name", "places.status");
+    const order = { start: 0, along: 1, end: 2 };
+    return rows.map((r) => ({
+      place_id: String(r.place_id),
+      role: r.role,
+      title: textOf(r.name),
+      status: r.status
+    })).sort((a, b) => (order[a.role] ?? 0) - (order[b.role] ?? 0) || a.title.localeCompare(b.title));
+  }
+  async function trailExists(id2) {
+    return isUlid(id2) ? await db2("trails").where({ id: id2 }).first("id", "status") : void 0;
+  }
+  router.get("/trails/:id/places", requireUser, async (req, res) => {
+    const trail = await trailExists(String(req.params.id));
+    if (!trail) return sendError(res, 404, "not_found");
+    res.json({ places: await links(trail.id) });
+  });
+  router.post("/trails/:id/places", requirePermission("content.edit"), async (req, res) => {
+    const body = readBody(TrailPlaceRequestSchema, req, res);
+    if (!body) return;
+    const trail = await trailExists(String(req.params.id));
+    if (!trail) return sendError(res, 404, "not_found");
+    if (trail.status === "archived") return sendError(res, 409, "record_archived");
+    const place = await db2("places").where({ id: body.place_id }).whereNot({ status: "archived" }).first("id");
+    if (!place)
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "place_id", message: "choice_required" }] });
+    const { user } = me(res);
+    const t = now();
+    const existing = await db2("trail_places").where({ trail_id: trail.id, place_id: place.id }).first("role");
+    if (existing)
+      await db2("trail_places").where({ trail_id: trail.id, place_id: place.id }).update({ role: body.role });
+    else await db2("trail_places").insert({ trail_id: trail.id, place_id: place.id, role: body.role });
+    await afterNetworkChange(db2, [trail.id], user.id, toDbTime(t));
+    await writeAudit(
+      db2,
+      { userId: user.id, action: "trail.place_link", entityType: "trails", entityId: trail.id, after: body },
+      t
+    );
+    res.json({ places: await links(trail.id) });
+  });
+  router.post("/trails/:id/places/:placeId/remove", requirePermission("content.edit"), async (req, res) => {
+    const trail = await trailExists(String(req.params.id));
+    if (!trail) return sendError(res, 404, "not_found");
+    if (trail.status === "archived") return sendError(res, 409, "record_archived");
+    const placeId = String(req.params.placeId);
+    const { user } = me(res);
+    const t = now();
+    const removed = await db2("trail_places").where({ trail_id: trail.id, place_id: placeId }).delete();
+    if (removed === 0) return sendError(res, 404, "not_found");
+    await afterNetworkChange(db2, [trail.id], user.id, toDbTime(t));
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "trail.place_unlink",
+        entityType: "trails",
+        entityId: trail.id,
+        before: { place_id: placeId }
+      },
+      t
+    );
+    res.json({ places: await links(trail.id) });
   });
   return router;
 }
@@ -90374,15 +90899,15 @@ function createApp({
   now = () => /* @__PURE__ */ new Date(),
   elevation = null
 }) {
-  const app = (0, import_express3.default)();
+  const app = (0, import_express4.default)();
   app.disable("x-powered-by");
-  app.use(import_express3.default.json({ limit: "1mb" }));
+  app.use(import_express4.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express3.default.Router();
+  const router = import_express4.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -90398,7 +90923,18 @@ function createApp({
       time: (/* @__PURE__ */ new Date()).toISOString()
     });
   });
-  const withDatabase = ["/auth", "/users", "/content", "/sources", "/audit", "/network", "/trails"];
+  const withDatabase = [
+    "/auth",
+    "/users",
+    "/content",
+    "/sources",
+    "/audit",
+    "/network",
+    "/trails",
+    "/trail-nodes",
+    "/trail-edges",
+    "/segment-closures"
+  ];
   router.use(withDatabase, async (_req, res, next) => {
     if (!db2 || (await schemaStatus()).status !== "ok") return sendError(res, 503, "database_unavailable");
     next();
@@ -90407,6 +90943,7 @@ function createApp({
     router.use(withDatabase, loadSession(db2, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db: db2, config: auth, now }));
     router.use(contentRoutes({ db: db2, now, elevation }));
+    router.use(trailPartRoutes({ db: db2, now, elevation }));
   }
   app.use("/api", router);
   app.use("/", router);
