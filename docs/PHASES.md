@@ -115,7 +115,7 @@
   - Deployed 2026-11-04 (database backed up first): the live dashboard shows the map; the worker is served as JavaScript, the map file in parts (206), and the fonts load.
   - [ ] Mohamad approves the map's look (Q56).
 - [ ] **1.5 Trail editor:** (split in two, 2026-11-04)
-  - [x] **1.5a Import and clean** (built 2026-11-04): import GPX/KML in the browser; "Clean trail" flags GPS jumps (speed, adjustable, default 3 m/s) and repeated points; drag or delete points; save joins the shared network (reuses segments it runs along, splits segments it crosses, closes loops); length measured, ascent and descent from the Copernicus elevation model (Q57, `needs_check`); a route outside the district blocks publishing. Tried locally with Mohamad's OsmAnd test recording (kept on his computer only).
+  - [x] **1.5a Import and clean** (built 2026-11-04): import GPX/KML in the browser; "Clean trail" flags GPS jumps (speed, adjustable, default 3 m/s) and repeated points; drag or delete points; save joins the shared network (reuses segments it runs along, splits segments it crosses, closes loops); length measured, ascent and descent from the Copernicus elevation model (Q57, `needs_check`); a route outside the district blocks publishing. Tried locally with Mohamad's OsmAnd test recording (kept on his computer only). Deployed 2026-11-04 (database backed up first; elevation file on the server checked).
   - [ ] **1.5b Describe:** tag nodes, segment data, link to places, temporary closures.
   - Import GPX or KML from field recordings (no satellite imagery, Q54).
   - **"Clean trail":** removes GPS jumps (points implying an impossible walking speed or distance) and splits the trail where it meets another trail.
