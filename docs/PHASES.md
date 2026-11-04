@@ -154,6 +154,7 @@
     - Home → **App content**: the current version, what is in it, what was left out and why, recent versions with the reason for each, "Update the app's content now" (owner), and downloads as JSON and GeoJSON.
     - Versions are never deleted automatically: the last 3 are what matters, and older ones are offered for cleanup with storage monitoring (1.10), removed only after Mohamad confirms.
     - 7 new tests (217 in all). Tried locally in the browser: publishing an alert built version 1, a manual update built version 2, and both downloads worked.
+    - Deployed 2026-11-04 (database backed up first): the live API answers `/content-pack` and Home shows App content. The first live version is built when Mohamad next publishes, or presses "Update the app's content now".
 - [ ] **1.8 Preview in app:** a phone-sized preview of a trail or place in the dashboard, including a test of the Go button along the trail.
 - [ ] **1.9 Stale records:** weekly cron job; the dashboard lists records last verified more than 90 days ago (events: 30 days).
 - [ ] **1.10 Storage monitoring** (see `HOSTING.md` → Storage monitoring):
