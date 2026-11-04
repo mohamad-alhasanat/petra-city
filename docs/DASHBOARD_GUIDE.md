@@ -21,6 +21,7 @@
   - **Home:** API status.
   - **Editors** (owner only): invite with a one-time link, disable or enable.
   - **Account:** change password.
+  - **Forgotten password:** reset on the server in cPanel → Terminal (`node ~/petra-api/reset-password.cjs`); steps in `HOSTING.md` → Dashboard login.
   - **Invitation page:** an editor opens the link and chooses a password.
 
 ### Content screens (built in task 1.3, 2026-11-04)

@@ -328,7 +328,8 @@
         "invitation_accepted": "accepted the invitation",
         "password_changed": "changed the password",
         "disabled": "disabled",
-        "enabled": "enabled"
+        "enabled": "enabled",
+        "password_reset": "reset on the server the password of"
       }
     },
     "type": {
