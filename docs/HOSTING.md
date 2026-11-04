@@ -144,6 +144,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
   - Its own key `~/.ssh/petra_github_read` is a GitHub deploy key, **read-only** (added by Mohamad), used through the `Host github-petra` entry in `~/.ssh/config`.
   - The checkout `~/petra-deploy` is a shallow, single-branch clone of `deploy`: built files only, no source, no history.
   - First time: `git clone --branch deploy --single-branch --depth 1 git@github-petra:mohamad-alhasanat/petra-city.git ~/petra-deploy && sh ~/petra-deploy/deploy.sh`.
+  - cPanel: https://server106.orangehost.com:2083/ (Mohamad logs in; the session then lasts a while).
   - Each deploy, run by Claude in cPanel → Terminal through the browser: `cd ~/petra-deploy && git fetch --depth 1 origin deploy && git reset --hard origin/deploy && sh deploy.sh`.
 - **`deploy.sh`:**
   1. Backs up the database (`backup-db.sh`). If the backup fails, it stops and changes nothing.
