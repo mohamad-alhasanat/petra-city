@@ -125,6 +125,7 @@
   - 503 and 508 errors over the last 7 days, counted daily from the raw access log, shown in the same card.
 - [ ] **1.11 User guide page** in the dashboard, in English, with screenshots from the real dashboard (outline in `DASHBOARD_GUIDE.md`).
 - [ ] **1.12 Recording trails in the field** (Q11), and external uptime monitoring for the API, if wanted (Q50).
+  - [x] Uptime monitoring: UptimeRobot keyword monitor on `/api/health`, live since 2026-11-04.
 
 **Gate 1:** Mohamad adds and publishes two trails and two places by himself, without help.
 

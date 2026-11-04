@@ -179,6 +179,7 @@
 - Answered: 2026-11-03
 - Yes, UptimeRobot (2026-11-03). Claude guides Mohamad through creating the account (after checking the current free-plan terms).
 - Terms checked 2026-11-03: commercial use is allowed (section 3); the free plan has 50 monitors and checks every 5 minutes. See `HOSTING.md` → Uptime monitoring.
+- Done 2026-11-04: monitor "Petra City API" created in Mohamad's account; first check Up.
 
 #### Q01 · SIQ design system files
 - Answered: 2026-11-02

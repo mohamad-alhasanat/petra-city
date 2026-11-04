@@ -175,12 +175,12 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 
 ### Uptime monitoring (Q50)
 - UptimeRobot. Terms checked 2026-11-03: section 3 allows any use, including commercial. The free plan has 50 monitors and checks every 5 minutes.
-- Planned monitor: a keyword check on `https://petracity.siqexperiance.com/api/health` for `"database":"ok"`, alerting Mohamad by email when it is missing.
-- Status (2026-11-03): Mohamad has an account. Claude could not set up the monitor: UptimeRobot's dashboard would not render through browser automation (every screenshot timed out, and the New form did not open). Mohamad creates the monitor himself with these settings:
+- Monitor "Petra City API", **live since 2026-11-04** (created by Claude in Mohamad's account; first check Up):
   - Type **Keyword**.
   - URL `https://petracity.siqexperiance.com/api/health`.
-  - Keyword `"database":"ok"`, alerting when the keyword is **missing**.
-  - Name "Petra City API", interval 5 minutes, alerts to his email.
+  - Keyword `"database":"ok"`, condition "Start incident when keyword does not exist" (UptimeRobot shows it as "checking absence of").
+  - Interval 5 minutes, default location, alerts to Mohamad's email (no delay, no repeat).
+- Creating a monitor in the browser: open it from **New ▾ → Single monitor**. The plain New button and a direct `/monitors/new/…` link both bounce back to the list.
 - If the monitor shows Down while `/api/health` opens fine in a browser, Cloudflare may be challenging UptimeRobot. Claude checks that read-only; any Cloudflare change needs Mohamad's approval.
 
 ### Node.js on cPanel: known issues and fixes
