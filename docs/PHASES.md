@@ -266,10 +266,10 @@ Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only se
 - [x] **3.3 Following the route:** position snapped to the path when GPS is weak; off-route warning and a new route; arrival. (built 2026-11-05)
   - Go → **Start**: the map fills the screen and follows the visitor; the panel shows the next instruction, its distance and the distance to the end; **Stop**.
   - `packages/shared/src/follow.ts`: each fix is matched to the route near the last match (a route that passes near itself does not jump). Shown on the route within 25 m or the fix's accuracy; off the route beyond 40 m and the accuracy for 3 fixes in a row, then **New route from here**; arrived within 20 m of the end. Starting values, to be tuned in the Gate 3 field test. 5 new tests (263 in all).
-- **3.4 Take me to the exit:** route to the nearest exit, and a reminder before closing time.
+- **3.4 Take me to the exit:** route to the nearest point marked "Exit". The reminder before closing time is dropped (Mohamad, 2026-11-05).
 - [x] **3.5 Download pack:** one button for everything offline (photos and audio guides), with its size. (built 2026-11-05)
   - My Trip → "For your visit offline": how many photos and audio guides are not on the phone yet and their size, and "Download everything (N MB)" with progress. A failed file stops the run; what is already on the phone is kept.
-- **3.6 Outside the archaeological site:** open the route in Google Maps or Apple Maps.
+- ~~3.6 Outside the archaeological site: open the route in Google Maps or Apple Maps.~~ Dropped by Mohamad on 2026-11-05 ("i dont need this feature"); no park record or boundary.
 - Gate 3 needs the main trail and the Monastery trail recorded in the field by Mohamad and published.
 
 - [x] A* in `packages/shared`, with tests
@@ -277,9 +277,9 @@ Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only se
 - [x] Step-by-step directions
 - [x] Snap to the trail when GPS is weak
 - [x] Off-route warning
-- [ ] "Take me to the exit" before closing time
+- [ ] "Take me to the exit" (no closing-time reminder: dropped by Mohamad, 2026-11-05)
 - [x] Download pack
-- [ ] Open Google Maps or Apple Maps outside the archaeological site
+- ~~Open Google Maps or Apple Maps outside the archaeological site~~ (dropped by Mohamad, 2026-11-05)
 
 **Gate 3:** Mohamad field-tests the main trail and the Monastery trail in airplane mode.
 

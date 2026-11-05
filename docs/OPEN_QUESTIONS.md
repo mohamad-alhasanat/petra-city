@@ -31,6 +31,7 @@
 - Phase: 3 (needed for "open Google/Apple Maps outside the archaeological site") · Asked and answered 2026-11-05
 - It has no boundary in OpenStreetMap. Is there an official map (PDTRA), or should it be drawn in the dashboard from the field?
 - Answer (2026-11-05): **Mohamad draws it** in the dashboard.
+- **Changed (2026-11-05): not needed.** The "open Google/Apple Maps outside the archaeological site" feature is dropped (Mohamad), so no park boundary is drawn.
 
 ### Infrastructure
 
@@ -61,6 +62,7 @@
 - Phase: 3 · Asked and answered 2026-11-05
 - The closing time comes from the opening hours Mohamad enters for the archaeological site (a place record). How many minutes before closing should the app remind the visitor? The app shows the distance to the exit, never a walking time (that would be invented).
 - Answer (2026-11-05): **90 minutes** before closing.
+- **Changed (2026-11-05): no closing-time reminder.** Mohamad does not need it ("i dont need this feature"), so no archaeological park record (area and hours) is added.
 
 #### Q64 · The "my home" trail is in the public content
 - Phase: 3 · Asked and answered 2026-11-05
