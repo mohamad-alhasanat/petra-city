@@ -230,19 +230,20 @@ Tasks:
   - Trail page: the real map of the route (closed parts dashed in ember) in the test app; Expo Go keeps the drawing.
   - `pnpm map:app` writes the app's map styles and file list from `data/map` (run it after `pnpm map:build`). @maplibre/maplibre-react-native 11.5.0; build profiles in `apps/mobile/eas.json`. 5 new tests (241 in all).
   - [x] Development build on EAS (2026-11-05): project @mohamadriyad/petra-city, Android APK (profile `development`, build 1, 20 minutes, no queue). Signing key generated and kept by Expo. expo-doctor 20/20 after aligning the Expo packages with SDK 58.
-  - [ ] Installed on Mohamad's Android phone and the map tried.
+  - [x] Installed on Mohamad's Android phone and the map tried (2026-11-05: "its good"). He found published places missing: the map read `lng`/`lat`, the pack gives `location` (fixed in 8d3a9f9, a test now uses a real pack record). Waiting: Mohamad sees The Treasury on the map after Reload.
+  - [ ] Decision: also show OpenStreetMap names of the kind "archaeological site" (Byzantine Church, Vaux Moise, Colored Triclinium…), hidden by the approved map look.
 - [ ] **2.9 Images** in batches, each approved by Mohamad.
   - Batch 1 (2026-11-05): onboarding-1, 2, 3, home-morning, home-night, 3 options each in the Gemini app, in `images/review.html`. Natural landscape only, so no "Artistic image" label (Mohamad). **Approved 2026-11-05:** splash B (replaces A), onboarding-1 C, onboarding-2 B, onboarding-3 C, home-morning A, home-night A; home-sunset C kept (it keeps its label). In the app since `pnpm images:app`; 21 slots still planned.
 
-- [ ] Splash screen and onboarding
-- [ ] Sections: Home, Map, Explore, Trails, Experiences and events, Services, My Trip (details in `SCOPE.md`)
+- [x] Splash screen and onboarding
+- [x] Sections: Home, Map, Explore, Trails, Experiences and events, Services, My Trip (details in `SCOPE.md`)
 - [ ] Map: bundled PMTiles clipped to the district, with layers
-- [ ] Place page: photo gallery, description, audio, fact card, Go button, "Last verified", "Report an error"
-- [ ] Search
-- [ ] Favorites
-- [ ] Content updates: read `manifest.json` when online and download only what changed into expo-sqlite
-- [ ] Remaining images from `images/manifest.json`, generated and approved in batches
-- [ ] "Artistic image" label on generated images of real landmarks (scope: Q38)
+- [x] Place page: photo gallery, description, audio, fact card, Go button, "Last verified", "Report an error"
+- [x] Search
+- [x] Favorites
+- [x] Content updates: read `manifest.json` when online and download only what changed into expo-sqlite
+- [ ] Remaining images from `images/manifest.json`, generated and approved in batches (7 of 28 approved; 21 left: 8 section covers, 7 experience moods, 3 empty/offline/download states, 3 alert illustrations)
+- [x] "Artistic image" label on generated images of real landmarks (scope: Q38)
 
 **Gate 2:** It looks premium and is easy to navigate.
 
