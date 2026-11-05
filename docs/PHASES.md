@@ -1,6 +1,6 @@
 # Phases
 
-> **Current phase: 1 — Dashboard and data** (Phase 0 approved by Mohamad on 2026-11-03)
+> **Current phase: 3 — Offline navigation** (Phase 2 approved by Mohamad on 2026-11-05; Phase 3 plan proposed, waiting for his approval)
 >
 > - Work on the current phase only.
 > - Every phase ends with a gate. The next phase starts only after Mohamad writes "approved".
@@ -199,7 +199,7 @@
 
 ---
 
-## Phase 2 — Core app · started 2026-11-05 (plan approved 2026-11-05)
+## Phase 2 — Core app · approved 2026-11-05 (plan approved 2026-11-05)
 
 Decisions (Mohamad, 2026-11-05): Android phone (Q13); bottom tabs **Home · Map · Explore · Trails · My Trip**, with Experiences and events and Services reached from Home, Explore and the map's layers; "Plan your day" left out of the first release; "Report an error" opens an email (Q33, address Q59); the Artistic image rule as in CLAUDE.md (Q38); images in batches in the Gemini app on his account.
 
@@ -224,7 +224,7 @@ Tasks:
 - [x] **2.7 Splash and onboarding.** (built 2026-11-05)
   - Three screens on first launch (welcome, works without internet, walk with care), with Skip; the first uses the approved splash art, the others show the logo until their images are approved (2.9). The native splash stays the logo on black.
   - 3 new tests (236 in all). The Android bundle builds; tried on the phone by Mohamad: waiting.
-- [ ] **2.8 Map** (development build with EAS: Mohamad creates a free Expo account).
+- [x] **2.8 Map** (development build with EAS: Mohamad creates a free Expo account). (done 2026-11-05)
   - Expo account: **mohamadriyad** (Mohamad, 2026-11-05). App package name `com.siqexperiance.petracity` (Android and iOS): proposed, and permanent once the app is in Google Play.
   - Map tab (code done 2026-11-05): the approved map look (Q56) from the map file inside the app, copied once into the app's folder (MapLibre reads it in pieces). Layers as in SCOPE.md: landmarks, trails, services, food, places to stay, safe points (safe high ground from the path network), each switched on or off, each in a token colour. Tap a point or trail: its name and Open. "Show where I am": the map stays inside the district and says so when the visitor is outside it. "© OpenStreetMap contributors · Protomaps" always shown.
   - Trail page: the real map of the route (closed parts dashed in ember) in the test app; Expo Go keeps the drawing.
@@ -239,7 +239,7 @@ Tasks:
 
 - [x] Splash screen and onboarding
 - [x] Sections: Home, Map, Explore, Trails, Experiences and events, Services, My Trip (details in `SCOPE.md`)
-- [ ] Map: bundled PMTiles clipped to the district, with layers
+- [x] Map: bundled PMTiles clipped to the district, with layers
 - [x] Place page: photo gallery, description, audio, fact card, Go button, "Last verified", "Report an error"
 - [x] Search
 - [x] Favorites
@@ -248,10 +248,21 @@ Tasks:
 - [x] "Artistic image" label: none on any image (Mohamad, 2026-11-05, Q38); removed from Home, onboarding, place galleries and the dashboard preview
 
 **Gate 2:** It looks premium and is easy to navigate.
+- **Approved by Mohamad on 2026-11-05** ("approved"), after trying the app on his Android phone (test build).
 
 ---
 
-## Phase 3 — Offline navigation
+## Phase 3 — Offline navigation · started 2026-11-05 (plan proposed, waiting for approval)
+
+Plan (proposed 2026-11-05):
+- **3.1 Route engine** (`packages/shared`): A* over the published path network; closed segments left out; three modes: shortest, fewer steps, stroller-friendly. Tests.
+- **3.2 Go:** from where the visitor is (or a chosen start) to a place or a trail; the route on the map; step-by-step directions built only from entered data (segment lengths, point names, recorded steps). Distances only, no walking times.
+- **3.3 Following the route:** position snapped to the path when GPS is weak; off-route warning and a new route; arrival.
+- **3.4 Take me to the exit:** route to the nearest exit, and a reminder before closing time.
+- **3.5 Download pack:** one button for everything offline (photos and audio guides), with its size.
+- **3.6 Outside the archaeological site:** open the route in Google Maps or Apple Maps.
+- Gate 3 needs the main trail and the Monastery trail recorded in the field by Mohamad and published.
+
 - [ ] A* in `packages/shared`, with tests
 - [ ] 3 modes: shortest, fewer steps, stroller-friendly
 - [ ] Step-by-step directions
