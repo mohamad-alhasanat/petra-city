@@ -229,8 +229,10 @@ Tasks:
   - Map tab (code done 2026-11-05): the approved map look (Q56) from the map file inside the app, copied once into the app's folder (MapLibre reads it in pieces). Layers as in SCOPE.md: landmarks, trails, services, food, places to stay, safe points (safe high ground from the path network), each switched on or off, each in a token colour. Tap a point or trail: its name and Open. "Show where I am": the map stays inside the district and says so when the visitor is outside it. "© OpenStreetMap contributors · Protomaps" always shown.
   - Trail page: the real map of the route (closed parts dashed in ember) in the test app; Expo Go keeps the drawing.
   - `pnpm map:app` writes the app's map styles and file list from `data/map` (run it after `pnpm map:build`). @maplibre/maplibre-react-native 11.5.0; build profiles in `apps/mobile/eas.json`. 5 new tests (241 in all).
-  - [ ] Development build on EAS, installed on Mohamad's Android phone, map tried.
+  - [x] Development build on EAS (2026-11-05): project @mohamadriyad/petra-city, Android APK (profile `development`, build 1, 20 minutes, no queue). Signing key generated and kept by Expo. expo-doctor 20/20 after aligning the Expo packages with SDK 58.
+  - [ ] Installed on Mohamad's Android phone and the map tried.
 - [ ] **2.9 Images** in batches, each approved by Mohamad.
+  - Batch 1 (2026-11-05): onboarding-1, 2, 3, home-morning, home-night, 3 options each in the Gemini app, in `images/review.html`. Natural landscape only, so no "Artistic image" label (Mohamad). Waiting for Mohamad's choice.
 
 - [ ] Splash screen and onboarding
 - [ ] Sections: Home, Map, Explore, Trails, Experiences and events, Services, My Trip (details in `SCOPE.md`)
