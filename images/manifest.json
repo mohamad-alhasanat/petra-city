@@ -629,7 +629,7 @@
       "ai_generated": true,
       "depicts_real_landmark": false,
       "subject": "A wide view over rose-red sandstone mountains and a valley at golden hour; natural rock only, no carved monuments or buildings. Wide 16:9 frame.",
-      "status": "in_review",
+      "status": "approved",
       "images": [
         {
           "file": "images/drafts/cover-explore/cover-explore-r1-a.jpg",
@@ -642,9 +642,10 @@
           "revision_round": 1,
           "references": [],
           "generation": "fresh chat, first prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
-          "notes": ""
+          "notes": "",
+          "artistic_label": false
         },
         {
           "file": "images/drafts/cover-explore/cover-explore-r1-b.jpg",
@@ -657,12 +658,37 @@
           "revision_round": 1,
           "references": [],
           "generation": "same chat, second prompt",
-          "status": "draft",
-          "approved_by": null,
-          "notes": ""
+          "status": "approved",
+          "approved_by": "Mohamad",
+          "notes": "",
+          "approved_at": "2026-11-05",
+          "artistic_label": false
         }
       ],
-      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label.",
+      "approved_image": "B",
+      "exports": [
+        {
+          "file": "images/approved/cover-explore/cover-explore@1x.webp",
+          "scale": "1x",
+          "size": "450x251",
+          "bytes": 18426
+        },
+        {
+          "file": "images/approved/cover-explore/cover-explore@2x.webp",
+          "scale": "2x",
+          "size": "900x502",
+          "bytes": 59044
+        },
+        {
+          "file": "images/approved/cover-explore/cover-explore@3x.webp",
+          "scale": "3x",
+          "size": "1350x753",
+          "bytes": 122308
+        }
+      ],
+      "export_note": "WebP q82 from the native 2752x1536 frame; no crop.",
+      "review_note": "Chosen by Mohamad on 2026-11-05."
     },
     {
       "slot": "cover-archaeological-site",
@@ -672,7 +698,7 @@
       "ai_generated": true,
       "depicts_real_landmark": true,
       "subject": "Weathered ancient rock-cut facades carved into a rose-red sandstone cliff, seen from a distance in warm light; generic, not a copy of a specific monument. Wide 16:9 frame.",
-      "status": "in_review",
+      "status": "approved",
       "images": [
         {
           "file": "images/drafts/cover-archaeological-site/cover-archaeological-site-r1-a.jpg",
@@ -685,9 +711,11 @@
           "revision_round": 1,
           "references": [],
           "generation": "fresh chat, first prompt",
-          "status": "draft",
-          "approved_by": null,
-          "notes": "Although asked for a generic facade, this closely resembles the real Monastery (Ad Deir); AI may change its real details. Shown without a label (Mohamad, 2026-11-05)."
+          "status": "approved",
+          "approved_by": "Mohamad",
+          "notes": "Although asked for a generic facade, this closely resembles the real Monastery (Ad Deir); AI may change its real details. Shown without a label (Mohamad, 2026-11-05).",
+          "approved_at": "2026-11-05",
+          "artistic_label": false
         },
         {
           "file": "images/drafts/cover-archaeological-site/cover-archaeological-site-r1-b.jpg",
@@ -700,12 +728,36 @@
           "revision_round": 1,
           "references": [],
           "generation": "same chat, second prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
-          "notes": "A cliff of generic rock-cut tombs; no single monument."
+          "notes": "A cliff of generic rock-cut tombs; no single monument.",
+          "artistic_label": false
         }
       ],
-      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label.",
+      "approved_image": "A",
+      "exports": [
+        {
+          "file": "images/approved/cover-archaeological-site/cover-archaeological-site@1x.webp",
+          "scale": "1x",
+          "size": "450x251",
+          "bytes": 16784
+        },
+        {
+          "file": "images/approved/cover-archaeological-site/cover-archaeological-site@2x.webp",
+          "scale": "2x",
+          "size": "900x502",
+          "bytes": 54612
+        },
+        {
+          "file": "images/approved/cover-archaeological-site/cover-archaeological-site@3x.webp",
+          "scale": "3x",
+          "size": "1350x753",
+          "bytes": 118094
+        }
+      ],
+      "export_note": "WebP q82 from the native 2752x1536 frame; no crop.",
+      "review_note": "Chosen by Mohamad on 2026-11-05 knowing it closely resembles the real Monastery (Ad Deir). No label (Q38)."
     },
     {
       "slot": "cover-district-villages",
@@ -715,7 +767,7 @@
       "ai_generated": true,
       "depicts_real_landmark": false,
       "subject": "A quiet hillside village of simple stone houses among rose-red sandstone hills at dusk, a few warm window lights, seen from a distance; not a specific village, no people, no signs. Wide 16:9 frame.",
-      "status": "in_review",
+      "status": "approved",
       "images": [
         {
           "file": "images/drafts/cover-district-villages/cover-district-villages-r1-a.jpg",
@@ -728,9 +780,10 @@
           "revision_round": 1,
           "references": [],
           "generation": "fresh chat, first prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
-          "notes": ""
+          "notes": "",
+          "artistic_label": false
         },
         {
           "file": "images/drafts/cover-district-villages/cover-district-villages-r1-b.jpg",
@@ -743,12 +796,37 @@
           "revision_round": 1,
           "references": [],
           "generation": "same chat, second prompt",
-          "status": "draft",
-          "approved_by": null,
-          "notes": ""
+          "status": "approved",
+          "approved_by": "Mohamad",
+          "notes": "",
+          "approved_at": "2026-11-05",
+          "artistic_label": false
         }
       ],
-      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label.",
+      "approved_image": "B",
+      "exports": [
+        {
+          "file": "images/approved/cover-district-villages/cover-district-villages@1x.webp",
+          "scale": "1x",
+          "size": "450x251",
+          "bytes": 14968
+        },
+        {
+          "file": "images/approved/cover-district-villages/cover-district-villages@2x.webp",
+          "scale": "2x",
+          "size": "900x502",
+          "bytes": 47592
+        },
+        {
+          "file": "images/approved/cover-district-villages/cover-district-villages@3x.webp",
+          "scale": "3x",
+          "size": "1350x753",
+          "bytes": 100000
+        }
+      ],
+      "export_note": "WebP q82 from the native 2752x1536 frame; no crop.",
+      "review_note": "Chosen by Mohamad on 2026-11-05."
     },
     {
       "slot": "cover-nature-viewpoints",
@@ -758,7 +836,7 @@
       "ai_generated": true,
       "depicts_real_landmark": false,
       "subject": "A rocky ledge looking out over layered rose-red sandstone ridges at sunset, no people; natural rock only, no carved monuments. Wide 16:9 frame.",
-      "status": "in_review",
+      "status": "approved",
       "images": [
         {
           "file": "images/drafts/cover-nature-viewpoints/cover-nature-viewpoints-r1-a.jpg",
@@ -771,9 +849,11 @@
           "revision_round": 1,
           "references": [],
           "generation": "fresh chat, first prompt",
-          "status": "draft",
-          "approved_by": null,
-          "notes": ""
+          "status": "approved",
+          "approved_by": "Mohamad",
+          "notes": "",
+          "approved_at": "2026-11-05",
+          "artistic_label": false
         },
         {
           "file": "images/drafts/cover-nature-viewpoints/cover-nature-viewpoints-r1-b.jpg",
@@ -786,12 +866,36 @@
           "revision_round": 1,
           "references": [],
           "generation": "same chat, second prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
-          "notes": ""
+          "notes": "",
+          "artistic_label": false
         }
       ],
-      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label.",
+      "approved_image": "A",
+      "exports": [
+        {
+          "file": "images/approved/cover-nature-viewpoints/cover-nature-viewpoints@1x.webp",
+          "scale": "1x",
+          "size": "450x251",
+          "bytes": 15550
+        },
+        {
+          "file": "images/approved/cover-nature-viewpoints/cover-nature-viewpoints@2x.webp",
+          "scale": "2x",
+          "size": "900x502",
+          "bytes": 49228
+        },
+        {
+          "file": "images/approved/cover-nature-viewpoints/cover-nature-viewpoints@3x.webp",
+          "scale": "3x",
+          "size": "1350x753",
+          "bytes": 103944
+        }
+      ],
+      "export_note": "WebP q82 from the native 2752x1536 frame; no crop.",
+      "review_note": "Chosen by Mohamad on 2026-11-05."
     },
     {
       "slot": "cover-trails",
@@ -801,7 +905,7 @@
       "ai_generated": true,
       "depicts_real_landmark": false,
       "subject": "A stone path and simple stone steps winding through rose-red sandstone in soft light; not a specific trail, no people, no carved monuments. Wide 16:9 frame.",
-      "status": "in_review",
+      "status": "approved",
       "images": [
         {
           "file": "images/drafts/cover-trails/cover-trails-r1-a.jpg",
@@ -814,9 +918,10 @@
           "revision_round": 1,
           "references": [],
           "generation": "fresh chat, first prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
-          "notes": ""
+          "notes": "",
+          "artistic_label": false
         },
         {
           "file": "images/drafts/cover-trails/cover-trails-r1-b.jpg",
@@ -829,12 +934,37 @@
           "revision_round": 1,
           "references": [],
           "generation": "same chat, second prompt",
-          "status": "draft",
-          "approved_by": null,
-          "notes": ""
+          "status": "approved",
+          "approved_by": "Mohamad",
+          "notes": "",
+          "approved_at": "2026-11-05",
+          "artistic_label": false
         }
       ],
-      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label.",
+      "approved_image": "B",
+      "exports": [
+        {
+          "file": "images/approved/cover-trails/cover-trails@1x.webp",
+          "scale": "1x",
+          "size": "450x251",
+          "bytes": 18572
+        },
+        {
+          "file": "images/approved/cover-trails/cover-trails@2x.webp",
+          "scale": "2x",
+          "size": "900x502",
+          "bytes": 58304
+        },
+        {
+          "file": "images/approved/cover-trails/cover-trails@3x.webp",
+          "scale": "3x",
+          "size": "1350x753",
+          "bytes": 120192
+        }
+      ],
+      "export_note": "WebP q82 from the native 2752x1536 frame; no crop.",
+      "review_note": "Chosen by Mohamad on 2026-11-05."
     },
     {
       "slot": "cover-experiences-events",
@@ -844,7 +974,7 @@
       "ai_generated": true,
       "depicts_real_landmark": false,
       "subject": "Still life at dusk: small tea glasses and a brass teapot on a woven rug, rose-red sandstone softly lit behind; no people, no letters or writing in any pattern. Wide 16:9 frame.",
-      "status": "in_review",
+      "status": "approved",
       "images": [
         {
           "file": "images/drafts/cover-experiences-events/cover-experiences-events-r1-a.jpg",
@@ -857,9 +987,10 @@
           "revision_round": 1,
           "references": [],
           "generation": "fresh chat, first prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
-          "notes": ""
+          "notes": "",
+          "artistic_label": false
         },
         {
           "file": "images/drafts/cover-experiences-events/cover-experiences-events-r1-b.jpg",
@@ -872,12 +1003,37 @@
           "revision_round": 1,
           "references": [],
           "generation": "same chat, second prompt",
-          "status": "draft",
-          "approved_by": null,
-          "notes": ""
+          "status": "approved",
+          "approved_by": "Mohamad",
+          "notes": "",
+          "approved_at": "2026-11-05",
+          "artistic_label": false
         }
       ],
-      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label.",
+      "approved_image": "B",
+      "exports": [
+        {
+          "file": "images/approved/cover-experiences-events/cover-experiences-events@1x.webp",
+          "scale": "1x",
+          "size": "450x251",
+          "bytes": 18100
+        },
+        {
+          "file": "images/approved/cover-experiences-events/cover-experiences-events@2x.webp",
+          "scale": "2x",
+          "size": "900x502",
+          "bytes": 47406
+        },
+        {
+          "file": "images/approved/cover-experiences-events/cover-experiences-events@3x.webp",
+          "scale": "3x",
+          "size": "1350x753",
+          "bytes": 90862
+        }
+      ],
+      "export_note": "WebP q82 from the native 2752x1536 frame; no crop.",
+      "review_note": "Chosen by Mohamad on 2026-11-05."
     },
     {
       "slot": "cover-services",
@@ -887,7 +1043,7 @@
       "ai_generated": true,
       "depicts_real_landmark": false,
       "subject": "A shaded resting place: a stone bench and a clay water jar beside a rose-red sandstone wall in soft afternoon light; no people, no signs. Wide 16:9 frame.",
-      "status": "in_review",
+      "status": "approved",
       "images": [
         {
           "file": "images/drafts/cover-services/cover-services-r1-a.jpg",
@@ -900,9 +1056,10 @@
           "revision_round": 1,
           "references": [],
           "generation": "fresh chat, first prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
-          "notes": ""
+          "notes": "",
+          "artistic_label": false
         },
         {
           "file": "images/drafts/cover-services/cover-services-r1-b.jpg",
@@ -915,12 +1072,37 @@
           "revision_round": 1,
           "references": [],
           "generation": "same chat, second prompt",
-          "status": "draft",
-          "approved_by": null,
-          "notes": ""
+          "status": "approved",
+          "approved_by": "Mohamad",
+          "notes": "",
+          "approved_at": "2026-11-05",
+          "artistic_label": false
         }
       ],
-      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label.",
+      "approved_image": "B",
+      "exports": [
+        {
+          "file": "images/approved/cover-services/cover-services@1x.webp",
+          "scale": "1x",
+          "size": "450x251",
+          "bytes": 24950
+        },
+        {
+          "file": "images/approved/cover-services/cover-services@2x.webp",
+          "scale": "2x",
+          "size": "900x502",
+          "bytes": 85330
+        },
+        {
+          "file": "images/approved/cover-services/cover-services@3x.webp",
+          "scale": "3x",
+          "size": "1350x753",
+          "bytes": 195094
+        }
+      ],
+      "export_note": "WebP q82 from the native 2752x1536 frame; no crop.",
+      "review_note": "Chosen by Mohamad on 2026-11-05."
     },
     {
       "slot": "cover-my-trip",
@@ -930,7 +1112,7 @@
       "ai_generated": true,
       "depicts_real_landmark": false,
       "subject": "Still life: a closed leather notebook with no writing, a water bottle and a folded scarf on warm rose-red sandstone in golden light; no text, no logos or brand marks. Wide 16:9 frame.",
-      "status": "in_review",
+      "status": "approved",
       "images": [
         {
           "file": "images/drafts/cover-my-trip/cover-my-trip-r1-a.jpg",
@@ -943,9 +1125,11 @@
           "revision_round": 1,
           "references": [],
           "generation": "fresh chat, first prompt",
-          "status": "draft",
-          "approved_by": null,
-          "notes": ""
+          "status": "approved",
+          "approved_by": "Mohamad",
+          "notes": "",
+          "approved_at": "2026-11-05",
+          "artistic_label": false
         },
         {
           "file": "images/drafts/cover-my-trip/cover-my-trip-r1-b.jpg",
@@ -958,12 +1142,36 @@
           "revision_round": 1,
           "references": [],
           "generation": "same chat, second prompt",
-          "status": "draft",
+          "status": "rejected",
           "approved_by": null,
-          "notes": ""
+          "notes": "",
+          "artistic_label": false
         }
       ],
-      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label.",
+      "approved_image": "A",
+      "exports": [
+        {
+          "file": "images/approved/cover-my-trip/cover-my-trip@1x.webp",
+          "scale": "1x",
+          "size": "450x251",
+          "bytes": 26506
+        },
+        {
+          "file": "images/approved/cover-my-trip/cover-my-trip@2x.webp",
+          "scale": "2x",
+          "size": "900x502",
+          "bytes": 70810
+        },
+        {
+          "file": "images/approved/cover-my-trip/cover-my-trip@3x.webp",
+          "scale": "3x",
+          "size": "1350x753",
+          "bytes": 137556
+        }
+      ],
+      "export_note": "WebP q82 from the native 2752x1536 frame; no crop.",
+      "review_note": "Chosen by Mohamad on 2026-11-05."
     },
     {
       "slot": "experience-petra-by-night",

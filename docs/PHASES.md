@@ -234,7 +234,7 @@ Tasks:
   - [x] Decision (Mohamad, 2026-11-05): the map look stays as approved; OpenStreetMap "archaeological site" names stay hidden. Mohamad adds the sites he wants as places in the dashboard.
 - [ ] **2.9 Images** in batches, each approved by Mohamad.
   - Batch 1 (2026-11-05): onboarding-1, 2, 3, home-morning, home-night, 3 options each in the Gemini app, in `images/review.html`. Natural landscape only, so no "Artistic image" label (Mohamad). **Approved 2026-11-05:** splash B (replaces A), onboarding-1 C, onboarding-2 B, onboarding-3 C, home-morning A, home-night A; home-sunset C kept (it keeps its label). In the app since `pnpm images:app`; 21 slots still planned.
-  - Batch 2 (2026-11-05): the 8 section covers, 2 options each (Mohamad), subjects confirmed by him; archaeological site = rock-cut façades (A), no label. In `images/review.html`, waiting for his choice. The app shows each cover at the top of its screen (Explore switches with the Archaeological site, Villages and Nature filters; Trails, Experiences and events, Services, My Trip), approved images only (`apps/mobile/src/ui/Cover.tsx`).
+  - Batch 2 (2026-11-05): the 8 section covers, 2 options each (Mohamad), subjects confirmed by him; archaeological site = rock-cut façades (A), no label. **Approved 2026-11-05:** explore B, archaeological-site A, villages B, nature A, trails B, experiences B, services B, my-trip A; in the app. The app shows each cover at the top of its screen (Explore switches with the Archaeological site, Villages and Nature filters; Trails, Experiences and events, Services, My Trip), approved images only (`apps/mobile/src/ui/Cover.tsx`).
 
 - [x] Splash screen and onboarding
 - [x] Sections: Home, Map, Explore, Trails, Experiences and events, Services, My Trip (details in `SCOPE.md`)
@@ -243,7 +243,7 @@ Tasks:
 - [x] Search
 - [x] Favorites
 - [x] Content updates: read `manifest.json` when online and download only what changed into expo-sqlite
-- [ ] Remaining images from `images/manifest.json`, generated and approved in batches (7 of 28 approved; 21 left: 8 section covers, 7 experience moods, 3 empty/offline/download states, 3 alert illustrations)
+- [ ] Remaining images from `images/manifest.json`, generated and approved in batches (15 of 28 approved; 13 left: 7 experience moods, 3 empty/offline/download states, 3 alert illustrations)
 - [x] "Artistic image" label: none on any image (Mohamad, 2026-11-05, Q38); removed from Home, onboarding, place galleries and the dashboard preview
 
 **Gate 2:** It looks premium and is easy to navigate.

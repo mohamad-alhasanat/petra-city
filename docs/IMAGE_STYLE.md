@@ -22,7 +22,7 @@
      - store screenshots (real app screens)
 
      Real photos may only get light and color correction, and only after Mohamad approves it. Never add or remove any architectural or natural element.
-- **No "Artistic image" label** is shown on any image (Mohamad, 2026-11-05, Q38). Generated images of a real landmark are allowed as covers and backgrounds, never as a place's photo (a place's first photo is always a real one). Proposed: one line in the app's credits saying the illustrations are AI-generated (EU AI Act transparency for realistic images of real places). The manifest's `artistic_label` only records that an image resembles a real landmark.
+- **No "Artistic image" label** is shown on any image (Mohamad, 2026-11-05, Q38). Generated images of a real landmark are allowed as covers and backgrounds, never as a place's photo (a place's first photo is always a real one). No note about AI images in the app's credits either (Mohamad declined it on 2026-11-05, after Claude mentioned EU AI Act transparency for realistic images of real places). The manifest's `artistic_label` only records that an image resembles a real landmark.
 - **No image is used in the app before its status is `approved`.**
 
 ## Master style prompt (approved 2026-11-02)
@@ -99,6 +99,7 @@ Raw drafts stay out of git (`images/drafts/` is ignored; each is about 3 MB). On
 - **2026-11-05:** Batch 1 of Phase 2 (onboarding-1 to 3, home-morning, home-night): subjects confirmed by Mohamad, who wants these without the "Artistic image" label. So they show natural landscape only (sandstone mountains, valleys, paths, stone steps), no carved façades or other real landmark, and the label is not needed (the CLAUDE.md rule stays for any image that does show one).
 - **2026-11-05:** Mohamad chose splash B (in place of A), onboarding-1 C, onboarding-2 B, onboarding-3 C, home-morning A, home-night A, and kept home-sunset C. Exported to `images/approved/` as WebP q82 at 450, 900 and 1350 px wide (Home cropped 3:4 to 4:5 from the top), and copied into the app with `pnpm images:app`.
 - **2026-11-05:** Mohamad: no "Artistic image" label on any image, including home-sunset C and the coming archaeological-site cover (rock-cut façades, option A). Removed from Home, onboarding, place galleries, the dashboard preview and the review page. Batch 2 (8 section covers) with 2 options each.
+- **2026-11-05:** Batch 2 approved: explore B, archaeological-site A (closely resembles the Monastery, Ad Deir; chosen knowingly), district-villages B, nature-viewpoints A, trails B, experiences-events B, services B, my-trip A. WebP q82 at 450, 900 and 1350 px wide, no crop.
 
 ## Schedule
 - **Phase 0:** style trial of the splash and the home image (sunset). Round 1 generated 2026-11-02 and waiting for Mohamad's choice; then approve this file.

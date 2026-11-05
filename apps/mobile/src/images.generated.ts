@@ -6,6 +6,14 @@ import onboarding3 from '../assets/images/onboarding-3.webp';
 import homeMorning from '../assets/images/home-morning.webp';
 import homeSunset from '../assets/images/home-sunset.webp';
 import homeNight from '../assets/images/home-night.webp';
+import coverExplore from '../assets/images/cover-explore.webp';
+import coverArchaeologicalSite from '../assets/images/cover-archaeological-site.webp';
+import coverDistrictVillages from '../assets/images/cover-district-villages.webp';
+import coverNatureViewpoints from '../assets/images/cover-nature-viewpoints.webp';
+import coverTrails from '../assets/images/cover-trails.webp';
+import coverExperiencesEvents from '../assets/images/cover-experiences-events.webp';
+import coverServices from '../assets/images/cover-services.webp';
+import coverMyTrip from '../assets/images/cover-my-trip.webp';
 
 /** The approved AI images in the app, by slot. */
 export const APPROVED_IMAGES: Partial<Record<string, { readonly source: number }>> = {
@@ -16,4 +24,12 @@ export const APPROVED_IMAGES: Partial<Record<string, { readonly source: number }
   'home-morning': { source: homeMorning },
   'home-sunset': { source: homeSunset },
   'home-night': { source: homeNight },
+  'cover-explore': { source: coverExplore },
+  'cover-archaeological-site': { source: coverArchaeologicalSite },
+  'cover-district-villages': { source: coverDistrictVillages },
+  'cover-nature-viewpoints': { source: coverNatureViewpoints },
+  'cover-trails': { source: coverTrails },
+  'cover-experiences-events': { source: coverExperiencesEvents },
+  'cover-services': { source: coverServices },
+  'cover-my-trip': { source: coverMyTrip },
 };
