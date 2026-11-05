@@ -232,7 +232,7 @@ Tasks:
   - [x] Development build on EAS (2026-11-05): project @mohamadriyad/petra-city, Android APK (profile `development`, build 1, 20 minutes, no queue). Signing key generated and kept by Expo. expo-doctor 20/20 after aligning the Expo packages with SDK 58.
   - [ ] Installed on Mohamad's Android phone and the map tried.
 - [ ] **2.9 Images** in batches, each approved by Mohamad.
-  - Batch 1 (2026-11-05): onboarding-1, 2, 3, home-morning, home-night, 3 options each in the Gemini app, in `images/review.html`. Natural landscape only, so no "Artistic image" label (Mohamad). Waiting for Mohamad's choice.
+  - Batch 1 (2026-11-05): onboarding-1, 2, 3, home-morning, home-night, 3 options each in the Gemini app, in `images/review.html`. Natural landscape only, so no "Artistic image" label (Mohamad). **Approved 2026-11-05:** splash B (replaces A), onboarding-1 C, onboarding-2 B, onboarding-3 C, home-morning A, home-night A; home-sunset C kept (it keeps its label). In the app since `pnpm images:app`; 21 slots still planned.
 
 - [ ] Splash screen and onboarding
 - [ ] Sections: Home, Map, Explore, Trails, Experiences and events, Services, My Trip (details in `SCOPE.md`)
