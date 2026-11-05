@@ -1,15 +1,19 @@
 // Step-by-step directions for a found route (task 3.2), built only from the recorded network: turns are worked out from
 // the segments' shapes at junctions, stairs come from recorded step counts and "stairs start" points, and the points on
 // the way are the ones Mohamad recorded. Distances only: a walking time would be invented.
+// On OpenStreetMap paths (osm-paths.ts), the directions say where the route goes onto paths not checked in the field and
+// back onto recorded ones, and a stairway mapped there is announced once, without a count.
 import type { Position } from './geo.ts';
 import { distanceM, lineLengthM, pointAlong } from './geo-math.ts';
-import type { PackEdge, PackNode } from './pack.ts';
+import type { WalkEdge } from './osm-paths.ts';
+import type { PackNode } from './pack.ts';
 
 export type Turn =
   'straight' | 'slight_left' | 'left' | 'sharp_left' | 'slight_right' | 'right' | 'sharp_right' | 'back';
 
 export interface Instruction {
-  readonly kind: 'start' | 'turn' | 'stairs' | 'point' | 'arrive';
+  /** "unchecked": from here the route is on paths not checked in the field; "checked": back on recorded paths. */
+  readonly kind: 'start' | 'turn' | 'stairs' | 'point' | 'unchecked' | 'checked' | 'arrive';
   /** Where it applies, in metres from the start of the route. */
   readonly atM: number;
   readonly node: PackNode | null;
@@ -46,20 +50,22 @@ export function turnBetween(inBearing: number, outBearing: number): Turn {
 }
 
 /** A segment's shape in walking order. */
-function walked(edge: PackEdge, direction: 'forward' | 'reverse'): Position[] {
+function walked(edge: WalkEdge, direction: 'forward' | 'reverse'): Position[] {
   const coords = [...edge.geometry.coordinates];
   return direction === 'forward' ? coords : coords.reverse();
 }
 
 export function directionsOf(input: {
   readonly segments: readonly { readonly edge_id: string; readonly direction: 'forward' | 'reverse' }[];
-  readonly edges: readonly PackEdge[];
+  readonly edges: readonly WalkEdge[];
   readonly nodes: readonly PackNode[];
   /** The part of a segment walked first from where the visitor is (routing.ts → findRouteFrom). */
   readonly lead?: {
     readonly coordinates: readonly Position[];
     readonly toNode: string;
     readonly steps: number | null;
+    readonly unchecked?: boolean;
+    readonly stairsMapped?: boolean;
   } | null;
 }): Instruction[] {
   const edges = new Map(input.edges.map((e) => [e.id, e]));
@@ -76,7 +82,17 @@ export function directionsOf(input: {
     const shape = walked(edge, ref.direction);
     const start = nodes.get(ref.direction === 'forward' ? edge.from_node_id : edge.to_node_id) ?? null;
     const end = nodes.get(ref.direction === 'forward' ? edge.to_node_id : edge.from_node_id) ?? null;
-    return [{ steps: edge.steps_count, shape, start, end, length: lineLengthM(shape) }];
+    return [
+      {
+        steps: edge.steps_count,
+        shape,
+        start,
+        end,
+        length: lineLengthM(shape),
+        unchecked: edge.origin !== undefined,
+        stairsMapped: edge.osm_kind === 'steps',
+      },
+    ];
   });
   if (input.lead && input.lead.coordinates.length > 1) {
     const shape = [...input.lead.coordinates];
@@ -86,19 +102,25 @@ export function directionsOf(input: {
       start: null,
       end: nodes.get(input.lead.toNode) ?? null,
       length: lineLengthM(shape),
+      unchecked: input.lead.unchecked === true,
+      stairsMapped: input.lead.stairsMapped === true,
     });
   }
   if (legs.length === 0) return [];
 
   const out: Omit<Instruction, 'nextM'>[] = [];
-  const stairs = (leg: (typeof legs)[number]) => (leg.steps ?? 0) > 0 || leg.start?.type === 'stairs_start';
+  type Leg = (typeof legs)[number];
+  // A stairway mapped in OpenStreetMap may be cut into several segments: it is announced where it begins.
+  const stairs = (leg: Leg, before: Leg | undefined) =>
+    (leg.steps ?? 0) > 0 || leg.start?.type === 'stairs_start' || (leg.stairsMapped && !before?.stairsMapped);
   let at = 0;
-  const first = legs[0] as (typeof legs)[number];
+  const first = legs[0] as Leg;
   out.push({ kind: 'start', atM: 0, node: first.start, turn: null, steps: null });
-  if (stairs(first)) out.push({ kind: 'stairs', atM: 0, node: first.start, turn: null, steps: first.steps });
+  if (first.unchecked) out.push({ kind: 'unchecked', atM: 0, node: first.start, turn: null, steps: null });
+  if (stairs(first, undefined)) out.push({ kind: 'stairs', atM: 0, node: first.start, turn: null, steps: first.steps });
 
   for (let i = 0; i < legs.length; i++) {
-    const leg = legs[i] as (typeof legs)[number];
+    const leg = legs[i] as Leg;
     at += leg.length;
     const next = legs[i + 1];
     if (!next) {
@@ -122,7 +144,10 @@ export function directionsOf(input: {
     } else if (joint && joint.type !== 'junction' && joint.type !== 'stairs_start' && joint.type !== 'stairs_end') {
       out.push({ kind: 'point', atM: at, node: joint, turn: null, steps: null });
     }
-    if (stairs(next)) out.push({ kind: 'stairs', atM: at, node: joint, turn: null, steps: next.steps });
+    if (next.unchecked !== leg.unchecked) {
+      out.push({ kind: next.unchecked ? 'unchecked' : 'checked', atM: at, node: joint, turn: null, steps: null });
+    }
+    if (stairs(next, leg)) out.push({ kind: 'stairs', atM: at, node: joint, turn: null, steps: next.steps });
   }
 
   return out.map((step, i) => ({ ...step, nextM: Math.max(0, (out[i + 1]?.atM ?? step.atM) - step.atM) }));

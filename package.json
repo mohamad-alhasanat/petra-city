@@ -21,6 +21,7 @@
     "boundary:preview": "node scripts/boundary/build-preview.ts",
     "map:build": "node scripts/map/build.ts",
     "elevation:build": "node scripts/elevation/build.ts",
+    "paths:build": "node scripts/paths/build.ts",
     "check:content": "node scripts/content/check.ts",
     "check:release": "node scripts/content/check.ts --release",
     "deploy:prepare": "node scripts/deploy/prepare.ts",

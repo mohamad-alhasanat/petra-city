@@ -1,5 +1,7 @@
-// Go (task 3.2): the route from where the visitor is (or a chosen place) to a place, a service or a trail's start, on
-// the recorded paths only, offline. Three modes (Q60, Q61); closed segments are never used; directions come from the
+// Go (task 3.2): the route from where the visitor is (or a chosen place) to a place, a service or a trail's start,
+// offline, on the recorded paths and, where they do not go, OpenStreetMap's paths carried in the app (Mohamad,
+// 2026-11-05): those parts are said to be not checked in the field. A place's route ends at whichever path point within
+// NEAR_M gives the best whole route, the walk off the paths counted three times (routing.ts → GAP_WEIGHT). Three modes (Q60, Q61); closed segments are never used; directions come from the
 // recorded network (turns from the paths' shapes, stairs from recorded counts). Distances only: no walking times.
 // Start (task 3.3) follows the route live: the visitor shown on it, the next instruction, a warning off the route with a
 // new route from there, and arrival. With kind "exit" it routes to the nearest point marked "Exit" (task 3.4, Q62).
@@ -11,29 +13,30 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ROUTE_MODES,
   START_FOLLOWING,
-  bestRoute,
   directionsOf,
   follow,
   nextInstruction,
-  findRoute,
+  findRouteBetween,
   findRouteFrom,
   graphFromPack,
-  nearestNode,
+  joinNetworks,
+  nodesNear,
   snapToNetwork,
   space,
   walkOf,
 } from '@petra-city/shared';
-import type { FollowState, Instruction, PackEdge, PackNode, Position, RouteMode } from '@petra-city/shared';
+import type { FollowState, Instruction, PackEdge, PackNode, Position, RouteEnd, RouteMode } from '@petra-city/shared';
 import { useQuery } from '../src/content/ContentProvider';
 import { getRecord, listRecords } from '../src/content/db';
-import type { ContentKind, ContentRecord } from '../src/content/db';
+import { osmPaths } from '../src/content/osm-paths';
+import type { ContentKind } from '../src/content/db';
 import { en, formatDistance } from '../src/content/text';
 import { FollowMap, RouteMap, locateOnce, useLiveFix } from '../src/map';
 import { useTheme } from '../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../src/ui';
 import { Chips } from '../src/ui/lists';
 
-/** How far a place, or the visitor, may be from the recorded paths and still be routed (to be tuned in the field test). */
+/** How far a place, or the visitor, may be from the paths and still be routed (to be tuned in the field test). */
 const NEAR_M = 150;
 
 /** The live position while following; never anything in Expo Go (the module is not there). */
@@ -78,15 +81,25 @@ export default function Go() {
   const [rerouteFrom, setRerouteFrom] = useState<Position | null>(null);
   const live = useFix(following);
 
-  const edges = useMemo(() => (network?.edges as PackEdge[] | undefined) ?? [], [network]);
-  const nodes = useMemo(() => (network?.nodes as PackNode[] | undefined) ?? [], [network]);
+  // The recorded paths joined to OpenStreetMap's (packages/shared/src/osm-paths.ts).
+  const { edges, nodes } = useMemo(
+    () =>
+      joinNetworks(
+        {
+          nodes: (network?.nodes as PackNode[] | undefined) ?? [],
+          edges: (network?.edges as PackEdge[] | undefined) ?? [],
+        },
+        osmPaths(),
+      ),
+    [network],
+  );
   const graph = useMemo(
     () => graphFromPack({ nodes, edges }, new Set(closures.map((c) => String(c.edge_id)))),
     [nodes, edges, closures],
   );
 
-  /** Where the route may end: every exit, a trail's first point, or the path point nearest to the place. */
-  const destinations = useMemo(() => {
+  /** Where the route may end: every exit, a trail's first point, or the path points within NEAR_M of the place. */
+  const destinations = useMemo((): RouteEnd[] | null => {
     if (toExit) {
       const exits = nodes.filter((n) => n.type === 'exit').map((n) => ({ node: n.id, gapM: 0 }));
       return exits.length > 0 ? exits : null;
@@ -98,17 +111,17 @@ export default function Go() {
       return first ? [{ node: first.id, gapM: 0 }] : null;
     }
     const location = target.location as Position | null | undefined;
-    const near = location ? nearestNode(graph, location, NEAR_M) : null;
-    return near ? [{ node: near.node.id, gapM: near.distanceM }] : null;
+    const near = location ? nodesNear(graph, location, NEAR_M) : [];
+    return near.length > 0 ? near : null;
   }, [toExit, target, kind, graph, edges, nodes]);
 
-  /** Start choices: where the visitor is (test app), or a place that is on the recorded paths. */
+  /** Start choices: where the visitor is (test app), or a place near the paths. */
   const starts = useMemo(
     () =>
       places
         .filter((p) => p.id !== id)
-        .map((p) => ({ place: p, near: p.location ? nearestNode(graph, p.location as Position, NEAR_M) : null }))
-        .filter((s): s is { place: ContentRecord; near: NonNullable<typeof s.near> } => s.near !== null),
+        .map((p) => ({ place: p, near: p.location ? nodesNear(graph, p.location as Position, NEAR_M) : [] }))
+        .filter((s) => s.near.length > 0),
     [places, graph, id],
   );
 
@@ -119,26 +132,15 @@ export default function Go() {
       if (!origin) return null;
       const snap = snapToNetwork(graph, origin, NEAR_M);
       if (!snap) return { far: snapToNetwork(graph, origin)?.distanceM ?? null };
-      const route = bestRoute(
-        destinations.map((d) => findRouteFrom(graph, snap, d.node, mode)),
-        mode,
-      );
+      const route = findRouteFrom(graph, snap, destinations, mode);
       return route ? { route, lead: route.lead } : { none: true as const };
     }
-    const from = starts.find((s) => s.place.id === start)?.near.node.id;
+    const from = starts.find((s) => s.place.id === start)?.near;
     if (!from) return null;
-    const route = bestRoute(
-      destinations.map((d) => findRoute(graph, from, d.node, mode)),
-      mode,
-    );
+    const route = findRouteBetween(graph, from, destinations, mode);
     return route ? { route, lead: null } : { none: true as const };
   }, [destinations, start, here, rerouteFrom, graph, mode, starts]);
   const route = result && 'route' in result ? (result.route ?? null) : null;
-  /** The destination the route goes to. */
-  const destination = useMemo(
-    () => (route ? (destinations?.find((d) => d.node === route.to) ?? null) : (destinations?.[0] ?? null)),
-    [route, destinations],
-  );
   const lead = result && 'lead' in result ? result.lead : null;
   const steps = useMemo(
     () => (route ? directionsOf({ segments: route.segments, edges, nodes, lead }) : []),
@@ -182,6 +184,10 @@ export default function Go() {
         return step.steps ? t('go.steps.stairs', { count: step.steps }) : t('go.steps.stairsUnknown');
       case 'point':
         return t('go.steps.pass', { name: pointName(step.node) });
+      case 'unchecked':
+        return t('go.steps.unchecked');
+      case 'checked':
+        return t('go.steps.checked');
       default:
         if (toExit)
           return step.node?.name ? t('go.steps.arrive', { name: pointName(step.node) }) : t('go.steps.arriveExit');
@@ -300,22 +306,26 @@ export default function Go() {
       </View>
 
       <View style={layout.section}>
-        {!destination && (
+        {!destinations && (
           <Notice>
             <AppText>
-              {toExit ? t('go.noExits') : kind === 'trails' ? t('go.trailNoRoute') : t('go.notOnPaths')}
+              {toExit
+                ? t('go.noExits')
+                : kind === 'trails'
+                  ? t('go.trailNoRoute')
+                  : t('go.notOnPaths', { distance: formatDistance(NEAR_M) })}
             </AppText>
           </Notice>
         )}
-        {destination && start === '' && (
+        {destinations && start === '' && (
           <Notice>
             <AppText>{starts.length > 0 ? t('go.chooseStart') : t('go.needsBuild')}</AppText>
           </Notice>
         )}
-        {destination && start === 'here' && here.state === 'locating' && (
+        {destinations && start === 'here' && here.state === 'locating' && (
           <AppText tone="muted">{t('go.locating')}</AppText>
         )}
-        {destination && start === 'here' && (here.state === 'denied' || here.state === 'unknown') && (
+        {destinations && start === 'here' && (here.state === 'denied' || here.state === 'unknown') && (
           <Notice kind={here.state === 'denied' ? 'attention' : 'info'}>
             <AppText tone={here.state === 'denied' ? 'onAttention' : 'text'}>{t(`map.located.${here.state}`)}</AppText>
           </Notice>
@@ -348,14 +358,26 @@ export default function Go() {
                   .filter(Boolean)
                   .join(' · ')}
               </AppText>
+              {route.uncheckedM > 0 && (
+                <AppText tone="muted" variant="small">
+                  {route.uncheckedM >= route.lengthM - 1
+                    ? t('go.uncheckedAll')
+                    : t('go.unchecked', { distance: formatDistance(route.uncheckedM) })}
+                </AppText>
+              )}
               {route.segmentsWithoutSteps > 0 && (
                 <AppText tone="muted" variant="small">
                   {t('go.stepsUnknown', { count: route.segmentsWithoutSteps })}
                 </AppText>
               )}
-              {destination && destination.gapM > 20 && (
+              {route.startGapM > 20 && (
                 <AppText tone="muted" variant="small">
-                  {t('go.lastBit', { distance: formatDistance(destination.gapM) })}
+                  {t('go.firstBit', { distance: formatDistance(route.startGapM) })}
+                </AppText>
+              )}
+              {route.endGapM > 20 && (
+                <AppText tone="muted" variant="small">
+                  {t('go.lastBit', { distance: formatDistance(route.endGapM) })}
                 </AppText>
               )}
             </Card>

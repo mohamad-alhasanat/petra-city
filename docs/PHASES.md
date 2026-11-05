@@ -283,6 +283,14 @@ Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only se
 - [x] Download pack
 - ~~Open Google Maps or Apple Maps outside the archaeological site~~ (dropped by Mohamad, 2026-11-05)
 
+- **OpenStreetMap paths for Go** (after Gate 3, approved by Mohamad on 2026-11-05: "yes, use OpenStreetMap paths"): Go said the Treasury was "not on a recorded path", because only the test path at home was recorded. Go now also routes on OpenStreetMap's walking paths in the district, carried in the app (`pnpm paths:build`, `data/paths/osm-paths.json`: 7,768 points, 8,352 segments, 58 on stairways; OpenStreetMap data of 2026-11-05).
+  - Recorded paths are preferred: an OpenStreetMap path counts 1.2 times its length.
+  - A recorded point within 25 m of an OpenStreetMap path is joined to it.
+  - A place's route ends at whichever path point within 150 m gives the best whole route, the walk off the paths counted 3 times. The nearest point alone gave a 2.3 km detour to the Theatre along a side path.
+  - Every route says how much of it is on OpenStreetMap paths "not checked in the field"; the directions say where it goes onto them and back. A stairway mapped there is announced, without a count. They are never used for strollers.
+  - Also fixed after the first test: maps stay north-up with a direction arrow (the map turned with GPS noise), and a GPS line shows accuracy and the age of the last fix.
+  - To tune in the field: 25 m, 1.2, 3 and 150 m.
+
 **Gate 3:** Mohamad field-tests the main trail and the Monastery trail in airplane mode.
 
 - **Approved by Mohamad on 2026-11-05** ("approved for Gate 3"), before the field test: he records and tests the main trail and the Monastery trail alongside Phase 5, and anything the test finds is fixed then.

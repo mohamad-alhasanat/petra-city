@@ -258,21 +258,21 @@
     "here": "Where I am",
     "locating": "Finding where you are…",
     "chooseStart": "Choose where to start.",
-    "needsBuild": "Starting from where you are needs the Petra City app, not Expo Go. No place on the recorded paths can be a start yet.",
-    "notOnPaths": "This place is not on a recorded path yet, so the app cannot give a route to it.",
+    "needsBuild": "Starting from where you are needs the Petra City app, not Expo Go. No place near the paths can be a start yet.",
+    "notOnPaths": "This place is more than {{distance}} from any path the app knows, so it cannot give a route to it.",
     "trailNoRoute": "This trail has no recorded route yet.",
-    "noPaths": "There are no recorded paths on the phone yet.",
-    "far": "You are {{distance}} from the nearest recorded path. Go there first, or choose another start.",
+    "noPaths": "There are no paths on the phone yet.",
+    "far": "You are {{distance}} from the nearest path the app knows. Go there first, or choose another start.",
     "none": {
-      "shortest": "No route: the recorded paths do not connect these points, or a part is closed now.",
-      "fewer_steps": "No route: the recorded paths do not connect these points, or a part is closed now.",
-      "stroller": "No stroller-friendly route: on every way, a segment is not marked suitable for a stroller, or is closed now."
+      "shortest": "No route: the paths do not connect these points, or a part is closed now.",
+      "fewer_steps": "No route: the paths do not connect these points, or a part is closed now.",
+      "stroller": "No stroller-friendly route: on every way, a segment is not marked suitable for a stroller, or is closed now. Only recorded segments marked stroller OK are used."
     },
     "recordedSteps_one": "{{count}} recorded step",
     "recordedSteps_other": "{{count}} recorded steps",
     "stepsUnknown_one": "Steps were not recorded on {{count}} segment of the way: it may have steps.",
     "stepsUnknown_other": "Steps were not recorded on {{count}} segments of the way: they may have steps.",
-    "lastBit": "The place is {{distance}} from the end of the recorded path.",
+    "lastBit": "The place is {{distance}} from the end of the path.",
     "walk": "Walk {{distance}}",
     "steps": {
       "startHere": "Start on the path here",
@@ -284,7 +284,9 @@
       "pass": "Pass {{name}}",
       "arrive": "Arrive at {{name}}",
       "arriveTrail": "Arrive at the start of {{name}}",
-      "arriveExit": "Arrive at the exit"
+      "arriveExit": "Arrive at the exit",
+      "unchecked": "From here: OpenStreetMap path, not checked in the field",
+      "checked": "From here: path recorded in the field"
     },
     "turns": {
       "straight": "continue straight",
@@ -308,7 +310,10 @@
     "arrivedTrail": "You are at the start of {{name}}.",
     "nearestExit": "The nearest exit",
     "noExits": "No exits are marked on the recorded paths yet.",
-    "arrivedExit": "You are at the exit."
+    "arrivedExit": "You are at the exit.",
+    "unchecked": "{{distance}} of the way is on OpenStreetMap paths, not checked in the field.",
+    "uncheckedAll": "The whole way is on OpenStreetMap paths, not checked in the field.",
+    "firstBit": "The start place is {{distance}} from the path."
   },
   "offline": {
     "title": "For your visit offline",

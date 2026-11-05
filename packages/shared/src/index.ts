@@ -23,5 +23,6 @@ export * from './hours.ts';
 export * from './walk.ts';
 export * from './events.ts';
 export * from './routing.ts';
+export * from './osm-paths.ts';
 export * from './directions.ts';
 export * from './follow.ts';

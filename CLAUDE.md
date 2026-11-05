@@ -23,6 +23,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
   - Temporary content is marked `[TBD]`. `pnpm check:content` blocks any release build that contains it.
 - **Provenance on every record:** `source`, `source_url`, `verified_by`, `last_verified`, `confidence` (`confirmed` | `needs_check`).
 - **Trails come from the field only.** Stairs, climbs, and paths missing from Google are entered by Mohamad via the dashboard. Never auto-generate a trail's shape.
+  - Routing (Go) also uses OpenStreetMap's walking paths where no recorded path goes (Mohamad, 2026-11-05): carried in the app (`data/paths/`), preferred less than recorded paths, never stroller-friendly, and always shown as "not checked in the field". They are never turned into trails.
 - **Brand by approval.** The logo and any color or font change are presented as options. Never choose on Mohamad's behalf.
 - **Five colors only:** `#000000`, `#1b1d26`, `#932207`, `#d45e22`, `#fac56e`, used the way siqexperiance.com uses them (see `docs/BRAND.md`), plus neutral white and greys. Dark theme by default, light theme available. Never show "by SIQ".
 - **Scope is Petra District.** Map, search, places, and events must lie inside `data/boundary/petra-district.geojson`. Reject or flag anything outside.
@@ -83,6 +84,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - `pnpm check:release`: the same, plus fails while the boundary is unconfirmed or any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open. Every release build runs it.
 - Deploy: `pnpm deploy:prepare` → `git push origin main deploy` → in cPanel → Terminal (browser): `cd ~/petra-deploy && git fetch --depth 1 origin deploy && git reset --hard origin/deploy && sh deploy.sh` → check `/api/health`. (Direct SSH into the server is blocked; see `docs/HOSTING.md` → Deploying.)
 - `pnpm boundary:fetch` / `pnpm boundary:preview`: re-download the OSM boundary (resets it to `needs_check`) / rebuild the boundary map. After an approved boundary change, `node scripts/boundary/write-shared.ts` copies it into `packages/shared` (a test fails until it matches).
+- `pnpm paths:build`: re-download OpenStreetMap's walking paths in the district into `data/paths/osm-paths.json` (Overpass; `--input <file>` builds from a saved response), with ascent and descent from the elevation file. The app carries the file; rebuild the app after it changes.
 - `pnpm elevation:build`: re-cut the district elevation file (`data/elevation/`, Copernicus GLO-30, Q57) used for trail ascent and descent.
 - `pnpm map:build`: re-cut our district base map (`data/map/`: PMTiles, label fonts, `map.json` provenance) from the latest Protomaps OpenStreetMap build. Needs the `pmtiles` tool (`%LOCALAPPDATA%/petra-city/tools/go-pmtiles/pmtiles.exe`, or `PMTILES_BIN`).
 - `pnpm map:app`: after `pnpm map:build`, rewrites the app's map styles and map file list (`apps/mobile/src/map/`).
@@ -142,6 +144,7 @@ scripts/images/    build-review.mjs
 data/boundary/     petra-district.geojson
 data/map/          petra-district.pmtiles, fonts/, map.json (our district base map, pnpm map:build)
 data/elevation/    petra-district.bin, elevation.json (heights for ascent/descent, pnpm elevation:build)
+data/paths/        osm-paths.json (OpenStreetMap walking paths for routing, pnpm paths:build)
 docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURCES, HOSTING, DASHBOARD_GUIDE
 ```
 
