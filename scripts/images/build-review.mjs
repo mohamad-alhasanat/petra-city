@@ -11,6 +11,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const manifest = JSON.parse(readFileSync(join(root, 'images', 'manifest.json'), 'utf8'));
 const tokens = JSON.parse(readFileSync(join(root, 'brand', 'tokens.json'), 'utf8'));
 const reviewPath = join(root, 'images', 'review.html');
+// The app's own English texts, so each preview shows the screen as the app has it.
+const en = JSON.parse(readFileSync(join(root, 'apps', 'mobile', 'src', 'i18n', 'en.json'), 'utf8'));
+const copy = { onboarding: en.onboarding, home: en.home, search: en.search.placeholder };
 
 const theme = Object.fromEntries(
   Object.entries(tokens.theme.dark).map(([role, ref]) => {
@@ -28,7 +31,13 @@ const slots = manifest.slots
     images: slot.images.map((image) => ({ ...image, src: image.file.replace(/^images\//, '') })),
   }));
 
-const data = { generatedFrom: ['images/manifest.json', 'brand/tokens.json'], theme, fonts: tokens.font, slots };
+const data = {
+  generatedFrom: ['images/manifest.json', 'brand/tokens.json', 'apps/mobile/src/i18n/en.json'],
+  theme,
+  fonts: tokens.font,
+  copy,
+  slots,
+};
 const json = JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
 const html = readFileSync(reviewPath, 'utf8');
 const block = /<!-- review:start -->[\s\S]*?<!-- review:end -->/;

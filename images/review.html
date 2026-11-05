@@ -46,14 +46,33 @@
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
   .card-title { font: 600 15px/1.2 Cinzel, serif; color: var(--highlight); }
   .card-text { font-size: 12px; color: var(--textMuted); margin-top: 4px; }
+
+  /* Home, as in apps/mobile/app/(tabs)/index.tsx */
+  .home { flex: 1; padding: 18px 14px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .home-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--highlight); }
+  .home-title { font: 700 24px/1.15 Cinzel, serif; margin-bottom: 4px; }
+  .home-hero { position: relative; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background-size: cover; background-position: center; flex: none; }
+  .search { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 9px 14px; font-size: 12px; color: var(--textMuted); }
+
+  /* Onboarding, as in apps/mobile/app/onboarding.tsx */
+  .onb { flex: 1; display: flex; flex-direction: column; padding: 14px 0 14px; }
+  .onb-skip { align-self: flex-end; margin-inline-end: 16px; font-size: 13px; font-weight: 600; color: var(--highlight); padding: 4px 0 8px; }
+  .onb-art { flex: 1; margin: 0 16px; border-radius: 16px; background-size: cover; background-position: center; min-height: 0; }
+  .onb-text { padding: 14px 16px 0; }
+  .onb-title { font: 700 21px/1.2 Cinzel, serif; }
+  .onb-body { font-size: 12px; line-height: 1.5; color: var(--textBody); margin-top: 8px; }
+  .dots { display: flex; gap: 6px; margin-top: 14px; }
+  .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--border); }
+  .dot.on { background: var(--highlight); }
+  .onb-button { margin: 14px 16px 0; border-radius: 999px; background: var(--primary); color: var(--onPrimary); text-align: center; font-size: 14px; font-weight: 600; padding: 11px; }
 </style>
 </head>
 <body>
 <main>
-  <div class="eyebrow">Petra City · Image review · Round 1 · 2026-11-02</div>
-  <h1>Style trial: splash and home</h1>
-  <p class="lede">Generated in the Gemini app with the master style prompt from <code>docs/IMAGE_STYLE.md</code>. Each option is shown inside the app's dark screen. Pick one per slot, or ask for changes (at most 2 revision rounds). Nothing is used in the app until you approve it.</p>
-  <p class="lede">The "Petra City" wordmark on the splash is placeholder text; the logo is not designed yet. The "Artistic image" chip shows where the label would appear on a generated landmark (scope: Q38). Home text values are <code>[TBD]</code> placeholders.</p>
+  <div class="eyebrow">Petra City · Image review · Phase 2, batch 1 · 2026-11-05</div>
+  <h1>Image review</h1>
+  <p class="lede">Generated in the Gemini app with the master style prompt from <code>docs/IMAGE_STYLE.md</code>. Each option is shown inside the app's screen as the app has it now, with its real texts. Pick one per image, or ask for changes (at most 2 revision rounds). Nothing is used in the app until you approve it.</p>
+  <p class="lede">Batch 1: onboarding 1, 2 and 3, Home morning and Home night. Splash and Home sunset were approved on 2026-11-02 and are shown for reference. The "Artistic image" chip appears only on images that show a real landmark; this batch has none.</p>
   <div id="slots"></div>
 </main>
 
@@ -62,7 +81,8 @@
 {
   "generatedFrom": [
     "images/manifest.json",
-    "brand/tokens.json"
+    "brand/tokens.json",
+    "apps/mobile/src/i18n/en.json"
   ],
   "theme": {
     "bg": "#000000",
@@ -93,6 +113,50 @@
       "ref": "Brand Guidelines p.7, H2 and body"
     },
     "note": "English only for now. Arabic fonts will be chosen when Arabic is added."
+  },
+  "copy": {
+    "onboarding": {
+      "skip": "Skip",
+      "next": "Next",
+      "start": "Start exploring",
+      "step": "Step {{n}} of {{total}}",
+      "welcome": {
+        "title": "Welcome to Petra City",
+        "body": "Your guide to Petra District: the archaeological site, the villages, nature and viewpoints."
+      },
+      "offline": {
+        "title": "Works without internet",
+        "body": "Download the content once. Places, trails and photos stay on your phone."
+      },
+      "care": {
+        "title": "Walk with care",
+        "body": "Closures and safety alerts show on Home and on each trail. Each trail shows its distance, climb and steps."
+      }
+    },
+    "home": {
+      "eyebrow": "Petra District, Jordan",
+      "title": "Petra City",
+      "links": {
+        "explore": {
+          "title": "Explore",
+          "text": "The archaeological site, the villages, nature and viewpoints."
+        },
+        "trails": {
+          "title": "Trails",
+          "text": "Walks in the district, with their distance and climb."
+        },
+        "experiences": {
+          "title": "Experiences and events",
+          "text": "Things to do, and what is on."
+        },
+        "services": {
+          "title": "Services",
+          "text": "Toilets, water, first aid and more."
+        }
+      },
+      "today": "Today"
+    },
+    "search": "Search places, trails, events…"
   },
   "slots": [
     {
@@ -588,15 +652,36 @@
       <div class="full" style="background-image:url('${img.src}')"></div>
       <div class="splash-scrim"></div>
       <div class="wordmark">Petra City<small>Logo placeholder</small></div>`,
-    home: (img) => `
-      <div class="hero" style="background-image:url('${img.src}')">
-        ${img.artistic_label ? '<span class="artistic">Artistic image</span>' : ''}
-        <div class="hero-copy"><div class="hero-eyebrow">Photo of the moment</div><div class="hero-title">Petra City</div></div>
-      </div>
-      <div class="sheet">
-        <div class="card"><div class="card-title">Plan your day</div><div class="card-text">[TBD]</div></div>
-        <div class="card"><div class="card-title">Today's highlights</div><div class="card-text">[TBD]</div></div>
-      </div>`,
+    home: (img) => {
+      const c = data.copy.home;
+      const links = ['explore', 'trails'].map((k) => `<div class="card"><div class="card-title">${esc(c.links[k].title)}</div><div class="card-text">${esc(c.links[k].text)}</div></div>`).join('');
+      return `
+      <div class="home">
+        <div><div class="home-eyebrow">${esc(c.eyebrow)}</div><div class="home-title">${esc(c.title)}</div></div>
+        <div class="home-hero" style="background-image:url('${img.src}')">
+          ${img.artistic_label ? '<span class="artistic">Artistic image</span>' : ''}
+        </div>
+        <div class="search">${esc(data.copy.search)}</div>
+        ${links}
+      </div>`;
+    },
+    onboarding: (img, slot) => {
+      const index = Number(slot.slot.split('-')[1]) - 1;
+      const key = ['welcome', 'offline', 'care'][index];
+      const c = data.copy.onboarding;
+      const dots = [0, 1, 2].map((i) => `<span class="dot${i === index ? ' on' : ''}"></span>`).join('');
+      return `
+      <div class="onb">
+        <div class="onb-skip">${esc(c.skip)}</div>
+        <div class="onb-art" style="background-image:url('${img.src}')"></div>
+        <div class="onb-text">
+          <div class="onb-title">${esc(c[key].title)}</div>
+          <div class="onb-body">${esc(c[key].body)}</div>
+          <div class="dots">${dots}</div>
+        </div>
+        <div class="onb-button">${esc(index === 2 ? c.start : c.next)}</div>
+      </div>`;
+    },
   };
 
   document.getElementById('slots').innerHTML = data.slots.map((slot) => {
@@ -609,7 +694,7 @@
         <div class="alts">${slot.images.map((img) => `
           <div>
             <div class="alt-head"><span class="alt-label">${esc(img.label)}</span><span class="alt-res">${esc(img.resolution)} · ${esc(img.status)}</span></div>
-            <div class="phone"><div class="screen" style="${vars}">${render ? render(img) : ''}</div></div>
+            <div class="phone"><div class="screen" style="${vars}">${render ? render(img, slot) : `<div class="full" style="background-image:url('${img.src}')"></div>`}</div></div>
             <p class="notes">${esc(img.notes)}</p>
             <p class="raw"><a href="${esc(img.src)}" target="_blank" rel="noopener">Open full image</a></p>
             <details><summary>Prompt</summary>${esc(img.prompt)}</details>
