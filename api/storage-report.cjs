@@ -65975,7 +65975,7 @@ var MediaSchema = contentRecord({
   duration_s: external_exports.number().min(0).nullable(),
   alt: LocalizedTextSchema.nullable(),
   origin: external_exports.enum(MEDIA_ORIGINS),
-  /** A generated image of a real landmark shows the "Artistic image" label (docs/IMAGE_STYLE.md). */
+  /** Whether a generated image resembles a real landmark. Recorded only: no label is shown (Mohamad, 2026-11-05, Q38). */
   depicts_real_landmark: external_exports.boolean(),
   artistic_label: external_exports.boolean(),
   credit: external_exports.string().max(200).nullable()

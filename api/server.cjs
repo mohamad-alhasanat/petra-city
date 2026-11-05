@@ -86257,7 +86257,7 @@ var MediaSchema = contentRecord({
   duration_s: external_exports.number().min(0).nullable(),
   alt: LocalizedTextSchema.nullable(),
   origin: external_exports.enum(MEDIA_ORIGINS),
-  /** A generated image of a real landmark shows the "Artistic image" label (docs/IMAGE_STYLE.md). */
+  /** Whether a generated image resembles a real landmark. Recorded only: no label is shown (Mohamad, 2026-11-05, Q38). */
   depicts_real_landmark: external_exports.boolean(),
   artistic_label: external_exports.boolean(),
   credit: external_exports.string().max(200).nullable()
@@ -90338,15 +90338,29 @@ var toRouteNode = (n) => ({
   lat: n.lat,
   elevation_m: n.elevation_m
 });
-async function networkView(db2) {
-  const [nodes, edges] = await Promise.all([liveNodes(db2), liveEdges(db2)]);
+async function networkView(db2, at = /* @__PURE__ */ new Date()) {
+  const [nodes, edges, closureRows] = await Promise.all([
+    liveNodes(db2),
+    liveEdges(db2),
+    db2("segment_closures").whereNull("reopened_at").select("edge_id", "starts_at", "ends_at")
+  ]);
+  const t = at.toISOString();
+  const closed = new Set(
+    closureRows.map((row) => fromRow("segment_closures", row)).filter((c) => c.starts_at <= t && (c.ends_at === null || c.ends_at > t)).map((c) => c.edge_id)
+  );
   return {
     nodes: nodes.map(toRouteNode),
     edges: edges.map((e) => ({
       id: e.id,
       from: e.from_node_id,
       to: e.to_node_id,
-      coordinates: e.geometry.coordinates
+      coordinates: e.geometry.coordinates,
+      length_m: e.length_m,
+      ascent_m: e.ascent_m,
+      descent_m: e.descent_m,
+      steps_count: e.steps_count,
+      stroller_ok: e.stroller_ok,
+      closed: closed.has(e.id)
     }))
   };
 }
@@ -90846,7 +90860,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     res.json({ ...await detail(type, await load(type, id2), user.role), pack: packResult });
   });
   router.get("/network", requireUser, async (_req, res) => {
-    res.json(await networkView(db2));
+    res.json(await networkView(db2, now()));
   });
   router.get("/trails/:id/route", requireUser, async (req, res) => {
     const trail = await load("trails", String(req.params.id));
