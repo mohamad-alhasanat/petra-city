@@ -627,10 +627,42 @@
       "phase": 2,
       "aspect_ratio": "16:9",
       "ai_generated": true,
-      "depicts_real_landmark": null,
-      "subject": "[TBD] Explore section cover",
-      "status": "planned",
-      "images": []
+      "depicts_real_landmark": false,
+      "subject": "A wide view over rose-red sandstone mountains and a valley at golden hour; natural rock only, no carved monuments or buildings. Wide 16:9 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/cover-explore/cover-explore-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A wide view over rose-red sandstone mountains and a valley at golden hour; natural rock only, no carved monuments or buildings. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        },
+        {
+          "file": "images/drafts/cover-explore/cover-explore-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A wide view over rose-red sandstone mountains and a valley at golden hour; natural rock only, no carved monuments or buildings. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        }
+      ],
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
     },
     {
       "slot": "cover-archaeological-site",
@@ -639,9 +671,41 @@
       "aspect_ratio": "16:9",
       "ai_generated": true,
       "depicts_real_landmark": true,
-      "subject": "Rock-cut facades of the archaeological site.",
-      "status": "planned",
-      "images": []
+      "subject": "Weathered ancient rock-cut facades carved into a rose-red sandstone cliff, seen from a distance in warm light; generic, not a copy of a specific monument. Wide 16:9 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/cover-archaeological-site/cover-archaeological-site-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Weathered ancient rock-cut facades carved into a rose-red sandstone cliff, seen from a distance in warm light; generic, not a copy of a specific monument. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "Although asked for a generic facade, this closely resembles the real Monastery (Ad Deir); AI may change its real details. Shown without a label (Mohamad, 2026-11-05)."
+        },
+        {
+          "file": "images/drafts/cover-archaeological-site/cover-archaeological-site-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Weathered ancient rock-cut facades carved into a rose-red sandstone cliff, seen from a distance in warm light; generic, not a copy of a specific monument. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "A cliff of generic rock-cut tombs; no single monument."
+        }
+      ],
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
     },
     {
       "slot": "cover-district-villages",
@@ -649,10 +713,42 @@
       "phase": 2,
       "aspect_ratio": "16:9",
       "ai_generated": true,
-      "depicts_real_landmark": null,
-      "subject": "[TBD] which village or scene, to be agreed with Mohamad",
-      "status": "planned",
-      "images": []
+      "depicts_real_landmark": false,
+      "subject": "A quiet hillside village of simple stone houses among rose-red sandstone hills at dusk, a few warm window lights, seen from a distance; not a specific village, no people, no signs. Wide 16:9 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/cover-district-villages/cover-district-villages-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A quiet hillside village of simple stone houses among rose-red sandstone hills at dusk, a few warm window lights, seen from a distance; not a specific village, no people, no signs. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        },
+        {
+          "file": "images/drafts/cover-district-villages/cover-district-villages-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A quiet hillside village of simple stone houses among rose-red sandstone hills at dusk, a few warm window lights, seen from a distance; not a specific village, no people, no signs. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        }
+      ],
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
     },
     {
       "slot": "cover-nature-viewpoints",
@@ -660,10 +756,42 @@
       "phase": 2,
       "aspect_ratio": "16:9",
       "ai_generated": true,
-      "depicts_real_landmark": null,
-      "subject": "[TBD] nature and viewpoint scene, to be agreed with Mohamad",
-      "status": "planned",
-      "images": []
+      "depicts_real_landmark": false,
+      "subject": "A rocky ledge looking out over layered rose-red sandstone ridges at sunset, no people; natural rock only, no carved monuments. Wide 16:9 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/cover-nature-viewpoints/cover-nature-viewpoints-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A rocky ledge looking out over layered rose-red sandstone ridges at sunset, no people; natural rock only, no carved monuments. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        },
+        {
+          "file": "images/drafts/cover-nature-viewpoints/cover-nature-viewpoints-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A rocky ledge looking out over layered rose-red sandstone ridges at sunset, no people; natural rock only, no carved monuments. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        }
+      ],
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
     },
     {
       "slot": "cover-trails",
@@ -672,9 +800,41 @@
       "aspect_ratio": "16:9",
       "ai_generated": true,
       "depicts_real_landmark": false,
-      "subject": "A stone path and rock-cut steps through sandstone; not a specific trail.",
-      "status": "planned",
-      "images": []
+      "subject": "A stone path and simple stone steps winding through rose-red sandstone in soft light; not a specific trail, no people, no carved monuments. Wide 16:9 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/cover-trails/cover-trails-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A stone path and simple stone steps winding through rose-red sandstone in soft light; not a specific trail, no people, no carved monuments. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        },
+        {
+          "file": "images/drafts/cover-trails/cover-trails-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A stone path and simple stone steps winding through rose-red sandstone in soft light; not a specific trail, no people, no carved monuments. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        }
+      ],
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
     },
     {
       "slot": "cover-experiences-events",
@@ -682,10 +842,42 @@
       "phase": 2,
       "aspect_ratio": "16:9",
       "ai_generated": true,
-      "depicts_real_landmark": null,
-      "subject": "[TBD] Experiences and events section cover",
-      "status": "planned",
-      "images": []
+      "depicts_real_landmark": false,
+      "subject": "Still life at dusk: small tea glasses and a brass teapot on a woven rug, rose-red sandstone softly lit behind; no people, no letters or writing in any pattern. Wide 16:9 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/cover-experiences-events/cover-experiences-events-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Still life at dusk: small tea glasses and a brass teapot on a woven rug, rose-red sandstone softly lit behind; no people, no letters or writing in any pattern. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        },
+        {
+          "file": "images/drafts/cover-experiences-events/cover-experiences-events-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Still life at dusk: small tea glasses and a brass teapot on a woven rug, rose-red sandstone softly lit behind; no people, no letters or writing in any pattern. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        }
+      ],
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
     },
     {
       "slot": "cover-services",
@@ -693,10 +885,42 @@
       "phase": 2,
       "aspect_ratio": "16:9",
       "ai_generated": true,
-      "depicts_real_landmark": null,
-      "subject": "[TBD] Services section cover",
-      "status": "planned",
-      "images": []
+      "depicts_real_landmark": false,
+      "subject": "A shaded resting place: a stone bench and a clay water jar beside a rose-red sandstone wall in soft afternoon light; no people, no signs. Wide 16:9 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/cover-services/cover-services-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A shaded resting place: a stone bench and a clay water jar beside a rose-red sandstone wall in soft afternoon light; no people, no signs. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        },
+        {
+          "file": "images/drafts/cover-services/cover-services-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A shaded resting place: a stone bench and a clay water jar beside a rose-red sandstone wall in soft afternoon light; no people, no signs. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        }
+      ],
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
     },
     {
       "slot": "cover-my-trip",
@@ -704,10 +928,42 @@
       "phase": 2,
       "aspect_ratio": "16:9",
       "ai_generated": true,
-      "depicts_real_landmark": null,
-      "subject": "[TBD] My Trip section cover",
-      "status": "planned",
-      "images": []
+      "depicts_real_landmark": false,
+      "subject": "Still life: a closed leather notebook with no writing, a water bottle and a folded scarf on warm rose-red sandstone in golden light; no text, no logos or brand marks. Wide 16:9 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/cover-my-trip/cover-my-trip-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Still life: a closed leather notebook with no writing, a water bottle and a folded scarf on warm rose-red sandstone in golden light; no text, no logos or brand marks. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        },
+        {
+          "file": "images/drafts/cover-my-trip/cover-my-trip-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Still life: a closed leather notebook with no writing, a water bottle and a folded scarf on warm rose-red sandstone in golden light; no text, no logos or brand marks. Wide 16:9 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "16:9",
+          "resolution": "2752x1536",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": ""
+        }
+      ],
+      "subject_note": "Subject confirmed by Mohamad on 2026-11-05 (archaeological site: option A, rock-cut facades). 2 options; no \"Artistic image\" label."
     },
     {
       "slot": "experience-petra-by-night",

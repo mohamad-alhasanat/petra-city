@@ -9,6 +9,7 @@ import { listRecords } from '../src/content/db';
 import { en } from '../src/content/text';
 import { useTheme } from '../src/theme';
 import { AppText, Card, Screen, layout } from '../src/ui';
+import { Cover } from '../src/ui/Cover';
 import { OpenLine } from '../src/ui/lists';
 
 const ICONS = {
@@ -30,6 +31,7 @@ export default function Services() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t('home.links.services.title') }} />
+      <Cover slot="cover-services" />
       {services.length === 0 && <AppText tone="muted">{t('services.empty')}</AppText>}
       {AMENITY_TYPES.map((type) => {
         const items = services.filter((s) => s.type === type);

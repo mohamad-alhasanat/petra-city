@@ -5,6 +5,7 @@ import { useQuery } from '../../src/content/ContentProvider';
 import { ContentStatus } from '../../src/content/ContentStatus';
 import { listRecords } from '../../src/content/db';
 import { AppText, Screen, layout } from '../../src/ui';
+import { Cover } from '../../src/ui/Cover';
 import { TrailCard } from '../../src/ui/lists';
 
 export default function Trails() {
@@ -14,6 +15,7 @@ export default function Trails() {
   const closed = new Set(closures.map((c) => String(c.edge_id)));
   return (
     <Screen eyebrow={t('trails.eyebrow')} title={t('tabs.trails')}>
+      <Cover slot="cover-trails" />
       <ContentStatus />
       {trails.length === 0 && <AppText tone="muted">{t('trails.empty')}</AppText>}
       <View style={layout.gap}>

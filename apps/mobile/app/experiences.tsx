@@ -9,6 +9,7 @@ import type { ContentRecord } from '../src/content/db';
 import { en } from '../src/content/text';
 import { describeWhen } from '../src/content/when';
 import { AppText, Card, Screen, layout } from '../src/ui';
+import { Cover } from '../src/ui/Cover';
 
 export default function Experiences() {
   const { t } = useTranslation();
@@ -33,6 +34,7 @@ export default function Experiences() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t('home.links.experiences.title') }} />
+      <Cover slot="cover-experiences-events" />
       {activities.length + events.length === 0 && <AppText tone="muted">{t('experiences.empty')}</AppText>}
       {today.length > 0 && (
         <View style={layout.gap}>

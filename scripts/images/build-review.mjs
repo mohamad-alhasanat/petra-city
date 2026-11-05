@@ -13,7 +13,21 @@ const tokens = JSON.parse(readFileSync(join(root, 'brand', 'tokens.json'), 'utf8
 const reviewPath = join(root, 'images', 'review.html');
 // The app's own English texts, so each preview shows the screen as the app has it.
 const en = JSON.parse(readFileSync(join(root, 'apps', 'mobile', 'src', 'i18n', 'en.json'), 'utf8'));
-const copy = { onboarding: en.onboarding, home: en.home, search: en.search.placeholder };
+const copy = {
+  onboarding: en.onboarding,
+  home: en.home,
+  search: en.search.placeholder,
+  categories: en.categories,
+  all: en.explore.all,
+  // The screen each section cover sits on, by the slot's section in the manifest.
+  screens: {
+    explore: { eyebrow: en.explore.eyebrow, title: en.tabs.explore },
+    trails: { eyebrow: en.trails.eyebrow, title: en.tabs.trails },
+    experiences: { eyebrow: '', title: en.home.links.experiences.title },
+    services: { eyebrow: '', title: en.home.links.services.title },
+    'my-trip': { eyebrow: en.trip.eyebrow, title: en.tabs.trip },
+  },
+};
 
 const theme = Object.fromEntries(
   Object.entries(tokens.theme.dark).map(([role, ref]) => {

@@ -8,6 +8,7 @@ import { useQuery } from '../../src/content/ContentProvider';
 import { ContentStatus } from '../../src/content/ContentStatus';
 import { listRecords } from '../../src/content/db';
 import { AppText, Screen, layout } from '../../src/ui';
+import { Cover, exploreCover } from '../../src/ui/Cover';
 import { Chips, PlaceCard } from '../../src/ui/lists';
 import { SearchField } from '../../src/ui/search';
 
@@ -20,6 +21,7 @@ export default function Explore() {
   const shown = kind === 'all' ? places : places.filter((p) => p.category === kind);
   return (
     <Screen eyebrow={t('explore.eyebrow')} title={t('tabs.explore')}>
+      <Cover slot={exploreCover(kind)} />
       <ContentStatus />
       <SearchField onPress={() => router.push('/search')} />
       {present.length > 1 && (
