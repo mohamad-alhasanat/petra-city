@@ -110,6 +110,7 @@ Caching:
 - The account total is the home folder plus the MySQL database. Walking the home folder stops after 40 seconds (the host's limit is 60), and then nothing is saved for that day.
 - Colours within our five: the 70% warning is sand, from 85% ember.
 - The owner can also measure now from the dashboard (Storage → Measure now).
+- Alert emails come from the server's own address, `siqexper@server106.orangehost.com`. The test email (2026-11-04) landed in Gmail's spam, so on 2026-11-05, at Mohamad's request, it was reported as not spam and a Gmail filter was added: from that address, never send to Spam.
 
 ## Server layout
 ```
