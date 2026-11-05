@@ -232,10 +232,10 @@ Tasks:
   - [x] Development build on EAS (2026-11-05): project @mohamadriyad/petra-city, Android APK (profile `development`, build 1, 20 minutes, no queue). Signing key generated and kept by Expo. expo-doctor 20/20 after aligning the Expo packages with SDK 58.
   - [x] Installed on Mohamad's Android phone and the map tried (2026-11-05: "its good"). He found published places missing: the map read `lng`/`lat`, the pack gives `location` (fixed in 8d3a9f9, a test now uses a real pack record). Waiting: Mohamad sees The Treasury on the map after Reload.
   - [x] Decision (Mohamad, 2026-11-05): the map look stays as approved; OpenStreetMap "archaeological site" names stay hidden. Mohamad adds the sites he wants as places in the dashboard.
-- [ ] **2.9 Images** in batches, each approved by Mohamad.
+- [x] **2.9 Images** in batches, each approved by Mohamad. (all 28 approved, 2026-11-05)
   - Batch 1 (2026-11-05): onboarding-1, 2, 3, home-morning, home-night, 3 options each in the Gemini app, in `images/review.html`. Natural landscape only, so no "Artistic image" label (Mohamad). **Approved 2026-11-05:** splash B (replaces A), onboarding-1 C, onboarding-2 B, onboarding-3 C, home-morning A, home-night A; home-sunset C kept (it keeps its label). In the app since `pnpm images:app`; 21 slots still planned.
   - Batch 2 (2026-11-05): the 8 section covers, 2 options each (Mohamad), subjects confirmed by him; archaeological site = rock-cut façades (A), no label. **Approved 2026-11-05:** explore B, archaeological-site A, villages B, nature A, trails B, experiences B, services B, my-trip A; in the app. The app shows each cover at the top of its screen (Explore switches with the Archaeological site, Villages and Nature filters; Trails, Experiences and events, Services, My Trip), approved images only (`apps/mobile/src/ui/Cover.tsx`).
-  - Batch 3 (2026-11-05): the last 13 images (7 experience moods, empty/offline/download screens, flood/heat/closure alerts), 2 options each; subjects written by Claude under the image rules at Mohamad's request ("do the rest"); Petra by Night checked against visitpetra.jo. In `images/review.html`, waiting for his choice. Chrome blocks repeated downloads from Gemini, so each file is downloaded from a fresh tab.
+  - Batch 3 (2026-11-05): the last 13 images (7 experience moods, empty/offline/download screens, flood/heat/closure alerts), 2 options each; subjects written by Claude under the image rules at Mohamad's request ("do the rest"); Petra by Night checked against visitpetra.jo. **Approved 2026-11-05:** Petra by Night A, cooking A, Turkish bath B, Bedouin dinner A, horse riding A, craft A, SIQ A, empty A, offline B, download B, flood B, heat B, closure A. In the app as proposed: each experience page shows its type's picture; empty lists show the empty picture; the content notice shows the offline or download picture; a safety alert on Home shows its type's picture (`apps/mobile/src/ui/Art.tsx`). Chrome blocks repeated downloads from Gemini, so each file is downloaded from a fresh tab.
 
 - [x] Splash screen and onboarding
 - [x] Sections: Home, Map, Explore, Trails, Experiences and events, Services, My Trip (details in `SCOPE.md`)
@@ -244,7 +244,7 @@ Tasks:
 - [x] Search
 - [x] Favorites
 - [x] Content updates: read `manifest.json` when online and download only what changed into expo-sqlite
-- [ ] Remaining images from `images/manifest.json`, generated and approved in batches (15 of 28 approved; 13 left: 7 experience moods, 3 empty/offline/download states, 3 alert illustrations)
+- [x] Remaining images from `images/manifest.json`, generated and approved in batches (all 28 approved, 2026-11-05)
 - [x] "Artistic image" label: none on any image (Mohamad, 2026-11-05, Q38); removed from Home, onboarding, place galleries and the dashboard preview
 
 **Gate 2:** It looks premium and is easy to navigate.

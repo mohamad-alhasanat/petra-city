@@ -10,6 +10,7 @@ import { en } from '../src/content/text';
 import { describeWhen } from '../src/content/when';
 import { AppText, Card, Screen, layout } from '../src/ui';
 import { Cover } from '../src/ui/Cover';
+import { EmptyState } from '../src/ui/Art';
 
 export default function Experiences() {
   const { t } = useTranslation();
@@ -35,7 +36,7 @@ export default function Experiences() {
     <Screen>
       <Stack.Screen options={{ title: t('home.links.experiences.title') }} />
       <Cover slot="cover-experiences-events" />
-      {activities.length + events.length === 0 && <AppText tone="muted">{t('experiences.empty')}</AppText>}
+      {activities.length + events.length === 0 && <EmptyState text={t('experiences.empty')} />}
       {today.length > 0 && (
         <View style={layout.gap}>
           <AppText variant="title" tone="text">

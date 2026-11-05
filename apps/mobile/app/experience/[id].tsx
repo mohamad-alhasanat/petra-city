@@ -9,6 +9,7 @@ import { en } from '../../src/content/text';
 import { AppText, Button, Screen } from '../../src/ui';
 import { ReportLink, TextLink, Verified, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
+import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
 
 export default function Page() {
   const { t } = useTranslation();
@@ -36,7 +37,8 @@ export default function Page() {
     >
       <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="activities" id={id} /> }} />
       <View style={detailStyles.body}>
-        <AppText variant="eyebrow" tone="highlight">
+        <Art slot={EXPERIENCE_ART[String(record.kind)]} />
+        <AppText variant="eyebrow" tone="highlight" style={detailStyles.gap}>
           {t(`experiences.kinds.${String(record.kind)}`, { defaultValue: t('experiences.eyebrow') })}
         </AppText>
         <AppText variant="display" tone="text">

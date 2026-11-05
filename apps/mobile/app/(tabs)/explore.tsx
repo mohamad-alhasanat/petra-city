@@ -7,8 +7,9 @@ import { PLACE_CATEGORIES } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { ContentStatus } from '../../src/content/ContentStatus';
 import { listRecords } from '../../src/content/db';
-import { AppText, Screen, layout } from '../../src/ui';
+import { Screen, layout } from '../../src/ui';
 import { Cover, exploreCover } from '../../src/ui/Cover';
+import { EmptyState } from '../../src/ui/Art';
 import { Chips, PlaceCard } from '../../src/ui/lists';
 import { SearchField } from '../../src/ui/search';
 
@@ -36,7 +37,7 @@ export default function Explore() {
           />
         </View>
       )}
-      {places.length === 0 && <AppText tone="muted">{t('explore.empty')}</AppText>}
+      {places.length === 0 && <EmptyState text={t('explore.empty')} />}
       <View style={[layout.section, layout.gap]}>
         {shown.map((place) => (
           <PlaceCard key={place.id} place={place} />

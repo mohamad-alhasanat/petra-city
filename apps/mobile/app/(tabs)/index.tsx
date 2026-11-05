@@ -13,6 +13,7 @@ import { describeWhen } from '../../src/content/when';
 import { APPROVED_IMAGES } from '../../src/images.generated';
 import { AppText, Card, Notice, Screen, layout } from '../../src/ui';
 import { SearchField } from '../../src/ui/search';
+import { ALERT_ART, Art } from '../../src/ui/Art';
 
 /** The home image for the hour in Petra; an approved one only (a slot not approved yet falls back to one that is). */
 function momentImage(now: Date) {
@@ -48,6 +49,7 @@ export default function Home() {
       <ContentStatus />
       {active.map((alert) => (
         <Notice key={alert.id} kind="attention">
+          <Art slot={ALERT_ART[String(alert.type)]} />
           <AppText variant="strong" tone="onAttention">
             {en(alert.title)}
           </AppText>

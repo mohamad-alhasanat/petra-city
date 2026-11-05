@@ -10,6 +10,7 @@ import { en } from '../src/content/text';
 import { useTheme } from '../src/theme';
 import { AppText, Card, Screen, layout } from '../src/ui';
 import { Cover } from '../src/ui/Cover';
+import { EmptyState } from '../src/ui/Art';
 import { OpenLine } from '../src/ui/lists';
 
 const ICONS = {
@@ -32,7 +33,7 @@ export default function Services() {
     <Screen>
       <Stack.Screen options={{ title: t('home.links.services.title') }} />
       <Cover slot="cover-services" />
-      {services.length === 0 && <AppText tone="muted">{t('services.empty')}</AppText>}
+      {services.length === 0 && <EmptyState text={t('services.empty')} />}
       {AMENITY_TYPES.map((type) => {
         const items = services.filter((s) => s.type === type);
         if (items.length === 0) return null;

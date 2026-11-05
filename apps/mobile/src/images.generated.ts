@@ -14,6 +14,19 @@ import coverTrails from '../assets/images/cover-trails.webp';
 import coverExperiencesEvents from '../assets/images/cover-experiences-events.webp';
 import coverServices from '../assets/images/cover-services.webp';
 import coverMyTrip from '../assets/images/cover-my-trip.webp';
+import experiencePetraByNight from '../assets/images/experience-petra-by-night.webp';
+import experienceCooking from '../assets/images/experience-cooking.webp';
+import experienceTurkishBath from '../assets/images/experience-turkish-bath.webp';
+import experienceBedouinDinner from '../assets/images/experience-bedouin-dinner.webp';
+import experienceHorseRiding from '../assets/images/experience-horse-riding.webp';
+import experienceCraftWorkshops from '../assets/images/experience-craft-workshops.webp';
+import experienceSiq from '../assets/images/experience-siq.webp';
+import stateEmpty from '../assets/images/state-empty.webp';
+import stateOffline from '../assets/images/state-offline.webp';
+import statePackDownload from '../assets/images/state-pack-download.webp';
+import alertFlood from '../assets/images/alert-flood.webp';
+import alertHeat from '../assets/images/alert-heat.webp';
+import alertTrailClosure from '../assets/images/alert-trail-closure.webp';
 
 /** The approved AI images in the app, by slot. */
 export const APPROVED_IMAGES: Partial<Record<string, { readonly source: number }>> = {
@@ -32,4 +45,17 @@ export const APPROVED_IMAGES: Partial<Record<string, { readonly source: number }
   'cover-experiences-events': { source: coverExperiencesEvents },
   'cover-services': { source: coverServices },
   'cover-my-trip': { source: coverMyTrip },
+  'experience-petra-by-night': { source: experiencePetraByNight },
+  'experience-cooking': { source: experienceCooking },
+  'experience-turkish-bath': { source: experienceTurkishBath },
+  'experience-bedouin-dinner': { source: experienceBedouinDinner },
+  'experience-horse-riding': { source: experienceHorseRiding },
+  'experience-craft-workshops': { source: experienceCraftWorkshops },
+  'experience-siq': { source: experienceSiq },
+  'state-empty': { source: stateEmpty },
+  'state-offline': { source: stateOffline },
+  'state-pack-download': { source: statePackDownload },
+  'alert-flood': { source: alertFlood },
+  'alert-heat': { source: alertHeat },
+  'alert-trail-closure': { source: alertTrailClosure },
 };

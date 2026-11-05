@@ -1,6 +1,7 @@
 // What the visitor sees before the content is on the phone, and when it cannot be updated (task 2.2).
 import { useTranslation } from 'react-i18next';
 import { AppText, Button, Notice } from '../ui';
+import { Art } from '../ui/Art';
 import { useContent } from './ContentProvider';
 
 export function ContentStatus() {
@@ -17,6 +18,7 @@ export function ContentStatus() {
   if (syncing) {
     return (
       <Notice>
+        <Art slot="state-pack-download" />
         <AppText tone="text" variant="strong">
           {t('content.downloading')}
         </AppText>
@@ -28,6 +30,7 @@ export function ContentStatus() {
   }
   return (
     <Notice>
+      <Art slot="state-offline" />
       <AppText tone="text" variant="strong">
         {last?.state === 'failed' ? t('content.failed') : t('content.needsInternet')}
       </AppText>
