@@ -199,7 +199,21 @@
 
 ---
 
-## Phase 2 — Core app · started 2026-11-05 (plan: waiting for Mohamad)
+## Phase 2 — Core app · started 2026-11-05 (plan approved 2026-11-05)
+
+Decisions (Mohamad, 2026-11-05): Android phone (Q13); bottom tabs **Home · Map · Explore · Trails · My Trip**, with Experiences and events and Services reached from Home, Explore and the map's layers; "Plan your day" left out of the first release; "Report an error" opens an email (Q33, address Q59); the Artistic image rule as in CLAUDE.md (Q38); images in batches in the Gemini app on his account.
+
+Tasks:
+- [ ] **2.1 Foundation:** bottom tabs, screen layout, themes, fonts, shared components, all text through i18next.
+- [ ] **2.2 Content on the phone:** read the manifest, download what changed into expo-sqlite, photos to the phone (audio on request), offline.
+- [ ] **2.3 Place and trail pages** (layout approved, Q58), plus event, experience and service pages.
+- [ ] **2.4 Lists:** Explore, Trails cards, Experiences and events, Services.
+- [ ] **2.5 Home:** photo of the moment, active safety alert, today's events.
+- [ ] **2.6 Search and My Trip:** offline search, favourites, downloaded content.
+- [ ] **2.7 Splash and onboarding.**
+- [ ] **2.8 Map** (development build with EAS: Mohamad creates a free Expo account).
+- [ ] **2.9 Images** in batches, each approved by Mohamad.
+
 - [ ] Splash screen and onboarding
 - [ ] Sections: Home, Map, Explore, Trails, Experiences and events, Services, My Trip (details in `SCOPE.md`)
 - [ ] Map: bundled PMTiles clipped to the district, with layers

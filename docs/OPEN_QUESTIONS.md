@@ -9,6 +9,11 @@
 
 ## Open
 
+#### Q59 · Email address for "Report an error"
+- Phase: 2 · Asked 2026-11-05
+- The app opens an email to this address (Q33). Everyone who uses the app can see it, so a dedicated address on the domain (for example one at siqexperiance.com) is safer than a personal one.
+- Answer: —
+
 ### Infrastructure
 
 ---
@@ -24,10 +29,6 @@
 - Real photos are required for the first gallery image of every place, node photos, and service photos.
 - Answer: —
 
-#### Q38 · Scope of the "Artistic image" label
-- Phase: 2 · Not asked yet
-- On every generated image, or only on generated images of real landmarks, with a general note in the About page? (The approved home image already needs it.)
-- Answer: —
 
 ### Scope
 
@@ -43,15 +44,6 @@
 - Sending alerts through Expo Push needs each device's push token. That means a `push_tokens` table and a public, rate-limited endpoint where the app registers its token (anonymous, no visitor accounts). This adds a table and must be mentioned in the privacy policy.
 - Answer: —
 
-#### Q33 · How "Report an error" works
-- Phase: 2 · Not asked yet
-- A rate-limited API endpoint + `reports` table shown in the dashboard, or a link that opens email or WhatsApp?
-- Answer: —
-
-#### Q13 · Expo, Apple, and Google Play accounts
-- Phase: 2 · Not asked yet
-- An Expo account to build the development build with EAS (the MapLibre map does not run in Expo Go). Apple Developer and Google Play Console accounts are needed in Phase 6.
-- Answer: —
 
 ### Trails
 
@@ -97,14 +89,7 @@
 
 ### Content
 
-#### Q24 · Who reviews the historical descriptions?
-- Phase: 2 · Not asked yet
-- Answer: —
 
-#### Q25 · Photo permissions
-- Phase: 2 · Not asked yet
-- Permission to photograph inside the archaeological park for commercial use, and any other permissions needed for real photos.
-- Answer: —
 
 #### Q26 · Viator and Tripadvisor accounts
 - Phase: 4 · Not asked yet
@@ -123,6 +108,30 @@
 ---
 
 ## Answered
+
+#### Q38 · Scope of the "Artistic image" label
+- Phase: 2 · Asked and answered 2026-11-05
+- On every generated image, or only on generated images of real landmarks, with a general note in the About page? (The approved home image already needs it.)
+- Answer (2026-11-05): Mohamad did not know; the rule in CLAUDE.md applies: the label goes on every generated image that shows a real place in Petra (landmarks, the Siq, recognisable views), never on plain illustrations (empty, offline and download states). He can change this at any time.
+
+#### Q33 · How "Report an error" works
+- Phase: 2 · Asked and answered 2026-11-05
+- A rate-limited API endpoint + `reports` table shown in the dashboard, or a link that opens email or WhatsApp?
+- Answer (2026-11-05): **(B) email.** "Report an error" opens the phone's email app with the record's name filled in. No reports table. The address is Q59.
+
+#### Q25 · Photo permissions
+- Phase: 2 · Asked and answered 2026-11-05
+- Permission to photograph inside the archaeological park for commercial use, and any other permissions needed for real photos.
+- Answer (2026-11-05): Mohamad: "not important" for now. Claude's note: whether commercial photography inside the archaeological park needs a permit is unknown; check with the park before the store release (Phase 6). Photos with recognisable people are best avoided.
+
+#### Q24 · Who reviews the historical descriptions?
+- Phase: 2 · Asked and answered 2026-11-05
+- Answer (2026-11-05): Mohamad or a licensed guide; either is fine.
+
+#### Q13 · Expo, Apple, and Google Play accounts
+- Phase: 2 · Asked and answered 2026-11-05
+- An Expo account to build the development build with EAS (the MapLibre map does not run in Expo Go). Apple Developer and Google Play Console accounts are needed in Phase 6.
+- Answer (2026-11-05): Mohamad uses an **Android** phone. A free Expo account is enough for the development build; Mohamad creates it himself when the map task (2.8) starts. Apple Developer and Google Play Console accounts stay for Phase 6.
 
 #### Q56 · Approve the map's look
 - Phase: 1 (task 1.4) · Asked 2026-11-04 · Answered 2026-11-05
