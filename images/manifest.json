@@ -16,7 +16,8 @@
     "draftResolution": "1K",
     "finalResolution": "2K or 4K",
     "maxRevisionRounds": 2,
-    "alternatives_note": "Two options per image from batch 2 on (Mohamad, 2026-11-05); batches before that had three."
+    "alternatives_note": "Two options per image from batch 2 on (Mohamad, 2026-11-05); batches before that had three.",
+    "label_note": "No \"Artistic image\" label is shown in the app (Mohamad, 2026-11-05, Q38). artistic_label only records that an image resembles a real landmark."
   },
   "imageStatuses": ["draft", "approved", "rejected"],
   "imageFields": [

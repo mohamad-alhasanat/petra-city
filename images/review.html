@@ -72,7 +72,7 @@
   <div class="eyebrow">Petra City · Image review · Phase 2, batch 1 · 2026-11-05</div>
   <h1>Image review</h1>
   <p class="lede">Generated in the Gemini app with the master style prompt from <code>docs/IMAGE_STYLE.md</code>. Each option is shown inside the app's screen as the app has it now, with its real texts. Pick one per image, or ask for changes (at most 2 revision rounds). Nothing is used in the app until you approve it.</p>
-  <p class="lede">Batch 1: onboarding 1, 2 and 3, Home morning and Home night. Splash and Home sunset were approved on 2026-11-02 and are shown for reference. The "Artistic image" chip appears only on images that show a real landmark; this batch has none.</p>
+  <p class="lede">Batch 1: onboarding 1, 2 and 3, Home morning and Home night. Splash and Home sunset were approved on 2026-11-02 and are shown for reference. No "Artistic image" label is shown on any image (Mohamad, 2026-11-05).</p>
   <div id="slots"></div>
 </main>
 
@@ -785,7 +785,6 @@
       <div class="home">
         <div><div class="home-eyebrow">${esc(c.eyebrow)}</div><div class="home-title">${esc(c.title)}</div></div>
         <div class="home-hero" style="background-image:url('${img.src}')">
-          ${img.artistic_label ? '<span class="artistic">Artistic image</span>' : ''}
         </div>
         <div class="search">${esc(data.copy.search)}</div>
         ${links}

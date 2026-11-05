@@ -140,7 +140,6 @@ function PlacePreview({ data }: { data: PackPreview }) {
         ) : (
           <div className="app-hero-empty">{t('preview.noPhoto')}</div>
         )}
-        {photo?.artistic_label && <span className="app-label">{t('preview.artistic')}</span>}
         {photos.length > 1 && (
           <div className="app-gallery-nav">
             <button type="button" onClick={() => setIndex((index + photos.length - 1) % photos.length)}>

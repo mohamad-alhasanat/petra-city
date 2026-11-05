@@ -7,13 +7,13 @@ import homeMorning from '../assets/images/home-morning.webp';
 import homeSunset from '../assets/images/home-sunset.webp';
 import homeNight from '../assets/images/home-night.webp';
 
-/** The approved AI images in the app, by slot. "artisticLabel": shows a real place, so it carries the label. */
-export const APPROVED_IMAGES: Partial<Record<string, { readonly source: number; readonly artisticLabel: boolean }>> = {
-  splash: { source: splash, artisticLabel: false },
-  'onboarding-1': { source: onboarding1, artisticLabel: false },
-  'onboarding-2': { source: onboarding2, artisticLabel: false },
-  'onboarding-3': { source: onboarding3, artisticLabel: false },
-  'home-morning': { source: homeMorning, artisticLabel: false },
-  'home-sunset': { source: homeSunset, artisticLabel: true },
-  'home-night': { source: homeNight, artisticLabel: false },
+/** The approved AI images in the app, by slot. */
+export const APPROVED_IMAGES: Partial<Record<string, { readonly source: number }>> = {
+  splash: { source: splash },
+  'onboarding-1': { source: onboarding1 },
+  'onboarding-2': { source: onboarding2 },
+  'onboarding-3': { source: onboarding3 },
+  'home-morning': { source: homeMorning },
+  'home-sunset': { source: homeSunset },
+  'home-night': { source: homeNight },
 };

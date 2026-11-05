@@ -35,7 +35,7 @@ function useMediaDetails(ids: readonly string[]) {
   );
 }
 
-/** Large photos, swiped sideways; "Artistic image" on a generated image of a real place (CLAUDE.md, Q38). */
+/** Large photos, swiped sideways. No "Artistic image" label is shown (Mohamad, 2026-11-05, Q38). */
 export function Gallery({ ids, height = 300 }: { ids: readonly string[]; height?: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -62,13 +62,6 @@ export function Gallery({ ids, height = 300 }: { ids: readonly string[]; height?
           return (
             <View key={id}>
               <MediaImage id={id} alt={en(m?.alt)} style={{ width, height }} />
-              {m?.artistic_label === true && (
-                <View style={[styles.pill, styles.label, { backgroundColor: colors.bg }]}>
-                  <AppText variant="small" tone="text">
-                    {t('record.artistic')}
-                  </AppText>
-                </View>
-              )}
             </View>
           );
         })}
@@ -287,7 +280,6 @@ export const detailStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   empty: { alignItems: 'center', justifyContent: 'center' },
   pill: { position: 'absolute', paddingHorizontal: space['3'], paddingVertical: space['1'], borderRadius: radius.full },
-  label: { top: space['3'], start: space['3'] },
   counter: { bottom: space['3'], end: space['3'] },
   closed: { position: 'relative', alignSelf: 'flex-start', marginTop: space['3'] },
   card: { marginTop: space['4'], gap: space['2'] },

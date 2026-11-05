@@ -34,7 +34,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - Every app image is exclusive to Petra City. No internet or stock images.
 - **AI-generated art** (Gemini / Nano Banana, `ai_generated: true`): splash, onboarding, home by time of day, section covers, experience moods, empty/offline/download states, alert illustrations, store marketing graphics.
 - **Real photos only** (Mohamad's): first gallery image of every place, node photos, service photos, store screenshots. Light and color correction only, and only after approval. Never add or remove any architectural or natural element.
-- A generated image of a real landmark shows a small "Artistic image" label and is never presented as a real photo.
+- No "Artistic image" label is shown on any image (Mohamad, 2026-11-05, Q38). A generated image is still never used as a place's photo: a place's first photo is always Mohamad's real photo. Proposed: one line in the app's credits saying the illustrations are AI-generated.
 - One fixed master style prompt for every request. No text inside images.
 - Every image is tracked in `images/manifest.json`. No image is used in the app before its status is `approved`. At most 2 revision rounds per image.
 - Never remove the SynthID watermark. Generated people are fictional, with accurate, respectful local dress and no stereotypes.

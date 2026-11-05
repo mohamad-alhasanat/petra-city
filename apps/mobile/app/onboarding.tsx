@@ -47,13 +47,6 @@ export default function Onboarding() {
         {art ? (
           <View style={styles.imageBox}>
             <Image source={art.source} style={styles.image} contentFit="cover" accessibilityIgnoresInvertColors />
-            {art.artisticLabel && (
-              <View style={[styles.label, { backgroundColor: colors.bg }]}>
-                <AppText variant="small" tone="text">
-                  {t('record.artistic')}
-                </AppText>
-              </View>
-            )}
           </View>
         ) : (
           <Image source={mark} style={styles.mark} contentFit="contain" accessibilityIgnoresInvertColors />
@@ -91,14 +84,6 @@ const styles = StyleSheet.create({
   imageBox: { width: '100%', flex: 1, borderRadius: radius['2xl'], overflow: 'hidden' },
   image: { width: '100%', height: '100%' },
   mark: { width: 180, height: 180 },
-  label: {
-    position: 'absolute',
-    top: space['3'],
-    start: space['3'],
-    paddingHorizontal: space['3'],
-    paddingVertical: space['1'],
-    borderRadius: radius.full,
-  },
   text: { paddingHorizontal: space['5'], paddingTop: space['5'] },
   body: { marginTop: space['3'] },
   dots: { flexDirection: 'row', gap: space['2'], marginTop: space['5'] },

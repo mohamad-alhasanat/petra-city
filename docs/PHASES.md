@@ -243,7 +243,7 @@ Tasks:
 - [x] Favorites
 - [x] Content updates: read `manifest.json` when online and download only what changed into expo-sqlite
 - [ ] Remaining images from `images/manifest.json`, generated and approved in batches (7 of 28 approved; 21 left: 8 section covers, 7 experience moods, 3 empty/offline/download states, 3 alert illustrations)
-- [x] "Artistic image" label on generated images of real landmarks (scope: Q38)
+- [x] "Artistic image" label: none on any image (Mohamad, 2026-11-05, Q38); removed from Home, onboarding, place galleries and the dashboard preview
 
 **Gate 2:** It looks premium and is easy to navigate.
 

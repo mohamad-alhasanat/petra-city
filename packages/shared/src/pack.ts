@@ -115,7 +115,7 @@ export interface PackMedia {
   readonly alt: LocalizedText | null;
   readonly credit: string | null;
   readonly origin: 'real_photo' | 'ai_generated';
-  /** A generated image of a real landmark shows a small "Artistic image" label (CLAUDE.md → Images). */
+  /** Whether a generated image resembles a real landmark. Recorded only: no label is shown (Mohamad, 2026-11-05, Q38). */
   readonly artistic_label: boolean;
 }
 

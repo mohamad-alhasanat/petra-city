@@ -113,6 +113,7 @@
 - Phase: 2 · Asked and answered 2026-11-05
 - On every generated image, or only on generated images of real landmarks, with a general note in the About page? (The approved home image already needs it.)
 - Answer (2026-11-05): Mohamad did not know; the rule in CLAUDE.md applies: the label goes on every generated image that shows a real place in Petra (landmarks, the Siq, recognisable views), never on plain illustrations (empty, offline and download states). He can change this at any time.
+- **Changed (2026-11-05): no label on any image.** Mohamad: "dont put label artistic image at all; if an image has this label remove it". Removed everywhere it was shown. Claude recommended one line in the app's credits saying the illustrations are AI-generated (proposed, pending his answer).
 
 #### Q33 · How "Report an error" works
 - Phase: 2 · Asked and answered 2026-11-05

@@ -11,7 +11,6 @@ import { listRecords } from '../../src/content/db';
 import { en, isActive } from '../../src/content/text';
 import { describeWhen } from '../../src/content/when';
 import { APPROVED_IMAGES } from '../../src/images.generated';
-import { useTheme } from '../../src/theme';
 import { AppText, Card, Notice, Screen, layout } from '../../src/ui';
 import { SearchField } from '../../src/ui/search';
 
@@ -26,7 +25,6 @@ function momentImage(now: Date) {
 
 export default function Home() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const router = useRouter();
   const alerts = useQuery((db) => listRecords(db, 'alerts'), []) ?? [];
   const events = useQuery((db) => listRecords(db, 'events'), []) ?? [];
@@ -45,13 +43,6 @@ export default function Home() {
       {image && (
         <View style={styles.hero}>
           <Image source={image.source} style={styles.heroImage} contentFit="cover" accessibilityIgnoresInvertColors />
-          {image.artisticLabel && (
-            <View style={[styles.label, { backgroundColor: colors.bg }]}>
-              <AppText variant="small" tone="text">
-                {t('record.artistic')}
-              </AppText>
-            </View>
-          )}
         </View>
       )}
       <ContentStatus />
@@ -104,12 +95,4 @@ export default function Home() {
 const styles = StyleSheet.create({
   hero: { marginBottom: space['4'], borderRadius: radius.xl, overflow: 'hidden' },
   heroImage: { width: '100%', aspectRatio: 4 / 5 },
-  label: {
-    position: 'absolute',
-    top: space['3'],
-    start: space['3'],
-    paddingHorizontal: space['3'],
-    paddingVertical: space['1'],
-    borderRadius: radius.full,
-  },
 });

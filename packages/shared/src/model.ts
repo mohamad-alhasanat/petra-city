@@ -288,7 +288,7 @@ export const MediaSchema = contentRecord({
   duration_s: z.number().min(0).nullable(),
   alt: LocalizedTextSchema.nullable(),
   origin: z.enum(MEDIA_ORIGINS),
-  /** A generated image of a real landmark shows the "Artistic image" label (docs/IMAGE_STYLE.md). */
+  /** Whether a generated image resembles a real landmark. Recorded only: no label is shown (Mohamad, 2026-11-05, Q38). */
   depicts_real_landmark: z.boolean(),
   artistic_label: z.boolean(),
   credit: z.string().max(200).nullable(),
