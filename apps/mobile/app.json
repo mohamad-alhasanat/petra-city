@@ -46,7 +46,14 @@
         }
       ],
       "expo-image",
-      "@maplibre/maplibre-react-native"
+      [
+        "@maplibre/maplibre-react-native",
+        {
+          "android": {
+            "locationEngine": "google"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

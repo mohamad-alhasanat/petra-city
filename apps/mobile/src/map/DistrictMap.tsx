@@ -6,7 +6,7 @@ import {
   Layer,
   LocationManager,
   Map as MapView,
-  UserLocation,
+  NativeUserLocation,
   useCurrentPosition,
 } from '@maplibre/maplibre-react-native';
 import type { CameraRef, FilterSpecification } from '@maplibre/maplibre-react-native';
@@ -74,6 +74,8 @@ export function DistrictMap({ points, lines, bounds, selected, onSelect, ref }: 
   const { style, failed } = useDistrictStyle();
   const camera = useRef<CameraRef>(null);
   const [showMe, setShowMe] = useState(false);
+  /** After "Show where I am" the map keeps the visitor in view until they move the map themselves. */
+  const [tracking, setTracking] = useState(false);
   const palette = layerColors(colors);
 
   useImperativeHandle(ref, () => ({
@@ -85,6 +87,7 @@ export function DistrictMap({ points, lines, bounds, selected, onSelect, ref }: 
       const position: [number, number] = [here.coords.longitude, here.coords.latitude];
       if (!containsPosition(PETRA_DISTRICT, position)) return 'outside';
       camera.current?.flyTo({ center: position, zoom: 16 });
+      setTracking(true);
       return 'shown';
     },
   }));
@@ -130,6 +133,10 @@ export function DistrictMap({ points, lines, bounds, selected, onSelect, ref }: 
           minZoom={DISTRICT_MAP.minViewZoom}
           maxZoom={MAX_ZOOM}
           maxBounds={districtMapBounds()}
+          trackUserLocation={tracking ? 'default' : undefined}
+          onTrackUserLocationChange={(event) => {
+            if (event.nativeEvent.trackUserLocation === null) setTracking(false);
+          }}
         />
         <GeoJSONSource
           id="trails"
@@ -196,7 +203,7 @@ export function DistrictMap({ points, lines, bounds, selected, onSelect, ref }: 
             paint={{ 'text-color': colors.text, 'text-halo-color': colors.bg, 'text-halo-width': 1.5 }}
           />
         </GeoJSONSource>
-        {showMe && <UserLocation accuracy />}
+        {showMe && <NativeUserLocation mode="default" />}
       </MapView>
       <Credits />
     </View>
@@ -213,7 +220,7 @@ export async function locateOnce(): Promise<{ position: Position; accuracyM: num
 
 /** Live position fixes while following a route (task 3.3); null until the first one. */
 export function useLiveFix(enabled: boolean): { position: Position; accuracyM: number | null; at: number } | null {
-  const here = useCurrentPosition({ enabled, minDisplacement: 2 });
+  const here = useCurrentPosition({ enabled, minDisplacement: 0 });
   return useMemo(
     () =>
       here
@@ -272,7 +279,8 @@ export function FollowMap({
     <View style={styles.fill}>
       <MapView style={styles.fill} mapStyle={style} attribution={false} logo={false} compass>
         <Camera
-          trackUserLocation="default"
+          trackUserLocation="course"
+          initialViewState={{ zoom: 17 }}
           maxZoom={19}
           minZoom={DISTRICT_MAP.minViewZoom}
           maxBounds={districtMapBounds()}
@@ -309,7 +317,7 @@ export function FollowMap({
             }}
           />
         </GeoJSONSource>
-        <UserLocation accuracy />
+        <NativeUserLocation mode="course" />
       </MapView>
       <Credits />
     </View>
@@ -397,7 +405,7 @@ export function RouteMap({
                 }}
               />
             </GeoJSONSource>
-            {showMe && <UserLocation accuracy />}
+            {showMe && <NativeUserLocation mode="default" />}
           </MapView>
           <Credits />
         </>
