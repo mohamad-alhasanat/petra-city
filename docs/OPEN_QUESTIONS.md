@@ -28,7 +28,7 @@
 ### Scope
 
 #### Q44 · Source for the Petra Archaeological Park boundary
-- Phase: 3 (needed for "open Google/Apple Maps outside the archaeological site") · Not asked yet
+- Phase: 3 (needed for "open Google/Apple Maps outside the archaeological site") · Asked 2026-11-05
 - It has no boundary in OpenStreetMap. Is there an official map (PDTRA), or should it be drawn in the dashboard from the field?
 - Answer: —
 
@@ -39,6 +39,33 @@
 - Sending alerts through Expo Push needs each device's push token. That means a `push_tokens` table and a public, rate-limited endpoint where the app registers its token (anonymous, no visitor accounts). This adds a table and must be mentioned in the privacy policy.
 - Answer: —
 
+
+### Navigation (Phase 3, asked 2026-11-05)
+
+#### Q60 · Stroller-friendly routes
+- Phase: 3 · Asked 2026-11-05
+- Use only segments marked "stroller OK" in the dashboard, and leave out segments where it is not recorded? (Recommended: yes, never guess.)
+- Answer: —
+
+#### Q61 · "Fewer steps" when a segment's step count is not recorded
+- Phase: 3 · Asked 2026-11-05
+- Treat an unrecorded count as "may have steps" and prefer segments with a recorded count, saying so in the directions? (Recommended: yes.)
+- Answer: —
+
+#### Q62 · Exits on the path network
+- Phase: 3 · Asked 2026-11-05
+- "Take me to the exit" needs to know where the exits are. Add a point type "Exit" that Mohamad marks on the path network in the dashboard? (A small data model change: one more point type.)
+- Answer: —
+
+#### Q63 · Closing-time reminder
+- Phase: 3 · Asked 2026-11-05
+- The closing time comes from the opening hours Mohamad enters for the archaeological site (a place record). How many minutes before closing should the app remind the visitor? The app shows the distance to the exit, never a walking time (that would be invented).
+- Answer: —
+
+#### Q64 · The "my home" trail is in the public content
+- Phase: 3 · Asked 2026-11-05
+- The test trail recorded at Mohamad's home is published, so anyone can download it from the content pack. Archive it (it then leaves the next pack), and Claude removes the old pack versions v1–v3 with Mohamad's yes?
+- Answer: —
 
 ### Trails
 
