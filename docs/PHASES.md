@@ -191,6 +191,8 @@
   - Deployed 2026-11-04: the live Guide shows its 14 sections and all 9 screenshots load.
 - [ ] **1.12 Recording trails in the field** (Q11), and external uptime monitoring for the API, if wanted (Q50).
   - [x] Uptime monitoring: UptimeRobot keyword monitor on `/api/health`, live since 2026-11-04.
+  - [x] How to record a trail with OsmAnd (Q11): written in the dashboard Guide → "Recording a trail in the field" (2026-11-04).
+  - [ ] Mohamad records the first real trails in the field (part of Gate 1). Then the Guide's trail screenshots are added.
 
 **Gate 1:** Mohamad adds and publishes two trails and two places by himself, without help.
 
