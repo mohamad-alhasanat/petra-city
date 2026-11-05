@@ -1,6 +1,6 @@
 # Phases
 
-> **Current phase: 6 — Polish and release** (Gate 3 approved on 2026-11-05; Phases 4 and 5 dropped by Mohamad on 2026-11-05; Phase 6 not started: waiting for his decision)
+> **Current phase: 6 — Polish and release, not started** (Gate 3 approved on 2026-11-05; Phases 4 and 5 dropped by Mohamad on 2026-11-05). Mohamad approves Phase 6 once he has finished his own edits to the app; until then, Claude makes the edits he asks for.
 >
 > - Work on the current phase only.
 > - Every phase ends with a gate. The next phase starts only after Mohamad writes "approved".

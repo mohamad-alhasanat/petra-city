@@ -100,8 +100,8 @@
 ### Safety
 
 #### Q22 · Safe high-ground points [safety]
-- Phase: 5 · Not asked yet
-- Answer: —
+- Phase: 5 · Asked 2026-11-05, partly answered
+- Partial answer (2026-11-05): **keep the "Safe points" layer**; Mohamad marks the safe high ground points on the paths. Stays open (and blocks a release build) until he confirms the points are marked and checked.
 
 ### Content
 
