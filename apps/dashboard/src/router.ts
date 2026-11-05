@@ -29,11 +29,12 @@ export type Route =
   | { page: 'changes' }
   | { page: 'storage' }
   | { page: 'guide' }
+  | { page: 'routes' }
   | { page: 'editors' }
   | { page: 'account' }
   | { page: 'notFound' };
 
-const SIMPLE_PAGES = ['sources', 'changes', 'storage', 'guide', 'editors', 'account'] as const;
+const SIMPLE_PAGES = ['sources', 'changes', 'storage', 'guide', 'routes', 'editors', 'account'] as const;
 
 export function parseRoute(hash: string): Route {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?');

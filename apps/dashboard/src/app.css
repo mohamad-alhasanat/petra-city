@@ -1279,3 +1279,9 @@ fieldset.card:disabled {
   color: var(--color-text-muted);
   font-size: 13px;
 }
+
+/* Route test (task 3.1): the route's figures */
+.facts {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}

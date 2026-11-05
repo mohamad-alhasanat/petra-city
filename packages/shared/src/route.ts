@@ -54,6 +54,14 @@ export interface NetworkView {
     readonly from: string;
     readonly to: string;
     readonly coordinates: readonly Position[];
+    /** The segment's recorded figures (task 3.1: the dashboard's route test routes with them). */
+    readonly length_m: number | null;
+    readonly ascent_m: number | null;
+    readonly descent_m: number | null;
+    readonly steps_count: number | null;
+    readonly stroller_ok: boolean | null;
+    /** A closure is active now. */
+    readonly closed: boolean;
   }[];
 }
 

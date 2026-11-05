@@ -22,3 +22,4 @@ export * from './monitoring.ts';
 export * from './hours.ts';
 export * from './walk.ts';
 export * from './events.ts';
+export * from './routing.ts';

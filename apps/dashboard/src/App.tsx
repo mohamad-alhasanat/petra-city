@@ -12,6 +12,7 @@ import { AcceptInvitation } from './screens/AcceptInvitation.tsx';
 import { Account } from './screens/Account.tsx';
 import { ChangeLog } from './screens/ChangeLog.tsx';
 import { Guide } from './screens/Guide.tsx';
+import { RouteTestScreen } from './screens/RouteTest.tsx';
 import { StorageScreen } from './screens/Storage.tsx';
 import { ContentEdit } from './screens/content/ContentEdit.tsx';
 import { ContentList } from './screens/content/ContentList.tsx';
@@ -172,6 +173,7 @@ function SignedInShell({
             {SECTIONS.map((section) =>
               link(section.slug, `#${listPath(section)}`, t(`sections.${section.slug}.title`)),
             )}
+            {link('routes', '#/routes', t('routeTest.title'))}
             <p className="nav-group">{t('nav.records')}</p>
             {link('sources', '#/sources', t('sources.title'))}
             {link('changes', '#/changes', t('changes.title'))}
@@ -225,6 +227,8 @@ function Screen({ route, user }: { route: Route; user: User }) {
       return <StorageScreen me={user} />;
     case 'guide':
       return <Guide />;
+    case 'routes':
+      return <RouteTestScreen />;
     case 'editors':
       return can(user.role, 'users.manage') ? (
         <Editors me={user} />

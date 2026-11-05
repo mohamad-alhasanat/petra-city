@@ -1,7 +1,7 @@
 // Trail routes (task 1.5a). All positions are made-up test points, and the elevation grid is a test slope.
 import { afterEach, describe, expect, it } from 'vitest';
 import { elevationGrid } from '@petra-city/shared';
-import type { Position, RouteSaveSummary, TrailRoute } from '@petra-city/shared';
+import type { NetworkView, Position, RouteSaveSummary, TrailRoute } from '@petra-city/shared';
 import type { Browser, Reply } from '../testing/api.ts';
 import { addEditor, setUpOwner, startApi, stopApis } from '../testing/api.ts';
 
@@ -134,6 +134,19 @@ describe('trail routes', () => {
     expect(network.nodes).toHaveLength(2);
     // Without an elevation file, climb stays empty rather than guessed.
     expect(again.detail.record.ascent_m).toBeNull();
+  });
+
+  it("gives each segment's recorded figures and whether it is closed now (route test, task 3.1)", async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    const trail = await newTrail(owner);
+    const result = saved(await saveRoute(owner, trail, [at(0, 0), at(200, 0)]));
+    const edgeId = result.route.segments[0]?.edge_id as string;
+    const view = async () => (await owner.get('/network')).body as unknown as NetworkView;
+    expect((await view()).edges[0]).toMatchObject({ id: edgeId, steps_count: null, stroller_ok: null, closed: false });
+    expect((await view()).edges[0]?.length_m).toBeGreaterThan(190);
+    await owner.post(`/trail-edges/${edgeId}/close`, { reason: { en: 'Test closure reason' }, ends_at: null });
+    expect((await view()).edges[0]?.closed).toBe(true);
   });
 
   it('refuses to publish a trail whose route leaves Petra District', async () => {

@@ -255,7 +255,9 @@ Tasks:
 ## Phase 3 — Offline navigation · started 2026-11-05 (plan approved 2026-11-05)
 
 Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only segments marked "stroller OK" (Q60); an unrecorded step count may have steps (Q61); new point type "Exit" (Q62); closing reminder 90 minutes before (Q63); Mohamad draws the archaeological park boundary in the dashboard (Q44); the "my home" trail stays for testing (Q64).
-- **3.1 Route engine** (`packages/shared`): A* over the published path network; closed segments left out; three modes: shortest, fewer steps, stroller-friendly. Tests.
+- [x] **3.1 Route engine** (`packages/shared`): A* over the published path network; closed segments left out; three modes: shortest, fewer steps, stroller-friendly. Tests. (built 2026-11-05)
+  - `packages/shared/src/routing.ts`: `buildGraph` / `graphFromPack`, `findRoute` (A*, costs compared in order: fewer steps = recorded steps, then segments without a recorded count, then length), `nearestNode`. Climb is summed in the walking direction, and left empty when a segment on the way has none. 7 tests.
+  - Dashboard → **Route test** (`#/routes`): click two points, pick a mode, see distance, climb, recorded steps and segments without a step count. GET /network now carries each segment's figures and whether it is closed now (test added).
 - **3.2 Go:** from where the visitor is (or a chosen start) to a place or a trail; the route on the map; step-by-step directions built only from entered data (segment lengths, point names, recorded steps). Distances only, no walking times.
 - **3.3 Following the route:** position snapped to the path when GPS is weak; off-route warning and a new route; arrival.
 - **3.4 Take me to the exit:** route to the nearest exit, and a reminder before closing time.

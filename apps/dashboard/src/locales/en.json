@@ -1178,5 +1178,41 @@
         ]
       }
     ]
+  },
+  "routeTest": {
+    "eyebrow": "Content",
+    "title": "Route test",
+    "intro": "Pick two points of the path network and a mode, and see the route the app will give. It uses the paths as they are now in the dashboard; the app uses what is published.",
+    "mode": "Route mode",
+    "modes": {
+      "shortest": "Shortest",
+      "fewer_steps": "Fewer steps",
+      "stroller": "Stroller-friendly"
+    },
+    "modeHints": {
+      "shortest": "The least distance. Closed segments are never used.",
+      "fewer_steps": "The fewest recorded steps. A segment whose steps were never recorded may have steps, so it is avoided when another way has the same recorded steps.",
+      "stroller": "Only segments marked \"stroller OK\". Segments where it is not recorded are left out."
+    },
+    "map": "Path network for the route test",
+    "pickStart": "Click a point on the map to start.",
+    "pickEnd": "Now click the point to finish.",
+    "again": "Click another point to start a new route.",
+    "noNetwork": "There are no paths yet. Record a trail first.",
+    "result": "From {{from}} to {{to}}",
+    "length": "{{length}}",
+    "climb": "↑ {{up}} m, ↓ {{down}} m",
+    "climbUnknown": "Climb not known: a segment on the way has no recorded climb.",
+    "steps_one": "{{count}} recorded step",
+    "steps_other": "{{count}} recorded steps",
+    "stepsUnknown_one": "Steps not recorded on {{count}} segment: it may have steps.",
+    "stepsUnknown_other": "Steps not recorded on {{count}} segments: they may have steps.",
+    "segments_one": "{{count}} segment",
+    "segments_other": "{{count}} segments",
+    "none": {
+      "shortest": "No route: these points are not connected by open segments.",
+      "fewer_steps": "No route: these points are not connected by open segments.",
+      "stroller": "No stroller-friendly route: some segment on every way is not marked \"stroller OK\", or is closed."
+    }
   }
 }

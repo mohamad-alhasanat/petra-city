@@ -408,7 +408,7 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
   // ── Trail routes (task 1.5a) ────────────────────────────────────────────────────────────────
 
   router.get('/network', requireUser, async (_req, res) => {
-    res.json(await networkView(db));
+    res.json(await networkView(db, now()));
   });
 
   router.get('/trails/:id/route', requireUser, async (req, res) => {

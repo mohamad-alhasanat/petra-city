@@ -58,9 +58,20 @@ const toRouteNode = (n: TrailNode): RouteNode => ({
   elevation_m: n.elevation_m,
 });
 
-/** Every point and segment in use (not archived), for the editor's map. */
-export async function networkView(db: Knex): Promise<NetworkView> {
-  const [nodes, edges] = await Promise.all([liveNodes(db), liveEdges(db)]);
+/** Every point and segment in use (not archived), for the editor's maps and the route test, with closures active at `at`. */
+export async function networkView(db: Knex, at: Date = new Date()): Promise<NetworkView> {
+  const [nodes, edges, closureRows] = await Promise.all([
+    liveNodes(db),
+    liveEdges(db),
+    db('segment_closures').whereNull('reopened_at').select('edge_id', 'starts_at', 'ends_at') as Promise<Values[]>,
+  ]);
+  const t = at.toISOString();
+  const closed = new Set(
+    closureRows
+      .map((row) => fromRow<{ edge_id: string; starts_at: string; ends_at: string | null }>('segment_closures', row))
+      .filter((c) => c.starts_at <= t && (c.ends_at === null || c.ends_at > t))
+      .map((c) => c.edge_id),
+  );
   return {
     nodes: nodes.map(toRouteNode),
     edges: edges.map((e) => ({
@@ -68,6 +79,12 @@ export async function networkView(db: Knex): Promise<NetworkView> {
       from: e.from_node_id,
       to: e.to_node_id,
       coordinates: e.geometry.coordinates,
+      length_m: e.length_m,
+      ascent_m: e.ascent_m,
+      descent_m: e.descent_m,
+      steps_count: e.steps_count,
+      stroller_ok: e.stroller_ok,
+      closed: closed.has(e.id),
     })),
   };
 }
