@@ -12,10 +12,11 @@
     "tool": "Gemini app (gemini.google.com) through Claude in Chrome, on Mohamad's account (decided 2026-11-02). The Gemini app offers 1:1, 9:16, 3:4, 4:3 and 16:9; 4:5 is made by cropping 3:4."
   },
   "defaults": {
-    "alternatives": 3,
+    "alternatives": 2,
     "draftResolution": "1K",
     "finalResolution": "2K or 4K",
-    "maxRevisionRounds": 2
+    "maxRevisionRounds": 2,
+    "alternatives_note": "Two options per image from batch 2 on (Mohamad, 2026-11-05); batches before that had three."
   },
   "imageStatuses": ["draft", "approved", "rejected"],
   "imageFields": [

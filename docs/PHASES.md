@@ -231,7 +231,7 @@ Tasks:
   - `pnpm map:app` writes the app's map styles and file list from `data/map` (run it after `pnpm map:build`). @maplibre/maplibre-react-native 11.5.0; build profiles in `apps/mobile/eas.json`. 5 new tests (241 in all).
   - [x] Development build on EAS (2026-11-05): project @mohamadriyad/petra-city, Android APK (profile `development`, build 1, 20 minutes, no queue). Signing key generated and kept by Expo. expo-doctor 20/20 after aligning the Expo packages with SDK 58.
   - [x] Installed on Mohamad's Android phone and the map tried (2026-11-05: "its good"). He found published places missing: the map read `lng`/`lat`, the pack gives `location` (fixed in 8d3a9f9, a test now uses a real pack record). Waiting: Mohamad sees The Treasury on the map after Reload.
-  - [ ] Decision: also show OpenStreetMap names of the kind "archaeological site" (Byzantine Church, Vaux Moise, Colored Triclinium…), hidden by the approved map look.
+  - [x] Decision (Mohamad, 2026-11-05): the map look stays as approved; OpenStreetMap "archaeological site" names stay hidden. Mohamad adds the sites he wants as places in the dashboard.
 - [ ] **2.9 Images** in batches, each approved by Mohamad.
   - Batch 1 (2026-11-05): onboarding-1, 2, 3, home-morning, home-night, 3 options each in the Gemini app, in `images/review.html`. Natural landscape only, so no "Artistic image" label (Mohamad). **Approved 2026-11-05:** splash B (replaces A), onboarding-1 C, onboarding-2 B, onboarding-3 C, home-morning A, home-night A; home-sunset C kept (it keeps its label). In the app since `pnpm images:app`; 21 slots still planned.
 

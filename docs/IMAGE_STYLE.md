@@ -75,7 +75,7 @@ The hex values are the five brand colors in `brand/tokens.json`. If the palette 
 ## Workflow
 1. **Tool:** the Gemini app (see above). If the API is used later: `GEMINI_API_KEY` lives only in `.env`, and Mohamad creates the key and enables billing in Google AI Studio himself (Claude opens the page and stops).
 2. **List:** every slot is defined in `images/manifest.json`.
-3. **Generate:** **3 alternatives** per slot. For every image the manifest records:
+3. **Generate:** **2 alternatives** per slot (3 until batch 1; Mohamad, 2026-11-05). For every image the manifest records:
    - slot and section
    - full prompt and model
    - aspect ratio and resolution
