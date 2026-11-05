@@ -2,7 +2,7 @@
 // the recorded paths only, offline. Three modes (Q60, Q61); closed segments are never used; directions come from the
 // recorded network (turns from the paths' shapes, stairs from recorded counts). Distances only: no walking times.
 // Start (task 3.3) follows the route live: the visitor shown on it, the next instruction, a warning off the route with a
-// new route from there, and arrival.
+// new route from there, and arrival. With kind "exit" it routes to the nearest point marked "Exit" (task 3.4, Q62).
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ROUTE_MODES,
   START_FOLLOWING,
+  bestRoute,
   directionsOf,
   follow,
   nextInstruction,
@@ -60,8 +61,11 @@ function useHere(wanted: boolean): Here {
 export default function Go() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { kind, id } = useLocalSearchParams<{ kind: ContentKind; id: string }>();
-  const target = useQuery((db) => getRecord(db, kind, id), [kind, id]);
+  const params = useLocalSearchParams<{ kind: ContentKind | 'exit'; id: string }>();
+  const toExit = params.kind === 'exit';
+  const kind = params.kind as ContentKind;
+  const id = params.id;
+  const target = useQuery((db) => (toExit ? Promise.resolve(null) : getRecord(db, kind, id)), [kind, id, toExit]);
   const network = useQuery((db) => getRecord(db, 'network' as never, 'network'), []);
   const closures = useQuery((db) => listRecords(db, 'closures'), []) ?? [];
   const places = useQuery((db) => listRecords(db, 'places'), []) ?? [];
@@ -81,18 +85,22 @@ export default function Go() {
     [nodes, edges, closures],
   );
 
-  /** Where the route ends: a trail's first point, or the path point nearest to the place. */
-  const destination = useMemo(() => {
+  /** Where the route may end: every exit, a trail's first point, or the path point nearest to the place. */
+  const destinations = useMemo(() => {
+    if (toExit) {
+      const exits = nodes.filter((n) => n.type === 'exit').map((n) => ({ node: n.id, gapM: 0 }));
+      return exits.length > 0 ? exits : null;
+    }
     if (!target) return null;
     if (kind === 'trails') {
       const segments = (target.segments as { edge_id: string; direction: 'forward' | 'reverse' }[] | undefined) ?? [];
       const first = walkOf({ segments, edges, nodes }).points[0]?.node;
-      return first ? { node: first.id, gapM: 0 } : null;
+      return first ? [{ node: first.id, gapM: 0 }] : null;
     }
     const location = target.location as Position | null | undefined;
     const near = location ? nearestNode(graph, location, NEAR_M) : null;
-    return near ? { node: near.node.id, gapM: near.distanceM } : null;
-  }, [target, kind, graph, edges, nodes]);
+    return near ? [{ node: near.node.id, gapM: near.distanceM }] : null;
+  }, [toExit, target, kind, graph, edges, nodes]);
 
   /** Start choices: where the visitor is (test app), or a place that is on the recorded paths. */
   const starts = useMemo(
@@ -105,22 +113,32 @@ export default function Go() {
   );
 
   const result = useMemo(() => {
-    if (!destination) return null;
+    if (!destinations) return null;
     if (start === 'here') {
       const origin = rerouteFrom ?? (here.state === 'found' ? here.position : null);
       if (!origin) return null;
       const snap = snapToNetwork(graph, origin, NEAR_M);
       if (!snap) return { far: snapToNetwork(graph, origin)?.distanceM ?? null };
-      const route = findRouteFrom(graph, snap, destination.node, mode);
+      const route = bestRoute(
+        destinations.map((d) => findRouteFrom(graph, snap, d.node, mode)),
+        mode,
+      );
       return route ? { route, lead: route.lead } : { none: true as const };
     }
     const from = starts.find((s) => s.place.id === start)?.near.node.id;
     if (!from) return null;
-    const route = findRoute(graph, from, destination.node, mode);
+    const route = bestRoute(
+      destinations.map((d) => findRoute(graph, from, d.node, mode)),
+      mode,
+    );
     return route ? { route, lead: null } : { none: true as const };
-  }, [destination, start, here, rerouteFrom, graph, mode, starts]);
-
-  const route = result && 'route' in result ? result.route : null;
+  }, [destinations, start, here, rerouteFrom, graph, mode, starts]);
+  const route = result && 'route' in result ? (result.route ?? null) : null;
+  /** The destination the route goes to. */
+  const destination = useMemo(
+    () => (route ? (destinations?.find((d) => d.node === route.to) ?? null) : (destinations?.[0] ?? null)),
+    [route, destinations],
+  );
   const lead = result && 'lead' in result ? result.lead : null;
   const steps = useMemo(
     () => (route ? directionsOf({ segments: route.segments, edges, nodes, lead }) : []),
@@ -152,7 +170,7 @@ export default function Go() {
   }, [following, live, line]);
 
   if (target === undefined || network === undefined) return null;
-  const name = target ? en(target.name) || en(target.title) : '';
+  const name = toExit ? t('go.nearestExit') : target ? en(target.name) || en(target.title) : '';
   const pointName = (node: PackNode | null) => (node ? en(node.name) || t(`points.${node.type}`) : '');
   const say = (step: Instruction): string => {
     switch (step.kind) {
@@ -165,6 +183,8 @@ export default function Go() {
       case 'point':
         return t('go.steps.pass', { name: pointName(step.node) });
       default:
+        if (toExit)
+          return step.node?.name ? t('go.steps.arrive', { name: pointName(step.node) }) : t('go.steps.arriveExit');
         return kind === 'trails' ? t('go.steps.arriveTrail', { name }) : t('go.steps.arrive', { name });
     }
   };
@@ -184,7 +204,11 @@ export default function Go() {
           {progress.status === 'arrived' ? (
             <>
               <AppText variant="title" tone="text">
-                {kind === 'trails' ? t('go.arrivedTrail', { name }) : t('go.arrived', { name })}
+                {toExit
+                  ? t('go.arrivedExit')
+                  : kind === 'trails'
+                    ? t('go.arrivedTrail', { name })
+                    : t('go.arrived', { name })}
               </AppText>
               <Button label={t('go.done')} onPress={stop} />
             </>
@@ -278,7 +302,9 @@ export default function Go() {
       <View style={layout.section}>
         {!destination && (
           <Notice>
-            <AppText>{kind === 'trails' ? t('go.trailNoRoute') : t('go.notOnPaths')}</AppText>
+            <AppText>
+              {toExit ? t('go.noExits') : kind === 'trails' ? t('go.trailNoRoute') : t('go.notOnPaths')}
+            </AppText>
           </Notice>
         )}
         {destination && start === '' && (

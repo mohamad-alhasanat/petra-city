@@ -1,7 +1,7 @@
 // Map (task 2.8): the offline district map with its layers (SCOPE.md: landmarks, trails, services, food,
 // accommodation, safe points), what was tapped, and "show where I am". Expo Go cannot run MapLibre: it shows a note.
 import { useRouter } from 'expo-router';
-import { LocateFixed, X } from 'lucide-react-native';
+import { DoorOpen, LocateFixed, X } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -82,6 +82,7 @@ function MapScreen() {
   const [located, setLocated] = useState<Exclude<LocateResult, 'shown'> | null>(null);
 
   const loaded = places && services && trails && closures && network !== undefined;
+  const hasExits = ((network?.nodes as { type: string }[] | undefined) ?? []).some((n) => n.type === 'exit');
   const all = useMemo(() => {
     const points = mapPoints({
       places: places ?? [],
@@ -143,6 +144,16 @@ function MapScreen() {
         )}
       </SafeAreaView>
       <View style={styles.bottom} pointerEvents="box-none">
+        {hasExits && (
+          <Pressable
+            onPress={() => router.push({ pathname: '/go', params: { kind: 'exit', id: 'nearest' } })}
+            accessibilityRole="button"
+            accessibilityLabel={t('map.exit')}
+            style={[styles.round, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <DoorOpen color={colors.highlight} size={22} strokeWidth={2} />
+          </Pressable>
+        )}
         <Pressable
           onPress={() => void locate()}
           accessibilityRole="button"

@@ -95,7 +95,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - Units: lengths and elevations in meters, durations in minutes.
 - Status: `draft` → `in_review` → `published`, plus `archived`. Only published versions enter the content pack: each record's `published_data` copy (Q55), so a change to a published record waits as a draft while the app keeps the published version.
 - Trail edge (segment): `length_m`, `ascent_m`, `descent_m`, `steps_count` (nullable), `difficulty` (`easy`|`moderate`|`hard`), `shade` (`none`|`partial`|`full`), `stroller_ok`, `open`, `notes`.
-- Node types: `junction`, `stairs_start`, `stairs_end`, `viewpoint`, `water`, `toilet`, `first_aid`, `safe_high_ground`, `ar_waypoint`.
+- Node types: `junction`, `stairs_start`, `stairs_end`, `viewpoint`, `water`, `toilet`, `first_aid`, `safe_high_ground`, `ar_waypoint`, `exit` (Q62, migration 005).
 - Every content record also carries the provenance fields listed above.
 
 ## Data sources (details in `docs/DATA_SOURCES.md`)

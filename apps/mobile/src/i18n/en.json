@@ -59,7 +59,8 @@
       "outside": "You are outside Petra District. The map shows the district only.",
       "denied": "Location is off for Petra City. Turn it on in the phone settings to see where you are.",
       "unknown": "Your location is not known yet. Try again in a moment."
-    }
+    },
+    "exit": "Take me to the exit"
   },
   "explore": {
     "eyebrow": "Petra District",
@@ -181,7 +182,8 @@
     "toilet": "Toilet",
     "first_aid": "First aid",
     "safe_high_ground": "Safe high ground",
-    "ar_waypoint": "AR point"
+    "ar_waypoint": "AR point",
+    "exit": "Exit"
   },
   "roles": {
     "start": "Start",
@@ -276,7 +278,8 @@
       "stairsUnknown": "Stairs: the number of steps is not recorded",
       "pass": "Pass {{name}}",
       "arrive": "Arrive at {{name}}",
-      "arriveTrail": "Arrive at the start of {{name}}"
+      "arriveTrail": "Arrive at the start of {{name}}",
+      "arriveExit": "Arrive at the exit"
     },
     "turns": {
       "straight": "continue straight",
@@ -297,7 +300,10 @@
     "offRoute": "You have left the route: {{distance}} away from it.",
     "reroute": "New route from here",
     "arrived": "You have arrived at {{name}}.",
-    "arrivedTrail": "You are at the start of {{name}}."
+    "arrivedTrail": "You are at the start of {{name}}.",
+    "nearestExit": "The nearest exit",
+    "noExits": "No exits are marked on the recorded paths yet.",
+    "arrivedExit": "You are at the exit."
   },
   "offline": {
     "title": "For your visit offline",

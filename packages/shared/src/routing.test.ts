@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Position } from './geo.ts';
-import { buildGraph, findRoute, findRouteFrom, nearestNode, snapToNetwork } from './routing.ts';
+import { bestRoute, buildGraph, findRoute, findRouteFrom, nearestNode, snapToNetwork } from './routing.ts';
 import type { RoutingEdge, RoutingNode } from './routing.ts';
 
 // A small network, about 100 m per 0.001° of longitude here:
@@ -123,5 +123,18 @@ describe('routing from where the visitor is', () => {
     expect(findRouteFrom(graph, onStairs, 'D', 'stroller')).toBeNull();
     const onFlat = snapToNetwork(graph, at(0.5, 0)) as NonNullable<ReturnType<typeof snapToNetwork>>;
     expect(ids(findRouteFrom(graph, onFlat, 'C', 'stroller'))).toEqual(['EC']);
+  });
+});
+
+describe('the nearest of several destinations', () => {
+  it('picks the best route in the mode', () => {
+    const graph = buildGraph(nodes, edges);
+    const toB = findRoute(graph, 'A', 'B', 'shortest');
+    const toC = findRoute(graph, 'A', 'C', 'shortest');
+    expect(bestRoute([toC, null, toB], 'shortest')?.to).toBe('B');
+    expect(bestRoute([null], 'shortest')).toBeNull();
+    const stairs = findRoute(graph, 'A', 'C', 'shortest');
+    const flat = findRoute(graph, 'A', 'C', 'fewer_steps');
+    expect(bestRoute([stairs, flat], 'fewer_steps')).toBe(flat);
   });
 });

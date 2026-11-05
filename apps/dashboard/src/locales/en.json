@@ -499,7 +499,8 @@
       "toilet": "Toilet",
       "first_aid": "First aid",
       "safe_high_ground": "Safe high ground",
-      "ar_waypoint": "AR waypoint"
+      "ar_waypoint": "AR waypoint",
+      "exit": "Exit"
     },
     "shade": {
       "none": "No shade",

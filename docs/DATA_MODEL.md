@@ -55,7 +55,7 @@
 - Totals (`length_m`, `ascent_m`, `descent_m`, `steps_count`, `duration_min`) are **computed from its segments**, never typed by hand. `duration_min` stays `[TBD]` until it has a source.
 
 ### `trail_nodes`
-- `type`: `junction`, `stairs_start`, `stairs_end`, `viewpoint`, `water`, `toilet`, `first_aid`, `safe_high_ground`, `ar_waypoint`.
+- `type`: `junction`, `stairs_start`, `stairs_end`, `viewpoint`, `water`, `toilet`, `first_aid`, `safe_high_ground`, `ar_waypoint`, `exit` (Q62, approved 2026-11-05; migration `005_exit_points`).
 - `lng`, `lat`, `elevation_m` (nullable).
 - Optional name.
 - `photo_media_id`: a real field photo.

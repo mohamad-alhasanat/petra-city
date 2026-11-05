@@ -354,3 +354,17 @@ export function findRouteFrom(
   }
   return best?.route ?? null;
 }
+
+/** What a found route costs in a mode, in the order findRoute compares them. */
+export function routeCost(route: FoundRoute, mode: RouteMode): readonly number[] {
+  return mode === 'fewer_steps' ? [route.stepsRecorded, route.segmentsWithoutSteps, route.lengthM] : [route.lengthM];
+}
+
+/** The better of the routes in a mode (to the nearest of several destinations: Take me to the exit, task 3.4). */
+export function bestRoute<T extends FoundRoute>(routes: readonly (T | null)[], mode: RouteMode): T | null {
+  let best: T | null = null;
+  for (const route of routes) {
+    if (route && (!best || less(routeCost(route, mode), routeCost(best, mode)))) best = route;
+  }
+  return best;
+}

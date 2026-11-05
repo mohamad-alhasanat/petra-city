@@ -10,9 +10,51 @@ export interface Migration {
   readonly name: string;
   up(knex: Knex): Promise<void>;
   down(knex: Knex): Promise<void>;
+  /** Knex runs each migration in a transaction unless this says otherwise (a SQLite table rebuild needs it off). */
+  readonly config?: { readonly transaction?: boolean };
 }
 
-const isMysql = (knex: Knex): boolean => knex.client.dialect === 'mysql';
+export const isMysql = (knex: Knex): boolean => knex.client.dialect === 'mysql';
+
+/**
+ * Changes the allowed values of an enum column. MySQL changes the column in place. SQLite (tests and local development)
+ * cannot change a CHECK constraint, so the table is rebuilt the way SQLite documents it (new table, copy, drop, rename,
+ * indexes), with foreign keys off for the swap: the migration that calls this must run outside a transaction.
+ */
+export async function setEnumValues(knex: Knex, table: string, column: string, values: readonly string[]) {
+  if (isMysql(knex)) {
+    await knex.schema.alterTable(table, (t) => {
+      t.enu(column, [...values])
+        .notNullable()
+        .alter();
+    });
+    return;
+  }
+  const current = (await knex('sqlite_master').where({ type: 'table', name: table }).first('sql')) as { sql: string };
+  const indexes = (await knex('sqlite_master')
+    .where({ type: 'index', tbl_name: table })
+    .whereNotNull('sql')
+    .select('sql')) as { sql: string }[];
+  const quote = (name: string) => '`' + name + '`';
+  const list = values.map((v) => `'${v}'`).join(', ');
+  const check = new RegExp(`${quote(column)} in \\([^)]*\\)`);
+  if (!check.test(current.sql)) throw new Error(`${table}.${column} has no allowed-values check to change`);
+  const next = current.sql
+    .replace(check, `${quote(column)} in (${list})`)
+    .replace(/^CREATE TABLE [`"]?\w+[`"]?/i, `CREATE TABLE ${quote(`${table}_next`)}`);
+  await knex.raw('PRAGMA foreign_keys = OFF');
+  try {
+    await knex.transaction(async (trx) => {
+      await trx.raw(next);
+      await trx.raw(`INSERT INTO ${quote(`${table}_next`)} SELECT * FROM ${quote(table)}`);
+      await trx.raw(`DROP TABLE ${quote(table)}`);
+      await trx.raw(`ALTER TABLE ${quote(`${table}_next`)} RENAME TO ${quote(table)}`);
+      for (const index of indexes) await trx.raw(index.sql);
+    });
+  } finally {
+    await knex.raw('PRAGMA foreign_keys = ON');
+  }
+}
 
 /** Creates a table with InnoDB and full Unicode (utf8mb4) on MySQL. */
 export function createTable(knex: Knex, name: string, build: (t: Knex.CreateTableBuilder) => void) {

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runMigrations } from '../migrate.ts';
 import { createSqliteDatabase } from '../testing/sqlite.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
+import { setEnumValues } from './helpers.ts';
 import { MIGRATIONS } from './index.ts';
 
 interface ColumnInfo {
@@ -18,7 +19,7 @@ let db: Knex;
 beforeAll(async () => {
   db = createSqliteDatabase();
   const report = await runMigrations(db);
-  expect(report).toMatchObject({ status: 'ok', latest: '004_published_copy' });
+  expect(report).toMatchObject({ status: 'ok', latest: '005_exit_points' });
 });
 
 afterAll(async () => {
@@ -143,5 +144,36 @@ describe('database times', () => {
     expect(fromDbTime('2026-11-03 12:09:05.042')).toBe('2026-11-03T12:09:05.042Z');
     expect(fromDbTime('2026-11-03 12:09:05')).toBe('2026-11-03T12:09:05.000Z');
     expect(fromDbTime(null)).toBeNull();
+  });
+});
+
+describe('changing allowed values (005_exit_points)', () => {
+  it('keeps the rows and the foreign keys when SQLite rebuilds the table', async () => {
+    const scratch = createSqliteDatabase();
+    try {
+      await scratch.schema.createTable('parents', (t) => {
+        t.string('id').primary();
+        t.enu('kind', ['a', 'b']).notNullable();
+      });
+      await scratch.schema.createTable('children', (t) => {
+        t.string('id').primary();
+        t.string('parent_id').references('parents.id');
+      });
+      await scratch('parents').insert({ id: 'p1', kind: 'a' });
+      await scratch('children').insert({ id: 'c1', parent_id: 'p1' });
+
+      await setEnumValues(scratch, 'parents', 'kind', ['a', 'b', 'c']);
+
+      await scratch('parents').insert({ id: 'p2', kind: 'c' });
+      expect(await scratch('parents').orderBy('id').select('id', 'kind')).toEqual([
+        { id: 'p1', kind: 'a' },
+        { id: 'p2', kind: 'c' },
+      ]);
+      await expect(scratch('parents').insert({ id: 'p3', kind: 'z' })).rejects.toThrow();
+      await expect(scratch('children').insert({ id: 'c2', parent_id: 'nobody' })).rejects.toThrow();
+      expect(await scratch('children').select('id')).toEqual([{ id: 'c1' }]);
+    } finally {
+      await scratch.destroy();
+    }
   });
 });

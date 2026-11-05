@@ -34,6 +34,8 @@ export const NODE_TYPES = [
   'first_aid',
   'safe_high_ground',
   'ar_waypoint',
+  /** Where the visitor can leave (Q62, task 3.4: Take me to the exit). */
+  'exit',
 ] as const;
 export const DIFFICULTIES = ['easy', 'moderate', 'hard'] as const;
 export const SHADE_LEVELS = ['none', 'partial', 'full'] as const;
