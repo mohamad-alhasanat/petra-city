@@ -8,6 +8,7 @@ import { getRecord } from '../../src/content/db';
 import { en } from '../../src/content/text';
 import { AppText, Card, Screen } from '../../src/ui';
 import { GoBar, HoursTable, ReportLink, TodayLine, Verified, detailStyles } from '../../src/ui/detail';
+import { FavouriteButton } from '../../src/ui/lists';
 
 export default function Service() {
   const { t } = useTranslation();
@@ -24,7 +25,7 @@ export default function Service() {
   const hours = service.hours as HoursInput | null;
   return (
     <Screen padded={false} footer={service.location ? <GoBar /> : undefined}>
-      <Stack.Screen options={{ title: '' }} />
+      <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="amenities" id={id} /> }} />
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">
           {t(`amenities.${String(service.type)}`)}

@@ -26,7 +26,8 @@
         "title": "Services",
         "text": "Toilets, water, first aid and more."
       }
-    }
+    },
+    "today": "Today"
   },
   "content": {
     "downloading": "Downloading Petra City's content…",
@@ -43,18 +44,19 @@
   },
   "explore": {
     "eyebrow": "Petra District",
-    "empty": "No places yet."
+    "empty": "No places yet.",
+    "all": "All"
   },
   "trails": {
     "eyebrow": "Walks",
     "empty": "No trails yet.",
     "steps_one": "{{count}} step",
-    "steps_other": "{{count}} steps"
+    "steps_other": "{{count}} steps",
+    "partClosed": "Part closed now"
   },
   "trip": {
     "eyebrow": "Your visit",
     "favourites": "Favourites",
-    "favouritesSoon": "Places and trails you save will be here.",
     "content": "Content on this phone",
     "noContent": "Not downloaded yet.",
     "version": "Version {{version}}, checked {{date}}.",
@@ -63,7 +65,10 @@
     "failed": "Could not update: {{message}}",
     "updated": "Updated to version {{version}}.",
     "current": "Up to date.",
-    "checkNow": "Check for updates"
+    "checkNow": "Check for updates",
+    "noFavourites": "Tap the heart on a place, trail or event to keep it here.",
+    "save": "Save to My Trip",
+    "unsave": "Remove from My Trip"
   },
   "experiences": {
     "empty": "No experiences or events yet.",
@@ -79,7 +84,9 @@
       "craft_workshop": "Craft workshop",
       "siq_experience": "The SIQ experience",
       "viator_tour": "Tour"
-    }
+    },
+    "today": "Today",
+    "events": "Events"
   },
   "services": {
     "empty": "No services yet."
@@ -182,5 +189,35 @@
     "from": "From {{from}}",
     "until": "Until {{until}}",
     "fromTo": "{{from}} to {{to}}"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search places, trails, events…",
+    "none": "Nothing found for \"{{query}}\".",
+    "kinds": {
+      "places": "Places",
+      "trails": "Trails",
+      "events": "Events",
+      "activities": "Experiences",
+      "amenities": "Services"
+    }
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Start exploring",
+    "step": "Step {{n}} of {{total}}",
+    "welcome": {
+      "title": "Welcome to Petra City",
+      "body": "Your guide to Petra District: the archaeological site, the villages, nature and viewpoints."
+    },
+    "offline": {
+      "title": "Works without internet",
+      "body": "Download the content once. Places, trails and photos stay on your phone."
+    },
+    "care": {
+      "title": "Walk with care",
+      "body": "Closures and safety alerts show on Home and on each trail. Each trail shows its distance, climb and steps."
+    }
   }
 }

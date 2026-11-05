@@ -2,6 +2,7 @@ import '../src/i18n';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ContentProvider } from '../src/content/ContentProvider';
+import { FirstLaunch } from '../src/content/FirstLaunch';
 import { fontFamily, useTheme } from '../src/theme';
 
 export default function RootLayout() {
@@ -9,6 +10,7 @@ export default function RootLayout() {
   return (
     <ContentProvider>
       <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
+      <FirstLaunch />
       <Stack
         screenOptions={{
           contentStyle: { backgroundColor: colors.bg },
@@ -20,6 +22,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
       </Stack>
     </ContentProvider>
   );

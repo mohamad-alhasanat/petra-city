@@ -1,12 +1,17 @@
 // My Trip (task 2.1; favourites come with 2.6): the content on this phone, and checking for updates.
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { useContent } from '../../src/content/ContentProvider';
+import { useRouter } from 'expo-router';
+import { useContent, useQuery } from '../../src/content/ContentProvider';
+import { listFavourites, setFavourite } from '../../src/content/db';
+import { RECORD_PATH } from '../../src/ui/lists';
 import { AppText, Button, Card, Screen, layout } from '../../src/ui';
 
 export default function Trip() {
   const { t } = useTranslation();
-  const { version, checkedAt, syncing, progress, last, syncNow } = useContent();
+  const router = useRouter();
+  const { db, version, checkedAt, syncing, progress, last, syncNow, refresh } = useContent();
+  const favourites = useQuery((database) => listFavourites(database), []) ?? [];
   const lastLine =
     last?.state === 'offline'
       ? t('trip.offline')
@@ -26,8 +31,37 @@ export default function Trip() {
           <AppText variant="title" tone="text">
             {t('trip.favourites')}
           </AppText>
-          <AppText tone="muted">{t('trip.favouritesSoon')}</AppText>
+          {favourites.length === 0 && <AppText tone="muted">{t('trip.noFavourites')}</AppText>}
         </Card>
+        {favourites.map((f) =>
+          f.title === null ? (
+            <Card key={`${f.kind}:${f.id}`}>
+              <AppText tone="muted">{t('record.missing')}</AppText>
+              <Button
+                kind="secondary"
+                label={t('trip.unsave')}
+                onPress={() => {
+                  if (db) void setFavourite(db, f.kind, f.id, false).then(refresh);
+                }}
+              />
+            </Card>
+          ) : f.kind in RECORD_PATH ? (
+            <Card
+              key={`${f.kind}:${f.id}`}
+              label={f.title}
+              onPress={() =>
+                router.push({ pathname: RECORD_PATH[f.kind as keyof typeof RECORD_PATH], params: { id: f.id } })
+              }
+            >
+              <AppText variant="eyebrow" tone="highlight">
+                {t(`search.kinds.${f.kind}`)}
+              </AppText>
+              <AppText variant="strong" tone="text">
+                {f.title}
+              </AppText>
+            </Card>
+          ) : null,
+        )}
         <Card>
           <AppText variant="title" tone="text">
             {t('trip.content')}

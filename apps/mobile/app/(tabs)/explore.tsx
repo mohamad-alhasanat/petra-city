@@ -1,59 +1,45 @@
-// Explore (task 2.1; refined in 2.4): the district's places by kind.
+// Explore (task 2.4): the district's places, filtered by kind, with search.
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import { PLACE_CATEGORIES, radius, space } from '@petra-city/shared';
+import { View } from 'react-native';
+import { PLACE_CATEGORIES } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { ContentStatus } from '../../src/content/ContentStatus';
 import { listRecords } from '../../src/content/db';
-import { en } from '../../src/content/text';
-import { AppText, Card, MediaImage, Screen, layout } from '../../src/ui';
+import { AppText, Screen, layout } from '../../src/ui';
+import { Chips, PlaceCard } from '../../src/ui/lists';
+import { SearchField } from '../../src/ui/search';
 
 export default function Explore() {
   const { t } = useTranslation();
   const router = useRouter();
   const places = useQuery((db) => listRecords(db, 'places'), []) ?? [];
+  const [kind, setKind] = useState('all');
+  const present = PLACE_CATEGORIES.filter((c) => places.some((p) => p.category === c));
+  const shown = kind === 'all' ? places : places.filter((p) => p.category === kind);
   return (
     <Screen eyebrow={t('explore.eyebrow')} title={t('tabs.explore')}>
       <ContentStatus />
+      <SearchField onPress={() => router.push('/search')} />
+      {present.length > 1 && (
+        <View style={layout.section}>
+          <Chips
+            items={[
+              { key: 'all', label: t('explore.all') },
+              ...present.map((c) => ({ key: c, label: t(`categories.${c}`) })),
+            ]}
+            selected={kind}
+            onSelect={setKind}
+          />
+        </View>
+      )}
       {places.length === 0 && <AppText tone="muted">{t('explore.empty')}</AppText>}
-      {PLACE_CATEGORIES.map((category) => {
-        const items = places.filter((p) => p.category === category);
-        if (items.length === 0) return null;
-        return (
-          <View key={category} style={[layout.section, layout.gap]}>
-            <AppText variant="title" tone="text">
-              {t(`categories.${category}`)}
-            </AppText>
-            {items.map((place) => (
-              <Card
-                key={place.id}
-                onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.id } })}
-                label={en(place.name)}
-              >
-                <View style={layout.row}>
-                  <MediaImage id={(place.gallery as string[] | undefined)?.[0]} alt="" style={styles.thumb} />
-                  <View style={styles.text}>
-                    <AppText variant="strong" tone="text">
-                      {en(place.name)}
-                    </AppText>
-                    {en(place.summary) !== '' && (
-                      <AppText tone="muted" variant="small" numberOfLines={2}>
-                        {en(place.summary)}
-                      </AppText>
-                    )}
-                  </View>
-                </View>
-              </Card>
-            ))}
-          </View>
-        );
-      })}
+      <View style={[layout.section, layout.gap]}>
+        {shown.map((place) => (
+          <PlaceCard key={place.id} place={place} />
+        ))}
+      </View>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  thumb: { width: 72, height: 72, borderRadius: radius.lg },
-  text: { flex: 1, marginStart: space['2'] },
-});

@@ -19,6 +19,7 @@ import {
   Verified,
   detailStyles,
 } from '../../src/ui/detail';
+import { FavouriteButton } from '../../src/ui/lists';
 
 export default function Place() {
   const { t } = useTranslation();
@@ -39,7 +40,7 @@ export default function Place() {
   const hasFacts = Boolean(hours) || en(place.ticket_info) !== '' || typeof place.official_url === 'string';
   return (
     <Screen padded={false} footer={place.location ? <GoBar /> : undefined}>
-      <Stack.Screen options={{ title: '' }} />
+      <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="places" id={id} /> }} />
       <Gallery ids={(place.gallery as string[] | undefined) ?? []} />
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">

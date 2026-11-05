@@ -16,6 +16,12 @@ CREATE TABLE IF NOT EXISTS records (
   data TEXT NOT NULL,
   PRIMARY KEY (kind, id)
 );
+CREATE TABLE IF NOT EXISTS favourites (
+  kind TEXT NOT NULL,
+  id TEXT NOT NULL,
+  added_at TEXT NOT NULL,
+  PRIMARY KEY (kind, id)
+);
 CREATE TABLE IF NOT EXISTS media (
   id TEXT PRIMARY KEY NOT NULL,
   kind TEXT NOT NULL,
@@ -66,4 +72,62 @@ export async function countRecords(db: ContentDb): Promise<Record<string, number
 export async function mediaFile(db: ContentDb, id: string): Promise<string | null> {
   const row = await db.getFirstAsync<{ file: string | null }>('SELECT file FROM media WHERE id = ?', id);
   return row?.file ?? null;
+}
+
+/** Favourites stay on the phone only (no visitor accounts: SCOPE.md). */
+export async function isFavourite(db: ContentDb, kind: ContentKind, id: string): Promise<boolean> {
+  return Boolean(await db.getFirstAsync('SELECT 1 AS yes FROM favourites WHERE kind = ? AND id = ?', kind, id));
+}
+
+export async function setFavourite(db: ContentDb, kind: ContentKind, id: string, on: boolean): Promise<void> {
+  if (on) {
+    await db.runAsync(
+      'INSERT OR IGNORE INTO favourites (kind, id, added_at) VALUES (?, ?, ?)',
+      kind,
+      id,
+      new Date().toISOString(),
+    );
+  } else {
+    await db.runAsync('DELETE FROM favourites WHERE kind = ? AND id = ?', kind, id);
+  }
+}
+
+export interface Favourite {
+  readonly kind: ContentKind;
+  readonly id: string;
+  /** Null when the record is no longer in the app. */
+  readonly title: string | null;
+}
+
+export async function listFavourites(db: ContentDb): Promise<Favourite[]> {
+  const rows = await db.getAllAsync<{ kind: ContentKind; id: string; title: string | null }>(
+    `SELECT f.kind, f.id, r.title FROM favourites f
+     LEFT JOIN records r ON r.kind = f.kind AND r.id = f.id ORDER BY f.added_at DESC`,
+  );
+  return rows;
+}
+
+export interface SearchHit {
+  readonly kind: ContentKind;
+  readonly id: string;
+  readonly title: string;
+}
+
+/** Offline search over names, summaries and descriptions (task 2.6). */
+export async function searchRecords(db: ContentDb, query: string): Promise<SearchHit[]> {
+  const q = `%${query.trim().replace(/[%_]/g, '')}%`;
+  if (q === '%%') return [];
+  return db.getAllAsync<SearchHit>(
+    `SELECT kind, id, title FROM records
+     WHERE kind IN ('places', 'trails', 'events', 'activities', 'amenities')
+       AND (title LIKE ? OR json_extract(data, '$.summary.en') LIKE ? OR json_extract(data, '$.description.en') LIKE ?
+            OR json_extract(data, '$.notes.en') LIKE ?)
+     ORDER BY CASE WHEN title LIKE ? THEN 0 ELSE 1 END, title
+     LIMIT 60`,
+    q,
+    q,
+    q,
+    q,
+    q,
+  );
 }

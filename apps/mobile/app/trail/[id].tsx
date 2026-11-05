@@ -12,6 +12,7 @@ import { en, formatDistance } from '../../src/content/text';
 import { AppText, Card, Notice, Screen } from '../../src/ui';
 import { GoBar, ReportLink, TextLink, Verified, detailStyles } from '../../src/ui/detail';
 import { RouteSketch } from '../../src/ui/RouteSketch';
+import { FavouriteButton } from '../../src/ui/lists';
 
 export default function Trail() {
   const { t } = useTranslation();
@@ -54,7 +55,7 @@ export default function Trail() {
 
   return (
     <Screen padded={false} footer={walk && walk.lengthM > 0 ? <GoBar /> : undefined}>
-      <Stack.Screen options={{ title: '' }} />
+      <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="trails" id={id} /> }} />
       <View style={detailStyles.body}>
         {walk && <RouteSketch walk={walk} closed={closed} />}
         <AppText variant="eyebrow" tone="highlight" style={detailStyles.gap}>

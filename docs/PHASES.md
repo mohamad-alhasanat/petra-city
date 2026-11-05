@@ -215,10 +215,15 @@ Tasks:
   - Event (when, in words, from what was entered; place; booking), experience (provider, length; booking), service (today's hours, notes). Booking opens the provider's page: no sales in the app.
   - Go shows that walking directions come with offline navigation (Phase 3).
   - The opening-hours and route-walking helpers moved to `packages/shared` (shared with the dashboard preview). The Android bundle builds; tried on the phone by Mohamad: waiting.
-- [ ] **2.4 Lists:** Explore, Trails cards, Experiences and events, Services.
-- [ ] **2.5 Home:** photo of the moment, active safety alert, today's events.
-- [ ] **2.6 Search and My Trip:** offline search, favourites, downloaded content.
-- [ ] **2.7 Splash and onboarding.**
+- [x] **2.4 Lists:** Explore, Trails cards, Experiences and events, Services. (built 2026-11-05)
+  - Explore: filter chips by kind, large place cards (first photo, summary, today's hours). Trails: cards with facts, "Part closed now" (ember) and "A guide is needed". Experiences and events: today's events first, then the other events, then experiences by kind. Services: by kind with Lucide icons and today's hours.
+- [x] **2.5 Home:** photo of the moment, active safety alert, today's events. (built 2026-11-05)
+  - The home image changes with the hour in Petra (morning 05–15, sunset 15–19, night after); only approved images are used, so for now the approved sunset image shows all day, with its "Artistic image" label. Approved images reach the app with `pnpm images:app`. Today's events use `happensOn` (shared, tested): one-off dates or repeats, in Petra time.
+- [x] **2.6 Search and My Trip:** offline search, favourites, downloaded content. (built 2026-11-05)
+  - Search on Home and Explore: names, summaries, descriptions and notes, offline. A heart on every record page saves it to My Trip (on the phone only; no accounts). My Trip: favourites, and the content on the phone with "Check for updates".
+- [x] **2.7 Splash and onboarding.** (built 2026-11-05)
+  - Three screens on first launch (welcome, works without internet, walk with care), with Skip; the first uses the approved splash art, the others show the logo until their images are approved (2.9). The native splash stays the logo on black.
+  - 3 new tests (236 in all). The Android bundle builds; tried on the phone by Mohamad: waiting.
 - [ ] **2.8 Map** (development build with EAS: Mohamad creates a free Expo account).
 - [ ] **2.9 Images** in batches, each approved by Mohamad.
 

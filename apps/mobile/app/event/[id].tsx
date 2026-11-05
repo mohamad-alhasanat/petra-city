@@ -9,6 +9,7 @@ import { en } from '../../src/content/text';
 import { describeWhen } from '../../src/content/when';
 import { AppText, Button, Screen } from '../../src/ui';
 import { ReportLink, TextLink, Verified, detailStyles } from '../../src/ui/detail';
+import { FavouriteButton } from '../../src/ui/lists';
 
 export default function Page() {
   const { t } = useTranslation();
@@ -34,7 +35,7 @@ export default function Page() {
       padded={false}
       footer={booking ? <Button label={t('record.book')} onPress={() => void Linking.openURL(booking)} /> : undefined}
     >
-      <Stack.Screen options={{ title: '' }} />
+      <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="events" id={id} /> }} />
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">
           {t('event.eyebrow')}

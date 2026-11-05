@@ -1,10 +1,13 @@
-// Experiences and events (task 2.1; refined in 2.4), reached from Home.
+// Experiences and events (task 2.4): what is on today, the other events, and experiences by kind.
 import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { ACTIVITY_KINDS, happensOn } from '@petra-city/shared';
 import { useQuery } from '../src/content/ContentProvider';
 import { listRecords } from '../src/content/db';
+import type { ContentRecord } from '../src/content/db';
 import { en } from '../src/content/text';
+import { describeWhen } from '../src/content/when';
 import { AppText, Card, Screen, layout } from '../src/ui';
 
 export default function Experiences() {
@@ -12,27 +15,68 @@ export default function Experiences() {
   const router = useRouter();
   const activities = useQuery((db) => listRecords(db, 'activities'), []) ?? [];
   const events = useQuery((db) => listRecords(db, 'events'), []) ?? [];
+  const now = new Date();
+  const today = events.filter((e) => happensOn(e, now));
+  const others = events.filter((e) => !happensOn(e, now));
+  const eventCard = (e: ContentRecord) => (
+    <Card key={e.id} label={en(e.title)} onPress={() => router.push({ pathname: '/event/[id]', params: { id: e.id } })}>
+      <AppText variant="strong" tone="text">
+        {en(e.title)}
+      </AppText>
+      {describeWhen(e, t).map((line) => (
+        <AppText key={line} tone="muted" variant="small">
+          {line}
+        </AppText>
+      ))}
+    </Card>
+  );
   return (
     <Screen>
       <Stack.Screen options={{ title: t('home.links.experiences.title') }} />
       {activities.length + events.length === 0 && <AppText tone="muted">{t('experiences.empty')}</AppText>}
-      <View style={layout.gap}>
-        {[
-          ...events.map((r) => ({ r, path: '/event/[id]' as const })),
-          ...activities.map((r) => ({ r, path: '/experience/[id]' as const })),
-        ].map(({ r, path }) => (
-          <Card key={r.id} label={en(r.title)} onPress={() => router.push({ pathname: path, params: { id: r.id } })}>
-            <AppText variant="strong" tone="text">
-              {en(r.title)}
+      {today.length > 0 && (
+        <View style={layout.gap}>
+          <AppText variant="title" tone="text">
+            {t('experiences.today')}
+          </AppText>
+          {today.map(eventCard)}
+        </View>
+      )}
+      {others.length > 0 && (
+        <View style={[layout.section, layout.gap]}>
+          <AppText variant="title" tone="text">
+            {t('experiences.events')}
+          </AppText>
+          {others.map(eventCard)}
+        </View>
+      )}
+      {ACTIVITY_KINDS.map((kind) => {
+        const items = activities.filter((a) => a.kind === kind);
+        if (items.length === 0) return null;
+        return (
+          <View key={kind} style={[layout.section, layout.gap]}>
+            <AppText variant="title" tone="text">
+              {t(`experiences.kinds.${kind}`)}
             </AppText>
-            {en(r.description) !== '' && (
-              <AppText tone="muted" numberOfLines={3}>
-                {en(r.description)}
-              </AppText>
-            )}
-          </Card>
-        ))}
-      </View>
+            {items.map((a) => (
+              <Card
+                key={a.id}
+                label={en(a.title)}
+                onPress={() => router.push({ pathname: '/experience/[id]', params: { id: a.id } })}
+              >
+                <AppText variant="strong" tone="text">
+                  {en(a.title)}
+                </AppText>
+                {typeof a.provider === 'string' && (
+                  <AppText tone="muted" variant="small">
+                    {a.provider}
+                  </AppText>
+                )}
+              </Card>
+            ))}
+          </View>
+        );
+      })}
     </Screen>
   );
 }
