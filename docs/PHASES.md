@@ -1,6 +1,6 @@
 # Phases
 
-> **Current phase: 3 — Offline navigation** (Phase 2 approved by Mohamad on 2026-11-05; Phase 3 plan proposed, waiting for his approval)
+> **Current phase: 3 — Offline navigation** (Phase 2 approved by Mohamad on 2026-11-05; Phase 3 plan approved on 2026-11-05)
 >
 > - Work on the current phase only.
 > - Every phase ends with a gate. The next phase starts only after Mohamad writes "approved".
@@ -252,9 +252,9 @@ Tasks:
 
 ---
 
-## Phase 3 — Offline navigation · started 2026-11-05 (plan proposed, waiting for approval)
+## Phase 3 — Offline navigation · started 2026-11-05 (plan approved 2026-11-05)
 
-Plan (proposed 2026-11-05):
+Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only segments marked "stroller OK" (Q60); an unrecorded step count may have steps (Q61); new point type "Exit" (Q62); closing reminder 90 minutes before (Q63); Mohamad draws the archaeological park boundary in the dashboard (Q44); the "my home" trail stays for testing (Q64).
 - **3.1 Route engine** (`packages/shared`): A* over the published path network; closed segments left out; three modes: shortest, fewer steps, stroller-friendly. Tests.
 - **3.2 Go:** from where the visitor is (or a chosen start) to a place or a trail; the route on the map; step-by-step directions built only from entered data (segment lengths, point names, recorded steps). Distances only, no walking times.
 - **3.3 Following the route:** position snapped to the path when GPS is weak; off-route warning and a new route; arrival.
