@@ -1,6 +1,6 @@
 # Phases
 
-> **Current phase: 5 — Safety and compass** (Gate 3 approved by Mohamad on 2026-11-05, before his field test; Phase 4 dropped; Phase 5 plan proposed, waiting for his approval)
+> **Current phase: 6 — Polish and release** (Gate 3 approved on 2026-11-05; Phases 4 and 5 dropped by Mohamad on 2026-11-05; Phase 6 not started: waiting for his decision)
 >
 > - Work on the current phase only.
 > - Every phase ends with a gate. The next phase starts only after Mohamad writes "approved".
@@ -316,7 +316,10 @@ Mohamad: "phase 4 i dont want it at all". No Viator tours, no live Tripadvisor r
 
 ---
 
-## Phase 5 — Safety and compass
+## Phase 5 — Safety and compass · dropped by Mohamad on 2026-11-05
+
+Mohamad: "i dont want it at all". No push alerts, no SOS, no camera compass, no automatic audio guide; Q21 and Q23 closed as not needed. What stays: alerts published in the dashboard and shown in the app after its content update, and the safe high ground points on the map (Q22 still open: it blocks a release build until answered). The items below are kept for the record only.
+
 - [ ] Free Firebase project for the FCM key only, and Expo Push set up
 - [ ] Flood, heat, and closure alerts sent from the dashboard as instant push notifications
 - [ ] Offline map of safe high ground, bundled in the app

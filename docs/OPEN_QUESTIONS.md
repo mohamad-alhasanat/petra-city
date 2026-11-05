@@ -99,15 +99,7 @@
 
 ### Safety
 
-#### Q21 · Approved emergency numbers [safety]
-- Phase: 5 · Not asked yet
-- Answer: —
-
 #### Q22 · Safe high-ground points [safety]
-- Phase: 5 · Not asked yet
-- Answer: —
-
-#### Q23 · Link with the Petra Development and Tourism Region Authority's early warning system, and who sends alerts [safety]
 - Phase: 5 · Not asked yet
 - Answer: —
 
@@ -132,6 +124,14 @@
 ---
 
 ## Answered
+
+#### Q21 · Approved emergency numbers [safety]
+- Phase: 5 · Not needed
+- Answer (2026-11-05): **not needed**: Phase 5 (with SOS) is dropped (Mohamad, "i dont want it at all"). The app has no SOS button and shows no emergency numbers.
+
+#### Q23 · Link with the Petra Development and Tourism Region Authority's early warning system, and who sends alerts [safety]
+- Phase: 5 · Not needed
+- Answer (2026-11-05): **not needed**: Phase 5 (with push alerts) is dropped (Mohamad). Alerts stay as they are now: published in the dashboard by Mohamad and shown in the app after its next content update.
 
 #### Q59 · Email address for "Report an error"
 - Phase: 2 · Asked and answered 2026-11-05
