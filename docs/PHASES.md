@@ -258,7 +258,11 @@ Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only se
 - [x] **3.1 Route engine** (`packages/shared`): A* over the published path network; closed segments left out; three modes: shortest, fewer steps, stroller-friendly. Tests. (built 2026-11-05)
   - `packages/shared/src/routing.ts`: `buildGraph` / `graphFromPack`, `findRoute` (A*, costs compared in order: fewer steps = recorded steps, then segments without a recorded count, then length), `nearestNode`. Climb is summed in the walking direction, and left empty when a segment on the way has none. 7 tests.
   - Dashboard → **Route test** (`#/routes`): click two points, pick a mode, see distance, climb, recorded steps and segments without a step count. GET /network now carries each segment's figures and whether it is closed now (test added).
-- **3.2 Go:** from where the visitor is (or a chosen start) to a place or a trail; the route on the map; step-by-step directions built only from entered data (segment lengths, point names, recorded steps). Distances only, no walking times.
+- [x] **3.2 Go:** from where the visitor is (or a chosen start) to a place or a trail; the route on the map; step-by-step directions built only from entered data (segment lengths, point names, recorded steps). Distances only, no walking times. (built 2026-11-05)
+  - Go on a place, service or trail page opens the route screen: mode (shortest, fewer steps, stroller), start (where I am, or a place on the paths), distance, climb, recorded steps, the route on the map, and the directions.
+  - Start: the visitor is snapped to the nearest point on any open segment and walks along it to the better end (`snapToNetwork`, `findRouteFrom`). A place, or the visitor, more than 150 m from the recorded paths gets no route (to be tuned in the Gate 3 field test).
+  - Directions (`packages/shared/src/directions.ts`): turns only where three or more segments meet, worked out from the shapes 12 m before and after; stairs from recorded counts or a "stairs start" point; named points passed. 8 new tests (258 in all).
+  - Not tried on a phone yet: the app server on the computer was stopped for low memory; in Expo Go, Go starts from a place only.
 - **3.3 Following the route:** position snapped to the path when GPS is weak; off-route warning and a new route; arrival.
 - **3.4 Take me to the exit:** route to the nearest exit, and a reminder before closing time.
 - **3.5 Download pack:** one button for everything offline (photos and audio guides), with its size.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Position } from './geo.ts';
-import { buildGraph, findRoute, nearestNode } from './routing.ts';
+import { buildGraph, findRoute, findRouteFrom, nearestNode, snapToNetwork } from './routing.ts';
 import type { RoutingEdge, RoutingNode } from './routing.ts';
 
 // A small network, about 100 m per 0.001° of longitude here:
@@ -89,5 +89,39 @@ describe('offline routing', () => {
     const graph = buildGraph(nodes, edges);
     expect(nearestNode(graph, at(1.1, 0.95))?.node.id).toBe('B');
     expect(nearestNode(graph, at(1.1, 0.95), 5)).toBeNull();
+  });
+});
+
+describe('routing from where the visitor is', () => {
+  it('snaps to the nearest point on an open segment, within a distance', () => {
+    const graph = buildGraph(nodes, edges);
+    const snap = snapToNetwork(graph, at(0.5, 1.05));
+    expect(snap?.edge.id).toBe('AB');
+    expect(snap?.distanceM).toBeGreaterThan(4);
+    expect(snap?.distanceM).toBeLessThan(7);
+    expect(snapToNetwork(graph, at(0.5, 1.05), 2)).toBeNull();
+    expect(snapToNetwork(buildGraph(nodes, edges, new Set(['AB'])), at(0.5, 1.05))?.edge.id).not.toBe('AB');
+  });
+
+  it('walks along the snapped segment to the better end, then on', () => {
+    const graph = buildGraph(nodes, edges);
+    const snap = snapToNetwork(graph, at(0.8, 1)) as NonNullable<ReturnType<typeof snapToNetwork>>;
+    const route = findRouteFrom(graph, snap, 'C', 'shortest');
+    expect(route?.lead?.toNode).toBe('B');
+    expect(route?.lead?.lengthM).toBeGreaterThan(15);
+    expect(route?.lead?.lengthM).toBeLessThan(25);
+    expect(ids(route)).toEqual(['BC']);
+    expect(route?.lengthM).toBeCloseTo((route?.lead?.lengthM ?? 0) + 96, -1);
+    const back = findRouteFrom(graph, snap, 'D', 'shortest');
+    expect(back?.lead?.toNode).toBe('A');
+    expect(ids(back)).toEqual(['AD']);
+  });
+
+  it('keeps the stroller rule for the snapped segment too', () => {
+    const graph = buildGraph(nodes, edges);
+    const onStairs = snapToNetwork(graph, at(1.5, 1)) as NonNullable<ReturnType<typeof snapToNetwork>>;
+    expect(findRouteFrom(graph, onStairs, 'D', 'stroller')).toBeNull();
+    const onFlat = snapToNetwork(graph, at(0.5, 0)) as NonNullable<ReturnType<typeof snapToNetwork>>;
+    expect(ids(findRouteFrom(graph, onFlat, 'C', 'stroller'))).toEqual(['EC']);
   });
 });

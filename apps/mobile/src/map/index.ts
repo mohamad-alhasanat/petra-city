@@ -3,11 +3,13 @@
 import { isRunningInExpoGo } from 'expo';
 import type { ComponentType } from 'react';
 import type { DistrictMapProps } from './DistrictMap';
-import type { Walk } from '@petra-city/shared';
+import type { Position, Walk } from '@petra-city/shared';
 
 interface MapModule {
   readonly DistrictMap: ComponentType<DistrictMapProps>;
   readonly TrailMap: ComponentType<{ walk: Walk; closed: ReadonlySet<string> }>;
+  readonly RouteMap: ComponentType<{ line: readonly Position[]; marks: readonly Position[]; showMe: boolean }>;
+  readonly locateOnce: () => Promise<{ position: Position; accuracyM: number | null } | 'denied' | 'unknown'>;
 }
 
 const maps: MapModule | null = isRunningInExpoGo()
@@ -18,4 +20,7 @@ const maps: MapModule | null = isRunningInExpoGo()
 
 export const DistrictMap = maps?.DistrictMap ?? null;
 export const TrailMap = maps?.TrailMap ?? null;
+export const RouteMap = maps?.RouteMap ?? null;
+/** Null in Expo Go, where the position comes with the test app only. */
+export const locateOnce = maps?.locateOnce ?? null;
 export type { DistrictMapHandle, LocateResult } from './DistrictMap';

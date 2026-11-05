@@ -14,7 +14,7 @@ import { useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { DISTRICT_MAP, PETRA_DISTRICT, containsPosition, districtMapBounds, radius, space } from '@petra-city/shared';
-import type { Walk } from '@petra-city/shared';
+import type { Position, Walk } from '@petra-city/shared';
 import { useTheme } from '../theme';
 import { AppText } from '../ui';
 import { layerColors } from './colors';
@@ -198,6 +198,106 @@ export function DistrictMap({ points, lines, bounds, selected, onSelect, ref }: 
         {showMe && <UserLocation accuracy />}
       </MapView>
       <Credits />
+    </View>
+  );
+}
+
+/** One position fix for Go (task 3.2): where the visitor is, or why it is not known. */
+export async function locateOnce(): Promise<{ position: Position; accuracyM: number | null } | 'denied' | 'unknown'> {
+  if (!(await LocationManager.requestPermissions())) return 'denied';
+  const here = await LocationManager.getCurrentPosition();
+  if (!here) return 'unknown';
+  return { position: [here.coords.longitude, here.coords.latitude], accuracyM: here.coords.accuracy ?? null };
+}
+
+/** Go's map (task 3.2): the route to follow, its start and end, the instructions' points, and the visitor. */
+export function RouteMap({
+  line,
+  marks,
+  showMe,
+}: {
+  line: readonly Position[];
+  marks: readonly Position[];
+  showMe: boolean;
+}) {
+  const { colors } = useTheme();
+  const { width: screen } = useWindowDimensions();
+  const { style, failed } = useDistrictStyle();
+  const width = screen - space['5'] * 2;
+  const height = Math.round(width * 0.75);
+  const bounds = boundsOf(line);
+  const route = useMemo(
+    () => ({
+      type: 'Feature' as const,
+      geometry: { type: 'LineString' as const, coordinates: line.map((p) => [...p]) },
+      properties: {},
+    }),
+    [line],
+  );
+  const points = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: marks.map((p, i) => ({
+        type: 'Feature' as const,
+        geometry: { type: 'Point' as const, coordinates: [...p] },
+        properties: { end: i === 0 || i === marks.length - 1 },
+      })),
+    }),
+    [marks],
+  );
+  if (line.length < 2 || !bounds) return null;
+  return (
+    <View style={[styles.trail, { width, height, backgroundColor: colors.surface }]}>
+      {style ? (
+        <>
+          <MapView
+            style={styles.fill}
+            mapStyle={style}
+            androidView="texture"
+            attribution={false}
+            logo={false}
+            compass={false}
+            dragPan={false}
+            touchZoom={false}
+            doubleTapZoom={false}
+            doubleTapHoldZoom={false}
+            touchRotate={false}
+            touchPitch={false}
+          >
+            <Camera
+              initialViewState={{
+                bounds,
+                padding: { top: space['8'], right: space['8'], bottom: space['8'], left: space['8'] },
+              }}
+              maxZoom={18}
+            />
+            <GeoJSONSource id="go-route" data={route}>
+              <Layer
+                id="go-line"
+                type="line"
+                layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+                paint={{ 'line-color': colors.highlight, 'line-width': 5 }}
+              />
+            </GeoJSONSource>
+            <GeoJSONSource id="go-marks" data={points}>
+              <Layer
+                id="go-dots"
+                type="circle"
+                paint={{
+                  'circle-radius': ['case', ['get', 'end'], 8, 5] as unknown as number,
+                  'circle-color': colors.text,
+                  'circle-stroke-width': 2,
+                  'circle-stroke-color': colors.bg,
+                }}
+              />
+            </GeoJSONSource>
+            {showMe && <UserLocation accuracy />}
+          </MapView>
+          <Credits />
+        </>
+      ) : (
+        <Waiting failed={failed} />
+      )}
     </View>
   );
 }

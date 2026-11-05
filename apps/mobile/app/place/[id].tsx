@@ -39,7 +39,7 @@ export default function Place() {
     .filter((p) => p.trim());
   const hasFacts = Boolean(hours) || en(place.ticket_info) !== '' || typeof place.official_url === 'string';
   return (
-    <Screen padded={false} footer={place.location ? <GoBar /> : undefined}>
+    <Screen padded={false} footer={place.location ? <GoBar kind="places" id={id} /> : undefined}>
       <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="places" id={id} /> }} />
       <Gallery ids={(place.gallery as string[] | undefined) ?? []} />
       <View style={detailStyles.body}>

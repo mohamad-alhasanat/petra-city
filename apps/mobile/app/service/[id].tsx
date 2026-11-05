@@ -24,7 +24,7 @@ export default function Service() {
   }
   const hours = service.hours as HoursInput | null;
   return (
-    <Screen padded={false} footer={service.location ? <GoBar /> : undefined}>
+    <Screen padded={false} footer={service.location ? <GoBar kind="amenities" id={id} /> : undefined}>
       <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="amenities" id={id} /> }} />
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">

@@ -55,7 +55,7 @@ export default function Trail() {
   const links = (trail.places as { place_id: string; role: string }[] | undefined) ?? [];
 
   return (
-    <Screen padded={false} footer={walk && walk.lengthM > 0 ? <GoBar /> : undefined}>
+    <Screen padded={false} footer={walk && walk.lengthM > 0 ? <GoBar kind="trails" id={id} /> : undefined}>
       <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="trails" id={id} /> }} />
       <View style={detailStyles.body}>
         {walk && (TrailMap ? <TrailMap walk={walk} closed={closed} /> : <RouteSketch walk={walk} closed={closed} />)}

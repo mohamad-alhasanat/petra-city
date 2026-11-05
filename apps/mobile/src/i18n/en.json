@@ -134,7 +134,6 @@
     "reportSubject": "Petra City: a correction for {{name}}",
     "reportBody": "Page: {{name}}\n\nWhat is wrong, and what is right (with a source if you have one):\n\n",
     "go": "Go",
-    "goSoon": "Walking directions come with offline navigation, in a coming update.",
     "book": "Book",
     "at": "At {{place}}",
     "price": "Price"
@@ -236,6 +235,58 @@
     "care": {
       "title": "Walk with care",
       "body": "Closures and safety alerts show on Home and on each trail. Each trail shows its distance, climb and steps."
+    }
+  },
+  "go": {
+    "title": "Go",
+    "to": "Route to",
+    "toTrail": "Route to the start of",
+    "mode": "Route",
+    "modes": {
+      "shortest": "Shortest",
+      "fewer_steps": "Fewer steps",
+      "stroller": "Stroller-friendly"
+    },
+    "from": "From",
+    "here": "Where I am",
+    "locating": "Finding where you are…",
+    "chooseStart": "Choose where to start.",
+    "needsBuild": "Starting from where you are needs the Petra City app, not Expo Go. No place on the recorded paths can be a start yet.",
+    "notOnPaths": "This place is not on a recorded path yet, so the app cannot give a route to it.",
+    "trailNoRoute": "This trail has no recorded route yet.",
+    "noPaths": "There are no recorded paths on the phone yet.",
+    "far": "You are {{distance}} from the nearest recorded path. Go there first, or choose another start.",
+    "none": {
+      "shortest": "No route: the recorded paths do not connect these points, or a part is closed now.",
+      "fewer_steps": "No route: the recorded paths do not connect these points, or a part is closed now.",
+      "stroller": "No stroller-friendly route: on every way, a segment is not marked suitable for a stroller, or is closed now."
+    },
+    "recordedSteps_one": "{{count}} recorded step",
+    "recordedSteps_other": "{{count}} recorded steps",
+    "stepsUnknown_one": "Steps were not recorded on {{count}} segment of the way: it may have steps.",
+    "stepsUnknown_other": "Steps were not recorded on {{count}} segments of the way: they may have steps.",
+    "lastBit": "The place is {{distance}} from the end of the recorded path.",
+    "walk": "Walk {{distance}}",
+    "steps": {
+      "startHere": "Start on the path here",
+      "startAt": "Start at {{name}}",
+      "turn": "At the junction, {{turn}}",
+      "stairs_one": "Stairs: {{count}} step",
+      "stairs_other": "Stairs: {{count}} steps",
+      "stairsUnknown": "Stairs: the number of steps is not recorded",
+      "pass": "Pass {{name}}",
+      "arrive": "Arrive at {{name}}",
+      "arriveTrail": "Arrive at the start of {{name}}"
+    },
+    "turns": {
+      "straight": "continue straight",
+      "slight_left": "bear left",
+      "left": "turn left",
+      "sharp_left": "turn sharp left",
+      "slight_right": "bear right",
+      "right": "turn right",
+      "sharp_right": "turn sharp right",
+      "back": "turn back"
     }
   }
 }

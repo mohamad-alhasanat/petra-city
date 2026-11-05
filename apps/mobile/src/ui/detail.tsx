@@ -1,5 +1,6 @@
 // Parts of the record pages (task 2.3), in the layout Mohamad approved from the dashboard preview (Q58).
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -256,20 +257,11 @@ export function ReportLink({ name }: { name: string }) {
   );
 }
 
-/** The one primary action, at the bottom within thumb reach (BRAND.md). Walking directions come in Phase 3. */
-export function GoBar() {
+/** The one primary action, at the bottom within thumb reach (BRAND.md): the route there, offline (task 3.2). */
+export function GoBar({ kind, id }: { kind: 'places' | 'amenities' | 'trails'; id: string }) {
   const { t } = useTranslation();
-  const [note, setNote] = useState(false);
-  return (
-    <View>
-      {note && (
-        <AppText variant="small" tone="muted" style={styles.note}>
-          {t('record.goSoon')}
-        </AppText>
-      )}
-      <Button label={t('record.go')} onPress={() => setNote(true)} />
-    </View>
-  );
+  const router = useRouter();
+  return <Button label={t('record.go')} onPress={() => router.push({ pathname: '/go', params: { kind, id } })} />;
 }
 
 export const detailStyles = StyleSheet.create({
@@ -290,5 +282,4 @@ const styles = StyleSheet.create({
   link: { minHeight: touchTargetMin, justifyContent: 'center' },
   underline: { textDecorationLine: 'underline' },
   verified: { marginTop: space['6'] },
-  note: { marginBottom: space['2'], textAlign: 'center' },
 });

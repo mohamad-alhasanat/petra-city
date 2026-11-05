@@ -5,7 +5,7 @@
 // - stroller: only segments marked "stroller OK" in the dashboard; unmarked segments are left out (Q60).
 // Closed segments are never used. Everything comes from the recorded network: no distance or step is invented.
 import type { Position } from './geo.ts';
-import { distanceM, lineLengthM } from './geo-math.ts';
+import { distanceM, lineLengthM, nearestOnLine, splitLine } from './geo-math.ts';
 import type { PackEdge, PackNode } from './pack.ts';
 
 export const ROUTE_MODES = ['shortest', 'fewer_steps', 'stroller'] as const;
@@ -244,4 +244,113 @@ export function nearestNode(
     if (d <= maxM && (!found || d < found.distanceM)) found = { node, distanceM: d };
   }
   return found;
+}
+
+/** Where a position meets the network: the nearest point on any open segment. */
+export interface NetworkSnap {
+  readonly edge: RoutingEdge;
+  /** Metres along the segment's shape, from its `from` point to the snapped point. */
+  readonly alongM: number;
+  readonly point: Position;
+  /** From the position to the snapped point. */
+  readonly distanceM: number;
+}
+
+/** The nearest point on an open segment, within `maxM` metres of the position (or null when none is that close). */
+export function snapToNetwork(
+  graph: RoutingGraph,
+  position: Position,
+  maxM = Number.POSITIVE_INFINITY,
+): NetworkSnap | null {
+  let found: NetworkSnap | null = null;
+  for (const edge of graph.edges.values()) {
+    const near = nearestOnLine(position, edge.coordinates);
+    if (near.distanceM <= maxM && (!found || near.distanceM < found.distanceM)) {
+      found = { edge, alongM: near.alongM, point: near.point, distanceM: near.distanceM };
+    }
+  }
+  return found;
+}
+
+/** The part of the snapped segment walked first, from the snapped point to one of its ends. */
+export interface LeadIn {
+  readonly edge_id: string;
+  /** From the snapped point to the segment's end, in walking order. */
+  readonly coordinates: readonly Position[];
+  readonly lengthM: number;
+  /** The segment's end the route goes on from. */
+  readonly toNode: string;
+  readonly steps: number | null;
+}
+
+export interface RouteFromHere extends FoundRoute {
+  /** Null when the snapped point is the route's first point. Its climb is not counted: only part of the segment is walked. */
+  readonly lead: LeadIn | null;
+}
+
+const MIN_LEAD_M = 0.5;
+
+/** The best route from a snapped point to a network point: along the snapped segment to either end, then on. */
+export function findRouteFrom(
+  graph: RoutingGraph,
+  snap: NetworkSnap,
+  to: string,
+  mode: RouteMode,
+): RouteFromHere | null {
+  const { edge } = snap;
+  if (mode === 'stroller' && edge.stroller_ok !== true) return null;
+  const total = lineLengthM(edge.coordinates);
+  const along = Math.max(0, Math.min(total, snap.alongM));
+  const [before, after] =
+    along > MIN_LEAD_M && along < total - MIN_LEAD_M ? splitLine(edge.coordinates, [along]) : [[], []];
+  const leads: LeadIn[] = [
+    {
+      edge_id: edge.id,
+      coordinates:
+        along <= MIN_LEAD_M
+          ? []
+          : along >= total - MIN_LEAD_M
+            ? [...edge.coordinates].reverse()
+            : [...(before ?? [])].reverse(),
+      lengthM: along,
+      toNode: edge.from,
+      steps: edge.steps_count,
+    },
+    {
+      edge_id: edge.id,
+      coordinates: along >= total - MIN_LEAD_M ? [] : along <= MIN_LEAD_M ? [...edge.coordinates] : [...(after ?? [])],
+      lengthM: total - along,
+      toNode: edge.to,
+      steps: edge.steps_count,
+    },
+  ];
+  let best: { route: RouteFromHere; cost: Cost } | null = null;
+  for (const lead of leads) {
+    const rest = findRoute(graph, lead.toNode, to, mode);
+    if (!rest) continue;
+    const walked = lead.lengthM > MIN_LEAD_M;
+    const leadCost: Cost = !walked
+      ? mode === 'fewer_steps'
+        ? [0, 0, 0]
+        : [0]
+      : mode === 'fewer_steps'
+        ? [lead.steps ?? 0, lead.steps === null ? 1 : 0, lead.lengthM]
+        : [lead.lengthM];
+    const restCost: Cost =
+      mode === 'fewer_steps' ? [rest.stepsRecorded, rest.segmentsWithoutSteps, rest.lengthM] : [rest.lengthM];
+    const cost = add(leadCost, restCost);
+    if (best && !less(cost, best.cost)) continue;
+    best = {
+      cost,
+      route: {
+        ...rest,
+        from: lead.toNode,
+        lead: walked ? lead : null,
+        lengthM: rest.lengthM + (walked ? lead.lengthM : 0),
+        stepsRecorded: rest.stepsRecorded + (walked ? (lead.steps ?? 0) : 0),
+        segmentsWithoutSteps: rest.segmentsWithoutSteps + (walked && lead.steps === null ? 1 : 0),
+      },
+    };
+  }
+  return best?.route ?? null;
 }
