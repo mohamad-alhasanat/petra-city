@@ -1,5 +1,5 @@
 // The map's look: Protomaps' OpenStreetMap layers, coloured with our tokens only (the five brand colours, white and
-// greys, sometimes see-through), in a dark and a light version. Proposal, pending Mohamad's approval (brand rule).
+// greys, sometimes see-through), in a dark and a light version. Approved by Mohamad on 2026-11-05 (Q56).
 //
 // Everything loads from our own hosting: the map file, the label fonts, and the district line. No icon sheet is used,
 // so OpenStreetMap points of interest show as names only.
@@ -181,13 +181,12 @@ function outsideMask(): PolygonFeature {
 export const ATTRIBUTION =
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>';
 
-/** Where the map files are served (copied from data/map by vite.config.ts). */
-export const mapBase = () => `${window.location.origin}${import.meta.env.BASE_URL}map/`;
-
-/** The whole style: base map, the dimmed outside, and the district line on top. */
-export function mapStyle(theme: ThemeName): StyleSpecification {
+/**
+ * The whole style: base map, the dimmed outside, and the district line on top. `base` is where the map file and fonts
+ * are: the dashboard's folder (`mapBase()`, ./where.ts) or, for the app, its folder on the phone (task 2.8).
+ */
+export function mapStyle(theme: ThemeName, base: string): StyleSpecification {
   const dark = theme === 'dark';
-  const base = mapBase();
   return {
     version: 8,
     glyphs: `${base}fonts/{fontstack}/{range}.pbf`,

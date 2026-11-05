@@ -2,13 +2,18 @@
   "expo": {
     "name": "Petra City",
     "slug": "petra-city",
+    "owner": "mohamadriyad",
     "scheme": "petracity",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.siqexperiance.petracity",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Petra City shows where you are on the offline map of Petra District."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,7 +21,8 @@
         "monochromeImage": "./assets/monochrome-icon.png",
         "backgroundColor": "#1b1d26"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.siqexperiance.petracity"
     },
     "plugins": [
       "expo-router",
@@ -39,7 +45,8 @@
           ]
         }
       ],
-      "expo-image"
+      "expo-image",
+      "@maplibre/maplibre-react-native"
     ],
     "experiments": {
       "typedRoutes": true

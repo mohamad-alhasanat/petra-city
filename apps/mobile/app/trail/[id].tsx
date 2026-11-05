@@ -11,6 +11,7 @@ import { getRecord, listRecords } from '../../src/content/db';
 import { en, formatDistance } from '../../src/content/text';
 import { AppText, Card, Notice, Screen } from '../../src/ui';
 import { GoBar, ReportLink, TextLink, Verified, detailStyles } from '../../src/ui/detail';
+import { TrailMap } from '../../src/map';
 import { RouteSketch } from '../../src/ui/RouteSketch';
 import { FavouriteButton } from '../../src/ui/lists';
 
@@ -57,7 +58,7 @@ export default function Trail() {
     <Screen padded={false} footer={walk && walk.lengthM > 0 ? <GoBar /> : undefined}>
       <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="trails" id={id} /> }} />
       <View style={detailStyles.body}>
-        {walk && <RouteSketch walk={walk} closed={closed} />}
+        {walk && (TrailMap ? <TrailMap walk={walk} closed={closed} /> : <RouteSketch walk={walk} closed={closed} />)}
         <AppText variant="eyebrow" tone="highlight" style={detailStyles.gap}>
           {typeof trail.difficulty === 'string' ? t(`difficulty.${trail.difficulty}`) : t('trail.eyebrow')}
         </AppText>

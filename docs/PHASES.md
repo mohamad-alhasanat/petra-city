@@ -225,6 +225,11 @@ Tasks:
   - Three screens on first launch (welcome, works without internet, walk with care), with Skip; the first uses the approved splash art, the others show the logo until their images are approved (2.9). The native splash stays the logo on black.
   - 3 new tests (236 in all). The Android bundle builds; tried on the phone by Mohamad: waiting.
 - [ ] **2.8 Map** (development build with EAS: Mohamad creates a free Expo account).
+  - Expo account: **mohamadriyad** (Mohamad, 2026-11-05). App package name `com.siqexperiance.petracity` (Android and iOS): proposed, and permanent once the app is in Google Play.
+  - Map tab (code done 2026-11-05): the approved map look (Q56) from the map file inside the app, copied once into the app's folder (MapLibre reads it in pieces). Layers as in SCOPE.md: landmarks, trails, services, food, places to stay, safe points (safe high ground from the path network), each switched on or off, each in a token colour. Tap a point or trail: its name and Open. "Show where I am": the map stays inside the district and says so when the visitor is outside it. "© OpenStreetMap contributors · Protomaps" always shown.
+  - Trail page: the real map of the route (closed parts dashed in ember) in the test app; Expo Go keeps the drawing.
+  - `pnpm map:app` writes the app's map styles and file list from `data/map` (run it after `pnpm map:build`). @maplibre/maplibre-react-native 11.5.0; build profiles in `apps/mobile/eas.json`. 5 new tests (241 in all).
+  - [ ] Development build on EAS, installed on Mohamad's Android phone, map tried.
 - [ ] **2.9 Images** in batches, each approved by Mohamad.
 
 - [ ] Splash screen and onboarding

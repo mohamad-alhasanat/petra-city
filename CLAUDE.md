@@ -85,6 +85,8 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - `pnpm boundary:fetch` / `pnpm boundary:preview`: re-download the OSM boundary (resets it to `needs_check`) / rebuild the boundary map. After an approved boundary change, `node scripts/boundary/write-shared.ts` copies it into `packages/shared` (a test fails until it matches).
 - `pnpm elevation:build`: re-cut the district elevation file (`data/elevation/`, Copernicus GLO-30, Q57) used for trail ascent and descent.
 - `pnpm map:build`: re-cut our district base map (`data/map/`: PMTiles, label fonts, `map.json` provenance) from the latest Protomaps OpenStreetMap build. Needs the `pmtiles` tool (`%LOCALAPPDATA%/petra-city/tools/go-pmtiles/pmtiles.exe`, or `PMTILES_BIN`).
+- `pnpm map:app`: after `pnpm map:build`, rewrites the app's map styles and map file list (`apps/mobile/src/map/`).
+- `pnpm images:app`: copies the approved AI images into the app (`apps/mobile/assets/images/`).
 
 ## Data model (MySQL). Changes need Mohamad's approval. Full proposal: `docs/DATA_MODEL.md`.
 - Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1).

@@ -7,6 +7,7 @@ import type { ThemeName } from '@petra-city/shared';
 import { themes } from '@petra-city/shared';
 import { createDistrictMap } from './base.ts';
 import { mapStyle } from './style.ts';
+import { mapBase } from './where.ts';
 
 export interface Pin {
   readonly lng: number;
@@ -54,7 +55,7 @@ export function DistrictMap({ theme, pin, onPick, label }: Props) {
   useEffect(() => {
     if (styled.current === theme) return;
     styled.current = theme;
-    map.current?.setStyle(mapStyle(theme));
+    map.current?.setStyle(mapStyle(theme, mapBase()));
   }, [theme]);
 
   // The pin follows the record's location.

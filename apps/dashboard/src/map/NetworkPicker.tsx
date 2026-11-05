@@ -6,6 +6,7 @@ import type { NetworkView, ThemeName } from '@petra-city/shared';
 import { themes } from '@petra-city/shared';
 import { createDistrictMap } from './base.ts';
 import { mapStyle } from './style.ts';
+import { mapBase } from './where.ts';
 
 interface Props {
   readonly theme: ThemeName;
@@ -97,7 +98,7 @@ export function NetworkPicker(props: Props) {
   useEffect(() => {
     if (styled.current === props.theme) return;
     styled.current = props.theme;
-    map.current?.setStyle(mapStyle(props.theme));
+    map.current?.setStyle(mapStyle(props.theme, mapBase()));
   }, [props.theme]);
 
   useEffect(() => {

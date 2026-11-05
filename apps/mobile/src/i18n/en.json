@@ -40,7 +40,26 @@
   },
   "map": {
     "eyebrow": "Offline map",
-    "comingWithBuild": "The offline map of Petra District comes with the test build of the app."
+    "needsBuild": "The offline map shows in the Petra City test app. Expo Go cannot show it.",
+    "preparing": "Preparing the map…",
+    "failed": "The map could not be opened on this phone. Close the app and open it again.",
+    "credits": "© OpenStreetMap contributors · Protomaps",
+    "layers": {
+      "landmarks": "Landmarks",
+      "trails": "Trails",
+      "services": "Services",
+      "food": "Food",
+      "accommodation": "Places to stay",
+      "safe": "Safe points"
+    },
+    "open": "Open",
+    "close": "Close",
+    "showMe": "Show where I am",
+    "located": {
+      "outside": "You are outside Petra District. The map shows the district only.",
+      "denied": "Location is off for Petra City. Turn it on in the phone settings to see where you are.",
+      "unknown": "Your location is not known yet. Try again in a moment."
+    }
   },
   "explore": {
     "eyebrow": "Petra District",

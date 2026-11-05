@@ -16,6 +16,7 @@
     "format:check": "prettier --check .",
     "brand": "node brand/scripts/build.mjs && node brand/scripts/build-logo.mjs",
     "images:app": "node scripts/images/sync-app.ts",
+    "map:app": "node scripts/map/app-style.ts",
     "boundary:fetch": "node scripts/boundary/fetch.ts",
     "boundary:preview": "node scripts/boundary/build-preview.ts",
     "map:build": "node scripts/map/build.ts",

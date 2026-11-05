@@ -15,6 +15,7 @@ import type { NetworkView, Position, RouteNode, ThemeName, TrailRoute } from '@p
 import { themes } from '@petra-city/shared';
 import { createDistrictMap } from './base.ts';
 import { mapStyle } from './style.ts';
+import { mapBase } from './where.ts';
 
 interface Props {
   readonly theme: ThemeName;
@@ -311,7 +312,7 @@ export function RouteMap(props: Props) {
   useEffect(() => {
     if (styled.current === props.theme) return;
     styled.current = props.theme;
-    map.current?.setStyle(mapStyle(props.theme));
+    map.current?.setStyle(mapStyle(props.theme, mapBase()));
   }, [props.theme]);
 
   // New data from the editor.

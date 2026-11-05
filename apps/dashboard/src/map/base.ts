@@ -9,6 +9,7 @@ import { Protocol } from 'pmtiles';
 import type { Position, ThemeName } from '@petra-city/shared';
 import { DISTRICT_MAP, PETRA_DISTRICT, boundingBox, districtMapBounds } from '@petra-city/shared';
 import { mapStyle } from './style.ts';
+import { mapBase } from './where.ts';
 
 let ready = false;
 function setUpMapLibre() {
@@ -55,7 +56,7 @@ export function createDistrictMap(
   const [w, s, e, n] = districtMapBounds();
   const map = new MapLibreMap({
     container,
-    style: mapStyle(theme),
+    style: mapStyle(theme, mapBase()),
     ...(opening.center ? { center: [opening.center[0], opening.center[1]] as [number, number], zoom: 14 } : {}),
     maxBounds: [
       [w - BOUNDS_ROOM.lng, s - BOUNDS_ROOM.lat],
