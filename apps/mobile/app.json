@@ -53,7 +53,10 @@
     },
     "extra": {
       "manifestUrl": "https://petracity.siqexperiance.com/content/manifest.json",
-      "reportEmail": "info@siqexperiance.com"
+      "reportEmail": "info@siqexperiance.com",
+      "eas": {
+        "projectId": "48485c51-fad3-4f6c-90bf-af3a06738e3a"
+      }
     }
   }
 }
