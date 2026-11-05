@@ -9,6 +9,7 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_MAP } from '../../packages/shared/src/district-map.ts';
 import { mapStyle } from '../../apps/dashboard/src/map/style.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -22,7 +23,14 @@ const label = fonts.find((font) => font === 'Noto Sans Medium');
 if (!label) throw new Error('data/map/fonts has no "Noto Sans Medium" (run pnpm map:build).');
 
 for (const theme of ['dark', 'light'] as const) {
-  let style = JSON.stringify(mapStyle(theme, '{{MAP}}/'));
+  const built = mapStyle(theme, '{{MAP}}/');
+  // Labels only from the zoom the app is ever shown at (DISTRICT_MAP.minViewZoom): the map file also has a few
+  // zoomed-out world tiles (country names in many scripts), and a map drawing them for a moment while it opens would
+  // ask for fonts the app does not carry (seen 2026-11-05: Tifinagh, range 11520-11775).
+  for (const layer of built.layers) {
+    if (layer.type === 'symbol') layer.minzoom = Math.max(layer.minzoom ?? 0, DISTRICT_MAP.minViewZoom);
+  }
+  let style = JSON.stringify(built);
   for (const font of fonts) style = style.split(JSON.stringify(font)).join(JSON.stringify(slug(font)));
   writeFileSync(join(appDir, `style-${theme}.json`), `${style}\n`);
 }
