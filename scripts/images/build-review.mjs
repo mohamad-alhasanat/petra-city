@@ -19,6 +19,14 @@ const copy = {
   search: en.search.placeholder,
   categories: en.categories,
   all: en.explore.all,
+  // Card pictures (experience moods, empty/offline/download screens, alerts): the texts shown with them.
+  cards: {
+    kinds: en.experiences.kinds,
+    experience: en.experiences.eyebrow,
+    empty: en.explore.empty,
+    offline: en.content.needsInternet,
+    downloading: en.content.downloading,
+  },
   // The screen each section cover sits on, by the slot's section in the manifest.
   screens: {
     explore: { eyebrow: en.explore.eyebrow, title: en.tabs.explore },

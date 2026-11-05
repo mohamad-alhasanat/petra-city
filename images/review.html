@@ -61,6 +61,13 @@
   .chip.on { background: var(--highlightFill); color: var(--onHighlightFill); border-color: transparent; }
   .ghost { height: 64px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
 
+  /* Card pictures (3:2): experience moods, empty/offline/download screens, alerts */
+  .card-pic { aspect-ratio: 3 / 2; border-radius: 12px; background-size: cover; background-position: center; flex: none; }
+  .center-note { text-align: center; font-size: 12px; color: var(--textMuted); padding: 0 8px; }
+  .alert-card { border-radius: 14px; overflow: hidden; background: var(--attention); color: var(--onAttention); }
+  .alert-card .card-pic { border-radius: 0; }
+  .alert-card .txt { padding: 10px 12px; font-size: 12px; font-weight: 600; }
+
   /* Onboarding, as in apps/mobile/app/onboarding.tsx */
   .onb { flex: 1; display: flex; flex-direction: column; padding: 14px 0 14px; }
   .onb-skip { align-self: flex-end; margin-inline-end: 16px; font-size: 13px; font-weight: 600; color: var(--highlight); padding: 4px 0 8px; }
@@ -76,10 +83,10 @@
 </head>
 <body>
 <main>
-  <div class="eyebrow">Petra City · Image review · Phase 2, batch 2 (section covers) · 2026-11-05</div>
+  <div class="eyebrow">Petra City · Image review · Phase 2, batch 3 (experiences, screens, alerts) · 2026-11-05</div>
   <h1>Image review</h1>
   <p class="lede">Generated in the Gemini app with the master style prompt from <code>docs/IMAGE_STYLE.md</code>. Each option is shown inside the app's screen as the app has it now, with its real texts. Pick one per image, or ask for changes (at most 2 revision rounds). Nothing is used in the app until you approve it.</p>
-  <p class="lede">Batch 2: the 8 section covers, 2 options each, shown at the top of their screens. Batch 1 (splash, onboarding, Home) is approved and shown below them for reference. No "Artistic image" label is shown on any image (Mohamad, 2026-11-05).</p>
+  <p class="lede">Batch 3: 7 experience pictures, 3 screen pictures (nothing yet, offline, downloading) and 3 alert pictures, 2 options each, shown where they would appear. Earlier batches are approved and shown below for reference. No "Artistic image" label is shown on any image (Mohamad, 2026-11-05).</p>
   <div id="slots"></div>
 </main>
 
@@ -174,6 +181,22 @@
       "other": "Other"
     },
     "all": "All",
+    "cards": {
+      "kinds": {
+        "petra_by_night": "Petra by Night",
+        "cooking": "Cooking",
+        "turkish_bath": "Turkish bath",
+        "bedouin_dinner": "Bedouin dinner",
+        "horses": "Horses",
+        "craft_workshop": "Craft workshop",
+        "siq_experience": "The SIQ experience",
+        "viator_tour": "Tour"
+      },
+      "experience": "Experience",
+      "empty": "No places yet.",
+      "offline": "Connect to the internet once to download Petra City's content.",
+      "downloading": "Downloading Petra City's content…"
+    },
     "screens": {
       "explore": {
         "eyebrow": "Petra District",
@@ -1369,6 +1392,604 @@
       ],
       "export_note": "WebP q82 from the native 2752x1536 frame; no crop.",
       "review_note": "Chosen by Mohamad on 2026-11-05."
+    },
+    {
+      "slot": "experience-petra-by-night",
+      "section": "experiences",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": true,
+      "subject": "Night scene: a narrow sandstone canyon path lit by many small candles, leading toward a rock-cut facade softly glowing with candlelight in the distance, with candles on the ground in front of it; a few small visitors seen from behind; deep blue night sky. Generic, not a copy of a specific monument. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/experience-petra-by-night/experience-petra-by-night-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Night scene: a narrow sandstone canyon path lit by many small candles, leading toward a rock-cut facade softly glowing with candlelight in the distance, with candles on the ground in front of it; a few small visitors seen from behind; deep blue night sky. Generic, not a copy of a specific monument. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "The facade closely resembles the real Treasury lit by candles. No label (Q38).",
+          "src": "drafts/experience-petra-by-night/experience-petra-by-night-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/experience-petra-by-night/experience-petra-by-night-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Night scene: a narrow sandstone canyon path lit by many small candles, leading toward a rock-cut facade softly glowing with candlelight in the distance, with candles on the ground in front of it; a few small visitors seen from behind; deep blue night sky. Generic, not a copy of a specific monument. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "A more generic temple-like facade at the end of the candlelit path.",
+          "src": "drafts/experience-petra-by-night/experience-petra-by-night-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label. Scene checked against the official event on visitpetra.jo (https://visitpetra.jo/en/Thingstodo/75): a candlelit walk through the Siq to the Treasury, with candles in front of it. Only those details are used."
+    },
+    {
+      "slot": "experience-cooking",
+      "section": "experiences",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "Close view of a cook's hands, no face, spreading thin dough over a domed saj griddle above a small fire, a bowl of flour nearby, warm evening light, sandstone wall behind. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/experience-cooking/experience-cooking-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Close view of a cook's hands, no face, spreading thin dough over a domed saj griddle above a small fire, a bowl of flour nearby, warm evening light, sandstone wall behind. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-cooking/experience-cooking-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/experience-cooking/experience-cooking-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Close view of a cook's hands, no face, spreading thin dough over a domed saj griddle above a small fire, a bowl of flour nearby, warm evening light, sandstone wall behind. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-cooking/experience-cooking-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label."
+    },
+    {
+      "slot": "experience-turkish-bath",
+      "section": "experiences",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "Interior of a traditional stone hammam: a marble basin with a brass bowl, warm soft steam, light falling from small round openings in a domed ceiling; no people. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/experience-turkish-bath/experience-turkish-bath-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Interior of a traditional stone hammam: a marble basin with a brass bowl, warm soft steam, light falling from small round openings in a domed ceiling; no people. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-turkish-bath/experience-turkish-bath-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/experience-turkish-bath/experience-turkish-bath-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Interior of a traditional stone hammam: a marble basin with a brass bowl, warm soft steam, light falling from small round openings in a domed ceiling; no people. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-turkish-bath/experience-turkish-bath-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label."
+    },
+    {
+      "slot": "experience-bedouin-dinner",
+      "section": "experiences",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "A dinner laid on a woven rug inside an open goat-hair tent at dusk: shared dishes, flatbread and small tea glasses, warm lantern light, sandstone cliffs outside; no people. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/experience-bedouin-dinner/experience-bedouin-dinner-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A dinner laid on a woven rug inside an open goat-hair tent at dusk: shared dishes, flatbread and small tea glasses, warm lantern light, sandstone cliffs outside; no people. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "Wide sandy valley behind, closer to Wadi Rum than Petra (no specific place).",
+          "src": "drafts/experience-bedouin-dinner/experience-bedouin-dinner-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/experience-bedouin-dinner/experience-bedouin-dinner-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A dinner laid on a woven rug inside an open goat-hair tent at dusk: shared dishes, flatbread and small tea glasses, warm lantern light, sandstone cliffs outside; no people. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-bedouin-dinner/experience-bedouin-dinner-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label."
+    },
+    {
+      "slot": "experience-horse-riding",
+      "section": "experiences",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "A saddled horse led by a local guide in simple, respectful local dress along a sandy path between sandstone rocks in early-morning light, both seen from behind at a distance; not a specific place. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/experience-horse-riding/experience-horse-riding-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A saddled horse led by a local guide in simple, respectful local dress along a sandy path between sandstone rocks in early-morning light, both seen from behind at a distance; not a specific place. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-horse-riding/experience-horse-riding-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/experience-horse-riding/experience-horse-riding-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A saddled horse led by a local guide in simple, respectful local dress along a sandy path between sandstone rocks in early-morning light, both seen from behind at a distance; not a specific place. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-horse-riding/experience-horse-riding-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label. Setting chosen by Claude (Mohamad: \"do the rest\", 2026-11-05): generic sandy path, guide and horse seen from behind."
+    },
+    {
+      "slot": "experience-craft-workshops",
+      "section": "experiences",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "Close view of a craftsperson's hands, no face, shaping a clay bowl on a small potter's wheel in a workshop with sandstone walls, warm side light; no text. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/experience-craft-workshops/experience-craft-workshops-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Close view of a craftsperson's hands, no face, shaping a clay bowl on a small potter's wheel in a workshop with sandstone walls, warm side light; no text. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-craft-workshops/experience-craft-workshops-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/experience-craft-workshops/experience-craft-workshops-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Close view of a craftsperson's hands, no face, shaping a clay bowl on a small potter's wheel in a workshop with sandstone walls, warm side light; no text. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-craft-workshops/experience-craft-workshops-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label."
+    },
+    {
+      "slot": "experience-siq",
+      "section": "experiences",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "A visitor seen from behind wearing a virtual-reality headset in a calm, dimly lit room with warm sandstone-coloured walls and soft golden light; no screens with text, no logos. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/experience-siq/experience-siq-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A visitor seen from behind wearing a virtual-reality headset in a calm, dimly lit room with warm sandstone-coloured walls and soft golden light; no screens with text, no logos. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-siq/experience-siq-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/experience-siq/experience-siq-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A visitor seen from behind wearing a virtual-reality headset in a calm, dimly lit room with warm sandstone-coloured walls and soft golden light; no screens with text, no logos. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/experience-siq/experience-siq-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label. SIQ Experience (VR). Scene chosen by Claude (Mohamad: \"do the rest\", 2026-11-05)."
+    },
+    {
+      "slot": "state-empty",
+      "section": "states",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "A single smooth sandstone pebble resting on fine rose-red sand in soft light, lots of empty space; minimal, one subject. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/state-empty/state-empty-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A single smooth sandstone pebble resting on fine rose-red sand in soft light, lots of empty space; minimal, one subject. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/state-empty/state-empty-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/state-empty/state-empty-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A single smooth sandstone pebble resting on fine rose-red sand in soft light, lots of empty space; minimal, one subject. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/state-empty/state-empty-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label."
+    },
+    {
+      "slot": "state-offline",
+      "section": "states",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "A lone acacia tree in a wide, quiet desert valley under a clear sky at dusk, lots of empty space; minimal, one subject. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/state-offline/state-offline-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A lone acacia tree in a wide, quiet desert valley under a clear sky at dusk, lots of empty space; minimal, one subject. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "Wide valley like Wadi Rum (no specific place).",
+          "src": "drafts/state-offline/state-offline-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/state-offline/state-offline-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A lone acacia tree in a wide, quiet desert valley under a clear sky at dusk, lots of empty space; minimal, one subject. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "Wide valley like Wadi Rum (no specific place).",
+          "src": "drafts/state-offline/state-offline-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label."
+    },
+    {
+      "slot": "state-pack-download",
+      "section": "states",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "A small leather satchel resting on a sandstone ledge in golden light, lots of empty space; minimal, one subject, no text or logos. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/state-pack-download/state-pack-download-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A small leather satchel resting on a sandstone ledge in golden light, lots of empty space; minimal, one subject, no text or logos. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/state-pack-download/state-pack-download-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/state-pack-download/state-pack-download-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A small leather satchel resting on a sandstone ledge in golden light, lots of empty space; minimal, one subject, no text or logos. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/state-pack-download/state-pack-download-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label."
+    },
+    {
+      "slot": "alert-flood",
+      "section": "alerts",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "Muddy water flowing gently through a dry rocky streambed between sandstone walls under a grey cloudy sky; calm and clear, no people, no drama. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/alert-flood/alert-flood-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Muddy water flowing gently through a dry rocky streambed between sandstone walls under a grey cloudy sky; calm and clear, no people, no drama. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/alert-flood/alert-flood-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/alert-flood/alert-flood-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Muddy water flowing gently through a dry rocky streambed between sandstone walls under a grey cloudy sky; calm and clear, no people, no drama. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/alert-flood/alert-flood-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label."
+    },
+    {
+      "slot": "alert-heat",
+      "section": "alerts",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "Strong midday sun over bright sandstone rocks with short sharp shadows and a small shaded rock overhang, faint heat haze in the distance; calm and clear, no people. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/alert-heat/alert-heat-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Strong midday sun over bright sandstone rocks with short sharp shadows and a small shaded rock overhang, faint heat haze in the distance; calm and clear, no people. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/alert-heat/alert-heat-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/alert-heat/alert-heat-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: Strong midday sun over bright sandstone rocks with short sharp shadows and a small shaded rock overhang, faint heat haze in the distance; calm and clear, no people. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/alert-heat/alert-heat-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label."
+    },
+    {
+      "slot": "alert-trail-closure",
+      "section": "alerts",
+      "phase": 2,
+      "aspect_ratio": "3:2",
+      "ai_generated": true,
+      "depicts_real_landmark": false,
+      "subject": "A rocky footpath between sandstone walls blocked by a simple low rope barrier between two stone posts; calm light, no people, no signs or text. Horizontal 4:3 frame.",
+      "status": "in_review",
+      "images": [
+        {
+          "file": "images/drafts/alert-trail-closure/alert-trail-closure-r1-a.jpg",
+          "label": "A",
+          "prompt": "Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A rocky footpath between sandstone walls blocked by a simple low rope barrier between two stone posts; calm light, no people, no signs or text. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "fresh chat, first prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/alert-trail-closure/alert-trail-closure-r1-a.jpg"
+        },
+        {
+          "file": "images/drafts/alert-trail-closure/alert-trail-closure-r1-b.jpg",
+          "label": "B",
+          "prompt": "New image, not an edit of the previous one. Quiet-luxury travel editorial photograph, in the manner of a high-end travel magazine. Golden-hour or blue-hour light with deep, soft shadows. Warm rose-red sandstone. Natural 35mm or 50mm lens perspective with true-to-life proportions. Simple, uncluttered composition with calm empty space in the upper part of the frame for text. Few or no people; any people are small in the frame. Color grade: shadows fall to pure black (#000000) and deep blue-charcoal (#1b1d26); midtones of deep rust red (#932207) and ember orange (#d45e22); highlights of warm sand gold (#fac56e). Photorealistic, fine detail, clean and calm. No text, letters, numbers, signage, logos, watermarks or borders. Subject: A rocky footpath between sandstone walls blocked by a simple low rope barrier between two stone posts; calm light, no people, no signs or text. Horizontal 4:3 frame.",
+          "model": "Gemini app (gemini.google.com), Pro mode, Create image tool; the underlying image model is not shown in the app",
+          "aspect_ratio": "4:3 (crop to 3:2)",
+          "resolution": "2400x1792",
+          "created_at": "2026-11-05",
+          "revision_round": 1,
+          "references": [],
+          "generation": "same chat, second prompt",
+          "status": "draft",
+          "approved_by": null,
+          "notes": "",
+          "src": "drafts/alert-trail-closure/alert-trail-closure-r1-b.jpg"
+        }
+      ],
+      "aspect_note": "Generated at 4:3 in the Gemini app (it has no 3:2) and cropped to 3:2 at export.",
+      "subject_note": "Mohamad: \"do the rest\" (2026-11-05): subject written by Claude under the image rules, 2 options, no label."
     }
   ]
 }
@@ -1412,6 +2033,19 @@
         <div class="ghost"></div><div class="ghost"></div>
       </div>`;
     },
+    card: (img, slot) => {
+      const c = data.copy.cards;
+      const pic = `<div class="card-pic" style="background-image:url('${img.src}')"></div>`;
+      const kinds = { 'experience-petra-by-night': 'petra_by_night', 'experience-cooking': 'cooking', 'experience-turkish-bath': 'turkish_bath', 'experience-bedouin-dinner': 'bedouin_dinner', 'experience-horse-riding': 'horses', 'experience-craft-workshops': 'craft_workshop', 'experience-siq': 'siq_experience' };
+      const kind = kinds[slot.slot];
+      if (kind) return `<div class="home">${pic}<div><div class="home-eyebrow">${esc(c.experience)}</div><div class="home-title">${esc(c.kinds[kind])}</div></div><div class="ghost"></div><div class="ghost"></div></div>`;
+      if (slot.slot.startsWith('state-')) {
+        const text = { 'state-empty': c.empty, 'state-offline': c.offline, 'state-pack-download': c.downloading }[slot.slot];
+        return `<div class="home" style="justify-content:center">${pic}<div class="center-note">${esc(text)}</div></div>`;
+      }
+      const type = slot.slot.replace('alert-', '').replace('-', ' ');
+      return `<div class="home"><div><div class="home-eyebrow">${esc(data.copy.home.eyebrow)}</div><div class="home-title">${esc(data.copy.home.title)}</div></div><div class="alert-card">${pic}<div class="txt">Safety alert · ${esc(type)}</div></div><div class="search">${esc(data.copy.search)}</div><div class="ghost"></div></div>`;
+    },
     onboarding: (img, slot) => {
       const index = Number(slot.slot.split('-')[1]) - 1;
       const key = ['welcome', 'offline', 'care'][index];
@@ -1433,7 +2067,7 @@
 
   const order = (s) => (s.status === 'in_review' ? 0 : 1);
   document.getElementById('slots').innerHTML = [...data.slots].sort((x, y) => order(x) - order(y)).map((slot) => {
-    const render = previews[slot.section] || (slot.slot.startsWith('cover-') ? previews.cover : undefined);
+    const render = slot.slot.startsWith('cover-') ? previews.cover : /^(experience|state|alert)-/.test(slot.slot) ? previews.card : previews[slot.section];
     return `
       <section>
         <div class="eyebrow">${esc(slot.section)} · ${esc(slot.aspect_ratio)} · status: ${esc(slot.status)}</div>
