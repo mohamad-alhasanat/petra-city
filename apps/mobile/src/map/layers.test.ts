@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PETRA_DISTRICT, boundingBox } from '@petra-city/shared';
-import type { PackEdge, PackNode } from '@petra-city/shared';
+import type { PackEdge, PackNode, PackRecord } from '@petra-city/shared';
 import { boundsOf, mapLines, mapPoints, positionsOf } from './layers';
 
 // A point inside the district: the middle of its box, nudged until it is inside the line.
@@ -12,12 +12,12 @@ describe('the district map layers', () => {
   it('put places in landmarks, food or accommodation, and services in services', () => {
     const points = mapPoints({
       places: [
-        { id: 'p1', name: { en: 'Site' }, category: 'landmark', lng: mid[0], lat: mid[1] },
-        { id: 'p2', name: { en: 'Café' }, category: 'food', lng: mid[0], lat: mid[1] },
-        { id: 'p3', name: { en: 'Inn' }, category: 'accommodation', lng: mid[0], lat: mid[1] },
-        { id: 'p4', name: { en: 'Village' }, category: 'village', lng: mid[0], lat: mid[1] },
+        { id: 'p1', name: { en: 'Site' }, category: 'landmark', location: mid },
+        { id: 'p2', name: { en: 'Café' }, category: 'food', location: mid },
+        { id: 'p3', name: { en: 'Inn' }, category: 'accommodation', location: mid },
+        { id: 'p4', name: { en: 'Village' }, category: 'village', location: mid },
       ],
-      services: [{ id: 's1', name: { en: 'Water' }, type: 'water', lng: mid[0], lat: mid[1] }],
+      services: [{ id: 's1', name: { en: 'Water' }, type: 'water', location: mid }],
       nodes: [],
     });
     expect(points.features.map((f) => [f.properties.id, f.properties.layer, f.properties.kind])).toEqual([
@@ -32,8 +32,8 @@ describe('the district map layers', () => {
   it('leave out records with no position or a position outside the district', () => {
     const points = mapPoints({
       places: [
-        { id: 'none', name: { en: 'No pin' }, category: 'landmark', lng: null, lat: null },
-        { id: 'far', name: { en: 'Amman' }, category: 'landmark', lng: 35.93, lat: 31.95 },
+        { id: 'none', name: { en: 'No pin' }, category: 'landmark', location: null },
+        { id: 'far', name: { en: 'Amman' }, category: 'landmark', location: [35.93, 31.95] },
       ],
       services: [],
       nodes: [],
@@ -93,6 +93,24 @@ describe('the district map layers', () => {
       mid[0] + 0.002,
       mid[1],
     ]);
+  });
+
+  it('read a place exactly as the content pack publishes it', () => {
+    // The shape of content/v{n}/places.json records (PackRecord): position in `location`, not lng/lat fields.
+    const published: PackRecord = {
+      id: 'treasury',
+      name: { en: 'The Treasury' },
+      category: 'landmark',
+      location: mid,
+      published_at: '2026-11-04T19:14:25.485Z',
+      source: { name: 'Field', type: 'field' },
+      source_url: null,
+      verified_by: null,
+      last_verified: '2026-11-04',
+      confidence: 'confirmed',
+    };
+    const points = mapPoints({ places: [published], services: [], nodes: [] });
+    expect(points.features.map((f) => [f.properties.title, f.geometry.coordinates])).toEqual([['The Treasury', mid]]);
   });
 
   it('have no bounds when there is nothing to show', () => {

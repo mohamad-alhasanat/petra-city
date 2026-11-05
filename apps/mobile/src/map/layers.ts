@@ -35,8 +35,9 @@ function placeLayer(category: unknown): MapPoint['layer'] {
   return category === 'food' ? 'food' : category === 'accommodation' ? 'accommodation' : 'landmarks';
 }
 
+/** Where a record is: the content pack gives it as `location: [lng, lat]` (PackRecord), or null when it has none. */
 function at(record: ContentRecord): Position | null {
-  const position = [record.lng, record.lat];
+  const position = record.location;
   // The content pack already refuses anything outside the district; the map checks again (CLAUDE.md → Scope).
   return isValidPosition(position) && containsPosition(PETRA_DISTRICT, position) ? position : null;
 }
