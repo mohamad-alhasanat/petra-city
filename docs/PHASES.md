@@ -285,6 +285,20 @@ Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only se
 
 **Gate 3:** Mohamad field-tests the main trail and the Monastery trail in airplane mode.
 
+Field test (prepared 2026-11-05):
+- **Before going:**
+  1. Record the main trail and the Monastery trail on foot (a GPS recording, GPX), import each in the dashboard, describe the segments (steps, difficulty, shade, stroller OK) and the points (stairs start and end, water, toilets, first aid, safe high ground, **Exit**), and publish both trails.
+  2. Install the **preview** build (standalone, everything inside: it works without the computer). Open it once online: My Trip → Check for updates, then **Download everything**.
+  3. Optional: close one segment in the dashboard, to see the route go around it.
+- **In Petra, airplane mode on** (GPS keeps working):
+  1. Map: the dot follows you smoothly; the trails, places and services show; Show where I am keeps you in view.
+  2. Go from where you stand to the Treasury and to the Monastery: the distances look right, the turns at junctions and the stairs match the ground.
+  3. Start: the next instruction and its distance update as you walk; the dot stays on the path when GPS is weak.
+  4. Step about 50 m off the route: the warning comes after a few seconds; New route from here works; the arrival message comes at the end.
+  5. Fewer steps and Stroller-friendly give routes that make sense; the closed segment is avoided.
+  6. From the Monastery: the door button → Take me to the exit.
+- **Report:** a screenshot and a few words for anything wrong, and whether the starting distances feel right (on the route within 25 m; off the route beyond 40 m for 3 readings; arrived within 20 m; 150 m from the paths for a route at all).
+
 ---
 
 ## Phase 4 — Experiences and sources
