@@ -1,6 +1,6 @@
 # Phases
 
-> **Current phase: 3 — Offline navigation** (Phase 2 approved by Mohamad on 2026-11-05; Phase 3 plan approved on 2026-11-05)
+> **Current phase: 5 — Safety and compass** (Gate 3 approved by Mohamad on 2026-11-05, before his field test; Phase 4 dropped; Phase 5 plan proposed, waiting for his approval)
 >
 > - Work on the current phase only.
 > - Every phase ends with a gate. The next phase starts only after Mohamad writes "approved".
@@ -252,7 +252,7 @@ Tasks:
 
 ---
 
-## Phase 3 — Offline navigation · started 2026-11-05 (plan approved 2026-11-05)
+## Phase 3 — Offline navigation · approved 2026-11-05 (plan approved 2026-11-05)
 
 Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only segments marked "stroller OK" (Q60); an unrecorded step count may have steps (Q61); new point type "Exit" (Q62); closing reminder 90 minutes before (Q63); Mohamad draws the archaeological park boundary in the dashboard (Q44); the "my home" trail stays for testing (Q64).
 - [x] **3.1 Route engine** (`packages/shared`): A* over the published path network; closed segments left out; three modes: shortest, fewer steps, stroller-friendly. Tests. (built 2026-11-05)
@@ -285,6 +285,8 @@ Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only se
 
 **Gate 3:** Mohamad field-tests the main trail and the Monastery trail in airplane mode.
 
+- **Approved by Mohamad on 2026-11-05** ("approved for Gate 3"), before the field test: he records and tests the main trail and the Monastery trail alongside Phase 5, and anything the test finds is fixed then.
+
 Field test (prepared 2026-11-05):
 - **Before going:**
   1. Record the main trail and the Monastery trail on foot (a GPS recording, GPX), import each in the dashboard, describe the segments (steps, difficulty, shade, stroller OK) and the points (stairs start and end, water, toilets, first aid, safe high ground, **Exit**), and publish both trails.
@@ -301,7 +303,10 @@ Field test (prepared 2026-11-05):
 
 ---
 
-## Phase 4 — Experiences and sources
+## Phase 4 — Experiences and sources · dropped by Mohamad on 2026-11-05
+
+Mohamad: "phase 4 i dont want it at all". No Viator tours, no live Tripadvisor ratings, no featured-business work; events, experiences, food, places to stay and services are entered in the dashboard as they are now (with their sources). The items below are kept for the record only.
+
 - [ ] Verified events
 - [ ] Viator tours
 - [ ] Live Tripadvisor ratings
@@ -316,10 +321,10 @@ Field test (prepared 2026-11-05):
 - [ ] Flood, heat, and closure alerts sent from the dashboard as instant push notifications
 - [ ] Offline map of safe high ground, bundled in the app
 - [ ] SOS sends coordinates by SMS
-- [ ] Closing-time reminder
+- ~~Closing-time reminder~~ (dropped by Mohamad on 2026-11-05, Phase 3)
 - [ ] Camera compass pointing to the next node at each `ar_waypoint`
 - [ ] Automatic audio guide
-- [ ] Day planner
+- ~~Day planner~~ (left out of the first release by Mohamad on 2026-11-05)
 
 **Gate 5:** No open safety questions, and the compass is tested at 3 points.
 

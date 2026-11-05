@@ -94,8 +94,8 @@
 - Answer: —
 
 #### Q20 · Approved horse and carriage prices
-- Phase: 4 · Not asked yet
-- Answer: —
+- Phase: 4 · Not needed
+- Answer (2026-11-05): **not needed**: Phase 4 is dropped (Mohamad).
 
 ### Safety
 
@@ -116,12 +116,12 @@
 
 
 #### Q26 · Viator and Tripadvisor accounts
-- Phase: 4 · Not asked yet
-- Answer: —
+- Phase: 4 · Not needed
+- Answer (2026-11-05): **not needed**: Phase 4 is dropped (Mohamad).
 
 #### Q27 · Local businesses to feature
-- Phase: 4 · Not asked yet
-- Answer: —
+- Phase: 4 · Not needed
+- Answer (2026-11-05): **not needed**: Phase 4 is dropped (Mohamad).
 
 ### Arabic (when Arabic is added)
 
