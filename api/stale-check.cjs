@@ -85867,7 +85867,9 @@ var NODE_TYPES = [
   "toilet",
   "first_aid",
   "safe_high_ground",
-  "ar_waypoint"
+  "ar_waypoint",
+  /** Where the visitor can leave (Q62, task 3.4: Take me to the exit). */
+  "exit"
 ];
 var DIFFICULTIES = ["easy", "moderate", "hard"];
 var SHADE_LEVELS = ["none", "partial", "full"];

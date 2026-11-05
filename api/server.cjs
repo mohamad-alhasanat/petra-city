@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration5) {
-        return migration5.file;
+      getMigrationName(migration6) {
+        return migration6.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration5) => {
-        const migrationName = migrationSource.getMigrationName(migration5);
+      return migrations.filter((migration6) => {
+        const migrationName = migrationSource.getMigrationName(migration6);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration5) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration5);
+          migrations.map(async (migration6) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration6);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name = this.config.name;
         if (name) {
           if (!completed.map((m) => m.name).includes(name)) {
-            migrationToRun = newMigrations.find((migration5) => {
-              return this.config.migrationSource.getMigrationName(migration5) === name;
+            migrationToRun = newMigrations.find((migration6) => {
+              return this.config.migrationSource.getMigrationName(migration6) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration5) => {
-              return completedMigrations.map((migration6) => migration6.name).includes(
-                this.config.migrationSource.getMigrationName(migration5)
+            return all ? allMigrations.filter((migration6) => {
+              return completedMigrations.map((migration7) => migration7.name).includes(
+                this.config.migrationSource.getMigrationName(migration6)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration5) => {
-            return completed.map((migration6) => migration6.name).includes(this.config.migrationSource.getMigrationName(migration5));
+          const completedMigrations = all.filter((migration6) => {
+            return completed.map((migration7) => migration7.name).includes(this.config.migrationSource.getMigrationName(migration6));
           });
           let migrationToRun;
           const name = this.config.name;
           if (name) {
-            migrationToRun = completedMigrations.find((migration5) => {
-              return this.config.migrationSource.getMigrationName(migration5) === name;
+            migrationToRun = completedMigrations.find((migration6) => {
+              return this.config.migrationSource.getMigrationName(migration6) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration5) => this.config.migrationSource.getMigrationName(migration5) === name
+          (migration6) => this.config.migrationSource.getMigrationName(migration6) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration5) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration6) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration5)
+            this.config.migrationSource.getMigrationName(migration6)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration5) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration5);
+          migrationsToRun.map(async (migration6) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration6);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration5) => this.config.migrationSource.getMigrationName(migration5) === name
+          (migration6) => this.config.migrationSource.getMigrationName(migration6) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration5) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration6) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration5)
+            this.config.migrationSource.getMigrationName(migration6)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration5) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration5);
+          migrationsToRun.map(async (migration6) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration6);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration5) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration5);
+      async _validateMigrationStructure(migration6) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration6);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration5
+          migration6
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration5;
+        return migration6;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration5) => {
+        const lastBatchMigrations = migrationNames.map((migration6) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration5.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration6.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration5) => {
-          const name = this.config.migrationSource.getMigrationName(migration5);
+        migrations.forEach((migration6) => {
+          const name = this.config.migrationSource.getMigrationName(migration6);
           this._activeMigration.fileName = name;
-          const migrationContent = this.config.migrationSource.getMigration(migration5);
+          const migrationContent = this.config.migrationSource.getMigration(migration6);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration5]);
+                await beforeEach(trx2, [migration6]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name
                 );
-                await afterEach(trx2, [migration5]);
+                await afterEach(trx2, [migration6]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration5]);
+            await beforeEach(trxOrKnex, [migration6]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name
             );
-            await afterEach(trxOrKnex, [migration5]);
+            await afterEach(trxOrKnex, [migration6]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -86051,7 +86051,9 @@ var NODE_TYPES = [
   "toilet",
   "first_aid",
   "safe_high_ground",
-  "ar_waypoint"
+  "ar_waypoint",
+  /** Where the visitor can leave (Q62, task 3.4: Take me to the exit). */
+  "exit"
 ];
 var DIFFICULTIES = ["easy", "moderate", "hard"];
 var SHADE_LEVELS = ["none", "partial", "full"];
@@ -91792,6 +91794,33 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
 
 // src/migrations/helpers.ts
 var isMysql = (knex2) => knex2.client.dialect === "mysql";
+async function setEnumValues(knex2, table, column, values) {
+  if (isMysql(knex2)) {
+    await knex2.schema.alterTable(table, (t) => {
+      t.enu(column, [...values]).notNullable().alter();
+    });
+    return;
+  }
+  const current = await knex2("sqlite_master").where({ type: "table", name: table }).first("sql");
+  const indexes = await knex2("sqlite_master").where({ type: "index", tbl_name: table }).whereNotNull("sql").select("sql");
+  const quote = (name) => "`" + name + "`";
+  const list = values.map((v) => `'${v}'`).join(", ");
+  const check2 = new RegExp(`${quote(column)} in \\([^)]*\\)`);
+  if (!check2.test(current.sql)) throw new Error(`${table}.${column} has no allowed-values check to change`);
+  const next = current.sql.replace(check2, `${quote(column)} in (${list})`).replace(/^CREATE TABLE [`"]?\w+[`"]?/i, `CREATE TABLE ${quote(`${table}_next`)}`);
+  await knex2.raw("PRAGMA foreign_keys = OFF");
+  try {
+    await knex2.transaction(async (trx) => {
+      await trx.raw(next);
+      await trx.raw(`INSERT INTO ${quote(`${table}_next`)} SELECT * FROM ${quote(table)}`);
+      await trx.raw(`DROP TABLE ${quote(table)}`);
+      await trx.raw(`ALTER TABLE ${quote(`${table}_next`)} RENAME TO ${quote(table)}`);
+      for (const index of indexes) await trx.raw(index.sql);
+    });
+  } finally {
+    await knex2.raw("PRAGMA foreign_keys = ON");
+  }
+}
 function createTable(knex2, name, build) {
   return knex2.schema.createTable(name, (t) => {
     if (isMysql(knex2)) {
@@ -92235,15 +92264,40 @@ var migration4 = {
   }
 };
 
+// src/migrations/005_exit_points.ts
+var BEFORE = [
+  "junction",
+  "stairs_start",
+  "stairs_end",
+  "viewpoint",
+  "water",
+  "toilet",
+  "first_aid",
+  "safe_high_ground",
+  "ar_waypoint"
+];
+var migration5 = {
+  name: "005_exit_points",
+  // The SQLite rebuild switches foreign keys off, which SQLite ignores inside a transaction.
+  config: { transaction: false },
+  async up(knex2) {
+    await setEnumValues(knex2, "trail_nodes", "type", [...BEFORE, "exit"]);
+  },
+  async down(knex2) {
+    await knex2("trail_nodes").where({ type: "exit" }).update({ type: "junction" });
+    await setEnumValues(knex2, "trail_nodes", "type", BEFORE);
+  }
+};
+
 // src/migrations/index.ts
-var MIGRATIONS = [migration, migration2, migration3, migration4];
+var MIGRATIONS = [migration, migration2, migration3, migration4, migration5];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration5) => migration5.name,
-  getMigration: async (migration5) => migration5
+  getMigrationName: (migration6) => migration6.name,
+  getMigration: async (migration6) => migration6
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
