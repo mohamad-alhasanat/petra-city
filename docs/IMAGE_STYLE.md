@@ -96,6 +96,7 @@ Raw drafts stay out of git (`images/drafts/` is ignored; each is about 3 MB). On
 ## Decisions
 - **2026-11-02:** The Gemini app is the generation tool (Mohamad's request).
 - **2026-11-02:** Style trial round 1: Mohamad chose splash A (layered strata) and home-sunset C (rock-cut facades at sunset). Both exported to `images/approved/` as WebP at 450, 900 and 1350 px wide. Home C carries the "Artistic image" label because it resembles real Petra tombs.
+- **2026-11-05:** Batch 1 of Phase 2 (onboarding-1 to 3, home-morning, home-night): subjects confirmed by Mohamad, who wants these without the "Artistic image" label. So they show natural landscape only (sandstone mountains, valleys, paths, stone steps), no carved façades or other real landmark, and the label is not needed (the CLAUDE.md rule stays for any image that does show one).
 
 ## Schedule
 - **Phase 0:** style trial of the splash and the home image (sunset). Round 1 generated 2026-11-02 and waiting for Mohamad's choice; then approve this file.
