@@ -1,8 +1,101 @@
 {
+  "tabs": {
+    "home": "Home",
+    "map": "Map",
+    "explore": "Explore",
+    "trails": "Trails",
+    "trip": "My Trip"
+  },
   "home": {
     "eyebrow": "Petra District, Jordan",
     "title": "Petra City",
-    "body": "This is the Phase 0 skeleton. The app itself is built in Phase 2.",
-    "theme": "Theme: {{theme}}"
+    "links": {
+      "explore": {
+        "title": "Explore",
+        "text": "The archaeological site, the villages, nature and viewpoints."
+      },
+      "trails": {
+        "title": "Trails",
+        "text": "Walks in the district, with their distance and climb."
+      },
+      "experiences": {
+        "title": "Experiences and events",
+        "text": "Things to do, and what is on."
+      },
+      "services": {
+        "title": "Services",
+        "text": "Toilets, water, first aid and more."
+      }
+    }
+  },
+  "content": {
+    "downloading": "Downloading Petra City's content…",
+    "progress": "{{done}} of {{total}}",
+    "needsInternet": "Connect to the internet once to download Petra City's content.",
+    "failed": "The content could not be downloaded.",
+    "offlineAfter": "After that, the app works without internet.",
+    "tryAgain": "Try again",
+    "appTooOld": "Update the app to get the newest content."
+  },
+  "map": {
+    "eyebrow": "Offline map",
+    "comingWithBuild": "The offline map of Petra District comes with the test build of the app."
+  },
+  "explore": {
+    "eyebrow": "Petra District",
+    "empty": "No places yet."
+  },
+  "trails": {
+    "eyebrow": "Walks",
+    "empty": "No trails yet.",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps"
+  },
+  "trip": {
+    "eyebrow": "Your visit",
+    "favourites": "Favourites",
+    "favouritesSoon": "Places and trails you save will be here.",
+    "content": "Content on this phone",
+    "noContent": "Not downloaded yet.",
+    "version": "Version {{version}}, checked {{date}}.",
+    "checking": "Checking for updates…",
+    "offline": "No internet: the app keeps what it has.",
+    "failed": "Could not update: {{message}}",
+    "updated": "Updated to version {{version}}.",
+    "current": "Up to date.",
+    "checkNow": "Check for updates"
+  },
+  "experiences": {
+    "empty": "No experiences or events yet."
+  },
+  "services": {
+    "empty": "No services yet."
+  },
+  "record": {
+    "missing": "This is no longer in the app."
+  },
+  "categories": {
+    "landmark": "Archaeological site",
+    "village": "Villages",
+    "nature_viewpoint": "Nature and viewpoints",
+    "food": "Food",
+    "accommodation": "Places to stay",
+    "visitor_center": "Visitor centres",
+    "other": "Other"
+  },
+  "amenities": {
+    "toilet": "Toilets",
+    "water": "Water",
+    "first_aid": "First aid",
+    "atm": "Cash machines",
+    "pharmacy": "Pharmacies",
+    "transport": "Transport",
+    "visitor_center": "Visitor centres",
+    "sos": "Emergency"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "moderate": "Moderate",
+    "hard": "Hard"
   }
 }

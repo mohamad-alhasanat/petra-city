@@ -204,8 +204,11 @@
 Decisions (Mohamad, 2026-11-05): Android phone (Q13); bottom tabs **Home · Map · Explore · Trails · My Trip**, with Experiences and events and Services reached from Home, Explore and the map's layers; "Plan your day" left out of the first release; "Report an error" opens an email (Q33, address Q59); the Artistic image rule as in CLAUDE.md (Q38); images in batches in the Gemini app on his account.
 
 Tasks:
-- [ ] **2.1 Foundation:** bottom tabs, screen layout, themes, fonts, shared components, all text through i18next.
-- [ ] **2.2 Content on the phone:** read the manifest, download what changed into expo-sqlite, photos to the phone (audio on request), offline.
+- [x] **2.1 Foundation:** bottom tabs, screen layout, themes, fonts, shared components, all text through i18next. (built 2026-11-05)
+  - Tabs Home · Map · Explore · Trails · My Trip (Lucide icons, outline, 2 px); Experiences and events and Services open from Home. Building blocks in `apps/mobile/src/ui` from the design tokens only; type sizes set once there. Dark or light follows the phone.
+- [x] **2.2 Content on the phone:** read the manifest, download what changed into expo-sqlite, photos to the phone (audio on request), offline. (built 2026-11-05)
+  - `apps/mobile/src/content`: the manifest address comes from `app.json` → `extra.manifestUrl` (the only address the app knows). On start, and when the app comes back after 15 minutes, it compares each file's SHA-256 and downloads only what changed into `content.db`; photos are saved under their fingerprint and removed when no longer used; audio waits until asked for. Offline, or on any error, the phone keeps what it has. My Trip shows the version and "Check for updates".
+  - 4 new tests (the download plan). The Android bundle builds; tried on the phone by Mohamad: waiting.
 - [ ] **2.3 Place and trail pages** (layout approved, Q58), plus event, experience and service pages.
 - [ ] **2.4 Lists:** Explore, Trails cards, Experiences and events, Services.
 - [ ] **2.5 Home:** photo of the moment, active safety alert, today's events.

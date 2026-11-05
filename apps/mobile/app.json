@@ -43,6 +43,10 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "manifestUrl": "https://petracity.siqexperiance.com/content/manifest.json",
+      "reportEmail": null
     }
   }
 }

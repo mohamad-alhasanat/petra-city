@@ -1,0 +1,226 @@
+// The app's building blocks (task 2.1). Colours, spacing and radii come only from the design tokens (brand/tokens.json
+// via @petra-city/shared); type sizes are set once here. Touch targets are at least 44 pt (BRAND.md).
+import { Image } from 'expo-image';
+import type { ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { ImageStyle, StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { radius, space, touchTargetMin } from '@petra-city/shared';
+import { mediaFile } from '../content/db';
+import { useQuery } from '../content/ContentProvider';
+import { fontFamily, useTheme } from '../theme';
+
+/** The type scale, in one place. */
+export const typeScale = {
+  display: { fontFamily: fontFamily.display, fontSize: 30, lineHeight: 36 },
+  title: { fontFamily: fontFamily.display, fontSize: 20, lineHeight: 26 },
+  eyebrow: {
+    fontFamily: fontFamily.uiSemiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+  },
+  body: { fontFamily: fontFamily.ui, fontSize: 16, lineHeight: 24 },
+  strong: { fontFamily: fontFamily.uiSemiBold, fontSize: 16, lineHeight: 24 },
+  small: { fontFamily: fontFamily.ui, fontSize: 13, lineHeight: 18 },
+  button: { fontFamily: fontFamily.uiSemiBold, fontSize: 17, lineHeight: 22 },
+} as const satisfies Record<string, TextStyle>;
+
+type Tone = 'text' | 'body' | 'muted' | 'highlight' | 'onAttention';
+
+export function AppText({
+  variant = 'body',
+  tone = 'body',
+  style,
+  children,
+  numberOfLines,
+}: {
+  variant?: keyof typeof typeScale;
+  tone?: Tone;
+  style?: StyleProp<TextStyle>;
+  children: ReactNode;
+  numberOfLines?: number;
+}) {
+  const { colors } = useTheme();
+  const color = {
+    text: colors.text,
+    body: colors.textBody,
+    muted: colors.textMuted,
+    highlight: colors.highlight,
+    onAttention: colors.onAttention,
+  }[tone];
+  return (
+    <Text style={[typeScale[variant], { color }, style]} numberOfLines={numberOfLines}>
+      {children}
+    </Text>
+  );
+}
+
+/** A scrolling screen with its title. `footer` stays at the bottom, within thumb reach (the one primary action). */
+export function Screen({
+  eyebrow,
+  title,
+  children,
+  footer,
+  padded = true,
+}: {
+  eyebrow?: string;
+  title?: string;
+  children: ReactNode;
+  footer?: ReactNode;
+  padded?: boolean;
+}) {
+  const { colors } = useTheme();
+  return (
+    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bg }]}>
+      <ScrollView contentContainerStyle={padded ? styles.padded : undefined}>
+        {eyebrow && (
+          <AppText variant="eyebrow" tone="highlight" style={padded ? undefined : styles.headerInset}>
+            {eyebrow}
+          </AppText>
+        )}
+        {title && (
+          <AppText variant="display" tone="text" style={[styles.title, padded ? undefined : styles.headerInset]}>
+            {title}
+          </AppText>
+        )}
+        {children}
+      </ScrollView>
+      {footer && (
+        <View style={[styles.footer, { backgroundColor: colors.bg, borderTopColor: colors.border }]}>{footer}</View>
+      )}
+    </SafeAreaView>
+  );
+}
+
+export function Card({
+  children,
+  onPress,
+  label,
+  style,
+}: {
+  children: ReactNode;
+  onPress?: () => void;
+  label?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { colors } = useTheme();
+  const box = [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, style];
+  return onPress ? (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [box, pressed && styles.pressed]}
+    >
+      {children}
+    </Pressable>
+  ) : (
+    <View style={box}>{children}</View>
+  );
+}
+
+/** primary: the screen's one main action (red, white label); secondary: sand with a black label. */
+export function Button({
+  label,
+  onPress,
+  kind = 'primary',
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  kind?: 'primary' | 'secondary';
+  disabled?: boolean;
+}) {
+  const { colors } = useTheme();
+  const bg = kind === 'primary' ? colors.primary : colors.highlightFill;
+  const fg = kind === 'primary' ? colors.onPrimary : colors.onHighlightFill;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => [styles.button, { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }]}
+    >
+      <Text style={[typeScale.button, { color: fg }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** attention: ember with a black label (warnings, closures); info: a quiet card. */
+export function Notice({ kind = 'info', children }: { kind?: 'info' | 'attention'; children: ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      accessibilityRole={kind === 'attention' ? 'alert' : undefined}
+      style={[
+        styles.notice,
+        kind === 'attention'
+          ? { backgroundColor: colors.attention }
+          : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth },
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** A photo from the content, read from the phone (it is downloaded with the content). */
+export function MediaImage({
+  id,
+  alt,
+  style,
+}: {
+  id: string | null | undefined;
+  alt: string;
+  style: StyleProp<ImageStyle>;
+}) {
+  const { colors } = useTheme();
+  const uri = useQuery((db) => (id ? mediaFile(db, id) : Promise.resolve(null)), [id]);
+  if (!uri) return <View style={[style as StyleProp<ViewStyle>, { backgroundColor: colors.surface }]} />;
+  return (
+    <Image
+      source={{ uri }}
+      style={style}
+      contentFit="cover"
+      accessibilityLabel={alt}
+      accessibilityIgnoresInvertColors
+    />
+  );
+}
+
+export const layout = StyleSheet.create({
+  section: { marginTop: space['6'] },
+  gap: { gap: space['3'] },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space['2'] },
+});
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  padded: { padding: space['5'], paddingBottom: space['10'] },
+  headerInset: { marginHorizontal: space['5'] },
+  title: { marginTop: space['1'], marginBottom: space['4'] },
+  footer: {
+    paddingHorizontal: space['4'],
+    paddingTop: space['3'],
+    paddingBottom: space['4'],
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  card: {
+    minHeight: touchTargetMin,
+    padding: space['4'],
+    borderRadius: radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  pressed: { opacity: 0.85 },
+  button: {
+    minHeight: touchTargetMin + space['3'],
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space['5'],
+  },
+  notice: { padding: space['4'], borderRadius: radius.lg, marginBottom: space['3'] },
+});

@@ -1,0 +1,40 @@
+// What to download (task 2.2): compares what the phone has with the content manifest, so only what changed is fetched
+// (CLAUDE.md → Architecture). Pure: no React Native here, so it is unit-tested.
+import { PACK_SCHEMA } from '@petra-city/shared';
+import type { PackFileEntry, PackManifest, PackMediaEntry } from '@petra-city/shared';
+
+/** What the phone already has: each file's fingerprint, and each photo or recording it keeps. */
+export interface LocalState {
+  readonly files: Readonly<Record<string, string>>;
+  /** Media id → its fingerprint and whether the file is on the phone. */
+  readonly media: Readonly<Record<string, { readonly sha256: string; readonly downloaded: boolean }>>;
+}
+
+export interface SyncPlan {
+  /** The app is too old for this content: it keeps what it has until it is updated. */
+  readonly tooNew: boolean;
+  readonly files: readonly PackFileEntry[];
+  /** Photos to download now. Audio is an optional download (CLAUDE.md), fetched when the visitor asks. */
+  readonly download: readonly PackMediaEntry[];
+  /** Media the content no longer uses (their files are removed from the phone). */
+  readonly remove: readonly string[];
+}
+
+export function planSync(local: LocalState, manifest: PackManifest): SyncPlan {
+  if (manifest.schema > PACK_SCHEMA) return { tooNew: true, files: [], download: [], remove: [] };
+  const files = manifest.files.filter((f) => local.files[f.name] !== f.sha256);
+  const download = manifest.media.filter((m) => {
+    if (m.kind !== 'image') return false;
+    const have = local.media[m.id];
+    return !have || !have.downloaded || have.sha256 !== m.sha256;
+  });
+  const wanted = new Set(manifest.media.map((m) => m.id));
+  const remove = Object.keys(local.media).filter((id) => !wanted.has(id));
+  return { tooNew: false, files, download, remove };
+}
+
+/** The file name a photo or recording is kept under on the phone: its fingerprint, so it never needs refreshing. */
+export function mediaFileName(entry: Pick<PackMediaEntry, 'sha256' | 'url'>): string {
+  const ext = /\.([a-z0-9]+)$/i.exec(entry.url)?.[1]?.toLowerCase() ?? 'bin';
+  return `${entry.sha256}.${ext}`;
+}
