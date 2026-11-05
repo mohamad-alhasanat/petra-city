@@ -11,7 +11,7 @@ import {
 } from '@maplibre/maplibre-react-native';
 import type { CameraRef, FilterSpecification } from '@maplibre/maplibre-react-native';
 import type { Ref } from 'react';
-import { useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { DISTRICT_MAP, PETRA_DISTRICT, containsPosition, districtMapBounds, radius, space } from '@petra-city/shared';
@@ -203,9 +203,12 @@ export function DistrictMap({ points, lines, bounds, selected, onSelect, ref }: 
             paint={{ 'text-color': colors.text, 'text-halo-color': colors.bg, 'text-halo-width': 1.5 }}
           />
         </GeoJSONSource>
-        {showMe && <NativeUserLocation mode="default" />}
+        {showMe && <NativeUserLocation mode="heading" />}
       </MapView>
       <Credits />
+      <View style={styles.gpsSpot} pointerEvents="none">
+        <GpsStatus enabled={showMe} />
+      </View>
     </View>
   );
 }
@@ -216,6 +219,38 @@ export async function locateOnce(): Promise<{ position: Position; accuracyM: num
   const here = await LocationManager.getCurrentPosition();
   if (!here) return 'unknown';
   return { position: [here.coords.longitude, here.coords.latitude], accuracyM: here.coords.accuracy ?? null };
+}
+
+/** "GPS ±8 m · 2 s ago": what the phone's location gives, so a weak or silent GPS can be seen. */
+export function GpsStatus({ enabled }: { enabled: boolean }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const fix = useCurrentPosition({ enabled, minDisplacement: 0 });
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!enabled) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [enabled]);
+  if (!enabled) return null;
+  const seconds = fix ? Math.max(0, Math.round((now - fix.timestamp) / 1000)) : null;
+  const accuracy = fix?.coords.accuracy;
+  const weak = !fix || seconds === null || seconds > 15 || (accuracy ?? 0) > 30;
+  return (
+    <View
+      pointerEvents="none"
+      style={[styles.gps, { backgroundColor: weak ? colors.attention : colors.surface, borderColor: colors.border }]}
+    >
+      <AppText variant="small" tone={weak ? 'onAttention' : 'text'}>
+        {!fix
+          ? t('map.gpsWaiting')
+          : t('map.gps', {
+              accuracy: accuracy === undefined || accuracy === null ? '?' : Math.round(accuracy),
+              age: seconds !== null && seconds < 2 ? t('map.gpsNow') : t('map.gpsAgo', { count: seconds ?? 0 }),
+            })}
+      </AppText>
+    </View>
+  );
 }
 
 /** Live position fixes while following a route (task 3.3); null until the first one. */
@@ -279,7 +314,7 @@ export function FollowMap({
     <View style={styles.fill}>
       <MapView style={styles.fill} mapStyle={style} attribution={false} logo={false} compass>
         <Camera
-          trackUserLocation="course"
+          trackUserLocation="default"
           initialViewState={{ zoom: 17 }}
           maxZoom={19}
           minZoom={DISTRICT_MAP.minViewZoom}
@@ -317,9 +352,12 @@ export function FollowMap({
             }}
           />
         </GeoJSONSource>
-        <NativeUserLocation mode="course" />
+        <NativeUserLocation mode="heading" />
       </MapView>
       <Credits />
+      <View style={styles.gpsSpot} pointerEvents="none">
+        <GpsStatus enabled />
+      </View>
     </View>
   );
 }
@@ -405,7 +443,7 @@ export function RouteMap({
                 }}
               />
             </GeoJSONSource>
-            {showMe && <NativeUserLocation mode="default" />}
+            {showMe && <NativeUserLocation mode="heading" />}
           </MapView>
           <Credits />
         </>
@@ -524,4 +562,11 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   trail: { alignSelf: 'center', borderRadius: radius.xl, overflow: 'hidden' },
+  gpsSpot: { position: 'absolute', top: space['3'], start: space['3'] },
+  gps: {
+    paddingHorizontal: space['3'],
+    paddingVertical: space['1'],
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
 });

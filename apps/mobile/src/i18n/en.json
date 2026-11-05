@@ -60,7 +60,12 @@
       "denied": "Location is off for Petra City. Turn it on in the phone settings to see where you are.",
       "unknown": "Your location is not known yet. Try again in a moment."
     },
-    "exit": "Take me to the exit"
+    "exit": "Take me to the exit",
+    "gps": "GPS ±{{accuracy}} m · {{age}}",
+    "gpsWaiting": "Waiting for GPS…",
+    "gpsNow": "now",
+    "gpsAgo_one": "{{count}} s ago",
+    "gpsAgo_other": "{{count}} s ago"
   },
   "explore": {
     "eyebrow": "Petra District",
