@@ -7,6 +7,7 @@ import {
   LocationManager,
   Map as MapView,
   UserLocation,
+  useCurrentPosition,
 } from '@maplibre/maplibre-react-native';
 import type { CameraRef, FilterSpecification } from '@maplibre/maplibre-react-native';
 import type { Ref } from 'react';
@@ -208,6 +209,111 @@ export async function locateOnce(): Promise<{ position: Position; accuracyM: num
   const here = await LocationManager.getCurrentPosition();
   if (!here) return 'unknown';
   return { position: [here.coords.longitude, here.coords.latitude], accuracyM: here.coords.accuracy ?? null };
+}
+
+/** Live position fixes while following a route (task 3.3); null until the first one. */
+export function useLiveFix(enabled: boolean): { position: Position; accuracyM: number | null; at: number } | null {
+  const here = useCurrentPosition({ enabled, minDisplacement: 2 });
+  return useMemo(
+    () =>
+      here
+        ? {
+            position: [here.coords.longitude, here.coords.latitude] as Position,
+            accuracyM: here.coords.accuracy ?? null,
+            at: here.timestamp,
+          }
+        : null,
+    [here],
+  );
+}
+
+/** Following a route (task 3.3): the whole screen, the map following the visitor, the route, and where they are on it. */
+export function FollowMap({
+  line,
+  marks,
+  shown,
+}: {
+  line: readonly Position[];
+  marks: readonly Position[];
+  shown: Position | null;
+}) {
+  const { colors } = useTheme();
+  const { style, failed } = useDistrictStyle();
+  const route = useMemo(
+    () => ({
+      type: 'Feature' as const,
+      geometry: { type: 'LineString' as const, coordinates: line.map((p) => [...p]) },
+      properties: {},
+    }),
+    [line],
+  );
+  const points = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: marks.map((p) => ({
+        type: 'Feature' as const,
+        geometry: { type: 'Point' as const, coordinates: [...p] },
+        properties: {},
+      })),
+    }),
+    [marks],
+  );
+  const me = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: shown
+        ? [{ type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [...shown] }, properties: {} }]
+        : [],
+    }),
+    [shown],
+  );
+  if (!style) return <Waiting failed={failed} />;
+  return (
+    <View style={styles.fill}>
+      <MapView style={styles.fill} mapStyle={style} attribution={false} logo={false} compass>
+        <Camera
+          trackUserLocation="default"
+          maxZoom={19}
+          minZoom={DISTRICT_MAP.minViewZoom}
+          maxBounds={districtMapBounds()}
+        />
+        <GeoJSONSource id="follow-route" data={route}>
+          <Layer
+            id="follow-line"
+            type="line"
+            layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+            paint={{ 'line-color': colors.highlight, 'line-width': 6 }}
+          />
+        </GeoJSONSource>
+        <GeoJSONSource id="follow-marks" data={points}>
+          <Layer
+            id="follow-dots"
+            type="circle"
+            paint={{
+              'circle-radius': 5,
+              'circle-color': colors.text,
+              'circle-stroke-width': 2,
+              'circle-stroke-color': colors.bg,
+            }}
+          />
+        </GeoJSONSource>
+        <GeoJSONSource id="follow-me" data={me}>
+          <Layer
+            id="follow-me-dot"
+            type="circle"
+            paint={{
+              'circle-radius': 9,
+              'circle-color': colors.highlightFill,
+              'circle-stroke-width': 3,
+              'circle-stroke-color': colors.bg,
+            }}
+          />
+        </GeoJSONSource>
+        <UserLocation accuracy />
+      </MapView>
+      <Credits />
+    </View>
+  );
 }
 
 /** Go's map (task 3.2): the route to follow, its start and end, the instructions' points, and the visitor. */

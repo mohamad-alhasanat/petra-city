@@ -287,6 +287,16 @@
       "right": "turn right",
       "sharp_right": "turn sharp right",
       "back": "turn back"
-    }
+    },
+    "start": "Start",
+    "following": "On the way",
+    "stop": "Stop",
+    "done": "Done",
+    "inDistance": "In {{distance}}",
+    "left": "{{distance}} to the end",
+    "offRoute": "You have left the route: {{distance}} away from it.",
+    "reroute": "New route from here",
+    "arrived": "You have arrived at {{name}}.",
+    "arrivedTrail": "You are at the start of {{name}}."
   }
 }

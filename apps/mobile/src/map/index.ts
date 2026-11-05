@@ -10,6 +10,8 @@ interface MapModule {
   readonly TrailMap: ComponentType<{ walk: Walk; closed: ReadonlySet<string> }>;
   readonly RouteMap: ComponentType<{ line: readonly Position[]; marks: readonly Position[]; showMe: boolean }>;
   readonly locateOnce: () => Promise<{ position: Position; accuracyM: number | null } | 'denied' | 'unknown'>;
+  readonly useLiveFix: (enabled: boolean) => { position: Position; accuracyM: number | null; at: number } | null;
+  readonly FollowMap: ComponentType<{ line: readonly Position[]; marks: readonly Position[]; shown: Position | null }>;
 }
 
 const maps: MapModule | null = isRunningInExpoGo()
@@ -23,4 +25,6 @@ export const TrailMap = maps?.TrailMap ?? null;
 export const RouteMap = maps?.RouteMap ?? null;
 /** Null in Expo Go, where the position comes with the test app only. */
 export const locateOnce = maps?.locateOnce ?? null;
+export const useLiveFix = maps?.useLiveFix ?? null;
+export const FollowMap = maps?.FollowMap ?? null;
 export type { DistrictMapHandle, LocateResult } from './DistrictMap';

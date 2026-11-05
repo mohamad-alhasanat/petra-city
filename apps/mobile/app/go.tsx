@@ -1,13 +1,19 @@
 // Go (task 3.2): the route from where the visitor is (or a chosen place) to a place, a service or a trail's start, on
 // the recorded paths only, offline. Three modes (Q60, Q61); closed segments are never used; directions come from the
 // recorded network (turns from the paths' shapes, stairs from recorded counts). Distances only: no walking times.
+// Start (task 3.3) follows the route live: the visitor shown on it, the next instruction, a warning off the route with a
+// new route from there, and arrival.
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ROUTE_MODES,
+  START_FOLLOWING,
   directionsOf,
+  follow,
+  nextInstruction,
   findRoute,
   findRouteFrom,
   graphFromPack,
@@ -16,18 +22,21 @@ import {
   space,
   walkOf,
 } from '@petra-city/shared';
-import type { Instruction, PackEdge, PackNode, Position, RouteMode } from '@petra-city/shared';
+import type { FollowState, Instruction, PackEdge, PackNode, Position, RouteMode } from '@petra-city/shared';
 import { useQuery } from '../src/content/ContentProvider';
 import { getRecord, listRecords } from '../src/content/db';
 import type { ContentKind, ContentRecord } from '../src/content/db';
 import { en, formatDistance } from '../src/content/text';
-import { RouteMap, locateOnce } from '../src/map';
+import { FollowMap, RouteMap, locateOnce, useLiveFix } from '../src/map';
 import { useTheme } from '../src/theme';
-import { AppText, Card, Notice, Screen, layout } from '../src/ui';
+import { AppText, Button, Card, Notice, Screen, layout } from '../src/ui';
 import { Chips } from '../src/ui/lists';
 
 /** How far a place, or the visitor, may be from the recorded paths and still be routed (to be tuned in the field test). */
 const NEAR_M = 150;
+
+/** The live position while following; never anything in Expo Go (the module is not there). */
+const useFix = useLiveFix ?? (() => null);
 
 type Here = { state: 'locating' } | { state: 'found'; position: Position } | { state: 'denied' | 'unknown' | 'none' };
 
@@ -59,6 +68,11 @@ export default function Go() {
   const [mode, setMode] = useState<RouteMode>('shortest');
   const [start, setStart] = useState<string>(locateOnce ? 'here' : '');
   const here = useHere(start === 'here');
+  const [following, setFollowing] = useState(false);
+  const [progress, setProgress] = useState<FollowState>(START_FOLLOWING);
+  /** After "New route from here": where the new route starts. */
+  const [rerouteFrom, setRerouteFrom] = useState<Position | null>(null);
+  const live = useFix(following);
 
   const edges = useMemo(() => (network?.edges as PackEdge[] | undefined) ?? [], [network]);
   const nodes = useMemo(() => (network?.nodes as PackNode[] | undefined) ?? [], [network]);
@@ -93,9 +107,10 @@ export default function Go() {
   const result = useMemo(() => {
     if (!destination) return null;
     if (start === 'here') {
-      if (here.state !== 'found') return null;
-      const snap = snapToNetwork(graph, here.position, NEAR_M);
-      if (!snap) return { far: snapToNetwork(graph, here.position)?.distanceM ?? null };
+      const origin = rerouteFrom ?? (here.state === 'found' ? here.position : null);
+      if (!origin) return null;
+      const snap = snapToNetwork(graph, origin, NEAR_M);
+      if (!snap) return { far: snapToNetwork(graph, origin)?.distanceM ?? null };
       const route = findRouteFrom(graph, snap, destination.node, mode);
       return route ? { route, lead: route.lead } : { none: true as const };
     }
@@ -103,7 +118,7 @@ export default function Go() {
     if (!from) return null;
     const route = findRoute(graph, from, destination.node, mode);
     return route ? { route, lead: null } : { none: true as const };
-  }, [destination, start, here, graph, mode, starts]);
+  }, [destination, start, here, rerouteFrom, graph, mode, starts]);
 
   const route = result && 'route' in result ? result.route : null;
   const lead = result && 'lead' in result ? result.lead : null;
@@ -131,6 +146,11 @@ export default function Go() {
     [line, steps],
   );
 
+  // Each position fix moves the visitor along the route (packages/shared/src/follow.ts).
+  useEffect(() => {
+    if (following && live) setProgress((state) => follow(state, line, live));
+  }, [following, live, line]);
+
   if (target === undefined || network === undefined) return null;
   const name = target ? en(target.name) || en(target.title) : '';
   const pointName = (node: PackNode | null) => (node ? en(node.name) || t(`points.${node.type}`) : '');
@@ -149,8 +169,82 @@ export default function Go() {
     }
   };
 
+  if (following) {
+    const ahead = progress.alongM === null ? null : nextInstruction(steps, progress.alongM);
+    const left = route && progress.alongM !== null ? Math.max(0, route.lengthM - progress.alongM) : null;
+    const stop = () => {
+      setFollowing(false);
+      setProgress(START_FOLLOWING);
+    };
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.bg }]}>
+        <Stack.Screen options={{ title: t('go.following') }} />
+        {FollowMap && <FollowMap line={line} marks={marks} shown={progress.shown} />}
+        <SafeAreaView edges={['bottom']} style={[styles.panel, { backgroundColor: colors.surface }]}>
+          {progress.status === 'arrived' ? (
+            <>
+              <AppText variant="title" tone="text">
+                {kind === 'trails' ? t('go.arrivedTrail', { name }) : t('go.arrived', { name })}
+              </AppText>
+              <Button label={t('go.done')} onPress={stop} />
+            </>
+          ) : progress.status === 'off_route' ? (
+            <>
+              <Notice kind="attention">
+                <AppText tone="onAttention" variant="strong">
+                  {t('go.offRoute', { distance: formatDistance(progress.offM ?? 0) })}
+                </AppText>
+              </Notice>
+              <Button
+                label={t('go.reroute')}
+                onPress={() => {
+                  if (live) setRerouteFrom(live.position);
+                  setProgress(START_FOLLOWING);
+                }}
+              />
+              <Button kind="secondary" label={t('go.stop')} onPress={stop} />
+            </>
+          ) : (
+            <>
+              {live === null || progress.alongM === null ? (
+                <AppText tone="muted">{t('go.locating')}</AppText>
+              ) : (
+                <>
+                  {ahead && (
+                    <AppText variant="title" tone="text">
+                      {say(ahead.step)}
+                    </AppText>
+                  )}
+                  {ahead && (
+                    <AppText tone="highlight" variant="strong">
+                      {t('go.inDistance', { distance: formatDistance(ahead.inM) })}
+                    </AppText>
+                  )}
+                  {left !== null && <AppText tone="muted">{t('go.left', { distance: formatDistance(left) })}</AppText>}
+                </>
+              )}
+              <Button kind="secondary" label={t('go.stop')} onPress={stop} />
+            </>
+          )}
+        </SafeAreaView>
+      </View>
+    );
+  }
+
   return (
-    <Screen>
+    <Screen
+      footer={
+        route && useLiveFix ? (
+          <Button
+            label={t('go.start')}
+            onPress={() => {
+              setProgress(START_FOLLOWING);
+              setFollowing(true);
+            }}
+          />
+        ) : undefined
+      }
+    >
       <Stack.Screen options={{ title: t('go.title') }} />
       <AppText variant="eyebrow" tone="highlight">
         {kind === 'trails' ? t('go.toTrail') : t('go.to')}
@@ -262,6 +356,8 @@ export default function Go() {
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  panel: { padding: space['4'], gap: space['3'] },
   label: { marginTop: space['3'] },
   step: { paddingVertical: space['3'], borderBottomWidth: StyleSheet.hairlineWidth, gap: space['1'] },
 });

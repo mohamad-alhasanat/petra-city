@@ -263,17 +263,19 @@ Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only se
   - Start: the visitor is snapped to the nearest point on any open segment and walks along it to the better end (`snapToNetwork`, `findRouteFrom`). A place, or the visitor, more than 150 m from the recorded paths gets no route (to be tuned in the Gate 3 field test).
   - Directions (`packages/shared/src/directions.ts`): turns only where three or more segments meet, worked out from the shapes 12 m before and after; stairs from recorded counts or a "stairs start" point; named points passed. 8 new tests (258 in all).
   - Not tried on a phone yet: the app server on the computer was stopped for low memory; in Expo Go, Go starts from a place only.
-- **3.3 Following the route:** position snapped to the path when GPS is weak; off-route warning and a new route; arrival.
+- [x] **3.3 Following the route:** position snapped to the path when GPS is weak; off-route warning and a new route; arrival. (built 2026-11-05)
+  - Go → **Start**: the map fills the screen and follows the visitor; the panel shows the next instruction, its distance and the distance to the end; **Stop**.
+  - `packages/shared/src/follow.ts`: each fix is matched to the route near the last match (a route that passes near itself does not jump). Shown on the route within 25 m or the fix's accuracy; off the route beyond 40 m and the accuracy for 3 fixes in a row, then **New route from here**; arrived within 20 m of the end. Starting values, to be tuned in the Gate 3 field test. 5 new tests (263 in all).
 - **3.4 Take me to the exit:** route to the nearest exit, and a reminder before closing time.
 - **3.5 Download pack:** one button for everything offline (photos and audio guides), with its size.
 - **3.6 Outside the archaeological site:** open the route in Google Maps or Apple Maps.
 - Gate 3 needs the main trail and the Monastery trail recorded in the field by Mohamad and published.
 
-- [ ] A* in `packages/shared`, with tests
-- [ ] 3 modes: shortest, fewer steps, stroller-friendly
-- [ ] Step-by-step directions
-- [ ] Snap to the trail when GPS is weak
-- [ ] Off-route warning
+- [x] A* in `packages/shared`, with tests
+- [x] 3 modes: shortest, fewer steps, stroller-friendly
+- [x] Step-by-step directions
+- [x] Snap to the trail when GPS is weak
+- [x] Off-route warning
 - [ ] "Take me to the exit" before closing time
 - [ ] Download pack
 - [ ] Open Google Maps or Apple Maps outside the archaeological site
