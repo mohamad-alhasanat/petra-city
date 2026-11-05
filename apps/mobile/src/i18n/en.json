@@ -298,5 +298,14 @@
     "reroute": "New route from here",
     "arrived": "You have arrived at {{name}}.",
     "arrivedTrail": "You are at the start of {{name}}."
+  },
+  "offline": {
+    "title": "For your visit offline",
+    "ready": "Everything is on your phone: photos and audio guides work without internet.",
+    "missing_one": "{{count}} photo or audio guide is not on your phone yet ({{size}} MB).",
+    "missing_other": "{{count}} photos and audio guides are not on your phone yet ({{size}} MB).",
+    "download": "Download everything ({{size}} MB)",
+    "progress": "Downloading {{done}} of {{total}}…",
+    "failed": "The download stopped. Connect to the internet and try again; what is already on the phone is kept."
   }
 }

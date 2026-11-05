@@ -131,3 +131,10 @@ export async function searchRecords(db: ContentDb, query: string): Promise<Searc
     q,
   );
 }
+
+/** Photos and recordings in the content that are not on the phone yet (task 3.5: download everything). */
+export async function missingMedia(db: ContentDb): Promise<{ readonly id: string; readonly bytes: number }[]> {
+  return db.getAllAsync<{ id: string; bytes: number }>(
+    'SELECT id, bytes FROM media WHERE file IS NULL ORDER BY kind, id',
+  );
+}

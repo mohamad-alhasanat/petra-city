@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useContent, useQuery } from '../../src/content/ContentProvider';
 import { listFavourites, setFavourite } from '../../src/content/db';
 import { RECORD_PATH } from '../../src/ui/lists';
+import { DownloadAll } from '../../src/content/DownloadAll';
 import { AppText, Button, Card, Screen, layout } from '../../src/ui';
 import { Cover } from '../../src/ui/Cover';
 
@@ -64,6 +65,7 @@ export default function Trip() {
             </Card>
           ) : null,
         )}
+        <DownloadAll />
         <Card>
           <AppText variant="title" tone="text">
             {t('trip.content')}
