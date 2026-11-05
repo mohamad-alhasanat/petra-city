@@ -1,5 +1,5 @@
 // Services (task 2.1; refined in 2.4), reached from Home: toilets, water, first aid and the rest.
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { AMENITY_TYPES } from '@petra-city/shared';
@@ -10,6 +10,7 @@ import { AppText, Card, Screen, layout } from '../src/ui';
 
 export default function Services() {
   const { t } = useTranslation();
+  const router = useRouter();
   const services = useQuery((db) => listRecords(db, 'amenities'), []) ?? [];
   return (
     <Screen>
@@ -24,7 +25,11 @@ export default function Services() {
               {t(`amenities.${type}`)}
             </AppText>
             {items.map((s) => (
-              <Card key={s.id}>
+              <Card
+                key={s.id}
+                label={en(s.name)}
+                onPress={() => router.push({ pathname: '/service/[id]', params: { id: s.id } })}
+              >
                 <AppText variant="strong" tone="text">
                   {en(s.name)}
                 </AppText>

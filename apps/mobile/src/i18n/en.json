@@ -66,13 +66,53 @@
     "checkNow": "Check for updates"
   },
   "experiences": {
-    "empty": "No experiences or events yet."
+    "empty": "No experiences or events yet.",
+    "eyebrow": "Experience",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "kinds": {
+      "petra_by_night": "Petra by Night",
+      "cooking": "Cooking",
+      "turkish_bath": "Turkish bath",
+      "bedouin_dinner": "Bedouin dinner",
+      "horses": "Horses",
+      "craft_workshop": "Craft workshop",
+      "siq_experience": "The SIQ experience",
+      "viator_tour": "Tour"
+    }
   },
   "services": {
     "empty": "No services yet."
   },
   "record": {
-    "missing": "This is no longer in the app."
+    "missing": "This is no longer in the app.",
+    "noPhoto": "No photo yet",
+    "artistic": "Artistic image",
+    "audio": "Audio guide",
+    "play": "Play",
+    "pause": "Pause",
+    "downloading": "Downloading…",
+    "downloadAudio": "Download the audio guide ({{size}} MB)",
+    "downloadFailed": "The audio guide could not be downloaded. Try again when you are online.",
+    "openToday": "Open today, {{open}}–{{close}}",
+    "closedToday": "Closed today",
+    "unknownToday": "Today's hours are not known yet",
+    "hours": "Opening hours",
+    "notKnown": "Not known yet",
+    "closed": "Closed",
+    "goodToKnow": "Good to know",
+    "tickets": "Tickets",
+    "officialSite": "Official website",
+    "lastVerified": "Last verified {{date}}",
+    "needsCheck": "needs check",
+    "report": "Report an error",
+    "reportSubject": "Petra City: a correction for {{name}}",
+    "reportBody": "Page: {{name}}\n\nWhat is wrong, and what is right (with a source if you have one):\n\n",
+    "go": "Go",
+    "goSoon": "Walking directions come with offline navigation, in a coming update.",
+    "book": "Book",
+    "at": "At {{place}}",
+    "price": "Price"
   },
   "categories": {
     "landmark": "Archaeological site",
@@ -97,5 +137,50 @@
     "easy": "Easy",
     "moderate": "Moderate",
     "hard": "Hard"
+  },
+  "trail": {
+    "eyebrow": "Trail",
+    "partClosed": "Part of this trail is closed now:",
+    "needsGuide": "A guide is needed",
+    "needsTicket": "An extra ticket is needed",
+    "alongTheWay": "Along the way",
+    "places": "Places on this trail",
+    "sketchLabel": "A drawing of the recorded route",
+    "sketchNote": "The route as recorded. The map comes with the next build of the app."
+  },
+  "points": {
+    "junction": "Junction",
+    "stairs_start": "Stairs start",
+    "stairs_end": "Stairs end",
+    "viewpoint": "Viewpoint",
+    "water": "Water",
+    "toilet": "Toilet",
+    "first_aid": "First aid",
+    "safe_high_ground": "Safe high ground",
+    "ar_waypoint": "AR point"
+  },
+  "roles": {
+    "start": "Start",
+    "along": "Along the way",
+    "end": "End"
+  },
+  "days": {
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday",
+    "sat": "Saturday",
+    "sun": "Sunday"
+  },
+  "event": {
+    "eyebrow": "Event",
+    "and": "and",
+    "daily": "Every day, {{time}}",
+    "weekly": "Every {{days}}, {{time}}",
+    "between": "From {{from}} to {{until}}",
+    "from": "From {{from}}",
+    "until": "Until {{until}}",
+    "fromTo": "{{from}} to {{to}}"
   }
 }

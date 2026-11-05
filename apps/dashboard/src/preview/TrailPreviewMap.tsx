@@ -6,7 +6,7 @@ import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import type { Position, ThemeName } from '@petra-city/shared';
 import { themes } from '@petra-city/shared';
 import { createDistrictMap } from '../map/base.ts';
-import type { Walk } from './walk.ts';
+import type { Walk } from '@petra-city/shared';
 
 interface Props {
   readonly theme: ThemeName;

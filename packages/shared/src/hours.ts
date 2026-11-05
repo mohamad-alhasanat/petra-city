@@ -1,7 +1,7 @@
 // Today's opening hours from the hours an editor typed (task 1.6), as the app will show them. Petra keeps Jordan's
 // time, so "today" is taken in Asia/Amman whatever the computer's time zone.
-import { WEEK_DAYS } from '@petra-city/shared';
-import type { HoursInput, WeekDay } from '@petra-city/shared';
+import { WEEK_DAYS } from './content.ts';
+import type { HoursInput, WeekDay } from './content.ts';
 
 export const PETRA_TIME_ZONE = 'Asia/Amman';
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { HoursInput, PackEdge, PackNode, PackRoute, Position } from '@petra-city/shared';
+import type { HoursInput } from './content.ts';
+import type { Position } from './geo.ts';
+import type { PackEdge, PackNode, PackRoute } from './pack.ts';
 import { petraDay, periodCovers, todayHours } from './hours.ts';
 import { formatDistance, nextPointAfter, positionAt, segmentAt, walkOf } from './walk.ts';
 

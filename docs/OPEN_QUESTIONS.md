@@ -9,11 +9,6 @@
 
 ## Open
 
-#### Q59 · Email address for "Report an error"
-- Phase: 2 · Asked 2026-11-05
-- The app opens an email to this address (Q33). Everyone who uses the app can see it, so a dedicated address on the domain (for example one at siqexperiance.com) is safer than a personal one.
-- Answer: —
-
 ### Infrastructure
 
 ---
@@ -108,6 +103,11 @@
 ---
 
 ## Answered
+
+#### Q59 · Email address for "Report an error"
+- Phase: 2 · Asked and answered 2026-11-05
+- The app opens an email to this address (Q33). Everyone who uses the app can see it, so a dedicated address on the domain (for example one at siqexperiance.com) is safer than a personal one.
+- Answer (2026-11-05): **info@siqexperiance.com** (Mohamad wrote "info@siqexpeiance.com"; read as a typo for his domain, to be confirmed). Set in `apps/mobile/app.json` → `extra.reportEmail`.
 
 #### Q38 · Scope of the "Artistic image" label
 - Phase: 2 · Asked and answered 2026-11-05

@@ -21,6 +21,8 @@ export interface ContentState {
   /** Changes after every update, so screens read the database again. */
   readonly revision: number;
   readonly syncNow: () => Promise<void>;
+  /** Re-reads the database (after a file is downloaded on request). */
+  readonly refresh: () => void;
 }
 
 const Context = createContext<ContentState | null>(null);
@@ -89,9 +91,11 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     if (db) await run(db);
   }, [db, run]);
 
+  const refresh = useCallback(() => setRevision((r) => r + 1), []);
+
   const value = useMemo(
-    () => ({ db, version, checkedAt, syncing, progress, last, revision, syncNow }),
-    [db, version, checkedAt, syncing, progress, last, revision, syncNow],
+    () => ({ db, version, checkedAt, syncing, progress, last, revision, syncNow, refresh }),
+    [db, version, checkedAt, syncing, progress, last, revision, syncNow, refresh],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

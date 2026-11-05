@@ -40,6 +40,22 @@ const titleOf = (record: Record<string, unknown>): string => {
   return text?.en ?? '';
 };
 
+/** Downloads one photo or recording now (audio is downloaded only when the visitor asks: CLAUDE.md). */
+export async function downloadMediaFile(db: ContentDb, id: string): Promise<string> {
+  const m = await db.getFirstAsync<{ sha256: string; url: string; file: string | null }>(
+    'SELECT sha256, url, file FROM media WHERE id = ?',
+    id,
+  );
+  if (!m) throw new Error('This file is not in the content.');
+  if (m.file && new File(m.file).exists) return m.file;
+  const dir = mediaDir();
+  if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+  const target = new File(dir, mediaFileName(m));
+  if (!target.exists) await File.downloadFileAsync(m.url, target);
+  await db.runAsync('UPDATE media SET file = ? WHERE id = ?', target.uri, id);
+  return target.uri;
+}
+
 /** Downloads what changed. Never throws: the result says what happened. */
 export async function syncContent(db: ContentDb, onProgress?: (p: SyncProgress) => void): Promise<SyncResult> {
   let manifest: PackManifest;

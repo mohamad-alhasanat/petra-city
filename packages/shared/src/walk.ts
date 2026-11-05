@@ -1,7 +1,8 @@
-// The Go test (task 1.8): walking a trail's saved route, as the app will in Phase 3. Everything here comes from the
+// Walking a trail's route in order (the dashboard's Go test, task 1.8, and the app's trail page, task 2.3). Everything here comes from the
 // route itself: distances are measured along the line; nothing is estimated (no walking times: CLAUDE.md).
-import { distanceM, pointAlong } from '@petra-city/shared';
-import type { PackEdge, PackNode, PackRoute, Position } from '@petra-city/shared';
+import { distanceM, pointAlong } from './geo-math.ts';
+import type { Position } from './geo.ts';
+import type { PackEdge, PackNode, PackRoute } from './pack.ts';
 
 export interface WalkSegment {
   readonly edge: PackEdge;

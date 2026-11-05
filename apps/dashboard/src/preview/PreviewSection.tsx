@@ -11,9 +11,17 @@ import { api } from '../api.ts';
 import { MapFallback } from '../map/MapFallback.tsx';
 import { ErrorNotice, Notice, formatDay } from '../ui.tsx';
 import { ExclusionList } from '../screens/PackNotices.tsx';
-import { periodCovers, petraDay, todayHours } from './hours.ts';
-import { formatDistance, nextPointAfter, positionAt, segmentAt, walkOf } from './walk.ts';
-import type { Walk } from './walk.ts';
+import {
+  formatDistance,
+  nextPointAfter,
+  periodCovers,
+  petraDay,
+  positionAt,
+  segmentAt,
+  todayHours,
+  walkOf,
+} from '@petra-city/shared';
+import type { Walk } from '@petra-city/shared';
 
 const TrailPreviewMap = lazy(() => import('./TrailPreviewMap.tsx').then((m) => ({ default: m.TrailPreviewMap })));
 

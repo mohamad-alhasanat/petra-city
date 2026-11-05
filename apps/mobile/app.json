@@ -46,7 +46,7 @@
     },
     "extra": {
       "manifestUrl": "https://petracity.siqexperiance.com/content/manifest.json",
-      "reportEmail": null
+      "reportEmail": "info@siqexperiance.com"
     }
   }
 }

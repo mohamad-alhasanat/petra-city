@@ -209,7 +209,12 @@ Tasks:
 - [x] **2.2 Content on the phone:** read the manifest, download what changed into expo-sqlite, photos to the phone (audio on request), offline. (built 2026-11-05)
   - `apps/mobile/src/content`: the manifest address comes from `app.json` → `extra.manifestUrl` (the only address the app knows). On start, and when the app comes back after 15 minutes, it compares each file's SHA-256 and downloads only what changed into `content.db`; photos are saved under their fingerprint and removed when no longer used; audio waits until asked for. Offline, or on any error, the phone keeps what it has. My Trip shows the version and "Check for updates".
   - 4 new tests (the download plan). The Android bundle builds; tried on the phone by Mohamad: waiting.
-- [ ] **2.3 Place and trail pages** (layout approved, Q58), plus event, experience and service pages.
+- [x] **2.3 Place and trail pages** (layout approved, Q58), plus event, experience and service pages. (built 2026-11-05)
+  - Place: photos swiped sideways ("Artistic image" on generated art), category, name, today's hours in Petra time, summary, audio guide (downloaded only when asked, then plays offline), Good to know (week's hours, tickets, official website), description, "Last verified", "Report an error" (an email to info@siqexperiance.com, Q59), Go at the bottom.
+  - Trail: a drawing of the recorded route (closed parts dashed in ember) until the map comes with the development build (2.8); facts, closures, points along the way with distances, linked places, Go.
+  - Event (when, in words, from what was entered; place; booking), experience (provider, length; booking), service (today's hours, notes). Booking opens the provider's page: no sales in the app.
+  - Go shows that walking directions come with offline navigation (Phase 3).
+  - The opening-hours and route-walking helpers moved to `packages/shared` (shared with the dashboard preview). The Android bundle builds; tried on the phone by Mohamad: waiting.
 - [ ] **2.4 Lists:** Explore, Trails cards, Experiences and events, Services.
 - [ ] **2.5 Home:** photo of the moment, active safety alert, today's events.
 - [ ] **2.6 Search and My Trip:** offline search, favourites, downloaded content.
