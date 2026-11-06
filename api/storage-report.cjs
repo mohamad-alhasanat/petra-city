@@ -65844,6 +65844,7 @@ var bookkeepingShape = {
   published_data: external_exports.record(external_exports.string(), external_exports.unknown()).nullable()
 };
 var contentRecord = (shape) => external_exports.strictObject({ id: IdSchema, ...shape, ...provenanceShape, ...bookkeepingShape });
+var recommended = external_exports.boolean();
 var lengthM = external_exports.number().min(0).nullable();
 var elevationDeltaM = external_exports.number().min(0).nullable();
 var minutes = external_exports.int().min(0).nullable();
@@ -65858,7 +65859,8 @@ var PlaceSchema = contentRecord({
   hours: HoursSchema.nullable(),
   ticket_info: LocalizedTextSchema.nullable(),
   /** Phase 4: the only Tripadvisor field stored. */
-  tripadvisor_location_id: external_exports.string().max(32).nullable()
+  tripadvisor_location_id: external_exports.string().max(32).nullable(),
+  recommended
 });
 var TrailSchema = contentRecord({
   name: LocalizedTextSchema,
@@ -65928,7 +65930,8 @@ var AmenitySchema = contentRecord({
   lat: LatSchema.nullable(),
   name: LocalizedTextSchema,
   hours: HoursSchema.nullable(),
-  notes: LocalizedTextSchema.nullable()
+  notes: LocalizedTextSchema.nullable(),
+  recommended
 });
 var EventSchema = contentRecord({
   title: LocalizedTextSchema,
@@ -65940,7 +65943,8 @@ var EventSchema = contentRecord({
   lng: LngSchema.nullable(),
   lat: LatSchema.nullable(),
   booking_url: UrlSchema.nullable(),
-  price_info: LocalizedTextSchema.nullable()
+  price_info: LocalizedTextSchema.nullable(),
+  recommended
 });
 var ActivitySchema = contentRecord({
   title: LocalizedTextSchema,
@@ -65954,7 +65958,16 @@ var ActivitySchema = contentRecord({
   /** Phase 4. */
   viator_product_code: external_exports.string().max(64).nullable(),
   duration_min: minutes,
-  price_info: LocalizedTextSchema.nullable()
+  price_info: LocalizedTextSchema.nullable(),
+  recommended
+});
+var OfferSchema = contentRecord({
+  title: LocalizedTextSchema,
+  details: LocalizedTextSchema.nullable(),
+  place_id: IdSchema.nullable(),
+  activity_id: IdSchema.nullable(),
+  starts_on: DateSchema.nullable(),
+  ends_on: DateSchema
 });
 var AlertSchema = contentRecord({
   type: external_exports.enum(ALERT_TYPES),
@@ -66146,6 +66159,7 @@ var provenanceInput = {
   confidence: choice(CONFIDENCE_VALUES)
 };
 var location = { lng: optional2(LngInput), lat: optional2(LatInput) };
+var recommended2 = external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" }));
 var WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 var MONTH_DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -66202,6 +66216,7 @@ var PlaceInputSchema = external_exports.strictObject({
   official_url: optional2(UrlInput),
   hours: optional2(HoursInputSchema),
   ticket_info: optionalText(2e3),
+  recommended: recommended2,
   ...provenanceInput
 }).superRefine(locationComplete);
 var EventInputSchema = external_exports.strictObject({
@@ -66214,6 +66229,7 @@ var EventInputSchema = external_exports.strictObject({
   ...location,
   booking_url: optional2(UrlInput),
   price_info: optionalText(2e3),
+  recommended: recommended2,
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
@@ -66229,6 +66245,7 @@ var ActivityInputSchema = external_exports.strictObject({
   ...location,
   booking_url: optional2(UrlInput),
   price_info: optionalText(2e3),
+  recommended: recommended2,
   ...provenanceInput
 }).superRefine(locationComplete);
 var AmenityInputSchema = external_exports.strictObject({
@@ -66237,6 +66254,7 @@ var AmenityInputSchema = external_exports.strictObject({
   ...location,
   hours: optional2(HoursInputSchema),
   notes: optionalText(2e3),
+  recommended: recommended2,
   ...provenanceInput
 }).superRefine(locationComplete);
 var AlertInputSchema = external_exports.strictObject({
@@ -66249,6 +66267,29 @@ var AlertInputSchema = external_exports.strictObject({
   ends_at: optional2(DateTimeInput),
   ...provenanceInput
 }).superRefine(endsAfterStart);
+var RequiredDateInput = external_exports.preprocess(
+  emptyToNull,
+  external_exports.iso.date({ error: (issue2) => issue2.input === null ? "date_required" : "date_invalid" })
+);
+var OfferInputSchema = external_exports.strictObject({
+  title: requiredText(120),
+  details: optionalText(2e3),
+  place_id: optional2(IdSchema),
+  activity_id: optional2(IdSchema),
+  starts_on: optional2(DateInput),
+  ends_on: RequiredDateInput,
+  ...provenanceInput
+}).superRefine((value, ctx) => {
+  if (value.place_id === null && value.activity_id === null) {
+    ctx.addIssue({ code: "custom", path: ["place_id"], message: "offer_provider_missing" });
+  }
+  if (value.place_id !== null && value.activity_id !== null) {
+    ctx.addIssue({ code: "custom", path: ["activity_id"], message: "offer_provider_both" });
+  }
+  if (value.starts_on && value.ends_on < value.starts_on) {
+    ctx.addIssue({ code: "custom", path: ["ends_on"], message: "ends_before_start" });
+  }
+});
 var TrailInputSchema = external_exports.strictObject({
   name: requiredText(200),
   summary: optionalText(600),
@@ -66263,7 +66304,8 @@ var CONTENT_TYPES = {
   events: { input: EventInputSchema, title: "title", location: true },
   activities: { input: ActivityInputSchema, title: "title", location: true },
   amenities: { input: AmenityInputSchema, title: "name", location: true },
-  alerts: { input: AlertInputSchema, title: "title", location: false }
+  alerts: { input: AlertInputSchema, title: "title", location: false },
+  offers: { input: OfferInputSchema, title: "title", location: false }
 };
 var CONTENT_TYPE_NAMES = Object.keys(CONTENT_TYPES);
 var CreateContentRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
@@ -66335,6 +66377,21 @@ var PlaceMediaLinkSchema = external_exports.strictObject({
 });
 var PlaceMediaOrderSchema = external_exports.strictObject({ media_ids: external_exports.array(IdSchema).max(100) });
 
+// ../../packages/shared/src/categories.ts
+var CATEGORY_PARTS = {
+  archaeological_sites: [{ type: "places", field: "category", values: ["landmark"] }],
+  things_to_do: [{ type: "activities" }, { type: "events" }],
+  restaurants: [{ type: "places", field: "category", values: ["food"] }],
+  accommodation: [{ type: "places", field: "category", values: ["accommodation"] }],
+  viewpoints: [{ type: "places", field: "category", values: ["nature_viewpoint"] }],
+  transportation: [{ type: "amenities", field: "type", values: ["transport"] }],
+  offers: [{ type: "offers" }],
+  services: [
+    { type: "amenities", field: "type", values: AMENITY_TYPES.filter((type) => type !== "transport") },
+    { type: "places", field: "category", values: ["visitor_center"] }
+  ]
+};
+
 // ../../packages/shared/src/geo-math.ts
 var RAD = Math.PI / 180;
 
@@ -66368,6 +66425,9 @@ var CleanupRequestSchema = external_exports.strictObject({
   kind: external_exports.enum(CLEANUP_KINDS, { error: "choice_required" }),
   items: external_exports.array(external_exports.string().min(1).max(300)).min(1).max(500)
 });
+
+// ../../packages/shared/src/hours.ts
+var DAY_MS = 24 * 60 * 60 * 1e3;
 
 // src/time.ts
 var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");

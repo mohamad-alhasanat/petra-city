@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration6) {
-        return migration6.file;
+      getMigrationName(migration8) {
+        return migration8.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration6) => {
-        const migrationName = migrationSource.getMigrationName(migration6);
+      return migrations.filter((migration8) => {
+        const migrationName = migrationSource.getMigrationName(migration8);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration6) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration6);
+          migrations.map(async (migration8) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration8);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name = this.config.name;
         if (name) {
           if (!completed.map((m) => m.name).includes(name)) {
-            migrationToRun = newMigrations.find((migration6) => {
-              return this.config.migrationSource.getMigrationName(migration6) === name;
+            migrationToRun = newMigrations.find((migration8) => {
+              return this.config.migrationSource.getMigrationName(migration8) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration6) => {
-              return completedMigrations.map((migration7) => migration7.name).includes(
-                this.config.migrationSource.getMigrationName(migration6)
+            return all ? allMigrations.filter((migration8) => {
+              return completedMigrations.map((migration9) => migration9.name).includes(
+                this.config.migrationSource.getMigrationName(migration8)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration6) => {
-            return completed.map((migration7) => migration7.name).includes(this.config.migrationSource.getMigrationName(migration6));
+          const completedMigrations = all.filter((migration8) => {
+            return completed.map((migration9) => migration9.name).includes(this.config.migrationSource.getMigrationName(migration8));
           });
           let migrationToRun;
           const name = this.config.name;
           if (name) {
-            migrationToRun = completedMigrations.find((migration6) => {
-              return this.config.migrationSource.getMigrationName(migration6) === name;
+            migrationToRun = completedMigrations.find((migration8) => {
+              return this.config.migrationSource.getMigrationName(migration8) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration6) => this.config.migrationSource.getMigrationName(migration6) === name
+          (migration8) => this.config.migrationSource.getMigrationName(migration8) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration6) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration8) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration6)
+            this.config.migrationSource.getMigrationName(migration8)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration6) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration6);
+          migrationsToRun.map(async (migration8) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration8);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration6) => this.config.migrationSource.getMigrationName(migration6) === name
+          (migration8) => this.config.migrationSource.getMigrationName(migration8) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration6) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration8) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration6)
+            this.config.migrationSource.getMigrationName(migration8)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration6) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration6);
+          migrationsToRun.map(async (migration8) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration8);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration6) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration6);
+      async _validateMigrationStructure(migration8) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration8);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration6
+          migration8
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration6;
+        return migration8;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration6) => {
+        const lastBatchMigrations = migrationNames.map((migration8) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration6.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration8.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration6) => {
-          const name = this.config.migrationSource.getMigrationName(migration6);
+        migrations.forEach((migration8) => {
+          const name = this.config.migrationSource.getMigrationName(migration8);
           this._activeMigration.fileName = name;
-          const migrationContent = this.config.migrationSource.getMigration(migration6);
+          const migrationContent = this.config.migrationSource.getMigration(migration8);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration6]);
+                await beforeEach(trx2, [migration8]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name
                 );
-                await afterEach(trx2, [migration6]);
+                await afterEach(trx2, [migration8]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration6]);
+            await beforeEach(trxOrKnex, [migration8]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name
             );
-            await afterEach(trxOrKnex, [migration6]);
+            await afterEach(trxOrKnex, [migration8]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -86079,6 +86079,10 @@ var ACTIVITY_KINDS = [
   "siq_experience",
   "viator_tour"
 ];
+var OFFER_PLACE_CATEGORIES = [
+  "food",
+  "accommodation"
+];
 var ALERT_TYPES = ["flood", "heat", "closure", "other"];
 var ALERT_SEVERITIES = ["info", "warning", "danger"];
 var MEDIA_KINDS = ["image", "audio"];
@@ -86126,6 +86130,7 @@ var bookkeepingShape = {
   published_data: external_exports.record(external_exports.string(), external_exports.unknown()).nullable()
 };
 var contentRecord = (shape) => external_exports.strictObject({ id: IdSchema, ...shape, ...provenanceShape, ...bookkeepingShape });
+var recommended = external_exports.boolean();
 var lengthM = external_exports.number().min(0).nullable();
 var elevationDeltaM = external_exports.number().min(0).nullable();
 var minutes = external_exports.int().min(0).nullable();
@@ -86140,7 +86145,8 @@ var PlaceSchema = contentRecord({
   hours: HoursSchema.nullable(),
   ticket_info: LocalizedTextSchema.nullable(),
   /** Phase 4: the only Tripadvisor field stored. */
-  tripadvisor_location_id: external_exports.string().max(32).nullable()
+  tripadvisor_location_id: external_exports.string().max(32).nullable(),
+  recommended
 });
 var TrailSchema = contentRecord({
   name: LocalizedTextSchema,
@@ -86210,7 +86216,8 @@ var AmenitySchema = contentRecord({
   lat: LatSchema.nullable(),
   name: LocalizedTextSchema,
   hours: HoursSchema.nullable(),
-  notes: LocalizedTextSchema.nullable()
+  notes: LocalizedTextSchema.nullable(),
+  recommended
 });
 var EventSchema = contentRecord({
   title: LocalizedTextSchema,
@@ -86222,7 +86229,8 @@ var EventSchema = contentRecord({
   lng: LngSchema.nullable(),
   lat: LatSchema.nullable(),
   booking_url: UrlSchema.nullable(),
-  price_info: LocalizedTextSchema.nullable()
+  price_info: LocalizedTextSchema.nullable(),
+  recommended
 });
 var ActivitySchema = contentRecord({
   title: LocalizedTextSchema,
@@ -86236,7 +86244,16 @@ var ActivitySchema = contentRecord({
   /** Phase 4. */
   viator_product_code: external_exports.string().max(64).nullable(),
   duration_min: minutes,
-  price_info: LocalizedTextSchema.nullable()
+  price_info: LocalizedTextSchema.nullable(),
+  recommended
+});
+var OfferSchema = contentRecord({
+  title: LocalizedTextSchema,
+  details: LocalizedTextSchema.nullable(),
+  place_id: IdSchema.nullable(),
+  activity_id: IdSchema.nullable(),
+  starts_on: DateSchema.nullable(),
+  ends_on: DateSchema
 });
 var AlertSchema = contentRecord({
   type: external_exports.enum(ALERT_TYPES),
@@ -86381,6 +86398,7 @@ var TABLES = {
   events: { schema: EventSchema, extraColumns: [] },
   activities: { schema: ActivitySchema, extraColumns: [] },
   alerts: { schema: AlertSchema, extraColumns: [] },
+  offers: { schema: OfferSchema, extraColumns: [] },
   content_versions: { schema: ContentVersionSchema, extraColumns: [] },
   storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
   server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] }
@@ -86519,6 +86537,7 @@ var provenanceInput = {
   confidence: choice(CONFIDENCE_VALUES)
 };
 var location = { lng: optional2(LngInput), lat: optional2(LatInput) };
+var recommended2 = external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" }));
 var WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 var MONTH_DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -86575,6 +86594,7 @@ var PlaceInputSchema = external_exports.strictObject({
   official_url: optional2(UrlInput),
   hours: optional2(HoursInputSchema),
   ticket_info: optionalText(2e3),
+  recommended: recommended2,
   ...provenanceInput
 }).superRefine(locationComplete);
 var EventInputSchema = external_exports.strictObject({
@@ -86587,6 +86607,7 @@ var EventInputSchema = external_exports.strictObject({
   ...location,
   booking_url: optional2(UrlInput),
   price_info: optionalText(2e3),
+  recommended: recommended2,
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
@@ -86602,6 +86623,7 @@ var ActivityInputSchema = external_exports.strictObject({
   ...location,
   booking_url: optional2(UrlInput),
   price_info: optionalText(2e3),
+  recommended: recommended2,
   ...provenanceInput
 }).superRefine(locationComplete);
 var AmenityInputSchema = external_exports.strictObject({
@@ -86610,6 +86632,7 @@ var AmenityInputSchema = external_exports.strictObject({
   ...location,
   hours: optional2(HoursInputSchema),
   notes: optionalText(2e3),
+  recommended: recommended2,
   ...provenanceInput
 }).superRefine(locationComplete);
 var AlertInputSchema = external_exports.strictObject({
@@ -86622,6 +86645,29 @@ var AlertInputSchema = external_exports.strictObject({
   ends_at: optional2(DateTimeInput),
   ...provenanceInput
 }).superRefine(endsAfterStart);
+var RequiredDateInput = external_exports.preprocess(
+  emptyToNull,
+  external_exports.iso.date({ error: (issue2) => issue2.input === null ? "date_required" : "date_invalid" })
+);
+var OfferInputSchema = external_exports.strictObject({
+  title: requiredText(120),
+  details: optionalText(2e3),
+  place_id: optional2(IdSchema),
+  activity_id: optional2(IdSchema),
+  starts_on: optional2(DateInput),
+  ends_on: RequiredDateInput,
+  ...provenanceInput
+}).superRefine((value, ctx) => {
+  if (value.place_id === null && value.activity_id === null) {
+    ctx.addIssue({ code: "custom", path: ["place_id"], message: "offer_provider_missing" });
+  }
+  if (value.place_id !== null && value.activity_id !== null) {
+    ctx.addIssue({ code: "custom", path: ["activity_id"], message: "offer_provider_both" });
+  }
+  if (value.starts_on && value.ends_on < value.starts_on) {
+    ctx.addIssue({ code: "custom", path: ["ends_on"], message: "ends_before_start" });
+  }
+});
 var TrailInputSchema = external_exports.strictObject({
   name: requiredText(200),
   summary: optionalText(600),
@@ -86636,7 +86682,8 @@ var CONTENT_TYPES = {
   events: { input: EventInputSchema, title: "title", location: true },
   activities: { input: ActivityInputSchema, title: "title", location: true },
   amenities: { input: AmenityInputSchema, title: "name", location: true },
-  alerts: { input: AlertInputSchema, title: "title", location: false }
+  alerts: { input: AlertInputSchema, title: "title", location: false },
+  offers: { input: OfferInputSchema, title: "title", location: false }
 };
 var CONTENT_TYPE_NAMES = Object.keys(CONTENT_TYPES);
 var isContentType = (value) => Object.hasOwn(CONTENT_TYPES, value);
@@ -86715,6 +86762,12 @@ function publishProblems(type, record2, context) {
     problems.push({ field: "segments", message: "segments_missing" });
   }
   if (type === "trails" && context.routeOutside) problems.push({ field: "segments", message: "outside_boundary" });
+  if (type === "offers" && context.providerLive === false) {
+    problems.push({ field: record2.activity_id ? "activity_id" : "place_id", message: "provider_not_live" });
+  }
+  if (type === "offers" && context.today && typeof record2.ends_on === "string" && record2.ends_on < context.today) {
+    problems.push({ field: "ends_on", message: "offer_ended" });
+  }
   if (type === "places" && context.gallery) {
     const first = context.gallery[0];
     if (!first) problems.push({ field: "gallery", message: "photo_missing" });
@@ -86772,6 +86825,23 @@ var PlaceMediaLinkSchema = external_exports.strictObject({
   role: choice(["gallery", "audio_guide"])
 });
 var PlaceMediaOrderSchema = external_exports.strictObject({ media_ids: external_exports.array(IdSchema).max(100) });
+
+// ../../packages/shared/src/categories.ts
+var GROUP_FIELDS = { places: "category", amenities: "type" };
+var groupFieldOf = (type) => Object.hasOwn(GROUP_FIELDS, type) ? GROUP_FIELDS[type] : null;
+var CATEGORY_PARTS = {
+  archaeological_sites: [{ type: "places", field: "category", values: ["landmark"] }],
+  things_to_do: [{ type: "activities" }, { type: "events" }],
+  restaurants: [{ type: "places", field: "category", values: ["food"] }],
+  accommodation: [{ type: "places", field: "category", values: ["accommodation"] }],
+  viewpoints: [{ type: "places", field: "category", values: ["nature_viewpoint"] }],
+  transportation: [{ type: "amenities", field: "type", values: ["transport"] }],
+  offers: [{ type: "offers" }],
+  services: [
+    { type: "amenities", field: "type", values: AMENITY_TYPES.filter((type) => type !== "transport") },
+    { type: "places", field: "category", values: ["visitor_center"] }
+  ]
+};
 
 // ../../packages/shared/src/geo-math.ts
 var EARTH_RADIUS_M = 63710088e-1;
@@ -87201,6 +87271,7 @@ var PACK_FILES = [
   "events",
   "activities",
   "amenities",
+  "offers",
   "alerts",
   "trails",
   "network",
@@ -87245,6 +87316,22 @@ var CleanupRequestSchema = external_exports.strictObject({
   kind: external_exports.enum(CLEANUP_KINDS, { error: "choice_required" }),
   items: external_exports.array(external_exports.string().min(1).max(300)).min(1).max(500)
 });
+
+// ../../packages/shared/src/hours.ts
+var PETRA_TIME_ZONE = "Asia/Amman";
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
+
+// ../../packages/shared/src/events.ts
+function petraDate(at) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: PETRA_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(at);
+  const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
 
 // src/http.ts
 useMessageCodes();
@@ -90178,6 +90265,7 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
         for (const row of rows) {
           let pd = parseJson(row.published_data);
           if (!pd) continue;
+          if (type === "offers" && typeof pd.ends_on === "string" && pd.ends_on < petraDate(started)) continue;
           if (type === "places" && pd.media === void 0 || type === "trails" && pd.route === void 0) {
             pd = { ...pd, ...await snapshotFor(db2, type, String(row.id)) };
             if (row.status === "published") {
@@ -90624,6 +90712,11 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     const row = await db2("sources").where({ id: id2 }).first("type");
     return row?.type ?? null;
   }
+  async function offerFacts(record2) {
+    const [table, id2] = typeof record2.activity_id === "string" ? ["activities", record2.activity_id] : ["places", record2.place_id];
+    const provider = typeof id2 === "string" ? await db2(table).where({ id: id2 }).whereNotNull("published_data").first("id") : void 0;
+    return { providerLive: provider !== void 0, today: petraDate(/* @__PURE__ */ new Date()) };
+  }
   async function problemsFor(type, record2) {
     const route = type === "trails" ? await routeFacts(db2, record2.id) : {};
     const gallery = type === "places" ? {
@@ -90632,10 +90725,12 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
         hasAlt: m.alt.trim() !== ""
       }))
     } : {};
+    const offer = type === "offers" ? await offerFacts(record2) : {};
     return publishProblems(type, record2, {
       sourceType: await sourceType(record2.source_id),
       ...route,
-      ...gallery
+      ...gallery,
+      ...offer
     });
   }
   async function detail(type, record2, role) {
@@ -90659,12 +90754,23 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     }
     return input2;
   }
-  async function linksKnown(data, res) {
+  async function linksKnown(type, data, res) {
     if (!await sourceKnown(data.source_id, res)) return false;
     if (typeof data.place_id === "string") {
-      const found = await db2("places").where({ id: data.place_id }).whereNot({ status: "archived" }).first("id");
+      const found = await db2("places").where({ id: data.place_id }).whereNot({ status: "archived" }).first("category");
       if (!found) {
         sendError(res, 400, "invalid_request", { fields: [{ field: "place_id", message: "place_unknown" }] });
+        return false;
+      }
+      if (type === "offers" && !OFFER_PLACE_CATEGORIES.includes(found.category)) {
+        sendError(res, 400, "invalid_request", { fields: [{ field: "place_id", message: "offer_place_category" }] });
+        return false;
+      }
+    }
+    if (typeof data.activity_id === "string") {
+      const found = await db2("activities").where({ id: data.activity_id }).whereNot({ status: "archived" }).first("id");
+      if (!found) {
+        sendError(res, 400, "invalid_request", { fields: [{ field: "activity_id", message: "experience_unknown" }] });
         return false;
       }
     }
@@ -90688,12 +90794,23 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     return false;
   }
   router.get("/content/summary", requireUser, async (_req, res) => {
-    const summary = {};
+    const types = {};
+    const groups = {};
     for (const type of CONTENT_TYPE_NAMES) {
       const rows = await db2(type).select("status").count({ n: "*" }).groupBy("status");
-      summary[type] = Object.fromEntries(rows.map((row) => [row.status, Number(row.n)]));
+      types[type] = Object.fromEntries(rows.map((row) => [row.status, Number(row.n)]));
+      const field = groupFieldOf(type);
+      if (field) {
+        const counted = await db2(type).select({ list_group: field }, "status").count({ n: "*" }).groupBy(field, "status");
+        const byGroup = {};
+        for (const row of counted) {
+          const group = String(row.list_group);
+          byGroup[group] = { ...byGroup[group], [row.status]: Number(row.n) };
+        }
+        groups[type] = byGroup;
+      }
     }
-    res.json(summary);
+    res.json({ types, groups });
   });
   router.get("/content/:type", requireUser, async (req, res) => {
     const type = typeParam(req, res);
@@ -90703,9 +90820,11 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
       return sendError(res, 400, "invalid_request", { fields: [{ field: "status", message: "choice_required" }] });
     }
     const titleField = CONTENT_TYPES[type].title;
+    const groupField = groupFieldOf(type);
     const query = db2(type).select(
       "id",
       `${titleField} as title`,
+      groupField ? { list_group: groupField } : db2.raw("null as list_group"),
       "status",
       "confidence",
       "last_verified",
@@ -90724,7 +90843,8 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
       confidence: row.confidence,
       last_verified: row.last_verified ?? null,
       updated_at: fromDbTime(String(row.updated_at)),
-      updated_by_name: row.updated_by ? names.get(row.updated_by) ?? null : null
+      updated_by_name: row.updated_by ? names.get(row.updated_by) ?? null : null,
+      group: row.list_group === null || row.list_group === void 0 ? null : String(row.list_group)
     }));
     res.json({ items });
   });
@@ -90734,7 +90854,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     const body = readBody(CreateContentRequestSchema, req, res);
     if (!body) return;
     const data = readInput(type, body.data, res);
-    if (!data || !await linksKnown(data, res)) return;
+    if (!data || !await linksKnown(type, data, res)) return;
     const { user } = me(res);
     const t = now();
     const id2 = newId(t.getTime());
@@ -90766,7 +90886,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     const body = readBody(SaveContentRequestSchema, req, res);
     if (!body) return;
     const data = readInput(type, body.data, res);
-    if (!data || !await linksKnown(data, res)) return;
+    if (!data || !await linksKnown(type, data, res)) return;
     const id2 = String(req.params.id);
     const current = await load(type, id2);
     if (!current) return sendError(res, 404, "not_found");
@@ -92289,15 +92409,59 @@ var migration5 = {
   }
 };
 
+// src/migrations/006_recommended.ts
+var TABLES2 = ["places", "events", "activities", "amenities"];
+var migration6 = {
+  name: "006_recommended",
+  async up(knex2) {
+    for (const table of TABLES2) {
+      await knex2.schema.alterTable(table, (t) => {
+        t.boolean("recommended").notNullable().defaultTo(false);
+      });
+    }
+  },
+  async down(knex2) {
+    for (const table of [...TABLES2].reverse()) {
+      await knex2.schema.alterTable(table, (t) => {
+        t.dropColumn("recommended");
+      });
+    }
+  }
+};
+
+// src/migrations/007_offers.ts
+var migration7 = {
+  name: "007_offers",
+  async up(knex2) {
+    await createTable(knex2, "offers", (t) => {
+      id(t, "id").primary();
+      t.json("title").notNullable();
+      t.json("details").nullable();
+      id(t, "place_id").nullable();
+      id(t, "activity_id").nullable();
+      t.date("starts_on").nullable();
+      t.date("ends_on").notNullable();
+      contentColumns(t);
+      t.json("published_data").nullable();
+      t.foreign("place_id").references("places.id");
+      t.foreign("activity_id").references("activities.id");
+      t.index(["ends_on"]);
+    });
+  },
+  async down(knex2) {
+    await knex2.schema.dropTable("offers");
+  }
+};
+
 // src/migrations/index.ts
-var MIGRATIONS = [migration, migration2, migration3, migration4, migration5];
+var MIGRATIONS = [migration, migration2, migration3, migration4, migration5, migration6, migration7];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration6) => migration6.name,
-  getMigration: async (migration6) => migration6
+  getMigrationName: (migration8) => migration8.name,
+  getMigration: async (migration8) => migration8
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
