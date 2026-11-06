@@ -63,6 +63,10 @@
     "alerts": {
       "title": "Safety alerts",
       "new": "New safety alert"
+    },
+    "offers": {
+      "title": "Offers",
+      "new": "New offer"
     }
   },
   "pages": {
@@ -129,6 +133,16 @@
         "services": {
           "new": "New transport service",
           "empty": "No transport yet."
+        }
+      }
+    },
+    "offers": {
+      "title": "Offers",
+      "lede": "Deals from restaurants, places to stay and experiences, in the provider's own words. In the app: Offers, from each offer's first day to its last day, with the provider's photo.",
+      "tabs": {
+        "offers": {
+          "new": "New offer",
+          "empty": "No offers yet."
         }
       }
     },
@@ -210,6 +224,7 @@
     "refreshSources": "Refresh the list",
     "trailNote": "The route (points, segments, length, climb) is imported below from a field recording. Totals are computed, never typed.",
     "alertNote": "Alerts are never blocked by the content checks. They reach phones with the app content; instant push notifications come in Phase 5.",
+    "offerNote": "An offer comes from one restaurant or place to stay, or from one experience: choose one. The app shows it with that provider's photo and page, from the first day to the last day. Write the deal as the provider gives it; never guess a price or a discount.",
     "required": "(required)",
     "choose": "Choose…",
     "notSet": "Not set",
@@ -423,7 +438,8 @@
       "fri": "Friday",
       "sat": "Saturday",
       "sun": "Sunday"
-    }
+    },
+    "noExperience": "No experience"
   },
   "media": {
     "title": "Photos and audio",
@@ -517,7 +533,12 @@
     "at": "Position",
     "join_m": "Join distance",
     "items": "Items",
-    "recommended": "Recommended"
+    "recommended": "Recommended",
+    "details": "Details",
+    "offer_place_id": "Restaurant or place to stay",
+    "activity_id": "Experience",
+    "starts_on": "First day",
+    "ends_on": "Last day"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -528,7 +549,11 @@
     "source_url": "The exact page the fact comes from. Not needed for a field recording.",
     "verified_by": "Who checked this information.",
     "confidence": "Confirmed: checked against the source. Needs check: not confirmed yet.",
-    "recommended": "Shown in \"Recommended for You\" on the app's Home, one card per category. If you tick several in one category, they take turns day by day. The app shows it once this change is published."
+    "recommended": "Shown in \"Recommended for You\" on the app's Explore screen, one card per category. If you tick several in one category, they take turns day by day. The app shows it once this change is published.",
+    "offer_place_id": "Where the offer comes from. Or choose an experience instead.",
+    "starts_on": "Leave empty to show it as soon as it is published.",
+    "ends_on": "The app stops showing it after this day, even without internet.",
+    "details": "What is included, the conditions, and how to claim it."
   },
   "options": {
     "status": {
@@ -890,7 +915,14 @@
     "point_trail_end": "A trail starts or ends here. Change that trail's route instead.",
     "point_junction": "Paths meet here (more than two segments). Only a point in the middle of one path can be removed.",
     "point_path_end": "This is the end of a path. Only a point in the middle of a path can be removed.",
-    "superseded": "A newer version finished at the same time, and it already holds these changes."
+    "superseded": "A newer version finished at the same time, and it already holds these changes.",
+    "date_required": "Enter the date.",
+    "offer_provider_missing": "Choose the restaurant, place to stay or experience this offer comes from.",
+    "offer_provider_both": "Choose a place or an experience, not both.",
+    "offer_place_category": "An offer comes from a restaurant or a place to stay. Choose one of those, or an experience.",
+    "experience_unknown": "This experience no longer exists or is archived. Choose another.",
+    "provider_not_live": "publish the restaurant, place to stay or experience it comes from first: the app shows an offer with its provider.",
+    "offer_ended": "its last day has passed: change the last day, or archive it."
   },
   "pack": {
     "title": "App content",
@@ -1159,11 +1191,12 @@
       },
       {
         "id": "others",
-        "title": "Events, experiences, services and alerts",
+        "title": "Events, experiences, services, offers and alerts",
         "steps": [
           "Events: give a start time, or Make it repeat: every day, or every week on chosen days, with a start time and an optional date range. Choose the Place if it happens at one.",
           "Experiences: choose the Place if it happens at one.",
           "Services: the location and opening hours, as for places.",
+          "Offers: choose the restaurant or place to stay, or the experience, it comes from (it must be published first). Write the deal as the provider gives it, and the last day; the app stops showing it after that day. Archive an offer to take it out early.",
           "Alerts: choose where it applies, the whole district or chosen trails and segments (click segments on the map). Alerts are never held back by the content checks."
         ],
         "images": [

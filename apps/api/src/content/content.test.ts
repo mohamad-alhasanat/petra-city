@@ -463,3 +463,84 @@ describe('the change log', () => {
     expect(second.entries).toHaveLength(2);
   });
 });
+
+describe('offers (Q75)', () => {
+  const OFFER = {
+    title: { en: 'Test deal' },
+    details: null,
+    place_id: null,
+    activity_id: null,
+    starts_on: null,
+    ends_on: '2099-12-31',
+    ...EMPTY_PROVENANCE,
+  };
+  const EXPERIENCE = {
+    title: { en: 'Test experience' },
+    description: null,
+    kind: 'cooking',
+    provider: null,
+    duration_min: null,
+    place_id: null,
+    lng: null,
+    lat: null,
+    booking_url: null,
+    price_info: null,
+    recommended: false,
+    ...EMPTY_PROVENANCE,
+  };
+
+  it('come from exactly one restaurant, place to stay or experience, and have a last day', async () => {
+    const { editor } = await team();
+    const fieldsOf = async (data: unknown) => {
+      const res = await editor.post('/content/offers', { data });
+      expect(res.status).toBe(400);
+      return res.body?.fields;
+    };
+    const landmark = await create(editor, 'places', PLACE);
+    const restaurant = await create(editor, 'places', { ...PLACE, category: 'food' });
+    const experience = await create(editor, 'activities', EXPERIENCE);
+    expect(await fieldsOf(OFFER)).toContainEqual({ field: 'place_id', message: 'offer_provider_missing' });
+    expect(
+      await fieldsOf({ ...OFFER, place_id: restaurant.record.id, activity_id: experience.record.id }),
+    ).toContainEqual({ field: 'activity_id', message: 'offer_provider_both' });
+    expect(await fieldsOf({ ...OFFER, place_id: restaurant.record.id, ends_on: '' })).toContainEqual({
+      field: 'ends_on',
+      message: 'date_required',
+    });
+    expect(
+      await fieldsOf({ ...OFFER, place_id: restaurant.record.id, starts_on: '2099-12-31', ends_on: '2099-01-01' }),
+    ).toContainEqual({ field: 'ends_on', message: 'ends_before_start' });
+    expect(await fieldsOf({ ...OFFER, place_id: landmark.record.id })).toEqual([
+      { field: 'place_id', message: 'offer_place_category' },
+    ]);
+
+    const made = await create(editor, 'offers', { ...OFFER, place_id: restaurant.record.id });
+    expect(made.record).toMatchObject({ status: 'draft', ends_on: '2099-12-31', place_id: restaurant.record.id });
+    expect(await create(editor, 'offers', { ...OFFER, activity_id: experience.record.id })).toMatchObject({
+      record: { activity_id: experience.record.id, place_id: null },
+    });
+  });
+
+  it('are published only while their provider is in the app, and not after their last day', async () => {
+    const { owner } = await team();
+    const provenance = {
+      source_id: await addSource(owner),
+      source_url: 'https://example.test/page',
+      verified_by: OWNER.name,
+      last_verified: '2026-11-06',
+    };
+    const experience = await create(owner, 'activities', { ...EXPERIENCE, ...provenance });
+    const offer = await create(owner, 'offers', { ...OFFER, activity_id: experience.record.id, ...provenance });
+    expect(offer.problems).toEqual([{ field: 'activity_id', message: 'provider_not_live' }]);
+
+    expect((await act(owner, 'activities', experience, 'publish')).status).toBe(200);
+    const ready = detail(await owner.get(`/content/offers/${offer.record.id}`));
+    expect(ready.problems).toEqual([]);
+
+    const ended = await owner.post(`/content/offers/${offer.record.id}`, {
+      revision: ready.record.revision,
+      data: { ...OFFER, activity_id: experience.record.id, ...provenance, ends_on: '2020-01-31' },
+    });
+    expect(detail(ended).problems).toEqual([{ field: 'ends_on', message: 'offer_ended' }]);
+  });
+});

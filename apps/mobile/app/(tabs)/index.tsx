@@ -1,5 +1,6 @@
 // Explore, the app's first screen (Mohamad, 2026-11-06): the search field (Q70), any safety alert, "Recommended for You"
-// (one card per category, chosen in the dashboard: Q67), the Offers banner (Q66), then one card per category. Each card
+// (one card per category, chosen in the dashboard: Q67), the Offers banner (how many are on today, Q75), then one card
+// per category. Each card
 // opens its category's page (app/category/[key].tsx). Home's photo of the moment and today's events were left out
 // (Q72: today's events are in Things To Do).
 import { useRouter } from 'expo-router';
@@ -12,6 +13,7 @@ import type { Category } from '../../src/content/categories';
 import { useQuery } from '../../src/content/ContentProvider';
 import { ContentStatus } from '../../src/content/ContentStatus';
 import { listRecords } from '../../src/content/db';
+import { offersOn } from '../../src/content/offers';
 import type { ContentKind, ContentRecord } from '../../src/content/db';
 import { en, isActive } from '../../src/content/text';
 import { describeWhen } from '../../src/content/when';
@@ -111,7 +113,9 @@ export default function Explore() {
   const activities = useQuery((db) => listRecords(db, 'activities'), []) ?? [];
   const events = useQuery((db) => listRecords(db, 'events'), []) ?? [];
   const services = useQuery((db) => listRecords(db, 'amenities'), []) ?? [];
+  const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
   const now = new Date();
+  const offersToday = offersOn(offers, places, activities, now).length;
   const content = { places, activities, events, amenities: services };
   const active = alerts.filter((a) => isActive(a, now));
   const recommended = pickRecommended(content, now);
@@ -160,14 +164,17 @@ export default function Explore() {
         </View>
       )}
       <View style={layout.section}>
-        <OffersBanner text={t('explore.offers.text')} onPress={() => openCategory('offers')} />
+        <OffersBanner
+          text={offersToday > 0 ? t('explore.offers.count', { count: offersToday }) : t('offers.empty')}
+          onPress={() => openCategory('offers')}
+        />
       </View>
       <View style={[layout.section, layout.gap]}>
         {CATEGORIES.map((category) => (
           <CategoryCard
             key={category}
             category={category}
-            count={inCategory(category, content).length}
+            count={category === 'offers' ? offersToday : inCategory(category, content).length}
             onPress={() => openCategory(category)}
           />
         ))}

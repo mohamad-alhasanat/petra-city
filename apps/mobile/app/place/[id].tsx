@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
 import type { HoursInput } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
-import { getRecord } from '../../src/content/db';
+import { getRecord, listRecords } from '../../src/content/db';
+import { offersFrom } from '../../src/content/offers';
 import { en } from '../../src/content/text';
 import { AppText, Card, Screen } from '../../src/ui';
 import {
@@ -20,11 +21,13 @@ import {
   detailStyles,
 } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
+import { ProviderOffers } from '../../src/ui/offers';
 
 export default function Place() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const place = useQuery((db) => getRecord(db, 'places', id), [id]);
+  const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
   if (place === undefined) return null;
   if (!place) {
     return (
@@ -55,6 +58,7 @@ export default function Place() {
             {en(place.summary)}
           </AppText>
         )}
+        <ProviderOffers offers={offersFrom(offers, 'places', id, new Date())} />
         <AudioGuide ids={(place.audio as string[] | undefined) ?? []} />
         {hasFacts && (
           <Card style={detailStyles.gap}>

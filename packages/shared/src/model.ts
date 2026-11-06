@@ -62,6 +62,11 @@ export const ACTIVITY_KINDS = [
   'siq_experience',
   'viator_tour',
 ] as const;
+/** The places an offer may come from (Q66, Q75): restaurants and places to stay. Experiences may have offers too. */
+export const OFFER_PLACE_CATEGORIES = [
+  'food',
+  'accommodation',
+] as const satisfies readonly (typeof PLACE_CATEGORIES)[number][];
 export const ALERT_TYPES = ['flood', 'heat', 'closure', 'other'] as const;
 export const ALERT_SEVERITIES = ['info', 'warning', 'danger'] as const;
 export const MEDIA_KINDS = ['image', 'audio'] as const;
@@ -276,6 +281,21 @@ export const ActivitySchema = contentRecord({
   recommended,
 });
 
+/**
+ * A deal from a restaurant, a place to stay or an experience (Q66, Q75; migration 007), in the provider's own words.
+ * Linked to exactly one of them (`place_id` or `activity_id`), and shown in the app from `starts_on` (or as soon as it
+ * is published) until `ends_on`, as dates in Petra. No picture (the app shows the provider's own photo), no price field
+ * (the deal is in the title) and no location (it is wherever the provider is).
+ */
+export const OfferSchema = contentRecord({
+  title: LocalizedTextSchema,
+  details: LocalizedTextSchema.nullable(),
+  place_id: IdSchema.nullable(),
+  activity_id: IdSchema.nullable(),
+  starts_on: DateSchema.nullable(),
+  ends_on: DateSchema,
+});
+
 /** Safety alerts. Never blocked by content rules, but the text is always written by an editor. */
 export const AlertSchema = contentRecord({
   type: z.enum(ALERT_TYPES),
@@ -443,6 +463,7 @@ export const TABLES = {
   events: { schema: EventSchema, extraColumns: [] },
   activities: { schema: ActivitySchema, extraColumns: [] },
   alerts: { schema: AlertSchema, extraColumns: [] },
+  offers: { schema: OfferSchema, extraColumns: [] },
   content_versions: { schema: ContentVersionSchema, extraColumns: [] },
   storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
   server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] },
@@ -461,6 +482,7 @@ export type Amenity = z.infer<typeof AmenitySchema>;
 export type ContentEvent = z.infer<typeof EventSchema>;
 export type Activity = z.infer<typeof ActivitySchema>;
 export type Alert = z.infer<typeof AlertSchema>;
+export type Offer = z.infer<typeof OfferSchema>;
 export type Media = z.infer<typeof MediaSchema>;
 export type PlaceMedia = z.infer<typeof PlaceMediaSchema>;
 export type Source = z.infer<typeof SourceSchema>;

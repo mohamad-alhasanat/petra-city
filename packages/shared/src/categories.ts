@@ -25,7 +25,7 @@ export const APP_CATEGORIES = [
 export type AppCategory = (typeof APP_CATEGORIES)[number];
 
 /** The content tables a category draws from. */
-export type CategoryTable = 'places' | 'activities' | 'events' | 'amenities';
+export type CategoryTable = 'places' | 'activities' | 'events' | 'amenities' | 'offers';
 
 /** The field that shares a table between categories: places by their category, services by their type. */
 export const GROUP_FIELDS = { places: 'category', amenities: 'type' } as const;
@@ -47,7 +47,7 @@ export const CATEGORY_PARTS: Readonly<Record<AppCategory, readonly CategoryPart[
   accommodation: [{ type: 'places', field: 'category', values: ['accommodation'] }],
   viewpoints: [{ type: 'places', field: 'category', values: ['nature_viewpoint'] }],
   transportation: [{ type: 'amenities', field: 'type', values: ['transport'] }],
-  offers: [],
+  offers: [{ type: 'offers' }],
   services: [
     { type: 'amenities', field: 'type', values: AMENITY_TYPES.filter((type) => type !== 'transport') },
     { type: 'places', field: 'category', values: ['visitor_center'] },

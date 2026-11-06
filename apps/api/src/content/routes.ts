@@ -40,6 +40,8 @@ import {
   isContentType,
   isUlid,
   newId,
+  OFFER_PLACE_CATEGORIES,
+  petraDate,
   publishProblems,
 } from '@petra-city/shared';
 import type {
@@ -125,6 +127,14 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
     return row?.type ?? null;
   }
 
+  async function offerFacts(record: Values): Promise<{ providerLive: boolean; today: string }> {
+    const [table, id] =
+      typeof record.activity_id === 'string' ? ['activities', record.activity_id] : ['places', record.place_id];
+    const provider =
+      typeof id === 'string' ? await db(table).where({ id }).whereNotNull('published_data').first('id') : undefined;
+    return { providerLive: provider !== undefined, today: petraDate(new Date()) };
+  }
+
   async function problemsFor(type: ContentType, record: ContentRecord): Promise<FieldProblem[]> {
     // Trails: how many segments, and whether the route leaves the district.
     const route = type === 'trails' ? await routeFacts(db, record.id) : {};
@@ -138,10 +148,13 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
             })),
           }
         : {};
+    // Offers: whether the provider is in the app, and today's date in Petra (an ended offer is not published).
+    const offer = type === 'offers' ? await offerFacts(record as unknown as Values) : {};
     return publishProblems(type, record as unknown as Values, {
       sourceType: await sourceType(record.source_id),
       ...route,
       ...gallery,
+      ...offer,
     });
   }
 
@@ -169,14 +182,30 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
     return input;
   }
 
-  /** A record may only point at a source that exists. */
-  /** Links to other records (a place, alert trails and segments) must point at records that exist (task 1.6). */
-  async function linksKnown(data: Values, res: Response): Promise<boolean> {
+  /**
+   * Links to other records (a place, an experience, alert trails and segments) must point at records that exist (task
+   * 1.6). An offer comes from a restaurant or a place to stay, or from an experience (Q75).
+   */
+  async function linksKnown(type: ContentType, data: Values, res: Response): Promise<boolean> {
     if (!(await sourceKnown(data.source_id, res))) return false;
     if (typeof data.place_id === 'string') {
-      const found = await db('places').where({ id: data.place_id }).whereNot({ status: 'archived' }).first('id');
+      const found = (await db('places')
+        .where({ id: data.place_id })
+        .whereNot({ status: 'archived' })
+        .first('category')) as { category: string } | undefined;
       if (!found) {
         sendError(res, 400, 'invalid_request', { fields: [{ field: 'place_id', message: 'place_unknown' }] });
+        return false;
+      }
+      if (type === 'offers' && !(OFFER_PLACE_CATEGORIES as readonly string[]).includes(found.category)) {
+        sendError(res, 400, 'invalid_request', { fields: [{ field: 'place_id', message: 'offer_place_category' }] });
+        return false;
+      }
+    }
+    if (typeof data.activity_id === 'string') {
+      const found = await db('activities').where({ id: data.activity_id }).whereNot({ status: 'archived' }).first('id');
+      if (!found) {
+        sendError(res, 400, 'invalid_request', { fields: [{ field: 'activity_id', message: 'experience_unknown' }] });
         return false;
       }
     }
@@ -279,7 +308,7 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
     const body = readBody(CreateContentRequestSchema, req, res);
     if (!body) return;
     const data = readInput(type, body.data, res);
-    if (!data || !(await linksKnown(data, res))) return;
+    if (!data || !(await linksKnown(type, data, res))) return;
     const { user } = me(res);
     const t = now();
     const id = newId(t.getTime());
@@ -313,7 +342,7 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
     const body = readBody(SaveContentRequestSchema, req, res);
     if (!body) return;
     const data = readInput(type, body.data, res);
-    if (!data || !(await linksKnown(data, res))) return;
+    if (!data || !(await linksKnown(type, data, res))) return;
     const id = String(req.params.id);
     const current = await load(type, id);
     if (!current) return sendError(res, 404, 'not_found');

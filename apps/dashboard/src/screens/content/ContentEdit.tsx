@@ -27,7 +27,7 @@ import { StaleNote } from './StaleNote.tsx';
 import { LocationSection } from './LocationSection.tsx';
 import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
-import { HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
+import { ExperienceSelect, HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
 import { TrailPlaces } from './TrailPlaces.tsx';
 
 type Detail = ContentDetail;
@@ -252,6 +252,7 @@ export function ContentEdit({
           <legend className="card-title">{t('edit.details')}</legend>
           {type === 'trails' && <p className="hint block">{t('edit.trailNote')}</p>}
           {type === 'alerts' && <p className="hint block">{t('edit.alertNote')}</p>}
+          {type === 'offers' && <p className="hint block">{t('edit.offerNote')}</p>}
           {FIELDS[type].map((spec) => (
             <FormField
               key={spec.key}
@@ -415,9 +416,11 @@ function FormField({
   error: unknown;
 }) {
   const { t } = useTranslation();
-  const required = (spec.kind === 'text' && spec.required) || (spec.kind === 'choice' && !spec.optional);
-  const label = t(`field.${spec.key}`) + (required ? ` ${t('edit.required')}` : '');
-  const hint = t(`fieldHint.${spec.key}`, { defaultValue: '' }) || undefined;
+  const required =
+    ((spec.kind === 'text' || spec.kind === 'date') && spec.required) || (spec.kind === 'choice' && !spec.optional);
+  const words = (spec.kind === 'place' && spec.label) || spec.key;
+  const label = t(`field.${words}`) + (required ? ` ${t('edit.required')}` : '');
+  const hint = t(`fieldHint.${words}`, { defaultValue: '' }) || undefined;
   const common = { id: spec.key, label, hint, value, onChange, error: fieldError(error, spec.key) };
   switch (spec.kind) {
     case 'text':
@@ -430,6 +433,8 @@ function FormField({
       return <Field {...common} inputMode="numeric" />;
     case 'datetime':
       return <Field {...common} type="datetime-local" hint={hint ?? t('edit.localTime')} />;
+    case 'date':
+      return <Field {...common} type="date" />;
     case 'yesno':
       return (
         <SelectField
@@ -450,7 +455,9 @@ function FormField({
         />
       );
     case 'place':
-      return <PlaceSelect {...common} />;
+      return <PlaceSelect {...common} categories={spec.categories} />;
+    case 'experience':
+      return <ExperienceSelect {...common} />;
     case 'hours':
       return <HoursEditor {...common} />;
     case 'recurrence':

@@ -17,6 +17,7 @@ export const SECTIONS = [
   { slug: 'experiences', type: 'activities' },
   { slug: 'services', type: 'amenities' },
   { slug: 'alerts', type: 'alerts' },
+  { slug: 'offers', type: 'offers' },
 ] as const satisfies readonly { slug: string; type: ContentType }[];
 
 export type Section = (typeof SECTIONS)[number];

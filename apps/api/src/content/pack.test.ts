@@ -80,6 +80,7 @@ describe('the content pack', () => {
       'events',
       'activities',
       'amenities',
+      'offers',
       'alerts',
       'trails',
       'network',

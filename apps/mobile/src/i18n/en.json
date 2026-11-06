@@ -53,12 +53,15 @@
     "recommended": "Recommended for You",
     "offers": {
       "title": "Offers",
-      "text": "Deals from restaurants, hotels and activity providers in Petra District."
+      "count_one": "{{count}} offer right now, from restaurants, hotels and activity providers.",
+      "count_other": "{{count}} offers right now, from restaurants, hotels and activity providers."
     },
     "empty": "Nothing here yet."
   },
   "offers": {
-    "empty": "No offers right now."
+    "title": "Offer",
+    "empty": "No offers right now.",
+    "until": "Until {{date}}"
   },
   "trails": {
     "eyebrow": "Walks",

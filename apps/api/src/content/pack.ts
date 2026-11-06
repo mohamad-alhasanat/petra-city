@@ -19,6 +19,7 @@ import {
   PETRA_DISTRICT,
   checkRecord,
   newId,
+  petraDate,
 } from '@petra-city/shared';
 import type {
   ContentType,
@@ -320,6 +321,9 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
         for (const row of rows) {
           let pd = parseJson(row.published_data) as Values | null;
           if (!pd) continue;
+          // An offer past its last day stays out (the app also hides it on that day, offline). One that starts later
+          // goes in: the app shows it from its first day, even if no new pack is built then.
+          if (type === 'offers' && typeof pd.ends_on === 'string' && pd.ends_on < petraDate(started)) continue;
           // Published before task 1.7: its photos or route were not copied into the published copy then. They are
           // taken as they are now, and kept in the copy when nothing is waiting for review (then they are the same).
           if ((type === 'places' && pd.media === undefined) || (type === 'trails' && pd.route === undefined)) {
