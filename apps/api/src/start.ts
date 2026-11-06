@@ -3,6 +3,8 @@ import { createApp } from './app.ts';
 import type { Config } from './config.ts';
 import { databaseCheck } from './db.ts';
 import { loadElevation } from './elevation.ts';
+import type { Mailer } from './mail.ts';
+import { sendmailMailer } from './mail.ts';
 import { schemaKeeper } from './migrate.ts';
 import { createLocalStorage, createStorage } from './storage/index.ts';
 
@@ -12,12 +14,15 @@ export async function startServer({
   db,
   version,
   describe,
+  mailer = config.mail.from ? sendmailMailer({ from: config.mail.from }) : null,
 }: {
   config: Config;
   db: Knex | null;
   version: string;
   /** Added to the "listening" log line. */
   describe: string;
+  /** Visitor account emails: the server's mail program with MAIL_FROM; local development prints them instead. */
+  mailer?: Mailer | null;
 }): Promise<void> {
   // The schema is brought up to date before the API answers (a deploy applies new migrations this way).
   const schema = schemaKeeper(db);
@@ -37,6 +42,7 @@ export async function startServer({
     // The content pack goes to the public store: on the server, the subdomain's web root (docs/HOSTING.md).
     content: createStorage(config.storage),
     monitoring: { config: config.monitoring, quotaBytes: config.storage.quotaBytes },
+    mailer,
   });
 
   // cPanel's Node.js hosting (Phusion Passenger) provides the port; locally it defaults to 3000.

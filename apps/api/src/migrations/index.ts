@@ -8,6 +8,7 @@ import { migration as m004 } from './004_published_copy.ts';
 import { migration as m005 } from './005_exit_points.ts';
 import { migration as m006 } from './006_recommended.ts';
 import { migration as m007 } from './007_offers.ts';
+import { migration as m008 } from './008_accounts.ts';
 
 export type { Migration } from './helpers.ts';
-export const MIGRATIONS: readonly Migration[] = [m001, m002, m003, m004, m005, m006, m007];
+export const MIGRATIONS: readonly Migration[] = [m001, m002, m003, m004, m005, m006, m007, m008];

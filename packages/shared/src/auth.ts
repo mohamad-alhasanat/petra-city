@@ -1,5 +1,5 @@
 // Dashboard login: request shapes, password rules and permissions, shared by the API and the dashboard.
-// Users are Mohamad (owner) and the editors he invites. There are no visitor accounts.
+// Users are Mohamad (owner) and the editors he invites. Visitor accounts are separate (accounts.ts).
 import { z } from 'zod';
 import type { Role, User } from './model.ts';
 
@@ -140,5 +140,8 @@ export const API_ERRORS = [
   'point_in_use',
   'storage_full',
   'measure_too_slow',
+  // Visitor accounts (step M1.1)
+  'email_not_verified',
+  'mail_unavailable',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

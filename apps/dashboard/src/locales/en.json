@@ -538,7 +538,8 @@
     "offer_place_id": "Restaurant or place to stay",
     "activity_id": "Experience",
     "starts_on": "First day",
-    "ends_on": "Last day"
+    "ends_on": "Last day",
+    "code": "Code"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -856,7 +857,9 @@
     "publish_blocked_plain": "Not published yet: complete the items listed in the status panel first.",
     "point_in_use_plain": "This point cannot be removed. Only a point in the middle of a path can be removed.",
     "storage_full": "The hosting disk is 95% full or more, so new uploads are paused. Free space under Storage (cleanup suggestions), then try again.",
-    "measure_too_slow": "Measuring took too long and was stopped, so nothing was saved. Try again later; the daily check also measures it."
+    "measure_too_slow": "Measuring took too long and was stopped, so nothing was saved. Try again later; the daily check also measures it.",
+    "email_not_verified": "Confirm the email address first: a new code was sent to it.",
+    "mail_unavailable": "Emails cannot be sent right now (MAIL_FROM is not set on the server, or the mail program failed). Try again later."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",
@@ -922,7 +925,9 @@
     "offer_place_category": "An offer comes from a restaurant or a place to stay. Choose one of those, or an experience.",
     "experience_unknown": "This experience no longer exists or is archived. Choose another.",
     "provider_not_live": "publish the restaurant, place to stay or experience it comes from first: the app shows an offer with its provider.",
-    "offer_ended": "its last day has passed: change the last day, or archive it."
+    "offer_ended": "its last day has passed: change the last day, or archive it.",
+    "account_password_too_short": "At least 8 characters.",
+    "code_invalid": "The code is wrong or has expired. Ask for a new code."
   },
   "pack": {
     "title": "App content",

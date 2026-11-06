@@ -405,6 +405,65 @@ export const LoginAttemptSchema = z.strictObject({
   success: z.boolean(),
 });
 
+// ── Visitor accounts (Mohamad, 2026-11-07: accounts and marketplace, step M1.1) ──────────────────
+// Separate from the dashboard's users: a visitor or service-provider account never opens the dashboard, and the
+// dashboard's rules (owner and invited editors, 12-character passwords) stay as they are.
+
+export const ACCOUNT_STATUSES = ['active', 'disabled'] as const;
+/** Where an account session was started: the phone app (a token in its secure storage) or, later, the web app. */
+export const ACCOUNT_CLIENTS = ['app', 'web'] as const;
+/** What a one-time email code is for. */
+export const ACCOUNT_CODE_PURPOSES = ['verify_email', 'reset_password'] as const;
+/** What the account rate limits count (accounts/limits.ts in the API). */
+export const ACCOUNT_ATTEMPT_KINDS = ['sign_up', 'sign_in', 'send_code', 'check_code'] as const;
+
+/** A visitor's account. The password hash is stored but never sent; it is empty for Google or Apple sign-in (later). */
+export const AccountSchema = z.strictObject({
+  id: IdSchema,
+  email: z.string().max(254),
+  name: z.string().min(1).max(120),
+  /** Set when the visitor typed the code sent to their email (or reset their password with one). */
+  email_verified_at: DateTimeSchema.nullable(),
+  status: z.enum(ACCOUNT_STATUSES),
+  last_login_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
+
+/** A signed-in phone or browser. Only a hash of its token is stored, as for dashboard sessions. */
+export const AccountSessionSchema = z.strictObject({
+  token_hash: Sha256Schema,
+  account_id: IdSchema,
+  client: z.enum(ACCOUNT_CLIENTS),
+  created_at: DateTimeSchema,
+  last_seen_at: DateTimeSchema,
+  expires_at: DateTimeSchema,
+  ip: z.string().max(45).nullable(),
+  user_agent: z.string().max(255).nullable(),
+});
+
+/** A 6-digit code sent by email. Only a hash is stored; it works once, for a few minutes and a few tries. */
+export const AccountCodeSchema = z.strictObject({
+  id: IdSchema,
+  account_id: IdSchema,
+  purpose: z.enum(ACCOUNT_CODE_PURPOSES),
+  code_hash: Sha256Schema,
+  attempts: z.int().min(0),
+  expires_at: DateTimeSchema,
+  used_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+});
+
+/** Account sign-ups, sign-ins and codes, for the rate limits (kept apart from the dashboard's login_attempts). */
+export const AccountAttemptSchema = z.strictObject({
+  id: z.int().min(1),
+  kind: z.enum(ACCOUNT_ATTEMPT_KINDS),
+  email: z.string().max(254).nullable(),
+  ip: z.string().max(45).nullable(),
+  at: DateTimeSchema,
+  success: z.boolean(),
+});
+
 export const AuditEntrySchema = z.strictObject({
   id: z.int().min(1),
   at: DateTimeSchema,
@@ -465,6 +524,10 @@ export const TABLES = {
   alerts: { schema: AlertSchema, extraColumns: [] },
   offers: { schema: OfferSchema, extraColumns: [] },
   content_versions: { schema: ContentVersionSchema, extraColumns: [] },
+  accounts: { schema: AccountSchema, extraColumns: ['password_hash'] },
+  account_sessions: { schema: AccountSessionSchema, extraColumns: [] },
+  account_codes: { schema: AccountCodeSchema, extraColumns: [] },
+  account_attempts: { schema: AccountAttemptSchema, extraColumns: [] },
   storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
   server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] },
 } as const satisfies Record<string, { schema: z.ZodObject; extraColumns: readonly string[] }>;
@@ -492,3 +555,8 @@ export type Invitation = z.infer<typeof InvitationSchema>;
 export type AuditEntry = z.infer<typeof AuditEntrySchema>;
 export type StorageUsage = z.infer<typeof StorageUsageSchema>;
 export type ServerErrorCount = z.infer<typeof ServerErrorCountSchema>;
+export type AccountRecord = z.infer<typeof AccountSchema>;
+export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
+export type AccountClient = (typeof ACCOUNT_CLIENTS)[number];
+export type AccountCodePurpose = (typeof ACCOUNT_CODE_PURPOSES)[number];
+export type AccountAttemptKind = (typeof ACCOUNT_ATTEMPT_KINDS)[number];

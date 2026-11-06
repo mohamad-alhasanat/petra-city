@@ -1,7 +1,6 @@
 // Storage monitoring (task 1.10; docs/HOSTING.md → Storage monitoring): measuring the account's disk use, counting
 // 503 and 508 answers in the subdomain's access logs, warning Mohamad by email at 85%, and the cleanup suggestions.
 // Nothing here deletes anything by itself: `cleanUp` only runs after the owner confirms in the dashboard.
-import { spawn } from 'node:child_process';
 import { lstat, readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -10,6 +9,7 @@ import { AUDIO_TYPES, IMAGE_TYPES, storageLevel } from '@petra-city/shared';
 import type { CleanupItem, StorageBreakdown, StorageLevel, StorageStatus } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
 import type { MonitoringConfig } from '../config.ts';
+import type { Mailer } from '../mail.ts';
 import type { Storage } from '../storage/index.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 
@@ -218,26 +218,9 @@ async function errorsSince(db: Knex, now: Date): Promise<StorageStatus['errors']
 
 // ── The 85% email ───────────────────────────────────────────────────────────────────────────────
 
-export type Mailer = (message: {
-  readonly to: string;
-  readonly subject: string;
-  readonly text: string;
-}) => Promise<void>;
-
-/** Sends through the hosting's own mail program (docs/HOSTING.md → Storage monitoring). */
-export function sendmailMailer(path = '/usr/sbin/sendmail'): Mailer {
-  return (message) =>
-    new Promise((resolve, reject) => {
-      const child = spawn(path, ['-t', '-i'], { stdio: ['pipe', 'ignore', 'pipe'] });
-      let errors = '';
-      child.stderr.on('data', (chunk: Buffer) => (errors += chunk.toString()));
-      child.on('error', reject);
-      child.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`sendmail exited ${code}: ${errors}`))));
-      child.stdin.end(
-        `To: ${message.to}\nSubject: ${message.subject}\nContent-Type: text/plain; charset=utf-8\n\n${message.text}\n`,
-      );
-    });
-}
+// The mailer moved to mail.ts (step M1.1: visitor accounts send codes with it too).
+export type { Mailer } from '../mail.ts';
+export { sendmailMailer } from '../mail.ts';
 
 const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(bytes < 100 * 1024 * 1024 ? 1 : 0)} MB`;
 
