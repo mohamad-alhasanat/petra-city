@@ -79,7 +79,7 @@ export function PlaceCard({ place }: { place: ContentRecord }) {
       <MediaImage id={(place.gallery as string[] | undefined)?.[0]} alt="" style={styles.cover} />
       <View style={styles.cardBody}>
         <AppText variant="eyebrow" tone="highlight">
-          {t(`categories.${String(place.category)}`)}
+          {t(`categories.place.${String(place.category)}`)}
         </AppText>
         <AppText variant="title" tone="text">
           {en(place.name)}

@@ -44,7 +44,7 @@ export default function Place() {
       <Gallery ids={(place.gallery as string[] | undefined) ?? []} />
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">
-          {t(`categories.${String(place.category)}`)}
+          {t(`categories.place.${String(place.category)}`)}
         </AppText>
         <AppText variant="display" tone="text">
           {en(place.name)}

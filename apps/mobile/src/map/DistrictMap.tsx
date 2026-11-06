@@ -3,6 +3,7 @@
 import {
   Camera,
   GeoJSONSource,
+  Images,
   Layer,
   LocationManager,
   Map as MapView,
@@ -18,11 +19,12 @@ import { DISTRICT_MAP, PETRA_DISTRICT, containsPosition, districtMapBounds, radi
 import type { Position, Walk } from '@petra-city/shared';
 import { useTheme } from '../theme';
 import { AppText } from '../ui';
-import { layerColors } from './colors';
+import { pinColors, trailColor } from './colors';
 import { useDistrictStyle } from './files';
 import { LABEL_FONT } from './files.generated';
 import { boundsOf } from './layers';
 import type { MapLine, MapLines, MapPoint, MapPoints } from './layers';
+import { PIN_IMAGES } from './pins.generated';
 
 /** Where the visitor is, when asked: shown on the map, outside the district, not allowed, or not known yet. */
 export type LocateResult = 'shown' | 'outside' | 'denied' | 'unknown';
@@ -43,6 +45,25 @@ export interface DistrictMapProps {
 
 const MAX_ZOOM = 18;
 const HIT = { top: 12, right: 12, bottom: 12, left: 12 };
+
+/** Pin sizes in points: the round pin's radius, and the glyph's scale (1 = 16 pt, scripts/map/pins.ts). */
+const PIN = {
+  place: { radius: 14, glyph: 1 },
+  service: { radius: 11, glyph: 0.75 },
+  safe: { radius: 12, glyph: 0.85 },
+  selected: { radius: 18, glyph: 1.25 },
+  ring: 26,
+} as const;
+
+/** A map style value that depends on the pin: the chosen one first, then by its look (place, service, safe). */
+function byPin<T>(selectedKey: string, values: { selected: T; place: T; service: T; safe: T }): T {
+  return [
+    'case',
+    ['==', ['get', 'key'], selectedKey],
+    values.selected,
+    ['match', ['get', 'look'], 'service', values.service, 'safe', values.safe, values.place],
+  ] as unknown as T;
+}
 
 /** "Preparing the map…", or why it could not open. */
 function Waiting({ failed }: { failed: boolean }) {
@@ -76,7 +97,7 @@ export function DistrictMap({ points, lines, bounds, selected, onSelect, ref }: 
   const [showMe, setShowMe] = useState(false);
   /** After "Show where I am" the map keeps the visitor in view until they move the map themselves. */
   const [tracking, setTracking] = useState(false);
-  const palette = layerColors(colors);
+  const pins = pinColors(colors);
 
   useImperativeHandle(ref, () => ({
     async locate() {
@@ -92,26 +113,8 @@ export function DistrictMap({ points, lines, bounds, selected, onSelect, ref }: 
     },
   }));
 
-  const pointColour = useMemo(
-    () =>
-      [
-        'match',
-        ['get', 'layer'],
-        'landmarks',
-        palette.landmarks,
-        'food',
-        palette.food,
-        'accommodation',
-        palette.accommodation,
-        'services',
-        palette.services,
-        palette.safe,
-      ] as unknown as string,
-    [palette.landmarks, palette.food, palette.accommodation, palette.services, palette.safe],
-  );
-  const isSelected: FilterSpecification = selected
-    ? ['all', ['==', ['get', 'id'], selected.id], ['==', ['get', 'layer'], selected.layer]]
-    : ['==', ['get', 'id'], ''];
+  const selectedKey = selected?.key ?? '';
+  const isSelected: FilterSpecification = ['==', ['get', 'key'], selectedKey];
 
   if (!style) return <Waiting failed={failed} />;
   return (
@@ -153,7 +156,7 @@ export function DistrictMap({ points, lines, bounds, selected, onSelect, ref }: 
             type="line"
             filter={['!=', ['get', 'closed'], true]}
             layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-            paint={{ 'line-color': palette.trails, 'line-width': 4 }}
+            paint={{ 'line-color': trailColor(colors), 'line-width': 4 }}
           />
           <Layer
             id="trail-closed"
@@ -173,42 +176,75 @@ export function DistrictMap({ points, lines, bounds, selected, onSelect, ref }: 
           }}
         >
           <Layer
-            id="point-selected"
+            id="pin-ring"
             type="circle"
             filter={isSelected}
-            paint={{ 'circle-radius': 15, 'circle-color': colors.bg, 'circle-opacity': 0.6 }}
+            paint={{ 'circle-radius': PIN.ring, 'circle-color': pins.ring, 'circle-opacity': 0.35 }}
           />
           <Layer
-            id="point-dots"
+            id="pin-disc"
             type="circle"
+            layout={{ 'circle-sort-key': byPin(selectedKey, { selected: 2, place: 1, service: 0, safe: 1 }) }}
             paint={{
-              'circle-radius': 8,
-              'circle-color': pointColour,
-              'circle-stroke-width': 2,
-              'circle-stroke-color': colors.bg,
+              'circle-radius': byPin(selectedKey, {
+                selected: PIN.selected.radius,
+                place: PIN.place.radius,
+                service: PIN.service.radius,
+                safe: PIN.safe.radius,
+              }),
+              'circle-color': byPin(selectedKey, {
+                selected: pins.selected.fill,
+                place: pins.place.fill,
+                service: pins.service.fill,
+                safe: pins.safe.fill,
+              }),
+              'circle-stroke-width': 1.5,
+              'circle-stroke-color': pins.outline,
             }}
           />
           <Layer
-            id="point-names"
+            id="pin-glyph"
             type="symbol"
-            minzoom={13}
+            layout={{
+              'icon-image': ['get', 'glyph'],
+              'icon-size': byPin(selectedKey, {
+                selected: PIN.selected.glyph,
+                place: PIN.place.glyph,
+                service: PIN.service.glyph,
+                safe: PIN.safe.glyph,
+              }),
+              'icon-allow-overlap': true,
+              'icon-ignore-placement': true,
+              'symbol-sort-key': byPin(selectedKey, { selected: 2, place: 1, service: 0, safe: 1 }),
+            }}
+            paint={{
+              'icon-color': byPin(selectedKey, {
+                selected: pins.selected.glyph,
+                place: pins.place.glyph,
+                service: pins.service.glyph,
+                safe: pins.safe.glyph,
+              }),
+            }}
+          />
+          <Layer
+            id="pin-names"
+            type="symbol"
+            minzoom={14}
             layout={{
               'text-field': ['get', 'title'],
               'text-font': [LABEL_FONT],
               'text-size': 13,
               'text-anchor': 'top',
-              'text-offset': [0, 1.1],
+              'text-offset': [0, 1.7],
               'text-optional': true,
             }}
             paint={{ 'text-color': colors.text, 'text-halo-color': colors.bg, 'text-halo-width': 1.5 }}
           />
         </GeoJSONSource>
+        <Images images={PIN_IMAGES} />
         {showMe && <NativeUserLocation mode="heading" />}
       </MapView>
       <Credits />
-      <View style={styles.gpsSpot} pointerEvents="none">
-        <GpsStatus enabled={showMe} />
-      </View>
     </View>
   );
 }

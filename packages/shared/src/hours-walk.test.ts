@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { HoursInput } from './content.ts';
 import type { Position } from './geo.ts';
 import type { PackEdge, PackNode, PackRoute } from './pack.ts';
-import { petraDay, periodCovers, todayHours } from './hours.ts';
+import { openNow, petraDay, petraTime, periodCovers, todayHours } from './hours.ts';
 import { formatDistance, nextPointAfter, positionAt, segmentAt, walkOf } from './walk.ts';
 
 const node = (id: string, type: string, location: Position): PackNode => ({
@@ -99,5 +99,45 @@ describe("today's opening hours", () => {
     expect(periodCovers(period, '12-15')).toBe(true);
     expect(periodCovers(period, '02-10')).toBe(true);
     expect(periodCovers(period, '06-10')).toBe(false);
+  });
+
+  it('say whether it is open now, until when, or when it opens (Petra time)', () => {
+    // Monday 5 January 2026, open 06:00–16:00. Petra is UTC+3.
+    expect(petraTime(new Date('2026-01-05T07:05:00Z'))).toBe('10:05');
+    expect(openNow(hours, new Date('2026-01-05T02:00:00Z'))).toEqual({ state: 'opens_later', opens: '06:00' });
+    expect(openNow(hours, new Date('2026-01-05T03:00:00Z'))).toEqual({ state: 'open', closes: '16:00' });
+    expect(openNow(hours, new Date('2026-01-05T12:59:00Z'))).toEqual({ state: 'open', closes: '16:00' });
+    expect(openNow(hours, new Date('2026-01-05T13:00:00Z'))).toEqual({ state: 'closed_now' });
+    expect(openNow(hours, new Date('2026-01-06T09:00:00Z'))).toEqual({ state: 'closed_today' });
+    expect(openNow(hours, new Date('2026-01-07T09:00:00Z'))).toEqual({ state: 'unknown' });
+    expect(openNow(hours, new Date('2026-07-06T09:00:00Z'))).toEqual({ state: 'none' });
+    expect(openNow(null, new Date())).toEqual({ state: 'none' });
+  });
+
+  it('run past midnight when they close at or before they open', () => {
+    const evenings: HoursInput = {
+      periods: [
+        {
+          label: null,
+          from: null,
+          to: null,
+          days: {
+            mon: null,
+            tue: null,
+            wed: null,
+            thu: null,
+            fri: { open: '18:00', close: '02:00' },
+            sat: null,
+            sun: null,
+          },
+        },
+      ],
+      note: null,
+    };
+    // Friday 9 January 2026, 20:00 and 17:00 in Petra; then Saturday 01:00 and 03:00.
+    expect(openNow(evenings, new Date('2026-01-09T17:00:00Z'))).toEqual({ state: 'open', closes: '02:00' });
+    expect(openNow(evenings, new Date('2026-01-09T14:00:00Z'))).toEqual({ state: 'opens_later', opens: '18:00' });
+    expect(openNow(evenings, new Date('2026-01-09T22:00:00Z'))).toEqual({ state: 'open', closes: '02:00' });
+    expect(openNow(evenings, new Date('2026-01-10T00:00:00Z'))).toEqual({ state: 'unknown' });
   });
 });

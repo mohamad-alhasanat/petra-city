@@ -9,23 +9,14 @@
   "home": {
     "eyebrow": "Petra District, Jordan",
     "title": "Petra City",
-    "links": {
-      "explore": {
-        "title": "Explore",
-        "text": "The archaeological site, the villages, nature and viewpoints."
-      },
-      "trails": {
-        "title": "Trails",
-        "text": "Walks in the district, with their distance and climb."
-      },
-      "experiences": {
-        "title": "Experiences and events",
-        "text": "Things to do, and what is on."
-      },
-      "services": {
-        "title": "Services",
-        "text": "Toilets, water, first aid and more."
-      }
+    "recommended": "Recommended for You",
+    "offers": {
+      "title": "Offers",
+      "text": "Deals from restaurants, hotels and activity providers in Petra District."
+    },
+    "services": {
+      "title": "Services",
+      "text": "Toilets, water, first aid and more."
     },
     "today": "Today"
   },
@@ -44,15 +35,19 @@
     "preparing": "Preparing the map…",
     "failed": "The map could not be opened on this phone. Close the app and open it again.",
     "credits": "© OpenStreetMap contributors · Protomaps",
+    "layersTitle": "Layers",
     "layers": {
-      "landmarks": "Landmarks",
       "trails": "Trails",
-      "services": "Services",
-      "food": "Food",
-      "accommodation": "Places to stay",
       "safe": "Safe points"
     },
-    "open": "Open",
+    "card": {
+      "open": "Open {{name}}",
+      "away": "{{distance}} away (straight line)",
+      "openNow": "Open now · closes {{time}}",
+      "opensLater": "Closed now · opens {{time}}",
+      "closedNow": "Closed now",
+      "onTrail": "On the trail {{name}}"
+    },
     "close": "Close",
     "showMe": "Show where I am",
     "located": {
@@ -69,8 +64,10 @@
   },
   "explore": {
     "eyebrow": "Petra District",
-    "empty": "No places yet.",
-    "all": "All"
+    "empty": "Nothing here yet."
+  },
+  "offers": {
+    "empty": "No offers right now."
   },
   "trails": {
     "eyebrow": "Walks",
@@ -145,13 +142,28 @@
     "price": "Price"
   },
   "categories": {
-    "landmark": "Archaeological site",
-    "village": "Villages",
-    "nature_viewpoint": "Nature and viewpoints",
-    "food": "Food",
-    "accommodation": "Places to stay",
-    "visitor_center": "Visitor centres",
-    "other": "Other"
+    "names": {
+      "archaeological_sites": "Archaeological Sites",
+      "things_to_do": "Things To Do",
+      "restaurants": "Restaurants",
+      "accommodation": "Accommodation",
+      "viewpoints": "Viewpoints",
+      "transportation": "Transportation",
+      "services": "Services",
+      "offers": "Offers"
+    },
+    "count_one": "{{count}} listed",
+    "count_other": "{{count}} listed",
+    "none": "Nothing listed yet",
+    "place": {
+      "landmark": "Archaeological site",
+      "village": "Village",
+      "nature_viewpoint": "Viewpoint",
+      "food": "Restaurant",
+      "accommodation": "Accommodation",
+      "visitor_center": "Visitor centre",
+      "other": "Other"
+    }
   },
   "amenities": {
     "toilet": "Toilets",

@@ -125,6 +125,38 @@
 
 ## Answered
 
+### Map, Explore and Home redesign (asked and answered 2026-11-06)
+
+#### Q65 · Ratings on map pins and cards
+- Phase: before 6 (Mohamad's edits) · Asked and answered 2026-11-06
+- The app has no ratings: live Tripadvisor ratings went with Phase 4, and copying ratings from other sites is not allowed. A: no ratings for now. B: bring back the Tripadvisor API.
+- Answer (2026-11-06): **A.** No ratings on pins or cards for now. Later, Mohamad wants the app's own visitor accounts with ratings and reviews written in the app (noted in Phase 7; it changes the "no visitor accounts" rule when that phase comes).
+
+#### Q66 · Offers
+- Phase: before 6 · Asked and answered 2026-11-06
+- Answer (2026-11-06): **A.** The Offers card on Home and the Offers page in Explore now, saying "No offers right now". An offer will be a discount or special deal posted by restaurants, hotels or activity providers; its data model and dashboard fields come in a separate task.
+
+#### Q67 · How an item becomes "recommended"
+- Phase: before 6 · Asked and answered 2026-11-06
+- Answer (2026-11-06): **A.** A "Recommended" tick box in the dashboard (migration `006_recommended`), so Mohamad chooses what shows in "Recommended for You" on Home. Built: one card per category; several ticked in one category take turns day by day.
+
+#### Q68 · Viewpoints
+- Phase: before 6 · Asked and answered 2026-11-06
+- Answer (2026-11-06): the category reads **"Viewpoints"** in the app (not "Nature and viewpoints"): the places marked "Nature and viewpoints", plus the trail points marked viewpoint on the map. No data change.
+
+#### Q69 · Services, villages and the visitor centre
+- Phase: before 6 · Asked and answered 2026-11-06
+- Answer (2026-11-06): **Services** is a sixth pill on the map and an eighth card in Explore (toilets, water, first aid, ATMs, pharmacies, visitor centre…). Villages stay reachable through search and the map.
+
+#### Q70 · Search
+- Phase: before 6 · Asked and answered 2026-11-06
+- Answer (2026-11-06): **yes**, the search field stays at the top of Explore (Home has none).
+
+#### Q71 · 3D button on the map
+- Phase: before 6 · Asked and answered 2026-11-06
+- Our map file has no terrain heights, so a 3D tilt would only show the flat map at an angle.
+- Answer (2026-11-06): **A.** A Layers button instead of 3D (trails and safe points).
+
 #### Q21 · Approved emergency numbers [safety]
 - Phase: 5 · Not needed
 - Answer (2026-11-05): **not needed**: Phase 5 (with SOS) is dropped (Mohamad, "i dont want it at all"). The app has no SOS button and shows no emergency numbers.

@@ -24,13 +24,15 @@ The app covers Petra District (لواء البتراء) only:
 - Places outside the district are left out (Q07, 2026-11-02).
 
 ## Sections (first release)
-- **Home:** photo of the moment, safety alert, plan your day, today's highlights.
-- **Map:** offline, with layers: landmarks, trails, services, food, accommodation, safe points.
-- **Explore:** the archaeological site, the district's villages, nature and viewpoints.
+Bottom tabs: Home · Map · Explore · Trails · My Trip. Map, Explore and Home redesigned with Mohamad on 2026-11-06 (Q65–Q71).
+
+- **Categories** (the map pills, the Explore cards and Home's Recommended row): Archaeological Sites, Things To Do (experiences and events), Restaurants, Accommodation, Viewpoints, Transportation, Services (toilets, water, first aid, ATMs, pharmacies, visitor centre, SOS), Offers (deals from restaurants, hotels and activity providers: data in a later task, Q66). Villages stay on the map and in search.
+- **Home:** photo of the moment, safety alert, Recommended for You (one card per category, chosen in the dashboard, Q67), the Offers card, today's events, Services. No search on Home (Q70). Plan your day is left out of the first release.
+- **Map:** offline, with category pins (an icon per category; no ratings, Q65). Six filter pills at the bottom: Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Services (transport shows under Services). Tapping a pin shows a preview card (picture, close, save, name, category, straight-line distance, open now). Round buttons at the top: show where I am, Layers (trails and safe points, Q71), the exit.
+- **Explore:** search at the top (Q70), then the eight category cards; each opens its own page.
 - **Trails:** a card per trail: distance, time, ascent, steps, difficulty, Start button.
-- **Experiences and events:** Petra by Night, cooking, Turkish bath, Bedouin dinner, horses, craft workshops, the SIQ experience, Viator tours.
-- **Services:** toilets, water, first aid, ATMs, pharmacies, transport, visitor center, SOS.
-- **My Trip:** favorites, day plan, downloaded packs. (A language setting comes when Arabic is added.)
+- **Things To Do** (was Experiences and events): Petra by Night, cooking, Turkish bath, Bedouin dinner, horses, craft workshops, the SIQ experience; events.
+- **My Trip:** favorites, downloaded packs. (A language setting comes when Arabic is added.)
 
 ## Not in the first release
 - Selling entry tickets (link to the official gateway only).
