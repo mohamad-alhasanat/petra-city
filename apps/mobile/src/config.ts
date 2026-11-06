@@ -6,5 +6,8 @@ const extra = (Constants.expoConfig?.extra ?? {}) as { manifestUrl?: string; rep
 
 export const manifestUrl: string = extra.manifestUrl ?? 'https://petracity.siqexperiance.com/content/manifest.json';
 
+/** The app's version (app.json), shown in Account. */
+export const appVersion: string | null = Constants.expoConfig?.version ?? null;
+
 /** Where "Report an error" writes to (Q33, email). Null until the address is chosen (Q59). */
 export const reportEmail: string | null = extra.reportEmail ?? null;

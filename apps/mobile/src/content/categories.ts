@@ -1,25 +1,13 @@
-// The app's categories (Mohamad, 2026-11-06): the Explore cards, the map's filter pills and the Home "Recommended for
-// You" row all read the content through these rules. Plain data, so it is tested without a phone.
-//
-// - Archaeological Sites: places marked landmark. Restaurants: food. Accommodation: accommodation.
-// - Viewpoints: places marked "nature and viewpoints" (Q68), and on the map also the trail points marked viewpoint.
-// - Things To Do: experiences and events. Transportation: services marked transport.
-// - Services: every other service, and places marked visitor centre (Q69).
-// - Offers: none yet; their data comes in a later task (Q66).
-// - Villages and other places belong to none: they stay on the map (with no pill chosen) and in search (Q69).
+// The app's categories: the rules are in @petra-city/shared (categories.ts), shared with the dashboard's menu so the two
+// always match (Mohamad, 2026-11-06). Here: the map's pills, the "Recommended for You" row, and lists by category.
+// Plain data, so it is tested without a phone.
+import { APP_CATEGORIES, categoryOf as sharedCategoryOf } from '@petra-city/shared';
+import type { AppCategory } from '@petra-city/shared';
 import type { ContentKind, ContentRecord } from './db';
 
-export const CATEGORIES = [
-  'archaeological_sites',
-  'things_to_do',
-  'restaurants',
-  'accommodation',
-  'viewpoints',
-  'transportation',
-  'services',
-  'offers',
-] as const;
-export type Category = (typeof CATEGORIES)[number];
+/** The Explore cards, in order: Archaeological Sites … Transportation, Offers, Services. */
+export const CATEGORIES = APP_CATEGORIES;
+export type Category = AppCategory;
 
 /** The map's filter pills, in order (Q69: Services is the sixth; transport shows under Services on the map). */
 export const MAP_FILTERS = [
@@ -32,7 +20,7 @@ export const MAP_FILTERS = [
 ] as const satisfies readonly Category[];
 export type MapFilter = (typeof MAP_FILTERS)[number];
 
-/** The six categories of Home's "Recommended for You" row, one card each. */
+/** The six categories of Explore's "Recommended for You" row, one card each. */
 export const RECOMMENDED_CATEGORIES = [
   'archaeological_sites',
   'things_to_do',
@@ -42,28 +30,8 @@ export const RECOMMENDED_CATEGORIES = [
   'transportation',
 ] as const satisfies readonly Category[];
 
-const PLACE_CATEGORY: Partial<Record<string, Category>> = {
-  landmark: 'archaeological_sites',
-  food: 'restaurants',
-  accommodation: 'accommodation',
-  nature_viewpoint: 'viewpoints',
-  visitor_center: 'services',
-};
-
 /** The category a record belongs to, or null (villages and other places). */
-export function categoryOf(kind: ContentKind, record: ContentRecord): Category | null {
-  switch (kind) {
-    case 'places':
-      return PLACE_CATEGORY[String(record.category)] ?? null;
-    case 'activities':
-    case 'events':
-      return 'things_to_do';
-    case 'amenities':
-      return record.type === 'transport' ? 'transportation' : 'services';
-    default:
-      return null;
-  }
-}
+export const categoryOf = (kind: ContentKind, record: ContentRecord): Category | null => sharedCategoryOf(kind, record);
 
 /** The map pill that shows a category (transport has no pill of its own: it shows under Services). */
 export const mapFilterOf = (category: Category | null): MapFilter | null =>
@@ -89,7 +57,7 @@ export function inCategory(
 const petraDayNumber = (at: Date) => Math.floor((at.getTime() + 3 * 60 * 60 * 1000) / (24 * 60 * 60 * 1000));
 
 /**
- * Home's "Recommended for You" (Q67): for each of the six categories, one of the records Mohamad ticked "Recommended".
+ * Explore's "Recommended for You" (Q67): for each of the six categories, one of the records Mohamad ticked "Recommended".
  * When several are ticked in one category they take turns, one a day. A category with none ticked is left out.
  */
 export function pickRecommended(

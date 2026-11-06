@@ -1,0 +1,59 @@
+// The app's categories (Mohamad, 2026-11-06, Q65–Q75): the app's Explore cards, map filter pills and "Recommended for
+// You" row, and the dashboard's APP CATEGORIES menu all sort records with these rules, so the two always match. The
+// tables stay as they are: a category is one or more content tables, filtered on one field where a table is shared.
+//
+// - Archaeological Sites: places marked landmark. Restaurants: food. Accommodation: accommodation.
+// - Viewpoints: places marked "nature and viewpoints" (Q68); on the map also the trail points marked viewpoint.
+// - Things To Do: experiences and events. Transportation: services marked transport.
+// - Offers: deals from restaurants, hotels and experiences (Q66, Q75).
+// - Services: every other service, and places marked visitor centre (Q69, Q74).
+// - Villages and other places belong to none: they stay on the map and in search (Q69, Q74).
+import { AMENITY_TYPES } from './model.ts';
+import type { PLACE_CATEGORIES } from './model.ts';
+
+/** In the order of the Explore cards and the dashboard menu. */
+export const APP_CATEGORIES = [
+  'archaeological_sites',
+  'things_to_do',
+  'restaurants',
+  'accommodation',
+  'viewpoints',
+  'transportation',
+  'offers',
+  'services',
+] as const;
+export type AppCategory = (typeof APP_CATEGORIES)[number];
+
+/** The content tables a category draws from. */
+export type CategoryTable = 'places' | 'activities' | 'events' | 'amenities';
+
+/** One table of a category: all of it, or the records whose `field` holds one of `values`. */
+export type CategoryPart =
+  | { readonly type: CategoryTable; readonly field?: undefined }
+  | { readonly type: CategoryTable; readonly field: 'category' | 'type'; readonly values: readonly string[] };
+
+export const CATEGORY_PARTS: Readonly<Record<AppCategory, readonly CategoryPart[]>> = {
+  archaeological_sites: [{ type: 'places', field: 'category', values: ['landmark'] }],
+  things_to_do: [{ type: 'activities' }, { type: 'events' }],
+  restaurants: [{ type: 'places', field: 'category', values: ['food'] }],
+  accommodation: [{ type: 'places', field: 'category', values: ['accommodation'] }],
+  viewpoints: [{ type: 'places', field: 'category', values: ['nature_viewpoint'] }],
+  transportation: [{ type: 'amenities', field: 'type', values: ['transport'] }],
+  offers: [],
+  services: [
+    { type: 'amenities', field: 'type', values: AMENITY_TYPES.filter((type) => type !== 'transport') },
+    { type: 'places', field: 'category', values: ['visitor_center'] },
+  ],
+};
+
+/** Places in no category: on the map and in search only (Q69, Q74). */
+export const MAP_ONLY_PLACES = ['village', 'other'] as const satisfies readonly (typeof PLACE_CATEGORIES)[number][];
+
+/** Whether a record of a table is in one part of a category. */
+export const inPart = (part: CategoryPart, type: string, record: Readonly<Record<string, unknown>>): boolean =>
+  part.type === type && (part.field === undefined || part.values.includes(String(record[part.field])));
+
+/** The category a record belongs to, or null (villages, other places, and the tables that are not in the app's lists). */
+export function categoryOf(type: string, record: Readonly<Record<string, unknown>>): AppCategory | null {
+  return APP_CATEGORIES.find((category) => CATEGORY_PARTS[category].some((part) => inPart(part, type, record))) ?? null;
+}

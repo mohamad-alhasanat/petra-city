@@ -1,31 +1,19 @@
-// My Trip (task 2.1; favourites come with 2.6): the content on this phone, and checking for updates.
+// My Trip (task 2.1, 2.6): the places, trails and events the visitor saved. The content on this phone and checking for
+// updates moved to Account (Mohamad, 2026-11-06).
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useContent, useQuery } from '../../src/content/ContentProvider';
 import { listFavourites, setFavourite } from '../../src/content/db';
 import { RECORD_PATH } from '../../src/ui/lists';
-import { DownloadAll } from '../../src/content/DownloadAll';
 import { AppText, Button, Card, Screen, layout } from '../../src/ui';
 import { Cover } from '../../src/ui/Cover';
 
 export default function Trip() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { db, version, checkedAt, syncing, progress, last, syncNow, refresh } = useContent();
+  const { db, refresh } = useContent();
   const favourites = useQuery((database) => listFavourites(database), []) ?? [];
-  const lastLine =
-    last?.state === 'offline'
-      ? t('trip.offline')
-      : last?.state === 'failed'
-        ? t('trip.failed', { message: last.message })
-        : last?.state === 'updated'
-          ? t('trip.updated', { version: last.version })
-          : last?.state === 'current'
-            ? t('trip.current')
-            : last?.state === 'app_too_old'
-              ? t('content.appTooOld')
-              : null;
   return (
     <Screen eyebrow={t('trip.eyebrow')} title={t('tabs.trip')}>
       <Cover slot="cover-my-trip" />
@@ -65,33 +53,6 @@ export default function Trip() {
             </Card>
           ) : null,
         )}
-        <DownloadAll />
-        <Card>
-          <AppText variant="title" tone="text">
-            {t('trip.content')}
-          </AppText>
-          <AppText>
-            {version === null
-              ? t('trip.noContent')
-              : t('trip.version', {
-                  version,
-                  date: checkedAt
-                    ? new Date(checkedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-                    : '',
-                })}
-          </AppText>
-          {syncing && (
-            <AppText tone="muted">
-              {progress && progress.total > 0
-                ? t('content.progress', { done: progress.done, total: progress.total })
-                : t('trip.checking')}
-            </AppText>
-          )}
-          {!syncing && lastLine && <AppText tone="muted">{lastLine}</AppText>}
-          <View style={layout.section}>
-            <Button kind="secondary" label={t('trip.checkNow')} onPress={() => void syncNow()} disabled={syncing} />
-          </View>
-        </Card>
       </View>
     </Screen>
   );
