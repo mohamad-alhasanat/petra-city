@@ -3,6 +3,7 @@ import type { Express, NextFunction, Request, Response } from 'express';
 import type { Knex } from 'knex';
 import type { ElevationGrid } from '@petra-city/shared';
 import { accountRoutes } from './accounts/routes.ts';
+import { providerReviewRoutes } from './providers/routes.ts';
 import { loadAccount } from './accounts/sessions.ts';
 import { loadSession } from './auth/guard.ts';
 import { accessRoutes } from './auth/routes.ts';
@@ -115,6 +116,7 @@ export function createApp({
     '/export',
     '/stale-records',
     '/storage',
+    '/providers',
   ];
   // Visitor accounts: their own sessions (a bearer token), never the dashboard's cookie.
   const accountPaths = ['/account'];
@@ -127,6 +129,7 @@ export function createApp({
     router.use(accessRoutes({ db, config: auth, now }));
     router.use(accountPaths, loadAccount(db, now));
     router.use(accountRoutes({ db, config: auth, mailer, now }));
+    router.use(providerReviewRoutes({ db, mailer, now }));
     // Publishing builds the content pack the app downloads (task 1.7).
     const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
     router.use(previewRoutes({ db, now }));

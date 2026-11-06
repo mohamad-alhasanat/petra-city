@@ -67,7 +67,7 @@ describe('every refusal has words', () => {
 
   it('each field a form sends has a label', () => {
     // Kept by the form itself, never typed by a person.
-    const internal = new Set(['revision', 'data', 'id', 'updated_at']);
+    const internal = new Set(['revision', 'data', 'id', 'updated_at', 'submitted_at']);
     // Used inside another field: their problems show under that field's label (hours → Opening hours).
     const nested = new Set(['HoursInputSchema', 'RecurrenceInputSchema']);
     const missing = new Set<string>();

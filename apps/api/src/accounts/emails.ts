@@ -60,3 +60,31 @@ export const accountDeleted = (to: string): MailMessage => ({
     SIGNATURE,
   ].join('\n'),
 });
+
+/** Mohamad approved a service-provider application (step M1.2). */
+export const providerApproved = (to: string, businessName: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City provider application was approved',
+  text: [
+    `Good news: ${businessName} is approved as a service provider on Petra City.`,
+    '',
+    'Open Petra City, then Account, and choose "Switch to Provider Mode".',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Mohamad rejected an application, with his reason (step M1.2). */
+export const providerRejected = (to: string, businessName: string, reason: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City provider application',
+  text: [
+    `Your application for ${businessName} was not approved this time.`,
+    '',
+    `The reason: ${reason}`,
+    '',
+    'You can change your details and apply again in Petra City, under Account.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});

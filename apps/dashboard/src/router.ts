@@ -6,8 +6,14 @@
 // page lists one or more tables, filtered on a place's category or a service's type. A record keeps one address per
 // table (#/places/ID), whichever page lists it.
 import { useEffect, useState } from 'react';
-import type { CategoryPart, ContentStatus, ContentType, GroupField } from '@petra-city/shared';
-import { APP_CATEGORIES, CATEGORY_PARTS, CONTENT_STATUSES, MAP_ONLY_PLACES } from '@petra-city/shared';
+import type { CategoryPart, ContentStatus, ContentType, GroupField, ProviderStatus } from '@petra-city/shared';
+import {
+  APP_CATEGORIES,
+  CATEGORY_PARTS,
+  CONTENT_STATUSES,
+  MAP_ONLY_PLACES,
+  PROVIDER_STATUSES,
+} from '@petra-city/shared';
 
 /** The record addresses, one per table. The slug is the address; the type is the API's (table) name. */
 export const SECTIONS = [
@@ -104,6 +110,9 @@ export type Route =
   | { page: 'routes' }
   | { page: 'editors' }
   | { page: 'account' }
+  /** MARKETPLACE → Service Providers (step M1.2): the applications in one status, and one application. */
+  | { page: 'providers'; status: ProviderStatus }
+  | { page: 'provider'; id: string }
   | { page: 'notFound' };
 
 const SIMPLE_PAGES = ['sources', 'changes', 'storage', 'guide', 'routes', 'editors', 'account'] as const;
@@ -127,6 +136,15 @@ export function parseRoute(hash: string): Route {
   const [first, second, ...rest] = parts;
   if (!first) return { page: 'home' };
   if (rest.length > 0) return { page: 'notFound' };
+  if (first === 'providers') {
+    if (second) return { page: 'provider', id: second };
+    const status = params.get('status');
+    return {
+      page: 'providers',
+      status:
+        status && (PROVIDER_STATUSES as readonly string[]).includes(status) ? (status as ProviderStatus) : 'pending',
+    };
+  }
   if (second) {
     const section = sectionBySlug(first);
     if (section)

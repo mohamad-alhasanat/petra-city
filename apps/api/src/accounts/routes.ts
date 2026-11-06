@@ -11,7 +11,8 @@
 //   POST /account/password          change the password (ends the other sessions)
 //   POST /account/password/forgot   email → a code to choose a new password (the same answer for unknown emails)
 //   POST /account/password/reset    email, code, new password → signed in; every other session ends
-//   POST /account/delete            password → the account, its sessions and codes are deleted
+//   POST /account/delete            password → the account, its sessions, codes and provider application are deleted
+//   POST /account/provider          apply as a service provider, or apply again after a rejection (step M1.2)
 //
 // Nothing here tells a stranger whether an email has an account: sign-up and "forgot password" answer the same way,
 // and a wrong email takes as long as a wrong password. Confirming an email also needs the password, so someone who
@@ -21,6 +22,7 @@ import type { Request, Response, Router } from 'express';
 import type { Knex } from 'knex';
 import {
   ChangeAccountPasswordRequestSchema,
+  ProviderApplicationRequestSchema,
   DeleteAccountRequestSchema,
   ForgotPasswordRequestSchema,
   ResendCodeRequestSchema,
@@ -31,7 +33,7 @@ import {
   VerifyEmailRequestSchema,
   newId,
 } from '@petra-city/shared';
-import type { AccountAttemptKind, AccountSession, CodeSent } from '@petra-city/shared';
+import type { AccountAttemptKind, AccountSession, AccountView, CodeSent } from '@petra-city/shared';
 import { dummyHash, hashPassword, verifyPassword } from '../auth/secrets.ts';
 import type { AuthConfig } from '../config.ts';
 import { clientIp, readBody, sendError } from '../http.ts';
@@ -41,6 +43,7 @@ import { CODE_TTL_MS, issueCode, useCode } from './codes.ts';
 import { accountDeleted, alreadyRegistered, resetPassword, verifyEmail } from './emails.ts';
 import { accountLimited, recordAccountAttempt, retryAfterSeconds } from './limits.ts';
 import type { AccountRow } from './rows.ts';
+import { findProviderByAccount, toApplication } from '../providers/rows.ts';
 import { findAccountByEmail, toAccount } from './rows.ts';
 import { endAccountSession, endAccountSessions, myAccount, requireAccount, startAccountSession } from './sessions.ts';
 
@@ -78,6 +81,12 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
     }
   }
 
+  /** The account and its provider application, as the app shows them. */
+  async function view(account: AccountRow): Promise<AccountView> {
+    const provider = await findProviderByAccount(db, account.id);
+    return { account: toAccount(account), provider: provider ? toApplication(provider) : null };
+  }
+
   /** Sends a new code unless this email or address had too many; true when it went out (or was not due). */
   async function sendCode(account: AccountRow, purpose: 'verify_email' | 'reset_password', req: Request, t: Date) {
     const who = { email: account.email, ip: clientIp(req) };
@@ -93,7 +102,7 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
       .where({ id: account.id })
       .update({ last_login_at: toDbTime(t) });
     const token = await startAccountSession(db, account.id, 'app', req, t);
-    const body: AccountSession = { token, account: toAccount(account) };
+    const body: AccountSession = { token, ...(await view(account)) };
     res.status(status).json(body);
   }
 
@@ -263,8 +272,8 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
     res.status(204).end();
   });
 
-  router.get('/account/me', requireAccount, (_req, res) => {
-    res.json({ account: toAccount(myAccount(res).account) });
+  router.get('/account/me', requireAccount, async (_req, res) => {
+    res.json(await view(myAccount(res).account));
   });
 
   router.post('/account/me', requireAccount, async (req, res) => {
@@ -274,7 +283,7 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
     await db('accounts')
       .where({ id: account.id })
       .update({ name: body.name, updated_at: toDbTime(now()) });
-    res.json({ account: toAccount({ ...account, name: body.name }) });
+    res.json(await view({ ...account, name: body.name }));
   });
 
   router.post('/account/password', requireAccount, async (req, res) => {
@@ -289,7 +298,37 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
       .update({ password_hash: await hashPassword(body.new_password, config.bcryptCost), updated_at: toDbTime(now()) });
     // Every other phone or browser signed in to this account is signed out.
     await endAccountSessions(db, account.id, sessionHash);
-    res.json({ account: toAccount(account) });
+    res.json(await view(account));
+  });
+
+  router.post('/account/provider', requireAccount, async (req, res) => {
+    const body = readBody(ProviderApplicationRequestSchema, req, res);
+    if (!body) return;
+    const { account } = myAccount(res);
+    const t = now();
+    const existing = await findProviderByAccount(db, account.id);
+    // Approved details change only through Mohamad (the provider tools come with step M2).
+    if (existing?.status === 'approved') return sendError(res, 409, 'not_allowed_now');
+    const values = {
+      ...body,
+      status: 'pending',
+      review_note: null,
+      reviewed_by: null,
+      reviewed_at: null,
+      submitted_at: toDbTime(t),
+      updated_at: toDbTime(t),
+    };
+    if (existing) {
+      await db('providers').where({ id: existing.id }).update(values);
+    } else {
+      await db('providers').insert({
+        id: newId(t.getTime()),
+        account_id: account.id,
+        created_at: toDbTime(t),
+        ...values,
+      });
+    }
+    res.status(existing ? 200 : 201).json(await view(account));
   });
 
   router.post('/account/delete', requireAccount, async (req, res) => {
@@ -299,7 +338,8 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
     if (!account.password_hash || !(await verifyPassword(body.password, account.password_hash))) {
       return sendError(res, 403, 'password_incorrect');
     }
-    // Its sessions and codes go with it (ON DELETE CASCADE). Rate-limit lines keep the email for 30 days at most.
+    // Its sessions, codes and provider application go with it (ON DELETE CASCADE). Rate-limit lines keep the email for
+    // 30 days at most.
     await db('accounts').where({ id: account.id }).delete();
     await send(accountDeleted(account.email));
     res.status(204).end();

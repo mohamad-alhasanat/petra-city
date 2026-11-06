@@ -640,6 +640,10 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
         const field = CONTENT_TYPES[entityType].title;
         const found = (await db(entityType).whereIn('id', ids).select('id', `${field} as title`)) as Values[];
         for (const r of found) titles.set(`${entityType}:${String(r.id)}`, titleOf(r.title));
+      } else if (entityType === 'providers') {
+        // A service provider is named by its business name (owner only: editors never see these lines).
+        const found = (await db('providers').whereIn('id', ids).select('id', 'business_name')) as Values[];
+        for (const p of found) titles.set(`providers:${String(p.id)}`, String(p.business_name));
       } else if (entityType === 'trail_nodes') {
         const found = (await db('trail_nodes').whereIn('id', ids).select('id', 'name')) as Values[];
         for (const n of found) titles.set(`trail_nodes:${String(n.id)}`, titleOf(n.name));

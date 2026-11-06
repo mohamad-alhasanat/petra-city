@@ -102,6 +102,8 @@ export const PERMISSIONS = {
   'users.manage': ['owner'],
   /** Measure storage now and delete confirmed cleanup suggestions (task 1.10). */
   'storage.manage': ['owner'],
+  /** See service-provider applications (their phone numbers included) and approve or reject them (step M1.2). */
+  'providers.review': ['owner'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

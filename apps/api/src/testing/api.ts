@@ -133,7 +133,7 @@ export async function startApi({
   const app = createApp({
     checkDatabase: async () => 'ok',
     version: 'test',
-    schemaStatus: async () => ({ status: 'ok', latest: '008_accounts', applied: [] }),
+    schemaStatus: async () => ({ status: 'ok', latest: '009_providers', applied: [] }),
     db,
     auth: { setupCode, cookieSecure: true, bcryptCost: 4 },
     now: () => clock,
@@ -221,4 +221,19 @@ export async function addEditor(api: TestApi, owner: Browser): Promise<{ editor:
   });
   expect(accepted.status).toBe(201);
   return { editor, id: (accepted.body?.user as { id: string }).id };
+}
+
+/** A test visitor's sign-up and confirmed email (step M1.1); returns the session token and the auth header. */
+export async function verifiedVisitor(
+  api: TestApi,
+  visitor = { name: 'Visitor Test', email: 'visitor@example.test', password: 'visitor-pass-1' },
+): Promise<{ token: string; auth: Record<string, string> }> {
+  const app = api.browser();
+  expect((await app.post('/account/signup', visitor)).status).toBe(202);
+  const mail = api.mails.filter((m) => m.to === visitor.email).at(-1);
+  const code = /\b(\d{6})\b/.exec(mail?.text ?? '')?.[1];
+  const res = await app.post('/account/verify', { email: visitor.email, code, password: visitor.password });
+  expect(res.status).toBe(200);
+  const token = res.body?.token as string;
+  return { token, auth: { authorization: `Bearer ${token}` } };
 }

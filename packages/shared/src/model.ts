@@ -464,6 +464,38 @@ export const AccountAttemptSchema = z.strictObject({
   success: z.boolean(),
 });
 
+/**
+ * What a service provider offers (Mohamad, 2026-11-07; step M1.2): Driver / Transportation, Tour Guide, Restaurant,
+ * Accommodation (hotel or camp), Things To Do (activity or experience provider).
+ */
+export const PROVIDER_CATEGORIES = ['transport', 'tour_guide', 'restaurant', 'accommodation', 'experience'] as const;
+/** pending → approved or rejected (with a reason); a rejected applicant may change the details and apply again. */
+export const PROVIDER_STATUSES = ['pending', 'approved', 'rejected'] as const;
+
+/**
+ * A service provider's application, one per account (step M1.2). Text only: Mohamad asked for no documents
+ * (2026-11-07) and reviews each one himself. Payout details come with bookings (Q78, step M3).
+ */
+export const ProviderSchema = z.strictObject({
+  id: IdSchema,
+  account_id: IdSchema,
+  category: z.enum(PROVIDER_CATEGORIES),
+  business_name: z.string().min(1).max(200),
+  phone: z.string().max(32),
+  whatsapp: z.string().max(32).nullable(),
+  description: z.string().min(1).max(2000),
+  /** Where in Petra District they work, in their own words. */
+  location: z.string().min(1).max(300),
+  status: z.enum(PROVIDER_STATUSES),
+  /** Why an application was rejected (shown to the applicant). */
+  review_note: z.string().max(1000).nullable(),
+  reviewed_by: IdSchema.nullable(),
+  reviewed_at: DateTimeSchema.nullable(),
+  submitted_at: DateTimeSchema,
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
+
 export const AuditEntrySchema = z.strictObject({
   id: z.int().min(1),
   at: DateTimeSchema,
@@ -528,6 +560,7 @@ export const TABLES = {
   account_sessions: { schema: AccountSessionSchema, extraColumns: [] },
   account_codes: { schema: AccountCodeSchema, extraColumns: [] },
   account_attempts: { schema: AccountAttemptSchema, extraColumns: [] },
+  providers: { schema: ProviderSchema, extraColumns: [] },
   storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
   server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] },
 } as const satisfies Record<string, { schema: z.ZodObject; extraColumns: readonly string[] }>;
@@ -560,3 +593,5 @@ export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 export type AccountClient = (typeof ACCOUNT_CLIENTS)[number];
 export type AccountCodePurpose = (typeof ACCOUNT_CODE_PURPOSES)[number];
 export type AccountAttemptKind = (typeof ACCOUNT_ATTEMPT_KINDS)[number];
+export type ProviderCategory = (typeof PROVIDER_CATEGORIES)[number];
+export type ProviderStatus = (typeof PROVIDER_STATUSES)[number];

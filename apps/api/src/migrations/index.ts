@@ -9,6 +9,7 @@ import { migration as m005 } from './005_exit_points.ts';
 import { migration as m006 } from './006_recommended.ts';
 import { migration as m007 } from './007_offers.ts';
 import { migration as m008 } from './008_accounts.ts';
+import { migration as m009 } from './009_providers.ts';
 
 export type { Migration } from './helpers.ts';
-export const MIGRATIONS: readonly Migration[] = [m001, m002, m003, m004, m005, m006, m007, m008];
+export const MIGRATIONS: readonly Migration[] = [m001, m002, m003, m004, m005, m006, m007, m008, m009];

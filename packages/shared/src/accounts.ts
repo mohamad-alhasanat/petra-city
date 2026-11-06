@@ -3,6 +3,8 @@
 // provider. Accounts are separate from the dashboard's users (auth.ts): different table, sessions and rules.
 import { z } from 'zod';
 import { EmailSchema, PASSWORD_MAX_BYTES, PersonNameSchema, utf8Length } from './auth.ts';
+import { DateTimeSchema, PROVIDER_CATEGORIES } from './model.ts';
+import type { ProviderCategory, ProviderStatus } from './model.ts';
 
 /** Mohamad, 2026-11-07: at least 8 characters for visitors (the dashboard keeps 12). */
 export const ACCOUNT_PASSWORD_MIN_LENGTH = 8;
@@ -53,6 +55,81 @@ export const UpdateAccountRequestSchema = z.strictObject({ name: PersonNameSchem
 /** Deleting the account asks for the password once more (Apple and Google require deletion inside the app). */
 export const DeleteAccountRequestSchema = z.strictObject({ password: z.string().min(1).max(1000) });
 
+// ── Service providers (step M1.2) ───────────────────────────────────────────────────────────────
+
+/** A phone number as people type it: digits, spaces, dashes, brackets, an optional leading +. */
+export const PhoneSchema = z
+  .string()
+  .trim()
+  .regex(/^\+?[0-9][0-9 ()-]{5,22}[0-9]$/, 'phone_invalid');
+
+const requiredLine = (max: number) => z.string().trim().min(1, 'text_required').max(max, 'text_too_long');
+/** Empty boxes arrive as null. */
+const blankToNull = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? null : value);
+
+/** Apply (or apply again after a rejection) as a service provider: text only (Mohamad, 2026-11-07). */
+export const ProviderApplicationRequestSchema = z.strictObject({
+  category: z.enum(PROVIDER_CATEGORIES, { error: 'choice_required' }),
+  business_name: requiredLine(200),
+  phone: PhoneSchema,
+  whatsapp: z.preprocess(blankToNull, PhoneSchema.nullable()),
+  description: requiredLine(2000),
+  location: requiredLine(300),
+});
+export type ProviderApplicationRequest = z.infer<typeof ProviderApplicationRequestSchema>;
+
+/** The dashboard approves or rejects the version it showed (`submitted_at`), so a changed application is seen first. */
+export const ApproveProviderRequestSchema = z.strictObject({ submitted_at: DateTimeSchema });
+export const RejectProviderRequestSchema = z.strictObject({
+  submitted_at: DateTimeSchema,
+  /** Why: shown to the applicant in the app and sent by email. */
+  note: requiredLine(1000),
+});
+
+/** An application as its applicant sees it. */
+export interface ProviderApplication {
+  readonly category: ProviderCategory;
+  readonly business_name: string;
+  readonly phone: string;
+  readonly whatsapp: string | null;
+  readonly description: string;
+  readonly location: string;
+  readonly status: ProviderStatus;
+  /** Why it was rejected; null otherwise. */
+  readonly review_note: string | null;
+  readonly submitted_at: string;
+  readonly reviewed_at: string | null;
+}
+
+/** GET /account/me: the account, and its provider application if it has one. */
+export interface AccountView {
+  readonly account: Account;
+  readonly provider: ProviderApplication | null;
+}
+
+/** GET /providers: one line per application, for Mohamad's review in the dashboard. */
+export interface ProviderListItem {
+  readonly id: string;
+  readonly category: ProviderCategory;
+  readonly business_name: string;
+  readonly location: string;
+  readonly status: ProviderStatus;
+  readonly submitted_at: string;
+  readonly reviewed_at: string | null;
+  readonly account_name: string;
+  readonly account_email: string;
+}
+
+/** GET /providers/:id */
+export interface ProviderDetail extends ProviderListItem {
+  readonly phone: string;
+  readonly whatsapp: string | null;
+  readonly description: string;
+  readonly review_note: string | null;
+  readonly reviewed_by_name: string | null;
+  readonly account_created_at: string;
+}
+
 export type SignUpRequest = z.infer<typeof SignUpRequestSchema>;
 export type SignInRequest = z.infer<typeof SignInRequestSchema>;
 export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequestSchema>;
@@ -70,9 +147,8 @@ export interface Account {
  * The answer to signing in (and to verifying an email or resetting a password, which sign in too): the token the
  * app keeps in the phone's secure storage and sends as `Authorization: Bearer <token>`.
  */
-export interface AccountSession {
+export interface AccountSession extends AccountView {
   readonly token: string;
-  readonly account: Account;
 }
 
 /**
