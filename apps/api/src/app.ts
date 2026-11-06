@@ -2,6 +2,9 @@ import express from 'express';
 import type { Express, NextFunction, Request, Response } from 'express';
 import type { Knex } from 'knex';
 import type { ElevationGrid } from '@petra-city/shared';
+import { accountRoutes } from './accounts/routes.ts';
+import { providerReviewRoutes } from './providers/routes.ts';
+import { loadAccount } from './accounts/sessions.ts';
 import { loadSession } from './auth/guard.ts';
 import { accessRoutes } from './auth/routes.ts';
 import type { AuthConfig } from './config.ts';
@@ -16,6 +19,7 @@ import { storageRoutes } from './monitoring/routes.ts';
 import { trailPartRoutes } from './content/trail-parts.ts';
 import type { Storage } from './storage/index.ts';
 import { sameSiteJsonOnly, sendError } from './http.ts';
+import type { Mailer } from './mail.ts';
 import type { MigrationReport } from './migrate.ts';
 import { NOT_CONFIGURED } from './migrate.ts';
 
@@ -40,12 +44,15 @@ export interface AppDependencies {
   readonly content?: Storage | null;
   /** Storage monitoring (task 1.10): the account's folders and the quota; without it the storage routes are off. */
   readonly monitoring?: { readonly config: MonitoringConfig; readonly quotaBytes: number | null } | null;
+  /** Sends visitor account emails (codes); null when MAIL_FROM is not set (step M1.1). */
+  readonly mailer?: Mailer | null;
 }
 
 const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
 
 /**
- * The Petra City API. It serves the dashboard only; the visitor app never calls it while touring.
+ * The Petra City API. It serves the dashboard, and the visitor accounts (step M1.1: sign-in, and later bookings and
+ * reviews). Browsing never calls it: the app tours offline from the content pack.
  * Routes answer both with and without the /api prefix, because the cPanel app is mounted at /api.
  */
 export function createApp({
@@ -59,6 +66,7 @@ export function createApp({
   uploads = null,
   content = null,
   monitoring = null,
+  mailer = null,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -84,6 +92,8 @@ export function createApp({
       // "ok" once every migration has run; "migration" names the newest one.
       schema: schema.status,
       migration: schema.latest,
+      // Whether visitor account emails can go out (MAIL_FROM set).
+      mail: mailer ? 'ok' : 'not_configured',
       time: new Date().toISOString(),
     });
   });
@@ -106,14 +116,20 @@ export function createApp({
     '/export',
     '/stale-records',
     '/storage',
+    '/providers',
   ];
-  router.use(withDatabase, async (_req: Request, res: Response, next: NextFunction) => {
+  // Visitor accounts: their own sessions (a bearer token), never the dashboard's cookie.
+  const accountPaths = ['/account'];
+  router.use([...withDatabase, ...accountPaths], async (_req: Request, res: Response, next: NextFunction) => {
     if (!db || (await schemaStatus()).status !== 'ok') return sendError(res, 503, 'database_unavailable');
     next();
   });
   if (db) {
     router.use(withDatabase, loadSession(db, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db, config: auth, now }));
+    router.use(accountPaths, loadAccount(db, now));
+    router.use(accountRoutes({ db, config: auth, mailer, now }));
+    router.use(providerReviewRoutes({ db, mailer, now }));
     // Publishing builds the content pack the app downloads (task 1.7).
     const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
     router.use(previewRoutes({ db, now }));

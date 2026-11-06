@@ -1,0 +1,162 @@
+// Visitor accounts (Mohamad, 2026-11-07; step M1.1): request shapes and answers shared by the API and the apps.
+// Browsing stays offline and needs no account; an account is needed to book, pay, review, or apply as a service
+// provider. Accounts are separate from the dashboard's users (auth.ts): different table, sessions and rules.
+import { z } from 'zod';
+import { EmailSchema, PASSWORD_MAX_BYTES, PersonNameSchema, utf8Length } from './auth.ts';
+import { DateTimeSchema, PROVIDER_CATEGORIES } from './model.ts';
+import type { ProviderCategory, ProviderStatus } from './model.ts';
+
+/** Mohamad, 2026-11-07: at least 8 characters for visitors (the dashboard keeps 12). */
+export const ACCOUNT_PASSWORD_MIN_LENGTH = 8;
+
+export const AccountPasswordSchema = z
+  .string()
+  .min(ACCOUNT_PASSWORD_MIN_LENGTH, 'account_password_too_short')
+  .refine((value) => utf8Length(value) <= PASSWORD_MAX_BYTES, 'password_too_long');
+
+/** The 6-digit code sent by email (verifying the address, resetting the password). */
+export const ACCOUNT_CODE_LENGTH = 6;
+export const EmailCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, 'code_invalid');
+
+export const SignUpRequestSchema = z.strictObject({
+  name: PersonNameSchema,
+  email: EmailSchema,
+  password: AccountPasswordSchema,
+});
+/**
+ * Confirming the email also takes the sign-up's password, so whoever confirms the address knows the account's
+ * password (someone who signed up first with another person's address cannot keep theirs).
+ */
+export const VerifyEmailRequestSchema = z.strictObject({
+  email: EmailSchema,
+  code: EmailCodeSchema,
+  password: z.string().min(1).max(1000),
+});
+/** A new code for an address not verified yet. */
+export const ResendCodeRequestSchema = z.strictObject({ email: EmailSchema });
+export const SignInRequestSchema = z.strictObject({
+  email: EmailSchema,
+  password: z.string().min(1).max(1000),
+});
+export const ForgotPasswordRequestSchema = z.strictObject({ email: EmailSchema });
+export const ResetPasswordRequestSchema = z.strictObject({
+  email: EmailSchema,
+  code: EmailCodeSchema,
+  password: AccountPasswordSchema,
+});
+export const ChangeAccountPasswordRequestSchema = z.strictObject({
+  current_password: z.string().min(1).max(1000),
+  new_password: AccountPasswordSchema,
+});
+export const UpdateAccountRequestSchema = z.strictObject({ name: PersonNameSchema });
+/** Deleting the account asks for the password once more (Apple and Google require deletion inside the app). */
+export const DeleteAccountRequestSchema = z.strictObject({ password: z.string().min(1).max(1000) });
+
+// ── Service providers (step M1.2) ───────────────────────────────────────────────────────────────
+
+/** A phone number as people type it: digits, spaces, dashes, brackets, an optional leading +. */
+export const PhoneSchema = z
+  .string()
+  .trim()
+  .regex(/^\+?[0-9][0-9 ()-]{5,22}[0-9]$/, 'phone_invalid');
+
+const requiredLine = (max: number) => z.string().trim().min(1, 'text_required').max(max, 'text_too_long');
+/** Empty boxes arrive as null. */
+const blankToNull = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? null : value);
+
+/** Apply (or apply again after a rejection) as a service provider: text only (Mohamad, 2026-11-07). */
+export const ProviderApplicationRequestSchema = z.strictObject({
+  category: z.enum(PROVIDER_CATEGORIES, { error: 'choice_required' }),
+  business_name: requiredLine(200),
+  phone: PhoneSchema,
+  whatsapp: z.preprocess(blankToNull, PhoneSchema.nullable()),
+  description: requiredLine(2000),
+  location: requiredLine(300),
+});
+export type ProviderApplicationRequest = z.infer<typeof ProviderApplicationRequestSchema>;
+
+/** The dashboard approves or rejects the version it showed (`submitted_at`), so a changed application is seen first. */
+export const ApproveProviderRequestSchema = z.strictObject({ submitted_at: DateTimeSchema });
+export const RejectProviderRequestSchema = z.strictObject({
+  submitted_at: DateTimeSchema,
+  /** Why: shown to the applicant in the app and sent by email. */
+  note: requiredLine(1000),
+});
+
+/** An application as its applicant sees it. */
+export interface ProviderApplication {
+  readonly category: ProviderCategory;
+  readonly business_name: string;
+  readonly phone: string;
+  readonly whatsapp: string | null;
+  readonly description: string;
+  readonly location: string;
+  readonly status: ProviderStatus;
+  /** Why it was rejected; null otherwise. */
+  readonly review_note: string | null;
+  readonly submitted_at: string;
+  readonly reviewed_at: string | null;
+}
+
+/** GET /account/me: the account, and its provider application if it has one. */
+export interface AccountView {
+  readonly account: Account;
+  readonly provider: ProviderApplication | null;
+}
+
+/** GET /providers: one line per application, for Mohamad's review in the dashboard. */
+export interface ProviderListItem {
+  readonly id: string;
+  readonly category: ProviderCategory;
+  readonly business_name: string;
+  readonly location: string;
+  readonly status: ProviderStatus;
+  readonly submitted_at: string;
+  readonly reviewed_at: string | null;
+  readonly account_name: string;
+  readonly account_email: string;
+}
+
+/** GET /providers/:id */
+export interface ProviderDetail extends ProviderListItem {
+  readonly phone: string;
+  readonly whatsapp: string | null;
+  readonly description: string;
+  readonly review_note: string | null;
+  readonly reviewed_by_name: string | null;
+  readonly account_created_at: string;
+}
+
+export type SignUpRequest = z.infer<typeof SignUpRequestSchema>;
+export type SignInRequest = z.infer<typeof SignInRequestSchema>;
+export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequestSchema>;
+
+/** An account as the API sends it to its owner. */
+export interface Account {
+  readonly id: string;
+  readonly email: string;
+  readonly name: string;
+  readonly email_verified: boolean;
+  readonly created_at: string;
+}
+
+/**
+ * The answer to signing in (and to verifying an email or resetting a password, which sign in too): the token the
+ * app keeps in the phone's secure storage and sends as `Authorization: Bearer <token>`.
+ */
+export interface AccountSession extends AccountView {
+  readonly token: string;
+}
+
+/**
+ * The answer when a code was sent (or would have been). It never says whether the email has an account, so nobody
+ * can use sign-up or "forgot password" to find out who uses Petra City.
+ */
+export interface CodeSent {
+  readonly next: 'verify_email' | 'reset_password';
+  /** Minutes the code works for. */
+  readonly expires_in_min: number;
+}

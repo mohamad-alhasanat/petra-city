@@ -74,7 +74,12 @@ export function Screen({
   const { colors } = useTheme();
   return (
     <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bg }]}>
-      <ScrollView contentContainerStyle={padded ? styles.padded : undefined}>
+      <ScrollView
+        contentContainerStyle={padded ? styles.padded : undefined}
+        // Forms (account screens): a tap on a button works while the keyboard is open, and iOS scrolls the box into view.
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         {eyebrow && (
           <AppText variant="eyebrow" tone="highlight" style={padded ? undefined : styles.headerInset}>
             {eyebrow}
@@ -193,6 +198,8 @@ export function MediaImage({
 
 export const layout = StyleSheet.create({
   section: { marginTop: space['6'] },
+  /** Space under an intro paragraph, before a form. */
+  gapBelow: { marginBottom: space['5'] },
   gap: { gap: space['3'] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space['2'] },
 });

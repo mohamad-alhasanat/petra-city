@@ -7,6 +7,7 @@ export * from './design-tokens.ts';
 export * from './model.ts';
 export { ULID_PATTERN, isUlid, newId } from './ulid.ts';
 export * from './auth.ts';
+export * from './accounts.ts';
 export * from './content.ts';
 export * from './categories.ts';
 export { PETRA_DISTRICT } from './district.ts';

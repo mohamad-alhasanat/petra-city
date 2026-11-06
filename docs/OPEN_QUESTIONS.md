@@ -125,6 +125,30 @@
 
 ## Answered
 
+### Accounts and marketplace (asked and answered 2026-11-07)
+
+#### Q76 · First release: before or after the marketplace?
+- Phase: accounts and marketplace (M1–M5) · Asked and answered 2026-11-07
+- A: release the offline guide first, the marketplace in a later update. B: the first release waits until the marketplace is ready.
+- Answer (2026-11-07): **B.** The first public release waits until the marketplace is ready.
+
+#### Q77 · Sender address for the account emails (codes)
+- Phase: M1 · Asked and answered 2026-11-07
+- A: a new mailbox `no-reply@siqexperiance.com`. B: `info@siqexperiance.com`.
+- Answer (2026-11-07): **B.** `MAIL_FROM=Petra City <info@siqexperiance.com>` on the server (set at the next deploy). A delivery test to Gmail follows.
+
+#### Q78 · When to collect providers' payout details (bank or CliQ)
+- Phase: M1 or M3 · Asked and answered 2026-11-07
+- Answer (2026-11-07): **A.** In M3, when bookings and payouts start, stored encrypted. The application has none.
+
+#### Q79 · Terms of Use, Privacy Policy, Provider Agreement
+- Phase: before accounts go live · Asked and answered 2026-11-07
+- Answer (2026-11-07): **B.** Claude drafts them for Mohamad and his lawyer. First drafts, 2026-11-07: [Petra City legal drafts](https://claude.ai/artifact/GsFkghb9trB89eW29oxT7X) (placeholders in [brackets]; open: the minimum age, the operator's legal details, cancellation rules, payment provider).
+
+#### Q80 · A new development build for the account screens
+- Phase: M1.3 · Asked and answered 2026-11-07
+- Answer (2026-11-07): **A.** Run the EAS development build when M1.3 is ready, if still needed. Still needed: the sign-in token lives in the phone's secure storage (a native module). Builds run from an up-to-date `main` (CLAUDE.md), so after the merge.
+
 ### Explore first, Account tab, dashboard menu, Offers (asked and answered 2026-11-06)
 
 #### Q72 · Home's photo of the moment and today's events

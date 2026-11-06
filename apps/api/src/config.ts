@@ -65,6 +65,15 @@ export interface MonitoringConfig {
   readonly alertEmail: string | null;
 }
 
+/** Email the API sends: visitor account codes (step M1.1). The storage alert has its own address (ALERT_EMAIL). */
+export interface MailConfig {
+  /**
+   * MAIL_FROM: the sender, e.g. `Petra City <no-reply@siqexperiance.com>` (an address on siqexperiance.com, so the
+   * server's SPF and DKIM cover it). Without it the API sends no account email, and sign-up answers mail_unavailable.
+   */
+  readonly from: string | null;
+}
+
 export const SETUP_CODE_MIN_LENGTH = 12;
 
 export interface Config {
@@ -74,6 +83,17 @@ export interface Config {
   readonly storage: StorageConfig;
   readonly auth: AuthConfig;
   readonly monitoring: MonitoringConfig;
+  readonly mail: MailConfig;
+}
+
+/** MAIL_FROM, checked: one line, with an email address (alone or as `Name <address>`). */
+function mailFrom(value: string | undefined): string | null {
+  const from = value?.trim();
+  if (!from) return null;
+  if (/[\r\n]/.test(from) || !/^([^<>]*<[^<>\s]+@[^<>\s]+>|[^<>\s]+@[^<>\s]+)$/.test(from)) {
+    throw new Error(`MAIL_FROM must be an address such as "Petra City <no-reply@siqexperiance.com>", got "${from}"`);
+  }
+  return from;
 }
 
 /** The host name of a URL, or null. */
@@ -146,5 +166,6 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
       cookieSecure: env.COOKIE_SECURE !== 'false',
       bcryptCost,
     },
+    mail: { from: mailFrom(env.MAIL_FROM) },
   };
 }

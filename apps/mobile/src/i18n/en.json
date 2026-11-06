@@ -79,12 +79,19 @@
   },
   "account": {
     "eyebrow": "Profile and settings",
-    "comingSoon": "Coming soon",
-    "profile": {
-      "title": "Sign in / Create Account"
-    },
     "provider": {
-      "title": "Become a Service Provider in Petra"
+      "title": "Become a Service Provider in Petra",
+      "text": "Drivers, tour guides, restaurants, places to stay and activity providers.",
+      "business": "{{name}} · {{category}}",
+      "status": {
+        "pending": "Application sent",
+        "rejected": "Not approved"
+      },
+      "pending": "We are reviewing your application, and will reply by email.",
+      "again": "Change and apply again",
+      "approvedTitle": "You are a Petra City provider",
+      "approvedText": "Switch to Provider Mode at the top to see your business.",
+      "next": "Your listings, offers, bookings and earnings will appear here."
     },
     "settings": "Settings",
     "theme": {
@@ -108,6 +115,139 @@
       "title": "About Petra City",
       "version": "Version {{version}}",
       "map": "Map: {{credits}}"
+    },
+    "guest": {
+      "title": "Sign in / Create Account",
+      "text": "Book, write reviews, or offer your services in Petra. Browsing never needs an account.",
+      "signIn": "Sign in",
+      "create": "Create account"
+    },
+    "offline": "Offline: showing what this phone saved.",
+    "unavailable": "Signing in needs the newest version of the app.",
+    "settingsLink": "Account settings",
+    "mode": {
+      "tourist": "Tourist Mode",
+      "provider": "Provider Mode",
+      "switchToProvider": "Switch to Provider Mode",
+      "switchToTourist": "Switch to Tourist Mode"
+    }
+  },
+  "common": {
+    "wait": "One moment…"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "intro": "Sign in to book, write reviews, or manage your services.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "forgot": "Forgot your password?",
+    "create": "New to Petra City? Create an account"
+  },
+  "signUp": {
+    "title": "Create an account",
+    "intro": "We send a 6-digit code to your email to confirm it.",
+    "name": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least {{count}} characters.",
+    "submit": "Create account",
+    "haveAccount": "Already have an account? Sign in"
+  },
+  "verify": {
+    "title": "Check your email",
+    "lost": "The sign-up was interrupted. Sign in with your email and password to get a new code.",
+    "sent": "We sent a 6-digit code to {{email}}. It works for 10 minutes.",
+    "code": "Code",
+    "password": "Your password",
+    "submit": "Confirm",
+    "resend": "Send a new code",
+    "resent": "A new code is on its way.",
+    "taken": "Already have an account with this email? Then the email tells you how to sign in instead."
+  },
+  "forgot": {
+    "title": "Forgot your password",
+    "intro": "We send a 6-digit code to your email, so you can choose a new password.",
+    "email": "Email",
+    "send": "Send me a code",
+    "sent": "If {{email}} has a Petra City account, a 6-digit code is on its way. It works for 10 minutes.",
+    "code": "Code",
+    "password": "New password",
+    "submit": "Save the new password",
+    "again": "Use another email"
+  },
+  "settings": {
+    "title": "Account settings",
+    "signedOut": "You are signed out.",
+    "signedInAs": "Signed in as {{email}}",
+    "name": "Name",
+    "saveName": "Save the name",
+    "saved": "Saved.",
+    "passwordTitle": "Change your password",
+    "current": "Current password",
+    "new": "New password",
+    "savePassword": "Change password",
+    "passwordChanged": "Password changed. Your other phones were signed out.",
+    "signOut": "Sign out",
+    "deleteTitle": "Delete your account",
+    "deleteText": "This deletes your account and its details, including a provider application. It cannot be undone.",
+    "deletePassword": "Your password",
+    "delete": "Delete my account",
+    "deleteConfirmTitle": "Delete your account?",
+    "deleteConfirm": "Your account and its details are deleted for good.",
+    "deleteYes": "Delete",
+    "cancel": "Cancel"
+  },
+  "apply": {
+    "title": "Become a provider",
+    "signInFirst": "Sign in first, then apply.",
+    "intro": "Tell us about your service. We review every application and reply by email.",
+    "rejected": "Your last application was not approved.",
+    "reason": "Reason: {{note}}",
+    "category": "What do you offer?",
+    "categories": {
+      "transport": "Driver / Transportation",
+      "tour_guide": "Tour Guide",
+      "restaurant": "Restaurant",
+      "accommodation": "Accommodation (hotel or camp)",
+      "experience": "Things To Do (activity or experience)"
+    },
+    "businessName": "Your name or business name",
+    "phone": "Phone",
+    "phoneHint": "With the country code, for example +962.",
+    "whatsapp": "WhatsApp number (optional)",
+    "whatsappHint": "Leave it empty if it is the same as the phone.",
+    "description": "Describe your service",
+    "descriptionHint": "What you offer, languages, opening times, anything visitors should know.",
+    "location": "Where in Petra District do you work?",
+    "locationHint": "For example: Wadi Musa, near the Visitor Centre.",
+    "submit": "Send the application"
+  },
+  "accountErrors": {
+    "network": "No connection. Try again when you are online.",
+    "invalid_request": "Check the details above.",
+    "invalid_credentials": "The email or password is wrong.",
+    "email_not_verified": "Confirm your email first: we sent you a new code.",
+    "too_many_attempts": "Too many tries. Wait a few minutes and try again.",
+    "mail_unavailable": "We cannot send emails right now. Try again later.",
+    "password_incorrect": "The password is wrong.",
+    "account_disabled": "This account is disabled. Write to info@siqexperiance.com.",
+    "not_allowed_now": "An approved application cannot be changed here yet.",
+    "not_signed_in": "Sign in again.",
+    "database_unavailable": "Petra City is busy. Try again in a moment.",
+    "unknown": "Something went wrong. Try again.",
+    "fields": {
+      "code_invalid": "The code is wrong or has expired. Ask for a new one.",
+      "account_password_too_short": "At least 8 characters.",
+      "password_too_long": "Too long.",
+      "email_invalid": "Enter a valid email address.",
+      "name_required": "Enter your name.",
+      "text_required": "Fill this in.",
+      "text_too_long": "Too long.",
+      "phone_invalid": "Enter a phone number, for example +962 7X XXX XXXX.",
+      "choice_required": "Choose one.",
+      "value_required": "Fill this in.",
+      "value_invalid": "Check this."
     }
   },
   "experiences": {

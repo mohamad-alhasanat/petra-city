@@ -6,6 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readConfig } from './config.ts';
 import { createDatabase } from './db.ts';
 import { loadEnvFile } from './env.ts';
+import { consoleMailer } from './mail.ts';
 import { startServer } from './start.ts';
 import { createSqliteDatabase } from './testing/sqlite.ts';
 
@@ -47,6 +48,8 @@ void startServer({
     },
   },
   db,
+  // Account emails (codes) are printed in this terminal, never sent, unless .env sets MAIL_FROM.
+  mailer: process.env.MAIL_FROM ? undefined : consoleMailer,
   version: 'dev',
   describe: `development; settings ${envFile ? 'from .env' : 'defaults'}; database ${base.database ? 'MySQL' : 'local SQLite (.data/dev.sqlite)'}`,
 });

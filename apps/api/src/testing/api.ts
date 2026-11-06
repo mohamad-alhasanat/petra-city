@@ -8,6 +8,7 @@ import { createApp } from '../app.ts';
 import { SESSION_COOKIE } from '../auth/sessions.ts';
 import { runMigrations } from '../migrate.ts';
 import type { MonitoringConfig } from '../config.ts';
+import type { MailMessage } from '../mail.ts';
 import type { Storage } from '../storage/index.ts';
 import { createSqliteDatabase } from './sqlite.ts';
 
@@ -105,6 +106,8 @@ export class Browser {
 
 export interface TestApi {
   db: Knex;
+  /** Every email the API sent (visitor account codes), oldest first. */
+  mails: MailMessage[];
   /** The private uploads folder and the public content store, in memory. */
   uploads: ReturnType<typeof memoryStorage>;
   content: ReturnType<typeof memoryStorage>;
@@ -118,7 +121,10 @@ export async function startApi({
   setupCode = SETUP_CODE as string | null,
   elevation = null as ElevationGrid | null,
   monitoring = null as { config: MonitoringConfig; quotaBytes: number | null } | null,
+  /** false: no mail program (as on a server without MAIL_FROM). */
+  mail = true,
 } = {}): Promise<TestApi> {
+  const mails: MailMessage[] = [];
   const db = createSqliteDatabase();
   await runMigrations(db);
   const uploads = memoryStorage();
@@ -127,7 +133,7 @@ export async function startApi({
   const app = createApp({
     checkDatabase: async () => 'ok',
     version: 'test',
-    schemaStatus: async () => ({ status: 'ok', latest: '007_offers', applied: [] }),
+    schemaStatus: async () => ({ status: 'ok', latest: '009_providers', applied: [] }),
     db,
     auth: { setupCode, cookieSecure: true, bcryptCost: 4 },
     now: () => clock,
@@ -135,6 +141,11 @@ export async function startApi({
     uploads,
     content,
     monitoring,
+    mailer: mail
+      ? async (message) => {
+          mails.push(message);
+        }
+      : null,
   });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));
@@ -143,6 +154,7 @@ export async function startApi({
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return {
     db,
+    mails,
     uploads,
     content,
     browser: () => new Browser(base),
@@ -209,4 +221,19 @@ export async function addEditor(api: TestApi, owner: Browser): Promise<{ editor:
   });
   expect(accepted.status).toBe(201);
   return { editor, id: (accepted.body?.user as { id: string }).id };
+}
+
+/** A test visitor's sign-up and confirmed email (step M1.1); returns the session token and the auth header. */
+export async function verifiedVisitor(
+  api: TestApi,
+  visitor = { name: 'Visitor Test', email: 'visitor@example.test', password: 'visitor-pass-1' },
+): Promise<{ token: string; auth: Record<string, string> }> {
+  const app = api.browser();
+  expect((await app.post('/account/signup', visitor)).status).toBe(202);
+  const mail = api.mails.filter((m) => m.to === visitor.email).at(-1);
+  const code = /\b(\d{6})\b/.exec(mail?.text ?? '')?.[1];
+  const res = await app.post('/account/verify', { email: visitor.email, code, password: visitor.password });
+  expect(res.status).toBe(200);
+  const token = res.body?.token as string;
+  return { token, auth: { authorization: `Bearer ${token}` } };
 }

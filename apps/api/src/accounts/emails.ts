@@ -1,0 +1,90 @@
+// The emails a visitor account gets (step M1.1), in English (the product is English only for now). Plain text: no
+// links to click, so a fake copy of these emails cannot lead anyone to a fake page. The code is in the subject too,
+// so phones can offer to fill it in.
+import type { MailMessage } from '../mail.ts';
+import { CODE_TTL_MS } from './codes.ts';
+
+const minutes = CODE_TTL_MS / 60_000;
+const SIGNATURE = 'Petra City, your guide to Petra District.';
+
+export const verifyEmail = (to: string, code: string): MailMessage => ({
+  to,
+  subject: `Your Petra City code: ${code}`,
+  text: [
+    'Welcome to Petra City.',
+    '',
+    `Your code to confirm this email address is ${code}`,
+    '',
+    `Type it in the app. It works for ${minutes} minutes.`,
+    'If you did not create a Petra City account, ignore this email: nothing happens without the code.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+export const resetPassword = (to: string, code: string): MailMessage => ({
+  to,
+  subject: `Your Petra City password code: ${code}`,
+  text: [
+    `Your code to choose a new Petra City password is ${code}`,
+    '',
+    `Type it in the app. It works for ${minutes} minutes.`,
+    'If you did not ask to reset your password, ignore this email: your password stays the same.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Sign-up with an address that already has an account: the answer to the app is the same, the email says so. */
+export const alreadyRegistered = (to: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City account',
+  text: [
+    'Someone, maybe you, tried to create a Petra City account with this email address. It already has one.',
+    '',
+    'To sign in, open Petra City, then Account, then Sign in. Forgot your password? Choose "Forgot password" there.',
+    'If it was not you, ignore this email: your account is unchanged.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+export const accountDeleted = (to: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City account was deleted',
+  text: [
+    'Your Petra City account and its details were deleted, as you asked.',
+    '',
+    'The app keeps working without an account. You can create a new one at any time.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Mohamad approved a service-provider application (step M1.2). */
+export const providerApproved = (to: string, businessName: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City provider application was approved',
+  text: [
+    `Good news: ${businessName} is approved as a service provider on Petra City.`,
+    '',
+    'Open Petra City, then Account, and choose "Switch to Provider Mode".',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Mohamad rejected an application, with his reason (step M1.2). */
+export const providerRejected = (to: string, businessName: string, reason: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City provider application',
+  text: [
+    `Your application for ${businessName} was not approved this time.`,
+    '',
+    `The reason: ${reason}`,
+    '',
+    'You can change your details and apply again in Petra City, under Account.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
