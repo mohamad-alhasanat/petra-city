@@ -2738,16 +2738,16 @@ var require_shortOut = __commonJS({
     var HOT_SPAN = 16;
     var nativeNow = Date.now;
     function shortOut(func) {
-      var count = 0, lastCalled = 0;
+      var count2 = 0, lastCalled = 0;
       return function() {
         var stamp = nativeNow(), remaining = HOT_SPAN - (stamp - lastCalled);
         lastCalled = stamp;
         if (remaining > 0) {
-          if (++count >= HOT_COUNT) {
+          if (++count2 >= HOT_COUNT) {
             return arguments[0];
           }
         } else {
-          count = 0;
+          count2 = 0;
         }
         return func.apply(void 0, arguments);
       };
@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration8) {
-        return migration8.file;
+      getMigrationName(migration10) {
+        return migration10.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration8) => {
-        const migrationName = migrationSource.getMigrationName(migration8);
+      return migrations.filter((migration10) => {
+        const migrationName = migrationSource.getMigrationName(migration10);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration8) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration8);
+          migrations.map(async (migration10) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration10);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name = this.config.name;
         if (name) {
           if (!completed.map((m) => m.name).includes(name)) {
-            migrationToRun = newMigrations.find((migration8) => {
-              return this.config.migrationSource.getMigrationName(migration8) === name;
+            migrationToRun = newMigrations.find((migration10) => {
+              return this.config.migrationSource.getMigrationName(migration10) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration8) => {
-              return completedMigrations.map((migration9) => migration9.name).includes(
-                this.config.migrationSource.getMigrationName(migration8)
+            return all ? allMigrations.filter((migration10) => {
+              return completedMigrations.map((migration11) => migration11.name).includes(
+                this.config.migrationSource.getMigrationName(migration10)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration8) => {
-            return completed.map((migration9) => migration9.name).includes(this.config.migrationSource.getMigrationName(migration8));
+          const completedMigrations = all.filter((migration10) => {
+            return completed.map((migration11) => migration11.name).includes(this.config.migrationSource.getMigrationName(migration10));
           });
           let migrationToRun;
           const name = this.config.name;
           if (name) {
-            migrationToRun = completedMigrations.find((migration8) => {
-              return this.config.migrationSource.getMigrationName(migration8) === name;
+            migrationToRun = completedMigrations.find((migration10) => {
+              return this.config.migrationSource.getMigrationName(migration10) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration8) => this.config.migrationSource.getMigrationName(migration8) === name
+          (migration10) => this.config.migrationSource.getMigrationName(migration10) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration8) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration10) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration8)
+            this.config.migrationSource.getMigrationName(migration10)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration8) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration8);
+          migrationsToRun.map(async (migration10) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration10);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration8) => this.config.migrationSource.getMigrationName(migration8) === name
+          (migration10) => this.config.migrationSource.getMigrationName(migration10) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration8) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration10) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration8)
+            this.config.migrationSource.getMigrationName(migration10)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration8) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration8);
+          migrationsToRun.map(async (migration10) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration10);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration8) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration8);
+      async _validateMigrationStructure(migration10) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration10);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration8
+          migration10
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration8;
+        return migration10;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration8) => {
+        const lastBatchMigrations = migrationNames.map((migration10) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration8.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration10.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration8) => {
-          const name = this.config.migrationSource.getMigrationName(migration8);
+        migrations.forEach((migration10) => {
+          const name = this.config.migrationSource.getMigrationName(migration10);
           this._activeMigration.fileName = name;
-          const migrationContent = this.config.migrationSource.getMigration(migration8);
+          const migrationContent = this.config.migrationSource.getMigration(migration10);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration8]);
+                await beforeEach(trx2, [migration10]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name
                 );
-                await afterEach(trx2, [migration8]);
+                await afterEach(trx2, [migration10]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration8]);
+            await beforeEach(trxOrKnex, [migration10]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name
             );
-            await afterEach(trxOrKnex, [migration8]);
+            await afterEach(trxOrKnex, [migration10]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -20720,7 +20720,7 @@ var require_mssql = __commonJS({
       _query(connection, query) {
         return new Promise((resolve2, reject) => {
           const rows = [];
-          const request = this._makeRequest(query, (err, count) => {
+          const request = this._makeRequest(query, (err, count2) => {
             if (err) {
               return reject(err);
             }
@@ -24052,16 +24052,16 @@ var require_parser_cache = __commonJS({
           this.dateStrings
         );
         this.timezone = String(options.timezone || config3.timezone);
-        const count = fields.length;
-        this.columnTypes = new Array(count);
-        this.characterSets = new Array(count);
-        this.flags = new Array(count);
-        this.decimals = new Array(count);
-        this.names = new Array(count);
-        this.extendedTypeNames = new Array(count);
-        this.extendedFormats = new Array(count);
-        this.tables = this.nestTables === false ? null : new Array(count);
-        for (let i = 0; i < count; ++i) {
+        const count2 = fields.length;
+        this.columnTypes = new Array(count2);
+        this.characterSets = new Array(count2);
+        this.flags = new Array(count2);
+        this.decimals = new Array(count2);
+        this.names = new Array(count2);
+        this.extendedTypeNames = new Array(count2);
+        this.extendedFormats = new Array(count2);
+        this.tables = this.nestTables === false ? null : new Array(count2);
+        for (let i = 0; i < count2; ++i) {
           const field = fields[i];
           this.columnTypes[i] = field.columnType;
           this.characterSets[i] = field.characterSet;
@@ -24264,7 +24264,7 @@ var require_ring_queue = __commonJS({
         }
         return item;
       }
-      remove(index, count) {
+      remove(index, count2) {
         if (index !== (index | 0)) {
           return void 0;
         }
@@ -24272,27 +24272,27 @@ var require_ring_queue = __commonJS({
           return void 0;
         }
         const size = this.length;
-        if (index >= size || index < -size || count < 1) {
+        if (index >= size || index < -size || count2 < 1) {
           return void 0;
         }
         if (index < 0) {
           index += size;
         }
-        if (count === 1 || !count) {
+        if (count2 === 1 || !count2) {
           return [this.removeOne(index)];
         }
-        if (count !== (count | 0)) {
+        if (count2 !== (count2 | 0)) {
           return void 0;
         }
-        if (index + count > size) {
-          count = size - index;
+        if (index + count2 > size) {
+          count2 = size - index;
         }
         const items = this.toArray();
-        const removed = items.splice(index, count);
+        const removed = items.splice(index, count2);
         this._rebuild(items);
         return removed;
       }
-      splice(index, count, ...newItems) {
+      splice(index, count2, ...newItems) {
         if (index !== (index | 0)) {
           return void 0;
         }
@@ -24304,12 +24304,12 @@ var require_ring_queue = __commonJS({
           return void 0;
         }
         if (newItems.length === 0) {
-          return this.remove(index, count);
+          return this.remove(index, count2);
         }
         if (index < 0) {
           return void 0;
         }
-        const removalCount = count === void 0 ? 1 : count;
+        const removalCount = count2 === void 0 ? 1 : count2;
         if (removalCount !== (removalCount | 0) || removalCount < 0) {
           return void 0;
         }
@@ -24340,12 +24340,12 @@ var require_ring_queue = __commonJS({
         }
         const capacity = this._list.length;
         const items = new Array(this.length);
-        let count = 0;
+        let count2 = 0;
         for (let slot = head; slot < capacity; slot++) {
-          items[count++] = this._list[slot];
+          items[count2++] = this._list[slot];
         }
         for (let slot = 0; slot < tail; slot++) {
-          items[count++] = this._list[slot];
+          items[count2++] = this._list[slot];
         }
         return items;
       }
@@ -24357,12 +24357,12 @@ var require_ring_queue = __commonJS({
           list.length = capacity << 1;
         } else {
           const grown = new Array(capacity << 1);
-          let count = 0;
+          let count2 = 0;
           for (let slot = this._head; slot < capacity; slot++) {
-            grown[count++] = list[slot];
+            grown[count2++] = list[slot];
           }
           for (let slot = 0; slot < this._tail; slot++) {
-            grown[count++] = list[slot];
+            grown[count2++] = list[slot];
           }
           this._list = grown;
           this._head = 0;
@@ -33484,19 +33484,19 @@ var require_local_date = __commonJS({
       }
       return offset;
     }
-    function localDate(year, month, day, hours, minutes2, seconds, milliseconds) {
+    function localDate(year, month, day, hours, minutes3, seconds, milliseconds) {
       if (year < 100 || month < 1 || month > 12) {
         return new Date(
           year,
           month - 1,
           day,
           hours,
-          minutes2,
+          minutes3,
           seconds,
           milliseconds
         );
       }
-      const wallTime = daysFromCivil(year, month, day) * MS_PER_DAY + hours * MS_PER_HOUR + minutes2 * 6e4 + seconds * 1e3 + Math.trunc(milliseconds);
+      const wallTime = daysFromCivil(year, month, day) * MS_PER_DAY + hours * MS_PER_HOUR + minutes3 * 6e4 + seconds * 1e3 + Math.trunc(milliseconds);
       const hour = Math.floor(wallTime / MS_PER_HOUR);
       let offset = hourOffsets.get(hour);
       if (offset === void 0) {
@@ -33512,7 +33512,7 @@ var require_local_date = __commonJS({
           month - 1,
           day,
           hours,
-          minutes2,
+          minutes3,
           seconds,
           milliseconds
         );
@@ -34338,14 +34338,14 @@ var require_packet = __commonJS({
         this.offset += bytes;
       }
       // must match writeTime's choice of encoding byte for byte
-      static timeLength({ days, hours, minutes: minutes2, seconds, microseconds }) {
-        if (!days && !hours && !minutes2 && !seconds && !microseconds) {
+      static timeLength({ days, hours, minutes: minutes3, seconds, microseconds }) {
+        if (!days && !hours && !minutes3 && !seconds && !microseconds) {
           return 1;
         }
         return microseconds ? 13 : 9;
       }
-      writeTime({ negative, days, hours, minutes: minutes2, seconds, microseconds }) {
-        if (!days && !hours && !minutes2 && !seconds && !microseconds) {
+      writeTime({ negative, days, hours, minutes: minutes3, seconds, microseconds }) {
+        if (!days && !hours && !minutes3 && !seconds && !microseconds) {
           this.writeInt8(0);
           return;
         }
@@ -34353,7 +34353,7 @@ var require_packet = __commonJS({
         this.writeInt8(negative ? 1 : 0);
         this.writeInt32(days);
         this.writeInt8(hours);
-        this.writeInt8(minutes2);
+        this.writeInt8(minutes3);
         this.writeInt8(seconds);
         if (microseconds) {
           this.writeInt32(microseconds);
@@ -35973,13 +35973,13 @@ var require_typed_parameter = __commonJS({
         const microseconds = Math.round(rest % 1e3 * 1e3);
         rest = Math.floor(rest / 1e3);
         const seconds = rest % 60;
-        const minutes2 = Math.floor(rest / 60) % 60;
+        const minutes3 = Math.floor(rest / 60) % 60;
         const totalHours = Math.floor(rest / 3600);
         return {
           negative,
           days: Math.floor(totalHours / 24),
           hours: totalHours % 24,
-          minutes: minutes2,
+          minutes: minutes3,
           seconds,
           microseconds
         };
@@ -46628,8 +46628,8 @@ var require_depd = __commonJS({
       return deprecate;
     }
     function eehaslisteners(emitter, type) {
-      var count = typeof emitter.listenerCount !== "function" ? emitter.listeners(type).length : emitter.listenerCount(type);
-      return count > 0;
+      var count2 = typeof emitter.listenerCount !== "function" ? emitter.listeners(type).length : emitter.listenerCount(type);
+      return count2 > 0;
     }
     function isignored(namespace) {
       if (process.noDeprecation) {
@@ -59630,13 +59630,13 @@ var require_utils6 = __commonJS({
       return max;
     };
     var countElements = function countElements2(arr) {
-      var count = 0;
+      var count2 = 0;
       for (var i = 0; i < arr.length; ++i) {
         if (has.call(arr, i)) {
-          count += 1;
+          count2 += 1;
         }
       }
-      return count;
+      return count2;
     };
     var limitedPair = function limitedPair2(first, second, options) {
       var pair = [first, second];
@@ -60758,14 +60758,14 @@ var require_urlencoded = __commonJS({
       };
     }
     function parameterCount(body, limit) {
-      let count = 0;
+      let count2 = 0;
       let index = -1;
       do {
-        count++;
-        if (count > limit) return void 0;
+        count2++;
+        if (count2 > limit) return void 0;
         index = body.indexOf("&", index + 1);
       } while (index !== -1);
-      return count;
+      return count2;
     }
   }
 });
@@ -65306,8 +65306,8 @@ var require_send = __commonJS({
       }
     }
     function hasListeners(emitter, type) {
-      var count = typeof emitter.listenerCount !== "function" ? emitter.listeners(type).length : emitter.listenerCount(type);
-      return count > 0;
+      var count2 = typeof emitter.listenerCount !== "function" ? emitter.listeners(type).length : emitter.listenerCount(type);
+      return count2 > 0;
     }
     function normalizeList(val, name) {
       var list = [].concat(val || []);
@@ -66057,6 +66057,14 @@ var require_express2 = __commonJS({
 // src/config.ts
 var import_node_path = require("node:path");
 var SETUP_CODE_MIN_LENGTH = 12;
+function mailFrom(value) {
+  const from = value?.trim();
+  if (!from) return null;
+  if (/[\r\n]/.test(from) || !/^([^<>]*<[^<>\s]+@[^<>\s]+>|[^<>\s]+@[^<>\s]+)$/.test(from)) {
+    throw new Error(`MAIL_FROM must be an address such as "Petra City <no-reply@siqexperiance.com>", got "${from}"`);
+  }
+  return from;
+}
 function hostOf(url2) {
   try {
     return url2 ? new URL(url2).hostname : null;
@@ -66116,7 +66124,8 @@ function readConfig(env = process.env) {
       setupCode: env.SETUP_CODE?.trim() || null,
       cookieSecure: env.COOKIE_SECURE !== "false",
       bcryptCost
-    }
+    },
+    mail: { from: mailFrom(env.MAIL_FROM) }
   };
 }
 
@@ -66176,7 +66185,10 @@ function loadEnvFile() {
 }
 
 // src/app.ts
-var import_express9 = __toESM(require_express2(), 1);
+var import_express11 = __toESM(require_express2(), 1);
+
+// src/accounts/routes.ts
+var import_express = __toESM(require_express2(), 1);
 
 // ../../packages/shared/src/geo.ts
 function isValidPosition(value) {
@@ -67518,14 +67530,14 @@ function codePointLength(str) {
   const units = str.length;
   if (!highSurrogate.test(str))
     return units;
-  let count = units;
+  let count2 = units;
   for (let i = 0; i < units - 1; i++) {
     if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
-      count--;
+      count2--;
       i++;
     }
   }
-  return count;
+  return count2;
 }
 function getLengthableOrigin(input2) {
   if (Array.isArray(input2))
@@ -71908,8 +71920,8 @@ function az_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/be.js
-function getBelarusianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getBelarusianPlural(count2, one, few, many) {
+  const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -74556,8 +74568,8 @@ function hu_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/hy.js
-function getArmenianPlural(count, one, many) {
-  return Math.abs(count) === 1 ? one : many;
+function getArmenianPlural(count2, one, many) {
+  return Math.abs(count2) === 1 ? one : many;
 }
 function withDefiniteArticle(word) {
   if (!word)
@@ -77295,8 +77307,8 @@ function ro_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ru.js
-function getRussianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getRussianPlural(count2, one, few, many) {
+  const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -86347,6 +86359,70 @@ var LoginAttemptSchema = external_exports.strictObject({
   at: DateTimeSchema,
   success: external_exports.boolean()
 });
+var ACCOUNT_STATUSES = ["active", "disabled"];
+var ACCOUNT_CLIENTS = ["app", "web"];
+var ACCOUNT_CODE_PURPOSES = ["verify_email", "reset_password"];
+var ACCOUNT_ATTEMPT_KINDS = ["sign_up", "sign_in", "send_code", "check_code"];
+var AccountSchema = external_exports.strictObject({
+  id: IdSchema,
+  email: external_exports.string().max(254),
+  name: external_exports.string().min(1).max(120),
+  /** Set when the visitor typed the code sent to their email (or reset their password with one). */
+  email_verified_at: DateTimeSchema.nullable(),
+  status: external_exports.enum(ACCOUNT_STATUSES),
+  last_login_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
+var AccountSessionSchema = external_exports.strictObject({
+  token_hash: Sha256Schema,
+  account_id: IdSchema,
+  client: external_exports.enum(ACCOUNT_CLIENTS),
+  created_at: DateTimeSchema,
+  last_seen_at: DateTimeSchema,
+  expires_at: DateTimeSchema,
+  ip: external_exports.string().max(45).nullable(),
+  user_agent: external_exports.string().max(255).nullable()
+});
+var AccountCodeSchema = external_exports.strictObject({
+  id: IdSchema,
+  account_id: IdSchema,
+  purpose: external_exports.enum(ACCOUNT_CODE_PURPOSES),
+  code_hash: Sha256Schema,
+  attempts: external_exports.int().min(0),
+  expires_at: DateTimeSchema,
+  used_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema
+});
+var AccountAttemptSchema = external_exports.strictObject({
+  id: external_exports.int().min(1),
+  kind: external_exports.enum(ACCOUNT_ATTEMPT_KINDS),
+  email: external_exports.string().max(254).nullable(),
+  ip: external_exports.string().max(45).nullable(),
+  at: DateTimeSchema,
+  success: external_exports.boolean()
+});
+var PROVIDER_CATEGORIES = ["transport", "tour_guide", "restaurant", "accommodation", "experience"];
+var PROVIDER_STATUSES = ["pending", "approved", "rejected"];
+var ProviderSchema = external_exports.strictObject({
+  id: IdSchema,
+  account_id: IdSchema,
+  category: external_exports.enum(PROVIDER_CATEGORIES),
+  business_name: external_exports.string().min(1).max(200),
+  phone: external_exports.string().max(32),
+  whatsapp: external_exports.string().max(32).nullable(),
+  description: external_exports.string().min(1).max(2e3),
+  /** Where in Petra District they work, in their own words. */
+  location: external_exports.string().min(1).max(300),
+  status: external_exports.enum(PROVIDER_STATUSES),
+  /** Why an application was rejected (shown to the applicant). */
+  review_note: external_exports.string().max(1e3).nullable(),
+  reviewed_by: IdSchema.nullable(),
+  reviewed_at: DateTimeSchema.nullable(),
+  submitted_at: DateTimeSchema,
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
 var AuditEntrySchema = external_exports.strictObject({
   id: external_exports.int().min(1),
   at: DateTimeSchema,
@@ -86400,6 +86476,11 @@ var TABLES = {
   alerts: { schema: AlertSchema, extraColumns: [] },
   offers: { schema: OfferSchema, extraColumns: [] },
   content_versions: { schema: ContentVersionSchema, extraColumns: [] },
+  accounts: { schema: AccountSchema, extraColumns: ["password_hash"] },
+  account_sessions: { schema: AccountSessionSchema, extraColumns: [] },
+  account_codes: { schema: AccountCodeSchema, extraColumns: [] },
+  account_attempts: { schema: AccountAttemptSchema, extraColumns: [] },
+  providers: { schema: ProviderSchema, extraColumns: [] },
   storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
   server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] }
 };
@@ -86449,9 +86530,60 @@ var PERMISSIONS = {
   "alert.send": ["owner"],
   "users.manage": ["owner"],
   /** Measure storage now and delete confirmed cleanup suggestions (task 1.10). */
-  "storage.manage": ["owner"]
+  "storage.manage": ["owner"],
+  /** See service-provider applications (their phone numbers included) and approve or reject them (step M1.2). */
+  "providers.review": ["owner"]
 };
 var can = (role, permission) => PERMISSIONS[permission].includes(role);
+
+// ../../packages/shared/src/accounts.ts
+var ACCOUNT_PASSWORD_MIN_LENGTH = 8;
+var AccountPasswordSchema = external_exports.string().min(ACCOUNT_PASSWORD_MIN_LENGTH, "account_password_too_short").refine((value) => utf8Length(value) <= PASSWORD_MAX_BYTES, "password_too_long");
+var EmailCodeSchema = external_exports.string().trim().regex(/^\d{6}$/, "code_invalid");
+var SignUpRequestSchema = external_exports.strictObject({
+  name: PersonNameSchema,
+  email: EmailSchema,
+  password: AccountPasswordSchema
+});
+var VerifyEmailRequestSchema = external_exports.strictObject({
+  email: EmailSchema,
+  code: EmailCodeSchema,
+  password: external_exports.string().min(1).max(1e3)
+});
+var ResendCodeRequestSchema = external_exports.strictObject({ email: EmailSchema });
+var SignInRequestSchema = external_exports.strictObject({
+  email: EmailSchema,
+  password: external_exports.string().min(1).max(1e3)
+});
+var ForgotPasswordRequestSchema = external_exports.strictObject({ email: EmailSchema });
+var ResetPasswordRequestSchema = external_exports.strictObject({
+  email: EmailSchema,
+  code: EmailCodeSchema,
+  password: AccountPasswordSchema
+});
+var ChangeAccountPasswordRequestSchema = external_exports.strictObject({
+  current_password: external_exports.string().min(1).max(1e3),
+  new_password: AccountPasswordSchema
+});
+var UpdateAccountRequestSchema = external_exports.strictObject({ name: PersonNameSchema });
+var DeleteAccountRequestSchema = external_exports.strictObject({ password: external_exports.string().min(1).max(1e3) });
+var PhoneSchema = external_exports.string().trim().regex(/^\+?[0-9][0-9 ()-]{5,22}[0-9]$/, "phone_invalid");
+var requiredLine = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
+var blankToNull = (value) => typeof value === "string" && value.trim() === "" ? null : value;
+var ProviderApplicationRequestSchema = external_exports.strictObject({
+  category: external_exports.enum(PROVIDER_CATEGORIES, { error: "choice_required" }),
+  business_name: requiredLine(200),
+  phone: PhoneSchema,
+  whatsapp: external_exports.preprocess(blankToNull, PhoneSchema.nullable()),
+  description: requiredLine(2e3),
+  location: requiredLine(300)
+});
+var ApproveProviderRequestSchema = external_exports.strictObject({ submitted_at: DateTimeSchema });
+var RejectProviderRequestSchema = external_exports.strictObject({
+  submitted_at: DateTimeSchema,
+  /** Why: shown to the applicant in the app and sent by email. */
+  note: requiredLine(1e3)
+});
 
 // ../../packages/shared/src/district.ts
 var PETRA_DISTRICT = {
@@ -86938,11 +87070,11 @@ function splitLine(coordinates, cutsM) {
 function elevationGrid(header, bytes) {
   const buffer = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
-  const count = header.width * header.height;
-  if (buffer.byteLength !== count * 2)
-    throw new Error(`Elevation file has ${buffer.byteLength} bytes, expected ${count * 2}`);
-  const values = new Int16Array(count);
-  for (let i = 0; i < count; i++) values[i] = view.getInt16(i * 2, true);
+  const count2 = header.width * header.height;
+  if (buffer.byteLength !== count2 * 2)
+    throw new Error(`Elevation file has ${buffer.byteLength} bytes, expected ${count2 * 2}`);
+  const values = new Int16Array(count2);
+  for (let i = 0; i < count2; i++) values[i] = view.getInt16(i * 2, true);
   return { ...header, values };
 }
 function cell(grid, col, row) {
@@ -87331,64 +87463,6 @@ function petraDate(at) {
   }).formatToParts(at);
   const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
-}
-
-// src/http.ts
-useMessageCodes();
-function sendError(res, status, error62, extra = {}) {
-  res.status(status).json({ error: error62, ...extra });
-}
-function readBody(schema, req, res) {
-  return validate2(schema, req.body ?? {}, res);
-}
-function validate2(schema, value, res) {
-  const result = schema.safeParse(value);
-  if (result.success) return result.data;
-  sendError(res, 400, "invalid_request", {
-    fields: result.error.issues.map((issue2) => ({ field: issue2.path.join("."), message: issue2.message }))
-  });
-  return null;
-}
-var UPLOAD_PATH = /\/media\/upload$/;
-var UPLOAD_TYPES = ["image/webp", "audio/mpeg", "audio/mp4", "audio/aac", "audio/ogg"];
-function sameSiteJsonOnly(req, res, next) {
-  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
-  if (UPLOAD_PATH.test(req.path) && req.is(UPLOAD_TYPES)) {
-    const from = req.get("origin");
-    if (!from || originHost(from) !== req.get("host")) return sendError(res, 403, "bad_origin");
-    return next();
-  }
-  if (!req.is("application/json")) return sendError(res, 415, "json_required");
-  const origin = req.get("origin");
-  if (origin && originHost(origin) !== req.get("host")) return sendError(res, 403, "bad_origin");
-  next();
-}
-function originHost(origin) {
-  try {
-    return new URL(origin).host;
-  } catch {
-    return null;
-  }
-}
-function readCookie(req, name) {
-  for (const part of (req.get("cookie") ?? "").split(";")) {
-    const [key, ...rest] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(rest.join("="));
-  }
-  return null;
-}
-function clientIp(req) {
-  const value = req.get("cf-connecting-ip") ?? req.socket.remoteAddress ?? null;
-  return value ? value.slice(0, 45) : null;
-}
-
-// src/time.ts
-var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
-function fromDbTime(value) {
-  if (value === null || value === void 0) return null;
-  const [date5, clock = "00:00:00"] = value.split(" ");
-  const [hms, ms = "0"] = clock.split(".");
-  return `${date5}T${hms}.${ms.padEnd(3, "0").slice(0, 3)}Z`;
 }
 
 // src/auth/secrets.ts
@@ -89081,6 +89155,574 @@ function dummyHash(cost) {
   return value;
 }
 
+// src/http.ts
+useMessageCodes();
+function sendError(res, status, error62, extra = {}) {
+  res.status(status).json({ error: error62, ...extra });
+}
+function readBody(schema, req, res) {
+  return validate2(schema, req.body ?? {}, res);
+}
+function validate2(schema, value, res) {
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+  sendError(res, 400, "invalid_request", {
+    fields: result.error.issues.map((issue2) => ({ field: issue2.path.join("."), message: issue2.message }))
+  });
+  return null;
+}
+var UPLOAD_PATH = /\/media\/upload$/;
+var UPLOAD_TYPES = ["image/webp", "audio/mpeg", "audio/mp4", "audio/aac", "audio/ogg"];
+function sameSiteJsonOnly(req, res, next) {
+  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
+  if (UPLOAD_PATH.test(req.path) && req.is(UPLOAD_TYPES)) {
+    const from = req.get("origin");
+    if (!from || originHost(from) !== req.get("host")) return sendError(res, 403, "bad_origin");
+    return next();
+  }
+  if (!req.is("application/json")) return sendError(res, 415, "json_required");
+  const origin = req.get("origin");
+  if (origin && originHost(origin) !== req.get("host")) return sendError(res, 403, "bad_origin");
+  next();
+}
+function originHost(origin) {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
+}
+function readCookie(req, name) {
+  for (const part of (req.get("cookie") ?? "").split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(rest.join("="));
+  }
+  return null;
+}
+function clientIp(req) {
+  const value = req.get("cf-connecting-ip") ?? req.socket.remoteAddress ?? null;
+  return value ? value.slice(0, 45) : null;
+}
+
+// src/time.ts
+var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
+function fromDbTime(value) {
+  if (value === null || value === void 0) return null;
+  const [date5, clock = "00:00:00"] = value.split(" ");
+  const [hms, ms = "0"] = clock.split(".");
+  return `${date5}T${hms}.${ms.padEnd(3, "0").slice(0, 3)}Z`;
+}
+
+// src/accounts/codes.ts
+var import_node_crypto2 = require("node:crypto");
+var CODE_TTL_MS = 10 * 60 * 1e3;
+var CODE_MAX_ATTEMPTS = 5;
+var hashCode = (id2, code) => (0, import_node_crypto2.createHash)("sha256").update(`${id2}:${code}`).digest("hex");
+async function issueCode(db2, accountId, purpose, now) {
+  const code = String((0, import_node_crypto2.randomInt)(0, 1e6)).padStart(6, "0");
+  const id2 = newId(now.getTime());
+  await db2("account_codes").where({ account_id: accountId, purpose }).whereNull("used_at").delete();
+  await db2("account_codes").insert({
+    id: id2,
+    account_id: accountId,
+    purpose,
+    code_hash: hashCode(id2, code),
+    attempts: 0,
+    expires_at: toDbTime(new Date(now.getTime() + CODE_TTL_MS)),
+    used_at: null,
+    created_at: toDbTime(now)
+  });
+  return code;
+}
+async function useCode(db2, accountId, purpose, code, now) {
+  const row = await db2("account_codes").where({ account_id: accountId, purpose }).whereNull("used_at").andWhere("expires_at", ">", toDbTime(now)).orderBy("created_at", "desc").first("id", "code_hash", "attempts", "expires_at");
+  if (!row || Number(row.attempts) >= CODE_MAX_ATTEMPTS) return false;
+  const right = (0, import_node_crypto2.timingSafeEqual)(Buffer.from(hashCode(row.id, code), "hex"), Buffer.from(row.code_hash, "hex"));
+  if (!right) {
+    await db2("account_codes").where({ id: row.id }).update({ attempts: Number(row.attempts) + 1 });
+    return false;
+  }
+  const updated = await db2("account_codes").where({ id: row.id }).whereNull("used_at").update({ used_at: toDbTime(now) });
+  return updated === 1;
+}
+
+// src/accounts/emails.ts
+var minutes2 = CODE_TTL_MS / 6e4;
+var SIGNATURE = "Petra City, your guide to Petra District.";
+var verifyEmail = (to, code) => ({
+  to,
+  subject: `Your Petra City code: ${code}`,
+  text: [
+    "Welcome to Petra City.",
+    "",
+    `Your code to confirm this email address is ${code}`,
+    "",
+    `Type it in the app. It works for ${minutes2} minutes.`,
+    "If you did not create a Petra City account, ignore this email: nothing happens without the code.",
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var resetPassword = (to, code) => ({
+  to,
+  subject: `Your Petra City password code: ${code}`,
+  text: [
+    `Your code to choose a new Petra City password is ${code}`,
+    "",
+    `Type it in the app. It works for ${minutes2} minutes.`,
+    "If you did not ask to reset your password, ignore this email: your password stays the same.",
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var alreadyRegistered = (to) => ({
+  to,
+  subject: "Your Petra City account",
+  text: [
+    "Someone, maybe you, tried to create a Petra City account with this email address. It already has one.",
+    "",
+    'To sign in, open Petra City, then Account, then Sign in. Forgot your password? Choose "Forgot password" there.',
+    "If it was not you, ignore this email: your account is unchanged.",
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var accountDeleted = (to) => ({
+  to,
+  subject: "Your Petra City account was deleted",
+  text: [
+    "Your Petra City account and its details were deleted, as you asked.",
+    "",
+    "The app keeps working without an account. You can create a new one at any time.",
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var providerApproved = (to, businessName) => ({
+  to,
+  subject: "Your Petra City provider application was approved",
+  text: [
+    `Good news: ${businessName} is approved as a service provider on Petra City.`,
+    "",
+    'Open Petra City, then Account, and choose "Switch to Provider Mode".',
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var providerRejected = (to, businessName, reason) => ({
+  to,
+  subject: "Your Petra City provider application",
+  text: [
+    `Your application for ${businessName} was not approved this time.`,
+    "",
+    `The reason: ${reason}`,
+    "",
+    "You can change your details and apply again in Petra City, under Account.",
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+
+// src/accounts/limits.ts
+var MINUTE = 60 * 1e3;
+var ACCOUNT_LIMITS = {
+  sign_in: { windowMs: 15 * MINUTE, failuresOnly: true, emailAndIp: 5, email: 20, ip: 30 },
+  sign_up: { windowMs: 60 * MINUTE, failuresOnly: false, ip: 10 },
+  send_code: { windowMs: 60 * MINUTE, failuresOnly: false, email: 5, ip: 20 },
+  check_code: { windowMs: 15 * MINUTE, failuresOnly: true, ip: 30 }
+};
+var KEEP_ATTEMPTS_MS = 30 * 24 * 60 * MINUTE;
+async function count(db2, kind, where, since, afterId) {
+  const query = db2("account_attempts").where({ kind, ...where }).andWhere("at", ">", since).andWhere("id", ">", afterId);
+  if (ACCOUNT_LIMITS[kind].failuresOnly) query.andWhere("success", false);
+  const row = await query.count({ n: "*" }).first();
+  return Number(row?.n ?? 0);
+}
+async function accountLimited(db2, kind, { email: email3, ip }, now) {
+  const limit = ACCOUNT_LIMITS[kind];
+  const since = toDbTime(new Date(now.getTime() - limit.windowMs));
+  let afterId = 0;
+  if (email3 && kind === "sign_in") {
+    const last = await db2("account_attempts").where({ kind, email: email3, success: true }).max({ id: "id" }).first();
+    afterId = Number(last?.id ?? 0);
+  }
+  if (email3 && ip && limit.emailAndIp && await count(db2, kind, { email: email3, ip }, since, afterId) >= limit.emailAndIp) {
+    return true;
+  }
+  if (email3 && limit.email && await count(db2, kind, { email: email3 }, since, afterId) >= limit.email) return true;
+  if (ip && limit.ip && await count(db2, kind, { ip }, since, 0) >= limit.ip) return true;
+  return false;
+}
+async function recordAccountAttempt(db2, kind, { email: email3, ip, success: success2 }, now) {
+  await db2("account_attempts").insert({ kind, email: email3, ip, at: toDbTime(now), success: success2 });
+  if (kind === "sign_in" && success2) {
+    await db2("account_attempts").where("at", "<", toDbTime(new Date(now.getTime() - KEEP_ATTEMPTS_MS))).delete();
+  }
+}
+var retryAfterSeconds = (kind) => ACCOUNT_LIMITS[kind].windowMs / 1e3;
+
+// src/providers/rows.ts
+function toApplication(row) {
+  return {
+    category: row.category,
+    business_name: row.business_name,
+    phone: row.phone,
+    whatsapp: row.whatsapp,
+    description: row.description,
+    location: row.location,
+    status: row.status,
+    review_note: row.review_note,
+    submitted_at: fromDbTime(row.submitted_at),
+    reviewed_at: fromDbTime(row.reviewed_at)
+  };
+}
+var findProviderByAccount = (db2, accountId) => db2("providers").where({ account_id: accountId }).first();
+
+// src/accounts/rows.ts
+var ACCOUNT_COLUMNS = [
+  "id",
+  "email",
+  "name",
+  "password_hash",
+  "email_verified_at",
+  "status",
+  "last_login_at",
+  "created_at",
+  "updated_at"
+];
+function toAccount(row) {
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    email_verified: row.email_verified_at !== null,
+    created_at: fromDbTime(row.created_at)
+  };
+}
+var findAccountByEmail = (db2, email3) => db2("accounts").where({ email: email3 }).first(ACCOUNT_COLUMNS);
+
+// src/accounts/sessions.ts
+var ACCOUNT_SESSION_IDLE_MS = 90 * 24 * 60 * 60 * 1e3;
+var ACCOUNT_SESSION_MAX_MS = 365 * 24 * 60 * 60 * 1e3;
+var REFRESH_EVERY_MS = 60 * 60 * 1e3;
+async function startAccountSession(db2, accountId, client, req, now) {
+  const token = newToken();
+  await db2("account_sessions").insert({
+    token_hash: tokenHash(token),
+    account_id: accountId,
+    client,
+    created_at: toDbTime(now),
+    last_seen_at: toDbTime(now),
+    expires_at: toDbTime(new Date(now.getTime() + ACCOUNT_SESSION_IDLE_MS)),
+    ip: clientIp(req),
+    user_agent: (req.get("user-agent") ?? "").slice(0, 255) || null
+  });
+  await db2("account_sessions").where("expires_at", "<=", toDbTime(now)).delete();
+  return token;
+}
+function bearerToken(req) {
+  const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.get("authorization") ?? "");
+  return match?.[1] ?? null;
+}
+var parseDbTime = (value) => Date.parse(`${value.replace(" ", "T")}Z`);
+async function currentAccount(db2, req, now) {
+  const token = bearerToken(req);
+  if (!token) return null;
+  const sessionHash = tokenHash(token);
+  const row = await db2("account_sessions").join("accounts", "accounts.id", "account_sessions.account_id").where("account_sessions.token_hash", sessionHash).andWhere("account_sessions.expires_at", ">", toDbTime(now)).andWhere("accounts.status", "active").first([
+    ...ACCOUNT_COLUMNS.map((column) => `accounts.${column}`),
+    "account_sessions.created_at as session_created_at",
+    "account_sessions.last_seen_at as session_last_seen_at"
+  ]);
+  if (!row) return null;
+  if (now.getTime() - parseDbTime(row.session_last_seen_at) >= REFRESH_EVERY_MS) {
+    const expires = Math.min(
+      now.getTime() + ACCOUNT_SESSION_IDLE_MS,
+      parseDbTime(row.session_created_at) + ACCOUNT_SESSION_MAX_MS
+    );
+    await db2("account_sessions").where({ token_hash: sessionHash }).update({ last_seen_at: toDbTime(now), expires_at: toDbTime(new Date(expires)) });
+  }
+  const { session_created_at: _created, session_last_seen_at: _seen, ...account } = row;
+  return { account, sessionHash };
+}
+var loadAccount = (db2, now) => async (req, res, next) => {
+  res.locals.account = await currentAccount(db2, req, now());
+  next();
+};
+var signedInAccount = (res) => res.locals.account ?? null;
+var requireAccount = (_req, res, next) => signedInAccount(res) ? next() : sendError(res, 401, "not_signed_in");
+function myAccount(res) {
+  const signed = signedInAccount(res);
+  if (!signed) throw new Error("No signed-in account on a protected route");
+  return signed;
+}
+var endAccountSession = (db2, sessionHash) => db2("account_sessions").where({ token_hash: sessionHash }).delete();
+function endAccountSessions(db2, accountId, keepSessionHash) {
+  const query = db2("account_sessions").where({ account_id: accountId });
+  if (keepSessionHash) query.andWhereNot({ token_hash: keepSessionHash });
+  return query.delete();
+}
+
+// src/accounts/routes.ts
+var codeSent = (next) => ({ next, expires_in_min: CODE_TTL_MS / 6e4 });
+function tooMany(res, kind) {
+  const seconds = retryAfterSeconds(kind);
+  res.set("Retry-After", String(seconds));
+  sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
+}
+var wrongCode = (res) => sendError(res, 400, "invalid_request", { fields: [{ field: "code", message: "code_invalid" }] });
+function accountRoutes({ db: db2, config: config3, mailer, now }) {
+  const router = import_express.default.Router();
+  async function send(message) {
+    if (!mailer) return false;
+    try {
+      await mailer(message);
+      return true;
+    } catch (error62) {
+      console.error("Account email not sent:", error62);
+      return false;
+    }
+  }
+  async function view(account) {
+    const provider = await findProviderByAccount(db2, account.id);
+    return { account: toAccount(account), provider: provider ? toApplication(provider) : null };
+  }
+  async function sendCode(account, purpose, req, t) {
+    const who = { email: account.email, ip: clientIp(req) };
+    if (await accountLimited(db2, "send_code", who, t)) return "limited";
+    await recordAccountAttempt(db2, "send_code", { ...who, success: true }, t);
+    const code = await issueCode(db2, account.id, purpose, t);
+    const message = purpose === "verify_email" ? verifyEmail(account.email, code) : resetPassword(account.email, code);
+    return await send(message) ? "sent" : "failed";
+  }
+  async function signIn(req, res, account, t, status = 200) {
+    await db2("accounts").where({ id: account.id }).update({ last_login_at: toDbTime(t) });
+    const token = await startAccountSession(db2, account.id, "app", req, t);
+    const body = { token, ...await view(account) };
+    res.status(status).json(body);
+  }
+  async function checkPassword(email3, password) {
+    const account = await findAccountByEmail(db2, email3);
+    const hash4 = account?.password_hash ?? await dummyHash(config3.bcryptCost);
+    const right = await verifyPassword(password, hash4);
+    return { account, right: right && Boolean(account?.password_hash) };
+  }
+  router.post("/account/signup", async (req, res) => {
+    if (!mailer) return sendError(res, 503, "mail_unavailable");
+    const body = readBody(SignUpRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    if (await accountLimited(db2, "sign_up", { email: null, ip }, t)) return tooMany(res, "sign_up");
+    await recordAccountAttempt(db2, "sign_up", { email: body.email, ip, success: true }, t);
+    const passwordHash = await hashPassword(body.password, config3.bcryptCost);
+    const existing = await findAccountByEmail(db2, body.email);
+    if (existing?.email_verified_at) {
+      if (!await accountLimited(db2, "send_code", { email: body.email, ip }, t)) {
+        await recordAccountAttempt(db2, "send_code", { email: body.email, ip, success: true }, t);
+        await send(alreadyRegistered(body.email));
+      }
+      return res.status(202).json(codeSent("verify_email"));
+    }
+    let account;
+    if (existing) {
+      await db2("accounts").where({ id: existing.id }).update({ name: body.name, password_hash: passwordHash, updated_at: toDbTime(t) });
+      account = { ...existing, name: body.name, password_hash: passwordHash };
+    } else {
+      account = {
+        id: newId(t.getTime()),
+        email: body.email,
+        name: body.name,
+        password_hash: passwordHash,
+        email_verified_at: null,
+        status: "active",
+        last_login_at: null,
+        created_at: toDbTime(t),
+        updated_at: toDbTime(t)
+      };
+      try {
+        await db2("accounts").insert(account);
+      } catch {
+        return res.status(202).json(codeSent("verify_email"));
+      }
+    }
+    const sent = await sendCode(account, "verify_email", req, t);
+    if (sent === "limited") return tooMany(res, "send_code");
+    if (sent === "failed") return sendError(res, 503, "mail_unavailable");
+    res.status(202).json(codeSent("verify_email"));
+  });
+  router.post("/account/verify", async (req, res) => {
+    const body = readBody(VerifyEmailRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    if (await accountLimited(db2, "check_code", { email: body.email, ip }, t)) return tooMany(res, "check_code");
+    if (await accountLimited(db2, "sign_in", { email: body.email, ip }, t)) return tooMany(res, "sign_in");
+    const { account, right } = await checkPassword(body.email, body.password);
+    if (!account || !right) {
+      await recordAccountAttempt(db2, "sign_in", { email: body.email, ip, success: false }, t);
+      return sendError(res, 401, "invalid_credentials");
+    }
+    if (account.status !== "active") return sendError(res, 403, "account_disabled");
+    if (!account.email_verified_at) {
+      if (!await useCode(db2, account.id, "verify_email", body.code, t)) {
+        await recordAccountAttempt(db2, "check_code", { email: body.email, ip, success: false }, t);
+        return wrongCode(res);
+      }
+      await db2("accounts").where({ id: account.id }).update({ email_verified_at: toDbTime(t), updated_at: toDbTime(t) });
+      account.email_verified_at = toDbTime(t);
+    }
+    await recordAccountAttempt(db2, "sign_in", { email: body.email, ip, success: true }, t);
+    await signIn(req, res, account, t);
+  });
+  router.post("/account/resend", async (req, res) => {
+    if (!mailer) return sendError(res, 503, "mail_unavailable");
+    const body = readBody(ResendCodeRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const account = await findAccountByEmail(db2, body.email);
+    if (account && !account.email_verified_at && account.status === "active") {
+      if (await sendCode(account, "verify_email", req, t) === "limited") return tooMany(res, "send_code");
+    }
+    res.status(202).json(codeSent("verify_email"));
+  });
+  router.post("/account/signin", async (req, res) => {
+    const body = readBody(SignInRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    if (await accountLimited(db2, "sign_in", { email: body.email, ip }, t)) return tooMany(res, "sign_in");
+    const { account, right } = await checkPassword(body.email, body.password);
+    if (!account || !right) {
+      await recordAccountAttempt(db2, "sign_in", { email: body.email, ip, success: false }, t);
+      return sendError(res, 401, "invalid_credentials");
+    }
+    if (account.status !== "active") {
+      await recordAccountAttempt(db2, "sign_in", { email: body.email, ip, success: false }, t);
+      return sendError(res, 403, "account_disabled");
+    }
+    await recordAccountAttempt(db2, "sign_in", { email: body.email, ip, success: true }, t);
+    if (!account.email_verified_at) {
+      const sent = await sendCode(account, "verify_email", req, t);
+      if (sent === "limited") return tooMany(res, "send_code");
+      if (sent === "failed") return sendError(res, 503, "mail_unavailable");
+      return sendError(res, 403, "email_not_verified", { next: "verify_email" });
+    }
+    await signIn(req, res, account, t);
+  });
+  router.post("/account/password/forgot", async (req, res) => {
+    if (!mailer) return sendError(res, 503, "mail_unavailable");
+    const body = readBody(ForgotPasswordRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const account = await findAccountByEmail(db2, body.email);
+    if (account && account.status === "active") {
+      if (await sendCode(account, "reset_password", req, t) === "limited") return tooMany(res, "send_code");
+    }
+    res.status(202).json(codeSent("reset_password"));
+  });
+  router.post("/account/password/reset", async (req, res) => {
+    const body = readBody(ResetPasswordRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    if (await accountLimited(db2, "check_code", { email: body.email, ip }, t)) return tooMany(res, "check_code");
+    const account = await findAccountByEmail(db2, body.email);
+    const passwordHash = await hashPassword(body.password, config3.bcryptCost);
+    if (!account || account.status !== "active" || !await useCode(db2, account.id, "reset_password", body.code, t)) {
+      await recordAccountAttempt(db2, "check_code", { email: body.email, ip, success: false }, t);
+      return wrongCode(res);
+    }
+    const verifiedAt = account.email_verified_at ?? toDbTime(t);
+    await db2("accounts").where({ id: account.id }).update({ password_hash: passwordHash, email_verified_at: verifiedAt, updated_at: toDbTime(t) });
+    await endAccountSessions(db2, account.id);
+    await recordAccountAttempt(db2, "sign_in", { email: body.email, ip, success: true }, t);
+    await signIn(req, res, { ...account, password_hash: passwordHash, email_verified_at: verifiedAt }, t);
+  });
+  router.post("/account/signout", requireAccount, async (_req, res) => {
+    await endAccountSession(db2, myAccount(res).sessionHash);
+    res.status(204).end();
+  });
+  router.get("/account/me", requireAccount, async (_req, res) => {
+    res.json(await view(myAccount(res).account));
+  });
+  router.post("/account/me", requireAccount, async (req, res) => {
+    const body = readBody(UpdateAccountRequestSchema, req, res);
+    if (!body) return;
+    const { account } = myAccount(res);
+    await db2("accounts").where({ id: account.id }).update({ name: body.name, updated_at: toDbTime(now()) });
+    res.json(await view({ ...account, name: body.name }));
+  });
+  router.post("/account/password", requireAccount, async (req, res) => {
+    const body = readBody(ChangeAccountPasswordRequestSchema, req, res);
+    if (!body) return;
+    const { account, sessionHash } = myAccount(res);
+    if (!account.password_hash || !await verifyPassword(body.current_password, account.password_hash)) {
+      return sendError(res, 403, "password_incorrect");
+    }
+    await db2("accounts").where({ id: account.id }).update({ password_hash: await hashPassword(body.new_password, config3.bcryptCost), updated_at: toDbTime(now()) });
+    await endAccountSessions(db2, account.id, sessionHash);
+    res.json(await view(account));
+  });
+  router.post("/account/provider", requireAccount, async (req, res) => {
+    const body = readBody(ProviderApplicationRequestSchema, req, res);
+    if (!body) return;
+    const { account } = myAccount(res);
+    const t = now();
+    const existing = await findProviderByAccount(db2, account.id);
+    if (existing?.status === "approved") return sendError(res, 409, "not_allowed_now");
+    const values = {
+      ...body,
+      status: "pending",
+      review_note: null,
+      reviewed_by: null,
+      reviewed_at: null,
+      submitted_at: toDbTime(t),
+      updated_at: toDbTime(t)
+    };
+    if (existing) {
+      await db2("providers").where({ id: existing.id }).update(values);
+    } else {
+      await db2("providers").insert({
+        id: newId(t.getTime()),
+        account_id: account.id,
+        created_at: toDbTime(t),
+        ...values
+      });
+    }
+    res.status(existing ? 200 : 201).json(await view(account));
+  });
+  router.post("/account/delete", requireAccount, async (req, res) => {
+    const body = readBody(DeleteAccountRequestSchema, req, res);
+    if (!body) return;
+    const { account } = myAccount(res);
+    if (!account.password_hash || !await verifyPassword(body.password, account.password_hash)) {
+      return sendError(res, 403, "password_incorrect");
+    }
+    await db2("accounts").where({ id: account.id }).delete();
+    await send(accountDeleted(account.email));
+    res.status(204).end();
+  });
+  return router;
+}
+
+// src/providers/routes.ts
+var import_express2 = __toESM(require_express2(), 1);
+
+// src/audit.ts
+async function writeAudit(db2, entry, now = /* @__PURE__ */ new Date()) {
+  await db2("audit_log").insert({
+    at: toDbTime(now),
+    user_id: entry.userId,
+    action: entry.action,
+    entity_type: entry.entityType,
+    entity_id: entry.entityId ?? null,
+    before: entry.before === void 0 ? null : JSON.stringify(entry.before),
+    after: entry.after === void 0 ? null : JSON.stringify(entry.after),
+    note: entry.note ?? null
+  });
+}
+
 // src/auth/users.ts
 var USER_COLUMNS = [
   "id",
@@ -89122,7 +89764,7 @@ async function countUsers(db2) {
 var SESSION_COOKIE = "petra_session";
 var SESSION_IDLE_MS = 7 * 24 * 60 * 60 * 1e3;
 var SESSION_MAX_MS = 30 * 24 * 60 * 60 * 1e3;
-var REFRESH_EVERY_MS = 10 * 60 * 1e3;
+var REFRESH_EVERY_MS2 = 10 * 60 * 1e3;
 function setCookie(res, token, maxAgeMs, { secure }) {
   res.cookie(SESSION_COOKIE, token, { httpOnly: true, secure, sameSite: "strict", path: "/api", maxAge: maxAgeMs });
 }
@@ -89154,7 +89796,7 @@ async function currentSession(db2, req, res, now, cookie) {
   ]);
   if (!row) return null;
   const lastSeen = Date.parse(`${row.session_last_seen_at.replace(" ", "T")}Z`);
-  if (now.getTime() - lastSeen >= REFRESH_EVERY_MS) {
+  if (now.getTime() - lastSeen >= REFRESH_EVERY_MS2) {
     const created = Date.parse(`${row.session_created_at.replace(" ", "T")}Z`);
     const expires = Math.min(now.getTime() + SESSION_IDLE_MS, created + SESSION_MAX_MS);
     await db2("sessions").where({ token_hash: sessionHash }).update({ last_seen_at: toDbTime(now), expires_at: toDbTime(new Date(expires)) });
@@ -89189,27 +89831,144 @@ var requirePermission = (permission) => (_req, res, next) => {
   next();
 };
 
-// src/auth/routes.ts
-var import_express = __toESM(require_express2(), 1);
-
-// src/audit.ts
-async function writeAudit(db2, entry, now = /* @__PURE__ */ new Date()) {
-  await db2("audit_log").insert({
-    at: toDbTime(now),
-    user_id: entry.userId,
-    action: entry.action,
-    entity_type: entry.entityType,
-    entity_id: entry.entityId ?? null,
-    before: entry.before === void 0 ? null : JSON.stringify(entry.before),
-    after: entry.after === void 0 ? null : JSON.stringify(entry.after),
-    note: entry.note ?? null
+// src/providers/routes.ts
+var listItem = (row) => ({
+  id: row.id,
+  category: row.category,
+  business_name: row.business_name,
+  location: row.location,
+  status: row.status,
+  submitted_at: fromDbTime(row.submitted_at),
+  reviewed_at: fromDbTime(row.reviewed_at),
+  account_name: row.account_name,
+  account_email: row.account_email
+});
+var detail = (row) => ({
+  ...listItem(row),
+  phone: row.phone,
+  whatsapp: row.whatsapp,
+  description: row.description,
+  review_note: row.review_note,
+  reviewed_by_name: row.reviewed_by_name,
+  account_created_at: fromDbTime(row.account_created_at)
+});
+function providerReviewRoutes({ db: db2, mailer, now }) {
+  const router = import_express2.default.Router();
+  const review = requirePermission("providers.review");
+  const joined = () => db2("providers").join("accounts", "accounts.id", "providers.account_id").leftJoin("users", "users.id", "providers.reviewed_by").select(
+    "providers.*",
+    "accounts.name as account_name",
+    "accounts.email as account_email",
+    "accounts.created_at as account_created_at",
+    "users.name as reviewed_by_name"
+  );
+  async function load(id2) {
+    if (!isUlid(id2)) return void 0;
+    return await joined().where("providers.id", id2).first();
+  }
+  async function tell(message) {
+    if (!mailer) return;
+    try {
+      await mailer(message);
+    } catch (error62) {
+      console.error("Provider decision email not sent:", error62);
+    }
+  }
+  router.get("/providers", review, async (req, res) => {
+    const status = String(req.query.status ?? "pending");
+    if (!PROVIDER_STATUSES.includes(status)) {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "status", message: "choice_required" }] });
+    }
+    const rows = await joined().where("providers.status", status).orderBy("providers.submitted_at", status === "pending" ? "asc" : "desc").limit(1e3);
+    const counted = await db2("providers").select("status").count({ n: "*" }).groupBy("status");
+    const counts = Object.fromEntries(PROVIDER_STATUSES.map((s) => [s, 0]));
+    for (const row of counted) counts[row.status] = Number(row.n);
+    res.json({ items: rows.map(listItem), counts });
   });
+  router.get("/providers/:id", review, async (req, res) => {
+    const row = await load(String(req.params.id));
+    if (!row) return sendError(res, 404, "not_found");
+    res.json({ provider: detail(row) });
+  });
+  async function shown(id2, submittedAt) {
+    const row = await load(id2);
+    if (!row) return { error: 404 };
+    if (fromDbTime(row.submitted_at) !== submittedAt) return { error: 409 };
+    return { row };
+  }
+  router.post("/providers/:id/approve", review, async (req, res) => {
+    const body = readBody(ApproveProviderRequestSchema, req, res);
+    if (!body) return;
+    const found = await shown(String(req.params.id), body.submitted_at);
+    if (found.error === 404) return sendError(res, 404, "not_found");
+    if (found.error === 409) return sendError(res, 409, "revision_conflict");
+    const { row } = found;
+    const t = now();
+    const reviewer = me(res).user;
+    await db2("providers").where({ id: row.id }).update({
+      status: "approved",
+      review_note: null,
+      reviewed_by: reviewer.id,
+      reviewed_at: toDbTime(t),
+      updated_at: toDbTime(t)
+    });
+    await writeAudit(
+      db2,
+      {
+        userId: reviewer.id,
+        action: "provider.approve",
+        entityType: "providers",
+        entityId: row.id,
+        before: { status: row.status },
+        after: { status: "approved", category: row.category }
+      },
+      t
+    );
+    if (row.status !== "approved") await tell(providerApproved(row.account_email, row.business_name));
+    res.json({ provider: detail(await load(row.id)) });
+  });
+  router.post("/providers/:id/reject", review, async (req, res) => {
+    const body = readBody(RejectProviderRequestSchema, req, res);
+    if (!body) return;
+    const found = await shown(String(req.params.id), body.submitted_at);
+    if (found.error === 404) return sendError(res, 404, "not_found");
+    if (found.error === 409) return sendError(res, 409, "revision_conflict");
+    const { row } = found;
+    const t = now();
+    const reviewer = me(res).user;
+    await db2("providers").where({ id: row.id }).update({
+      status: "rejected",
+      review_note: body.note,
+      reviewed_by: reviewer.id,
+      reviewed_at: toDbTime(t),
+      updated_at: toDbTime(t)
+    });
+    await writeAudit(
+      db2,
+      {
+        userId: reviewer.id,
+        action: "provider.reject",
+        entityType: "providers",
+        entityId: row.id,
+        before: { status: row.status },
+        after: { status: "rejected", category: row.category },
+        note: body.note
+      },
+      t
+    );
+    await tell(providerRejected(row.account_email, row.business_name, body.note));
+    res.json({ provider: detail(await load(row.id)) });
+  });
+  return router;
 }
+
+// src/auth/routes.ts
+var import_express3 = __toESM(require_express2(), 1);
 
 // src/auth/rate-limit.ts
 var LIMIT_WINDOW_MS = 15 * 60 * 1e3;
 var LIMITS = { accountAndIp: 5, account: 20, ip: 30 };
-var KEEP_ATTEMPTS_MS = 30 * 24 * 60 * 60 * 1e3;
+var KEEP_ATTEMPTS_MS2 = 30 * 24 * 60 * 60 * 1e3;
 async function countFailures(db2, where, since, afterId = 0) {
   const row = await db2("login_attempts").where(where).andWhere("success", false).andWhere("at", ">", since).andWhere("id", ">", afterId).count({ n: "*" }).first();
   return Number(row?.n ?? 0);
@@ -89228,7 +89987,7 @@ async function isRateLimited(db2, { email: email3, ip }, now) {
 async function recordAttempt(db2, { email: email3, ip, success: success2 }, now) {
   await db2("login_attempts").insert({ email: email3, ip, at: toDbTime(now), success: success2 });
   if (success2) {
-    await db2("login_attempts").where("at", "<", toDbTime(new Date(now.getTime() - KEEP_ATTEMPTS_MS))).delete();
+    await db2("login_attempts").where("at", "<", toDbTime(new Date(now.getTime() - KEEP_ATTEMPTS_MS2))).delete();
   }
 }
 
@@ -89240,7 +89999,7 @@ function tooManyAttempts(res) {
   sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
 }
 function accessRoutes({ db: db2, config: config3, now }) {
-  const router = import_express.default.Router();
+  const router = import_express3.default.Router();
   const cookie = { secure: config3.cookieSecure };
   const setupCode = config3.setupCode && config3.setupCode.length >= SETUP_CODE_MIN_LENGTH ? config3.setupCode : null;
   router.get("/auth/status", async (_req, res) => {
@@ -89496,16 +90255,54 @@ function accessRoutes({ db: db2, config: config3, now }) {
 }
 
 // src/content/routes.ts
-var import_express3 = __toESM(require_express2(), 1);
+var import_express5 = __toESM(require_express2(), 1);
 
 // src/content/media.ts
-var import_node_crypto2 = require("node:crypto");
-var import_express2 = __toESM(require_express2(), 1);
+var import_node_crypto3 = require("node:crypto");
+var import_express4 = __toESM(require_express2(), 1);
 
 // src/monitoring/storage.ts
 var import_promises = require("node:fs/promises");
 var import_node_path3 = require("node:path");
 var import_node_zlib = require("node:zlib");
+
+// src/mail.ts
+var import_node_child_process = require("node:child_process");
+function headerValue(value) {
+  if (/[\r\n]/.test(value)) throw new Error("A mail header value cannot contain a line break");
+  return value;
+}
+function addressOf(from) {
+  const match = /<([^<>\s]+@[^<>\s]+)>\s*$/.exec(from);
+  return (match?.[1] ?? from).trim();
+}
+function sendmailMailer({
+  path = "/usr/sbin/sendmail",
+  from = null
+} = {}) {
+  return (message) => new Promise((resolve2, reject) => {
+    const args = ["-t", "-i", ...from ? ["-f", addressOf(headerValue(from))] : []];
+    const child = (0, import_node_child_process.spawn)(path, args, { stdio: ["pipe", "ignore", "pipe"] });
+    let errors = "";
+    child.stderr.on("data", (chunk) => errors += chunk.toString());
+    child.on("error", reject);
+    child.on("close", (code) => code === 0 ? resolve2() : reject(new Error(`sendmail exited ${code}: ${errors}`)));
+    const headers = [
+      ...from ? [`From: ${headerValue(from)}`] : [],
+      `To: ${headerValue(message.to)}`,
+      `Subject: ${headerValue(message.subject)}`,
+      "MIME-Version: 1.0",
+      "Content-Type: text/plain; charset=utf-8",
+      "Content-Transfer-Encoding: 8bit"
+    ];
+    child.stdin.end(`${headers.join("\n")}
+
+${message.text}
+`);
+  });
+}
+
+// src/monitoring/storage.ts
 var MeasureTimeout = class extends Error {
 };
 async function folderBytes(path, deadline = Infinity) {
@@ -89642,7 +90439,7 @@ async function updateErrorCounts(db2, monitoring, now) {
     }
     for (const [day, counts] of countErrors(text)) {
       const into = totals.get(day) ?? /* @__PURE__ */ new Map();
-      for (const [status, count] of counts) into.set(status, (into.get(status) ?? 0) + count);
+      for (const [status, count2] of counts) into.set(status, (into.get(status) ?? 0) + count2);
       totals.set(day, into);
     }
   }
@@ -89651,15 +90448,15 @@ async function updateErrorCounts(db2, monitoring, now) {
     await trx("server_error_counts").where("date", ">=", since).delete();
     for (const [day, counts] of totals) {
       if (day < since) continue;
-      for (const [status, count] of counts) await trx("server_error_counts").insert({ date: day, status, count });
+      for (const [status, count2] of counts) await trx("server_error_counts").insert({ date: day, status, count: count2 });
     }
   });
 }
 async function errorsSince(db2, now) {
   const since = new Date(now.getTime() - 7 * 864e5).toISOString().slice(0, 10);
   const rows = await db2("server_error_counts").where("date", ">=", since).groupBy("status").select("status").sum({ n: "count" });
-  const count = (status) => Number(rows.find((r) => Number(r.status) === status)?.n ?? 0);
-  return { since, counts: { "503": count(503), "508": count(508) } };
+  const count2 = (status) => Number(rows.find((r) => Number(r.status) === status)?.n ?? 0);
+  return { since, counts: { "503": count2(503), "508": count2(508) } };
 }
 var VERSION_KEY = /^content\/v(\d+)\//;
 var LOG_AGE_MS = 30 * 864e5;
@@ -89847,7 +90644,7 @@ async function placeMedia(db2, placeId) {
   };
 }
 function mediaRoutes({ db: db2, now, uploads }) {
-  const router = import_express2.default.Router();
+  const router = import_express4.default.Router();
   async function load(id2) {
     if (!isUlid(id2)) return null;
     const row = await db2("media").where({ id: id2 }).first();
@@ -89859,7 +90656,7 @@ function mediaRoutes({ db: db2, now, uploads }) {
   router.post(
     "/media/upload",
     requirePermission("content.edit"),
-    import_express2.default.raw({ type: Object.keys(TYPES), limit: MAX_AUDIO_BYTES }),
+    import_express4.default.raw({ type: Object.keys(TYPES), limit: MAX_AUDIO_BYTES }),
     async (req, res) => {
       const mime = String(req.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
       const bytes = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : null;
@@ -89881,7 +90678,7 @@ function mediaRoutes({ db: db2, now, uploads }) {
         return sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: "file_size_unknown" }] });
       }
       if (await currentLevel(db2) === "full") return sendError(res, 507, "storage_full");
-      const sha2562 = (0, import_node_crypto2.createHash)("sha256").update(bytes).digest("hex");
+      const sha2562 = (0, import_node_crypto3.createHash)("sha256").update(bytes).digest("hex");
       const existing = await db2("media").where({ sha256: sha2562 }).first();
       if (existing) return res.json({ media: toMediaView(fromRow("media", existing)), reused: true });
       const { user } = me(res);
@@ -90073,7 +90870,7 @@ function mediaRoutes({ db: db2, now, uploads }) {
 }
 
 // src/content/pack.ts
-var import_node_crypto3 = require("node:crypto");
+var import_node_crypto4 = require("node:crypto");
 var PACK_PREFIX = "content";
 var MEDIA_EXT = { ...IMAGE_TYPES, ...AUDIO_TYPES };
 async function mediaCopies(db2, ids) {
@@ -90199,7 +90996,7 @@ function prepareRecord(type, id2, pd, source2) {
   const media = pd.media?.files ?? [];
   return { record: record2, issues, media, route };
 }
-var sha256 = (bytes) => (0, import_node_crypto3.createHash)("sha256").update(bytes).digest("hex");
+var sha256 = (bytes) => (0, import_node_crypto4.createHash)("sha256").update(bytes).digest("hex");
 var encode3 = (value) => new TextEncoder().encode(`${JSON.stringify(value)}
 `);
 var titleOf = (type, pd) => (pd[CONTENT_TYPES[type].title]?.en ?? "").trim();
@@ -90689,7 +91486,7 @@ var titleOf2 = (value) => {
 };
 var pick2 = (values, keys) => Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
 function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
-  const router = import_express3.default.Router();
+  const router = import_express5.default.Router();
   function typeParam(req, res) {
     const type = String(req.params.type ?? "");
     if (isContentType(type)) return type;
@@ -90733,7 +91530,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
       ...offer
     });
   }
-  async function detail(type, record2, role) {
+  async function detail2(type, record2, role) {
     const names = await userNames([record2.created_by, record2.updated_by]);
     const live = record2.published_data !== null;
     return {
@@ -90871,14 +91668,14 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
       published_data: null
     });
     await writeAudit(db2, { userId: user.id, action: "content.create", entityType: type, entityId: id2, after: data }, t);
-    res.status(201).json(await detail(type, await load(type, id2), user.role));
+    res.status(201).json(await detail2(type, await load(type, id2), user.role));
   });
   router.get("/content/:type/:id", requireUser, async (req, res) => {
     const type = typeParam(req, res);
     if (!type) return;
     const record2 = await load(type, String(req.params.id));
     if (!record2) return sendError(res, 404, "not_found");
-    res.json(await detail(type, record2, me(res).user.role));
+    res.json(await detail2(type, record2, me(res).user.role));
   });
   router.post("/content/:type/:id", requirePermission("content.edit"), async (req, res) => {
     const type = typeParam(req, res);
@@ -90895,7 +91692,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     const { user } = me(res);
     const before = current;
     const changed = Object.keys(data).filter((key) => canonical(data[key]) !== canonical(before[key]));
-    if (changed.length === 0) return res.json(await detail(type, current, user.role));
+    if (changed.length === 0) return res.json(await detail2(type, current, user.role));
     const status = current.status === "published" ? "draft" : current.status;
     const t = now();
     const updated = await db2(type).where({ id: id2, revision: body.revision }).update({
@@ -90919,7 +91716,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
       },
       t
     );
-    res.json(await detail(type, await load(type, id2), user.role));
+    res.json(await detail2(type, await load(type, id2), user.role));
   });
   router.post("/content/:type/:id/:action", requireUser, async (req, res) => {
     const type = typeParam(req, res);
@@ -90979,7 +91776,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     );
     const changesApp = action === "publish" || action === "archive" && live;
     const packResult = changesApp && pack ? await pack.build(user.id, `${type}.${action}`) : null;
-    res.json({ ...await detail(type, await load(type, id2), user.role), pack: packResult });
+    res.json({ ...await detail2(type, await load(type, id2), user.role), pack: packResult });
   });
   router.get("/network", requireUser, async (_req, res) => {
     res.json(await networkView(db2, now()));
@@ -91032,7 +91829,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
       t
     );
     res.json({
-      detail: await detail("trails", saved, user.role),
+      detail: await detail2("trails", saved, user.role),
       route: await trailRoute(db2, trail.id),
       summary
     });
@@ -91137,6 +91934,9 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
         const field = CONTENT_TYPES[entityType].title;
         const found = await db2(entityType).whereIn("id", ids).select("id", `${field} as title`);
         for (const r of found) titles.set(`${entityType}:${String(r.id)}`, titleOf2(r.title));
+      } else if (entityType === "providers") {
+        const found = await db2("providers").whereIn("id", ids).select("id", "business_name");
+        for (const p of found) titles.set(`providers:${String(p.id)}`, String(p.business_name));
       } else if (entityType === "trail_nodes") {
         const found = await db2("trail_nodes").whereIn("id", ids).select("id", "name");
         for (const n of found) titles.set(`trail_nodes:${String(n.id)}`, titleOf2(n.name));
@@ -91173,7 +91973,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
 }
 
 // src/content/pack-routes.ts
-var import_express4 = __toESM(require_express2(), 1);
+var import_express6 = __toESM(require_express2(), 1);
 var notesOf = (value) => {
   try {
     return typeof value === "string" ? JSON.parse(value) : value ?? {};
@@ -91183,7 +91983,7 @@ var notesOf = (value) => {
 };
 var noteLine = (notes) => notes.error ?? notes.reason ?? null;
 function packRoutes({ db: db2, content, pack }) {
-  const router = import_express4.default.Router();
+  const router = import_express6.default.Router();
   async function current() {
     const row = await db2("content_versions").leftJoin("users", "users.id", "content_versions.published_by").where("content_versions.status", "published").orderBy("content_versions.n", "desc").first("content_versions.*", "users.name as by_name");
     if (!row) return null;
@@ -91301,9 +92101,9 @@ function packRoutes({ db: db2, content, pack }) {
 }
 
 // src/content/preview.ts
-var import_express5 = __toESM(require_express2(), 1);
+var import_express7 = __toESM(require_express2(), 1);
 function previewRoutes({ db: db2, now }) {
-  const router = import_express5.default.Router();
+  const router = import_express7.default.Router();
   router.get("/content/:type/:id/preview", requireUser, async (req, res) => {
     const type = String(req.params.type);
     const id2 = String(req.params.id);
@@ -91351,7 +92151,7 @@ function previewRoutes({ db: db2, now }) {
 }
 
 // src/content/stale.ts
-var import_express6 = __toESM(require_express2(), 1);
+var import_express8 = __toESM(require_express2(), 1);
 async function staleRecords(db2, now) {
   const items = [];
   for (const type of STALE_TYPES) {
@@ -91376,7 +92176,7 @@ async function staleRecords(db2, now) {
   return items.sort((a, b) => (b.days ?? Infinity) - b.limit - ((a.days ?? Infinity) - a.limit));
 }
 function staleRoutes({ db: db2, now }) {
-  const router = import_express6.default.Router();
+  const router = import_express8.default.Router();
   router.get("/stale-records", requireUser, async (_req, res) => {
     const at = now();
     const last = await db2("audit_log").where({ action: "stale.weekly" }).orderBy("id", "desc").first("at", "note");
@@ -91391,9 +92191,9 @@ function staleRoutes({ db: db2, now }) {
 }
 
 // src/monitoring/routes.ts
-var import_express7 = __toESM(require_express2(), 1);
+var import_express9 = __toESM(require_express2(), 1);
 function storageRoutes(deps) {
-  const router = import_express7.default.Router();
+  const router = import_express9.default.Router();
   router.get("/storage", requireUser, async (_req, res) => {
     res.json(await storageStatus(deps, deps.now()));
   });
@@ -91421,11 +92221,11 @@ function storageRoutes(deps) {
 }
 
 // src/content/trail-parts.ts
-var import_express8 = __toESM(require_express2(), 1);
+var import_express10 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
 function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
-  const router = import_express8.default.Router();
+  const router = import_express10.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -91489,11 +92289,11 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
   router.get("/trail-nodes/:id", requireUser, async (req, res) => {
     const found = await node2(String(req.params.id));
     if (!found) return sendError(res, 404, "not_found");
-    const detail = {
+    const detail2 = {
       record: found,
       trails: await trailTitles(await trailsAtNode(found.id))
     };
-    res.json(detail);
+    res.json(detail2);
   });
   router.post("/trail-nodes/:id", requirePermission("content.edit"), async (req, res) => {
     const body = readBody(PartSaveRequestSchema, req, res);
@@ -92453,15 +93253,104 @@ var migration7 = {
   }
 };
 
+// src/migrations/008_accounts.ts
+var migration8 = {
+  name: "008_accounts",
+  async up(knex2) {
+    await createTable(knex2, "accounts", (t) => {
+      id(t, "id").primary();
+      t.string("email", 254).notNullable().unique();
+      t.string("name", 120).notNullable();
+      t.string("password_hash", 100).nullable();
+      time3(t, "email_verified_at").nullable();
+      t.enu("status", ["active", "disabled"]).notNullable().defaultTo("active");
+      time3(t, "last_login_at").nullable();
+      time3(t, "created_at").notNullable();
+      time3(t, "updated_at").notNullable();
+    });
+    await createTable(knex2, "account_sessions", (t) => {
+      t.specificType("token_hash", "char(64)").primary();
+      id(t, "account_id").notNullable();
+      t.enu("client", ["app", "web"]).notNullable();
+      time3(t, "created_at").notNullable();
+      time3(t, "last_seen_at").notNullable();
+      time3(t, "expires_at").notNullable();
+      t.string("ip", 45).nullable();
+      t.string("user_agent", 255).nullable();
+      t.foreign("account_id").references("accounts.id").onDelete("CASCADE");
+      t.index(["account_id"]);
+      t.index(["expires_at"]);
+    });
+    await createTable(knex2, "account_codes", (t) => {
+      id(t, "id").primary();
+      id(t, "account_id").notNullable();
+      t.enu("purpose", ["verify_email", "reset_password"]).notNullable();
+      t.specificType("code_hash", "char(64)").notNullable();
+      t.integer("attempts").unsigned().notNullable().defaultTo(0);
+      time3(t, "expires_at").notNullable();
+      time3(t, "used_at").nullable();
+      time3(t, "created_at").notNullable();
+      t.foreign("account_id").references("accounts.id").onDelete("CASCADE");
+      t.index(["account_id", "purpose"]);
+    });
+    await createTable(knex2, "account_attempts", (t) => {
+      t.bigIncrements("id");
+      t.enu("kind", ["sign_up", "sign_in", "send_code", "check_code"]).notNullable();
+      t.string("email", 254).nullable();
+      t.string("ip", 45).nullable();
+      time3(t, "at").notNullable();
+      t.boolean("success").notNullable();
+      t.index(["kind", "email", "at"]);
+      t.index(["kind", "ip", "at"]);
+    });
+  },
+  async down(knex2) {
+    await knex2.schema.dropTable("account_attempts");
+    await knex2.schema.dropTable("account_codes");
+    await knex2.schema.dropTable("account_sessions");
+    await knex2.schema.dropTable("accounts");
+  }
+};
+
+// src/migrations/009_providers.ts
+var migration9 = {
+  name: "009_providers",
+  async up(knex2) {
+    await createTable(knex2, "providers", (t) => {
+      id(t, "id").primary();
+      id(t, "account_id").notNullable().unique();
+      t.enu("category", ["transport", "tour_guide", "restaurant", "accommodation", "experience"]).notNullable();
+      t.string("business_name", 200).notNullable();
+      t.string("phone", 32).notNullable();
+      t.string("whatsapp", 32).nullable();
+      t.text("description").notNullable();
+      t.string("location", 300).notNullable();
+      t.enu("status", ["pending", "approved", "rejected"]).notNullable().defaultTo("pending");
+      t.text("review_note").nullable();
+      id(t, "reviewed_by").nullable();
+      time3(t, "reviewed_at").nullable();
+      time3(t, "submitted_at").notNullable();
+      time3(t, "created_at").notNullable();
+      time3(t, "updated_at").notNullable();
+      t.foreign("account_id").references("accounts.id").onDelete("CASCADE");
+      t.foreign("reviewed_by").references("users.id");
+      t.index(["status", "submitted_at"]);
+    });
+  },
+  async down(knex2) {
+    await knex2.schema.dropTable("providers");
+  }
+};
+
 // src/migrations/index.ts
-var MIGRATIONS = [migration, migration2, migration3, migration4, migration5, migration6, migration7];
+var MIGRATIONS = [migration, migration2, migration3, migration4, migration5, migration6, migration7, migration8, migration9];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration8) => migration8.name,
-  getMigration: async (migration8) => migration8
+  getMigrationName: (migration10) => migration10.name,
+  getMigration: async (migration10) => migration10
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
@@ -92520,17 +93409,18 @@ function createApp({
   elevation = null,
   uploads = null,
   content = null,
-  monitoring = null
+  monitoring = null,
+  mailer = null
 }) {
-  const app = (0, import_express9.default)();
+  const app = (0, import_express11.default)();
   app.disable("x-powered-by");
-  app.use(import_express9.default.json({ limit: "1mb" }));
+  app.use(import_express11.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express9.default.Router();
+  const router = import_express11.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -92543,6 +93433,8 @@ function createApp({
       // "ok" once every migration has run; "migration" names the newest one.
       schema: schema.status,
       migration: schema.latest,
+      // Whether visitor account emails can go out (MAIL_FROM set).
+      mail: mailer ? "ok" : "not_configured",
       time: (/* @__PURE__ */ new Date()).toISOString()
     });
   });
@@ -92562,15 +93454,20 @@ function createApp({
     "/content-pack",
     "/export",
     "/stale-records",
-    "/storage"
+    "/storage",
+    "/providers"
   ];
-  router.use(withDatabase, async (_req, res, next) => {
+  const accountPaths = ["/account"];
+  router.use([...withDatabase, ...accountPaths], async (_req, res, next) => {
     if (!db2 || (await schemaStatus()).status !== "ok") return sendError(res, 503, "database_unavailable");
     next();
   });
   if (db2) {
     router.use(withDatabase, loadSession(db2, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db: db2, config: auth, now }));
+    router.use(accountPaths, loadAccount(db2, now));
+    router.use(accountRoutes({ db: db2, config: auth, mailer, now }));
+    router.use(providerReviewRoutes({ db: db2, mailer, now }));
     const pack = content ? createPackBuilder({ db: db2, now, uploads, content }) : null;
     router.use(previewRoutes({ db: db2, now }));
     router.use(staleRoutes({ db: db2, now }));
@@ -93062,7 +93959,8 @@ async function startServer({
   config: config3,
   db: db2,
   version: version2,
-  describe: describe3
+  describe: describe3,
+  mailer = config3.mail.from ? sendmailMailer({ from: config3.mail.from }) : null
 }) {
   const schema = schemaKeeper(db2);
   await schema.start();
@@ -93078,7 +93976,8 @@ async function startServer({
     uploads,
     // The content pack goes to the public store: on the server, the subdomain's web root (docs/HOSTING.md).
     content: createStorage(config3.storage),
-    monitoring: { config: config3.monitoring, quotaBytes: config3.storage.quotaBytes }
+    monitoring: { config: config3.monitoring, quotaBytes: config3.storage.quotaBytes },
+    mailer
   });
   app.listen(config3.port, () => {
     console.log(

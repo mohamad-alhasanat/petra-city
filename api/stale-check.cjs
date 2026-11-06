@@ -66056,6 +66056,14 @@ var require_knex = __commonJS({
 
 // src/config.ts
 var import_node_path = require("node:path");
+function mailFrom(value) {
+  const from = value?.trim();
+  if (!from) return null;
+  if (/[\r\n]/.test(from) || !/^([^<>]*<[^<>\s]+@[^<>\s]+>|[^<>\s]+@[^<>\s]+)$/.test(from)) {
+    throw new Error(`MAIL_FROM must be an address such as "Petra City <no-reply@siqexperiance.com>", got "${from}"`);
+  }
+  return from;
+}
 function hostOf(url2) {
   try {
     return url2 ? new URL(url2).hostname : null;
@@ -66115,7 +66123,8 @@ function readConfig(env = process.env) {
       setupCode: env.SETUP_CODE?.trim() || null,
       cookieSecure: env.COOKIE_SECURE !== "false",
       bcryptCost
-    }
+    },
+    mail: { from: mailFrom(env.MAIL_FROM) }
   };
 }
 
@@ -86159,6 +86168,70 @@ var LoginAttemptSchema = external_exports.strictObject({
   at: DateTimeSchema,
   success: external_exports.boolean()
 });
+var ACCOUNT_STATUSES = ["active", "disabled"];
+var ACCOUNT_CLIENTS = ["app", "web"];
+var ACCOUNT_CODE_PURPOSES = ["verify_email", "reset_password"];
+var ACCOUNT_ATTEMPT_KINDS = ["sign_up", "sign_in", "send_code", "check_code"];
+var AccountSchema = external_exports.strictObject({
+  id: IdSchema,
+  email: external_exports.string().max(254),
+  name: external_exports.string().min(1).max(120),
+  /** Set when the visitor typed the code sent to their email (or reset their password with one). */
+  email_verified_at: DateTimeSchema.nullable(),
+  status: external_exports.enum(ACCOUNT_STATUSES),
+  last_login_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
+var AccountSessionSchema = external_exports.strictObject({
+  token_hash: Sha256Schema,
+  account_id: IdSchema,
+  client: external_exports.enum(ACCOUNT_CLIENTS),
+  created_at: DateTimeSchema,
+  last_seen_at: DateTimeSchema,
+  expires_at: DateTimeSchema,
+  ip: external_exports.string().max(45).nullable(),
+  user_agent: external_exports.string().max(255).nullable()
+});
+var AccountCodeSchema = external_exports.strictObject({
+  id: IdSchema,
+  account_id: IdSchema,
+  purpose: external_exports.enum(ACCOUNT_CODE_PURPOSES),
+  code_hash: Sha256Schema,
+  attempts: external_exports.int().min(0),
+  expires_at: DateTimeSchema,
+  used_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema
+});
+var AccountAttemptSchema = external_exports.strictObject({
+  id: external_exports.int().min(1),
+  kind: external_exports.enum(ACCOUNT_ATTEMPT_KINDS),
+  email: external_exports.string().max(254).nullable(),
+  ip: external_exports.string().max(45).nullable(),
+  at: DateTimeSchema,
+  success: external_exports.boolean()
+});
+var PROVIDER_CATEGORIES = ["transport", "tour_guide", "restaurant", "accommodation", "experience"];
+var PROVIDER_STATUSES = ["pending", "approved", "rejected"];
+var ProviderSchema = external_exports.strictObject({
+  id: IdSchema,
+  account_id: IdSchema,
+  category: external_exports.enum(PROVIDER_CATEGORIES),
+  business_name: external_exports.string().min(1).max(200),
+  phone: external_exports.string().max(32),
+  whatsapp: external_exports.string().max(32).nullable(),
+  description: external_exports.string().min(1).max(2e3),
+  /** Where in Petra District they work, in their own words. */
+  location: external_exports.string().min(1).max(300),
+  status: external_exports.enum(PROVIDER_STATUSES),
+  /** Why an application was rejected (shown to the applicant). */
+  review_note: external_exports.string().max(1e3).nullable(),
+  reviewed_by: IdSchema.nullable(),
+  reviewed_at: DateTimeSchema.nullable(),
+  submitted_at: DateTimeSchema,
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
 var AuditEntrySchema = external_exports.strictObject({
   id: external_exports.int().min(1),
   at: DateTimeSchema,
@@ -86226,6 +86299,55 @@ var AcceptInvitationRequestSchema = external_exports.strictObject({
   token: InvitationTokenSchema,
   name: PersonNameSchema,
   password: PasswordSchema
+});
+
+// ../../packages/shared/src/accounts.ts
+var ACCOUNT_PASSWORD_MIN_LENGTH = 8;
+var AccountPasswordSchema = external_exports.string().min(ACCOUNT_PASSWORD_MIN_LENGTH, "account_password_too_short").refine((value) => utf8Length(value) <= PASSWORD_MAX_BYTES, "password_too_long");
+var EmailCodeSchema = external_exports.string().trim().regex(/^\d{6}$/, "code_invalid");
+var SignUpRequestSchema = external_exports.strictObject({
+  name: PersonNameSchema,
+  email: EmailSchema,
+  password: AccountPasswordSchema
+});
+var VerifyEmailRequestSchema = external_exports.strictObject({
+  email: EmailSchema,
+  code: EmailCodeSchema,
+  password: external_exports.string().min(1).max(1e3)
+});
+var ResendCodeRequestSchema = external_exports.strictObject({ email: EmailSchema });
+var SignInRequestSchema = external_exports.strictObject({
+  email: EmailSchema,
+  password: external_exports.string().min(1).max(1e3)
+});
+var ForgotPasswordRequestSchema = external_exports.strictObject({ email: EmailSchema });
+var ResetPasswordRequestSchema = external_exports.strictObject({
+  email: EmailSchema,
+  code: EmailCodeSchema,
+  password: AccountPasswordSchema
+});
+var ChangeAccountPasswordRequestSchema = external_exports.strictObject({
+  current_password: external_exports.string().min(1).max(1e3),
+  new_password: AccountPasswordSchema
+});
+var UpdateAccountRequestSchema = external_exports.strictObject({ name: PersonNameSchema });
+var DeleteAccountRequestSchema = external_exports.strictObject({ password: external_exports.string().min(1).max(1e3) });
+var PhoneSchema = external_exports.string().trim().regex(/^\+?[0-9][0-9 ()-]{5,22}[0-9]$/, "phone_invalid");
+var requiredLine = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
+var blankToNull = (value) => typeof value === "string" && value.trim() === "" ? null : value;
+var ProviderApplicationRequestSchema = external_exports.strictObject({
+  category: external_exports.enum(PROVIDER_CATEGORIES, { error: "choice_required" }),
+  business_name: requiredLine(200),
+  phone: PhoneSchema,
+  whatsapp: external_exports.preprocess(blankToNull, PhoneSchema.nullable()),
+  description: requiredLine(2e3),
+  location: requiredLine(300)
+});
+var ApproveProviderRequestSchema = external_exports.strictObject({ submitted_at: DateTimeSchema });
+var RejectProviderRequestSchema = external_exports.strictObject({
+  submitted_at: DateTimeSchema,
+  /** Why: shown to the applicant in the app and sent by email. */
+  note: requiredLine(1e3)
 });
 
 // ../../packages/shared/src/content.ts

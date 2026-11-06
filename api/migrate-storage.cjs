@@ -5,6 +5,14 @@ var import_node_fs = require("node:fs");
 
 // src/config.ts
 var import_node_path = require("node:path");
+function mailFrom(value) {
+  const from = value?.trim();
+  if (!from) return null;
+  if (/[\r\n]/.test(from) || !/^([^<>]*<[^<>\s]+@[^<>\s]+>|[^<>\s]+@[^<>\s]+)$/.test(from)) {
+    throw new Error(`MAIL_FROM must be an address such as "Petra City <no-reply@siqexperiance.com>", got "${from}"`);
+  }
+  return from;
+}
 function hostOf(url) {
   try {
     return url ? new URL(url).hostname : null;
@@ -64,7 +72,8 @@ function readConfig(env = process.env) {
       setupCode: env.SETUP_CODE?.trim() || null,
       cookieSecure: env.COOKIE_SECURE !== "false",
       bcryptCost
-    }
+    },
+    mail: { from: mailFrom(env.MAIL_FROM) }
   };
 }
 
