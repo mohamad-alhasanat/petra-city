@@ -269,7 +269,12 @@ a {
   font: 600 14px var(--font-ui);
   text-decoration: none;
 }
-.filter[aria-current='true'] {
+/* A page with two lists (Things To Do, Services): its tabs, above the status filter. */
+.tabs {
+  margin-top: var(--space-6);
+}
+.filter[aria-current='true'],
+.tabs .filter[aria-current='page'] {
   background: var(--color-highlight-fill);
   border-color: var(--color-highlight-fill);
   color: var(--color-on-highlight-fill);

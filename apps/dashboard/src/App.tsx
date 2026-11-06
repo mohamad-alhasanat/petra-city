@@ -6,8 +6,8 @@ import type { AuthStatus, User } from '@petra-city/shared';
 import lockupDark from '../../../brand/logo/lockup-horizontal-dark.svg';
 import lockupLight from '../../../brand/logo/lockup-horizontal-light.svg';
 import { api, post, setSessionEndedHandler } from './api.ts';
-import type { Route } from './router.ts';
-import { SECTIONS, listPath, useRoute } from './router.ts';
+import type { Page, Route } from './router.ts';
+import { PAGES, listPath, useRoute } from './router.ts';
 import { AcceptInvitation } from './screens/AcceptInvitation.tsx';
 import { Account } from './screens/Account.tsx';
 import { ChangeLog } from './screens/ChangeLog.tsx';
@@ -115,9 +115,10 @@ export function App() {
   );
 }
 
-/** Which menu entry a screen belongs to. */
-function menuKey(route: Route): string {
-  if (route.page === 'list' || route.page === 'record') return route.section.slug;
+/** Which menu entry a screen belongs to: a record's is the page that lists it (`recordPage`, known once it loads). */
+function menuKey(route: Route, recordPage: Page | null): string | null {
+  if (route.page === 'list') return route.view.slug;
+  if (route.page === 'record') return recordPage?.slug ?? null;
   if (route.page === 'source') return 'sources';
   return route.page;
 }
@@ -138,7 +139,8 @@ function SignedInShell({
   const { t } = useTranslation();
   const route = useRoute();
   const [menuOpen, setMenuOpen] = useState(false);
-  const current = menuKey(route);
+  const [recordPage, setRecordPage] = useState<Page | null>(null);
+  const current = menuKey(route, recordPage);
 
   // On a phone the menu closes when a screen opens.
   useEffect(() => setMenuOpen(false), [route]);
@@ -169,9 +171,13 @@ function SignedInShell({
         <div id="main-menu" className="sidebar-menu">
           <nav aria-label={t('nav.label')} className="nav">
             {link('home', '#/', t('nav.home'))}
-            <p className="nav-group">{t('nav.content')}</p>
-            {SECTIONS.map((section) =>
-              link(section.slug, `#${listPath(section)}`, t(`sections.${section.slug}.title`)),
+            <p className="nav-group">{t('nav.categories')}</p>
+            {PAGES.filter((page) => page.group === 'categories').map((page) =>
+              link(page.slug, `#${listPath(page)}`, t(`pages.${page.slug}.title`)),
+            )}
+            <p className="nav-group">{t('nav.map')}</p>
+            {PAGES.filter((page) => page.group === 'map').map((page) =>
+              link(page.slug, `#${listPath(page)}`, t(`pages.${page.slug}.title`)),
             )}
             {link('routes', '#/routes', t('routeTest.title'))}
             <p className="nav-group">{t('nav.records')}</p>
@@ -201,22 +207,46 @@ function SignedInShell({
       </aside>
       <main className="main">
         <div className="content wide">
-          <Screen route={route} user={user} />
+          <Screen route={route} user={user} onRecordPage={setRecordPage} />
         </div>
       </main>
     </div>
   );
 }
 
-function Screen({ route, user }: { route: Route; user: User }) {
+function Screen({
+  route,
+  user,
+  onRecordPage,
+}: {
+  route: Route;
+  user: User;
+  onRecordPage: (page: Page | null) => void;
+}) {
   const { t } = useTranslation();
   switch (route.page) {
     case 'home':
       return <Home user={user} />;
     case 'list':
-      return <ContentList key={route.section.slug} section={route.section} status={route.status} />;
+      return (
+        <ContentList
+          key={`${route.view.slug}:${route.tab.slug}`}
+          view={route.view}
+          tab={route.tab}
+          status={route.status}
+        />
+      );
     case 'record':
-      return <ContentEdit key={route.section.slug} section={route.section} id={route.id} me={user} />;
+      return (
+        <ContentEdit
+          key={route.section.slug}
+          section={route.section}
+          id={route.id}
+          me={user}
+          preset={route.preset}
+          onPage={onRecordPage}
+        />
+      );
     case 'sources':
       return <SourceList />;
     case 'source':

@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { AMENITY_TYPES, APP_CATEGORIES, PLACE_CATEGORIES } from '@petra-city/shared';
+import { PAGES, newPath, pageOf, parseRoute, sectionByType } from './router.ts';
+
+const places = sectionByType('places')!;
+const services = sectionByType('amenities')!;
+
+describe('the dashboard menu (Mohamad, 2026-11-06)', () => {
+  it('has one page per app category, in the app order, then Map & navigation', () => {
+    const categories = PAGES.filter((page) => page.group === 'categories').map((page) => page.slug);
+    expect(categories).toEqual(
+      APP_CATEGORIES.map((c) => c.replaceAll('_', '-')).filter((slug) => categories.includes(slug)),
+    );
+    expect(PAGES.filter((page) => page.group === 'map').map((page) => page.slug)).toEqual([
+      'trails',
+      'alerts',
+      'villages',
+    ]);
+  });
+
+  it('lists every place and every service on exactly one page', () => {
+    for (const category of PLACE_CATEGORIES) {
+      const pages = PAGES.filter((page) =>
+        page.tabs.some((tab) => tab.section === places && pageOf(places, { category })?.tab === tab),
+      );
+      expect(pages, category).toHaveLength(1);
+    }
+    for (const type of AMENITY_TYPES) expect(pageOf(services, { type }), type).not.toBeNull();
+    expect(pageOf(places, { category: 'food' })?.page.slug).toBe('restaurants');
+    expect(pageOf(places, { category: 'visitor_center' })?.page.slug).toBe('services');
+    expect(pageOf(places, { category: 'village' })?.page.slug).toBe('villages');
+    expect(pageOf(services, { type: 'transport' })?.page.slug).toBe('transportation');
+  });
+
+  it('reads a page, its tab and its status from the address', () => {
+    const list = parseRoute('#/things-to-do?tab=events&status=draft');
+    expect(list).toMatchObject({
+      page: 'list',
+      view: { slug: 'things-to-do' },
+      tab: { slug: 'events' },
+      status: 'draft',
+    });
+    expect(parseRoute('#/things-to-do')).toMatchObject({ tab: { slug: 'experiences' }, status: null });
+    expect(parseRoute('#/restaurants')).toMatchObject({ tab: { field: 'category', values: ['food'] } });
+  });
+
+  it('starts a new record in the category of the page it was added on', () => {
+    const restaurants = PAGES.find((page) => page.slug === 'restaurants')!.tabs[0]!;
+    expect(newPath(restaurants)).toBe('/places/new?category=food');
+    expect(parseRoute(`#${newPath(restaurants)}`)).toMatchObject({
+      page: 'record',
+      id: 'new',
+      preset: { field: 'category', value: 'food' },
+    });
+    // Services holds several types: the type is chosen in the form.
+    expect(newPath(PAGES.find((page) => page.slug === 'services')!.tabs[0]!)).toBe('/services/new');
+    expect(parseRoute('#/places/new?category=nonsense')).toMatchObject({ preset: null });
+    expect(parseRoute('#/places/01JABC')).toMatchObject({ page: 'record', id: '01JABC', preset: null });
+  });
+});

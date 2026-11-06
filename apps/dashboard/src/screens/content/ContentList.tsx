@@ -3,16 +3,20 @@ import { useTranslation } from 'react-i18next';
 import type { ContentListItem, ContentStatus } from '@petra-city/shared';
 import { CONTENT_STATUSES, STALE_TYPES, isStale } from '@petra-city/shared';
 import { api } from '../../api.ts';
-import type { Section } from '../../router.ts';
-import { listPath, recordPath } from '../../router.ts';
+import type { Page, PageTab } from '../../router.ts';
+import { listPath, newPath, recordPath, tabHolds } from '../../router.ts';
 import { ErrorNotice, StatusBadge, formatDate, formatDay } from '../../ui.tsx';
 
 /** "active" shows everything except archived records. */
 type Filter = 'active' | ContentStatus;
 const FILTERS: readonly Filter[] = ['active', ...CONTENT_STATUSES];
 
-/** One content section: its records, newest change first, with a status filter and a search box. */
-export function ContentList({ section, status }: { section: Section; status: ContentStatus | null }) {
+/**
+ * One menu page (an app category, or Trails, Safety alerts, Villages): its records, newest change first, with tabs when
+ * it lists two tables (Things To Do: experiences and events), a status filter and a search box.
+ */
+export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; status: ContentStatus | null }) {
+  const section = tab.section;
   /** In the app and last verified too long ago (task 1.9). */
   const stale = (item: ContentListItem) =>
     item.live &&
@@ -30,13 +34,16 @@ export function ContentList({ section, status }: { section: Section; status: Con
     setItems(null);
     setError(null);
     api<{ items: ContentListItem[] }>(`/content/${section.type}`).then(
-      (res) => active && setItems(res.items),
+      // A shared table (places, services): only the records of this page's categories or types.
+      (res) =>
+        active &&
+        setItems(res.items.filter((item) => !tab.field || tabHolds(tab, section, { [tab.field]: item.group }))),
       (e: unknown) => active && setError(e),
     );
     return () => {
       active = false;
     };
-  }, [section.type]);
+  }, [section, tab]);
 
   const shown = useMemo(() => {
     const words = search.trim().toLowerCase();
@@ -54,14 +61,29 @@ export function ContentList({ section, status }: { section: Section; status: Con
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t('sections.eyebrow')}</p>
-          <h1>{t(`sections.${section.slug}.title`)}</h1>
-          <p className="lede">{t(`sections.${section.slug}.lede`)}</p>
+          <p className="eyebrow">{t(`nav.${view.group}`)}</p>
+          <h1>{t(`pages.${view.slug}.title`)}</h1>
+          <p className="lede">{t(`pages.${view.slug}.lede`)}</p>
         </div>
-        <a className="primary button-link" href={`#${recordPath(section, 'new')}`}>
-          {t(`sections.${section.slug}.new`)}
+        <a className="primary button-link" href={`#${newPath(tab)}`}>
+          {t(`pages.${view.slug}.tabs.${tab.slug}.new`)}
         </a>
       </div>
+
+      {view.tabs.length > 1 && (
+        <nav className="filters tabs" aria-label={t('list.tabsLabel')}>
+          {view.tabs.map((other) => (
+            <a
+              key={other.slug}
+              className="filter"
+              href={`#${listPath(view, other)}`}
+              aria-current={other === tab ? 'page' : undefined}
+            >
+              {t(`pages.${view.slug}.tabs.${other.slug}.label`)}
+            </a>
+          ))}
+        </nav>
+      )}
 
       <div className="toolbar">
         <nav className="filters" aria-label={t('list.filterLabel')}>
@@ -69,7 +91,7 @@ export function ContentList({ section, status }: { section: Section; status: Con
             <a
               key={f}
               className="filter"
-              href={`#${listPath(section, f === 'active' ? undefined : f)}`}
+              href={`#${listPath(view, tab, f === 'active' ? undefined : f)}`}
               aria-current={f === filter ? 'true' : undefined}
             >
               {t(`list.filter.${f}`)}
@@ -91,11 +113,11 @@ export function ContentList({ section, status }: { section: Section; status: Con
       {!items && error === null && <p className="muted">{t('app.loading')}</p>}
       {items && shown.length === 0 && (
         <section className="card empty">
-          <p>{items.length === 0 ? t(`sections.${section.slug}.empty`) : t('list.noMatch')}</p>
+          <p>{items.length === 0 ? t(`pages.${view.slug}.tabs.${tab.slug}.empty`) : t('list.noMatch')}</p>
         </section>
       )}
       {shown.length > 0 && (
-        <div className="records" role="table" aria-label={t(`sections.${section.slug}.title`)}>
+        <div className="records" role="table" aria-label={t(`pages.${view.slug}.title`)}>
           <div className="records-head" role="row">
             <span role="columnheader">{t('list.name')}</span>
             <span role="columnheader">{t('list.status')}</span>

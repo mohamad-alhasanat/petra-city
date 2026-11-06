@@ -388,13 +388,19 @@ describe('the status workflow', () => {
     expect(trail.problems).toEqual([{ field: 'segments', message: 'segments_missing' }]);
   });
 
-  it('counts records per status', async () => {
+  it('counts records per status, and places per category (the dashboard pages)', async () => {
     const { editor } = await team();
     const first = await create(editor, 'places', PLACE);
     await create(editor, 'places', PLACE);
+    await create(editor, 'places', { ...PLACE, category: 'food' });
     await act(editor, 'places', first, 'submit');
     const summary = await editor.get('/content/summary');
-    expect(summary.body).toMatchObject({ places: { draft: 1, in_review: 1 }, events: {}, trails: {} });
+    expect(summary.body).toMatchObject({
+      types: { places: { draft: 2, in_review: 1 }, events: {}, trails: {} },
+      groups: { places: { [PLACE.category]: { draft: 1, in_review: 1 }, food: { draft: 1 } }, amenities: {} },
+    });
+    const list = (await editor.get('/content/places')).body as { items: { group: string | null }[] };
+    expect(list.items.map((item) => item.group).sort()).toEqual([PLACE.category, PLACE.category, 'food'].sort());
   });
 });
 

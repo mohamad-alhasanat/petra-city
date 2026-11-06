@@ -443,6 +443,8 @@ export interface ContentListItem {
   readonly last_verified: string | null;
   readonly updated_at: string;
   readonly updated_by_name: string | null;
+  /** Places: their category; services: their type (what sorts them into the dashboard's pages). Others: null. */
+  readonly group: string | null;
 }
 
 /** GET /content/:type/:id */
@@ -458,8 +460,16 @@ export interface ContentDetail<T extends ContentType = ContentType> {
   readonly editable: boolean;
 }
 
-/** GET /content/summary → how many records of each type are in each status. */
-export type ContentSummary = Record<ContentType, Partial<Record<ContentStatus, number>>>;
+type StatusCounts = Partial<Record<ContentStatus, number>>;
+
+/**
+ * GET /content/summary → how many records are in each status: per type, and for the tables shared between the
+ * dashboard's pages (places, services) per group (their category or type).
+ */
+export interface ContentSummary {
+  readonly types: Record<ContentType, StatusCounts>;
+  readonly groups: Partial<Record<ContentType, Record<string, StatusCounts>>>;
+}
 
 /** GET /audit → one line of the change log. */
 export interface ChangeLogEntry {

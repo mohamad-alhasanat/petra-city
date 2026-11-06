@@ -27,10 +27,18 @@ export type AppCategory = (typeof APP_CATEGORIES)[number];
 /** The content tables a category draws from. */
 export type CategoryTable = 'places' | 'activities' | 'events' | 'amenities';
 
+/** The field that shares a table between categories: places by their category, services by their type. */
+export const GROUP_FIELDS = { places: 'category', amenities: 'type' } as const;
+export type GroupField = (typeof GROUP_FIELDS)[keyof typeof GROUP_FIELDS];
+
+/** The group field of a table, if it is shared between categories. */
+export const groupFieldOf = (type: string): GroupField | null =>
+  Object.hasOwn(GROUP_FIELDS, type) ? GROUP_FIELDS[type as keyof typeof GROUP_FIELDS] : null;
+
 /** One table of a category: all of it, or the records whose `field` holds one of `values`. */
 export type CategoryPart =
   | { readonly type: CategoryTable; readonly field?: undefined }
-  | { readonly type: CategoryTable; readonly field: 'category' | 'type'; readonly values: readonly string[] };
+  | { readonly type: CategoryTable; readonly field: GroupField; readonly values: readonly string[] };
 
 export const CATEGORY_PARTS: Readonly<Record<AppCategory, readonly CategoryPart[]>> = {
   archaeological_sites: [{ type: 'places', field: 'category', values: ['landmark'] }],

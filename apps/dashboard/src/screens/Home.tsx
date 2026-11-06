@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ContentStatus, ContentSummary, User } from '@petra-city/shared';
 import { api } from '../api.ts';
-import { SECTIONS, listPath } from '../router.ts';
+import type { Page } from '../router.ts';
+import { PAGES, listPath } from '../router.ts';
 import { ErrorNotice } from '../ui.tsx';
 import { PackCard } from './PackCard.tsx';
 import { StaleCard } from './StaleCard.tsx';
@@ -14,6 +15,16 @@ type Health =
   | { state: 'error'; message: string };
 
 const COLUMNS: readonly ContentStatus[] = ['draft', 'in_review', 'published'];
+
+/** How many records a page lists in a status: its tables, or only its categories or types of a shared table. */
+function countOf(summary: ContentSummary, page: Page, status: ContentStatus): number {
+  return page.tabs.reduce((sum, tab) => {
+    const type = tab.section.type;
+    if (!tab.field) return sum + (summary.types[type][status] ?? 0);
+    const groups = summary.groups[type] ?? {};
+    return sum + (tab.values ?? []).reduce((n, value) => n + (groups[value]?.[status] ?? 0), 0);
+  }, 0);
+}
 
 export function Home({ user }: { user: User }) {
   const { t } = useTranslation();
@@ -42,7 +53,7 @@ export function Home({ user }: { user: User }) {
     return () => controller.abort();
   }, [t]);
 
-  const waiting = summary ? SECTIONS.reduce((n, s) => n + (summary[s.type].in_review ?? 0), 0) : 0;
+  const waiting = summary ? Object.values(summary.types).reduce((n, counts) => n + (counts.in_review ?? 0), 0) : 0;
 
   return (
     <>
@@ -73,16 +84,20 @@ export function Home({ user }: { user: User }) {
                 </tr>
               </thead>
               <tbody>
-                {SECTIONS.map((section) => (
-                  <tr key={section.slug}>
+                {PAGES.map((page) => (
+                  <tr key={page.slug}>
                     <th scope="row">
-                      <a href={`#${listPath(section)}`}>{t(`sections.${section.slug}.title`)}</a>
+                      <a href={`#${listPath(page)}`}>{t(`pages.${page.slug}.title`)}</a>
                     </th>
                     {COLUMNS.map((status) => {
-                      const n = summary[section.type][status] ?? 0;
+                      const n = countOf(summary, page, status);
                       return (
                         <td key={status}>
-                          {n > 0 ? <a href={`#${listPath(section, status)}`}>{n}</a> : <span className="muted">0</span>}
+                          {n > 0 ? (
+                            <a href={`#${listPath(page, undefined, status)}`}>{n}</a>
+                          ) : (
+                            <span className="muted">0</span>
+                          )}
                         </td>
                       );
                     })}

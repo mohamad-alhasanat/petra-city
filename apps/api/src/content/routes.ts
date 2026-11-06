@@ -1,7 +1,8 @@
 // Content editing (task 1.3): lists, records, saving and the status workflow, plus sources and the change log.
 //
-//   GET  /content/summary              how many records of each type are in each status
-//   GET  /content/:type                one line per record (newest change first)
+//   GET  /content/summary              how many records of each type (and each place category, service type) are in
+//                                      each status
+//   GET  /content/:type                one line per record (newest change first), with its category or type
 //   POST /content/:type                create a draft
 //   GET  /content/:type/:id            one record, with what stops publishing and the actions allowed now
 //   POST /content/:type/:id            save (needs the revision the person saw)
@@ -35,6 +36,7 @@ import {
   can,
   canEdit,
   editableFields,
+  groupFieldOf,
   isContentType,
   isUlid,
   newId,
@@ -206,15 +208,29 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
   // ── Content ─────────────────────────────────────────────────────────────────────────────────
 
   router.get('/content/summary', requireUser, async (_req, res) => {
-    const summary = {} as Record<ContentType, Partial<Record<ContentStatus, number>>>;
+    const types = {} as Record<ContentType, Partial<Record<ContentStatus, number>>>;
+    const groups: Partial<Record<ContentType, Record<string, Partial<Record<ContentStatus, number>>>>> = {};
     for (const type of CONTENT_TYPE_NAMES) {
       const rows = (await db(type).select('status').count({ n: '*' }).groupBy('status')) as {
         status: ContentStatus;
         n: number | string;
       }[];
-      summary[type] = Object.fromEntries(rows.map((row) => [row.status, Number(row.n)]));
+      types[type] = Object.fromEntries(rows.map((row) => [row.status, Number(row.n)]));
+      const field = groupFieldOf(type);
+      if (field) {
+        const counted = (await db(type)
+          .select({ list_group: field }, 'status')
+          .count({ n: '*' })
+          .groupBy(field, 'status')) as { list_group: string | null; status: ContentStatus; n: number | string }[];
+        const byGroup: Record<string, Partial<Record<ContentStatus, number>>> = {};
+        for (const row of counted) {
+          const group = String(row.list_group);
+          byGroup[group] = { ...byGroup[group], [row.status]: Number(row.n) };
+        }
+        groups[type] = byGroup;
+      }
     }
-    res.json(summary satisfies ContentSummary);
+    res.json({ types, groups } satisfies ContentSummary);
   });
 
   router.get('/content/:type', requireUser, async (req, res) => {
@@ -225,10 +241,12 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
       return sendError(res, 400, 'invalid_request', { fields: [{ field: 'status', message: 'choice_required' }] });
     }
     const titleField = CONTENT_TYPES[type].title;
+    const groupField = groupFieldOf(type);
     const query = db(type)
       .select(
         'id',
         `${titleField} as title`,
+        groupField ? { list_group: groupField } : db.raw('null as list_group'),
         'status',
         'confidence',
         'last_verified',
@@ -250,6 +268,7 @@ export function contentRoutes({ db, now, elevation = null, pack = null }: Conten
       last_verified: (row.last_verified as string | null) ?? null,
       updated_at: fromDbTime(String(row.updated_at)),
       updated_by_name: row.updated_by ? (names.get(row.updated_by) ?? null) : null,
+      group: row.list_group === null || row.list_group === undefined ? null : String(row.list_group),
     }));
     res.json({ items });
   });
