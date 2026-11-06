@@ -21,6 +21,7 @@ const PLACE = {
   lat: null,
   official_url: null,
   ticket_info: null,
+  recommended: false,
   ...EMPTY_PROVENANCE,
 };
 
@@ -151,6 +152,18 @@ describe('content records', () => {
       verified_by: '',
     });
     expect(created.record).toMatchObject({ summary: null, official_url: null, verified_by: null });
+  });
+
+  it('are not recommended unless ticked (Q67: the Home row)', async () => {
+    const { editor } = await team();
+    const created = await create(editor, 'places', PLACE);
+    expect(created.record.recommended).toBe(false);
+    const ticked = await save(editor, 'places', created, { recommended: true });
+    expect(detail(ticked).record).toMatchObject({ recommended: true, revision: 2 });
+    const bad = await editor.post('/content/amenities', {
+      data: { type: 'water', name: { en: 'Test water' }, notes: null, recommended: 'yes', ...EMPTY_PROVENANCE },
+    });
+    expect(bad.body?.fields).toContainEqual({ field: 'recommended', message: 'choice_required' });
   });
 
   it('save only from the version the person saw', async () => {

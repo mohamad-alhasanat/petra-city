@@ -45,3 +45,48 @@ export function todayHours(hours: HoursInput | null | undefined, at: Date): Toda
   if (value === 'closed') return { state: 'closed', period };
   return { state: 'open', period, open: value.open, close: value.close };
 }
+
+/** The time of day in Petra, as "HH:MM" (24 hours), the way hours are typed. */
+export function petraTime(at: Date): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: PETRA_TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+  return `${get('hour')}:${get('minute')}`;
+}
+
+export type OpenNow =
+  /** No hours entered for today's season: say nothing. */
+  | { readonly state: 'none' }
+  | { readonly state: 'unknown' }
+  | { readonly state: 'open'; readonly closes: string }
+  /** Closed now, and opens later today. */
+  | { readonly state: 'opens_later'; readonly opens: string }
+  /** Today's hours are over. */
+  | { readonly state: 'closed_now' }
+  | { readonly state: 'closed_today' };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Whether a place is open at this moment, from the hours an editor typed (the map's preview card): open until when, or
+ * when it opens. Hours that close at or before they open run past midnight (18:00–02:00), so yesterday's may still run.
+ */
+export function openNow(hours: HoursInput | null | undefined, at: Date): OpenNow {
+  const now = petraTime(at);
+  // Petra keeps UTC+3 all year (no summer time), so a day earlier is exactly 24 hours.
+  const yesterday = todayHours(hours, new Date(at.getTime() - DAY_MS));
+  if (yesterday.state === 'open' && yesterday.close <= yesterday.open && now < yesterday.close) {
+    return { state: 'open', closes: yesterday.close };
+  }
+  const today = todayHours(hours, at);
+  if (today.state === 'none' || today.state === 'unknown') return { state: today.state };
+  if (today.state === 'closed') return { state: 'closed_today' };
+  if (now < today.open) return { state: 'opens_later', opens: today.open };
+  const pastMidnight = today.close <= today.open;
+  if (pastMidnight || now < today.close) return { state: 'open', closes: today.close };
+  return { state: 'closed_now' };
+}

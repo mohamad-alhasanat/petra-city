@@ -11,6 +11,9 @@ How to work on Petra City from a new computer or a new Windows user. The rules f
 ## 1. Tools (once per Windows user)
 1. Check that `node -v` shows 26.x and `git --version` works. Node is installed for all users in `C:\Program Files\nodejs`; install what is missing.
 2. pnpm (Node 26 ships without corepack): `npm install -g pnpm@12.16.1`
+   - npm puts it in `%APPDATA%\npm`, which may not be on this user's PATH ("pnpm is not recognized"). Add it once, then open a new terminal (seen in the second user, 2026-11-06):
+     `[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','User') + ";$env:APPDATA\npm", 'User')`
+   - Programs installed while terminals are open (pnpm, the GitHub CLI) are only found in terminals opened afterwards.
 3. GitHub CLI: `winget install GitHub.cli`, then `gh auth login` (GitHub.com → HTTPS → sign in in the browser **as the second account**), then `gh auth setup-git`.
 4. `git config --global core.longpaths true` (some paths under `node_modules` are longer than Windows allows by default).
 5. Claude Code, signed in.

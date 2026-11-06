@@ -138,6 +138,12 @@ export const bookkeepingShape = {
 const contentRecord = <T extends z.ZodRawShape>(shape: T) =>
   z.strictObject({ id: IdSchema, ...shape, ...provenanceShape, ...bookkeepingShape });
 
+/**
+ * Chosen by Mohamad for "Recommended for You" on the app's Home (Q67, 2026-11-06; migration 006): one card per
+ * category; when several records of a category are ticked, they take turns day by day.
+ */
+const recommended = z.boolean();
+
 const lengthM = z.number().min(0).nullable();
 const elevationDeltaM = z.number().min(0).nullable();
 const minutes = z.int().min(0).nullable();
@@ -156,6 +162,7 @@ export const PlaceSchema = contentRecord({
   ticket_info: LocalizedTextSchema.nullable(),
   /** Phase 4: the only Tripadvisor field stored. */
   tripadvisor_location_id: z.string().max(32).nullable(),
+  recommended,
 });
 
 export const TrailSchema = contentRecord({
@@ -236,6 +243,7 @@ export const AmenitySchema = contentRecord({
   name: LocalizedTextSchema,
   hours: HoursSchema.nullable(),
   notes: LocalizedTextSchema.nullable(),
+  recommended,
 });
 
 export const EventSchema = contentRecord({
@@ -249,6 +257,7 @@ export const EventSchema = contentRecord({
   lat: LatSchema.nullable(),
   booking_url: UrlSchema.nullable(),
   price_info: LocalizedTextSchema.nullable(),
+  recommended,
 });
 
 export const ActivitySchema = contentRecord({
@@ -264,6 +273,7 @@ export const ActivitySchema = contentRecord({
   viator_product_code: z.string().max(64).nullable(),
   duration_min: minutes,
   price_info: LocalizedTextSchema.nullable(),
+  recommended,
 });
 
 /** Safety alerts. Never blocked by content rules, but the text is always written by an editor. */

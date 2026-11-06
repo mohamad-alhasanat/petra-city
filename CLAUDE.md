@@ -99,6 +99,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - `pnpm elevation:build`: re-cut the district elevation file (`data/elevation/`, Copernicus GLO-30, Q57) used for trail ascent and descent.
 - `pnpm map:build`: re-cut our district base map (`data/map/`: PMTiles, label fonts, `map.json` provenance) from the latest Protomaps OpenStreetMap build. Needs the `pmtiles` tool (`%LOCALAPPDATA%/petra-city/tools/go-pmtiles/pmtiles.exe`, or `PMTILES_BIN`).
 - `pnpm map:app`: after `pnpm map:build`, rewrites the app's map styles and map file list (`apps/mobile/src/map/`).
+- `pnpm map:pins`: draws the map's pin icons (Lucide, as tintable SDF images) into `apps/mobile/assets/map-pins/` and writes `apps/mobile/src/map/pins.generated.ts`. Run it after changing the glyph list in `scripts/map/pins.ts`.
 - `pnpm images:app`: copies the approved AI images into the app (`apps/mobile/assets/images/`).
 
 ## Data model (MySQL). Changes need Mohamad's approval. Full proposal: `docs/DATA_MODEL.md`.

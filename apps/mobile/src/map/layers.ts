@@ -1,26 +1,44 @@
-// What the district map shows (task 2.8, SCOPE.md → Map): landmarks, trails, services, food, accommodation and safe
-// points, from the content on the phone only. Plain data, so it is tested without a phone.
+// What the district map shows (task 2.8; pins and filters, Mohamad 2026-11-06), from the content on the phone only:
+// pins for places, experiences and events, services, trail viewpoints and safe high ground, and the trails. The six
+// filter pills choose the pins by category (src/content/categories.ts); the Layers button switches trails and safe
+// points. Plain data, so it is tested without a phone.
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import { PETRA_DISTRICT, containsPosition, isValidPosition } from '@petra-city/shared';
 import type { PackEdge, PackNode, Position } from '@petra-city/shared';
+import { categoryOf, mapFilterOf } from '../content/categories';
+import type { Category, MapFilter } from '../content/categories';
 import type { ContentRecord } from '../content/db';
 import { en } from '../content/text';
+import { placeGlyph, serviceGlyph } from './pins';
+import type { PinGlyph } from './pins';
 
-export const MAP_LAYERS = ['landmarks', 'trails', 'services', 'food', 'accommodation', 'safe'] as const;
-export type MapLayer = (typeof MAP_LAYERS)[number];
+/** What the Layers button switches on and off (safe points stay unless switched off: Q22). */
+export const MAP_OVERLAYS = ['trails', 'safe'] as const;
+export type MapOverlay = (typeof MAP_OVERLAYS)[number];
+
+/** How a pin is drawn: a sand pin, a smaller grey one for services, or an ember one for safe high ground. */
+export type PinLook = 'place' | 'service' | 'safe';
 
 export interface MapPoint {
-  readonly layer: Exclude<MapLayer, 'trails'>;
-  /** Which page it opens; safe points have none. */
-  readonly kind: 'places' | 'amenities' | null;
+  /** Unique on the map. */
+  readonly key: string;
+  /** The page it opens; null for points of the path network. */
+  readonly kind: 'places' | 'amenities' | 'activities' | 'events' | null;
   readonly id: string;
   readonly title: string;
-  /** For safe points: the point's kind, when it has no name. */
+  /** Points of the path network: their type (viewpoint or safe_high_ground); '' otherwise. */
   readonly type: string;
+  readonly category: Category | null;
+  /** The pill that shows it; null: shown only when no pill is chosen (villages), or by the Layers button (safe). */
+  readonly filter: MapFilter | null;
+  readonly glyph: PinGlyph;
+  readonly look: PinLook;
+  /** A trail viewpoint: the trail it is on, which its card opens. */
+  readonly trailId: string | null;
 }
 
 export interface MapLine {
-  readonly layer: 'trails';
+  readonly key: string;
   readonly kind: 'trails';
   readonly id: string;
   readonly title: string;
@@ -30,53 +48,140 @@ export interface MapLine {
 export type MapPoints = FeatureCollection<Point, MapPoint>;
 export type MapLines = FeatureCollection<LineString, MapLine>;
 
-/** A place's layer: food and places to stay have their own; everything else is a landmark. */
-function placeLayer(category: unknown): MapPoint['layer'] {
-  return category === 'food' ? 'food' : category === 'accommodation' ? 'accommodation' : 'landmarks';
-}
-
-/** Where a record is: the content pack gives it as `location: [lng, lat]` (PackRecord), or null when it has none. */
-function at(record: ContentRecord): Position | null {
-  const position = record.location;
-  // The content pack already refuses anything outside the district; the map checks again (CLAUDE.md → Scope).
+/** A position inside the district, or null (the content pack already refuses the rest; the map checks again). */
+function inside(position: unknown): Position | null {
   return isValidPosition(position) && containsPosition(PETRA_DISTRICT, position) ? position : null;
 }
 
 function point(position: Position, properties: MapPoint): Feature<Point, MapPoint> {
-  return {
-    type: 'Feature',
-    id: `${properties.layer}:${properties.id}`,
-    geometry: { type: 'Point', coordinates: [...position] },
-    properties,
-  };
+  return { type: 'Feature', id: properties.key, geometry: { type: 'Point', coordinates: [...position] }, properties };
+}
+
+/** The first trail that passes each point of the path network. */
+function trailOfNode(trails: readonly ContentRecord[], edges: readonly PackEdge[]): Map<string, string> {
+  const byId = new Map(edges.map((e) => [e.id, e]));
+  const result = new Map<string, string>();
+  for (const trail of trails) {
+    for (const segment of (trail.segments as { edge_id: string }[] | undefined) ?? []) {
+      const edge = byId.get(segment.edge_id);
+      if (!edge) continue;
+      if (!result.has(edge.from_node_id)) result.set(edge.from_node_id, trail.id);
+      if (!result.has(edge.to_node_id)) result.set(edge.to_node_id, trail.id);
+    }
+  }
+  return result;
 }
 
 export function mapPoints(input: {
   places: readonly ContentRecord[];
   services: readonly ContentRecord[];
+  activities?: readonly ContentRecord[];
+  events?: readonly ContentRecord[];
   nodes: readonly PackNode[];
+  trails?: readonly ContentRecord[];
+  edges?: readonly PackEdge[];
 }): MapPoints {
   const features: Feature<Point, MapPoint>[] = [];
+  const placeAt = new Map(input.places.map((p) => [p.id, inside(p.location)]));
+
   for (const place of input.places) {
-    const position = at(place);
-    if (position) {
-      const layer = placeLayer(place.category);
-      features.push(point(position, { layer, kind: 'places', id: place.id, title: en(place.name), type: '' }));
+    const position = inside(place.location);
+    if (!position) continue;
+    const category = categoryOf('places', place);
+    features.push(
+      point(position, {
+        key: `places:${place.id}`,
+        kind: 'places',
+        id: place.id,
+        title: en(place.name),
+        type: '',
+        category,
+        filter: mapFilterOf(category),
+        glyph: placeGlyph(place.category),
+        look: category === 'services' ? 'service' : 'place',
+        trailId: null,
+      }),
+    );
+  }
+  // Experiences and events: where they are, or at the place they are linked to.
+  for (const [kind, records] of [
+    ['activities', input.activities ?? []],
+    ['events', input.events ?? []],
+  ] as const) {
+    for (const record of records) {
+      const position = inside(record.location) ?? placeAt.get(String(record.place_id)) ?? null;
+      if (!position) continue;
+      features.push(
+        point(position, {
+          key: `${kind}:${record.id}`,
+          kind,
+          id: record.id,
+          title: en(record.title),
+          type: '',
+          category: 'things_to_do',
+          filter: 'things_to_do',
+          glyph: kind === 'events' ? 'event' : 'experience',
+          look: 'place',
+          trailId: null,
+        }),
+      );
     }
   }
   for (const service of input.services) {
-    const position = at(service);
-    if (position) {
-      const title = en(service.name);
-      features.push(point(position, { layer: 'services', kind: 'amenities', id: service.id, title, type: '' }));
-    }
+    const position = inside(service.location);
+    if (!position) continue;
+    const category = categoryOf('amenities', service);
+    features.push(
+      point(position, {
+        key: `amenities:${service.id}`,
+        kind: 'amenities',
+        id: service.id,
+        title: en(service.name),
+        type: '',
+        category,
+        filter: mapFilterOf(category),
+        glyph: serviceGlyph(service.type),
+        look: 'service',
+        trailId: null,
+      }),
+    );
   }
+  // From the path network: viewpoints (Q68, under the Viewpoints pill) and safe high ground (the Layers button).
+  const trailOf = trailOfNode(input.trails ?? [], input.edges ?? []);
   for (const node of input.nodes) {
-    if (node.type !== 'safe_high_ground' || !containsPosition(PETRA_DISTRICT, node.location)) continue;
-    const title = en(node.name);
-    features.push(point(node.location, { layer: 'safe', kind: null, id: node.id, title, type: node.type }));
+    if (node.type !== 'safe_high_ground' && node.type !== 'viewpoint') continue;
+    const position = inside(node.location);
+    if (!position) continue;
+    const viewpoint = node.type === 'viewpoint';
+    features.push(
+      point(position, {
+        key: `nodes:${node.id}`,
+        kind: null,
+        id: node.id,
+        title: en(node.name),
+        type: node.type,
+        category: viewpoint ? 'viewpoints' : null,
+        filter: viewpoint ? 'viewpoints' : null,
+        glyph: viewpoint ? 'viewpoint' : 'safe',
+        look: viewpoint ? 'place' : 'safe',
+        trailId: viewpoint ? (trailOf.get(node.id) ?? null) : null,
+      }),
+    );
   }
   return { type: 'FeatureCollection', features };
+}
+
+/**
+ * The pins to show: with no pill chosen, all of them; with a pill, only its own. Safe points follow the Layers button
+ * whatever the pill.
+ */
+export function shownPoints(points: MapPoints, filter: MapFilter | null, overlays: ReadonlySet<MapOverlay>): MapPoints {
+  return {
+    ...points,
+    features: points.features.filter(({ properties: p }) =>
+      p.look === 'safe' ? overlays.has('safe') : filter === null || p.filter === filter,
+    ),
+  };
 }
 
 /** Every trail's segments, from the shared path network; segments closed now are marked (drawn dashed in ember). */
@@ -97,7 +202,7 @@ export function mapLines(input: {
         id: `${trail.id}:${edge.id}`,
         geometry: { type: 'LineString', coordinates: edge.geometry.coordinates.map((p) => [...p]) },
         properties: {
-          layer: 'trails',
+          key: `trails:${trail.id}`,
           kind: 'trails',
           id: trail.id,
           title: en(trail.name),

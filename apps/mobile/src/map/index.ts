@@ -12,6 +12,7 @@ interface MapModule {
   readonly locateOnce: () => Promise<{ position: Position; accuracyM: number | null } | 'denied' | 'unknown'>;
   readonly useLiveFix: (enabled: boolean) => { position: Position; accuracyM: number | null; at: number } | null;
   readonly FollowMap: ComponentType<{ line: readonly Position[]; marks: readonly Position[]; shown: Position | null }>;
+  readonly GpsStatus: ComponentType<{ enabled: boolean }>;
 }
 
 const maps: MapModule | null = isRunningInExpoGo()
@@ -27,4 +28,5 @@ export const RouteMap = maps?.RouteMap ?? null;
 export const locateOnce = maps?.locateOnce ?? null;
 export const useLiveFix = maps?.useLiveFix ?? null;
 export const FollowMap = maps?.FollowMap ?? null;
+export const GpsStatus = maps?.GpsStatus ?? null;
 export type { DistrictMapHandle, LocateResult } from './DistrictMap';

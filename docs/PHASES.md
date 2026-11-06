@@ -343,6 +343,21 @@ Mohamad: "i dont want it at all". No push alerts, no SOS, no camera compass, no 
 ---
 
 ## Phase 6 — Polish and release
+
+### Mohamad's edits before Phase 6
+- [x] **Map, Explore and Home redesign** (asked by Mohamad 2026-11-06; plan approved with Q65–Q71 the same day; branch `feat/map-explore-home`). Built 2026-11-06:
+  - **Categories** (`apps/mobile/src/content/categories.ts`, tested): Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Transportation, Services, Offers, read from the existing content (DATA_MODEL.md → App categories).
+  - **Map:** six filter pills at the bottom (one at a time; tap again for all), pins with the category's Lucide icon drawn by the map itself and tinted from the tokens (`pnpm map:pins` makes the images), no ratings (Q65). A pin opens a preview card in place of the pills: picture, X, heart, name, category, distance in a straight line once Show where I am is on, and open now from the entered hours (`openNow` in `packages/shared/src/hours.ts`, tested). Round buttons at the top: Show where I am, Layers (trails, safe points: Q71), the exit. Trail viewpoints show under Viewpoints and open their trail.
+  - **Explore:** search at the top, then eight category cards (cover, icon, how many); each opens `/category/[key]` in the current card layout. The Experiences and Services screens became the Things To Do and Services pages.
+  - **Home:** no search; Recommended for You (one card per category from what Mohamad ticks, Q67); the Offers card (Offers page: "No offers right now", Q66); today's events; Services.
+  - **Dashboard:** a Recommended tick box on places, events, experiences and services (migration `006_recommended`, Q67, test added); place categories read Archaeological site, Viewpoint, Restaurant.
+  - Tried: tests, types and lint pass (287 tests, with new ones for the categories, the pins, open now and the tick box); the Android bundle builds with the pin images; in the local dashboard (test database) the tick box saves and shows ticked, with no console errors. Not tried on a phone yet.
+  - [ ] Mohamad tries it on his phone (Reload in the development build; no new build needed).
+  - [ ] Deploy (migration 006), so the live dashboard has the Recommended tick box and the content pack carries it.
+  - [ ] Covers for Restaurants, Accommodation, Transportation and Offers: an image batch for Mohamad's approval. Until then those cards show the icon only.
+  - [ ] Offers: data model and dashboard fields (Q66), a separate task.
+
+### Phase 6 checklist
 - [ ] Full design review
 - [ ] Full consistency review of all images; store marketing graphics
 - [ ] Performance and battery
@@ -362,3 +377,4 @@ Mohamad: "i dont want it at all". No push alerts, no SOS, no camera compass, no 
 - [ ] Local crafts market, ordering through WhatsApp
 - [ ] Nabataean passport
 - [ ] Arabic and other languages
+- [ ] Visitor accounts, with ratings and reviews written in the app (Mohamad, 2026-11-06, Q65). This changes the "no visitor accounts" rule (CLAUDE.md, SCOPE.md) and the privacy policy when it comes.

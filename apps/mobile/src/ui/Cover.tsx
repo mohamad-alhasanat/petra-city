@@ -15,14 +15,6 @@ export type CoverSlot =
   | 'cover-services'
   | 'cover-my-trip';
 
-/** The cover Explore shows for a place filter: its category's own cover, or the Explore cover. */
-export function exploreCover(category: string): CoverSlot {
-  if (category === 'landmark') return 'cover-archaeological-site';
-  if (category === 'village') return 'cover-district-villages';
-  if (category === 'nature_viewpoint') return 'cover-nature-viewpoints';
-  return 'cover-explore';
-}
-
 export function Cover({ slot }: { slot: CoverSlot }) {
   const image = APPROVED_IMAGES[slot];
   if (!image) return null;

@@ -72,6 +72,9 @@ const provenanceInput = {
 
 const location = { lng: optional(LngInput), lat: optional(LatInput) };
 
+/** "Recommended for You" on the app's Home (Q67): a tick box, off unless ticked. */
+const recommended = z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' }));
+
 // ── Opening hours and repeats (task 1.6) ────────────────────────────────────────────────────────
 // Structure only: every time is typed by an editor from a source (CLAUDE.md: invent nothing).
 
@@ -163,6 +166,7 @@ export const PlaceInputSchema = z
     official_url: optional(UrlInput),
     hours: optional(HoursInputSchema),
     ticket_info: optionalText(2000),
+    recommended,
     ...provenanceInput,
   })
   .superRefine(locationComplete);
@@ -178,6 +182,7 @@ export const EventInputSchema = z
     ...location,
     booking_url: optional(UrlInput),
     price_info: optionalText(2000),
+    recommended,
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {
@@ -196,6 +201,7 @@ export const ActivityInputSchema = z
     ...location,
     booking_url: optional(UrlInput),
     price_info: optionalText(2000),
+    recommended,
     ...provenanceInput,
   })
   .superRefine(locationComplete);
@@ -207,6 +213,7 @@ export const AmenityInputSchema = z
     ...location,
     hours: optional(HoursInputSchema),
     notes: optionalText(2000),
+    recommended,
     ...provenanceInput,
   })
   .superRefine(locationComplete);
