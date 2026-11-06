@@ -1,0 +1,207 @@
+// The visitor's account in the app (step M1.3): guest, signed in (also offline, from what the phone saved), and the
+// Tourist / Provider mode. Every account screen reads and changes it through useAccount().
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import type { AccountSession, AccountView, CodeSent, ProviderApplicationRequest } from '@petra-city/shared';
+import { AccountApiError, call } from './api';
+import type { AccountMode } from './storage';
+import {
+  forgetSession,
+  readMode,
+  readSavedView,
+  readToken,
+  saveMode,
+  saveToken,
+  saveView,
+  secureStorageAvailable,
+} from './storage';
+
+export type AccountState =
+  | { readonly status: 'loading' }
+  /** An app build without secure storage: signing in needs the newer app. */
+  | { readonly status: 'unavailable' }
+  | { readonly status: 'guest' }
+  /** `offline`: shown from what the phone saved; the API could not be reached. */
+  | { readonly status: 'signed_in'; readonly view: AccountView; readonly offline: boolean };
+
+interface AccountActions {
+  readonly state: AccountState;
+  readonly mode: AccountMode;
+  readonly setMode: (mode: AccountMode) => void;
+  /** The email and password of a sign-up (or a sign-in) waiting for its code, kept in memory only. */
+  readonly pending: { readonly email: string; readonly password: string | null } | null;
+  signUp(name: string, email: string, password: string): Promise<CodeSent>;
+  verify(code: string, password?: string): Promise<void>;
+  resend(): Promise<void>;
+  signIn(email: string, password: string): Promise<'signed_in' | 'verify'>;
+  forgot(email: string): Promise<CodeSent>;
+  reset(email: string, code: string, password: string): Promise<void>;
+  refresh(): Promise<void>;
+  signOut(): Promise<void>;
+  updateName(name: string): Promise<void>;
+  changePassword(current: string, next: string): Promise<void>;
+  deleteAccount(password: string): Promise<void>;
+  apply(application: ProviderApplicationRequest): Promise<void>;
+}
+
+const AccountContext = createContext<AccountActions | null>(null);
+
+export function AccountProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AccountState>({ status: 'loading' });
+  const [mode, setModeState] = useState<AccountMode>(readMode);
+  const [pending, setPending] = useState<AccountActions['pending']>(null);
+  const token = useRef<string | null>(null);
+
+  const showView = useCallback((view: AccountView, offline = false) => {
+    saveView(view);
+    setState({ status: 'signed_in', view, offline });
+    // Provider Mode only while the application is approved.
+    if (view.provider?.status !== 'approved') {
+      setModeState('tourist');
+      saveMode('tourist');
+    }
+  }, []);
+
+  const signedOut = useCallback(async () => {
+    token.current = null;
+    await forgetSession();
+    setModeState('tourist');
+    setState({ status: 'guest' });
+  }, []);
+
+  const startSession = useCallback(
+    async (session: AccountSession) => {
+      await saveToken(session.token);
+      token.current = session.token;
+      setPending(null);
+      showView({ account: session.account, provider: session.provider });
+    },
+    [showView],
+  );
+
+  const refresh = useCallback(async () => {
+    if (!token.current) return;
+    try {
+      showView(await call<AccountView>('/account/me', { token: token.current }));
+    } catch (error) {
+      // Signed out elsewhere (password changed, account deleted): this phone signs out too.
+      if (error instanceof AccountApiError && error.status === 401) await signedOut();
+      else {
+        // Offline: what the phone saved; without it (rare), the guest card until the next check online.
+        const saved = readSavedView();
+        setState(saved ? { status: 'signed_in', view: saved, offline: true } : { status: 'guest' });
+      }
+    }
+  }, [showView, signedOut]);
+
+  // On launch: the saved session opens at once (offline too), then is checked with the API.
+  useEffect(() => {
+    if (!secureStorageAvailable) {
+      setState({ status: 'unavailable' });
+      return;
+    }
+    let active = true;
+    void (async () => {
+      const saved = await readToken().catch(() => null);
+      if (!active) return;
+      if (!saved) {
+        setState({ status: 'guest' });
+        return;
+      }
+      token.current = saved;
+      const view = readSavedView();
+      if (view) setState({ status: 'signed_in', view, offline: true });
+      await refresh();
+    })();
+    return () => {
+      active = false;
+    };
+  }, [refresh]);
+
+  const actions = useMemo<AccountActions>(
+    () => ({
+      state,
+      mode,
+      pending,
+      setMode: (next) => {
+        if (next === 'provider' && (state.status !== 'signed_in' || state.view.provider?.status !== 'approved')) return;
+        setModeState(next);
+        saveMode(next);
+      },
+      async signUp(name, email, password) {
+        const sent = await call<CodeSent>('/account/signup', { method: 'POST', body: { name, email, password } });
+        setPending({ email, password });
+        return sent;
+      },
+      async verify(code, password) {
+        const email = pending?.email;
+        const secret = password ?? pending?.password;
+        if (!email || !secret) throw new AccountApiError(400, 'invalid_request');
+        await startSession(
+          await call<AccountSession>('/account/verify', { method: 'POST', body: { email, code, password: secret } }),
+        );
+      },
+      async resend() {
+        if (!pending) return;
+        await call<CodeSent>('/account/resend', { method: 'POST', body: { email: pending.email } });
+      },
+      async signIn(email, password) {
+        try {
+          await startSession(
+            await call<AccountSession>('/account/signin', { method: 'POST', body: { email, password } }),
+          );
+          return 'signed_in';
+        } catch (error) {
+          // The right password, but the email is not confirmed yet: a new code was sent.
+          if (error instanceof AccountApiError && error.code === 'email_not_verified') {
+            setPending({ email, password });
+            return 'verify';
+          }
+          throw error;
+        }
+      },
+      forgot: (email) => call<CodeSent>('/account/password/forgot', { method: 'POST', body: { email } }),
+      async reset(email, code, password) {
+        await startSession(
+          await call<AccountSession>('/account/password/reset', { method: 'POST', body: { email, code, password } }),
+        );
+      },
+      refresh,
+      async signOut() {
+        // Ended on the server when online; this phone forgets it in any case.
+        await call('/account/signout', { method: 'POST', body: {}, token: token.current }).catch(() => undefined);
+        await signedOut();
+      },
+      async updateName(name) {
+        showView(await call<AccountView>('/account/me', { method: 'POST', body: { name }, token: token.current }));
+      },
+      async changePassword(current, next) {
+        showView(
+          await call<AccountView>('/account/password', {
+            method: 'POST',
+            body: { current_password: current, new_password: next },
+            token: token.current,
+          }),
+        );
+      },
+      async deleteAccount(password) {
+        await call('/account/delete', { method: 'POST', body: { password }, token: token.current });
+        await signedOut();
+      },
+      async apply(application) {
+        showView(
+          await call<AccountView>('/account/provider', { method: 'POST', body: application, token: token.current }),
+        );
+      },
+    }),
+    [state, mode, pending, startSession, refresh, signedOut, showView],
+  );
+
+  return <AccountContext.Provider value={actions}>{children}</AccountContext.Provider>;
+}
+
+export function useAccount(): AccountActions {
+  const value = useContext(AccountContext);
+  if (!value) throw new Error('useAccount needs the AccountProvider (app/_layout.tsx)');
+  return value;
+}

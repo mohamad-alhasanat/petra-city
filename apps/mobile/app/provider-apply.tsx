@@ -1,0 +1,138 @@
+// Become a Service Provider in Petra (step M1.3): text only (Mohamad, 2026-11-07), reviewed in the dashboard. A
+// rejected applicant sees the reason here and can change the details and apply again.
+import { Stack, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import { PROVIDER_CATEGORIES } from '@petra-city/shared';
+import type { ProviderCategory } from '@petra-city/shared';
+import { useAccount } from '../src/account/AccountProvider';
+import { fieldText, formText } from '../src/account/errors';
+import { AppText, Button, Notice, Screen, layout } from '../src/ui';
+import { ChoiceList, Problem, TextField } from '../src/ui/form';
+
+export default function ProviderApply() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { state, apply } = useAccount();
+  const before = state.status === 'signed_in' ? state.view.provider : null;
+  const [category, setCategory] = useState<ProviderCategory | null>(before?.category ?? null);
+  const [businessName, setBusinessName] = useState(before?.business_name ?? '');
+  const [phone, setPhone] = useState(before?.phone ?? '');
+  const [whatsapp, setWhatsapp] = useState(before?.whatsapp ?? '');
+  const [description, setDescription] = useState(before?.description ?? '');
+  const [location, setLocation] = useState(before?.location ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+
+  if (state.status !== 'signed_in') {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: t('apply.title') }} />
+        <AppText>{t('apply.signInFirst')}</AppText>
+      </Screen>
+    );
+  }
+
+  async function submit() {
+    if (!category) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await apply({
+        category,
+        business_name: businessName.trim(),
+        phone: phone.trim(),
+        whatsapp: whatsapp.trim() || null,
+        description: description.trim(),
+        location: location.trim(),
+      });
+      router.back();
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const fields = ['category', 'business_name', 'phone', 'whatsapp', 'description', 'location'];
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: t('apply.title') }} />
+      <AppText style={layout.gapBelow}>{t('apply.intro')}</AppText>
+      {before?.status === 'rejected' && before.review_note && (
+        <Notice kind="attention">
+          <AppText variant="strong" tone="onAttention">
+            {t('apply.rejected')}
+          </AppText>
+          <AppText tone="onAttention">{t('apply.reason', { note: before.review_note })}</AppText>
+        </Notice>
+      )}
+      <ChoiceList
+        label={t('apply.category')}
+        options={PROVIDER_CATEGORIES.map((value) => ({ value, label: t(`apply.categories.${value}`) }))}
+        value={category}
+        onChange={setCategory}
+        error={fieldText(t, error, 'category')}
+      />
+      <TextField
+        label={t('apply.businessName')}
+        value={businessName}
+        onChangeText={setBusinessName}
+        autoComplete="organization"
+        textContentType="organizationName"
+        error={fieldText(t, error, 'business_name')}
+      />
+      <TextField
+        label={t('apply.phone')}
+        hint={t('apply.phoneHint')}
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        textContentType="telephoneNumber"
+        error={fieldText(t, error, 'phone')}
+      />
+      <TextField
+        label={t('apply.whatsapp')}
+        hint={t('apply.whatsappHint')}
+        value={whatsapp}
+        onChangeText={setWhatsapp}
+        keyboardType="phone-pad"
+        error={fieldText(t, error, 'whatsapp')}
+      />
+      <TextField
+        label={t('apply.description')}
+        hint={t('apply.descriptionHint')}
+        value={description}
+        onChangeText={setDescription}
+        multiline
+        maxLength={2000}
+        error={fieldText(t, error, 'description')}
+      />
+      <TextField
+        label={t('apply.location')}
+        hint={t('apply.locationHint')}
+        value={location}
+        onChangeText={setLocation}
+        maxLength={300}
+        error={fieldText(t, error, 'location')}
+      />
+      <Problem text={formText(t, error, fields)} />
+      <View style={layout.section}>
+        <Button
+          label={busy ? t('common.wait') : t('apply.submit')}
+          onPress={() => void submit()}
+          disabled={
+            busy ||
+            category === null ||
+            businessName.trim() === '' ||
+            phone.trim() === '' ||
+            description.trim() === '' ||
+            location.trim() === ''
+          }
+        />
+      </View>
+    </Screen>
+  );
+}
