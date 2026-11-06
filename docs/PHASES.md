@@ -353,7 +353,7 @@ Mohamad: "i dont want it at all". No push alerts, no SOS, no camera compass, no 
   - **Dashboard:** a Recommended tick box on places, events, experiences and services (migration `006_recommended`, Q67, test added); place categories read Archaeological site, Viewpoint, Restaurant.
   - Tried: tests, types and lint pass (287 tests, with new ones for the categories, the pins, open now and the tick box); the Android bundle builds with the pin images; in the local dashboard (test database) the tick box saves and shows ticked, with no console errors. Not tried on a phone yet.
   - [x] Mohamad tried it on his phone (2026-11-06: "The UI updates look great!").
-  - [ ] Deploy (migration 006), so the live dashboard has the Recommended tick box and the content pack carries it.
+  - [x] Deployed 2026-11-06 with the next task (build of main `8d2b476`): migration 006 is live.
   - [ ] Covers for Restaurants, Accommodation, Transportation and Offers: an image batch for Mohamad's approval. Until then those cards show the icon only.
   - [x] Offers: data model and dashboard fields (Q66): done in the next task (Q75).
 - [x] **Explore first, an Account tab, a dashboard menu that matches the app, and Offers** (asked by Mohamad 2026-11-06; plan approved with Q72–Q75 the same day; branch `feat/account-and-categories`). Built 2026-11-06:
@@ -365,7 +365,7 @@ Mohamad: "i dont want it at all". No push alerts, no SOS, no camera compass, no 
   - **Offers** (Q75, migration `007_offers`): title, details, one restaurant or place to stay or one experience, first day (optional), last day (required). Published only while the provider is in the app and before the last day; the content pack leaves out ended offers; the app shows the ones on today (Petra date, works offline) on the Offers page, the Explore banner (how many) and the provider's page. Archive takes one out early.
   - Tried: tests, types and lint pass (302 tests, with new ones for the categories, the dashboard menu, offers in the API, the shared date rule and the app).
   - [ ] Mohamad tries the app (Reload in the development build: everything works except the first-launch LTR, which needs the next build) and the local or deployed dashboard.
-  - [ ] Deploy (migrations 006 and 007), so the live dashboard has the new menu and Offers.
+  - [x] Deployed 2026-11-06 (merged as PRs #1 and #3; deploy build `e3ca6f4` of main `8d2b476`, database backed up first): `/api/health` → schema ok, migration `007_offers`; the live dashboard shows the new menu, with no console errors.
   - [ ] A new development or preview build (EAS), only when Mohamad asks: it carries `expo-localization` (LTR from the first launch).
 
 ### Phase 6 checklist
