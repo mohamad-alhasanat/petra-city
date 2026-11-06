@@ -60,6 +60,7 @@
   - **Experiences:** Place (optional).
   - **Alerts:** "Where it applies": the whole district, or chosen trails and segments. Segments are clicked on the path-network map, which zooms to the paths.
   - **Trail points:** Add a photo in the point panel, then Save.
+- **Recommended** (Q67, 2026-11-06): a tick box on places, events, experiences and services. A ticked record shows in "Recommended for You" on the app's Home, one card per category; several ticked in one category take turns day by day. Like any change, it reaches the app when it is published. The place categories now read as the app names them: Archaeological site, Viewpoint, Restaurant.
 
 ### Temporary closure
 - Close a segment temporarily, with a reason.

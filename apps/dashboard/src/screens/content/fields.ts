@@ -19,6 +19,8 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'number' }
   | { readonly key: string; readonly kind: 'datetime' }
   | { readonly key: string; readonly kind: 'yesno' }
+  /** A tick box: yes or no, never "not known" (Recommended, Q67). */
+  | { readonly key: string; readonly kind: 'check' }
   /** A place to link to (a select of the places). */
   | { readonly key: string; readonly kind: 'place' }
   /** Structured values with their own editors (task 1.6), kept in the form as JSON text. */
@@ -52,6 +54,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'official_url', kind: 'url' },
     { key: 'ticket_info', kind: 'text', lines: 3 },
     { key: 'hours', kind: 'hours' },
+    { key: 'recommended', kind: 'check' },
   ],
   events: [
     { key: 'title', kind: 'text', required: true },
@@ -62,6 +65,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'description', kind: 'text', lines: 8 },
     { key: 'booking_url', kind: 'url' },
     { key: 'price_info', kind: 'text', lines: 3 },
+    { key: 'recommended', kind: 'check' },
   ],
   activities: [
     { key: 'title', kind: 'text', required: true },
@@ -72,12 +76,14 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'description', kind: 'text', lines: 8 },
     { key: 'booking_url', kind: 'url' },
     { key: 'price_info', kind: 'text', lines: 3 },
+    { key: 'recommended', kind: 'check' },
   ],
   amenities: [
     { key: 'type', kind: 'choice', group: 'amenity_type', options: AMENITY_TYPES },
     { key: 'name', kind: 'text', required: true },
     { key: 'notes', kind: 'text', lines: 3 },
     { key: 'hours', kind: 'hours' },
+    { key: 'recommended', kind: 'check' },
   ],
   alerts: [
     { key: 'type', kind: 'choice', group: 'alert_type', options: ALERT_TYPES },
@@ -130,7 +136,7 @@ export function formFromRecord(type: ContentType, record: Readonly<Record<string
             ? JSON.stringify({ district: true })
             : '';
     } else if (kind === 'text') values[key] = (value as LocalizedText).en;
-    else if (kind === 'yesno') values[key] = value ? 'yes' : 'no';
+    else if (kind === 'yesno' || kind === 'check') values[key] = value ? 'yes' : 'no';
     else if (kind === 'datetime') values[key] = toLocalInput(String(value));
     else if (JSON_KINDS.has(kind)) values[key] = JSON.stringify(value);
     else values[key] = String(value);
@@ -154,6 +160,8 @@ export function dataFromForm(
       data[key] = { ...(before ?? {}), en: value };
     } else if (kind === 'yesno') {
       data[key] = blank ? null : value === 'yes';
+    } else if (kind === 'check') {
+      data[key] = value === 'yes';
     } else if (kind === 'number') {
       // Not a number: sent as typed, so the API names the problem.
       data[key] = blank ? null : Number.isFinite(Number(value)) ? Number(value) : value;

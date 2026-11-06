@@ -157,6 +157,43 @@ function Labelled({ id, label, hint, error, children }: Labels & { children: (de
   );
 }
 
+/** A tick box with its label beside it, an optional hint and an error. */
+export function CheckField({
+  id,
+  label,
+  hint,
+  error,
+  checked,
+  onChange,
+}: Labels & { readonly checked: boolean; readonly onChange: (checked: boolean) => void }) {
+  const described = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ');
+  return (
+    <div className="field">
+      <label className="day-check" htmlFor={id}>
+        <input
+          id={id}
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={described || undefined}
+        />
+        {label}
+      </label>
+      {hint && (
+        <p id={`${id}-hint`} className="hint">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="field-error">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 type FieldProps = Labels & InputHTMLAttributes<HTMLInputElement>;
 
 /** A labelled input with an optional hint and error. */

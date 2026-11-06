@@ -7,6 +7,7 @@ import { ApiError, api, post } from '../../api.ts';
 import type { Section } from '../../router.ts';
 import { go, listPath, recordPath } from '../../router.ts';
 import {
+  CheckField,
   ErrorNotice,
   Field,
   Notice,
@@ -409,6 +410,14 @@ function FormField({
             { value: 'yes', label: t('edit.yes') },
             { value: 'no', label: t('edit.no') },
           ]}
+        />
+      );
+    case 'check':
+      return (
+        <CheckField
+          {...common}
+          checked={value === 'yes'}
+          onChange={(checked) => onChange({ target: { value: checked ? 'yes' : 'no' } })}
         />
       );
     case 'place':

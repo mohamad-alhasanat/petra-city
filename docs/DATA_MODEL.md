@@ -4,8 +4,8 @@
 >
 > **Where it lives:**
 > - Allowed values and zod schemas: `packages/shared/src/model.ts`, one definition for the API and the dashboard.
-> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`).
-> - Changes since approval: `published_data` on every content table (Q55, approved 2026-11-04).
+> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`).
+> - Changes since approval: `published_data` on every content table (Q55, approved 2026-11-04); node type `exit` (Q62, 2026-11-05); `recommended` on places, events, activities and amenities (Q67, approved 2026-11-06).
 > - A test runs every migration and checks each table's columns, NULL rules and allowed values against the shared schemas, so the two cannot drift apart.
 > - A migration is frozen once it has run on the server. Changes come as new migrations, with Mohamad's approval.
 
@@ -31,6 +31,8 @@
   - `/api/health` shows `"schema": "ok"` and the newest migration.
 - **Times:** UTC, stored as `DATETIME(3)`. Every MySQL session uses time zone `+00:00`; the API sends ISO 8601 (`…Z`).
 - **Allowed values** (status, categories, node types…) are database enums, so MySQL itself refuses anything else.
+- **Recommended** (`recommended`, boolean, not null, default false; Q67, migration `006_recommended`, 2026-11-06): on places, events, activities and amenities. Mohamad ticks it in the dashboard; the app's Home shows "Recommended for You", one card for each of six categories (Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Transportation). When several records of a category are ticked they take turns, one a day (Petra time). It is part of the record, so a change reaches the app when it is published (Q55).
+- **App categories** (Mohamad, 2026-11-06; no data change, rules in `apps/mobile/src/content/categories.ts`): the app groups the content as Archaeological Sites (places `landmark`), Things To Do (events and activities), Restaurants (`food`), Accommodation (`accommodation`), Viewpoints (`nature_viewpoint`, plus trail points of type `viewpoint` on the map, Q68), Transportation (amenities `transport`), Services (the other amenities and places `visitor_center`, Q69) and Offers (no table yet: a later task, Q66). Villages and `other` places belong to none; they stay on the map and in search.
 
 ## Content tables
 

@@ -49,7 +49,7 @@
     "places": {
       "title": "Places",
       "new": "New place",
-      "lede": "Landmarks, villages, nature and viewpoints, food and places to stay, inside Petra District.",
+      "lede": "Archaeological sites, villages, viewpoints, restaurants and places to stay, inside Petra District.",
       "empty": "No places yet."
     },
     "events": {
@@ -413,7 +413,8 @@
     "role": "Role",
     "at": "Position",
     "join_m": "Join distance",
-    "items": "Items"
+    "items": "Items",
+    "recommended": "Recommended"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -423,7 +424,8 @@
     "message": "What visitors should know and do. Always written by a person.",
     "source_url": "The exact page the fact comes from. Not needed for a field recording.",
     "verified_by": "Who checked this information.",
-    "confidence": "Confirmed: checked against the source. Needs check: not confirmed yet."
+    "confidence": "Confirmed: checked against the source. Needs check: not confirmed yet.",
+    "recommended": "Shown in \"Recommended for You\" on the app's Home, one card per category. If you tick several in one category, they take turns day by day. The app shows it once this change is published."
   },
   "options": {
     "status": {
@@ -437,10 +439,10 @@
       "needs_check": "Needs check"
     },
     "place_category": {
-      "landmark": "Landmark",
+      "landmark": "Archaeological site",
       "village": "Village",
-      "nature_viewpoint": "Nature and viewpoints",
-      "food": "Food",
+      "nature_viewpoint": "Viewpoint",
+      "food": "Restaurant",
       "accommodation": "Accommodation",
       "visitor_center": "Visitor center",
       "other": "Other (needs approval)"
@@ -1028,6 +1030,7 @@
           "Opening hours: Add opening hours, then one period for the whole year or one for each season. Each day is Open (with times), Closed, or Not known yet. Type exactly what the source says; never guess. Holidays and Ramadan hours go under Exceptions, in words.",
           "Photos: Add photos. Only your own real photos: never photos from the internet. Each photo needs a description of what it shows: type it under the photo and click the Save under that photo. The first photo opens the place in the app; Move earlier and Move later change the order.",
           "Audio guide (optional): an MP3, M4A, AAC or OGG recording.",
+          "Recommended (optional): tick it to show the place in \"Recommended for You\" on the app's Home, one card per category. Experiences, events and services have the same tick box. If you tick several in one category, they take turns day by day. Publish the change for the app to show it.",
           "Source and verification: choose the source, paste the link to the exact page (not needed for your own field recording), say who checked it and when, and how sure it is."
         ],
         "images": [
