@@ -1,4 +1,4 @@
-// Editors for structured fields (task 1.6): a linked place, opening hours, an event's repeats, and where an alert
+// Editors for structured fields (task 1.6): a linked place or experience, opening hours, an event's repeats, and where an alert
 // applies. Each keeps its value in the form as JSON text ('' = not set), so the form's save and "unsaved" logic stay
 // the same. Every time and date is typed by an editor from a source (CLAUDE.md: invent nothing).
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
@@ -22,24 +22,39 @@ const parse = <T,>(value: string): T | null => {
   }
 };
 
-// ── A linked place ──────────────────────────────────────────────────────────────────────────────
+// ── A linked place or experience ──────────────────────────────────────────────────────────────────────────────
 
-let placesOnce: Promise<ContentListItem[]> | null = null;
-/** The places (not archived), loaded once per visit. */
-function usePlaces(): ContentListItem[] {
-  const [places, setPlaces] = useState<ContentListItem[]>([]);
+const listsOnce = new Map<string, Promise<ContentListItem[]>>();
+/** The records of a table (not archived), by name, loaded once per visit. */
+function useRecords(type: 'places' | 'activities'): ContentListItem[] {
+  const [records, setRecords] = useState<ContentListItem[]>([]);
   useEffect(() => {
-    placesOnce ??= api<{ items: ContentListItem[] }>('/content/places').then((r) =>
-      r.items.filter((p) => p.status !== 'archived').sort((a, b) => a.title.localeCompare(b.title)),
-    );
-    placesOnce.then(setPlaces, () => setPlaces([]));
-  }, []);
-  return places;
+    let once = listsOnce.get(type);
+    if (!once) {
+      once = api<{ items: ContentListItem[] }>(`/content/${type}`).then((r) =>
+        r.items.filter((p) => p.status !== 'archived').sort((a, b) => a.title.localeCompare(b.title)),
+      );
+      listsOnce.set(type, once);
+    }
+    once.then(setRecords, () => setRecords([]));
+  }, [type]);
+  return records;
 }
 
-export function PlaceSelect({ id, label, hint, value, onChange, error }: FieldProps) {
+/** A place to link to; only places of `categories` when given (an offer: restaurants and places to stay). */
+export function PlaceSelect({
+  id,
+  label,
+  hint,
+  value,
+  onChange,
+  error,
+  categories,
+}: FieldProps & { readonly categories?: readonly string[] }) {
   const { t } = useTranslation();
-  const places = usePlaces();
+  const places = useRecords('places').filter(
+    (p) => !categories || p.id === value || categories.includes(p.group ?? ''),
+  );
   return (
     <SelectField
       id={id}
@@ -51,6 +66,26 @@ export function PlaceSelect({ id, label, hint, value, onChange, error }: FieldPr
       options={[
         { value: '', label: t('structured.noPlace') },
         ...places.map((p) => ({ value: p.id, label: p.title || t('list.untitled') })),
+      ]}
+    />
+  );
+}
+
+/** An experience to link to (an offer from an experience, Q75). */
+export function ExperienceSelect({ id, label, hint, value, onChange, error }: FieldProps) {
+  const { t } = useTranslation();
+  const experiences = useRecords('activities');
+  return (
+    <SelectField
+      id={id}
+      label={label}
+      hint={hint}
+      value={value}
+      onChange={onChange}
+      error={error}
+      options={[
+        { value: '', label: t('structured.noExperience') },
+        ...experiences.map((p) => ({ value: p.id, label: p.title || t('list.untitled') })),
       ]}
     />
   );

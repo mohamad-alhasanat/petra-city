@@ -18,6 +18,7 @@ export const PACK_FILES = [
   'events',
   'activities',
   'amenities',
+  'offers',
   'alerts',
   'trails',
   'network',

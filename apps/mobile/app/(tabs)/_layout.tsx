@@ -1,6 +1,7 @@
-// The bottom tabs (approved by Mohamad, 2026-11-05): Home · Map · Explore · Trails · My Trip.
+// The bottom tabs (Mohamad, 2026-11-06): Explore (the first screen) · Map · Trails · My Trip · Account. Home's parts
+// moved into Explore; the settings are in Account.
 import { Tabs } from 'expo-router';
-import { Backpack, Compass, Footprints, House, Map } from 'lucide-react-native';
+import { Backpack, CircleUserRound, Compass, Footprints, Map } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { touchTargetMin } from '@petra-city/shared';
 import { fontFamily, useTheme } from '../../src/theme';
@@ -22,15 +23,11 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: t('tabs.home'), tabBarIcon: ({ color }) => <House color={color} {...ICON} /> }}
+        options={{ title: t('tabs.explore'), tabBarIcon: ({ color }) => <Compass color={color} {...ICON} /> }}
       />
       <Tabs.Screen
         name="map"
         options={{ title: t('tabs.map'), tabBarIcon: ({ color }) => <Map color={color} {...ICON} /> }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{ title: t('tabs.explore'), tabBarIcon: ({ color }) => <Compass color={color} {...ICON} /> }}
       />
       <Tabs.Screen
         name="trails"
@@ -39,6 +36,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="trip"
         options={{ title: t('tabs.trip'), tabBarIcon: ({ color }) => <Backpack color={color} {...ICON} /> }}
+      />
+      <Tabs.Screen
+        name="account"
+        options={{ title: t('tabs.account'), tabBarIcon: ({ color }) => <CircleUserRound color={color} {...ICON} /> }}
       />
     </Tabs>
   );

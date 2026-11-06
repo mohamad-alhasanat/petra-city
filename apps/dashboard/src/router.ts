@@ -1,10 +1,15 @@
 // Screen addresses: every screen has its own link (…/admin/#/places/ID), so the browser's Back button works and a
 // record can be sent to an editor. Invitation links (#invite=TOKEN) are handled separately, in App.tsx.
+//
+// The menu (Mohamad, 2026-11-06) has one page per app category, built from the same rules as the app
+// (@petra-city/shared categories.ts), so the two always match; then Map & navigation. The tables stay as they are: a
+// page lists one or more tables, filtered on a place's category or a service's type. A record keeps one address per
+// table (#/places/ID), whichever page lists it.
 import { useEffect, useState } from 'react';
-import type { ContentStatus, ContentType } from '@petra-city/shared';
-import { CONTENT_STATUSES } from '@petra-city/shared';
+import type { CategoryPart, ContentStatus, ContentType, GroupField } from '@petra-city/shared';
+import { APP_CATEGORIES, CATEGORY_PARTS, CONTENT_STATUSES, MAP_ONLY_PLACES } from '@petra-city/shared';
 
-/** The menu's content sections, in order. The slug is the address; the type is the API's (table) name. */
+/** The record addresses, one per table. The slug is the address; the type is the API's (table) name. */
 export const SECTIONS = [
   { slug: 'trails', type: 'trails' },
   { slug: 'places', type: 'places' },
@@ -12,6 +17,7 @@ export const SECTIONS = [
   { slug: 'experiences', type: 'activities' },
   { slug: 'services', type: 'amenities' },
   { slug: 'alerts', type: 'alerts' },
+  { slug: 'offers', type: 'offers' },
 ] as const satisfies readonly { slug: string; type: ContentType }[];
 
 export type Section = (typeof SECTIONS)[number];
@@ -20,10 +26,76 @@ export type SectionSlug = Section['slug'];
 export const sectionBySlug = (slug: string): Section | undefined => SECTIONS.find((s) => s.slug === slug);
 export const sectionByType = (type: string): Section | undefined => SECTIONS.find((s) => s.type === type);
 
+/** One list of a menu page: a table, or the records of a table whose `field` holds one of `values`. */
+export interface PageTab {
+  /** In the address (?tab=…) and the labels: the section's slug. */
+  readonly slug: string;
+  readonly section: Section;
+  readonly field?: GroupField;
+  readonly values?: readonly string[];
+}
+
+/** A menu page: a list with one tab, or several (Things To Do: experiences and events). */
+export interface Page {
+  readonly slug: string;
+  readonly group: 'categories' | 'map';
+  readonly tabs: readonly PageTab[];
+}
+
+function tabOf(part: CategoryPart): PageTab {
+  const section = sectionByType(part.type);
+  if (!section) throw new Error(`No section for ${part.type}`);
+  return part.field === undefined
+    ? { slug: section.slug, section }
+    : { slug: section.slug, section, field: part.field, values: part.values };
+}
+
+const only = (type: ContentType): PageTab[] => [tabOf({ type } as CategoryPart)];
+
+/** The menu's list pages, in order: the app's categories, then Map & navigation (Q74: villages and other places). */
+export const PAGES: readonly Page[] = [
+  ...APP_CATEGORIES.map((category): Page => ({
+    slug: category.replaceAll('_', '-'),
+    group: 'categories',
+    tabs: CATEGORY_PARTS[category].map(tabOf),
+  })).filter((page) => page.tabs.length > 0),
+  { slug: 'trails', group: 'map', tabs: only('trails') },
+  { slug: 'alerts', group: 'map', tabs: only('alerts') },
+  {
+    slug: 'villages',
+    group: 'map',
+    tabs: [{ ...tabOf({ type: 'places' }), field: 'category', values: MAP_ONLY_PLACES }],
+  },
+];
+
+export const pageBySlug = (slug: string): Page | undefined => PAGES.find((p) => p.slug === slug);
+
+/** Whether a tab lists a record (its category or type is one of the tab's). */
+export const tabHolds = (tab: PageTab, section: Section, record: Readonly<Record<string, unknown>>): boolean =>
+  tab.section === section && (!tab.field || (tab.values ?? []).includes(String(record[tab.field] ?? '')));
+
+/** The page and tab that list a record (or a new record with these values), if one does. */
+export function pageOf(
+  section: Section,
+  record: Readonly<Record<string, unknown>>,
+): { page: Page; tab: PageTab } | null {
+  for (const page of PAGES) {
+    const tab = page.tabs.find((t) => tabHolds(t, section, record));
+    if (tab) return { page, tab };
+  }
+  return null;
+}
+
+/** A value a new record starts with, from the page it was added on ("Add" on Restaurants: category Food). */
+export interface Preset {
+  readonly field: GroupField;
+  readonly value: string;
+}
+
 export type Route =
   | { page: 'home' }
-  | { page: 'list'; section: Section; status: ContentStatus | null }
-  | { page: 'record'; section: Section; id: string }
+  | { page: 'list'; view: Page; tab: PageTab; status: ContentStatus | null }
+  | { page: 'record'; section: Section; id: string; preset: Preset | null }
   | { page: 'sources' }
   | { page: 'source'; id: string }
   | { page: 'changes' }
@@ -36,24 +108,45 @@ export type Route =
 
 const SIMPLE_PAGES = ['sources', 'changes', 'storage', 'guide', 'routes', 'editors', 'account'] as const;
 
+/** A preset from a new record's address, if a page could have made it (…/places/new?category=food). */
+function presetOf(section: Section, params: URLSearchParams): Preset | null {
+  for (const page of PAGES) {
+    for (const tab of page.tabs) {
+      if (tab.section !== section || !tab.field) continue;
+      const value = params.get(tab.field);
+      if (value !== null && (tab.values ?? []).includes(value)) return { field: tab.field, value };
+    }
+  }
+  return null;
+}
+
 export function parseRoute(hash: string): Route {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?');
+  const params = new URLSearchParams(query);
   const parts = path.split('/').filter(Boolean);
   const [first, second, ...rest] = parts;
   if (!first) return { page: 'home' };
   if (rest.length > 0) return { page: 'notFound' };
-  const section = sectionBySlug(first);
-  if (section) {
-    if (second) return { page: 'record', section, id: second };
-    const status = new URLSearchParams(query).get('status');
+  if (second) {
+    const section = sectionBySlug(first);
+    if (section)
+      return { page: 'record', section, id: second, preset: second === 'new' ? presetOf(section, params) : null };
+    if (first === 'sources') return { page: 'source', id: second };
+    return { page: 'notFound' };
+  }
+  const view = pageBySlug(first);
+  if (view) {
+    const tab = view.tabs.find((t) => t.slug === params.get('tab')) ?? view.tabs[0];
+    if (!tab) return { page: 'notFound' };
+    const status = params.get('status');
     return {
       page: 'list',
-      section,
+      view,
+      tab,
       status: status && (CONTENT_STATUSES as readonly string[]).includes(status) ? (status as ContentStatus) : null,
     };
   }
-  if (first === 'sources' && second) return { page: 'source', id: second };
-  if (!second && (SIMPLE_PAGES as readonly string[]).includes(first)) {
+  if ((SIMPLE_PAGES as readonly string[]).includes(first)) {
     return { page: first as (typeof SIMPLE_PAGES)[number] };
   }
   return { page: 'notFound' };
@@ -82,5 +175,18 @@ export function go(path: string, { replace = false } = {}) {
 }
 
 export const recordPath = (section: Section, id: string) => `/${section.slug}/${id}`;
-export const listPath = (section: Section, status?: ContentStatus) =>
-  `/${section.slug}${status ? `?status=${status}` : ''}`;
+
+/** A page's list (a tab other than the first, and a status filter, in the query). */
+export function listPath(view: Page, tab?: PageTab, status?: ContentStatus): string {
+  const params = new URLSearchParams();
+  if (tab && tab !== view.tabs[0]) params.set('tab', tab.slug);
+  if (status) params.set('status', status);
+  const query = params.toString();
+  return `/${view.slug}${query ? `?${query}` : ''}`;
+}
+
+/** "Add" on a tab: a new record of its table, starting in the tab's category or type when it has just one. */
+export function newPath(tab: PageTab): string {
+  const value = tab.values?.length === 1 ? tab.values[0] : undefined;
+  return `${recordPath(tab.section, 'new')}${tab.field && value ? `?${tab.field}=${value}` : ''}`;
+}

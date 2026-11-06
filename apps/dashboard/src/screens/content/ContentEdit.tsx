@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import type { ContentAction, ContentDetail, FieldProblem, PackResult, Source, Trail, User } from '@petra-city/shared';
 import { CONFIDENCE_VALUES, CONTENT_TYPES, can } from '@petra-city/shared';
 import { ApiError, api, post } from '../../api.ts';
-import type { Section } from '../../router.ts';
-import { go, listPath, recordPath } from '../../router.ts';
+import type { Page, PageTab, Preset, Section } from '../../router.ts';
+import { go, listPath, pageOf, recordPath } from '../../router.ts';
 import {
   CheckField,
   ErrorNotice,
@@ -27,7 +27,7 @@ import { StaleNote } from './StaleNote.tsx';
 import { LocationSection } from './LocationSection.tsx';
 import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
-import { HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
+import { ExperienceSelect, HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
 import { TrailPlaces } from './TrailPlaces.tsx';
 
 type Detail = ContentDetail;
@@ -35,14 +35,36 @@ type Detail = ContentDetail;
 /** Actions that ask once more before they happen: archiving (out of the app) and sending back (with a note). */
 const ASKS_FIRST: readonly ContentAction[] = ['archive', 'send_back'];
 
-/** Create or edit one record: its fields, "Source and verification", and the status workflow. */
-export function ContentEdit({ section, id, me }: { section: Section; id: string; me: User }) {
+/** A new record's form: empty, with the category or type of the page it was added on (Q74: Add on Restaurants). */
+function blankForm(type: Section['type'], preset: Preset | null): FormValues {
+  const form = formFromRecord(type, null);
+  if (preset) form[preset.field] = preset.value;
+  return form;
+}
+
+/**
+ * Create or edit one record: its fields, "Source and verification", and the status workflow. `onPage` tells the menu
+ * which page lists the record (a place's category decides it).
+ */
+export function ContentEdit({
+  section,
+  id,
+  me,
+  preset,
+  onPage,
+}: {
+  section: Section;
+  id: string;
+  me: User;
+  preset: Preset | null;
+  onPage: (page: Page | null) => void;
+}) {
   const { t } = useTranslation();
   const type = section.type;
   const isNew = id === 'new';
   const [detail, setDetail] = useState<Detail | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
-  const [initial, setInitial] = useState<FormValues>(() => formFromRecord(type, null));
+  const [initial, setInitial] = useState<FormValues>(() => blankForm(type, preset));
   const [values, setValues] = useState<FormValues>(initial);
   const [sources, setSources] = useState<Source[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -83,7 +105,7 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
     setError(null);
     setSaved(null);
     if (isNew) {
-      const empty = formFromRecord(type, null);
+      const empty = blankForm(type, preset);
       setDetail(null);
       setInitial(empty);
       setValues(empty);
@@ -97,7 +119,7 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
     return () => {
       active = false;
     };
-  }, [type, id, isNew, show]);
+  }, [type, id, isNew, show, preset]);
 
   const loadSources = useCallback(() => {
     api<{ sources: Source[] }>('/sources').then(
@@ -118,6 +140,10 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
 
   const editable = isNew || (detail?.editable ?? false);
   const record = (detail?.record ?? null) as Record<string, unknown> | null;
+  // The page that lists the saved record (or, for a new one, the page it was added on).
+  const where = pageOf(section, record ?? (preset ? { [preset.field]: preset.value } : {}));
+  const wherePage = where?.page ?? null;
+  useEffect(() => onPage(wherePage), [onPage, wherePage]);
   const set = (key: string) => (e: { target: { value: string } }) => {
     setSaved(null);
     setValues((v) => ({ ...v, [key]: e.target.value }));
@@ -172,7 +198,7 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
   if (loadError !== null) {
     return (
       <>
-        <BackLink section={section} />
+        <BackLink where={where} />
         <ErrorNotice error={loadError} />
       </>
     );
@@ -180,13 +206,15 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
   if (!isNew && !detail) return <p className="muted">{t('app.loading')}</p>;
 
   const title = isNew
-    ? t(`sections.${section.slug}.new`)
+    ? where
+      ? t(`pages.${where.page.slug}.tabs.${where.tab.slug}.new`)
+      : t(`sections.${section.slug}.new`)
     : String(initial[CONTENT_TYPES[type].title] || t('list.untitled'));
   const conflict = error instanceof ApiError && error.code === 'revision_conflict';
 
   return (
     <>
-      <BackLink section={section} />
+      <BackLink where={where} />
       <h1>{title}</h1>
 
       {detail && (
@@ -224,6 +252,7 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
           <legend className="card-title">{t('edit.details')}</legend>
           {type === 'trails' && <p className="hint block">{t('edit.trailNote')}</p>}
           {type === 'alerts' && <p className="hint block">{t('edit.alertNote')}</p>}
+          {type === 'offers' && <p className="hint block">{t('edit.offerNote')}</p>}
           {FIELDS[type].map((spec) => (
             <FormField
               key={spec.key}
@@ -365,11 +394,12 @@ export function ContentEdit({ section, id, me }: { section: Section; id: string;
   );
 }
 
-function BackLink({ section }: { section: Section }) {
+/** Back to the page that lists the record (Home when no page does, such as a new service with no type yet). */
+function BackLink({ where }: { where: { page: Page; tab: PageTab } | null }) {
   const { t } = useTranslation();
   return (
-    <a className="back" href={`#${listPath(section)}`}>
-      ← {t(`sections.${section.slug}.title`)}
+    <a className="back" href={where ? `#${listPath(where.page, where.tab)}` : '#/'}>
+      ← {where ? t(`pages.${where.page.slug}.title`) : t('nav.home')}
     </a>
   );
 }
@@ -386,9 +416,11 @@ function FormField({
   error: unknown;
 }) {
   const { t } = useTranslation();
-  const required = (spec.kind === 'text' && spec.required) || (spec.kind === 'choice' && !spec.optional);
-  const label = t(`field.${spec.key}`) + (required ? ` ${t('edit.required')}` : '');
-  const hint = t(`fieldHint.${spec.key}`, { defaultValue: '' }) || undefined;
+  const required =
+    ((spec.kind === 'text' || spec.kind === 'date') && spec.required) || (spec.kind === 'choice' && !spec.optional);
+  const words = (spec.kind === 'place' && spec.label) || spec.key;
+  const label = t(`field.${words}`) + (required ? ` ${t('edit.required')}` : '');
+  const hint = t(`fieldHint.${words}`, { defaultValue: '' }) || undefined;
   const common = { id: spec.key, label, hint, value, onChange, error: fieldError(error, spec.key) };
   switch (spec.kind) {
     case 'text':
@@ -401,6 +433,8 @@ function FormField({
       return <Field {...common} inputMode="numeric" />;
     case 'datetime':
       return <Field {...common} type="datetime-local" hint={hint ?? t('edit.localTime')} />;
+    case 'date':
+      return <Field {...common} type="date" />;
     case 'yesno':
       return (
         <SelectField
@@ -421,7 +455,9 @@ function FormField({
         />
       );
     case 'place':
-      return <PlaceSelect {...common} />;
+      return <PlaceSelect {...common} categories={spec.categories} />;
+    case 'experience':
+      return <ExperienceSelect {...common} />;
     case 'hours':
       return <HoursEditor {...common} />;
     case 'recurrence':

@@ -1,24 +1,10 @@
 {
   "tabs": {
-    "home": "Home",
-    "map": "Map",
     "explore": "Explore",
+    "map": "Map",
     "trails": "Trails",
-    "trip": "My Trip"
-  },
-  "home": {
-    "eyebrow": "Petra District, Jordan",
-    "title": "Petra City",
-    "recommended": "Recommended for You",
-    "offers": {
-      "title": "Offers",
-      "text": "Deals from restaurants, hotels and activity providers in Petra District."
-    },
-    "services": {
-      "title": "Services",
-      "text": "Toilets, water, first aid and more."
-    },
-    "today": "Today"
+    "trip": "My Trip",
+    "account": "Account"
   },
   "content": {
     "downloading": "Downloading Petra City's content…",
@@ -64,10 +50,18 @@
   },
   "explore": {
     "eyebrow": "Petra District",
+    "recommended": "Recommended for You",
+    "offers": {
+      "title": "Offers",
+      "count_one": "{{count}} offer right now, from restaurants, hotels and activity providers.",
+      "count_other": "{{count}} offers right now, from restaurants, hotels and activity providers."
+    },
     "empty": "Nothing here yet."
   },
   "offers": {
-    "empty": "No offers right now."
+    "title": "Offer",
+    "empty": "No offers right now.",
+    "until": "Until {{date}}"
   },
   "trails": {
     "eyebrow": "Walks",
@@ -79,18 +73,42 @@
   "trip": {
     "eyebrow": "Your visit",
     "favourites": "Favourites",
-    "content": "Content on this phone",
-    "noContent": "Not downloaded yet.",
-    "version": "Version {{version}}, checked {{date}}.",
-    "checking": "Checking for updates…",
-    "offline": "No internet: the app keeps what it has.",
-    "failed": "Could not update: {{message}}",
-    "updated": "Updated to version {{version}}.",
-    "current": "Up to date.",
-    "checkNow": "Check for updates",
     "noFavourites": "Tap the heart on a place, trail or event to keep it here.",
     "save": "Save to My Trip",
     "unsave": "Remove from My Trip"
+  },
+  "account": {
+    "eyebrow": "Profile and settings",
+    "comingSoon": "Coming soon",
+    "profile": {
+      "title": "Sign in / Create Account"
+    },
+    "provider": {
+      "title": "Become a Service Provider in Petra"
+    },
+    "settings": "Settings",
+    "theme": {
+      "title": "Theme",
+      "phone": "Phone setting",
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "content": {
+      "title": "Content on this phone",
+      "none": "Not downloaded yet.",
+      "version": "Version {{version}}, checked {{date}}.",
+      "checking": "Checking for updates…",
+      "offline": "No internet: the app keeps what it has.",
+      "failed": "Could not update: {{message}}",
+      "updated": "Updated to version {{version}}.",
+      "current": "Up to date.",
+      "checkNow": "Check for updates"
+    },
+    "about": {
+      "title": "About Petra City",
+      "version": "Version {{version}}",
+      "map": "Map: {{credits}}"
+    }
   },
   "experiences": {
     "empty": "No experiences or events yet.",
@@ -253,7 +271,7 @@
     },
     "care": {
       "title": "Walk with care",
-      "body": "Closures and safety alerts show on Home and on each trail. Each trail shows its distance, climb and steps."
+      "body": "Closures and safety alerts show on Explore and on each trail. Each trail shows its distance, climb and steps."
     }
   },
   "go": {

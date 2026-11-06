@@ -25,8 +25,10 @@
   - **Invitation page:** an editor opens the link and chooses a password.
 
 ### Content screens (built in task 1.3, 2026-11-04)
-- **Menu:** Home · Content (Trails, Places, Events, Experiences, Services, Alerts) · Records (Sources, Change log) · System (Storage, Guide). Editors and Account sit under the user's name. On a phone the menu folds behind a Menu button.
-- **Home:** how many records of each section are draft, in review and published, with links; how many wait for review.
+- **Menu** (Mohamad, 2026-11-06: it matches the app's Explore categories, from the same rules in `packages/shared/src/categories.ts`): Home · **App categories** (Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Transportation, Offers, Services) · **Map & navigation** (Trails, Safety alerts, Villages & other places, Route test) · Records (Sources, Change log) · System (Storage, Guide). Editors and Account sit under the user's name. On a phone the menu folds behind a Menu button.
+  - The tables did not change: Archaeological Sites, Restaurants, Accommodation and Viewpoints list places by category; Transportation lists services of type transport; Services lists the other services, with a second tab for visitor centres (places, Q74); Things To Do has Experiences and Events tabs; Villages & other places lists places marked Village or Other.
+  - **Add** on a page starts the record in that page's category (New restaurant is already a Restaurant). The category stays editable; after saving, the record shows on its new page. A record keeps its address (`#/places/ID`), whichever page lists it.
+- **Home:** how many records each menu page has in draft, in review and published, with links; how many wait for review.
 - **Lists:** newest change first; filters Active (everything but archived), Draft, In review, Published, Archived; search by name. "+ live version" marks a record whose published version is in the app while a change waits.
 - **Edit page:**
   - The status panel says where the record stands and what the app shows, lists what still stops publishing, and offers only the actions the person may take now. Status actions wait until changes are saved.
@@ -58,9 +60,10 @@
   - **Opening hours** (places and services): Add opening hours, then a period per season or one for the whole year. Each day is Open (with times), Closed, or Not known yet. "Copy Monday to every day" saves typing. Exceptions go in words.
   - **Events:** Place (optional) and Repeats: every day or every week on chosen days, a start time, and an optional end time and date range.
   - **Experiences:** Place (optional).
+  - **Offers** (Q75, 2026-11-06): the deal in the provider's words, one restaurant or place to stay or one experience (published first), first day (optional) and last day (required), details. Publishing is refused after the last day; the app stops showing it after that day, even offline. Archive takes one out early.
   - **Alerts:** "Where it applies": the whole district, or chosen trails and segments. Segments are clicked on the path-network map, which zooms to the paths.
   - **Trail points:** Add a photo in the point panel, then Save.
-- **Recommended** (Q67, 2026-11-06): a tick box on places, events, experiences and services. A ticked record shows in "Recommended for You" on the app's Home, one card per category; several ticked in one category take turns day by day. Like any change, it reaches the app when it is published. The place categories now read as the app names them: Archaeological site, Viewpoint, Restaurant.
+- **Recommended** (Q67, 2026-11-06): a tick box on places, events, experiences and services. A ticked record shows in "Recommended for You" on the app's Explore screen, one card per category; several ticked in one category take turns day by day. Like any change, it reaches the app when it is published. The place categories now read as the app names them: Archaeological site, Viewpoint, Restaurant.
 
 ### Temporary closure
 - Close a segment temporarily, with a reason.

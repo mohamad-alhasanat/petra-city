@@ -48,7 +48,8 @@ export async function setMeta(db: ContentDb, key: string, value: string): Promis
   await db.runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', key, value);
 }
 
-export type ContentKind = 'places' | 'events' | 'activities' | 'amenities' | 'alerts' | 'trails' | 'closures' | 'media';
+export type ContentKind =
+  'places' | 'events' | 'activities' | 'amenities' | 'offers' | 'alerts' | 'trails' | 'closures' | 'media';
 export type ContentRecord = Readonly<Record<string, unknown>> & { readonly id: string };
 
 export async function listRecords(db: ContentDb, kind: ContentKind): Promise<ContentRecord[]> {

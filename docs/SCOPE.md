@@ -24,15 +24,15 @@ The app covers Petra District (لواء البتراء) only:
 - Places outside the district are left out (Q07, 2026-11-02).
 
 ## Sections (first release)
-Bottom tabs: Home · Map · Explore · Trails · My Trip. Map, Explore and Home redesigned with Mohamad on 2026-11-06 (Q65–Q71).
+Bottom tabs: Explore (the first screen) · Map · Trails · My Trip · Account (Mohamad, 2026-11-06, Q72–Q75; Map and Explore redesigned the same day, Q65–Q71). The app is left to right only until Arabic is added.
 
-- **Categories** (the map pills, the Explore cards and Home's Recommended row): Archaeological Sites, Things To Do (experiences and events), Restaurants, Accommodation, Viewpoints, Transportation, Services (toilets, water, first aid, ATMs, pharmacies, visitor centre, SOS), Offers (deals from restaurants, hotels and activity providers: data in a later task, Q66). Villages stay on the map and in search.
-- **Home:** photo of the moment, safety alert, Recommended for You (one card per category, chosen in the dashboard, Q67), the Offers card, today's events, Services. No search on Home (Q70). Plan your day is left out of the first release.
+- **Categories** (the map pills, the Explore cards, the Recommended row, and the dashboard's menu): Archaeological Sites, Things To Do (experiences and events), Restaurants, Accommodation, Viewpoints, Transportation, Offers (deals from restaurants, places to stay and experiences, each shown until its last day, Q75), Services (toilets, water, first aid, ATMs, pharmacies, visitor centre, SOS). Villages stay on the map and in search.
+- **Explore** (the first screen): search at the top (Q70), safety alerts, Recommended for You (one card per category, chosen in the dashboard, Q67), the Offers banner (how many are on today), then the eight category cards; each opens its own page. There is no Home tab (Q72). Plan your day is left out of the first release.
 - **Map:** offline, with category pins (an icon per category; no ratings, Q65). Six filter pills at the bottom: Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Services (transport shows under Services). Tapping a pin shows a preview card (picture, close, save, name, category, straight-line distance, open now). Round buttons at the top: show where I am, Layers (trails and safe points, Q71), the exit.
-- **Explore:** search at the top (Q70), then the eight category cards; each opens its own page.
 - **Trails:** a card per trail: distance, time, ascent, steps, difficulty, Start button.
 - **Things To Do** (was Experiences and events): Petra by Night, cooking, Turkish bath, Bedouin dinner, horses, craft workshops, the SIQ experience; events.
-- **My Trip:** favorites, downloaded packs. (A language setting comes when Arabic is added.)
+- **My Trip:** favorites.
+- **Account:** Sign in / Create Account and "Become a Service Provider in Petra", both "Coming soon" (Q73); then settings: theme (phone setting, dark, light), the content on this phone and Download everything, app version and credits. (A language setting comes when Arabic is added.)
 
 ## Not in the first release
 - Selling entry tickets (link to the official gateway only).

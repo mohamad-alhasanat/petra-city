@@ -9,7 +9,8 @@
     "label": "Dashboard sections",
     "accountLabel": "Your account",
     "home": "Home",
-    "content": "Content",
+    "categories": "App categories",
+    "map": "Map & navigation",
     "records": "Records",
     "system": "System",
     "editors": "Editors",
@@ -27,7 +28,7 @@
     "title": "Petra City dashboard",
     "lede": "Signed in as {{name}}.",
     "contentTitle": "Content",
-    "section": "Section",
+    "section": "Page",
     "waitingOwner_one": "{{count}} record is waiting for your review.",
     "waitingOwner_other": "{{count}} records are waiting for your review.",
     "waitingEditor_one": "{{count}} record is waiting for the owner's review.",
@@ -39,42 +40,157 @@
     "statusLine": "Version {{version}}, database {{database}}, schema {{schema}}."
   },
   "sections": {
-    "eyebrow": "Content",
     "trails": {
       "title": "Trails",
-      "new": "New trail",
-      "lede": "Walking routes. Their shape comes only from field recordings (GPX), imported in the trail editor.",
-      "empty": "No trails yet."
+      "new": "New trail"
     },
     "places": {
       "title": "Places",
-      "new": "New place",
-      "lede": "Archaeological sites, villages, viewpoints, restaurants and places to stay, inside Petra District.",
-      "empty": "No places yet."
+      "new": "New place"
     },
     "events": {
       "title": "Events",
-      "new": "New event",
-      "lede": "Happenings with a date, inside Petra District.",
-      "empty": "No events yet."
+      "new": "New event"
     },
     "experiences": {
       "title": "Experiences",
-      "new": "New experience",
-      "lede": "Things visitors can join or book.",
-      "empty": "No experiences yet."
+      "new": "New experience"
     },
     "services": {
       "title": "Services",
-      "new": "New service",
-      "lede": "Toilets, water, first aid, ATMs, pharmacies, transport, the visitor center and SOS points.",
-      "empty": "No services yet."
+      "new": "New service"
     },
     "alerts": {
-      "title": "Alerts",
-      "new": "New alert",
+      "title": "Safety alerts",
+      "new": "New safety alert"
+    },
+    "offers": {
+      "title": "Offers",
+      "new": "New offer"
+    }
+  },
+  "pages": {
+    "archaeological-sites": {
+      "title": "Archaeological Sites",
+      "lede": "Places marked Archaeological site. In the app: Archaeological Sites.",
+      "tabs": {
+        "places": {
+          "new": "New archaeological site",
+          "empty": "No archaeological sites yet."
+        }
+      }
+    },
+    "things-to-do": {
+      "title": "Things To Do",
+      "lede": "Experiences visitors can join or book, and events with a date. In the app: Things To Do.",
+      "tabs": {
+        "experiences": {
+          "label": "Experiences",
+          "new": "New experience",
+          "empty": "No experiences yet."
+        },
+        "events": {
+          "label": "Events",
+          "new": "New event",
+          "empty": "No events yet."
+        }
+      }
+    },
+    "restaurants": {
+      "title": "Restaurants",
+      "lede": "Places marked Restaurant. In the app: Restaurants.",
+      "tabs": {
+        "places": {
+          "new": "New restaurant",
+          "empty": "No restaurants yet."
+        }
+      }
+    },
+    "accommodation": {
+      "title": "Accommodation",
+      "lede": "Places to stay: places marked Accommodation. In the app: Accommodation.",
+      "tabs": {
+        "places": {
+          "new": "New place to stay",
+          "empty": "No places to stay yet."
+        }
+      }
+    },
+    "viewpoints": {
+      "title": "Viewpoints",
+      "lede": "Places marked Viewpoint. In the app: Viewpoints (with the trail points marked viewpoint, on the map).",
+      "tabs": {
+        "places": {
+          "new": "New viewpoint",
+          "empty": "No viewpoints yet."
+        }
+      }
+    },
+    "transportation": {
+      "title": "Transportation",
+      "lede": "Services marked Transport. In the app: Transportation.",
+      "tabs": {
+        "services": {
+          "new": "New transport service",
+          "empty": "No transport yet."
+        }
+      }
+    },
+    "offers": {
+      "title": "Offers",
+      "lede": "Deals from restaurants, places to stay and experiences, in the provider's own words. In the app: Offers, from each offer's first day to its last day, with the provider's photo.",
+      "tabs": {
+        "offers": {
+          "new": "New offer",
+          "empty": "No offers yet."
+        }
+      }
+    },
+    "services": {
+      "title": "Services",
+      "lede": "Toilets, water, first aid, ATMs, pharmacies, visitor centres and SOS points. In the app: Services.",
+      "tabs": {
+        "services": {
+          "label": "Services",
+          "new": "New service",
+          "empty": "No services yet."
+        },
+        "places": {
+          "label": "Visitor centres",
+          "new": "New visitor centre",
+          "empty": "No visitor centres yet."
+        }
+      }
+    },
+    "trails": {
+      "title": "Trails",
+      "lede": "Walking routes. Their shape comes only from field recordings (GPX), imported in the trail editor.",
+      "tabs": {
+        "trails": {
+          "new": "New trail",
+          "empty": "No trails yet."
+        }
+      }
+    },
+    "alerts": {
+      "title": "Safety alerts",
       "lede": "Safety messages for visitors. Only the owner publishes them.",
-      "empty": "No alerts yet."
+      "tabs": {
+        "alerts": {
+          "new": "New safety alert",
+          "empty": "No safety alerts yet."
+        }
+      }
+    },
+    "villages": {
+      "title": "Villages & other places",
+      "lede": "Places marked Village or Other. The app shows them on the map and in search, not in a category.",
+      "tabs": {
+        "places": {
+          "new": "New place",
+          "empty": "No villages or other places yet."
+        }
+      }
     }
   },
   "list": {
@@ -94,7 +210,8 @@
     "lastVerified": "Last verified",
     "lastChange": "Last change",
     "untitled": "(no name)",
-    "live": "+ live version"
+    "live": "+ live version",
+    "tabsLabel": "Lists"
   },
   "edit": {
     "details": "Details",
@@ -107,6 +224,7 @@
     "refreshSources": "Refresh the list",
     "trailNote": "The route (points, segments, length, climb) is imported below from a field recording. Totals are computed, never typed.",
     "alertNote": "Alerts are never blocked by the content checks. They reach phones with the app content; instant push notifications come in Phase 5.",
+    "offerNote": "An offer comes from one restaurant or place to stay, or from one experience: choose one. The app shows it with that provider's photo and page, from the first day to the last day. Write the deal as the provider gives it; never guess a price or a discount.",
     "required": "(required)",
     "choose": "Choose…",
     "notSet": "Not set",
@@ -320,7 +438,8 @@
       "fri": "Friday",
       "sat": "Saturday",
       "sun": "Sunday"
-    }
+    },
+    "noExperience": "No experience"
   },
   "media": {
     "title": "Photos and audio",
@@ -414,7 +533,12 @@
     "at": "Position",
     "join_m": "Join distance",
     "items": "Items",
-    "recommended": "Recommended"
+    "recommended": "Recommended",
+    "details": "Details",
+    "offer_place_id": "Restaurant or place to stay",
+    "activity_id": "Experience",
+    "starts_on": "First day",
+    "ends_on": "Last day"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -425,7 +549,11 @@
     "source_url": "The exact page the fact comes from. Not needed for a field recording.",
     "verified_by": "Who checked this information.",
     "confidence": "Confirmed: checked against the source. Needs check: not confirmed yet.",
-    "recommended": "Shown in \"Recommended for You\" on the app's Home, one card per category. If you tick several in one category, they take turns day by day. The app shows it once this change is published."
+    "recommended": "Shown in \"Recommended for You\" on the app's Explore screen, one card per category. If you tick several in one category, they take turns day by day. The app shows it once this change is published.",
+    "offer_place_id": "Where the offer comes from. Or choose an experience instead.",
+    "starts_on": "Leave empty to show it as soon as it is published.",
+    "ends_on": "The app stops showing it after this day, even without internet.",
+    "details": "What is included, the conditions, and how to claim it."
   },
   "options": {
     "status": {
@@ -787,7 +915,14 @@
     "point_trail_end": "A trail starts or ends here. Change that trail's route instead.",
     "point_junction": "Paths meet here (more than two segments). Only a point in the middle of one path can be removed.",
     "point_path_end": "This is the end of a path. Only a point in the middle of a path can be removed.",
-    "superseded": "A newer version finished at the same time, and it already holds these changes."
+    "superseded": "A newer version finished at the same time, and it already holds these changes.",
+    "date_required": "Enter the date.",
+    "offer_provider_missing": "Choose the restaurant, place to stay or experience this offer comes from.",
+    "offer_provider_both": "Choose a place or an experience, not both.",
+    "offer_place_category": "An offer comes from a restaurant or a place to stay. Choose one of those, or an experience.",
+    "experience_unknown": "This experience no longer exists or is archived. Choose another.",
+    "provider_not_live": "publish the restaurant, place to stay or experience it comes from first: the app shows an offer with its provider.",
+    "offer_ended": "its last day has passed: change the last day, or archive it."
   },
   "pack": {
     "title": "App content",
@@ -981,14 +1116,24 @@
         "title": "Signing in and Home",
         "paragraphs": [
           "Open petracity.siqexperiance.com/admin and sign in with your email and password.",
-          "Home shows how many records are in draft, in review and published, what the app has now, the records to check again, and how full the hosting disk is.",
+          "Home shows how many records each menu page has in draft, in review and published, what the app has now, the records to check again, and how full the hosting disk is.",
           "Forgot your password? Ask the owner: the dashboard sends no email, and the owner resets it on the server."
         ],
         "images": [
           {
             "src": "home",
-            "alt": "Home: the number of records in each section and status."
+            "alt": "Home: the number of records on each menu page, in each status."
           }
+        ]
+      },
+      {
+        "id": "menu",
+        "title": "The menu matches the app",
+        "paragraphs": [
+          "App categories has one page for each category in the app's Explore screen, in the same order: Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Transportation, Offers and Services.",
+          "Add on a page starts the record in that page's category: New restaurant on Restaurants is already a Restaurant. You can still change the category; after saving, the record shows on its new page.",
+          "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
+          "Map & navigation has Trails, Safety alerts, Villages & other places (on the app's map and in search only), and the Route test."
         ]
       },
       {
@@ -1025,12 +1170,12 @@
         "id": "places",
         "title": "Places: details, location, hours, photos and audio",
         "steps": [
-          "Fill in the name, category, summary and description, in your own words.",
+          "Fill in the name, category, summary and description, in your own words. The category decides the menu page and the app category: Archaeological site, Restaurant, Accommodation, Viewpoint, Visitor centre (under Services), or Village and Other (under Villages & other places).",
           "Location: click the map to place the pin and drag it to correct it. A pin outside Petra District turns orange and cannot be published.",
           "Opening hours: Add opening hours, then one period for the whole year or one for each season. Each day is Open (with times), Closed, or Not known yet. Type exactly what the source says; never guess. Holidays and Ramadan hours go under Exceptions, in words.",
           "Photos: Add photos. Only your own real photos: never photos from the internet. Each photo needs a description of what it shows: type it under the photo and click the Save under that photo. The first photo opens the place in the app; Move earlier and Move later change the order.",
           "Audio guide (optional): an MP3, M4A, AAC or OGG recording.",
-          "Recommended (optional): tick it to show the place in \"Recommended for You\" on the app's Home, one card per category. Experiences, events and services have the same tick box. If you tick several in one category, they take turns day by day. Publish the change for the app to show it.",
+          "Recommended (optional): tick it to show the place in \"Recommended for You\" on the app's Explore screen, one card per category. Experiences, events and services have the same tick box. If you tick several in one category, they take turns day by day. Publish the change for the app to show it.",
           "Source and verification: choose the source, paste the link to the exact page (not needed for your own field recording), say who checked it and when, and how sure it is."
         ],
         "images": [
@@ -1046,11 +1191,12 @@
       },
       {
         "id": "others",
-        "title": "Events, experiences, services and alerts",
+        "title": "Events, experiences, services, offers and alerts",
         "steps": [
           "Events: give a start time, or Make it repeat: every day, or every week on chosen days, with a start time and an optional date range. Choose the Place if it happens at one.",
           "Experiences: choose the Place if it happens at one.",
           "Services: the location and opening hours, as for places.",
+          "Offers: choose the restaurant or place to stay, or the experience, it comes from (it must be published first). Write the deal as the provider gives it, and the last day; the app stops showing it after that day. Archive an offer to take it out early.",
           "Alerts: choose where it applies, the whole district or chosen trails and segments (click segments on the map). Alerts are never held back by the content checks."
         ],
         "images": [

@@ -8,7 +8,18 @@ import { can } from './auth.ts';
 import { containsPosition } from './boundary.ts';
 import { CONFIDENCE_VALUES, TBD_MARKER } from './content-check.ts';
 import { PETRA_DISTRICT } from './district.ts';
-import type { Activity, Alert, Amenity, ContentEvent, ContentStatus, Place, Role, SourceType, Trail } from './model.ts';
+import type {
+  Activity,
+  Alert,
+  Amenity,
+  ContentEvent,
+  ContentStatus,
+  Offer,
+  Place,
+  Role,
+  SourceType,
+  Trail,
+} from './model.ts';
 import {
   ACTIVITY_KINDS,
   ALERT_SEVERITIES,
@@ -231,6 +242,35 @@ export const AlertInputSchema = z
   })
   .superRefine(endsAfterStart);
 
+/** A date that must be filled in (an offer's last day). */
+const RequiredDateInput = z.preprocess(
+  emptyToNull,
+  z.iso.date({ error: (issue) => (issue.input === null ? 'date_required' : 'date_invalid') }),
+);
+
+/** An offer (Q66, Q75): from one restaurant, place to stay or experience; the place's kind is checked by the API. */
+export const OfferInputSchema = z
+  .strictObject({
+    title: requiredText(120),
+    details: optionalText(2000),
+    place_id: optional(IdSchema),
+    activity_id: optional(IdSchema),
+    starts_on: optional(DateInput),
+    ends_on: RequiredDateInput,
+    ...provenanceInput,
+  })
+  .superRefine((value, ctx) => {
+    if (value.place_id === null && value.activity_id === null) {
+      ctx.addIssue({ code: 'custom', path: ['place_id'], message: 'offer_provider_missing' });
+    }
+    if (value.place_id !== null && value.activity_id !== null) {
+      ctx.addIssue({ code: 'custom', path: ['activity_id'], message: 'offer_provider_both' });
+    }
+    if (value.starts_on && value.ends_on < value.starts_on) {
+      ctx.addIssue({ code: 'custom', path: ['ends_on'], message: 'ends_before_start' });
+    }
+  });
+
 export const TrailInputSchema = z.strictObject({
   name: requiredText(200),
   summary: optionalText(600),
@@ -251,6 +291,7 @@ export const CONTENT_TYPES = {
   activities: { input: ActivityInputSchema, title: 'title', location: true },
   amenities: { input: AmenityInputSchema, title: 'name', location: true },
   alerts: { input: AlertInputSchema, title: 'title', location: false },
+  offers: { input: OfferInputSchema, title: 'title', location: false },
 } as const;
 
 export type ContentType = keyof typeof CONTENT_TYPES;
@@ -266,6 +307,7 @@ export interface ContentRecords {
   activities: Activity;
   amenities: Amenity;
   alerts: Alert;
+  offers: Offer;
 }
 export type ContentRecord = ContentRecords[ContentType];
 
@@ -363,6 +405,10 @@ export interface PublishContext {
   readonly routeOutside?: boolean;
   /** Places only: the gallery in order (task 1.6). */
   readonly gallery?: readonly { readonly origin: string; readonly hasAlt: boolean }[];
+  /** Offers only: whether the restaurant, place to stay or experience it comes from is in the app. */
+  readonly providerLive?: boolean;
+  /** Offers only: today's date in Petra (YYYY-MM-DD). */
+  readonly today?: string;
 }
 
 function findTbd(value: unknown, path: string, found: FieldProblem[]) {
@@ -419,6 +465,13 @@ export function publishProblems(
     problems.push({ field: 'segments', message: 'segments_missing' });
   }
   if (type === 'trails' && context.routeOutside) problems.push({ field: 'segments', message: 'outside_boundary' });
+  // An offer shows in the app only with its provider, and only until its last day.
+  if (type === 'offers' && context.providerLive === false) {
+    problems.push({ field: record.activity_id ? 'activity_id' : 'place_id', message: 'provider_not_live' });
+  }
+  if (type === 'offers' && context.today && typeof record.ends_on === 'string' && record.ends_on < context.today) {
+    problems.push({ field: 'ends_on', message: 'offer_ended' });
+  }
   // Every place opens with a real photo (CLAUDE.md: images); every photo has a description for screen readers.
   if (type === 'places' && context.gallery) {
     const first = context.gallery[0];
@@ -443,6 +496,8 @@ export interface ContentListItem {
   readonly last_verified: string | null;
   readonly updated_at: string;
   readonly updated_by_name: string | null;
+  /** Places: their category; services: their type (what sorts them into the dashboard's pages). Others: null. */
+  readonly group: string | null;
 }
 
 /** GET /content/:type/:id */
@@ -458,8 +513,16 @@ export interface ContentDetail<T extends ContentType = ContentType> {
   readonly editable: boolean;
 }
 
-/** GET /content/summary → how many records of each type are in each status. */
-export type ContentSummary = Record<ContentType, Partial<Record<ContentStatus, number>>>;
+type StatusCounts = Partial<Record<ContentStatus, number>>;
+
+/**
+ * GET /content/summary → how many records are in each status: per type, and for the tables shared between the
+ * dashboard's pages (places, services) per group (their category or type).
+ */
+export interface ContentSummary {
+  readonly types: Record<ContentType, StatusCounts>;
+  readonly groups: Partial<Record<ContentType, Record<string, StatusCounts>>>;
+}
 
 /** GET /audit → one line of the change log. */
 export interface ChangeLogEntry {

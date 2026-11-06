@@ -4,11 +4,13 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
 import { useQuery } from '../../src/content/ContentProvider';
-import { getRecord } from '../../src/content/db';
+import { getRecord, listRecords } from '../../src/content/db';
+import { offersFrom } from '../../src/content/offers';
 import { en } from '../../src/content/text';
 import { AppText, Button, Screen } from '../../src/ui';
 import { ReportLink, TextLink, Verified, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
+import { ProviderOffers } from '../../src/ui/offers';
 import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
 
 export default function Page() {
@@ -21,6 +23,7 @@ export default function Page() {
       record && typeof record.place_id === 'string' ? getRecord(db, 'places', record.place_id) : Promise.resolve(null),
     [record?.place_id],
   );
+  const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
   if (record === undefined) return null;
   if (!record) {
     return (
@@ -60,6 +63,7 @@ export default function Page() {
             onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.id } })}
           />
         )}
+        <ProviderOffers offers={offersFrom(offers, 'activities', id, new Date())} />
         {en(record.description)
           .split(/\n{2,}/)
           .filter((p) => p.trim())

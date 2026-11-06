@@ -8,6 +8,7 @@ import {
   AMENITY_TYPES,
   CONTENT_TYPES,
   DIFFICULTIES,
+  OFFER_PLACE_CATEGORIES,
   PLACE_CATEGORIES,
   editableFields,
 } from '@petra-city/shared';
@@ -18,11 +19,18 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'url' }
   | { readonly key: string; readonly kind: 'number' }
   | { readonly key: string; readonly kind: 'datetime' }
+  /** A calendar date (an offer's first and last day). */
+  | { readonly key: string; readonly kind: 'date'; readonly required?: boolean }
   | { readonly key: string; readonly kind: 'yesno' }
   /** A tick box: yes or no, never "not known" (Recommended, Q67). */
   | { readonly key: string; readonly kind: 'check' }
-  /** A place to link to (a select of the places). */
-  | { readonly key: string; readonly kind: 'place' }
+  /**
+   * A place to link to (a select of the places), only of these categories when given. `label` names the field's words
+   * (field.<label>, fieldHint.<label>) when they differ from the key's (an offer's place).
+   */
+  | { readonly key: string; readonly kind: 'place'; readonly categories?: readonly string[]; readonly label?: string }
+  /** An experience to link to (a select of the experiences). */
+  | { readonly key: string; readonly kind: 'experience' }
   /** Structured values with their own editors (task 1.6), kept in the form as JSON text. */
   | { readonly key: string; readonly kind: 'hours' }
   | { readonly key: string; readonly kind: 'recurrence' }
@@ -93,6 +101,15 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'scope', kind: 'scope' },
     { key: 'starts_at', kind: 'datetime' },
     { key: 'ends_at', kind: 'datetime' },
+  ],
+  // Q75: from one restaurant or place to stay, or one experience; shown from the first day to the last day.
+  offers: [
+    { key: 'title', kind: 'text', required: true },
+    { key: 'place_id', kind: 'place', categories: OFFER_PLACE_CATEGORIES, label: 'offer_place_id' },
+    { key: 'activity_id', kind: 'experience' },
+    { key: 'starts_on', kind: 'date' },
+    { key: 'ends_on', kind: 'date', required: true },
+    { key: 'details', kind: 'text', lines: 5 },
   ],
 };
 

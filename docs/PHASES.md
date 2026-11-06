@@ -352,10 +352,21 @@ Mohamad: "i dont want it at all". No push alerts, no SOS, no camera compass, no 
   - **Home:** no search; Recommended for You (one card per category from what Mohamad ticks, Q67); the Offers card (Offers page: "No offers right now", Q66); today's events; Services.
   - **Dashboard:** a Recommended tick box on places, events, experiences and services (migration `006_recommended`, Q67, test added); place categories read Archaeological site, Viewpoint, Restaurant.
   - Tried: tests, types and lint pass (287 tests, with new ones for the categories, the pins, open now and the tick box); the Android bundle builds with the pin images; in the local dashboard (test database) the tick box saves and shows ticked, with no console errors. Not tried on a phone yet.
-  - [ ] Mohamad tries it on his phone (Reload in the development build; no new build needed).
+  - [x] Mohamad tried it on his phone (2026-11-06: "The UI updates look great!").
   - [ ] Deploy (migration 006), so the live dashboard has the Recommended tick box and the content pack carries it.
   - [ ] Covers for Restaurants, Accommodation, Transportation and Offers: an image batch for Mohamad's approval. Until then those cards show the icon only.
-  - [ ] Offers: data model and dashboard fields (Q66), a separate task.
+  - [x] Offers: data model and dashboard fields (Q66): done in the next task (Q75).
+- [x] **Explore first, an Account tab, a dashboard menu that matches the app, and Offers** (asked by Mohamad 2026-11-06; plan approved with Q72–Q75 the same day; branch `feat/account-and-categories`). Built 2026-11-06:
+  - **App tabs:** Explore (the first screen) · Map · Trails · My Trip · Account. Home is gone: Explore has search, safety alerts, Recommended for You, the Offers banner and the eight category cards, Offers before Services (Q72: the photo of the moment and today's events were left out; today's events are in Things To Do).
+  - **Account:** Sign in / Create Account and the gold "Become a Service Provider in Petra" banner, both "Coming soon" with nothing to tap (Q73); Theme (phone setting, dark, light; saved on the phone); the content on this phone and Download everything (moved from My Trip, which keeps the saved places); app version and map credits.
+  - The round gear seen on the phone is Expo's developer "Tools button" in the development build only, never in preview or store builds: switch it off in the developer menu → Tools button.
+  - **Left to right only**, even on a phone set to Arabic: `expo-localization` with `supportsRTL: false` in `app.json` (from the first launch, in builds made from now on), and `I18nManager` in the app (the current development build, from its second launch).
+  - **Dashboard menu:** APP CATEGORIES (the same eight pages as Explore, from the same rules in `packages/shared/src/categories.ts`; Things To Do has Experiences and Events tabs, Services has Services and Visitor centres tabs), MAP & NAVIGATION (Trails, Safety alerts, Villages & other places (Q74), Route test), RECORDS and SYSTEM unchanged. No table changed: pages filter places by category and services by type. Add on a page starts the record in its category. Home counts records per page.
+  - **Offers** (Q75, migration `007_offers`): title, details, one restaurant or place to stay or one experience, first day (optional), last day (required). Published only while the provider is in the app and before the last day; the content pack leaves out ended offers; the app shows the ones on today (Petra date, works offline) on the Offers page, the Explore banner (how many) and the provider's page. Archive takes one out early.
+  - Tried: tests, types and lint pass (302 tests, with new ones for the categories, the dashboard menu, offers in the API, the shared date rule and the app).
+  - [ ] Mohamad tries the app (Reload in the development build: everything works except the first-launch LTR, which needs the next build) and the local or deployed dashboard.
+  - [ ] Deploy (migrations 006 and 007), so the live dashboard has the new menu and Offers.
+  - [ ] A new development or preview build (EAS), only when Mohamad asks: it carries `expo-localization` (LTR from the first launch).
 
 ### Phase 6 checklist
 - [ ] Full design review
