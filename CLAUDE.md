@@ -4,9 +4,9 @@ A premium, easy-to-use mobile app (Android + iOS) for visitors to **Petra Distri
 Owner: Mohamad Riyad, founder of SIQ Experience.
 
 ## Every session starts with
-1. Read this file.
+1. Get the latest work: `git status`, `git fetch`; on `main` run `git pull --ff-only`, on a task branch `git rebase origin/main`. Two accounts work on this repo (see "Two accounts"). Then read this file (again, if the pull changed it).
 2. Read `docs/PHASES.md` (current phase + checklist) and `docs/OPEN_QUESTIONS.md`.
-3. Read whichever of these the task touches: `docs/SCOPE.md`, `docs/BRAND.md`, `docs/IMAGE_STYLE.md`, `docs/DATA_SOURCES.md`, `docs/DATA_MODEL.md`, `docs/HOSTING.md`, `docs/DASHBOARD_GUIDE.md`.
+3. Read whichever of these the task touches: `docs/SCOPE.md`, `docs/BRAND.md`, `docs/IMAGE_STYLE.md`, `docs/DATA_SOURCES.md`, `docs/DATA_MODEL.md`, `docs/HOSTING.md`, `docs/DASHBOARD_GUIDE.md`, `docs/DEV_SETUP.md`.
 4. Keep the docs current as work progresses: tick checkboxes, record answers with dates, log decisions.
 
 ## Language
@@ -30,6 +30,17 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - **After every feature,** tell Mohamad how to try it in 3–5 steps.
 - **Commit after every task** (Conventional Commits). Stage files **by name** after reading `git status`: never `git add -A` or `git commit -a`, because Mohamad edits files at the same time and a secret can slip in. `pnpm test` fails if an example env file holds a secret or a private key is tracked.
 - **Secrets** live only in `.env` on the server (and local `.env`, git-ignored) and in EAS secrets. Never in the repo. This includes `GEMINI_API_KEY`.
+
+## Two accounts (Mohamad, 2026-11-06)
+Mohamad works from two GitHub accounts, each in its own Windows user on the same PC, with its own clone and its own Claude Code session. Setup and the git commands: `docs/DEV_SETUP.md`.
+- **Main account:** `mohamad-alhasanat` (repo owner), Windows user `moham`. **Second account:** a collaborator, another Windows user.
+- **Active account:** the second account, from 2026-11-06; the main account's sessions pause that week. Mohamad changes this line when it changes.
+- Approvals ("approved", gates, choices) always come from Mohamad, whichever account he uses.
+- **Never two sessions in one folder.** Each account works only in its own clone.
+- **The second account never pushes to `main`:** one branch per task (`feat/…`, `fix/…`, `docs/…`) from the latest `main`, then a pull request (`gh pr create`). It is merged only when Mohamad says so; then the session merges it (`gh pr merge --merge --delete-branch`) and pulls `main`. The main account may keep committing to `main`, after pulling it first.
+- **Numbers that must not clash:** the next question number (`docs/OPEN_QUESTIONS.md`), the next migration number (`apps/api/src/migrations/NNN_*.ts`), and new image slot names (`images/manifest.json`). Read them from the latest `origin/main` just before taking one. If two branches still clash, the branch merged second renumbers. A migration that has been deployed is never renamed or edited.
+- On a merge conflict in `docs/PHASES.md` or `docs/OPEN_QUESTIONS.md`, keep both accounts' lines.
+- **Production work only from the active account:** deploying (`pnpm deploy:prepare`, pushing `deploy`, the cPanel step), EAS builds and store submissions, cPanel, Cloudflare, and the production database. Only from an up-to-date `main` with every task merged, and only when Mohamad asks.
 
 ## Images (details in `docs/IMAGE_STYLE.md`)
 - Every app image is exclusive to Petra City. No internet or stock images.
@@ -145,7 +156,7 @@ data/boundary/     petra-district.geojson
 data/map/          petra-district.pmtiles, fonts/, map.json (our district base map, pnpm map:build)
 data/elevation/    petra-district.bin, elevation.json (heights for ascent/descent, pnpm elevation:build)
 data/paths/        osm-paths.json (OpenStreetMap walking paths for routing, pnpm paths:build)
-docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURCES, HOSTING, DASHBOARD_GUIDE
+docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURCES, HOSTING, DASHBOARD_GUIDE, DEV_SETUP
 ```
 
 ## Never
@@ -157,6 +168,6 @@ docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURC
 - Invent any route or fact.
 
 ## Environment notes
-- Dev machine: Windows 11, Node 26 (ships without corepack, so pnpm is installed via npm). Node 26 runs `.ts` scripts directly (type stripping), so repo scripts can be TypeScript; imports use explicit `.ts` extensions.
+- Dev machine: Windows 11, Node 26 (ships without corepack, so pnpm is installed via npm). Two Windows users work on it; pnpm, eas-cli, the Android SDK, the pmtiles tool, SSH keys and the Chrome profile are per user (`docs/DEV_SETUP.md`). Node 26 runs `.ts` scripts directly (type stripping), so repo scripts can be TypeScript; imports use explicit `.ts` extensions.
 - Server: Node.js 20.20.2 is the newest on the cPanel host, so the API is bundled to JavaScript targeting Node 20.
 - TypeScript is pinned to 6.0 (typescript-eslint does not support 7 yet).

@@ -161,6 +161,8 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 
   It refuses to build from uncommitted changes.
 - **Push from Mohamad's computer:** `git push origin main deploy`, over SSH with `~/.ssh/petra_city_ed25519`, which is a GitHub deploy key with write access (added by Mohamad).
+  - From 2026-11-06 a second account (another Windows user) can deploy too, only while it is the active account (`CLAUDE.md` → Two accounts). It pushes `deploy` over HTTPS as a collaborator.
+  - Either account first brings its local `deploy` branch up to date with `origin/deploy`, so each deploy commit follows the last one (`docs/DEV_SETUP.md` → Deploying).
 - **Pull on the server:** SSH *into* the server is blocked from outside (port 22 and the common alternatives time out), so the server pulls instead.
   - Its own key `~/.ssh/petra_github_read` is a GitHub deploy key, **read-only** (added by Mohamad), used through the `Host github-petra` entry in `~/.ssh/config`.
   - The checkout `~/petra-deploy` is a shallow, single-branch clone of `deploy`: built files only, no source, no history.

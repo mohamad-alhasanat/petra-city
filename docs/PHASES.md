@@ -5,6 +5,7 @@
 > - Work on the current phase only.
 > - Every phase ends with a gate. The next phase starts only after Mohamad writes "approved".
 > - Every task: short plan → approval → build → commit → 3–5 steps to try it.
+> - From 2026-11-06 Mohamad also works from a second GitHub account, in another Windows user with its own clone; it is the active account that week. Rules: `CLAUDE.md` → Two accounts; setup: `docs/DEV_SETUP.md`.
 
 ---
 
