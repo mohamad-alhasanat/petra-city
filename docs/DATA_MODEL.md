@@ -4,7 +4,7 @@
 >
 > **Where it lives:**
 > - Allowed values and zod schemas: `packages/shared/src/model.ts`, one definition for the API and the dashboard.
-> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`).
+> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`).
 > - Changes since approval: `published_data` on every content table (Q55, approved 2026-11-04); node type `exit` (Q62, 2026-11-05); `recommended` on places, events, activities and amenities (Q67, approved 2026-11-06); the `offers` table (Q75, approved 2026-11-06).
 > - A test runs every migration and checks each table's columns, NULL rules and allowed values against the shared schemas, so the two cannot drift apart.
 > - A migration is frozen once it has run on the server. Changes come as new migrations, with Mohamad's approval.
@@ -108,6 +108,14 @@
 - Status, published copy and provenance as on every content record. Publishing needs the provider to be published, and today to be on or before `ends_on`.
 - No picture (the app shows the provider's own photo), no price or percentage field (the deal is written in the title), no location (it is wherever the provider is).
 - In the content pack: published offers, except those whose `ends_on` has passed. The app shows the ones on today (its own date in Petra, so offline too) on the Offers page, the Explore banner and the provider's page.
+
+### Visitor accounts (**new**, Mohamad 2026-11-07, step M1.1, migration `008_accounts`)
+Separate from the dashboard's `users`, `sessions` and `login_attempts`: a visitor or provider account never opens the dashboard.
+- `accounts`: `email` (unique, lowercase), `name`, `password_hash` (bcrypt; empty for a Google or Apple account later; never sent), `email_verified_at`, `status` (`active` | `disabled`), `last_login_at`, times.
+- `account_sessions`: `token_hash` (SHA-256 of the token the phone keeps in its secure storage), `account_id`, `client` (`app` | `web`), `created_at`, `last_seen_at`, `expires_at` (90 days without use, a year at most), `ip`, `user_agent`.
+- `account_codes`: the 6-digit email codes, `purpose` (`verify_email` | `reset_password`), `code_hash`, `attempts` (5 at most), `expires_at` (10 minutes), `used_at`.
+- `account_attempts`: sign-ups, sign-ins, codes sent and wrong codes, for the limits (`kind`, `email`, `ip`, `at`, `success`; kept 30 days).
+- Deleting an account deletes its sessions and codes (ON DELETE CASCADE).
 
 ### `alerts`
 - `type` (`flood` | `heat` | `closure` | `other`), `severity` (`info` | `warning` | `danger`).

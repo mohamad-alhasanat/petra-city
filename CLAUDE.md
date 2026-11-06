@@ -57,7 +57,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
   - a bundled safe-high-ground map,
   - a static **content pack** downloaded when online: it reads `content/manifest.json` and fetches only what changed in `content/v{n}/`.
 - **Safety never depends on the hosting being up:** the safe-points map is in the app, and safety alerts arrive as push notifications.
-- **The database serves the dashboard only:** drafts, review, sources, change log, alerts, editors.
+- **The database serves the dashboard** (drafts, review, sources, change log, alerts, editors) **and visitor accounts** (Mohamad, 2026-11-07: sign-in now; provider applications, bookings and reviews later). Browsing never needs it or an account.
 - **The server only receives finished files.** Never process images or audio on the server; convert and compress them locally.
 - **Only the built API is deployed** (one bundled file): never the repo or development `node_modules`. Pure-JavaScript libraries only (e.g. `bcryptjs`, not `bcrypt`).
 - **Nothing is tied to this host:** files go through the API's storage layer (`STORAGE_DRIVER`: `local` now, `s3` ready); every file URL is built from `CONTENT_BASE_URL`, never a hard-coded hostname; MySQL only through Knex migrations, no host-specific features.
@@ -74,7 +74,8 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - **Dashboard** (`apps/dashboard`): React + Vite + TypeScript + MapLibre GL JS on the OpenStreetMap base map (no satellite imagery, Q54). Built to static files, deployed to `public_html/admin`.
 - **API** (`apps/api`): Node.js + Express, run by cPanel "Setup Node.js App".
   - MySQL (cPanel) via Prisma or Knex, with migrations (choice: Q31).
-  - Auth inside the API: bcrypt + secure sessions or JWT, login rate limiting. Users are Mohamad and editors he invites. No visitor accounts.
+  - Auth inside the API: bcrypt + secure sessions, login rate limiting. Dashboard users are Mohamad and editors he invites.
+  - Visitor accounts (2026-11-07, step M1.1): separate tables (`accounts`, `account_sessions`, `account_codes`, `account_attempts`), random bearer tokens kept in the phone's secure storage (only hashes stored), 6-digit email codes (`MAIL_FROM`), at least 8-character passwords. They never open the dashboard.
   - Publishing builds the content pack. Sends push via the Expo Push service.
 - **Files:** a folder on the hosting. Images as compressed WebP. Audio is an optional download. Cloudflare (free) in front as CDN.
 - **Scheduled jobs:** cPanel Cron: daily MySQL backup, weekly stale-records check.
@@ -103,7 +104,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - `pnpm images:app`: copies the approved AI images into the app (`apps/mobile/assets/images/`).
 
 ## Data model (MySQL). Changes need Mohamad's approval. Full proposal: `docs/DATA_MODEL.md`.
-- Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1); `offers` (Q75, 2026-11-06).
+- Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1); `offers` (Q75, 2026-11-06); visitor accounts: `accounts`, `account_sessions`, `account_codes`, `account_attempts` (2026-11-07).
 - The app's categories (Explore, map pills, Recommended) and the dashboard's menu come from one set of rules, `packages/shared/src/categories.ts`: change them there only.
 - Text fields are localized objects; only `en` is filled for now (`ar` later). Proposal pending approval.
 - Coordinates: WGS84, `[lng, lat]`.

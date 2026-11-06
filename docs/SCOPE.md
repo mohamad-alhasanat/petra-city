@@ -35,6 +35,5 @@ Bottom tabs: Explore (the first screen) · Map · Trails · My Trip · Account (
 - **Account:** Sign in / Create Account and "Become a Service Provider in Petra", both "Coming soon" (Q73); then settings: theme (phone setting, dark, light), the content on this phone and Download everything, app version and credits. (A language setting comes when Arabic is added.)
 
 ## Not in the first release
-- Selling entry tickets (link to the official gateway only).
-- Visitor accounts.
-- In-app payment.
+- Selling entry tickets (link to the official gateway only). This stays true in the marketplace too.
+- Visitor accounts and in-app payment: being built from 2026-11-07 (accounts and marketplace, PHASES.md); whether they are in the first release is Q76.
