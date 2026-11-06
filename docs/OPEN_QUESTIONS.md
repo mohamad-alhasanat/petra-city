@@ -9,34 +9,6 @@
 
 ## Open
 
-### Accounts and marketplace (asked 2026-11-07)
-
-#### Q76 · First release: before or after the marketplace?
-- Phase: accounts and marketplace (M1–M5) · Asked 2026-11-07
-- A: release the offline guide first (Phase 6) and ship accounts and the marketplace in a later update; they are built now and stay hidden in store builds until ready (no half-finished features for store review). B: the first release waits until the marketplace is ready.
-- Recommended: A. Answer: —
-
-#### Q77 · Sender address for the account emails (codes)
-- Phase: M1 · Asked 2026-11-07
-- The codes go out through the server's own mail program; siqexperiance.com's mail is on that server, with SPF and DKIM (checked 2026-11-07), so no new DNS record is needed. A: a new mailbox `no-reply@siqexperiance.com` that Mohamad creates in cPanel. B: `info@siqexperiance.com`.
-- Delivery is tested to a Gmail inbox after the deploy; if codes land in spam, an email service is used instead (a setting, no code change). A DMARC record in Cloudflare would also help (a DNS change: only with Mohamad's approval).
-- Recommended: A. Answer: —
-
-#### Q78 · When to collect providers' payout details (bank or CliQ)
-- Phase: M1 or M3 · Asked 2026-11-07
-- A: when bookings and payouts start (M3), stored encrypted. Nothing is paid out before then, and the server holds no bank details until it must. B: in the application now (encrypted).
-- Recommended: A. Answer: —
-
-#### Q79 · Terms of Use, Privacy Policy, Provider Agreement
-- Phase: before accounts go live · Asked 2026-11-07
-- Accounts need Terms of Use and an updated Privacy Policy (accounts, licence photos, later payments); providers need an agreement (the 20% commission, payouts, cancellations, verification). A: Mohamad (or his lawyer) provides them. B: Claude drafts them for a lawyer to review.
-- Answer: —
-
-#### Q80 · A new development build for the account screens
-- Phase: M1.3 · Asked 2026-11-07
-- The app part needs two native modules: secure storage for the sign-in token (Keychain / Keystore) and the photo picker for licence photos. A: run a new EAS development build when M1.3 is ready. B: ask again then.
-- Answer: —
-
 ### Infrastructure
 
 ---
@@ -152,6 +124,30 @@
 ---
 
 ## Answered
+
+### Accounts and marketplace (asked and answered 2026-11-07)
+
+#### Q76 · First release: before or after the marketplace?
+- Phase: accounts and marketplace (M1–M5) · Asked and answered 2026-11-07
+- A: release the offline guide first, the marketplace in a later update. B: the first release waits until the marketplace is ready.
+- Answer (2026-11-07): **B.** The first public release waits until the marketplace is ready.
+
+#### Q77 · Sender address for the account emails (codes)
+- Phase: M1 · Asked and answered 2026-11-07
+- A: a new mailbox `no-reply@siqexperiance.com`. B: `info@siqexperiance.com`.
+- Answer (2026-11-07): **B.** `MAIL_FROM=Petra City <info@siqexperiance.com>` on the server (set at the next deploy). A delivery test to Gmail follows.
+
+#### Q78 · When to collect providers' payout details (bank or CliQ)
+- Phase: M1 or M3 · Asked and answered 2026-11-07
+- Answer (2026-11-07): **A.** In M3, when bookings and payouts start, stored encrypted. The application has none.
+
+#### Q79 · Terms of Use, Privacy Policy, Provider Agreement
+- Phase: before accounts go live · Asked and answered 2026-11-07
+- Answer (2026-11-07): **B.** Claude drafts them for Mohamad and his lawyer. First drafts, 2026-11-07: [Petra City legal drafts](https://claude.ai/artifact/GsFkghb9trB89eW29oxT7X) (placeholders in [brackets]; open: the minimum age, the operator's legal details, cancellation rules, payment provider).
+
+#### Q80 · A new development build for the account screens
+- Phase: M1.3 · Asked and answered 2026-11-07
+- Answer (2026-11-07): **A.** Run the EAS development build when M1.3 is ready, if still needed. Still needed: the sign-in token lives in the phone's secure storage (a native module). Builds run from an up-to-date `main` (CLAUDE.md), so after the merge.
 
 ### Explore first, Account tab, dashboard menu, Offers (asked and answered 2026-11-06)
 

@@ -104,7 +104,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - `pnpm images:app`: copies the approved AI images into the app (`apps/mobile/assets/images/`).
 
 ## Data model (MySQL). Changes need Mohamad's approval. Full proposal: `docs/DATA_MODEL.md`.
-- Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1); `offers` (Q75, 2026-11-06); visitor accounts: `accounts`, `account_sessions`, `account_codes`, `account_attempts` (2026-11-07).
+- Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1); `offers` (Q75, 2026-11-06); visitor accounts: `accounts`, `account_sessions`, `account_codes`, `account_attempts`, and service-provider applications `providers` (2026-11-07; text only, no documents).
 - The app's categories (Explore, map pills, Recommended) and the dashboard's menu come from one set of rules, `packages/shared/src/categories.ts`: change them there only.
 - Text fields are localized objects; only `en` is filled for now (`ar` later). Proposal pending approval.
 - Coordinates: WGS84, `[lng, lat]`.

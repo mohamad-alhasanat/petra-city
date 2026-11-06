@@ -42,6 +42,7 @@ pnpm typecheck
 ## 3. Run
 - **API:** `pnpm --filter @petra-city/api dev`. Without MySQL settings in `apps/api/.env` it uses a local SQLite file in `apps/api/.data/` and prints a setup code for the first dashboard user. No secret is needed. Each Windows user has its own local database: content entered in one is not in the other.
   - Visitor account emails (sign-up and password codes) are printed in this terminal, not sent.
+  - **Trying accounts on the phone against this API** (step M1.3): start the API, then the app with its address, for example `$env:EXPO_PUBLIC_API_URL="http://192.168.1.178:3000/api"; pnpm --filter @petra-city/mobile start` (the PC's own address on the Wi-Fi, from `ipconfig`). The first time, let Windows allow Node.js on private networks. The codes appear in the API's terminal. Without `EXPO_PUBLIC_API_URL` the app uses the live API.
 - **Dashboard:** `pnpm --filter @petra-city/dashboard dev`.
 - **App:** `pnpm --filter @petra-city/mobile start`, then open it in the **development build** on the phone (same Wi-Fi). Expo Go no longer works: the MapLibre map needs native code.
   - The development build already on Mohamad's phone (profile `development`, 2026-11-05) works with either Windows user. Since 2026-11-06 the app also has `expo-localization` (left to right only): that build runs the new code, and lays out left to right from its second launch; a new build does it from the first.

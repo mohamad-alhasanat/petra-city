@@ -36,4 +36,4 @@ Bottom tabs: Explore (the first screen) · Map · Trails · My Trip · Account (
 
 ## Not in the first release
 - Selling entry tickets (link to the official gateway only). This stays true in the marketplace too.
-- Visitor accounts and in-app payment: being built from 2026-11-07 (accounts and marketplace, PHASES.md); whether they are in the first release is Q76.
+- (Changed 2026-11-07, Q76: visitor accounts, the service-provider marketplace and bookings with in-app payment are now part of the first release, which waits until they are ready. PHASES.md → Accounts and marketplace.)
