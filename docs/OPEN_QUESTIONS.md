@@ -125,6 +125,28 @@
 
 ## Answered
 
+### Explore first, Account tab, dashboard menu, Offers (asked and answered 2026-11-06)
+
+#### Q72 · Home's photo of the moment and today's events
+- Phase: before 6 (Mohamad's edits) · Asked and answered 2026-11-06
+- Home is replaced by Account, and Explore takes Home's parts in Mohamad's order. A: follow that order exactly (the photo leaves; today's events stay in Things To Do). B: keep the photo as a header above the search.
+- Answer (2026-11-06): **A.** Explore is search, alerts, Recommended for You, the Offers banner, then the eight categories. The time-of-day images stay approved in the library.
+
+#### Q73 · Sign in and Become a Service Provider before accounts exist
+- Phase: before 6 · Asked and answered 2026-11-06
+- A: both show "Coming soon". B: the service-provider banner opens an email or WhatsApp. Either way, before the store release they work or are hidden (store review rejects buttons that do nothing).
+- Answer (2026-11-06): **A.** Both say "Coming soon", with nothing to tap.
+
+#### Q74 · Villages and other places in the dashboard menu
+- Phase: before 6 · Asked and answered 2026-11-06
+- In the app they are on the map and in search only. A: a "Villages & other places" page under Map & navigation, and visitor centres (stored as places) as a tab of Services. B: villages inside Services.
+- Answer (2026-11-06): **A.**
+
+#### Q75 · Offers data model
+- Phase: before 6 · Asked and answered 2026-11-06
+- A new `offers` table: title, details, one restaurant or place to stay or one experience, first day (optional), last day (required); status and provenance as every record; no picture, price or location field.
+- Answer (2026-11-06): **A.** Approved as proposed (migration 007; DATA_MODEL.md → Offers).
+
 ### Map, Explore and Home redesign (asked and answered 2026-11-06)
 
 #### Q65 · Ratings on map pins and cards

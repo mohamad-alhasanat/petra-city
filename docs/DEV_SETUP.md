@@ -43,7 +43,7 @@ pnpm typecheck
 - **API:** `pnpm --filter @petra-city/api dev`. Without MySQL settings in `apps/api/.env` it uses a local SQLite file in `apps/api/.data/` and prints a setup code for the first dashboard user. No secret is needed. Each Windows user has its own local database: content entered in one is not in the other.
 - **Dashboard:** `pnpm --filter @petra-city/dashboard dev`.
 - **App:** `pnpm --filter @petra-city/mobile start`, then open it in the **development build** on the phone (same Wi-Fi). Expo Go no longer works: the MapLibre map needs native code.
-  - The development build already on Mohamad's phone (profile `development`, 2026-11-05) works with either Windows user.
+  - The development build already on Mohamad's phone (profile `development`, 2026-11-05) works with either Windows user. Since 2026-11-06 the app also has `expo-localization` (left to right only): that build runs the new code, and lays out left to right from its second launch; a new build does it from the first.
   - A new one is needed only when a native module or `app.json` changes: `eas build --profile development --platform android`.
 
 ## 4. Sign in to Expo (EAS)
