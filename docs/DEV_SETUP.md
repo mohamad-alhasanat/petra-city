@@ -65,6 +65,7 @@ git switch -c feat/<short-name>
 - Work and commit each task as usual (Conventional Commits, files staged by name).
 - Before opening the pull request: `git fetch`, then `git rebase origin/main`, then `git push -u origin feat/<short-name>`, then `gh pr create --fill`.
 - After a later rebase, push with `git push --force-with-lease`, only on your own task branch, never on `main` or `deploy`.
+- Open every pull request against `main`, not on top of another task's branch: merging the first with `--delete-branch` closes the one stacked on it (seen 2026-11-06: #2 closed, reopened as #3). If a task needs an unmerged one, wait for that merge, or say so in the pull request.
 - When Mohamad says "merge" (or merges it on GitHub himself): `gh pr merge --merge --delete-branch`, then `git switch main` and `git pull --ff-only`.
 
 ## 6. Deploying (the active account only, see `CLAUDE.md`)
