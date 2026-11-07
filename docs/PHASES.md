@@ -416,6 +416,11 @@ Mohamad's spec: accounts for visitors and service providers, provider approval, 
       - The provider forms name the boxes to check next to the button ("Check above: Description.").
       - The local API watches only its own source (a fresh install restarted it mid-migration).
       - The guide no longer mentions Archive.
+    - [x] Merged (PRs #13 and #14) and deployed, 2026-11-07:
+      - Build `3e7a8c3` of main `e6fc44e`; the database was backed up first.
+      - `/api/health` shows migration `015_photos_and_visuals`, with schema, database and mail ok.
+      - The live dashboard is that build, with the fixes' words.
+      - The deploy script's fresh-clone fix (#13) made this deploy continue GitHub's deploy branch.
 - **M3 — Bookings, payments and the 80/20 split** (Steps 3.2, 2.2, 2.3): book and pay, booking codes the provider checks, the provider confirms; every booking records the price, the 20% commission and the provider's 80% (amounts in fils, 1 JOD = 1,000 fils); the provider's wallet; dashboard Bookings & Commissions and payouts. Before M3: a payment provider that serves a business in Jordan, an accountant's view on collecting payments for providers (invoices, tax), cancellation and refund rules, and moving the API off the shared plan (HOSTING.md → Migration plan, step 2).
 - **M4 — Ratings and reviews** (Step 3.1): 1–5 stars and text from signed-in visitors on places, restaurants, accommodation, things to do and transportation; moderation in the dashboard; the rating badge on pins and cards once ratings exist.
 - **M5 — Web app** (Step 4): the app on the web at petracity.siqexperiance.com, with the same API, accounts, content and bookings (sessions by secure cookie on the web).
