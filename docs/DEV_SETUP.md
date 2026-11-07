@@ -53,7 +53,8 @@ Expo project: `@mohamadriyad/petra-city` (ID in `apps/mobile/app.json`). The And
 
 `eas login --browser` fails from Claude Code (it needs an interactive terminal). Use the **device flow**:
 1. `eas login --device --non-interactive` prints a link and a request ID.
-2. Mohamad opens the link in a browser that is signed in to expo.dev, approves, and sends back the number shown.
+2. Mohamad opens the link in a browser that is signed in to expo.dev (or types the code on the page that asks for it), clicks **Approve**, and sends back the number shown.
+   - Second account (2026-11-07): eas-cli 27.5.0 installed with `npm install -g eas-cli`, signed in as `mohamadriyad` this way.
 3. `eas login --device --non-interactive --resume <id> --match <number>`
 
 The code expires within a few minutes: resume as soon as the number arrives. `expired_token` means start again.
