@@ -25,7 +25,7 @@
   - **Invitation page:** an editor opens the link and chooses a password.
 
 ### Content screens (built in task 1.3, 2026-11-04)
-- **Menu** (Mohamad, 2026-11-06: it matches the app's Explore categories, from the same rules in `packages/shared/src/categories.ts`): Home · **App categories** (Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Transportation, Offers, Services) · **Map & navigation** (Trails, Safety alerts, Villages & other places, Route test) · Records (Sources, Change log) · System (Storage, Guide). Editors and Account sit under the user's name. On a phone the menu folds behind a Menu button.
+- **Menu** (Mohamad, 2026-11-06: it matches the app's Explore categories, from the same rules in `packages/shared/src/categories.ts`): Home · **App categories** (Archaeological Sites, Things To Do, Tour Guides, Restaurants, Accommodation, Viewpoints, Transportation, Offers, Services) · **Map & navigation** (Trails, Safety alerts, Villages & other places, Route test) · Records (Change log) · System (Storage, Guide). Editors and Account sit under the user's name. On a phone the menu folds behind a Menu button.
   - The tables did not change: Archaeological Sites, Restaurants, Accommodation and Viewpoints list places by category; Transportation lists services of type transport; Services lists the other services, with a second tab for visitor centres (places, Q74); Things To Do has Experiences and Events tabs; Villages & other places lists places marked Village or Other.
   - **Add** on a page starts the record in that page's category (New restaurant is already a Restaurant). The category stays editable; after saving, the record shows on its new page. A record keeps its address (`#/places/ID`), whichever page lists it.
 - **Home:** how many records each menu page has in draft, in review and published, with links; how many wait for review.
@@ -33,15 +33,15 @@
 - **Lists:** newest change first; filters Active (everything but archived), Draft, In review, Published, Archived; search by name. "+ live version" marks a record whose published version is in the app while a change waits.
 - **Edit page:**
   - The status panel says where the record stands and what the app shows, lists what still stops publishing, and offers only the actions the person may take now. Status actions wait until changes are saved.
-  - Details, Location, and **Source and verification** on every record.
+  - Details and Location on every record. No source or verification fields (removed 2026-11-07, Q84).
   - **Location** (task 1.4): the district map (our own map file, the district line always shown). Click to place the pin, drag to correct it, or type the numbers. Plain scrolling scrolls the page; Ctrl + scroll zooms the map (two fingers on a phone). A point outside the district turns ember, with a warning, and Publish refuses it.
   - Archive asks once more; Send back asks for a note for the editor.
   - Two people editing at once: the second save is refused with "Reload", never silently overwritten.
-- **Sources:** name, type (in priority order), link, terms reviewed on, notes.
-- **Change log:** who did what and when, with the changed fields and send-back notes. Editors see content and sources; the owner also sees account changes.
+- **Change log:** who did what and when, with the changed fields and send-back notes. Editors see content; the owner also sees account changes.
+- **Tour Guides** (Q82, 2026-11-07): experiences of the kind "Guided tour". Things To Do lists every other experience, and events.
 
 ### Trail editor
-- **Built in 1.5b (2026-11-04):** on a saved route, click a **segment** (steps, difficulty, shade, stroller-friendly, ascent and descent, notes, source; owner: close it for now with a reason and an optional end, open it again) or a **point** (kind, name, notes, source; remove it to join its two segments). "Add a point" on a segment: choose the kind, then click the spot on the segment. Closed segments show dashed in orange. Below the route, **Places on this trail** links places as Start, Along the way or End.
+- **Built in 1.5b (2026-11-04):** on a saved route, click a **segment** (steps, difficulty, shade, stroller-friendly, ascent and descent, notes; owner: close it for now with a reason and an optional end, open it again) or a **point** (kind, name, notes; remove it to join its two segments). "Add a point" on a segment: choose the kind, then click the spot on the segment. Closed segments show dashed in orange. Below the route, **Places on this trail** links places as Start, Along the way or End.
 - **Built in 1.5a (2026-11-04):** the trail page has a **Route** section. Import a GPX or KML file (read in the browser; only the cleaned line is sent). The walk shows on the map with every point; "Clean trail" marks GPS jumps and repeated points in orange (Remove them, or change the walking-speed setting); drag a point to move it, click it to select and delete it; rings show where it will join existing trails. Save route is allowed once no orange points remain and the details form is saved. The saved route shows its length, ascent and descent ("needs check") and the Copernicus credit.
 - Import GPX or KML from field recordings, shown on the OpenStreetMap base map. No satellite imagery and no tracing (Q54, 2026-11-03).
 - **"Clean trail":** removes GPS jumps and splits the trail at junctions.
@@ -81,14 +81,13 @@
 ### Publishing rules
 - **Every refusal says why** (2026-11-04): when Publish, Save, an upload or removing a point is refused, the red box lists each reason as "Field: reason" and where to fix it (for example "Photos: every photo needs a description: type it under the photo in Photos and audio, then click the Save button under that photo"). The status panel also lists what still stops publishing before you click.
 - Status: `draft` → `in_review` → `published`, plus `archived` (out of the app; never deleted).
-- Publishing is refused if anything is outside the boundary (from task 1.4), has no source, or contains `[TBD]`. The full list is in `DATA_MODEL.md` → Conventions → Workflow.
+- Publishing is refused if anything is outside the boundary (from task 1.4) or contains `[TBD]`. No source is needed (Q84). The full list is in `DATA_MODEL.md` → Conventions → Workflow.
 - A change to a published record waits as a draft; the published version stays in the app until the change is published (Q55).
 - After publishing, the content pack is built automatically: `content/v{n}/` (JSON + images) and `content/manifest.json`.
 - **Built in 1.7 (2026-11-04):** after Publish, Archive, or closing or reopening a segment, the page says "The app's content is now version n", or why it could not be updated. Home → **App content** shows the version phones get, what is in it, any record left out and why, recent versions, "Update the app's content now" (owner), and downloads as JSON and GeoJSON.
 
-### Staleness
-- A weekly cron job lists records last verified more than 90 days ago (events: 30 days).
-- **Built in 1.9 (2026-11-04):** Home → **Records to check again** lists every record in the app past its limit, most overdue first. To fix one: open it, check every fact against its source, set Last verified to the day you checked, save, and publish. Until it is published the list says "Checked again on …: publish it". Section lists show a **Check again** mark, and the record's page explains what to do.
+### Staleness (removed 2026-11-07)
+- Built in 1.9 (2026-11-04): Home → Records to check again, by each record's verification date. Removed with sources and verification (Q84, Mohamad 2026-11-07): no list, no Check again mark.
 
 ### Inside the app
 - "Record a trail" mode for editors (timing: Q11).
