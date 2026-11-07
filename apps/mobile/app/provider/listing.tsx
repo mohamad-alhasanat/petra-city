@@ -303,7 +303,7 @@ export default function ListingForm() {
       />
       <TextField
         label={t('apply.whatsapp')}
-        hint={t('apply.whatsappHint')}
+        hint={t('provider.form.whatsappHint')}
         value={whatsapp}
         onChangeText={setWhatsapp}
         keyboardType="phone-pad"

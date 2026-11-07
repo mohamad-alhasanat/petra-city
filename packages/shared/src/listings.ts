@@ -7,6 +7,7 @@
 // Field and problem messages are codes (`text_required`, `price_missing`…); the app words them.
 import { z } from 'zod';
 import { PhoneSchema } from './accounts.ts';
+import { contactInText } from './contact.ts';
 import { HoursInputSchema, locationInDistrict } from './content.ts';
 import type { FieldProblem } from './content.ts';
 import { IdSchema, PRICE_UNITS } from './model.ts';
@@ -156,6 +157,10 @@ export type ListingInput = z.infer<typeof ListingInputSchema>;
 export function listingProblems(category: ProviderCategory, input: ListingInput): FieldProblem[] {
   const rule = LISTING_RULES[category];
   const problems: FieldProblem[] = [];
+  // Visitors book in the app: no phone number, link or email in the listing's own words (Q89).
+  for (const field of ['name', 'description', 'price_info'] as const) {
+    if (contactInText(input[field])) problems.push({ field, message: 'contact_in_text' });
+  }
   if (category === 'experience' && input.kind === null) problems.push({ field: 'kind', message: 'choice_required' });
   if ((input.lng === null) !== (input.lat === null)) {
     problems.push({ field: input.lng === null ? 'lng' : 'lat', message: 'location_incomplete' });
@@ -266,6 +271,9 @@ export const ProviderOfferInputSchema = z
   .superRefine((value, ctx) => {
     if (value.starts_on && value.ends_on < value.starts_on) {
       ctx.addIssue({ code: 'custom', path: ['ends_on'], message: 'ends_before_start' });
+    }
+    for (const field of ['title', 'details'] as const) {
+      if (contactInText(value[field])) ctx.addIssue({ code: 'custom', path: [field], message: 'contact_in_text' });
     }
   });
 export type ProviderOfferInput = z.infer<typeof ProviderOfferInputSchema>;

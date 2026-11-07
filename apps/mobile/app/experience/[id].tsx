@@ -9,7 +9,7 @@ import { getRecord, listRecords } from '../../src/content/db';
 import { offersFrom } from '../../src/content/offers';
 import { en } from '../../src/content/text';
 import { AppText, Button, Card, Screen } from '../../src/ui';
-import { ContactCard, HoursTable, ReportLink, TextLink, TodayLine, detailStyles } from '../../src/ui/detail';
+import { PriceCard, HoursTable, ReportLink, TextLink, TodayLine, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
 import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
@@ -87,7 +87,7 @@ export default function Page() {
             <HoursTable hours={record.hours as HoursInput} />
           </Card>
         )}
-        <ContactCard record={record} />
+        <PriceCard record={record} />
         <ReportLink name={en(record.title)} />
       </View>
     </Screen>

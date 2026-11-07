@@ -1,4 +1,4 @@
-<!-- Petra City legal text, version 2026-11-07 (Q79). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
+<!-- Petra City legal text, version 2026-11-07.2 (Q79; listings Q89, deletion Q90). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
 # Provider Agreement
 
 For every completed booking, Petra City keeps 20% of the listed booking price as its platform commission and pays the provider 80%. This agreement is between SIQ (Siq for Creative Technical Solutions), Wadi Musa, Petra District, Ma'an Governorate, Hashemite Kingdom of Jordan, which runs Petra City ("SIQ" or "Petra City"), and the person or business approved as a provider ("you"). It applies from the day Petra City approves your application. Last updated: 7 November 2026.
@@ -13,6 +13,9 @@ For every completed booking, Petra City keeps 20% of the listed booking price as
 
 - Your listings and offers must be accurate: what is included, prices, opening times and availability.
 - Petra City reviews every new listing and change before it goes live, and may correct its wording or format, or refuse it.
+- Your listings' names, descriptions, prices, photos, opening hours and locations are shown to everyone in the app. The phone number, WhatsApp number and website you enter are kept for Petra City only, to manage your listings and bookings, and are never shown to visitors.
+- Do not put phone numbers, links or other ways to reach you outside Petra City in your listing texts or photos. Petra City removes them.
+- When you delete your account, or Petra City withdraws your approval, your listings and offers are deleted permanently.
 - You honour every offer as published, until its last day.
 - You must not sell entry tickets to the Petra Archaeological Park through Petra City.
 

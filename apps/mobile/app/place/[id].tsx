@@ -13,7 +13,7 @@ import {
   AudioGuide,
   Gallery,
   GoBar,
-  ContactCard,
+  PriceCard,
   HoursTable,
   ReportLink,
   TextLink,
@@ -87,7 +87,7 @@ export default function Place() {
             {p}
           </AppText>
         ))}
-        <ContactCard record={place} priceInWords />
+        <PriceCard record={place} priceInWords />
         <ReportLink name={en(place.name)} />
       </View>
     </Screen>

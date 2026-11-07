@@ -20,6 +20,7 @@ import {
   checkRecord,
   newId,
   petraDate,
+  CONTACT_FIELDS,
 } from '@petra-city/shared';
 import type {
   ContentType,
@@ -164,6 +165,8 @@ const INTERNAL = new Set([
   'source_id',
   // Why Mohamad sent a provider's listing back: for the provider only (M2).
   'review_note',
+  // A provider's phone, WhatsApp and website: for Petra City only, never shown to visitors (Q89).
+  ...CONTACT_FIELDS,
   'lng',
   'lat',
   'route',
@@ -212,6 +215,8 @@ export function prepareRecord(type: ContentType, id: string, pd: Values, source:
 
   const record: Values = {};
   for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record[key] = value;
+  // A provider's own website stays with Petra City too (Q89); Petra City's own records keep their official site.
+  if (typeof pd.provider_id === 'string') delete record.official_url;
   if (CONTENT_TYPES[type].location) record.location = location;
   record.source = source;
   record.confidence = pd.confidence ?? 'needs_check';

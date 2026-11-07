@@ -268,6 +268,53 @@ describe('provider listings (step M2.1)', () => {
   });
 });
 
+describe('provider contact (Q89)', () => {
+  it('stays with Petra City: never in the content pack, and never in the listing text', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    const driver = await approvedProvider(api, owner, 'transport');
+    const inText = await send(driver, 'POST', '/account/listings', {
+      data: { ...LISTING, price_unit: 'trip', description: 'Call 079 000 0000 to book.' },
+    });
+    expect(inText.body?.fields).toEqual([{ field: 'description', message: 'contact_in_text' }]);
+
+    const transfer = await create(driver, { ...LISTING, price_unit: 'trip' });
+    // The dashboard still sees it all.
+    expect((await owner.get(contentPath(transfer))).body?.record).toMatchObject({
+      phone: '+000 00 000 0000',
+      website: 'https://example.test',
+    });
+    const published = await owner.post(`${contentPath(transfer)}/publish`, { revision: 1 });
+    expect(published.body?.pack).toMatchObject({ ok: true });
+    const version = (published.body?.pack as { version: number }).version;
+    const bytes = api.content.files.get(`content/v${version}/amenities.json`);
+    const { records } = JSON.parse(new TextDecoder().decode(bytes)) as { records: Record<string, unknown>[] };
+    expect(records[0]).toMatchObject({ name: { en: 'Test Listing' }, price_fils: 12500, price_unit: 'trip' });
+    for (const field of ['phone', 'whatsapp', 'website', 'review_note']) expect(records[0]).not.toHaveProperty(field);
+
+    // A contact typed into the text in the dashboard stops publishing too.
+    const detail = (await owner.get(contentPath(transfer))).body as { record: { revision: number } };
+    const edited = await owner.post(contentPath(transfer), {
+      revision: detail.record.revision,
+      data: {
+        type: 'transport',
+        name: { en: 'Test Listing' },
+        notes: { en: 'Book at www.example.test' },
+        lng: null,
+        lat: null,
+        hours: null,
+        recommended: false,
+        phone: '+000 00 000 0000',
+        whatsapp: null,
+        website: null,
+        price_fils: 12500,
+        price_unit: 'trip',
+      },
+    });
+    expect(edited.body?.problems).toContainEqual({ field: 'notes', message: 'contact_in_text' });
+  });
+});
+
 describe('provider offers (step M2.1)', () => {
   it('come from the provider’s own listing, and wait for review', async () => {
     const api = await startApi();

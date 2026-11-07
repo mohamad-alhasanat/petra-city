@@ -585,9 +585,9 @@
     "ends_on": "The app stops showing it after this day, even without internet.",
     "details": "What is included, the conditions, and how to claim it.",
     "price_fils": "In JOD, for example 12.5. Choose what it is for under \"Price per\".",
-    "phone": "Shown in the app, so visitors can call.",
-    "whatsapp": "Shown in the app as a WhatsApp link. Leave empty if it is the same as the phone, or none.",
-    "website": "The business’s own website."
+    "phone": "For Petra City only: never shown in the app (Q89).",
+    "whatsapp": "For Petra City only: never shown in the app (Q89).",
+    "website": "For Petra City only: never shown in the app (Q89)."
   },
   "options": {
     "status": {
@@ -983,7 +983,8 @@
     "agreement_required": "Confirm being 18 or over and accept the Provider Agreement.",
     "price_incomplete": "Give both the price and what it is for (per person, per night…), or neither.",
     "price_missing": "Give the price in JOD.",
-    "listing_unknown": "Choose one of your own listings."
+    "listing_unknown": "Choose one of your own listings.",
+    "contact_in_text": "remove the phone number, link or email from this text: visitors book in the app (Q89)."
   },
   "pack": {
     "title": "App content",

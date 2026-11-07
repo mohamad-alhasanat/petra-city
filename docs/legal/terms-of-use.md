@@ -1,4 +1,4 @@
-<!-- Petra City legal text, version 2026-11-07 (Q79). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
+<!-- Petra City legal text, version 2026-11-07.2 (Q79; listings Q89, deletion Q90). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
 # Terms of Use
 
 By using the Petra City app or website, you agree to these terms. Last updated: 7 November 2026.

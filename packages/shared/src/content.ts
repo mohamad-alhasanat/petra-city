@@ -7,6 +7,7 @@ import { PhoneSchema } from './accounts.ts';
 import type { Permission } from './auth.ts';
 import { can } from './auth.ts';
 import { containsPosition } from './boundary.ts';
+import { LISTING_TEXT_FIELDS, contactInText } from './contact.ts';
 import { CONFIDENCE_VALUES, TBD_MARKER } from './content-check.ts';
 import { PETRA_DISTRICT } from './district.ts';
 import type {
@@ -520,6 +521,14 @@ export function publishProblems(
     if (!first) problems.push({ field: 'gallery', message: 'photo_missing' });
     else if (first.origin !== 'real_photo') problems.push({ field: 'gallery', message: 'first_photo_not_real' });
     if (context.gallery.some((g) => !g.hasAlt)) problems.push({ field: 'gallery', message: 'alt_missing' });
+  }
+  // A provider's own words carry no phone number, link or email: visitors book in the app (Q89).
+  if (typeof record.provider_id === 'string') {
+    for (const field of LISTING_TEXT_FIELDS) {
+      const value = record[field];
+      const text = typeof value === 'string' ? value : (value as { en?: string } | null | undefined)?.en;
+      if (contactInText(text)) problems.push({ field, message: 'contact_in_text' });
+    }
   }
   for (const field of editableFields(type)) findTbd(record[field], field, problems);
   return problems;

@@ -269,7 +269,8 @@
       "ends_before_start": "The last day is before the first day.",
       "offer_ended": "This last day has passed.",
       "listing_unknown": "Choose one of your listings.",
-      "time_invalid": "Type the time like 09:00."
+      "time_invalid": "Type the time like 09:00.",
+      "contact_in_text": "Remove phone numbers, links and emails from the text: visitors book in the app."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
@@ -334,10 +335,7 @@
       "hour": "per hour",
       "group": "per group"
     },
-    "priceRange": "Prices: {{range}}",
-    "call": "Call",
-    "whatsapp": "WhatsApp",
-    "website": "Website"
+    "priceRange": "Prices: {{range}}"
   },
   "categories": {
     "names": {
@@ -578,8 +576,8 @@
       "pinChoose": "Choose on the map",
       "pinChange": "Move the pin",
       "pinRemove": "Remove the pin",
-      "phoneHint": "Shown in the app, so visitors can call you.",
-      "website": "Website (optional)",
+      "phoneHint": "For Petra City only, to reach you about your listings and bookings. Visitors never see it.",
+      "website": "Website (optional, for Petra City only)",
       "price": "Price in JOD",
       "priceHint": "For example 12.5",
       "unit": "The price is",
@@ -597,7 +595,8 @@
       "hoursNote": "Note (optional)",
       "hoursNoteHint": "For example: closed on public holidays.",
       "hoursProblem": "Type the opening and closing time like 09:00 for every open day. {{day}}",
-      "send": "Send for review"
+      "send": "Send for review",
+      "whatsappHint": "For Petra City only. Leave it empty if it is the same as the phone."
     },
     "offer": {
       "title": "New offer",
