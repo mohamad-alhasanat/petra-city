@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { APP_CATEGORIES, CATEGORY_PARTS, MAP_ONLY_PLACES, categoryOf, inPart } from './categories.ts';
-import { AMENITY_TYPES, PLACE_CATEGORIES } from './model.ts';
+import { ACTIVITY_KINDS, AMENITY_TYPES, PLACE_CATEGORIES } from './model.ts';
 
 describe('the app categories', () => {
   it('put every kind of place in exactly one category, or on the map only', () => {
@@ -17,6 +17,16 @@ describe('the app categories', () => {
       const homes = APP_CATEGORIES.filter((c) => CATEGORY_PARTS[c].some((part) => inPart(part, 'amenities', { type })));
       expect(homes, type).toHaveLength(1);
     }
+  });
+
+  it('put every kind of experience in exactly one category (Q82: guided tours are Tour Guides)', () => {
+    for (const kind of ACTIVITY_KINDS) {
+      const homes = APP_CATEGORIES.filter((c) =>
+        CATEGORY_PARTS[c].some((part) => inPart(part, 'activities', { kind })),
+      );
+      expect(homes, kind).toHaveLength(1);
+    }
+    expect(categoryOf('activities', { kind: 'guided_tour' })).toBe('tour_guides');
   });
 
   it('sort records as the app shows them (Q68, Q69, Q74)', () => {

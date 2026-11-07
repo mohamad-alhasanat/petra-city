@@ -19,7 +19,7 @@
 
 ## Principles
 - **The visitor app never talks to the database while touring.** It ships with the base map and the safe-points map, and downloads a static content pack when it has a connection.
-- **The database serves the dashboard only:** drafts, review, sources, change log, alerts, editors.
+- **The database serves the dashboard and visitor accounts:** drafts, review, change log, alerts, editors; accounts and provider applications (2026-11-07).
 - **Safety never depends on the hosting being up.** The safe high-ground map is bundled in the app, and safety alerts arrive as push notifications.
 - **The server only receives finished files.** Images are converted and compressed on Mohamad's computer (or in GitHub Actions, if GitHub is added later). The server never processes images or audio.
 - **Only the built API goes to the server:** one bundled file, never the repo or development `node_modules`.
@@ -37,7 +37,7 @@
 | Draft media | `~/petra-uploads/` (private, served to editors by the API) | WebP images, audio |
 | Content packs | `petracity.siqexperiance.com/content/` | JSON + WebP images (approved only) + optional audio download |
 | CDN | Cloudflare (free plan) in front of the domain | — |
-| Scheduled jobs | cPanel Cron Jobs (daily; never more often than every 20 minutes) | MySQL backup, storage report, error counts, stale-records check |
+| Scheduled jobs | cPanel Cron Jobs (daily; never more often than every 20 minutes) | MySQL backup, storage report, error counts, weekly deletion of old rejected provider applications |
 | Push | Expo Push service, called by the API | Android needs an FCM key from a free Firebase project (FCM only, no database or storage) |
 | Base map | Bundled inside the app, never served from the hosting | PMTiles clipped to the district |
 
@@ -48,7 +48,7 @@
 
 ## Content pack (how publishing reaches the app)
 1. An editor publishes in the dashboard.
-2. The API checks the publishing rules (boundary, sources, no `[TBD]`).
+2. The API checks the publishing rules (boundary, no `[TBD]`).
 3. The API writes `content/v{n}/` (JSON + images) and updates `content/manifest.json` (current version and file list).
 4. When online, the app reads `manifest.json` and downloads only what changed.
 
@@ -230,10 +230,10 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - Sizes: photos up to 3 MB (usually a few hundred KB), audio up to 40 MB. The folder is created on the first upload.
 - Never deleted by the API: removing a photo from a place keeps the file. Cleanup comes with storage monitoring (1.10), and always needs Mohamad's confirmation.
 
-### Weekly check of records to check again (task 1.9)
+### Weekly server job (task 1.9; since 2026-11-07 only the deletion of old rejected applications)
 - `~/petra-api/stale-check.cjs` (deployed with the API) runs every Monday at 04:00 by cPanel cron:
   `/home/siqexper/nodevenv/petra-api/20/bin/node /home/siqexper/petra-api/stale-check.cjs >> /home/siqexper/petra-api/logs/stale-check.log 2>&1`
-- It reads the database settings from `~/petra-api/.env`, writes one line to the change log, and changes no content record. Since 2026-11-07 it also deletes service-provider applications rejected more than 14 days ago (Privacy Policy; the API does the same hourly while in use). Run it by hand the same way to check it.
+- It reads the database settings from `~/petra-api/.env` and deletes service-provider applications rejected more than 14 days ago (Privacy Policy; the API does the same hourly while in use), each deletion in the change log; it changes no content record. Until 2026-11-07 it also listed records to check again by their verification date; that check went with sources (Q84). The file name and the cron line stay the same. Run it by hand the same way to check it.
 
 ### Elevation file (task 1.5a)
 - `~/petra-api/elevation/` (1.6 MB, from `data/elevation`): read by the API for trail ascent and descent. Deployed with the API; refresh with `pnpm elevation:build`, then deploy.

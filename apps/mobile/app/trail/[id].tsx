@@ -10,7 +10,7 @@ import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
 import { en, formatDistance } from '../../src/content/text';
 import { AppText, Card, Notice, Screen } from '../../src/ui';
-import { GoBar, ReportLink, TextLink, Verified, detailStyles } from '../../src/ui/detail';
+import { GoBar, ReportLink, TextLink, detailStyles } from '../../src/ui/detail';
 import { TrailMap } from '../../src/map';
 import { RouteSketch } from '../../src/ui/RouteSketch';
 import { FavouriteButton } from '../../src/ui/lists';
@@ -131,7 +131,6 @@ export default function Trail() {
             })}
           </Card>
         )}
-        <Verified record={trail} />
         <ReportLink name={en(trail.name)} />
       </View>
     </Screen>

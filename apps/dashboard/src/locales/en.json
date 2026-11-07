@@ -83,7 +83,7 @@
     },
     "things-to-do": {
       "title": "Things To Do",
-      "lede": "Experiences visitors can join or book, and events with a date. In the app: Things To Do.",
+      "lede": "Experiences visitors can join or book (guided tours are under Tour Guides), and events with a date. In the app: Things To Do.",
       "tabs": {
         "experiences": {
           "label": "Experiences",
@@ -94,6 +94,16 @@
           "label": "Events",
           "new": "New event",
           "empty": "No events yet."
+        }
+      }
+    },
+    "tour-guides": {
+      "title": "Tour Guides",
+      "lede": "Tours by tour guides: experiences of the kind Guided tour. In the app: Tour Guides.",
+      "tabs": {
+        "experiences": {
+          "new": "New guided tour",
+          "empty": "No guided tours yet."
         }
       }
     },
@@ -601,7 +611,8 @@
       "horses": "Horses",
       "craft_workshop": "Craft workshop",
       "siq_experience": "The SIQ experience",
-      "viator_tour": "Viator tour"
+      "viator_tour": "Viator tour",
+      "guided_tour": "Guided tour"
     },
     "alert_type": {
       "flood": "Flood",
@@ -1149,7 +1160,7 @@
         "title": "Signing in and Home",
         "paragraphs": [
           "Open petracity.siqexperiance.com/admin and sign in with your email and password.",
-          "Home shows how many records each menu page has in draft, in review and published, what the app has now, the records to check again, and how full the hosting disk is.",
+          "Home shows how many records each menu page has in draft, in review and published, what the app has now, and how full the hosting disk is.",
           "Forgot your password? Ask the owner: the dashboard sends no email, and the owner resets it on the server."
         ],
         "images": [
@@ -1163,7 +1174,7 @@
         "id": "menu",
         "title": "The menu matches the app",
         "paragraphs": [
-          "App categories has one page for each category in the app's Explore screen, in the same order: Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Transportation, Offers and Services.",
+          "App categories has one page for each category in the app's Explore screen, in the same order: Archaeological Sites, Things To Do, Tour Guides, Restaurants, Accommodation, Viewpoints, Transportation, Offers and Services.",
           "Add on a page starts the record in that page's category: New restaurant on Restaurants is already a Restaurant. You can still change the category; after saving, the record shows on its new page.",
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
           "Map & navigation has Trails, Safety alerts, Villages & other places (on the app's map and in search only), and the Route test."
@@ -1220,11 +1231,10 @@
         "steps": [
           "Fill in the name, category, summary and description, in your own words. The category decides the menu page and the app category: Archaeological site, Restaurant, Accommodation, Viewpoint, Visitor centre (under Services), or Village and Other (under Villages & other places).",
           "Location: click the map to place the pin and drag it to correct it. A pin outside Petra District turns orange and cannot be published.",
-          "Opening hours: Add opening hours, then one period for the whole year or one for each season. Each day is Open (with times), Closed, or Not known yet. Type exactly what the source says; never guess. Holidays and Ramadan hours go under Exceptions, in words.",
+          "Opening hours: Add opening hours, then one period for the whole year or one for each season. Each day is Open (with times), Closed, or Not known yet. Type exactly what you know; never guess. Holidays and Ramadan hours go under Exceptions, in words.",
           "Photos: Add photos. Only your own real photos: never photos from the internet. Each photo needs a description of what it shows: type it under the photo and click the Save under that photo. The first photo opens the place in the app; Move earlier and Move later change the order.",
           "Audio guide (optional): an MP3, M4A, AAC or OGG recording.",
-          "Recommended (optional): tick it to show the place in \"Recommended for You\" on the app's Explore screen, one card per category. Experiences, events and services have the same tick box. If you tick several in one category, they take turns day by day. Publish the change for the app to show it.",
-          "Source and verification: choose the source, paste the link to the exact page (not needed for your own field recording), say who checked it and when, and how sure it is."
+          "Recommended (optional): tick it to show the place in \"Recommended for You\" on the app's Explore screen, one card per category. Experiences, events and services have the same tick box. If you tick several in one category, they take turns day by day. Publish the change for the app to show it."
         ],
         "images": [
           {
@@ -1273,7 +1283,7 @@
         "title": "Importing and cleaning a trail",
         "pending": true,
         "steps": [
-          "Create the trail, fill in its details and source, and save.",
+          "Create the trail, fill in its details, and save.",
           "Under Route, choose the GPX or KML file. It is read in your browser; only the cleaned line is sent.",
           "Clean trail marks GPS jumps and repeated points in orange. Remove them, or change the walking-speed setting if a real fast stretch was marked.",
           "Drag a point to move it; click a point to select and delete it. Rings show where your walk will join existing trails: it joins any path it passes within 10 m of.",
@@ -1285,8 +1295,8 @@
         "title": "Describing segments and points",
         "pending": true,
         "steps": [
-          "Click a segment on the route map: steps, difficulty, shade, stroller-friendly, ascent and descent (a typed figure replaces the model), notes and source. Save.",
-          "Click a point: its kind (junction, stairs start or end, viewpoint, water, toilet, first aid, safe high ground, AR waypoint), name, notes, photo and source. Save.",
+          "Click a segment on the route map: steps, difficulty, shade, stroller-friendly, ascent and descent (a typed figure replaces the model) and notes. Save.",
+          "Click a point: its kind (junction, stairs start or end, viewpoint, water, toilet, first aid, safe high ground, AR waypoint), name, notes and photo. Save.",
           "Add a point: choose its kind, then click the spot on the segment. Remove a point to join its two segments (not where a trail starts or ends, or where paths meet).",
           "Places on this trail: link places as Start, Along the way or End."
         ]
@@ -1324,7 +1334,6 @@
           "The status panel lists what still stops publishing. If Publish is refused anyway, the red box says each reason and where to fix it."
         ],
         "points": [
-          "A source, the link to the source page (not needed for your own field recording), who checked it and when.",
           "Places and services: a location inside Petra District. Events: a start time, or repeats. Trails: a saved route inside the district.",
           "Places: at least one photo, the first one a real photo, and a description for every photo.",
           "No [TBD] anywhere. Alerts are the exception: safety is never held back."
@@ -1340,8 +1349,7 @@
         "id": "app",
         "title": "What the app has now, and records to check again",
         "paragraphs": [
-          "Home → App content shows the version phones download, what is in it, and any record left out, with the reason. Publishing, archiving and closing a segment update it at once; the owner can also press Update the app's content now. Download as JSON or GeoJSON for a copy.",
-          "Records to check again lists every record in the app last verified more than 90 days ago (events: 30). To fix one: check every fact against its source, set Last verified to the day you checked, save and publish."
+          "Home → App content shows the version phones download, what is in it, and any record left out, with the reason. Publishing, archiving and closing a segment update it at once; the owner can also press Update the app's content now. Download as JSON or GeoJSON for a copy."
         ],
         "images": [
           {
@@ -1372,7 +1380,7 @@
           "Two junctions too close together: mark a junction only where paths really meet, and import walks that start or end on an existing path, so they join it there.",
           "A disconnected segment: a walk that never comes within 10 m of another path stands alone, and Go cannot lead from it to the rest. Start or end the recording on an existing trail.",
           "Photos from the internet, or generated images, as a place's photo: never. Only your own real photos.",
-          "Guessing hours, prices or distances: never. Leave it \"Not known yet\" and find a source."
+          "Guessing hours, prices or distances: never. Leave it \"Not known yet\" until you know."
         ]
       }
     ]

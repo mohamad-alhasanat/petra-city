@@ -4,17 +4,19 @@
 //
 // - Archaeological Sites: places marked landmark. Restaurants: food. Accommodation: accommodation.
 // - Viewpoints: places marked "nature and viewpoints" (Q68); on the map also the trail points marked viewpoint.
-// - Things To Do: experiences and events. Transportation: services marked transport.
+// - Things To Do: experiences and events. Tour Guides (Q82): experiences marked guided tour.
+// - Transportation: services marked transport (drivers stay here).
 // - Offers: deals from restaurants, hotels and experiences (Q66, Q75).
 // - Services: every other service, and places marked visitor centre (Q69, Q74).
 // - Villages and other places belong to none: they stay on the map and in search (Q69, Q74).
-import { AMENITY_TYPES } from './model.ts';
+import { ACTIVITY_KINDS, AMENITY_TYPES } from './model.ts';
 import type { PLACE_CATEGORIES } from './model.ts';
 
 /** In the order of the Explore cards and the dashboard menu. */
 export const APP_CATEGORIES = [
   'archaeological_sites',
   'things_to_do',
+  'tour_guides',
   'restaurants',
   'accommodation',
   'viewpoints',
@@ -27,8 +29,11 @@ export type AppCategory = (typeof APP_CATEGORIES)[number];
 /** The content tables a category draws from. */
 export type CategoryTable = 'places' | 'activities' | 'events' | 'amenities' | 'offers';
 
-/** The field that shares a table between categories: places by their category, services by their type. */
-export const GROUP_FIELDS = { places: 'category', amenities: 'type' } as const;
+/**
+ * The field that shares a table between categories: places by their category, services by their type, experiences by
+ * their kind (guided tours are Tour Guides).
+ */
+export const GROUP_FIELDS = { places: 'category', amenities: 'type', activities: 'kind' } as const;
 export type GroupField = (typeof GROUP_FIELDS)[keyof typeof GROUP_FIELDS];
 
 /** The group field of a table, if it is shared between categories. */
@@ -42,7 +47,11 @@ export type CategoryPart =
 
 export const CATEGORY_PARTS: Readonly<Record<AppCategory, readonly CategoryPart[]>> = {
   archaeological_sites: [{ type: 'places', field: 'category', values: ['landmark'] }],
-  things_to_do: [{ type: 'activities' }, { type: 'events' }],
+  things_to_do: [
+    { type: 'activities', field: 'kind', values: ACTIVITY_KINDS.filter((kind) => kind !== 'guided_tour') },
+    { type: 'events' },
+  ],
+  tour_guides: [{ type: 'activities', field: 'kind', values: ['guided_tour'] }],
   restaurants: [{ type: 'places', field: 'category', values: ['food'] }],
   accommodation: [{ type: 'places', field: 'category', values: ['accommodation'] }],
   viewpoints: [{ type: 'places', field: 'category', values: ['nature_viewpoint'] }],

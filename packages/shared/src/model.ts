@@ -61,6 +61,8 @@ export const ACTIVITY_KINDS = [
   'craft_workshop',
   'siq_experience',
   'viator_tour',
+  /** A tour guide's tour (Q82, Mohamad 2026-11-07): the app's Tour Guides category. */
+  'guided_tour',
 ] as const;
 /** The places an offer may come from (Q66, Q75): restaurants and places to stay. Experiences may have offers too. */
 export const OFFER_PLACE_CATEGORIES = [

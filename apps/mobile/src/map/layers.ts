@@ -111,6 +111,8 @@ export function mapPoints(input: {
     for (const record of records) {
       const position = inside(record.location) ?? placeAt.get(String(record.place_id)) ?? null;
       if (!position) continue;
+      // A tour guide's tour (Q82) has its own pill and pin.
+      const guided = kind === 'activities' && record.kind === 'guided_tour';
       features.push(
         point(position, {
           key: `${kind}:${record.id}`,
@@ -118,9 +120,9 @@ export function mapPoints(input: {
           id: record.id,
           title: en(record.title),
           type: '',
-          category: 'things_to_do',
-          filter: 'things_to_do',
-          glyph: kind === 'events' ? 'event' : 'experience',
+          category: guided ? 'tour_guides' : 'things_to_do',
+          filter: guided ? 'tour_guides' : 'things_to_do',
+          glyph: kind === 'events' ? 'event' : guided ? 'guide' : 'experience',
           look: 'place',
           trailId: null,
         }),

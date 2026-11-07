@@ -21,7 +21,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - **Invent nothing.** No hours, prices, numbers, distances, step counts, routes, or descriptions from your own knowledge.
   - Missing or unverifiable → add to `docs/OPEN_QUESTIONS.md` and ask Mohamad (max 10 questions per round).
   - Temporary content is marked `[TBD]`. `pnpm check:content` blocks any release build that contains it.
-- **Provenance on every record:** `source`, `source_url`, `verified_by`, `last_verified`, `confidence` (`confirmed` | `needs_check`).
+- **No source tracking** (Mohamad, 2026-11-07, Q84): records carry no source, source link, verifier, verification date or confidence, in the dashboard or the app, and nothing requires them (publishing, the content pack, `pnpm check:content`). The old columns stay in the database, optional and hidden, so older values are kept. "Invent nothing" still holds: facts still come from Mohamad or a real source; they are just not recorded per record.
 - **Trails come from the field only.** Stairs, climbs, and paths missing from Google are entered by Mohamad via the dashboard. Never auto-generate a trail's shape.
   - Routing (Go) also uses OpenStreetMap's walking paths where no recorded path goes (Mohamad, 2026-11-05): carried in the app (`data/paths/`), preferred less than recorded paths, never stroller-friendly, and always shown as "not checked in the field". They are never turned into trails.
 - **Brand by approval.** The logo and any color or font change are presented as options. Never choose on Mohamad's behalf.
@@ -92,7 +92,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - `pnpm brand`: rebuilds the color preview, the token files for the apps, and the final logo files and icon exports (`brand/logo/`, copied into `apps/mobile/assets/`).
 - Apps: `pnpm --filter @petra-city/mobile start` (Expo), `pnpm --filter @petra-city/dashboard dev`, `pnpm --filter @petra-city/api dev`; `build` in the dashboard and API.
   - Without MySQL settings in `apps/api/.env`, the dev API uses a local SQLite file (`apps/api/.data/`, git-ignored) and prints a local setup code. Tests use in-memory SQLite (`node:sqlite`), so they need no MySQL.
-- `pnpm check:content`: fails if any published record in `data/content/` contains `[TBD]`, misses a provenance field, or has a coordinate outside the district boundary.
+- `pnpm check:content`: fails if any published record in `data/content/` contains `[TBD]`, or has a coordinate outside the district boundary.
 - `pnpm check:release`: the same, plus fails while the boundary is unconfirmed or any `[safety]` question in `docs/OPEN_QUESTIONS.md` is open. Every release build runs it.
 - Deploy: `pnpm deploy:prepare` → `git push origin main deploy` → in cPanel → Terminal (browser): `cd ~/petra-deploy && git fetch --depth 1 origin deploy && git reset --hard origin/deploy && sh deploy.sh` → check `/api/health`. (Direct SSH into the server is blocked; see `docs/HOSTING.md` → Deploying.)
 - `pnpm boundary:fetch` / `pnpm boundary:preview`: re-download the OSM boundary (resets it to `needs_check`) / rebuild the boundary map. After an approved boundary change, `node scripts/boundary/write-shared.ts` copies it into `packages/shared` (a test fails until it matches).
@@ -113,10 +113,9 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - Status: `draft` → `in_review` → `published`, plus `archived`. Only published versions enter the content pack: each record's `published_data` copy (Q55), so a change to a published record waits as a draft while the app keeps the published version.
 - Trail edge (segment): `length_m`, `ascent_m`, `descent_m`, `steps_count` (nullable), `difficulty` (`easy`|`moderate`|`hard`), `shade` (`none`|`partial`|`full`), `stroller_ok`, `open`, `notes`.
 - Node types: `junction`, `stairs_start`, `stairs_end`, `viewpoint`, `water`, `toilet`, `first_aid`, `safe_high_ground`, `ar_waypoint`, `exit` (Q62, migration 005).
-- Every content record also carries the provenance fields listed above.
 
 ## Data sources (details in `docs/DATA_SOURCES.md`)
-Priority, highest first: Mohamad's field recording → official sources (visitpetra.jo, pdtra.gov.jo, visitjordan.com) → licensed tour guide → OpenStreetMap → Viator Partner API → Tripadvisor Content API → Google Places.
+Where facts come from (no source is recorded per record, Q84). Priority, highest first: Mohamad's field recording → official sources (visitpetra.jo, pdtra.gov.jo, visitjordan.com) → licensed tour guide → OpenStreetMap → Viator Partner API → Tripadvisor Content API → Google Places.
 On conflict, or when a fact exists only in an unofficial source: ask Mohamad.
 Review each provider's current terms before implementing against it.
 

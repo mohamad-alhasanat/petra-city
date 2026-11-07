@@ -4,7 +4,7 @@
 >
 > **Where it lives:**
 > - Allowed values and zod schemas: `packages/shared/src/model.ts`, one definition for the API and the dashboard.
-> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`).
+> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`, `011_guided_tours`).
 > - Changes since approval: `published_data` on every content table (Q55, approved 2026-11-04); node type `exit` (Q62, 2026-11-05); `recommended` on places, events, activities and amenities (Q67, approved 2026-11-06); the `offers` table (Q75, approved 2026-11-06).
 > - A test runs every migration and checks each table's columns, NULL rules and allowed values against the shared schemas, so the two cannot drift apart.
 > - A migration is frozen once it has run on the server. Changes come as new migrations, with Mohamad's approval.
@@ -23,8 +23,8 @@
 - **Workflow** (Q52; rules in `packages/shared/src/content.ts`):
   - Editors create drafts, edit, send for review, and take a record back to draft.
   - Only the owner publishes (from review, or a draft), sends back with a note, archives and restores.
-  - Publishing needs a source, a source link (unless the source is a field recording), who verified it and when, a location for places and services, a start time or a repeat for events, and at least one segment for trails, and no `[TBD]` anywhere. A place also needs at least one photo, the first a real photo, and a description for every photo (task 1.6). Alerts are never blocked by these rules. The boundary check joins in task 1.4.
-- **Provenance** on every content record: `source_id` (→ `sources`), `source_url`, `verified_by`, `last_verified` (date), `confidence` (`confirmed` | `needs_check`).
+  - Publishing needs a location for places and services, a start time or a repeat for events, and at least one segment for trails, and no `[TBD]` anywhere. A place also needs at least one photo, the first a real photo, and a description for every photo (task 1.6). Alerts are never blocked by these rules. The boundary check joins in task 1.4.
+- **Provenance (hidden since 2026-11-07, Q84):** the columns `source_id` (→ `sources`), `source_url`, `verified_by`, `last_verified` (date) and `confidence` stay on every content record, optional, so older values are kept; the dashboard and the app no longer show them and nothing requires them (a new record gets `confidence: needs_check`).
 - **Bookkeeping** on every content record: `created_by`, `updated_by`, `created_at`, `updated_at`, `published_at`, `revision` (an integer, so two editors cannot silently overwrite each other: every save and status change needs the revision the person saw, and raises it by one).
 - **Migrations:** Knex, plain MySQL 8 / MariaDB-compatible SQL; InnoDB, utf8mb4.
   - The API applies new migrations when it starts. `deploy.sh` backs up the database first and stops if the backup fails.
@@ -43,7 +43,7 @@
   - `other` (needs approval).
 - Location: `lng`, `lat`.
 - `official_url`.
-- Hours as structured JSON (see Structured fields below). Shown with "Last verified".
+- Hours as structured JSON (see Structured fields below).
 - `ticket_info` (text, sourced).
 - `tripadvisor_location_id`: Phase 4, the only Tripadvisor field stored.
 - Gallery: via `place_media`. The first image must be a real photo.
@@ -96,7 +96,7 @@
 - Stale after 30 days.
 
 ### `activities` (experiences)
-- Title, description, `kind`, taken from `SCOPE.md`: `petra_by_night`, `cooking`, `turkish_bath`, `bedouin_dinner`, `horses`, `craft_workshop`, `siq_experience`, `viator_tour`.
+- Title, description, `kind`, taken from `SCOPE.md`: `petra_by_night`, `cooking`, `turkish_bath`, `bedouin_dinner`, `horses`, `craft_workshop`, `siq_experience`, `viator_tour`; and `guided_tour` (Q82, migration `011_guided_tours`, 2026-11-07): a tour guide's tours, shown in the app's Tour Guides category.
 - `provider`, `place_id` or location.
 - `booking_url` or `viator_product_code` (Phase 4).
 - `duration_min`, `price_info` (sourced).
@@ -156,7 +156,7 @@ Rules in `packages/shared/src/content.ts`. Every time and date is typed by an ed
 - **Links:** `events.place_id` and `activities.place_id` must name a place that is not archived.
 
 ## Support tables
-- **`sources`:**
+- **`sources`** (hidden since 2026-11-07, Q84: no page in the dashboard; kept for older records):
   - `name`;
   - `type`: `field` | `official` | `licensed_guide` | `osm` | `viator` | `tripadvisor` | `google`, with the priority order from `DATA_SOURCES.md`;
   - `url`, `terms_reviewed_at`, `notes`.

@@ -8,7 +8,7 @@ import { getRecord, listRecords } from '../../src/content/db';
 import { offersFrom } from '../../src/content/offers';
 import { en } from '../../src/content/text';
 import { AppText, Button, Screen } from '../../src/ui';
-import { ReportLink, TextLink, Verified, detailStyles } from '../../src/ui/detail';
+import { ReportLink, TextLink, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
 import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
@@ -80,7 +80,6 @@ export default function Page() {
             <AppText>{en(record.price_info)}</AppText>
           </View>
         )}
-        <Verified record={record} />
         <ReportLink name={en(record.title)} />
       </View>
     </Screen>

@@ -6,7 +6,6 @@ import type { Page } from '../router.ts';
 import { PAGES, listPath } from '../router.ts';
 import { ErrorNotice } from '../ui.tsx';
 import { PackCard } from './PackCard.tsx';
-import { StaleCard } from './StaleCard.tsx';
 import { StorageCard } from './Storage.tsx';
 
 type Health =
@@ -110,8 +109,6 @@ export function Home({ user }: { user: User }) {
       </section>
 
       <PackCard user={user} />
-
-      <StaleCard />
 
       <StorageCard />
 

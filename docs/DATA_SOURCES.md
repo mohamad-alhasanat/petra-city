@@ -14,21 +14,13 @@
 - On conflict between sources, or when a fact exists only in an unofficial source: ask Mohamad and add the question to `OPEN_QUESTIONS.md`.
 - Never copy text, photos, or reviews from any website into our database, and never scrape websites. Write the fact in our own words, with a link.
 - Browser research (Claude in Chrome) is for cross-checking only: no copying, no bulk collection.
-- Information that changes (hours, prices, events, etc.) is shown to visitors with "Last verified: date".
 - Every place page has a "Report an error" button (mechanism: Q33).
 - Before integrating with any provider: review its current terms and record the review date in its section below.
 - **Images:** never from the internet or stock libraries. App images are either AI-generated art or Mohamad's real photos (see `IMAGE_STYLE.md`).
 
-## Provenance fields on every record
-- `source`: name of the source.
-- `source_url`: the link, or a reference to the field recording.
-- `verified_by`: who verified the information.
-- `last_verified`: date of the last verification.
-- `confidence`: `confirmed` or `needs_check`.
-
-## Staleness
-- A weekly cPanel cron job flags, in the dashboard, every record last verified more than 90 days ago.
-- Events: more than 30 days.
+## No source tracking per record (Q84, Mohamad, 2026-11-07)
+- Records carry no source, source link, verifier, verification date or confidence, in the dashboard or the app, and nothing requires them: publishing, the content pack and `pnpm check:content` do not check them. The rules above still say where facts may come from.
+- Until 2026-11-07 every record had these provenance fields, and a weekly job flagged records last verified more than 90 days ago (events: 30). The columns (`source_id`, `source_url`, `verified_by`, `last_verified`, `confidence`) and the `sources` table stay in the database, optional and hidden, so older values are kept; the stale check is gone.
 
 ---
 

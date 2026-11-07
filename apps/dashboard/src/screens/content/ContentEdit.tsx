@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ContentAction, ContentDetail, FieldProblem, PackResult, Source, Trail, User } from '@petra-city/shared';
-import { CONFIDENCE_VALUES, CONTENT_TYPES, can } from '@petra-city/shared';
+import type { ContentAction, ContentDetail, FieldProblem, PackResult, Trail, User } from '@petra-city/shared';
+import { CONTENT_TYPES, can } from '@petra-city/shared';
 import { ApiError, api, post } from '../../api.ts';
 import type { Page, PageTab, Preset, Section } from '../../router.ts';
 import { go, listPath, pageOf, recordPath } from '../../router.ts';
@@ -23,7 +23,6 @@ import type { FieldSpec, FormValues } from './fields.ts';
 import { FIELDS, dataFromForm, formFromRecord } from './fields.ts';
 import { PackResultNotice } from '../PackNotices.tsx';
 import { PreviewSection } from '../../preview/PreviewSection.tsx';
-import { StaleNote } from './StaleNote.tsx';
 import { LocationSection } from './LocationSection.tsx';
 import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
@@ -43,7 +42,7 @@ function blankForm(type: Section['type'], preset: Preset | null): FormValues {
 }
 
 /**
- * Create or edit one record: its fields, "Source and verification", and the status workflow. `onPage` tells the menu
+ * Create or edit one record: its fields and the status workflow (sources and verification were removed, Q84). `onPage` tells the menu
  * which page lists the record (a place's category decides it).
  */
 export function ContentEdit({
@@ -66,7 +65,6 @@ export function ContentEdit({
   const [loadError, setLoadError] = useState<unknown>(null);
   const [initial, setInitial] = useState<FormValues>(() => blankForm(type, preset));
   const [values, setValues] = useState<FormValues>(initial);
-  const [sources, setSources] = useState<Source[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -120,14 +118,6 @@ export function ContentEdit({
       active = false;
     };
   }, [type, id, isNew, show, preset]);
-
-  const loadSources = useCallback(() => {
-    api<{ sources: Source[] }>('/sources').then(
-      (res) => setSources(res.sources),
-      () => setSources([]),
-    );
-  }, []);
-  useEffect(loadSources, [loadSources]);
 
   const dirty = JSON.stringify(values) !== JSON.stringify(initial);
   // Closing or reloading the tab with unsaved changes asks first (the browser's own question).
@@ -232,7 +222,6 @@ export function ContentEdit({
 
       {saved && <Notice kind="success">{saved}</Notice>}
       <PackResultNotice result={packResult} />
-      {detail && <StaleNote type={type} record={detail.record as unknown as Record<string, unknown>} />}
 
       {(type === 'places' || type === 'trails') && detail && (
         <PreviewSection type={type} id={detail.record.id} revision={detail.record.revision} />
@@ -277,71 +266,6 @@ export function ContentEdit({
             }}
           />
         )}
-
-        <fieldset className="card" disabled={!editable || busy}>
-          <legend className="card-title">{t('edit.provenance')}</legend>
-          <p className="hint block">{t('edit.provenanceHint')}</p>
-          <SelectField
-            id="source_id"
-            label={t('field.source_id')}
-            value={values.source_id ?? ''}
-            onChange={set('source_id')}
-            error={fieldError(error, 'source_id')}
-            options={[
-              { value: '', label: sources ? t('edit.noSource') : t('app.loading') },
-              ...(sources ?? []).map((s) => ({
-                value: s.id,
-                label: `${s.name} · ${t(`options.source_type.${s.type}`)}`,
-              })),
-            ]}
-          />
-          <p className="inline-links">
-            <a href="#/sources/new" target="_blank" rel="noopener">
-              {t('edit.addSource')}
-            </a>
-            <button type="button" className="text-button" onClick={loadSources}>
-              {t('edit.refreshSources')}
-            </button>
-          </p>
-          <Field
-            id="source_url"
-            label={t('field.source_url')}
-            hint={t('fieldHint.source_url')}
-            type="url"
-            inputMode="url"
-            placeholder="https://"
-            value={values.source_url ?? ''}
-            onChange={set('source_url')}
-            error={fieldError(error, 'source_url')}
-          />
-          <div className="row">
-            <Field
-              id="verified_by"
-              label={t('field.verified_by')}
-              hint={t('fieldHint.verified_by')}
-              value={values.verified_by ?? ''}
-              onChange={set('verified_by')}
-              error={fieldError(error, 'verified_by')}
-            />
-            <Field
-              id="last_verified"
-              label={t('field.last_verified')}
-              type="date"
-              value={values.last_verified ?? ''}
-              onChange={set('last_verified')}
-              error={fieldError(error, 'last_verified')}
-            />
-          </div>
-          <SelectField
-            id="confidence"
-            label={t('field.confidence')}
-            hint={t('fieldHint.confidence')}
-            value={values.confidence ?? 'needs_check'}
-            onChange={set('confidence')}
-            error={fieldError(error, 'confidence')}
-            options={CONFIDENCE_VALUES.map((value) => ({ value, label: t(`options.confidence.${value}`) }))}
-          />
-        </fieldset>
 
         {editable && (
           <div className="save-bar">

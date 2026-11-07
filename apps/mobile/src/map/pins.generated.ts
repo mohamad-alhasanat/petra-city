@@ -6,6 +6,7 @@ import pinRestaurant from '../../assets/map-pins/restaurant.png';
 import pinAccommodation from '../../assets/map-pins/accommodation.png';
 import pinOther from '../../assets/map-pins/other.png';
 import pinExperience from '../../assets/map-pins/experience.png';
+import pinGuide from '../../assets/map-pins/guide.png';
 import pinEvent from '../../assets/map-pins/event.png';
 import pinToilet from '../../assets/map-pins/toilet.png';
 import pinWater from '../../assets/map-pins/water.png';
@@ -25,6 +26,7 @@ export type PinGlyph =
   | 'accommodation'
   | 'other'
   | 'experience'
+  | 'guide'
   | 'event'
   | 'toilet'
   | 'water'
@@ -45,6 +47,7 @@ export const PIN_IMAGES: Record<PinGlyph, { source: number; sdf: true }> = {
   accommodation: { source: pinAccommodation, sdf: true },
   other: { source: pinOther, sdf: true },
   experience: { source: pinExperience, sdf: true },
+  guide: { source: pinGuide, sdf: true },
   event: { source: pinEvent, sdf: true },
   toilet: { source: pinToilet, sdf: true },
   water: { source: pinWater, sdf: true },

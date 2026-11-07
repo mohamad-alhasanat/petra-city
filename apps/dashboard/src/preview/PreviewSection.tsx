@@ -9,7 +9,7 @@ import { WEEK_DAYS } from '@petra-city/shared';
 import type { HoursInput, LocalizedText, PackPreview, ThemeName } from '@petra-city/shared';
 import { api } from '../api.ts';
 import { MapFallback } from '../map/MapFallback.tsx';
-import { ErrorNotice, Notice, formatDay } from '../ui.tsx';
+import { ErrorNotice, Notice } from '../ui.tsx';
 import { ExclusionList } from '../screens/PackNotices.tsx';
 import {
   formatDistance,
@@ -93,18 +93,6 @@ export function PreviewSection({ type, id, revision }: { type: 'places' | 'trail
 /** The bottom bar with the one primary action, within thumb reach (BRAND.md). */
 function ActionBar({ children }: { children: ReactNode }) {
   return <div className="app-action-bar">{children}</div>;
-}
-
-function Verified({ record }: { record: Values }) {
-  const { t } = useTranslation();
-  const source = record.source as { name: string } | null;
-  return (
-    <p className="app-verified">
-      {record.last_verified ? t('preview.lastVerified', { date: formatDay(String(record.last_verified)) }) : ''}
-      {source ? ` · ${source.name}` : ''}
-      {record.confidence === 'needs_check' ? ` · ${t('preview.needsCheck')}` : ''}
-    </p>
-  );
 }
 
 // ── Place ───────────────────────────────────────────────────────────────────────────────────────
@@ -225,7 +213,6 @@ function PlacePreview({ data }: { data: PackPreview }) {
               {p}
             </p>
           ))}
-        <Verified record={r} />
         <button type="button" className="app-text-link">
           {t('preview.reportError')}
         </button>
@@ -356,7 +343,6 @@ function TrailPreview({ data, theme }: { data: PackPreview; theme: ThemeName }) 
             </ul>
           </div>
         )}
-        <Verified record={r} />
         <button type="button" className="app-text-link">
           {t('preview.reportError')}
         </button>

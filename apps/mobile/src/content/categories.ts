@@ -5,14 +5,15 @@ import { APP_CATEGORIES, categoryOf as sharedCategoryOf } from '@petra-city/shar
 import type { AppCategory } from '@petra-city/shared';
 import type { ContentKind, ContentRecord } from './db';
 
-/** The Explore cards, in order: Archaeological Sites … Transportation, Offers, Services. */
+/** The Explore cards, in order: Archaeological Sites, Things To Do, Tour Guides (Q82) … Offers, Services. */
 export const CATEGORIES = APP_CATEGORIES;
 export type Category = AppCategory;
 
-/** The map's filter pills, in order (Q69: Services is the sixth; transport shows under Services on the map). */
+/** The map's filter pills, in order (Q69, Q82); transport shows under Services on the map. */
 export const MAP_FILTERS = [
   'archaeological_sites',
   'things_to_do',
+  'tour_guides',
   'restaurants',
   'accommodation',
   'viewpoints',

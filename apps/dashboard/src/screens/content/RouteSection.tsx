@@ -21,7 +21,6 @@ import type {
   Position,
   RouteNode,
   RouteSaveSummary,
-  Source,
   TrackPoint,
   Trail,
   TrailEdge,
@@ -90,16 +89,12 @@ export function RouteSection({
   /** The segment or point being described (1.5b), and the kind of point being added. */
   const [part, setPart] = useState<Part | null>(null);
   const [addingType, setAddingType] = useState<string | null>(null);
-  const [sources, setSources] = useState<Source[]>([]);
 
   const load = useCallback(() => {
     api<TrailRoute>(`/trails/${trail.id}/route`).then(setRoute, setError);
     api<NetworkView>('/network').then(setNetwork, setError);
   }, [trail.id]);
   useEffect(load, [load]);
-  useEffect(() => {
-    api<{ sources: Source[] }>('/sources').then((r) => setSources(r.sources), setError);
-  }, []);
 
   const partChanged = useCallback(() => {
     load();
@@ -347,7 +342,6 @@ export function RouteSection({
         <PartPanel
           key={`${part.kind}:${part.id}`}
           part={part}
-          sources={sources}
           editable={editable}
           canClose={canClose}
           addingType={addingType}

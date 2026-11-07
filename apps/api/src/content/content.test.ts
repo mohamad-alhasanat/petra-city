@@ -220,22 +220,17 @@ describe('the status workflow', () => {
     });
   });
 
-  it('publishes only with a source, a verifier, a date and a location, and no [TBD]', async () => {
+  it('publishes only with a location, a photo and no [TBD]; no source or verification (Q84)', async () => {
     const { owner } = await team();
     const created = await create(owner, 'places', PLACE);
     const blocked = await act(owner, 'places', created, 'publish');
     expect(blocked).toMatchObject({ status: 422, body: { error: 'publish_blocked' } });
     expect((blocked.body?.problems as { message: string }[]).map((p) => p.message)).toEqual([
-      'source_missing',
-      'source_url_missing',
-      'verified_by_missing',
-      'last_verified_missing',
       'location_missing',
       'photo_missing',
     ]);
     expect(created.problems).toEqual(blocked.body?.problems);
 
-    const sourceId = await addSource(owner, 'official');
     const withTbd = await withPhoto(
       owner,
       detail(
@@ -243,10 +238,6 @@ describe('the status workflow', () => {
           summary: { en: 'Opening hours [TBD]' },
           lng: 35.44,
           lat: 30.32,
-          source_id: sourceId,
-          source_url: 'https://example.test/page',
-          verified_by: OWNER.name,
-          last_verified: '2026-11-04',
         }),
       ),
     );

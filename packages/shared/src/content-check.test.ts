@@ -38,12 +38,10 @@ describe('checkRecord', () => {
     expect(checkRecord(goodPlace, district, 'place-1')).toEqual([]);
   });
 
-  it('needs no source link for a field recording, as publishing does', () => {
-    const { source_url: _link, ...withoutLink } = goodPlace as Record<string, unknown>;
-    expect(checkRecord({ ...withoutLink, source_type: 'field' }, district, 'p')).toEqual([]);
-    expect(checkRecord({ ...withoutLink, source_type: 'official' }, district, 'p')).toEqual([
-      { record: 'p', rule: 'provenance', message: 'Missing source_url' },
-    ]);
+  it('asks for no source or verification (Q84: the sources system is removed)', () => {
+    const bare: Record<string, unknown> = { ...goodPlace };
+    for (const field of ['source', 'source_url', 'verified_by', 'last_verified', 'confidence']) delete bare[field];
+    expect(checkRecord(bare, district, 'p')).toEqual([]);
   });
 
   it('ignores drafts and records in review', () => {
@@ -54,14 +52,6 @@ describe('checkRecord', () => {
   it('flags [TBD] anywhere in a published record, with its path', () => {
     const issues = checkRecord({ ...goodPlace, notes: ['ok', 'opening hours [TBD]'] }, district, 'p');
     expect(issues).toEqual([{ record: 'p', rule: 'tbd', message: '[TBD] in notes[1]' }]);
-  });
-
-  it('flags missing or malformed provenance', () => {
-    const noUrl: Record<string, unknown> = { ...goodPlace };
-    delete noUrl.source_url;
-    expect(rules(checkRecord(noUrl, district, 'p'))).toEqual(['provenance']);
-    expect(rules(checkRecord({ ...goodPlace, last_verified: 'last week' }, district, 'p'))).toEqual(['provenance']);
-    expect(rules(checkRecord({ ...goodPlace, confidence: 'sure' }, district, 'p'))).toEqual(['provenance']);
   });
 
   it('flags coordinates outside the district, in any geometry key', () => {

@@ -58,9 +58,6 @@ function collectPositions(
   }
 }
 
-const isNonEmptyString = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}/;
-
 /**
  * Checks one content record. Only records with `status: "published"` are checked;
  * drafts and records in review may still be incomplete.
@@ -75,19 +72,7 @@ export function checkRecord(record: unknown, boundary: AreaGeometry, label: stri
   findTbd(record, '', tbd);
   for (const path of tbd) issues.push({ record: label, rule: 'tbd', message: `${TBD_MARKER} in ${path}` });
 
-  for (const field of PROVENANCE_FIELDS) {
-    // A field recording has no web page (the same rule as publishing in content.ts).
-    if (field === 'source_url' && record.source_type === 'field') continue;
-    if (!isNonEmptyString(record[field])) {
-      issues.push({ record: label, rule: 'provenance', message: `Missing ${field}` });
-    }
-  }
-  if (isNonEmptyString(record.last_verified) && !ISO_DATE.test(record.last_verified)) {
-    issues.push({ record: label, rule: 'provenance', message: `last_verified is not a YYYY-MM-DD date` });
-  }
-  if (isNonEmptyString(record.confidence) && !(CONFIDENCE_VALUES as readonly string[]).includes(record.confidence)) {
-    issues.push({ record: label, rule: 'provenance', message: `confidence must be confirmed or needs_check` });
-  }
+  // No source or verification is checked any more (Mohamad, 2026-11-07, Q84: the sources system is removed).
 
   const positions = { valid: [] as { path: string; position: Position }[], invalid: [] as string[] };
   collectPositions(record, '', false, positions);

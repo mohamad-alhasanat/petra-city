@@ -272,7 +272,8 @@
       "horses": "Horses",
       "craft_workshop": "Craft workshop",
       "siq_experience": "The SIQ experience",
-      "viator_tour": "Tour"
+      "viator_tour": "Tour",
+      "guided_tour": "Guided tour"
     },
     "today": "Today",
     "events": "Events"
@@ -312,6 +313,7 @@
     "names": {
       "archaeological_sites": "Archaeological Sites",
       "things_to_do": "Things To Do",
+      "tour_guides": "Tour Guides",
       "restaurants": "Restaurants",
       "accommodation": "Accommodation",
       "viewpoints": "Viewpoints",
