@@ -14084,12 +14084,12 @@ var require_columncompiler = __commonJS({
           "checkRegex"
         );
       }
-      defaults(label) {
-        if (Object.prototype.hasOwnProperty.call(this._defaultMap, label)) {
-          return this._defaultMap[label].bind(this)();
+      defaults(label2) {
+        if (Object.prototype.hasOwnProperty.call(this._defaultMap, label2)) {
+          return this._defaultMap[label2].bind(this)();
         } else {
           throw new Error(
-            `There is no default for the specified identifier ${label}`
+            `There is no default for the specified identifier ${label2}`
           );
         }
       }
@@ -59251,9 +59251,9 @@ function codePointLengthVar(doc, ctx, accessor, inDoubt) {
   doc.write(`const ${v} = typeof ${accessor} === "string" && ${inDoubt} ? ${cpLen}(${accessor}) : ${accessor}.length;`);
   return v;
 }
-function numericOperand(value, label) {
+function numericOperand(value, label2) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new ZodCompileUnsupportedError(`${label} bound of type ${typeof value}`);
+    throw new ZodCompileUnsupportedError(`${label2} bound of type ${typeof value}`);
   }
   return `${value}`;
 }
@@ -65751,7 +65751,7 @@ function date4(params) {
 var ULID_PATTERN = /^[0-9A-HJKMNP-TV-Z]{26}$/;
 
 // ../../packages/shared/src/model.ts
-var CONTENT_STATUSES = ["draft", "in_review", "published", "archived"];
+var CONTENT_STATUSES = ["draft", "in_review", "published"];
 var ROLES = ["owner", "editor"];
 var USER_STATUSES = ["invited", "active", "disabled"];
 var PLACE_CATEGORIES = [
@@ -65865,8 +65865,9 @@ var contactAndPrice = {
   phone: external_exports.string().max(32).nullable(),
   whatsapp: external_exports.string().max(32).nullable(),
   price_fils: external_exports.int().min(0).nullable(),
-  price_unit: external_exports.enum(PRICE_UNITS).nullable()
+  price_unit: external_exports.string().max(32).nullable()
 };
+var subType = external_exports.string().max(64).nullable();
 var recommended = external_exports.boolean();
 var lengthM = external_exports.number().min(0).nullable();
 var elevationDeltaM = external_exports.number().min(0).nullable();
@@ -65886,7 +65887,9 @@ var PlaceSchema = listingRecord({
   recommended,
   ...contactAndPrice,
   /** A restaurant's price range in words (Q83). */
-  price_info: LocalizedTextSchema.nullable()
+  price_info: LocalizedTextSchema.nullable(),
+  /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). */
+  kind: subType
 });
 var TrailSchema = contentRecord({
   name: LocalizedTextSchema,
@@ -65959,7 +65962,9 @@ var AmenitySchema = listingRecord({
   notes: LocalizedTextSchema.nullable(),
   recommended,
   ...contactAndPrice,
-  website: UrlSchema.nullable()
+  website: UrlSchema.nullable(),
+  /** Transport services: transport_type (Q88). */
+  kind: subType
 });
 var EventSchema = contentRecord({
   title: LocalizedTextSchema,
@@ -65977,7 +65982,8 @@ var EventSchema = contentRecord({
 var ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
-  kind: external_exports.enum(ACTIVITY_KINDS),
+  /** A value of the open `activity_kind` list (Q88); ACTIVITY_KINDS are the built-in ones. */
+  kind: external_exports.string().max(64),
   provider: external_exports.string().max(200).nullable(),
   place_id: IdSchema.nullable(),
   lng: LngSchema.nullable(),
@@ -66026,12 +66032,31 @@ var MediaSchema = contentRecord({
   depicts_real_landmark: external_exports.boolean(),
   artistic_label: external_exports.boolean(),
   credit: external_exports.string().max(200).nullable()
+}).extend({
+  /** Empty for a photo a provider uploaded from the app (M2.4): it has no dashboard author. */
+  created_by: IdSchema.nullable()
 });
 var PlaceMediaSchema = external_exports.strictObject({
   place_id: IdSchema,
   media_id: IdSchema,
   position: external_exports.int().min(0),
   role: external_exports.enum(PLACE_MEDIA_ROLES)
+});
+var ActivityMediaSchema = external_exports.strictObject({
+  activity_id: IdSchema,
+  media_id: IdSchema,
+  position: external_exports.int().min(0)
+});
+var AmenityMediaSchema = external_exports.strictObject({
+  amenity_id: IdSchema,
+  media_id: IdSchema,
+  position: external_exports.int().min(0)
+});
+var AppVisualSchema = external_exports.strictObject({
+  slot: external_exports.string().max(64),
+  media_id: IdSchema,
+  updated_by: IdSchema.nullable(),
+  updated_at: DateTimeSchema
 });
 var SourceSchema = external_exports.strictObject({
   id: IdSchema,
@@ -66163,6 +66188,19 @@ var ProviderSchema = external_exports.strictObject({
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
+var OptionSchema = external_exports.strictObject({
+  id: IdSchema,
+  list: external_exports.string().max(40),
+  value: external_exports.string().max(64),
+  label: LocalizedTextSchema,
+  position: external_exports.int().min(0),
+  /** Built in: renamed and reordered only, never deleted. */
+  system: external_exports.boolean(),
+  /** Experience kinds only: offered in the providers' form. */
+  providers: external_exports.boolean(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
 var AuditEntrySchema = external_exports.strictObject({
   id: external_exports.int().min(1),
   at: DateTimeSchema,
@@ -66285,6 +66323,19 @@ var RejectProviderRequestSchema = external_exports.strictObject({
   note: requiredLine(1e3)
 });
 
+// ../../packages/shared/src/contact.ts
+var DIGIT_RUN = /\+?\d[\d\s\-().]{7,}\d/g;
+var PHONE_DIGITS = 9;
+var LINK = /(https?:\/\/|www\.|wa\.me|\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|\b[\w-]+\.(com|net|org|jo|io|me|co)\b)/i;
+function contactInText(text) {
+  if (!text) return false;
+  if (LINK.test(text)) return true;
+  for (const match of text.matchAll(DIGIT_RUN)) {
+    if (match[0].replace(/\D/g, "").length >= PHONE_DIGITS) return true;
+  }
+  return false;
+}
+
 // ../../packages/shared/src/content.ts
 function emptyToNull(value) {
   if (value === void 0) return null;
@@ -66318,8 +66369,9 @@ var contactAndPrice2 = {
   phone: optional2(PhoneSchema),
   whatsapp: optional2(PhoneSchema),
   price_fils: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
-  price_unit: optional2(choice(PRICE_UNITS))
+  price_unit: optional2(external_exports.string().max(32, "choice_required"))
 };
+var OptionValueInput = external_exports.string({ error: "choice_required" }).trim().min(1, "choice_required").max(64, "choice_required");
 var recommended2 = external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" }));
 var WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -66390,6 +66442,8 @@ var PlaceInputSchema = external_exports.strictObject({
   ...contactAndPrice2,
   /** A restaurant's price range in words (Q83). */
   price_info: optionalText(200),
+  /** Restaurants and places to stay: their type, from an open list (Q88). */
+  kind: optional2(OptionValueInput),
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
@@ -66414,7 +66468,7 @@ var EventInputSchema = external_exports.strictObject({
 var ActivityInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
-  kind: choice(ACTIVITY_KINDS),
+  kind: OptionValueInput,
   provider: optional2(external_exports.string().max(200, "text_too_long")),
   duration_min: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
   place_id: optional2(IdSchema),
@@ -66439,6 +66493,8 @@ var AmenityInputSchema = external_exports.strictObject({
   recommended: recommended2,
   ...contactAndPrice2,
   website: optional2(UrlInput),
+  /** Transport services: their type, from an open list (Q88). */
+  kind: optional2(OptionValueInput),
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
@@ -66563,12 +66619,20 @@ var PlaceMediaLinkSchema = external_exports.strictObject({
 var PlaceMediaOrderSchema = external_exports.strictObject({ media_ids: external_exports.array(IdSchema).max(100) });
 
 // ../../packages/shared/src/categories.ts
+var APP_CATEGORIES = [
+  "archaeological_sites",
+  "things_to_do",
+  "tour_guides",
+  "restaurants",
+  "accommodation",
+  "viewpoints",
+  "transportation",
+  "offers",
+  "services"
+];
 var CATEGORY_PARTS = {
   archaeological_sites: [{ type: "places", field: "category", values: ["landmark"] }],
-  things_to_do: [
-    { type: "activities", field: "kind", values: ACTIVITY_KINDS.filter((kind) => kind !== "guided_tour") },
-    { type: "events" }
-  ],
+  things_to_do: [{ type: "activities", field: "kind", except: ["guided_tour"] }, { type: "events" }],
   tour_guides: [{ type: "activities", field: "kind", values: ["guided_tour"] }],
   restaurants: [{ type: "places", field: "category", values: ["food"] }],
   accommodation: [{ type: "places", field: "category", values: ["accommodation"] }],
@@ -66641,13 +66705,6 @@ var DAY_MS = 24 * 60 * 60 * 1e3;
 // ../../packages/shared/src/listings.ts
 var LISTING_TYPES = ["places", "activities", "amenities"];
 var OWNED_CONTENT_TYPES = [...LISTING_TYPES, "offers"];
-var PROVIDER_ACTIVITY_KINDS = [
-  "cooking",
-  "turkish_bath",
-  "bedouin_dinner",
-  "horses",
-  "craft_workshop"
-];
 var MAX_PRICE_FILS = 1e7;
 var trimmedOrNull = (value) => {
   if (value === void 0) return null;
@@ -66662,8 +66719,8 @@ var whole = (max) => external_exports.int({ error: "number_invalid" }).min(0, "n
 var ListingInputSchema = external_exports.strictObject({
   name: requiredText2(200),
   description: requiredText2(4e3),
-  /** Experiences only: what kind (PROVIDER_ACTIVITY_KINDS). */
-  kind: optional3(external_exports.enum(PROVIDER_ACTIVITY_KINDS, { error: "choice_required" })),
+  /** Its kind or type, from the category's choice list (LISTING_RULES.kindList; checked by the API, Q88). */
+  kind: optional3(external_exports.string().max(64, "choice_required")),
   lng: optional3(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
   lat: optional3(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
   phone: PhoneSchema,
@@ -66672,7 +66729,8 @@ var ListingInputSchema = external_exports.strictObject({
   /** A simple week plus a note (Q85). */
   hours: optional3(HoursInputSchema),
   price_fils: optional3(whole(MAX_PRICE_FILS)),
-  price_unit: optional3(external_exports.enum(PRICE_UNITS, { error: "choice_required" })),
+  /** A value of the `price_unit` choice list (checked by the API, Q88). */
+  price_unit: optional3(external_exports.string().max(32, "choice_required")),
   /** Restaurants: the price range in words (Q83). */
   price_info: optional3(external_exports.string().max(200, "text_too_long")),
   /** Experiences and tours, in minutes. */
@@ -66693,9 +66751,56 @@ var ProviderOfferInputSchema = external_exports.strictObject({
   if (value.starts_on && value.ends_on < value.starts_on) {
     ctx.addIssue({ code: "custom", path: ["ends_on"], message: "ends_before_start" });
   }
+  for (const field of ["title", "details"]) {
+    if (contactInText(value[field])) ctx.addIssue({ code: "custom", path: [field], message: "contact_in_text" });
+  }
 });
 var CreateListingRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
 var SaveListingRequestSchema = external_exports.strictObject({ revision: external_exports.int().min(1), data: external_exports.unknown() });
+
+// ../../packages/shared/src/options.ts
+var OPTION_LISTS = {
+  activity_kind: { open: true, builtIn: ACTIVITY_KINDS },
+  accommodation_type: { open: true, builtIn: [] },
+  restaurant_type: { open: true, builtIn: [] },
+  transport_type: { open: true, builtIn: [] },
+  price_unit: { open: true, builtIn: PRICE_UNITS },
+  place_category: { open: false, builtIn: PLACE_CATEGORIES },
+  amenity_type: { open: false, builtIn: AMENITY_TYPES },
+  alert_type: { open: false, builtIn: ALERT_TYPES },
+  alert_severity: { open: false, builtIn: ALERT_SEVERITIES },
+  node_type: { open: false, builtIn: NODE_TYPES },
+  difficulty: { open: false, builtIn: DIFFICULTIES },
+  shade: { open: false, builtIn: SHADE_LEVELS },
+  provider_category: { open: false, builtIn: PROVIDER_CATEGORIES }
+};
+var OPTION_LIST_NAMES = Object.keys(OPTION_LISTS);
+var isOptionList = (value) => Object.hasOwn(OPTION_LISTS, value);
+var label = external_exports.string().trim().min(1, "text_required").max(80, "text_too_long");
+var CreateOptionRequestSchema = external_exports.strictObject({
+  list: external_exports.string().refine(isOptionList, "choice_required"),
+  label,
+  providers: external_exports.boolean().optional()
+});
+var SaveOptionRequestSchema = external_exports.strictObject({
+  updated_at: DateTimeSchema,
+  label,
+  providers: external_exports.boolean().optional()
+});
+var OrderOptionsRequestSchema = external_exports.strictObject({
+  list: external_exports.string().refine(isOptionList, "choice_required"),
+  ids: external_exports.array(IdSchema).max(500)
+});
+
+// ../../packages/shared/src/visuals.ts
+var APP_VISUAL_SLOTS = [
+  // The Explore screen's category covers (also at the top of each category's list).
+  ...APP_CATEGORIES.map((category) => `cover.${category}`),
+  // Section covers.
+  "cover.trails",
+  "cover.my_trip"
+];
+var SetVisualRequestSchema = external_exports.strictObject({ media_id: IdSchema });
 
 // src/time.ts
 var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");

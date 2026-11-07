@@ -3244,7 +3244,7 @@ var require_ms = __commonJS({
       options = options || {};
       var type = typeof val;
       if (type === "string" && val.length > 0) {
-        return parse3(val);
+        return parse4(val);
       } else if (type === "number" && isFinite(val)) {
         return options.long ? fmtLong(val) : fmtShort(val);
       }
@@ -3252,7 +3252,7 @@ var require_ms = __commonJS({
         "val is not a non-empty string or a valid number. val=" + JSON.stringify(val)
       );
     };
-    function parse3(str) {
+    function parse4(str) {
       str = String(str);
       if (str.length > 100) {
         return;
@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration13) {
-        return migration13.file;
+      getMigrationName(migration16) {
+        return migration16.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration13) => {
-        const migrationName = migrationSource.getMigrationName(migration13);
+      return migrations.filter((migration16) => {
+        const migrationName = migrationSource.getMigrationName(migration16);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration13) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration13);
+          migrations.map(async (migration16) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration16);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name = this.config.name;
         if (name) {
           if (!completed.map((m) => m.name).includes(name)) {
-            migrationToRun = newMigrations.find((migration13) => {
-              return this.config.migrationSource.getMigrationName(migration13) === name;
+            migrationToRun = newMigrations.find((migration16) => {
+              return this.config.migrationSource.getMigrationName(migration16) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration13) => {
-              return completedMigrations.map((migration14) => migration14.name).includes(
-                this.config.migrationSource.getMigrationName(migration13)
+            return all ? allMigrations.filter((migration16) => {
+              return completedMigrations.map((migration17) => migration17.name).includes(
+                this.config.migrationSource.getMigrationName(migration16)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration13) => {
-            return completed.map((migration14) => migration14.name).includes(this.config.migrationSource.getMigrationName(migration13));
+          const completedMigrations = all.filter((migration16) => {
+            return completed.map((migration17) => migration17.name).includes(this.config.migrationSource.getMigrationName(migration16));
           });
           let migrationToRun;
           const name = this.config.name;
           if (name) {
-            migrationToRun = completedMigrations.find((migration13) => {
-              return this.config.migrationSource.getMigrationName(migration13) === name;
+            migrationToRun = completedMigrations.find((migration16) => {
+              return this.config.migrationSource.getMigrationName(migration16) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration13) => this.config.migrationSource.getMigrationName(migration13) === name
+          (migration16) => this.config.migrationSource.getMigrationName(migration16) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration13) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration16) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration13)
+            this.config.migrationSource.getMigrationName(migration16)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration13) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration13);
+          migrationsToRun.map(async (migration16) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration16);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration13) => this.config.migrationSource.getMigrationName(migration13) === name
+          (migration16) => this.config.migrationSource.getMigrationName(migration16) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration13) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration16) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration13)
+            this.config.migrationSource.getMigrationName(migration16)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration13) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration13);
+          migrationsToRun.map(async (migration16) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration16);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6781,10 +6781,10 @@ var require_Migrator = __commonJS({
         const lockTableName = getLockTableName(tableName);
         const { knex: knex2 } = this;
         const getLockTable = () => getTable(knex2, lockTableName, schemaName);
-        const tableExists = await getSchemaBuilder(knex2, schemaName).hasTable(
+        const tableExists2 = await getSchemaBuilder(knex2, schemaName).hasTable(
           lockTableName
         );
-        if (tableExists) {
+        if (tableExists2) {
           await getLockTable().del();
           await getLockTable().insert({
             is_locked: 0
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration13) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration13);
+      async _validateMigrationStructure(migration16) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration16);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration13
+          migration16
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration13;
+        return migration16;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration13) => {
+        const lastBatchMigrations = migrationNames.map((migration16) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration13.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration16.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration13) => {
-          const name = this.config.migrationSource.getMigrationName(migration13);
+        migrations.forEach((migration16) => {
+          const name = this.config.migrationSource.getMigrationName(migration16);
           this._activeMigration.fileName = name;
-          const migrationContent = this.config.migrationSource.getMigration(migration13);
+          const migrationContent = this.config.migrationSource.getMigration(migration16);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration13]);
+                await beforeEach(trx2, [migration16]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name
                 );
-                await afterEach(trx2, [migration13]);
+                await afterEach(trx2, [migration16]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration13]);
+            await beforeEach(trxOrKnex, [migration16]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name
             );
-            await afterEach(trxOrKnex, [migration13]);
+            await afterEach(trxOrKnex, [migration16]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -14084,12 +14084,12 @@ var require_columncompiler = __commonJS({
           "checkRegex"
         );
       }
-      defaults(label) {
-        if (Object.prototype.hasOwnProperty.call(this._defaultMap, label)) {
-          return this._defaultMap[label].bind(this)();
+      defaults(label2) {
+        if (Object.prototype.hasOwnProperty.call(this._defaultMap, label2)) {
+          return this._defaultMap[label2].bind(this)();
         } else {
           throw new Error(
-            `There is no default for the specified identifier ${label}`
+            `There is no default for the specified identifier ${label2}`
           );
         }
       }
@@ -15072,7 +15072,7 @@ ${e.message}`);
 var require_pg_connection_string = __commonJS({
   "../../node_modules/.pnpm/pg-connection-string@2.6.2/node_modules/pg-connection-string/index.js"(exports2, module2) {
     "use strict";
-    function parse3(str) {
+    function parse4(str) {
       if (str.charAt(0) === "/") {
         const config4 = str.split(" ");
         return { host: config4[0], database: config4[1] };
@@ -15148,16 +15148,16 @@ var require_pg_connection_string = __commonJS({
       }
       return config3;
     }
-    module2.exports = parse3;
-    parse3.parse = parse3;
+    module2.exports = parse4;
+    parse4.parse = parse4;
   }
 });
 
 // ../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/knex-builder/internal/parse-connection.js
 var require_parse_connection = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/knex-builder/internal/parse-connection.js"(exports2, module2) {
-    var { parse: parse3 } = require_pg_connection_string();
-    var parsePG = parse3;
+    var { parse: parse4 } = require_pg_connection_string();
+    var parsePG = parse4;
     var isWindows = process && process.platform && process.platform === "win32";
     function tryParse(str) {
       try {
@@ -40418,7 +40418,7 @@ var require_named_placeholders = __commonJS({
     var DQUOTE = 34;
     var SQUOTE = 39;
     var BSLASH = 92;
-    function parse3(query) {
+    function parse4(query) {
       let ppos = RE_PARAM.exec(query);
       let curpos = 0;
       let start = 0;
@@ -40533,17 +40533,17 @@ var require_named_placeholders = __commonJS({
         if (cache && (tree = cache.get(query))) {
           return toArrayParams(tree, paramsObj);
         }
-        tree = join6(parse3(query));
+        tree = join6(parse4(query));
         if (cache) {
           cache.set(query, tree);
         }
         return toArrayParams(tree, paramsObj);
       }
-      compile2.parse = parse3;
+      compile2.parse = parse4;
       return compile2;
     }
     function toNumbered(q, params) {
-      const tree = parse3(q);
+      const tree = parse4(q);
       const paramsArr = [];
       if (tree.length === 1) {
         return [tree[0], paramsArr];
@@ -45923,7 +45923,7 @@ var require_ms2 = __commonJS({
       options = options || {};
       var type = typeof val;
       if (type === "string" && val.length > 0) {
-        return parse3(val);
+        return parse4(val);
       } else if (type === "number" && isFinite(val)) {
         return options.long ? fmtLong(val) : fmtShort(val);
       }
@@ -45931,7 +45931,7 @@ var require_ms2 = __commonJS({
         "val is not a non-empty string or a valid number. val=" + JSON.stringify(val)
       );
     };
-    function parse3(str) {
+    function parse4(str) {
       str = String(str);
       if (str.length > 100) {
         return;
@@ -47255,7 +47255,7 @@ var require_bytes = __commonJS({
     "use strict";
     module2.exports = bytes;
     module2.exports.format = format;
-    module2.exports.parse = parse3;
+    module2.exports.parse = parse4;
     var formatThousandsRegExp = /\B(?=(\d{3})+(?!\d))/g;
     var formatDecimalsRegExp = /(?:\.0*|(\.[^0]+)0+)$/;
     var map2 = {
@@ -47269,7 +47269,7 @@ var require_bytes = __commonJS({
     var parseRegExp = /^((-|\+)?(\d+(?:\.\d+)?)) *(kb|mb|gb|tb|pb)$/i;
     function bytes(value, options) {
       if (typeof value === "string") {
-        return parse3(value);
+        return parse4(value);
       }
       if (typeof value === "number") {
         return format(value, options);
@@ -47313,7 +47313,7 @@ var require_bytes = __commonJS({
       }
       return str + unitSeparator + unit;
     }
-    function parse3(val) {
+    function parse4(val) {
       if (typeof val === "number" && !isNaN(val)) {
         return val;
       }
@@ -47735,7 +47735,7 @@ var require_dist = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.format = format;
-    exports2.parse = parse3;
+    exports2.parse = parse4;
     var TEXT_REGEXP = /^[\u0009\u0020-\u007e\u0080-\u00ff]*$/;
     var TOKEN_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
     var QUOTE_REGEXP = /[\\"]/g;
@@ -47762,7 +47762,7 @@ var require_dist = __commonJS({
       }
       return result;
     }
-    function parse3(header, options) {
+    function parse4(header, options) {
       const stopChar = options?.comma === true ? COMMA : 65536;
       const len = header.length;
       let index = skipOWS(header, options?.start ?? 0, len);
@@ -57381,7 +57381,7 @@ var require_media_typer = __commonJS({
     var TYPE_NAME_REGEXP = /^[A-Za-z0-9][A-Za-z0-9!#$&^_-]{0,126}$/;
     var TYPE_REGEXP = /^ *([A-Za-z0-9][A-Za-z0-9!#$&^_-]{0,126})\/([A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}) *$/;
     exports2.format = format;
-    exports2.parse = parse3;
+    exports2.parse = parse4;
     exports2.test = test;
     function format(obj) {
       if (!obj || typeof obj !== "object") {
@@ -57411,7 +57411,7 @@ var require_media_typer = __commonJS({
       }
       return TYPE_REGEXP.test(string4.toLowerCase());
     }
-    function parse3(string4) {
+    function parse4(string4) {
       if (typeof string4 !== "string") {
         throw new TypeError("argument string is required to be a string");
       }
@@ -57541,7 +57541,7 @@ var require_read = __commonJS({
     var contentType = require_dist();
     module2.exports = read;
     var hasZstandardSupport = "createZstdDecompress" in zlib;
-    function read(req, res, next, parse3, debug, options) {
+    function read(req, res, next, parse4, debug, options) {
       if (onFinished.isFinished(req)) {
         debug("body already parsed");
         next();
@@ -57650,7 +57650,7 @@ var require_read = __commonJS({
         try {
           debug("parse body");
           str = typeof body !== "string" && encoding !== null ? iconv.decode(body, encoding) : body;
-          req.body = parse3(str, encoding);
+          req.body = parse4(str, encoding);
         } catch (err) {
           next(createError(400, err, {
             body: str,
@@ -57757,21 +57757,21 @@ var require_json = __commonJS({
     var JSON_SYNTAX_REGEXP = /#+/g;
     function json2(options) {
       const normalizedOptions = normalizeOptions(options, "application/json");
-      const parse3 = createJsonParser(options);
+      const parse4 = createJsonParser(options);
       const readOptions = {
         ...normalizedOptions,
         // assert charset per RFC 7159 sec 8.1
         isValidCharset: (charset) => charset.slice(0, 4) === "utf-"
       };
       return function jsonParser(req, res, next) {
-        read(req, res, next, parse3, debug, readOptions);
+        read(req, res, next, parse4, debug, readOptions);
       };
     }
     function createJsonParser(options) {
       const reviver = options?.reviver;
       const strict = options?.strict !== false;
       if (strict) {
-        return function parse3(body) {
+        return function parse4(body) {
           if (body.length === 0) {
             return {};
           }
@@ -57793,7 +57793,7 @@ var require_json = __commonJS({
           }
         };
       }
-      return function parse3(body) {
+      return function parse4(body) {
         if (body.length === 0) {
           return {};
         }
@@ -60674,11 +60674,11 @@ var require_lib6 = __commonJS({
   "../../node_modules/.pnpm/qs@6.17.1/node_modules/qs/lib/index.js"(exports2, module2) {
     "use strict";
     var stringify = require_stringify();
-    var parse3 = require_parse();
+    var parse4 = require_parse();
     var formats = require_formats();
     module2.exports = {
       formats,
-      parse: parse3,
+      parse: parse4,
       stringify
     };
   }
@@ -60699,14 +60699,14 @@ var require_urlencoded = __commonJS({
       if (normalizedOptions.defaultCharset !== "utf-8" && normalizedOptions.defaultCharset !== "iso-8859-1") {
         throw new TypeError("option defaultCharset must be either utf-8 or iso-8859-1");
       }
-      const parse3 = createQueryParser(options);
+      const parse4 = createQueryParser(options);
       const readOptions = {
         ...normalizedOptions,
         // assert charset
         isValidCharset: (charset) => charset === "utf-8" || charset === "iso-8859-1"
       };
       return function urlencodedParser(req, res, next) {
-        read(req, res, next, parse3, debug, readOptions);
+        read(req, res, next, parse4, debug, readOptions);
       };
     }
     function createQueryParser(options) {
@@ -60724,7 +60724,7 @@ var require_urlencoded = __commonJS({
       if (isFinite(parameterLimit)) {
         parameterLimit = parameterLimit | 0;
       }
-      return function parse3(body, encoding) {
+      return function parse4(body, encoding) {
         if (!body.length) return {};
         const paramCount = parameterCount(body, parameterLimit);
         if (paramCount === void 0) {
@@ -60876,7 +60876,7 @@ var require_parseurl = __commonJS({
   "../../node_modules/.pnpm/parseurl@1.3.3/node_modules/parseurl/index.js"(exports2, module2) {
     "use strict";
     var url2 = require("url");
-    var parse3 = url2.parse;
+    var parse4 = url2.parse;
     var Url = url2.Url;
     module2.exports = parseurl;
     module2.exports.original = originalurl;
@@ -60908,7 +60908,7 @@ var require_parseurl = __commonJS({
     }
     function fastparse(str) {
       if (typeof str !== "string" || str.charCodeAt(0) !== 47) {
-        return parse3(str);
+        return parse4(str);
       }
       var pathname = str;
       var query = null;
@@ -60936,7 +60936,7 @@ var require_parseurl = __commonJS({
           /* #  */
           case 160:
           case 65279:
-            return parse3(str);
+            return parse4(str);
         }
       }
       var url3 = Url !== void 0 ? new Url() : {};
@@ -61227,7 +61227,7 @@ var require_forwarded = __commonJS({
       if (!req) {
         throw new TypeError("argument req is required");
       }
-      var proxyAddrs = parse3(req.headers["x-forwarded-for"] || "");
+      var proxyAddrs = parse4(req.headers["x-forwarded-for"] || "");
       var socketAddr = getSocketAddr(req);
       var addrs = [socketAddr].concat(proxyAddrs);
       return addrs;
@@ -61235,7 +61235,7 @@ var require_forwarded = __commonJS({
     function getSocketAddr(req) {
       return req.socket ? req.socket.remoteAddress : req.connection.remoteAddress;
     }
-    function parse3(header) {
+    function parse4(header) {
       var end = header.length;
       var list = [];
       var start = header.length;
@@ -62280,7 +62280,7 @@ var require_dist2 = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PathError = exports2.TokenData = void 0;
-    exports2.parse = parse3;
+    exports2.parse = parse4;
     exports2.compile = compile2;
     exports2.match = match;
     exports2.pathToRegexp = pathToRegexp;
@@ -62314,7 +62314,7 @@ var require_dist2 = __commonJS({
       }
     };
     exports2.PathError = PathError;
-    function parse3(str, options = {}) {
+    function parse4(str, options = {}) {
       const { encodePath = NOOP_VALUE } = options;
       const chars = [...str];
       let index = 0;
@@ -62396,7 +62396,7 @@ var require_dist2 = __commonJS({
     }
     function compile2(path, options = {}) {
       const { encode: encode4 = encodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
-      const data = typeof path === "object" ? path : parse3(path, options);
+      const data = typeof path === "object" ? path : parse4(path, options);
       const fn = tokensToFunction(data.tokens, delimiter, encode4);
       return function path2(params = {}) {
         const missing = [];
@@ -62503,7 +62503,7 @@ var require_dist2 = __commonJS({
             process2(p);
           return;
         }
-        const data = typeof path2 === "object" ? path2 : parse3(path2, options);
+        const data = typeof path2 === "object" ? path2 : parse4(path2, options);
         flatten(data.tokens, 0, [], (tokens) => {
           if (combinations >= 256) {
             throw new PathError("Too many path combinations", data.originalPath);
@@ -63519,7 +63519,7 @@ var require_application = __commonJS({
       var done = callback;
       var engines = this.engines;
       var opts = options || {};
-      var view;
+      var view2;
       if (typeof options === "function") {
         done = options;
         opts = {};
@@ -63529,26 +63529,26 @@ var require_application = __commonJS({
         renderOptions.cache = this.enabled("view cache");
       }
       if (renderOptions.cache) {
-        view = cache[name];
+        view2 = cache[name];
       }
-      if (!view) {
+      if (!view2) {
         var View2 = this.get("view");
-        view = new View2(name, {
+        view2 = new View2(name, {
           defaultEngine: this.get("view engine"),
           root: this.get("views"),
           engines
         });
-        if (!view.path) {
-          var dirs = Array.isArray(view.root) && view.root.length > 1 ? 'directories "' + view.root.slice(0, -1).join('", "') + '" or "' + view.root[view.root.length - 1] + '"' : 'directory "' + view.root + '"';
+        if (!view2.path) {
+          var dirs = Array.isArray(view2.root) && view2.root.length > 1 ? 'directories "' + view2.root.slice(0, -1).join('", "') + '" or "' + view2.root[view2.root.length - 1] + '"' : 'directory "' + view2.root + '"';
           var err = new Error('Failed to lookup view "' + name + '" in views ' + dirs);
-          err.view = view;
+          err.view = view2;
           return done(err);
         }
         if (renderOptions.cache) {
-          cache[name] = view;
+          cache[name] = view2;
         }
       }
-      tryRender(view, renderOptions, done);
+      tryRender(view2, renderOptions, done);
     };
     app.listen = function listen() {
       var server = http.createServer(this);
@@ -63562,9 +63562,9 @@ var require_application = __commonJS({
     function logerror(err) {
       if (this.get("env") !== "test") console.error(err);
     }
-    function tryRender(view, options, callback) {
+    function tryRender(view2, options, callback) {
       try {
-        view.render(options, callback);
+        view2.render(options, callback);
       } catch (err) {
         callback(err);
       }
@@ -64265,7 +64265,7 @@ var require_request = __commonJS({
     var http = require("node:http");
     var fresh = require_fresh();
     var parseRange = require_range_parser();
-    var parse3 = require_parseurl();
+    var parse4 = require_parseurl();
     var proxyaddr = require_proxy_addr();
     var req = Object.create(http.IncomingMessage.prototype);
     module2.exports = req;
@@ -64310,7 +64310,7 @@ var require_request = __commonJS({
       if (!queryparse) {
         return /* @__PURE__ */ Object.create(null);
       }
-      var querystring = parse3(this).query;
+      var querystring = parse4(this).query;
       return queryparse(querystring);
     });
     req.is = function is(types) {
@@ -64354,7 +64354,7 @@ var require_request = __commonJS({
       return subdomains2.slice(offset);
     });
     defineGetter(req, "path", function path() {
-      return parse3(this).pathname;
+      return parse4(this).pathname;
     });
     defineGetter(req, "host", function host() {
       var trust = this.app.get("trust proxy fn");
@@ -64409,7 +64409,7 @@ var require_dist3 = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.create = create;
-    exports2.parse = parse3;
+    exports2.parse = parse4;
     exports2.decodeExtended = decodeExtended;
     exports2.format = format;
     exports2.encodeExtended = encodeExtended;
@@ -64431,7 +64431,7 @@ var require_dist3 = __commonJS({
     var DQUOTE = 34;
     var BSLASH = 92;
     var ASTERISK = 42;
-    function parse3(header, options) {
+    function parse4(header, options) {
       const len = header.length;
       const multipart = options?.multipart === true;
       const extended2 = options?.extended !== false;
@@ -64714,7 +64714,7 @@ var require_cookie_signature = __commonJS({
 var require_cookie = __commonJS({
   "../../node_modules/.pnpm/cookie@0.7.2/node_modules/cookie/index.js"(exports2) {
     "use strict";
-    exports2.parse = parse3;
+    exports2.parse = parse4;
     exports2.serialize = serialize;
     var __toString = Object.prototype.toString;
     var __hasOwnProperty = Object.prototype.hasOwnProperty;
@@ -64722,7 +64722,7 @@ var require_cookie = __commonJS({
     var cookieValueRegExp = /^("?)[\u0021\u0023-\u002B\u002D-\u003A\u003C-\u005B\u005D-\u007E]*\1$/;
     var domainValueRegExp = /^([.]?[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)([.][a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/i;
     var pathValueRegExp = /^[\u0020-\u003A\u003D-\u007E]*$/;
-    function parse3(str, opt) {
+    function parse4(str, opt) {
       if (typeof str !== "string") {
         throw new TypeError("argument str must be a string");
       }
@@ -65373,7 +65373,7 @@ var require_vary = __commonJS({
       if (!field) {
         throw new TypeError("field argument is required");
       }
-      var fields = !Array.isArray(field) ? parse3(String(field)) : field;
+      var fields = !Array.isArray(field) ? parse4(String(field)) : field;
       for (var j = 0; j < fields.length; j++) {
         if (!FIELD_NAME_REGEXP.test(fields[j])) {
           throw new TypeError("field argument contains an invalid header name");
@@ -65383,7 +65383,7 @@ var require_vary = __commonJS({
         return header;
       }
       var val = header;
-      var vals = parse3(header.toLowerCase());
+      var vals = parse4(header.toLowerCase());
       if (fields.indexOf("*") !== -1 || vals.indexOf("*") !== -1) {
         return "*";
       }
@@ -65396,7 +65396,7 @@ var require_vary = __commonJS({
       }
       return val;
     }
-    function parse3(header) {
+    function parse4(header) {
       var end = 0;
       var list = [];
       var start = 0;
@@ -65798,7 +65798,7 @@ var require_response = __commonJS({
       vary(this, field);
       return this;
     };
-    res.render = function render(view, options, callback) {
+    res.render = function render(view2, options, callback) {
       var app = this.req.app;
       var done = callback;
       var opts = options || {};
@@ -65813,7 +65813,7 @@ var require_response = __commonJS({
         if (err) return req.next(err);
         self2.send(str);
       };
-      app.render(view, opts, done);
+      app.render(view2, opts, done);
     };
     function sendfile(res2, file2, options, callback) {
       var done = false;
@@ -66185,7 +66185,7 @@ function loadEnvFile() {
 }
 
 // src/app.ts
-var import_express12 = __toESM(require_express2(), 1);
+var import_express13 = __toESM(require_express2(), 1);
 
 // src/accounts/routes.ts
 var import_express = __toESM(require_express2(), 1);
@@ -66264,22 +66264,22 @@ function collectPositions(value, path, insideGeoKey, out) {
     }
   }
 }
-function checkRecord(record2, boundary, label) {
-  if (!isObject(record2)) return [{ record: label, rule: "provenance", message: "Record is not an object" }];
+function checkRecord(record2, boundary, label2) {
+  if (!isObject(record2)) return [{ record: label2, rule: "provenance", message: "Record is not an object" }];
   if (record2.status !== "published") return [];
   const issues = [];
   const tbd = [];
   findTbd(record2, "", tbd);
-  for (const path of tbd) issues.push({ record: label, rule: "tbd", message: `${TBD_MARKER} in ${path}` });
+  for (const path of tbd) issues.push({ record: label2, rule: "tbd", message: `${TBD_MARKER} in ${path}` });
   const positions = { valid: [], invalid: [] };
   collectPositions(record2, "", false, positions);
   for (const path of positions.invalid) {
-    issues.push({ record: label, rule: "invalid_coordinates", message: `Invalid [lng, lat] at ${path}` });
+    issues.push({ record: label2, rule: "invalid_coordinates", message: `Invalid [lng, lat] at ${path}` });
   }
   for (const { path, position } of positions.valid) {
     if (!containsPosition(boundary, position)) {
       issues.push({
-        record: label,
+        record: label2,
         rule: "outside_boundary",
         message: `[${position.join(", ")}] at ${path} is outside Petra District`
       });
@@ -68146,18 +68146,18 @@ var validateAsync = async (schema, value, _ctx) => {
   return result.issues.length === 0;
 };
 var _encode = (_Err) => {
-  const parse3 = _parse(_Err);
+  const parse4 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse3(schema, value, ctx, finalizeParams(fn, _params));
+    return parse4(schema, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var encode = /* @__PURE__ */ _encode($ZodRealError);
 var _decode = (_Err) => {
-  const parse3 = _parse(_Err);
+  const parse4 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
-    return parse3(schema, value, _ctx, finalizeParams(fn, _params));
+    return parse4(schema, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
@@ -69652,7 +69652,7 @@ function capSize(inst, size) {
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c) => c[0]));
-  const parse3 = inst._zod.parse;
+  const parse4 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
@@ -69666,7 +69666,7 @@ function capSize(inst, size) {
         }
       }
     }
-    return parse3(payload, ctx);
+    return parse4(payload, ctx);
   };
 }
 var arraySize = (input2) => Array.isArray(input2) ? input2.length : -1;
@@ -79509,9 +79509,9 @@ function codePointLengthVar(doc, ctx, accessor, inDoubt) {
   doc.write(`const ${v} = typeof ${accessor} === "string" && ${inDoubt} ? ${cpLen}(${accessor}) : ${accessor}.length;`);
   return v;
 }
-function numericOperand(value, label) {
+function numericOperand(value, label2) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new ZodCompileUnsupportedError(`${label} bound of type ${typeof value}`);
+    throw new ZodCompileUnsupportedError(`${label2} bound of type ${typeof value}`);
   }
   return `${value}`;
 }
@@ -86027,7 +86027,7 @@ function newId(now = Date.now(), random = defaultRandom) {
 var isUlid = (value) => typeof value === "string" && ULID_PATTERN.test(value);
 
 // ../../packages/shared/src/model.ts
-var CONTENT_STATUSES = ["draft", "in_review", "published", "archived"];
+var CONTENT_STATUSES = ["draft", "in_review", "published"];
 var ROLES = ["owner", "editor"];
 var USER_STATUSES = ["invited", "active", "disabled"];
 var PLACE_CATEGORIES = [
@@ -86145,8 +86145,9 @@ var contactAndPrice = {
   phone: external_exports.string().max(32).nullable(),
   whatsapp: external_exports.string().max(32).nullable(),
   price_fils: external_exports.int().min(0).nullable(),
-  price_unit: external_exports.enum(PRICE_UNITS).nullable()
+  price_unit: external_exports.string().max(32).nullable()
 };
+var subType = external_exports.string().max(64).nullable();
 var recommended = external_exports.boolean();
 var lengthM = external_exports.number().min(0).nullable();
 var elevationDeltaM = external_exports.number().min(0).nullable();
@@ -86166,7 +86167,9 @@ var PlaceSchema = listingRecord({
   recommended,
   ...contactAndPrice,
   /** A restaurant's price range in words (Q83). */
-  price_info: LocalizedTextSchema.nullable()
+  price_info: LocalizedTextSchema.nullable(),
+  /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). */
+  kind: subType
 });
 var TrailSchema = contentRecord({
   name: LocalizedTextSchema,
@@ -86239,7 +86242,9 @@ var AmenitySchema = listingRecord({
   notes: LocalizedTextSchema.nullable(),
   recommended,
   ...contactAndPrice,
-  website: UrlSchema.nullable()
+  website: UrlSchema.nullable(),
+  /** Transport services: transport_type (Q88). */
+  kind: subType
 });
 var EventSchema = contentRecord({
   title: LocalizedTextSchema,
@@ -86257,7 +86262,8 @@ var EventSchema = contentRecord({
 var ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
-  kind: external_exports.enum(ACTIVITY_KINDS),
+  /** A value of the open `activity_kind` list (Q88); ACTIVITY_KINDS are the built-in ones. */
+  kind: external_exports.string().max(64),
   provider: external_exports.string().max(200).nullable(),
   place_id: IdSchema.nullable(),
   lng: LngSchema.nullable(),
@@ -86306,12 +86312,31 @@ var MediaSchema = contentRecord({
   depicts_real_landmark: external_exports.boolean(),
   artistic_label: external_exports.boolean(),
   credit: external_exports.string().max(200).nullable()
+}).extend({
+  /** Empty for a photo a provider uploaded from the app (M2.4): it has no dashboard author. */
+  created_by: IdSchema.nullable()
 });
 var PlaceMediaSchema = external_exports.strictObject({
   place_id: IdSchema,
   media_id: IdSchema,
   position: external_exports.int().min(0),
   role: external_exports.enum(PLACE_MEDIA_ROLES)
+});
+var ActivityMediaSchema = external_exports.strictObject({
+  activity_id: IdSchema,
+  media_id: IdSchema,
+  position: external_exports.int().min(0)
+});
+var AmenityMediaSchema = external_exports.strictObject({
+  amenity_id: IdSchema,
+  media_id: IdSchema,
+  position: external_exports.int().min(0)
+});
+var AppVisualSchema = external_exports.strictObject({
+  slot: external_exports.string().max(64),
+  media_id: IdSchema,
+  updated_by: IdSchema.nullable(),
+  updated_at: DateTimeSchema
 });
 var SourceSchema = external_exports.strictObject({
   id: IdSchema,
@@ -86443,6 +86468,19 @@ var ProviderSchema = external_exports.strictObject({
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
+var OptionSchema = external_exports.strictObject({
+  id: IdSchema,
+  list: external_exports.string().max(40),
+  value: external_exports.string().max(64),
+  label: LocalizedTextSchema,
+  position: external_exports.int().min(0),
+  /** Built in: renamed and reordered only, never deleted. */
+  system: external_exports.boolean(),
+  /** Experience kinds only: offered in the providers' form. */
+  providers: external_exports.boolean(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
 var AuditEntrySchema = external_exports.strictObject({
   id: external_exports.int().min(1),
   at: DateTimeSchema,
@@ -86484,6 +86522,9 @@ var TABLES = {
   media: { schema: MediaSchema, extraColumns: [] },
   places: { schema: PlaceSchema, extraColumns: [] },
   place_media: { schema: PlaceMediaSchema, extraColumns: [] },
+  activity_media: { schema: ActivityMediaSchema, extraColumns: [] },
+  amenity_media: { schema: AmenityMediaSchema, extraColumns: [] },
+  app_visuals: { schema: AppVisualSchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
   trail_edges: { schema: TrailEdgeSchema, extraColumns: [] },
   trails: { schema: TrailSchema, extraColumns: [] },
@@ -86501,6 +86542,7 @@ var TABLES = {
   account_codes: { schema: AccountCodeSchema, extraColumns: [] },
   account_attempts: { schema: AccountAttemptSchema, extraColumns: [] },
   providers: { schema: ProviderSchema, extraColumns: [] },
+  options: { schema: OptionSchema, extraColumns: [] },
   storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
   server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] }
 };
@@ -86545,7 +86587,11 @@ var PERMISSIONS = {
   "content.edit": ["owner", "editor"],
   "content.submit_for_review": ["owner", "editor"],
   "content.publish": ["owner"],
-  "content.archive": ["owner"],
+  "content.delete": ["owner"],
+  /** The dashboard's choice lists (Q88). */
+  "options.manage": ["owner"],
+  /** The app's visuals: category covers and banners. */
+  "visuals.manage": ["owner"],
   "segment.close": ["owner"],
   "alert.send": ["owner"],
   "users.manage": ["owner"],
@@ -86608,6 +86654,29 @@ var RejectProviderRequestSchema = external_exports.strictObject({
   /** Why: shown to the applicant in the app and sent by email. */
   note: requiredLine(1e3)
 });
+
+// ../../packages/shared/src/contact.ts
+var DIGIT_RUN = /\+?\d[\d\s\-().]{7,}\d/g;
+var PHONE_DIGITS = 9;
+var LINK = /(https?:\/\/|www\.|wa\.me|\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|\b[\w-]+\.(com|net|org|jo|io|me|co)\b)/i;
+function contactInText(text2) {
+  if (!text2) return false;
+  if (LINK.test(text2)) return true;
+  for (const match of text2.matchAll(DIGIT_RUN)) {
+    if (match[0].replace(/\D/g, "").length >= PHONE_DIGITS) return true;
+  }
+  return false;
+}
+var LISTING_TEXT_FIELDS = [
+  "name",
+  "title",
+  "summary",
+  "description",
+  "notes",
+  "details",
+  "price_info"
+];
+var CONTACT_FIELDS = ["phone", "whatsapp", "website"];
 
 // ../../packages/shared/src/district.ts
 var PETRA_DISTRICT = {
@@ -86697,8 +86766,9 @@ var contactAndPrice2 = {
   phone: optional2(PhoneSchema),
   whatsapp: optional2(PhoneSchema),
   price_fils: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
-  price_unit: optional2(choice(PRICE_UNITS))
+  price_unit: optional2(external_exports.string().max(32, "choice_required"))
 };
+var OptionValueInput = external_exports.string({ error: "choice_required" }).trim().min(1, "choice_required").max(64, "choice_required");
 var recommended2 = external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" }));
 var WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -86769,6 +86839,8 @@ var PlaceInputSchema = external_exports.strictObject({
   ...contactAndPrice2,
   /** A restaurant's price range in words (Q83). */
   price_info: optionalText(200),
+  /** Restaurants and places to stay: their type, from an open list (Q88). */
+  kind: optional2(OptionValueInput),
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
@@ -86793,7 +86865,7 @@ var EventInputSchema = external_exports.strictObject({
 var ActivityInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
-  kind: choice(ACTIVITY_KINDS),
+  kind: OptionValueInput,
   provider: optional2(external_exports.string().max(200, "text_too_long")),
   duration_min: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
   place_id: optional2(IdSchema),
@@ -86818,6 +86890,8 @@ var AmenityInputSchema = external_exports.strictObject({
   recommended: recommended2,
   ...contactAndPrice2,
   website: optional2(UrlInput),
+  /** Transport services: their type, from an open list (Q88). */
+  kind: optional2(OptionValueInput),
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
@@ -86897,15 +86971,13 @@ var SaveSourceRequestSchema = external_exports.strictObject({
   updated_at: external_exports.iso.datetime({ offset: false }),
   data: external_exports.unknown()
 });
-var CONTENT_ACTIONS = ["submit", "withdraw", "send_back", "publish", "discard", "archive", "restore"];
+var CONTENT_ACTIONS = ["submit", "withdraw", "send_back", "publish", "discard"];
 var TRANSITIONS = {
   submit: { from: ["draft"], to: "in_review", permission: "content.submit_for_review" },
   withdraw: { from: ["in_review"], to: "draft", permission: "content.edit" },
   send_back: { from: ["in_review"], to: "draft", permission: "content.publish" },
   publish: { from: ["draft", "in_review"], to: "published", permission: "content.publish" },
-  discard: { from: ["draft", "in_review"], to: "published", permission: "content.edit", needsLive: true },
-  archive: { from: ["draft", "in_review", "published"], to: "archived", permission: "content.archive" },
-  restore: { from: ["archived"], to: "draft", permission: "content.archive" }
+  discard: { from: ["draft", "in_review"], to: "published", permission: "content.edit", needsLive: true }
 };
 function allowedActions(role, status, live) {
   const actions = CONTENT_ACTIONS.filter((action) => {
@@ -86914,7 +86986,7 @@ function allowedActions(role, status, live) {
   });
   return actions.includes("send_back") ? actions.filter((action) => action !== "withdraw") : actions;
 }
-var canEdit = (role, status) => status !== "archived" && can(role, "content.edit");
+var canEdit = (role, _status) => can(role, "content.edit");
 function findTbd2(value, path, found) {
   if (typeof value === "string") {
     if (value.includes(TBD_MARKER)) found.push({ field: path, message: "tbd_present" });
@@ -86956,6 +87028,13 @@ function publishProblems(type, record2, context) {
     if (!first) problems.push({ field: "gallery", message: "photo_missing" });
     else if (first.origin !== "real_photo") problems.push({ field: "gallery", message: "first_photo_not_real" });
     if (context.gallery.some((g) => !g.hasAlt)) problems.push({ field: "gallery", message: "alt_missing" });
+  }
+  if (typeof record2.provider_id === "string") {
+    for (const field of LISTING_TEXT_FIELDS) {
+      const value = record2[field];
+      const text2 = typeof value === "string" ? value : value?.en;
+      if (contactInText(text2)) problems.push({ field, message: "contact_in_text" });
+    }
   }
   for (const field of editableFields(type)) findTbd2(record2[field], field, problems);
   return problems;
@@ -87010,14 +87089,22 @@ var PlaceMediaLinkSchema = external_exports.strictObject({
 var PlaceMediaOrderSchema = external_exports.strictObject({ media_ids: external_exports.array(IdSchema).max(100) });
 
 // ../../packages/shared/src/categories.ts
+var APP_CATEGORIES = [
+  "archaeological_sites",
+  "things_to_do",
+  "tour_guides",
+  "restaurants",
+  "accommodation",
+  "viewpoints",
+  "transportation",
+  "offers",
+  "services"
+];
 var GROUP_FIELDS = { places: "category", amenities: "type", activities: "kind" };
 var groupFieldOf = (type) => Object.hasOwn(GROUP_FIELDS, type) ? GROUP_FIELDS[type] : null;
 var CATEGORY_PARTS = {
   archaeological_sites: [{ type: "places", field: "category", values: ["landmark"] }],
-  things_to_do: [
-    { type: "activities", field: "kind", values: ACTIVITY_KINDS.filter((kind) => kind !== "guided_tour") },
-    { type: "events" }
-  ],
+  things_to_do: [{ type: "activities", field: "kind", except: ["guided_tour"] }, { type: "events" }],
   tour_guides: [{ type: "activities", field: "kind", values: ["guided_tour"] }],
   restaurants: [{ type: "places", field: "category", values: ["food"] }],
   accommodation: [{ type: "places", field: "category", values: ["accommodation"] }],
@@ -87124,12 +87211,12 @@ function splitLine(coordinates, cutsM) {
 // ../../packages/shared/src/elevation.ts
 function elevationGrid(header, bytes) {
   const buffer = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+  const view2 = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
   const count2 = header.width * header.height;
   if (buffer.byteLength !== count2 * 2)
     throw new Error(`Elevation file has ${buffer.byteLength} bytes, expected ${count2 * 2}`);
   const values = new Int16Array(count2);
-  for (let i = 0; i < count2; i++) values[i] = view.getInt16(i * 2, true);
+  for (let i = 0; i < count2; i++) values[i] = view2.getInt16(i * 2, true);
   return { ...header, values };
 }
 function cell(grid, col, row) {
@@ -87463,30 +87550,12 @@ var PACK_FILES = [
   "trails",
   "network",
   "closures",
+  /** The choice lists' words (Q88). */
+  "options",
+  /** The app's visuals Mohamad set in the dashboard: slot → photo. */
+  "visuals",
   "media"
 ];
-
-// ../../packages/shared/src/stale.ts
-var STALE_AFTER_DAYS = 90;
-var STALE_AFTER_DAYS_BY_TYPE = { events: 30 };
-var STALE_TYPES = [
-  "trails",
-  "places",
-  "events",
-  "activities",
-  "amenities"
-];
-var staleLimit = (type) => STALE_AFTER_DAYS_BY_TYPE[type] ?? STALE_AFTER_DAYS;
-var DAY_MS = 864e5;
-function daysSince(day, today) {
-  const [y = 0, m = 1, d = 1] = day.slice(0, 10).split("-").map(Number);
-  const then = Date.UTC(y, m - 1, d);
-  const now = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
-  return Math.floor((now - then) / DAY_MS);
-}
-function isStale(type, lastVerified, today) {
-  return !lastVerified || daysSince(lastVerified, today) > staleLimit(type);
-}
 
 // ../../packages/shared/src/monitoring.ts
 var STORAGE_LEVELS = { warning: 0.7, danger: 0.85, full: 0.95 };
@@ -87506,7 +87575,7 @@ var CleanupRequestSchema = external_exports.strictObject({
 
 // ../../packages/shared/src/hours.ts
 var PETRA_TIME_ZONE = "Asia/Amman";
-var DAY_MS2 = 24 * 60 * 60 * 1e3;
+var DAY_MS = 24 * 60 * 60 * 1e3;
 
 // ../../packages/shared/src/events.ts
 function petraDate(at) {
@@ -87525,17 +87594,11 @@ var LISTING_TYPES = ["places", "activities", "amenities"];
 var isListingType = (value) => LISTING_TYPES.includes(value);
 var OWNED_CONTENT_TYPES = [...LISTING_TYPES, "offers"];
 var isOwnedType = (value) => OWNED_CONTENT_TYPES.includes(value);
-var PROVIDER_ACTIVITY_KINDS = [
-  "cooking",
-  "turkish_bath",
-  "bedouin_dinner",
-  "horses",
-  "craft_workshop"
-];
 var LISTING_RULES = {
   restaurant: {
     type: "places",
     fixed: { field: "category", value: "food" },
+    kindList: "restaurant_type",
     locationRequired: true,
     priceRequired: false,
     priceInWords: true,
@@ -87544,6 +87607,7 @@ var LISTING_RULES = {
   accommodation: {
     type: "places",
     fixed: { field: "category", value: "accommodation" },
+    kindList: "accommodation_type",
     locationRequired: true,
     priceRequired: true,
     priceInWords: false,
@@ -87552,6 +87616,7 @@ var LISTING_RULES = {
   experience: {
     type: "activities",
     fixed: null,
+    kindList: "activity_kind",
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -87560,6 +87625,7 @@ var LISTING_RULES = {
   tour_guide: {
     type: "activities",
     fixed: { field: "kind", value: "guided_tour" },
+    kindList: null,
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -87568,6 +87634,7 @@ var LISTING_RULES = {
   transport: {
     type: "amenities",
     fixed: { field: "type", value: "transport" },
+    kindList: "transport_type",
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -87581,6 +87648,7 @@ var OFFER_PROVIDER_CATEGORIES = [
   "tour_guide"
 ];
 var canMakeOffers = (category) => OFFER_PROVIDER_CATEGORIES.includes(category);
+var MAX_LISTING_PHOTOS = 12;
 var MAX_PRICE_FILS = 1e7;
 var trimmedOrNull = (value) => {
   if (value === void 0) return null;
@@ -87595,8 +87663,8 @@ var whole = (max) => external_exports.int({ error: "number_invalid" }).min(0, "n
 var ListingInputSchema = external_exports.strictObject({
   name: requiredText2(200),
   description: requiredText2(4e3),
-  /** Experiences only: what kind (PROVIDER_ACTIVITY_KINDS). */
-  kind: optional3(external_exports.enum(PROVIDER_ACTIVITY_KINDS, { error: "choice_required" })),
+  /** Its kind or type, from the category's choice list (LISTING_RULES.kindList; checked by the API, Q88). */
+  kind: optional3(external_exports.string().max(64, "choice_required")),
   lng: optional3(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
   lat: optional3(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
   phone: PhoneSchema,
@@ -87605,7 +87673,8 @@ var ListingInputSchema = external_exports.strictObject({
   /** A simple week plus a note (Q85). */
   hours: optional3(HoursInputSchema),
   price_fils: optional3(whole(MAX_PRICE_FILS)),
-  price_unit: optional3(external_exports.enum(PRICE_UNITS, { error: "choice_required" })),
+  /** A value of the `price_unit` choice list (checked by the API, Q88). */
+  price_unit: optional3(external_exports.string().max(32, "choice_required")),
   /** Restaurants: the price range in words (Q83). */
   price_info: optional3(external_exports.string().max(200, "text_too_long")),
   /** Experiences and tours, in minutes. */
@@ -87614,6 +87683,9 @@ var ListingInputSchema = external_exports.strictObject({
 function listingProblems(category, input2) {
   const rule = LISTING_RULES[category];
   const problems = [];
+  for (const field of ["name", "description", "price_info"]) {
+    if (contactInText(input2[field])) problems.push({ field, message: "contact_in_text" });
+  }
   if (category === "experience" && input2.kind === null) problems.push({ field: "kind", message: "choice_required" });
   if (input2.lng === null !== (input2.lat === null)) {
     problems.push({ field: input2.lng === null ? "lng" : "lat", message: "location_incomplete" });
@@ -87651,6 +87723,7 @@ function listingColumns(category, input2) {
       name: text(input2.name),
       description: text(input2.description),
       category: rule.fixed?.value,
+      kind: input2.kind,
       official_url: input2.website,
       price_info: rule.priceInWords ? text(input2.price_info) : null
     };
@@ -87670,6 +87743,7 @@ function listingColumns(category, input2) {
     name: text(input2.name),
     notes: text(input2.description),
     type: rule.fixed?.value,
+    kind: input2.kind,
     website: input2.website
   };
 }
@@ -87678,7 +87752,7 @@ function listingFromRecord(type, record2) {
   return {
     name: english(type === "activities" ? record2.title : record2.name) ?? "",
     description: english(type === "amenities" ? record2.notes : record2.description) ?? "",
-    kind: type === "activities" ? value("kind") : null,
+    kind: value("kind"),
     lng: value("lng"),
     lat: value("lat"),
     phone: value("phone") ?? "",
@@ -87706,6 +87780,9 @@ var ProviderOfferInputSchema = external_exports.strictObject({
   if (value.starts_on && value.ends_on < value.starts_on) {
     ctx.addIssue({ code: "custom", path: ["ends_on"], message: "ends_before_start" });
   }
+  for (const field of ["title", "details"]) {
+    if (contactInText(value[field])) ctx.addIssue({ code: "custom", path: [field], message: "contact_in_text" });
+  }
 });
 function offerFromRecord(record2) {
   return {
@@ -87719,14 +87796,68 @@ function offerFromRecord(record2) {
 var CreateListingRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
 var SaveListingRequestSchema = external_exports.strictObject({ revision: external_exports.int().min(1), data: external_exports.unknown() });
 function listingState(status, live, reviewNote) {
-  if (status === "archived") return "removed";
   if (status === "published") return "live";
   if (status === "draft" && reviewNote) return "sent_back";
   return live ? "change_waiting" : "waiting";
 }
 
+// ../../packages/shared/src/options.ts
+var OPTION_LISTS = {
+  activity_kind: { open: true, builtIn: ACTIVITY_KINDS },
+  accommodation_type: { open: true, builtIn: [] },
+  restaurant_type: { open: true, builtIn: [] },
+  transport_type: { open: true, builtIn: [] },
+  price_unit: { open: true, builtIn: PRICE_UNITS },
+  place_category: { open: false, builtIn: PLACE_CATEGORIES },
+  amenity_type: { open: false, builtIn: AMENITY_TYPES },
+  alert_type: { open: false, builtIn: ALERT_TYPES },
+  alert_severity: { open: false, builtIn: ALERT_SEVERITIES },
+  node_type: { open: false, builtIn: NODE_TYPES },
+  difficulty: { open: false, builtIn: DIFFICULTIES },
+  shade: { open: false, builtIn: SHADE_LEVELS },
+  provider_category: { open: false, builtIn: PROVIDER_CATEGORIES }
+};
+var OPTION_LIST_NAMES = Object.keys(OPTION_LISTS);
+var isOptionList = (value) => Object.hasOwn(OPTION_LISTS, value);
+var RESERVED_ACTIVITY_KINDS = ["petra_by_night", "siq_experience", "viator_tour", "guided_tour"];
+function kindListOf(type, group) {
+  if (type === "places")
+    return group === "food" ? "restaurant_type" : group === "accommodation" ? "accommodation_type" : null;
+  return group === "transport" ? "transport_type" : null;
+}
+function optionValueOf(label2) {
+  const value = label2.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 56);
+  return value || "option";
+}
+var label = external_exports.string().trim().min(1, "text_required").max(80, "text_too_long");
+var CreateOptionRequestSchema = external_exports.strictObject({
+  list: external_exports.string().refine(isOptionList, "choice_required"),
+  label,
+  providers: external_exports.boolean().optional()
+});
+var SaveOptionRequestSchema = external_exports.strictObject({
+  updated_at: DateTimeSchema,
+  label,
+  providers: external_exports.boolean().optional()
+});
+var OrderOptionsRequestSchema = external_exports.strictObject({
+  list: external_exports.string().refine(isOptionList, "choice_required"),
+  ids: external_exports.array(IdSchema).max(500)
+});
+
+// ../../packages/shared/src/visuals.ts
+var APP_VISUAL_SLOTS = [
+  // The Explore screen's category covers (also at the top of each category's list).
+  ...APP_CATEGORIES.map((category) => `cover.${category}`),
+  // Section covers.
+  "cover.trails",
+  "cover.my_trip"
+];
+var isAppVisualSlot = (value) => APP_VISUAL_SLOTS.includes(value);
+var SetVisualRequestSchema = external_exports.strictObject({ media_id: IdSchema });
+
 // ../../packages/shared/src/legal.ts
-var LEGAL_VERSION = "2026-11-07";
+var LEGAL_VERSION = "2026-11-07.2";
 
 // src/auth/secrets.ts
 var import_node_crypto = require("node:crypto");
@@ -89441,6 +89572,170 @@ async function writeAudit(db2, entry, now = /* @__PURE__ */ new Date()) {
   });
 }
 
+// src/content/delete.ts
+var MEDIA_LINKS = [
+  { table: "place_media", column: "media_id" },
+  { table: "activity_media", column: "media_id" },
+  { table: "amenity_media", column: "media_id" },
+  { table: "trail_nodes", column: "photo_media_id" },
+  { table: "app_visuals", column: "media_id" }
+];
+var PUBLISHED_COPIES = ["places", "activities", "amenities", "trails"];
+var parse3 = (value) => typeof value === "string" ? JSON.parse(value) : value;
+var titleOf = (type, row) => {
+  const field = type in CONTENT_TYPES ? CONTENT_TYPES[type].title : "name";
+  return parse3(row[field])?.en ?? "";
+};
+async function tableExists(trx, table) {
+  return trx.schema.hasTable(table);
+}
+async function dropUnusedMedia(trx, ids) {
+  const keys = [];
+  for (const id2 of new Set(ids)) {
+    let used = false;
+    for (const link of MEDIA_LINKS) {
+      if (!await tableExists(trx, link.table)) continue;
+      if (await trx(link.table).where({ [link.column]: id2 }).first(link.column)) {
+        used = true;
+        break;
+      }
+    }
+    for (const table of PUBLISHED_COPIES) {
+      if (used) break;
+      if (await trx(table).where("published_data", "like", `%${id2}%`).first("id")) used = true;
+    }
+    if (used) continue;
+    const media = await trx("media").where({ id: id2 }).first("storage_key");
+    if (!media) continue;
+    await trx("audit_log").where({ entity_type: "media", entity_id: id2 }).delete();
+    await trx("media").where({ id: id2 }).delete();
+    keys.push(media.storage_key);
+  }
+  return keys;
+}
+async function deleteFiles(uploads, keys) {
+  if (!uploads) return;
+  for (const key of keys) {
+    try {
+      await uploads.delete(key);
+    } catch (error62) {
+      console.error(`File not deleted (${key}):`, error62);
+    }
+  }
+}
+async function dropUnusedNetwork(trx, edgeIds) {
+  const photos = [];
+  const nodeIds = /* @__PURE__ */ new Set();
+  for (const id2 of new Set(edgeIds)) {
+    if (await trx("trail_segments").where({ edge_id: id2 }).first("edge_id")) continue;
+    const edge = await trx("trail_edges").where({ id: id2 }).first("from_node_id", "to_node_id");
+    if (!edge) continue;
+    await trx("segment_closures").where({ edge_id: id2 }).delete();
+    await trx("audit_log").where({ entity_type: "trail_edges", entity_id: id2 }).delete();
+    await trx("trail_edges").where({ id: id2 }).delete();
+    nodeIds.add(edge.from_node_id);
+    nodeIds.add(edge.to_node_id);
+  }
+  photos.push(...await dropUnusedNodes(trx, nodeIds));
+  return photos;
+}
+async function dropUnusedNodes(trx, nodeIds) {
+  const photos = [];
+  for (const id2 of new Set(nodeIds)) {
+    const used = await trx("trail_edges").where({ from_node_id: id2 }).orWhere({ to_node_id: id2 }).first("id") ?? await trx("trails").where({ start_node_id: id2 }).orWhere({ end_node_id: id2 }).first("id");
+    if (used) continue;
+    const node2 = await trx("trail_nodes").where({ id: id2 }).first("photo_media_id");
+    if (!node2) continue;
+    await trx("audit_log").where({ entity_type: "trail_nodes", entity_id: id2 }).delete();
+    await trx("trail_nodes").where({ id: id2 }).delete();
+    if (node2.photo_media_id) photos.push(node2.photo_media_id);
+  }
+  return photos;
+}
+async function deleteRecord(trx, type, id2) {
+  const row = await trx(type).where({ id: id2 }).first();
+  if (!row) return { deleted: [], files: [] };
+  const deleted = [];
+  const media = [];
+  const cascade = async (childType, childId) => {
+    const child = await deleteRecord(trx, childType, childId);
+    deleted.push(...child.deleted);
+  };
+  if (type === "places") {
+    for (const offer of await trx("offers").where({ place_id: id2 }).select("id")) {
+      await cascade("offers", offer.id);
+    }
+    await trx("events").where({ place_id: id2 }).update({ place_id: null });
+    await trx("activities").where({ place_id: id2 }).update({ place_id: null });
+    await trx("trail_places").where({ place_id: id2 }).delete();
+    media.push(...await trx("place_media").where({ place_id: id2 }).pluck("media_id"));
+    await trx("place_media").where({ place_id: id2 }).delete();
+  }
+  if (type === "activities") {
+    for (const offer of await trx("offers").where({ activity_id: id2 }).select("id")) {
+      await cascade("offers", offer.id);
+    }
+    if (await tableExists(trx, "activity_media")) {
+      media.push(...await trx("activity_media").where({ activity_id: id2 }).pluck("media_id"));
+      await trx("activity_media").where({ activity_id: id2 }).delete();
+    }
+  }
+  if (type === "amenities" && await tableExists(trx, "amenity_media")) {
+    media.push(...await trx("amenity_media").where({ amenity_id: id2 }).pluck("media_id"));
+    await trx("amenity_media").where({ amenity_id: id2 }).delete();
+  }
+  let edges = [];
+  if (type === "trails") {
+    edges = await trx("trail_segments").where({ trail_id: id2 }).pluck("edge_id");
+    await trx("trail_segments").where({ trail_id: id2 }).delete();
+    await trx("trail_places").where({ trail_id: id2 }).delete();
+  }
+  await trx("audit_log").where({ entity_type: type, entity_id: id2 }).delete();
+  await trx(type).where({ id: id2 }).delete();
+  deleted.push({
+    type,
+    id: id2,
+    title: titleOf(type, row),
+    live: row.published_data !== null && row.published_data !== void 0
+  });
+  if (type === "trails") {
+    const startEnd = [row.start_node_id, row.end_node_id].filter((n) => typeof n === "string");
+    media.push(...await dropUnusedNetwork(trx, edges));
+    media.push(...await dropUnusedNodes(trx, startEnd));
+  }
+  const files = await dropUnusedMedia(trx, media);
+  return { deleted, files };
+}
+async function logDeleted(db2, result, { userId, note }, at) {
+  for (const item of result.deleted) {
+    await writeAudit(
+      db2,
+      {
+        userId,
+        action: "content.delete",
+        entityType: item.type,
+        entityId: item.id,
+        after: { title: item.title },
+        note: note ?? null
+      },
+      at
+    );
+  }
+}
+async function deleteProviderListings(trx, providerId) {
+  const deleted = [];
+  const files = [];
+  for (const type of ["offers", "places", "activities", "amenities"]) {
+    if (!isOwnedType(type)) continue;
+    for (const id2 of await trx(type).where({ provider_id: providerId }).pluck("id")) {
+      const result = await deleteRecord(trx, type, id2);
+      deleted.push(...result.deleted);
+      files.push(...result.files);
+    }
+  }
+  return { deleted, files };
+}
+
 // src/http.ts
 useMessageCodes();
 function sendError(res, status, error62, extra = {}) {
@@ -89458,9 +89753,13 @@ function validate2(schema, value, res) {
   return null;
 }
 var UPLOAD_PATH = /\/media\/upload$/;
+var PROVIDER_PHOTO_PATH = /\/account\/listings\/[a-z]+\/[0-9A-Z]{26}\/photos$/;
 var UPLOAD_TYPES = ["image/webp", "audio/mpeg", "audio/mp4", "audio/aac", "audio/ogg"];
 function sameSiteJsonOnly(req, res, next) {
   if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
+  if (PROVIDER_PHOTO_PATH.test(req.path) && req.is("image/webp") && /^Bearer /.test(req.get("authorization") ?? "")) {
+    return next();
+  }
   if (UPLOAD_PATH.test(req.path) && req.is(UPLOAD_TYPES)) {
     const from = req.get("origin");
     if (!from || originHost(from) !== req.get("host")) return sendError(res, 403, "bad_origin");
@@ -89774,7 +90073,7 @@ function tooMany(res, kind) {
   sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
 }
 var wrongCode = (res) => sendError(res, 400, "invalid_request", { fields: [{ field: "code", message: "code_invalid" }] });
-function accountRoutes({ db: db2, config: config3, mailer, now, pack = null }) {
+function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, uploads = null }) {
   const router = import_express.default.Router();
   async function send(message) {
     if (!mailer) return false;
@@ -89786,7 +90085,7 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null }) {
       return false;
     }
   }
-  async function view(account) {
+  async function view2(account) {
     const provider = await findProviderByAccount(db2, account.id);
     return { account: toAccount(account), provider: provider ? toApplication(provider) : null };
   }
@@ -89801,7 +90100,7 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null }) {
   async function signIn(req, res, account, t, status = 200) {
     await db2("accounts").where({ id: account.id }).update({ last_login_at: toDbTime(t) });
     const token = await startAccountSession(db2, account.id, "app", req, t);
-    const body = { token, ...await view(account) };
+    const body = { token, ...await view2(account) };
     res.status(status).json(body);
   }
   async function checkPassword(email3, password) {
@@ -89949,14 +90248,14 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null }) {
     res.status(204).end();
   });
   router.get("/account/me", requireAccount, async (_req, res) => {
-    res.json(await view(myAccount(res).account));
+    res.json(await view2(myAccount(res).account));
   });
   router.post("/account/me", requireAccount, async (req, res) => {
     const body = readBody(UpdateAccountRequestSchema, req, res);
     if (!body) return;
     const { account } = myAccount(res);
     await db2("accounts").where({ id: account.id }).update({ name: body.name, updated_at: toDbTime(now()) });
-    res.json(await view({ ...account, name: body.name }));
+    res.json(await view2({ ...account, name: body.name }));
   });
   router.post("/account/password", requireAccount, async (req, res) => {
     const body = readBody(ChangeAccountPasswordRequestSchema, req, res);
@@ -89967,7 +90266,7 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null }) {
     }
     await db2("accounts").where({ id: account.id }).update({ password_hash: await hashPassword(body.new_password, config3.bcryptCost), updated_at: toDbTime(now()) });
     await endAccountSessions(db2, account.id, sessionHash);
-    res.json(await view(account));
+    res.json(await view2(account));
   });
   router.post("/account/provider", requireAccount, async (req, res) => {
     const body = readBody(ProviderApplicationRequestSchema, req, res);
@@ -89998,7 +90297,7 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null }) {
         ...values
       });
     }
-    res.status(existing ? 200 : 201).json(await view(account));
+    res.status(existing ? 200 : 201).json(await view2(account));
   });
   router.post("/account/delete", requireAccount, async (req, res) => {
     const body = readBody(DeleteAccountRequestSchema, req, res);
@@ -90009,31 +90308,13 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null }) {
     }
     const provider = await findProviderByAccount(db2, account.id);
     const t = now();
-    let tookOffApp = false;
-    if (provider) {
-      for (const table of ["places", "activities", "amenities", "offers"]) {
-        const owned = await db2(table).where({ provider_id: provider.id }).whereNot({ status: "archived" }).select("id", "status", "revision", "published_data");
-        for (const row of owned) {
-          tookOffApp ||= row.published_data !== null;
-          await db2(table).where({ id: row.id }).update({ status: "archived", published_data: null, updated_at: toDbTime(t), revision: row.revision + 1 });
-          await writeAudit(
-            db2,
-            {
-              userId: null,
-              action: "content.archive",
-              entityType: table,
-              entityId: row.id,
-              before: { status: row.status },
-              after: { status: "archived" },
-              note: "The provider deleted their account"
-            },
-            t
-          );
-        }
-      }
-    }
+    const removed = provider ? await db2.transaction((trx) => deleteProviderListings(trx, provider.id)) : null;
     await db2("accounts").where({ id: account.id }).delete();
-    if (tookOffApp && pack) await pack.build(null, "account.delete");
+    if (removed) {
+      await deleteFiles(uploads, removed.files);
+      await logDeleted(db2, removed, { userId: null, note: "The provider deleted their account" }, t);
+      if (removed.deleted.some((d) => d.live) && pack) await pack.build(null, "account.delete");
+    }
     await send(accountDeleted(account.email));
     res.status(204).end();
   });
@@ -90042,9 +90323,9 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null }) {
 
 // src/providers/purge.ts
 var REJECTED_KEEP_DAYS = 14;
-var DAY_MS3 = 24 * 60 * 60 * 1e3;
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
 async function purgeRejectedApplications(db2, now) {
-  const cutoff = toDbTime(new Date(now.getTime() - REJECTED_KEEP_DAYS * DAY_MS3));
+  const cutoff = toDbTime(new Date(now.getTime() - REJECTED_KEEP_DAYS * DAY_MS2));
   const old = await db2("providers").where({ status: "rejected" }).andWhere("reviewed_at", "<", cutoff).select("id", "category");
   for (const row of old) {
     const deleted = await db2("providers").where({ id: row.id, status: "rejected" }).delete();
@@ -90080,7 +90361,7 @@ function hourlyPurge(db2, now) {
 }
 
 // src/providers/listings.ts
-var import_express2 = __toESM(require_express2(), 1);
+var import_express4 = __toESM(require_express2(), 1);
 
 // src/content/rows.ts
 var JSON_TYPES = /* @__PURE__ */ new Set(["object", "record", "union", "array", "tuple", "unknown"]);
@@ -90144,280 +90425,9 @@ function canonical(value) {
   );
 }
 
-// src/providers/listings.ts
-var OWN_LIMIT = 500;
-var english2 = (value) => value?.en ?? "";
-var invalid = (res, fields) => sendError(res, 400, "invalid_request", { fields });
-function providerListingRoutes({ db: db2, now }) {
-  const router = import_express2.default.Router();
-  async function approvedProvider(res) {
-    const row = await findProviderByAccount(db2, myAccount(res).account.id);
-    if (row?.status === "approved") return row;
-    sendError(res, 403, "not_a_provider");
-    return null;
-  }
-  function listingView(type, row) {
-    const record2 = fromRow(type, row);
-    const live = record2.published_data !== null;
-    return {
-      id: String(record2.id),
-      type,
-      state: listingState(record2.status, live, record2.review_note),
-      live,
-      review_note: record2.review_note ?? null,
-      revision: Number(record2.revision),
-      updated_at: String(record2.updated_at),
-      listing: listingFromRecord(type, record2)
-    };
-  }
-  function offerView(row, listingName) {
-    const record2 = fromRow("offers", row);
-    const live = record2.published_data !== null;
-    return {
-      id: String(record2.id),
-      state: listingState(record2.status, live, record2.review_note),
-      live,
-      review_note: record2.review_note ?? null,
-      revision: Number(record2.revision),
-      updated_at: String(record2.updated_at),
-      offer: offerFromRecord(record2),
-      listing_name: listingName
-    };
-  }
-  async function everything(provider) {
-    const type = LISTING_RULES[provider.category].type;
-    const rows = await db2(type).where({ provider_id: provider.id }).orderBy("updated_at", "desc").limit(OWN_LIMIT);
-    const listings = rows.map((row) => listingView(type, row));
-    const names = new Map(listings.map((l) => [l.id, l.listing.name]));
-    const offerRows = await db2("offers").where({ provider_id: provider.id }).orderBy("updated_at", "desc").limit(OWN_LIMIT);
-    const offers = offerRows.map(
-      (row) => offerView(row, names.get(String(row.place_id ?? row.activity_id ?? "")) ?? "")
-    );
-    return { category: provider.category, listings, offers };
-  }
-  function readListing(provider, data, res) {
-    const input2 = validate2(ListingInputSchema, data, res);
-    if (!input2) return null;
-    const problems = listingProblems(provider.category, input2);
-    if (problems.length > 0) {
-      invalid(res, problems);
-      return null;
-    }
-    return input2;
-  }
-  const providerNote = (provider) => `By the provider ${provider.business_name}`;
-  router.get("/account/listings", requireAccount, async (_req, res) => {
-    const provider = await approvedProvider(res);
-    if (!provider) return;
-    res.json(await everything(provider));
-  });
-  router.post("/account/listings", requireAccount, async (req, res) => {
-    const provider = await approvedProvider(res);
-    if (!provider) return;
-    const body = readBody(CreateListingRequestSchema, req, res);
-    if (!body) return;
-    const input2 = readListing(provider, body.data, res);
-    if (!input2) return;
-    const type = LISTING_RULES[provider.category].type;
-    const columns = listingColumns(provider.category, input2);
-    const t = now();
-    const id2 = newId(t.getTime());
-    await db2(type).insert({
-      id: id2,
-      ...toRow(type, columns),
-      // An experience or tour shows who runs it (the dashboard may change the wording).
-      ...type === "activities" ? { provider: provider.business_name } : {},
-      provider_id: provider.id,
-      review_note: null,
-      status: "in_review",
-      confidence: "needs_check",
-      recommended: false,
-      created_by: null,
-      updated_by: null,
-      created_at: toDbTime(t),
-      updated_at: toDbTime(t),
-      published_at: null,
-      revision: 1,
-      published_data: null
-    });
-    await writeAudit(
-      db2,
-      {
-        userId: null,
-        action: "listing.create",
-        entityType: type,
-        entityId: id2,
-        after: columns,
-        note: providerNote(provider)
-      },
-      t
-    );
-    const row = await db2(type).where({ id: id2 }).first();
-    res.status(201).json(listingView(type, row));
-  });
-  router.post("/account/listings/:type/:id", requireAccount, async (req, res) => {
-    const provider = await approvedProvider(res);
-    if (!provider) return;
-    const type = String(req.params.type);
-    const id2 = String(req.params.id);
-    if (!isListingType(type) || !isUlid(id2)) return sendError(res, 404, "not_found");
-    const body = readBody(SaveListingRequestSchema, req, res);
-    if (!body) return;
-    const row = await db2(type).where({ id: id2, provider_id: provider.id }).first();
-    if (!row) return sendError(res, 404, "not_found");
-    const current = fromRow(type, row);
-    if (current.status === "archived") return sendError(res, 409, "record_archived");
-    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
-    if (LISTING_RULES[provider.category].type !== type) return sendError(res, 409, "not_allowed_now");
-    const input2 = readListing(provider, body.data, res);
-    if (!input2) return;
-    const columns = listingColumns(provider.category, input2);
-    const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
-    if (changed.length === 0 && current.status === "in_review") return res.json(listingView(type, row));
-    const t = now();
-    const updated = await db2(type).where({ id: id2, revision: body.revision }).update({
-      ...toRow(type, Object.fromEntries(changed.map((key) => [key, columns[key]]))),
-      // Every change waits for review; a published version stays in the app meanwhile (Q86).
-      status: "in_review",
-      review_note: null,
-      updated_by: null,
-      updated_at: toDbTime(t),
-      revision: body.revision + 1
-    });
-    if (updated !== 1) return sendError(res, 409, "revision_conflict");
-    await writeAudit(
-      db2,
-      {
-        userId: null,
-        action: "listing.update",
-        entityType: type,
-        entityId: id2,
-        before: { ...Object.fromEntries(changed.map((key) => [key, current[key]])), status: current.status },
-        after: { ...Object.fromEntries(changed.map((key) => [key, columns[key]])), status: "in_review" },
-        note: providerNote(provider)
-      },
-      t
-    );
-    res.json(listingView(type, await db2(type).where({ id: id2 }).first()));
-  });
-  async function readOffer(provider, data, res) {
-    if (!canMakeOffers(provider.category)) {
-      sendError(res, 403, "not_allowed_now");
-      return null;
-    }
-    const input2 = validate2(ProviderOfferInputSchema, data, res);
-    if (!input2) return null;
-    const type = LISTING_RULES[provider.category].type;
-    const listing = await db2(type).where({ id: input2.listing_id, provider_id: provider.id }).whereNot({ status: "archived" }).first("id");
-    if (!listing) {
-      invalid(res, [{ field: "listing_id", message: "listing_unknown" }]);
-      return null;
-    }
-    if (input2.ends_on < petraDate(now())) {
-      invalid(res, [{ field: "ends_on", message: "offer_ended" }]);
-      return null;
-    }
-    return {
-      title: { en: input2.title },
-      details: input2.details === null ? null : { en: input2.details },
-      place_id: type === "places" ? input2.listing_id : null,
-      activity_id: type === "activities" ? input2.listing_id : null,
-      starts_on: input2.starts_on,
-      ends_on: input2.ends_on
-    };
-  }
-  async function offerResponse(provider, id2) {
-    const row = await db2("offers").where({ id: id2 }).first();
-    const type = LISTING_RULES[provider.category].type;
-    const listingId = String(row.place_id ?? row.activity_id ?? "");
-    const listing = await db2(type).where({ id: listingId }).first(type === "activities" ? "title" : "name");
-    const name = listing ? english2(fromRow(type, listing)[type === "activities" ? "title" : "name"]) : "";
-    return offerView(row, name);
-  }
-  router.post("/account/offers", requireAccount, async (req, res) => {
-    const provider = await approvedProvider(res);
-    if (!provider) return;
-    const body = readBody(CreateListingRequestSchema, req, res);
-    if (!body) return;
-    const columns = await readOffer(provider, body.data, res);
-    if (!columns) return;
-    const t = now();
-    const id2 = newId(t.getTime());
-    await db2("offers").insert({
-      id: id2,
-      ...toRow("offers", columns),
-      provider_id: provider.id,
-      review_note: null,
-      status: "in_review",
-      confidence: "needs_check",
-      created_by: null,
-      updated_by: null,
-      created_at: toDbTime(t),
-      updated_at: toDbTime(t),
-      published_at: null,
-      revision: 1,
-      published_data: null
-    });
-    await writeAudit(
-      db2,
-      {
-        userId: null,
-        action: "listing.create",
-        entityType: "offers",
-        entityId: id2,
-        after: columns,
-        note: providerNote(provider)
-      },
-      t
-    );
-    res.status(201).json(await offerResponse(provider, id2));
-  });
-  router.post("/account/offers/:id", requireAccount, async (req, res) => {
-    const provider = await approvedProvider(res);
-    if (!provider) return;
-    const id2 = String(req.params.id);
-    if (!isUlid(id2)) return sendError(res, 404, "not_found");
-    const body = readBody(SaveListingRequestSchema, req, res);
-    if (!body) return;
-    const row = await db2("offers").where({ id: id2, provider_id: provider.id }).first();
-    if (!row) return sendError(res, 404, "not_found");
-    const current = fromRow("offers", row);
-    if (current.status === "archived") return sendError(res, 409, "record_archived");
-    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
-    const columns = await readOffer(provider, body.data, res);
-    if (!columns) return;
-    const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
-    if (changed.length === 0 && current.status === "in_review") return res.json(await offerResponse(provider, id2));
-    const t = now();
-    const updated = await db2("offers").where({ id: id2, revision: body.revision }).update({
-      ...toRow("offers", Object.fromEntries(changed.map((key) => [key, columns[key]]))),
-      status: "in_review",
-      review_note: null,
-      updated_by: null,
-      updated_at: toDbTime(t),
-      revision: body.revision + 1
-    });
-    if (updated !== 1) return sendError(res, 409, "revision_conflict");
-    await writeAudit(
-      db2,
-      {
-        userId: null,
-        action: "listing.update",
-        entityType: "offers",
-        entityId: id2,
-        before: { ...Object.fromEntries(changed.map((key) => [key, current[key]])), status: current.status },
-        after: { ...Object.fromEntries(changed.map((key) => [key, columns[key]])), status: "in_review" },
-        note: providerNote(provider)
-      },
-      t
-    );
-    res.json(await offerResponse(provider, id2));
-  });
-  return router;
-}
-
-// src/providers/routes.ts
-var import_express3 = __toESM(require_express2(), 1);
+// src/content/media.ts
+var import_node_crypto3 = require("node:crypto");
+var import_express2 = __toESM(require_express2(), 1);
 
 // src/auth/users.ts
 var USER_COLUMNS = [
@@ -90526,438 +90536,6 @@ var requirePermission = (permission) => (_req, res, next) => {
   if (!can(session.user.role, permission)) return sendError(res, 403, "forbidden");
   next();
 };
-
-// src/providers/routes.ts
-var listItem = (row) => ({
-  id: row.id,
-  category: row.category,
-  business_name: row.business_name,
-  location: row.location,
-  status: row.status,
-  submitted_at: fromDbTime(row.submitted_at),
-  reviewed_at: fromDbTime(row.reviewed_at),
-  account_name: row.account_name,
-  account_email: row.account_email
-});
-var detail = (row) => ({
-  ...listItem(row),
-  phone: row.phone,
-  whatsapp: row.whatsapp,
-  description: row.description,
-  review_note: row.review_note,
-  reviewed_by_name: row.reviewed_by_name,
-  account_created_at: fromDbTime(row.account_created_at),
-  agreement_version: row.agreement_version,
-  agreement_accepted_at: fromDbTime(row.agreement_accepted_at)
-});
-function providerReviewRoutes({ db: db2, mailer, now }) {
-  const router = import_express3.default.Router();
-  const review = requirePermission("providers.review");
-  const joined = () => db2("providers").join("accounts", "accounts.id", "providers.account_id").leftJoin("users", "users.id", "providers.reviewed_by").select(
-    "providers.*",
-    "accounts.name as account_name",
-    "accounts.email as account_email",
-    "accounts.created_at as account_created_at",
-    "users.name as reviewed_by_name"
-  );
-  async function load(id2) {
-    if (!isUlid(id2)) return void 0;
-    return await joined().where("providers.id", id2).first();
-  }
-  async function tell(message) {
-    if (!mailer) return;
-    try {
-      await mailer(message);
-    } catch (error62) {
-      console.error("Provider decision email not sent:", error62);
-    }
-  }
-  router.get("/providers", review, async (req, res) => {
-    const status = String(req.query.status ?? "pending");
-    if (!PROVIDER_STATUSES.includes(status)) {
-      return sendError(res, 400, "invalid_request", { fields: [{ field: "status", message: "choice_required" }] });
-    }
-    const rows = await joined().where("providers.status", status).orderBy("providers.submitted_at", status === "pending" ? "asc" : "desc").limit(1e3);
-    const counted = await db2("providers").select("status").count({ n: "*" }).groupBy("status");
-    const counts = Object.fromEntries(PROVIDER_STATUSES.map((s) => [s, 0]));
-    for (const row of counted) counts[row.status] = Number(row.n);
-    res.json({ items: rows.map(listItem), counts });
-  });
-  router.get("/providers/:id", review, async (req, res) => {
-    const row = await load(String(req.params.id));
-    if (!row) return sendError(res, 404, "not_found");
-    res.json({ provider: detail(row) });
-  });
-  async function shown(id2, submittedAt) {
-    const row = await load(id2);
-    if (!row) return { error: 404 };
-    if (fromDbTime(row.submitted_at) !== submittedAt) return { error: 409 };
-    return { row };
-  }
-  router.post("/providers/:id/approve", review, async (req, res) => {
-    const body = readBody(ApproveProviderRequestSchema, req, res);
-    if (!body) return;
-    const found = await shown(String(req.params.id), body.submitted_at);
-    if (found.error === 404) return sendError(res, 404, "not_found");
-    if (found.error === 409) return sendError(res, 409, "revision_conflict");
-    const { row } = found;
-    const t = now();
-    const reviewer = me(res).user;
-    await db2("providers").where({ id: row.id }).update({
-      status: "approved",
-      review_note: null,
-      reviewed_by: reviewer.id,
-      reviewed_at: toDbTime(t),
-      updated_at: toDbTime(t)
-    });
-    await writeAudit(
-      db2,
-      {
-        userId: reviewer.id,
-        action: "provider.approve",
-        entityType: "providers",
-        entityId: row.id,
-        before: { status: row.status },
-        after: { status: "approved", category: row.category }
-      },
-      t
-    );
-    if (row.status !== "approved") await tell(providerApproved(row.account_email, row.business_name));
-    res.json({ provider: detail(await load(row.id)) });
-  });
-  router.post("/providers/:id/reject", review, async (req, res) => {
-    const body = readBody(RejectProviderRequestSchema, req, res);
-    if (!body) return;
-    const found = await shown(String(req.params.id), body.submitted_at);
-    if (found.error === 404) return sendError(res, 404, "not_found");
-    if (found.error === 409) return sendError(res, 409, "revision_conflict");
-    const { row } = found;
-    const t = now();
-    const reviewer = me(res).user;
-    await db2("providers").where({ id: row.id }).update({
-      status: "rejected",
-      review_note: body.note,
-      reviewed_by: reviewer.id,
-      reviewed_at: toDbTime(t),
-      updated_at: toDbTime(t)
-    });
-    await writeAudit(
-      db2,
-      {
-        userId: reviewer.id,
-        action: "provider.reject",
-        entityType: "providers",
-        entityId: row.id,
-        before: { status: row.status },
-        after: { status: "rejected", category: row.category },
-        note: body.note
-      },
-      t
-    );
-    await tell(providerRejected(row.account_email, row.business_name, body.note));
-    res.json({ provider: detail(await load(row.id)) });
-  });
-  return router;
-}
-
-// src/auth/routes.ts
-var import_express4 = __toESM(require_express2(), 1);
-
-// src/auth/rate-limit.ts
-var LIMIT_WINDOW_MS = 15 * 60 * 1e3;
-var LIMITS = { accountAndIp: 5, account: 20, ip: 30 };
-var KEEP_ATTEMPTS_MS2 = 30 * 24 * 60 * 60 * 1e3;
-async function countFailures(db2, where, since, afterId = 0) {
-  const row = await db2("login_attempts").where(where).andWhere("success", false).andWhere("at", ">", since).andWhere("id", ">", afterId).count({ n: "*" }).first();
-  return Number(row?.n ?? 0);
-}
-async function isRateLimited(db2, { email: email3, ip }, now) {
-  const since = toDbTime(new Date(now.getTime() - LIMIT_WINDOW_MS));
-  if (email3) {
-    const lastSuccess = await db2("login_attempts").where({ email: email3, success: true }).max({ id: "id" }).first();
-    const afterId = Number(lastSuccess?.id ?? 0);
-    if (ip && await countFailures(db2, { email: email3, ip }, since, afterId) >= LIMITS.accountAndIp) return true;
-    if (await countFailures(db2, { email: email3 }, since, afterId) >= LIMITS.account) return true;
-  }
-  if (ip && await countFailures(db2, { ip }, since) >= LIMITS.ip) return true;
-  return false;
-}
-async function recordAttempt(db2, { email: email3, ip, success: success2 }, now) {
-  await db2("login_attempts").insert({ email: email3, ip, at: toDbTime(now), success: success2 });
-  if (success2) {
-    await db2("login_attempts").where("at", "<", toDbTime(new Date(now.getTime() - KEEP_ATTEMPTS_MS2))).delete();
-  }
-}
-
-// src/auth/routes.ts
-var INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1e3;
-function tooManyAttempts(res) {
-  const seconds = LIMIT_WINDOW_MS / 1e3;
-  res.set("Retry-After", String(seconds));
-  sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
-}
-function accessRoutes({ db: db2, config: config3, now }) {
-  const router = import_express4.default.Router();
-  const cookie = { secure: config3.cookieSecure };
-  const setupCode = config3.setupCode && config3.setupCode.length >= SETUP_CODE_MIN_LENGTH ? config3.setupCode : null;
-  router.get("/auth/status", async (_req, res) => {
-    const setupRequired = await countUsers(db2) === 0;
-    const session = signedIn(res);
-    const body = {
-      setup_required: setupRequired,
-      setup_enabled: setupRequired && setupCode !== null,
-      user: session ? toUser(session.user) : null
-    };
-    res.json(body);
-  });
-  router.post("/auth/setup", async (req, res) => {
-    if (await countUsers(db2) > 0) return sendError(res, 409, "setup_closed");
-    if (!setupCode) return sendError(res, 403, "setup_disabled");
-    const body = readBody(SetupRequestSchema, req, res);
-    if (!body) return;
-    const t = now();
-    const ip = clientIp(req);
-    if (await isRateLimited(db2, { email: null, ip }, t)) return tooManyAttempts(res);
-    if (!sameSecret(body.setup_code, setupCode)) {
-      await recordAttempt(db2, { email: null, ip, success: false }, t);
-      return sendError(res, 403, "invalid_setup_code");
-    }
-    const row = {
-      id: newId(t.getTime()),
-      email: body.email,
-      name: body.name,
-      role: "owner",
-      password_hash: await hashPassword(body.password, config3.bcryptCost),
-      status: "active",
-      invited_by: null,
-      last_login_at: toDbTime(t),
-      created_at: toDbTime(t),
-      updated_at: toDbTime(t)
-    };
-    await db2("users").insert(row);
-    await recordAttempt(db2, { email: row.email, ip, success: true }, t);
-    await writeAudit(
-      db2,
-      { userId: row.id, action: "user.setup_owner", entityType: "user", entityId: row.id, after: toUser(row) },
-      t
-    );
-    await startSession(db2, row.id, req, res, t, cookie);
-    res.status(201).json({ user: toUser(row) });
-  });
-  router.post("/auth/login", async (req, res) => {
-    const body = readBody(LoginRequestSchema, req, res);
-    if (!body) return;
-    const t = now();
-    const ip = clientIp(req);
-    if (await isRateLimited(db2, { email: body.email, ip }, t)) return tooManyAttempts(res);
-    const user = await findUserByEmail(db2, body.email);
-    const passwordOk = await verifyPassword(body.password, user?.password_hash ?? await dummyHash(config3.bcryptCost));
-    if (!user?.password_hash || !passwordOk) {
-      await recordAttempt(db2, { email: body.email, ip, success: false }, t);
-      return sendError(res, 401, "invalid_credentials");
-    }
-    if (user.status !== "active") {
-      await recordAttempt(db2, { email: body.email, ip, success: false }, t);
-      return sendError(res, 403, "account_disabled");
-    }
-    await recordAttempt(db2, { email: body.email, ip, success: true }, t);
-    await db2("users").where({ id: user.id }).update({ last_login_at: toDbTime(t) });
-    await startSession(db2, user.id, req, res, t, cookie);
-    res.json({ user: toUser({ ...user, last_login_at: toDbTime(t) }) });
-  });
-  router.post("/auth/logout", async (_req, res) => {
-    const session = signedIn(res);
-    if (session) await endSession(db2, session.sessionHash);
-    clearSessionCookie(res, cookie);
-    res.status(204).end();
-  });
-  router.get("/auth/me", requireUser, (_req, res) => {
-    res.json({ user: toUser(me(res).user) });
-  });
-  router.post("/auth/password", requireUser, async (req, res) => {
-    const body = readBody(ChangePasswordRequestSchema, req, res);
-    if (!body) return;
-    const { user, sessionHash } = me(res);
-    const t = now();
-    const ip = clientIp(req);
-    if (await isRateLimited(db2, { email: user.email, ip }, t)) return tooManyAttempts(res);
-    if (!user.password_hash || !await verifyPassword(body.current_password, user.password_hash)) {
-      await recordAttempt(db2, { email: user.email, ip, success: false }, t);
-      return sendError(res, 403, "password_incorrect");
-    }
-    await db2("users").where({ id: user.id }).update({ password_hash: await hashPassword(body.new_password, config3.bcryptCost), updated_at: toDbTime(t) });
-    await endUserSessions(db2, user.id, sessionHash);
-    await writeAudit(
-      db2,
-      { userId: user.id, action: "user.password_changed", entityType: "user", entityId: user.id },
-      t
-    );
-    res.status(204).end();
-  });
-  async function openInvitation(token, t) {
-    const invitation = await db2("invitations").where({ token_hash: tokenHash(token) }).whereNull("used_at").andWhere("expires_at", ">", toDbTime(t)).first();
-    if (!invitation) return null;
-    const user = await findUserByEmail(db2, invitation.email);
-    return user?.status === "invited" ? { invitation, user } : null;
-  }
-  router.post("/auth/invitation", async (req, res) => {
-    const body = readBody(InvitationLookupRequestSchema, req, res);
-    if (!body) return;
-    const t = now();
-    const ip = clientIp(req);
-    if (await isRateLimited(db2, { email: null, ip }, t)) return tooManyAttempts(res);
-    const found = await openInvitation(body.token, t);
-    if (!found) {
-      await recordAttempt(db2, { email: null, ip, success: false }, t);
-      return sendError(res, 404, "invalid_invitation");
-    }
-    const details = {
-      email: found.user.email,
-      name: found.user.name,
-      role: found.invitation.role,
-      expires_at: fromDbTime(found.invitation.expires_at)
-    };
-    res.json(details);
-  });
-  router.post("/auth/invitation/accept", async (req, res) => {
-    const body = readBody(AcceptInvitationRequestSchema, req, res);
-    if (!body) return;
-    const t = now();
-    const ip = clientIp(req);
-    if (await isRateLimited(db2, { email: null, ip }, t)) return tooManyAttempts(res);
-    const found = await openInvitation(body.token, t);
-    if (!found) {
-      await recordAttempt(db2, { email: null, ip, success: false }, t);
-      return sendError(res, 404, "invalid_invitation");
-    }
-    const passwordHash = await hashPassword(body.password, config3.bcryptCost);
-    const accepted = await db2.transaction(async (trx) => {
-      const used = await trx("invitations").where({ id: found.invitation.id }).whereNull("used_at").update({ used_at: toDbTime(t) });
-      if (used !== 1) return false;
-      await trx("users").where({ id: found.user.id, status: "invited" }).update({
-        name: body.name,
-        password_hash: passwordHash,
-        status: "active",
-        last_login_at: toDbTime(t),
-        updated_at: toDbTime(t)
-      });
-      return true;
-    });
-    if (!accepted) return sendError(res, 404, "invalid_invitation");
-    const user = await findUserById(db2, found.user.id);
-    await recordAttempt(db2, { email: user.email, ip, success: true }, t);
-    await writeAudit(
-      db2,
-      {
-        userId: user.id,
-        action: "user.invitation_accepted",
-        entityType: "user",
-        entityId: user.id,
-        after: toUser(user)
-      },
-      t
-    );
-    await startSession(db2, user.id, req, res, t, cookie);
-    res.status(201).json({ user: toUser(user) });
-  });
-  router.get("/users", requirePermission("users.manage"), async (_req, res) => {
-    const users = await db2("users").orderBy("created_at").select(USER_COLUMNS);
-    const invitations = await db2("invitations").whereNull("used_at").andWhere("expires_at", ">", toDbTime(now())).orderBy("created_at").select("id", "email", "expires_at", "created_at");
-    const pending = invitations.map((i) => ({
-      id: i.id,
-      email: i.email,
-      expires_at: fromDbTime(i.expires_at),
-      created_at: fromDbTime(i.created_at)
-    }));
-    res.json({ users: users.map(toUser), invitations: pending });
-  });
-  router.post("/users/invite", requirePermission("users.manage"), async (req, res) => {
-    const body = readBody(InviteRequestSchema, req, res);
-    if (!body) return;
-    const owner = me(res).user;
-    const t = now();
-    const existing = await findUserByEmail(db2, body.email);
-    if (existing && existing.status !== "invited") return sendError(res, 409, "user_exists");
-    const token = newToken();
-    const expiresAt = new Date(t.getTime() + INVITATION_TTL_MS);
-    const user = existing ? { ...existing, name: body.name, updated_at: toDbTime(t) } : {
-      id: newId(t.getTime()),
-      email: body.email,
-      name: body.name,
-      role: "editor",
-      password_hash: null,
-      status: "invited",
-      invited_by: owner.id,
-      last_login_at: null,
-      created_at: toDbTime(t),
-      updated_at: toDbTime(t)
-    };
-    await db2.transaction(async (trx) => {
-      if (existing) {
-        await trx("users").where({ id: existing.id }).update({ name: body.name, updated_at: toDbTime(t) });
-        await trx("invitations").where({ email: body.email }).whereNull("used_at").update({ expires_at: toDbTime(t) });
-      } else {
-        await trx("users").insert(user);
-      }
-      await trx("invitations").insert({
-        id: newId(t.getTime()),
-        email: body.email,
-        role: "editor",
-        token_hash: tokenHash(token),
-        expires_at: toDbTime(expiresAt),
-        used_at: null,
-        created_by: owner.id,
-        created_at: toDbTime(t)
-      });
-    });
-    await writeAudit(
-      db2,
-      { userId: owner.id, action: "user.invited", entityType: "user", entityId: user.id, after: toUser(user) },
-      t
-    );
-    const response = { user: toUser(user), token, expires_at: expiresAt.toISOString() };
-    res.status(201).json(response);
-  });
-  async function setDisabled(req, res, disabled) {
-    const owner = me(res).user;
-    const id2 = String(req.params.id ?? "");
-    if (id2 === owner.id) return sendError(res, 400, "cannot_change_own_account");
-    const user = isUlid(id2) ? await findUserById(db2, id2) : void 0;
-    if (!user) return sendError(res, 404, "not_found");
-    const t = now();
-    const status = disabled ? "disabled" : user.password_hash ? "active" : "invited";
-    if (status !== user.status) {
-      await db2("users").where({ id: id2 }).update({ status, updated_at: toDbTime(t) });
-      if (disabled) {
-        await endUserSessions(db2, id2);
-        await db2("invitations").where({ email: user.email }).whereNull("used_at").update({ expires_at: toDbTime(t) });
-      }
-      await writeAudit(
-        db2,
-        {
-          userId: owner.id,
-          action: disabled ? "user.disabled" : "user.enabled",
-          entityType: "user",
-          entityId: id2,
-          before: { status: user.status },
-          after: { status }
-        },
-        t
-      );
-    }
-    res.json({ user: toUser({ ...user, status, updated_at: status !== user.status ? toDbTime(t) : user.updated_at }) });
-  }
-  router.post("/users/:id/disable", requirePermission("users.manage"), (req, res) => setDisabled(req, res, true));
-  router.post("/users/:id/enable", requirePermission("users.manage"), (req, res) => setDisabled(req, res, false));
-  return router;
-}
-
-// src/content/routes.ts
-var import_express6 = __toESM(require_express2(), 1);
-
-// src/content/media.ts
-var import_node_crypto3 = require("node:crypto");
-var import_express5 = __toESM(require_express2(), 1);
 
 // src/monitoring/storage.ts
 var import_promises = require("node:fs/promises");
@@ -91271,6 +90849,75 @@ function toMediaView(m) {
     revision: m.revision
   };
 }
+async function storeMedia(db2, uploads, upload, t) {
+  const sha2562 = (0, import_node_crypto3.createHash)("sha256").update(upload.bytes).digest("hex");
+  const existing = await db2("media").where({ sha256: sha2562 }).first();
+  if (existing) return { media: fromRow("media", existing), reused: true };
+  const ext = TYPES[upload.mime];
+  const at = toDbTime(t);
+  const key = `media/${sha2562}.${ext}`;
+  await uploads.put(key, upload.bytes, upload.mime);
+  const id2 = newId(t.getTime());
+  await db2("media").insert({
+    id: id2,
+    kind: upload.kind,
+    sha256: sha2562,
+    storage_key: key,
+    mime: upload.mime,
+    bytes: upload.bytes.byteLength,
+    width: upload.width,
+    height: upload.height,
+    duration_s: upload.duration === null ? null : Math.round(upload.duration * 100) / 100,
+    alt: upload.alt ? JSON.stringify({ en: upload.alt }) : null,
+    origin: "real_photo",
+    depicts_real_landmark: false,
+    artistic_label: false,
+    credit: upload.credit ?? null,
+    source_id: null,
+    source_url: null,
+    verified_by: null,
+    last_verified: null,
+    confidence: "needs_check",
+    status: "draft",
+    created_by: upload.createdBy,
+    updated_by: upload.createdBy,
+    created_at: at,
+    updated_at: at,
+    published_at: null,
+    revision: 1,
+    published_data: null
+  });
+  return { media: fromRow("media", await db2("media").where({ id: id2 }).first()), reused: false };
+}
+function checkPhoto(bytes, mime, width, height) {
+  if (!bytes || mime !== "image/webp" || !looksLike(mime, bytes)) return "file_type";
+  if (bytes.byteLength > MAX_IMAGE_BYTES) return "file_too_big";
+  if (width === null || height === null) return "file_size_unknown";
+  return null;
+}
+var GALLERIES = {
+  places: { table: "place_media", key: "place_id", audio: true },
+  activities: { table: "activity_media", key: "activity_id", audio: false },
+  amenities: { table: "amenity_media", key: "amenity_id", audio: false }
+};
+async function recordMedia(db2, type, id2) {
+  const g = GALLERIES[type];
+  const rows = await db2(g.table).join("media", "media.id", `${g.table}.media_id`).where({ [`${g.table}.${g.key}`]: id2 }).orderBy(`${g.table}.position`).select("media.*", g.audio ? `${g.table}.role` : db2.raw("'gallery' as role"));
+  const views = rows.map((row) => ({ role: row.role, view: toMediaView(fromRow("media", row)) }));
+  return {
+    gallery: views.filter((v) => v.role === "gallery").map((v) => v.view),
+    audio: views.filter((v) => v.role === "audio_guide").map((v) => v.view)
+  };
+}
+async function addToGallery(db2, type, id2, mediaId) {
+  const g = GALLERIES[type];
+  const role = g.audio ? { role: "gallery" } : {};
+  const already = await db2(g.table).where({ [g.key]: id2, media_id: mediaId, ...role }).first("position");
+  if (already) return false;
+  const last = await db2(g.table).where({ [g.key]: id2, ...role }).max({ p: "position" }).first();
+  await db2(g.table).insert({ [g.key]: id2, media_id: mediaId, ...role, position: (last?.p ?? -1) + 1 });
+  return true;
+}
 async function placeMedia(db2, placeId) {
   const rows = await db2("place_media").join("media", "media.id", "place_media.media_id").where({ place_id: placeId }).orderBy("place_media.position").select("media.*", "place_media.role");
   const views = rows.map((row) => ({ role: row.role, view: toMediaView(fromRow("media", row)) }));
@@ -91280,19 +90927,19 @@ async function placeMedia(db2, placeId) {
   };
 }
 function mediaRoutes({ db: db2, now, uploads }) {
-  const router = import_express5.default.Router();
+  const router = import_express2.default.Router();
   async function load(id2) {
     if (!isUlid(id2)) return null;
     const row = await db2("media").where({ id: id2 }).first();
     return row ? fromRow("media", row) : null;
   }
-  async function placeChanged(placeId, userId, at) {
-    await db2("places").where({ id: placeId, status: "published" }).update({ status: "draft", updated_by: userId, updated_at: at });
+  async function recordChanged(type, recordId, userId, at) {
+    await db2(type).where({ id: recordId, status: "published" }).update({ status: "draft", updated_by: userId, updated_at: at });
   }
   router.post(
     "/media/upload",
     requirePermission("content.edit"),
-    import_express5.default.raw({ type: Object.keys(TYPES), limit: MAX_AUDIO_BYTES }),
+    import_express2.default.raw({ type: Object.keys(TYPES), limit: MAX_AUDIO_BYTES }),
     async (req, res) => {
       const mime = String(req.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
       const bytes = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : null;
@@ -91314,45 +90961,16 @@ function mediaRoutes({ db: db2, now, uploads }) {
         return sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: "file_size_unknown" }] });
       }
       if (await currentLevel(db2) === "full") return sendError(res, 507, "storage_full");
-      const sha2562 = (0, import_node_crypto3.createHash)("sha256").update(bytes).digest("hex");
-      const existing = await db2("media").where({ sha256: sha2562 }).first();
-      if (existing) return res.json({ media: toMediaView(fromRow("media", existing)), reused: true });
       const { user } = me(res);
       const t = now();
-      const at = toDbTime(t);
-      const key = `media/${sha2562}.${ext}`;
-      await uploads.put(key, bytes, mime);
-      const id2 = newId(t.getTime());
-      await db2("media").insert({
-        id: id2,
-        kind,
-        sha256: sha2562,
-        storage_key: key,
-        mime,
-        bytes: bytes.byteLength,
-        width,
-        height,
-        duration_s: duration3 === null ? null : Math.round(duration3 * 100) / 100,
-        alt: null,
-        // Uploaded here: a real photo or recording. AI-generated art comes through the image library (images/).
-        origin: "real_photo",
-        depicts_real_landmark: false,
-        artistic_label: false,
-        credit: null,
-        source_id: null,
-        source_url: null,
-        verified_by: null,
-        last_verified: null,
-        confidence: "needs_check",
-        status: "draft",
-        created_by: user.id,
-        updated_by: user.id,
-        created_at: at,
-        updated_at: at,
-        published_at: null,
-        revision: 1,
-        published_data: null
-      });
+      const stored = await storeMedia(
+        db2,
+        uploads,
+        { bytes, mime, kind, width, height, duration: duration3, createdBy: user.id },
+        t
+      );
+      if (stored.reused) return res.json({ media: toMediaView(stored.media), reused: true });
+      const id2 = stored.media.id;
       await writeAudit(
         db2,
         {
@@ -91364,7 +90982,7 @@ function mediaRoutes({ db: db2, now, uploads }) {
         },
         t
       );
-      res.status(201).json({ media: toMediaView(await load(id2)), reused: false });
+      res.status(201).json({ media: toMediaView(stored.media), reused: false });
     }
   );
   router.get("/media/:id", requireUser, async (req, res) => {
@@ -91399,8 +91017,11 @@ function mediaRoutes({ db: db2, now, uploads }) {
         revision: body.revision + 1
       });
       if (updated !== 1) return sendError(res, 409, "revision_conflict");
-      const places = await db2("place_media").where({ media_id: current.id }).distinct("place_id");
-      for (const p of places) await placeChanged(p.place_id, user.id, toDbTime(t));
+      for (const type of Object.keys(GALLERIES)) {
+        const g = GALLERIES[type];
+        const ids = await db2(g.table).where({ media_id: current.id }).distinct(g.key).pluck(g.key);
+        for (const recordId of ids) await recordChanged(type, recordId, user.id, toDbTime(t));
+      }
       await writeAudit(
         db2,
         {
@@ -91416,94 +91037,1084 @@ function mediaRoutes({ db: db2, now, uploads }) {
     }
     res.json({ media: toMediaView(await load(current.id)) });
   });
-  async function place(id2) {
-    return isUlid(id2) ? await db2("places").where({ id: id2 }).first("id", "status") : void 0;
-  }
-  router.get("/places/:id/media", requireUser, async (req, res) => {
-    const found = await place(String(req.params.id));
-    if (!found) return sendError(res, 404, "not_found");
-    res.json(await placeMedia(db2, found.id));
-  });
-  router.post("/places/:id/media", requirePermission("content.edit"), async (req, res) => {
-    const body = readBody(PlaceMediaLinkSchema, req, res);
-    if (!body) return;
-    const found = await place(String(req.params.id));
-    if (!found) return sendError(res, 404, "not_found");
-    if (found.status === "archived") return sendError(res, 409, "record_archived");
-    const media = await load(body.media_id);
-    if (!media)
-      return sendError(res, 400, "invalid_request", { fields: [{ field: "media_id", message: "media_unknown" }] });
-    if (media.kind !== (body.role === "gallery" ? "image" : "audio")) {
-      return sendError(res, 400, "invalid_request", { fields: [{ field: "media_id", message: "media_wrong_kind" }] });
-    }
-    const already = await db2("place_media").where({ place_id: found.id, media_id: media.id, role: body.role }).first("position");
-    const { user } = me(res);
-    const t = now();
-    if (!already) {
-      const last = await db2("place_media").where({ place_id: found.id, role: body.role }).max({ p: "position" }).first();
-      await db2("place_media").insert({
-        place_id: found.id,
-        media_id: media.id,
-        role: body.role,
-        position: (last?.p ?? -1) + 1
+  for (const type of Object.keys(GALLERIES)) {
+    const g = GALLERIES[type];
+    const record2 = async (id2) => isUlid(id2) ? await db2(type).where({ id: id2 }).first("id") : void 0;
+    router.get(`/${type}/:id/media`, requireUser, async (req, res) => {
+      const found = await record2(String(req.params.id));
+      if (!found) return sendError(res, 404, "not_found");
+      res.json(await recordMedia(db2, type, found.id));
+    });
+    router.post(`/${type}/:id/media`, requirePermission("content.edit"), async (req, res) => {
+      const body = readBody(PlaceMediaLinkSchema, req, res);
+      if (!body) return;
+      const found = await record2(String(req.params.id));
+      if (!found) return sendError(res, 404, "not_found");
+      const media = await load(body.media_id);
+      if (!media)
+        return sendError(res, 400, "invalid_request", { fields: [{ field: "media_id", message: "media_unknown" }] });
+      if (media.kind !== (body.role === "gallery" ? "image" : "audio") || !g.audio && body.role !== "gallery") {
+        return sendError(res, 400, "invalid_request", { fields: [{ field: "media_id", message: "media_wrong_kind" }] });
+      }
+      const { user } = me(res);
+      const t = now();
+      let added;
+      if (body.role === "gallery") {
+        added = await addToGallery(db2, type, found.id, media.id);
+      } else {
+        const already = await db2(g.table).where({ [g.key]: found.id, media_id: media.id, role: body.role }).first();
+        if (!already) {
+          const last = await db2(g.table).where({ [g.key]: found.id, role: body.role }).max({ p: "position" }).first();
+          await db2(g.table).insert({
+            [g.key]: found.id,
+            media_id: media.id,
+            role: body.role,
+            position: (last?.p ?? -1) + 1
+          });
+        }
+        added = !already;
+      }
+      if (added) {
+        await recordChanged(type, found.id, user.id, toDbTime(t));
+        await writeAudit(
+          db2,
+          { userId: user.id, action: `${type}.media_add`, entityType: type, entityId: found.id, after: body },
+          t
+        );
+      }
+      res.json(await recordMedia(db2, type, found.id));
+    });
+    router.post(`/${type}/:id/media/order`, requirePermission("content.edit"), async (req, res) => {
+      const body = readBody(PlaceMediaOrderSchema, req, res);
+      if (!body) return;
+      const found = await record2(String(req.params.id));
+      if (!found) return sendError(res, 404, "not_found");
+      const current = (await recordMedia(db2, type, found.id)).gallery.map((m) => m.id);
+      if ([...body.media_ids].sort().join() !== [...current].sort().join()) {
+        return sendError(res, 409, "revision_conflict");
+      }
+      const { user } = me(res);
+      const t = now();
+      await db2.transaction(async (trx) => {
+        for (const [i, mediaId] of body.media_ids.entries()) {
+          await trx(g.table).where({ [g.key]: found.id, media_id: mediaId, ...g.audio ? { role: "gallery" } : {} }).update({ position: i });
+        }
       });
-      await placeChanged(found.id, user.id, toDbTime(t));
+      await recordChanged(type, found.id, user.id, toDbTime(t));
       await writeAudit(
         db2,
-        { userId: user.id, action: "place.media_add", entityType: "places", entityId: found.id, after: body },
+        { userId: user.id, action: `${type}.media_order`, entityType: type, entityId: found.id, after: body },
         t
       );
-    }
-    res.json(await placeMedia(db2, found.id));
-  });
-  router.post("/places/:id/media/order", requirePermission("content.edit"), async (req, res) => {
-    const body = readBody(PlaceMediaOrderSchema, req, res);
-    if (!body) return;
-    const found = await place(String(req.params.id));
-    if (!found) return sendError(res, 404, "not_found");
-    const current = (await placeMedia(db2, found.id)).gallery.map((m) => m.id);
-    if ([...body.media_ids].sort().join() !== [...current].sort().join()) {
-      return sendError(res, 409, "revision_conflict");
-    }
-    const { user } = me(res);
-    const t = now();
-    await db2.transaction(async (trx) => {
-      for (const [i, mediaId] of body.media_ids.entries()) {
-        await trx("place_media").where({ place_id: found.id, media_id: mediaId, role: "gallery" }).update({ position: i });
-      }
+      res.json(await recordMedia(db2, type, found.id));
     });
-    await placeChanged(found.id, user.id, toDbTime(t));
+    router.post(`/${type}/:id/media/:mediaId/remove`, requirePermission("content.edit"), async (req, res) => {
+      const found = await record2(String(req.params.id));
+      if (!found) return sendError(res, 404, "not_found");
+      const mediaId = String(req.params.mediaId);
+      const { user } = me(res);
+      const t = now();
+      const removed = await db2(g.table).where({ [g.key]: found.id, media_id: mediaId }).delete();
+      if (removed === 0) return sendError(res, 404, "not_found");
+      await recordChanged(type, found.id, user.id, toDbTime(t));
+      await deleteFiles(uploads, await db2.transaction((trx) => dropUnusedMedia(trx, [mediaId])));
+      await writeAudit(
+        db2,
+        {
+          userId: user.id,
+          action: `${type}.media_remove`,
+          entityType: type,
+          entityId: found.id,
+          before: { media_id: mediaId }
+        },
+        t
+      );
+      res.json(await recordMedia(db2, type, found.id));
+    });
+  }
+  return router;
+}
+
+// src/content/options.ts
+var import_express3 = __toESM(require_express2(), 1);
+var view = (row) => ({
+  id: row.id,
+  value: row.value,
+  label: (typeof row.label === "string" ? JSON.parse(row.label) : row.label).en,
+  system: Boolean(row.system),
+  providers: Boolean(row.providers),
+  updated_at: fromDbTime(row.updated_at)
+});
+async function optionLists(db2, lists = OPTION_LIST_NAMES) {
+  const rows = await db2("options").whereIn("list", lists).orderBy(["list", "position"]);
+  const result = Object.fromEntries(lists.map((l) => [l, []]));
+  for (const row of rows) result[row.list]?.push(view(row));
+  return result;
+}
+async function optionValues(db2, list, forProviders = false) {
+  const query = db2("options").where({ list });
+  if (forProviders && list === "activity_kind") query.where({ providers: true });
+  return new Set(await query.pluck("value"));
+}
+async function uses(db2, list, value) {
+  const count2 = async (table, where) => Number((await db2(table).where(where).count({ n: "*" }).first()).n);
+  switch (list) {
+    case "activity_kind":
+      return count2("activities", { kind: value });
+    case "accommodation_type":
+      return count2("places", { category: "accommodation", kind: value });
+    case "restaurant_type":
+      return count2("places", { category: "food", kind: value });
+    case "transport_type":
+      return count2("amenities", { type: "transport", kind: value });
+    case "price_unit":
+      return await count2("places", { price_unit: value }) + await count2("activities", { price_unit: value }) + await count2("amenities", { price_unit: value });
+    default:
+      return 0;
+  }
+}
+function optionRoutes({ db: db2, now }) {
+  const router = import_express3.default.Router();
+  const manage = requirePermission("options.manage");
+  const load = async (id2) => isUlid(id2) ? await db2("options").where({ id: id2 }).first() : void 0;
+  router.get("/options", requireUser, async (_req, res) => {
+    res.json({ lists: await optionLists(db2) });
+  });
+  router.get("/account/options", requireAccount, async (_req, res) => {
+    const lists = await optionLists(db2, [
+      "activity_kind",
+      "accommodation_type",
+      "restaurant_type",
+      "transport_type",
+      "price_unit"
+    ]);
+    lists.activity_kind = (lists.activity_kind ?? []).filter(
+      (o) => o.providers && !RESERVED_ACTIVITY_KINDS.includes(o.value)
+    );
+    res.json({ lists });
+  });
+  router.post("/options", manage, async (req, res) => {
+    const body = readBody(CreateOptionRequestSchema, req, res);
+    if (!body) return;
+    const list = body.list;
+    if (!OPTION_LISTS[list].open) return sendError(res, 409, "not_allowed_now");
+    const taken = new Set(await db2("options").where({ list }).pluck("value"));
+    const base = optionValueOf(body.label);
+    let value = base;
+    for (let n = 2; taken.has(value); n++) value = `${base}_${n}`;
+    const last = await db2("options").where({ list }).max({ p: "position" }).first();
+    const t = now();
+    const id2 = newId(t.getTime());
+    await db2("options").insert({
+      id: id2,
+      list,
+      value,
+      label: JSON.stringify({ en: body.label }),
+      position: (last?.p ?? -1) + 1,
+      system: false,
+      providers: list === "activity_kind" ? body.providers ?? true : false,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t)
+    });
     await writeAudit(
       db2,
-      { userId: user.id, action: "place.media_order", entityType: "places", entityId: found.id, after: body },
+      { userId: me(res).user.id, action: "option.create", entityType: "options", entityId: id2, after: { list, value } },
       t
     );
-    res.json(await placeMedia(db2, found.id));
+    res.status(201).json({ lists: await optionLists(db2) });
   });
-  router.post("/places/:id/media/:mediaId/remove", requirePermission("content.edit"), async (req, res) => {
-    const found = await place(String(req.params.id));
-    if (!found) return sendError(res, 404, "not_found");
-    const mediaId = String(req.params.mediaId);
-    const { user } = me(res);
+  router.post("/options/order", manage, async (req, res) => {
+    const body = readBody(OrderOptionsRequestSchema, req, res);
+    if (!body) return;
+    const current = await db2("options").where({ list: body.list }).pluck("id");
+    if ([...current].sort().join() !== [...body.ids].sort().join()) return sendError(res, 409, "revision_conflict");
+    const t = toDbTime(now());
+    await db2.transaction(async (trx) => {
+      for (const [position, id2] of body.ids.entries()) {
+        await trx("options").where({ id: id2 }).update({ position, updated_at: t });
+      }
+    });
+    res.json({ lists: await optionLists(db2) });
+  });
+  router.post("/options/:id", manage, async (req, res) => {
+    const body = readBody(SaveOptionRequestSchema, req, res);
+    if (!body) return;
+    const row = await load(String(req.params.id));
+    if (!row) return sendError(res, 404, "not_found");
+    if (fromDbTime(row.updated_at) !== body.updated_at) return sendError(res, 409, "revision_conflict");
     const t = now();
-    const removed = await db2("place_media").where({ place_id: found.id, media_id: mediaId }).delete();
+    await db2("options").where({ id: row.id }).update({
+      label: JSON.stringify({ en: body.label }),
+      ...row.list === "activity_kind" && body.providers !== void 0 ? { providers: body.providers } : {},
+      updated_at: toDbTime(t)
+    });
+    await writeAudit(
+      db2,
+      {
+        userId: me(res).user.id,
+        action: "option.update",
+        entityType: "options",
+        entityId: row.id,
+        before: { label: view(row).label },
+        after: { label: body.label }
+      },
+      t
+    );
+    res.json({ lists: await optionLists(db2) });
+  });
+  router.post("/options/:id/delete", manage, async (req, res) => {
+    const row = await load(String(req.params.id));
+    if (!row) return sendError(res, 404, "not_found");
+    if (row.system) return sendError(res, 409, "option_built_in");
+    const used = await uses(db2, row.list, row.value);
+    if (used > 0) return sendError(res, 409, "option_in_use", { count: used });
+    await db2("options").where({ id: row.id }).delete();
+    await writeAudit(
+      db2,
+      {
+        userId: me(res).user.id,
+        action: "option.delete",
+        entityType: "options",
+        entityId: row.id,
+        before: { list: row.list, value: row.value, label: view(row).label }
+      },
+      now()
+    );
+    res.json({ lists: await optionLists(db2) });
+  });
+  return router;
+}
+
+// src/providers/listings.ts
+var OWN_LIMIT = 500;
+var english2 = (value) => value?.en ?? "";
+var invalid = (res, fields) => sendError(res, 400, "invalid_request", { fields });
+function providerListingRoutes({ db: db2, now, uploads = null }) {
+  const router = import_express4.default.Router();
+  async function approvedProvider(res) {
+    const row = await findProviderByAccount(db2, myAccount(res).account.id);
+    if (row?.status === "approved") return row;
+    sendError(res, 403, "not_a_provider");
+    return null;
+  }
+  async function photosOf(type, id2) {
+    return (await recordMedia(db2, type, id2)).gallery.map((m) => ({
+      id: m.id,
+      url: `/account/media/${m.id}/file`,
+      width: m.width,
+      height: m.height
+    }));
+  }
+  async function listingView(type, row) {
+    const record2 = fromRow(type, row);
+    const live = record2.published_data !== null;
+    return {
+      photos: await photosOf(type, String(record2.id)),
+      id: String(record2.id),
+      type,
+      state: listingState(record2.status, live, record2.review_note),
+      live,
+      review_note: record2.review_note ?? null,
+      revision: Number(record2.revision),
+      updated_at: String(record2.updated_at),
+      listing: listingFromRecord(type, record2)
+    };
+  }
+  function offerView(row, listingName) {
+    const record2 = fromRow("offers", row);
+    const live = record2.published_data !== null;
+    return {
+      id: String(record2.id),
+      state: listingState(record2.status, live, record2.review_note),
+      live,
+      review_note: record2.review_note ?? null,
+      revision: Number(record2.revision),
+      updated_at: String(record2.updated_at),
+      offer: offerFromRecord(record2),
+      listing_name: listingName
+    };
+  }
+  async function everything(provider) {
+    const type = LISTING_RULES[provider.category].type;
+    const rows = await db2(type).where({ provider_id: provider.id }).orderBy("updated_at", "desc").limit(OWN_LIMIT);
+    const listings = await Promise.all(rows.map((row) => listingView(type, row)));
+    const names = new Map(listings.map((l) => [l.id, l.listing.name]));
+    const offerRows = await db2("offers").where({ provider_id: provider.id }).orderBy("updated_at", "desc").limit(OWN_LIMIT);
+    const offers = offerRows.map(
+      (row) => offerView(row, names.get(String(row.place_id ?? row.activity_id ?? "")) ?? "")
+    );
+    return { category: provider.category, listings, offers };
+  }
+  async function readListing(provider, data, res) {
+    const parsed = validate2(ListingInputSchema, data, res);
+    if (!parsed) return null;
+    const rule = LISTING_RULES[provider.category];
+    const input2 = rule.kindList ? parsed : { ...parsed, kind: null };
+    const problems = listingProblems(provider.category, input2);
+    if (rule.kindList && input2.kind !== null && !(await optionValues(db2, rule.kindList, true)).has(input2.kind)) {
+      problems.push({ field: "kind", message: "choice_required" });
+    }
+    if (input2.price_unit !== null && !(await optionValues(db2, "price_unit")).has(input2.price_unit)) {
+      problems.push({ field: "price_unit", message: "choice_required" });
+    }
+    if (problems.length > 0) {
+      invalid(res, problems);
+      return null;
+    }
+    return input2;
+  }
+  const providerNote = (provider) => `By the provider ${provider.business_name}`;
+  router.get("/account/listings", requireAccount, async (_req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    res.json(await everything(provider));
+  });
+  router.post("/account/listings", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const body = readBody(CreateListingRequestSchema, req, res);
+    if (!body) return;
+    const input2 = await readListing(provider, body.data, res);
+    if (!input2) return;
+    const type = LISTING_RULES[provider.category].type;
+    const columns = listingColumns(provider.category, input2);
+    const t = now();
+    const id2 = newId(t.getTime());
+    await db2(type).insert({
+      id: id2,
+      ...toRow(type, columns),
+      // An experience or tour shows who runs it (the dashboard may change the wording).
+      ...type === "activities" ? { provider: provider.business_name } : {},
+      provider_id: provider.id,
+      review_note: null,
+      status: "in_review",
+      confidence: "needs_check",
+      recommended: false,
+      created_by: null,
+      updated_by: null,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t),
+      published_at: null,
+      revision: 1,
+      published_data: null
+    });
+    await writeAudit(
+      db2,
+      {
+        userId: null,
+        action: "listing.create",
+        entityType: type,
+        entityId: id2,
+        after: columns,
+        note: providerNote(provider)
+      },
+      t
+    );
+    const row = await db2(type).where({ id: id2 }).first();
+    res.status(201).json(await listingView(type, row));
+  });
+  router.post("/account/listings/:type/:id", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const type = String(req.params.type);
+    const id2 = String(req.params.id);
+    if (!isListingType(type) || !isUlid(id2)) return sendError(res, 404, "not_found");
+    const body = readBody(SaveListingRequestSchema, req, res);
+    if (!body) return;
+    const row = await db2(type).where({ id: id2, provider_id: provider.id }).first();
+    if (!row) return sendError(res, 404, "not_found");
+    const current = fromRow(type, row);
+    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    if (LISTING_RULES[provider.category].type !== type) return sendError(res, 409, "not_allowed_now");
+    const input2 = await readListing(provider, body.data, res);
+    if (!input2) return;
+    const columns = listingColumns(provider.category, input2);
+    const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
+    if (changed.length === 0 && current.status === "in_review") return res.json(await listingView(type, row));
+    const t = now();
+    const updated = await db2(type).where({ id: id2, revision: body.revision }).update({
+      ...toRow(type, Object.fromEntries(changed.map((key) => [key, columns[key]]))),
+      // Every change waits for review; a published version stays in the app meanwhile (Q86).
+      status: "in_review",
+      review_note: null,
+      updated_by: null,
+      updated_at: toDbTime(t),
+      revision: body.revision + 1
+    });
+    if (updated !== 1) return sendError(res, 409, "revision_conflict");
+    await writeAudit(
+      db2,
+      {
+        userId: null,
+        action: "listing.update",
+        entityType: type,
+        entityId: id2,
+        before: { ...Object.fromEntries(changed.map((key) => [key, current[key]])), status: current.status },
+        after: { ...Object.fromEntries(changed.map((key) => [key, columns[key]])), status: "in_review" },
+        note: providerNote(provider)
+      },
+      t
+    );
+    res.json(await listingView(type, await db2(type).where({ id: id2 }).first()));
+  });
+  async function ownListing(provider, typeParam, idParam, res) {
+    const type = String(typeParam);
+    const id2 = String(idParam);
+    if (!isListingType(type) || !isUlid(id2)) {
+      sendError(res, 404, "not_found");
+      return null;
+    }
+    const row = await db2(type).where({ id: id2, provider_id: provider.id }).first();
+    if (!row) {
+      sendError(res, 404, "not_found");
+      return null;
+    }
+    return { type, id: id2, row };
+  }
+  async function photosChanged(own2, provider, action, t) {
+    await db2(own2.type).where({ id: own2.id }).update({
+      status: "in_review",
+      review_note: null,
+      updated_by: null,
+      updated_at: toDbTime(t),
+      revision: Number(own2.row.revision) + 1
+    });
+    await writeAudit(
+      db2,
+      { userId: null, action, entityType: own2.type, entityId: own2.id, note: providerNote(provider) },
+      t
+    );
+  }
+  router.post(
+    "/account/listings/:type/:id/photos",
+    requireAccount,
+    import_express4.default.raw({ type: "image/webp", limit: MAX_IMAGE_BYTES }),
+    async (req, res) => {
+      const provider = await approvedProvider(res);
+      if (!provider) return;
+      if (!uploads) return sendError(res, 503, "database_unavailable");
+      const own2 = await ownListing(provider, req.params.type, req.params.id, res);
+      if (!own2) return;
+      const bytes = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : null;
+      const mime = String(req.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
+      const width = intParam(req.query.width, 1, MAX_IMAGE_EDGE);
+      const height = intParam(req.query.height, 1, MAX_IMAGE_EDGE);
+      const problem = checkPhoto(bytes, mime, width, height);
+      if (problem) return sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: problem }] });
+      if ((await recordMedia(db2, own2.type, own2.id)).gallery.length >= MAX_LISTING_PHOTOS) {
+        return sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: "too_many_photos" }] });
+      }
+      if (await currentLevel(db2) === "full") return sendError(res, 507, "storage_full");
+      const t = now();
+      const name = listingFromRecord(own2.type, fromRow(own2.type, own2.row)).name;
+      const { media } = await storeMedia(
+        db2,
+        uploads,
+        {
+          bytes,
+          mime,
+          kind: "image",
+          width,
+          height,
+          duration: null,
+          createdBy: null,
+          // Their own photo (Q81), described with the listing's name until Mohamad writes more.
+          credit: provider.business_name,
+          alt: name
+        },
+        t
+      );
+      await addToGallery(db2, own2.type, own2.id, media.id);
+      await photosChanged(own2, provider, "listing.photo_add", t);
+      res.status(201).json(await listingView(own2.type, await db2(own2.type).where({ id: own2.id }).first()));
+    }
+  );
+  router.post("/account/listings/:type/:id/photos/:mediaId/remove", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const own2 = await ownListing(provider, req.params.type, req.params.id, res);
+    if (!own2) return;
+    const mediaId = String(req.params.mediaId);
+    const g = GALLERIES[own2.type];
+    const removed = await db2(g.table).where({ [g.key]: own2.id, media_id: mediaId }).delete();
     if (removed === 0) return sendError(res, 404, "not_found");
-    await placeChanged(found.id, user.id, toDbTime(t));
+    const t = now();
+    await photosChanged(own2, provider, "listing.photo_remove", t);
+    await deleteFiles(uploads, await db2.transaction((trx) => dropUnusedMedia(trx, [mediaId])));
+    res.json(await listingView(own2.type, await db2(own2.type).where({ id: own2.id }).first()));
+  });
+  router.get("/account/media/:id/file", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const id2 = String(req.params.id);
+    if (!isUlid(id2) || !uploads) return sendError(res, 404, "not_found");
+    let own2 = false;
+    for (const type of LISTING_TYPES) {
+      const g = GALLERIES[type];
+      const found = await db2(g.table).join(type, `${type}.id`, `${g.table}.${g.key}`).where({ [`${g.table}.media_id`]: id2, [`${type}.provider_id`]: provider.id }).first(`${g.table}.media_id`);
+      if (found) own2 = true;
+    }
+    const media = own2 ? await db2("media").where({ id: id2 }).first("storage_key", "mime") : void 0;
+    const bytes = media ? await uploads.get(String(media.storage_key)) : null;
+    if (!media || !bytes) return sendError(res, 404, "not_found");
+    res.set("Cache-Control", "private, max-age=31536000, immutable");
+    res.type(String(media.mime)).send(Buffer.from(bytes));
+  });
+  async function readOffer(provider, data, res) {
+    if (!canMakeOffers(provider.category)) {
+      sendError(res, 403, "not_allowed_now");
+      return null;
+    }
+    const input2 = validate2(ProviderOfferInputSchema, data, res);
+    if (!input2) return null;
+    const type = LISTING_RULES[provider.category].type;
+    const listing = await db2(type).where({ id: input2.listing_id, provider_id: provider.id }).first("id");
+    if (!listing) {
+      invalid(res, [{ field: "listing_id", message: "listing_unknown" }]);
+      return null;
+    }
+    if (input2.ends_on < petraDate(now())) {
+      invalid(res, [{ field: "ends_on", message: "offer_ended" }]);
+      return null;
+    }
+    return {
+      title: { en: input2.title },
+      details: input2.details === null ? null : { en: input2.details },
+      place_id: type === "places" ? input2.listing_id : null,
+      activity_id: type === "activities" ? input2.listing_id : null,
+      starts_on: input2.starts_on,
+      ends_on: input2.ends_on
+    };
+  }
+  async function offerResponse(provider, id2) {
+    const row = await db2("offers").where({ id: id2 }).first();
+    const type = LISTING_RULES[provider.category].type;
+    const listingId = String(row.place_id ?? row.activity_id ?? "");
+    const listing = await db2(type).where({ id: listingId }).first(type === "activities" ? "title" : "name");
+    const name = listing ? english2(fromRow(type, listing)[type === "activities" ? "title" : "name"]) : "";
+    return offerView(row, name);
+  }
+  router.post("/account/offers", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const body = readBody(CreateListingRequestSchema, req, res);
+    if (!body) return;
+    const columns = await readOffer(provider, body.data, res);
+    if (!columns) return;
+    const t = now();
+    const id2 = newId(t.getTime());
+    await db2("offers").insert({
+      id: id2,
+      ...toRow("offers", columns),
+      provider_id: provider.id,
+      review_note: null,
+      status: "in_review",
+      confidence: "needs_check",
+      created_by: null,
+      updated_by: null,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t),
+      published_at: null,
+      revision: 1,
+      published_data: null
+    });
+    await writeAudit(
+      db2,
+      {
+        userId: null,
+        action: "listing.create",
+        entityType: "offers",
+        entityId: id2,
+        after: columns,
+        note: providerNote(provider)
+      },
+      t
+    );
+    res.status(201).json(await offerResponse(provider, id2));
+  });
+  router.post("/account/offers/:id", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const id2 = String(req.params.id);
+    if (!isUlid(id2)) return sendError(res, 404, "not_found");
+    const body = readBody(SaveListingRequestSchema, req, res);
+    if (!body) return;
+    const row = await db2("offers").where({ id: id2, provider_id: provider.id }).first();
+    if (!row) return sendError(res, 404, "not_found");
+    const current = fromRow("offers", row);
+    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    const columns = await readOffer(provider, body.data, res);
+    if (!columns) return;
+    const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
+    if (changed.length === 0 && current.status === "in_review") return res.json(await offerResponse(provider, id2));
+    const t = now();
+    const updated = await db2("offers").where({ id: id2, revision: body.revision }).update({
+      ...toRow("offers", Object.fromEntries(changed.map((key) => [key, columns[key]]))),
+      status: "in_review",
+      review_note: null,
+      updated_by: null,
+      updated_at: toDbTime(t),
+      revision: body.revision + 1
+    });
+    if (updated !== 1) return sendError(res, 409, "revision_conflict");
+    await writeAudit(
+      db2,
+      {
+        userId: null,
+        action: "listing.update",
+        entityType: "offers",
+        entityId: id2,
+        before: { ...Object.fromEntries(changed.map((key) => [key, current[key]])), status: current.status },
+        after: { ...Object.fromEntries(changed.map((key) => [key, columns[key]])), status: "in_review" },
+        note: providerNote(provider)
+      },
+      t
+    );
+    res.json(await offerResponse(provider, id2));
+  });
+  return router;
+}
+
+// src/providers/routes.ts
+var import_express5 = __toESM(require_express2(), 1);
+var listItem = (row) => ({
+  id: row.id,
+  category: row.category,
+  business_name: row.business_name,
+  location: row.location,
+  status: row.status,
+  submitted_at: fromDbTime(row.submitted_at),
+  reviewed_at: fromDbTime(row.reviewed_at),
+  account_name: row.account_name,
+  account_email: row.account_email
+});
+var detail = (row) => ({
+  ...listItem(row),
+  phone: row.phone,
+  whatsapp: row.whatsapp,
+  description: row.description,
+  review_note: row.review_note,
+  reviewed_by_name: row.reviewed_by_name,
+  account_created_at: fromDbTime(row.account_created_at),
+  agreement_version: row.agreement_version,
+  agreement_accepted_at: fromDbTime(row.agreement_accepted_at)
+});
+function providerReviewRoutes({
+  db: db2,
+  mailer,
+  now,
+  pack = null,
+  uploads = null
+}) {
+  const router = import_express5.default.Router();
+  const review = requirePermission("providers.review");
+  const joined = () => db2("providers").join("accounts", "accounts.id", "providers.account_id").leftJoin("users", "users.id", "providers.reviewed_by").select(
+    "providers.*",
+    "accounts.name as account_name",
+    "accounts.email as account_email",
+    "accounts.created_at as account_created_at",
+    "users.name as reviewed_by_name"
+  );
+  async function load(id2) {
+    if (!isUlid(id2)) return void 0;
+    return await joined().where("providers.id", id2).first();
+  }
+  async function tell(message) {
+    if (!mailer) return;
+    try {
+      await mailer(message);
+    } catch (error62) {
+      console.error("Provider decision email not sent:", error62);
+    }
+  }
+  router.get("/providers", review, async (req, res) => {
+    const status = String(req.query.status ?? "pending");
+    if (!PROVIDER_STATUSES.includes(status)) {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "status", message: "choice_required" }] });
+    }
+    const rows = await joined().where("providers.status", status).orderBy("providers.submitted_at", status === "pending" ? "asc" : "desc").limit(1e3);
+    const counted = await db2("providers").select("status").count({ n: "*" }).groupBy("status");
+    const counts = Object.fromEntries(PROVIDER_STATUSES.map((s) => [s, 0]));
+    for (const row of counted) counts[row.status] = Number(row.n);
+    res.json({ items: rows.map(listItem), counts });
+  });
+  router.get("/providers/:id", review, async (req, res) => {
+    const row = await load(String(req.params.id));
+    if (!row) return sendError(res, 404, "not_found");
+    res.json({ provider: detail(row) });
+  });
+  async function shown(id2, submittedAt) {
+    const row = await load(id2);
+    if (!row) return { error: 404 };
+    if (fromDbTime(row.submitted_at) !== submittedAt) return { error: 409 };
+    return { row };
+  }
+  router.post("/providers/:id/approve", review, async (req, res) => {
+    const body = readBody(ApproveProviderRequestSchema, req, res);
+    if (!body) return;
+    const found = await shown(String(req.params.id), body.submitted_at);
+    if (found.error === 404) return sendError(res, 404, "not_found");
+    if (found.error === 409) return sendError(res, 409, "revision_conflict");
+    const { row } = found;
+    const t = now();
+    const reviewer = me(res).user;
+    await db2("providers").where({ id: row.id }).update({
+      status: "approved",
+      review_note: null,
+      reviewed_by: reviewer.id,
+      reviewed_at: toDbTime(t),
+      updated_at: toDbTime(t)
+    });
+    await writeAudit(
+      db2,
+      {
+        userId: reviewer.id,
+        action: "provider.approve",
+        entityType: "providers",
+        entityId: row.id,
+        before: { status: row.status },
+        after: { status: "approved", category: row.category }
+      },
+      t
+    );
+    if (row.status !== "approved") await tell(providerApproved(row.account_email, row.business_name));
+    res.json({ provider: detail(await load(row.id)) });
+  });
+  router.post("/providers/:id/reject", review, async (req, res) => {
+    const body = readBody(RejectProviderRequestSchema, req, res);
+    if (!body) return;
+    const found = await shown(String(req.params.id), body.submitted_at);
+    if (found.error === 404) return sendError(res, 404, "not_found");
+    if (found.error === 409) return sendError(res, 409, "revision_conflict");
+    const { row } = found;
+    const t = now();
+    const reviewer = me(res).user;
+    await db2("providers").where({ id: row.id }).update({
+      status: "rejected",
+      review_note: body.note,
+      reviewed_by: reviewer.id,
+      reviewed_at: toDbTime(t),
+      updated_at: toDbTime(t)
+    });
+    await writeAudit(
+      db2,
+      {
+        userId: reviewer.id,
+        action: "provider.reject",
+        entityType: "providers",
+        entityId: row.id,
+        before: { status: row.status },
+        after: { status: "rejected", category: row.category },
+        note: body.note
+      },
+      t
+    );
+    if (row.status === "approved") {
+      const removed = await db2.transaction((trx) => deleteProviderListings(trx, row.id));
+      await deleteFiles(uploads, removed.files);
+      await logDeleted(db2, removed, { userId: reviewer.id, note: "The provider's approval was withdrawn" }, t);
+      if (removed.deleted.some((d) => d.live) && pack) await pack.build(reviewer.id, "provider.withdraw");
+    }
+    await tell(providerRejected(row.account_email, row.business_name, body.note));
+    res.json({ provider: detail(await load(row.id)) });
+  });
+  return router;
+}
+
+// src/auth/routes.ts
+var import_express6 = __toESM(require_express2(), 1);
+
+// src/auth/rate-limit.ts
+var LIMIT_WINDOW_MS = 15 * 60 * 1e3;
+var LIMITS = { accountAndIp: 5, account: 20, ip: 30 };
+var KEEP_ATTEMPTS_MS2 = 30 * 24 * 60 * 60 * 1e3;
+async function countFailures(db2, where, since, afterId = 0) {
+  const row = await db2("login_attempts").where(where).andWhere("success", false).andWhere("at", ">", since).andWhere("id", ">", afterId).count({ n: "*" }).first();
+  return Number(row?.n ?? 0);
+}
+async function isRateLimited(db2, { email: email3, ip }, now) {
+  const since = toDbTime(new Date(now.getTime() - LIMIT_WINDOW_MS));
+  if (email3) {
+    const lastSuccess = await db2("login_attempts").where({ email: email3, success: true }).max({ id: "id" }).first();
+    const afterId = Number(lastSuccess?.id ?? 0);
+    if (ip && await countFailures(db2, { email: email3, ip }, since, afterId) >= LIMITS.accountAndIp) return true;
+    if (await countFailures(db2, { email: email3 }, since, afterId) >= LIMITS.account) return true;
+  }
+  if (ip && await countFailures(db2, { ip }, since) >= LIMITS.ip) return true;
+  return false;
+}
+async function recordAttempt(db2, { email: email3, ip, success: success2 }, now) {
+  await db2("login_attempts").insert({ email: email3, ip, at: toDbTime(now), success: success2 });
+  if (success2) {
+    await db2("login_attempts").where("at", "<", toDbTime(new Date(now.getTime() - KEEP_ATTEMPTS_MS2))).delete();
+  }
+}
+
+// src/auth/routes.ts
+var INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1e3;
+function tooManyAttempts(res) {
+  const seconds = LIMIT_WINDOW_MS / 1e3;
+  res.set("Retry-After", String(seconds));
+  sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
+}
+function accessRoutes({ db: db2, config: config3, now }) {
+  const router = import_express6.default.Router();
+  const cookie = { secure: config3.cookieSecure };
+  const setupCode = config3.setupCode && config3.setupCode.length >= SETUP_CODE_MIN_LENGTH ? config3.setupCode : null;
+  router.get("/auth/status", async (_req, res) => {
+    const setupRequired = await countUsers(db2) === 0;
+    const session = signedIn(res);
+    const body = {
+      setup_required: setupRequired,
+      setup_enabled: setupRequired && setupCode !== null,
+      user: session ? toUser(session.user) : null
+    };
+    res.json(body);
+  });
+  router.post("/auth/setup", async (req, res) => {
+    if (await countUsers(db2) > 0) return sendError(res, 409, "setup_closed");
+    if (!setupCode) return sendError(res, 403, "setup_disabled");
+    const body = readBody(SetupRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    if (await isRateLimited(db2, { email: null, ip }, t)) return tooManyAttempts(res);
+    if (!sameSecret(body.setup_code, setupCode)) {
+      await recordAttempt(db2, { email: null, ip, success: false }, t);
+      return sendError(res, 403, "invalid_setup_code");
+    }
+    const row = {
+      id: newId(t.getTime()),
+      email: body.email,
+      name: body.name,
+      role: "owner",
+      password_hash: await hashPassword(body.password, config3.bcryptCost),
+      status: "active",
+      invited_by: null,
+      last_login_at: toDbTime(t),
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t)
+    };
+    await db2("users").insert(row);
+    await recordAttempt(db2, { email: row.email, ip, success: true }, t);
+    await writeAudit(
+      db2,
+      { userId: row.id, action: "user.setup_owner", entityType: "user", entityId: row.id, after: toUser(row) },
+      t
+    );
+    await startSession(db2, row.id, req, res, t, cookie);
+    res.status(201).json({ user: toUser(row) });
+  });
+  router.post("/auth/login", async (req, res) => {
+    const body = readBody(LoginRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    if (await isRateLimited(db2, { email: body.email, ip }, t)) return tooManyAttempts(res);
+    const user = await findUserByEmail(db2, body.email);
+    const passwordOk = await verifyPassword(body.password, user?.password_hash ?? await dummyHash(config3.bcryptCost));
+    if (!user?.password_hash || !passwordOk) {
+      await recordAttempt(db2, { email: body.email, ip, success: false }, t);
+      return sendError(res, 401, "invalid_credentials");
+    }
+    if (user.status !== "active") {
+      await recordAttempt(db2, { email: body.email, ip, success: false }, t);
+      return sendError(res, 403, "account_disabled");
+    }
+    await recordAttempt(db2, { email: body.email, ip, success: true }, t);
+    await db2("users").where({ id: user.id }).update({ last_login_at: toDbTime(t) });
+    await startSession(db2, user.id, req, res, t, cookie);
+    res.json({ user: toUser({ ...user, last_login_at: toDbTime(t) }) });
+  });
+  router.post("/auth/logout", async (_req, res) => {
+    const session = signedIn(res);
+    if (session) await endSession(db2, session.sessionHash);
+    clearSessionCookie(res, cookie);
+    res.status(204).end();
+  });
+  router.get("/auth/me", requireUser, (_req, res) => {
+    res.json({ user: toUser(me(res).user) });
+  });
+  router.post("/auth/password", requireUser, async (req, res) => {
+    const body = readBody(ChangePasswordRequestSchema, req, res);
+    if (!body) return;
+    const { user, sessionHash } = me(res);
+    const t = now();
+    const ip = clientIp(req);
+    if (await isRateLimited(db2, { email: user.email, ip }, t)) return tooManyAttempts(res);
+    if (!user.password_hash || !await verifyPassword(body.current_password, user.password_hash)) {
+      await recordAttempt(db2, { email: user.email, ip, success: false }, t);
+      return sendError(res, 403, "password_incorrect");
+    }
+    await db2("users").where({ id: user.id }).update({ password_hash: await hashPassword(body.new_password, config3.bcryptCost), updated_at: toDbTime(t) });
+    await endUserSessions(db2, user.id, sessionHash);
+    await writeAudit(
+      db2,
+      { userId: user.id, action: "user.password_changed", entityType: "user", entityId: user.id },
+      t
+    );
+    res.status(204).end();
+  });
+  async function openInvitation(token, t) {
+    const invitation = await db2("invitations").where({ token_hash: tokenHash(token) }).whereNull("used_at").andWhere("expires_at", ">", toDbTime(t)).first();
+    if (!invitation) return null;
+    const user = await findUserByEmail(db2, invitation.email);
+    return user?.status === "invited" ? { invitation, user } : null;
+  }
+  router.post("/auth/invitation", async (req, res) => {
+    const body = readBody(InvitationLookupRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    if (await isRateLimited(db2, { email: null, ip }, t)) return tooManyAttempts(res);
+    const found = await openInvitation(body.token, t);
+    if (!found) {
+      await recordAttempt(db2, { email: null, ip, success: false }, t);
+      return sendError(res, 404, "invalid_invitation");
+    }
+    const details = {
+      email: found.user.email,
+      name: found.user.name,
+      role: found.invitation.role,
+      expires_at: fromDbTime(found.invitation.expires_at)
+    };
+    res.json(details);
+  });
+  router.post("/auth/invitation/accept", async (req, res) => {
+    const body = readBody(AcceptInvitationRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    if (await isRateLimited(db2, { email: null, ip }, t)) return tooManyAttempts(res);
+    const found = await openInvitation(body.token, t);
+    if (!found) {
+      await recordAttempt(db2, { email: null, ip, success: false }, t);
+      return sendError(res, 404, "invalid_invitation");
+    }
+    const passwordHash = await hashPassword(body.password, config3.bcryptCost);
+    const accepted = await db2.transaction(async (trx) => {
+      const used = await trx("invitations").where({ id: found.invitation.id }).whereNull("used_at").update({ used_at: toDbTime(t) });
+      if (used !== 1) return false;
+      await trx("users").where({ id: found.user.id, status: "invited" }).update({
+        name: body.name,
+        password_hash: passwordHash,
+        status: "active",
+        last_login_at: toDbTime(t),
+        updated_at: toDbTime(t)
+      });
+      return true;
+    });
+    if (!accepted) return sendError(res, 404, "invalid_invitation");
+    const user = await findUserById(db2, found.user.id);
+    await recordAttempt(db2, { email: user.email, ip, success: true }, t);
     await writeAudit(
       db2,
       {
         userId: user.id,
-        action: "place.media_remove",
-        entityType: "places",
-        entityId: found.id,
-        before: { media_id: mediaId }
+        action: "user.invitation_accepted",
+        entityType: "user",
+        entityId: user.id,
+        after: toUser(user)
       },
       t
     );
-    res.json(await placeMedia(db2, found.id));
+    await startSession(db2, user.id, req, res, t, cookie);
+    res.status(201).json({ user: toUser(user) });
   });
+  router.get("/users", requirePermission("users.manage"), async (_req, res) => {
+    const users = await db2("users").orderBy("created_at").select(USER_COLUMNS);
+    const invitations = await db2("invitations").whereNull("used_at").andWhere("expires_at", ">", toDbTime(now())).orderBy("created_at").select("id", "email", "expires_at", "created_at");
+    const pending = invitations.map((i) => ({
+      id: i.id,
+      email: i.email,
+      expires_at: fromDbTime(i.expires_at),
+      created_at: fromDbTime(i.created_at)
+    }));
+    res.json({ users: users.map(toUser), invitations: pending });
+  });
+  router.post("/users/invite", requirePermission("users.manage"), async (req, res) => {
+    const body = readBody(InviteRequestSchema, req, res);
+    if (!body) return;
+    const owner = me(res).user;
+    const t = now();
+    const existing = await findUserByEmail(db2, body.email);
+    if (existing && existing.status !== "invited") return sendError(res, 409, "user_exists");
+    const token = newToken();
+    const expiresAt = new Date(t.getTime() + INVITATION_TTL_MS);
+    const user = existing ? { ...existing, name: body.name, updated_at: toDbTime(t) } : {
+      id: newId(t.getTime()),
+      email: body.email,
+      name: body.name,
+      role: "editor",
+      password_hash: null,
+      status: "invited",
+      invited_by: owner.id,
+      last_login_at: null,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t)
+    };
+    await db2.transaction(async (trx) => {
+      if (existing) {
+        await trx("users").where({ id: existing.id }).update({ name: body.name, updated_at: toDbTime(t) });
+        await trx("invitations").where({ email: body.email }).whereNull("used_at").update({ expires_at: toDbTime(t) });
+      } else {
+        await trx("users").insert(user);
+      }
+      await trx("invitations").insert({
+        id: newId(t.getTime()),
+        email: body.email,
+        role: "editor",
+        token_hash: tokenHash(token),
+        expires_at: toDbTime(expiresAt),
+        used_at: null,
+        created_by: owner.id,
+        created_at: toDbTime(t)
+      });
+    });
+    await writeAudit(
+      db2,
+      { userId: owner.id, action: "user.invited", entityType: "user", entityId: user.id, after: toUser(user) },
+      t
+    );
+    const response = { user: toUser(user), token, expires_at: expiresAt.toISOString() };
+    res.status(201).json(response);
+  });
+  async function setDisabled(req, res, disabled) {
+    const owner = me(res).user;
+    const id2 = String(req.params.id ?? "");
+    if (id2 === owner.id) return sendError(res, 400, "cannot_change_own_account");
+    const user = isUlid(id2) ? await findUserById(db2, id2) : void 0;
+    if (!user) return sendError(res, 404, "not_found");
+    const t = now();
+    const status = disabled ? "disabled" : user.password_hash ? "active" : "invited";
+    if (status !== user.status) {
+      await db2("users").where({ id: id2 }).update({ status, updated_at: toDbTime(t) });
+      if (disabled) {
+        await endUserSessions(db2, id2);
+        await db2("invitations").where({ email: user.email }).whereNull("used_at").update({ expires_at: toDbTime(t) });
+      }
+      await writeAudit(
+        db2,
+        {
+          userId: owner.id,
+          action: disabled ? "user.disabled" : "user.enabled",
+          entityType: "user",
+          entityId: id2,
+          before: { status: user.status },
+          after: { status }
+        },
+        t
+      );
+    }
+    res.json({ user: toUser({ ...user, status, updated_at: status !== user.status ? toDbTime(t) : user.updated_at }) });
+  }
+  router.post("/users/:id/disable", requirePermission("users.manage"), (req, res) => setDisabled(req, res, true));
+  router.post("/users/:id/enable", requirePermission("users.manage"), (req, res) => setDisabled(req, res, false));
   return router;
 }
+
+// src/content/routes.ts
+var import_express7 = __toESM(require_express2(), 1);
 
 // src/content/pack.ts
 var import_node_crypto4 = require("node:crypto");
@@ -91536,6 +92147,11 @@ async function snapshotFor(db2, type, id2) {
     const gallery = links.filter((l) => l.role === "gallery").map((l) => l.media_id);
     const audio = links.filter((l) => l.role === "audio_guide").map((l) => l.media_id);
     return { media: { gallery, audio, files: await mediaCopies(db2, [...gallery, ...audio]) } };
+  }
+  if (type === "activities" || type === "amenities") {
+    const [table, key] = type === "activities" ? ["activity_media", "activity_id"] : ["amenity_media", "amenity_id"];
+    const gallery = await db2(table).where({ [key]: id2 }).orderBy("position").pluck("media_id");
+    return { media: { gallery, audio: [], files: await mediaCopies(db2, gallery) } };
   }
   if (type === "trails") {
     const segments = await db2("trail_segments").where({ trail_id: id2 }).orderBy("position");
@@ -91596,6 +92212,8 @@ var INTERNAL = /* @__PURE__ */ new Set([
   "source_id",
   // Why Mohamad sent a provider's listing back: for the provider only (M2).
   "review_note",
+  // A provider's phone, WhatsApp and website: for Petra City only, never shown to visitors (Q89).
+  ...CONTACT_FIELDS,
   "lng",
   "lat",
   "route",
@@ -91619,13 +92237,14 @@ function prepareRecord(type, id2, pd, source2) {
   ).map((i) => ({ rule: i.rule, detail: i.message }));
   const record2 = {};
   for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record2[key] = value;
+  if (typeof pd.provider_id === "string") delete record2.official_url;
   if (CONTENT_TYPES[type].location) record2.location = location2;
   record2.source = source2;
   record2.confidence = pd.confidence ?? "needs_check";
-  if (type === "places") {
+  if (type === "places" || type === "activities" || type === "amenities") {
     const m = pd.media;
     record2.gallery = m?.gallery ?? [];
-    record2.audio = m?.audio ?? [];
+    if (type === "places") record2.audio = m?.audio ?? [];
   }
   if (type === "trails") {
     record2.segments = route?.segments ?? [];
@@ -91637,7 +92256,7 @@ function prepareRecord(type, id2, pd, source2) {
 var sha256 = (bytes) => (0, import_node_crypto4.createHash)("sha256").update(bytes).digest("hex");
 var encode3 = (value) => new TextEncoder().encode(`${JSON.stringify(value)}
 `);
-var titleOf = (type, pd) => (pd[CONTENT_TYPES[type].title]?.en ?? "").trim();
+var titleOf2 = (type, pd) => (pd[CONTENT_TYPES[type].title]?.en ?? "").trim();
 var HTACCESS_ROOT = `# Written by the Petra City API (content pack). The manifest must never be cached.
 Options -Indexes
 <IfModule mod_headers.c>
@@ -91710,7 +92329,7 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
           const source2 = typeof pd.source_id === "string" ? sources.get(pd.source_id) ?? null : null;
           const prepared = prepareRecord(type, String(row.id), pd, source2);
           if (prepared.issues.length > 0) {
-            excluded.push({ type, id: String(row.id), title: titleOf(type, pd), reasons: prepared.issues });
+            excluded.push({ type, id: String(row.id), title: titleOf2(type, pd), reasons: prepared.issues });
             continue;
           }
           for (const copy of prepared.media) media.set(copy.id, copy);
@@ -91739,6 +92358,20 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
         starts_at: c.starts_at,
         ends_at: c.ends_at
       }));
+      files.options = (await db2("options").orderBy(["list", "position"])).map((row) => ({
+        id: `${String(row.list)}:${String(row.value)}`,
+        list: row.list,
+        value: row.value,
+        label: parseJson(row.label),
+        position: Number(row.position)
+      }));
+      const visuals = await db2("app_visuals").select("slot", "media_id");
+      files.visuals = visuals.map((v) => ({ id: v.slot, slot: v.slot, media_id: v.media_id }));
+      for (const copy of await mediaCopies(
+        db2,
+        visuals.map((v) => v.media_id)
+      ))
+        media.set(copy.id, copy);
       const mediaEntries = [];
       const missing = [];
       for (const copy of media.values()) {
@@ -91848,11 +92481,11 @@ var round7 = (n) => Math.round(n * 1e7) / 1e7;
 var roundLine = (line) => line.map(([x, y]) => [round7(x), round7(y)]);
 var round1 = (n) => Math.round(n * 10) / 10;
 async function liveNodes(db2) {
-  const rows = await db2("trail_nodes").whereNot({ status: "archived" });
+  const rows = await db2("trail_nodes");
   return rows.map((row) => fromRow("trail_nodes", row));
 }
 async function liveEdges(db2) {
-  const rows = await db2("trail_edges").whereNot({ status: "archived" });
+  const rows = await db2("trail_edges");
   return rows.map((row) => fromRow("trail_edges", row));
 }
 var toRouteNode = (n) => ({
@@ -92063,22 +92696,6 @@ async function saveRoute(trx, input2) {
   }
   const before = new Set((await segmentRefs(trx, trail.id)).map((s) => s.edgeId));
   await writeSegments(trx, trail.id, applied.segments);
-  const stillUsed = new Set(
-    (await trx("trail_segments").whereIn("edge_id", [...before]).distinct("edge_id")).map((r) => r.edge_id)
-  );
-  const unused = [...before].filter((id2) => !stillUsed.has(id2));
-  if (unused.length > 0) {
-    await trx("trail_edges").whereIn("id", unused).update({ status: "archived", updated_by: userId, updated_at: t });
-    const endpoints = unused.flatMap((id2) => {
-      const e = edgeById.get(id2);
-      return e ? [e.from_node_id, e.to_node_id] : [];
-    });
-    for (const nodeId of new Set(endpoints)) {
-      const inUse = await trx("trail_edges").whereNot({ status: "archived" }).andWhere((q) => q.where({ from_node_id: nodeId }).orWhere({ to_node_id: nodeId })).first("id");
-      if (!inUse)
-        await trx("trail_nodes").where({ id: nodeId }).update({ status: "archived", updated_by: userId, updated_at: t });
-    }
-  }
   const totals = await trailTotals(trx, trail.id);
   const updated = await trx("trails").where({ id: trail.id, revision: input2.revision }).update({
     ...totals,
@@ -92090,6 +92707,14 @@ async function saveRoute(trx, input2) {
     revision: input2.revision + 1
   });
   if (updated !== 1) throw new RouteError("revision_conflict");
+  const photos = await dropUnusedNetwork(trx, before);
+  photos.push(
+    ...await dropUnusedNodes(
+      trx,
+      [trail.start_node_id, trail.end_node_id].filter((n) => !!n)
+    )
+  );
+  input2.onFilesDropped?.(await dropUnusedMedia(trx, photos));
   const newEdgeIds = new Set(applied.newEdges.map((e) => e.id));
   return {
     segments: applied.segments.length,
@@ -92118,13 +92743,20 @@ async function afterNetworkChange(db2, trailIds, userId, at) {
 var LIST_LIMIT = 2e3;
 var CHANGE_LOG_PAGE = 50;
 var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources", "trail_nodes", "trail_edges", "media", "stale_check"];
-var titleOf2 = (value) => {
+var titleOf3 = (value) => {
   const text2 = parseJson(value);
   return text2?.en ?? "";
 };
 var pick2 = (values, keys) => Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
-function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = null }) {
-  const router = import_express6.default.Router();
+function contentRoutes({
+  db: db2,
+  now,
+  elevation = null,
+  pack = null,
+  mailer = null,
+  uploads = null
+}) {
+  const router = import_express7.default.Router();
   function typeParam(req, res) {
     const type = String(req.params.type ?? "");
     if (isContentType(type)) return type;
@@ -92181,7 +92813,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
     if (!mailer || !providerId || action !== "publish" && action !== "send_back") return;
     const owner = (await owners([providerId])).get(providerId);
     if (!owner) return;
-    const title = titleOf2(record2[CONTENT_TYPES[type].title]);
+    const title = titleOf3(record2[CONTENT_TYPES[type].title]);
     const message = action === "publish" ? listingPublished(owner.email, title) : listingSentBack(owner.email, title, note ?? "");
     try {
       await mailer(message);
@@ -92231,6 +92863,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
       updated_by_name: record2.updated_by ? names.get(record2.updated_by) ?? null : null,
       problems: await problemsFor(type, record2),
       actions: allowedActions(role, record2.status, live),
+      can_delete: can(role, "content.delete"),
       editable: canEdit(role, record2.status)
     };
   }
@@ -92243,9 +92876,10 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
     return input2;
   }
   async function linksKnown(type, data, res) {
+    if (!await optionsKnown(type, data, res)) return false;
     if (!await sourceKnown(data.source_id, res)) return false;
     if (typeof data.place_id === "string") {
-      const found = await db2("places").where({ id: data.place_id }).whereNot({ status: "archived" }).first("category");
+      const found = await db2("places").where({ id: data.place_id }).first("category");
       if (!found) {
         sendError(res, 400, "invalid_request", { fields: [{ field: "place_id", message: "place_unknown" }] });
         return false;
@@ -92256,7 +92890,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
       }
     }
     if (typeof data.activity_id === "string") {
-      const found = await db2("activities").where({ id: data.activity_id }).whereNot({ status: "archived" }).first("id");
+      const found = await db2("activities").where({ id: data.activity_id }).first("id");
       if (!found) {
         sendError(res, 400, "invalid_request", { fields: [{ field: "activity_id", message: "experience_unknown" }] });
         return false;
@@ -92274,6 +92908,25 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
       }
     }
     return true;
+  }
+  async function optionsKnown(type, data, res) {
+    const problems = [];
+    const check2 = async (field, list) => {
+      const value = data[field];
+      if (value === null || value === void 0) return;
+      if (!list) {
+        data[field] = null;
+        return;
+      }
+      if (!(await optionValues(db2, list)).has(String(value))) problems.push({ field, message: "choice_required" });
+    };
+    if (type === "activities") await check2("kind", "activity_kind");
+    if (type === "places") await check2("kind", kindListOf("places", data.category));
+    if (type === "amenities") await check2("kind", kindListOf("amenities", data.type));
+    if (type === "places" || type === "activities" || type === "amenities") await check2("price_unit", "price_unit");
+    if (problems.length === 0) return true;
+    sendError(res, 400, "invalid_request", { fields: problems });
+    return false;
   }
   async function sourceKnown(sourceId, res) {
     if (sourceId === null || sourceId === void 0) return true;
@@ -92299,7 +92952,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
       return {
         type: row.type,
         id: String(row.id),
-        title: titleOf2(row.title),
+        title: titleOf3(row.title),
         live: Boolean(row.live),
         provider_name: owner?.business_name ?? "",
         provider_category: owner?.category ?? "experience",
@@ -92354,7 +93007,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
     const providers = await owners(rows.map((row) => row.provider_id));
     const items = rows.map((row) => ({
       id: String(row.id),
-      title: titleOf2(row.title),
+      title: titleOf3(row.title),
       status: row.status,
       live: Boolean(row.live),
       confidence: row.confidence,
@@ -92408,7 +93061,6 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
     const id2 = String(req.params.id);
     const current = await load(type, id2);
     if (!current) return sendError(res, 404, "not_found");
-    if (current.status === "archived") return sendError(res, 409, "record_archived");
     if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
     const { user } = me(res);
     const before = current;
@@ -92438,6 +93090,23 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
       t
     );
     res.json(await detail2(type, await load(type, id2), user.role));
+  });
+  router.post("/content/:type/:id/delete", requirePermission("content.delete"), async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const body = readBody(RevisionRequestSchema, req, res);
+    if (!body) return;
+    const id2 = String(req.params.id);
+    const current = await load(type, id2);
+    if (!current) return sendError(res, 404, "not_found");
+    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    const { user } = me(res);
+    const t = now();
+    const result = await db2.transaction((trx) => deleteRecord(trx, type, id2));
+    await deleteFiles(uploads, result.files);
+    await logDeleted(db2, result, { userId: user.id }, t);
+    const packResult = result.deleted.some((d) => d.live) && pack ? await pack.build(user.id, `${type}.delete`) : null;
+    res.json({ deleted: result.deleted, pack: packResult });
   });
   router.post("/content/:type/:id/:action", requireUser, async (req, res) => {
     const type = typeParam(req, res);
@@ -92477,8 +93146,6 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
     } else if (action === "discard") {
       const published = current.published_data;
       changes = { ...toRow(type, pick2(published, editableFields(type))), status: "published" };
-    } else if (action === "archive") {
-      changes = { status: "archived", published_data: null };
     }
     if (isOwnedType(type) && providerIdOf(current)) {
       if (action === "send_back") changes.review_note = body.note ?? null;
@@ -92500,8 +93167,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
       t
     );
     await tellProvider(type, current, action, body.note ?? null);
-    const changesApp = action === "publish" || action === "archive" && live;
-    const packResult = changesApp && pack ? await pack.build(user.id, `${type}.${action}`) : null;
+    const packResult = action === "publish" && pack ? await pack.build(user.id, `${type}.${action}`) : null;
     res.json({ ...await detail2(type, await load(type, id2), user.role), pack: packResult });
   });
   router.get("/network", requireUser, async (_req, res) => {
@@ -92517,11 +93183,11 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
     if (!body) return;
     const trail = await load("trails", String(req.params.id));
     if (!trail) return sendError(res, 404, "not_found");
-    if (trail.status === "archived") return sendError(res, 409, "record_archived");
     if (trail.revision !== body.revision) return sendError(res, 409, "revision_conflict");
     const { user } = me(res);
     const t = now();
     let summary;
+    const dropped = [];
     try {
       summary = await db2.transaction(
         (trx) => saveRoute(trx, {
@@ -92531,9 +93197,11 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
           joinM: body.join_m,
           userId: user.id,
           now: t,
-          elevation
+          elevation,
+          onFilesDropped: (keys) => dropped.push(...keys)
         })
       );
+      await deleteFiles(uploads, dropped);
     } catch (error62) {
       if (error62 instanceof RouteError && error62.message === "revision_conflict") {
         return sendError(res, 409, "revision_conflict");
@@ -92659,13 +93327,13 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
       } else if (isContentType(entityType)) {
         const field = CONTENT_TYPES[entityType].title;
         const found = await db2(entityType).whereIn("id", ids).select("id", `${field} as title`);
-        for (const r of found) titles.set(`${entityType}:${String(r.id)}`, titleOf2(r.title));
+        for (const r of found) titles.set(`${entityType}:${String(r.id)}`, titleOf3(r.title));
       } else if (entityType === "providers") {
         const found = await db2("providers").whereIn("id", ids).select("id", "business_name");
         for (const p of found) titles.set(`providers:${String(p.id)}`, String(p.business_name));
       } else if (entityType === "trail_nodes") {
         const found = await db2("trail_nodes").whereIn("id", ids).select("id", "name");
-        for (const n of found) titles.set(`trail_nodes:${String(n.id)}`, titleOf2(n.name));
+        for (const n of found) titles.set(`trail_nodes:${String(n.id)}`, titleOf3(n.name));
       } else if (entityType === "trail_edges") {
         for (const id2 of ids) titles.set(`trail_edges:${id2}`, "");
       } else if (entityType === "content_versions") {
@@ -92673,7 +93341,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
         for (const v of found) titles.set(`content_versions:${String(v.id)}`, String(v.n));
       } else if (entityType === "media") {
         const found = await db2("media").whereIn("id", ids).select("id", "alt");
-        for (const m of found) titles.set(`media:${String(m.id)}`, titleOf2(m.alt));
+        for (const m of found) titles.set(`media:${String(m.id)}`, titleOf3(m.alt));
       } else if (entityType === "user") {
         const found = await db2("users").whereIn("id", ids).select("id", "name");
         for (const u of found) titles.set(`user:${u.id}`, u.name);
@@ -92698,8 +93366,81 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = n
   return router;
 }
 
+// src/content/visuals.ts
+var import_express8 = __toESM(require_express2(), 1);
+async function visualViews(db2) {
+  const rows = await db2("app_visuals").join("media", "media.id", "app_visuals.media_id").select("app_visuals.slot", "app_visuals.updated_at", "media.id", "media.width", "media.height");
+  const bySlot = new Map(rows.map((r) => [r.slot, r]));
+  return APP_VISUAL_SLOTS.map((slot) => {
+    const row = bySlot.get(slot);
+    return {
+      slot,
+      media: row ? { id: row.id, url: `/api/media/${row.id}/file`, width: row.width, height: row.height } : null,
+      updated_at: row ? fromDbTime(row.updated_at) : null
+    };
+  });
+}
+function visualRoutes({ db: db2, now, uploads, pack }) {
+  const router = import_express8.default.Router();
+  const manage = requirePermission("visuals.manage");
+  const slotOf = (value) => {
+    const slot = String(value ?? "");
+    return isAppVisualSlot(slot) ? slot : null;
+  };
+  router.get("/visuals", requireUser, async (_req, res) => {
+    res.json({ visuals: await visualViews(db2) });
+  });
+  router.post("/visuals/:slot", manage, async (req, res) => {
+    const slot = slotOf(req.params.slot);
+    if (!slot) return sendError(res, 404, "not_found");
+    const body = readBody(SetVisualRequestSchema, req, res);
+    if (!body) return;
+    const media = await db2("media").where({ id: body.media_id }).first("id", "kind");
+    if (!media || media.kind !== "image") {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "media_id", message: "media_unknown" }] });
+    }
+    const { user } = me(res);
+    const t = now();
+    const before = await db2("app_visuals").where({ slot }).first("media_id");
+    await db2.transaction(async (trx) => {
+      await trx("app_visuals").where({ slot }).delete();
+      await trx("app_visuals").insert({ slot, media_id: media.id, updated_by: user.id, updated_at: toDbTime(t) });
+    });
+    if (before && before.media_id !== media.id) {
+      await deleteFiles(uploads, await db2.transaction((trx) => dropUnusedMedia(trx, [before.media_id])));
+    }
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "visual.set",
+        entityType: "app_visuals",
+        entityId: slot,
+        after: { media_id: media.id }
+      },
+      t
+    );
+    const result = pack ? await pack.build(user.id, "visuals.set") : null;
+    res.json({ visuals: await visualViews(db2), pack: result });
+  });
+  router.post("/visuals/:slot/reset", manage, async (req, res) => {
+    const slot = slotOf(req.params.slot);
+    if (!slot) return sendError(res, 404, "not_found");
+    const row = await db2("app_visuals").where({ slot }).first("media_id");
+    if (!row) return res.json({ visuals: await visualViews(db2), pack: null });
+    const { user } = me(res);
+    const t = now();
+    await db2("app_visuals").where({ slot }).delete();
+    await deleteFiles(uploads, await db2.transaction((trx) => dropUnusedMedia(trx, [row.media_id])));
+    await writeAudit(db2, { userId: user.id, action: "visual.reset", entityType: "app_visuals", entityId: slot }, t);
+    const result = pack ? await pack.build(user.id, "visuals.reset") : null;
+    res.json({ visuals: await visualViews(db2), pack: result });
+  });
+  return router;
+}
+
 // src/content/pack-routes.ts
-var import_express7 = __toESM(require_express2(), 1);
+var import_express9 = __toESM(require_express2(), 1);
 var notesOf = (value) => {
   try {
     return typeof value === "string" ? JSON.parse(value) : value ?? {};
@@ -92709,7 +93450,7 @@ var notesOf = (value) => {
 };
 var noteLine = (notes) => notes.error ?? notes.reason ?? null;
 function packRoutes({ db: db2, content, pack }) {
-  const router = import_express7.default.Router();
+  const router = import_express9.default.Router();
   async function current() {
     const row = await db2("content_versions").leftJoin("users", "users.id", "content_versions.published_by").where("content_versions.status", "published").orderBy("content_versions.n", "desc").first("content_versions.*", "users.name as by_name");
     if (!row) return null;
@@ -92827,9 +93568,9 @@ function packRoutes({ db: db2, content, pack }) {
 }
 
 // src/content/preview.ts
-var import_express8 = __toESM(require_express2(), 1);
+var import_express10 = __toESM(require_express2(), 1);
 function previewRoutes({ db: db2, now }) {
-  const router = import_express8.default.Router();
+  const router = import_express10.default.Router();
   router.get("/content/:type/:id/preview", requireUser, async (req, res) => {
     const type = String(req.params.type);
     const id2 = String(req.params.id);
@@ -92847,7 +93588,7 @@ function previewRoutes({ db: db2, now }) {
       "id",
       links.map((l) => l.place_id)
     ).select("id", CONTENT_TYPES.places.title) : [];
-    const titleOf3 = (placeId) => {
+    const titleOf4 = (placeId) => {
       const found = titles.find((t) => t.id === placeId);
       const name = found ? fromRow("places", { ...found, id: placeId }).name : null;
       return name?.en ?? "";
@@ -92869,57 +93610,17 @@ function previewRoutes({ db: db2, now }) {
       })),
       route: prepared.route,
       closures,
-      places: links.map((l) => ({ id: l.place_id, title: titleOf3(l.place_id), role: l.role }))
+      places: links.map((l) => ({ id: l.place_id, title: titleOf4(l.place_id), role: l.role }))
     };
     res.json(preview);
   });
   return router;
 }
 
-// src/content/stale.ts
-var import_express9 = __toESM(require_express2(), 1);
-async function staleRecords(db2, now) {
-  const items = [];
-  for (const type of STALE_TYPES) {
-    const rows = await db2(type).whereNotNull("published_data").whereNot({ status: "archived" }).select("id", "status", "last_verified", "published_data");
-    for (const row of rows) {
-      const published = parseJson(row.published_data);
-      const shown = published?.last_verified ?? null;
-      if (!isStale(type, shown, now)) continue;
-      const current = row.last_verified ? String(row.last_verified).slice(0, 10) : null;
-      items.push({
-        type,
-        id: String(row.id),
-        title: published?.[CONTENT_TYPES[type].title]?.en ?? "",
-        status: row.status,
-        last_verified: shown,
-        days: shown ? daysSince(shown, now) : null,
-        limit: staleLimit(type),
-        checked_again: current && (!shown || current > shown) ? current : null
-      });
-    }
-  }
-  return items.sort((a, b) => (b.days ?? Infinity) - b.limit - ((a.days ?? Infinity) - a.limit));
-}
-function staleRoutes({ db: db2, now }) {
-  const router = import_express9.default.Router();
-  router.get("/stale-records", requireUser, async (_req, res) => {
-    const at = now();
-    const last = await db2("audit_log").where({ action: "stale.weekly" }).orderBy("id", "desc").first("at", "note");
-    const report = {
-      checked_at: at.toISOString(),
-      items: await staleRecords(db2, at),
-      last_weekly: last ? { at: fromDbTime(String(last.at)), count: Number(last.note ?? 0) } : null
-    };
-    res.json(report);
-  });
-  return router;
-}
-
 // src/monitoring/routes.ts
-var import_express10 = __toESM(require_express2(), 1);
+var import_express11 = __toESM(require_express2(), 1);
 function storageRoutes(deps) {
-  const router = import_express10.default.Router();
+  const router = import_express11.default.Router();
   router.get("/storage", requireUser, async (_req, res) => {
     res.json(await storageStatus(deps, deps.now()));
   });
@@ -92947,11 +93648,17 @@ function storageRoutes(deps) {
 }
 
 // src/content/trail-parts.ts
-var import_express11 = __toESM(require_express2(), 1);
+var import_express12 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
-function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
-  const router = import_express11.default.Router();
+function trailPartRoutes({
+  db: db2,
+  now,
+  elevation = null,
+  pack = null,
+  uploads = null
+}) {
+  const router = import_express12.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -92968,7 +93675,9 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
     return rows.map((r) => ({ id: String(r.id), title: textOf(r.name) }));
   }
   async function edgesAtNode(nodeId, trx = db2) {
-    const rows = await trx("trail_edges").whereNot({ status: "archived" }).andWhere((q) => q.where({ from_node_id: nodeId }).orWhere({ to_node_id: nodeId }));
+    const rows = await trx("trail_edges").where(
+      (q) => q.where({ from_node_id: nodeId }).orWhere({ to_node_id: nodeId })
+    );
     return rows.map((r) => fromRow("trail_edges", r));
   }
   async function trailsAtNode(nodeId, trx = db2) {
@@ -93041,7 +93750,6 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
     }
     const current = await node2(String(req.params.id));
     if (!current) return sendError(res, 404, "not_found");
-    if (current.status === "archived") return sendError(res, 409, "record_archived");
     if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
     const { user } = me(res);
     const changed = await saveDetails(
@@ -93105,8 +93813,6 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
         updated_at: at,
         revision: first.revision + 1
       });
-      await trx("trail_edges").where({ id: second.id }).update({ status: "archived", updated_by: user.id, updated_at: at });
-      await trx("trail_nodes").where({ id: n.id }).update({ status: "archived", updated_by: user.id, updated_at: at });
       await trx("segment_closures").where({ edge_id: second.id }).update({ edge_id: first.id });
       const trailIds = await trailsUsingEdges(trx, [first.id, second.id]);
       for (const trailId of trailIds) {
@@ -93126,25 +93832,29 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
         await writeSegments(trx, trailId, next);
       }
       await afterNetworkChange(trx, trailIds, user.id, at);
-      return { removed: n.id, kept: first.id };
+      const photos = await dropUnusedNetwork(trx, [second.id]);
+      const files2 = await dropUnusedMedia(trx, photos);
+      return { removed: n.id, kept: first.id, files: files2 };
     });
     if (result === "not_found") return sendError(res, 404, "not_found");
     if (result === "revision_conflict") return sendError(res, 409, "revision_conflict");
     if ("refused" in result) {
       return sendError(res, 409, "point_in_use", { fields: [{ field: "point", message: result.refused }] });
     }
+    const { files, ...removed } = result;
+    await deleteFiles(uploads, files);
     await writeAudit(
       db2,
       {
         userId: user.id,
         action: "trail_node.remove",
         entityType: "trail_nodes",
-        entityId: result.removed,
-        after: result
+        entityId: removed.removed,
+        after: removed
       },
       t
     );
-    res.json(result);
+    res.json(removed);
   });
   async function edgeDetail(found) {
     return {
@@ -93165,7 +93875,6 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
     if (!data || !await sourceKnown(data.source_id, res)) return;
     const current = await edge(String(req.params.id));
     if (!current) return sendError(res, 404, "not_found");
-    if (current.status === "archived") return sendError(res, 409, "record_archived");
     if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
     const { user } = me(res);
     const changed = await saveDetails(
@@ -93204,7 +93913,6 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
     const result = await db2.transaction(async (trx) => {
       const e = await edge(String(req.params.id), trx);
       if (!e) return "not_found";
-      if (e.status === "archived") return "record_archived";
       if (e.revision !== body.revision) return "revision_conflict";
       const line = e.geometry.coordinates;
       const near = nearestOnLine(body.at, line);
@@ -93292,7 +94000,6 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
       return { node_id: nodeId, edge_ids: [e.id, secondId], steps_cleared: e.steps_count !== null };
     });
     if (result === "not_found") return sendError(res, 404, "not_found");
-    if (result === "record_archived") return sendError(res, 409, "record_archived");
     if (result === "revision_conflict") return sendError(res, 409, "revision_conflict");
     if (result === "too_close") {
       return sendError(res, 400, "invalid_request", { fields: [{ field: "at", message: "too_close_to_end" }] });
@@ -93315,7 +94022,6 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
     if (!body) return;
     const found = await edge(String(req.params.id));
     if (!found) return sendError(res, 404, "not_found");
-    if (found.status === "archived") return sendError(res, 409, "record_archived");
     const { user } = me(res);
     const t = now();
     if (body.ends_at && Date.parse(body.ends_at) <= t.getTime()) {
@@ -93394,8 +94100,7 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
     if (!body) return;
     const trail = await trailExists(String(req.params.id));
     if (!trail) return sendError(res, 404, "not_found");
-    if (trail.status === "archived") return sendError(res, 409, "record_archived");
-    const place = await db2("places").where({ id: body.place_id }).whereNot({ status: "archived" }).first("id");
+    const place = await db2("places").where({ id: body.place_id }).first("id");
     if (!place)
       return sendError(res, 400, "invalid_request", { fields: [{ field: "place_id", message: "choice_required" }] });
     const { user } = me(res);
@@ -93415,7 +94120,6 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
   router.post("/trails/:id/places/:placeId/remove", requirePermission("content.edit"), async (req, res) => {
     const trail = await trailExists(String(req.params.id));
     if (!trail) return sendError(res, 404, "not_found");
-    if (trail.status === "archived") return sendError(res, 409, "record_archived");
     const placeId = String(req.params.placeId);
     const { user } = me(res);
     const t = now();
@@ -93489,6 +94193,26 @@ async function setIdNullable(knex2, table, column, nullable2) {
     table,
     (sql) => sql.replace(definition, "`" + column + "` char(26) " + (nullable2 ? "NULL" : "NOT NULL"))
   );
+}
+async function setColumnText(knex2, table, column, { length, nullable: nullable2, values }) {
+  if (isMysql(knex2)) {
+    await knex2.schema.alterTable(table, (t) => {
+      const c = values ? t.enu(column, [...values]) : t.string(column, length);
+      (nullable2 ? c.nullable() : c.notNullable()).alter();
+    });
+    return;
+  }
+  const quote = "`" + column + "`";
+  const definition = new RegExp(
+    quote + " (text|varchar\\(\\d+\\))( not null| null)?( check \\(" + quote + " in ?\\([^)]*\\)\\))?( not null| null)?",
+    "i"
+  );
+  const nullness = nullable2 ? "NULL" : "NOT NULL";
+  const next = values ? `${quote} text ${nullness} CHECK (${quote} in (${values.map((v) => `'${v}'`).join(", ")}))` : `${quote} varchar(${length}) ${nullness}`;
+  await rebuildSqliteTable(knex2, table, (sql) => {
+    if (!definition.test(sql)) throw new Error(`${table}.${column} not found`);
+    return sql.replace(definition, next);
+  });
 }
 function createTable(knex2, name, build) {
   return knex2.schema.createTable(name, (t) => {
@@ -94161,7 +94885,7 @@ var migration12 = {
   config: { transaction: false },
   async up(knex2) {
     const alter = async (table, build) => {
-      if (!await knex2.schema.hasColumn(table, "provider_id")) await knex2.schema.alterTable(table, build);
+      if (await knex2.schema.hasColumn(table, "provider_id") !== true) await knex2.schema.alterTable(table, build);
     };
     await alter("places", (t) => {
       ownership(t);
@@ -94219,6 +94943,332 @@ var migration12 = {
   }
 };
 
+// src/migrations/013_no_archive.ts
+var STATUSES = ["draft", "in_review", "published"];
+var WITH_ARCHIVE = [...STATUSES, "archived"];
+var STATUS_TABLES = [
+  "media",
+  "places",
+  "trail_nodes",
+  "trail_edges",
+  "trails",
+  "amenities",
+  "events",
+  "activities",
+  "alerts",
+  "offers"
+];
+async function setStatusValues(knex2, table, values) {
+  if (isMysql(knex2)) {
+    await knex2.schema.alterTable(table, (t) => {
+      t.enu("status", [...values]).notNullable().defaultTo("draft").alter();
+    });
+    return;
+  }
+  const check2 = /`status` in ?\([^)]*\)/i;
+  await rebuildSqliteTable(knex2, table, (sql) => {
+    if (!check2.test(sql)) throw new Error(`${table}.status has no allowed-values check to change`);
+    return sql.replace(check2, "`status` in (" + values.map((v) => `'${v}'`).join(", ") + ")");
+  });
+}
+var migration13 = {
+  name: "013_no_archive",
+  // SQLite rebuilds each table to change its allowed statuses, with foreign keys off: not inside a transaction.
+  config: { transaction: false },
+  async up(knex2) {
+    const archived = async (table) => await knex2(table).where({ status: "archived" }).pluck("id");
+    const gone = [];
+    const drop = async (table, ids) => {
+      if (ids.length === 0) return;
+      for (let i = 0; i < ids.length; i += 500)
+        await knex2(table).whereIn("id", ids.slice(i, i + 500)).delete();
+      gone.push({ table, ids });
+    };
+    const places = await archived("places");
+    const activities = await archived("activities");
+    const offers = await knex2("offers").where({ status: "archived" }).orWhereIn("place_id", places).orWhereIn("activity_id", activities).pluck("id");
+    await drop("offers", offers);
+    if (places.length > 0) {
+      await knex2("events").whereIn("place_id", places).update({ place_id: null });
+      await knex2("activities").whereIn("place_id", places).update({ place_id: null });
+      await knex2("trail_places").whereIn("place_id", places).delete();
+      await knex2("place_media").whereIn("place_id", places).delete();
+    }
+    await drop("places", places);
+    await drop("activities", activities);
+    for (const table of ["events", "amenities", "alerts"]) await drop(table, await archived(table));
+    const trails = await archived("trails");
+    if (trails.length > 0) {
+      await knex2("trail_segments").whereIn("trail_id", trails).delete();
+      await knex2("trail_places").whereIn("trail_id", trails).delete();
+    }
+    await drop("trails", trails);
+    const edges = await archived("trail_edges");
+    if (edges.length > 0) {
+      await knex2("trail_segments").whereIn("edge_id", edges).delete();
+      await knex2("segment_closures").whereIn("edge_id", edges).delete();
+    }
+    await drop("trail_edges", edges);
+    const nodes = [];
+    for (const id2 of await archived("trail_nodes")) {
+      const used = await knex2("trail_edges").where({ from_node_id: id2 }).orWhere({ to_node_id: id2 }).first("id") ?? await knex2("trails").where({ start_node_id: id2 }).orWhere({ end_node_id: id2 }).first("id");
+      if (used) await knex2("trail_nodes").where({ id: id2 }).update({ status: "draft" });
+      else nodes.push(id2);
+    }
+    await drop("trail_nodes", nodes);
+    const media = [];
+    for (const id2 of await archived("media")) {
+      const used = await knex2("place_media").where({ media_id: id2 }).first("media_id") ?? await knex2("trail_nodes").where({ photo_media_id: id2 }).first("id");
+      if (used) await knex2("media").where({ id: id2 }).update({ status: "draft" });
+      else media.push(id2);
+    }
+    await drop("media", media);
+    for (const { table, ids } of gone) {
+      for (let i = 0; i < ids.length; i += 500) {
+        await knex2("audit_log").where({ entity_type: table }).whereIn("entity_id", ids.slice(i, i + 500)).delete();
+      }
+    }
+    if (gone.length > 0) {
+      await knex2("audit_log").insert({
+        at: (/* @__PURE__ */ new Date()).toISOString().replace("T", " ").replace("Z", ""),
+        user_id: null,
+        action: "migration.no_archive",
+        entity_type: "content",
+        entity_id: null,
+        before: null,
+        after: JSON.stringify(Object.fromEntries(gone.map((g) => [g.table, g.ids.length]))),
+        note: "Archived records deleted permanently (Q90)"
+      });
+    }
+    for (const table of STATUS_TABLES) await setStatusValues(knex2, table, STATUSES);
+  },
+  async down(knex2) {
+    for (const table of STATUS_TABLES) await setStatusValues(knex2, table, WITH_ARCHIVE);
+  }
+};
+
+// src/migrations/014_options.ts
+var import_node_crypto5 = require("node:crypto");
+var ACTIVITY_KINDS2 = [
+  "petra_by_night",
+  "cooking",
+  "turkish_bath",
+  "bedouin_dinner",
+  "horses",
+  "craft_workshop",
+  "siq_experience",
+  "viator_tour",
+  "guided_tour"
+];
+var PRICE_UNITS3 = ["person", "night", "trip", "hour", "group"];
+var BUILT_IN = {
+  activity_kind: [
+    ["petra_by_night", "Petra by Night"],
+    ["cooking", "Cooking"],
+    ["turkish_bath", "Turkish bath"],
+    ["bedouin_dinner", "Bedouin dinner"],
+    ["horses", "Horses"],
+    ["craft_workshop", "Craft workshop"],
+    ["siq_experience", "The SIQ experience"],
+    ["viator_tour", "Viator tour"],
+    ["guided_tour", "Guided tour"]
+  ],
+  price_unit: [
+    ["person", "Per person"],
+    ["night", "Per night"],
+    ["trip", "Per trip"],
+    ["hour", "Per hour"],
+    ["group", "Per group"]
+  ],
+  place_category: [
+    ["landmark", "Archaeological site"],
+    ["village", "Village"],
+    ["nature_viewpoint", "Viewpoint"],
+    ["food", "Restaurant"],
+    ["accommodation", "Accommodation"],
+    ["visitor_center", "Visitor center"],
+    ["other", "Other"]
+  ],
+  amenity_type: [
+    ["toilet", "Toilets"],
+    ["water", "Water"],
+    ["first_aid", "First aid"],
+    ["atm", "ATM"],
+    ["pharmacy", "Pharmacy"],
+    ["transport", "Transport"],
+    ["visitor_center", "Visitor center"],
+    ["sos", "SOS"]
+  ],
+  alert_type: [
+    ["flood", "Flood"],
+    ["heat", "Heat"],
+    ["closure", "Closure"],
+    ["other", "Other"]
+  ],
+  alert_severity: [
+    ["info", "Information"],
+    ["warning", "Warning"],
+    ["danger", "Danger"]
+  ],
+  node_type: [
+    ["junction", "Junction"],
+    ["stairs_start", "Stairs start"],
+    ["stairs_end", "Stairs end"],
+    ["viewpoint", "Viewpoint"],
+    ["water", "Water"],
+    ["toilet", "Toilet"],
+    ["first_aid", "First aid"],
+    ["safe_high_ground", "Safe high ground"],
+    ["ar_waypoint", "AR waypoint"],
+    ["exit", "Exit"]
+  ],
+  difficulty: [
+    ["easy", "Easy"],
+    ["moderate", "Moderate"],
+    ["hard", "Hard"]
+  ],
+  shade: [
+    ["none", "No shade"],
+    ["partial", "Some shade"],
+    ["full", "Shaded"]
+  ],
+  provider_category: [
+    ["transport", "Driver / Transportation"],
+    ["tour_guide", "Tour Guide"],
+    ["restaurant", "Restaurant"],
+    ["accommodation", "Accommodation (hotel or camp)"],
+    ["experience", "Things To Do (activity or experience)"]
+  ]
+};
+var FOR_PROVIDERS = ["cooking", "turkish_bath", "bedouin_dinner", "horses", "craft_workshop"];
+function ulid3(at, n) {
+  const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  let time4 = "";
+  let t = at + n;
+  for (let i = 0; i < 10; i++) {
+    time4 = alphabet[t % 32] + time4;
+    t = Math.floor(t / 32);
+  }
+  const bytes = (0, import_node_crypto5.randomBytes)(16);
+  let rand = "";
+  for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
+  return time4 + rand;
+}
+var PRICE_TABLES = ["places", "activities", "amenities"];
+var migration14 = {
+  name: "014_options",
+  // SQLite rebuilds tables to turn enum columns into text, with foreign keys off: not inside a transaction.
+  config: { transaction: false },
+  async up(knex2) {
+    if (await knex2.schema.hasTable("options") !== true) {
+      await createTable(knex2, "options", (t) => {
+        id(t, "id").primary();
+        t.string("list", 40).notNullable();
+        t.string("value", 64).notNullable();
+        t.json("label").notNullable();
+        t.integer("position").unsigned().notNullable();
+        t.boolean("system").notNullable().defaultTo(false);
+        t.boolean("providers").notNullable().defaultTo(false);
+        time3(t, "created_at").notNullable();
+        time3(t, "updated_at").notNullable();
+        t.unique(["list", "value"]);
+        t.index(["list", "position"]);
+      });
+      const now = /* @__PURE__ */ new Date();
+      const at = now.toISOString().replace("T", " ").replace("Z", "");
+      let n = 0;
+      for (const [list, options] of Object.entries(BUILT_IN)) {
+        await knex2("options").insert(
+          options.map(([value, label2], position) => ({
+            id: ulid3(now.getTime(), n++),
+            list,
+            value,
+            label: JSON.stringify({ en: label2 }),
+            position,
+            system: true,
+            providers: list === "activity_kind" && FOR_PROVIDERS.includes(value),
+            created_at: at,
+            updated_at: at
+          }))
+        );
+      }
+    }
+    await setColumnText(knex2, "activities", "kind", { length: 64, nullable: false });
+    for (const table of PRICE_TABLES) await setColumnText(knex2, table, "price_unit", { length: 32, nullable: true });
+    for (const table of ["places", "amenities"]) {
+      if (await knex2.schema.hasColumn(table, "kind") !== true) {
+        await knex2.schema.alterTable(table, (t) => {
+          t.string("kind", 64).nullable();
+        });
+      }
+    }
+  },
+  async down(knex2) {
+    for (const table of ["amenities", "places"]) {
+      await knex2.schema.alterTable(table, (t) => {
+        t.dropColumn("kind");
+      });
+    }
+    await knex2("activities").whereNotIn("kind", ACTIVITY_KINDS2).update({ kind: "viator_tour" });
+    for (const table of PRICE_TABLES) {
+      await knex2(table).whereNotNull("price_unit").whereNotIn("price_unit", PRICE_UNITS3).update({ price_unit: null });
+      await setColumnText(knex2, table, "price_unit", { length: 32, nullable: true, values: PRICE_UNITS3 });
+    }
+    await setColumnText(knex2, "activities", "kind", { length: 64, nullable: false, values: ACTIVITY_KINDS2 });
+    await knex2.schema.dropTable("options");
+  }
+};
+
+// src/migrations/015_photos_and_visuals.ts
+var migration15 = {
+  name: "015_photos_and_visuals",
+  // SQLite rebuilds the media table to let created_by be empty, with foreign keys off: not inside a transaction.
+  config: { transaction: false },
+  async up(knex2) {
+    if (await knex2.schema.hasTable("activity_media") !== true) {
+      await createTable(knex2, "activity_media", (t) => {
+        id(t, "activity_id").notNullable();
+        id(t, "media_id").notNullable();
+        t.integer("position").unsigned().notNullable();
+        t.primary(["activity_id", "media_id"]);
+        t.foreign("activity_id").references("activities.id");
+        t.foreign("media_id").references("media.id");
+        t.index(["media_id"]);
+      });
+    }
+    if (await knex2.schema.hasTable("amenity_media") !== true) {
+      await createTable(knex2, "amenity_media", (t) => {
+        id(t, "amenity_id").notNullable();
+        id(t, "media_id").notNullable();
+        t.integer("position").unsigned().notNullable();
+        t.primary(["amenity_id", "media_id"]);
+        t.foreign("amenity_id").references("amenities.id");
+        t.foreign("media_id").references("media.id");
+        t.index(["media_id"]);
+      });
+    }
+    if (await knex2.schema.hasTable("app_visuals") !== true) {
+      await createTable(knex2, "app_visuals", (t) => {
+        t.string("slot", 64).primary();
+        id(t, "media_id").notNullable();
+        id(t, "updated_by").nullable();
+        time3(t, "updated_at").notNullable();
+        t.foreign("media_id").references("media.id");
+        t.foreign("updated_by").references("users.id");
+      });
+    }
+    await setIdNullable(knex2, "media", "created_by", true);
+  },
+  async down(knex2) {
+    const unowned = await knex2("media").whereNull("created_by").first("id");
+    if (unowned) throw new Error("media has photos uploaded by providers: they need a dashboard author first");
+    await setIdNullable(knex2, "media", "created_by", false);
+    await knex2.schema.dropTable("app_visuals");
+    await knex2.schema.dropTable("amenity_media");
+    await knex2.schema.dropTable("activity_media");
+  }
+};
+
 // src/migrations/index.ts
 var MIGRATIONS = [
   migration,
@@ -94232,15 +95282,18 @@ var MIGRATIONS = [
   migration9,
   migration10,
   migration11,
-  migration12
+  migration12,
+  migration13,
+  migration14,
+  migration15
 ];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration13) => migration13.name,
-  getMigration: async (migration13) => migration13
+  getMigrationName: (migration16) => migration16.name,
+  getMigration: async (migration16) => migration16
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
@@ -94302,15 +95355,15 @@ function createApp({
   monitoring = null,
   mailer = null
 }) {
-  const app = (0, import_express12.default)();
+  const app = (0, import_express13.default)();
   app.disable("x-powered-by");
-  app.use(import_express12.default.json({ limit: "1mb" }));
+  app.use(import_express13.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express12.default.Router();
+  const router = import_express13.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -94341,12 +95394,15 @@ function createApp({
     "/segment-closures",
     "/media",
     "/places",
+    "/activities",
+    "/amenities",
     "/content-pack",
     "/export",
-    "/stale-records",
     "/storage",
     "/providers",
-    "/marketplace"
+    "/marketplace",
+    "/options",
+    "/visuals"
   ];
   const accountPaths = ["/account"];
   router.use([...withDatabase, ...accountPaths], async (_req, res, next) => {
@@ -94363,13 +95419,14 @@ function createApp({
     router.use(accessRoutes({ db: db2, config: auth, now }));
     const pack = content ? createPackBuilder({ db: db2, now, uploads, content }) : null;
     router.use(accountPaths, loadAccount(db2, now));
-    router.use(accountRoutes({ db: db2, config: auth, mailer, now, pack }));
-    router.use(providerListingRoutes({ db: db2, now }));
-    router.use(providerReviewRoutes({ db: db2, mailer, now }));
+    router.use(accountRoutes({ db: db2, config: auth, mailer, now, pack, uploads }));
+    router.use(providerListingRoutes({ db: db2, now, uploads }));
+    router.use(providerReviewRoutes({ db: db2, mailer, now, pack, uploads }));
     router.use(previewRoutes({ db: db2, now }));
-    router.use(staleRoutes({ db: db2, now }));
-    router.use(contentRoutes({ db: db2, now, elevation, pack, mailer }));
-    router.use(trailPartRoutes({ db: db2, now, elevation, pack }));
+    router.use(optionRoutes({ db: db2, now }));
+    router.use(visualRoutes({ db: db2, now, uploads, pack }));
+    router.use(contentRoutes({ db: db2, now, elevation, pack, mailer, uploads }));
+    router.use(trailPartRoutes({ db: db2, now, elevation, pack, uploads }));
     if (uploads) router.use(mediaRoutes({ db: db2, now, uploads }));
     if (content && pack) router.use(packRoutes({ db: db2, content, pack }));
     if (monitoring) {
