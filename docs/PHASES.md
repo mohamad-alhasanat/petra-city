@@ -1,15 +1,15 @@
-﻿# Phases
+# Phases
 
-> **Current phase: 6 â€” Polish and release, not started** (Gate 3 approved on 2026-11-05; Phases 4 and 5 dropped by Mohamad on 2026-11-05). Mohamad approves Phase 6 once he has finished his own edits to the app; until then, Claude makes the edits he asks for.
+> **Current phase: 6 — Polish and release, not started** (Gate 3 approved on 2026-11-05; Phases 4 and 5 dropped by Mohamad on 2026-11-05). Mohamad approves Phase 6 once he has finished his own edits to the app; until then, Claude makes the edits he asks for.
 >
 > - Work on the current phase only.
 > - Every phase ends with a gate. The next phase starts only after Mohamad writes "approved".
-> - Every task: short plan â†’ approval â†’ build â†’ commit â†’ 3â€“5 steps to try it.
-> - From 2026-11-06 Mohamad also works from a second GitHub account, in another Windows user with its own clone; it is the active account that week. Rules: `CLAUDE.md` â†’ Two accounts; setup: `docs/DEV_SETUP.md`.
+> - Every task: short plan → approval → build → commit → 3–5 steps to try it.
+> - From 2026-11-06 Mohamad also works from a second GitHub account, in another Windows user with its own clone; it is the active account that week. Rules: `CLAUDE.md` → Two accounts; setup: `docs/DEV_SETUP.md`.
 
 ---
 
-## Phase 0 â€” Identity and foundation آ· approved 2026-11-03
+## Phase 0 — Identity and foundation · approved 2026-11-03
 
 ### Done
 - [x] Repo skeleton: pnpm workspaces (`apps/mobile`, `apps/dashboard`, `packages/shared`), no code yet. (2026-11-02)
@@ -30,17 +30,17 @@
   - [x] `pnpm boundary:preview` builds `data/boundary/preview.html`: the line on an OSM map, with Wadi Musa, Umm Sayhoun, Al-Baidha, Al-Taybeh and Al-Rajif all inside. (2026-11-02)
   - [x] Dlagha is far away and not included (Mohamad). The Petra Archaeological Park has no boundary in OpenStreetMap (Q44). (2026-11-02)
   - [x] Mohamad approved the line. (2026-11-02)
-- [x] **0.4 Content check:** `pnpm check:content` checks published records in `data/content/` for `[TBD]`, missing provenance, and coordinates outside the boundary; `pnpm check:release` also fails while the boundary is unconfirmed or any [safety] question is open (today: Q21â€“Q23). Logic in `packages/shared` (16 tests). (2026-11-02)
+- [x] **0.4 Content check:** `pnpm check:content` checks published records in `data/content/` for `[TBD]`, missing provenance, and coordinates outside the boundary; `pnpm check:release` also fails while the boundary is unconfirmed or any [safety] question is open (today: Q21–Q23). Logic in `packages/shared` (16 tests). (2026-11-02)
 - [x] **0.5 Hosting setup** (OrangeHost cPanel, through the browser; see `HOSTING.md`):
   - [x] Read the Micro plan limits from cPanel (Q28). (2026-11-02)
   - [x] Created the subdomain `petracity.siqexperiance.com` in cPanel. (2026-11-02)
-  - [x] Cloudflare DNS record `petracity` â†’ 209.172.2.60, proxied (Claude filled it, Mohamad saved it). (2026-11-02)
+  - [x] Cloudflare DNS record `petracity` → 209.172.2.60, proxied (Claude filled it, Mohamad saved it). (2026-11-02)
   - [x] MySQL database `siqexper_petracity`. (2026-11-02)
   - [x] MySQL user `siqexper_pcapi` (password typed by Mohamad), ALL PRIVILEGES on `siqexper_petracity` only. (2026-11-02)
   - [x] Node.js app `petra-api` created (Node 20.20.2, production, `petracity.siqexperiance.com/api`); placeholder answers over HTTPS. (2026-11-02)
   - [x] Deploy method: private GitHub repo + build-only `deploy` branch + cPanel Git Version Control (`pnpm deploy:prepare`). (2026-11-02)
   - [x] Code on GitHub; server pulls the build-only `deploy` branch; API and dashboard deployed; `/api/health` returns our JSON over HTTPS. (2026-11-03)
-  - [x] Database connected: password in `.env` (Mohamad), MySQL socket, quoted value â†’ `/api/health` shows `database: ok`. (2026-11-03)
+  - [x] Database connected: password in `.env` (Mohamad), MySQL socket, quoted value → `/api/health` shows `database: ok`. (2026-11-03)
   - [x] Daily MySQL backup cron (03:15, newest 14 kept), first run verified. (2026-11-03)
   - [x] Cloudflare SSL mode: Full. "Full (strict)" and caching rules for `content/` are later items. (2026-11-03)
   - Files folders.
@@ -61,8 +61,8 @@
   - [x] Round 1 built: Gate, Monogram, Strata; `node brand/scripts/build-logos.mjs` generates the SVGs and `brand/logo-concepts/preview.html`. (2026-11-02)
   - [x] Mohamad chose Concept 2 (Monogram): no red icon background, add a Petra element. (2026-11-02)
   - [x] Revision round 1 of 2: 2 (monogram on dark), 2A (Treasury silhouette above the monogram), 2B (monogram carved into a crow-step facade). (2026-11-02)
-  - [x] Mohamad chose **2A آ· Treasury**. (2026-11-02)
-  - [x] Final logo in `brand/logo/` (`pnpm brand`): marks (dark, light, mono), horizontal and stacked lockups with the wordmark outlined from Cinzel Bold, icon sources, and 38 PNGs for iOS (20â€“1024, opaque RGB), Android (legacy, round, adaptive foreground and monochrome per density, Play Store 512) and Expo. (2026-11-02)
+  - [x] Mohamad chose **2A · Treasury**. (2026-11-02)
+  - [x] Final logo in `brand/logo/` (`pnpm brand`): marks (dark, light, mono), horizontal and stacked lockups with the wordmark outlined from Cinzel Bold, icon sources, and 38 PNGs for iOS (20–1024, opaque RGB), Android (legacy, round, adaptive foreground and monochrome per density, Play Store 512) and Expo. (2026-11-02)
 - [x] **0.8 Image style trial** (see `IMAGE_STYLE.md`):
   - [x] Generation tool: the Gemini app through Claude in Chrome, on Mohamad's account (Mohamad's request). (2026-11-02)
   - [x] Round 1: 3 options each for `splash` and `home-sunset`, recorded in `images/manifest.json`. (2026-11-02)
@@ -71,14 +71,14 @@
   - [x] Approved images exported to WebP at 1x/2x/3x (450/900/1350 px wide; home cropped to 4:5) in `images/approved/`. (2026-11-02)
   - [x] Mohamad approved `docs/IMAGE_STYLE.md` (master style prompt). (2026-11-02)
 
-- [x] **0.9 Storage layer and migration readiness** (built 2026-11-02: `apps/api/src/storage/`, `local` + `s3` drivers on one 4-test contract, 33 tests in total; `scripts/migrate-storage.ts` also bundled as `dist/migrate-storage.cjs`) (see `HOSTING.md` â†’ Storage layer):
+- [x] **0.9 Storage layer and migration readiness** (built 2026-11-02: `apps/api/src/storage/`, `local` + `s3` drivers on one 4-test contract, 33 tests in total; `scripts/migrate-storage.ts` also bundled as `dist/migrate-storage.cjs`) (see `HOSTING.md` → Storage layer):
   - One interface in the API (`put`, `get`, `delete`, `url`) with a `local` driver (used now) and an `s3` driver for Cloudflare R2 or any S3-compatible store (ready, not enabled), chosen by `STORAGE_DRIVER` in `.env`; the same tests for both drivers.
   - Every file URL built from `CONTENT_BASE_URL`; the app knows only the manifest URL.
-  - `scripts/migrate-storage.ts`: copies `local` â†’ `s3` and verifies counts and sizes before any switch.
+  - `scripts/migrate-storage.ts`: copies `local` → `s3` and verifies counts and sizes before any switch.
   - Deploy only the built API bundle (no repo, no `node_modules` on the server).
 
 ### Gate 0
-- [x] Logo approved: 2A آ· Treasury (2026-11-02)
+- [x] Logo approved: 2A · Treasury (2026-11-02)
 - [x] Colors approved (2026-11-02)
 - [x] Fonts approved (2026-11-02)
 - [x] District boundary approved (2026-11-02)
@@ -87,7 +87,7 @@
 
 ---
 
-## Phase 1 â€” Dashboard and data آ· approved 2026-11-05 (plan approved 2026-11-03)
+## Phase 1 — Dashboard and data · approved 2026-11-05 (plan approved 2026-11-03)
 (Details in `DASHBOARD_GUIDE.md`; tables in `DATA_MODEL.md`.)
 
 - **Seeing the app** (Mohamad, 2026-11-04): on his phone through **Expo Go** (option 1). The computer runs `pnpm --filter @petra-city/mobile start` and the phone, on the same Wi-Fi, opens it in Expo Go. Until Phase 2 it shows the Phase 0 start screen; when the MapLibre map arrives in Phase 2, a development build from EAS replaces Expo Go. Seeing entered content as the app will show it comes with task 1.8 (preview in the dashboard).
@@ -96,23 +96,23 @@
   - 22 tables in 3 migrations. Tests run them on SQLite and check every column, NULL rule and allowed value against the shared schemas.
   - Live: `/api/health` shows `"schema": "ok"`, `"migration": "003_operations"`; MySQL has the 22 tables (plus Knex's 2).
   - `deploy.sh` backs up the database before every deploy and stops if the backup fails; verified on the server.
-- [x] **1.2 Login and editors:** (built and deployed 2026-11-03; details in `HOSTING.md` â†’ Dashboard login)
+- [x] **1.2 Login and editors:** (built and deployed 2026-11-03; details in `HOSTING.md` → Dashboard login)
   - Login with `bcryptjs` passwords, secure HTTP-only cookie sessions stored in MySQL, and a login rate limit.
   - Roles: `owner` (Mohamad) and `editor`.
   - First owner account: a one-time setup page, open only while no user exists and protected by a setup code that Mohamad types into `.env`. He chooses his own password there.
   - Invite flow for editors.
   - Live: the dashboard shows the setup page; the login answers correctly behind Cloudflare. 20 tests; the whole flow was also tried in a browser on a local test database.
   - [x] Mohamad adds `SETUP_CODE` to the server `.env` and creates his owner account (account exists, checked 2026-11-04).
-- [x] **1.3 Dashboard shell:** sign-in screen, navigation (Trails, Places, Events, Experiences, Services, Alerts, Sources, Change log, Storage, Guide), list â†’ edit screens, provenance fields on every form, and the status workflow (`draft` â†’ `in_review` â†’ `published`). (built 2026-11-04)
+- [x] **1.3 Dashboard shell:** sign-in screen, navigation (Trails, Places, Events, Experiences, Services, Alerts, Sources, Change log, Storage, Guide), list → edit screens, provenance fields on every form, and the status workflow (`draft` → `in_review` → `published`). (built 2026-11-04)
   - Side menu (folds behind a Menu button on a phone); every screen has its own link.
   - Lists with status filters and search; edit forms with "Source and verification" on every record; Sources; Change log; Storage and Guide say which task fills them.
-  - Workflow from Q52, live copy from Q55 (migration `004_published_copy`). Details in `DATA_MODEL.md` â†’ Conventions.
+  - Workflow from Q52, live copy from Q55 (migration `004_published_copy`). Details in `DATA_MODEL.md` → Conventions.
   - Not yet: map picking (1.4), trail shapes (1.5), photos, audio, hours, event repeats, links between records and alert scope (1.6).
   - 27 new tests (161 in all); the whole flow was tried in a browser on a local test database, as owner and as editor, in both themes and at phone width.
   - Deployed 2026-11-04: database backed up first; live `/api/health` shows `"migration": "004_published_copy"`, and the dashboard serves the new build.
 - [x] **1.4 Map:** MapLibre in the dashboard with the OpenStreetMap base map (no satellite imagery: Q54, 2026-11-03) and the approved district boundary always shown. (built 2026-11-04)
   - Our own map file (Q54, 2026-11-04): `pnpm map:build` cuts `data/map/petra-district.pmtiles` (1.6 MB, zoom to 15) from the Protomaps OpenStreetMap build of 2026-11-04, plus the label fonts it needs (33 small files). The app will carry the same files.
-  - Served from our hosting (`/admin/map/`); nothing loads from third parties. "آ© OpenStreetMap contributors" always visible.
+  - Served from our hosting (`/admin/map/`); nothing loads from third parties. "© OpenStreetMap contributors" always visible.
   - Places, Services, Events and Experiences: click the map or drag the pin; the numbers stay editable. A point outside the district turns ember with a warning, and **publishing refuses it** (`outside_boundary`).
   - Map look in dark and light, from our tokens only: approved by Mohamad on 2026-11-05 (Q56).
   - Deployed 2026-11-04 (database backed up first): the live dashboard shows the map; the worker is served as JavaScript, the map file in parts (206), and the fonts load.
@@ -140,7 +140,7 @@
   - Links must point at existing records; a point photo must be an uploaded image.
   - 6 new tests (204 in all). Tried locally in the browser with a generated test pattern and a test tone (not real content): photo and audio upload, description, hours, a repeating event linked to a place, an alert on a chosen segment, and a point photo. The same photo used twice was stored once.
   - Deployed 2026-11-04 (database backed up first): `/api/health` ok, the dashboard serves the new build, and the media routes answer on the live site (a fake file is refused; no test file was uploaded there).
-- **Every refusal says why** (Mohamad, 2026-11-04): a refused publish, save, upload or point removal shows "Not published, for these reasons:" (or "Not savedâ€¦") followed by each reason as "Field: reason", with where to fix it. Every check the API makes sends a reason code, zod's built-in checks included (`packages/shared/src/messages.ts`). The test `scripts/i18n/reasons.test.ts` fails if any error or reason code, or any form field, has no words in the dashboard. Deployed 2026-11-04 (database backed up first).
+- **Every refusal says why** (Mohamad, 2026-11-04): a refused publish, save, upload or point removal shows "Not published, for these reasons:" (or "Not saved…") followed by each reason as "Field: reason", with where to fix it. Every check the API makes sends a reason code, zod's built-in checks included (`packages/shared/src/messages.ts`). The test `scripts/i18n/reasons.test.ts` fails if any error or reason code, or any form field, has no words in the dashboard. Deployed 2026-11-04 (database backed up first).
 - [x] **1.7 Publish:** (built 2026-11-04, no separate plan at Mohamad's request)
   - The same checks as `pnpm check:content`: refuse anything outside the boundary, without a source, or containing `[TBD]`.
   - Then build the content pack (`content/v{n}/` + `manifest.json`), keep the last 3 packs, and write `audit_log`.
@@ -148,16 +148,16 @@
   - Change-log screen, and export as GeoJSON and JSON.
   - **Built:**
     - Publishing a record, archiving a published one, and closing or reopening a segment build the next version at once.
-    - Format in `packages/shared/src/pack.ts`, layout in `HOSTING.md` â†’ Content pack: one JSON file per kind of record, the path network, closures and media details; a manifest with each file's SHA-256; photos and audio stored once by fingerprint (Q34).
+    - Format in `packages/shared/src/pack.ts`, layout in `HOSTING.md` → Content pack: one JSON file per kind of record, the path network, closures and media details; a manifest with each file's SHA-256; photos and audio stored once by fingerprint (Q34).
     - Only published copies go in. A trail's route, points and linked places, and a place's photos, are copied into the published copy when it is published, so later changes wait for review (Q55). Closures apply at once.
     - Every record is checked again with `checkRecord` (the `pnpm check:content` rules; a field recording needs no link, as when publishing). One that fails is **left out, with its reasons** shown on Home, so one bad record never holds back a safety update. Alerts are never held back.
     - Who verified a record stays in the dashboard; the app gets the source, the date and the confidence.
-    - Home â†’ **App content**: the current version, what is in it, what was left out and why, recent versions with the reason for each, "Update the app's content now" (owner), and downloads as JSON and GeoJSON.
+    - Home → **App content**: the current version, what is in it, what was left out and why, recent versions with the reason for each, "Update the app's content now" (owner), and downloads as JSON and GeoJSON.
     - Versions are never deleted automatically: the last 3 are what matters, and older ones are offered for cleanup with storage monitoring (1.10), removed only after Mohamad confirms.
     - 7 new tests (217 in all). Tried locally in the browser: publishing an alert built version 1, a manual update built version 2, and both downloads worked.
     - Deployed 2026-11-04 (database backed up first): the live API answers `/content-pack` and Home shows App content. Version 1 was built on the live site on 2026-11-04 and checked: the manifest is never cached, version files and photos are cached as unchanging, folder listing is refused (403), The Treasury went in with its photo, and who verified it is not public.
 - [x] **1.8 Preview in app:** a phone-sized preview of a trail or place in the dashboard, including a test of the Go button along the trail. (built 2026-11-04, no separate plan at Mohamad's request)
-  - Place and trail pages â†’ **Preview in app**: the saved version in a 390 px phone frame, in the app's dark or light theme, built by the same code as the content pack (`prepareRecord`), so what it shows is what the app would get. It also says whether the record would be left out of the app, and why.
+  - Place and trail pages → **Preview in app**: the saved version in a 390 px phone frame, in the app's dark or light theme, built by the same code as the content pack (`prepareRecord`), so what it shows is what the app would get. It also says whether the record would be left out of the app, and why.
   - Place: photos, category, name, today's opening hours (taken in Petra's time zone, from the hours typed), summary, audio, tickets, website, description, "Last verified", "Report an error", Go.
   - Trail: route map (closed parts dashed), facts, closures, points along the way with distances, linked places. **Go test**: a walker follows the saved route; the panel shows the next point and its distance, the segment's facts, closures here or ahead, distance walked and arrival. It shows distances only: walking times would be invented.
   - The layout is a proposal for Phase 2 (Q58).
@@ -165,13 +165,13 @@
   - Deployed 2026-11-04 (database backed up first); the live preview of a published place answers with no problems.
 - [x] **1.9 Stale records:** weekly cron job; the dashboard lists records last verified more than 90 days ago (events: 30 days). (built 2026-11-04)
   - Rules in `packages/shared/src/stale.ts`: records in the app (trails, places, events, experiences, services) whose published copy was last verified more than 90 days ago, events 30. Alerts are left out: they are time-bound safety notices with their own end.
-  - Home â†’ **Records to check again**: always computed fresh, most overdue first, with a link to each and what to do; a record checked again but not yet published says so. Section lists mark them **Check again**; a record's page says when it was last verified and what to do.
+  - Home → **Records to check again**: always computed fresh, most overdue first, with a link to each and what to do; a record checked again but not yet published says so. Section lists mark them **Check again**; a record's page says when it was last verified and what to do.
   - Weekly check: `stale-check.cjs` (from `scripts/stale-check.ts`) runs by cPanel cron and writes the result to the change log ("ran the weekly check: n records to check again"); Home shows when it last ran. It changes no record and sends no email (Q53).
   - The change log now names app content versions ("updated the app content to version 3").
   - 2 new tests (224 in all). Tried locally: the Home card, and the weekly check's line in the change log.
   - Deployed 2026-11-04 (database backed up first). Cron added in cPanel: `0 4 * * 1` (Mondays 04:00, server time), output to `~/petra-api/logs/stale-check.log`. Run once by hand on the server: it found 1 record, The Treasury, last verified 2026-04-11.
-- [x] **1.10 Storage monitoring** (see `HOSTING.md` â†’ Storage monitoring): (built 2026-11-04)
-  - Daily cron job: sizes of content packs, images, audio, logs, backups; MySQL size from `information_schema`; account total â†’ `storage_usage` table with the date. Quota from `STORAGE_QUOTA_BYTES`.
+- [x] **1.10 Storage monitoring** (see `HOSTING.md` → Storage monitoring): (built 2026-11-04)
+  - Daily cron job: sizes of content packs, images, audio, logs, backups; MySQL size from `information_schema`; account total → `storage_usage` table with the date. Quota from `STORAGE_QUOTA_BYTES`.
   - Dashboard home card: progress bar with percentage and breakdown (content, images, audio, database, logs, backups, SIQ website + other).
   - Thresholds: 70% yellow; 85% red plus an email to Mohamad; 95% blocks new uploads with a clear message.
   - Cleanup suggestions: pack versions beyond the last 3, logs older than 30 days. Nothing is deleted before Mohamad confirms; deletions go to `audit_log`.
@@ -185,14 +185,14 @@
     - 5 new tests (229 in all). Tried locally: measuring and the breakdown.
     - Deployed 2026-11-04 (database backed up first). Cron added: `45 3 * * *`, output to `~/petra-api/logs/storage-report.log`. First run by hand on the server: 7.5 s; 1,726 MB used (35% of 4.88 GB), matching cPanel's own 1.68 GB; 2 answers 503 and none 508 in the last 7 days. The 85% email has not been sent (not needed); a test email waits for Mohamad's yes.
 - [x] **1.11 User guide page** in the dashboard, in English, with screenshots from the real dashboard (outline in `DASHBOARD_GUIDE.md`). (built 2026-11-04)
-  - Guide screen (menu â†’ Guide): 14 sections, from signing in to common mistakes, with 9 screenshots (`apps/dashboard/public/guide/`, WebP, about 200 KB in all). Texts are in the locale file.
+  - Guide screen (menu → Guide): 14 sections, from signing in to common mistakes, with 9 screenshots (`apps/dashboard/public/guide/`, WebP, about 200 KB in all). Texts are in the locale file.
   - Screenshots come from the live dashboard where they show no photos or private data, and from local test records otherwise. No email addresses, invitation links or account pages are shown.
   - The trail sections (import, describe, close) have their text; their screenshots wait for the first real trail, because the only trail so far is a private test walk.
   - The "coming soon" placeholder screen is gone: Storage and Guide are built.
   - Deployed 2026-11-04: the live Guide shows its 14 sections and all 9 screenshots load.
 - [ ] **1.12 Recording trails in the field** (Q11), and external uptime monitoring for the API, if wanted (Q50).
   - [x] Uptime monitoring: UptimeRobot keyword monitor on `/api/health`, live since 2026-11-04.
-  - [x] How to record a trail with OsmAnd (Q11): written in the dashboard Guide â†’ "Recording a trail in the field" (2026-11-04).
+  - [x] How to record a trail with OsmAnd (Q11): written in the dashboard Guide → "Recording a trail in the field" (2026-11-04).
   - [ ] Mohamad records the first real trails in the field (part of Gate 1). Then the Guide's trail screenshots are added.
 
 **Gate 1:** Mohamad adds and publishes two trails and two places by himself, without help.
@@ -200,15 +200,15 @@
 
 ---
 
-## Phase 2 â€” Core app آ· approved 2026-11-05 (plan approved 2026-11-05)
+## Phase 2 — Core app · approved 2026-11-05 (plan approved 2026-11-05)
 
-Decisions (Mohamad, 2026-11-05): Android phone (Q13); bottom tabs **Home آ· Map آ· Explore آ· Trails آ· My Trip**, with Experiences and events and Services reached from Home, Explore and the map's layers; "Plan your day" left out of the first release; "Report an error" opens an email (Q33, address Q59); the Artistic image rule as in CLAUDE.md (Q38); images in batches in the Gemini app on his account.
+Decisions (Mohamad, 2026-11-05): Android phone (Q13); bottom tabs **Home · Map · Explore · Trails · My Trip**, with Experiences and events and Services reached from Home, Explore and the map's layers; "Plan your day" left out of the first release; "Report an error" opens an email (Q33, address Q59); the Artistic image rule as in CLAUDE.md (Q38); images in batches in the Gemini app on his account.
 
 Tasks:
 - [x] **2.1 Foundation:** bottom tabs, screen layout, themes, fonts, shared components, all text through i18next. (built 2026-11-05)
-  - Tabs Home آ· Map آ· Explore آ· Trails آ· My Trip (Lucide icons, outline, 2 px); Experiences and events and Services open from Home. Building blocks in `apps/mobile/src/ui` from the design tokens only; type sizes set once there. Dark or light follows the phone.
+  - Tabs Home · Map · Explore · Trails · My Trip (Lucide icons, outline, 2 px); Experiences and events and Services open from Home. Building blocks in `apps/mobile/src/ui` from the design tokens only; type sizes set once there. Dark or light follows the phone.
 - [x] **2.2 Content on the phone:** read the manifest, download what changed into expo-sqlite, photos to the phone (audio on request), offline. (built 2026-11-05)
-  - `apps/mobile/src/content`: the manifest address comes from `app.json` â†’ `extra.manifestUrl` (the only address the app knows). On start, and when the app comes back after 15 minutes, it compares each file's SHA-256 and downloads only what changed into `content.db`; photos are saved under their fingerprint and removed when no longer used; audio waits until asked for. Offline, or on any error, the phone keeps what it has. My Trip shows the version and "Check for updates".
+  - `apps/mobile/src/content`: the manifest address comes from `app.json` → `extra.manifestUrl` (the only address the app knows). On start, and when the app comes back after 15 minutes, it compares each file's SHA-256 and downloads only what changed into `content.db`; photos are saved under their fingerprint and removed when no longer used; audio waits until asked for. Offline, or on any error, the phone keeps what it has. My Trip shows the version and "Check for updates".
   - 4 new tests (the download plan). The Android bundle builds; tried on the phone by Mohamad: waiting.
 - [x] **2.3 Place and trail pages** (layout approved, Q58), plus event, experience and service pages. (built 2026-11-05)
   - Place: photos swiped sideways ("Artistic image" on generated art), category, name, today's hours in Petra time, summary, audio guide (downloaded only when asked, then plays offline), Good to know (week's hours, tickets, official website), description, "Last verified", "Report an error" (an email to info@siqexperiance.com, Q59), Go at the bottom.
@@ -219,7 +219,7 @@ Tasks:
 - [x] **2.4 Lists:** Explore, Trails cards, Experiences and events, Services. (built 2026-11-05)
   - Explore: filter chips by kind, large place cards (first photo, summary, today's hours). Trails: cards with facts, "Part closed now" (ember) and "A guide is needed". Experiences and events: today's events first, then the other events, then experiences by kind. Services: by kind with Lucide icons and today's hours.
 - [x] **2.5 Home:** photo of the moment, active safety alert, today's events. (built 2026-11-05)
-  - The home image changes with the hour in Petra (morning 05â€“15, sunset 15â€“19, night after); only approved images are used, so for now the approved sunset image shows all day, with its "Artistic image" label. Approved images reach the app with `pnpm images:app`. Today's events use `happensOn` (shared, tested): one-off dates or repeats, in Petra time.
+  - The home image changes with the hour in Petra (morning 05–15, sunset 15–19, night after); only approved images are used, so for now the approved sunset image shows all day, with its "Artistic image" label. Approved images reach the app with `pnpm images:app`. Today's events use `happensOn` (shared, tested): one-off dates or repeats, in Petra time.
 - [x] **2.6 Search and My Trip:** offline search, favourites, downloaded content. (built 2026-11-05)
   - Search on Home and Explore: names, summaries, descriptions and notes, offline. A heart on every record page saves it to My Trip (on the phone only; no accounts). My Trip: favourites, and the content on the phone with "Check for updates".
 - [x] **2.7 Splash and onboarding.** (built 2026-11-05)
@@ -227,7 +227,7 @@ Tasks:
   - 3 new tests (236 in all). The Android bundle builds; tried on the phone by Mohamad: waiting.
 - [x] **2.8 Map** (development build with EAS: Mohamad creates a free Expo account). (done 2026-11-05)
   - Expo account: **mohamadriyad** (Mohamad, 2026-11-05). App package name `com.siqexperiance.petracity` (Android and iOS): proposed, and permanent once the app is in Google Play.
-  - Map tab (code done 2026-11-05): the approved map look (Q56) from the map file inside the app, copied once into the app's folder (MapLibre reads it in pieces). Layers as in SCOPE.md: landmarks, trails, services, food, places to stay, safe points (safe high ground from the path network), each switched on or off, each in a token colour. Tap a point or trail: its name and Open. "Show where I am": the map stays inside the district and says so when the visitor is outside it. "آ© OpenStreetMap contributors آ· Protomaps" always shown.
+  - Map tab (code done 2026-11-05): the approved map look (Q56) from the map file inside the app, copied once into the app's folder (MapLibre reads it in pieces). Layers as in SCOPE.md: landmarks, trails, services, food, places to stay, safe points (safe high ground from the path network), each switched on or off, each in a token colour. Tap a point or trail: its name and Open. "Show where I am": the map stays inside the district and says so when the visitor is outside it. "© OpenStreetMap contributors · Protomaps" always shown.
   - Trail page: the real map of the route (closed parts dashed in ember) in the test app; Expo Go keeps the drawing.
   - `pnpm map:app` writes the app's map styles and file list from `data/map` (run it after `pnpm map:build`). @maplibre/maplibre-react-native 11.5.0; build profiles in `apps/mobile/eas.json`. 5 new tests (241 in all).
   - [x] Development build on EAS (2026-11-05): project @mohamadriyad/petra-city, Android APK (profile `development`, build 1, 20 minutes, no queue). Signing key generated and kept by Expo. expo-doctor 20/20 after aligning the Expo packages with SDK 58.
@@ -235,7 +235,7 @@ Tasks:
   - [x] Decision (Mohamad, 2026-11-05): the map look stays as approved; OpenStreetMap "archaeological site" names stay hidden. Mohamad adds the sites he wants as places in the dashboard.
 - [x] **2.9 Images** in batches, each approved by Mohamad. (all 28 approved, 2026-11-05)
   - Batch 1 (2026-11-05): onboarding-1, 2, 3, home-morning, home-night, 3 options each in the Gemini app, in `images/review.html`. Natural landscape only, so no "Artistic image" label (Mohamad). **Approved 2026-11-05:** splash B (replaces A), onboarding-1 C, onboarding-2 B, onboarding-3 C, home-morning A, home-night A; home-sunset C kept (it keeps its label). In the app since `pnpm images:app`; 21 slots still planned.
-  - Batch 2 (2026-11-05): the 8 section covers, 2 options each (Mohamad), subjects confirmed by him; archaeological site = rock-cut faأ§ades (A), no label. **Approved 2026-11-05:** explore B, archaeological-site A, villages B, nature A, trails B, experiences B, services B, my-trip A; in the app. The app shows each cover at the top of its screen (Explore switches with the Archaeological site, Villages and Nature filters; Trails, Experiences and events, Services, My Trip), approved images only (`apps/mobile/src/ui/Cover.tsx`).
+  - Batch 2 (2026-11-05): the 8 section covers, 2 options each (Mohamad), subjects confirmed by him; archaeological site = rock-cut façades (A), no label. **Approved 2026-11-05:** explore B, archaeological-site A, villages B, nature A, trails B, experiences B, services B, my-trip A; in the app. The app shows each cover at the top of its screen (Explore switches with the Archaeological site, Villages and Nature filters; Trails, Experiences and events, Services, My Trip), approved images only (`apps/mobile/src/ui/Cover.tsx`).
   - Batch 3 (2026-11-05): the last 13 images (7 experience moods, empty/offline/download screens, flood/heat/closure alerts), 2 options each; subjects written by Claude under the image rules at Mohamad's request ("do the rest"); Petra by Night checked against visitpetra.jo. **Approved 2026-11-05:** Petra by Night A, cooking A, Turkish bath B, Bedouin dinner A, horse riding A, craft A, SIQ A, empty A, offline B, download B, flood B, heat B, closure A. In the app as proposed: each experience page shows its type's picture; empty lists show the empty picture; the content notice shows the offline or download picture; a safety alert on Home shows its type's picture (`apps/mobile/src/ui/Art.tsx`). Chrome blocks repeated downloads from Gemini, so each file is downloaded from a fresh tab.
 
 - [x] Splash screen and onboarding
@@ -253,25 +253,25 @@ Tasks:
 
 ---
 
-## Phase 3 â€” Offline navigation آ· approved 2026-11-05 (plan approved 2026-11-05)
+## Phase 3 — Offline navigation · approved 2026-11-05 (plan approved 2026-11-05)
 
 Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only segments marked "stroller OK" (Q60); an unrecorded step count may have steps (Q61); new point type "Exit" (Q62); closing reminder 90 minutes before (Q63); Mohamad draws the archaeological park boundary in the dashboard (Q44); the "my home" trail stays for testing (Q64).
 - [x] **3.1 Route engine** (`packages/shared`): A* over the published path network; closed segments left out; three modes: shortest, fewer steps, stroller-friendly. Tests. (built 2026-11-05)
   - `packages/shared/src/routing.ts`: `buildGraph` / `graphFromPack`, `findRoute` (A*, costs compared in order: fewer steps = recorded steps, then segments without a recorded count, then length), `nearestNode`. Climb is summed in the walking direction, and left empty when a segment on the way has none. 7 tests.
-  - Dashboard â†’ **Route test** (`#/routes`): click two points, pick a mode, see distance, climb, recorded steps and segments without a step count. GET /network now carries each segment's figures and whether it is closed now (test added).
+  - Dashboard → **Route test** (`#/routes`): click two points, pick a mode, see distance, climb, recorded steps and segments without a step count. GET /network now carries each segment's figures and whether it is closed now (test added).
 - [x] **3.2 Go:** from where the visitor is (or a chosen start) to a place or a trail; the route on the map; step-by-step directions built only from entered data (segment lengths, point names, recorded steps). Distances only, no walking times. (built 2026-11-05)
   - Go on a place, service or trail page opens the route screen: mode (shortest, fewer steps, stroller), start (where I am, or a place on the paths), distance, climb, recorded steps, the route on the map, and the directions.
   - Start: the visitor is snapped to the nearest point on any open segment and walks along it to the better end (`snapToNetwork`, `findRouteFrom`). A place, or the visitor, more than 150 m from the recorded paths gets no route (to be tuned in the Gate 3 field test).
   - Directions (`packages/shared/src/directions.ts`): turns only where three or more segments meet, worked out from the shapes 12 m before and after; stairs from recorded counts or a "stairs start" point; named points passed. 8 new tests (258 in all).
   - Not tried on a phone yet: the app server on the computer was stopped for low memory; in Expo Go, Go starts from a place only.
 - [x] **3.3 Following the route:** position snapped to the path when GPS is weak; off-route warning and a new route; arrival. (built 2026-11-05)
-  - Go â†’ **Start**: the map fills the screen and follows the visitor; the panel shows the next instruction, its distance and the distance to the end; **Stop**.
+  - Go → **Start**: the map fills the screen and follows the visitor; the panel shows the next instruction, its distance and the distance to the end; **Stop**.
   - `packages/shared/src/follow.ts`: each fix is matched to the route near the last match (a route that passes near itself does not jump). Shown on the route within 25 m or the fix's accuracy; off the route beyond 40 m and the accuracy for 3 fixes in a row, then **New route from here**; arrived within 20 m of the end. Starting values, to be tuned in the Gate 3 field test. 5 new tests (263 in all).
 - [x] **3.4 Take me to the exit:** route to the nearest point marked "Exit". The reminder before closing time is dropped (Mohamad, 2026-11-05). (built 2026-11-05)
   - New point type **Exit** (Q62): migration `005_exit_points` (MySQL changes the column in place; SQLite rebuilds the table, test added). Dashboard: a point's type can be Exit.
-  - App: Map tab â†’ the door button (shown once exits are marked) â†’ Go to the nearest exit in the chosen mode, from where the visitor is or a chosen place (`bestRoute`, test added).
+  - App: Map tab → the door button (shown once exits are marked) → Go to the nearest exit in the chosen mode, from where the visitor is or a chosen place (`bestRoute`, test added).
 - [x] **3.5 Download pack:** one button for everything offline (photos and audio guides), with its size. (built 2026-11-05)
-  - My Trip â†’ "For your visit offline": how many photos and audio guides are not on the phone yet and their size, and "Download everything (N MB)" with progress. A failed file stops the run; what is already on the phone is kept.
+  - My Trip → "For your visit offline": how many photos and audio guides are not on the phone yet and their size, and "Download everything (N MB)" with progress. A failed file stops the run; what is already on the phone is kept.
 - ~~3.6 Outside the archaeological site: open the route in Google Maps or Apple Maps.~~ Dropped by Mohamad on 2026-11-05 ("i dont need this feature"); no park record or boundary.
 - Gate 3 needs the main trail and the Monastery trail recorded in the field by Mohamad and published.
 
@@ -299,7 +299,7 @@ Plan (approved by Mohamad on 2026-11-05). Decisions: stroller routes use only se
 Field test (prepared 2026-11-05):
 - **Before going:**
   1. Record the main trail and the Monastery trail on foot (a GPS recording, GPX), import each in the dashboard, describe the segments (steps, difficulty, shade, stroller OK) and the points (stairs start and end, water, toilets, first aid, safe high ground, **Exit**), and publish both trails.
-  2. Install the **preview** build (standalone, everything inside: it works without the computer). Open it once online: My Trip â†’ Check for updates, then **Download everything**.
+  2. Install the **preview** build (standalone, everything inside: it works without the computer). Open it once online: My Trip → Check for updates, then **Download everything**.
   3. Optional: close one segment in the dashboard, to see the route go around it.
 - **In Petra, airplane mode on** (GPS keeps working):
   1. Map: the dot follows you smoothly; the trails, places and services show; Show where I am keeps you in view.
@@ -307,12 +307,12 @@ Field test (prepared 2026-11-05):
   3. Start: the next instruction and its distance update as you walk; the dot stays on the path when GPS is weak.
   4. Step about 50 m off the route: the warning comes after a few seconds; New route from here works; the arrival message comes at the end.
   5. Fewer steps and Stroller-friendly give routes that make sense; the closed segment is avoided.
-  6. From the Monastery: the door button â†’ Take me to the exit.
+  6. From the Monastery: the door button → Take me to the exit.
 - **Report:** a screenshot and a few words for anything wrong, and whether the starting distances feel right (on the route within 25 m; off the route beyond 40 m for 3 readings; arrived within 20 m; 150 m from the paths for a route at all).
 
 ---
 
-## Phase 4 â€” Experiences and sources آ· dropped by Mohamad on 2026-11-05
+## Phase 4 — Experiences and sources · dropped by Mohamad on 2026-11-05
 
 Mohamad: "phase 4 i dont want it at all". No Viator tours, no live Tripadvisor ratings, no featured-business work; events, experiences, food, places to stay and services are entered in the dashboard as they are now (with their sources). The items below are kept for the record only.
 
@@ -325,7 +325,7 @@ Mohamad: "phase 4 i dont want it at all". No Viator tours, no live Tripadvisor r
 
 ---
 
-## Phase 5 â€” Safety and compass آ· dropped by Mohamad on 2026-11-05
+## Phase 5 — Safety and compass · dropped by Mohamad on 2026-11-05
 
 Mohamad: "i dont want it at all". No push alerts, no SOS, no camera compass, no automatic audio guide; Q21 and Q23 closed as not needed. What stays: alerts published in the dashboard and shown in the app after its content update, and the safe high ground points on the map (Q22 still open: it blocks a release build until answered). The items below are kept for the record only.
 
@@ -342,11 +342,11 @@ Mohamad: "i dont want it at all". No push alerts, no SOS, no camera compass, no 
 
 ---
 
-## Phase 6 â€” Polish and release
+## Phase 6 — Polish and release
 
 ### Mohamad's edits before Phase 6
-- [x] **Map, Explore and Home redesign** (asked by Mohamad 2026-11-06; plan approved with Q65â€“Q71 the same day; branch `feat/map-explore-home`). Built 2026-11-06:
-  - **Categories** (`apps/mobile/src/content/categories.ts`, tested): Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Transportation, Services, Offers, read from the existing content (DATA_MODEL.md â†’ App categories).
+- [x] **Map, Explore and Home redesign** (asked by Mohamad 2026-11-06; plan approved with Q65–Q71 the same day; branch `feat/map-explore-home`). Built 2026-11-06:
+  - **Categories** (`apps/mobile/src/content/categories.ts`, tested): Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Transportation, Services, Offers, read from the existing content (DATA_MODEL.md → App categories).
   - **Map:** six filter pills at the bottom (one at a time; tap again for all), pins with the category's Lucide icon drawn by the map itself and tinted from the tokens (`pnpm map:pins` makes the images), no ratings (Q65). A pin opens a preview card in place of the pills: picture, X, heart, name, category, distance in a straight line once Show where I am is on, and open now from the entered hours (`openNow` in `packages/shared/src/hours.ts`, tested). Round buttons at the top: Show where I am, Layers (trails, safe points: Q71), the exit. Trail viewpoints show under Viewpoints and open their trail.
   - **Explore:** search at the top, then eight category cards (cover, icon, how many); each opens `/category/[key]` in the current card layout. The Experiences and Services screens became the Things To Do and Services pages.
   - **Home:** no search; Recommended for You (one card per category from what Mohamad ticks, Q67); the Offers card (Offers page: "No offers right now", Q66); today's events; Services.
@@ -356,59 +356,59 @@ Mohamad: "i dont want it at all". No push alerts, no SOS, no camera compass, no 
   - [x] Deployed 2026-11-06 with the next task (build of main `8d2b476`): migration 006 is live.
   - [ ] Covers for Restaurants, Accommodation, Transportation and Offers: an image batch for Mohamad's approval. Until then those cards show the icon only.
   - [x] Offers: data model and dashboard fields (Q66): done in the next task (Q75).
-- [x] **Explore first, an Account tab, a dashboard menu that matches the app, and Offers** (asked by Mohamad 2026-11-06; plan approved with Q72â€“Q75 the same day; branch `feat/account-and-categories`). Built 2026-11-06:
-  - **App tabs:** Explore (the first screen) آ· Map آ· Trails آ· My Trip آ· Account. Home is gone: Explore has search, safety alerts, Recommended for You, the Offers banner and the eight category cards, Offers before Services (Q72: the photo of the moment and today's events were left out; today's events are in Things To Do).
+- [x] **Explore first, an Account tab, a dashboard menu that matches the app, and Offers** (asked by Mohamad 2026-11-06; plan approved with Q72–Q75 the same day; branch `feat/account-and-categories`). Built 2026-11-06:
+  - **App tabs:** Explore (the first screen) · Map · Trails · My Trip · Account. Home is gone: Explore has search, safety alerts, Recommended for You, the Offers banner and the eight category cards, Offers before Services (Q72: the photo of the moment and today's events were left out; today's events are in Things To Do).
   - **Account:** Sign in / Create Account and the gold "Become a Service Provider in Petra" banner, both "Coming soon" with nothing to tap (Q73); Theme (phone setting, dark, light; saved on the phone); the content on this phone and Download everything (moved from My Trip, which keeps the saved places); app version and map credits.
-  - The round gear seen on the phone is Expo's developer "Tools button" in the development build only, never in preview or store builds: switch it off in the developer menu â†’ Tools button.
+  - The round gear seen on the phone is Expo's developer "Tools button" in the development build only, never in preview or store builds: switch it off in the developer menu → Tools button.
   - **Left to right only**, even on a phone set to Arabic: `expo-localization` with `supportsRTL: false` in `app.json` (from the first launch, in builds made from now on), and `I18nManager` in the app (the current development build, from its second launch).
   - **Dashboard menu:** APP CATEGORIES (the same eight pages as Explore, from the same rules in `packages/shared/src/categories.ts`; Things To Do has Experiences and Events tabs, Services has Services and Visitor centres tabs), MAP & NAVIGATION (Trails, Safety alerts, Villages & other places (Q74), Route test), RECORDS and SYSTEM unchanged. No table changed: pages filter places by category and services by type. Add on a page starts the record in its category. Home counts records per page.
   - **Offers** (Q75, migration `007_offers`): title, details, one restaurant or place to stay or one experience, first day (optional), last day (required). Published only while the provider is in the app and before the last day; the content pack leaves out ended offers; the app shows the ones on today (Petra date, works offline) on the Offers page, the Explore banner (how many) and the provider's page. Archive takes one out early.
   - Tried: tests, types and lint pass (302 tests, with new ones for the categories, the dashboard menu, offers in the API, the shared date rule and the app).
   - [ ] Mohamad tries the app (Reload in the development build: everything works except the first-launch LTR, which needs the next build) and the local or deployed dashboard.
-  - [x] Deployed 2026-11-06 (merged as PRs #1 and #3; deploy build `e3ca6f4` of main `8d2b476`, database backed up first): `/api/health` â†’ schema ok, migration `007_offers`; the live dashboard shows the new menu, with no console errors.
+  - [x] Deployed 2026-11-06 (merged as PRs #1 and #3; deploy build `e3ca6f4` of main `8d2b476`, database backed up first): `/api/health` → schema ok, migration `007_offers`; the live dashboard shows the new menu, with no console errors.
   - [ ] A new development or preview build (EAS), only when Mohamad asks: it carries `expo-localization` (LTR from the first launch).
 
 ### Accounts and marketplace (asked by Mohamad 2026-11-07: "start implementing Step 1 right away")
-Mohamad's spec: accounts for visitors and service providers, provider approval, provider listings, bookings with a 20% platform commission (80% to the provider), native ratings and reviews, and a web app on the same backend. Split into steps. **The first public release waits until the marketplace is ready (Q76, 2026-11-07).** Rules that stay: browsing works offline without an account; the content pack is unchanged; Petra entry tickets stay link-only (CLAUDE.md â†’ Never).
-- **M1 â€” Accounts and provider onboarding** (Mohamad's Step 1)
+Mohamad's spec: accounts for visitors and service providers, provider approval, provider listings, bookings with a 20% platform commission (80% to the provider), native ratings and reviews, and a web app on the same backend. Split into steps. **The first public release waits until the marketplace is ready (Q76, 2026-11-07).** Rules that stay: browsing works offline without an account; the content pack is unchanged; Petra entry tickets stay link-only (CLAUDE.md → Never).
+- **M1 — Accounts and provider onboarding** (Mohamad's Step 1)
   - [x] **M1.1 Accounts in the API** (2026-11-07, branch `feat/accounts-step1`, migration `008_accounts`): sign-up with a 6-digit code by email (10 minutes, 5 tries), sign-in, sign-out, forgot and reset password, change password, change name, delete the account. Sessions are random tokens kept in the phone's secure storage (only a hash on the server; 90 days without use, a year at most), separate from the dashboard's users and sessions. Passwords: bcrypt, at least 8 characters. Limits on sign-ins, sign-ups and codes. Nothing reveals whether an email has an account. Tests: 9 (323 in all). Locally, the codes are printed in the API's terminal.
-  - [x] **M1.2 Provider applications** (2026-11-07, migration `009_providers`): text only (Mohamad, 2026-11-07: no licence or document upload): category (Driver / Transportation, Tour Guide, Restaurant, Accommodation, Things To Do), name or business name, phone, WhatsApp (optional), description, location in words. One per account; a rejected applicant changes the details and applies again; approved details stay as approved (changes come with M2). Dashboard **MARKETPLACE â†’ Service Providers** (owner only): waiting (oldest first), approved and rejected; details with phone and WhatsApp links; Approve, Reject or Withdraw approval with a reason; the applicant gets an email and sees it in the app; the change log records it. The dashboard decides on the version it showed. No payout details (Q78). Tests: 3 more (329 in all); tried in the local dashboard (reject with a reason, then approve; no console errors).
+  - [x] **M1.2 Provider applications** (2026-11-07, migration `009_providers`): text only (Mohamad, 2026-11-07: no licence or document upload): category (Driver / Transportation, Tour Guide, Restaurant, Accommodation, Things To Do), name or business name, phone, WhatsApp (optional), description, location in words. One per account; a rejected applicant changes the details and applies again; approved details stay as approved (changes come with M2). Dashboard **MARKETPLACE → Service Providers** (owner only): waiting (oldest first), approved and rejected; details with phone and WhatsApp links; Approve, Reject or Withdraw approval with a reason; the applicant gets an email and sees it in the app; the change log records it. The dashboard decides on the version it showed. No payout details (Q78). Tests: 3 more (329 in all); tried in the local dashboard (reject with a reason, then approve; no console errors).
   - [x] **M1.3 App** (2026-11-07): the Account tab as guest (Sign in, Create account, and the gold banner), signed in (profile, the gold banner or the application's status and reason) and, for an approved provider, the **Provider Mode** switch at the top (Provider Mode shows the business; listings come with M2). Screens: sign in, create an account, the email code, forgot password, account settings (name, password, sign out, delete the account), and the provider application. The token is kept in the phone's secure storage (`expo-secure-store`); the profile opens offline from what the phone saved. A build without that module says "Signing in needs the newest version of the app" instead of crashing. Typed, linted, and the Android bundle builds; not tried on a phone yet (needs the new build).
-  - [x] Merged (PRs #4 and #5) and deployed 2026-11-07: deploy build `e33f40a` of main `040d406`, database backed up first; `MAIL_FROM="Petra City <info@siqexperiance.com>"` added to the server's `.env`; `/api/health` â†’ schema ok, migration `009_providers`, `"mail": "ok"`.
+  - [x] Merged (PRs #4 and #5) and deployed 2026-11-07: deploy build `e33f40a` of main `040d406`, database backed up first; `MAIL_FROM="Petra City <info@siqexperiance.com>"` added to the server's `.env`; `/api/health` → schema ok, migration `009_providers`, `"mail": "ok"`.
   - [x] EAS development build started 2026-11-07 from main `040d406` (Android, profile `development`; carries `expo-secure-store` and `expo-localization`): [build dfb7e21e](https://expo.dev/accounts/mohamadriyad/projects/petra-city/builds/dfb7e21e-03d1-4446-b12a-941fb23c11d4).
   - [x] Mohamad tried M1.3 on his phone with the new development build and the live API (2026-11-07: "its work"): account with the emailed code, provider application, approval in the dashboard, Provider Mode.
   - [ ] M1.4 Google and Apple sign-in, once Mohamad has set up Google Cloud and Apple Developer sign-in (Apple requires Sign in with Apple whenever Google sign-in is offered). The accounts table already allows an account without a password.
   - [x] Legal texts finalised 2026-11-07 with Mohamad's values ([Terms of Use, Privacy Policy, Provider Agreement](https://claude.ai/artifact/GsFkghb9trB89eW29oxT7X); Q79).
   - [x] Mohamad, 2026-11-07: late cancellations and no-shows are not refunded and are paid out 80/20 as completed bookings, unless the listing says otherwise; rejected applications are kept **14 days** (not 90); the legal texts go into the app.
-  - [x] **Legal texts in the app** (2026-11-07, migration `010_legal_consent`): `docs/legal/*.md` â†’ `pnpm legal:build` â†’ the app's Account â†’ Legal screens (offline). Sign-up: "By creating an account, you agree to the Terms of Use and the Privacy Policy" (links); the provider application: "I am at least 18 years old, and I accept the Provider Agreement" (required). The API records the accepted version (`LEGAL_VERSION`, 2026-11-07) and time; the dashboard shows the provider's acceptance.
+  - [x] **Legal texts in the app** (2026-11-07, migration `010_legal_consent`): `docs/legal/*.md` → `pnpm legal:build` → the app's Account → Legal screens (offline). Sign-up: "By creating an account, you agree to the Terms of Use and the Privacy Policy" (links); the provider application: "I am at least 18 years old, and I accept the Provider Agreement" (required). The API records the accepted version (`LEGAL_VERSION`, 2026-11-07) and time; the dashboard shows the provider's acceptance.
   - [x] **Rejected applications deleted 14 days after the rejection** (2026-11-07): the API checks hourly while in use, the weekly server job (`stale-check.cjs`) too; each deletion is in the change log.
-  - [x] Merged (PR #7) and deployed 2026-11-07: deploy build `2aef5c2` of main `8848489`, database backed up first; `/api/health` â†’ schema ok, migration `010_legal_consent`, `"mail": "ok"`.
+  - [x] Merged (PR #7) and deployed 2026-11-07: deploy build `2aef5c2` of main `8848489`, database backed up first; `/api/health` → schema ok, migration `010_legal_consent`, `"mail": "ok"`.
   - [ ] The off-server backup copy (Phase 6) must be overwritten within 30 days, as the Privacy Policy says (the server keeps 14 daily dumps, OrangeHost 3 days).
   - [ ] Before accounts go public: the legal texts on the website too (M5); a delivery test of the code emails to Gmail (`MAIL_FROM` is set); account deletion also on the web (Google Play asks for a web page).
-- **M2 â€” Provider listings and offers** (asked by Mohamad 2026-11-07; plan sent the same day, questions Q81â€“Q87 answered the same day). An approved provider, in Provider Mode, creates and edits their own listings and offers; each new listing or change waits in the dashboard until Mohamad approves and publishes it (or rejects it with a reason), while the app keeps the approved version (Q86). Listings use the existing content tables, so a published listing reaches the app's guide (and the offline content pack) like any record.
-  - [x] **Sources and verification removed** (Q84, 2026-11-07): no RECORDS â†’ Sources page, no "Source and verification" box on records or trail parts, no stale-record card or badges, no "Verified" line in the app; publishing, the content pack and `pnpm check:content` need no source. The columns stay in the database, optional and hidden. The weekly server job now only deletes old rejected applications.
-  - [x] **Tour Guides, a ninth category** (Q82, 2026-11-07, migration `011_guided_tours`): a guide's tours are experiences of the kind "guided tour"; an Explore card, a map pill with a flag pin, and MENU â†’ APP CATEGORIES â†’ Tour Guides in the dashboard. Things To Do keeps the other experiences and the events; drivers stay under Transportation.
-  - [x] **M2.1 Data and API** (2026-11-07, migration `012_provider_listings`): places, experiences, services and offers can belong to a provider (`provider_id`; deleting the account keeps the record, unowned); `review_note` (why Mohamad sent it back, for the provider); phone, WhatsApp, one price in JOD with its unit (kept in fils, Q83), a restaurant's price range in words, website and weekly hours on experiences (Q85); `created_by` may be empty (a provider's listing has no dashboard author). `/account/listings` and `/account/offers` (approved providers only, their own records only, revision checked): every new listing or change goes to review, a live version stays in the app (Q86); no source needed (Q84). What each category lists: restaurant and accommodation â†’ places (pin needed), experience â†’ experiences (cooking, Turkish bath, Bedouin dinner, horses, craft workshop: Q88), tour guide â†’ guided tours, transport â†’ transport services (no pin needed; such a service shows in the Transportation list, not on the map). Publishing or sending back emails the provider. Deleting a provider account takes their listings and offers off the app (archived, kept). Migration 012 can run again if MySQL stops halfway. Tests: 6 more.
-  - [x] **M2.2 Dashboard** (2026-11-07): MARKETPLACE â†’ **Listings to review** (owner only; every provider listing, offer or change waiting, oldest first), each opening its normal record page with a **Service provider** card (business; for the owner their phone, WhatsApp, email and application). Publish = approve; **Send back** asks for the reason the provider sees. Record forms gain phone, WhatsApp, website, price and unit, a price range and experiences' hours, so a dashboard save keeps what providers entered. Lists show "By <business>". Tried in the local dashboard (queue, provider card, price saved as 12500 fils, Send back box; no console errors).
-  - [x] **M2.3 App, Provider Mode** (2026-11-07): Account â†’ Provider Mode â†’ **My listings and offers** (each with its state and the reason when not approved; loading, empty and error states); add or change a listing following the provider's category (pin chosen on the district map, only inside Petra District; contact; price; length; a simple week of hours, Q85); add or change an offer. Visitors see a listing's price and Call, WhatsApp and Website on place, experience and service pages. Typed, linted and unit-tested (4 more tests, 344 in all); not tried on a phone yet (the next development build, with M2.4).
+- **M2 — Provider listings and offers** (asked by Mohamad 2026-11-07; plan sent the same day, questions Q81–Q87 answered the same day). An approved provider, in Provider Mode, creates and edits their own listings and offers; each new listing or change waits in the dashboard until Mohamad approves and publishes it (or rejects it with a reason), while the app keeps the approved version (Q86). Listings use the existing content tables, so a published listing reaches the app's guide (and the offline content pack) like any record.
+  - [x] **Sources and verification removed** (Q84, 2026-11-07): no RECORDS → Sources page, no "Source and verification" box on records or trail parts, no stale-record card or badges, no "Verified" line in the app; publishing, the content pack and `pnpm check:content` need no source. The columns stay in the database, optional and hidden. The weekly server job now only deletes old rejected applications.
+  - [x] **Tour Guides, a ninth category** (Q82, 2026-11-07, migration `011_guided_tours`): a guide's tours are experiences of the kind "guided tour"; an Explore card, a map pill with a flag pin, and MENU → APP CATEGORIES → Tour Guides in the dashboard. Things To Do keeps the other experiences and the events; drivers stay under Transportation.
+  - [x] **M2.1 Data and API** (2026-11-07, migration `012_provider_listings`): places, experiences, services and offers can belong to a provider (`provider_id`; deleting the account keeps the record, unowned); `review_note` (why Mohamad sent it back, for the provider); phone, WhatsApp, one price in JOD with its unit (kept in fils, Q83), a restaurant's price range in words, website and weekly hours on experiences (Q85); `created_by` may be empty (a provider's listing has no dashboard author). `/account/listings` and `/account/offers` (approved providers only, their own records only, revision checked): every new listing or change goes to review, a live version stays in the app (Q86); no source needed (Q84). What each category lists: restaurant and accommodation → places (pin needed), experience → experiences (cooking, Turkish bath, Bedouin dinner, horses, craft workshop: Q88), tour guide → guided tours, transport → transport services (no pin needed; such a service shows in the Transportation list, not on the map). Publishing or sending back emails the provider. Deleting a provider account takes their listings and offers off the app (archived, kept). Migration 012 can run again if MySQL stops halfway. Tests: 6 more.
+  - [x] **M2.2 Dashboard** (2026-11-07): MARKETPLACE → **Listings to review** (owner only; every provider listing, offer or change waiting, oldest first), each opening its normal record page with a **Service provider** card (business; for the owner their phone, WhatsApp, email and application). Publish = approve; **Send back** asks for the reason the provider sees. Record forms gain phone, WhatsApp, website, price and unit, a price range and experiences' hours, so a dashboard save keeps what providers entered. Lists show "By <business>". Tried in the local dashboard (queue, provider card, price saved as 12500 fils, Send back box; no console errors).
+  - [x] **M2.3 App, Provider Mode** (2026-11-07): Account → Provider Mode → **My listings and offers** (each with its state and the reason when not approved; loading, empty and error states); add or change a listing following the provider's category (pin chosen on the district map, only inside Petra District; contact; price; length; a simple week of hours, Q85); add or change an offer. Visitors see a listing's price and Call, WhatsApp and Website on place, experience and service pages. Typed, linted and unit-tested (4 more tests, 344 in all); not tried on a phone yet (the next development build, with M2.4).
   - [x] Merged (PRs #8 and #10; #9 was closed by GitHub when #8's branch was deleted, and reopened as #10), 2026-11-07.
   - [x] **Mohamad's changes of 2026-11-07** (on the M2 work):
     - **Q89, contact for Petra City only:** a provider's phone, WhatsApp and website are never in the content pack or the app (the app shows the price only); the dashboard keeps them. A phone number, link or email in a listing's text is refused when sent, and stops publishing. Privacy Policy and Provider Agreement updated (legal version `2026-11-07.2`).
     - **Q90, no archive:** statuses are draft, in review and published (migration `013_no_archive`; records archived until then are deleted). The owner deletes a record permanently after a second question, with what belongs only to it (a place's offers and links, an experience's offers, a trail's route list and the segments and points no other trail uses) and the photos nothing else uses (files too); its change-log lines go, one line says who deleted it. Removing a photo deletes it when unused. A replaced route or a removed trail point deletes unused segments and points. Deleting a provider account, or withdrawing an approval, deletes that provider's listings and offers.
-    - **Q88, choice lists:** SYSTEM â†’ Choice lists (migration `014_options`): open lists (experience, accommodation, restaurant and transport types, price units) take options of Mohamad's own; built-in lists are renamed and reordered. Forms in the dashboard and the app's Provider Mode use them; the content pack carries them (`options.json`).
-    - **App visuals:** SYSTEM â†’ App visuals (migration `015_photos_and_visuals`): Mohamad's photo for each category cover and the Trails and My Trip covers replaces the built-in image through the content pack (`visuals.json`).
+    - **Q88, choice lists:** SYSTEM → Choice lists (migration `014_options`): open lists (experience, accommodation, restaurant and transport types, price units) take options of Mohamad's own; built-in lists are renamed and reordered. Forms in the dashboard and the app's Provider Mode use them; the content pack carries them (`options.json`).
+    - **App visuals:** SYSTEM → App visuals (migration `015_photos_and_visuals`): Mohamad's photo for each category cover and the Trails and My Trip covers replaces the built-in image through the content pack (`visuals.json`).
   - [x] **M2.4 Photos from the phone** (Q81, 2026-11-07, migration `015_photos_and_visuals`): the provider picks a photo, the phone makes it at most 2048 px and WebP (`expo-image-picker`, `expo-image-manipulator`), and sends it; the change waits for review. Experiences and services have photos now, like places (dashboard, content pack, app pages). Typed, linted, tested (362 tests); the phone part needs the new development build.
-  - [ ] Deploy (migrations 011â€“015) and the EAS development build from `main` (Q87).
-- **M3 â€” Bookings, payments and the 80/20 split** (Steps 3.2, 2.2, 2.3): book and pay, booking codes the provider checks, the provider confirms; every booking records the price, the 20% commission and the provider's 80% (amounts in fils, 1 JOD = 1,000 fils); the provider's wallet; dashboard Bookings & Commissions and payouts. Before M3: a payment provider that serves a business in Jordan, an accountant's view on collecting payments for providers (invoices, tax), cancellation and refund rules, and moving the API off the shared plan (HOSTING.md â†’ Migration plan, step 2).
-- **M4 â€” Ratings and reviews** (Step 3.1): 1â€“5 stars and text from signed-in visitors on places, restaurants, accommodation, things to do and transportation; moderation in the dashboard; the rating badge on pins and cards once ratings exist.
-- **M5 â€” Web app** (Step 4): the app on the web at petracity.siqexperiance.com, with the same API, accounts, content and bookings (sessions by secure cookie on the web).
+  - [ ] Deploy (migrations 011–015) and the EAS development build from `main` (Q87).
+- **M3 — Bookings, payments and the 80/20 split** (Steps 3.2, 2.2, 2.3): book and pay, booking codes the provider checks, the provider confirms; every booking records the price, the 20% commission and the provider's 80% (amounts in fils, 1 JOD = 1,000 fils); the provider's wallet; dashboard Bookings & Commissions and payouts. Before M3: a payment provider that serves a business in Jordan, an accountant's view on collecting payments for providers (invoices, tax), cancellation and refund rules, and moving the API off the shared plan (HOSTING.md → Migration plan, step 2).
+- **M4 — Ratings and reviews** (Step 3.1): 1–5 stars and text from signed-in visitors on places, restaurants, accommodation, things to do and transportation; moderation in the dashboard; the rating badge on pins and cards once ratings exist.
+- **M5 — Web app** (Step 4): the app on the web at petracity.siqexperiance.com, with the same API, accounts, content and bookings (sessions by secure cookie on the web).
 
 ### Phase 6 checklist
 - [ ] Full design review
 - [ ] Full consistency review of all images; store marketing graphics
 - [ ] Performance and battery
 - [ ] Privacy policy and permission texts
-- [ ] Credits and legal notice in the app: "آ© OpenStreetMap contributors", and the Copernicus notice and liability sentence (Q57)
+- [ ] Credits and legal notice in the app: "© OpenStreetMap contributors", and the Copernicus notice and liability sentence (Q57)
 - [ ] Store pages
 - [ ] TestFlight and Google Play Internal Testing with 10 visitors
 - [ ] Last step: nightly off-server backups to Mohamad's OneDrive (rclone from the server, he authorises OneDrive once) (Q48)
@@ -417,7 +417,7 @@ Mohamad's spec: accounts for visitors and service providers, provider approval, 
 
 ---
 
-## Phase 7 â€” Excellence
+## Phase 7 — Excellence
 - [ ] Ground-anchored AR arrows (ARCore Geospatial, after testing coverage in Petra)
 - [ ] "Window to the past" with SIQ models
 - [ ] Local crafts market, ordering through WhatsApp
