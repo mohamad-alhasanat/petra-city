@@ -19,6 +19,7 @@ const PIN_GLYPHS = {
   accommodation: 'bed-double',
   other: 'map-pin',
   experience: 'ticket',
+  guide: 'flag',
   event: 'calendar',
   toilet: 'toilet',
   water: 'droplets',

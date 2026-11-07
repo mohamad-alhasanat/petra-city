@@ -1,7 +1,17 @@
 // The categories on screen (Mohamad, 2026-11-06): their icons and covers, the Explore category cards, and the picture a
 // record shows on a card. Lucide icons, outline, 2 px (BRAND.md); covers are approved AI art only.
 import { Image } from 'expo-image';
-import { BadgePercent, BedDouble, Binoculars, Bus, Landmark, LifeBuoy, Ticket, Utensils } from 'lucide-react-native';
+import {
+  BadgePercent,
+  BedDouble,
+  Binoculars,
+  Bus,
+  Flag,
+  Landmark,
+  LifeBuoy,
+  Ticket,
+  Utensils,
+} from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -18,6 +28,7 @@ import { AppText, Card, MediaImage } from './index';
 export const CATEGORY_ICON: Record<Category, LucideIcon> = {
   archaeological_sites: Landmark,
   things_to_do: Ticket,
+  tour_guides: Flag,
   restaurants: Utensils,
   accommodation: BedDouble,
   viewpoints: Binoculars,
@@ -30,6 +41,7 @@ export const CATEGORY_ICON: Record<Category, LucideIcon> = {
 export const CATEGORY_COVER: Record<Category, CoverSlot | null> = {
   archaeological_sites: 'cover-archaeological-site',
   things_to_do: 'cover-experiences-events',
+  tour_guides: null,
   restaurants: null,
   accommodation: null,
   viewpoints: 'cover-nature-viewpoints',

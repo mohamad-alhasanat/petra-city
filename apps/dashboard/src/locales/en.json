@@ -83,7 +83,7 @@
     },
     "things-to-do": {
       "title": "Things To Do",
-      "lede": "Experiences visitors can join or book, and events with a date. In the app: Things To Do.",
+      "lede": "Experiences visitors can join or book (guided tours are under Tour Guides), and events with a date. In the app: Things To Do.",
       "tabs": {
         "experiences": {
           "label": "Experiences",
@@ -94,6 +94,16 @@
           "label": "Events",
           "new": "New event",
           "empty": "No events yet."
+        }
+      }
+    },
+    "tour-guides": {
+      "title": "Tour Guides",
+      "lede": "Tours by tour guides: experiences of the kind Guided tour. In the app: Tour Guides.",
+      "tabs": {
+        "experiences": {
+          "new": "New guided tour",
+          "empty": "No guided tours yet."
         }
       }
     },
@@ -601,7 +611,8 @@
       "horses": "Horses",
       "craft_workshop": "Craft workshop",
       "siq_experience": "The SIQ experience",
-      "viator_tour": "Viator tour"
+      "viator_tour": "Viator tour",
+      "guided_tour": "Guided tour"
     },
     "alert_type": {
       "flood": "Flood",
@@ -1163,7 +1174,7 @@
         "id": "menu",
         "title": "The menu matches the app",
         "paragraphs": [
-          "App categories has one page for each category in the app's Explore screen, in the same order: Archaeological Sites, Things To Do, Restaurants, Accommodation, Viewpoints, Transportation, Offers and Services.",
+          "App categories has one page for each category in the app's Explore screen, in the same order: Archaeological Sites, Things To Do, Tour Guides, Restaurants, Accommodation, Viewpoints, Transportation, Offers and Services.",
           "Add on a page starts the record in that page's category: New restaurant on Restaurants is already a Restaurant. You can still change the category; after saving, the record shows on its new page.",
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
           "Map & navigation has Trails, Safety alerts, Villages & other places (on the app's map and in search only), and the Route test."

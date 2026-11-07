@@ -15,7 +15,8 @@ describe('the app categories', () => {
     expect(categoryOf('places', place('e', 'visitor_center'))).toBe('services');
     expect(categoryOf('places', place('f', 'village'))).toBeNull();
     expect(categoryOf('places', place('g', 'other'))).toBeNull();
-    expect(categoryOf('activities', { id: 'x' })).toBe('things_to_do');
+    expect(categoryOf('activities', { id: 'x', kind: 'cooking' })).toBe('things_to_do');
+    expect(categoryOf('activities', { id: 'x2', kind: 'guided_tour' })).toBe('tour_guides');
     expect(categoryOf('events', { id: 'y' })).toBe('things_to_do');
     expect(categoryOf('amenities', service('s1', 'transport'))).toBe('transportation');
     expect(categoryOf('amenities', service('s2', 'toilet'))).toBe('services');
