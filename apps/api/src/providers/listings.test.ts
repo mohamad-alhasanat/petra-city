@@ -353,21 +353,30 @@ describe('provider offers (step M2.1)', () => {
   });
 });
 
-describe('deleting a provider account', () => {
-  it('takes their listings and offers off the app and keeps them, unowned', async () => {
+describe('deleting a provider account, or withdrawing the approval (Q90)', () => {
+  it('deletes their listings and offers permanently', async () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
-    const p = await approvedProvider(api, owner, 'transport');
-    const transfer = await create(p, { ...LISTING, price_unit: 'trip' });
-    await owner.post(`${contentPath(transfer)}/publish`, { revision: 1 });
-
-    const deleted = await send(p, 'POST', '/account/delete', { password: 'visitor-pass-1' });
-    expect(deleted.status).toBe(204);
-    const record = (await owner.get(contentPath(transfer))).body;
-    expect(record).toMatchObject({
-      provider: null,
-      live: false,
-      record: { status: 'archived', provider_id: null, name: { en: 'Test Listing' } },
+    const p = await approvedProvider(api, owner, 'accommodation');
+    const stay = await create(p, { ...LISTING, ...INSIDE, price_unit: 'night' });
+    await send(p, 'POST', '/account/offers', {
+      data: { listing_id: stay.id, title: 'Test offer', details: '', starts_on: '', ends_on: '2026-11-30' },
     });
+    expect((await send(p, 'POST', '/account/delete', { password: 'visitor-pass-1' })).status).toBe(204);
+    expect((await owner.get(contentPath(stay))).status).toBe(404);
+    expect(await api.db('offers').count({ n: '*' }).first()).toMatchObject({ n: 0 });
+
+    // Withdrawing an approval does the same.
+    const driver = await approvedProvider(api, owner, 'transport', 'driver@example.test');
+    const transfer = await create(driver, { ...LISTING, price_unit: 'trip' });
+    await owner.post(`${contentPath(transfer)}/publish`, { revision: 1 });
+    const list = await owner.get('/providers?status=approved');
+    const item = (list.body?.items as { id: string; submitted_at: string }[])[0]!;
+    const withdrawn = await owner.post(`/providers/${item.id}/reject`, {
+      submitted_at: item.submitted_at,
+      note: 'Test reason.',
+    });
+    expect(withdrawn.status).toBe(200);
+    expect((await owner.get(contentPath(transfer))).status).toBe(404);
   });
 });

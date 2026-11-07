@@ -15,6 +15,8 @@
 import express from 'express';
 import type { Response, Router } from 'express';
 import type { PackBuilder } from './pack.ts';
+import type { Storage } from '../storage/types.ts';
+import { deleteFiles, dropUnusedMedia, dropUnusedNetwork } from './delete.ts';
 import type { Knex } from 'knex';
 import {
   CloseSegmentRequestSchema,
@@ -67,6 +69,8 @@ export interface TrailPartDependencies {
   readonly elevation?: ElevationGrid | null;
   /** Builds the content pack after a closure changes (task 1.7). */
   readonly pack?: PackBuilder | null;
+  /** The private uploads, where the photo of a removed point is deleted from (Q90). */
+  readonly uploads?: Storage | null;
 }
 
 /** Points closer than this to a segment's end are its end point, not a new point (m). */
@@ -74,7 +78,13 @@ const MIN_PART_M = 1;
 
 const textOf = (value: unknown) => (parseJson(value) as LocalizedText | null)?.en ?? '';
 
-export function trailPartRoutes({ db, now, elevation = null, pack = null }: TrailPartDependencies): Router {
+export function trailPartRoutes({
+  db,
+  now,
+  elevation = null,
+  pack = null,
+  uploads = null,
+}: TrailPartDependencies): Router {
   const router = express.Router();
 
   async function node(id: string, trx: Knex = db): Promise<TrailNode | null> {
@@ -98,9 +108,9 @@ export function trailPartRoutes({ db, now, elevation = null, pack = null }: Trai
   }
 
   async function edgesAtNode(nodeId: string, trx: Knex = db): Promise<TrailEdge[]> {
-    const rows = (await trx('trail_edges')
-      .whereNot({ status: 'archived' })
-      .andWhere((q) => q.where({ from_node_id: nodeId }).orWhere({ to_node_id: nodeId }))) as Values[];
+    const rows = (await trx('trail_edges').where((q) =>
+      q.where({ from_node_id: nodeId }).orWhere({ to_node_id: nodeId }),
+    )) as Values[];
     return rows.map((r) => fromRow<TrailEdge>('trail_edges', r));
   }
 
@@ -199,7 +209,6 @@ export function trailPartRoutes({ db, now, elevation = null, pack = null }: Trai
     }
     const current = await node(String(req.params.id));
     if (!current) return sendError(res, 404, 'not_found');
-    if (current.status === 'archived') return sendError(res, 409, 'record_archived');
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
     const { user } = me(res);
     const changed = await saveDetails(
@@ -270,10 +279,6 @@ export function trailPartRoutes({ db, now, elevation = null, pack = null }: Trai
           updated_at: at,
           revision: first.revision + 1,
         });
-      await trx('trail_edges')
-        .where({ id: second.id })
-        .update({ status: 'archived', updated_by: user.id, updated_at: at });
-      await trx('trail_nodes').where({ id: n.id }).update({ status: 'archived', updated_by: user.id, updated_at: at });
       // Closures of the second segment now apply to the joined one.
       await trx('segment_closures').where({ edge_id: second.id }).update({ edge_id: first.id });
       // Every trail that walked the two segments (one after the other) now walks the joined one.
@@ -295,25 +300,30 @@ export function trailPartRoutes({ db, now, elevation = null, pack = null }: Trai
         await writeSegments(trx, trailId, next);
       }
       await afterNetworkChange(trx, trailIds, user.id, at);
-      return { removed: n.id, kept: first.id };
+      // The second segment and the point are deleted (Q90: no archive), and the point's photo once nothing uses it.
+      const photos = await dropUnusedNetwork(trx, [second.id]);
+      const files = await dropUnusedMedia(trx, photos);
+      return { removed: n.id, kept: first.id, files };
     });
     if (result === 'not_found') return sendError(res, 404, 'not_found');
     if (result === 'revision_conflict') return sendError(res, 409, 'revision_conflict');
     if ('refused' in result) {
       return sendError(res, 409, 'point_in_use', { fields: [{ field: 'point', message: result.refused }] });
     }
+    const { files, ...removed } = result;
+    await deleteFiles(uploads, files);
     await writeAudit(
       db,
       {
         userId: user.id,
         action: 'trail_node.remove',
         entityType: 'trail_nodes',
-        entityId: result.removed,
-        after: result,
+        entityId: removed.removed,
+        after: removed,
       },
       t,
     );
-    res.json(result);
+    res.json(removed);
   });
 
   // ── Segments ────────────────────────────────────────────────────────────────────────────────
@@ -339,7 +349,6 @@ export function trailPartRoutes({ db, now, elevation = null, pack = null }: Trai
     if (!data || !(await sourceKnown(data.source_id, res))) return;
     const current = await edge(String(req.params.id));
     if (!current) return sendError(res, 404, 'not_found');
-    if (current.status === 'archived') return sendError(res, 409, 'record_archived');
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
     const { user } = me(res);
     const changed = await saveDetails(
@@ -379,7 +388,6 @@ export function trailPartRoutes({ db, now, elevation = null, pack = null }: Trai
     const result = await db.transaction(async (trx) => {
       const e = await edge(String(req.params.id), trx);
       if (!e) return 'not_found' as const;
-      if (e.status === 'archived') return 'record_archived' as const;
       if (e.revision !== body.revision) return 'revision_conflict' as const;
       const line = e.geometry.coordinates;
       const near = nearestOnLine(body.at as Position, line);
@@ -472,7 +480,6 @@ export function trailPartRoutes({ db, now, elevation = null, pack = null }: Trai
       return { node_id: nodeId, edge_ids: [e.id, secondId], steps_cleared: e.steps_count !== null };
     });
     if (result === 'not_found') return sendError(res, 404, 'not_found');
-    if (result === 'record_archived') return sendError(res, 409, 'record_archived');
     if (result === 'revision_conflict') return sendError(res, 409, 'revision_conflict');
     if (result === 'too_close') {
       return sendError(res, 400, 'invalid_request', { fields: [{ field: 'at', message: 'too_close_to_end' }] });
@@ -498,7 +505,6 @@ export function trailPartRoutes({ db, now, elevation = null, pack = null }: Trai
     if (!body) return;
     const found = await edge(String(req.params.id));
     if (!found) return sendError(res, 404, 'not_found');
-    if (found.status === 'archived') return sendError(res, 409, 'record_archived');
     const { user } = me(res);
     const t = now();
     if (body.ends_at && Date.parse(body.ends_at) <= t.getTime()) {
@@ -599,9 +605,7 @@ export function trailPartRoutes({ db, now, elevation = null, pack = null }: Trai
     if (!body) return;
     const trail = await trailExists(String(req.params.id));
     if (!trail) return sendError(res, 404, 'not_found');
-    if (trail.status === 'archived') return sendError(res, 409, 'record_archived');
-    const place = (await db('places').where({ id: body.place_id }).whereNot({ status: 'archived' }).first('id')) as
-      { id: string } | undefined;
+    const place = (await db('places').where({ id: body.place_id }).first('id')) as { id: string } | undefined;
     if (!place)
       return sendError(res, 400, 'invalid_request', { fields: [{ field: 'place_id', message: 'choice_required' }] });
     const { user } = me(res);
@@ -622,7 +626,6 @@ export function trailPartRoutes({ db, now, elevation = null, pack = null }: Trai
   router.post('/trails/:id/places/:placeId/remove', requirePermission('content.edit'), async (req, res) => {
     const trail = await trailExists(String(req.params.id));
     if (!trail) return sendError(res, 404, 'not_found');
-    if (trail.status === 'archived') return sendError(res, 409, 'record_archived');
     const placeId = String(req.params.placeId);
     const { user } = me(res);
     const t = now();

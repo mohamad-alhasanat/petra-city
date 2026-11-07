@@ -95,6 +95,31 @@ h2 {
   outline: 2px solid var(--color-highlight);
   outline-offset: 2px;
 }
+/* Delete permanently (Q90): an ember-edged card, and the one ember button that deletes. */
+.danger-zone {
+  border-color: var(--color-attention);
+}
+.danger {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-attention);
+  background: var(--color-attention);
+  color: var(--color-on-attention);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+}
+.danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.danger:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.danger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 
 h3 {
   font-size: 16px;
@@ -393,7 +418,7 @@ a {
   background: var(--color-highlight-fill);
   color: var(--color-on-highlight-fill);
 }
-.badge.status-archived {
+.badge.status-out {
   color: var(--color-text-muted);
   box-shadow: inset 0 0 0 1px var(--color-border);
 }
@@ -459,6 +484,17 @@ fieldset.card:disabled {
   font: 600 14px var(--font-ui);
   text-decoration: underline;
   cursor: pointer;
+}
+/* Asking once more before a removal (Q90): the question and its two answers on one line. */
+.ask-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 14px;
+}
+.text-button.strong {
+  color: var(--color-text);
 }
 .save-bar {
   position: sticky;

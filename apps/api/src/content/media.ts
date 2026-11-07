@@ -29,6 +29,7 @@ import {
 } from '@petra-city/shared';
 import type { Media, MediaView, PlaceMediaView } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
+import { deleteFiles, dropUnusedMedia } from './delete.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
 import { currentLevel } from '../monitoring/storage.ts';
@@ -280,7 +281,6 @@ export function mediaRoutes({ db, now, uploads }: MediaDependencies): Router {
     if (!body) return;
     const found = await place(String(req.params.id));
     if (!found) return sendError(res, 404, 'not_found');
-    if (found.status === 'archived') return sendError(res, 409, 'record_archived');
     const media = await load(body.media_id);
     if (!media)
       return sendError(res, 400, 'invalid_request', { fields: [{ field: 'media_id', message: 'media_unknown' }] });
@@ -346,10 +346,12 @@ export function mediaRoutes({ db, now, uploads }: MediaDependencies): Router {
     const mediaId = String(req.params.mediaId);
     const { user } = me(res);
     const t = now();
-    // Only the link goes; the file and its record stay (CLAUDE.md: nothing is deleted without Mohamad's confirmation).
+    // The link goes; the photo itself is deleted permanently once nothing uses it, not even the place's live version
+    // (Q90: no archive; the dashboard asks before removing).
     const removed = await db('place_media').where({ place_id: found.id, media_id: mediaId }).delete();
     if (removed === 0) return sendError(res, 404, 'not_found');
     await placeChanged(found.id, user.id, toDbTime(t));
+    await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, [mediaId])));
     await writeAudit(
       db,
       {

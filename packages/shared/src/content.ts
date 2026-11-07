@@ -392,7 +392,7 @@ export const SaveSourceRequestSchema = z.strictObject({
 
 // ── Status workflow (Q52) ───────────────────────────────────────────────────────────────────────
 
-export const CONTENT_ACTIONS = ['submit', 'withdraw', 'send_back', 'publish', 'discard', 'archive', 'restore'] as const;
+export const CONTENT_ACTIONS = ['submit', 'withdraw', 'send_back', 'publish', 'discard'] as const;
 export type ContentAction = (typeof CONTENT_ACTIONS)[number];
 
 interface Transition {
@@ -409,8 +409,9 @@ interface Transition {
  * - send_back: the owner returns it to draft, with a note.
  * - publish: the owner publishes (from review, or a draft of his own).
  * - discard: throw away unpublished changes; the record returns to its published version.
- * - archive: the owner takes the record out of the app. Nothing is ever deleted.
- * - restore: the owner brings an archived record back as a draft.
+ *
+ * There is no archive (Q90, Mohamad 2026-11-07): the owner deletes a record permanently (POST /content/:type/:id/delete,
+ * permission content.delete), after the dashboard asks once more.
  */
 export const TRANSITIONS: Record<ContentAction, Transition> = {
   submit: { from: ['draft'], to: 'in_review', permission: 'content.submit_for_review' },
@@ -418,8 +419,6 @@ export const TRANSITIONS: Record<ContentAction, Transition> = {
   send_back: { from: ['in_review'], to: 'draft', permission: 'content.publish' },
   publish: { from: ['draft', 'in_review'], to: 'published', permission: 'content.publish' },
   discard: { from: ['draft', 'in_review'], to: 'published', permission: 'content.edit', needsLive: true },
-  archive: { from: ['draft', 'in_review', 'published'], to: 'archived', permission: 'content.archive' },
-  restore: { from: ['archived'], to: 'draft', permission: 'content.archive' },
 };
 
 /** The actions a role may take on a record in this status. `live`: a published version exists. */
@@ -432,9 +431,8 @@ export function allowedActions(role: Role, status: ContentStatus, live: boolean)
   return actions.includes('send_back') ? actions.filter((action) => action !== 'withdraw') : actions;
 }
 
-/** Archived records are read-only until restored. Saving a published record makes a draft of the change. */
-export const canEdit = (role: Role, status: ContentStatus): boolean =>
-  status !== 'archived' && can(role, 'content.edit');
+/** Saving a published record makes a draft of the change. */
+export const canEdit = (role: Role, _status: ContentStatus): boolean => can(role, 'content.edit');
 
 // ── Checks before publishing ────────────────────────────────────────────────────────────────────
 
@@ -594,6 +592,8 @@ export interface ContentDetail<T extends ContentType = ContentType> {
   readonly problems: readonly FieldProblem[];
   /** The status actions the signed-in person may take now. */
   readonly actions: readonly ContentAction[];
+  /** The signed-in person may delete it permanently (the owner, Q90). */
+  readonly can_delete: boolean;
   readonly editable: boolean;
 }
 

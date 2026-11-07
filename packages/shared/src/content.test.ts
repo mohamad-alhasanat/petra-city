@@ -12,18 +12,17 @@ import {
 import { TABLES } from './model.ts';
 
 describe('the status workflow (Q52)', () => {
-  it('lets editors submit and withdraw, never publish, send back or archive', () => {
+  it('lets editors submit and withdraw, never publish or send back', () => {
     expect(allowedActions('editor', 'draft', false)).toEqual(['submit']);
     expect(allowedActions('editor', 'in_review', false)).toEqual(['withdraw']);
     expect(allowedActions('editor', 'published', true)).toEqual([]);
-    expect(allowedActions('editor', 'archived', false)).toEqual([]);
   });
 
-  it('lets the owner publish, send back, archive and restore', () => {
-    expect(allowedActions('owner', 'draft', false)).toEqual(['submit', 'publish', 'archive']);
-    expect(allowedActions('owner', 'in_review', false)).toEqual(['send_back', 'publish', 'archive']);
-    expect(allowedActions('owner', 'published', true)).toEqual(['archive']);
-    expect(allowedActions('owner', 'archived', false)).toEqual(['restore']);
+  it('lets the owner publish and send back; there is no archive (Q90)', () => {
+    expect(allowedActions('owner', 'draft', false)).toEqual(['submit', 'publish']);
+    expect(allowedActions('owner', 'in_review', false)).toEqual(['send_back', 'publish']);
+    expect(allowedActions('owner', 'published', true)).toEqual([]);
+    expect(PERMISSIONS['content.delete']).toEqual(['owner']);
   });
 
   it('offers to discard a change only when a published version exists', () => {
@@ -31,8 +30,8 @@ describe('the status workflow (Q52)', () => {
     expect(allowedActions('owner', 'in_review', true)).toContain('discard');
   });
 
-  it('keeps archived records read-only', () => {
-    expect(canEdit('owner', 'archived')).toBe(false);
+  it('lets editors and the owner edit in every status', () => {
+    expect(canEdit('owner', 'published')).toBe(true);
     expect(canEdit('editor', 'published')).toBe(true);
   });
 

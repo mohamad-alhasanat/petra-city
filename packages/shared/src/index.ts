@@ -19,7 +19,6 @@ export * from './network.ts';
 export * from './route.ts';
 export * from './messages.ts';
 export * from './pack.ts';
-export * from './stale.ts';
 export * from './monitoring.ts';
 export * from './hours.ts';
 export * from './walk.ts';

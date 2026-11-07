@@ -32,6 +32,7 @@ interface Detail {
   updated_by_name: string | null;
   problems: { field: string; message: string }[];
   actions: string[];
+  can_delete: boolean;
   editable: boolean;
 }
 const detail = (reply: Reply) => reply.body as unknown as Detail;
@@ -196,7 +197,7 @@ describe('the status workflow', () => {
       body: { error: 'forbidden' },
     });
     const asOwner = detail(await owner.get(`/content/places/${created.record.id}`));
-    expect(asOwner.actions).toEqual(['send_back', 'publish', 'archive']);
+    expect(asOwner.actions).toEqual(['send_back', 'publish']);
 
     const sentBack = await act(owner, 'places', asOwner, 'send_back', 'Please add the source.');
     expect(detail(sentBack).record.status).toBe('draft');
@@ -315,33 +316,38 @@ describe('the status workflow', () => {
     expect(republished.record.published_data).toMatchObject({ name: { en: 'New name' } });
   });
 
-  it('archives (out of the app) and restores, by the owner only', async () => {
-    const { owner, editor } = await team();
-    const sourceId = await addSource(owner, 'field');
-    const ready = await create(owner, 'places', {
-      ...PLACE,
-      lng: 35.44,
-      lat: 30.32,
-      source_id: sourceId,
-      verified_by: OWNER.name,
-      last_verified: '2026-11-04',
-    });
+  it('deletes permanently, by the owner only, with what belongs only to the record (Q90)', async () => {
+    const { api, owner, editor } = await team();
+    const ready = await create(owner, 'places', { ...PLACE, category: 'food', lng: 35.44, lat: 30.32 });
     const published = detail(await act(owner, 'places', await withPhoto(owner, ready), 'publish'));
-    expect((await act(editor, 'places', published, 'archive')).status).toBe(403);
+    expect(published.can_delete).toBe(true);
+    const offer = detail(
+      await owner.post('/content/offers', {
+        data: { title: { en: 'Test offer' }, place_id: published.record.id, ends_on: '2026-12-31' },
+      }),
+    );
+    const id = published.record.id;
+    expect(detail(await editor.get(`/content/places/${id}`)).can_delete).toBe(false);
+    expect((await editor.post(`/content/places/${id}/delete`, { revision: published.record.revision })).status).toBe(
+      403,
+    );
+    // The version the owner saw.
+    expect((await owner.post(`/content/places/${id}/delete`, { revision: 1 })).status).toBe(409);
 
-    const archived = detail(await act(owner, 'places', published, 'archive'));
-    expect(archived).toMatchObject({
-      live: false,
-      editable: false,
-      actions: ['restore'],
-      record: { status: 'archived', published_data: null },
-    });
-    expect(await save(owner, 'places', archived, { name: { en: 'Edited' } })).toMatchObject({
-      status: 409,
-      body: { error: 'record_archived' },
-    });
-    const restored = detail(await act(owner, 'places', archived, 'restore'));
-    expect(restored).toMatchObject({ live: false, editable: true, record: { status: 'draft' } });
+    const deleted = await owner.post(`/content/places/${id}/delete`, { revision: published.record.revision });
+    expect(deleted.status).toBe(200);
+    expect(deleted.body?.deleted).toEqual([
+      { type: 'offers', id: offer.record.id, title: 'Test offer', live: false },
+      { type: 'places', id, title: 'Test place', live: true },
+    ]);
+    expect((await owner.get(`/content/places/${id}`)).status).toBe(404);
+    expect((await owner.get(`/content/offers/${offer.record.id}`)).status).toBe(404);
+    // Its photo is gone too (nothing else used it), and its change log, but for one line saying who deleted it.
+    expect(await owner.get(`/places/${id}/media`)).toMatchObject({ status: 404 });
+    expect(await api.db('media').count({ n: '*' }).first()).toMatchObject({ n: 0 });
+    expect(api.uploads.files.size).toBe(0);
+    const log = (await owner.get('/audit')).body?.entries as { action: string; entity_id: string }[];
+    expect(log.filter((e) => e.entity_id === id).map((e) => e.action)).toEqual(['content.delete']);
   });
 
   it('never blocks a safety alert with content rules', async () => {

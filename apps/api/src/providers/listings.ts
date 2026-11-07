@@ -198,7 +198,6 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
     const row = (await db(type).where({ id, provider_id: provider.id }).first()) as Values | undefined;
     if (!row) return sendError(res, 404, 'not_found');
     const current = fromRow<Values>(type, row);
-    if (current.status === 'archived') return sendError(res, 409, 'record_archived');
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
     // A listing made for another category (the provider's category changed since) is changed in the dashboard.
     if (LISTING_RULES[provider.category].type !== type) return sendError(res, 409, 'not_allowed_now');
@@ -242,7 +241,7 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
   // ── Offers ────────────────────────────────────────────────────────────────────────────────────
 
   /**
-   * The offer as sent: its listing must be the provider's own and not taken off the app, and it must not have ended.
+   * The offer as sent: its listing must be the provider's own, and the offer must not have ended.
    * Returns the offer's columns, or answers 400.
    */
   async function readOffer(provider: ProviderRow, data: unknown, res: Response): Promise<Values | null> {
@@ -253,10 +252,7 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
     const input = validate(ProviderOfferInputSchema, data, res) as ProviderOfferInput | null;
     if (!input) return null;
     const type = LISTING_RULES[provider.category].type;
-    const listing = await db(type)
-      .where({ id: input.listing_id, provider_id: provider.id })
-      .whereNot({ status: 'archived' })
-      .first('id');
+    const listing = await db(type).where({ id: input.listing_id, provider_id: provider.id }).first('id');
     if (!listing) {
       invalid(res, [{ field: 'listing_id', message: 'listing_unknown' }]);
       return null;
@@ -335,7 +331,6 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
     const row = (await db('offers').where({ id, provider_id: provider.id }).first()) as Values | undefined;
     if (!row) return sendError(res, 404, 'not_found');
     const current = fromRow<Values>('offers', row);
-    if (current.status === 'archived') return sendError(res, 409, 'record_archived');
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
     const columns = await readOffer(provider, body.data, res);
     if (!columns) return;

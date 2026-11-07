@@ -19,7 +19,15 @@ export function contactInText(text: string | null | undefined): boolean {
 }
 
 /** The record fields that hold a provider's own words, checked before publishing (visitor-facing text). */
-export const LISTING_TEXT_FIELDS = ['name', 'title', 'summary', 'description', 'notes', 'details', 'price_info'] as const;
+export const LISTING_TEXT_FIELDS = [
+  'name',
+  'title',
+  'summary',
+  'description',
+  'notes',
+  'details',
+  'price_info',
+] as const;
 
 /** The columns that hold a provider's contact: kept for Petra City, never in the content pack (Q89). */
 export const CONTACT_FIELDS = ['phone', 'whatsapp', 'website'] as const;

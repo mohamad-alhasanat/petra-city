@@ -1,5 +1,5 @@
 // Provider Mode → My listings (M2.3; Mohamad, 2026-11-07): the provider's listings and offers, each with where it
-// stands (waiting for review, live, a change waiting, not approved with the reason, taken off the app). Adding or
+// stands (waiting for review, live, a change waiting, not approved with the reason). Adding or
 // changing one sends it for review; the app keeps the approved version meanwhile (Q86). Needs a connection.
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { BadgePercent, Store } from 'lucide-react-native';
@@ -34,7 +34,7 @@ function ListingCard({ item, onPress }: { item: ProviderListing; onPress: () => 
         })
       : listing.price_info;
   return (
-    <Card onPress={item.state === 'removed' ? undefined : onPress} label={listing.name}>
+    <Card onPress={onPress} label={listing.name}>
       <StateLine state={item.state} />
       <AppText variant="title" tone="text">
         {listing.name}
@@ -50,7 +50,7 @@ function ListingCard({ item, onPress }: { item: ProviderListing; onPress: () => 
 function OfferCard({ item, onPress }: { item: ProviderOfferView; onPress: () => void }) {
   const { t } = useTranslation();
   return (
-    <Card onPress={item.state === 'removed' ? undefined : onPress} label={item.offer.title}>
+    <Card onPress={onPress} label={item.offer.title}>
       <StateLine state={item.state} />
       <AppText variant="title" tone="text">
         {item.offer.title}
@@ -96,7 +96,7 @@ export default function MyListings() {
   const offersAllowed = category ? canMakeOffers(category) : false;
   const openListing = (id?: string) => router.push({ pathname: '/provider/listing', params: id ? { id } : {} });
   const openOffer = (id?: string) => router.push({ pathname: '/provider/offer', params: id ? { id } : {} });
-  const liveListings = data?.listings.filter((l) => l.state !== 'removed') ?? [];
+  const liveListings = data?.listings ?? [];
 
   return (
     <Screen

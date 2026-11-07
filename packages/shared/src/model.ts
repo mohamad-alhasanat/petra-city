@@ -10,8 +10,8 @@ import { ULID_PATTERN } from './ulid.ts';
 
 // ── Allowed values ──────────────────────────────────────────────────────────────────────────────
 
-/** Only `published` records enter the content pack. `archived` replaces deleting. */
-export const CONTENT_STATUSES = ['draft', 'in_review', 'published', 'archived'] as const;
+/** Only `published` records enter the content pack. There is no archive: deleting is permanent (Q90). */
+export const CONTENT_STATUSES = ['draft', 'in_review', 'published'] as const;
 export const ROLES = ['owner', 'editor'] as const;
 export const USER_STATUSES = ['invited', 'active', 'disabled'] as const;
 

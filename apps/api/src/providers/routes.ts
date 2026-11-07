@@ -4,7 +4,9 @@
 //   GET  /providers?status=pending|approved|rejected   the applications in one status, and how many in each
 //   GET  /providers/:id                                one application, with its applicant's account
 //   POST /providers/:id/approve                        approve the version shown (submitted_at); emails the applicant
-//   POST /providers/:id/reject                         reject it with a reason, shown and emailed to the applicant
+//   POST /providers/:id/reject                         reject it with a reason, shown and emailed to the applicant;
+//                                                      withdrawing an approval deletes the provider's listings and
+//                                                      offers permanently (Q90)
 import express from 'express';
 import type { Router } from 'express';
 import type { Knex } from 'knex';
@@ -17,6 +19,9 @@ import {
 import type { ProviderDetail, ProviderListItem, ProviderStatus } from '@petra-city/shared';
 import { providerApproved, providerRejected } from '../accounts/emails.ts';
 import { writeAudit } from '../audit.ts';
+import { deleteFiles, deleteProviderListings, logDeleted } from '../content/delete.ts';
+import type { PackBuilder } from '../content/pack.ts';
+import type { Storage } from '../storage/types.ts';
 import { me, requirePermission } from '../auth/guard.ts';
 import { readBody, sendError } from '../http.ts';
 import type { Mailer } from '../mail.ts';
@@ -28,6 +33,10 @@ export interface ProviderReviewDependencies {
   /** Tells the applicant about the decision; null when MAIL_FROM is not set (the app shows it anyway). */
   readonly mailer: Mailer | null;
   readonly now: () => Date;
+  /** Builds the app's content again when a withdrawn provider's listings leave it. */
+  readonly pack?: PackBuilder | null;
+  /** The private uploads, where their photos are deleted from. */
+  readonly uploads?: Storage | null;
 }
 
 interface JoinedRow extends ProviderRow {
@@ -61,7 +70,13 @@ const detail = (row: JoinedRow): ProviderDetail => ({
   agreement_accepted_at: fromDbTime(row.agreement_accepted_at),
 });
 
-export function providerReviewRoutes({ db, mailer, now }: ProviderReviewDependencies): Router {
+export function providerReviewRoutes({
+  db,
+  mailer,
+  now,
+  pack = null,
+  uploads = null,
+}: ProviderReviewDependencies): Router {
   const router = express.Router();
   const review = requirePermission('providers.review');
 
@@ -189,6 +204,13 @@ export function providerReviewRoutes({ db, mailer, now }: ProviderReviewDependen
       },
       t,
     );
+    // A withdrawn approval: the provider's listings and offers are deleted permanently (Q90), with their photos.
+    if (row.status === 'approved') {
+      const removed = await db.transaction((trx) => deleteProviderListings(trx, row.id));
+      await deleteFiles(uploads, removed.files);
+      await logDeleted(db, removed, { userId: reviewer.id, note: "The provider's approval was withdrawn" }, t);
+      if (removed.deleted.some((d) => d.live) && pack) await pack.build(reviewer.id, 'provider.withdraw');
+    }
     await tell(providerRejected(row.account_email, row.business_name, body.note));
     res.json({ provider: detail((await load(row.id)) as JoinedRow) });
   });

@@ -39,8 +39,8 @@ import { TrailPlaces } from './TrailPlaces.tsx';
 
 type Detail = ContentDetail;
 
-/** Actions that ask once more before they happen: archiving (out of the app) and sending back (with a note). */
-const ASKS_FIRST: readonly ContentAction[] = ['archive', 'send_back'];
+/** Actions that ask once more before they happen: sending back (with a note). Deleting asks too (DeleteCard). */
+const ASKS_FIRST: readonly ContentAction[] = ['send_back'];
 
 /** A new record's form: empty, with the category or type of the page it was added on (Q74: Add on Restaurants). */
 function blankForm(type: Section['type'], preset: Preset | null): FormValues {
@@ -193,6 +193,20 @@ export function ContentEdit({
     }
   }
 
+  /** Deletes the record permanently (Q90), then goes back to its list. */
+  async function remove() {
+    if (!detail) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await post(`/content/${type}/${id}/delete`, { revision: detail.record.revision });
+      go(where ? listPath(where.page, where.tab) : '/', { replace: true });
+    } catch (e) {
+      setError(e);
+      setBusy(false);
+    }
+  }
+
   if (loadError !== null) {
     return (
       <>
@@ -311,6 +325,14 @@ export function ContentEdit({
           </section>
         ))}
 
+      {detail?.can_delete && (
+        <DeleteCard
+          title={String(initial[CONTENT_TYPES[type].title] || t('list.untitled'))}
+          busy={busy}
+          onDelete={remove}
+        />
+      )}
+
       {detail && (
         <p className="meta muted">
           {t('edit.meta', {
@@ -325,6 +347,44 @@ export function ContentEdit({
         </p>
       )}
     </>
+  );
+}
+
+/**
+ * Delete permanently (Q90, owner only): there is no archive. Asks once more, naming what goes with the record, since it
+ * cannot be undone (CLAUDE.md: never delete without Mohamad's confirmation).
+ */
+function DeleteCard({ title, busy, onDelete }: { title: string; busy: boolean; onDelete: () => void }) {
+  const { t } = useTranslation();
+  const [asking, setAsking] = useState(false);
+  return (
+    <section className="card danger-zone" aria-labelledby="delete-title">
+      <h2 className="card-title" id="delete-title">
+        {t('edit.delete.title')}
+      </h2>
+      {asking ? (
+        <>
+          <p>{t('edit.delete.question', { title })}</p>
+          <div className="actions">
+            <button type="button" className="danger" disabled={busy} onClick={onDelete}>
+              {busy ? t('edit.delete.deleting') : t('edit.delete.confirm')}
+            </button>
+            <button type="button" className="ghost" disabled={busy} onClick={() => setAsking(false)}>
+              {t('edit.cancel')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="hint">{t('edit.delete.hint')}</p>
+          <div className="actions">
+            <button type="button" className="ghost" onClick={() => setAsking(true)}>
+              {t('edit.delete.button')}
+            </button>
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -539,7 +599,6 @@ function StatusPanel({
                   onChange={(e) => onNote(e.target.value)}
                 />
               )}
-              {asking === 'archive' && <p>{t('edit.archiveQuestion')}</p>}
               <div className="actions">
                 <button type="button" className="ghost strong" disabled={busy} onClick={() => onAct(asking)}>
                   {t(`edit.action.${asking}`)}

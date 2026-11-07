@@ -299,14 +299,13 @@ export const SaveListingRequestSchema = z.strictObject({ revision: z.int().min(1
 /**
  * Where a listing or offer stands, as the provider sees it:
  * - waiting: new, waiting for review; change_waiting: live, and a change waits for review;
- * - live: in the app as it is; sent_back: not approved, with Mohamad's reason (a live version stays in the app);
- * - removed: taken off the app (archived).
+ * - live: in the app as it is; sent_back: not approved, with Mohamad's reason (a live version stays in the app).
+ * A deleted listing is gone (Q90): there is no archived state.
  */
-export const LISTING_STATES = ['waiting', 'change_waiting', 'live', 'sent_back', 'removed'] as const;
+export const LISTING_STATES = ['waiting', 'change_waiting', 'live', 'sent_back'] as const;
 export type ListingState = (typeof LISTING_STATES)[number];
 
 export function listingState(status: ContentStatus, live: boolean, reviewNote: string | null): ListingState {
-  if (status === 'archived') return 'removed';
   if (status === 'published') return 'live';
   if (status === 'draft' && reviewNote) return 'sent_back';
   // In review, or a draft of Petra City's own corrections.

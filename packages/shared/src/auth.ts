@@ -90,13 +90,13 @@ export interface InvitationDetails {
 
 /**
  * Who may do what (Q52, 2026-11-03): editors draft and send for review; only the owner publishes,
- * archives (takes records out of the app), closes segments, sends alerts, manages editors, and cleans up storage.
+ * deletes records permanently (Q90; the dashboard asks once more), closes segments, sends alerts, manages editors, and cleans up storage.
  */
 export const PERMISSIONS = {
   'content.edit': ['owner', 'editor'],
   'content.submit_for_review': ['owner', 'editor'],
   'content.publish': ['owner'],
-  'content.archive': ['owner'],
+  'content.delete': ['owner'],
   'segment.close': ['owner'],
   'alert.send': ['owner'],
   'users.manage': ['owner'],
@@ -135,7 +135,6 @@ export const API_ERRORS = [
   'revision_conflict',
   'not_allowed_now',
   'publish_blocked',
-  'record_archived',
   // Trail routes (task 1.5a)
   'route_too_short',
   // Trail points and segments (task 1.5b)

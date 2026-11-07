@@ -15,7 +15,6 @@ import { mediaRoutes } from './content/media.ts';
 import { createPackBuilder } from './content/pack.ts';
 import { packRoutes } from './content/pack-routes.ts';
 import { previewRoutes } from './content/preview.ts';
-import { staleRoutes } from './content/stale.ts';
 import type { MonitoringConfig } from './config.ts';
 import { storageRoutes } from './monitoring/routes.ts';
 import { trailPartRoutes } from './content/trail-parts.ts';
@@ -116,7 +115,6 @@ export function createApp({
     '/places',
     '/content-pack',
     '/export',
-    '/stale-records',
     '/storage',
     '/providers',
     '/marketplace',
@@ -139,13 +137,12 @@ export function createApp({
     // Publishing builds the content pack the app downloads (task 1.7).
     const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
     router.use(accountPaths, loadAccount(db, now));
-    router.use(accountRoutes({ db, config: auth, mailer, now, pack }));
+    router.use(accountRoutes({ db, config: auth, mailer, now, pack, uploads }));
     router.use(providerListingRoutes({ db, now }));
-    router.use(providerReviewRoutes({ db, mailer, now }));
+    router.use(providerReviewRoutes({ db, mailer, now, pack, uploads }));
     router.use(previewRoutes({ db, now }));
-    router.use(staleRoutes({ db, now }));
-    router.use(contentRoutes({ db, now, elevation, pack, mailer }));
-    router.use(trailPartRoutes({ db, now, elevation, pack }));
+    router.use(contentRoutes({ db, now, elevation, pack, mailer, uploads }));
+    router.use(trailPartRoutes({ db, now, elevation, pack, uploads }));
     if (uploads) router.use(mediaRoutes({ db, now, uploads }));
     if (content && pack) router.use(packRoutes({ db, content, pack }));
     if (monitoring) {

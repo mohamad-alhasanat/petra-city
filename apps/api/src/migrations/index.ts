@@ -13,6 +13,7 @@ import { migration as m009 } from './009_providers.ts';
 import { migration as m010 } from './010_legal_consent.ts';
 import { migration as m011 } from './011_guided_tours.ts';
 import { migration as m012 } from './012_provider_listings.ts';
+import { migration as m013 } from './013_no_archive.ts';
 
 export type { Migration } from './helpers.ts';
 export const MIGRATIONS: readonly Migration[] = [
@@ -28,4 +29,5 @@ export const MIGRATIONS: readonly Migration[] = [
   m010,
   m011,
   m012,
+  m013,
 ];

@@ -552,8 +552,7 @@
       "waiting": "Waiting for review",
       "change_waiting": "Live · change waiting for review",
       "live": "Live in the app",
-      "sent_back": "Not approved",
-      "removed": "Taken off the app"
+      "sent_back": "Not approved"
     },
     "reason": "The reason: {{note}}",
     "offers": "My offers",

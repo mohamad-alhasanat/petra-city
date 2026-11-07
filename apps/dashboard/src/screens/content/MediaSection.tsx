@@ -137,14 +137,10 @@ export function MediaSection({
                   >
                     {t('media.later')}
                   </button>
-                  <button
-                    type="button"
-                    className="text-button"
+                  <RemoveButton
                     disabled={busy !== null}
-                    onClick={() => void act(() => post(`/places/${placeId}/media/${m.id}/remove`, {}))}
-                  >
-                    {t('media.detach')}
-                  </button>
+                    onRemove={() => void act(() => post(`/places/${placeId}/media/${m.id}/remove`, {}))}
+                  />
                 </div>
               )}
             </div>
@@ -176,14 +172,10 @@ export function MediaSection({
               </span>
               <MediaText media={m} editable={editable} onSaved={load} onError={setError} />
               {editable && (
-                <button
-                  type="button"
-                  className="text-button"
+                <RemoveButton
                   disabled={busy !== null}
-                  onClick={() => void act(() => post(`/places/${placeId}/media/${m.id}/remove`, {}))}
-                >
-                  {t('media.detach')}
-                </button>
+                  onRemove={() => void act(() => post(`/places/${placeId}/media/${m.id}/remove`, {}))}
+                />
               )}
             </div>
           </li>
@@ -268,5 +260,37 @@ function MediaText({
         </button>
       )}
     </div>
+  );
+}
+
+/** Remove a photo or recording: asks once more, since a file nothing else uses is deleted permanently (Q90). */
+function RemoveButton({ disabled, onRemove }: { disabled: boolean; onRemove: () => void }) {
+  const { t } = useTranslation();
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <button type="button" className="text-button" disabled={disabled} onClick={() => setAsking(true)}>
+        {t('media.detach')}
+      </button>
+    );
+  }
+  return (
+    <span className="ask-inline">
+      <span>{t('media.removeQuestion')}</span>
+      <button
+        type="button"
+        className="text-button strong"
+        disabled={disabled}
+        onClick={() => {
+          setAsking(false);
+          onRemove();
+        }}
+      >
+        {t('media.removeConfirm')}
+      </button>
+      <button type="button" className="text-button" onClick={() => setAsking(false)}>
+        {t('edit.cancel')}
+      </button>
+    </span>
   );
 }

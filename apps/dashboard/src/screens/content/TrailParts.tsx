@@ -157,8 +157,7 @@ export function PartPanel({
   }
 
   const record = detail.record;
-  const archived = record.status === 'archived';
-  const canEdit = editable && !archived;
+  const canEdit = editable;
 
   return (
     <div className="part-panel" aria-live="polite">
@@ -372,7 +371,7 @@ export function PartPanel({
           <ul className="closures">
             {(detail.closures ?? []).map((c) => (
               <li key={c.id}>
-                <span className={`badge ${c.active ? 'status-in_review' : 'status-archived'}`}>
+                <span className={`badge ${c.active ? 'status-in_review' : 'status-out'}`}>
                   {c.active ? t('parts.closedNow') : t('parts.ended')}
                 </span>{' '}
                 {c.reason}
@@ -391,7 +390,7 @@ export function PartPanel({
               </li>
             ))}
           </ul>
-          {canClose && !archived ? (
+          {canClose ? (
             <form onSubmit={close} noValidate>
               <TextAreaField
                 id="closure-reason"

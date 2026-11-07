@@ -42,8 +42,10 @@ export function PackCard({ user }: { user: User }) {
     if (note === 'manual') return t('pack.reason.manual');
     if (note === 'superseded') return t('fields.superseded');
     const [subject, action] = note.split('.');
+    if (subject === 'account' || subject === 'provider')
+      return t(`pack.reason.${subject}_${action}`, { defaultValue: note });
     if (subject === 'segment') return t(`pack.reason.segment_${action}`, { defaultValue: note });
-    if (action === 'publish' || action === 'archive') {
+    if (action === 'publish' || action === 'archive' || action === 'delete') {
       return t(`pack.reason.${action}`, { section: sectionName(subject ?? '') });
     }
     return note;

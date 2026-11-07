@@ -25,10 +25,7 @@ export function TrailPlaces({
 
   const load = useCallback(() => {
     api<{ places: TrailPlaceLink[] }>(`/trails/${trailId}/places`).then((r) => setLinks(r.places), setError);
-    api<{ items: ContentListItem[] }>('/content/places').then(
-      (r) => setPlaces(r.items.filter((p) => p.status !== 'archived')),
-      setError,
-    );
+    api<{ items: ContentListItem[] }>('/content/places').then((r) => setPlaces(r.items), setError);
   }, [trailId]);
   useEffect(load, [load]);
 
