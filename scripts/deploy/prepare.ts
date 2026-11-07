@@ -37,8 +37,14 @@ run('pnpm', ['--filter', '@petra-city/api', 'build']);
 run('pnpm', ['--filter', '@petra-city/dashboard', 'build']);
 
 if (!existsSync(worktree)) {
-  const branchExists = git(['branch', '--list', 'deploy']) !== '';
-  if (branchExists) git(['worktree', 'add', '.deploy', 'deploy']);
+  // A worktree whose folder is gone (the repo was moved or cloned again) still holds the branch: forget it first.
+  git(['worktree', 'prune']);
+  const local = git(['branch', '--list', 'deploy']) !== '';
+  // A fresh clone has GitHub's deploy branch but no local one: continue that history, never start a new one
+  // (GitHub would refuse its push, and the server pulls origin/deploy).
+  const onGitHub = !local && git(['branch', '--remotes', '--list', 'origin/deploy']) !== '';
+  if (local) git(['worktree', 'add', '.deploy', 'deploy']);
+  else if (onGitHub) git(['worktree', 'add', '--track', '-b', 'deploy', '.deploy', 'origin/deploy']);
   else git(['worktree', 'add', '--orphan', '-b', 'deploy', '.deploy']);
 }
 
