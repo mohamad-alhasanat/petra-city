@@ -8,7 +8,7 @@ import { space } from '@petra-city/shared';
 import type { ProviderListings, ProviderOfferInput, ProviderOfferView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
-import { fieldText, formText } from '../../src/account/errors';
+import { checkAbove, fieldText, formText } from '../../src/account/errors';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Notice, Screen, layout } from '../../src/ui';
 import { ChoiceList, Problem, TextField } from '../../src/ui/form';
@@ -117,14 +117,25 @@ export default function OfferForm() {
 
   const listings = data.listings;
   const ready = listingId !== null && title.trim() !== '' && endsOn.trim() !== '';
+  // A refusal about boxes higher up is also named next to the button, where the provider tapped.
+  const above = checkAbove(t, error, {
+    listing_id: t('provider.offer.listing'),
+    title: t('provider.offer.titleLabel'),
+    details: t('provider.offer.details'),
+    starts_on: t('provider.offer.startsOn'),
+    ends_on: t('provider.offer.endsOn'),
+  });
   return (
     <Screen
       footer={
-        <Button
-          label={busy ? t('common.wait') : t('provider.form.send')}
-          onPress={() => void send()}
-          disabled={busy || !ready}
-        />
+        <View style={styles.footer}>
+          <Problem text={above} />
+          <Button
+            label={busy ? t('common.wait') : t('provider.form.send')}
+            onPress={() => void send()}
+            disabled={busy || !ready}
+          />
+        </View>
       }
     >
       <Stack.Screen options={{ title: screenTitle }} />
@@ -192,5 +203,6 @@ export default function OfferForm() {
 }
 
 const styles = StyleSheet.create({
+  footer: { gap: space['2'] },
   center: { alignItems: 'center', gap: space['3'], paddingVertical: space['8'] },
 });

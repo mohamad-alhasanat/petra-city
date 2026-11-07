@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { OPTION_LISTS, OPTION_LIST_NAMES } from '@petra-city/shared';
+import { OPTION_LISTS, OPTION_LIST_NAMES, RESERVED_ACTIVITY_KINDS } from '@petra-city/shared';
 import type { OptionList, OptionLists, OptionView } from '@petra-city/shared';
 import { post } from '../api.ts';
 import { reloadOptions, setOptions } from '../options.ts';
@@ -19,6 +19,8 @@ export function ChoiceLists({ list }: { list: OptionList }) {
   const [lists, setLists] = useState<OptionLists | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [error, setError] = useState<unknown>(null);
+  /** The option an error is about: shown in its row, where Mohamad is looking (null: the whole list). */
+  const [errorFor, setErrorFor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [label, setLabel] = useState('');
   const [done, setDone] = useState<string | null>(null);
@@ -35,9 +37,10 @@ export function ChoiceLists({ list }: { list: OptionList }) {
   }, []);
 
   /** Runs a change; the answer holds every list, which the forms get at once. */
-  async function change(run: () => Promise<{ lists: OptionLists }>, message: string) {
+  async function change(run: () => Promise<{ lists: OptionLists }>, message: string, optionId: string | null = null) {
     setBusy(true);
     setError(null);
+    setErrorFor(null);
     setDone(null);
     try {
       const res = await run();
@@ -47,6 +50,7 @@ export function ChoiceLists({ list }: { list: OptionList }) {
       return true;
     } catch (e) {
       setError(e);
+      setErrorFor(optionId);
       return false;
     } finally {
       setBusy(false);
@@ -66,7 +70,7 @@ export function ChoiceLists({ list }: { list: OptionList }) {
     const ids = options.map((o) => o.id);
     const [moved] = ids.splice(from, 1);
     ids.splice(to, 0, moved as string);
-    void change(() => post('/options/order', { list, ids }), t('choiceLists.reordered'));
+    void change(() => post('/options/order', { list, ids }), t('choiceLists.reordered'), moved ?? null);
   };
   const open = OPTION_LISTS[list].open;
 
@@ -105,7 +109,7 @@ export function ChoiceLists({ list }: { list: OptionList }) {
           {list === 'activity_kind' && <p className="hint block">{t('choiceLists.providersHint')}</p>}
           {done && <Notice kind="success">{done}</Notice>}
           {loadError !== null && <ErrorNotice error={loadError} />}
-          {error !== null && <ErrorNotice error={error} />}
+          {error !== null && errorFor === null && <ErrorNotice error={error} />}
           {!lists && loadError === null && <p className="muted">{t('app.loading')}</p>}
           {lists && options.length === 0 && <p className="muted">{t('choiceLists.empty')}</p>}
           {options.length > 0 && (
@@ -118,14 +122,20 @@ export function ChoiceLists({ list }: { list: OptionList }) {
                   first={i === 0}
                   last={i === options.length - 1}
                   busy={busy}
+                  error={errorFor === option.id ? error : null}
                   onMove={(step) => move(i, i + step)}
                   onSave={(body) =>
-                    change(() => post(`/options/${option.id}`, body), t('choiceLists.saved', { label: body.label }))
+                    change(
+                      () => post(`/options/${option.id}`, body),
+                      t('choiceLists.saved', { label: body.label }),
+                      option.id,
+                    )
                   }
                   onDelete={() =>
                     change(
                       () => post(`/options/${option.id}/delete`, {}),
                       t('choiceLists.deleted', { label: option.label }),
+                      option.id,
                     )
                   }
                 />
@@ -159,6 +169,7 @@ function OptionRow({
   first,
   last,
   busy,
+  error,
   onMove,
   onSave,
   onDelete,
@@ -168,6 +179,8 @@ function OptionRow({
   first: boolean;
   last: boolean;
   busy: boolean;
+  /** Why the last change to this option failed (for example: records still use it), shown in its row. */
+  error: unknown;
   onMove: (step: number) => void;
   onSave: (body: { updated_at: string; label: string; providers?: boolean }) => Promise<boolean>;
   onDelete: () => Promise<boolean>;
@@ -178,6 +191,8 @@ function OptionRow({
   useEffect(() => setLabel(option.label), [option.label]);
   const changed = label.trim() !== option.label && label.trim() !== '';
   const id = `option-${option.id}`;
+  // Petra City's own kinds (Petra by Night, guided tours…) are never offered to providers, whatever the box says.
+  const reserved = list === 'activity_kind' && (RESERVED_ACTIVITY_KINDS as readonly string[]).includes(option.value);
   return (
     <li className="option-row">
       <div className="option-name">
@@ -207,19 +222,22 @@ function OptionRow({
             {t('edit.save')}
           </button>
         )}
-        {list === 'activity_kind' && (
-          <label className="check-inline">
-            <input
-              type="checkbox"
-              checked={option.providers}
-              disabled={busy}
-              onChange={(e) =>
-                void onSave({ updated_at: option.updated_at, label: option.label, providers: e.target.checked })
-              }
-            />
-            {t('choiceLists.forProviders')}
-          </label>
-        )}
+        {list === 'activity_kind' &&
+          (reserved ? (
+            <span className="check-inline providers-cell muted">{t('choiceLists.notForProviders')}</span>
+          ) : (
+            <label className="check-inline providers-cell">
+              <input
+                type="checkbox"
+                checked={option.providers}
+                disabled={busy}
+                onChange={(e) =>
+                  void onSave({ updated_at: option.updated_at, label: option.label, providers: e.target.checked })
+                }
+              />
+              {t('choiceLists.forProviders')}
+            </label>
+          ))}
         <button
           type="button"
           className="text-button"
@@ -238,28 +256,34 @@ function OptionRow({
         >
           {t('media.later')}
         </button>
-        {!option.system &&
-          (asking ? (
-            <span className="ask-inline">
-              <span>{t('choiceLists.deleteQuestion')}</span>
-              <button
-                type="button"
-                className="text-button strong"
-                disabled={busy}
-                onClick={() => void onDelete().then(() => setAsking(false))}
-              >
-                {t('choiceLists.delete')}
-              </button>
-              <button type="button" className="text-button" onClick={() => setAsking(false)}>
-                {t('edit.cancel')}
-              </button>
-            </span>
-          ) : (
-            <button type="button" className="text-button" disabled={busy} onClick={() => setAsking(true)}>
-              {t('choiceLists.delete')}
-            </button>
-          ))}
+        {!option.system && !asking && (
+          <button type="button" className="text-button" disabled={busy} onClick={() => setAsking(true)}>
+            {t('choiceLists.delete')}
+          </button>
+        )}
       </div>
+      {/* The question and any error get a line of their own below the row, so the name box keeps its width. */}
+      {!option.system && asking && (
+        <div className="option-below ask-inline">
+          <span>{t('choiceLists.deleteQuestion')}</span>
+          <button
+            type="button"
+            className="text-button strong"
+            disabled={busy}
+            onClick={() => void onDelete().then(() => setAsking(false))}
+          >
+            {t('choiceLists.delete')}
+          </button>
+          <button type="button" className="text-button" onClick={() => setAsking(false)}>
+            {t('edit.cancel')}
+          </button>
+        </div>
+      )}
+      {error !== null && (
+        <div className="option-below">
+          <ErrorNotice error={error} />
+        </div>
+      )}
     </li>
   );
 }

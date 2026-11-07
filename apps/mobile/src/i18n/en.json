@@ -234,6 +234,7 @@
   "accountErrors": {
     "network": "No connection. Try again when you are online.",
     "invalid_request": "Check the details above.",
+    "checkAbove": "Check above: {{fields}}.",
     "invalid_credentials": "The email or password is wrong.",
     "email_not_verified": "Confirm your email first: we sent you a new code.",
     "too_many_attempts": "Too many tries. Wait a few minutes and try again.",
@@ -278,7 +279,6 @@
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
-    "record_archived": "This was taken off the app and cannot be changed here.",
     "not_found": "Not found. Go back and try again.",
     "forbidden": "This is not possible for your account."
   },
@@ -556,9 +556,9 @@
       "waiting": "Waiting for review",
       "change_waiting": "Live · change waiting for review",
       "live": "Live in the app",
-      "sent_back": "Not approved"
+      "sent_back": "Needs a change"
     },
-    "reason": "The reason: {{note}}",
+    "reason": "What to change: {{note}}",
     "offers": "My offers",
     "noOffers": "No offers yet. An offer shows on your listing in the app until its last day.",
     "addOffer": "Add an offer",

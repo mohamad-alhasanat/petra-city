@@ -19,6 +19,18 @@ if (base.database) {
 } else {
   mkdirSync('.data', { recursive: true });
   db = createSqliteDatabase('.data/dev.sqlite');
+  // Only this process uses the local file. A run stopped in the middle of its migrations (Ctrl+C, a crash, a restart)
+  // leaves Knex's lock set, and every later start then fails with "Migration table is already locked": free it. A
+  // migration that runs outside a transaction may have been left half done, so say what to do if migrating still fails.
+  if ((await db.schema.hasTable('knex_migrations_lock')) === true) {
+    const freed = await db('knex_migrations_lock').where({ is_locked: 1 }).update({ is_locked: 0 });
+    if (freed > 0) {
+      console.log(
+        'An earlier run stopped while migrating the local database; its lock is freed. If migrating fails now, the ' +
+          'database was left half changed: move apps/api/.data/dev.sqlite aside (local test data only) and start again.',
+      );
+    }
+  }
 }
 
 // A local setup code is made up when none is set, and shown here, so the setup page can be tried locally.

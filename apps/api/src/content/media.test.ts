@@ -200,3 +200,36 @@ describe('links between records (task 1.6)', () => {
     expect(empty.status).toBe(400);
   });
 });
+
+describe("an experience's or a service's photos (M2.4)", () => {
+  it('are optional, but each one needs a description before publishing', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    const made = await owner.post('/content/activities', {
+      data: { title: { en: 'Test experience' }, kind: 'cooking', recommended: false },
+    });
+    const id = (made.body as { record: { id: string } }).record.id;
+    const photoProblems = async () =>
+      (
+        (await owner.get(`/content/activities/${id}`)).body as { problems: { field: string; message: string }[] }
+      ).problems.filter((p) => p.field === 'gallery');
+    // No photo is fine for an experience (a place needs one).
+    expect(await photoProblems()).toEqual([]);
+    const photo = media(await owner.upload('/media/upload?kind=image&width=10&height=10', testWebp(3), 'image/webp'));
+    await owner.post(`/activities/${id}/media`, { media_id: photo.id, role: 'gallery' });
+    expect(await photoProblems()).toEqual([{ field: 'gallery', message: 'alt_missing' }]);
+    await owner.post(`/media/${photo.id}`, {
+      revision: photo.revision,
+      data: {
+        alt: { en: 'Test description' },
+        credit: 'Test',
+        source_id: null,
+        source_url: null,
+        verified_by: null,
+        last_verified: null,
+        confidence: 'needs_check',
+      },
+    });
+    expect(await photoProblems()).toEqual([]);
+  });
+});

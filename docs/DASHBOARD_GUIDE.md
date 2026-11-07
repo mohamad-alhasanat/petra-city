@@ -39,7 +39,7 @@
   - The status panel says where the record stands and what the app shows, lists what still stops publishing, and offers only the actions the person may take now. Status actions wait until changes are saved.
   - Details and Location on every record. No source or verification fields (removed 2026-11-07, Q84).
   - **Location** (task 1.4): the district map (our own map file, the district line always shown). Click to place the pin, drag to correct it, or type the numbers. Plain scrolling scrolls the page; Ctrl + scroll zooms the map (two fingers on a phone). A point outside the district turns ember, with a warning, and Publish refuses it.
-  - Archive asks once more; Send back asks for a note for the editor.
+  - Delete permanently asks once more (Q90: there is no archive); Send back asks for a note for the editor or provider.
   - Two people editing at once: the second save is refused with "Reload", never silently overwritten.
 - **Change log:** who did what and when, with the changed fields and send-back notes. Editors see content; the owner also sees account changes.
 - **Tour Guides** (Q82, 2026-11-07): experiences of the kind "Guided tour". Things To Do lists every other experience, and events.
@@ -65,7 +65,7 @@
   - **Opening hours** (places and services): Add opening hours, then a period per season or one for the whole year. Each day is Open (with times), Closed, or Not known yet. "Copy Monday to every day" saves typing. Exceptions go in words.
   - **Events:** Place (optional) and Repeats: every day or every week on chosen days, a start time, and an optional end time and date range.
   - **Experiences:** Place (optional).
-  - **Offers** (Q75, 2026-11-06): the deal in the provider's words, one restaurant or place to stay or one experience (published first), first day (optional) and last day (required), details. Publishing is refused after the last day; the app stops showing it after that day, even offline. Archive takes one out early.
+  - **Offers** (Q75, 2026-11-06): the deal in the provider's words, one restaurant or place to stay or one experience (published first), first day (optional) and last day (required), details. Publishing is refused after the last day; the app stops showing it after that day, even offline. Delete permanently takes one out early.
   - **Alerts:** "Where it applies": the whole district, or chosen trails and segments. Segments are clicked on the path-network map, which zooms to the paths.
   - **Trail points:** Add a photo in the point panel, then Save.
 - **Recommended** (Q67, 2026-11-06): a tick box on places, events, experiences and services. A ticked record shows in "Recommended for You" on the app's Explore screen, one card per category; several ticked in one category take turns day by day. Like any change, it reaches the app when it is published. The place categories now read as the app names them: Archaeological site, Viewpoint, Restaurant.
@@ -88,7 +88,7 @@
 - Publishing is refused if anything is outside the boundary (from task 1.4) or contains `[TBD]`. No source is needed (Q84). The full list is in `DATA_MODEL.md` → Conventions → Workflow.
 - A change to a published record waits as a draft; the published version stays in the app until the change is published (Q55).
 - After publishing, the content pack is built automatically: `content/v{n}/` (JSON + images) and `content/manifest.json`.
-- **Built in 1.7 (2026-11-04):** after Publish, Archive, or closing or reopening a segment, the page says "The app's content is now version n", or why it could not be updated. Home → **App content** shows the version phones get, what is in it, any record left out and why, recent versions, "Update the app's content now" (owner), and downloads as JSON and GeoJSON.
+- **Built in 1.7 (2026-11-04):** after Publish, Delete (Archive until Q90), or closing or reopening a segment, the page says "The app's content is now version n", or why it could not be updated. Home → **App content** shows the version phones get, what is in it, any record left out and why, recent versions, "Update the app's content now" (owner), and downloads as JSON and GeoJSON.
 
 ### Staleness (removed 2026-11-07)
 - Built in 1.9 (2026-11-04): Home → Records to check again, by each record's verification date. Removed with sources and verification (Q84, Mohamad 2026-11-07): no list, no Check again mark.

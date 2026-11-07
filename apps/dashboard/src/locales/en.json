@@ -464,9 +464,15 @@
   "media": {
     "title": "Photos and audio",
     "intro": "Real photos only (no internet or stock images). The first photo opens the place in the app. Photos are made smaller and saved as WebP in this browser before they are sent; this also removes hidden camera details such as where the photo was taken.",
+    "intro_activities": "Real photos only (no internet or stock images). The first photo opens the experience in the app. Photos are made smaller and saved as WebP in this browser before they are sent; this also removes hidden camera details such as where the photo was taken.",
+    "intro_amenities": "Real photos only (no internet or stock images). The first photo opens the service in the app. Photos are made smaller and saved as WebP in this browser before they are sent; this also removes hidden camera details such as where the photo was taken.",
     "photos": "Photos",
     "noPhotos": "No photos yet. A place needs at least one real photo before it can be published.",
+    "noPhotos_activities": "No photos yet. An experience can be published without photos; each photo you add needs a description.",
+    "noPhotos_amenities": "No photos yet. A service can be published without photos; each photo you add needs a description.",
     "opensPlace": "Opens the place",
+    "opensPlace_activities": "Opens the experience",
+    "opensPlace_amenities": "Opens the service",
     "addPhotos": "Add photos",
     "preparing": "Preparing and sending photo {{n}} of {{total}}…",
     "uploadingAudio": "Sending recording {{n}} of {{total}}…",
@@ -475,6 +481,8 @@
     "earlier": "Move earlier",
     "later": "Move later",
     "detach": "Remove from this place",
+    "detach_activities": "Remove from this experience",
+    "detach_amenities": "Remove from this service",
     "alt": "Description",
     "altHint": "What the photo shows, for people who cannot see it. Needed before publishing.",
     "audioTitle": "Title",
@@ -782,6 +790,24 @@
         "approve": "approved",
         "reject": "rejected",
         "purge": "deleted, 14 days after the rejection,"
+      },
+      "listing": {
+        "create": "sent for review a new",
+        "update": "sent for review a change to",
+        "photo_add": "added a photo to",
+        "photo_remove": "removed a photo from"
+      },
+      "option": {
+        "create": "added",
+        "update": "changed",
+        "delete": "deleted"
+      },
+      "visual": {
+        "set": "uploaded a photo for",
+        "reset": "removed the uploaded photo from"
+      },
+      "migration": {
+        "no_archive": "deleted the archived records, as deleting became permanent (Q90)"
       }
     },
     "type": {
@@ -791,6 +817,7 @@
       "activities": "experience",
       "amenities": "service",
       "alerts": "alert",
+      "offers": "offer",
       "sources": "source",
       "user": "user",
       "trail_nodes": "point",
@@ -799,8 +826,12 @@
       "content_versions": "version",
       "stale_check": "",
       "storage": "",
-      "providers": "service provider"
+      "providers": "service provider",
+      "options": "choice-list option",
+      "app_visuals": "",
+      "content": ""
     },
+    "provider": "A provider",
     "weeklyCheck_one": "ran the weekly check: {{count}} record to check again",
     "weeklyCheck_other": "ran the weekly check: {{count}} records to check again"
   },
@@ -1468,15 +1499,26 @@
     "cancel": "Cancel",
     "reasonLabel": "Reason (the applicant sees it)",
     "reasonHint": "Say what to change, so they can apply again.",
+    "withdrawHint": "Say why. They see it, and can apply again.",
+    "withdrawWarning": "Withdrawing the approval also deletes their {{what}} for good, with the photos nothing else uses. This cannot be undone.",
+    "withdrawNothing": "They have no listings or offers yet, so nothing else is deleted.",
+    "listings_one": "{{count}} listing",
+    "listings_other": "{{count}} listings",
+    "offers_one": "{{count}} offer",
+    "offers_other": "{{count}} offers",
+    "and": " and ",
     "details": "Details",
     "noWhatsapp": "Same as the phone, or none given",
     "accountSince": "Account since",
     "done": {
       "approve": "Approved. The applicant was told by email, and can switch to Provider Mode in the app.",
-      "reject": "Rejected. The applicant was told the reason by email and in the app."
+      "reject": "Rejected. The applicant was told the reason by email and in the app.",
+      "withdraw": "Approval withdrawn. The provider was told why by email and in the app. Deleted for good: {{what}}.",
+      "withdrawNothing": "Approval withdrawn. The provider was told why by email and in the app."
     },
     "rejectConfirm": "Reject",
     "withdrawConfirm": "Withdraw approval",
+    "withdrawDeleteConfirm": "Withdraw approval and delete",
     "agreement": "Provider Agreement accepted on {{date}} (version {{version}}), with the confirmation of being 18 or over.",
     "noAgreement": "Sent before the Provider Agreement was in the app.",
     "agreementLabel": "Agreement",
@@ -1505,7 +1547,7 @@
     "builtIn": "Built-in lists",
     "openHint": "Add as many options as you need; rename, reorder or delete them. A built-in option can be renamed and moved, not deleted. An option is deleted only when no record uses it.",
     "builtInHint": "The app relies on these values (categories, map pins, routing, safety): rename and reorder them; their meaning stays.",
-    "providersHint": "Tick \"Providers can choose it\" for the kinds experience providers may pick in the app.",
+    "providersHint": "Tick \"Providers can choose it\" for the kinds experience providers may pick in the app. Petra City's own kinds (Petra by Night, the SIQ experience, Viator tours, guided tours) are never offered to providers.",
     "empty": "No options yet. Add the first one below.",
     "newLabel": "New option",
     "newHint": "In English, for example: Hot-air balloon.",
@@ -1518,6 +1560,7 @@
     "builtInBadge": "Built in",
     "ownBadge": "Yours",
     "forProviders": "Providers can choose it",
+    "notForProviders": "Petra City's own",
     "upLabel": "Move {{label}} up",
     "downLabel": "Move {{label}} down",
     "delete": "Delete",
@@ -1551,6 +1594,9 @@
     "reset": "Back to the built-in image",
     "resetQuestion": "Delete your photo and go back?",
     "resetConfirm": "Yes, go back",
+    "remove": "Remove your photo",
+    "removeQuestion": "Delete your photo? The app shows the card without an image again.",
+    "removeConfirm": "Yes, delete it",
     "slots": {
       "cover_archaeological_sites": "Archaeological Sites cover",
       "cover_things_to_do": "Things To Do cover",

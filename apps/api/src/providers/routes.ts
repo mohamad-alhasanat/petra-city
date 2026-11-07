@@ -6,17 +6,22 @@
 //   POST /providers/:id/approve                        approve the version shown (submitted_at); emails the applicant
 //   POST /providers/:id/reject                         reject it with a reason, shown and emailed to the applicant;
 //                                                      withdrawing an approval deletes the provider's listings and
-//                                                      offers permanently (Q90)
+//                                                      offers permanently (Q90), and says how many were deleted
+//
+// An application's details carry how many listings and offers the provider has (`owned`), so the dashboard says what
+// withdrawing the approval would delete before it is done.
 import express from 'express';
 import type { Router } from 'express';
 import type { Knex } from 'knex';
 import {
   ApproveProviderRequestSchema,
+  LISTING_TYPES,
   PROVIDER_STATUSES,
   RejectProviderRequestSchema,
+  isListingType,
   isUlid,
 } from '@petra-city/shared';
-import type { ProviderDetail, ProviderListItem, ProviderStatus } from '@petra-city/shared';
+import type { ProviderDetail, ProviderListItem, ProviderOwned, ProviderStatus } from '@petra-city/shared';
 import { providerApproved, providerRejected } from '../accounts/emails.ts';
 import { writeAudit } from '../audit.ts';
 import { deleteFiles, deleteProviderListings, logDeleted } from '../content/delete.ts';
@@ -58,7 +63,7 @@ const listItem = (row: JoinedRow): ProviderListItem => ({
   account_email: row.account_email,
 });
 
-const detail = (row: JoinedRow): ProviderDetail => ({
+const detail = (row: JoinedRow): Omit<ProviderDetail, 'owned'> => ({
   ...listItem(row),
   phone: row.phone,
   whatsapp: row.whatsapp,
@@ -97,6 +102,20 @@ export function providerReviewRoutes({
     return (await joined().where('providers.id', id).first()) as JoinedRow | undefined;
   }
 
+  const count = async (table: string, providerId: string) =>
+    Number(
+      ((await db(table).where({ provider_id: providerId }).count({ n: '*' }).first()) as { n: number | string }).n,
+    );
+
+  /** Their listings and offers now (what withdrawing the approval would delete). */
+  async function owned(providerId: string): Promise<ProviderOwned> {
+    let listings = 0;
+    for (const type of LISTING_TYPES) listings += await count(type, providerId);
+    return { listings, offers: await count('offers', providerId) };
+  }
+
+  const detailOf = async (row: JoinedRow): Promise<ProviderDetail> => ({ ...detail(row), owned: await owned(row.id) });
+
   async function tell(message: Parameters<Mailer>[0]) {
     if (!mailer) return;
     try {
@@ -128,7 +147,7 @@ export function providerReviewRoutes({
   router.get('/providers/:id', review, async (req, res) => {
     const row = await load(String(req.params.id));
     if (!row) return sendError(res, 404, 'not_found');
-    res.json({ provider: detail(row) });
+    res.json({ provider: await detailOf(row) });
   });
 
   /** The application, if it is still the version the dashboard showed; a newer one is shown first (409). */
@@ -170,7 +189,7 @@ export function providerReviewRoutes({
       t,
     );
     if (row.status !== 'approved') await tell(providerApproved(row.account_email, row.business_name));
-    res.json({ provider: detail((await load(row.id)) as JoinedRow) });
+    res.json({ provider: await detailOf((await load(row.id)) as JoinedRow) });
   });
 
   router.post('/providers/:id/reject', review, async (req, res) => {
@@ -205,14 +224,19 @@ export function providerReviewRoutes({
       t,
     );
     // A withdrawn approval: the provider's listings and offers are deleted permanently (Q90), with their photos.
+    let deleted: ProviderOwned | null = null;
     if (row.status === 'approved') {
       const removed = await db.transaction((trx) => deleteProviderListings(trx, row.id));
       await deleteFiles(uploads, removed.files);
       await logDeleted(db, removed, { userId: reviewer.id, note: "The provider's approval was withdrawn" }, t);
       if (removed.deleted.some((d) => d.live) && pack) await pack.build(reviewer.id, 'provider.withdraw');
+      deleted = {
+        listings: removed.deleted.filter((d) => isListingType(d.type)).length,
+        offers: removed.deleted.filter((d) => d.type === 'offers').length,
+      };
     }
     await tell(providerRejected(row.account_email, row.business_name, body.note));
-    res.json({ provider: detail((await load(row.id)) as JoinedRow) });
+    res.json({ provider: await detailOf((await load(row.id)) as JoinedRow), ...(deleted ? { deleted } : {}) });
   });
 
   return router;

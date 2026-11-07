@@ -7,7 +7,7 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { PROVIDER_CATEGORIES, space } from '@petra-city/shared';
 import type { ProviderCategory } from '@petra-city/shared';
 import { useAccount } from '../src/account/AccountProvider';
-import { fieldText, formText } from '../src/account/errors';
+import { checkAbove, fieldText, formText } from '../src/account/errors';
 import { AppText, Button, Notice, Screen, layout } from '../src/ui';
 import { ChoiceList, Problem, TextField } from '../src/ui/form';
 import { LegalLink } from '../src/ui/legal';
@@ -138,6 +138,17 @@ export default function ProviderApply() {
         </AppText>
       </View>
       <Problem text={formText(t, error, fields)} />
+      {/* A refusal about boxes higher up is also named here, next to the button. */}
+      <Problem
+        text={checkAbove(t, error, {
+          category: t('apply.category'),
+          business_name: t('apply.businessName'),
+          phone: t('apply.phone'),
+          whatsapp: t('apply.whatsapp'),
+          description: t('apply.description'),
+          location: t('apply.location'),
+        })}
+      />
       <View style={layout.section}>
         <Button
           label={busy ? t('common.wait') : t('apply.submit')}

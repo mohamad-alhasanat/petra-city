@@ -125,6 +125,12 @@ export interface ProviderListItem {
 }
 
 /** GET /providers/:id */
+/** How many listings and offers a provider has: withdrawing the approval deletes them for good (Q90). */
+export interface ProviderOwned {
+  readonly listings: number;
+  readonly offers: number;
+}
+
 export interface ProviderDetail extends ProviderListItem {
   readonly phone: string;
   readonly whatsapp: string | null;
@@ -135,6 +141,8 @@ export interface ProviderDetail extends ProviderListItem {
   /** The Provider Agreement version accepted with the application, and when (null for applications sent before). */
   readonly agreement_version: string | null;
   readonly agreement_accepted_at: string | null;
+  /** Their listings and offers now, so the dashboard can say what withdrawing the approval deletes. */
+  readonly owned: ProviderOwned;
 }
 
 export type SignUpRequest = z.infer<typeof SignUpRequestSchema>;

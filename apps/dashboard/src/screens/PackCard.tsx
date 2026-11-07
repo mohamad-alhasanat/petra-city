@@ -45,6 +45,7 @@ export function PackCard({ user }: { user: User }) {
     if (subject === 'account' || subject === 'provider' || subject === 'visuals')
       return t(`pack.reason.${subject}_${action}`, { defaultValue: note });
     if (subject === 'segment') return t(`pack.reason.segment_${action}`, { defaultValue: note });
+    // 'archive' only in versions built before deleting became permanent (Q90).
     if (action === 'publish' || action === 'archive' || action === 'delete') {
       return t(`pack.reason.${action}`, { section: sectionName(subject ?? '') });
     }

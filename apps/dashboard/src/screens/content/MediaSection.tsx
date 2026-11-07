@@ -95,7 +95,8 @@ export function MediaSection({
       <h2 id="media-title" className="card-title">
         {t('media.title')}
       </h2>
-      <p className="hint block">{t('media.intro')}</p>
+      {/* Places, experiences and services each have their own words (a place needs a photo; the others may have none). */}
+      <p className="hint block">{t('media.intro', { context: type })}</p>
       {busy && (
         <p className="muted" role="status">
           {busy}
@@ -110,13 +111,13 @@ export function MediaSection({
         ))}
 
       <h3>{t('media.photos')}</h3>
-      {media && media.gallery.length === 0 && <p className="muted">{t('media.noPhotos')}</p>}
+      {media && media.gallery.length === 0 && <p className="muted">{t('media.noPhotos', { context: type })}</p>}
       <ol className="gallery">
         {media?.gallery.map((m, i) => (
           <li key={m.id} className="gallery-item">
             <img src={m.url} alt={m.alt} className="gallery-thumb" loading="lazy" />
             <div className="gallery-details">
-              {i === 0 && <span className="badge status-published">{t('media.opensPlace')}</span>}
+              {i === 0 && <span className="badge status-published">{t('media.opensPlace', { context: type })}</span>}
               <span className="muted">
                 {' '}
                 {m.width}×{m.height} · {fileSize(m.bytes)}
@@ -141,6 +142,7 @@ export function MediaSection({
                     {t('media.later')}
                   </button>
                   <RemoveButton
+                    type={type}
                     disabled={busy !== null}
                     onRemove={() => void act(() => post(`/${type}/${recordId}/media/${m.id}/remove`, {}))}
                   />
@@ -178,6 +180,7 @@ export function MediaSection({
                   <MediaText media={m} editable={editable} onSaved={load} onError={setError} />
                   {editable && (
                     <RemoveButton
+                      type={type}
                       disabled={busy !== null}
                       onRemove={() => void act(() => post(`/${type}/${recordId}/media/${m.id}/remove`, {}))}
                     />
@@ -271,13 +274,13 @@ function MediaText({
 }
 
 /** Remove a photo or recording: asks once more, since a file nothing else uses is deleted permanently (Q90). */
-function RemoveButton({ disabled, onRemove }: { disabled: boolean; onRemove: () => void }) {
+function RemoveButton({ type, disabled, onRemove }: { type: string; disabled: boolean; onRemove: () => void }) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
       <button type="button" className="text-button" disabled={disabled} onClick={() => setAsking(true)}>
-        {t('media.detach')}
+        {t('media.detach', { context: type })}
       </button>
     );
   }

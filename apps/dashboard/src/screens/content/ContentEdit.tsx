@@ -80,7 +80,7 @@ export function ContentEdit({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [saved, setSaved] = useState<string | null>(null);
-  /** What happened to the app's content after the last publish or archive (task 1.7). */
+  /** What happened to the app's content after the last publish or delete (task 1.7). */
   const [packResult, setPackResult] = useState<PackResult | null>(null);
   const [asking, setAsking] = useState<ContentAction | null>(null);
   const [note, setNote] = useState('');
