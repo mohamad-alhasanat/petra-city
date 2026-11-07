@@ -102,6 +102,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - `pnpm map:app`: after `pnpm map:build`, rewrites the app's map styles and map file list (`apps/mobile/src/map/`).
 - `pnpm map:pins`: draws the map's pin icons (Lucide, as tintable SDF images) into `apps/mobile/assets/map-pins/` and writes `apps/mobile/src/map/pins.generated.ts`. Run it after changing the glyph list in `scripts/map/pins.ts`.
 - `pnpm images:app`: copies the approved AI images into the app (`apps/mobile/assets/images/`).
+- `pnpm legal:build`: copies the legal texts (`docs/legal/*.md`: Terms of Use, Privacy Policy, Provider Agreement) into `packages/shared/src/legal.generated.ts` for the app. After a change to a text, run it and raise `LEGAL_VERSION` in `packages/shared/src/legal.ts`.
 
 ## Data model (MySQL). Changes need Mohamad's approval. Full proposal: `docs/DATA_MODEL.md`.
 - Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1); `offers` (Q75, 2026-11-06); visitor accounts: `accounts`, `account_sessions`, `account_codes`, `account_attempts`, and service-provider applications `providers` (2026-11-07; text only, no documents).
