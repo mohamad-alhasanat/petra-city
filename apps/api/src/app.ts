@@ -4,6 +4,7 @@ import type { Knex } from 'knex';
 import type { ElevationGrid } from '@petra-city/shared';
 import { accountRoutes } from './accounts/routes.ts';
 import { hourlyPurge } from './providers/purge.ts';
+import { providerListingRoutes } from './providers/listings.ts';
 import { providerReviewRoutes } from './providers/routes.ts';
 import { loadAccount } from './accounts/sessions.ts';
 import { loadSession } from './auth/guard.ts';
@@ -118,6 +119,7 @@ export function createApp({
     '/stale-records',
     '/storage',
     '/providers',
+    '/marketplace',
   ];
   // Visitor accounts: their own sessions (a bearer token), never the dashboard's cookie.
   const accountPaths = ['/account'];
@@ -134,14 +136,15 @@ export function createApp({
     });
     router.use(withDatabase, loadSession(db, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db, config: auth, now }));
-    router.use(accountPaths, loadAccount(db, now));
-    router.use(accountRoutes({ db, config: auth, mailer, now }));
-    router.use(providerReviewRoutes({ db, mailer, now }));
     // Publishing builds the content pack the app downloads (task 1.7).
     const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
+    router.use(accountPaths, loadAccount(db, now));
+    router.use(accountRoutes({ db, config: auth, mailer, now, pack }));
+    router.use(providerListingRoutes({ db, now }));
+    router.use(providerReviewRoutes({ db, mailer, now }));
     router.use(previewRoutes({ db, now }));
     router.use(staleRoutes({ db, now }));
-    router.use(contentRoutes({ db, now, elevation, pack }));
+    router.use(contentRoutes({ db, now, elevation, pack, mailer }));
     router.use(trailPartRoutes({ db, now, elevation, pack }));
     if (uploads) router.use(mediaRoutes({ db, now, uploads }));
     if (content && pack) router.use(packRoutes({ db, content, pack }));

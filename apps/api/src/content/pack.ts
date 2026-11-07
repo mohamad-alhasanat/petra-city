@@ -162,6 +162,8 @@ const INTERNAL = new Set([
   'published_data',
   'verified_by',
   'source_id',
+  // Why Mohamad sent a provider's listing back: for the provider only (M2).
+  'review_note',
   'lng',
   'lat',
   'route',

@@ -88,3 +88,31 @@ export const providerRejected = (to: string, businessName: string, reason: strin
     SIGNATURE,
   ].join('\n'),
 });
+
+/** Mohamad published a provider's listing or offer, or their change to it (M2). */
+export const listingPublished = (to: string, title: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City listing is live',
+  text: [
+    `"${title}" was approved and is now in Petra City.`,
+    '',
+    'Visitors see it once their app updates its guide (when they are online).',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Mohamad sent a provider's listing or offer back, with his reason (M2). A live version stays in the app. */
+export const listingSentBack = (to: string, title: string, reason: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City listing was not approved',
+  text: [
+    `"${title}" was not approved this time.`,
+    '',
+    ...(reason ? [`The reason: ${reason}`, ''] : []),
+    'You can change it and send it again in Petra City: Account, Provider Mode, My listings.',
+    'If an earlier version is live, it stays in the app meanwhile.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});

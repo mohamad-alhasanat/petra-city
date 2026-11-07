@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ContentAction, ContentDetail, FieldProblem, PackResult, Trail, User } from '@petra-city/shared';
+import type {
+  ContentAction,
+  ContentDetail,
+  FieldProblem,
+  ListingOwner,
+  PackResult,
+  Trail,
+  User,
+} from '@petra-city/shared';
 import { CONTENT_TYPES, can } from '@petra-city/shared';
 import { ApiError, api, post } from '../../api.ts';
 import type { Page, PageTab, Preset, Section } from '../../router.ts';
@@ -223,6 +231,8 @@ export function ContentEdit({
       {saved && <Notice kind="success">{saved}</Notice>}
       <PackResultNotice result={packResult} />
 
+      {detail?.provider && <ProviderCard owner={detail.provider} />}
+
       {(type === 'places' || type === 'trails') && detail && (
         <PreviewSection type={type} id={detail.record.id} revision={detail.record.revision} />
       )}
@@ -304,9 +314,9 @@ export function ContentEdit({
       {detail && (
         <p className="meta muted">
           {t('edit.meta', {
-            created: detail.created_by_name ?? '—',
+            created: detail.created_by_name ?? (detail.provider ? t('edit.theProvider') : '—'),
             createdAt: formatDate(detail.record.created_at),
-            updated: detail.updated_by_name ?? '—',
+            updated: detail.updated_by_name ?? (detail.provider ? t('edit.theProvider') : '—'),
             updatedAt: formatDate(detail.record.updated_at),
             revision: detail.record.revision,
           })}
@@ -315,6 +325,62 @@ export function ContentEdit({
         </p>
       )}
     </>
+  );
+}
+
+/** Digits only, for a WhatsApp link (wa.me needs the number with its country code, no + or spaces). */
+const waDigits = (phone: string) => phone.replace(/\D/g, '');
+
+/**
+ * The service provider who owns this listing or offer (M2): their business, and for the owner how to reach them and a
+ * link to their application. Whatever is sent back reaches them in the app and by email.
+ */
+function ProviderCard({ owner }: { owner: ListingOwner }) {
+  const { t } = useTranslation();
+  const { contact } = owner;
+  return (
+    <section className="card" aria-labelledby="provider-card-title">
+      <h2 className="card-title" id="provider-card-title">
+        {t('edit.provider.title')}
+      </h2>
+      <dl className="facts">
+        <dt>{t('edit.provider.business')}</dt>
+        <dd>
+          <strong>{owner.business_name}</strong>
+          <span className="muted"> · {t(`options.provider_category.${owner.category}`)}</span>
+          {owner.status !== 'approved' && <span className="muted"> · {t('edit.provider.withdrawn')}</span>}
+        </dd>
+        {contact && (
+          <>
+            <dt>{t('providers.phone')}</dt>
+            <dd>
+              <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a>
+              {contact.whatsapp && (
+                <>
+                  {' · '}
+                  <a href={`https://wa.me/${waDigits(contact.whatsapp)}`} target="_blank" rel="noopener noreferrer">
+                    {t('edit.provider.whatsapp')}
+                  </a>
+                </>
+              )}
+            </dd>
+            <dt>{t('edit.provider.account')}</dt>
+            <dd>
+              {contact.account_name} · <a href={`mailto:${contact.account_email}`}>{contact.account_email}</a>
+            </dd>
+          </>
+        )}
+      </dl>
+      <p className="hint">
+        {t('edit.provider.hint')}
+        {contact && (
+          <>
+            {' '}
+            <a href={`#/providers/${owner.id}`}>{t('edit.provider.application')}</a>
+          </>
+        )}
+      </p>
+    </section>
   );
 }
 
@@ -355,6 +421,8 @@ function FormField({
       return <Field {...common} type="url" inputMode="url" placeholder="https://" />;
     case 'number':
       return <Field {...common} inputMode="numeric" />;
+    case 'price':
+      return <Field {...common} inputMode="decimal" />;
     case 'datetime':
       return <Field {...common} type="datetime-local" hint={hint ?? t('edit.localTime')} />;
     case 'date':
@@ -464,8 +532,8 @@ function StatusPanel({
               {asking === 'send_back' && (
                 <TextAreaField
                   id="send-back-note"
-                  label={t('edit.noteLabel')}
-                  hint={t('edit.noteHint')}
+                  label={detail.provider ? t('edit.noteLabelProvider') : t('edit.noteLabel')}
+                  hint={detail.provider ? t('edit.noteHintProvider') : t('edit.noteHint')}
                   rows={3}
                   value={note}
                   onChange={(e) => onNote(e.target.value)}

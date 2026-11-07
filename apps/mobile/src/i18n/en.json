@@ -91,7 +91,8 @@
       "again": "Change and apply again",
       "approvedTitle": "You are a Petra City provider",
       "approvedText": "Switch to Provider Mode at the top to see your business.",
-      "next": "Your listings, offers, bookings and earnings will appear here."
+      "next": "Bookings and earnings will appear here later.",
+      "listings": "My listings and offers"
     },
     "settings": "Settings",
     "theme": {
@@ -256,8 +257,25 @@
       "value_required": "Fill this in.",
       "value_invalid": "Check this.",
       "terms_required": "Accept the Terms of Use and the Privacy Policy.",
-      "agreement_required": "Confirm you are at least 18 and accept the Provider Agreement."
-    }
+      "agreement_required": "Confirm you are at least 18 and accept the Provider Agreement.",
+      "location_missing": "Choose the spot on the map.",
+      "location_incomplete": "Choose the spot on the map again.",
+      "outside_boundary": "This spot is outside Petra District.",
+      "price_missing": "Give the price in JOD.",
+      "number_invalid": "Type a number, for example 12.5",
+      "url_invalid": "Type the full address, starting with https://",
+      "date_invalid": "Type the date like 2026-12-31.",
+      "date_required": "Give the last day.",
+      "ends_before_start": "The last day is before the first day.",
+      "offer_ended": "This last day has passed.",
+      "listing_unknown": "Choose one of your listings.",
+      "time_invalid": "Type the time like 09:00."
+    },
+    "not_a_provider": "Only an approved service provider can do this.",
+    "revision_conflict": "This changed meanwhile. Go back and open it again.",
+    "record_archived": "This was taken off the app and cannot be changed here.",
+    "not_found": "Not found. Go back and try again.",
+    "forbidden": "This is not possible for your account."
   },
   "experiences": {
     "empty": "No experiences or events yet.",
@@ -307,7 +325,19 @@
     "go": "Go",
     "book": "Book",
     "at": "At {{place}}",
-    "price": "Price"
+    "price": "Price",
+    "priceAmount": "{{amount}} JOD {{unit}}",
+    "priceUnits": {
+      "person": "per person",
+      "night": "per night",
+      "trip": "per trip",
+      "hour": "per hour",
+      "group": "per group"
+    },
+    "priceRange": "Prices: {{range}}",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "website": "Website"
   },
   "categories": {
     "names": {
@@ -509,5 +539,86 @@
     "terms": "Terms of Use",
     "privacy": "Privacy Policy",
     "provider": "Provider Agreement"
+  },
+  "provider": {
+    "title": "My listings",
+    "intro": "What you add or change is checked by Petra City before it appears in the app. A listing already in the app stays as it is until your change is approved.",
+    "loading": "Loading your listings…",
+    "retry": "Try again",
+    "add": "Add a listing",
+    "empty": {
+      "title": "No listings yet",
+      "text": "Add your business, with its price, contact and opening hours. We review it and tell you by email."
+    },
+    "state": {
+      "waiting": "Waiting for review",
+      "change_waiting": "Live · change waiting for review",
+      "live": "Live in the app",
+      "sent_back": "Not approved",
+      "removed": "Taken off the app"
+    },
+    "reason": "The reason: {{note}}",
+    "offers": "My offers",
+    "noOffers": "No offers yet. An offer shows on your listing in the app until its last day.",
+    "addOffer": "Add an offer",
+    "offerLine": "{{listing}} · until {{until}}",
+    "form": {
+      "title": "New listing",
+      "edit": "Change listing",
+      "intro": "Write it in your own words. Petra City checks it before it appears in the app.",
+      "liveNote": "This listing is in the app. What you send now waits for review; the app keeps showing the approved version until then.",
+      "name": "Name",
+      "kind": "What kind of experience",
+      "description": "Description",
+      "descriptionHint": "What visitors get, what is included, languages, anything they should know.",
+      "pin": "Location on the map",
+      "pinOptional": "Location on the map (optional)",
+      "pinSet": "The pin is set.",
+      "pinNone": "No pin yet.",
+      "pinChoose": "Choose on the map",
+      "pinChange": "Move the pin",
+      "pinRemove": "Remove the pin",
+      "phoneHint": "Shown in the app, so visitors can call you.",
+      "website": "Website (optional)",
+      "price": "Price in JOD",
+      "priceHint": "For example 12.5",
+      "unit": "The price is",
+      "priceRange": "Price range (optional)",
+      "priceRangeHint": "In your words, for example: main dishes from 5 to 12 JOD.",
+      "duration": "How long, in minutes (optional)",
+      "durationHint": "For example 90",
+      "hours": "Opening hours",
+      "hoursHint": "Each day open or closed, in Petra time.",
+      "open": "Open",
+      "closed": "Closed",
+      "openOn": "Open on {{day}}",
+      "from": "From",
+      "to": "To",
+      "hoursNote": "Note (optional)",
+      "hoursNoteHint": "For example: closed on public holidays.",
+      "hoursProblem": "Type the opening and closing time like 09:00 for every open day. {{day}}",
+      "send": "Send for review"
+    },
+    "offer": {
+      "title": "New offer",
+      "edit": "Change offer",
+      "intro": "A deal on one of your listings, in your own words. It shows in the app from its first day to its last once approved.",
+      "listing": "Offer on",
+      "titleLabel": "The offer",
+      "titleHint": "For example: 10% off dinner for two.",
+      "details": "Details (optional)",
+      "startsOn": "First day (optional)",
+      "endsOn": "Last day",
+      "dateHint": "As year-month-day, for example 2026-12-31."
+    },
+    "pin": {
+      "title": "Choose the spot",
+      "hint": "Move the map until the pin sits on your door.",
+      "here": "Use where I am",
+      "use": "Use this spot",
+      "outside": "This spot is outside Petra District. Petra City shows only Petra District.",
+      "denied": "Location is off for Petra City. Move the map instead.",
+      "unknown": "Your position is not known yet. Move the map instead."
+    }
   }
 }

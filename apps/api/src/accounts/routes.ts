@@ -11,7 +11,8 @@
 //   POST /account/password          change the password (ends the other sessions)
 //   POST /account/password/forgot   email → a code to choose a new password (the same answer for unknown emails)
 //   POST /account/password/reset    email, code, new password → signed in; every other session ends
-//   POST /account/delete            password → the account, its sessions, codes and provider application are deleted
+//   POST /account/delete            password → the account, its sessions, codes and provider application are deleted;
+//                                   a provider's listings and offers are taken off the app (archived, kept)
 //   POST /account/provider          apply as a service provider, or apply again after a rejection (step M1.2)
 //
 // Nothing here tells a stranger whether an email has an account: sign-up and "forgot password" answer the same way,
@@ -36,7 +37,9 @@ import {
 } from '@petra-city/shared';
 import type { AccountAttemptKind, AccountSession, AccountView, CodeSent } from '@petra-city/shared';
 import { dummyHash, hashPassword, verifyPassword } from '../auth/secrets.ts';
+import { writeAudit } from '../audit.ts';
 import type { AuthConfig } from '../config.ts';
+import type { PackBuilder } from '../content/pack.ts';
 import { clientIp, readBody, sendError } from '../http.ts';
 import type { MailMessage, Mailer } from '../mail.ts';
 import { toDbTime } from '../time.ts';
@@ -54,6 +57,8 @@ export interface AccountDependencies {
   /** Sends the codes; null when MAIL_FROM is not set (then sign-up answers mail_unavailable). */
   readonly mailer: Mailer | null;
   readonly now: () => Date;
+  /** Rebuilds the app's content when a deleted provider's listings leave it; null when no content store is set. */
+  readonly pack?: PackBuilder | null;
 }
 
 const codeSent = (next: CodeSent['next']): CodeSent => ({ next, expires_in_min: CODE_TTL_MS / 60_000 });
@@ -67,7 +72,7 @@ function tooMany(res: Response, kind: AccountAttemptKind) {
 const wrongCode = (res: Response) =>
   sendError(res, 400, 'invalid_request', { fields: [{ field: 'code', message: 'code_invalid' }] });
 
-export function accountRoutes({ db, config, mailer, now }: AccountDependencies): Router {
+export function accountRoutes({ db, config, mailer, now, pack = null }: AccountDependencies): Router {
   const router = express.Router();
 
   /** Sends an email; false (and logged) if the mail program failed. */
@@ -346,9 +351,47 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
     if (!account.password_hash || !(await verifyPassword(body.password, account.password_hash))) {
       return sendError(res, 403, 'password_incorrect');
     }
+    // A provider's listings and offers leave the app with the account: archived, so Mohamad can still see them (records
+    // are never deleted), and no longer owned once the application is gone.
+    const provider = await findProviderByAccount(db, account.id);
+    const t = now();
+    let tookOffApp = false;
+    if (provider) {
+      for (const table of ['places', 'activities', 'amenities', 'offers'] as const) {
+        const owned = (await db(table)
+          .where({ provider_id: provider.id })
+          .whereNot({ status: 'archived' })
+          .select('id', 'status', 'revision', 'published_data')) as {
+          id: string;
+          status: string;
+          revision: number;
+          published_data: unknown;
+        }[];
+        for (const row of owned) {
+          tookOffApp ||= row.published_data !== null;
+          await db(table)
+            .where({ id: row.id })
+            .update({ status: 'archived', published_data: null, updated_at: toDbTime(t), revision: row.revision + 1 });
+          await writeAudit(
+            db,
+            {
+              userId: null,
+              action: 'content.archive',
+              entityType: table,
+              entityId: row.id,
+              before: { status: row.status },
+              after: { status: 'archived' },
+              note: 'The provider deleted their account',
+            },
+            t,
+          );
+        }
+      }
+    }
     // Its sessions, codes and provider application go with it (ON DELETE CASCADE). Rate-limit lines keep the email for
     // 30 days at most.
     await db('accounts').where({ id: account.id }).delete();
+    if (tookOffApp && pack) await pack.build(null, 'account.delete');
     await send(accountDeleted(account.email));
     res.status(204).end();
   });

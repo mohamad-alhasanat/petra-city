@@ -4,7 +4,16 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { WEEK_DAYS, periodCovers, petraDay, radius, space, todayHours, touchTargetMin } from '@petra-city/shared';
+import {
+  WEEK_DAYS,
+  formatJod,
+  periodCovers,
+  petraDay,
+  radius,
+  space,
+  todayHours,
+  touchTargetMin,
+} from '@petra-city/shared';
 import type { HoursInput } from '@petra-city/shared';
 import { reportEmail } from '../config';
 import { useContent, useQuery } from '../content/ContentProvider';
@@ -222,6 +231,52 @@ export function TextLink({ label, onPress }: { label: string; onPress: () => voi
   );
 }
 
+/**
+ * A provider's price and how to reach them (M2): one price in JOD with its unit, or a restaurant's price range in words
+ * (`priceInWords`), and Call, WhatsApp and Website. Only what the record has; nothing when it has none.
+ */
+export function ContactCard({ record, priceInWords = false }: { record: Values; priceInWords?: boolean }) {
+  const { t } = useTranslation();
+  const text = (key: string) =>
+    typeof record[key] === 'string' && record[key] !== '' ? (record[key] as string) : null;
+  const phone = text('phone');
+  const whatsapp = text('whatsapp');
+  const website = text('website');
+  const fils = typeof record.price_fils === 'number' ? record.price_fils : null;
+  const unit = text('price_unit');
+  const range = priceInWords ? en(record.price_info) : '';
+  if (!phone && !whatsapp && !website && (fils === null || !unit) && range === '') return null;
+  return (
+    <Card style={styles.card}>
+      {fils !== null && unit && (
+        <AppText variant="title" tone="text">
+          {t('record.priceAmount', { amount: formatJod(fils), unit: t(`record.priceUnits.${unit}`) })}
+        </AppText>
+      )}
+      {range !== '' && (
+        <AppText variant="strong" tone="text">
+          {t('record.priceRange', { range })}
+        </AppText>
+      )}
+      <View style={styles.contactRow}>
+        {phone && (
+          <TextLink
+            label={t('record.call')}
+            onPress={() => void Linking.openURL(`tel:${phone.replace(/[^\d+]/g, '')}`)}
+          />
+        )}
+        {whatsapp && (
+          <TextLink
+            label={t('record.whatsapp')}
+            onPress={() => void Linking.openURL(`https://wa.me/${whatsapp.replace(/\D/g, '')}`)}
+          />
+        )}
+        {website && <TextLink label={t('record.website')} onPress={() => void Linking.openURL(website)} />}
+      </View>
+    </Card>
+  );
+}
+
 /** "Report an error": an email to Petra City with the record's name (Q33, address Q59). */
 export function ReportLink({ name }: { name: string }) {
   const { t } = useTranslation();
@@ -259,5 +314,6 @@ const styles = StyleSheet.create({
   gap: { marginTop: space['3'] },
   hoursRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space['1'] },
   link: { minHeight: touchTargetMin, justifyContent: 'center' },
+  contactRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space['5'] },
   underline: { textDecorationLine: 'underline' },
 });

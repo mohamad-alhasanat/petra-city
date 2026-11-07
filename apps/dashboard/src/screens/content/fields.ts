@@ -10,6 +10,7 @@ import {
   DIFFICULTIES,
   OFFER_PLACE_CATEGORIES,
   PLACE_CATEGORIES,
+  PRICE_UNITS,
   editableFields,
 } from '@petra-city/shared';
 
@@ -18,6 +19,8 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'plain' }
   | { readonly key: string; readonly kind: 'url' }
   | { readonly key: string; readonly kind: 'number' }
+  /** An amount in JOD, typed as 12.5 and stored in fils (12500; Q83). */
+  | { readonly key: string; readonly kind: 'price' }
   | { readonly key: string; readonly kind: 'datetime' }
   /** A calendar date (an offer's first and last day). */
   | { readonly key: string; readonly kind: 'date'; readonly required?: boolean }
@@ -45,7 +48,17 @@ export type FieldSpec =
       readonly optional?: boolean;
     };
 
-/** The type-specific fields, in form order. Location and "Source and verification" are added by the form. */
+/** How a provider is reached, and one price with its unit (M2: filled by the provider for their listing, or here). */
+const CONTACT: readonly FieldSpec[] = [
+  { key: 'phone', kind: 'plain' },
+  { key: 'whatsapp', kind: 'plain' },
+];
+const PRICE: readonly FieldSpec[] = [
+  { key: 'price_fils', kind: 'price' },
+  { key: 'price_unit', kind: 'choice', group: 'price_unit', options: PRICE_UNITS, optional: true },
+];
+
+/** The type-specific fields, in form order. Location is added by the form. */
 export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   trails: [
     { key: 'name', kind: 'text', required: true },
@@ -60,7 +73,10 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'summary', kind: 'text', lines: 3 },
     { key: 'description', kind: 'text', lines: 8 },
     { key: 'official_url', kind: 'url' },
+    ...CONTACT,
     { key: 'ticket_info', kind: 'text', lines: 3 },
+    ...PRICE,
+    { key: 'price_info', kind: 'text', lines: 2 },
     { key: 'hours', kind: 'hours' },
     { key: 'recommended', kind: 'check' },
   ],
@@ -83,13 +99,20 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'duration_min', kind: 'number' },
     { key: 'description', kind: 'text', lines: 8 },
     { key: 'booking_url', kind: 'url' },
+    { key: 'website', kind: 'url' },
+    ...CONTACT,
+    ...PRICE,
     { key: 'price_info', kind: 'text', lines: 3 },
+    { key: 'hours', kind: 'hours' },
     { key: 'recommended', kind: 'check' },
   ],
   amenities: [
     { key: 'type', kind: 'choice', group: 'amenity_type', options: AMENITY_TYPES },
     { key: 'name', kind: 'text', required: true },
     { key: 'notes', kind: 'text', lines: 3 },
+    { key: 'website', kind: 'url' },
+    ...CONTACT,
+    ...PRICE,
     { key: 'hours', kind: 'hours' },
     { key: 'recommended', kind: 'check' },
   ],
@@ -155,6 +178,7 @@ export function formFromRecord(type: ContentType, record: Readonly<Record<string
     } else if (kind === 'text') values[key] = (value as LocalizedText).en;
     else if (kind === 'yesno' || kind === 'check') values[key] = value ? 'yes' : 'no';
     else if (kind === 'datetime') values[key] = toLocalInput(String(value));
+    else if (kind === 'price') values[key] = String(Number(value) / 1000);
     else if (JSON_KINDS.has(kind)) values[key] = JSON.stringify(value);
     else values[key] = String(value);
   }
@@ -182,6 +206,10 @@ export function dataFromForm(
     } else if (kind === 'number') {
       // Not a number: sent as typed, so the API names the problem.
       data[key] = blank ? null : Number.isFinite(Number(value)) ? Number(value) : value;
+    } else if (kind === 'price') {
+      // JOD with up to 3 decimals, sent in fils. Not a number: sent as typed, so the API names the problem.
+      const jod = Number(value.trim().replace(',', '.'));
+      data[key] = blank ? null : Number.isFinite(jod) ? Math.round(jod * 1000) : value;
     } else if (kind === 'datetime') {
       const time = new Date(value);
       data[key] = blank ? null : Number.isNaN(time.getTime()) ? value : time.toISOString();

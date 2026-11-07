@@ -13,6 +13,7 @@ interface MapModule {
   readonly useLiveFix: (enabled: boolean) => { position: Position; accuracyM: number | null; at: number } | null;
   readonly FollowMap: ComponentType<{ line: readonly Position[]; marks: readonly Position[]; shown: Position | null }>;
   readonly GpsStatus: ComponentType<{ enabled: boolean }>;
+  readonly PinPicker: ComponentType<{ start: Position | null; onChange: (center: Position) => void }>;
 }
 
 const maps: MapModule | null = isRunningInExpoGo()
@@ -29,4 +30,6 @@ export const locateOnce = maps?.locateOnce ?? null;
 export const useLiveFix = maps?.useLiveFix ?? null;
 export const FollowMap = maps?.FollowMap ?? null;
 export const GpsStatus = maps?.GpsStatus ?? null;
+/** Choose a spot by moving the map under a pin (Provider Mode, M2.3). */
+export const PinPicker = maps?.PinPicker ?? null;
 export type { DistrictMapHandle, LocateResult } from './DistrictMap';

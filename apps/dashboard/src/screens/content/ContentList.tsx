@@ -121,6 +121,9 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
             <a key={item.id} className="records-row" role="row" href={`#${recordPath(section, item.id)}`}>
               <span role="cell" className="records-title">
                 {item.title || t('list.untitled')}
+                {item.provider_name && (
+                  <span className="records-sub">{t('list.byProvider', { name: item.provider_name })}</span>
+                )}
               </span>
               <span role="cell">
                 <StatusBadge status={item.status} />

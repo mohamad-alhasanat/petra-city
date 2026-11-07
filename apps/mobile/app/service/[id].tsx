@@ -7,7 +7,7 @@ import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord } from '../../src/content/db';
 import { en } from '../../src/content/text';
 import { AppText, Card, Screen } from '../../src/ui';
-import { GoBar, HoursTable, ReportLink, TodayLine, detailStyles } from '../../src/ui/detail';
+import { ContactCard, GoBar, HoursTable, ReportLink, TodayLine, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
 
 export default function Service() {
@@ -40,6 +40,7 @@ export default function Service() {
             <HoursTable hours={hours} />
           </Card>
         )}
+        <ContactCard record={service} />
         <ReportLink name={en(service.name)} />
       </View>
     </Screen>

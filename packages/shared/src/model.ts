@@ -69,6 +69,8 @@ export const OFFER_PLACE_CATEGORIES = [
   'food',
   'accommodation',
 ] as const satisfies readonly (typeof PLACE_CATEGORIES)[number][];
+/** What a listing's one price is for (Q83, Mohamad 2026-11-07): one price in JOD with its unit. */
+export const PRICE_UNITS = ['person', 'night', 'trip', 'hour', 'group'] as const;
 export const ALERT_TYPES = ['flood', 'heat', 'closure', 'other'] as const;
 export const ALERT_SEVERITIES = ['info', 'warning', 'danger'] as const;
 export const MEDIA_KINDS = ['image', 'audio'] as const;
@@ -108,7 +110,7 @@ export const LineStringSchema = z.strictObject({
   coordinates: z.array(z.tuple([LngSchema, LatSchema])).min(2),
 });
 
-/** Opening hours, kept loose until the first real hours are entered (shown with "Last verified"). */
+/** Opening hours (structure: HoursInputSchema in content.ts). */
 export const HoursSchema = z.record(z.string(), z.unknown());
 
 /** Where an alert applies: the whole district, or listed trails and segments. */
@@ -117,7 +119,7 @@ export const AlertScopeSchema = z.union([
   z.strictObject({ trails: z.array(IdSchema), edges: z.array(IdSchema) }),
 ]);
 
-/** Provenance: on every content record (CLAUDE.md). Drafts may leave it empty; publishing requires it. */
+/** The old provenance fields: hidden and optional since 2026-11-07 (Q84), kept for older records. */
 export const provenanceShape = {
   source_id: IdSchema.nullable(),
   source_url: UrlSchema.nullable(),
@@ -146,6 +148,31 @@ const contentRecord = <T extends z.ZodRawShape>(shape: T) =>
   z.strictObject({ id: IdSchema, ...shape, ...provenanceShape, ...bookkeepingShape });
 
 /**
+ * A record a service provider may own (M2, migration 012): their restaurants and places to stay, experiences and guided
+ * tours, transport services and offers. A listing the provider created has no dashboard author (`created_by` empty).
+ */
+const listingRecord = <T extends z.ZodRawShape>(shape: T) =>
+  z.strictObject({
+    id: IdSchema,
+    ...shape,
+    ...provenanceShape,
+    ...bookkeepingShape,
+    created_by: IdSchema.nullable(),
+    /** The provider who owns it (providers.id); null for Petra City's own records. */
+    provider_id: IdSchema.nullable(),
+    /** Why Mohamad sent the provider's listing or change back; shown to the provider, cleared when sent again. */
+    review_note: z.string().max(1000).nullable(),
+  });
+
+/** How visitors reach a provider, and one price in JOD (in fils, 1 JOD = 1,000 fils) with its unit (Q83). */
+const contactAndPrice = {
+  phone: z.string().max(32).nullable(),
+  whatsapp: z.string().max(32).nullable(),
+  price_fils: z.int().min(0).nullable(),
+  price_unit: z.enum(PRICE_UNITS).nullable(),
+};
+
+/**
  * Chosen by Mohamad for "Recommended for You" on the app's Home (Q67, 2026-11-06; migration 006): one card per
  * category; when several records of a category are ticked, they take turns day by day.
  */
@@ -157,7 +184,7 @@ const minutes = z.int().min(0).nullable();
 
 // ── Content tables ──────────────────────────────────────────────────────────────────────────────
 
-export const PlaceSchema = contentRecord({
+export const PlaceSchema = listingRecord({
   name: LocalizedTextSchema,
   summary: LocalizedTextSchema.nullable(),
   description: LocalizedTextSchema.nullable(),
@@ -170,6 +197,9 @@ export const PlaceSchema = contentRecord({
   /** Phase 4: the only Tripadvisor field stored. */
   tripadvisor_location_id: z.string().max(32).nullable(),
   recommended,
+  ...contactAndPrice,
+  /** A restaurant's price range in words (Q83). */
+  price_info: LocalizedTextSchema.nullable(),
 });
 
 export const TrailSchema = contentRecord({
@@ -243,7 +273,7 @@ export const SegmentClosureSchema = z.strictObject({
   reopened_at: DateTimeSchema.nullable(),
 });
 
-export const AmenitySchema = contentRecord({
+export const AmenitySchema = listingRecord({
   type: z.enum(AMENITY_TYPES),
   lng: LngSchema.nullable(),
   lat: LatSchema.nullable(),
@@ -251,6 +281,8 @@ export const AmenitySchema = contentRecord({
   hours: HoursSchema.nullable(),
   notes: LocalizedTextSchema.nullable(),
   recommended,
+  ...contactAndPrice,
+  website: UrlSchema.nullable(),
 });
 
 export const EventSchema = contentRecord({
@@ -267,7 +299,7 @@ export const EventSchema = contentRecord({
   recommended,
 });
 
-export const ActivitySchema = contentRecord({
+export const ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
   kind: z.enum(ACTIVITY_KINDS),
@@ -281,6 +313,10 @@ export const ActivitySchema = contentRecord({
   duration_min: minutes,
   price_info: LocalizedTextSchema.nullable(),
   recommended,
+  ...contactAndPrice,
+  website: UrlSchema.nullable(),
+  /** When it runs: the provider's simple week and note (Q85). */
+  hours: HoursSchema.nullable(),
 });
 
 /**
@@ -289,7 +325,7 @@ export const ActivitySchema = contentRecord({
  * is published) until `ends_on`, as dates in Petra. No picture (the app shows the provider's own photo), no price field
  * (the deal is in the title) and no location (it is wherever the provider is).
  */
-export const OfferSchema = contentRecord({
+export const OfferSchema = listingRecord({
   title: LocalizedTextSchema,
   details: LocalizedTextSchema.nullable(),
   place_id: IdSchema.nullable(),

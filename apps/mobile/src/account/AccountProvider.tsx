@@ -42,6 +42,8 @@ interface AccountActions {
   changePassword(current: string, next: string): Promise<void>;
   deleteAccount(password: string): Promise<void>;
   apply(application: ProviderApplicationRequest): Promise<void>;
+  /** A request signed in as this account (Provider Mode, M2: listings and offers). */
+  authed<T>(path: string, options?: { method?: 'GET' | 'POST'; body?: unknown }): Promise<T>;
 }
 
 const AccountContext = createContext<AccountActions | null>(null);
@@ -117,6 +119,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [refresh]);
+
+  const authed = useCallback(
+    <T,>(path: string, options: { method?: 'GET' | 'POST'; body?: unknown } = {}) =>
+      call<T>(path, { ...options, token: token.current }),
+    [],
+  );
 
   const actions = useMemo<AccountActions>(
     () => ({
@@ -197,8 +205,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           await call<AccountView>('/account/provider', { method: 'POST', body: application, token: token.current }),
         );
       },
+      authed,
     }),
-    [state, mode, pending, startSession, refresh, signedOut, showView],
+    [state, mode, pending, startSession, refresh, signedOut, showView, authed],
   );
 
   return <AccountContext.Provider value={actions}>{children}</AccountContext.Provider>;

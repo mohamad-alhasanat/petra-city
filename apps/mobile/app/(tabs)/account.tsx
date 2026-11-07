@@ -167,9 +167,10 @@ function ModeSwitch({ provider, onChange }: { provider: boolean; onChange: (prov
   );
 }
 
-/** Provider Mode: the approved business. Listings, bookings and earnings come with steps M2 and M3. */
+/** Provider Mode: the approved business and its listings and offers (M2). Bookings and earnings come with step M3. */
 function ProviderModeCard({ provider }: { provider: ProviderApplication }) {
   const { t } = useTranslation();
+  const router = useRouter();
   return (
     <Card>
       <AppText variant="eyebrow" tone="highlight">
@@ -179,7 +180,12 @@ function ProviderModeCard({ provider }: { provider: ProviderApplication }) {
         {provider.business_name}
       </AppText>
       <AppText tone="muted">{provider.location}</AppText>
-      <AppText style={layout.section}>{t('account.provider.next')}</AppText>
+      <View style={layout.section}>
+        <Button label={t('account.provider.listings')} onPress={() => router.push('/provider/listings')} />
+      </View>
+      <AppText tone="muted" style={layout.section}>
+        {t('account.provider.next')}
+      </AppText>
     </Card>
   );
 }
