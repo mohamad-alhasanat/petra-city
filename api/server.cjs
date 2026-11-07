@@ -87023,10 +87023,12 @@ function publishProblems(type, record2, context) {
   if (type === "offers" && context.today && typeof record2.ends_on === "string" && record2.ends_on < context.today) {
     problems.push({ field: "ends_on", message: "offer_ended" });
   }
-  if (type === "places" && context.gallery) {
-    const first = context.gallery[0];
-    if (!first) problems.push({ field: "gallery", message: "photo_missing" });
-    else if (first.origin !== "real_photo") problems.push({ field: "gallery", message: "first_photo_not_real" });
+  if (context.gallery) {
+    if (type === "places") {
+      const first = context.gallery[0];
+      if (!first) problems.push({ field: "gallery", message: "photo_missing" });
+      else if (first.origin !== "real_photo") problems.push({ field: "gallery", message: "first_photo_not_real" });
+    }
     if (context.gallery.some((g) => !g.hasAlt)) problems.push({ field: "gallery", message: "alt_missing" });
   }
   if (typeof record2.provider_id === "string") {
@@ -89911,12 +89913,12 @@ var listingPublished = (to, title) => ({
 });
 var listingSentBack = (to, title, reason) => ({
   to,
-  subject: "Your Petra City listing was not approved",
+  subject: "Your Petra City listing needs a change",
   text: [
-    `"${title}" was not approved this time.`,
+    `"${title}" needs a change before Petra City can publish it.`,
     "",
-    ...reason ? [`The reason: ${reason}`, ""] : [],
-    "You can change it and send it again in Petra City: Account, Provider Mode, My listings.",
+    ...reason ? [`What to change: ${reason}`, ""] : [],
+    "Change it and send it again in Petra City: Account, Provider Mode, My listings.",
     "If an earlier version is live, it stays in the app meanwhile.",
     "",
     SIGNATURE
@@ -90900,6 +90902,7 @@ var GALLERIES = {
   activities: { table: "activity_media", key: "activity_id", audio: false },
   amenities: { table: "amenity_media", key: "amenity_id", audio: false }
 };
+var isGalleryType = (type) => Object.hasOwn(GALLERIES, type);
 async function recordMedia(db2, type, id2) {
   const g = GALLERIES[type];
   const rows = await db2(g.table).join("media", "media.id", `${g.table}.media_id`).where({ [`${g.table}.${g.key}`]: id2 }).orderBy(`${g.table}.position`).select("media.*", g.audio ? `${g.table}.role` : db2.raw("'gallery' as role"));
@@ -90917,14 +90920,6 @@ async function addToGallery(db2, type, id2, mediaId) {
   const last = await db2(g.table).where({ [g.key]: id2, ...role }).max({ p: "position" }).first();
   await db2(g.table).insert({ [g.key]: id2, media_id: mediaId, ...role, position: (last?.p ?? -1) + 1 });
   return true;
-}
-async function placeMedia(db2, placeId) {
-  const rows = await db2("place_media").join("media", "media.id", "place_media.media_id").where({ place_id: placeId }).orderBy("place_media.position").select("media.*", "place_media.role");
-  const views = rows.map((row) => ({ role: row.role, view: toMediaView(fromRow("media", row)) }));
-  return {
-    gallery: views.filter((v) => v.role === "gallery").map((v) => v.view),
-    audio: views.filter((v) => v.role === "audio_guide").map((v) => v.view)
-  };
 }
 function mediaRoutes({ db: db2, now, uploads }) {
   const router = import_express2.default.Router();
@@ -91719,6 +91714,15 @@ function providerReviewRoutes({
     if (!isUlid(id2)) return void 0;
     return await joined().where("providers.id", id2).first();
   }
+  const count2 = async (table, providerId) => Number(
+    (await db2(table).where({ provider_id: providerId }).count({ n: "*" }).first()).n
+  );
+  async function owned(providerId) {
+    let listings = 0;
+    for (const type of LISTING_TYPES) listings += await count2(type, providerId);
+    return { listings, offers: await count2("offers", providerId) };
+  }
+  const detailOf = async (row) => ({ ...detail(row), owned: await owned(row.id) });
   async function tell(message) {
     if (!mailer) return;
     try {
@@ -91741,7 +91745,7 @@ function providerReviewRoutes({
   router.get("/providers/:id", review, async (req, res) => {
     const row = await load(String(req.params.id));
     if (!row) return sendError(res, 404, "not_found");
-    res.json({ provider: detail(row) });
+    res.json({ provider: await detailOf(row) });
   });
   async function shown(id2, submittedAt) {
     const row = await load(id2);
@@ -91778,7 +91782,7 @@ function providerReviewRoutes({
       t
     );
     if (row.status !== "approved") await tell(providerApproved(row.account_email, row.business_name));
-    res.json({ provider: detail(await load(row.id)) });
+    res.json({ provider: await detailOf(await load(row.id)) });
   });
   router.post("/providers/:id/reject", review, async (req, res) => {
     const body = readBody(RejectProviderRequestSchema, req, res);
@@ -91809,14 +91813,19 @@ function providerReviewRoutes({
       },
       t
     );
+    let deleted = null;
     if (row.status === "approved") {
       const removed = await db2.transaction((trx) => deleteProviderListings(trx, row.id));
       await deleteFiles(uploads, removed.files);
       await logDeleted(db2, removed, { userId: reviewer.id, note: "The provider's approval was withdrawn" }, t);
       if (removed.deleted.some((d) => d.live) && pack) await pack.build(reviewer.id, "provider.withdraw");
+      deleted = {
+        listings: removed.deleted.filter((d) => isListingType(d.type)).length,
+        offers: removed.deleted.filter((d) => d.type === "offers").length
+      };
     }
     await tell(providerRejected(row.account_email, row.business_name, body.note));
-    res.json({ provider: detail(await load(row.id)) });
+    res.json({ provider: await detailOf(await load(row.id)), ...deleted ? { deleted } : {} });
   });
   return router;
 }
@@ -92833,8 +92842,8 @@ function contentRoutes({
   }
   async function problemsFor(type, record2) {
     const route = type === "trails" ? await routeFacts(db2, record2.id) : {};
-    const gallery = type === "places" ? {
-      gallery: (await placeMedia(db2, record2.id)).gallery.map((m) => ({
+    const gallery = isGalleryType(type) ? {
+      gallery: (await recordMedia(db2, type, record2.id)).gallery.map((m) => ({
         origin: m.origin,
         hasAlt: m.alt.trim() !== ""
       }))
@@ -93345,6 +93354,11 @@ function contentRoutes({
       } else if (entityType === "user") {
         const found = await db2("users").whereIn("id", ids).select("id", "name");
         for (const u of found) titles.set(`user:${u.id}`, u.name);
+      } else if (entityType === "options") {
+        const found = await db2("options").whereIn("id", ids).select("id", "label");
+        for (const o of found) titles.set(`options:${String(o.id)}`, titleOf3(o.label));
+      } else if (entityType === "app_visuals") {
+        for (const slot of ids) titles.set(`app_visuals:${slot}`, slot);
       }
     }
     const entries = page.map((row) => {
