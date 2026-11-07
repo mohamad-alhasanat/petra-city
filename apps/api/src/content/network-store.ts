@@ -1,6 +1,7 @@
 // The shared path network in the database (trail_nodes, trail_edges, trail_segments), and saving an imported walk as a
 // trail's route (task 1.5a). The joining rules are in packages/shared/src/network.ts; this file only stores the result.
 import type { Knex } from 'knex';
+import { dropUnusedMedia, dropUnusedNetwork, dropUnusedNodes } from './delete.ts';
 import {
   PETRA_DISTRICT,
   applyPlan,
@@ -40,12 +41,12 @@ const roundLine = (line: readonly Position[]): Position[] => line.map(([x, y]) =
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 
 async function liveNodes(db: Knex): Promise<TrailNode[]> {
-  const rows = (await db('trail_nodes').whereNot({ status: 'archived' })) as Values[];
+  const rows = (await db('trail_nodes')) as Values[];
   return rows.map((row) => fromRow<TrailNode>('trail_nodes', row));
 }
 
 async function liveEdges(db: Knex): Promise<TrailEdge[]> {
-  const rows = (await db('trail_edges').whereNot({ status: 'archived' })) as Values[];
+  const rows = (await db('trail_edges')) as Values[];
   return rows.map((row) => fromRow<TrailEdge>('trail_edges', row));
 }
 
@@ -58,7 +59,7 @@ const toRouteNode = (n: TrailNode): RouteNode => ({
   elevation_m: n.elevation_m,
 });
 
-/** Every point and segment in use (not archived), for the editor's maps and the route test, with closures active at `at`. */
+/** Every point and segment, for the editor's maps and the route test, with closures active at `at`. */
 export async function networkView(db: Knex, at: Date = new Date()): Promise<NetworkView> {
   const [nodes, edges, closureRows] = await Promise.all([
     liveNodes(db),
@@ -174,12 +175,15 @@ export interface SaveRouteInput {
   readonly userId: string;
   readonly now: Date;
   readonly elevation: ElevationGrid | null;
+  /** Gets the files of photos no longer used (a removed point's), to delete once the transaction is done. */
+  readonly onFilesDropped?: (keys: readonly string[]) => void;
 }
 
 /**
  * Saves a walk as the trail's route, in one transaction: new points and segments, cuts in existing segments (other
  * trails keep their way, through the new parts), the trail's segment list and totals. Segments and points that no
- * trail uses any more are archived, never deleted. A published trail returns to draft (Q55: the live copy stays).
+ * trail uses any more are deleted (Q90), with the photos only they used. A published trail returns to draft (Q55: the
+ * live copy stays).
  */
 export async function saveRoute(trx: Knex, input: SaveRouteInput): Promise<RouteSaveSummary> {
   const { trail, line, joinM, userId, now, elevation } = input;
@@ -305,34 +309,9 @@ export async function saveRoute(trx: Knex, input: SaveRouteInput): Promise<Route
     });
   }
 
-  // The trail's own segment list; what it no longer uses, and no other trail uses, is archived.
+  // The trail's own segment list; what it no longer uses, and no other trail uses, is deleted (Q90).
   const before = new Set((await segmentRefs(trx, trail.id)).map((s) => s.edgeId));
   await writeSegments(trx, trail.id, applied.segments);
-  const stillUsed = new Set(
-    (
-      (await trx('trail_segments')
-        .whereIn('edge_id', [...before])
-        .distinct('edge_id')) as { edge_id: string }[]
-    ).map((r) => r.edge_id),
-  );
-  const unused = [...before].filter((id) => !stillUsed.has(id));
-  if (unused.length > 0) {
-    await trx('trail_edges').whereIn('id', unused).update({ status: 'archived', updated_by: userId, updated_at: t });
-    const endpoints = unused.flatMap((id) => {
-      const e = edgeById.get(id);
-      return e ? [e.from_node_id, e.to_node_id] : [];
-    });
-    for (const nodeId of new Set(endpoints)) {
-      const inUse = await trx('trail_edges')
-        .whereNot({ status: 'archived' })
-        .andWhere((q) => q.where({ from_node_id: nodeId }).orWhere({ to_node_id: nodeId }))
-        .first('id');
-      if (!inUse)
-        await trx('trail_nodes')
-          .where({ id: nodeId })
-          .update({ status: 'archived', updated_by: userId, updated_at: t });
-    }
-  }
 
   const totals = await trailTotals(trx, trail.id);
   const updated = await trx('trails')
@@ -347,6 +326,15 @@ export async function saveRoute(trx: Knex, input: SaveRouteInput): Promise<Route
       revision: input.revision + 1,
     });
   if (updated !== 1) throw new RouteError('revision_conflict');
+  // Once the trail starts and ends on its new points, the old ones (and segments) no trail uses are deleted.
+  const photos = await dropUnusedNetwork(trx, before);
+  photos.push(
+    ...(await dropUnusedNodes(
+      trx,
+      [trail.start_node_id, trail.end_node_id].filter((n): n is string => !!n),
+    )),
+  );
+  input.onFilesDropped?.(await dropUnusedMedia(trx, photos));
 
   const newEdgeIds = new Set(applied.newEdges.map((e) => e.id));
   return {

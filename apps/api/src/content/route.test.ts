@@ -120,7 +120,7 @@ describe('trail routes', () => {
     expect(network.nodes).toHaveLength(5);
   });
 
-  it('archives the old segments a replaced route no longer uses', async () => {
+  it('deletes the old segments and points a replaced route no longer uses (Q90)', async () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     const trail = await newTrail(owner);
@@ -132,6 +132,8 @@ describe('trail routes', () => {
     const network = (await owner.get('/network')).body as { edges: { id: string }[]; nodes: unknown[] };
     expect(network.edges.map((e) => e.id)).toEqual([again.route.segments[0]?.edge_id]);
     expect(network.nodes).toHaveLength(2);
+    expect(await api.db('trail_edges').count({ n: '*' }).first()).toMatchObject({ n: 1 });
+    expect(await api.db('trail_nodes').count({ n: '*' }).first()).toMatchObject({ n: 2 });
     // Without an elevation file, climb stays empty rather than guessed.
     expect(again.detail.record.ascent_m).toBeNull();
   });

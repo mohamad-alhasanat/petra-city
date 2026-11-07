@@ -8,6 +8,7 @@ import type { HoursInput } from '@petra-city/shared';
 import { useContent, useQuery } from '../content/ContentProvider';
 import { isFavourite, setFavourite } from '../content/db';
 import type { ContentKind, ContentRecord } from '../content/db';
+import { optionLabel, useOptionLabels } from '../content/options';
 import { en, formatDistance } from '../content/text';
 import { useTheme } from '../theme';
 import { AppText, Card, MediaImage } from './index';
@@ -69,6 +70,7 @@ export function OpenLine({ hours }: { hours: unknown }) {
 
 export function PlaceCard({ place }: { place: ContentRecord }) {
   const { t } = useTranslation();
+  const labels = useOptionLabels();
   const router = useRouter();
   return (
     <Card
@@ -79,7 +81,7 @@ export function PlaceCard({ place }: { place: ContentRecord }) {
       <MediaImage id={(place.gallery as string[] | undefined)?.[0]} alt="" style={styles.cover} />
       <View style={styles.cardBody}>
         <AppText variant="eyebrow" tone="highlight">
-          {t(`categories.place.${String(place.category)}`)}
+          {optionLabel(labels, 'place_category', place.category, t(`categories.place.${String(place.category)}`))}
         </AppText>
         <AppText variant="title" tone="text">
           {en(place.name)}

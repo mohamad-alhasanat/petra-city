@@ -4,7 +4,7 @@
 >
 > **Where it lives:**
 > - Allowed values and zod schemas: `packages/shared/src/model.ts`, one definition for the API and the dashboard.
-> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`, `011_guided_tours`, `012_provider_listings`).
+> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`, `011_guided_tours`, `012_provider_listings`, `013_no_archive`, `014_options`, `015_photos_and_visuals`).
 > - Changes since approval: `published_data` on every content table (Q55, approved 2026-11-04); node type `exit` (Q62, 2026-11-05); `recommended` on places, events, activities and amenities (Q67, approved 2026-11-06); the `offers` table (Q75, approved 2026-11-06).
 > - A test runs every migration and checks each table's columns, NULL rules and allowed values against the shared schemas, so the two cannot drift apart.
 > - A migration is frozen once it has run on the server. Changes come as new migrations, with Mohamad's approval.
@@ -14,15 +14,15 @@
 - **Text:** localized JSON objects, `{ "en": "…" }` now, `ar` added later without a migration.
 - **Coordinates:** WGS84 `[lng, lat]`. Points are stored as `lng` and `lat` numeric columns (fast bounding-box queries). Lines are GeoJSON in a JSON column. Standard MySQL only, no spatial extensions, so the database can move anywhere.
 - **Units:** meters for lengths and elevations, minutes for durations.
-- **Status** on every content record: `draft` → `in_review` → `published`, plus `archived` (**new**: replaces deleting).
+- **Status** on every content record: `draft` → `in_review` → `published`. There is no archive (Q90, 2026-11-07, migration `013_no_archive`): deleting is permanent (`apps/api/src/content/delete.ts`).
 - **Published copy** (`published_data`, JSON, Q55, 2026-11-04): the record exactly as it was last published.
   - From task 1.7 it also holds what the content pack needs from other tables, as it was at that moment: a place's `media` (gallery and audio ids, and each file's details) and a trail's `route` (segments in order, their segments and points), `linked_places` and point photos. A record published before 1.7 gets these at its next pack build.
-  - The content pack is built from this copy: every record that has one and is not `archived`.
+  - The content pack is built from this copy: every record that has one.
   - Saving a published record makes the change a `draft`; the copy stays in the app until the change is published. "Discard changes" brings the copy back.
-  - Archiving clears it (the change log keeps the old version).
+  - Deleting removes the record and its copy; its change-log lines go too, one line says who deleted it.
 - **Workflow** (Q52; rules in `packages/shared/src/content.ts`):
   - Editors create drafts, edit, send for review, and take a record back to draft.
-  - Only the owner publishes (from review, or a draft), sends back with a note, archives and restores.
+  - Only the owner publishes (from review, or a draft), sends back with a note, and deletes (after a second question).
   - Publishing needs a location for places and services (not for a transport service: a driver works across the district), a start time or a repeat for events, and at least one segment for trails, and no `[TBD]` anywhere. A place also needs at least one photo, the first a real photo, and a description for every photo (task 1.6). Alerts are never blocked by these rules. The boundary check joins in task 1.4.
 - **Provider listings** (migration `012_provider_listings`, 2026-11-07, M2): `places`, `activities`, `amenities` and `offers` have `provider_id` (→ `providers`, set to empty when the provider's application is deleted) and `review_note` (why Mohamad sent it back; shown to the provider, cleared when sent again or published, never in the content pack). `created_by` may be empty on these four tables: a provider's listing has no dashboard author. Places, experiences and services have `phone`, `whatsapp`, `price_fils` (one price in JOD, in fils: 1 JOD = 1,000 fils, Q83) and `price_unit` (`person` | `night` | `trip` | `hour` | `group`); places `price_info` (a restaurant's price range in words); experiences and services `website`; experiences `hours` (Q85). A provider writes only their listing's own fields (`packages/shared/src/listings.ts`); every change goes to review (`in_review`), and the published copy stays in the app meanwhile (Q86).
 - **Provenance (hidden since 2026-11-07, Q84):** the columns `source_id` (→ `sources`), `source_url`, `verified_by`, `last_verified` (date) and `confidence` stay on every content record, optional, so older values are kept; the dashboard and the app no longer show them and nothing requires them (a new record gets `confidence: needs_check`).
@@ -70,7 +70,7 @@
 - `difficulty` (`easy` | `moderate` | `hard`), `shade` (`none` | `partial` | `full`).
 - `stroller_ok`, `open`, `notes`.
 - Segments form **one shared network**: two trails that use the same path share the same segment, which is what the A* route finder needs in Phase 3.
-- **Saving a route** (task 1.5a, rules in `packages/shared/src/network.ts`): a walk joins the network within the join distance (default 10 m): it uses existing points, reuses segments it runs along, and splits segments it crosses (the first part keeps the segment's id; other trails then walk the parts; a step count is cleared on a split because it cannot be divided). New points start as `junction`. Length is measured from the line; ascent and descent come from the elevation model (Q57) and are `needs_check`. Segments and points no trail uses any more are archived, never deleted.
+- **Saving a route** (task 1.5a, rules in `packages/shared/src/network.ts`): a walk joins the network within the join distance (default 10 m): it uses existing points, reuses segments it runs along, and splits segments it crosses (the first part keeps the segment's id; other trails then walk the parts; a step count is cleared on a split because it cannot be divided). New points start as `junction`. Length is measured from the line; ascent and descent come from the elevation model (Q57) and are `needs_check`. Segments and points no trail uses any more are deleted (Q90), with their closures and the photos only they used.
 - **Describing** (task 1.5b): adding a point on a segment splits it (as above); removing a point joins its two segments (step counts add up when both are known). Any change to a trail's segments, points or linked places recomputes its totals and returns a published trail to draft (Q55). Closures do not, so they reach visitors without waiting for review.
 
 ### `trail_segments` (**new**)
@@ -154,7 +154,10 @@ Rules in `packages/shared/src/content.ts`. Every time and date is typed by an ed
   - `freq` is `daily` or `weekly`; weekly needs at least one day (`mon` to `sun`).
   - `from` and `until` are optional dates; `until` may not be before `from`. `start_time` is required, `end_time` optional (`HH:MM`).
 - **Alert scope** (`alerts.scope`): `{ district: true }` (the default), or `{ trails: [ids], edges: [ids] }` with at least one id. Every id must exist.
-- **Links:** `events.place_id` and `activities.place_id` must name a place that is not archived.
+- **Links:** `events.place_id` and `activities.place_id` must name a place that exists; deleting the place clears the link.
+- **Choice lists** (`options`, migration `014_options`, Q88): `list`, `value` (never changes), `label` (localized), `position`, `system` (built in: renamed and reordered only), `providers` (experience kinds offered to providers). Open lists: `activity_kind`, `accommodation_type`, `restaurant_type`, `transport_type`, `price_unit` (their columns are free text checked by the API: `activities.kind`, `price_unit`, and the new `places.kind`, `amenities.kind` types); built-in lists: `place_category`, `amenity_type`, `alert_type`, `alert_severity`, `node_type`, `difficulty`, `shade`, `provider_category`.
+- **Photos of experiences and services** (`activity_media`, `amenity_media`, migration 015, M2.4): like `place_media` (gallery only). `media.created_by` may be empty: a provider's photo from the app.
+- **App visuals** (`app_visuals`, migration 015): `slot` (`cover.<category>`, `cover.trails`, `cover.my_trip`), `media_id`, `updated_by`, `updated_at`; in the content pack as `visuals.json`.
 
 ## Support tables
 - **`sources`** (hidden since 2026-11-07, Q84: no page in the dashboard; kept for older records):

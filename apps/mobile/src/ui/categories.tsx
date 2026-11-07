@@ -17,12 +17,13 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import type { ImageStyle, StyleProp } from 'react-native';
 import { radius, space } from '@petra-city/shared';
+import type { AppVisualSlot } from '@petra-city/shared';
 import type { Category } from '../content/categories';
 import type { ContentKind, ContentRecord } from '../content/db';
 import { APPROVED_IMAGES } from '../images.generated';
 import { useTheme } from '../theme';
 import { EXPERIENCE_ART } from './Art';
-import type { CoverSlot } from './Cover';
+import { VisualImage } from './Cover';
 import { AppText, Card, MediaImage } from './index';
 
 export const CATEGORY_ICON: Record<Category, LucideIcon> = {
@@ -37,32 +38,21 @@ export const CATEGORY_ICON: Record<Category, LucideIcon> = {
   offers: BadgePercent,
 };
 
-/** Each category's cover: an approved section cover where one fits; the others come with a later image batch. */
-export const CATEGORY_COVER: Record<Category, CoverSlot | null> = {
-  archaeological_sites: 'cover-archaeological-site',
-  things_to_do: 'cover-experiences-events',
-  tour_guides: null,
-  restaurants: null,
-  accommodation: null,
-  viewpoints: 'cover-nature-viewpoints',
-  transportation: null,
-  services: 'cover-services',
-  offers: null,
-};
+/**
+ * Each category's cover: Mohamad's photo from the dashboard (SYSTEM → App visuals), or the built-in section cover where
+ * one fits (BUILT_IN_VISUALS).
+ */
+export const categoryCover = (category: Category): AppVisualSlot => `cover.${category}`;
 
 /** One of the Explore screen's category cards: its cover (when approved), icon, name and how many it lists. */
 export function CategoryCard({ category, count, onPress }: { category: Category; count: number; onPress: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const Icon = CATEGORY_ICON[category];
-  const slot = CATEGORY_COVER[category];
-  const cover = slot ? APPROVED_IMAGES[slot] : undefined;
   const name = t(`categories.names.${category}`);
   return (
     <Card onPress={onPress} label={name} style={styles.flush}>
-      {cover && (
-        <Image source={cover.source} style={styles.cover} contentFit="cover" accessibilityIgnoresInvertColors />
-      )}
+      <VisualImage slot={categoryCover(category)} style={styles.cover} />
       <View style={styles.body}>
         <View style={[styles.icon, { backgroundColor: colors.highlightFill }]}>
           <Icon color={colors.onHighlightFill} size={22} strokeWidth={2} />

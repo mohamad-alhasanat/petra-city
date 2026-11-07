@@ -207,11 +207,10 @@
   "list": {
     "filterLabel": "Show",
     "filter": {
-      "active": "Active",
+      "active": "All",
       "draft": "Draft",
       "in_review": "In review",
-      "published": "Published",
-      "archived": "Archived"
+      "published": "Published"
     },
     "search": "Search by name",
     "noMatch": "Nothing matches.",
@@ -253,33 +252,27 @@
       "draftLive": "Changes in draft. The published version stays in the app until these changes are published.",
       "in_review": "Waiting for the owner's review.",
       "in_reviewLive": "Changes waiting for the owner's review. The published version stays in the app meanwhile.",
-      "published": "Published: in the app. Phones get it the next time they are online.",
-      "archived": "Archived: not in the app. Restore it to edit."
+      "published": "Published: in the app. Phones get it the next time they are online."
     },
     "action": {
       "submit": "Send for review",
       "withdraw": "Back to draft",
       "send_back": "Send back",
       "publish": "Publish",
-      "discard": "Discard changes",
-      "archive": "Archive",
-      "restore": "Restore"
+      "discard": "Discard changes"
     },
     "done": {
       "submit": "Sent for review.",
       "withdraw": "Back to draft.",
       "send_back": "Sent back to draft.",
       "publish": "Published.",
-      "discard": "Changes discarded: the published version is back.",
-      "archive": "Archived.",
-      "restore": "Restored as a draft."
+      "discard": "Changes discarded: the published version is back."
     },
     "noteLabel": "Note for the editor",
     "noteHint": "What should change? The note is kept in the change log.",
-    "archiveQuestion": "Archive this record? It leaves the app at the next content pack. Nothing is deleted, and you can restore it.",
     "meta": "Created by {{created}}, {{createdAt}} · Last changed by {{updated}}, {{updatedAt}} · Revision {{revision}}.",
     "publishedAt": "Last published {{date}}.",
-    "editorNoActions": "Only the owner can publish or archive.",
+    "editorNoActions": "Only the owner can publish or delete.",
     "theProvider": "the provider",
     "noteHintProvider": "What should change? The provider sees this reason in the app and gets it by email.",
     "provider": {
@@ -291,7 +284,15 @@
       "application": "Open their application.",
       "hint": "This listing belongs to a service provider. Their changes wait here for review; Publish puts them in the app, Send back returns them with your reason. They are told by email either way."
     },
-    "noteLabelProvider": "Reason (the provider sees it)"
+    "noteLabelProvider": "Reason (the provider sees it)",
+    "delete": {
+      "title": "Delete",
+      "hint": "Deleting is permanent: the record leaves the app and the database, with its offers and the photos nothing else uses. It cannot be undone.",
+      "button": "Delete permanently…",
+      "question": "Delete \"{{title}}\" permanently? It leaves the app at once, with its offers and the photos nothing else uses. This cannot be undone.",
+      "confirm": "Yes, delete permanently",
+      "deleting": "Deleting…"
+    }
   },
   "map": {
     "label": "Map of Petra District",
@@ -319,7 +320,7 @@
     "createFirst": "Create the draft first; then import the trail's route from your recording.",
     "import": "Import a GPX or KML file",
     "replace": "Replace the route from a GPX or KML file",
-    "replaceHint": "Saving replaces this trail's route. Segments that other trails use stay; segments only this trail used are archived.",
+    "replaceHint": "Saving replaces this trail's route. Segments that other trails use stay; segments and points only this trail used are deleted.",
     "no_track": "No track found in this file. Choose the GPX or KML file of a recording.",
     "unreadable": "This file could not be read. Choose a GPX or KML file.",
     "points_one": "{{count}} point",
@@ -487,7 +488,9 @@
       "file_too_big": "This file is too big.",
       "audio_type": "Choose an MP3, M4A, AAC or OGG recording.",
       "audio_unreadable": "This recording could not be read."
-    }
+    },
+    "removeQuestion": "Remove it? A file nothing else uses is deleted permanently.",
+    "removeConfirm": "Remove"
   },
   "field": {
     "name": "Name",
@@ -568,7 +571,14 @@
     "price_fils": "Price (JOD)",
     "price_unit": "Price per",
     "website": "Website",
-    "listing_id": "Listing"
+    "listing_id": "Listing",
+    "activity_kind": "Kind of experience",
+    "place_kind": "Type",
+    "service_kind": "Type",
+    "list": "List",
+    "label": "Name",
+    "providers": "Providers can choose it",
+    "ids": "Order"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -585,16 +595,17 @@
     "ends_on": "The app stops showing it after this day, even without internet.",
     "details": "What is included, the conditions, and how to claim it.",
     "price_fils": "In JOD, for example 12.5. Choose what it is for under \"Price per\".",
-    "phone": "Shown in the app, so visitors can call.",
-    "whatsapp": "Shown in the app as a WhatsApp link. Leave empty if it is the same as the phone, or none.",
-    "website": "The business’s own website."
+    "phone": "For Petra City only: never shown in the app (Q89).",
+    "whatsapp": "For Petra City only: never shown in the app (Q89).",
+    "website": "For Petra City only: never shown in the app (Q89).",
+    "place_kind": "From SYSTEM → Choice lists.",
+    "service_kind": "From SYSTEM → Choice lists."
   },
   "options": {
     "status": {
       "draft": "Draft",
       "in_review": "In review",
-      "published": "Published",
-      "archived": "Archived"
+      "published": "Published"
     },
     "confidence": {
       "confirmed": "Confirmed",
@@ -695,7 +706,8 @@
       "trip": "Per trip",
       "hour": "Per hour",
       "group": "Per group"
-    }
+    },
+    "emptyList": "This list has no options yet: add them under SYSTEM → Choice lists."
   },
   "changes": {
     "eyebrow": "Records",
@@ -716,8 +728,9 @@
         "send_back": "sent back",
         "publish": "published",
         "discard": "discarded the changes to",
-        "archive": "archived",
-        "restore": "restored"
+        "archive": "took out of the app (before deleting was permanent)",
+        "restore": "restored",
+        "delete": "deleted"
       },
       "source": {
         "create": "added",
@@ -899,7 +912,6 @@
     "revision_conflict": "Someone else changed this after you opened it. Reload to see their version; your unsaved changes here will be lost.",
     "not_allowed_now": "That is not possible in this status any more: someone may have changed it meanwhile. Reload the page.",
     "publish_blocked": "Not published, for these reasons:",
-    "record_archived": "This record is archived. Restore it before editing.",
     "route_too_short": "The route is too short to save, or it only touches existing trails without going anywhere.",
     "point_in_use": "This point cannot be removed, because:",
     "invalid_request_plain": "The request was refused. Reload the page and try again.",
@@ -909,7 +921,9 @@
     "measure_too_slow": "Measuring took too long and was stopped, so nothing was saved. Try again later; the daily check also measures it.",
     "email_not_verified": "Confirm the email address first: a new code was sent to it.",
     "mail_unavailable": "Emails cannot be sent right now (MAIL_FROM is not set on the server, or the mail program failed). Try again later.",
-    "not_a_provider": "This account is not an approved service provider."
+    "not_a_provider": "This account is not an approved service provider.",
+    "option_built_in": "A built-in option cannot be deleted: the app relies on it. Rename it instead.",
+    "option_in_use": "Records still use this option. Change them to another option first, then delete it."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",
@@ -961,7 +975,7 @@
     "format_invalid": "This is not in the expected format.",
     "id_invalid": "This link to another record is not valid. Choose it again.",
     "route_too_long": "The route has too many points (more than 20,000). Split it into shorter trails.",
-    "place_unknown": "This place no longer exists or is archived. Choose another place.",
+    "place_unknown": "This place no longer exists. Choose another place.",
     "scope_unknown": "A chosen trail or segment no longer exists. Choose the trails and segments again.",
     "media_unknown": "This file was not found. Upload it again.",
     "media_wrong_kind": "Wrong kind of file here: photos go in the gallery and on points, recordings in the audio guide.",
@@ -973,9 +987,9 @@
     "offer_provider_missing": "Choose the restaurant, place to stay or experience this offer comes from.",
     "offer_provider_both": "Choose a place or an experience, not both.",
     "offer_place_category": "An offer comes from a restaurant or a place to stay. Choose one of those, or an experience.",
-    "experience_unknown": "This experience no longer exists or is archived. Choose another.",
+    "experience_unknown": "This experience no longer exists. Choose another.",
     "provider_not_live": "publish the restaurant, place to stay or experience it comes from first: the app shows an offer with its provider.",
-    "offer_ended": "its last day has passed: change the last day, or archive it.",
+    "offer_ended": "its last day has passed: change the last day, or delete the offer.",
     "account_password_too_short": "At least 8 characters.",
     "code_invalid": "The code is wrong or has expired. Ask for a new code.",
     "phone_invalid": "Enter a phone number with digits only, for example +962 7X XXX XXXX.",
@@ -983,11 +997,13 @@
     "agreement_required": "Confirm being 18 or over and accept the Provider Agreement.",
     "price_incomplete": "Give both the price and what it is for (per person, per night…), or neither.",
     "price_missing": "Give the price in JOD.",
-    "listing_unknown": "Choose one of your own listings."
+    "listing_unknown": "Choose one of your own listings.",
+    "contact_in_text": "remove the phone number, link or email from this text: visitors book in the app (Q89).",
+    "too_many_photos": "This listing has the most photos it can have: remove one first."
   },
   "pack": {
     "title": "App content",
-    "intro": "What visitors' phones download when they are online and use offline: every published record, as it was published. Publishing, archiving and closing a segment update it at once.",
+    "intro": "What visitors' phones download when they are online and use offline: every published record, as it was published. Publishing, deleting and closing a segment update it at once.",
     "none": "Nothing has reached the app yet. Publish a record to build the first version.",
     "current": "Version {{version}}, built {{date}} by {{name}}.",
     "automatic": "the system",
@@ -1022,7 +1038,12 @@
       "publish": "{{section}}: a record was published",
       "archive": "{{section}}: a record was archived",
       "segment_close": "A segment was closed",
-      "segment_reopen": "A segment was opened again"
+      "segment_reopen": "A segment was opened again",
+      "delete": "{{section}}: a record was deleted",
+      "account_delete": "A provider deleted their account",
+      "provider_withdraw": "A provider's approval was withdrawn",
+      "visuals_set": "An app visual was changed",
+      "visuals_reset": "An app visual went back to the built-in image"
     },
     "rule": {
       "tbd": "it still contains [TBD]",
@@ -1179,7 +1200,9 @@
           "App categories has one page for each category in the app's Explore screen, in the same order: Archaeological Sites, Things To Do, Tour Guides, Restaurants, Accommodation, Viewpoints, Transportation, Offers and Services.",
           "Add on a page starts the record in that page's category: New restaurant on Restaurants is already a Restaurant. You can still change the category; after saving, the record shows on its new page.",
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
-          "Map & navigation has Trails, Safety alerts, Villages & other places (on the app's map and in search only), and the Route test."
+          "Map & navigation has Trails, Safety alerts, Villages & other places (on the app's map and in search only), and the Route test.",
+          "System → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units) take as many options as you need; built-in lists can be renamed and reordered.",
+          "System → App visuals (owner): upload your own photo for each category cover and the Trails and My Trip covers; phones show it at their next content update. \"Back to the built-in image\" undoes it."
         ]
       },
       {
@@ -1187,7 +1210,7 @@
         "title": "Editors",
         "owner": true,
         "paragraphs": [
-          "Editors write records and send them for review. Only the owner publishes, archives, closes segments, sends alerts and cleans up storage."
+          "Editors write records and send them for review. Only the owner publishes, deletes, closes segments, sends alerts and cleans up storage."
         ],
         "steps": [
           "Open Editors, type the person's name and email, and create the invitation link.",
@@ -1219,7 +1242,7 @@
         "paragraphs": [
           "Every record starts as a draft. An editor sends it for review; the owner publishes it.",
           "A change to a published record waits as a draft: the app keeps showing the published version until the change is published. \"Discard changes\" brings the published version back.",
-          "Archive takes a record out of the app. Nothing is ever deleted: the change log keeps every version.",
+          "Delete removes a record permanently (owner only): it leaves the app and the database, with its offers and the photos nothing else uses. The dashboard asks once more; it cannot be undone (Q90).",
           "If someone else saved the record after you opened it, your save is refused with \"Reload\", so nobody overwrites anyone."
         ],
         "images": [
@@ -1258,7 +1281,7 @@
           "Events: give a start time, or Make it repeat: every day, or every week on chosen days, with a start time and an optional date range. Choose the Place if it happens at one.",
           "Experiences: choose the Place if it happens at one.",
           "Services: the location and opening hours, as for places.",
-          "Offers: choose the restaurant or place to stay, or the experience, it comes from (it must be published first). Write the deal as the provider gives it, and the last day; the app stops showing it after that day. Archive an offer to take it out early.",
+          "Offers: choose the restaurant or place to stay, or the experience, it comes from (it must be published first). Write the deal as the provider gives it, and the last day; the app stops showing it after that day. Delete an offer to take it out early.",
           "Alerts: choose where it applies, the whole district or chosen trails and segments (click segments on the map). Alerts are never held back by the content checks."
         ],
         "images": [
@@ -1353,7 +1376,7 @@
         "id": "app",
         "title": "What the app has now, and records to check again",
         "paragraphs": [
-          "Home → App content shows the version phones download, what is in it, and any record left out, with the reason. Publishing, archiving and closing a segment update it at once; the owner can also press Update the app's content now. Download as JSON or GeoJSON for a copy."
+          "Home → App content shows the version phones download, what is in it, and any record left out, with the reason. Publishing, deleting and closing a segment update it at once; the owner can also press Update the app's content now. Download as JSON or GeoJSON for a copy."
         ],
         "images": [
           {
@@ -1472,6 +1495,74 @@
     "types": {
       "listing": "Listing",
       "offer": "Offer"
+    }
+  },
+  "choiceLists": {
+    "title": "Choice lists",
+    "lede": "The options of every dropdown, in the dashboard and in the app’s Provider Mode. Changes show at once in the forms, and in the app at its next content update.",
+    "pickLabel": "Lists",
+    "open": "Open lists",
+    "builtIn": "Built-in lists",
+    "openHint": "Add as many options as you need; rename, reorder or delete them. A built-in option can be renamed and moved, not deleted. An option is deleted only when no record uses it.",
+    "builtInHint": "The app relies on these values (categories, map pins, routing, safety): rename and reorder them; their meaning stays.",
+    "providersHint": "Tick \"Providers can choose it\" for the kinds experience providers may pick in the app.",
+    "empty": "No options yet. Add the first one below.",
+    "newLabel": "New option",
+    "newHint": "In English, for example: Hot-air balloon.",
+    "add": "Add",
+    "added": "Added: {{label}}.",
+    "saved": "Saved: {{label}}.",
+    "deleted": "Deleted: {{label}}.",
+    "reordered": "New order saved.",
+    "nameOf": "Name of {{value}}",
+    "builtInBadge": "Built in",
+    "ownBadge": "Yours",
+    "forProviders": "Providers can choose it",
+    "upLabel": "Move {{label}} up",
+    "downLabel": "Move {{label}} down",
+    "delete": "Delete",
+    "deleteQuestion": "Delete this option permanently?",
+    "lists": {
+      "activity_kind": "Experience types",
+      "accommodation_type": "Accommodation types",
+      "restaurant_type": "Restaurant types",
+      "transport_type": "Transport types",
+      "price_unit": "Price units",
+      "place_category": "Place categories",
+      "amenity_type": "Service types",
+      "alert_type": "Alert types",
+      "alert_severity": "Alert levels",
+      "node_type": "Trail point types",
+      "difficulty": "Difficulty",
+      "shade": "Shade",
+      "provider_category": "Provider categories"
+    }
+  },
+  "visuals": {
+    "title": "App visuals",
+    "lede": "The pictures the app shows for its nine category covers and the Trails and My Trip covers. A photo you upload replaces the built-in image on phones at their next content update. Use only your own photos or approved Petra City images (no internet or stock images).",
+    "own": "Your photo",
+    "builtIn": "The image built into the app",
+    "noneYet": "No image yet: the app shows the card without one.",
+    "none": "No image",
+    "upload": "Upload a photo",
+    "replace": "Replace the photo",
+    "working": "Uploading…",
+    "reset": "Back to the built-in image",
+    "resetQuestion": "Delete your photo and go back?",
+    "resetConfirm": "Yes, go back",
+    "slots": {
+      "cover_archaeological_sites": "Archaeological Sites cover",
+      "cover_things_to_do": "Things To Do cover",
+      "cover_tour_guides": "Tour Guides cover",
+      "cover_restaurants": "Restaurants cover",
+      "cover_accommodation": "Accommodation cover",
+      "cover_viewpoints": "Viewpoints cover",
+      "cover_transportation": "Transportation cover",
+      "cover_offers": "Offers cover",
+      "cover_services": "Services cover",
+      "cover_trails": "Trails cover",
+      "cover_my_trip": "My Trip cover"
     }
   }
 }

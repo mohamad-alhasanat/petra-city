@@ -50,7 +50,7 @@ export default function OfferForm() {
         setStartsOn(found.offer.starts_on ?? '');
         setEndsOn(found.offer.ends_on);
       } else {
-        const listings = all.listings.filter((l) => l.state !== 'removed');
+        const listings = all.listings;
         if (listings.length === 1) setListingId(listings[0]!.id);
       }
     } catch (e) {
@@ -115,7 +115,7 @@ export default function OfferForm() {
     );
   }
 
-  const listings = data.listings.filter((l) => l.state !== 'removed');
+  const listings = data.listings;
   const ready = listingId !== null && title.trim() !== '' && endsOn.trim() !== '';
   return (
     <Screen

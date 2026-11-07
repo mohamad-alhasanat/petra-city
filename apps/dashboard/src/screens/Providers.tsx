@@ -11,7 +11,7 @@ import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate } from '../u
 /** A provider status, styled like the content statuses (waiting, live, out). */
 function ProviderBadge({ status }: { status: ProviderStatus }) {
   const { t } = useTranslation();
-  const look = { pending: 'in_review', approved: 'published', rejected: 'archived' }[status];
+  const look = { pending: 'in_review', approved: 'published', rejected: 'out' }[status];
   return <span className={`badge status-${look}`}>{t(`options.provider_status.${status}`)}</span>;
 }
 

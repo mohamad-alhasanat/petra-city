@@ -269,7 +269,12 @@
       "ends_before_start": "The last day is before the first day.",
       "offer_ended": "This last day has passed.",
       "listing_unknown": "Choose one of your listings.",
-      "time_invalid": "Type the time like 09:00."
+      "time_invalid": "Type the time like 09:00.",
+      "contact_in_text": "Remove phone numbers, links and emails from the text: visitors book in the app.",
+      "too_many_photos": "This listing has the most photos it can have (12): remove one first.",
+      "file_type": "This photo could not be read. Try another one.",
+      "file_too_big": "This photo is too large. Try another one.",
+      "file_size_unknown": "This photo could not be read. Try another one."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
@@ -326,18 +331,15 @@
     "book": "Book",
     "at": "At {{place}}",
     "price": "Price",
-    "priceAmount": "{{amount}} JOD {{unit}}",
+    "priceAmount": "{{amount}} JOD · {{unit}}",
     "priceUnits": {
-      "person": "per person",
-      "night": "per night",
-      "trip": "per trip",
-      "hour": "per hour",
-      "group": "per group"
+      "person": "Per person",
+      "night": "Per night",
+      "trip": "Per trip",
+      "hour": "Per hour",
+      "group": "Per group"
     },
-    "priceRange": "Prices: {{range}}",
-    "call": "Call",
-    "whatsapp": "WhatsApp",
-    "website": "Website"
+    "priceRange": "Prices: {{range}}"
   },
   "categories": {
     "names": {
@@ -554,8 +556,7 @@
       "waiting": "Waiting for review",
       "change_waiting": "Live · change waiting for review",
       "live": "Live in the app",
-      "sent_back": "Not approved",
-      "removed": "Taken off the app"
+      "sent_back": "Not approved"
     },
     "reason": "The reason: {{note}}",
     "offers": "My offers",
@@ -578,8 +579,8 @@
       "pinChoose": "Choose on the map",
       "pinChange": "Move the pin",
       "pinRemove": "Remove the pin",
-      "phoneHint": "Shown in the app, so visitors can call you.",
-      "website": "Website (optional)",
+      "phoneHint": "For Petra City only, to reach you about your listings and bookings. Visitors never see it.",
+      "website": "Website (optional, for Petra City only)",
       "price": "Price in JOD",
       "priceHint": "For example 12.5",
       "unit": "The price is",
@@ -597,7 +598,10 @@
       "hoursNote": "Note (optional)",
       "hoursNoteHint": "For example: closed on public holidays.",
       "hoursProblem": "Type the opening and closing time like 09:00 for every open day. {{day}}",
-      "send": "Send for review"
+      "send": "Send for review",
+      "whatsappHint": "For Petra City only. Leave it empty if it is the same as the phone.",
+      "type": "Type",
+      "addedNotice": "Sent for review. Now add photos of your business: Petra City sees them with your listing."
     },
     "offer": {
       "title": "New offer",
@@ -619,6 +623,20 @@
       "outside": "This spot is outside Petra District. Petra City shows only Petra District.",
       "denied": "Location is off for Petra City. Move the map instead.",
       "unknown": "Your position is not known yet. Move the map instead."
+    },
+    "photos": {
+      "title": "Photos",
+      "hint": "Your own photos of your business (no photos from the internet). The first one opens your listing in the app. Petra City checks them before they appear.",
+      "none": "No photos yet.",
+      "add": "Add a photo",
+      "sending": "Sending…",
+      "full": "This listing has 12 photos, the most it can have",
+      "remove": "Remove",
+      "removeConfirm": "Yes, remove this photo",
+      "keep": "Keep it",
+      "first": "First photo",
+      "photo": "Photo {{n}}",
+      "afterSend": "Photos: send the listing first, then add your photos here."
     }
   }
 }

@@ -85,6 +85,8 @@ describe('the content pack', () => {
       'trails',
       'network',
       'closures',
+      'options',
+      'visuals',
       'media',
     ]);
     expect(manifest.files[0]).toMatchObject({ url: 'http://localhost/uploads/content/v1/places.json', records: 1 });
@@ -151,7 +153,7 @@ describe('the content pack', () => {
     expect(JSON.parse(after.published_data)).toHaveProperty('media.gallery');
   });
 
-  it('drops an archived record, and leaves out one that fails the checks, saying why', async () => {
+  it('drops a deleted record, and leaves out one that fails the checks, saying why', async () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     const sourceId = await fieldSource(owner);
@@ -182,15 +184,15 @@ describe('the content pack', () => {
     const status = (await owner.get('/content-pack')).body as unknown as PackStatus;
     expect(status.current).toMatchObject({ version: 3, built_by: 'Owner Test', excluded: built.excluded });
 
-    // Archived: out of the next pack.
+    // Deleted (Q90): out of the next pack.
     const second = ((await owner.get('/content/places')).body as { items: { id: string; title: string }[] }).items.find(
       (p) => p.title === 'Second place',
     ) as { id: string };
     const fresh = ((await owner.get(`/content/places/${second.id}`)).body as { record: Record }).record;
-    const archived = (await owner.post(`/content/places/${second.id}/archive`, { revision: fresh.revision })).body as {
+    const deleted = (await owner.post(`/content/places/${second.id}/delete`, { revision: fresh.revision })).body as {
       pack: PackResult;
     };
-    expect(archived.pack.version).toBe(4);
+    expect(deleted.pack.version).toBe(4);
     expect(recordsOf(api, 4, 'places')).toEqual([]);
   });
 

@@ -134,8 +134,9 @@ describe("a place's photos and audio", () => {
     const detached = (await owner.post(`/places/${placeId}/media/${b.id}/remove`, {}))
       .body as unknown as PlaceMediaView;
     expect(detached.gallery.map((m) => m.id)).toEqual([a.id]);
-    // The file and its record stay.
-    expect((await owner.get(`/media/${b.id}`)).status).toBe(200);
+    // Nothing else used it: the photo and its file are deleted permanently (Q90).
+    expect((await owner.get(`/media/${b.id}`)).status).toBe(404);
+    expect((await owner.get(`/media/${a.id}`)).status).toBe(200);
   });
 });
 

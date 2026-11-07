@@ -5,8 +5,11 @@
 // apply. Each acceptance records LEGAL_VERSION.
 import { LEGAL_MARKDOWN } from './legal.generated.ts';
 
-/** The version of the texts in force: the date of their last change. Raise it whenever docs/legal/*.md changes. */
-export const LEGAL_VERSION = '2026-11-07';
+/**
+ * The version of the texts in force: the date of their last change, with .2, .3… for later changes the same day. Raise it
+ * whenever docs/legal/*.md changes. 2026-11-07.2: listings public, contact for Petra City only (Q89); deletion (Q90).
+ */
+export const LEGAL_VERSION = '2026-11-07.2';
 
 export const LEGAL_DOCUMENTS = ['terms', 'privacy', 'provider'] as const;
 export type LegalDocument = (typeof LEGAL_DOCUMENTS)[number];

@@ -1,4 +1,4 @@
-<!-- Petra City legal text, version 2026-11-07 (Q79). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
+<!-- Petra City legal text, version 2026-11-07.2 (Q79; listings Q89, deletion Q90). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
 # Privacy Policy
 
 Petra City collects only what an account, a provider application and, later, a booking need; browsing the guide sends us nothing about you. Last updated: 7 November 2026.
@@ -20,6 +20,8 @@ These never leave your phone: your saved places and trails, the downloaded guide
 | For each signed-in phone: when it signed in and was last used, its IP address and app information | You sign in | To keep your account secure and let you sign out everywhere |
 | Sign-in and sign-up attempts and code requests, with the email and IP address (kept 30 days) | Each attempt | To stop password guessing and abuse |
 | Category, business or provider name, phone, WhatsApp number, description, location, and our decision | You apply as a service provider | To review your application and contact you |
+| Your listings and offers: names, descriptions, prices, photos, opening hours and locations | You send a listing or an offer | Shown to everyone in the app once Petra City approves them |
+| The phone number, WhatsApp number and website you enter in a listing | You send a listing | Kept for Petra City only, to manage your listings and bookings; never shown to visitors |
 | Booking details and booking codes | When bookings start | To deliver your booking |
 | Payment status (not your full card number, which only the payment provider sees) | When bookings start | To take payment and give refunds |
 | Providers' payout details (bank account or CliQ), stored encrypted | When bookings start | To pay providers their 80% |
@@ -41,6 +43,7 @@ We do not sell your data, and Petra City has no advertising or tracking.
 
 - Your account data: until you delete your account. Deleting it removes your account, your sign-ins and your codes at once.
 - A provider application: until you delete your account, or 14 days after it is rejected.
+- A provider's listings, offers and their photos: until the provider or Petra City deletes them. They are deleted permanently when the provider deletes their account or Petra City withdraws the approval.
 - Security records of sign-in attempts: 30 days.
 - Booking and payment records: as long as Jordanian accounting and tax law requires, with your name removed if you delete your account.
 - Backups: overwritten within 30 days.

@@ -49,7 +49,19 @@ export async function setMeta(db: ContentDb, key: string, value: string): Promis
 }
 
 export type ContentKind =
-  'places' | 'events' | 'activities' | 'amenities' | 'offers' | 'alerts' | 'trails' | 'closures' | 'media';
+  | 'places'
+  | 'events'
+  | 'activities'
+  | 'amenities'
+  | 'offers'
+  | 'alerts'
+  | 'trails'
+  | 'closures'
+  | 'media'
+  /** The choice lists' words (Q88). */
+  | 'options'
+  /** The app's visuals set in the dashboard: slot → photo. */
+  | 'visuals';
 export type ContentRecord = Readonly<Record<string, unknown>> & { readonly id: string };
 
 export async function listRecords(db: ContentDb, kind: ContentKind): Promise<ContentRecord[]> {

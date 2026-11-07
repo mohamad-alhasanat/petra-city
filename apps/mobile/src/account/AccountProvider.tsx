@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { AccountSession, AccountView, CodeSent, ProviderApplicationRequest } from '@petra-city/shared';
-import { AccountApiError, call } from './api';
+import { apiUrl } from '../config';
+import { AccountApiError, call, upload } from './api';
 import type { AccountMode } from './storage';
 import {
   forgetSession,
@@ -44,6 +45,10 @@ interface AccountActions {
   apply(application: ProviderApplicationRequest): Promise<void>;
   /** A request signed in as this account (Provider Mode, M2: listings and offers). */
   authed<T>(path: string, options?: { method?: 'GET' | 'POST'; body?: unknown }): Promise<T>;
+  /** A file sent signed in as this account (a provider's photo, M2.4). */
+  authedUpload<T>(path: string, data: Blob, contentType: string): Promise<T>;
+  /** An image source for one of this account's own files (a provider's photo), with the sign-in. */
+  authedSource(path: string): { uri: string; headers: Record<string, string> };
 }
 
 const AccountContext = createContext<AccountActions | null>(null);
@@ -123,6 +128,18 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const authed = useCallback(
     <T,>(path: string, options: { method?: 'GET' | 'POST'; body?: unknown } = {}) =>
       call<T>(path, { ...options, token: token.current }),
+    [],
+  );
+
+  const authedUpload = useCallback(
+    <T,>(path: string, data: Blob, contentType: string) => upload<T>(path, data, contentType, token.current),
+    [],
+  );
+  const authedSource = useCallback(
+    (path: string) => ({
+      uri: `${apiUrl}${path}`,
+      headers: token.current ? { Authorization: `Bearer ${token.current}` } : ({} as Record<string, string>),
+    }),
     [],
   );
 
@@ -206,8 +223,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         );
       },
       authed,
+      authedUpload,
+      authedSource,
     }),
-    [state, mode, pending, startSession, refresh, signedOut, showView, authed],
+    [state, mode, pending, startSession, refresh, signedOut, showView, authed, authedUpload, authedSource],
   );
 
   return <AccountContext.Provider value={actions}>{children}</AccountContext.Provider>;

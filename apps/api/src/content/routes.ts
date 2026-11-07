@@ -6,14 +6,15 @@
 //   POST /content/:type                create a draft
 //   GET  /content/:type/:id            one record, with what stops publishing and the actions allowed now
 //   POST /content/:type/:id            save (needs the revision the person saw)
-//   POST /content/:type/:id/:action    submit, withdraw, send_back, publish, discard, archive, restore
+//   POST /content/:type/:id/delete     delete permanently (owner; Q90: there is no archive)
+//   POST /content/:type/:id/:action    submit, withdraw, send_back, publish, discard
 //   GET  /sources                      every source
 //   POST /sources                      add a source
 //   GET  /sources/:id                  one source
 //   POST /sources/:id                  save a source (needs the updated_at the person saw)
 //   GET  /audit                        the change log, newest first (?before=<id> for older lines)
 //
-// Rules (Q52, Q55): editors draft and send for review; only the owner publishes, sends back and archives.
+// Rules (Q52, Q55, Q90): editors draft and send for review; only the owner publishes, sends back and deletes.
 // Saving a published record makes a draft of the change; the published copy (published_data) stays in the
 // app until the change is published. Every change is written to the change log.
 //
@@ -28,6 +29,7 @@ import {
   CONTENT_TYPES,
   CONTENT_TYPE_NAMES,
   ContentActionRequestSchema,
+  RevisionRequestSchema,
   CreateContentRequestSchema,
   CreateSourceRequestSchema,
   SaveContentRequestSchema,
@@ -42,6 +44,7 @@ import {
   groupFieldOf,
   isContentType,
   isOwnedType,
+  kindListOf,
   OWNED_CONTENT_TYPES,
   isUlid,
   newId,
@@ -62,6 +65,7 @@ import type {
   FieldProblem,
   ListingOwner,
   ListingToReview,
+  OptionList,
   LocalizedText,
   Role,
   RouteSaveSummary,
@@ -71,6 +75,9 @@ import type {
 } from '@petra-city/shared';
 import type { z } from 'zod';
 import { listingPublished, listingSentBack } from '../accounts/emails.ts';
+import type { Storage } from '../storage/types.ts';
+import { deleteFiles, deleteRecord, logDeleted } from './delete.ts';
+import { optionValues } from './options.ts';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
@@ -91,6 +98,8 @@ export interface ContentDependencies {
   readonly pack?: PackBuilder | null;
   /** Tells a provider their listing was published or sent back (M2); null when MAIL_FROM is not set. */
   readonly mailer?: Mailer | null;
+  /** The private uploads, where a deleted record's photos and recordings are deleted from (Q90). */
+  readonly uploads?: Storage | null;
 }
 
 /** More records than this per type is far beyond Petra's content; the list stays one page. */
@@ -109,7 +118,14 @@ const titleOf = (value: unknown): string => {
 const pick = (values: Readonly<Values>, keys: readonly string[]): Values =>
   Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
 
-export function contentRoutes({ db, now, elevation = null, pack = null, mailer = null }: ContentDependencies): Router {
+export function contentRoutes({
+  db,
+  now,
+  elevation = null,
+  pack = null,
+  mailer = null,
+  uploads = null,
+}: ContentDependencies): Router {
   const router = express.Router();
 
   function typeParam(req: Request, res: Response): ContentType | null {
@@ -255,6 +271,7 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
       updated_by_name: record.updated_by ? (names.get(record.updated_by) ?? null) : null,
       problems: await problemsFor(type, record),
       actions: allowedActions(role, record.status, live),
+      can_delete: can(role, 'content.delete'),
       editable: canEdit(role, record.status),
     };
   }
@@ -274,12 +291,11 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
    * 1.6). An offer comes from a restaurant or a place to stay, or from an experience (Q75).
    */
   async function linksKnown(type: ContentType, data: Values, res: Response): Promise<boolean> {
+    if (!(await optionsKnown(type, data, res))) return false;
     if (!(await sourceKnown(data.source_id, res))) return false;
     if (typeof data.place_id === 'string') {
-      const found = (await db('places')
-        .where({ id: data.place_id })
-        .whereNot({ status: 'archived' })
-        .first('category')) as { category: string } | undefined;
+      const found = (await db('places').where({ id: data.place_id }).first('category')) as
+        { category: string } | undefined;
       if (!found) {
         sendError(res, 400, 'invalid_request', { fields: [{ field: 'place_id', message: 'place_unknown' }] });
         return false;
@@ -290,7 +306,7 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
       }
     }
     if (typeof data.activity_id === 'string') {
-      const found = await db('activities').where({ id: data.activity_id }).whereNot({ status: 'archived' }).first('id');
+      const found = await db('activities').where({ id: data.activity_id }).first('id');
       if (!found) {
         sendError(res, 400, 'invalid_request', { fields: [{ field: 'activity_id', message: 'experience_unknown' }] });
         return false;
@@ -312,6 +328,30 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
       }
     }
     return true;
+  }
+
+  /**
+   * Values of open choice lists exist in their list (Q88): an experience's kind, a price unit, and a place's or
+   * service's type (cleared when its category has no such list).
+   */
+  async function optionsKnown(type: ContentType, data: Values, res: Response): Promise<boolean> {
+    const problems: FieldProblem[] = [];
+    const check = async (field: string, list: OptionList | null) => {
+      const value = data[field];
+      if (value === null || value === undefined) return;
+      if (!list) {
+        data[field] = null;
+        return;
+      }
+      if (!(await optionValues(db, list)).has(String(value))) problems.push({ field, message: 'choice_required' });
+    };
+    if (type === 'activities') await check('kind', 'activity_kind');
+    if (type === 'places') await check('kind', kindListOf('places', data.category as string));
+    if (type === 'amenities') await check('kind', kindListOf('amenities', data.type as string));
+    if (type === 'places' || type === 'activities' || type === 'amenities') await check('price_unit', 'price_unit');
+    if (problems.length === 0) return true;
+    sendError(res, 400, 'invalid_request', { fields: problems });
+    return false;
   }
 
   async function sourceKnown(sourceId: unknown, res: Response): Promise<boolean> {
@@ -474,7 +514,6 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
     const id = String(req.params.id);
     const current = await load(type, id);
     if (!current) return sendError(res, 404, 'not_found');
-    if (current.status === 'archived') return sendError(res, 409, 'record_archived');
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
 
     const { user } = me(res);
@@ -509,6 +548,28 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
       t,
     );
     res.json(await detail(type, (await load(type, id)) as ContentRecord, user.role));
+  });
+
+  /**
+   * Deletes a record permanently (Q90), with what belongs only to it (deleteRecord), after the dashboard asked once more.
+   * The revision is the one the owner saw. When it was in the app, the content pack is built again without it.
+   */
+  router.post('/content/:type/:id/delete', requirePermission('content.delete'), async (req, res) => {
+    const type = typeParam(req, res);
+    if (!type) return;
+    const body = readBody(RevisionRequestSchema, req, res);
+    if (!body) return;
+    const id = String(req.params.id);
+    const current = await load(type, id);
+    if (!current) return sendError(res, 404, 'not_found');
+    if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
+    const { user } = me(res);
+    const t = now();
+    const result = await db.transaction((trx) => deleteRecord(trx, type, id));
+    await deleteFiles(uploads, result.files);
+    await logDeleted(db, result, { userId: user.id }, t);
+    const packResult = result.deleted.some((d) => d.live) && pack ? await pack.build(user.id, `${type}.delete`) : null;
+    res.json({ deleted: result.deleted, pack: packResult });
   });
 
   router.post('/content/:type/:id/:action', requireUser, async (req, res) => {
@@ -553,9 +614,6 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
       // Back to the published version: its fields replace the unpublished changes.
       const published = current.published_data as Values;
       changes = { ...toRow(type, pick(published, editableFields(type))), status: 'published' };
-    } else if (action === 'archive') {
-      // Out of the app at the next content pack. The change log keeps what it was.
-      changes = { status: 'archived', published_data: null };
     }
     // A provider's listing or offer: the reason it was sent back stays for the provider until it is sent again.
     if (isOwnedType(type) && providerIdOf(current)) {
@@ -581,9 +639,8 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
       t,
     );
     await tellProvider(type, current, action, body.note ?? null);
-    // What the app has changes: build the next content pack (a draft, review or restore changes nothing there).
-    const changesApp = action === 'publish' || (action === 'archive' && live);
-    const packResult = changesApp && pack ? await pack.build(user.id, `${type}.${action}`) : null;
+    // What the app has changes: build the next content pack (a draft or a review changes nothing there).
+    const packResult = action === 'publish' && pack ? await pack.build(user.id, `${type}.${action}`) : null;
     res.json({ ...(await detail(type, (await load(type, id)) as ContentRecord, user.role)), pack: packResult });
   });
 
@@ -604,11 +661,11 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
     if (!body) return;
     const trail = (await load('trails', String(req.params.id))) as Trail | null;
     if (!trail) return sendError(res, 404, 'not_found');
-    if (trail.status === 'archived') return sendError(res, 409, 'record_archived');
     if (trail.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
     const { user } = me(res);
     const t = now();
     let summary: RouteSaveSummary;
+    const dropped: string[] = [];
     try {
       summary = await db.transaction((trx) =>
         saveRoute(trx, {
@@ -619,8 +676,10 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
           userId: user.id,
           now: t,
           elevation,
+          onFilesDropped: (keys) => dropped.push(...keys),
         }),
       );
+      await deleteFiles(uploads, dropped);
     } catch (error) {
       if (error instanceof RouteError && error.message === 'revision_conflict') {
         return sendError(res, 409, 'revision_conflict');

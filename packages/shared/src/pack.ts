@@ -23,6 +23,10 @@ export const PACK_FILES = [
   'trails',
   'network',
   'closures',
+  /** The choice lists' words (Q88). */
+  'options',
+  /** The app's visuals Mohamad set in the dashboard: slot → photo. */
+  'visuals',
   'media',
 ] as const;
 export type PackFileName = (typeof PACK_FILES)[number];

@@ -7,8 +7,8 @@ import { MapPin } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { LISTING_RULES, PRICE_UNITS, PROVIDER_ACTIVITY_KINDS, formatJod, parseJod, space } from '@petra-city/shared';
-import type { ListingInput, Position, ProviderListing, ProviderListings } from '@petra-city/shared';
+import { LISTING_RULES, formatJod, parseJod, space } from '@petra-city/shared';
+import type { ListingInput, OptionLists, Position, ProviderListing, ProviderListings } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
 import { fieldText, formText } from '../../src/account/errors';
@@ -19,6 +19,7 @@ import { TextLink } from '../../src/ui/detail';
 import { ChoiceList, Problem, TextField } from '../../src/ui/form';
 import { emptyWeek, hoursFromWeek, weekFromHours, weekProblem } from '../../src/content/week';
 import type { WeekDraft } from '../../src/content/week';
+import { ListingPhotos } from '../../src/ui/photos';
 import { WeekEditor } from '../../src/ui/week';
 
 /** The fields the form shows a problem under; anything else shows above the button. */
@@ -41,7 +42,7 @@ export default function ListingForm() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, added } = useLocalSearchParams<{ id?: string; added?: string }>();
   const { authed, state } = useAccount();
   const provider = state.status === 'signed_in' ? state.view.provider : null;
   const rule = provider ? LISTING_RULES[provider.category] : null;
@@ -107,6 +108,19 @@ export default function ListingForm() {
     void load();
   }, [load]);
 
+  // The choice lists Mohamad keeps in the dashboard (Q88): this category's kinds, and the price units.
+  const [lists, setLists] = useState<OptionLists | null>(null);
+  useEffect(() => {
+    let active = true;
+    authed<{ lists: OptionLists }>('/account/options').then(
+      (res) => active && setLists(res.lists),
+      (e: unknown) => active && setLoadError(e),
+    );
+    return () => {
+      active = false;
+    };
+  }, [authed]);
+
   // Back from the map: the spot chosen there.
   useFocusEffect(
     useCallback(() => {
@@ -125,6 +139,10 @@ export default function ListingForm() {
   }
 
   const hoursIssue = weekProblem(hoursOn, week);
+  const kindChoices = (rule.kindList ? (lists?.[rule.kindList] ?? []) : []).map((o) => ({
+    value: o.value,
+    label: o.label,
+  }));
   const priceFils = parseJod(price);
   const durationMin = duration.trim() === '' ? null : Number(duration.trim());
 
@@ -136,7 +154,7 @@ export default function ListingForm() {
     const data: ListingInput = {
       name: name.trim(),
       description: description.trim(),
-      kind: provider?.category === 'experience' ? kind : null,
+      kind: rule?.kindList ? kind : null,
       lng: pin ? pin[0] : null,
       lat: pin ? pin[1] : null,
       phone: phone.trim(),
@@ -154,10 +172,12 @@ export default function ListingForm() {
           method: 'POST',
           body: { revision: existing.revision, data },
         });
+        router.back();
       } else {
-        await authed('/account/listings', { method: 'POST', body: { data } });
+        // Made: the same screen opens on it, so photos can be added straight away (M2.4).
+        const made = await authed<ProviderListing>('/account/listings', { method: 'POST', body: { data } });
+        router.replace({ pathname: '/provider/listing', params: { id: made.id, added: '1' } });
       }
-      router.back();
     } catch (e) {
       setError(e);
     } finally {
@@ -178,17 +198,6 @@ export default function ListingForm() {
   const priceTyped = price.trim() === '' || priceFils !== null;
   const required = name.trim() !== '' && description.trim() !== '' && phone.trim() !== '';
 
-  if (loading) {
-    return (
-      <Screen>
-        <Stack.Screen options={{ title: t('provider.form.edit') }} />
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.highlight} />
-          <AppText tone="muted">{t('provider.loading')}</AppText>
-        </View>
-      </Screen>
-    );
-  }
   if (loadError !== null) {
     return (
       <Screen>
@@ -203,6 +212,17 @@ export default function ListingForm() {
     );
   }
 
+  if (loading || !lists) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: t('provider.form.edit') }} />
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.highlight} />
+          <AppText tone="muted">{t('provider.loading')}</AppText>
+        </View>
+      </Screen>
+    );
+  }
   return (
     <Screen
       footer={
@@ -221,6 +241,13 @@ export default function ListingForm() {
         {t('provider.form.intro')}
       </AppText>
 
+      {added === '1' && (
+        <View style={layout.gapBelow}>
+          <Notice>
+            <AppText>{t('provider.form.addedNotice')}</AppText>
+          </Notice>
+        </View>
+      )}
       {existing?.state === 'sent_back' && existing.review_note && (
         <View style={layout.gapBelow}>
           <Notice kind="attention">
@@ -246,10 +273,10 @@ export default function ListingForm() {
         maxLength={200}
         error={fieldText(t, error, 'name')}
       />
-      {provider.category === 'experience' && (
+      {kindChoices.length > 0 && (
         <ChoiceList
-          label={t('provider.form.kind')}
-          options={PROVIDER_ACTIVITY_KINDS.map((value) => ({ value, label: t(`experiences.kinds.${value}`) }))}
+          label={provider.category === 'experience' ? t('provider.form.kind') : t('provider.form.type')}
+          options={kindChoices}
           value={kind}
           onChange={setKind}
           error={fieldText(t, error, 'kind')}
@@ -303,7 +330,7 @@ export default function ListingForm() {
       />
       <TextField
         label={t('apply.whatsapp')}
-        hint={t('apply.whatsappHint')}
+        hint={t('provider.form.whatsappHint')}
         value={whatsapp}
         onChangeText={setWhatsapp}
         keyboardType="phone-pad"
@@ -341,7 +368,7 @@ export default function ListingForm() {
           />
           <ChoiceList
             label={t('provider.form.unit')}
-            options={PRICE_UNITS.map((value) => ({ value, label: t(`record.priceUnits.${value}`) }))}
+            options={(lists?.price_unit ?? []).map((o) => ({ value: o.value, label: o.label }))}
             value={unit}
             onChange={setUnit}
             error={fieldText(t, error, 'price_unit')}
@@ -358,6 +385,14 @@ export default function ListingForm() {
           maxLength={5}
           error={fieldText(t, error, 'duration_min')}
         />
+      )}
+
+      {existing ? (
+        <ListingPhotos listing={existing} onChanged={(next) => setExisting(next)} />
+      ) : (
+        <AppText tone="muted" style={layout.gapBelow}>
+          {t('provider.photos.afterSend')}
+        </AppText>
       )}
 
       <WeekEditor

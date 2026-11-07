@@ -95,6 +95,31 @@ h2 {
   outline: 2px solid var(--color-highlight);
   outline-offset: 2px;
 }
+/* Delete permanently (Q90): an ember-edged card, and the one ember button that deletes. */
+.danger-zone {
+  border-color: var(--color-attention);
+}
+.danger {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-attention);
+  background: var(--color-attention);
+  color: var(--color-on-attention);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+}
+.danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.danger:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.danger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 
 h3 {
   font-size: 16px;
@@ -284,6 +309,7 @@ a {
   opacity: 0.8;
 }
 .search,
+.option-name input,
 .field input,
 .field select,
 .field textarea,
@@ -393,7 +419,7 @@ a {
   background: var(--color-highlight-fill);
   color: var(--color-on-highlight-fill);
 }
-.badge.status-archived {
+.badge.status-out {
   color: var(--color-text-muted);
   box-shadow: inset 0 0 0 1px var(--color-border);
 }
@@ -459,6 +485,145 @@ fieldset.card:disabled {
   font: 600 14px var(--font-ui);
   text-decoration: underline;
   cursor: pointer;
+}
+/* SYSTEM → App visuals: one card per slot, its picture at the app's 16:9, the actions under it. */
+.visual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.visual-card {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.visual-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--color-bg);
+}
+.visual-empty {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.visual-body {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+.visual-name {
+  margin: 0;
+  font-size: 16px;
+}
+/* SYSTEM → Choice lists (Q88): the lists on the left, the chosen list's options on the right. */
+.choice-lists {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+.list-picker {
+  display: grid;
+  gap: var(--space-1);
+}
+.list-picker a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-body);
+  font: 600 15px var(--font-ui);
+  text-decoration: none;
+}
+.list-picker a:hover {
+  color: var(--color-text);
+}
+.list-picker a[aria-current='page'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: inset 3px 0 0 var(--color-highlight);
+}
+.list-picker a:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.option-rows {
+  display: grid;
+  gap: 0;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.option-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.option-name {
+  display: grid;
+  gap: var(--space-1);
+}
+.option-name input {
+  min-height: 48px;
+}
+.option-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.option-add .field {
+  flex: 1 1 240px;
+  margin: 0;
+}
+.check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  font-size: 14px;
+}
+.small {
+  font-size: 13px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .choice-lists,
+  .option-row {
+    grid-template-columns: 1fr;
+  }
+}
+/* Asking once more before a removal (Q90): the question and its two answers on one line. */
+.ask-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 14px;
+}
+.text-button.strong {
+  color: var(--color-text);
 }
 .save-bar {
   position: sticky;

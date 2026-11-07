@@ -6,13 +6,15 @@ import type { HoursInput } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord } from '../../src/content/db';
 import { en } from '../../src/content/text';
+import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { AppText, Card, Screen } from '../../src/ui';
-import { ContactCard, GoBar, HoursTable, ReportLink, TodayLine, detailStyles } from '../../src/ui/detail';
+import { Gallery, PriceCard, GoBar, HoursTable, ReportLink, TodayLine, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
 
 export default function Service() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const labels = useOptionLabels();
   const service = useQuery((db) => getRecord(db, 'amenities', id), [id]);
   if (service === undefined) return null;
   if (!service) {
@@ -26,9 +28,14 @@ export default function Service() {
   return (
     <Screen padded={false} footer={service.location ? <GoBar kind="amenities" id={id} /> : undefined}>
       <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="amenities" id={id} /> }} />
+      {/* A transport provider's own photos (M2.4). */}
+      {((service.gallery as string[] | undefined) ?? []).length > 0 && <Gallery ids={service.gallery as string[]} />}
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">
-          {t(`amenities.${String(service.type)}`)}
+          {optionLabel(labels, 'amenity_type', service.type, t(`amenities.${String(service.type)}`))}
+          {typeof service.kind === 'string' && service.type === 'transport'
+            ? ` · ${optionLabel(labels, 'transport_type', service.kind, service.kind)}`
+            : ''}
         </AppText>
         <AppText variant="display" tone="text">
           {en(service.name)}
@@ -40,7 +47,7 @@ export default function Service() {
             <HoursTable hours={hours} />
           </Card>
         )}
-        <ContactCard record={service} />
+        <PriceCard record={service} />
         <ReportLink name={en(service.name)} />
       </View>
     </Screen>

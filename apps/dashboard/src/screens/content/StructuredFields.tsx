@@ -25,14 +25,14 @@ const parse = <T,>(value: string): T | null => {
 // ── A linked place or experience ──────────────────────────────────────────────────────────────────────────────
 
 const listsOnce = new Map<string, Promise<ContentListItem[]>>();
-/** The records of a table (not archived), by name, loaded once per visit. */
+/** The records of a table, by name, loaded once per visit. */
 function useRecords(type: 'places' | 'activities'): ContentListItem[] {
   const [records, setRecords] = useState<ContentListItem[]>([]);
   useEffect(() => {
     let once = listsOnce.get(type);
     if (!once) {
       once = api<{ items: ContentListItem[] }>(`/content/${type}`).then((r) =>
-        r.items.filter((p) => p.status !== 'archived').sort((a, b) => a.title.localeCompare(b.title)),
+        [...r.items].sort((a, b) => a.title.localeCompare(b.title)),
       );
       listsOnce.set(type, once);
     }
@@ -391,7 +391,7 @@ export function ScopeEditor({ id, label, value, onChange, error }: FieldProps) {
   useEffect(() => {
     if (!isChosen) return;
     api<{ items: ContentListItem[] }>('/content/trails').then(
-      (r) => setTrails(r.items.filter((x) => x.status !== 'archived')),
+      (r) => setTrails(r.items),
       () => setTrails([]),
     );
     api<NetworkView>('/network').then(setNetwork, () => setNetwork(null));

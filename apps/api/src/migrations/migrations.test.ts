@@ -1,6 +1,6 @@
 import knex from 'knex';
 import type { Knex } from 'knex';
-import { TABLES } from '@petra-city/shared';
+import { OPTION_LISTS, TABLES } from '@petra-city/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runMigrations } from '../migrate.ts';
 import { createSqliteDatabase } from '../testing/sqlite.ts';
@@ -19,7 +19,7 @@ let db: Knex;
 beforeAll(async () => {
   db = createSqliteDatabase();
   const report = await runMigrations(db);
-  expect(report).toMatchObject({ status: 'ok', latest: '012_provider_listings' });
+  expect(report).toMatchObject({ status: 'ok', latest: '015_photos_and_visuals' });
 });
 
 afterAll(async () => {
@@ -79,6 +79,17 @@ describe('database migrations', () => {
         expect({ column: name, allowed }).toEqual({ column: name, allowed: values });
       }
     });
+  });
+
+  it('seeds every built-in option of every choice list, in order (Q88)', async () => {
+    for (const [list, rule] of Object.entries(OPTION_LISTS)) {
+      const rows = (await db('options').where({ list }).orderBy('position').select('value', 'system')) as {
+        value: string;
+        system: number | boolean;
+      }[];
+      expect({ list, values: rows.map((r) => r.value) }).toEqual({ list, values: [...rule.builtIn] });
+      expect(rows.every((r) => Boolean(r.system))).toBe(true);
+    }
   });
 
   it('creates every table in TABLES and nothing else', async () => {

@@ -7,7 +7,7 @@ import type { Page, PageTab } from '../../router.ts';
 import { listPath, newPath, recordPath, tabHolds } from '../../router.ts';
 import { ErrorNotice, StatusBadge, formatDate } from '../../ui.tsx';
 
-/** "active" shows everything except archived records. */
+/** "active" shows every record (there is no archive, Q90). */
 type Filter = 'active' | ContentStatus;
 const FILTERS: readonly Filter[] = ['active', ...CONTENT_STATUSES];
 
@@ -42,14 +42,11 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
   const shown = useMemo(() => {
     const words = search.trim().toLowerCase();
     return (items ?? []).filter(
-      (item) =>
-        (filter === 'active' ? item.status !== 'archived' : item.status === filter) &&
-        (!words || item.title.toLowerCase().includes(words)),
+      (item) => (filter === 'active' || item.status === filter) && (!words || item.title.toLowerCase().includes(words)),
     );
   }, [items, filter, search]);
 
-  const count = (f: Filter) =>
-    (items ?? []).filter((item) => (f === 'active' ? item.status !== 'archived' : item.status === f)).length;
+  const count = (f: Filter) => (items ?? []).filter((item) => f === 'active' || item.status === f).length;
 
   return (
     <>

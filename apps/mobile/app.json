@@ -59,6 +59,14 @@
             "locationEngine": "google"
           }
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Petra City opens your photos only when you add a photo to your listing.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

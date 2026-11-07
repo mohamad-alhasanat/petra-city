@@ -30,8 +30,10 @@ export function validate<T extends z.ZodType>(schema: T, value: unknown, res: Re
   return null;
 }
 
-/** The one route that takes a file instead of JSON, and the file types it takes. */
+/** The one dashboard route that takes a file instead of JSON, and the file types it takes. */
 const UPLOAD_PATH = /\/media\/upload$/;
+/** A provider's photo from the app (M2.4): a WebP file, signed in with a bearer token. */
+const PROVIDER_PHOTO_PATH = /\/account\/listings\/[a-z]+\/[0-9A-Z]{26}\/photos$/;
 export const UPLOAD_TYPES = ['image/webp', 'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg'];
 
 /**
@@ -43,6 +45,11 @@ export function sameSiteJsonOnly(req: Request, res: Response, next: NextFunction
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
   // A photo or recording upload (task 1.6) sends the file itself. Another site cannot send these types without the
   // browser asking first, and this one must also say where it comes from: this site, and nowhere else.
+  // A provider's photo from the app: its sign-in is a bearer token, which a browser never sends by itself, so another
+  // site cannot send it in their name; the phone sends no Origin.
+  if (PROVIDER_PHOTO_PATH.test(req.path) && req.is('image/webp') && /^Bearer /.test(req.get('authorization') ?? '')) {
+    return next();
+  }
   if (UPLOAD_PATH.test(req.path) && req.is(UPLOAD_TYPES)) {
     const from = req.get('origin');
     if (!from || originHost(from) !== req.get('host')) return sendError(res, 403, 'bad_origin');

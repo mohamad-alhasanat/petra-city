@@ -1,32 +1,41 @@
-// A section's wide cover picture (task 2.9, section covers): approved AI art only, so it is absent until Mohamad
-// approves the slot's image (images/manifest.json → pnpm images:app). No "Artistic image" label (Q38, 2026-11-05).
+// The app's pictures that Mohamad may replace in the dashboard (SYSTEM → App visuals): his photo from the content when
+// the phone has it, otherwise the image built into the app (approved AI art, images/manifest.json → pnpm images:app),
+// otherwise nothing. No "Artistic image" label (Q38, 2026-11-05).
 import { Image } from 'expo-image';
+import type { ImageStyle, StyleProp } from 'react-native';
 import { StyleSheet } from 'react-native';
-import { radius, space } from '@petra-city/shared';
+import { BUILT_IN_VISUALS, radius, space } from '@petra-city/shared';
+import type { AppVisualSlot } from '@petra-city/shared';
+import { useQuery } from '../content/ContentProvider';
+import { getRecord, mediaFile } from '../content/db';
 import { APPROVED_IMAGES } from '../images.generated';
 
-export type CoverSlot =
-  | 'cover-explore'
-  | 'cover-archaeological-site'
-  | 'cover-district-villages'
-  | 'cover-nature-viewpoints'
-  | 'cover-trails'
-  | 'cover-experiences-events'
-  | 'cover-services'
-  | 'cover-my-trip';
-
-export function Cover({ slot }: { slot: CoverSlot }) {
-  const image = APPROVED_IMAGES[slot];
-  if (!image) return null;
+/** The file of Mohamad's photo for a slot, once the phone has downloaded it; null otherwise. */
+function useVisualFile(slot: AppVisualSlot): string | null {
   return (
-    <Image
-      source={image.source}
-      style={styles.cover}
-      contentFit="cover"
-      transition={200}
-      accessibilityIgnoresInvertColors
-    />
+    useQuery(
+      async (db) => {
+        const visual = await getRecord(db, 'visuals', slot);
+        return visual ? mediaFile(db, String(visual.media_id)) : null;
+      },
+      [slot],
+    ) ?? null
   );
+}
+
+/** A slot's picture, or nothing when it has none. */
+export function VisualImage({ slot, style }: { slot: AppVisualSlot; style: StyleProp<ImageStyle> }) {
+  const file = useVisualFile(slot);
+  const builtInSlot = BUILT_IN_VISUALS[slot];
+  const builtIn = builtInSlot ? APPROVED_IMAGES[builtInSlot] : undefined;
+  const source = file ? { uri: file } : builtIn?.source;
+  if (!source) return null;
+  return <Image source={source} style={style} contentFit="cover" transition={200} accessibilityIgnoresInvertColors />;
+}
+
+/** A section's wide cover picture (task 2.9, section covers). */
+export function Cover({ slot }: { slot: AppVisualSlot }) {
+  return <VisualImage slot={slot} style={styles.cover} />;
 }
 
 const styles = StyleSheet.create({

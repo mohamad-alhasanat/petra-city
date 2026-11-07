@@ -88,6 +88,42 @@ export async function setIdNullable(knex: Knex, table: string, column: string, n
   );
 }
 
+/**
+ * Turns an enum column into free text (an open choice list, Q88), or back into an enum (`values`). MySQL changes the
+ * column in place; SQLite rebuilds the table, so the migration that calls this must run outside a transaction.
+ */
+export async function setColumnText(
+  knex: Knex,
+  table: string,
+  column: string,
+  { length, nullable, values }: { length: number; nullable: boolean; values?: readonly string[] },
+) {
+  if (isMysql(knex)) {
+    await knex.schema.alterTable(table, (t) => {
+      const c = values ? t.enu(column, [...values]) : t.string(column, length);
+      (nullable ? c.nullable() : c.notNullable()).alter();
+    });
+    return;
+  }
+  const quote = '`' + column + '`';
+  // Knex writes `x` text check (`x` in ('a')) not null, or `x` text NOT NULL CHECK (`x` in('a' , 'b')) when rebuilt.
+  const definition = new RegExp(
+    quote +
+      ' (text|varchar\\(\\d+\\))( not null| null)?( check \\(' +
+      quote +
+      ' in ?\\([^)]*\\)\\))?( not null| null)?',
+    'i',
+  );
+  const nullness = nullable ? 'NULL' : 'NOT NULL';
+  const next = values
+    ? `${quote} text ${nullness} CHECK (${quote} in (${values.map((v) => `'${v}'`).join(', ')}))`
+    : `${quote} varchar(${length}) ${nullness}`;
+  await rebuildSqliteTable(knex, table, (sql) => {
+    if (!definition.test(sql)) throw new Error(`${table}.${column} not found`);
+    return sql.replace(definition, next);
+  });
+}
+
 /** Creates a table with InnoDB and full Unicode (utf8mb4) on MySQL. */
 export function createTable(knex: Knex, name: string, build: (t: Knex.CreateTableBuilder) => void) {
   return knex.schema.createTable(name, (t) => {

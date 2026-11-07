@@ -10,8 +10,8 @@ import { ULID_PATTERN } from './ulid.ts';
 
 // ── Allowed values ──────────────────────────────────────────────────────────────────────────────
 
-/** Only `published` records enter the content pack. `archived` replaces deleting. */
-export const CONTENT_STATUSES = ['draft', 'in_review', 'published', 'archived'] as const;
+/** Only `published` records enter the content pack. There is no archive: deleting is permanent (Q90). */
+export const CONTENT_STATUSES = ['draft', 'in_review', 'published'] as const;
 export const ROLES = ['owner', 'editor'] as const;
 export const USER_STATUSES = ['invited', 'active', 'disabled'] as const;
 
@@ -164,13 +164,19 @@ const listingRecord = <T extends z.ZodRawShape>(shape: T) =>
     review_note: z.string().max(1000).nullable(),
   });
 
-/** How visitors reach a provider, and one price in JOD (in fils, 1 JOD = 1,000 fils) with its unit (Q83). */
+/**
+ * How Petra City reaches a provider (never shown to visitors, Q89), and one price in JOD (in fils, 1 JOD = 1,000 fils)
+ * with its unit (Q83). Units are an open choice list (Q88): a value of the `price_unit` list.
+ */
 const contactAndPrice = {
   phone: z.string().max(32).nullable(),
   whatsapp: z.string().max(32).nullable(),
   price_fils: z.int().min(0).nullable(),
-  price_unit: z.enum(PRICE_UNITS).nullable(),
+  price_unit: z.string().max(32).nullable(),
 };
+
+/** A sub-type from an open choice list (Q88): a place to stay's or a restaurant's type, a transport's type. */
+const subType = z.string().max(64).nullable();
 
 /**
  * Chosen by Mohamad for "Recommended for You" on the app's Home (Q67, 2026-11-06; migration 006): one card per
@@ -200,6 +206,8 @@ export const PlaceSchema = listingRecord({
   ...contactAndPrice,
   /** A restaurant's price range in words (Q83). */
   price_info: LocalizedTextSchema.nullable(),
+  /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). */
+  kind: subType,
 });
 
 export const TrailSchema = contentRecord({
@@ -283,6 +291,8 @@ export const AmenitySchema = listingRecord({
   recommended,
   ...contactAndPrice,
   website: UrlSchema.nullable(),
+  /** Transport services: transport_type (Q88). */
+  kind: subType,
 });
 
 export const EventSchema = contentRecord({
@@ -302,7 +312,8 @@ export const EventSchema = contentRecord({
 export const ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
-  kind: z.enum(ACTIVITY_KINDS),
+  /** A value of the open `activity_kind` list (Q88); ACTIVITY_KINDS are the built-in ones. */
+  kind: z.string().max(64),
   provider: z.string().max(200).nullable(),
   place_id: IdSchema.nullable(),
   lng: LngSchema.nullable(),
@@ -362,6 +373,9 @@ export const MediaSchema = contentRecord({
   depicts_real_landmark: z.boolean(),
   artistic_label: z.boolean(),
   credit: z.string().max(200).nullable(),
+}).extend({
+  /** Empty for a photo a provider uploaded from the app (M2.4): it has no dashboard author. */
+  created_by: IdSchema.nullable(),
 });
 
 export const PlaceMediaSchema = z.strictObject({
@@ -369,6 +383,28 @@ export const PlaceMediaSchema = z.strictObject({
   media_id: IdSchema,
   position: z.int().min(0),
   role: z.enum(PLACE_MEDIA_ROLES),
+});
+
+/** An experience's photos (M2.4, migration 015), in order. */
+export const ActivityMediaSchema = z.strictObject({
+  activity_id: IdSchema,
+  media_id: IdSchema,
+  position: z.int().min(0),
+});
+
+/** A service's photos (M2.4, migration 015), in order. */
+export const AmenityMediaSchema = z.strictObject({
+  amenity_id: IdSchema,
+  media_id: IdSchema,
+  position: z.int().min(0),
+});
+
+/** The app's visuals edited in the dashboard (migration 015): the photo each slot shows instead of the built-in one. */
+export const AppVisualSchema = z.strictObject({
+  slot: z.string().max(64),
+  media_id: IdSchema,
+  updated_by: IdSchema.nullable(),
+  updated_at: DateTimeSchema,
 });
 
 // ── Support tables ──────────────────────────────────────────────────────────────────────────────
@@ -540,6 +576,20 @@ export const ProviderSchema = z.strictObject({
   updated_at: DateTimeSchema,
 });
 
+/** One option as the database keeps it. */
+export const OptionSchema = z.strictObject({
+  id: IdSchema,
+  list: z.string().max(40),
+  value: z.string().max(64),
+  label: LocalizedTextSchema,
+  position: z.int().min(0),
+  /** Built in: renamed and reordered only, never deleted. */
+  system: z.boolean(),
+  /** Experience kinds only: offered in the providers' form. */
+  providers: z.boolean(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
 export const AuditEntrySchema = z.strictObject({
   id: z.int().min(1),
   at: DateTimeSchema,
@@ -588,6 +638,9 @@ export const TABLES = {
   media: { schema: MediaSchema, extraColumns: [] },
   places: { schema: PlaceSchema, extraColumns: [] },
   place_media: { schema: PlaceMediaSchema, extraColumns: [] },
+  activity_media: { schema: ActivityMediaSchema, extraColumns: [] },
+  amenity_media: { schema: AmenityMediaSchema, extraColumns: [] },
+  app_visuals: { schema: AppVisualSchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
   trail_edges: { schema: TrailEdgeSchema, extraColumns: [] },
   trails: { schema: TrailSchema, extraColumns: [] },
@@ -605,6 +658,7 @@ export const TABLES = {
   account_codes: { schema: AccountCodeSchema, extraColumns: [] },
   account_attempts: { schema: AccountAttemptSchema, extraColumns: [] },
   providers: { schema: ProviderSchema, extraColumns: [] },
+  options: { schema: OptionSchema, extraColumns: [] },
   storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
   server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] },
 } as const satisfies Record<string, { schema: z.ZodObject; extraColumns: readonly string[] }>;

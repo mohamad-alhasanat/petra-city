@@ -268,6 +268,53 @@ describe('provider listings (step M2.1)', () => {
   });
 });
 
+describe('provider contact (Q89)', () => {
+  it('stays with Petra City: never in the content pack, and never in the listing text', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    const driver = await approvedProvider(api, owner, 'transport');
+    const inText = await send(driver, 'POST', '/account/listings', {
+      data: { ...LISTING, price_unit: 'trip', description: 'Call 079 000 0000 to book.' },
+    });
+    expect(inText.body?.fields).toEqual([{ field: 'description', message: 'contact_in_text' }]);
+
+    const transfer = await create(driver, { ...LISTING, price_unit: 'trip' });
+    // The dashboard still sees it all.
+    expect((await owner.get(contentPath(transfer))).body?.record).toMatchObject({
+      phone: '+000 00 000 0000',
+      website: 'https://example.test',
+    });
+    const published = await owner.post(`${contentPath(transfer)}/publish`, { revision: 1 });
+    expect(published.body?.pack).toMatchObject({ ok: true });
+    const version = (published.body?.pack as { version: number }).version;
+    const bytes = api.content.files.get(`content/v${version}/amenities.json`);
+    const { records } = JSON.parse(new TextDecoder().decode(bytes)) as { records: Record<string, unknown>[] };
+    expect(records[0]).toMatchObject({ name: { en: 'Test Listing' }, price_fils: 12500, price_unit: 'trip' });
+    for (const field of ['phone', 'whatsapp', 'website', 'review_note']) expect(records[0]).not.toHaveProperty(field);
+
+    // A contact typed into the text in the dashboard stops publishing too.
+    const detail = (await owner.get(contentPath(transfer))).body as { record: { revision: number } };
+    const edited = await owner.post(contentPath(transfer), {
+      revision: detail.record.revision,
+      data: {
+        type: 'transport',
+        name: { en: 'Test Listing' },
+        notes: { en: 'Book at www.example.test' },
+        lng: null,
+        lat: null,
+        hours: null,
+        recommended: false,
+        phone: '+000 00 000 0000',
+        whatsapp: null,
+        website: null,
+        price_fils: 12500,
+        price_unit: 'trip',
+      },
+    });
+    expect(edited.body?.problems).toContainEqual({ field: 'notes', message: 'contact_in_text' });
+  });
+});
+
 describe('provider offers (step M2.1)', () => {
   it('come from the provider’s own listing, and wait for review', async () => {
     const api = await startApi();
@@ -306,21 +353,30 @@ describe('provider offers (step M2.1)', () => {
   });
 });
 
-describe('deleting a provider account', () => {
-  it('takes their listings and offers off the app and keeps them, unowned', async () => {
+describe('deleting a provider account, or withdrawing the approval (Q90)', () => {
+  it('deletes their listings and offers permanently', async () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
-    const p = await approvedProvider(api, owner, 'transport');
-    const transfer = await create(p, { ...LISTING, price_unit: 'trip' });
-    await owner.post(`${contentPath(transfer)}/publish`, { revision: 1 });
-
-    const deleted = await send(p, 'POST', '/account/delete', { password: 'visitor-pass-1' });
-    expect(deleted.status).toBe(204);
-    const record = (await owner.get(contentPath(transfer))).body;
-    expect(record).toMatchObject({
-      provider: null,
-      live: false,
-      record: { status: 'archived', provider_id: null, name: { en: 'Test Listing' } },
+    const p = await approvedProvider(api, owner, 'accommodation');
+    const stay = await create(p, { ...LISTING, ...INSIDE, price_unit: 'night' });
+    await send(p, 'POST', '/account/offers', {
+      data: { listing_id: stay.id, title: 'Test offer', details: '', starts_on: '', ends_on: '2026-11-30' },
     });
+    expect((await send(p, 'POST', '/account/delete', { password: 'visitor-pass-1' })).status).toBe(204);
+    expect((await owner.get(contentPath(stay))).status).toBe(404);
+    expect(await api.db('offers').count({ n: '*' }).first()).toMatchObject({ n: 0 });
+
+    // Withdrawing an approval does the same.
+    const driver = await approvedProvider(api, owner, 'transport', 'driver@example.test');
+    const transfer = await create(driver, { ...LISTING, price_unit: 'trip' });
+    await owner.post(`${contentPath(transfer)}/publish`, { revision: 1 });
+    const list = await owner.get('/providers?status=approved');
+    const item = (list.body?.items as { id: string; submitted_at: string }[])[0]!;
+    const withdrawn = await owner.post(`/providers/${item.id}/reject`, {
+      submitted_at: item.submitted_at,
+      note: 'Test reason.',
+    });
+    expect(withdrawn.status).toBe(200);
+    expect((await owner.get(contentPath(transfer))).status).toBe(404);
   });
 });

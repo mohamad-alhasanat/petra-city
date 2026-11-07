@@ -7,6 +7,7 @@ import { PhoneSchema } from './accounts.ts';
 import type { Permission } from './auth.ts';
 import { can } from './auth.ts';
 import { containsPosition } from './boundary.ts';
+import { LISTING_TEXT_FIELDS, contactInText } from './contact.ts';
 import { CONFIDENCE_VALUES, TBD_MARKER } from './content-check.ts';
 import { PETRA_DISTRICT } from './district.ts';
 import type {
@@ -24,7 +25,6 @@ import type {
   Trail,
 } from './model.ts';
 import {
-  ACTIVITY_KINDS,
   ALERT_SEVERITIES,
   ALERT_TYPES,
   AMENITY_TYPES,
@@ -32,7 +32,6 @@ import {
   IdSchema,
   NODE_TYPES,
   PLACE_CATEGORIES,
-  PRICE_UNITS,
   SHADE_LEVELS,
   SOURCE_TYPES,
   TRAIL_PLACE_ROLES,
@@ -98,8 +97,15 @@ const contactAndPrice = {
   phone: optional(PhoneSchema),
   whatsapp: optional(PhoneSchema),
   price_fils: optional(z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(10_000_000, 'number_invalid')),
-  price_unit: optional(choice(PRICE_UNITS)),
+  price_unit: optional(z.string().max(32, 'choice_required')),
 };
+
+/** A value of an open choice list (Q88): checked against the list by the API. */
+const OptionValueInput = z
+  .string({ error: 'choice_required' })
+  .trim()
+  .min(1, 'choice_required')
+  .max(64, 'choice_required');
 
 /** "Recommended for You" on the app's Home (Q67): a tick box, off unless ticked. */
 const recommended = z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' }));
@@ -210,6 +216,8 @@ export const PlaceInputSchema = z
     ...contactAndPrice,
     /** A restaurant's price range in words (Q83). */
     price_info: optionalText(200),
+    /** Restaurants and places to stay: their type, from an open list (Q88). */
+    kind: optional(OptionValueInput),
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {
@@ -240,7 +248,7 @@ export const ActivityInputSchema = z
   .strictObject({
     title: requiredText(200),
     description: optionalText(20000),
-    kind: choice(ACTIVITY_KINDS),
+    kind: OptionValueInput,
     provider: optional(z.string().max(200, 'text_too_long')),
     duration_min: optional(z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(100000, 'number_invalid')),
     place_id: optional(IdSchema),
@@ -268,6 +276,8 @@ export const AmenityInputSchema = z
     recommended,
     ...contactAndPrice,
     website: optional(UrlInput),
+    /** Transport services: their type, from an open list (Q88). */
+    kind: optional(OptionValueInput),
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {
@@ -391,7 +401,7 @@ export const SaveSourceRequestSchema = z.strictObject({
 
 // ── Status workflow (Q52) ───────────────────────────────────────────────────────────────────────
 
-export const CONTENT_ACTIONS = ['submit', 'withdraw', 'send_back', 'publish', 'discard', 'archive', 'restore'] as const;
+export const CONTENT_ACTIONS = ['submit', 'withdraw', 'send_back', 'publish', 'discard'] as const;
 export type ContentAction = (typeof CONTENT_ACTIONS)[number];
 
 interface Transition {
@@ -408,8 +418,9 @@ interface Transition {
  * - send_back: the owner returns it to draft, with a note.
  * - publish: the owner publishes (from review, or a draft of his own).
  * - discard: throw away unpublished changes; the record returns to its published version.
- * - archive: the owner takes the record out of the app. Nothing is ever deleted.
- * - restore: the owner brings an archived record back as a draft.
+ *
+ * There is no archive (Q90, Mohamad 2026-11-07): the owner deletes a record permanently (POST /content/:type/:id/delete,
+ * permission content.delete), after the dashboard asks once more.
  */
 export const TRANSITIONS: Record<ContentAction, Transition> = {
   submit: { from: ['draft'], to: 'in_review', permission: 'content.submit_for_review' },
@@ -417,8 +428,6 @@ export const TRANSITIONS: Record<ContentAction, Transition> = {
   send_back: { from: ['in_review'], to: 'draft', permission: 'content.publish' },
   publish: { from: ['draft', 'in_review'], to: 'published', permission: 'content.publish' },
   discard: { from: ['draft', 'in_review'], to: 'published', permission: 'content.edit', needsLive: true },
-  archive: { from: ['draft', 'in_review', 'published'], to: 'archived', permission: 'content.archive' },
-  restore: { from: ['archived'], to: 'draft', permission: 'content.archive' },
 };
 
 /** The actions a role may take on a record in this status. `live`: a published version exists. */
@@ -431,9 +440,8 @@ export function allowedActions(role: Role, status: ContentStatus, live: boolean)
   return actions.includes('send_back') ? actions.filter((action) => action !== 'withdraw') : actions;
 }
 
-/** Archived records are read-only until restored. Saving a published record makes a draft of the change. */
-export const canEdit = (role: Role, status: ContentStatus): boolean =>
-  status !== 'archived' && can(role, 'content.edit');
+/** Saving a published record makes a draft of the change. */
+export const canEdit = (role: Role, _status: ContentStatus): boolean => can(role, 'content.edit');
 
 // ── Checks before publishing ────────────────────────────────────────────────────────────────────
 
@@ -521,6 +529,14 @@ export function publishProblems(
     else if (first.origin !== 'real_photo') problems.push({ field: 'gallery', message: 'first_photo_not_real' });
     if (context.gallery.some((g) => !g.hasAlt)) problems.push({ field: 'gallery', message: 'alt_missing' });
   }
+  // A provider's own words carry no phone number, link or email: visitors book in the app (Q89).
+  if (typeof record.provider_id === 'string') {
+    for (const field of LISTING_TEXT_FIELDS) {
+      const value = record[field];
+      const text = typeof value === 'string' ? value : (value as { en?: string } | null | undefined)?.en;
+      if (contactInText(text)) problems.push({ field, message: 'contact_in_text' });
+    }
+  }
   for (const field of editableFields(type)) findTbd(record[field], field, problems);
   return problems;
 }
@@ -585,6 +601,8 @@ export interface ContentDetail<T extends ContentType = ContentType> {
   readonly problems: readonly FieldProblem[];
   /** The status actions the signed-in person may take now. */
   readonly actions: readonly ContentAction[];
+  /** The signed-in person may delete it permanently (the owner, Q90). */
+  readonly can_delete: boolean;
   readonly editable: boolean;
 }
 

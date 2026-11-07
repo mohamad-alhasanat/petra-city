@@ -7,9 +7,10 @@ import type { HoursInput } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
 import { offersFrom } from '../../src/content/offers';
+import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
 import { AppText, Button, Card, Screen } from '../../src/ui';
-import { ContactCard, HoursTable, ReportLink, TextLink, TodayLine, detailStyles } from '../../src/ui/detail';
+import { Gallery, PriceCard, HoursTable, ReportLink, TextLink, TodayLine, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
 import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
@@ -18,6 +19,7 @@ export default function Page() {
   const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const labels = useOptionLabels();
   const record = useQuery((db) => getRecord(db, 'activities', id), [id]);
   const place = useQuery(
     (db) =>
@@ -34,16 +36,24 @@ export default function Page() {
     );
   }
   const booking = typeof record.booking_url === 'string' ? record.booking_url : null;
+  const photos = (record.gallery as string[] | undefined) ?? [];
   return (
     <Screen
       padded={false}
       footer={booking ? <Button label={t('record.book')} onPress={() => void Linking.openURL(booking)} /> : undefined}
     >
       <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="activities" id={id} /> }} />
+      {/* The provider's own photos (M2.4) when it has some; otherwise the kind's mood picture. */}
+      {photos.length > 0 && <Gallery ids={photos} />}
       <View style={detailStyles.body}>
-        <Art slot={EXPERIENCE_ART[String(record.kind)]} />
+        {photos.length === 0 && <Art slot={EXPERIENCE_ART[String(record.kind)]} />}
         <AppText variant="eyebrow" tone="highlight" style={detailStyles.gap}>
-          {t(`experiences.kinds.${String(record.kind)}`, { defaultValue: t('experiences.eyebrow') })}
+          {optionLabel(
+            labels,
+            'activity_kind',
+            record.kind,
+            t(`experiences.kinds.${String(record.kind)}`, { defaultValue: t('experiences.eyebrow') }),
+          )}
         </AppText>
         <AppText variant="display" tone="text">
           {en(record.title)}
@@ -87,7 +97,7 @@ export default function Page() {
             <HoursTable hours={record.hours as HoursInput} />
           </Card>
         )}
-        <ContactCard record={record} />
+        <PriceCard record={record} />
         <ReportLink name={en(record.title)} />
       </View>
     </Screen>
