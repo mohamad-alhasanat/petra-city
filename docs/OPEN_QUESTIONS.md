@@ -9,6 +9,23 @@
 
 ## Open
 
+### Provider listings (M2, asked 2026-11-07)
+
+#### Q88 · Experiences that fit none of the kinds
+- Phase: M2 · Asked 2026-11-07
+- An experience provider chooses the kind of each listing from: cooking, Turkish bath, Bedouin dinner, horses, craft workshop (Petra by Night, SIQ experiences and Viator tours stay Petra City's; guided tours are Tour Guides). A: add a kind "Other experience" for what fits none. B: keep the five; ask Mohamad for a new kind when one is needed.
+- Recommended: A. Answer: —
+
+#### Q89 · Listings in the Privacy Policy and the Provider Agreement
+- Phase: M2, before accounts go public · Asked 2026-11-07
+- A provider's listings, with the phone, WhatsApp and website they enter, are shown to everyone in the app once approved; when they delete their account, their listings and offers are taken off the app (kept, archived, for Petra City's records). The legal texts do not say this yet. A: add one line to each: Privacy Policy, table row "Your listings and offers, with the contact details you enter in them | You send a listing | Shown to everyone in the app once approved; taken off the app when you delete your account"; Provider Agreement, section 2: "What you put in a listing, including the phone, WhatsApp and website you enter, is shown to everyone in the app." Then LEGAL_VERSION is raised and providers accept the new version. B: other wording (Mohamad's or his lawyer's).
+- Recommended: A. Answer: —
+
+#### Q90 · Listings when an approval is withdrawn
+- Phase: M2 · Asked 2026-11-07
+- When Mohamad withdraws a provider's approval, their listings and offers stay in the app until he archives them, and the provider can no longer change them. A: take them off the app automatically at the withdrawal (archived, kept). B: keep it as it is (Mohamad decides per listing).
+- Recommended: A. Answer: —
+
 ### Infrastructure
 
 ---
