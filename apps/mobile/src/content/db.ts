@@ -59,7 +59,9 @@ export type ContentKind =
   | 'closures'
   | 'media'
   /** The choice lists' words (Q88). */
-  | 'options';
+  | 'options'
+  /** The app's visuals set in the dashboard: slot → photo. */
+  | 'visuals';
 export type ContentRecord = Readonly<Record<string, unknown>> & { readonly id: string };
 
 export async function listRecords(db: ContentDb, kind: ContentKind): Promise<ContentRecord[]> {

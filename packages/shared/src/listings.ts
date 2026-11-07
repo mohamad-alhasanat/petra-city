@@ -111,6 +111,9 @@ export function parseJod(text: string): number | null {
   return text.trim() !== '' && Number.isFinite(value) && value >= 0 ? Math.round(value * 1000) : null;
 }
 
+/** The most photos a provider adds to one listing (M2.4). */
+export const MAX_LISTING_PHOTOS = 12;
+
 /** The most a listing may cost, in fils (10,000 JOD): far above anything in Petra, so a typo is caught. */
 export const MAX_PRICE_FILS = 10_000_000;
 
@@ -325,10 +328,20 @@ interface OwnedView {
   readonly updated_at: string;
 }
 
+/** A photo of a provider's listing (M2.4), served to its provider at `url` (with their sign-in). */
+export interface ListingPhoto {
+  readonly id: string;
+  readonly url: string;
+  readonly width: number | null;
+  readonly height: number | null;
+}
+
 /** One of the provider's listings: its current version (what waits for review, or what is live). */
 export interface ProviderListing extends OwnedView {
   readonly type: ListingType;
   readonly listing: ListingInput;
+  /** Its photos in order (the first opens it in the app). */
+  readonly photos: readonly ListingPhoto[];
 }
 
 export interface ProviderOfferView extends OwnedView {

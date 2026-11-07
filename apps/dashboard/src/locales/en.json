@@ -998,7 +998,8 @@
     "price_incomplete": "Give both the price and what it is for (per person, per night…), or neither.",
     "price_missing": "Give the price in JOD.",
     "listing_unknown": "Choose one of your own listings.",
-    "contact_in_text": "remove the phone number, link or email from this text: visitors book in the app (Q89)."
+    "contact_in_text": "remove the phone number, link or email from this text: visitors book in the app (Q89).",
+    "too_many_photos": "This listing has the most photos it can have: remove one first."
   },
   "pack": {
     "title": "App content",
@@ -1040,7 +1041,9 @@
       "segment_reopen": "A segment was opened again",
       "delete": "{{section}}: a record was deleted",
       "account_delete": "A provider deleted their account",
-      "provider_withdraw": "A provider's approval was withdrawn"
+      "provider_withdraw": "A provider's approval was withdrawn",
+      "visuals_set": "An app visual was changed",
+      "visuals_reset": "An app visual went back to the built-in image"
     },
     "rule": {
       "tbd": "it still contains [TBD]",
@@ -1198,7 +1201,8 @@
           "Add on a page starts the record in that page's category: New restaurant on Restaurants is already a Restaurant. You can still change the category; after saving, the record shows on its new page.",
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
           "Map & navigation has Trails, Safety alerts, Villages & other places (on the app's map and in search only), and the Route test.",
-          "System → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units) take as many options as you need; built-in lists can be renamed and reordered."
+          "System → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units) take as many options as you need; built-in lists can be renamed and reordered.",
+          "System → App visuals (owner): upload your own photo for each category cover and the Trails and My Trip covers; phones show it at their next content update. \"Back to the built-in image\" undoes it."
         ]
       },
       {
@@ -1532,6 +1536,33 @@
       "difficulty": "Difficulty",
       "shade": "Shade",
       "provider_category": "Provider categories"
+    }
+  },
+  "visuals": {
+    "title": "App visuals",
+    "lede": "The pictures the app shows for its nine category covers and the Trails and My Trip covers. A photo you upload replaces the built-in image on phones at their next content update. Use only your own photos or approved Petra City images (no internet or stock images).",
+    "own": "Your photo",
+    "builtIn": "The image built into the app",
+    "noneYet": "No image yet: the app shows the card without one.",
+    "none": "No image",
+    "upload": "Upload a photo",
+    "replace": "Replace the photo",
+    "working": "Uploading…",
+    "reset": "Back to the built-in image",
+    "resetQuestion": "Delete your photo and go back?",
+    "resetConfirm": "Yes, go back",
+    "slots": {
+      "cover_archaeological_sites": "Archaeological Sites cover",
+      "cover_things_to_do": "Things To Do cover",
+      "cover_tour_guides": "Tour Guides cover",
+      "cover_restaurants": "Restaurants cover",
+      "cover_accommodation": "Accommodation cover",
+      "cover_viewpoints": "Viewpoints cover",
+      "cover_transportation": "Transportation cover",
+      "cover_offers": "Offers cover",
+      "cover_services": "Services cover",
+      "cover_trails": "Trails cover",
+      "cover_my_trip": "My Trip cover"
     }
   }
 }

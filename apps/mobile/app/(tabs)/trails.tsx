@@ -16,7 +16,7 @@ export default function Trails() {
   const closed = new Set(closures.map((c) => String(c.edge_id)));
   return (
     <Screen eyebrow={t('trails.eyebrow')} title={t('tabs.trails')}>
-      <Cover slot="cover-trails" />
+      <Cover slot="cover.trails" />
       <ContentStatus />
       {trails.length === 0 && <EmptyState text={t('trails.empty')} />}
       <View style={layout.gap}>

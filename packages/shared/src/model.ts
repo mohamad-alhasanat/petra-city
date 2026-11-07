@@ -373,6 +373,9 @@ export const MediaSchema = contentRecord({
   depicts_real_landmark: z.boolean(),
   artistic_label: z.boolean(),
   credit: z.string().max(200).nullable(),
+}).extend({
+  /** Empty for a photo a provider uploaded from the app (M2.4): it has no dashboard author. */
+  created_by: IdSchema.nullable(),
 });
 
 export const PlaceMediaSchema = z.strictObject({
@@ -380,6 +383,28 @@ export const PlaceMediaSchema = z.strictObject({
   media_id: IdSchema,
   position: z.int().min(0),
   role: z.enum(PLACE_MEDIA_ROLES),
+});
+
+/** An experience's photos (M2.4, migration 015), in order. */
+export const ActivityMediaSchema = z.strictObject({
+  activity_id: IdSchema,
+  media_id: IdSchema,
+  position: z.int().min(0),
+});
+
+/** A service's photos (M2.4, migration 015), in order. */
+export const AmenityMediaSchema = z.strictObject({
+  amenity_id: IdSchema,
+  media_id: IdSchema,
+  position: z.int().min(0),
+});
+
+/** The app's visuals edited in the dashboard (migration 015): the photo each slot shows instead of the built-in one. */
+export const AppVisualSchema = z.strictObject({
+  slot: z.string().max(64),
+  media_id: IdSchema,
+  updated_by: IdSchema.nullable(),
+  updated_at: DateTimeSchema,
 });
 
 // ── Support tables ──────────────────────────────────────────────────────────────────────────────
@@ -613,6 +638,9 @@ export const TABLES = {
   media: { schema: MediaSchema, extraColumns: [] },
   places: { schema: PlaceSchema, extraColumns: [] },
   place_media: { schema: PlaceMediaSchema, extraColumns: [] },
+  activity_media: { schema: ActivityMediaSchema, extraColumns: [] },
+  amenity_media: { schema: AmenityMediaSchema, extraColumns: [] },
+  app_visuals: { schema: AppVisualSchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
   trail_edges: { schema: TrailEdgeSchema, extraColumns: [] },
   trails: { schema: TrailSchema, extraColumns: [] },

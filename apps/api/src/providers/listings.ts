@@ -3,6 +3,9 @@
 //   GET  /account/listings              the provider's listings and offers, each with where it stands
 //   POST /account/listings              a new listing: waits for review
 //   POST /account/listings/:type/:id    a change (with the revision the provider saw): waits for review
+//   POST /account/listings/:type/:id/photos              add a photo (WebP made on the phone, M2.4): waits for review
+//   POST /account/listings/:type/:id/photos/:id/remove   remove a photo (deleted when nothing else uses it, Q90)
+//   GET  /account/media/:id/file        one of the provider's own photos
 //   POST /account/offers                a new offer on one of their restaurants, places to stay or experiences
 //   POST /account/offers/:id            a change to an offer
 //
@@ -16,6 +19,10 @@ import type { Knex } from 'knex';
 import {
   CreateListingRequestSchema,
   LISTING_RULES,
+  LISTING_TYPES,
+  MAX_IMAGE_BYTES,
+  MAX_IMAGE_EDGE,
+  MAX_LISTING_PHOTOS,
   ListingInputSchema,
   ProviderOfferInputSchema,
   SaveListingRequestSchema,
@@ -34,6 +41,7 @@ import type {
   ContentStatus,
   FieldProblem,
   ListingInput,
+  ListingPhoto,
   ListingType,
   LocalizedText,
   ProviderListing,
@@ -45,6 +53,10 @@ import { requireAccount, myAccount } from '../accounts/sessions.ts';
 import { writeAudit } from '../audit.ts';
 import { canonical, fromRow, toRow } from '../content/rows.ts';
 import { readBody, sendError, validate } from '../http.ts';
+import { deleteFiles, dropUnusedMedia } from '../content/delete.ts';
+import { GALLERIES, addToGallery, checkPhoto, intParam, recordMedia, storeMedia } from '../content/media.ts';
+import { currentLevel } from '../monitoring/storage.ts';
+import type { Storage } from '../storage/types.ts';
 import { optionValues } from '../content/options.ts';
 import { toDbTime } from '../time.ts';
 import type { ProviderRow } from './rows.ts';
@@ -53,6 +65,8 @@ import { findProviderByAccount } from './rows.ts';
 export interface ProviderListingDependencies {
   readonly db: Knex;
   readonly now: () => Date;
+  /** The private uploads, where providers' photos are kept (null: photos cannot be added). */
+  readonly uploads?: Storage | null;
 }
 
 type Values = Record<string, unknown>;
@@ -64,7 +78,7 @@ const english = (value: unknown): string => (value as LocalizedText | null)?.en 
 
 const invalid = (res: Response, fields: readonly FieldProblem[]) => sendError(res, 400, 'invalid_request', { fields });
 
-export function providerListingRoutes({ db, now }: ProviderListingDependencies): Router {
+export function providerListingRoutes({ db, now, uploads = null }: ProviderListingDependencies): Router {
   const router = express.Router();
 
   /** The signed-in account's provider details, if approved; otherwise answers 403. */
@@ -75,10 +89,20 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
     return null;
   }
 
-  function listingView(type: ListingType, row: Values): ProviderListing {
+  async function photosOf(type: ListingType, id: string): Promise<ListingPhoto[]> {
+    return (await recordMedia(db, type, id)).gallery.map((m) => ({
+      id: m.id,
+      url: `/account/media/${m.id}/file`,
+      width: m.width,
+      height: m.height,
+    }));
+  }
+
+  async function listingView(type: ListingType, row: Values): Promise<ProviderListing> {
     const record = fromRow<Values>(type, row);
     const live = record.published_data !== null;
     return {
+      photos: await photosOf(type, String(record.id)),
       id: String(record.id),
       type,
       state: listingState(record.status as ContentStatus, live, record.review_note as string | null),
@@ -111,7 +135,7 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
       .where({ provider_id: provider.id })
       .orderBy('updated_at', 'desc')
       .limit(OWN_LIMIT)) as Values[];
-    const listings = rows.map((row) => listingView(type, row));
+    const listings = await Promise.all(rows.map((row) => listingView(type, row)));
     const names = new Map(listings.map((l) => [l.id, l.listing.name]));
     const offerRows = (await db('offers')
       .where({ provider_id: provider.id })
@@ -197,7 +221,7 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
       t,
     );
     const row = (await db(type).where({ id }).first()) as Values;
-    res.status(201).json(listingView(type, row));
+    res.status(201).json(await listingView(type, row));
   });
 
   router.post('/account/listings/:type/:id', requireAccount, async (req, res) => {
@@ -220,7 +244,7 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
     const columns = listingColumns(provider.category, input);
     const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
     // Nothing changed and nothing to send again: the listing stays as it is.
-    if (changed.length === 0 && current.status === 'in_review') return res.json(listingView(type, row));
+    if (changed.length === 0 && current.status === 'in_review') return res.json(await listingView(type, row));
 
     const t = now();
     const updated = await db(type)
@@ -248,7 +272,137 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
       },
       t,
     );
-    res.json(listingView(type, (await db(type).where({ id }).first()) as Values));
+    res.json(await listingView(type, (await db(type).where({ id }).first()) as Values));
+  });
+
+  // -- Photos (M2.4; Q81: a provider's own real photos of their listing, seen by Mohamad before publishing) --
+
+  /** The provider's own listing of this type and id, or null (answers 404). */
+  async function ownListing(provider: ProviderRow, typeParam: unknown, idParam: unknown, res: Response) {
+    const type = String(typeParam);
+    const id = String(idParam);
+    if (!isListingType(type) || !isUlid(id)) {
+      sendError(res, 404, 'not_found');
+      return null;
+    }
+    const row = (await db(type).where({ id, provider_id: provider.id }).first()) as Values | undefined;
+    if (!row) {
+      sendError(res, 404, 'not_found');
+      return null;
+    }
+    return { type, id, row };
+  }
+
+  /** A change to the photos waits for review like any change (Q86); the live version stays meanwhile. */
+  async function photosChanged(
+    own: { type: ListingType; id: string; row: Values },
+    provider: ProviderRow,
+    action: string,
+    t: Date,
+  ) {
+    await db(own.type)
+      .where({ id: own.id })
+      .update({
+        status: 'in_review',
+        review_note: null,
+        updated_by: null,
+        updated_at: toDbTime(t),
+        revision: Number(own.row.revision) + 1,
+      });
+    await writeAudit(
+      db,
+      { userId: null, action, entityType: own.type, entityId: own.id, note: providerNote(provider) },
+      t,
+    );
+  }
+
+  router.post(
+    '/account/listings/:type/:id/photos',
+    requireAccount,
+    express.raw({ type: 'image/webp', limit: MAX_IMAGE_BYTES }),
+    async (req, res) => {
+      const provider = await approvedProvider(res);
+      if (!provider) return;
+      if (!uploads) return sendError(res, 503, 'database_unavailable');
+      const own = await ownListing(provider, req.params.type, req.params.id, res);
+      if (!own) return;
+      const bytes = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : null;
+      const mime =
+        String(req.get('content-type') ?? '')
+          .split(';')[0]
+          ?.trim() ?? '';
+      const width = intParam(req.query.width, 1, MAX_IMAGE_EDGE);
+      const height = intParam(req.query.height, 1, MAX_IMAGE_EDGE);
+      const problem = checkPhoto(bytes, mime, width, height);
+      if (problem) return sendError(res, 400, 'invalid_request', { fields: [{ field: 'file', message: problem }] });
+      if ((await recordMedia(db, own.type, own.id)).gallery.length >= MAX_LISTING_PHOTOS) {
+        return sendError(res, 400, 'invalid_request', { fields: [{ field: 'file', message: 'too_many_photos' }] });
+      }
+      if ((await currentLevel(db)) === 'full') return sendError(res, 507, 'storage_full');
+      const t = now();
+      const name = listingFromRecord(own.type, fromRow<Values>(own.type, own.row)).name;
+      const { media } = await storeMedia(
+        db,
+        uploads,
+        {
+          bytes: bytes as Uint8Array,
+          mime,
+          kind: 'image',
+          width,
+          height,
+          duration: null,
+          createdBy: null,
+          // Their own photo (Q81), described with the listing's name until Mohamad writes more.
+          credit: provider.business_name,
+          alt: name,
+        },
+        t,
+      );
+      await addToGallery(db, own.type, own.id, media.id);
+      await photosChanged(own, provider, 'listing.photo_add', t);
+      res.status(201).json(await listingView(own.type, (await db(own.type).where({ id: own.id }).first()) as Values));
+    },
+  );
+
+  router.post('/account/listings/:type/:id/photos/:mediaId/remove', requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const own = await ownListing(provider, req.params.type, req.params.id, res);
+    if (!own) return;
+    const mediaId = String(req.params.mediaId);
+    const g = GALLERIES[own.type];
+    const removed = await db(g.table)
+      .where({ [g.key]: own.id, media_id: mediaId })
+      .delete();
+    if (removed === 0) return sendError(res, 404, 'not_found');
+    const t = now();
+    await photosChanged(own, provider, 'listing.photo_remove', t);
+    await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, [mediaId])));
+    res.json(await listingView(own.type, (await db(own.type).where({ id: own.id }).first()) as Values));
+  });
+
+  router.get('/account/media/:id/file', requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const id = String(req.params.id);
+    if (!isUlid(id) || !uploads) return sendError(res, 404, 'not_found');
+    // Only a photo of one of their own listings.
+    let own = false;
+    for (const type of LISTING_TYPES) {
+      const g = GALLERIES[type];
+      const found = await db(g.table)
+        .join(type, `${type}.id`, `${g.table}.${g.key}`)
+        .where({ [`${g.table}.media_id`]: id, [`${type}.provider_id`]: provider.id })
+        .first(`${g.table}.media_id`);
+      if (found) own = true;
+    }
+    const media = own
+      ? ((await db('media').where({ id }).first('storage_key', 'mime')) as Values | undefined)
+      : undefined;
+    const bytes = media ? await uploads.get(String(media.storage_key)) : null;
+    if (!media || !bytes) return sendError(res, 404, 'not_found');
+    res.set('Cache-Control', 'private, max-age=31536000, immutable');
+    res.type(String(media.mime)).send(Buffer.from(bytes));
   });
 
   // ── Offers ────────────────────────────────────────────────────────────────────────────────────

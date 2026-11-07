@@ -6,10 +6,11 @@
 //   GET  /media/:id                                  its details
 //   GET  /media/:id/file                             the file (signed-in editors only)
 //   POST /media/:id                                  save its description, credit and source
-//   GET  /places/:id/media                           a place's gallery and audio
-//   POST /places/:id/media                           attach a photo (gallery) or recording (audio_guide)
-//   POST /places/:id/media/order                     the gallery's order (the first photo opens the place)
-//   POST /places/:id/media/:mediaId/remove           detach it (the file and its record stay)
+//   GET  /:type/:id/media                            a place's, experience's or service's gallery (and a place's audio)
+//   POST /:type/:id/media                            attach a photo (gallery) or, to a place, a recording (audio_guide)
+//   POST /:type/:id/media/order                      the gallery's order (the first photo opens the record)
+//   POST /:type/:id/media/:mediaId/remove            detach it; a file nothing else uses is deleted (Q90)
+// (:type is places, activities or amenities: experiences and services have photos too since M2.4.)
 import { createHash } from 'node:crypto';
 import express from 'express';
 import type { Router } from 'express';
@@ -89,6 +90,119 @@ export function toMediaView(m: Media): MediaView {
   };
 }
 
+export interface Upload {
+  readonly bytes: Uint8Array;
+  readonly mime: string;
+  readonly kind: 'image' | 'audio';
+  readonly width: number | null;
+  readonly height: number | null;
+  readonly duration: number | null;
+  /** The dashboard user who uploaded it; null for a provider's photo from the app (M2.4). */
+  readonly createdBy: string | null;
+  readonly credit?: string | null;
+  readonly alt?: string | null;
+}
+
+/**
+ * Stores a finished file once, by its fingerprint (Q34): the same file again reuses the stored one. A new file is a
+ * real photo or recording (AI-generated art comes through the image library, images/).
+ */
+export async function storeMedia(
+  db: Knex,
+  uploads: Storage,
+  upload: Upload,
+  t: Date,
+): Promise<{ media: Media; reused: boolean }> {
+  const sha256 = createHash('sha256').update(upload.bytes).digest('hex');
+  const existing = (await db('media').where({ sha256 }).first()) as Values | undefined;
+  if (existing) return { media: fromRow<Media>('media', existing), reused: true };
+  const ext = TYPES[upload.mime] as string;
+  const at = toDbTime(t);
+  const key = `media/${sha256}.${ext}`;
+  await uploads.put(key, upload.bytes, upload.mime);
+  const id = newId(t.getTime());
+  await db('media').insert({
+    id,
+    kind: upload.kind,
+    sha256,
+    storage_key: key,
+    mime: upload.mime,
+    bytes: upload.bytes.byteLength,
+    width: upload.width,
+    height: upload.height,
+    duration_s: upload.duration === null ? null : Math.round(upload.duration * 100) / 100,
+    alt: upload.alt ? JSON.stringify({ en: upload.alt }) : null,
+    origin: 'real_photo',
+    depicts_real_landmark: false,
+    artistic_label: false,
+    credit: upload.credit ?? null,
+    source_id: null,
+    source_url: null,
+    verified_by: null,
+    last_verified: null,
+    confidence: 'needs_check',
+    status: 'draft',
+    created_by: upload.createdBy,
+    updated_by: upload.createdBy,
+    created_at: at,
+    updated_at: at,
+    published_at: null,
+    revision: 1,
+    published_data: null,
+  });
+  return { media: fromRow<Media>('media', (await db('media').where({ id }).first()) as Values), reused: false };
+}
+
+/** The file really is a WebP photo of an allowed size (a provider's photo, M2.4); the reason when it is not. */
+export function checkPhoto(bytes: Uint8Array | null, mime: string, width: number | null, height: number | null) {
+  if (!bytes || mime !== 'image/webp' || !looksLike(mime, bytes)) return 'file_type';
+  if (bytes.byteLength > MAX_IMAGE_BYTES) return 'file_too_big';
+  if (width === null || height === null) return 'file_size_unknown';
+  return null;
+}
+
+export { intParam };
+
+/** Where each kind of record keeps its photos (a place also its recordings). */
+export const GALLERIES = {
+  places: { table: 'place_media', key: 'place_id', audio: true },
+  activities: { table: 'activity_media', key: 'activity_id', audio: false },
+  amenities: { table: 'amenity_media', key: 'amenity_id', audio: false },
+} as const;
+export type GalleryType = keyof typeof GALLERIES;
+export const isGalleryType = (type: string): type is GalleryType => Object.hasOwn(GALLERIES, type);
+
+/** A record's gallery (in order) and, for a place, its audio: for the publish check and the editors. */
+export async function recordMedia(db: Knex, type: GalleryType, id: string): Promise<PlaceMediaView> {
+  const g = GALLERIES[type];
+  const rows = (await db(g.table)
+    .join('media', 'media.id', `${g.table}.media_id`)
+    .where({ [`${g.table}.${g.key}`]: id })
+    .orderBy(`${g.table}.position`)
+    .select('media.*', g.audio ? `${g.table}.role` : db.raw("'gallery' as role"))) as (Values & { role: string })[];
+  const views = rows.map((row) => ({ role: row.role, view: toMediaView(fromRow<Media>('media', row)) }));
+  return {
+    gallery: views.filter((v) => v.role === 'gallery').map((v) => v.view),
+    audio: views.filter((v) => v.role === 'audio_guide').map((v) => v.view),
+  };
+}
+
+/** Adds a photo at the end of a record's gallery (nothing when it is there already); true when added. */
+export async function addToGallery(db: Knex, type: GalleryType, id: string, mediaId: string): Promise<boolean> {
+  const g = GALLERIES[type];
+  const role = g.audio ? { role: 'gallery' } : {};
+  const already = await db(g.table)
+    .where({ [g.key]: id, media_id: mediaId, ...role })
+    .first('position');
+  if (already) return false;
+  const last = (await db(g.table)
+    .where({ [g.key]: id, ...role })
+    .max({ p: 'position' })
+    .first()) as { p: number | null } | undefined;
+  await db(g.table).insert({ [g.key]: id, media_id: mediaId, ...role, position: (last?.p ?? -1) + 1 });
+  return true;
+}
+
 /** A place's gallery (in order) and audio, for the publish check and the editor. */
 export async function placeMedia(db: Knex, placeId: string): Promise<PlaceMediaView> {
   const rows = (await db('place_media')
@@ -112,10 +226,10 @@ export function mediaRoutes({ db, now, uploads }: MediaDependencies): Router {
     return row ? fromRow<Media>('media', row) : null;
   }
 
-  /** A change to a published place's media waits for review (Q55): the place returns to draft. */
-  async function placeChanged(placeId: string, userId: string, at: string) {
-    await db('places')
-      .where({ id: placeId, status: 'published' })
+  /** A change to a published record's photos waits for review (Q55): the record returns to draft. */
+  async function recordChanged(type: GalleryType, recordId: string, userId: string, at: string) {
+    await db(type)
+      .where({ id: recordId, status: 'published' })
       .update({ status: 'draft', updated_by: userId, updated_at: at });
   }
 
@@ -149,47 +263,16 @@ export function mediaRoutes({ db, now, uploads }: MediaDependencies): Router {
 
       // At 95% of the disk, new files wait until space is freed (task 1.10).
       if ((await currentLevel(db)) === 'full') return sendError(res, 507, 'storage_full');
-      const sha256 = createHash('sha256').update(bytes).digest('hex');
-      // The same file again: the stored one is reused (Q34).
-      const existing = (await db('media').where({ sha256 }).first()) as Values | undefined;
-      if (existing) return res.json({ media: toMediaView(fromRow<Media>('media', existing)), reused: true });
-
       const { user } = me(res);
       const t = now();
-      const at = toDbTime(t);
-      const key = `media/${sha256}.${ext}`;
-      await uploads.put(key, bytes, mime);
-      const id = newId(t.getTime());
-      await db('media').insert({
-        id,
-        kind,
-        sha256,
-        storage_key: key,
-        mime,
-        bytes: bytes.byteLength,
-        width,
-        height,
-        duration_s: duration === null ? null : Math.round(duration * 100) / 100,
-        alt: null,
-        // Uploaded here: a real photo or recording. AI-generated art comes through the image library (images/).
-        origin: 'real_photo',
-        depicts_real_landmark: false,
-        artistic_label: false,
-        credit: null,
-        source_id: null,
-        source_url: null,
-        verified_by: null,
-        last_verified: null,
-        confidence: 'needs_check',
-        status: 'draft',
-        created_by: user.id,
-        updated_by: user.id,
-        created_at: at,
-        updated_at: at,
-        published_at: null,
-        revision: 1,
-        published_data: null,
-      });
+      const stored = await storeMedia(
+        db,
+        uploads,
+        { bytes, mime, kind, width, height, duration, createdBy: user.id },
+        t,
+      );
+      if (stored.reused) return res.json({ media: toMediaView(stored.media), reused: true });
+      const id = stored.media.id;
       await writeAudit(
         db,
         {
@@ -201,7 +284,7 @@ export function mediaRoutes({ db, now, uploads }: MediaDependencies): Router {
         },
         t,
       );
-      res.status(201).json({ media: toMediaView((await load(id)) as Media), reused: false });
+      res.status(201).json({ media: toMediaView(stored.media), reused: false });
     },
   );
 
@@ -242,10 +325,11 @@ export function mediaRoutes({ db, now, uploads }: MediaDependencies): Router {
           revision: body.revision + 1,
         });
       if (updated !== 1) return sendError(res, 409, 'revision_conflict');
-      const places = (await db('place_media').where({ media_id: current.id }).distinct('place_id')) as {
-        place_id: string;
-      }[];
-      for (const p of places) await placeChanged(p.place_id, user.id, toDbTime(t));
+      for (const type of Object.keys(GALLERIES) as GalleryType[]) {
+        const g = GALLERIES[type];
+        const ids = (await db(g.table).where({ media_id: current.id }).distinct(g.key).pluck(g.key)) as string[];
+        for (const recordId of ids) await recordChanged(type, recordId, user.id, toDbTime(t));
+      }
       await writeAudit(
         db,
         {
@@ -262,109 +346,119 @@ export function mediaRoutes({ db, now, uploads }: MediaDependencies): Router {
     res.json({ media: toMediaView((await load(current.id)) as Media) });
   });
 
-  // ── A place's photos and audio ──────────────────────────────────────────────────────────────
+  // ── A record's photos (and a place's audio) ─────────────────────────────────────────────────
 
-  async function place(id: string) {
-    return isUlid(id)
-      ? ((await db('places').where({ id }).first('id', 'status')) as { id: string; status: string } | undefined)
-      : undefined;
-  }
+  for (const type of Object.keys(GALLERIES) as GalleryType[]) {
+    const g = GALLERIES[type];
+    const record = async (id: string) =>
+      isUlid(id) ? ((await db(type).where({ id }).first('id')) as { id: string } | undefined) : undefined;
 
-  router.get('/places/:id/media', requireUser, async (req, res) => {
-    const found = await place(String(req.params.id));
-    if (!found) return sendError(res, 404, 'not_found');
-    res.json(await placeMedia(db, found.id));
-  });
+    router.get(`/${type}/:id/media`, requireUser, async (req, res) => {
+      const found = await record(String(req.params.id));
+      if (!found) return sendError(res, 404, 'not_found');
+      res.json(await recordMedia(db, type, found.id));
+    });
 
-  router.post('/places/:id/media', requirePermission('content.edit'), async (req, res) => {
-    const body = readBody(PlaceMediaLinkSchema, req, res);
-    if (!body) return;
-    const found = await place(String(req.params.id));
-    if (!found) return sendError(res, 404, 'not_found');
-    const media = await load(body.media_id);
-    if (!media)
-      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'media_id', message: 'media_unknown' }] });
-    if (media.kind !== (body.role === 'gallery' ? 'image' : 'audio')) {
-      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'media_id', message: 'media_wrong_kind' }] });
-    }
-    const already = await db('place_media')
-      .where({ place_id: found.id, media_id: media.id, role: body.role })
-      .first('position');
-    const { user } = me(res);
-    const t = now();
-    if (!already) {
-      const last = (await db('place_media')
-        .where({ place_id: found.id, role: body.role })
-        .max({ p: 'position' })
-        .first()) as { p: number | null } | undefined;
-      await db('place_media').insert({
-        place_id: found.id,
-        media_id: media.id,
-        role: body.role,
-        position: (last?.p ?? -1) + 1,
+    router.post(`/${type}/:id/media`, requirePermission('content.edit'), async (req, res) => {
+      const body = readBody(PlaceMediaLinkSchema, req, res);
+      if (!body) return;
+      const found = await record(String(req.params.id));
+      if (!found) return sendError(res, 404, 'not_found');
+      const media = await load(body.media_id);
+      if (!media)
+        return sendError(res, 400, 'invalid_request', { fields: [{ field: 'media_id', message: 'media_unknown' }] });
+      if (media.kind !== (body.role === 'gallery' ? 'image' : 'audio') || (!g.audio && body.role !== 'gallery')) {
+        return sendError(res, 400, 'invalid_request', { fields: [{ field: 'media_id', message: 'media_wrong_kind' }] });
+      }
+      const { user } = me(res);
+      const t = now();
+      let added: boolean;
+      if (body.role === 'gallery') {
+        added = await addToGallery(db, type, found.id, media.id);
+      } else {
+        const already = await db(g.table)
+          .where({ [g.key]: found.id, media_id: media.id, role: body.role })
+          .first();
+        if (!already) {
+          const last = (await db(g.table)
+            .where({ [g.key]: found.id, role: body.role })
+            .max({ p: 'position' })
+            .first()) as { p: number | null } | undefined;
+          await db(g.table).insert({
+            [g.key]: found.id,
+            media_id: media.id,
+            role: body.role,
+            position: (last?.p ?? -1) + 1,
+          });
+        }
+        added = !already;
+      }
+      if (added) {
+        await recordChanged(type, found.id, user.id, toDbTime(t));
+        await writeAudit(
+          db,
+          { userId: user.id, action: `${type}.media_add`, entityType: type, entityId: found.id, after: body },
+          t,
+        );
+      }
+      res.json(await recordMedia(db, type, found.id));
+    });
+
+    router.post(`/${type}/:id/media/order`, requirePermission('content.edit'), async (req, res) => {
+      const body = readBody(PlaceMediaOrderSchema, req, res);
+      if (!body) return;
+      const found = await record(String(req.params.id));
+      if (!found) return sendError(res, 404, 'not_found');
+      const current = (await recordMedia(db, type, found.id)).gallery.map((m) => m.id);
+      if ([...body.media_ids].sort().join() !== [...current].sort().join()) {
+        return sendError(res, 409, 'revision_conflict');
+      }
+      const { user } = me(res);
+      const t = now();
+      await db.transaction(async (trx) => {
+        for (const [i, mediaId] of body.media_ids.entries()) {
+          await trx(g.table)
+            .where({ [g.key]: found.id, media_id: mediaId, ...(g.audio ? { role: 'gallery' } : {}) })
+            .update({ position: i });
+        }
       });
-      await placeChanged(found.id, user.id, toDbTime(t));
+      await recordChanged(type, found.id, user.id, toDbTime(t));
       await writeAudit(
         db,
-        { userId: user.id, action: 'place.media_add', entityType: 'places', entityId: found.id, after: body },
+        { userId: user.id, action: `${type}.media_order`, entityType: type, entityId: found.id, after: body },
         t,
       );
-    }
-    res.json(await placeMedia(db, found.id));
-  });
-
-  router.post('/places/:id/media/order', requirePermission('content.edit'), async (req, res) => {
-    const body = readBody(PlaceMediaOrderSchema, req, res);
-    if (!body) return;
-    const found = await place(String(req.params.id));
-    if (!found) return sendError(res, 404, 'not_found');
-    const current = (await placeMedia(db, found.id)).gallery.map((m) => m.id);
-    if ([...body.media_ids].sort().join() !== [...current].sort().join()) {
-      return sendError(res, 409, 'revision_conflict');
-    }
-    const { user } = me(res);
-    const t = now();
-    await db.transaction(async (trx) => {
-      for (const [i, mediaId] of body.media_ids.entries()) {
-        await trx('place_media')
-          .where({ place_id: found.id, media_id: mediaId, role: 'gallery' })
-          .update({ position: i });
-      }
+      res.json(await recordMedia(db, type, found.id));
     });
-    await placeChanged(found.id, user.id, toDbTime(t));
-    await writeAudit(
-      db,
-      { userId: user.id, action: 'place.media_order', entityType: 'places', entityId: found.id, after: body },
-      t,
-    );
-    res.json(await placeMedia(db, found.id));
-  });
 
-  router.post('/places/:id/media/:mediaId/remove', requirePermission('content.edit'), async (req, res) => {
-    const found = await place(String(req.params.id));
-    if (!found) return sendError(res, 404, 'not_found');
-    const mediaId = String(req.params.mediaId);
-    const { user } = me(res);
-    const t = now();
-    // The link goes; the photo itself is deleted permanently once nothing uses it, not even the place's live version
-    // (Q90: no archive; the dashboard asks before removing).
-    const removed = await db('place_media').where({ place_id: found.id, media_id: mediaId }).delete();
-    if (removed === 0) return sendError(res, 404, 'not_found');
-    await placeChanged(found.id, user.id, toDbTime(t));
-    await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, [mediaId])));
-    await writeAudit(
-      db,
-      {
-        userId: user.id,
-        action: 'place.media_remove',
-        entityType: 'places',
-        entityId: found.id,
-        before: { media_id: mediaId },
-      },
-      t,
-    );
-    res.json(await placeMedia(db, found.id));
-  });
+    router.post(`/${type}/:id/media/:mediaId/remove`, requirePermission('content.edit'), async (req, res) => {
+      const found = await record(String(req.params.id));
+      if (!found) return sendError(res, 404, 'not_found');
+      const mediaId = String(req.params.mediaId);
+      const { user } = me(res);
+      const t = now();
+      // The link goes; the photo itself is deleted permanently once nothing uses it, not even the record's live
+      // version (Q90: no archive; the dashboard asks before removing).
+      const removed = await db(g.table)
+        .where({ [g.key]: found.id, media_id: mediaId })
+        .delete();
+      if (removed === 0) return sendError(res, 404, 'not_found');
+      await recordChanged(type, found.id, user.id, toDbTime(t));
+      await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, [mediaId])));
+      await writeAudit(
+        db,
+        {
+          userId: user.id,
+          action: `${type}.media_remove`,
+          entityType: type,
+          entityId: found.id,
+          before: { media_id: mediaId },
+        },
+        t,
+      );
+      res.json(await recordMedia(db, type, found.id));
+    });
+  }
 
   return router;
 }

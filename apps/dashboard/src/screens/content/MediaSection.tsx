@@ -16,11 +16,14 @@ const fileSize = (bytes: number) =>
 const AUDIO_ACCEPT = 'audio/mpeg,audio/mp4,audio/aac,audio/ogg,.mp3,.m4a,.aac,.ogg';
 
 export function MediaSection({
-  placeId,
+  type,
+  recordId,
   editable,
   onChanged,
 }: {
-  placeId: string;
+  /** Places, experiences and services have photos (M2.4); only places have recordings. */
+  type: 'places' | 'activities' | 'amenities';
+  recordId: string;
   editable: boolean;
   onChanged: () => void;
 }) {
@@ -31,8 +34,8 @@ export function MediaSection({
   const [message, setMessage] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    api<PlaceMediaView>(`/places/${placeId}/media`).then(setMedia, setError);
-  }, [placeId]);
+    api<PlaceMediaView>(`/${type}/${recordId}/media`).then(setMedia, setError);
+  }, [type, recordId]);
   useEffect(load, [load]);
 
   const changed = (next: PlaceMediaView) => {
@@ -51,7 +54,7 @@ export function MediaSection({
       for (const [i, file] of files.entries()) {
         setBusy(t(kind === 'photo' ? 'media.preparing' : 'media.uploadingAudio', { n: i + 1, total: files.length }));
         const uploaded = kind === 'photo' ? await uploadPhoto(file) : await uploadAudio(file);
-        const next = await post<PlaceMediaView>(`/places/${placeId}/media`, {
+        const next = await post<PlaceMediaView>(`/${type}/${recordId}/media`, {
           media_id: uploaded.id,
           role: kind === 'photo' ? 'gallery' : 'audio_guide',
         });
@@ -84,7 +87,7 @@ export function MediaSection({
     const ids = media.gallery.map((m) => m.id);
     const [item] = ids.splice(from, 1);
     ids.splice(to, 0, item as string);
-    void act(() => post(`/places/${placeId}/media/order`, { media_ids: ids }));
+    void act(() => post(`/${type}/${recordId}/media/order`, { media_ids: ids }));
   };
 
   return (
@@ -139,7 +142,7 @@ export function MediaSection({
                   </button>
                   <RemoveButton
                     disabled={busy !== null}
-                    onRemove={() => void act(() => post(`/places/${placeId}/media/${m.id}/remove`, {}))}
+                    onRemove={() => void act(() => post(`/${type}/${recordId}/media/${m.id}/remove`, {}))}
                   />
                 </div>
               )}
@@ -160,37 +163,41 @@ export function MediaSection({
         </label>
       )}
 
-      <h3>{t('media.audio')}</h3>
-      {media && media.audio.length === 0 && <p className="muted">{t('media.noAudio')}</p>}
-      <ul className="gallery">
-        {media?.audio.map((m) => (
-          <li key={m.id} className="gallery-item audio">
-            <audio controls preload="none" src={m.url} aria-label={m.alt || t('media.audio')} />
-            <div className="gallery-details">
-              <span className="muted">
-                {Math.round(m.duration_s ?? 0)} s · {fileSize(m.bytes)}
-              </span>
-              <MediaText media={m} editable={editable} onSaved={load} onError={setError} />
-              {editable && (
-                <RemoveButton
-                  disabled={busy !== null}
-                  onRemove={() => void act(() => post(`/places/${placeId}/media/${m.id}/remove`, {}))}
-                />
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-      {editable && (
-        <label className={`ghost file-button${busy ? ' disabled' : ''}`}>
-          {t('media.addAudio')}
-          <input
-            type="file"
-            accept={AUDIO_ACCEPT}
-            disabled={busy !== null}
-            onChange={(e) => void addFiles(e, 'audio')}
-          />
-        </label>
+      {type === 'places' && (
+        <>
+          <h3>{t('media.audio')}</h3>
+          {media && media.audio.length === 0 && <p className="muted">{t('media.noAudio')}</p>}
+          <ul className="gallery">
+            {media?.audio.map((m) => (
+              <li key={m.id} className="gallery-item audio">
+                <audio controls preload="none" src={m.url} aria-label={m.alt || t('media.audio')} />
+                <div className="gallery-details">
+                  <span className="muted">
+                    {Math.round(m.duration_s ?? 0)} s · {fileSize(m.bytes)}
+                  </span>
+                  <MediaText media={m} editable={editable} onSaved={load} onError={setError} />
+                  {editable && (
+                    <RemoveButton
+                      disabled={busy !== null}
+                      onRemove={() => void act(() => post(`/${type}/${recordId}/media/${m.id}/remove`, {}))}
+                    />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          {editable && (
+            <label className={`ghost file-button${busy ? ' disabled' : ''}`}>
+              {t('media.addAudio')}
+              <input
+                type="file"
+                accept={AUDIO_ACCEPT}
+                disabled={busy !== null}
+                onChange={(e) => void addFiles(e, 'audio')}
+              />
+            </label>
+          )}
+        </>
       )}
     </section>
   );

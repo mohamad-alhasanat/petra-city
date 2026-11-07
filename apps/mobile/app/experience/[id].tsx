@@ -10,7 +10,7 @@ import { offersFrom } from '../../src/content/offers';
 import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
 import { AppText, Button, Card, Screen } from '../../src/ui';
-import { PriceCard, HoursTable, ReportLink, TextLink, TodayLine, detailStyles } from '../../src/ui/detail';
+import { Gallery, PriceCard, HoursTable, ReportLink, TextLink, TodayLine, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
 import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
@@ -36,14 +36,17 @@ export default function Page() {
     );
   }
   const booking = typeof record.booking_url === 'string' ? record.booking_url : null;
+  const photos = (record.gallery as string[] | undefined) ?? [];
   return (
     <Screen
       padded={false}
       footer={booking ? <Button label={t('record.book')} onPress={() => void Linking.openURL(booking)} /> : undefined}
     >
       <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="activities" id={id} /> }} />
+      {/* The provider's own photos (M2.4) when it has some; otherwise the kind's mood picture. */}
+      {photos.length > 0 && <Gallery ids={photos} />}
       <View style={detailStyles.body}>
-        <Art slot={EXPERIENCE_ART[String(record.kind)]} />
+        {photos.length === 0 && <Art slot={EXPERIENCE_ART[String(record.kind)]} />}
         <AppText variant="eyebrow" tone="highlight" style={detailStyles.gap}>
           {optionLabel(
             labels,

@@ -486,6 +486,43 @@ fieldset.card:disabled {
   text-decoration: underline;
   cursor: pointer;
 }
+/* SYSTEM → App visuals: one card per slot, its picture at the app's 16:9, the actions under it. */
+.visual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.visual-card {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.visual-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--color-bg);
+}
+.visual-empty {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.visual-body {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+.visual-name {
+  margin: 0;
+  font-size: 16px;
+}
 /* SYSTEM → Choice lists (Q88): the lists on the left, the chosen list's options on the right. */
 .choice-lists {
   display: grid;

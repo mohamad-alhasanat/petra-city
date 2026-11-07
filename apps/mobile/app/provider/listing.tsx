@@ -19,6 +19,7 @@ import { TextLink } from '../../src/ui/detail';
 import { ChoiceList, Problem, TextField } from '../../src/ui/form';
 import { emptyWeek, hoursFromWeek, weekFromHours, weekProblem } from '../../src/content/week';
 import type { WeekDraft } from '../../src/content/week';
+import { ListingPhotos } from '../../src/ui/photos';
 import { WeekEditor } from '../../src/ui/week';
 
 /** The fields the form shows a problem under; anything else shows above the button. */
@@ -41,7 +42,7 @@ export default function ListingForm() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, added } = useLocalSearchParams<{ id?: string; added?: string }>();
   const { authed, state } = useAccount();
   const provider = state.status === 'signed_in' ? state.view.provider : null;
   const rule = provider ? LISTING_RULES[provider.category] : null;
@@ -171,10 +172,12 @@ export default function ListingForm() {
           method: 'POST',
           body: { revision: existing.revision, data },
         });
+        router.back();
       } else {
-        await authed('/account/listings', { method: 'POST', body: { data } });
+        // Made: the same screen opens on it, so photos can be added straight away (M2.4).
+        const made = await authed<ProviderListing>('/account/listings', { method: 'POST', body: { data } });
+        router.replace({ pathname: '/provider/listing', params: { id: made.id, added: '1' } });
       }
-      router.back();
     } catch (e) {
       setError(e);
     } finally {
@@ -238,6 +241,13 @@ export default function ListingForm() {
         {t('provider.form.intro')}
       </AppText>
 
+      {added === '1' && (
+        <View style={layout.gapBelow}>
+          <Notice>
+            <AppText>{t('provider.form.addedNotice')}</AppText>
+          </Notice>
+        </View>
+      )}
       {existing?.state === 'sent_back' && existing.review_note && (
         <View style={layout.gapBelow}>
           <Notice kind="attention">
@@ -375,6 +385,14 @@ export default function ListingForm() {
           maxLength={5}
           error={fieldText(t, error, 'duration_min')}
         />
+      )}
+
+      {existing ? (
+        <ListingPhotos listing={existing} onChanged={(next) => setExisting(next)} />
+      ) : (
+        <AppText tone="muted" style={layout.gapBelow}>
+          {t('provider.photos.afterSend')}
+        </AppText>
       )}
 
       <WeekEditor

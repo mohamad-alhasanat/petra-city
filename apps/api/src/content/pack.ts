@@ -84,7 +84,10 @@ async function mediaCopies(db: Knex, ids: readonly string[]): Promise<MediaCopy[
   });
 }
 
-/** What a published place or trail carries besides its own fields: its photos, or its route and linked places. */
+/**
+ * What a published record carries besides its own fields: a place's, experience's or service's photos, or a trail's
+ * route and linked places.
+ */
 export async function snapshotFor(db: Knex, type: ContentType, id: string): Promise<Values> {
   if (type === 'places') {
     const links = (await db('place_media').where({ place_id: id }).orderBy('position')) as {
@@ -94,6 +97,15 @@ export async function snapshotFor(db: Knex, type: ContentType, id: string): Prom
     const gallery = links.filter((l) => l.role === 'gallery').map((l) => l.media_id);
     const audio = links.filter((l) => l.role === 'audio_guide').map((l) => l.media_id);
     return { media: { gallery, audio, files: await mediaCopies(db, [...gallery, ...audio]) } };
+  }
+  // An experience's or a service's photos (M2.4).
+  if (type === 'activities' || type === 'amenities') {
+    const [table, key] = type === 'activities' ? ['activity_media', 'activity_id'] : ['amenity_media', 'amenity_id'];
+    const gallery = (await db(table)
+      .where({ [key]: id })
+      .orderBy('position')
+      .pluck('media_id')) as string[];
+    return { media: { gallery, audio: [], files: await mediaCopies(db, gallery) } };
   }
   if (type === 'trails') {
     const segments = (await db('trail_segments').where({ trail_id: id }).orderBy('position')) as {
@@ -220,10 +232,10 @@ export function prepareRecord(type: ContentType, id: string, pd: Values, source:
   if (CONTENT_TYPES[type].location) record.location = location;
   record.source = source;
   record.confidence = pd.confidence ?? 'needs_check';
-  if (type === 'places') {
+  if (type === 'places' || type === 'activities' || type === 'amenities') {
     const m = pd.media as { gallery?: string[]; audio?: string[] } | undefined;
     record.gallery = m?.gallery ?? [];
-    record.audio = m?.audio ?? [];
+    if (type === 'places') record.audio = m?.audio ?? [];
   }
   if (type === 'trails') {
     record.segments = route?.segments ?? [];
@@ -392,6 +404,15 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
         label: parseJson(row.label),
         position: Number(row.position),
       }));
+
+      // The app's visuals set in the dashboard, and their photos.
+      const visuals = (await db('app_visuals').select('slot', 'media_id')) as { slot: string; media_id: string }[];
+      files.visuals = visuals.map((v) => ({ id: v.slot, slot: v.slot, media_id: v.media_id }));
+      for (const copy of await mediaCopies(
+        db,
+        visuals.map((v) => v.media_id),
+      ))
+        media.set(copy.id, copy);
 
       // Photos and audio: copied once into the public store, named by their fingerprint (Q34).
       const mediaEntries: PackMediaEntry[] = [];

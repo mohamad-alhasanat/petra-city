@@ -16,7 +16,7 @@ export default function Trip() {
   const favourites = useQuery((database) => listFavourites(database), []) ?? [];
   return (
     <Screen eyebrow={t('trip.eyebrow')} title={t('tabs.trip')}>
-      <Cover slot="cover-my-trip" />
+      <Cover slot="cover.my_trip" />
       <View style={layout.gap}>
         <Card>
           <AppText variant="title" tone="text">

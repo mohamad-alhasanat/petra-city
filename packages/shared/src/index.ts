@@ -27,6 +27,7 @@ export * from './offers.ts';
 export * from './listings.ts';
 export * from './contact.ts';
 export * from './options.ts';
+export * from './visuals.ts';
 export * from './legal.ts';
 export * from './routing.ts';
 export * from './osm-paths.ts';

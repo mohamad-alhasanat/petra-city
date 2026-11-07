@@ -99,6 +99,8 @@ export const PERMISSIONS = {
   'content.delete': ['owner'],
   /** The dashboard's choice lists (Q88). */
   'options.manage': ['owner'],
+  /** The app's visuals: category covers and banners. */
+  'visuals.manage': ['owner'],
   'segment.close': ['owner'],
   'alert.send': ['owner'],
   'users.manage': ['owner'],

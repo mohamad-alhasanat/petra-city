@@ -10,7 +10,7 @@ import { listRecords } from '../../src/content/db';
 import { offersOn } from '../../src/content/offers';
 import { AppText, Screen } from '../../src/ui';
 import { EmptyState } from '../../src/ui/Art';
-import { CATEGORY_COVER } from '../../src/ui/categories';
+import { categoryCover } from '../../src/ui/categories';
 import { Cover } from '../../src/ui/Cover';
 import { OfferList } from '../../src/ui/offers';
 import { PlaceList, ServiceList, ThingsToDoList } from '../../src/ui/sections';
@@ -35,11 +35,10 @@ export default function CategoryPage() {
   const items = inCategory(key, { places, activities, events, amenities: services });
   const offersToday = key === 'offers' ? offersOn(offers, places, activities, new Date()) : [];
   const ofKind = (kind: string) => items.filter((i) => i.kind === kind).map((i) => i.record);
-  const slot = CATEGORY_COVER[key];
   return (
     <Screen>
       <Stack.Screen options={{ title: t(`categories.names.${key}`) }} />
-      {slot && <Cover slot={slot} />}
+      <Cover slot={categoryCover(key)} />
       <ContentStatus />
       {key === 'offers' ? (
         offersToday.length === 0 ? (

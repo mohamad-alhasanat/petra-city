@@ -20,6 +20,7 @@ import { Editors } from './screens/Editors.tsx';
 import { Home } from './screens/Home.tsx';
 import { Setup } from './screens/Setup.tsx';
 import { SignIn } from './screens/SignIn.tsx';
+import { AppVisuals } from './screens/AppVisuals.tsx';
 import { ChoiceLists } from './screens/ChoiceLists.tsx';
 import { ListingsToReview } from './screens/ListingsToReview.tsx';
 import { ProviderList, ProviderReview } from './screens/Providers.tsx';
@@ -194,6 +195,7 @@ function SignedInShell({
             <p className="nav-group">{t('nav.system')}</p>
             {link('storage', '#/storage', t('storage.title'))}
             {can(user.role, 'options.manage') && link('options', '#/options', t('choiceLists.title'))}
+            {can(user.role, 'visuals.manage') && link('visuals', '#/visuals', t('visuals.title'))}
             {link('guide', '#/guide', t('guide.title'))}
           </nav>
           <div className="sidebar-foot">
@@ -279,6 +281,9 @@ function Screen({
     case 'listings':
       if (!can(user.role, 'providers.review')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
       return <ListingsToReview />;
+    case 'visuals':
+      if (!can(user.role, 'visuals.manage')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
+      return <AppVisuals />;
     case 'options':
       if (!can(user.role, 'options.manage')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
       return <ChoiceLists key={route.list} list={route.list} />;

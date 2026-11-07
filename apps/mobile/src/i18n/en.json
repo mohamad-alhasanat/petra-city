@@ -270,7 +270,11 @@
       "offer_ended": "This last day has passed.",
       "listing_unknown": "Choose one of your listings.",
       "time_invalid": "Type the time like 09:00.",
-      "contact_in_text": "Remove phone numbers, links and emails from the text: visitors book in the app."
+      "contact_in_text": "Remove phone numbers, links and emails from the text: visitors book in the app.",
+      "too_many_photos": "This listing has the most photos it can have (12): remove one first.",
+      "file_type": "This photo could not be read. Try another one.",
+      "file_too_big": "This photo is too large. Try another one.",
+      "file_size_unknown": "This photo could not be read. Try another one."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
@@ -596,7 +600,8 @@
       "hoursProblem": "Type the opening and closing time like 09:00 for every open day. {{day}}",
       "send": "Send for review",
       "whatsappHint": "For Petra City only. Leave it empty if it is the same as the phone.",
-      "type": "Type"
+      "type": "Type",
+      "addedNotice": "Sent for review. Now add photos of your business: Petra City sees them with your listing."
     },
     "offer": {
       "title": "New offer",
@@ -618,6 +623,20 @@
       "outside": "This spot is outside Petra District. Petra City shows only Petra District.",
       "denied": "Location is off for Petra City. Move the map instead.",
       "unknown": "Your position is not known yet. Move the map instead."
+    },
+    "photos": {
+      "title": "Photos",
+      "hint": "Your own photos of your business (no photos from the internet). The first one opens your listing in the app. Petra City checks them before they appear.",
+      "none": "No photos yet.",
+      "add": "Add a photo",
+      "sending": "Sending…",
+      "full": "This listing has 12 photos, the most it can have",
+      "remove": "Remove",
+      "removeConfirm": "Yes, remove this photo",
+      "keep": "Keep it",
+      "first": "First photo",
+      "photo": "Photo {{n}}",
+      "afterSend": "Photos: send the listing first, then add your photos here."
     }
   }
 }

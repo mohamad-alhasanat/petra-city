@@ -307,8 +307,8 @@ export function ContentEdit({
         )}
       </form>
 
-      {type === 'places' && detail && (
-        <MediaSection placeId={detail.record.id} editable={detail.editable} onChanged={refresh} />
+      {(type === 'places' || type === 'activities' || type === 'amenities') && detail && (
+        <MediaSection type={type} recordId={detail.record.id} editable={detail.editable} onChanged={refresh} />
       )}
 
       {type === 'trails' &&

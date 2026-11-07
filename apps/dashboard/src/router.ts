@@ -131,9 +131,11 @@ export type Route =
   | { page: 'listings' }
   /** SYSTEM → Choice lists (Q88), on one list. */
   | { page: 'options'; list: OptionList }
+  /** SYSTEM → App visuals. */
+  | { page: 'visuals' }
   | { page: 'notFound' };
 
-const SIMPLE_PAGES = ['changes', 'storage', 'guide', 'routes', 'editors', 'account', 'listings'] as const;
+const SIMPLE_PAGES = ['changes', 'storage', 'guide', 'routes', 'editors', 'account', 'listings', 'visuals'] as const;
 
 /** A preset from a new record's address, if a page could have made it (…/places/new?category=food). */
 function presetOf(section: Section, params: URLSearchParams): Preset | null {

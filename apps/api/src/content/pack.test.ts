@@ -86,6 +86,7 @@ describe('the content pack', () => {
       'network',
       'closures',
       'options',
+      'visuals',
       'media',
     ]);
     expect(manifest.files[0]).toMatchObject({ url: 'http://localhost/uploads/content/v1/places.json', records: 1 });

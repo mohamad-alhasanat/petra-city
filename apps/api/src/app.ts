@@ -12,6 +12,7 @@ import { accessRoutes } from './auth/routes.ts';
 import type { AuthConfig } from './config.ts';
 import { contentRoutes } from './content/routes.ts';
 import { optionRoutes } from './content/options.ts';
+import { visualRoutes } from './content/visuals.ts';
 import { mediaRoutes } from './content/media.ts';
 import { createPackBuilder } from './content/pack.ts';
 import { packRoutes } from './content/pack-routes.ts';
@@ -114,12 +115,15 @@ export function createApp({
     '/segment-closures',
     '/media',
     '/places',
+    '/activities',
+    '/amenities',
     '/content-pack',
     '/export',
     '/storage',
     '/providers',
     '/marketplace',
     '/options',
+    '/visuals',
   ];
   // Visitor accounts: their own sessions (a bearer token), never the dashboard's cookie.
   const accountPaths = ['/account'];
@@ -140,10 +144,11 @@ export function createApp({
     const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
     router.use(accountPaths, loadAccount(db, now));
     router.use(accountRoutes({ db, config: auth, mailer, now, pack, uploads }));
-    router.use(providerListingRoutes({ db, now }));
+    router.use(providerListingRoutes({ db, now, uploads }));
     router.use(providerReviewRoutes({ db, mailer, now, pack, uploads }));
     router.use(previewRoutes({ db, now }));
     router.use(optionRoutes({ db, now }));
+    router.use(visualRoutes({ db, now, uploads, pack }));
     router.use(contentRoutes({ db, now, elevation, pack, mailer, uploads }));
     router.use(trailPartRoutes({ db, now, elevation, pack, uploads }));
     if (uploads) router.use(mediaRoutes({ db, now, uploads }));
