@@ -384,6 +384,15 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
           ends_at: c.ends_at,
         }));
 
+      // The choice lists' words, so the app shows what Mohamad named them (Q88).
+      files.options = ((await db('options').orderBy(['list', 'position'])) as Values[]).map((row) => ({
+        id: `${String(row.list)}:${String(row.value)}`,
+        list: row.list,
+        value: row.value,
+        label: parseJson(row.label),
+        position: Number(row.position),
+      }));
+
       // Photos and audio: copied once into the public store, named by their fingerprint (Q34).
       const mediaEntries: PackMediaEntry[] = [];
       const missing: string[] = [];

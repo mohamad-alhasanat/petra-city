@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { ACTIVITY_KINDS, AMENITY_TYPES, happensOn } from '@petra-city/shared';
 import type { ContentRecord } from '../content/db';
+import { optionLabel, orderedValues, useOptionLabels } from '../content/options';
 import { en } from '../content/text';
 import { describeWhen } from '../content/when';
 import { useTheme } from '../theme';
@@ -31,6 +32,7 @@ export function ThingsToDoList({
   events: readonly ContentRecord[];
 }) {
   const { t } = useTranslation();
+  const labels = useOptionLabels();
   const router = useRouter();
   const now = new Date();
   const today = events.filter((e) => happensOn(e, now));
@@ -65,13 +67,18 @@ export function ThingsToDoList({
           {others.map(eventCard)}
         </View>
       )}
-      {ACTIVITY_KINDS.map((kind) => {
+      {orderedValues(
+        labels,
+        'activity_kind',
+        activities.map((a) => String(a.kind)),
+        ACTIVITY_KINDS,
+      ).map((kind) => {
         const items = activities.filter((a) => a.kind === kind);
         if (items.length === 0) return null;
         return (
           <View key={kind} style={[layout.section, layout.gap]}>
             <AppText variant="title" tone="text">
-              {t(`experiences.kinds.${kind}`)}
+              {optionLabel(labels, 'activity_kind', kind, t(`experiences.kinds.${kind}`, { defaultValue: kind }))}
             </AppText>
             {items.map((a) => (
               <Card
@@ -118,6 +125,7 @@ export function ServiceList({
   centres?: readonly ContentRecord[];
 }) {
   const { t } = useTranslation();
+  const labels = useOptionLabels();
   const { colors } = useTheme();
   const router = useRouter();
   return (
@@ -132,7 +140,7 @@ export function ServiceList({
             <View style={layout.row}>
               <Icon color={colors.highlight} size={22} strokeWidth={2} />
               <AppText variant="title" tone="text">
-                {t(`amenities.${type}`)}
+                {optionLabel(labels, 'amenity_type', type, t(`amenities.${type}`))}
               </AppText>
             </View>
             {items.map((s) => (

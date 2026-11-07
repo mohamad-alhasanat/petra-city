@@ -20,6 +20,7 @@ import { useContent, useQuery } from '../content/ContentProvider';
 import { mediaFile } from '../content/db';
 import { downloadMediaFile } from '../content/sync';
 import { en } from '../content/text';
+import { optionLabel, useOptionLabels } from '../content/options';
 import { useTheme } from '../theme';
 import { AppText, Button, Card, MediaImage } from './index';
 
@@ -237,6 +238,7 @@ export function TextLink({ label, onPress }: { label: string; onPress: () => voi
  */
 export function PriceCard({ record, priceInWords = false }: { record: Values; priceInWords?: boolean }) {
   const { t } = useTranslation();
+  const labels = useOptionLabels();
   const fils = typeof record.price_fils === 'number' ? record.price_fils : null;
   const unit = typeof record.price_unit === 'string' && record.price_unit !== '' ? record.price_unit : null;
   const range = priceInWords ? en(record.price_info) : '';
@@ -247,7 +249,7 @@ export function PriceCard({ record, priceInWords = false }: { record: Values; pr
         <AppText variant="title" tone="text">
           {t('record.priceAmount', {
             amount: formatJod(fils),
-            unit: t(`record.priceUnits.${unit}`, { defaultValue: unit }),
+            unit: optionLabel(labels, 'price_unit', unit, t(`record.priceUnits.${unit}`, { defaultValue: unit })),
           })}
         </AppText>
       )}

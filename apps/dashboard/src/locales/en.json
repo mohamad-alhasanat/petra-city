@@ -571,7 +571,14 @@
     "price_fils": "Price (JOD)",
     "price_unit": "Price per",
     "website": "Website",
-    "listing_id": "Listing"
+    "listing_id": "Listing",
+    "activity_kind": "Kind of experience",
+    "place_kind": "Type",
+    "service_kind": "Type",
+    "list": "List",
+    "label": "Name",
+    "providers": "Providers can choose it",
+    "ids": "Order"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -590,7 +597,9 @@
     "price_fils": "In JOD, for example 12.5. Choose what it is for under \"Price per\".",
     "phone": "For Petra City only: never shown in the app (Q89).",
     "whatsapp": "For Petra City only: never shown in the app (Q89).",
-    "website": "For Petra City only: never shown in the app (Q89)."
+    "website": "For Petra City only: never shown in the app (Q89).",
+    "place_kind": "From SYSTEM → Choice lists.",
+    "service_kind": "From SYSTEM → Choice lists."
   },
   "options": {
     "status": {
@@ -697,7 +706,8 @@
       "trip": "Per trip",
       "hour": "Per hour",
       "group": "Per group"
-    }
+    },
+    "emptyList": "This list has no options yet: add them under SYSTEM → Choice lists."
   },
   "changes": {
     "eyebrow": "Records",
@@ -911,7 +921,9 @@
     "measure_too_slow": "Measuring took too long and was stopped, so nothing was saved. Try again later; the daily check also measures it.",
     "email_not_verified": "Confirm the email address first: a new code was sent to it.",
     "mail_unavailable": "Emails cannot be sent right now (MAIL_FROM is not set on the server, or the mail program failed). Try again later.",
-    "not_a_provider": "This account is not an approved service provider."
+    "not_a_provider": "This account is not an approved service provider.",
+    "option_built_in": "A built-in option cannot be deleted: the app relies on it. Rename it instead.",
+    "option_in_use": "Records still use this option. Change them to another option first, then delete it."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",
@@ -1185,7 +1197,8 @@
           "App categories has one page for each category in the app's Explore screen, in the same order: Archaeological Sites, Things To Do, Tour Guides, Restaurants, Accommodation, Viewpoints, Transportation, Offers and Services.",
           "Add on a page starts the record in that page's category: New restaurant on Restaurants is already a Restaurant. You can still change the category; after saving, the record shows on its new page.",
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
-          "Map & navigation has Trails, Safety alerts, Villages & other places (on the app's map and in search only), and the Route test."
+          "Map & navigation has Trails, Safety alerts, Villages & other places (on the app's map and in search only), and the Route test.",
+          "System → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units) take as many options as you need; built-in lists can be renamed and reordered."
         ]
       },
       {
@@ -1478,6 +1491,47 @@
     "types": {
       "listing": "Listing",
       "offer": "Offer"
+    }
+  },
+  "choiceLists": {
+    "title": "Choice lists",
+    "lede": "The options of every dropdown, in the dashboard and in the app’s Provider Mode. Changes show at once in the forms, and in the app at its next content update.",
+    "pickLabel": "Lists",
+    "open": "Open lists",
+    "builtIn": "Built-in lists",
+    "openHint": "Add as many options as you need; rename, reorder or delete them. A built-in option can be renamed and moved, not deleted. An option is deleted only when no record uses it.",
+    "builtInHint": "The app relies on these values (categories, map pins, routing, safety): rename and reorder them; their meaning stays.",
+    "providersHint": "Tick \"Providers can choose it\" for the kinds experience providers may pick in the app.",
+    "empty": "No options yet. Add the first one below.",
+    "newLabel": "New option",
+    "newHint": "In English, for example: Hot-air balloon.",
+    "add": "Add",
+    "added": "Added: {{label}}.",
+    "saved": "Saved: {{label}}.",
+    "deleted": "Deleted: {{label}}.",
+    "reordered": "New order saved.",
+    "nameOf": "Name of {{value}}",
+    "builtInBadge": "Built in",
+    "ownBadge": "Yours",
+    "forProviders": "Providers can choose it",
+    "upLabel": "Move {{label}} up",
+    "downLabel": "Move {{label}} down",
+    "delete": "Delete",
+    "deleteQuestion": "Delete this option permanently?",
+    "lists": {
+      "activity_kind": "Experience types",
+      "accommodation_type": "Accommodation types",
+      "restaurant_type": "Restaurant types",
+      "transport_type": "Transport types",
+      "price_unit": "Price units",
+      "place_category": "Place categories",
+      "amenity_type": "Service types",
+      "alert_type": "Alert types",
+      "alert_severity": "Alert levels",
+      "node_type": "Trail point types",
+      "difficulty": "Difficulty",
+      "shade": "Shade",
+      "provider_category": "Provider categories"
     }
   }
 }

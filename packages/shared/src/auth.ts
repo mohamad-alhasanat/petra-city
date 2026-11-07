@@ -97,6 +97,8 @@ export const PERMISSIONS = {
   'content.submit_for_review': ['owner', 'editor'],
   'content.publish': ['owner'],
   'content.delete': ['owner'],
+  /** The dashboard's choice lists (Q88). */
+  'options.manage': ['owner'],
   'segment.close': ['owner'],
   'alert.send': ['owner'],
   'users.manage': ['owner'],
@@ -146,5 +148,8 @@ export const API_ERRORS = [
   'mail_unavailable',
   // Provider listings (step M2.1): the account is not an approved provider.
   'not_a_provider',
+  // Choice lists (Q88): a built-in option is never deleted; one in use waits until no record uses it.
+  'option_built_in',
+  'option_in_use',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

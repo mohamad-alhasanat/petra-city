@@ -25,7 +25,6 @@ import type {
   Trail,
 } from './model.ts';
 import {
-  ACTIVITY_KINDS,
   ALERT_SEVERITIES,
   ALERT_TYPES,
   AMENITY_TYPES,
@@ -33,7 +32,6 @@ import {
   IdSchema,
   NODE_TYPES,
   PLACE_CATEGORIES,
-  PRICE_UNITS,
   SHADE_LEVELS,
   SOURCE_TYPES,
   TRAIL_PLACE_ROLES,
@@ -99,8 +97,15 @@ const contactAndPrice = {
   phone: optional(PhoneSchema),
   whatsapp: optional(PhoneSchema),
   price_fils: optional(z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(10_000_000, 'number_invalid')),
-  price_unit: optional(choice(PRICE_UNITS)),
+  price_unit: optional(z.string().max(32, 'choice_required')),
 };
+
+/** A value of an open choice list (Q88): checked against the list by the API. */
+const OptionValueInput = z
+  .string({ error: 'choice_required' })
+  .trim()
+  .min(1, 'choice_required')
+  .max(64, 'choice_required');
 
 /** "Recommended for You" on the app's Home (Q67): a tick box, off unless ticked. */
 const recommended = z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' }));
@@ -211,6 +216,8 @@ export const PlaceInputSchema = z
     ...contactAndPrice,
     /** A restaurant's price range in words (Q83). */
     price_info: optionalText(200),
+    /** Restaurants and places to stay: their type, from an open list (Q88). */
+    kind: optional(OptionValueInput),
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {
@@ -241,7 +248,7 @@ export const ActivityInputSchema = z
   .strictObject({
     title: requiredText(200),
     description: optionalText(20000),
-    kind: choice(ACTIVITY_KINDS),
+    kind: OptionValueInput,
     provider: optional(z.string().max(200, 'text_too_long')),
     duration_min: optional(z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(100000, 'number_invalid')),
     place_id: optional(IdSchema),
@@ -269,6 +276,8 @@ export const AmenityInputSchema = z
     recommended,
     ...contactAndPrice,
     website: optional(UrlInput),
+    /** Transport services: their type, from an open list (Q88). */
+    kind: optional(OptionValueInput),
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {

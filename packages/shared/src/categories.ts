@@ -9,7 +9,7 @@
 // - Offers: deals from restaurants, hotels and experiences (Q66, Q75).
 // - Services: every other service, and places marked visitor centre (Q69, Q74).
 // - Villages and other places belong to none: they stay on the map and in search (Q69, Q74).
-import { ACTIVITY_KINDS, AMENITY_TYPES } from './model.ts';
+import { AMENITY_TYPES } from './model.ts';
 import type { PLACE_CATEGORIES } from './model.ts';
 
 /** In the order of the Explore cards and the dashboard menu. */
@@ -40,17 +40,18 @@ export type GroupField = (typeof GROUP_FIELDS)[keyof typeof GROUP_FIELDS];
 export const groupFieldOf = (type: string): GroupField | null =>
   Object.hasOwn(GROUP_FIELDS, type) ? GROUP_FIELDS[type as keyof typeof GROUP_FIELDS] : null;
 
-/** One table of a category: all of it, or the records whose `field` holds one of `values`. */
+/**
+ * One table of a category: all of it, the records whose `field` holds one of `values`, or (`except`) every value but
+ * these: experience kinds are an open list (Q88), so a new kind lands in Things To Do.
+ */
 export type CategoryPart =
   | { readonly type: CategoryTable; readonly field?: undefined }
-  | { readonly type: CategoryTable; readonly field: GroupField; readonly values: readonly string[] };
+  | { readonly type: CategoryTable; readonly field: GroupField; readonly values: readonly string[] }
+  | { readonly type: CategoryTable; readonly field: GroupField; readonly except: readonly string[] };
 
 export const CATEGORY_PARTS: Readonly<Record<AppCategory, readonly CategoryPart[]>> = {
   archaeological_sites: [{ type: 'places', field: 'category', values: ['landmark'] }],
-  things_to_do: [
-    { type: 'activities', field: 'kind', values: ACTIVITY_KINDS.filter((kind) => kind !== 'guided_tour') },
-    { type: 'events' },
-  ],
+  things_to_do: [{ type: 'activities', field: 'kind', except: ['guided_tour'] }, { type: 'events' }],
   tour_guides: [{ type: 'activities', field: 'kind', values: ['guided_tour'] }],
   restaurants: [{ type: 'places', field: 'category', values: ['food'] }],
   accommodation: [{ type: 'places', field: 'category', values: ['accommodation'] }],
@@ -67,8 +68,12 @@ export const CATEGORY_PARTS: Readonly<Record<AppCategory, readonly CategoryPart[
 export const MAP_ONLY_PLACES = ['village', 'other'] as const satisfies readonly (typeof PLACE_CATEGORIES)[number][];
 
 /** Whether a record of a table is in one part of a category. */
-export const inPart = (part: CategoryPart, type: string, record: Readonly<Record<string, unknown>>): boolean =>
-  part.type === type && (part.field === undefined || part.values.includes(String(record[part.field])));
+export function inPart(part: CategoryPart, type: string, record: Readonly<Record<string, unknown>>): boolean {
+  if (part.type !== type) return false;
+  if (part.field === undefined) return true;
+  const value = String(record[part.field]);
+  return 'except' in part ? !part.except.includes(value) : part.values.includes(value);
+}
 
 /** The category a record belongs to, or null (villages, other places, and the tables that are not in the app's lists). */
 export function categoryOf(type: string, record: Readonly<Record<string, unknown>>): AppCategory | null {

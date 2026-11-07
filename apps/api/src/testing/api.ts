@@ -133,7 +133,7 @@ export async function startApi({
   const app = createApp({
     checkDatabase: async () => 'ok',
     version: 'test',
-    schemaStatus: async () => ({ status: 'ok', latest: '013_no_archive', applied: [] }),
+    schemaStatus: async () => ({ status: 'ok', latest: '014_options', applied: [] }),
     db,
     auth: { setupCode, cookieSecure: true, bcryptCost: 4 },
     now: () => clock,

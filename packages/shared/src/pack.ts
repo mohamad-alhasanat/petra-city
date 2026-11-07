@@ -23,6 +23,8 @@ export const PACK_FILES = [
   'trails',
   'network',
   'closures',
+  /** The choice lists' words (Q88). */
+  'options',
   'media',
 ] as const;
 export type PackFileName = (typeof PACK_FILES)[number];

@@ -4,8 +4,9 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { DIFFICULTIES, NODE_TYPES, SHADE_LEVELS } from '@petra-city/shared';
-import type { PackResult, TrailEdge, TrailNode, TrailPartDetail } from '@petra-city/shared';
+import type { OptionList, PackResult, TrailEdge, TrailNode, TrailPartDetail } from '@petra-city/shared';
 import { api, post } from '../../api.ts';
+import { choicesOf, currentOptions, useOptions } from '../../options.ts';
 import type { Part } from '../../map/RouteMap.tsx';
 import { ErrorNotice, Field, Notice, SelectField, TextAreaField, fieldError, formatDate } from '../../ui.tsx';
 import { uploadPhoto } from '../../media/convert.ts';
@@ -15,9 +16,11 @@ import { edgeData, edgeForm, nodeData, nodeForm } from './parts.ts';
 
 type Detail = TrailPartDetail<TrailEdge> | TrailPartDetail<TrailNode>;
 
-const options = (values: readonly string[], group: string, t: TFunction, empty?: string) => [
+/** A built-in list's values, in the words and order of the choice lists (Q88) once they are loaded. */
+const options = (values: readonly string[], group: OptionList, t: TFunction, empty?: string) => [
   ...(empty !== undefined ? [{ value: '', label: empty }] : []),
-  ...values.map((value) => ({ value, label: t(`options.${group}.${value}`) })),
+  ...(choicesOf(currentOptions(), group, values) ??
+    values.map((value) => ({ value, label: t(`options.${group}.${value}`) }))),
 ];
 
 /** The panel for the segment or point selected on the map. */
@@ -42,6 +45,8 @@ export function PartPanel({
   onDone: () => void;
 }) {
   const { t } = useTranslation();
+  // Re-renders when the choice lists arrive (their words, Q88).
+  useOptions();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [values, setValues] = useState<PartValues>({});
   const [initial, setInitial] = useState<PartValues>({});

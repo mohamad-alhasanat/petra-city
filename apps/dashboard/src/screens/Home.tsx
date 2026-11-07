@@ -21,7 +21,8 @@ function countOf(summary: ContentSummary, page: Page, status: ContentStatus): nu
     const type = tab.section.type;
     if (!tab.field) return sum + (summary.types[type][status] ?? 0);
     const groups = summary.groups[type] ?? {};
-    return sum + (tab.values ?? []).reduce((n, value) => n + (groups[value]?.[status] ?? 0), 0);
+    const values = tab.except ? Object.keys(groups).filter((g) => !tab.except?.includes(g)) : (tab.values ?? []);
+    return sum + values.reduce((n, value) => n + (groups[value]?.[status] ?? 0), 0);
   }, 0);
 }
 

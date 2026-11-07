@@ -327,13 +327,13 @@
     "book": "Book",
     "at": "At {{place}}",
     "price": "Price",
-    "priceAmount": "{{amount}} JOD {{unit}}",
+    "priceAmount": "{{amount}} JOD · {{unit}}",
     "priceUnits": {
-      "person": "per person",
-      "night": "per night",
-      "trip": "per trip",
-      "hour": "per hour",
-      "group": "per group"
+      "person": "Per person",
+      "night": "Per night",
+      "trip": "Per trip",
+      "hour": "Per hour",
+      "group": "Per group"
     },
     "priceRange": "Prices: {{range}}"
   },
@@ -595,7 +595,8 @@
       "hoursNoteHint": "For example: closed on public holidays.",
       "hoursProblem": "Type the opening and closing time like 09:00 for every open day. {{day}}",
       "send": "Send for review",
-      "whatsappHint": "For Petra City only. Leave it empty if it is the same as the phone."
+      "whatsappHint": "For Petra City only. Leave it empty if it is the same as the phone.",
+      "type": "Type"
     },
     "offer": {
       "title": "New offer",

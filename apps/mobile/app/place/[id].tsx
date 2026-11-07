@@ -4,9 +4,11 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
 import type { HoursInput } from '@petra-city/shared';
+import { kindListOf } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
 import { offersFrom } from '../../src/content/offers';
+import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
 import { AppText, Card, Screen } from '../../src/ui';
 import {
@@ -26,6 +28,7 @@ import { ProviderOffers } from '../../src/ui/offers';
 export default function Place() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const labels = useOptionLabels();
   const place = useQuery((db) => getRecord(db, 'places', id), [id]);
   const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
   if (place === undefined) return null;
@@ -40,6 +43,7 @@ export default function Place() {
   const description = en(place.description)
     .split(/\n{2,}/)
     .filter((p) => p.trim());
+  const kindList = kindListOf('places', String(place.category));
   const hasFacts = Boolean(hours) || en(place.ticket_info) !== '' || typeof place.official_url === 'string';
   return (
     <Screen padded={false} footer={place.location ? <GoBar kind="places" id={id} /> : undefined}>
@@ -47,7 +51,10 @@ export default function Place() {
       <Gallery ids={(place.gallery as string[] | undefined) ?? []} />
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">
-          {t(`categories.place.${String(place.category)}`)}
+          {optionLabel(labels, 'place_category', place.category, t(`categories.place.${String(place.category)}`))}
+          {typeof place.kind === 'string' && kindList
+            ? ` · ${optionLabel(labels, kindList, place.kind, place.kind)}`
+            : ''}
         </AppText>
         <AppText variant="display" tone="text">
           {en(place.name)}

@@ -1,0 +1,106 @@
+// The choice lists (Q88, Mohamad 2026-11-07): every dropdown's options are kept in the database (`options`) and edited
+// in the dashboard (SYSTEM → Choice lists). They reach the dashboard's forms, the app's Provider Mode forms and, through
+// the content pack, the words the app shows.
+//
+// - Open lists: Mohamad adds, renames, reorders and deletes his own options (unlimited); the built-in ones can be renamed
+//   and reordered. Their values are free text in the database.
+// - Built-in lists: their values decide where a record shows in the app, its map pin, routing or safety, so the values
+//   stay as they are; Mohamad renames and reorders them.
+// A built-in option is never deleted; one of Mohamad's own is deleted only when no record uses it.
+import { z } from 'zod';
+import {
+  ACTIVITY_KINDS,
+  ALERT_SEVERITIES,
+  ALERT_TYPES,
+  AMENITY_TYPES,
+  DIFFICULTIES,
+  DateTimeSchema,
+  IdSchema,
+  NODE_TYPES,
+  OptionSchema,
+  PLACE_CATEGORIES,
+  PRICE_UNITS,
+  PROVIDER_CATEGORIES,
+  SHADE_LEVELS,
+} from './model.ts';
+
+export interface OptionListRule {
+  /** Mohamad may add (and delete) options of his own. */
+  readonly open: boolean;
+  /** The built-in values, in their first order. */
+  readonly builtIn: readonly string[];
+}
+
+export const OPTION_LISTS = {
+  activity_kind: { open: true, builtIn: ACTIVITY_KINDS },
+  accommodation_type: { open: true, builtIn: [] },
+  restaurant_type: { open: true, builtIn: [] },
+  transport_type: { open: true, builtIn: [] },
+  price_unit: { open: true, builtIn: PRICE_UNITS },
+  place_category: { open: false, builtIn: PLACE_CATEGORIES },
+  amenity_type: { open: false, builtIn: AMENITY_TYPES },
+  alert_type: { open: false, builtIn: ALERT_TYPES },
+  alert_severity: { open: false, builtIn: ALERT_SEVERITIES },
+  node_type: { open: false, builtIn: NODE_TYPES },
+  difficulty: { open: false, builtIn: DIFFICULTIES },
+  shade: { open: false, builtIn: SHADE_LEVELS },
+  provider_category: { open: false, builtIn: PROVIDER_CATEGORIES },
+} as const satisfies Record<string, OptionListRule>;
+
+export type OptionList = keyof typeof OPTION_LISTS;
+export const OPTION_LIST_NAMES = Object.keys(OPTION_LISTS) as OptionList[];
+export const isOptionList = (value: string): value is OptionList => Object.hasOwn(OPTION_LISTS, value);
+
+/** Experience kinds a provider cannot choose: the site's own show, Petra City's own, and Tour Guides' (Q82). */
+export const RESERVED_ACTIVITY_KINDS = ['petra_by_night', 'siq_experience', 'viator_tour', 'guided_tour'] as const;
+
+/** The sub-type list of a place's category or a service's type, if it has one (a hotel or a camp, a taxi or a jeep). */
+export function kindListOf(type: 'places' | 'amenities', group: string | null | undefined): OptionList | null {
+  if (type === 'places')
+    return group === 'food' ? 'restaurant_type' : group === 'accommodation' ? 'accommodation_type' : null;
+  return group === 'transport' ? 'transport_type' : null;
+}
+
+export type OptionRecord = z.infer<typeof OptionSchema>;
+
+/** An option as the forms show it. */
+export interface OptionView {
+  readonly id: string;
+  readonly value: string;
+  readonly label: string;
+  readonly system: boolean;
+  readonly providers: boolean;
+  readonly updated_at: string;
+}
+
+/** GET /options, GET /account/options: the lists, each in its order. */
+export type OptionLists = Partial<Record<OptionList, readonly OptionView[]>>;
+
+/** A value made from a label: lower case, letters and digits joined by underscores ("Hot-air balloon" → hot_air_balloon). */
+export function optionValueOf(label: string): string {
+  const value = label
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 56);
+  return value || 'option';
+}
+
+const label = z.string().trim().min(1, 'text_required').max(80, 'text_too_long');
+export const CreateOptionRequestSchema = z.strictObject({
+  list: z.string().refine(isOptionList, 'choice_required'),
+  label,
+  providers: z.boolean().optional(),
+});
+/** Rename an option (and, for an experience kind, whether providers may choose it); with the version shown. */
+export const SaveOptionRequestSchema = z.strictObject({
+  updated_at: DateTimeSchema,
+  label,
+  providers: z.boolean().optional(),
+});
+export const OrderOptionsRequestSchema = z.strictObject({
+  list: z.string().refine(isOptionList, 'choice_required'),
+  ids: z.array(IdSchema).max(500),
+});

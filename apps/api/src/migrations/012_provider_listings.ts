@@ -45,7 +45,7 @@ export const migration: Migration = {
   async up(knex) {
     // MySQL cannot undo a schema change, so a table already done (a run that stopped halfway) is skipped.
     const alter = async (table: string, build: (t: Knex.AlterTableBuilder) => void) => {
-      if (!(await knex.schema.hasColumn(table, 'provider_id'))) await knex.schema.alterTable(table, build);
+      if ((await knex.schema.hasColumn(table, 'provider_id')) !== true) await knex.schema.alterTable(table, build);
     };
     await alter('places', (t) => {
       ownership(t);

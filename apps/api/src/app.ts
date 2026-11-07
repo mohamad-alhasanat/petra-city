@@ -11,6 +11,7 @@ import { loadSession } from './auth/guard.ts';
 import { accessRoutes } from './auth/routes.ts';
 import type { AuthConfig } from './config.ts';
 import { contentRoutes } from './content/routes.ts';
+import { optionRoutes } from './content/options.ts';
 import { mediaRoutes } from './content/media.ts';
 import { createPackBuilder } from './content/pack.ts';
 import { packRoutes } from './content/pack-routes.ts';
@@ -118,6 +119,7 @@ export function createApp({
     '/storage',
     '/providers',
     '/marketplace',
+    '/options',
   ];
   // Visitor accounts: their own sessions (a bearer token), never the dashboard's cookie.
   const accountPaths = ['/account'];
@@ -141,6 +143,7 @@ export function createApp({
     router.use(providerListingRoutes({ db, now }));
     router.use(providerReviewRoutes({ db, mailer, now, pack, uploads }));
     router.use(previewRoutes({ db, now }));
+    router.use(optionRoutes({ db, now }));
     router.use(contentRoutes({ db, now, elevation, pack, mailer, uploads }));
     router.use(trailPartRoutes({ db, now, elevation, pack, uploads }));
     if (uploads) router.use(mediaRoutes({ db, now, uploads }));

@@ -44,6 +44,7 @@ import {
   groupFieldOf,
   isContentType,
   isOwnedType,
+  kindListOf,
   OWNED_CONTENT_TYPES,
   isUlid,
   newId,
@@ -64,6 +65,7 @@ import type {
   FieldProblem,
   ListingOwner,
   ListingToReview,
+  OptionList,
   LocalizedText,
   Role,
   RouteSaveSummary,
@@ -75,6 +77,7 @@ import type { z } from 'zod';
 import { listingPublished, listingSentBack } from '../accounts/emails.ts';
 import type { Storage } from '../storage/types.ts';
 import { deleteFiles, deleteRecord, logDeleted } from './delete.ts';
+import { optionValues } from './options.ts';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
@@ -288,6 +291,7 @@ export function contentRoutes({
    * 1.6). An offer comes from a restaurant or a place to stay, or from an experience (Q75).
    */
   async function linksKnown(type: ContentType, data: Values, res: Response): Promise<boolean> {
+    if (!(await optionsKnown(type, data, res))) return false;
     if (!(await sourceKnown(data.source_id, res))) return false;
     if (typeof data.place_id === 'string') {
       const found = (await db('places').where({ id: data.place_id }).first('category')) as
@@ -324,6 +328,30 @@ export function contentRoutes({
       }
     }
     return true;
+  }
+
+  /**
+   * Values of open choice lists exist in their list (Q88): an experience's kind, a price unit, and a place's or
+   * service's type (cleared when its category has no such list).
+   */
+  async function optionsKnown(type: ContentType, data: Values, res: Response): Promise<boolean> {
+    const problems: FieldProblem[] = [];
+    const check = async (field: string, list: OptionList | null) => {
+      const value = data[field];
+      if (value === null || value === undefined) return;
+      if (!list) {
+        data[field] = null;
+        return;
+      }
+      if (!(await optionValues(db, list)).has(String(value))) problems.push({ field, message: 'choice_required' });
+    };
+    if (type === 'activities') await check('kind', 'activity_kind');
+    if (type === 'places') await check('kind', kindListOf('places', data.category as string));
+    if (type === 'amenities') await check('kind', kindListOf('amenities', data.type as string));
+    if (type === 'places' || type === 'activities' || type === 'amenities') await check('price_unit', 'price_unit');
+    if (problems.length === 0) return true;
+    sendError(res, 400, 'invalid_request', { fields: problems });
+    return false;
   }
 
   async function sourceKnown(sourceId: unknown, res: Response): Promise<boolean> {

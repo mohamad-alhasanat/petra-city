@@ -164,13 +164,19 @@ const listingRecord = <T extends z.ZodRawShape>(shape: T) =>
     review_note: z.string().max(1000).nullable(),
   });
 
-/** How visitors reach a provider, and one price in JOD (in fils, 1 JOD = 1,000 fils) with its unit (Q83). */
+/**
+ * How Petra City reaches a provider (never shown to visitors, Q89), and one price in JOD (in fils, 1 JOD = 1,000 fils)
+ * with its unit (Q83). Units are an open choice list (Q88): a value of the `price_unit` list.
+ */
 const contactAndPrice = {
   phone: z.string().max(32).nullable(),
   whatsapp: z.string().max(32).nullable(),
   price_fils: z.int().min(0).nullable(),
-  price_unit: z.enum(PRICE_UNITS).nullable(),
+  price_unit: z.string().max(32).nullable(),
 };
+
+/** A sub-type from an open choice list (Q88): a place to stay's or a restaurant's type, a transport's type. */
+const subType = z.string().max(64).nullable();
 
 /**
  * Chosen by Mohamad for "Recommended for You" on the app's Home (Q67, 2026-11-06; migration 006): one card per
@@ -200,6 +206,8 @@ export const PlaceSchema = listingRecord({
   ...contactAndPrice,
   /** A restaurant's price range in words (Q83). */
   price_info: LocalizedTextSchema.nullable(),
+  /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). */
+  kind: subType,
 });
 
 export const TrailSchema = contentRecord({
@@ -283,6 +291,8 @@ export const AmenitySchema = listingRecord({
   recommended,
   ...contactAndPrice,
   website: UrlSchema.nullable(),
+  /** Transport services: transport_type (Q88). */
+  kind: subType,
 });
 
 export const EventSchema = contentRecord({
@@ -302,7 +312,8 @@ export const EventSchema = contentRecord({
 export const ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
-  kind: z.enum(ACTIVITY_KINDS),
+  /** A value of the open `activity_kind` list (Q88); ACTIVITY_KINDS are the built-in ones. */
+  kind: z.string().max(64),
   provider: z.string().max(200).nullable(),
   place_id: IdSchema.nullable(),
   lng: LngSchema.nullable(),
@@ -540,6 +551,20 @@ export const ProviderSchema = z.strictObject({
   updated_at: DateTimeSchema,
 });
 
+/** One option as the database keeps it. */
+export const OptionSchema = z.strictObject({
+  id: IdSchema,
+  list: z.string().max(40),
+  value: z.string().max(64),
+  label: LocalizedTextSchema,
+  position: z.int().min(0),
+  /** Built in: renamed and reordered only, never deleted. */
+  system: z.boolean(),
+  /** Experience kinds only: offered in the providers' form. */
+  providers: z.boolean(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
 export const AuditEntrySchema = z.strictObject({
   id: z.int().min(1),
   at: DateTimeSchema,
@@ -605,6 +630,7 @@ export const TABLES = {
   account_codes: { schema: AccountCodeSchema, extraColumns: [] },
   account_attempts: { schema: AccountAttemptSchema, extraColumns: [] },
   providers: { schema: ProviderSchema, extraColumns: [] },
+  options: { schema: OptionSchema, extraColumns: [] },
   storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
   server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] },
 } as const satisfies Record<string, { schema: z.ZodObject; extraColumns: readonly string[] }>;

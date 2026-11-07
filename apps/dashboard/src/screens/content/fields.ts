@@ -1,8 +1,7 @@
 // The fields of each content form, and the conversion between a record and the form's text boxes.
 // Every value in a form is a string; empty boxes are sent as empty and stored as null by the API.
-import type { ContentType, LocalizedText } from '@petra-city/shared';
+import type { ContentType, LocalizedText, OptionList } from '@petra-city/shared';
 import {
-  ACTIVITY_KINDS,
   ALERT_SEVERITIES,
   ALERT_TYPES,
   AMENITY_TYPES,
@@ -10,8 +9,8 @@ import {
   DIFFICULTIES,
   OFFER_PLACE_CATEGORIES,
   PLACE_CATEGORIES,
-  PRICE_UNITS,
   editableFields,
+  kindListOf,
 } from '@petra-city/shared';
 
 export type FieldSpec =
@@ -38,6 +37,17 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'hours' }
   | { readonly key: string; readonly kind: 'recurrence' }
   | { readonly key: string; readonly kind: 'scope' }
+  /**
+   * A value of an editable choice list (Q88), in the list's order and words. `list` may depend on the form (a place's
+   * type list follows its category); no list: the field is not shown.
+   */
+  | {
+      readonly key: string;
+      readonly kind: 'option';
+      readonly list: OptionList | ((values: FormValues) => OptionList | null);
+      readonly optional?: boolean;
+      readonly label?: string;
+    }
   | {
       readonly key: string;
       readonly kind: 'choice';
@@ -55,7 +65,7 @@ const CONTACT: readonly FieldSpec[] = [
 ];
 const PRICE: readonly FieldSpec[] = [
   { key: 'price_fils', kind: 'price' },
-  { key: 'price_unit', kind: 'choice', group: 'price_unit', options: PRICE_UNITS, optional: true },
+  { key: 'price_unit', kind: 'option', list: 'price_unit', optional: true },
 ];
 
 /** The type-specific fields, in form order. Location is added by the form. */
@@ -70,6 +80,13 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   places: [
     { key: 'name', kind: 'text', required: true },
     { key: 'category', kind: 'choice', group: 'place_category', options: PLACE_CATEGORIES },
+    {
+      key: 'kind',
+      kind: 'option',
+      list: (v) => kindListOf('places', v.category),
+      optional: true,
+      label: 'place_kind',
+    },
     { key: 'summary', kind: 'text', lines: 3 },
     { key: 'description', kind: 'text', lines: 8 },
     { key: 'official_url', kind: 'url' },
@@ -93,7 +110,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   ],
   activities: [
     { key: 'title', kind: 'text', required: true },
-    { key: 'kind', kind: 'choice', group: 'activity_kind', options: ACTIVITY_KINDS },
+    { key: 'kind', kind: 'option', list: 'activity_kind', label: 'activity_kind' },
     { key: 'provider', kind: 'plain' },
     { key: 'place_id', kind: 'place' },
     { key: 'duration_min', kind: 'number' },
@@ -108,6 +125,13 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   ],
   amenities: [
     { key: 'type', kind: 'choice', group: 'amenity_type', options: AMENITY_TYPES },
+    {
+      key: 'kind',
+      kind: 'option',
+      list: (v) => kindListOf('amenities', v.type),
+      optional: true,
+      label: 'service_kind',
+    },
     { key: 'name', kind: 'text', required: true },
     { key: 'notes', kind: 'text', lines: 3 },
     { key: 'website', kind: 'url' },

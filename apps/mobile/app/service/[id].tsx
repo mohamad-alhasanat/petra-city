@@ -6,6 +6,7 @@ import type { HoursInput } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord } from '../../src/content/db';
 import { en } from '../../src/content/text';
+import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { AppText, Card, Screen } from '../../src/ui';
 import { PriceCard, GoBar, HoursTable, ReportLink, TodayLine, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
@@ -13,6 +14,7 @@ import { FavouriteButton } from '../../src/ui/lists';
 export default function Service() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const labels = useOptionLabels();
   const service = useQuery((db) => getRecord(db, 'amenities', id), [id]);
   if (service === undefined) return null;
   if (!service) {
@@ -28,7 +30,10 @@ export default function Service() {
       <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="amenities" id={id} /> }} />
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">
-          {t(`amenities.${String(service.type)}`)}
+          {optionLabel(labels, 'amenity_type', service.type, t(`amenities.${String(service.type)}`))}
+          {typeof service.kind === 'string' && service.type === 'transport'
+            ? ` · ${optionLabel(labels, 'transport_type', service.kind, service.kind)}`
+            : ''}
         </AppText>
         <AppText variant="display" tone="text">
           {en(service.name)}

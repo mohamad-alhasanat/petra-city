@@ -45,6 +45,7 @@ import { requireAccount, myAccount } from '../accounts/sessions.ts';
 import { writeAudit } from '../audit.ts';
 import { canonical, fromRow, toRow } from '../content/rows.ts';
 import { readBody, sendError, validate } from '../http.ts';
+import { optionValues } from '../content/options.ts';
 import { toDbTime } from '../time.ts';
 import type { ProviderRow } from './rows.ts';
 import { findProviderByAccount } from './rows.ts';
@@ -122,11 +123,23 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
     return { category: provider.category, listings, offers };
   }
 
-  /** The listing as sent, checked against the provider's category; answers 400 with the fields when it is not. */
-  function readListing(provider: ProviderRow, data: unknown, res: Response): ListingInput | null {
-    const input = validate(ListingInputSchema, data, res);
-    if (!input) return null;
+  /**
+   * The listing as sent, checked against the provider's category and the choice lists (Q88: its kind, offered to
+   * providers, and its price unit); answers 400 with the fields when it is not.
+   */
+  async function readListing(provider: ProviderRow, data: unknown, res: Response): Promise<ListingInput | null> {
+    const parsed = validate(ListingInputSchema, data, res);
+    if (!parsed) return null;
+    const rule = LISTING_RULES[provider.category];
+    // A guided tour's kind is fixed: whatever was sent is ignored.
+    const input: ListingInput = rule.kindList ? parsed : { ...parsed, kind: null };
     const problems = listingProblems(provider.category, input);
+    if (rule.kindList && input.kind !== null && !(await optionValues(db, rule.kindList, true)).has(input.kind)) {
+      problems.push({ field: 'kind', message: 'choice_required' });
+    }
+    if (input.price_unit !== null && !(await optionValues(db, 'price_unit')).has(input.price_unit)) {
+      problems.push({ field: 'price_unit', message: 'choice_required' });
+    }
     if (problems.length > 0) {
       invalid(res, problems);
       return null;
@@ -147,7 +160,7 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
     if (!provider) return;
     const body = readBody(CreateListingRequestSchema, req, res);
     if (!body) return;
-    const input = readListing(provider, body.data, res);
+    const input = await readListing(provider, body.data, res);
     if (!input) return;
     const type = LISTING_RULES[provider.category].type;
     const columns = listingColumns(provider.category, input);
@@ -201,7 +214,7 @@ export function providerListingRoutes({ db, now }: ProviderListingDependencies):
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
     // A listing made for another category (the provider's category changed since) is changed in the dashboard.
     if (LISTING_RULES[provider.category].type !== type) return sendError(res, 409, 'not_allowed_now');
-    const input = readListing(provider, body.data, res);
+    const input = await readListing(provider, body.data, res);
     if (!input) return;
 
     const columns = listingColumns(provider.category, input);

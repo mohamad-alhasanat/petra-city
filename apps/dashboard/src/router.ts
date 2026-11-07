@@ -6,13 +6,21 @@
 // page lists one or more tables, filtered on a place's category or a service's type. A record keeps one address per
 // table (#/places/ID), whichever page lists it.
 import { useEffect, useState } from 'react';
-import type { CategoryPart, ContentStatus, ContentType, GroupField, ProviderStatus } from '@petra-city/shared';
+import type {
+  CategoryPart,
+  ContentStatus,
+  ContentType,
+  GroupField,
+  OptionList,
+  ProviderStatus,
+} from '@petra-city/shared';
 import {
   APP_CATEGORIES,
   CATEGORY_PARTS,
   CONTENT_STATUSES,
   MAP_ONLY_PLACES,
   PROVIDER_STATUSES,
+  isOptionList,
 } from '@petra-city/shared';
 
 /** The record addresses, one per table. The slug is the address; the type is the API's (table) name. */
@@ -39,6 +47,8 @@ export interface PageTab {
   readonly section: Section;
   readonly field?: GroupField;
   readonly values?: readonly string[];
+  /** Every value but these (Things To Do: every experience kind but guided tours, Q82, Q88). */
+  readonly except?: readonly string[];
 }
 
 /** A menu page: a list with one tab, or several (Things To Do: experiences and events). */
@@ -53,7 +63,9 @@ function tabOf(part: CategoryPart): PageTab {
   if (!section) throw new Error(`No section for ${part.type}`);
   return part.field === undefined
     ? { slug: section.slug, section }
-    : { slug: section.slug, section, field: part.field, values: part.values };
+    : 'except' in part
+      ? { slug: section.slug, section, field: part.field, except: part.except }
+      : { slug: section.slug, section, field: part.field, values: part.values };
 }
 
 const only = (type: ContentType): PageTab[] => [tabOf({ type } as CategoryPart)];
@@ -78,7 +90,11 @@ export const pageBySlug = (slug: string): Page | undefined => PAGES.find((p) => 
 
 /** Whether a tab lists a record (its category or type is one of the tab's). */
 export const tabHolds = (tab: PageTab, section: Section, record: Readonly<Record<string, unknown>>): boolean =>
-  tab.section === section && (!tab.field || (tab.values ?? []).includes(String(record[tab.field] ?? '')));
+  tab.section === section &&
+  (!tab.field ||
+    (tab.except
+      ? !tab.except.includes(String(record[tab.field] ?? ''))
+      : (tab.values ?? []).includes(String(record[tab.field] ?? ''))));
 
 /** The page and tab that list a record (or a new record with these values), if one does. */
 export function pageOf(
@@ -113,6 +129,8 @@ export type Route =
   | { page: 'provider'; id: string }
   /** MARKETPLACE → Listings to review (step M2.2). */
   | { page: 'listings' }
+  /** SYSTEM → Choice lists (Q88), on one list. */
+  | { page: 'options'; list: OptionList }
   | { page: 'notFound' };
 
 const SIMPLE_PAGES = ['changes', 'storage', 'guide', 'routes', 'editors', 'account', 'listings'] as const;
@@ -136,6 +154,10 @@ export function parseRoute(hash: string): Route {
   const [first, second, ...rest] = parts;
   if (!first) return { page: 'home' };
   if (rest.length > 0) return { page: 'notFound' };
+  if (first === 'options' && !second) {
+    const list = params.get('list') ?? '';
+    return { page: 'options', list: isOptionList(list) ? list : 'activity_kind' };
+  }
   if (first === 'providers') {
     if (second) return { page: 'provider', id: second };
     const status = params.get('status');

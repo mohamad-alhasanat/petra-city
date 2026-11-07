@@ -6,6 +6,8 @@ import type {
   ContentDetail,
   FieldProblem,
   ListingOwner,
+  OptionList,
+  OptionLists,
   PackResult,
   Trail,
   User,
@@ -28,6 +30,7 @@ import {
   formatDate,
 } from '../../ui.tsx';
 import type { FieldSpec, FormValues } from './fields.ts';
+import { choicesOf, useOptions } from '../../options.ts';
 import { FIELDS, dataFromForm, formFromRecord } from './fields.ts';
 import { PackResultNotice } from '../PackNotices.tsx';
 import { PreviewSection } from '../../preview/PreviewSection.tsx';
@@ -67,6 +70,7 @@ export function ContentEdit({
   onPage: (page: Page | null) => void;
 }) {
   const { t } = useTranslation();
+  const lists = useOptions();
   const type = section.type;
   const isNew = id === 'new';
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -271,6 +275,8 @@ export function ContentEdit({
               key={spec.key}
               spec={spec}
               value={values[spec.key] ?? ''}
+              values={values}
+              lists={lists}
               onChange={set(spec.key)}
               error={error}
             />
@@ -457,18 +463,23 @@ function BackLink({ where }: { where: { page: Page; tab: PageTab } | null }) {
 function FormField({
   spec,
   value,
+  values,
+  lists,
   onChange,
   error,
 }: {
   spec: FieldSpec;
   value: string;
+  values: FormValues;
+  lists: OptionLists | null;
   onChange: (e: { target: { value: string } }) => void;
   error: unknown;
 }) {
   const { t } = useTranslation();
   const required =
-    ((spec.kind === 'text' || spec.kind === 'date') && spec.required) || (spec.kind === 'choice' && !spec.optional);
-  const words = (spec.kind === 'place' && spec.label) || spec.key;
+    ((spec.kind === 'text' || spec.kind === 'date') && spec.required) ||
+    ((spec.kind === 'choice' || spec.kind === 'option') && !spec.optional);
+  const words = ((spec.kind === 'place' || spec.kind === 'option') && spec.label) || spec.key;
   const label = t(`field.${words}`) + (required ? ` ${t('edit.required')}` : '');
   const hint = t(`fieldHint.${words}`, { defaultValue: '' }) || undefined;
   const common = { id: spec.key, label, hint, value, onChange, error: fieldError(error, spec.key) };
@@ -516,16 +527,32 @@ function FormField({
       return <RecurrenceEditor {...common} />;
     case 'scope':
       return <ScopeEditor {...common} />;
-    case 'choice':
+    case 'choice': {
+      // A built-in list: its values are fixed, its words and order come from the choice lists (Q88).
+      const choices =
+        choicesOf(lists, spec.group as OptionList, spec.options) ??
+        spec.options.map((option) => ({ value: option, label: t(`options.${spec.group}.${option}`) }));
       return (
         <SelectField
           {...common}
-          options={[
-            { value: '', label: spec.optional ? t('edit.notSet') : t('edit.choose') },
-            ...spec.options.map((option) => ({ value: option, label: t(`options.${spec.group}.${option}`) })),
-          ]}
+          options={[{ value: '', label: spec.optional ? t('edit.notSet') : t('edit.choose') }, ...choices]}
         />
       );
+    }
+    case 'option': {
+      const list = typeof spec.list === 'function' ? spec.list(values) : spec.list;
+      if (!list) return null;
+      const choices = choicesOf(lists, list) ?? [];
+      // A value no longer in the list stays visible, so saving does not change it silently.
+      if (value && !choices.some((c) => c.value === value)) choices.push({ value, label: value });
+      return (
+        <SelectField
+          {...common}
+          hint={hint ?? (choices.length === 0 ? t('options.emptyList') : undefined)}
+          options={[{ value: '', label: spec.optional ? t('edit.notSet') : t('edit.choose') }, ...choices]}
+        />
+      );
+    }
   }
 }
 

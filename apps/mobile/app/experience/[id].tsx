@@ -7,6 +7,7 @@ import type { HoursInput } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
 import { offersFrom } from '../../src/content/offers';
+import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
 import { AppText, Button, Card, Screen } from '../../src/ui';
 import { PriceCard, HoursTable, ReportLink, TextLink, TodayLine, detailStyles } from '../../src/ui/detail';
@@ -18,6 +19,7 @@ export default function Page() {
   const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const labels = useOptionLabels();
   const record = useQuery((db) => getRecord(db, 'activities', id), [id]);
   const place = useQuery(
     (db) =>
@@ -43,7 +45,12 @@ export default function Page() {
       <View style={detailStyles.body}>
         <Art slot={EXPERIENCE_ART[String(record.kind)]} />
         <AppText variant="eyebrow" tone="highlight" style={detailStyles.gap}>
-          {t(`experiences.kinds.${String(record.kind)}`, { defaultValue: t('experiences.eyebrow') })}
+          {optionLabel(
+            labels,
+            'activity_kind',
+            record.kind,
+            t(`experiences.kinds.${String(record.kind)}`, { defaultValue: t('experiences.eyebrow') }),
+          )}
         </AppText>
         <AppText variant="display" tone="text">
           {en(record.title)}

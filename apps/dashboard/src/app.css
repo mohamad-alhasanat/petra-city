@@ -309,6 +309,7 @@ a {
   opacity: 0.8;
 }
 .search,
+.option-name input,
 .field input,
 .field select,
 .field textarea,
@@ -484,6 +485,97 @@ fieldset.card:disabled {
   font: 600 14px var(--font-ui);
   text-decoration: underline;
   cursor: pointer;
+}
+/* SYSTEM → Choice lists (Q88): the lists on the left, the chosen list's options on the right. */
+.choice-lists {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+.list-picker {
+  display: grid;
+  gap: var(--space-1);
+}
+.list-picker a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-body);
+  font: 600 15px var(--font-ui);
+  text-decoration: none;
+}
+.list-picker a:hover {
+  color: var(--color-text);
+}
+.list-picker a[aria-current='page'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: inset 3px 0 0 var(--color-highlight);
+}
+.list-picker a:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.option-rows {
+  display: grid;
+  gap: 0;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.option-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.option-name {
+  display: grid;
+  gap: var(--space-1);
+}
+.option-name input {
+  min-height: 48px;
+}
+.option-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.option-add .field {
+  flex: 1 1 240px;
+  margin: 0;
+}
+.check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  font-size: 14px;
+}
+.small {
+  font-size: 13px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .choice-lists,
+  .option-row {
+    grid-template-columns: 1fr;
+  }
 }
 /* Asking once more before a removal (Q90): the question and its two answers on one line. */
 .ask-inline {

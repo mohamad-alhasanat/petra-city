@@ -10,8 +10,9 @@ import { PhoneSchema } from './accounts.ts';
 import { contactInText } from './contact.ts';
 import { HoursInputSchema, locationInDistrict } from './content.ts';
 import type { FieldProblem } from './content.ts';
-import { IdSchema, PRICE_UNITS } from './model.ts';
-import type { ACTIVITY_KINDS, ContentStatus, LocalizedText, ProviderCategory } from './model.ts';
+import { IdSchema } from './model.ts';
+import type { OptionList } from './options.ts';
+import type { ContentStatus, LocalizedText, ProviderCategory } from './model.ts';
 
 /** The tables a provider's listings live in. Offers are in `offers`. */
 export const LISTING_TYPES = ['places', 'activities', 'amenities'] as const;
@@ -23,23 +24,16 @@ export const OWNED_CONTENT_TYPES = [...LISTING_TYPES, 'offers'] as const;
 export const isOwnedType = (value: string): value is (typeof OWNED_CONTENT_TYPES)[number] =>
   (OWNED_CONTENT_TYPES as readonly string[]).includes(value);
 
-/**
- * The experiences a provider lists under Things To Do. Petra by Night is the site's own show; SIQ experiences and Viator
- * tours are Petra City's; a guided tour is a Tour Guide's listing (Q82).
- */
-export const PROVIDER_ACTIVITY_KINDS = [
-  'cooking',
-  'turkish_bath',
-  'bedouin_dinner',
-  'horses',
-  'craft_workshop',
-] as const satisfies readonly (typeof ACTIVITY_KINDS)[number][];
-
 export interface ListingRule {
   /** The table the listing is kept in. */
   readonly type: ListingType;
   /** The column that puts it in its app category, and its value; null when the provider chooses (an experience). */
   readonly fixed: { readonly field: 'category' | 'kind' | 'type'; readonly value: string } | null;
+  /**
+   * The choice list of the listing's own kind (Q88): an experience's kind (needed), a place to stay's, a restaurant's or
+   * a transport's type (optional). Null when the kind is fixed (a guided tour).
+   */
+  readonly kindList: OptionList | null;
   /** A restaurant or a place to stay needs its pin on the map; a guide, a driver or an experience may have none. */
   readonly locationRequired: boolean;
   /** One price in JOD with its unit (Q83): needed except for restaurants, which give a price range in words. */
@@ -54,6 +48,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
   restaurant: {
     type: 'places',
     fixed: { field: 'category', value: 'food' },
+    kindList: 'restaurant_type',
     locationRequired: true,
     priceRequired: false,
     priceInWords: true,
@@ -62,6 +57,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
   accommodation: {
     type: 'places',
     fixed: { field: 'category', value: 'accommodation' },
+    kindList: 'accommodation_type',
     locationRequired: true,
     priceRequired: true,
     priceInWords: false,
@@ -70,6 +66,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
   experience: {
     type: 'activities',
     fixed: null,
+    kindList: 'activity_kind',
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -78,6 +75,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
   tour_guide: {
     type: 'activities',
     fixed: { field: 'kind', value: 'guided_tour' },
+    kindList: null,
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -86,6 +84,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
   transport: {
     type: 'amenities',
     fixed: { field: 'type', value: 'transport' },
+    kindList: 'transport_type',
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -135,8 +134,8 @@ const whole = (max: number) => z.int({ error: 'number_invalid' }).min(0, 'number
 export const ListingInputSchema = z.strictObject({
   name: requiredText(200),
   description: requiredText(4000),
-  /** Experiences only: what kind (PROVIDER_ACTIVITY_KINDS). */
-  kind: optional(z.enum(PROVIDER_ACTIVITY_KINDS, { error: 'choice_required' })),
+  /** Its kind or type, from the category's choice list (LISTING_RULES.kindList; checked by the API, Q88). */
+  kind: optional(z.string().max(64, 'choice_required')),
   lng: optional(z.number({ error: 'number_invalid' }).min(-180, 'lng_invalid').max(180, 'lng_invalid')),
   lat: optional(z.number({ error: 'number_invalid' }).min(-90, 'lat_invalid').max(90, 'lat_invalid')),
   phone: PhoneSchema,
@@ -145,7 +144,8 @@ export const ListingInputSchema = z.strictObject({
   /** A simple week plus a note (Q85). */
   hours: optional(HoursInputSchema),
   price_fils: optional(whole(MAX_PRICE_FILS)),
-  price_unit: optional(z.enum(PRICE_UNITS, { error: 'choice_required' })),
+  /** A value of the `price_unit` choice list (checked by the API, Q88). */
+  price_unit: optional(z.string().max(32, 'choice_required')),
   /** Restaurants: the price range in words (Q83). */
   price_info: optional(z.string().max(200, 'text_too_long')),
   /** Experiences and tours, in minutes. */
@@ -208,6 +208,7 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
       name: text(input.name),
       description: text(input.description),
       category: rule.fixed?.value,
+      kind: input.kind,
       official_url: input.website,
       price_info: rule.priceInWords ? text(input.price_info) : null,
     };
@@ -227,6 +228,7 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
     name: text(input.name),
     notes: text(input.description),
     type: rule.fixed?.value,
+    kind: input.kind,
     website: input.website,
   };
 }
@@ -237,7 +239,7 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
   return {
     name: english(type === 'activities' ? record.title : record.name) ?? '',
     description: english(type === 'amenities' ? record.notes : record.description) ?? '',
-    kind: type === 'activities' ? value<ListingInput['kind']>('kind') : null,
+    kind: value<string>('kind'),
     lng: value<number>('lng'),
     lat: value<number>('lat'),
     phone: value<string>('phone') ?? '',
