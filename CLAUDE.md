@@ -44,6 +44,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 
 ## Images (details in `docs/IMAGE_STYLE.md`)
 - Every app image is exclusive to Petra City. No internet or stock images.
+- **App visuals** (Mohamad, 2026-11-07): the category covers and the Trails and My Trip covers can be replaced from the dashboard (SYSTEM → App visuals) with Mohamad's own photos; phones get them with the content pack, and the built-in image stays as the fallback.
 - **AI-generated art** (Gemini / Nano Banana, `ai_generated: true`): splash, onboarding, home by time of day, section covers, experience moods, empty/offline/download states, alert illustrations, store marketing graphics.
 - **Real photos only** (Mohamad's, or a provider's own photos of their own listing, reviewed before publishing: Q81, 2026-11-07): first gallery image of every place, node photos, service photos, store screenshots. Light and color correction only, and only after approval. Never add or remove any architectural or natural element.
 - No "Artistic image" label is shown on any image (Mohamad, 2026-11-05, Q38). A generated image is still never used as a place's photo: a place's first photo is always a real photo (Mohamad's, or the provider's own for their listing, Q81). No AI note in the credits either (Mohamad, 2026-11-05).
@@ -62,6 +63,9 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - **Only the built API is deployed** (one bundled file): never the repo or development `node_modules`. Pure-JavaScript libraries only (e.g. `bcryptjs`, not `bcrypt`).
 - **Nothing is tied to this host:** files go through the API's storage layer (`STORAGE_DRIVER`: `local` now, `s3` ready); every file URL is built from `CONTENT_BASE_URL`, never a hard-coded hostname; MySQL only through Knex migrations, no host-specific features.
 - **Never delete files or data without Mohamad's confirmation** (cleanup suggestions in the dashboard need a confirm click).
+- **No archive (Mohamad, 2026-11-07, Q90):** deleting is permanent, everywhere: the record leaves the database with what belongs only to it, and its photos once nothing else uses them (their files too). The dashboard asks once more before it deletes. A provider deleting their account, or Mohamad withdrawing an approval, deletes that provider's listings and offers.
+- **A provider's contact stays with Petra City (Q89):** phone, WhatsApp and website are never shown to visitors and never enter the content pack; visitors book in the app. A listing's text with a phone number, link or email cannot be sent or published.
+- **Choice lists (Q88):** every dropdown's options live in the `options` table, edited in the dashboard (SYSTEM → Choice lists). Never hard-code a new option in the code; built-in values the app relies on stay in `packages/shared/src/options.ts`.
 - Hosting is OrangeHost cPanel (Micro plan): 4.88 GB disk shared with the SIQ website, 1 GB RAM, Node.js 20. Risks, monitoring and the migration plan are in `docs/HOSTING.md`.
 
 ## Tech stack
@@ -105,12 +109,12 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - `pnpm legal:build`: copies the legal texts (`docs/legal/*.md`: Terms of Use, Privacy Policy, Provider Agreement) into `packages/shared/src/legal.generated.ts` for the app. After a change to a text, run it and raise `LEGAL_VERSION` in `packages/shared/src/legal.ts`.
 
 ## Data model (MySQL). Changes need Mohamad's approval. Full proposal: `docs/DATA_MODEL.md`.
-- Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1); `offers` (Q75, 2026-11-06); visitor accounts: `accounts`, `account_sessions`, `account_codes`, `account_attempts`, and service-provider applications `providers` (2026-11-07; text only, no documents).
+- Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1); `offers` (Q75, 2026-11-06); visitor accounts: `accounts`, `account_sessions`, `account_codes`, `account_attempts`, and service-provider applications `providers` (2026-11-07; text only, no documents); `options` (Q88), `app_visuals`, `activity_media`, `amenity_media` (2026-11-07).
 - The app's categories (Explore, map pills, Recommended) and the dashboard's menu come from one set of rules, `packages/shared/src/categories.ts`: change them there only.
 - Text fields are localized objects; only `en` is filled for now (`ar` later). Proposal pending approval.
 - Coordinates: WGS84, `[lng, lat]`.
 - Units: lengths and elevations in meters, durations in minutes.
-- Status: `draft` → `in_review` → `published`, plus `archived`. Only published versions enter the content pack: each record's `published_data` copy (Q55), so a change to a published record waits as a draft while the app keeps the published version.
+- Status: `draft` → `in_review` → `published`; no archive (Q90): deleting is permanent. Only published versions enter the content pack: each record's `published_data` copy (Q55), so a change to a published record waits as a draft while the app keeps the published version.
 - Trail edge (segment): `length_m`, `ascent_m`, `descent_m`, `steps_count` (nullable), `difficulty` (`easy`|`moderate`|`hard`), `shade` (`none`|`partial`|`full`), `stroller_ok`, `open`, `notes`.
 - Node types: `junction`, `stairs_start`, `stairs_end`, `viewpoint`, `water`, `toilet`, `first_aid`, `safe_high_ground`, `ar_waypoint`, `exit` (Q62, migration 005).
 
@@ -184,6 +188,7 @@ docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURC
 ```
 
 ## Never
+- Show a provider's phone, WhatsApp or website to visitors (Q89).
 - Copy text, photos, or reviews from other websites into our database, or scrape websites. Write facts in our own words with a link.
 - Use internet or stock images in the app, or present a generated image of a real landmark as a real photo.
 - Sell entry tickets in the app. Link to the official gateway only.
