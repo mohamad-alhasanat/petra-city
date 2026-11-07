@@ -66076,6 +66076,9 @@ var AccountSchema = external_exports.strictObject({
   email_verified_at: DateTimeSchema.nullable(),
   status: external_exports.enum(ACCOUNT_STATUSES),
   last_login_at: DateTimeSchema.nullable(),
+  /** The Terms of Use and Privacy Policy accepted at sign-up (LEGAL_VERSION) and when (Q79, migration 010). */
+  terms_version: external_exports.string().max(20).nullable(),
+  terms_accepted_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -66125,6 +66128,9 @@ var ProviderSchema = external_exports.strictObject({
   reviewed_by: IdSchema.nullable(),
   reviewed_at: DateTimeSchema.nullable(),
   submitted_at: DateTimeSchema,
+  /** The Provider Agreement accepted with the application, with the 18-or-over confirmation (Q79, migration 010). */
+  agreement_version: external_exports.string().max(20).nullable(),
+  agreement_accepted_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -66204,7 +66210,9 @@ var EmailCodeSchema = external_exports.string().trim().regex(/^\d{6}$/, "code_in
 var SignUpRequestSchema = external_exports.strictObject({
   name: PersonNameSchema,
   email: EmailSchema,
-  password: AccountPasswordSchema
+  password: AccountPasswordSchema,
+  /** "By creating an account you agree to the Terms of Use and the Privacy Policy" (Q79): sent by the button. */
+  accept_terms: external_exports.literal(true, { error: "terms_required" })
 });
 var VerifyEmailRequestSchema = external_exports.strictObject({
   email: EmailSchema,
@@ -66237,7 +66245,9 @@ var ProviderApplicationRequestSchema = external_exports.strictObject({
   phone: PhoneSchema,
   whatsapp: external_exports.preprocess(blankToNull, PhoneSchema.nullable()),
   description: requiredLine(2e3),
-  location: requiredLine(300)
+  location: requiredLine(300),
+  /** "I am at least 18 years old and I accept the Provider Agreement" (Q79), ticked on the form. */
+  accept_agreement: external_exports.literal(true, { error: "agreement_required" })
 });
 var ApproveProviderRequestSchema = external_exports.strictObject({ submitted_at: DateTimeSchema });
 var RejectProviderRequestSchema = external_exports.strictObject({

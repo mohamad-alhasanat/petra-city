@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration10) {
-        return migration10.file;
+      getMigrationName(migration11) {
+        return migration11.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration10) => {
-        const migrationName = migrationSource.getMigrationName(migration10);
+      return migrations.filter((migration11) => {
+        const migrationName = migrationSource.getMigrationName(migration11);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration10) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration10);
+          migrations.map(async (migration11) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration11);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name = this.config.name;
         if (name) {
           if (!completed.map((m) => m.name).includes(name)) {
-            migrationToRun = newMigrations.find((migration10) => {
-              return this.config.migrationSource.getMigrationName(migration10) === name;
+            migrationToRun = newMigrations.find((migration11) => {
+              return this.config.migrationSource.getMigrationName(migration11) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration10) => {
-              return completedMigrations.map((migration11) => migration11.name).includes(
-                this.config.migrationSource.getMigrationName(migration10)
+            return all ? allMigrations.filter((migration11) => {
+              return completedMigrations.map((migration12) => migration12.name).includes(
+                this.config.migrationSource.getMigrationName(migration11)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration10) => {
-            return completed.map((migration11) => migration11.name).includes(this.config.migrationSource.getMigrationName(migration10));
+          const completedMigrations = all.filter((migration11) => {
+            return completed.map((migration12) => migration12.name).includes(this.config.migrationSource.getMigrationName(migration11));
           });
           let migrationToRun;
           const name = this.config.name;
           if (name) {
-            migrationToRun = completedMigrations.find((migration10) => {
-              return this.config.migrationSource.getMigrationName(migration10) === name;
+            migrationToRun = completedMigrations.find((migration11) => {
+              return this.config.migrationSource.getMigrationName(migration11) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration10) => this.config.migrationSource.getMigrationName(migration10) === name
+          (migration11) => this.config.migrationSource.getMigrationName(migration11) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration10) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration11) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration10)
+            this.config.migrationSource.getMigrationName(migration11)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration10) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration10);
+          migrationsToRun.map(async (migration11) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration11);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration10) => this.config.migrationSource.getMigrationName(migration10) === name
+          (migration11) => this.config.migrationSource.getMigrationName(migration11) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration10) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration11) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration10)
+            this.config.migrationSource.getMigrationName(migration11)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration10) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration10);
+          migrationsToRun.map(async (migration11) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration11);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration10) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration10);
+      async _validateMigrationStructure(migration11) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration11);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration10
+          migration11
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration10;
+        return migration11;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration10) => {
+        const lastBatchMigrations = migrationNames.map((migration11) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration10.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration11.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration10) => {
-          const name = this.config.migrationSource.getMigrationName(migration10);
+        migrations.forEach((migration11) => {
+          const name = this.config.migrationSource.getMigrationName(migration11);
           this._activeMigration.fileName = name;
-          const migrationContent = this.config.migrationSource.getMigration(migration10);
+          const migrationContent = this.config.migrationSource.getMigration(migration11);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration10]);
+                await beforeEach(trx2, [migration11]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name
                 );
-                await afterEach(trx2, [migration10]);
+                await afterEach(trx2, [migration11]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration10]);
+            await beforeEach(trxOrKnex, [migration11]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name
             );
-            await afterEach(trxOrKnex, [migration10]);
+            await afterEach(trxOrKnex, [migration11]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -86371,6 +86371,9 @@ var AccountSchema = external_exports.strictObject({
   email_verified_at: DateTimeSchema.nullable(),
   status: external_exports.enum(ACCOUNT_STATUSES),
   last_login_at: DateTimeSchema.nullable(),
+  /** The Terms of Use and Privacy Policy accepted at sign-up (LEGAL_VERSION) and when (Q79, migration 010). */
+  terms_version: external_exports.string().max(20).nullable(),
+  terms_accepted_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -86420,6 +86423,9 @@ var ProviderSchema = external_exports.strictObject({
   reviewed_by: IdSchema.nullable(),
   reviewed_at: DateTimeSchema.nullable(),
   submitted_at: DateTimeSchema,
+  /** The Provider Agreement accepted with the application, with the 18-or-over confirmation (Q79, migration 010). */
+  agreement_version: external_exports.string().max(20).nullable(),
+  agreement_accepted_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -86543,7 +86549,9 @@ var EmailCodeSchema = external_exports.string().trim().regex(/^\d{6}$/, "code_in
 var SignUpRequestSchema = external_exports.strictObject({
   name: PersonNameSchema,
   email: EmailSchema,
-  password: AccountPasswordSchema
+  password: AccountPasswordSchema,
+  /** "By creating an account you agree to the Terms of Use and the Privacy Policy" (Q79): sent by the button. */
+  accept_terms: external_exports.literal(true, { error: "terms_required" })
 });
 var VerifyEmailRequestSchema = external_exports.strictObject({
   email: EmailSchema,
@@ -86576,7 +86584,9 @@ var ProviderApplicationRequestSchema = external_exports.strictObject({
   phone: PhoneSchema,
   whatsapp: external_exports.preprocess(blankToNull, PhoneSchema.nullable()),
   description: requiredLine(2e3),
-  location: requiredLine(300)
+  location: requiredLine(300),
+  /** "I am at least 18 years old and I accept the Provider Agreement" (Q79), ticked on the form. */
+  accept_agreement: external_exports.literal(true, { error: "agreement_required" })
 });
 var ApproveProviderRequestSchema = external_exports.strictObject({ submitted_at: DateTimeSchema });
 var RejectProviderRequestSchema = external_exports.strictObject({
@@ -87464,6 +87474,9 @@ function petraDate(at) {
   const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
+
+// ../../packages/shared/src/legal.ts
+var LEGAL_VERSION = "2026-11-07";
 
 // src/auth/secrets.ts
 var import_node_crypto = require("node:crypto");
@@ -89387,6 +89400,8 @@ var ACCOUNT_COLUMNS = [
   "email_verified_at",
   "status",
   "last_login_at",
+  "terms_version",
+  "terms_accepted_at",
   "created_at",
   "updated_at"
 ];
@@ -89517,6 +89532,7 @@ function accountRoutes({ db: db2, config: config3, mailer, now }) {
     await recordAccountAttempt(db2, "sign_up", { email: body.email, ip, success: true }, t);
     const passwordHash = await hashPassword(body.password, config3.bcryptCost);
     const existing = await findAccountByEmail(db2, body.email);
+    const terms = { terms_version: LEGAL_VERSION, terms_accepted_at: toDbTime(t) };
     if (existing?.email_verified_at) {
       if (!await accountLimited(db2, "send_code", { email: body.email, ip }, t)) {
         await recordAccountAttempt(db2, "send_code", { email: body.email, ip, success: true }, t);
@@ -89526,8 +89542,8 @@ function accountRoutes({ db: db2, config: config3, mailer, now }) {
     }
     let account;
     if (existing) {
-      await db2("accounts").where({ id: existing.id }).update({ name: body.name, password_hash: passwordHash, updated_at: toDbTime(t) });
-      account = { ...existing, name: body.name, password_hash: passwordHash };
+      await db2("accounts").where({ id: existing.id }).update({ name: body.name, password_hash: passwordHash, ...terms, updated_at: toDbTime(t) });
+      account = { ...existing, name: body.name, password_hash: passwordHash, ...terms };
     } else {
       account = {
         id: newId(t.getTime()),
@@ -89537,6 +89553,7 @@ function accountRoutes({ db: db2, config: config3, mailer, now }) {
         email_verified_at: null,
         status: "active",
         last_login_at: null,
+        ...terms,
         created_at: toDbTime(t),
         updated_at: toDbTime(t)
       };
@@ -89671,8 +89688,11 @@ function accountRoutes({ db: db2, config: config3, mailer, now }) {
     const t = now();
     const existing = await findProviderByAccount(db2, account.id);
     if (existing?.status === "approved") return sendError(res, 409, "not_allowed_now");
+    const { accept_agreement: _accepted, ...details } = body;
     const values = {
-      ...body,
+      ...details,
+      agreement_version: LEGAL_VERSION,
+      agreement_accepted_at: toDbTime(t),
       status: "pending",
       review_note: null,
       reviewed_by: null,
@@ -89706,9 +89726,6 @@ function accountRoutes({ db: db2, config: config3, mailer, now }) {
   return router;
 }
 
-// src/providers/routes.ts
-var import_express2 = __toESM(require_express2(), 1);
-
 // src/audit.ts
 async function writeAudit(db2, entry, now = /* @__PURE__ */ new Date()) {
   await db2("audit_log").insert({
@@ -89722,6 +89739,48 @@ async function writeAudit(db2, entry, now = /* @__PURE__ */ new Date()) {
     note: entry.note ?? null
   });
 }
+
+// src/providers/purge.ts
+var REJECTED_KEEP_DAYS = 14;
+var DAY_MS3 = 24 * 60 * 60 * 1e3;
+async function purgeRejectedApplications(db2, now) {
+  const cutoff = toDbTime(new Date(now.getTime() - REJECTED_KEEP_DAYS * DAY_MS3));
+  const old = await db2("providers").where({ status: "rejected" }).andWhere("reviewed_at", "<", cutoff).select("id", "category");
+  for (const row of old) {
+    const deleted = await db2("providers").where({ id: row.id, status: "rejected" }).delete();
+    if (deleted === 1) {
+      await writeAudit(
+        db2,
+        {
+          userId: null,
+          action: "provider.purge",
+          entityType: "providers",
+          entityId: row.id,
+          before: { status: "rejected", category: row.category },
+          note: `${REJECTED_KEEP_DAYS} days after the rejection`
+        },
+        now
+      );
+    }
+  }
+  return old.length;
+}
+function hourlyPurge(db2, now) {
+  let last = 0;
+  return async () => {
+    const t = now();
+    if (t.getTime() - last < 60 * 60 * 1e3) return;
+    last = t.getTime();
+    try {
+      await purgeRejectedApplications(db2, t);
+    } catch (error62) {
+      console.error("Rejected applications not purged:", error62);
+    }
+  };
+}
+
+// src/providers/routes.ts
+var import_express2 = __toESM(require_express2(), 1);
 
 // src/auth/users.ts
 var USER_COLUMNS = [
@@ -89850,7 +89909,9 @@ var detail = (row) => ({
   description: row.description,
   review_note: row.review_note,
   reviewed_by_name: row.reviewed_by_name,
-  account_created_at: fromDbTime(row.account_created_at)
+  account_created_at: fromDbTime(row.account_created_at),
+  agreement_version: row.agreement_version,
+  agreement_accepted_at: fromDbTime(row.agreement_accepted_at)
 });
 function providerReviewRoutes({ db: db2, mailer, now }) {
   const router = import_express2.default.Router();
@@ -93342,15 +93403,40 @@ var migration9 = {
   }
 };
 
+// src/migrations/010_legal_consent.ts
+var migration10 = {
+  name: "010_legal_consent",
+  async up(knex2) {
+    await knex2.schema.alterTable("accounts", (t) => {
+      t.string("terms_version", 20).nullable();
+      time3(t, "terms_accepted_at").nullable();
+    });
+    await knex2.schema.alterTable("providers", (t) => {
+      t.string("agreement_version", 20).nullable();
+      time3(t, "agreement_accepted_at").nullable();
+    });
+  },
+  async down(knex2) {
+    await knex2.schema.alterTable("providers", (t) => {
+      t.dropColumn("agreement_version");
+      t.dropColumn("agreement_accepted_at");
+    });
+    await knex2.schema.alterTable("accounts", (t) => {
+      t.dropColumn("terms_version");
+      t.dropColumn("terms_accepted_at");
+    });
+  }
+};
+
 // src/migrations/index.ts
-var MIGRATIONS = [migration, migration2, migration3, migration4, migration5, migration6, migration7, migration8, migration9];
+var MIGRATIONS = [migration, migration2, migration3, migration4, migration5, migration6, migration7, migration8, migration9, migration10];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration10) => migration10.name,
-  getMigration: async (migration10) => migration10
+  getMigrationName: (migration11) => migration11.name,
+  getMigration: async (migration11) => migration11
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
@@ -93463,6 +93549,11 @@ function createApp({
     next();
   });
   if (db2) {
+    const purge = hourlyPurge(db2, now);
+    router.use([...withDatabase, ...accountPaths], async (_req, _res, next) => {
+      await purge();
+      next();
+    });
     router.use(withDatabase, loadSession(db2, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db: db2, config: auth, now }));
     router.use(accountPaths, loadAccount(db2, now));

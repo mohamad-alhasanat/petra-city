@@ -86180,6 +86180,9 @@ var AccountSchema = external_exports.strictObject({
   email_verified_at: DateTimeSchema.nullable(),
   status: external_exports.enum(ACCOUNT_STATUSES),
   last_login_at: DateTimeSchema.nullable(),
+  /** The Terms of Use and Privacy Policy accepted at sign-up (LEGAL_VERSION) and when (Q79, migration 010). */
+  terms_version: external_exports.string().max(20).nullable(),
+  terms_accepted_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -86229,6 +86232,9 @@ var ProviderSchema = external_exports.strictObject({
   reviewed_by: IdSchema.nullable(),
   reviewed_at: DateTimeSchema.nullable(),
   submitted_at: DateTimeSchema,
+  /** The Provider Agreement accepted with the application, with the 18-or-over confirmation (Q79, migration 010). */
+  agreement_version: external_exports.string().max(20).nullable(),
+  agreement_accepted_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -86308,7 +86314,9 @@ var EmailCodeSchema = external_exports.string().trim().regex(/^\d{6}$/, "code_in
 var SignUpRequestSchema = external_exports.strictObject({
   name: PersonNameSchema,
   email: EmailSchema,
-  password: AccountPasswordSchema
+  password: AccountPasswordSchema,
+  /** "By creating an account you agree to the Terms of Use and the Privacy Policy" (Q79): sent by the button. */
+  accept_terms: external_exports.literal(true, { error: "terms_required" })
 });
 var VerifyEmailRequestSchema = external_exports.strictObject({
   email: EmailSchema,
@@ -86341,7 +86349,9 @@ var ProviderApplicationRequestSchema = external_exports.strictObject({
   phone: PhoneSchema,
   whatsapp: external_exports.preprocess(blankToNull, PhoneSchema.nullable()),
   description: requiredLine(2e3),
-  location: requiredLine(300)
+  location: requiredLine(300),
+  /** "I am at least 18 years old and I accept the Provider Agreement" (Q79), ticked on the form. */
+  accept_agreement: external_exports.literal(true, { error: "agreement_required" })
 });
 var ApproveProviderRequestSchema = external_exports.strictObject({ submitted_at: DateTimeSchema });
 var RejectProviderRequestSchema = external_exports.strictObject({
@@ -86789,6 +86799,32 @@ function createDatabase(config2) {
   });
 }
 
+// src/providers/purge.ts
+var REJECTED_KEEP_DAYS = 14;
+var DAY_MS3 = 24 * 60 * 60 * 1e3;
+async function purgeRejectedApplications(db, now) {
+  const cutoff = toDbTime(new Date(now.getTime() - REJECTED_KEEP_DAYS * DAY_MS3));
+  const old = await db("providers").where({ status: "rejected" }).andWhere("reviewed_at", "<", cutoff).select("id", "category");
+  for (const row of old) {
+    const deleted = await db("providers").where({ id: row.id, status: "rejected" }).delete();
+    if (deleted === 1) {
+      await writeAudit(
+        db,
+        {
+          userId: null,
+          action: "provider.purge",
+          entityType: "providers",
+          entityId: row.id,
+          before: { status: "rejected", category: row.category },
+          note: `${REJECTED_KEEP_DAYS} days after the rejection`
+        },
+        now
+      );
+    }
+  }
+  return old.length;
+}
+
 // src/env.ts
 var import_node_fs = require("node:fs");
 var import_node_path2 = require("node:path");
@@ -86816,6 +86852,9 @@ async function main() {
   try {
     const now = /* @__PURE__ */ new Date();
     const items = await recordWeeklyCheck(db, now);
+    const purged = await purgeRejectedApplications(db, now);
+    if (purged > 0)
+      console.log(`${now.toISOString()} deleted ${purged} provider application(s) rejected over 14 days ago.`);
     console.log(`${now.toISOString()} weekly check: ${items.length} record(s) to check again.`);
     for (const item of items) {
       console.log(
