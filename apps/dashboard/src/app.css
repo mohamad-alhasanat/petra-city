@@ -314,9 +314,10 @@ a {
   align-items: center;
   padding: var(--space-3) var(--space-4);
 }
-.records.sources .records-head,
-.records.sources .records-row {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+/* Content lists: name, status, last change (sources and verification removed, Q84). */
+.records.compact .records-head,
+.records.compact .records-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
 }
 .records-head {
   font-size: 12px;

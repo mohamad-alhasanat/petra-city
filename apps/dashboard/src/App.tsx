@@ -21,7 +21,6 @@ import { Home } from './screens/Home.tsx';
 import { Setup } from './screens/Setup.tsx';
 import { SignIn } from './screens/SignIn.tsx';
 import { ProviderList, ProviderReview } from './screens/Providers.tsx';
-import { SourceEdit, SourceList } from './screens/Sources.tsx';
 import { ErrorNotice, Notice, ThemeContext, ThemeToggle, useTheme } from './ui.tsx';
 
 type View =
@@ -120,7 +119,6 @@ export function App() {
 function menuKey(route: Route, recordPage: Page | null): string | null {
   if (route.page === 'list') return route.view.slug;
   if (route.page === 'record') return recordPage?.slug ?? null;
-  if (route.page === 'source') return 'sources';
   if (route.page === 'provider') return 'providers';
   return route.page;
 }
@@ -189,7 +187,6 @@ function SignedInShell({
               </>
             )}
             <p className="nav-group">{t('nav.records')}</p>
-            {link('sources', '#/sources', t('sources.title'))}
             {link('changes', '#/changes', t('changes.title'))}
             <p className="nav-group">{t('nav.system')}</p>
             {link('storage', '#/storage', t('storage.title'))}
@@ -255,10 +252,6 @@ function Screen({
           onPage={onRecordPage}
         />
       );
-    case 'sources':
-      return <SourceList />;
-    case 'source':
-      return <SourceEdit id={route.id} />;
     case 'changes':
       return <ChangeLog />;
     case 'storage':

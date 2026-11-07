@@ -66,13 +66,7 @@ function LogLine({ entry }: { entry: ChangeLogEntry }) {
   // A system summary (the weekly check) is about no single record.
   const item = entry.title ?? (entry.entity_id ? t('changes.removedItem') : null);
   const weekly = entry.action === 'stale.weekly';
-  const href = !entry.entity_id
-    ? null
-    : section
-      ? `#${recordPath(section, entry.entity_id)}`
-      : entry.entity_type === 'sources'
-        ? `#/sources/${entry.entity_id}`
-        : null;
+  const href = !entry.entity_id ? null : section ? `#${recordPath(section, entry.entity_id)}` : null;
   return (
     <li className="log-line">
       <span className="log-when muted">{formatDate(entry.at)}</span>

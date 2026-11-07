@@ -8,7 +8,7 @@ import { getRecord } from '../../src/content/db';
 import { en } from '../../src/content/text';
 import { describeWhen } from '../../src/content/when';
 import { AppText, Button, Screen } from '../../src/ui';
-import { ReportLink, TextLink, Verified, detailStyles } from '../../src/ui/detail';
+import { ReportLink, TextLink, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
 
 export default function Page() {
@@ -70,7 +70,6 @@ export default function Page() {
             <AppText>{en(record.price_info)}</AppText>
           </View>
         )}
-        <Verified record={record} />
         <ReportLink name={en(record.title)} />
       </View>
     </Screen>

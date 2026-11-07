@@ -17,7 +17,6 @@ import {
   ReportLink,
   TextLink,
   TodayLine,
-  Verified,
   detailStyles,
 } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
@@ -87,7 +86,6 @@ export default function Place() {
             {p}
           </AppText>
         ))}
-        <Verified record={place} />
         <ReportLink name={en(place.name)} />
       </View>
     </Screen>

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ContentListItem, ContentStatus } from '@petra-city/shared';
-import { CONTENT_STATUSES, STALE_TYPES, isStale } from '@petra-city/shared';
+import { CONTENT_STATUSES } from '@petra-city/shared';
 import { api } from '../../api.ts';
 import type { Page, PageTab } from '../../router.ts';
 import { listPath, newPath, recordPath, tabHolds } from '../../router.ts';
-import { ErrorNotice, StatusBadge, formatDate, formatDay } from '../../ui.tsx';
+import { ErrorNotice, StatusBadge, formatDate } from '../../ui.tsx';
 
 /** "active" shows everything except archived records. */
 type Filter = 'active' | ContentStatus;
@@ -17,12 +17,6 @@ const FILTERS: readonly Filter[] = ['active', ...CONTENT_STATUSES];
  */
 export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; status: ContentStatus | null }) {
   const section = tab.section;
-  /** In the app and last verified too long ago (task 1.9). */
-  const stale = (item: ContentListItem) =>
-    item.live &&
-    item.status !== 'archived' &&
-    (STALE_TYPES as readonly string[]).includes(section.type) &&
-    isStale(section.type, item.last_verified, new Date());
   const { t } = useTranslation();
   const [items, setItems] = useState<ContentListItem[] | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -117,12 +111,10 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
         </section>
       )}
       {shown.length > 0 && (
-        <div className="records" role="table" aria-label={t(`pages.${view.slug}.title`)}>
+        <div className="records compact" role="table" aria-label={t(`pages.${view.slug}.title`)}>
           <div className="records-head" role="row">
             <span role="columnheader">{t('list.name')}</span>
             <span role="columnheader">{t('list.status')}</span>
-            <span role="columnheader">{t('list.confidence')}</span>
-            <span role="columnheader">{t('list.lastVerified')}</span>
             <span role="columnheader">{t('list.lastChange')}</span>
           </div>
           {shown.map((item) => (
@@ -133,13 +125,6 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
               <span role="cell">
                 <StatusBadge status={item.status} />
                 {item.live && item.status !== 'published' && <span className="live-mark">{t('list.live')}</span>}
-              </span>
-              <span role="cell" className="muted">
-                {t(`options.confidence.${item.confidence}`)}
-              </span>
-              <span role="cell" className="muted">
-                {item.last_verified ? formatDay(item.last_verified) : '—'}
-                {stale(item) && <span className="badge stale">{t('stale.badge')}</span>}
               </span>
               <span role="cell" className="muted">
                 {formatDate(item.updated_at)}

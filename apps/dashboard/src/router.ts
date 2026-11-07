@@ -102,8 +102,6 @@ export type Route =
   | { page: 'home' }
   | { page: 'list'; view: Page; tab: PageTab; status: ContentStatus | null }
   | { page: 'record'; section: Section; id: string; preset: Preset | null }
-  | { page: 'sources' }
-  | { page: 'source'; id: string }
   | { page: 'changes' }
   | { page: 'storage' }
   | { page: 'guide' }
@@ -115,7 +113,7 @@ export type Route =
   | { page: 'provider'; id: string }
   | { page: 'notFound' };
 
-const SIMPLE_PAGES = ['sources', 'changes', 'storage', 'guide', 'routes', 'editors', 'account'] as const;
+const SIMPLE_PAGES = ['changes', 'storage', 'guide', 'routes', 'editors', 'account'] as const;
 
 /** A preset from a new record's address, if a page could have made it (…/places/new?category=food). */
 function presetOf(section: Section, params: URLSearchParams): Preset | null {
@@ -149,7 +147,6 @@ export function parseRoute(hash: string): Route {
     const section = sectionBySlug(first);
     if (section)
       return { page: 'record', section, id: second, preset: second === 'new' ? presetOf(section, params) : null };
-    if (first === 'sources') return { page: 'source', id: second };
     return { page: 'notFound' };
   }
   const view = pageBySlug(first);

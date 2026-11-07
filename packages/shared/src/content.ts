@@ -72,13 +72,16 @@ const LngInput = z.number({ error: 'number_invalid' }).min(-180, 'lng_invalid').
 const LatInput = z.number({ error: 'number_invalid' }).min(-90, 'lat_invalid').max(90, 'lat_invalid');
 const choice = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values, { error: 'choice_required' });
 
-/** Provenance, on every form (CLAUDE.md). Drafts may leave it empty; publishing requires it. */
+/**
+ * The old provenance fields (source, link, verifier, date, confidence). Mohamad removed the sources system on 2026-11-07
+ * (Q84): no form shows them and nothing requires them; they stay optional so older records keep their values.
+ */
 const provenanceInput = {
   source_id: optional(IdSchema),
   source_url: optional(UrlInput),
   verified_by: optional(z.string().max(120, 'text_too_long')),
   last_verified: optional(DateInput),
-  confidence: choice(CONFIDENCE_VALUES),
+  confidence: z.preprocess((value) => value ?? 'needs_check', choice(CONFIDENCE_VALUES)),
 };
 
 const location = { lng: optional(LngInput), lat: optional(LatInput) };
@@ -445,13 +448,7 @@ export function publishProblems(
 ): FieldProblem[] {
   if (type === 'alerts') return [];
   const problems: FieldProblem[] = [];
-  if (isBlank(record.source_id)) problems.push({ field: 'source_id', message: 'source_missing' });
-  // A field recording has no web page; every other source needs the link to the page the fact came from.
-  if (isBlank(record.source_url) && context.sourceType !== 'field') {
-    problems.push({ field: 'source_url', message: 'source_url_missing' });
-  }
-  if (isBlank(record.verified_by)) problems.push({ field: 'verified_by', message: 'verified_by_missing' });
-  if (isBlank(record.last_verified)) problems.push({ field: 'last_verified', message: 'last_verified_missing' });
+  // No source or verification is required (Mohamad, 2026-11-07, Q84: the sources system is removed).
   // A place or a service without a location cannot be shown on the map.
   if ((type === 'places' || type === 'amenities') && isBlank(record.lng)) {
     problems.push({ field: 'lng', message: 'location_missing' });

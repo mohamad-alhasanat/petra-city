@@ -1,16 +1,14 @@
-// The weekly check for records to check again (task 1.9; DATA_SOURCES.md → Staleness). It writes the result to the
-// change log, so the dashboard's Home shows when it last ran; the list itself is always computed fresh there.
-//
-// On the server, by cPanel → Cron Jobs (weekly):
+// The weekly server job (cPanel → Cron Jobs, Mondays): deletes service-provider applications rejected more than 14 days
+// ago (Privacy Policy; the API does the same hourly while it is in use), each deletion in the change log.
+// Until 2026-11-07 it also listed records to check again by their verification date; Mohamad removed sources and
+// verification (Q84), so that check is gone. The file keeps its name so the cron line stays the same:
 //   ~/nodevenv/petra-api/20/bin/node ~/petra-api/stale-check.cjs >> ~/petra-api/logs/stale-check.log 2>&1
-// Bundled by apps/api/build.mjs. Needs the database settings in ~/petra-api/.env. Changes no content record; it also
-// deletes provider applications rejected more than 14 days ago (Privacy Policy), as the API does hourly.
+// Bundled by apps/api/build.mjs. Needs the database settings in ~/petra-api/.env.
 
 import { readConfig } from '../apps/api/src/config.ts';
-import { recordWeeklyCheck } from '../apps/api/src/content/stale.ts';
 import { createDatabase } from '../apps/api/src/db.ts';
-import { purgeRejectedApplications } from '../apps/api/src/providers/purge.ts';
 import { loadEnvFile } from '../apps/api/src/env.ts';
+import { purgeRejectedApplications } from '../apps/api/src/providers/purge.ts';
 
 async function main(): Promise<number> {
   const envFile = loadEnvFile();
@@ -22,16 +20,10 @@ async function main(): Promise<number> {
   const db = createDatabase(config.database);
   try {
     const now = new Date();
-    const items = await recordWeeklyCheck(db, now);
     const purged = await purgeRejectedApplications(db, now);
-    if (purged > 0)
-      console.log(`${now.toISOString()} deleted ${purged} provider application(s) rejected over 14 days ago.`);
-    console.log(`${now.toISOString()} weekly check: ${items.length} record(s) to check again.`);
-    for (const item of items) {
-      console.log(
-        `  ${item.type}/${item.id} last verified ${item.last_verified ?? 'never'} (limit ${item.limit} days)`,
-      );
-    }
+    console.log(
+      `${now.toISOString()} weekly job: ${purged} provider application(s) rejected over 14 days ago deleted.`,
+    );
     return 0;
   } finally {
     await db.destroy();

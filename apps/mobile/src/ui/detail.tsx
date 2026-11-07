@@ -222,27 +222,6 @@ export function TextLink({ label, onPress }: { label: string; onPress: () => voi
   );
 }
 
-/** "Last verified …" with the source and how sure it is; who checked it stays in the dashboard. */
-export function Verified({ record }: { record: Values }) {
-  const { t } = useTranslation();
-  const source = record.source as { name?: string } | null;
-  const parts = [
-    typeof record.last_verified === 'string'
-      ? t('record.lastVerified', {
-          date: new Date(`${record.last_verified}T12:00:00Z`).toLocaleDateString('en-GB', { dateStyle: 'medium' }),
-        })
-      : null,
-    source?.name ?? null,
-    record.confidence === 'needs_check' ? t('record.needsCheck') : null,
-  ].filter(Boolean);
-  if (parts.length === 0) return null;
-  return (
-    <AppText variant="small" tone="muted" style={styles.verified}>
-      {parts.join(' · ')}
-    </AppText>
-  );
-}
-
 /** "Report an error": an email to Petra City with the record's name (Q33, address Q59). */
 export function ReportLink({ name }: { name: string }) {
   const { t } = useTranslation();
@@ -281,5 +260,4 @@ const styles = StyleSheet.create({
   hoursRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space['1'] },
   link: { minHeight: touchTargetMin, justifyContent: 'center' },
   underline: { textDecorationLine: 'underline' },
-  verified: { marginTop: space['6'] },
 });

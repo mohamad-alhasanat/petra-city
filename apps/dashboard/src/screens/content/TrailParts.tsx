@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { CONFIDENCE_VALUES, DIFFICULTIES, NODE_TYPES, SHADE_LEVELS } from '@petra-city/shared';
-import type { PackResult, Source, TrailEdge, TrailNode, TrailPartDetail } from '@petra-city/shared';
+import { DIFFICULTIES, NODE_TYPES, SHADE_LEVELS } from '@petra-city/shared';
+import type { PackResult, TrailEdge, TrailNode, TrailPartDetail } from '@petra-city/shared';
 import { api, post } from '../../api.ts';
 import type { Part } from '../../map/RouteMap.tsx';
 import { ErrorNotice, Field, Notice, SelectField, TextAreaField, fieldError, formatDate } from '../../ui.tsx';
@@ -23,7 +23,6 @@ const options = (values: readonly string[], group: string, t: TFunction, empty?:
 /** The panel for the segment or point selected on the map. */
 export function PartPanel({
   part,
-  sources,
   editable,
   canClose,
   addingType,
@@ -32,7 +31,6 @@ export function PartPanel({
   onDone,
 }: {
   part: Part;
-  sources: readonly Source[];
   editable: boolean;
   /** The owner closes and opens segments (Q52). */
   canClose: boolean;
@@ -161,10 +159,6 @@ export function PartPanel({
   const record = detail.record;
   const archived = record.status === 'archived';
   const canEdit = editable && !archived;
-  const sourceOptions = [
-    { value: '', label: t('edit.noSource') },
-    ...sources.map((s) => ({ value: s.id, label: `${s.name} · ${t(`options.source_type.${s.type}`)}` })),
-  ];
 
   return (
     <div className="part-panel" aria-live="polite">
@@ -317,35 +311,6 @@ export function PartPanel({
             value={values.notes ?? ''}
             onChange={set('notes')}
           />
-          <div className="row">
-            <SelectField
-              id="part-source"
-              label={t('field.source_id')}
-              value={values.source_id ?? ''}
-              onChange={set('source_id')}
-              options={sourceOptions}
-            />
-            <Field
-              id="part-verified-by"
-              label={t('field.verified_by')}
-              value={values.verified_by ?? ''}
-              onChange={set('verified_by')}
-            />
-            <Field
-              id="part-last-verified"
-              label={t('field.last_verified')}
-              type="date"
-              value={values.last_verified ?? ''}
-              onChange={set('last_verified')}
-            />
-            <SelectField
-              id="part-confidence"
-              label={t('field.confidence')}
-              value={values.confidence ?? 'needs_check'}
-              onChange={set('confidence')}
-              options={options(CONFIDENCE_VALUES, 'confidence', t)}
-            />
-          </div>
           {canEdit && (
             <div className="actions wrap">
               <button type="submit" className="ghost strong" disabled={busy || !dirty}>
