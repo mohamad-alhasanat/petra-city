@@ -102,6 +102,15 @@ export const OFFER_PROVIDER_CATEGORIES = [
 export const canMakeOffers = (category: ProviderCategory): boolean =>
   (OFFER_PROVIDER_CATEGORIES as readonly string[]).includes(category);
 
+/** A price in fils as people read it in JOD: 12500 → "12.5", 12000 → "12", 12345 → "12.345". */
+export const formatJod = (fils: number): string => String(Math.round(fils) / 1000);
+
+/** A price typed in JOD ("12.5", "12,5") in fils, or null when it is not a number. */
+export function parseJod(text: string): number | null {
+  const value = Number(text.trim().replace(',', '.'));
+  return text.trim() !== '' && Number.isFinite(value) && value >= 0 ? Math.round(value * 1000) : null;
+}
+
 /** The most a listing may cost, in fils (10,000 JOD): far above anything in Petra, so a typo is caught. */
 export const MAX_PRICE_FILS = 10_000_000;
 

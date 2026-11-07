@@ -13,6 +13,7 @@ import {
 import type { CameraRef, FilterSpecification } from '@maplibre/maplibre-react-native';
 import type { Ref } from 'react';
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { MapPin } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { DISTRICT_MAP, PETRA_DISTRICT, containsPosition, districtMapBounds, radius, space } from '@petra-city/shared';
@@ -585,8 +586,57 @@ export function TrailMap({ walk, closed }: { walk: Walk; closed: ReadonlySet<str
   );
 }
 
+/** The pin's size in points; its tip marks the spot (the centre of the map). */
+const PICK_PIN = 44;
+
+/**
+ * Choose a spot (a provider's listing, M2.3): the district map with a pin fixed in the middle; the person moves the map
+ * under it. `onChange` gets the centre each time the map stops moving.
+ */
+export function PinPicker({ start, onChange }: { start: Position | null; onChange: (center: Position) => void }) {
+  const { colors } = useTheme();
+  const { style, failed } = useDistrictStyle();
+  if (!style) return <Waiting failed={failed} />;
+  return (
+    <View style={styles.fill}>
+      <MapView
+        style={styles.fill}
+        mapStyle={style}
+        attribution={false}
+        logo={false}
+        onRegionDidChange={(event) => onChange(event.nativeEvent.center as Position)}
+      >
+        <Camera
+          initialViewState={
+            start
+              ? { center: start as [number, number], zoom: 16 }
+              : {
+                  bounds: districtMapBounds(),
+                  padding: { top: space['8'], right: space['8'], bottom: space['8'], left: space['8'] },
+                }
+          }
+          minZoom={DISTRICT_MAP.minViewZoom}
+          maxZoom={MAX_ZOOM}
+          maxBounds={districtMapBounds()}
+        />
+      </MapView>
+      <View pointerEvents="none" style={styles.pickPin}>
+        <MapPin color={colors.primary} fill={colors.highlight} size={PICK_PIN} strokeWidth={2} />
+      </View>
+      <Credits />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  pickPin: {
+    position: 'absolute',
+    top: '50%',
+    start: '50%',
+    marginTop: -PICK_PIN,
+    marginStart: -PICK_PIN / 2,
+  },
   waiting: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space['3'], padding: space['5'] },
   credits: {
     position: 'absolute',

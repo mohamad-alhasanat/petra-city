@@ -1,14 +1,15 @@
-// An experience (task 2.3): when (its length), where, what, booking and price
-// as the source says, "Last verified" and "Report an error". Booking opens the provider's own page (no sales in the app).
+// An experience (task 2.3): when (its length and hours), where, what, booking and price, the provider's contact (M2)
+// and "Report an error". Booking opens the provider's own page (no sales in the app until bookings, M3).
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
+import type { HoursInput } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
 import { offersFrom } from '../../src/content/offers';
 import { en } from '../../src/content/text';
-import { AppText, Button, Screen } from '../../src/ui';
-import { ReportLink, TextLink, detailStyles } from '../../src/ui/detail';
+import { AppText, Button, Card, Screen } from '../../src/ui';
+import { ContactCard, HoursTable, ReportLink, TextLink, TodayLine, detailStyles } from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
 import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
@@ -57,6 +58,7 @@ export default function Page() {
               .join(' · ')}
           </AppText>
         )}
+        <TodayLine hours={record.hours as HoursInput | null} />
         {place && (
           <TextLink
             label={t('record.at', { place: en(place.name) })}
@@ -80,6 +82,12 @@ export default function Page() {
             <AppText>{en(record.price_info)}</AppText>
           </View>
         )}
+        {Boolean(record.hours) && (
+          <Card style={detailStyles.gap}>
+            <HoursTable hours={record.hours as HoursInput} />
+          </Card>
+        )}
+        <ContactCard record={record} />
         <ReportLink name={en(record.title)} />
       </View>
     </Screen>
