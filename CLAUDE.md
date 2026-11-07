@@ -123,6 +123,27 @@ Review each provider's current terms before implementing against it.
 ## UX non-negotiables (details in `docs/BRAND.md`)
 Dark UI by default, light theme available · one primary action per screen · "Go" button within thumb reach · touch targets ≥ 44pt · WCAG AA contrast · large imagery, generous whitespace · tokens only.
 
+## UI/UX and frontend standards (Mohamad, 2026-11-07)
+Apply these on every new or changed screen, without being asked: the mobile app, the dashboard, and the web app (M5).
+- **Brand tokens only, never a new palette.** The deep charcoal and obsidian backgrounds, warm gold accents, serif display headings (Cinzel), clean sans-serif body text (Arimo) and Lucide icons, all from `brand/tokens.json`. Never generic blue, purple or green UI colours, a framework's default theme, or an unapproved font.
+- **Hierarchy and editorial taste.**
+  - Generous whitespace and breathing room: no cramped cards, no cluttered borders.
+  - At most 3–4 clear data points per card or row, so a screen can be scanned at a glance.
+  - Subtle elevation, soft hairline borders and high-contrast type, not heavy drop shadows.
+- **Touch and pointer targets.**
+  - Every button, pill, toggle and input is at least 44×44 pt in the app and 48×48 px on the web, with clear pressed, hover and focus feedback.
+  - Primary actions (Submit, Book Now, Approve, Save) are anchored or reachable without awkward scrolling (in the app: the screen's footer, within thumb reach).
+- **Every state designed, no raw screens.** Each data-driven screen and form handles four states:
+  - **Loading:** a clean skeleton or spinner in the dark theme.
+  - **Empty:** a helpful message, an icon and a clear next action.
+  - **Error:** human-readable words inline, never a raw server code.
+  - **Populated / success.**
+
+  Submit buttons are disabled while a request is in flight, so nothing is sent twice.
+- **Platform-appropriate components.**
+  - **Mobile app:** React Native / Expo primitives and the shared components in `apps/mobile/src/ui/` only. Never web-only DOM or Tailwind patterns.
+  - **Dashboard and web app (M5):** accessible patterns in the manner of shadcn/ui and Anthropic's frontend layout principles: full keyboard navigation, visible focus rings, labelled controls, responsive grid breakpoints for phone, tablet and desktop browsers. Styled only with the Petra City dark-and-gold tokens. Adding a UI library itself (for example shadcn/ui with Tailwind) is an architecture change: ask first.
+
 ## Browser automation (Claude in Chrome)
 Do everything that can be done on the web yourself, through Mohamad's browser, instead of asking him to do it:
 - **OrangeHost cPanel:** create the MySQL database and link its user, Setup Node.js App, Cron Jobs, SSL certificate, Git Version Control deploys, read error logs and fix the code.
