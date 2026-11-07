@@ -17,31 +17,21 @@ export interface Migration {
 export const isMysql = (knex: Knex): boolean => knex.client.dialect === 'mysql';
 
 /**
- * Changes the allowed values of an enum column. MySQL changes the column in place. SQLite (tests and local development)
- * cannot change a CHECK constraint, so the table is rebuilt the way SQLite documents it (new table, copy, drop, rename,
- * indexes), with foreign keys off for the swap: the migration that calls this must run outside a transaction.
+ * Rebuilds a SQLite table from an edited copy of its CREATE TABLE statement, the way SQLite documents it (new table, copy,
+ * drop, rename, indexes), with foreign keys off for the swap. SQLite cannot change a column's CHECK constraint or NOT
+ * NULL in place. The migration that calls this must run outside a transaction (SQLite ignores the foreign-key switch
+ * inside one). The columns stay the same and in the same order.
  */
-export async function setEnumValues(knex: Knex, table: string, column: string, values: readonly string[]) {
-  if (isMysql(knex)) {
-    await knex.schema.alterTable(table, (t) => {
-      t.enu(column, [...values])
-        .notNullable()
-        .alter();
-    });
-    return;
-  }
+export async function rebuildSqliteTable(knex: Knex, table: string, edit: (createSql: string) => string) {
   const current = (await knex('sqlite_master').where({ type: 'table', name: table }).first('sql')) as { sql: string };
   const indexes = (await knex('sqlite_master')
     .where({ type: 'index', tbl_name: table })
     .whereNotNull('sql')
     .select('sql')) as { sql: string }[];
   const quote = (name: string) => '`' + name + '`';
-  const list = values.map((v) => `'${v}'`).join(', ');
-  const check = new RegExp(`${quote(column)} in \\([^)]*\\)`);
-  if (!check.test(current.sql)) throw new Error(`${table}.${column} has no allowed-values check to change`);
-  const next = current.sql
-    .replace(check, `${quote(column)} in (${list})`)
-    .replace(/^CREATE TABLE [`"]?\w+[`"]?/i, `CREATE TABLE ${quote(`${table}_next`)}`);
+  const edited = edit(current.sql);
+  if (edited === current.sql) throw new Error(`${table}: nothing to change`);
+  const next = edited.replace(/^CREATE TABLE [`"]?\w+[`"]?/i, `CREATE TABLE ${quote(`${table}_next`)}`);
   await knex.raw('PRAGMA foreign_keys = OFF');
   try {
     await knex.transaction(async (trx) => {
@@ -54,6 +44,48 @@ export async function setEnumValues(knex: Knex, table: string, column: string, v
   } finally {
     await knex.raw('PRAGMA foreign_keys = ON');
   }
+}
+
+/**
+ * Changes the allowed values of an enum column. MySQL changes the column in place; SQLite (tests and local development)
+ * rebuilds the table (rebuildSqliteTable), so the migration that calls this must run outside a transaction.
+ */
+export async function setEnumValues(knex: Knex, table: string, column: string, values: readonly string[]) {
+  if (isMysql(knex)) {
+    await knex.schema.alterTable(table, (t) => {
+      t.enu(column, [...values])
+        .notNullable()
+        .alter();
+    });
+    return;
+  }
+  const quote = (name: string) => '`' + name + '`';
+  const list = values.map((v) => `'${v}'`).join(', ');
+  // Knex writes `x` in ('a', 'b') when it creates a table, and `x` in('a' , 'b') when it rebuilds one.
+  const check = new RegExp(`${quote(column)} in ?\\([^)]*\\)`, 'i');
+  await rebuildSqliteTable(knex, table, (sql) => {
+    if (!check.test(sql)) throw new Error(`${table}.${column} has no allowed-values check to change`);
+    return sql.replace(check, `${quote(column)} in (${list})`);
+  });
+}
+
+/**
+ * Lets a ULID column (char(26)) be empty, or requires it again. MySQL changes the column in place (its foreign key
+ * stays); SQLite rebuilds the table, so the migration that calls this must run outside a transaction.
+ */
+export async function setIdNullable(knex: Knex, table: string, column: string, nullable: boolean) {
+  if (isMysql(knex)) {
+    await knex.schema.alterTable(table, (t) => {
+      const c = t.specificType(column, 'char(26)');
+      (nullable ? c.nullable() : c.notNullable()).alter();
+    });
+    return;
+  }
+  // Knex writes `x` char(26) not null when it creates a table, and `x` char(26) NOT NULL (or NULL) when it rebuilds one.
+  const definition = new RegExp('`' + column + '` char\\(26\\)( not null| null)?', 'i');
+  await rebuildSqliteTable(knex, table, (sql) =>
+    sql.replace(definition, '`' + column + '` char(26) ' + (nullable ? 'NULL' : 'NOT NULL')),
+  );
 }
 
 /** Creates a table with InnoDB and full Unicode (utf8mb4) on MySQL. */

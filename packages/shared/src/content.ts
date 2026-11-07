@@ -3,6 +3,7 @@
 //
 // Field and problem messages are codes (`text_required`, `source_missing`…); the dashboard words them.
 import { z } from 'zod';
+import { PhoneSchema } from './accounts.ts';
 import type { Permission } from './auth.ts';
 import { can } from './auth.ts';
 import { containsPosition } from './boundary.ts';
@@ -16,6 +17,8 @@ import type {
   ContentStatus,
   Offer,
   Place,
+  ProviderCategory,
+  ProviderStatus,
   Role,
   SourceType,
   Trail,
@@ -29,6 +32,7 @@ import {
   IdSchema,
   NODE_TYPES,
   PLACE_CATEGORIES,
+  PRICE_UNITS,
   SHADE_LEVELS,
   SOURCE_TYPES,
   TRAIL_PLACE_ROLES,
@@ -85,6 +89,17 @@ const provenanceInput = {
 };
 
 const location = { lng: optional(LngInput), lat: optional(LatInput) };
+
+/**
+ * Contact and one price in JOD (in fils) with its unit (Q83; M2, migration 012): filled by a provider for their listing,
+ * or by the dashboard.
+ */
+const contactAndPrice = {
+  phone: optional(PhoneSchema),
+  whatsapp: optional(PhoneSchema),
+  price_fils: optional(z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(10_000_000, 'number_invalid')),
+  price_unit: optional(choice(PRICE_UNITS)),
+};
 
 /** "Recommended for You" on the app's Home (Q67): a tick box, off unless ticked. */
 const recommended = z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' }));
@@ -160,6 +175,17 @@ function locationComplete(value: { lng: number | null; lat: number | null }, ctx
   }
 }
 
+/** A price is the amount and its unit, or neither. */
+function priceComplete(value: { price_fils: number | null; price_unit: string | null }, ctx: Refinement) {
+  if ((value.price_fils === null) !== (value.price_unit === null)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: [value.price_fils === null ? 'price_fils' : 'price_unit'],
+      message: 'price_incomplete',
+    });
+  }
+}
+
 function endsAfterStart(value: { starts_at: string | null; ends_at: string | null }, ctx: Refinement) {
   if (value.starts_at && value.ends_at && Date.parse(value.ends_at) < Date.parse(value.starts_at)) {
     ctx.addIssue({ code: 'custom', path: ['ends_at'], message: 'ends_before_start' });
@@ -181,9 +207,15 @@ export const PlaceInputSchema = z
     hours: optional(HoursInputSchema),
     ticket_info: optionalText(2000),
     recommended,
+    ...contactAndPrice,
+    /** A restaurant's price range in words (Q83). */
+    price_info: optionalText(200),
     ...provenanceInput,
   })
-  .superRefine(locationComplete);
+  .superRefine((value, ctx) => {
+    locationComplete(value, ctx);
+    priceComplete(value, ctx);
+  });
 
 export const EventInputSchema = z
   .strictObject({
@@ -216,9 +248,15 @@ export const ActivityInputSchema = z
     booking_url: optional(UrlInput),
     price_info: optionalText(2000),
     recommended,
+    ...contactAndPrice,
+    website: optional(UrlInput),
+    hours: optional(HoursInputSchema),
     ...provenanceInput,
   })
-  .superRefine(locationComplete);
+  .superRefine((value, ctx) => {
+    locationComplete(value, ctx);
+    priceComplete(value, ctx);
+  });
 
 export const AmenityInputSchema = z
   .strictObject({
@@ -228,9 +266,14 @@ export const AmenityInputSchema = z
     hours: optional(HoursInputSchema),
     notes: optionalText(2000),
     recommended,
+    ...contactAndPrice,
+    website: optional(UrlInput),
     ...provenanceInput,
   })
-  .superRefine(locationComplete);
+  .superRefine((value, ctx) => {
+    locationComplete(value, ctx);
+    priceComplete(value, ctx);
+  });
 
 export const AlertInputSchema = z
   .strictObject({
@@ -449,8 +492,10 @@ export function publishProblems(
   if (type === 'alerts') return [];
   const problems: FieldProblem[] = [];
   // No source or verification is required (Mohamad, 2026-11-07, Q84: the sources system is removed).
-  // A place or a service without a location cannot be shown on the map.
-  if ((type === 'places' || type === 'amenities') && isBlank(record.lng)) {
+  // A place or a service without a location cannot be shown on the map. A transport service may have none: a driver
+  // works across the district (M2; it shows in the Transportation list, not on the map).
+  const locationNeeded = type === 'places' || (type === 'amenities' && record.type !== 'transport');
+  if (locationNeeded && isBlank(record.lng)) {
     problems.push({ field: 'lng', message: 'location_missing' });
   }
   // Everything in the app lies inside Petra District.
@@ -495,12 +540,29 @@ export interface ContentListItem {
   readonly updated_by_name: string | null;
   /** Places: their category; services: their type (what sorts them into the dashboard's pages). Others: null. */
   readonly group: string | null;
+  /** A provider's listing or offer (M2): the business name. */
+  readonly provider_name: string | null;
+}
+
+/** The service provider who owns a listing or offer (M2), as the dashboard shows them. */
+export interface ListingOwner {
+  readonly id: string;
+  readonly business_name: string;
+  readonly category: ProviderCategory;
+  /** approved, or rejected when Mohamad withdrew the approval. */
+  readonly status: ProviderStatus;
+  readonly phone: string;
+  readonly whatsapp: string | null;
+  readonly account_name: string;
+  readonly account_email: string;
 }
 
 /** GET /content/:type/:id */
 export interface ContentDetail<T extends ContentType = ContentType> {
   readonly record: ContentRecords[T];
   readonly live: boolean;
+  /** The provider who owns it (their listing or offer); null for Petra City's own records. */
+  readonly provider: ListingOwner | null;
   readonly created_by_name: string | null;
   readonly updated_by_name: string | null;
   /** What still stops publishing, for the version that is saved. */

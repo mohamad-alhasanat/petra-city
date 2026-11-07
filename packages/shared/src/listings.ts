@@ -1,0 +1,327 @@
+// A service provider's own listings and offers (M2; Mohamad, 2026-11-07, Q81–Q86), made in the app's Provider Mode.
+// A listing is an ordinary record of the guide (a place, an experience or a transport service) owned by the provider:
+// every new listing or change waits for Mohamad's review, and the app keeps the published version meanwhile (Q86).
+// The provider writes only the listing's own fields; status, "Recommended", links and Petra City's notes stay with
+// the dashboard. No source is needed (Q84).
+//
+// Field and problem messages are codes (`text_required`, `price_missing`…); the app words them.
+import { z } from 'zod';
+import { PhoneSchema } from './accounts.ts';
+import { HoursInputSchema, locationInDistrict } from './content.ts';
+import type { FieldProblem } from './content.ts';
+import { IdSchema, PRICE_UNITS } from './model.ts';
+import type { ACTIVITY_KINDS, ContentStatus, LocalizedText, ProviderCategory } from './model.ts';
+
+/** The tables a provider's listings live in. Offers are in `offers`. */
+export const LISTING_TYPES = ['places', 'activities', 'amenities'] as const;
+export type ListingType = (typeof LISTING_TYPES)[number];
+export const isListingType = (value: string): value is ListingType =>
+  (LISTING_TYPES as readonly string[]).includes(value);
+/** The content types a provider may own (migration 012): their listings and offers. */
+export const OWNED_CONTENT_TYPES = [...LISTING_TYPES, 'offers'] as const;
+export const isOwnedType = (value: string): value is (typeof OWNED_CONTENT_TYPES)[number] =>
+  (OWNED_CONTENT_TYPES as readonly string[]).includes(value);
+
+/**
+ * The experiences a provider lists under Things To Do. Petra by Night is the site's own show; SIQ experiences and Viator
+ * tours are Petra City's; a guided tour is a Tour Guide's listing (Q82).
+ */
+export const PROVIDER_ACTIVITY_KINDS = [
+  'cooking',
+  'turkish_bath',
+  'bedouin_dinner',
+  'horses',
+  'craft_workshop',
+] as const satisfies readonly (typeof ACTIVITY_KINDS)[number][];
+
+export interface ListingRule {
+  /** The table the listing is kept in. */
+  readonly type: ListingType;
+  /** The column that puts it in its app category, and its value; null when the provider chooses (an experience). */
+  readonly fixed: { readonly field: 'category' | 'kind' | 'type'; readonly value: string } | null;
+  /** A restaurant or a place to stay needs its pin on the map; a guide, a driver or an experience may have none. */
+  readonly locationRequired: boolean;
+  /** One price in JOD with its unit (Q83): needed except for restaurants, which give a price range in words. */
+  readonly priceRequired: boolean;
+  readonly priceInWords: boolean;
+  /** How long it takes (experiences and tours). */
+  readonly duration: boolean;
+}
+
+/** What each kind of provider lists (their category from the application), and where it shows in the app. */
+export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
+  restaurant: {
+    type: 'places',
+    fixed: { field: 'category', value: 'food' },
+    locationRequired: true,
+    priceRequired: false,
+    priceInWords: true,
+    duration: false,
+  },
+  accommodation: {
+    type: 'places',
+    fixed: { field: 'category', value: 'accommodation' },
+    locationRequired: true,
+    priceRequired: true,
+    priceInWords: false,
+    duration: false,
+  },
+  experience: {
+    type: 'activities',
+    fixed: null,
+    locationRequired: false,
+    priceRequired: true,
+    priceInWords: false,
+    duration: true,
+  },
+  tour_guide: {
+    type: 'activities',
+    fixed: { field: 'kind', value: 'guided_tour' },
+    locationRequired: false,
+    priceRequired: true,
+    priceInWords: false,
+    duration: true,
+  },
+  transport: {
+    type: 'amenities',
+    fixed: { field: 'type', value: 'transport' },
+    locationRequired: false,
+    priceRequired: true,
+    priceInWords: false,
+    duration: false,
+  },
+};
+
+/** Offers come from restaurants, places to stay and experiences (Q66, Q75): not from transport services. */
+export const OFFER_PROVIDER_CATEGORIES = [
+  'restaurant',
+  'accommodation',
+  'experience',
+  'tour_guide',
+] as const satisfies readonly ProviderCategory[];
+export const canMakeOffers = (category: ProviderCategory): boolean =>
+  (OFFER_PROVIDER_CATEGORIES as readonly string[]).includes(category);
+
+/** The most a listing may cost, in fils (10,000 JOD): far above anything in Petra, so a typo is caught. */
+export const MAX_PRICE_FILS = 10_000_000;
+
+// ── What the app sends ──────────────────────────────────────────────────────────────────────────
+
+const trimmedOrNull = (value: unknown) => {
+  if (value === undefined) return null;
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  return trimmed === '' ? null : trimmed;
+};
+const optional = <T extends z.ZodType>(schema: T) => z.preprocess(trimmedOrNull, schema.nullable());
+const requiredText = (max: number) => z.string().trim().min(1, 'text_required').max(max, 'text_too_long');
+const UrlInput = z.url({ protocol: /^https?$/, error: 'url_invalid' }).max(2048, 'text_too_long');
+const whole = (max: number) => z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(max, 'number_invalid');
+
+/**
+ * A listing as the provider fills it in, whatever its kind; the rules of the provider's category (LISTING_RULES) say
+ * which fields count and which are needed (listingProblems). Texts are in the provider's words, plain.
+ */
+export const ListingInputSchema = z.strictObject({
+  name: requiredText(200),
+  description: requiredText(4000),
+  /** Experiences only: what kind (PROVIDER_ACTIVITY_KINDS). */
+  kind: optional(z.enum(PROVIDER_ACTIVITY_KINDS, { error: 'choice_required' })),
+  lng: optional(z.number({ error: 'number_invalid' }).min(-180, 'lng_invalid').max(180, 'lng_invalid')),
+  lat: optional(z.number({ error: 'number_invalid' }).min(-90, 'lat_invalid').max(90, 'lat_invalid')),
+  phone: PhoneSchema,
+  whatsapp: optional(PhoneSchema),
+  website: optional(UrlInput),
+  /** A simple week plus a note (Q85). */
+  hours: optional(HoursInputSchema),
+  price_fils: optional(whole(MAX_PRICE_FILS)),
+  price_unit: optional(z.enum(PRICE_UNITS, { error: 'choice_required' })),
+  /** Restaurants: the price range in words (Q83). */
+  price_info: optional(z.string().max(200, 'text_too_long')),
+  /** Experiences and tours, in minutes. */
+  duration_min: optional(whole(10080)),
+});
+export type ListingInput = z.infer<typeof ListingInputSchema>;
+
+/** What a listing still needs, for the provider's category (beyond the shape ListingInputSchema checks). */
+export function listingProblems(category: ProviderCategory, input: ListingInput): FieldProblem[] {
+  const rule = LISTING_RULES[category];
+  const problems: FieldProblem[] = [];
+  if (category === 'experience' && input.kind === null) problems.push({ field: 'kind', message: 'choice_required' });
+  if ((input.lng === null) !== (input.lat === null)) {
+    problems.push({ field: input.lng === null ? 'lng' : 'lat', message: 'location_incomplete' });
+  } else if (input.lng === null) {
+    if (rule.locationRequired) problems.push({ field: 'lng', message: 'location_missing' });
+  } else if (!locationInDistrict(input)) {
+    // Petra City shows only Petra District (CLAUDE.md: scope).
+    problems.push({ field: 'lng', message: 'outside_boundary' });
+  }
+  if (rule.priceRequired) {
+    if (input.price_fils === null) problems.push({ field: 'price_fils', message: 'price_missing' });
+    if (input.price_unit === null) problems.push({ field: 'price_unit', message: 'choice_required' });
+  }
+  return problems;
+}
+
+const text = (value: string | null): LocalizedText | null => (value === null ? null : { en: value });
+const english = (value: unknown): string | null => {
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'string') return value;
+  return (value as LocalizedText).en ?? null;
+};
+
+/**
+ * The columns a listing writes in its table. Fields that do not apply to the category are left empty (a restaurant has
+ * no single price; a place to stay no price range in words). The record's own grouping column (place category, kind
+ * of experience, service type) is set here too, so the listing always lands in its category.
+ */
+export function listingColumns(category: ProviderCategory, input: ListingInput): Record<string, unknown> {
+  const rule = LISTING_RULES[category];
+  const price = rule.priceInWords
+    ? { price_fils: null, price_unit: null }
+    : { price_fils: input.price_fils, price_unit: input.price_unit };
+  const shared = {
+    lng: input.lng,
+    lat: input.lat,
+    phone: input.phone,
+    whatsapp: input.whatsapp,
+    hours: input.hours,
+    ...price,
+  };
+  if (rule.type === 'places') {
+    return {
+      ...shared,
+      name: text(input.name),
+      description: text(input.description),
+      category: rule.fixed?.value,
+      official_url: input.website,
+      price_info: rule.priceInWords ? text(input.price_info) : null,
+    };
+  }
+  if (rule.type === 'activities') {
+    return {
+      ...shared,
+      title: text(input.name),
+      description: text(input.description),
+      kind: rule.fixed?.value ?? input.kind,
+      website: input.website,
+      duration_min: input.duration_min,
+    };
+  }
+  return {
+    ...shared,
+    name: text(input.name),
+    notes: text(input.description),
+    type: rule.fixed?.value,
+    website: input.website,
+  };
+}
+
+/** A listing's record (or its published copy) as the provider's form shows it. */
+export function listingFromRecord(type: ListingType, record: Readonly<Record<string, unknown>>): ListingInput {
+  const value = <T>(key: string): T | null => (record[key] ?? null) as T | null;
+  return {
+    name: english(type === 'activities' ? record.title : record.name) ?? '',
+    description: english(type === 'amenities' ? record.notes : record.description) ?? '',
+    kind: type === 'activities' ? value<ListingInput['kind']>('kind') : null,
+    lng: value<number>('lng'),
+    lat: value<number>('lat'),
+    phone: value<string>('phone') ?? '',
+    whatsapp: value<string>('whatsapp'),
+    website: type === 'places' ? value<string>('official_url') : value<string>('website'),
+    hours: value<ListingInput['hours']>('hours'),
+    price_fils: value<number>('price_fils'),
+    price_unit: value<ListingInput['price_unit']>('price_unit'),
+    price_info: type === 'places' ? english(record.price_info) : null,
+    duration_min: type === 'activities' ? value<number>('duration_min') : null,
+  };
+}
+
+// ── Offers ──────────────────────────────────────────────────────────────────────────────────────
+
+const RequiredDate = z.preprocess(
+  trimmedOrNull,
+  z.iso.date({ error: (issue) => (issue.input === null ? 'date_required' : 'date_invalid') }),
+);
+
+/** An offer on one of the provider's restaurants, places to stay or experiences (Q66, Q75). */
+export const ProviderOfferInputSchema = z
+  .strictObject({
+    /** The provider's own listing the offer comes from. */
+    listing_id: IdSchema,
+    title: requiredText(120),
+    details: optional(z.string().max(2000, 'text_too_long')),
+    starts_on: optional(z.iso.date({ error: 'date_invalid' })),
+    ends_on: RequiredDate,
+  })
+  .superRefine((value, ctx) => {
+    if (value.starts_on && value.ends_on < value.starts_on) {
+      ctx.addIssue({ code: 'custom', path: ['ends_on'], message: 'ends_before_start' });
+    }
+  });
+export type ProviderOfferInput = z.infer<typeof ProviderOfferInputSchema>;
+
+/** An offer's record as the provider's form shows it. */
+export function offerFromRecord(record: Readonly<Record<string, unknown>>): ProviderOfferInput {
+  return {
+    listing_id: String(record.place_id ?? record.activity_id ?? ''),
+    title: english(record.title) ?? '',
+    details: english(record.details),
+    starts_on: (record.starts_on ?? null) as string | null,
+    ends_on: String(record.ends_on ?? ''),
+  };
+}
+
+// ── Requests and answers ────────────────────────────────────────────────────────────────────────
+
+/** POST /account/listings, POST /account/offers: `data` is checked against the input schema. */
+export const CreateListingRequestSchema = z.strictObject({ data: z.unknown() });
+/** POST /account/listings/:type/:id, POST /account/offers/:id: with the revision the provider saw. */
+export const SaveListingRequestSchema = z.strictObject({ revision: z.int().min(1), data: z.unknown() });
+
+/**
+ * Where a listing or offer stands, as the provider sees it:
+ * - waiting: new, waiting for review; change_waiting: live, and a change waits for review;
+ * - live: in the app as it is; sent_back: not approved, with Mohamad's reason (a live version stays in the app);
+ * - removed: taken off the app (archived).
+ */
+export const LISTING_STATES = ['waiting', 'change_waiting', 'live', 'sent_back', 'removed'] as const;
+export type ListingState = (typeof LISTING_STATES)[number];
+
+export function listingState(status: ContentStatus, live: boolean, reviewNote: string | null): ListingState {
+  if (status === 'archived') return 'removed';
+  if (status === 'published') return 'live';
+  if (status === 'draft' && reviewNote) return 'sent_back';
+  // In review, or a draft of Petra City's own corrections.
+  return live ? 'change_waiting' : 'waiting';
+}
+
+interface OwnedView {
+  readonly id: string;
+  readonly state: ListingState;
+  /** A published version is in the app. */
+  readonly live: boolean;
+  /** Why it was sent back, when it was. */
+  readonly review_note: string | null;
+  readonly revision: number;
+  readonly updated_at: string;
+}
+
+/** One of the provider's listings: its current version (what waits for review, or what is live). */
+export interface ProviderListing extends OwnedView {
+  readonly type: ListingType;
+  readonly listing: ListingInput;
+}
+
+export interface ProviderOfferView extends OwnedView {
+  readonly offer: ProviderOfferInput;
+  /** The name of the listing it comes from. */
+  readonly listing_name: string;
+}
+
+/** GET /account/listings */
+export interface ProviderListings {
+  readonly category: ProviderCategory;
+  readonly listings: readonly ProviderListing[];
+  readonly offers: readonly ProviderOfferView[];
+}

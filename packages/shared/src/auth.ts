@@ -145,5 +145,7 @@ export const API_ERRORS = [
   // Visitor accounts (step M1.1)
   'email_not_verified',
   'mail_unavailable',
+  // Provider listings (step M2.1): the account is not an approved provider.
+  'not_a_provider',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

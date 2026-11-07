@@ -556,7 +556,11 @@
     "whatsapp": "WhatsApp",
     "location": "Location",
     "accept_terms": "Terms of Use and Privacy Policy",
-    "accept_agreement": "Provider Agreement"
+    "accept_agreement": "Provider Agreement",
+    "price_fils": "Price (JOD)",
+    "price_unit": "Price per",
+    "website": "Website",
+    "listing_id": "Listing"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -895,7 +899,8 @@
     "storage_full": "The hosting disk is 95% full or more, so new uploads are paused. Free space under Storage (cleanup suggestions), then try again.",
     "measure_too_slow": "Measuring took too long and was stopped, so nothing was saved. Try again later; the daily check also measures it.",
     "email_not_verified": "Confirm the email address first: a new code was sent to it.",
-    "mail_unavailable": "Emails cannot be sent right now (MAIL_FROM is not set on the server, or the mail program failed). Try again later."
+    "mail_unavailable": "Emails cannot be sent right now (MAIL_FROM is not set on the server, or the mail program failed). Try again later.",
+    "not_a_provider": "This account is not an approved service provider."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",
@@ -966,7 +971,10 @@
     "code_invalid": "The code is wrong or has expired. Ask for a new code.",
     "phone_invalid": "Enter a phone number with digits only, for example +962 7X XXX XXXX.",
     "terms_required": "Accept the Terms of Use and the Privacy Policy.",
-    "agreement_required": "Confirm being 18 or over and accept the Provider Agreement."
+    "agreement_required": "Confirm being 18 or over and accept the Provider Agreement.",
+    "price_incomplete": "Give both the price and what it is for (per person, per night…), or neither.",
+    "price_missing": "Give the price in JOD.",
+    "listing_unknown": "Choose one of your own listings."
   },
   "pack": {
     "title": "App content",

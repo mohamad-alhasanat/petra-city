@@ -257,7 +257,8 @@
       "value_invalid": "Check this.",
       "terms_required": "Accept the Terms of Use and the Privacy Policy.",
       "agreement_required": "Confirm you are at least 18 and accept the Provider Agreement."
-    }
+    },
+    "not_a_provider": "Only an approved service provider can do this."
   },
   "experiences": {
     "empty": "No experiences or events yet.",

@@ -19,7 +19,7 @@ let db: Knex;
 beforeAll(async () => {
   db = createSqliteDatabase();
   const report = await runMigrations(db);
-  expect(report).toMatchObject({ status: 'ok', latest: '011_guided_tours' });
+  expect(report).toMatchObject({ status: 'ok', latest: '012_provider_listings' });
 });
 
 afterAll(async () => {
@@ -72,7 +72,8 @@ describe('database migrations', () => {
       for (const [name, field] of Object.entries(shape)) {
         const values = enumValues(field);
         if (!values) continue;
-        const match = new RegExp('`' + name + '` in \\(([^)]*)\\)').exec(sql);
+        // Knex writes `x` in ('a', 'b') when it creates a table, and `x` in('a' , 'b') when it rebuilds one.
+        const match = new RegExp('`' + name + '` in ?\\(([^)]*)\\)', 'i').exec(sql);
         expect(match, `${table}.${name} has no allowed-values check`).not.toBeNull();
         const allowed = (match?.[1] ?? '').split(',').map((v) => v.trim().replace(/^'|'$/g, ''));
         expect({ column: name, allowed }).toEqual({ column: name, allowed: values });
