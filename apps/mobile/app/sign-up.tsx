@@ -9,6 +9,7 @@ import { fieldText, formText } from '../src/account/errors';
 import { AppText, Button, Screen, layout } from '../src/ui';
 import { TextLink } from '../src/ui/detail';
 import { Problem, TextField } from '../src/ui/form';
+import { LegalLink } from '../src/ui/legal';
 
 export default function SignUp() {
   const { t } = useTranslation();
@@ -67,6 +68,13 @@ export default function SignUp() {
         error={fieldText(t, error, 'password')}
       />
       <Problem text={formText(t, error, ['name', 'email', 'password'])} />
+      <AppText variant="small" tone="muted">
+        {t('signUp.agreeStart')}
+        <LegalLink document="terms" label={t('legal.terms')} />
+        {t('signUp.agreeAnd')}
+        <LegalLink document="privacy" label={t('legal.privacy')} />
+        {t('signUp.agreeEnd')}
+      </AppText>
       <View style={layout.section}>
         <Button
           label={busy ? t('common.wait') : t('signUp.submit')}

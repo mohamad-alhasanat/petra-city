@@ -18,6 +18,7 @@
     "images:app": "node scripts/images/sync-app.ts",
     "map:app": "node scripts/map/app-style.ts",
     "map:pins": "node scripts/map/pins.ts",
+    "legal:build": "node scripts/legal/build.ts",
     "boundary:fetch": "node scripts/boundary/fetch.ts",
     "boundary:preview": "node scripts/boundary/build-preview.ts",
     "map:build": "node scripts/map/build.ts",

@@ -57,6 +57,8 @@ const detail = (row: JoinedRow): ProviderDetail => ({
   review_note: row.review_note,
   reviewed_by_name: row.reviewed_by_name,
   account_created_at: fromDbTime(row.account_created_at) as string,
+  agreement_version: row.agreement_version,
+  agreement_accepted_at: fromDbTime(row.agreement_accepted_at),
 });
 
 export function providerReviewRoutes({ db, mailer, now }: ProviderReviewDependencies): Router {

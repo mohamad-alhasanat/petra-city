@@ -5,7 +5,7 @@ import { setUpOwner, startApi, stopApis } from '../testing/api.ts';
 afterEach(stopApis);
 
 // Test values only (in-memory database): no real people or addresses.
-const VISITOR = { name: 'Visitor Test', email: 'Visitor@Example.test', password: 'visitor-pass-1' };
+const VISITOR = { name: 'Visitor Test', email: 'Visitor@Example.test', password: 'visitor-pass-1', accept_terms: true };
 const EMAIL = VISITOR.email.toLowerCase();
 
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });

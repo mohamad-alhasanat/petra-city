@@ -3,13 +3,15 @@
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { PROVIDER_CATEGORIES } from '@petra-city/shared';
+import { StyleSheet, Switch, View } from 'react-native';
+import { PROVIDER_CATEGORIES, space } from '@petra-city/shared';
 import type { ProviderCategory } from '@petra-city/shared';
 import { useAccount } from '../src/account/AccountProvider';
 import { fieldText, formText } from '../src/account/errors';
 import { AppText, Button, Notice, Screen, layout } from '../src/ui';
 import { ChoiceList, Problem, TextField } from '../src/ui/form';
+import { LegalLink } from '../src/ui/legal';
+import { useTheme } from '../src/theme';
 
 export default function ProviderApply() {
   const { t } = useTranslation();
@@ -22,7 +24,9 @@ export default function ProviderApply() {
   const [whatsapp, setWhatsapp] = useState(before?.whatsapp ?? '');
   const [description, setDescription] = useState(before?.description ?? '');
   const [location, setLocation] = useState(before?.location ?? '');
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { colors } = useTheme();
   const [error, setError] = useState<unknown>(null);
 
   if (state.status !== 'signed_in') {
@@ -35,7 +39,7 @@ export default function ProviderApply() {
   }
 
   async function submit() {
-    if (!category) return;
+    if (!category || !agreed) return;
     setBusy(true);
     setError(null);
     try {
@@ -46,6 +50,7 @@ export default function ProviderApply() {
         whatsapp: whatsapp.trim() || null,
         description: description.trim(),
         location: location.trim(),
+        accept_agreement: true,
       });
       router.back();
     } catch (e) {
@@ -55,7 +60,7 @@ export default function ProviderApply() {
     }
   }
 
-  const fields = ['category', 'business_name', 'phone', 'whatsapp', 'description', 'location'];
+  const fields = ['category', 'business_name', 'phone', 'whatsapp', 'description', 'location', 'accept_agreement'];
   return (
     <Screen>
       <Stack.Screen options={{ title: t('apply.title') }} />
@@ -118,6 +123,20 @@ export default function ProviderApply() {
         maxLength={300}
         error={fieldText(t, error, 'location')}
       />
+      <View style={styles.agree}>
+        <Switch
+          value={agreed}
+          onValueChange={setAgreed}
+          accessibilityLabel={t('apply.agreeLabel')}
+          trackColor={{ false: colors.border, true: colors.highlightFill }}
+          thumbColor={agreed ? colors.onHighlightFill : colors.textMuted}
+        />
+        <AppText style={styles.grow}>
+          {t('apply.agreeStart')}
+          <LegalLink document="provider" label={t('legal.provider')} />
+          {t('apply.agreeEnd')}
+        </AppText>
+      </View>
       <Problem text={formText(t, error, fields)} />
       <View style={layout.section}>
         <Button
@@ -125,6 +144,7 @@ export default function ProviderApply() {
           onPress={() => void submit()}
           disabled={
             busy ||
+            !agreed ||
             category === null ||
             businessName.trim() === '' ||
             phone.trim() === '' ||
@@ -136,3 +156,8 @@ export default function ProviderApply() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  agree: { flexDirection: 'row', alignItems: 'center', gap: space['3'], marginBottom: space['4'] },
+  grow: { flex: 1 },
+});

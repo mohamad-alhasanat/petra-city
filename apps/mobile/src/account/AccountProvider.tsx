@@ -129,7 +129,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         saveMode(next);
       },
       async signUp(name, email, password) {
-        const sent = await call<CodeSent>('/account/signup', { method: 'POST', body: { name, email, password } });
+        // The button says "By creating an account you agree to the Terms of Use and the Privacy Policy" (Q79).
+        const sent = await call<CodeSent>('/account/signup', {
+          method: 'POST',
+          body: { name, email, password, accept_terms: true },
+        });
         setPending({ email, password });
         return sent;
       },

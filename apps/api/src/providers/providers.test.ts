@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { LEGAL_VERSION } from '@petra-city/shared';
 import { addEditor, setUpOwner, startApi, stopApis, verifiedVisitor } from '../testing/api.ts';
 
 afterEach(stopApis);
@@ -11,6 +12,7 @@ const APPLICATION = {
   whatsapp: '',
   description: 'Test description of the service.',
   location: 'Test village, Petra District',
+  accept_agreement: true,
 };
 
 describe('service-provider applications (step M1.2)', () => {
@@ -117,5 +119,52 @@ describe('service-provider applications (step M1.2)', () => {
     await app.send('POST', '/account/provider', APPLICATION, auth);
     expect((await app.send('POST', '/account/delete', { password: 'visitor-pass-1' }, auth)).status).toBe(204);
     expect(await api.db('providers').count({ n: '*' }).first()).toMatchObject({ n: 0 });
+  });
+});
+
+describe('legal consent and keeping data (Q79)', () => {
+  it('records the Terms at sign-up and the Provider Agreement with the application', async () => {
+    const api = await startApi();
+    const app = api.browser();
+    const refused = await app.post('/account/signup', {
+      name: 'Visitor Test',
+      email: 'other@example.test',
+      password: 'visitor-pass-1',
+    });
+    expect(refused.body?.fields).toContainEqual({ field: 'accept_terms', message: 'terms_required' });
+    const { auth } = await verifiedVisitor(api);
+    expect(await api.db('accounts').first('terms_version', 'terms_accepted_at')).toMatchObject({
+      terms_version: LEGAL_VERSION,
+      terms_accepted_at: expect.any(String),
+    });
+    const { accept_agreement: _accepted, ...unticked } = APPLICATION;
+    const noAgreement = await app.send('POST', '/account/provider', unticked, auth);
+    expect(noAgreement.body?.fields).toContainEqual({ field: 'accept_agreement', message: 'agreement_required' });
+    await app.send('POST', '/account/provider', APPLICATION, auth);
+    expect(await api.db('providers').first('agreement_version')).toMatchObject({ agreement_version: LEGAL_VERSION });
+  });
+
+  it('deletes a rejected application 14 days after the rejection, and nothing else', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    const app = api.browser();
+    const { auth } = await verifiedVisitor(api);
+    await app.send('POST', '/account/provider', APPLICATION, auth);
+    const item = ((await owner.get('/providers')).body?.items as { id: string; submitted_at: string }[])[0]!;
+    await owner.post(`/providers/${item.id}/reject`, { submitted_at: item.submitted_at, note: 'Test reason.' });
+
+    // Any request that uses the database runs the hourly check (the visitor's session outlasts the owner's).
+    api.advance(13 * 24 * 60 * 60 * 1000);
+    await app.send('GET', '/account/me', undefined, auth);
+    expect(await api.db('providers').count({ n: '*' }).first()).toMatchObject({ n: 1 });
+
+    api.advance(2 * 24 * 60 * 60 * 1000);
+    await app.send('GET', '/account/me', undefined, auth);
+    expect(await api.db('providers').count({ n: '*' }).first()).toMatchObject({ n: 0 });
+    expect(await api.db('audit_log').where({ action: 'provider.purge' }).count({ n: '*' }).first()).toMatchObject({
+      n: 1,
+    });
+    // The account stays; the applicant can apply again.
+    expect((await app.send('GET', '/account/me', undefined, auth)).body).toMatchObject({ provider: null });
   });
 });

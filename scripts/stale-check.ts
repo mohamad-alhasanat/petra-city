@@ -3,11 +3,13 @@
 //
 // On the server, by cPanel → Cron Jobs (weekly):
 //   ~/nodevenv/petra-api/20/bin/node ~/petra-api/stale-check.cjs >> ~/petra-api/logs/stale-check.log 2>&1
-// Bundled by apps/api/build.mjs. Needs the database settings in ~/petra-api/.env. Changes no record.
+// Bundled by apps/api/build.mjs. Needs the database settings in ~/petra-api/.env. Changes no content record; it also
+// deletes provider applications rejected more than 14 days ago (Privacy Policy), as the API does hourly.
 
 import { readConfig } from '../apps/api/src/config.ts';
 import { recordWeeklyCheck } from '../apps/api/src/content/stale.ts';
 import { createDatabase } from '../apps/api/src/db.ts';
+import { purgeRejectedApplications } from '../apps/api/src/providers/purge.ts';
 import { loadEnvFile } from '../apps/api/src/env.ts';
 
 async function main(): Promise<number> {
@@ -21,6 +23,9 @@ async function main(): Promise<number> {
   try {
     const now = new Date();
     const items = await recordWeeklyCheck(db, now);
+    const purged = await purgeRejectedApplications(db, now);
+    if (purged > 0)
+      console.log(`${now.toISOString()} deleted ${purged} provider application(s) rejected over 14 days ago.`);
     console.log(`${now.toISOString()} weekly check: ${items.length} record(s) to check again.`);
     for (const item of items) {
       console.log(

@@ -3,6 +3,7 @@ import type { Express, NextFunction, Request, Response } from 'express';
 import type { Knex } from 'knex';
 import type { ElevationGrid } from '@petra-city/shared';
 import { accountRoutes } from './accounts/routes.ts';
+import { hourlyPurge } from './providers/purge.ts';
 import { providerReviewRoutes } from './providers/routes.ts';
 import { loadAccount } from './accounts/sessions.ts';
 import { loadSession } from './auth/guard.ts';
@@ -125,6 +126,12 @@ export function createApp({
     next();
   });
   if (db) {
+    // Rejected provider applications are deleted 14 days after the rejection (Privacy Policy), checked hourly.
+    const purge = hourlyPurge(db, now);
+    router.use([...withDatabase, ...accountPaths], async (_req: Request, _res: Response, next: NextFunction) => {
+      await purge();
+      next();
+    });
     router.use(withDatabase, loadSession(db, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db, config: auth, now }));
     router.use(accountPaths, loadAccount(db, now));
