@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ProviderCategory, ProviderListing, ProviderListings, ProviderOfferView } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
-import { addPhoto, setUpOwner, startApi, stopApis, verifiedVisitor } from '../testing/api.ts';
+import { addEditor, addPhoto, setUpOwner, startApi, stopApis, verifiedVisitor } from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -87,6 +87,7 @@ async function create(p: Provider, data: Record<string, unknown>): Promise<Provi
 }
 
 const contentPath = (l: ProviderListing) => `/content/${l.type}/${l.id}`;
+const revisionOf = (body: unknown) => (body as { record: { revision: number } }).record.revision;
 
 describe('provider listings (step M2.1)', () => {
   it('are made only by an approved provider', async () => {
@@ -130,7 +131,11 @@ describe('provider listings (step M2.1)', () => {
 
     const shown = await owner.get(contentPath(made));
     expect(shown.body).toMatchObject({
-      provider: { business_name: 'Test restaurant', category: 'restaurant', account_email: 'visitor@example.test' },
+      provider: {
+        business_name: 'Test restaurant',
+        category: 'restaurant',
+        contact: { account_email: 'visitor@example.test', phone: '+000 00 000 0000' },
+      },
       created_by_name: null,
       record: {
         status: 'in_review',
@@ -142,6 +147,17 @@ describe('provider listings (step M2.1)', () => {
     });
     const list = await owner.get('/content/places');
     expect(list.body?.items).toEqual([expect.objectContaining({ id: made.id, provider_name: 'Test restaurant' })]);
+    // The review queue (owner only); an editor sees the provider but not their contact.
+    const queue = await owner.get('/marketplace/listings');
+    expect(queue.body?.items).toEqual([
+      expect.objectContaining({ type: 'places', id: made.id, live: false, provider_name: 'Test restaurant' }),
+    ]);
+    const { editor } = await addEditor(api, owner);
+    expect((await editor.get('/marketplace/listings')).status).toBe(403);
+    expect((await editor.get(contentPath(made))).body?.provider).toMatchObject({
+      business_name: 'Test restaurant',
+      contact: null,
+    });
 
     // Sent back with a reason: the provider sees it and is told by email.
     const sentBack = await owner.post(`${contentPath(made)}/send_back`, { revision: 1, note: 'Test reason.' });
@@ -164,7 +180,7 @@ describe('provider listings (step M2.1)', () => {
     // The owner publishes (a place needs a photo first): live, and the provider is told.
     await addPhoto(owner, made.id);
     const detail = await owner.get(contentPath(made));
-    const published = await owner.post(`${contentPath(made)}/publish`, { revision: detail.body?.record.revision });
+    const published = await owner.post(`${contentPath(made)}/publish`, { revision: revisionOf(detail.body) });
     expect(published.status).toBe(200);
     expect(api.mails.at(-1)).toMatchObject({ subject: 'Your Petra City listing is live' });
     const live = (await send(p, 'GET', '/account/listings')).body as unknown as ProviderListings;
@@ -178,7 +194,7 @@ describe('provider listings (step M2.1)', () => {
     const made = await create(p, { ...LISTING, ...INSIDE });
     await addPhoto(owner, made.id);
     const before = await owner.get(contentPath(made));
-    await owner.post(`${contentPath(made)}/publish`, { revision: before.body?.record.revision });
+    await owner.post(`${contentPath(made)}/publish`, { revision: revisionOf(before.body) });
     const live = (await send(p, 'GET', '/account/listings')).body as unknown as ProviderListings;
 
     const changed = await send(p, 'POST', `/account/listings/places/${made.id}`, {

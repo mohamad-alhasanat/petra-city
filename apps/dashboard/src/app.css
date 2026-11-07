@@ -314,6 +314,11 @@ a {
   align-items: center;
   padding: var(--space-3) var(--space-4);
 }
+/* MARKETPLACE → Listings to review: listing, provider, what, sent. */
+.records.review-queue .records-head,
+.records.review-queue .records-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr);
+}
 /* Content lists: name, status, last change (sources and verification removed, Q84). */
 .records.compact .records-head,
 .records.compact .records-row {
@@ -348,6 +353,14 @@ a {
   font-size: 16px;
   font-weight: 600;
 }
+/* A provider's listing (M2): the business under the name. */
+.records-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
 .live-mark {
   font-size: 12px;
   color: var(--color-text-muted);
@@ -360,7 +373,8 @@ a {
     display: none;
   }
   .records-row,
-  .records.sources .records-row {
+  .records.compact .records-row,
+  .records.review-queue .records-row {
     grid-template-columns: 1fr;
     gap: var(--space-1);
   }

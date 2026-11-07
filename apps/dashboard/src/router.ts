@@ -111,9 +111,11 @@ export type Route =
   /** MARKETPLACE → Service Providers (step M1.2): the applications in one status, and one application. */
   | { page: 'providers'; status: ProviderStatus }
   | { page: 'provider'; id: string }
+  /** MARKETPLACE → Listings to review (step M2.2). */
+  | { page: 'listings' }
   | { page: 'notFound' };
 
-const SIMPLE_PAGES = ['changes', 'storage', 'guide', 'routes', 'editors', 'account'] as const;
+const SIMPLE_PAGES = ['changes', 'storage', 'guide', 'routes', 'editors', 'account', 'listings'] as const;
 
 /** A preset from a new record's address, if a page could have made it (…/places/new?category=food). */
 function presetOf(section: Section, params: URLSearchParams): Preset | null {

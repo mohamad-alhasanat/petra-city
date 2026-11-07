@@ -551,10 +551,26 @@ export interface ListingOwner {
   readonly category: ProviderCategory;
   /** approved, or rejected when Mohamad withdrew the approval. */
   readonly status: ProviderStatus;
-  readonly phone: string;
-  readonly whatsapp: string | null;
-  readonly account_name: string;
-  readonly account_email: string;
+  /** How to reach them: for the owner only (the applications hold people's phone numbers). */
+  readonly contact: {
+    readonly phone: string;
+    readonly whatsapp: string | null;
+    readonly account_name: string;
+    readonly account_email: string;
+  } | null;
+}
+
+/** GET /marketplace/listings: a provider's new listing, offer or change waiting for review (M2.2). */
+export interface ListingToReview {
+  readonly type: ContentType;
+  readonly id: string;
+  readonly title: string;
+  /** A change to a listing already in the app; false for a new one. */
+  readonly live: boolean;
+  readonly provider_name: string;
+  readonly provider_category: ProviderCategory;
+  /** When the provider sent it (its last change). */
+  readonly sent_at: string;
 }
 
 /** GET /content/:type/:id */

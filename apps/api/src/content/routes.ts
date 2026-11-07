@@ -42,6 +42,7 @@ import {
   groupFieldOf,
   isContentType,
   isOwnedType,
+  OWNED_CONTENT_TYPES,
   isUlid,
   newId,
   OFFER_PLACE_CATEGORIES,
@@ -60,6 +61,7 @@ import type {
   ElevationGrid,
   FieldProblem,
   ListingOwner,
+  ListingToReview,
   LocalizedText,
   Role,
   RouteSaveSummary,
@@ -130,8 +132,11 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
     return new Map(rows.map((row) => [row.id, row.name]));
   }
 
-  /** The providers who own these records (M2), by provider id. */
-  async function owners(ids: readonly (string | null | undefined)[]): Promise<Map<string, ListingOwner>> {
+  /** The providers who own these records (M2), by provider id; their contact only for the owner (`withContact`). */
+  async function owners(
+    ids: readonly (string | null | undefined)[],
+    withContact = false,
+  ): Promise<Map<string, ListingOwner & { email: string }>> {
     const unique = [...new Set(ids.filter((id): id is string => typeof id === 'string'))];
     if (unique.length === 0) return new Map();
     const rows = (await db('providers')
@@ -146,9 +151,36 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
         'providers.whatsapp',
         'accounts.name as account_name',
         'accounts.email as account_email',
-      )) as ListingOwner[];
-    return new Map(rows.map((row) => [row.id, row]));
+      )) as (Omit<ListingOwner, 'contact'> & {
+      phone: string;
+      whatsapp: string | null;
+      account_name: string;
+      account_email: string;
+    })[];
+    return new Map(
+      rows.map((row) => [
+        row.id,
+        {
+          id: row.id,
+          business_name: row.business_name,
+          category: row.category,
+          status: row.status,
+          contact: withContact
+            ? {
+                phone: row.phone,
+                whatsapp: row.whatsapp,
+                account_name: row.account_name,
+                account_email: row.account_email,
+              }
+            : null,
+          email: row.account_email,
+        },
+      ]),
+    );
   }
+
+  /** A provider as the dashboard shows them (without the email kept for telling them). */
+  const ownerView = ({ email: _email, ...owner }: ListingOwner & { email: string }): ListingOwner => owner;
 
   const providerIdOf = (record: ContentRecord): string | null =>
     ((record as unknown as Values).provider_id as string | null | undefined) ?? null;
@@ -161,9 +193,7 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
     if (!owner) return;
     const title = titleOf((record as unknown as Values)[CONTENT_TYPES[type].title]);
     const message =
-      action === 'publish'
-        ? listingPublished(owner.account_email, title)
-        : listingSentBack(owner.account_email, title, note ?? '');
+      action === 'publish' ? listingPublished(owner.email, title) : listingSentBack(owner.email, title, note ?? '');
     try {
       await mailer(message);
     } catch (error) {
@@ -208,6 +238,11 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
     });
   }
 
+  async function ownerOf(providerId: string, role: Role): Promise<ListingOwner | null> {
+    const found = (await owners([providerId], can(role, 'providers.review'))).get(providerId);
+    return found ? ownerView(found) : null;
+  }
+
   async function detail(type: ContentType, record: ContentRecord, role: Role): Promise<ContentDetail> {
     const names = await userNames([record.created_by, record.updated_by]);
     const live = record.published_data !== null;
@@ -215,7 +250,7 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
     return {
       record,
       live,
-      provider: providerId ? ((await owners([providerId])).get(providerId) ?? null) : null,
+      provider: providerId ? await ownerOf(providerId, role) : null,
       created_by_name: record.created_by ? (names.get(record.created_by) ?? null) : null,
       updated_by_name: record.updated_by ? (names.get(record.updated_by) ?? null) : null,
       problems: await problemsFor(type, record),
@@ -287,6 +322,44 @@ export function contentRoutes({ db, now, elevation = null, pack = null, mailer =
   }
 
   // ── Content ─────────────────────────────────────────────────────────────────────────────────
+
+  /**
+   * MARKETPLACE → Listings to review (M2.2, owner only): every provider listing, offer or change waiting for review,
+   * oldest first (a queue). Each opens on its normal record page.
+   */
+  router.get('/marketplace/listings', requirePermission('providers.review'), async (_req, res) => {
+    const waiting: (Values & { type: ContentType })[] = [];
+    for (const type of OWNED_CONTENT_TYPES) {
+      const rows = (await db(type)
+        .whereNotNull('provider_id')
+        .where({ status: 'in_review' })
+        .select(
+          'id',
+          `${CONTENT_TYPES[type].title} as title`,
+          'provider_id',
+          'updated_at',
+          db.raw('(?? is not null) as ??', ['published_data', 'live']),
+        )
+        .limit(LIST_LIMIT)) as Values[];
+      waiting.push(...rows.map((row) => ({ ...row, type })));
+    }
+    const providers = await owners(waiting.map((row) => row.provider_id as string));
+    const items: ListingToReview[] = waiting
+      .map((row) => {
+        const owner = providers.get(String(row.provider_id));
+        return {
+          type: row.type,
+          id: String(row.id),
+          title: titleOf(row.title),
+          live: Boolean(row.live),
+          provider_name: owner?.business_name ?? '',
+          provider_category: owner?.category ?? 'experience',
+          sent_at: fromDbTime(String(row.updated_at)) as string,
+        };
+      })
+      .sort((a, b) => (a.sent_at < b.sent_at ? -1 : a.sent_at > b.sent_at ? 1 : 0));
+    res.json({ items });
+  });
 
   router.get('/content/summary', requireUser, async (_req, res) => {
     const types = {} as Record<ContentType, Partial<Record<ContentStatus, number>>>;

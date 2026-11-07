@@ -222,17 +222,13 @@
     "lastChange": "Last change",
     "untitled": "(no name)",
     "live": "+ live version",
-    "tabsLabel": "Lists"
+    "tabsLabel": "Lists",
+    "byProvider": "By {{name}}"
   },
   "edit": {
     "details": "Details",
     "location": "Location",
     "locationHint": "Click the map to place the point, or drag the pin to correct it. You can also type the numbers (decimal degrees, WGS84), for example from your GPS app.",
-    "provenance": "Source and verification",
-    "provenanceHint": "Every fact needs a source. A draft may leave this empty; publishing needs it.",
-    "noSource": "No source yet",
-    "addSource": "Add a source (opens a new tab)",
-    "refreshSources": "Refresh the list",
     "trailNote": "The route (points, segments, length, climb) is imported below from a field recording. Totals are computed, never typed.",
     "alertNote": "Alerts are never blocked by the content checks. They reach phones with the app content; instant push notifications come in Phase 5.",
     "offerNote": "An offer comes from one restaurant or place to stay, or from one experience: choose one. The app shows it with that provider's photo and page, from the first day to the last day. Write the deal as the provider gives it; never guess a price or a discount.",
@@ -283,7 +279,19 @@
     "archiveQuestion": "Archive this record? It leaves the app at the next content pack. Nothing is deleted, and you can restore it.",
     "meta": "Created by {{created}}, {{createdAt}} · Last changed by {{updated}}, {{updatedAt}} · Revision {{revision}}.",
     "publishedAt": "Last published {{date}}.",
-    "editorNoActions": "Only the owner can publish or archive."
+    "editorNoActions": "Only the owner can publish or archive.",
+    "theProvider": "the provider",
+    "noteHintProvider": "What should change? The provider sees this reason in the app and gets it by email.",
+    "provider": {
+      "title": "Service provider",
+      "business": "Business",
+      "account": "Account",
+      "whatsapp": "WhatsApp",
+      "withdrawn": "approval withdrawn",
+      "application": "Open their application.",
+      "hint": "This listing belongs to a service provider. Their changes wait here for review; Publish puts them in the app, Send back returns them with your reason. They are told by email either way."
+    },
+    "noteLabelProvider": "Reason (the provider sees it)"
   },
   "map": {
     "label": "Map of Petra District",
@@ -407,7 +415,7 @@
     "noPlace": "No place",
     "noHours": "No opening hours entered yet.",
     "addHours": "Add opening hours",
-    "hoursHint": "One period for the whole year, or one for each season (for example summer and winter). Type the times from the source; leave a day \"Not known yet\" rather than guess.",
+    "hoursHint": "One period for the whole year, or one for each season (for example summer and winter). Type only the times you know; leave a day \"Not known yet\" rather than guess.",
     "periodLabel": "Period name (optional)",
     "periodLabelExample": "Summer",
     "from": "From (MM-DD)",
@@ -422,7 +430,7 @@
     "addPeriod": "Add a period",
     "removeHours": "Remove the opening hours",
     "hoursNote": "Exceptions",
-    "hoursNoteHint": "Holidays, Ramadan hours and other changes, in words, from the source.",
+    "hoursNoteHint": "Holidays, Ramadan hours and other changes, in words.",
     "noRepeat": "Does not repeat.",
     "addRepeat": "Make it repeat",
     "freq": "How often",
@@ -564,8 +572,8 @@
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
-    "ticket_info": "In your own words. The source goes below.",
-    "price_info": "In your own words. The source goes below.",
+    "ticket_info": "In your own words.",
+    "price_info": "In your own words. For a restaurant: its price range, as the provider gives it.",
     "provider": "Who runs it.",
     "message": "What visitors should know and do. Always written by a person.",
     "source_url": "The exact page the fact comes from. Not needed for a field recording.",
@@ -575,7 +583,11 @@
     "offer_place_id": "Where the offer comes from. Or choose an experience instead.",
     "starts_on": "Leave empty to show it as soon as it is published.",
     "ends_on": "The app stops showing it after this day, even without internet.",
-    "details": "What is included, the conditions, and how to claim it."
+    "details": "What is included, the conditions, and how to claim it.",
+    "price_fils": "In JOD, for example 12.5. Choose what it is for under \"Price per\".",
+    "phone": "Shown in the app, so visitors can call.",
+    "whatsapp": "Shown in the app as a WhatsApp link. Leave empty if it is the same as the phone, or none.",
+    "website": "The business’s own website."
   },
   "options": {
     "status": {
@@ -676,17 +688,14 @@
       "pending": "Waiting",
       "approved": "Approved",
       "rejected": "Rejected"
+    },
+    "price_unit": {
+      "person": "Per person",
+      "night": "Per night",
+      "trip": "Per trip",
+      "hour": "Per hour",
+      "group": "Per group"
     }
-  },
-  "sources": {
-    "eyebrow": "Records",
-    "title": "Sources",
-    "lede": "Where every fact comes from. Every record points to one.",
-    "new": "New source",
-    "empty": "No sources yet. Add one before publishing anything.",
-    "nameHint": "For example the website's name, or your own field recordings.",
-    "typeHint": "Listed from highest priority. When sources disagree, the owner decides.",
-    "termsHint": "When this source's terms of use were last read."
   },
   "changes": {
     "eyebrow": "Records",
@@ -1081,21 +1090,6 @@
       "fast": "Fast"
     }
   },
-  "stale": {
-    "title": "Records to check again",
-    "intro": "Facts change. Every record in the app is checked against its source again 90 days after it was last verified; events after 30 days.",
-    "none": "Everything in the app was verified recently enough.",
-    "count_one": "{{count}} record in the app needs checking again:",
-    "count_other": "{{count}} records in the app need checking again:",
-    "badge": "Check again",
-    "lastVerified": "Last verified {{date}}: {{days}} days ago (limit {{limit}} days).",
-    "never": "Never verified.",
-    "checkedAgain": "Checked again on {{date}}: publish it so the app shows the new date.",
-    "howTo": "To fix one: open it, check every fact against its source, set Last verified to the day you checked, save, and publish.",
-    "lastWeekly": "Weekly check: last run {{date}}, found {{count}}.",
-    "noWeekly": "The weekly check has not run yet.",
-    "note": "In the app, this was last verified on {{date}}: {{days}} days ago. Records are checked again after {{limit}} days. Check every fact against its source, set Last verified to the day you checked, save, and publish."
-  },
   "storage": {
     "eyebrow": "System",
     "title": "Storage",
@@ -1214,7 +1208,9 @@
           "Open one to see its details. Call or message the applicant with the phone or WhatsApp link if you need to check anything.",
           "Approve: the applicant gets an email and can switch to Provider Mode in the app.",
           "Reject: write the reason. The applicant sees it by email and in the app, can change the details and apply again.",
-          "To take back an approval, open the provider and choose Withdraw approval, with a reason."
+          "To take back an approval, open the provider and choose Withdraw approval, with a reason.",
+          "Their listings and offers: open Marketplace, then Listings to review. Each new listing, offer or change waits there, oldest first. Open one, correct it if needed (a place still needs its first photo before it can be published), then Publish, or Send back with a reason. The provider is told by email and sees it in the app.",
+          "A change to a listing already in the app waits the same way: the app keeps showing the published version until you publish the change."
         ]
       },
       {
@@ -1460,6 +1456,22 @@
     "withdrawConfirm": "Withdraw approval",
     "agreement": "Provider Agreement accepted on {{date}} (version {{version}}), with the confirmation of being 18 or over.",
     "noAgreement": "Sent before the Provider Agreement was in the app.",
-    "agreementLabel": "Agreement"
+    "agreementLabel": "Agreement",
+    "phone": "Phone"
+  },
+  "listingsReview": {
+    "title": "Listings to review",
+    "lede": "New listings, offers and changes sent by service providers from the app, oldest first. Open one to check it, correct it if needed, then Publish, or Send back with a reason the provider sees.",
+    "empty": "Nothing is waiting for review.",
+    "listing": "Listing",
+    "provider": "Provider",
+    "what": "What",
+    "sent": "Sent",
+    "new": "New",
+    "change": "Change to a live listing",
+    "types": {
+      "listing": "Listing",
+      "offer": "Offer"
+    }
   }
 }

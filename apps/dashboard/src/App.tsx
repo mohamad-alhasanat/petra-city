@@ -20,6 +20,7 @@ import { Editors } from './screens/Editors.tsx';
 import { Home } from './screens/Home.tsx';
 import { Setup } from './screens/Setup.tsx';
 import { SignIn } from './screens/SignIn.tsx';
+import { ListingsToReview } from './screens/ListingsToReview.tsx';
 import { ProviderList, ProviderReview } from './screens/Providers.tsx';
 import { ErrorNotice, Notice, ThemeContext, ThemeToggle, useTheme } from './ui.tsx';
 
@@ -183,6 +184,7 @@ function SignedInShell({
             {can(user.role, 'providers.review') && (
               <>
                 <p className="nav-group">{t('nav.marketplace')}</p>
+                {link('listings', '#/listings', t('listingsReview.title'))}
                 {link('providers', '#/providers', t('providers.title'))}
               </>
             )}
@@ -272,6 +274,9 @@ function Screen({
     case 'provider':
       if (!can(user.role, 'providers.review')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
       return route.page === 'providers' ? <ProviderList status={route.status} /> : <ProviderReview id={route.id} />;
+    case 'listings':
+      if (!can(user.role, 'providers.review')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
+      return <ListingsToReview />;
     case 'notFound':
       return <Notice kind="error">{t('errors.not_found')}</Notice>;
   }

@@ -119,6 +119,7 @@ export function createApp({
     '/stale-records',
     '/storage',
     '/providers',
+    '/marketplace',
   ];
   // Visitor accounts: their own sessions (a bearer token), never the dashboard's cookie.
   const accountPaths = ['/account'];
