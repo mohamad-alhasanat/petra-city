@@ -25,6 +25,8 @@ export const SignUpRequestSchema = z.strictObject({
   name: PersonNameSchema,
   email: EmailSchema,
   password: AccountPasswordSchema,
+  /** "By creating an account you agree to the Terms of Use and the Privacy Policy" (Q79): sent by the button. */
+  accept_terms: z.literal(true, { error: 'terms_required' }),
 });
 /**
  * Confirming the email also takes the sign-up's password, so whoever confirms the address knows the account's
@@ -75,6 +77,8 @@ export const ProviderApplicationRequestSchema = z.strictObject({
   whatsapp: z.preprocess(blankToNull, PhoneSchema.nullable()),
   description: requiredLine(2000),
   location: requiredLine(300),
+  /** "I am at least 18 years old and I accept the Provider Agreement" (Q79), ticked on the form. */
+  accept_agreement: z.literal(true, { error: 'agreement_required' }),
 });
 export type ProviderApplicationRequest = z.infer<typeof ProviderApplicationRequestSchema>;
 
@@ -128,6 +132,9 @@ export interface ProviderDetail extends ProviderListItem {
   readonly review_note: string | null;
   readonly reviewed_by_name: string | null;
   readonly account_created_at: string;
+  /** The Provider Agreement version accepted with the application, and when (null for applications sent before). */
+  readonly agreement_version: string | null;
+  readonly agreement_accepted_at: string | null;
 }
 
 export type SignUpRequest = z.infer<typeof SignUpRequestSchema>;

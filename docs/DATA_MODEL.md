@@ -4,7 +4,7 @@
 >
 > **Where it lives:**
 > - Allowed values and zod schemas: `packages/shared/src/model.ts`, one definition for the API and the dashboard.
-> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`).
+> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`).
 > - Changes since approval: `published_data` on every content table (Q55, approved 2026-11-04); node type `exit` (Q62, 2026-11-05); `recommended` on places, events, activities and amenities (Q67, approved 2026-11-06); the `offers` table (Q75, approved 2026-11-06).
 > - A test runs every migration and checks each table's columns, NULL rules and allowed values against the shared schemas, so the two cannot drift apart.
 > - A migration is frozen once it has run on the server. Changes come as new migrations, with Mohamad's approval.
@@ -115,7 +115,8 @@ Separate from the dashboard's `users`, `sessions` and `login_attempts`: a visito
 - `account_sessions`: `token_hash` (SHA-256 of the token the phone keeps in its secure storage), `account_id`, `client` (`app` | `web`), `created_at`, `last_seen_at`, `expires_at` (90 days without use, a year at most), `ip`, `user_agent`.
 - `account_codes`: the 6-digit email codes, `purpose` (`verify_email` | `reset_password`), `code_hash`, `attempts` (5 at most), `expires_at` (10 minutes), `used_at`.
 - `account_attempts`: sign-ups, sign-ins, codes sent and wrong codes, for the limits (`kind`, `email`, `ip`, `at`, `success`; kept 30 days).
-- `providers` (**new**, step M1.2, migration `009_providers`): one service-provider application per account: `category` (`transport` | `tour_guide` | `restaurant` | `accommodation` | `experience`), `business_name`, `phone`, `whatsapp` (optional), `description`, `location` (in words), `status` (`pending` | `approved` | `rejected`), `review_note` (the reason, shown to the applicant), `reviewed_by` (a dashboard user), `reviewed_at`, `submitted_at`. Text only: no documents (Mohamad, 2026-11-07). Payout details come with bookings (Q78, M3).
+- `providers` (**new**, step M1.2, migration `009_providers`): one service-provider application per account: `category` (`transport` | `tour_guide` | `restaurant` | `accommodation` | `experience`), `business_name`, `phone`, `whatsapp` (optional), `description`, `location` (in words), `status` (`pending` | `approved` | `rejected`), `review_note` (the reason, shown to the applicant), `reviewed_by` (a dashboard user), `reviewed_at`, `submitted_at`. Text only: no documents (Mohamad, 2026-11-07). Payout details come with bookings (Q78, M3). A rejected application is deleted 14 days after the rejection (Privacy Policy).
+- Legal consent (migration `010_legal_consent`, 2026-11-07): `accounts.terms_version` and `terms_accepted_at` (the Terms of Use and Privacy Policy accepted at sign-up), `providers.agreement_version` and `agreement_accepted_at` (the Provider Agreement, with the 18-or-over confirmation). The version is `LEGAL_VERSION` (`packages/shared/src/legal.ts`), the date of the texts.
 - Deleting an account deletes its sessions, codes and provider application (ON DELETE CASCADE).
 
 ### `alerts`

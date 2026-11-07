@@ -233,7 +233,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 ### Weekly check of records to check again (task 1.9)
 - `~/petra-api/stale-check.cjs` (deployed with the API) runs every Monday at 04:00 by cPanel cron:
   `/home/siqexper/nodevenv/petra-api/20/bin/node /home/siqexper/petra-api/stale-check.cjs >> /home/siqexper/petra-api/logs/stale-check.log 2>&1`
-- It reads the database settings from `~/petra-api/.env`, writes one line to the change log, and changes no record. Run it by hand the same way to check it.
+- It reads the database settings from `~/petra-api/.env`, writes one line to the change log, and changes no content record. Since 2026-11-07 it also deletes service-provider applications rejected more than 14 days ago (Privacy Policy; the API does the same hourly while in use). Run it by hand the same way to check it.
 
 ### Elevation file (task 1.5a)
 - `~/petra-api/elevation/` (1.6 MB, from `data/elevation`): read by the API for trail ascent and descent. Deployed with the API; refresh with `pnpm elevation:build`, then deploy.

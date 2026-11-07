@@ -1,0 +1,69 @@
+<!-- Petra City legal text, version 2026-11-07 (Q79). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
+# Privacy Policy
+
+Petra City collects only what an account, a provider application and, later, a booking need; browsing the guide sends us nothing about you. Last updated: 7 November 2026.
+
+### 1. Who is responsible
+
+SIQ (Siq for Creative Technical Solutions), Wadi Musa, Petra District, Ma'an Governorate, Hashemite Kingdom of Jordan, is responsible for your personal data in Petra City, under Jordan's Personal Data Protection Law No. 24 of 2023. Contact: info@siqexperiance.com.
+
+### 2. What stays on your phone
+
+These never leave your phone: your saved places and trails, the downloaded guide, your theme choice, and your location. The app uses your location only on the phone, to show where you are and to guide you, and never sends it to us.
+
+### 3. What we collect, and why
+
+| What | When | Why |
+| --- | --- | --- |
+| Name, email address, password (stored only as a one-way hash), whether the email is confirmed, sign-up and last sign-in dates | You create an account | To run your account |
+| The 6-digit codes we email you (stored only as a hash, valid 10 minutes) | You confirm your email or reset your password | To check it is your email |
+| For each signed-in phone: when it signed in and was last used, its IP address and app information | You sign in | To keep your account secure and let you sign out everywhere |
+| Sign-in and sign-up attempts and code requests, with the email and IP address (kept 30 days) | Each attempt | To stop password guessing and abuse |
+| Category, business or provider name, phone, WhatsApp number, description, location, and our decision | You apply as a service provider | To review your application and contact you |
+| Booking details and booking codes | When bookings start | To deliver your booking |
+| Payment status (not your full card number, which only the payment provider sees) | When bookings start | To take payment and give refunds |
+| Providers' payout details (bank account or CliQ), stored encrypted | When bookings start | To pay providers their 80% |
+| Ratings and reviews, shown with your first name or display name | When reviews start | To help other visitors |
+| Whatever you write to us, for example with "Report an error" | You email us | To answer and correct the guide |
+
+We use this data only for these purposes: to provide what you ask for, to keep accounts safe, and to meet our legal duties, as Jordan's Personal Data Protection Law No. 24 of 2023 allows.
+
+### 4. Who else sees it
+
+We do not sell your data, and Petra City has no advertising or tracking.
+
+- **Service providers** you book with see the booking details they need, when bookings start.
+- **Companies that run our service:** OrangeHost (our server and its email), Cloudflare (network protection and fast delivery of the guide), and a licensed payment provider when bookings start. They may only use the data to provide their service to us.
+- **Authorities,** only when the law requires it.
+- Some of these companies work outside Jordan, so your data may be handled abroad, with the protection Jordan's Personal Data Protection Law requires.
+
+### 5. How long we keep it
+
+- Your account data: until you delete your account. Deleting it removes your account, your sign-ins and your codes at once.
+- A provider application: until you delete your account, or 14 days after it is rejected.
+- Security records of sign-in attempts: 30 days.
+- Booking and payment records: as long as Jordanian accounting and tax law requires, with your name removed if you delete your account.
+- Backups: overwritten within 30 days.
+
+### 6. Your choices and rights
+
+- See and correct your name in the app's Account tab, and write to us for a copy of your data.
+- Delete your account and its data in the app at any time.
+- Ask us to stop or limit a use of your data, or complain to the data-protection authority in Jordan.
+- We answer within 30 days.
+
+### 7. Children
+
+Petra City is for visitors of all ages, and the guide needs no account. A child may create an account; where the law of the child's country requires it, a parent or guardian must agree first. Service providers must be at least 18.
+
+### 8. Security
+
+Connections are encrypted. Passwords and codes are stored only as one-way hashes. Each sign-in uses its own key, kept in your phone's secure storage, and can be ended at once from the app.
+
+### 9. Changes
+
+We will show important changes in the app before they apply.
+
+### 10. Contact
+
+Privacy questions: info@siqexperiance.com.

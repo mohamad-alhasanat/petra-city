@@ -17,6 +17,8 @@ export interface ProviderRow {
   reviewed_by: string | null;
   reviewed_at: string | null;
   submitted_at: string;
+  agreement_version: string | null;
+  agreement_accepted_at: string | null;
   created_at: string;
   updated_at: string;
 }

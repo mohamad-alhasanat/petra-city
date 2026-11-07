@@ -25,6 +25,7 @@ import {
   ProviderApplicationRequestSchema,
   DeleteAccountRequestSchema,
   ForgotPasswordRequestSchema,
+  LEGAL_VERSION,
   ResendCodeRequestSchema,
   ResetPasswordRequestSchema,
   SignInRequestSchema,
@@ -125,6 +126,8 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
     // Hashed in every case, so a taken email answers as slowly as a new one.
     const passwordHash = await hashPassword(body.password, config.bcryptCost);
     const existing = await findAccountByEmail(db, body.email);
+    // The Terms of Use and Privacy Policy in force, accepted with the button (Q79).
+    const terms = { terms_version: LEGAL_VERSION, terms_accepted_at: toDbTime(t) };
     if (existing?.email_verified_at) {
       // Taken: the same answer to the app; the email tells the owner how to sign in.
       if (!(await accountLimited(db, 'send_code', { email: body.email, ip }, t))) {
@@ -138,8 +141,8 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
       // Not confirmed yet: the newest sign-up's name and password count (confirming needs that password).
       await db('accounts')
         .where({ id: existing.id })
-        .update({ name: body.name, password_hash: passwordHash, updated_at: toDbTime(t) });
-      account = { ...existing, name: body.name, password_hash: passwordHash };
+        .update({ name: body.name, password_hash: passwordHash, ...terms, updated_at: toDbTime(t) });
+      account = { ...existing, name: body.name, password_hash: passwordHash, ...terms };
     } else {
       account = {
         id: newId(t.getTime()),
@@ -149,6 +152,7 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
         email_verified_at: null,
         status: 'active',
         last_login_at: null,
+        ...terms,
         created_at: toDbTime(t),
         updated_at: toDbTime(t),
       };
@@ -309,8 +313,12 @@ export function accountRoutes({ db, config, mailer, now }: AccountDependencies):
     const existing = await findProviderByAccount(db, account.id);
     // Approved details change only through Mohamad (the provider tools come with step M2).
     if (existing?.status === 'approved') return sendError(res, 409, 'not_allowed_now');
+    // The Provider Agreement in force, accepted with the 18-or-over confirmation (Q79).
+    const { accept_agreement: _accepted, ...details } = body;
     const values = {
-      ...body,
+      ...details,
+      agreement_version: LEGAL_VERSION,
+      agreement_accepted_at: toDbTime(t),
       status: 'pending',
       review_note: null,
       reviewed_by: null,

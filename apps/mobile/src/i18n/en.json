@@ -130,7 +130,8 @@
       "provider": "Provider Mode",
       "switchToProvider": "Switch to Provider Mode",
       "switchToTourist": "Switch to Tourist Mode"
-    }
+    },
+    "legal": "Legal"
   },
   "common": {
     "wait": "One moment…"
@@ -152,7 +153,10 @@
     "password": "Password",
     "passwordHint": "At least {{count}} characters.",
     "submit": "Create account",
-    "haveAccount": "Already have an account? Sign in"
+    "haveAccount": "Already have an account? Sign in",
+    "agreeStart": "By creating an account, you agree to the ",
+    "agreeAnd": " and the ",
+    "agreeEnd": "."
   },
   "verify": {
     "title": "Check your email",
@@ -221,7 +225,10 @@
     "descriptionHint": "What you offer, languages, opening times, anything visitors should know.",
     "location": "Where in Petra District do you work?",
     "locationHint": "For example: Wadi Musa, near the Visitor Centre.",
-    "submit": "Send the application"
+    "submit": "Send the application",
+    "agreeStart": "I am at least 18 years old, and I accept the ",
+    "agreeEnd": " (20% commission on bookings).",
+    "agreeLabel": "I am at least 18 and accept the Provider Agreement"
   },
   "accountErrors": {
     "network": "No connection. Try again when you are online.",
@@ -247,7 +254,9 @@
       "phone_invalid": "Enter a phone number, for example +962 7X XXX XXXX.",
       "choice_required": "Choose one.",
       "value_required": "Fill this in.",
-      "value_invalid": "Check this."
+      "value_invalid": "Check this.",
+      "terms_required": "Accept the Terms of Use and the Privacy Policy.",
+      "agreement_required": "Confirm you are at least 18 and accept the Provider Agreement."
     }
   },
   "experiences": {
@@ -493,5 +502,10 @@
     "download": "Download everything ({{size}} MB)",
     "progress": "Downloading {{done}} of {{total}}…",
     "failed": "The download stopped. Connect to the internet and try again; what is already on the phone is kept."
+  },
+  "legal": {
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy",
+    "provider": "Provider Agreement"
   }
 }

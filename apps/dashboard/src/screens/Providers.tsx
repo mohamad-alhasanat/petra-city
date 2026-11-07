@@ -245,6 +245,15 @@ export function ProviderReview({ id }: { id: string }) {
           <dd>{provider.location}</dd>
           <dt>{t('field.description')}</dt>
           <dd className="pre-line">{provider.description}</dd>
+          <dt>{t('providers.agreementLabel')}</dt>
+          <dd>
+            {provider.agreement_accepted_at
+              ? t('providers.agreement', {
+                  date: formatDate(provider.agreement_accepted_at),
+                  version: provider.agreement_version,
+                })
+              : t('providers.noAgreement')}
+          </dd>
         </dl>
       </section>
 

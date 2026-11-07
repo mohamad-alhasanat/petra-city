@@ -102,6 +102,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - `pnpm map:app`: after `pnpm map:build`, rewrites the app's map styles and map file list (`apps/mobile/src/map/`).
 - `pnpm map:pins`: draws the map's pin icons (Lucide, as tintable SDF images) into `apps/mobile/assets/map-pins/` and writes `apps/mobile/src/map/pins.generated.ts`. Run it after changing the glyph list in `scripts/map/pins.ts`.
 - `pnpm images:app`: copies the approved AI images into the app (`apps/mobile/assets/images/`).
+- `pnpm legal:build`: copies the legal texts (`docs/legal/*.md`: Terms of Use, Privacy Policy, Provider Agreement) into `packages/shared/src/legal.generated.ts` for the app. After a change to a text, run it and raise `LEGAL_VERSION` in `packages/shared/src/legal.ts`.
 
 ## Data model (MySQL). Changes need Mohamad's approval. Full proposal: `docs/DATA_MODEL.md`.
 - Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1); `offers` (Q75, 2026-11-06); visitor accounts: `accounts`, `account_sessions`, `account_codes`, `account_attempts`, and service-provider applications `providers` (2026-11-07; text only, no documents).
@@ -121,6 +122,27 @@ Review each provider's current terms before implementing against it.
 
 ## UX non-negotiables (details in `docs/BRAND.md`)
 Dark UI by default, light theme available · one primary action per screen · "Go" button within thumb reach · touch targets ≥ 44pt · WCAG AA contrast · large imagery, generous whitespace · tokens only.
+
+## UI/UX and frontend standards (Mohamad, 2026-11-07)
+Apply these on every new or changed screen, without being asked: the mobile app, the dashboard, and the web app (M5).
+- **Brand tokens only, never a new palette.** The deep charcoal and obsidian backgrounds, warm gold accents, serif display headings (Cinzel), clean sans-serif body text (Arimo) and Lucide icons, all from `brand/tokens.json`. Never generic blue, purple or green UI colours, a framework's default theme, or an unapproved font.
+- **Hierarchy and editorial taste.**
+  - Generous whitespace and breathing room: no cramped cards, no cluttered borders.
+  - At most 3–4 clear data points per card or row, so a screen can be scanned at a glance.
+  - Subtle elevation, soft hairline borders and high-contrast type, not heavy drop shadows.
+- **Touch and pointer targets.**
+  - Every button, pill, toggle and input is at least 44×44 pt in the app and 48×48 px on the web, with clear pressed, hover and focus feedback.
+  - Primary actions (Submit, Book Now, Approve, Save) are anchored or reachable without awkward scrolling (in the app: the screen's footer, within thumb reach).
+- **Every state designed, no raw screens.** Each data-driven screen and form handles four states:
+  - **Loading:** a clean skeleton or spinner in the dark theme.
+  - **Empty:** a helpful message, an icon and a clear next action.
+  - **Error:** human-readable words inline, never a raw server code.
+  - **Populated / success.**
+
+  Submit buttons are disabled while a request is in flight, so nothing is sent twice.
+- **Platform-appropriate components.**
+  - **Mobile app:** React Native / Expo primitives and the shared components in `apps/mobile/src/ui/` only. Never web-only DOM or Tailwind patterns.
+  - **Dashboard and web app (M5):** accessible patterns in the manner of shadcn/ui and Anthropic's frontend layout principles: full keyboard navigation, visible focus rings, labelled controls, responsive grid breakpoints for phone, tablet and desktop browsers. Styled only with the Petra City dark-and-gold tokens. Adding a UI library itself (for example shadcn/ui with Tailwind) is an architecture change: ask first.
 
 ## Browser automation (Claude in Chrome)
 Do everything that can be done on the web yourself, through Mohamad's browser, instead of asking him to do it:

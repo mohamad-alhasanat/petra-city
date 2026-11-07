@@ -7,14 +7,15 @@ import { ChevronRight, CircleUserRound, Store } from 'lucide-react-native';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
-import type { AccountView, ProviderApplication } from '@petra-city/shared';
-import { radius, space, touchTargetMin } from '@petra-city/shared';
+import type { AccountView, LegalDocument, ProviderApplication } from '@petra-city/shared';
+import { LEGAL_DOCUMENTS, radius, space, touchTargetMin } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { appVersion } from '../../src/config';
 import { useContent } from '../../src/content/ContentProvider';
 import { DownloadAll } from '../../src/content/DownloadAll';
 import { THEME_CHOICES, useTheme, useThemeChoice } from '../../src/theme';
 import { AppText, Button, Card, Screen, layout } from '../../src/ui';
+import { TextLink } from '../../src/ui/detail';
 
 /** Not signed in: what an account is for, and the way in. */
 function GuestCard() {
@@ -285,6 +286,25 @@ function AboutCard() {
   );
 }
 
+/** The Terms of Use, the Privacy Policy and the Provider Agreement (Q79), readable offline. */
+function LegalCard() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const open = (doc: LegalDocument) => router.push({ pathname: '/legal/[doc]', params: { doc } });
+  return (
+    <Card>
+      <AppText variant="title" tone="text">
+        {t('account.legal')}
+      </AppText>
+      <View style={layout.gap}>
+        {LEGAL_DOCUMENTS.map((doc) => (
+          <TextLink key={doc} label={t(`legal.${doc}`)} onPress={() => open(doc)} />
+        ))}
+      </View>
+    </Card>
+  );
+}
+
 export default function Account() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -326,6 +346,7 @@ export default function Account() {
         <ContentCard />
         <DownloadAll />
         <AboutCard />
+        <LegalCard />
       </View>
     </Screen>
   );

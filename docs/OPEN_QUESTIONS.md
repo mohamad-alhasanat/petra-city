@@ -9,6 +9,43 @@
 
 ## Open
 
+### Provider listings and offers (M2, asked 2026-11-07)
+
+#### Q81 · Providers' own photos on their listings
+- Phase: M2 · Asked 2026-11-07
+- CLAUDE.md says a place's first photo is always Mohamad's real photo. Providers will send real photos of their own business. A: allow a provider's own real photos (the first included) on their own listings only, credited to the provider, and seen by Mohamad before publishing. B: keep the rule: Mohamad takes or chooses the first photo.
+- Recommended: A. Answer: —
+
+#### Q82 · Where tour guides and drivers show in the app
+- Phase: M2 · Asked 2026-11-07
+- A: a guide's tours under Things To Do; a driver's services under Transportation (services with no fixed point on the map). B: a new Explore category "Tour Guides" (nine cards).
+- Recommended: A. Answer: —
+
+#### Q83 · Prices on listings
+- Phase: M2 (bookings use them in M3) · Asked 2026-11-07
+- A: one price in JOD with a unit (per person, per night, per trip, per hour, per group), needed on Accommodation, Things To Do, tours and transport; restaurants give a price range in words (they are not booked). B: something else (for example several prices per listing: room types, group sizes).
+- Recommended: A for M2; several prices per listing can come with bookings (M3). Answer: —
+
+#### Q84 · The source of a provider's listing
+- Phase: M2 · Asked 2026-11-07
+- Every record needs a source. A: a new source type "Service provider" (the business itself), ranked after the official sources and before licensed guides; Mohamad is the one who verifies it when he publishes, and it stays "needs check" until he confirms the facts. B: other.
+- Recommended: A. Answer: —
+
+#### Q85 · Opening hours in the provider's form
+- Phase: M2 · Asked 2026-11-07
+- A: a simple week (each day open or closed, with one time range) plus a short note; seasons and exceptions stay in the dashboard. B: the hours in words only.
+- Recommended: A. Answer: —
+
+#### Q86 · Changes to a live listing
+- Phase: M2 · Asked 2026-11-07
+- A: every change waits for Mohamad's review, while the app keeps showing the live version (as for the dashboard's editors). B: small changes (price, hours) go live at once.
+- Recommended: A. Answer: —
+
+#### Q87 · A new development build for photos (M2.4)
+- Phase: M2 · Asked 2026-11-07
+- Picking photos and turning them into WebP on the phone needs two native modules (image picker, image tools). A: run the EAS development build when M2.4 is ready. B: ask again then.
+- Answer: —
+
 ### Infrastructure
 
 ---
@@ -144,6 +181,7 @@
 #### Q79 · Terms of Use, Privacy Policy, Provider Agreement
 - Phase: before accounts go live · Asked and answered 2026-11-07
 - Answer (2026-11-07): **B.** Claude drafts them for Mohamad and his lawyer. First drafts, 2026-11-07: [Petra City legal drafts](https://claude.ai/artifact/GsFkghb9trB89eW29oxT7X) (placeholders in [brackets]; open: the minimum age, the operator's legal details, cancellation rules, payment provider).
+- **Finalised 2026-11-07** (Mohamad's values, no placeholders left): operator SIQ (Siq for Creative Technical Solutions), Wadi Musa, Petra District, Ma'an Governorate, Hashemite Kingdom of Jordan (no personal name anywhere); Jordanian law, the courts of Ma'an Governorate (Wadi Musa), Personal Data Protection Law No. 24 of 2023; each service contract is between the visitor and the provider, SIQ is only the booking and payment platform; visitors of any age (a parent's consent where the law requires it), providers 18 or over; providers confirm within 24 hours; 20% commission of the listed price, 80% to the provider; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ; full refund when the visitor cancels at least 24 hours before or the provider cancels (later cancellations and no-shows: no refund, paid out as completed, unless the listing says otherwise); rejected applications kept 90 days; backups overwritten within 30 days; reviews show the first name or display name.
 
 #### Q80 · A new development build for the account screens
 - Phase: M1.3 · Asked and answered 2026-11-07

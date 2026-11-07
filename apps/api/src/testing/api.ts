@@ -133,7 +133,7 @@ export async function startApi({
   const app = createApp({
     checkDatabase: async () => 'ok',
     version: 'test',
-    schemaStatus: async () => ({ status: 'ok', latest: '009_providers', applied: [] }),
+    schemaStatus: async () => ({ status: 'ok', latest: '010_legal_consent', applied: [] }),
     db,
     auth: { setupCode, cookieSecure: true, bcryptCost: 4 },
     now: () => clock,
@@ -229,7 +229,7 @@ export async function verifiedVisitor(
   visitor = { name: 'Visitor Test', email: 'visitor@example.test', password: 'visitor-pass-1' },
 ): Promise<{ token: string; auth: Record<string, string> }> {
   const app = api.browser();
-  expect((await app.post('/account/signup', visitor)).status).toBe(202);
+  expect((await app.post('/account/signup', { ...visitor, accept_terms: true })).status).toBe(202);
   const mail = api.mails.filter((m) => m.to === visitor.email).at(-1);
   const code = /\b(\d{6})\b/.exec(mail?.text ?? '')?.[1];
   const res = await app.post('/account/verify', { email: visitor.email, code, password: visitor.password });

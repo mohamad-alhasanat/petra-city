@@ -426,6 +426,9 @@ export const AccountSchema = z.strictObject({
   email_verified_at: DateTimeSchema.nullable(),
   status: z.enum(ACCOUNT_STATUSES),
   last_login_at: DateTimeSchema.nullable(),
+  /** The Terms of Use and Privacy Policy accepted at sign-up (LEGAL_VERSION) and when (Q79, migration 010). */
+  terms_version: z.string().max(20).nullable(),
+  terms_accepted_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });
@@ -492,6 +495,9 @@ export const ProviderSchema = z.strictObject({
   reviewed_by: IdSchema.nullable(),
   reviewed_at: DateTimeSchema.nullable(),
   submitted_at: DateTimeSchema,
+  /** The Provider Agreement accepted with the application, with the 18-or-over confirmation (Q79, migration 010). */
+  agreement_version: z.string().max(20).nullable(),
+  agreement_accepted_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });

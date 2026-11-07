@@ -544,7 +544,9 @@
     "business_name": "Name or business name",
     "phone": "Phone",
     "whatsapp": "WhatsApp",
-    "location": "Location"
+    "location": "Location",
+    "accept_terms": "Terms of Use and Privacy Policy",
+    "accept_agreement": "Provider Agreement"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -741,7 +743,8 @@
       },
       "provider": {
         "approve": "approved",
-        "reject": "rejected"
+        "reject": "rejected",
+        "purge": "deleted, 14 days after the rejection,"
       }
     },
     "type": {
@@ -950,7 +953,9 @@
     "offer_ended": "its last day has passed: change the last day, or archive it.",
     "account_password_too_short": "At least 8 characters.",
     "code_invalid": "The code is wrong or has expired. Ask for a new code.",
-    "phone_invalid": "Enter a phone number with digits only, for example +962 7X XXX XXXX."
+    "phone_invalid": "Enter a phone number with digits only, for example +962 7X XXX XXXX.",
+    "terms_required": "Accept the Terms of Use and the Privacy Policy.",
+    "agreement_required": "Confirm being 18 or over and accept the Provider Agreement."
   },
   "pack": {
     "title": "App content",
@@ -1436,6 +1441,9 @@
       "reject": "Rejected. The applicant was told the reason by email and in the app."
     },
     "rejectConfirm": "Reject",
-    "withdrawConfirm": "Withdraw approval"
+    "withdrawConfirm": "Withdraw approval",
+    "agreement": "Provider Agreement accepted on {{date}} (version {{version}}), with the confirmation of being 18 or over.",
+    "noAgreement": "Sent before the Provider Agreement was in the app.",
+    "agreementLabel": "Agreement"
   }
 }
