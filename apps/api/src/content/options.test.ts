@@ -66,6 +66,11 @@ describe('choice lists (Q88)', () => {
     const second = listOf(again.body, 'activity_kind').at(-1)!;
     const deleted = await owner.post(`/options/${second.id}/delete`, {});
     expect(listOf(deleted.body, 'activity_kind').some((o) => o.id === second.id)).toBe(false);
+
+    // The change log names an option by its words while it exists.
+    const log = (await owner.get('/audit')).body?.entries as { action: string; entity_id: string; title: string }[];
+    expect(log.find((e) => e.action === 'option.update' && e.entity_id === option.id)?.title).toBe('Test kind renamed');
+    expect(log.find((e) => e.action === 'option.delete')?.title).toBeNull();
   });
 
   it('give providers the kinds offered to them, and types for places and transport', async () => {

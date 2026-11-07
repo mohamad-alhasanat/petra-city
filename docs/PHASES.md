@@ -401,7 +401,21 @@ Mohamad's spec: accounts for visitors and service providers, provider approval, 
   - [x] Merged (PR #11), 2026-11-07.
   - [x] Deployed 2026-11-07 (build `89fe541` of main `b837ecd`; database backed up first): `/api/health` shows migration `015_photos_and_visuals`, schema, database and mail ok.
   - [x] EAS development build from `main` (Q87), 2026-11-07: Android, build `e9df87a2` of `b837ecd` (with the image picker and image tools).
-  - [ ] Try on a phone and in the dashboard: a provider's photos, Choice lists, App visuals, deleting a record.
+  - [x] Tried on a phone and in the dashboard, 2026-11-07, against a local test API:
+    - **Live site:** read-only checks.
+    - **Dashboard:** Chrome, every page.
+    - **Phone:** the development build on an Android 15 emulator installed on `D:\Android`. Sign-up, applying, Provider Mode, a listing, photos from the system photo picker (3000×2000 shrunk to 2048×1365 WebP), removing a photo, the map pin.
+    - **Fixed after the test** (PR #14):
+      - Withdrawing an approval says first what it deletes, with counts, and after what was deleted.
+      - Every photo of an experience or a service needs a description before publishing, as on places (photos stay optional there).
+      - The change log words the M2 actions (choice lists, app visuals, a provider's changes from the app: "A provider").
+      - Choice lists: Petra City's own experience kinds have no "Providers can choose it" box; a refusal shows in the option's row; the delete question no longer squeezes the row.
+      - Photo texts on experiences and services no longer say "place".
+      - A cover without a built-in image offers "Remove your photo".
+      - A sent-back listing "needs a change" (email and app), not "was not approved".
+      - The provider forms name the boxes to check next to the button ("Check above: Description.").
+      - The local API watches only its own source (a fresh install restarted it mid-migration).
+      - The guide no longer mentions Archive.
 - **M3 — Bookings, payments and the 80/20 split** (Steps 3.2, 2.2, 2.3): book and pay, booking codes the provider checks, the provider confirms; every booking records the price, the 20% commission and the provider's 80% (amounts in fils, 1 JOD = 1,000 fils); the provider's wallet; dashboard Bookings & Commissions and payouts. Before M3: a payment provider that serves a business in Jordan, an accountant's view on collecting payments for providers (invoices, tax), cancellation and refund rules, and moving the API off the shared plan (HOSTING.md → Migration plan, step 2).
 - **M4 — Ratings and reviews** (Step 3.1): 1–5 stars and text from signed-in visitors on places, restaurants, accommodation, things to do and transportation; moderation in the dashboard; the rating badge on pins and cards once ratings exist.
 - **M5 — Web app** (Step 4): the app on the web at petracity.siqexperiance.com, with the same API, accounts, content and bookings (sessions by secure cookie on the web).

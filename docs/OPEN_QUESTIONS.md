@@ -68,6 +68,7 @@
 - Phase: 3 · Asked and answered 2026-11-05
 - The test trail recorded at Mohamad's home is published, so anyone can download it from the content pack. Archive it (it then leaves the next pack), and Claude removes the old pack versions v1–v3 with Mohamad's yes?
 - Answer (2026-11-05): **keep it for now**: Mohamad is testing with it. Ask again before release.
+- Note (2026-11-07): there is no archive any more (Q90). Taking the trail out means deleting it permanently from the dashboard; it then leaves the next content pack.
 
 ### Trails
 

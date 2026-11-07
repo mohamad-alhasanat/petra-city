@@ -63,15 +63,24 @@ export function ChangeLog() {
 function LogLine({ entry }: { entry: ChangeLogEntry }) {
   const { t } = useTranslation();
   const section = sectionByType(entry.entity_type);
+  // An app visual is named by its slot ("Tour Guides cover").
+  const title =
+    entry.entity_type === 'app_visuals' && entry.title
+      ? t(`visuals.slots.${entry.title.replace('.', '_')}`, { defaultValue: entry.title })
+      : entry.title;
   // A system summary (the weekly check) is about no single record.
-  const item = entry.title ?? (entry.entity_id ? t('changes.removedItem') : null);
+  const item = title ?? (entry.entity_id ? t('changes.removedItem') : null);
   const weekly = entry.action === 'stale.weekly';
-  const href = !entry.entity_id ? null : section ? `#${recordPath(section, entry.entity_id)}` : null;
+  // Choice lists and app visuals have a page of their own rather than one per record.
+  const page = entry.entity_type === 'options' ? '#/options' : entry.entity_type === 'app_visuals' ? '#/visuals' : null;
+  const href = !entry.entity_id ? null : section ? `#${recordPath(section, entry.entity_id)}` : title ? page : null;
+  // A provider's changes from the app have no dashboard user: the note names the provider.
+  const who = entry.user_name ?? (entry.action.startsWith('listing.') ? t('changes.provider') : t('changes.system'));
   return (
     <li className="log-line">
       <span className="log-when muted">{formatDate(entry.at)}</span>
       <span className="log-what">
-        <strong>{entry.user_name ?? t('changes.system')}</strong>{' '}
+        <strong>{who}</strong>{' '}
         {weekly
           ? t('changes.weeklyCheck', { count: Number(entry.note ?? 0) })
           : t(`changes.action.${entry.action}`, { defaultValue: entry.action })}{' '}

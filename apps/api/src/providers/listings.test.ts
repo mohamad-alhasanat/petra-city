@@ -164,8 +164,8 @@ describe('provider listings (step M2.1)', () => {
     expect(sentBack.status).toBe(200);
     expect(api.mails.at(-1)).toMatchObject({
       to: 'visitor@example.test',
-      subject: 'Your Petra City listing was not approved',
-      text: expect.stringContaining('Test reason.'),
+      subject: 'Your Petra City listing needs a change',
+      text: expect.stringContaining('What to change: Test reason.'),
     });
     const mine = (await send(p, 'GET', '/account/listings')).body as unknown as ProviderListings;
     expect(mine.listings[0]).toMatchObject({ state: 'sent_back', review_note: 'Test reason.', revision: 2 });
@@ -372,11 +372,19 @@ describe('deleting a provider account, or withdrawing the approval (Q90)', () =>
     await owner.post(`${contentPath(transfer)}/publish`, { revision: 1 });
     const list = await owner.get('/providers?status=approved');
     const item = (list.body?.items as { id: string; submitted_at: string }[])[0]!;
+    // The dashboard says what withdrawing would delete before it is done, and what was deleted after.
+    expect((await owner.get(`/providers/${item.id}`)).body?.provider).toMatchObject({
+      owned: { listings: 1, offers: 0 },
+    });
     const withdrawn = await owner.post(`/providers/${item.id}/reject`, {
       submitted_at: item.submitted_at,
       note: 'Test reason.',
     });
     expect(withdrawn.status).toBe(200);
+    expect(withdrawn.body).toMatchObject({
+      provider: { status: 'rejected', owned: { listings: 0, offers: 0 } },
+      deleted: { listings: 1, offers: 0 },
+    });
     expect((await owner.get(contentPath(transfer))).status).toBe(404);
   });
 });

@@ -114,6 +114,7 @@ export function AppVisuals() {
                     </label>
                     {own && (
                       <ResetButton
+                        hasBuiltIn={builtIn !== null}
                         disabled={busy !== null}
                         onReset={() => void change(v.slot, () => post(`/visuals/${v.slot}/reset`, {}))}
                       />
@@ -129,20 +130,34 @@ export function AppVisuals() {
   );
 }
 
-/** Back to the built-in image: asks once more, since the uploaded photo is deleted (Q90). */
-function ResetButton({ disabled, onReset }: { disabled: boolean; onReset: () => void }) {
+/**
+ * Back to the built-in image, or to no image where the app has none built in: asks once more, since the uploaded photo
+ * is deleted (Q90).
+ */
+function ResetButton({
+  hasBuiltIn,
+  disabled,
+  onReset,
+}: {
+  hasBuiltIn: boolean;
+  disabled: boolean;
+  onReset: () => void;
+}) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
+  const words = hasBuiltIn
+    ? { button: 'visuals.reset', question: 'visuals.resetQuestion', confirm: 'visuals.resetConfirm' }
+    : { button: 'visuals.remove', question: 'visuals.removeQuestion', confirm: 'visuals.removeConfirm' };
   if (!asking) {
     return (
       <button type="button" className="text-button" disabled={disabled} onClick={() => setAsking(true)}>
-        {t('visuals.reset')}
+        {t(words.button)}
       </button>
     );
   }
   return (
     <span className="ask-inline">
-      <span>{t('visuals.resetQuestion')}</span>
+      <span>{t(words.question)}</span>
       <button
         type="button"
         className="text-button strong"
@@ -152,7 +167,7 @@ function ResetButton({ disabled, onReset }: { disabled: boolean; onReset: () => 
           onReset();
         }}
       >
-        {t('visuals.resetConfirm')}
+        {t(words.confirm)}
       </button>
       <button type="button" className="text-button" onClick={() => setAsking(false)}>
         {t('edit.cancel')}

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PROVIDER_STATUSES } from '@petra-city/shared';
-import type { ProviderDetail, ProviderListItem, ProviderStatus } from '@petra-city/shared';
+import type { ProviderDetail, ProviderListItem, ProviderOwned, ProviderStatus } from '@petra-city/shared';
 import { ApiError, api, post } from '../api.ts';
 import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate } from '../ui.tsx';
 
@@ -120,6 +120,15 @@ export function ProviderReview({ id }: { id: string }) {
     };
   }, [id]);
 
+  /** "2 listings and 1 offer": only what there is; null when there is nothing. */
+  function whatOf(o: ProviderOwned): string | null {
+    const parts = [
+      o.listings > 0 ? t('providers.listings', { count: o.listings }) : null,
+      o.offers > 0 ? t('providers.offers', { count: o.offers }) : null,
+    ].filter((p): p is string => p !== null);
+    return parts.length === 0 ? null : parts.join(t('providers.and'));
+  }
+
   async function decide(action: 'approve' | 'reject', event?: FormEvent) {
     event?.preventDefault();
     if (!provider) return;
@@ -127,14 +136,20 @@ export function ProviderReview({ id }: { id: string }) {
     setError(null);
     setDone(null);
     try {
-      const res = await post<{ provider: ProviderDetail }>(`/providers/${id}/${action}`, {
+      const res = await post<{ provider: ProviderDetail; deleted?: ProviderOwned }>(`/providers/${id}/${action}`, {
         submitted_at: provider.submitted_at,
         ...(action === 'reject' ? { note } : {}),
       });
       setProvider(res.provider);
       setRejecting(false);
       setNote('');
-      setDone(t(`providers.done.${action}`));
+      // A withdrawn approval says what was deleted with it (Q90).
+      const deleted = res.deleted ? whatOf(res.deleted) : null;
+      if (res.deleted) {
+        setDone(deleted ? t('providers.done.withdraw', { what: deleted }) : t('providers.done.withdrawNothing'));
+      } else {
+        setDone(t(`providers.done.${action}`));
+      }
     } catch (e) {
       setError(e);
     } finally {
@@ -157,6 +172,9 @@ export function ProviderReview({ id }: { id: string }) {
   }
   if (!provider) return <p className="muted">{t('app.loading')}</p>;
   const conflict = error instanceof ApiError && error.code === 'revision_conflict';
+  const withdrawing = provider.status === 'approved';
+  // What withdrawing the approval would delete with it (Q90): said before the button, never after only.
+  const toDelete = withdrawing ? whatOf(provider.owned) : null;
 
   return (
     <>
@@ -201,18 +219,27 @@ export function ProviderReview({ id }: { id: string }) {
         </div>
         {rejecting && (
           <form onSubmit={(e) => void decide('reject', e)} className="reject-form">
+            {withdrawing && (
+              <Notice kind="warning">
+                {toDelete ? t('providers.withdrawWarning', { what: toDelete }) : t('providers.withdrawNothing')}
+              </Notice>
+            )}
             <TextAreaField
               id="note"
               label={t('providers.reasonLabel')}
-              hint={t('providers.reasonHint')}
+              hint={withdrawing ? t('providers.withdrawHint') : t('providers.reasonHint')}
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               error={fieldError(error, 'note')}
             />
             <div className="actions">
-              <button type="submit" className="primary" disabled={busy || note.trim() === ''}>
-                {provider.status === 'approved' ? t('providers.withdrawConfirm') : t('providers.rejectConfirm')}
+              <button type="submit" className={toDelete ? 'danger' : 'primary'} disabled={busy || note.trim() === ''}>
+                {!withdrawing
+                  ? t('providers.rejectConfirm')
+                  : toDelete
+                    ? t('providers.withdrawDeleteConfirm')
+                    : t('providers.withdrawConfirm')}
               </button>
               <button type="button" className="ghost" disabled={busy} onClick={() => setRejecting(false)}>
                 {t('providers.cancel')}

@@ -11,7 +11,7 @@ import { LISTING_RULES, formatJod, parseJod, space } from '@petra-city/shared';
 import type { ListingInput, OptionLists, Position, ProviderListing, ProviderListings } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
-import { fieldText, formText } from '../../src/account/errors';
+import { checkAbove, fieldText, formText } from '../../src/account/errors';
 import { takePickedPin } from '../../src/account/pin';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../../src/ui';
@@ -223,14 +223,34 @@ export default function ListingForm() {
       </Screen>
     );
   }
+  // A refusal about boxes higher up is also named next to the button, where the provider tapped.
+  const pinLabel = rule.locationRequired ? t('provider.form.pin') : t('provider.form.pinOptional');
+  const above = checkAbove(t, error, {
+    name: t('provider.form.name'),
+    kind: provider.category === 'experience' ? t('provider.form.kind') : t('provider.form.type'),
+    description: t('provider.form.description'),
+    lng: pinLabel,
+    lat: pinLabel,
+    phone: t('apply.phone'),
+    whatsapp: t('apply.whatsapp'),
+    website: t('provider.form.website'),
+    price_info: t('provider.form.priceRange'),
+    price_fils: t('provider.form.price'),
+    price_unit: t('provider.form.unit'),
+    duration_min: t('provider.form.duration'),
+    hours: t('provider.form.hours'),
+  });
   return (
     <Screen
       footer={
-        <Button
-          label={busy ? t('common.wait') : t('provider.form.send')}
-          onPress={() => void send()}
-          disabled={busy || !required || !priceTyped}
-        />
+        <View style={styles.footer}>
+          <Problem text={above} />
+          <Button
+            label={busy ? t('common.wait') : t('provider.form.send')}
+            onPress={() => void send()}
+            disabled={busy || !required || !priceTyped}
+          />
+        </View>
       }
     >
       <Stack.Screen options={{ title: existing ? t('provider.form.edit') : t('provider.form.title') }} />
@@ -411,6 +431,7 @@ export default function ListingForm() {
 }
 
 const styles = StyleSheet.create({
+  footer: { gap: space['2'] },
   center: { alignItems: 'center', gap: space['3'], paddingVertical: space['8'] },
   block: { marginBottom: space['5'] },
   grow: { flex: 1 },

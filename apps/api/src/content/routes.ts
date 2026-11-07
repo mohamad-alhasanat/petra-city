@@ -83,7 +83,7 @@ import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
 import type { Mailer } from '../mail.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
-import { placeMedia } from './media.ts';
+import { isGalleryType, recordMedia } from './media.ts';
 import { snapshotFor } from './pack.ts';
 import type { PackBuilder } from './pack.ts';
 import { RouteError, networkView, routeFacts, saveRoute, trailRoute } from './network-store.ts';
@@ -234,16 +234,15 @@ export function contentRoutes({
   async function problemsFor(type: ContentType, record: ContentRecord): Promise<FieldProblem[]> {
     // Trails: how many segments, and whether the route leaves the district.
     const route = type === 'trails' ? await routeFacts(db, record.id) : {};
-    // Places: the gallery in order, for the photo checks (task 1.6).
-    const gallery =
-      type === 'places'
-        ? {
-            gallery: (await placeMedia(db, record.id)).gallery.map((m) => ({
-              origin: m.origin,
-              hasAlt: m.alt.trim() !== '',
-            })),
-          }
-        : {};
+    // Places, experiences and services: the gallery in order, for the photo checks (task 1.6; M2.4).
+    const gallery = isGalleryType(type)
+      ? {
+          gallery: (await recordMedia(db, type, record.id)).gallery.map((m) => ({
+            origin: m.origin,
+            hasAlt: m.alt.trim() !== '',
+          })),
+        }
+      : {};
     // Offers: whether the provider is in the app, and today's date in Petra (an ended offer is not published).
     const offer = type === 'offers' ? await offerFacts(record as unknown as Values) : {};
     return publishProblems(type, record as unknown as Values, {
@@ -854,6 +853,13 @@ export function contentRoutes({
       } else if (entityType === 'user') {
         const found = (await db('users').whereIn('id', ids).select('id', 'name')) as { id: string; name: string }[];
         for (const u of found) titles.set(`user:${u.id}`, u.name);
+      } else if (entityType === 'options') {
+        // A choice-list option is named by its words (Q88).
+        const found = (await db('options').whereIn('id', ids).select('id', 'label')) as Values[];
+        for (const o of found) titles.set(`options:${String(o.id)}`, titleOf(o.label));
+      } else if (entityType === 'app_visuals') {
+        // An app visual is its slot, which always exists; the dashboard words it ("Tour Guides cover").
+        for (const slot of ids) titles.set(`app_visuals:${slot}`, slot);
       }
     }
 

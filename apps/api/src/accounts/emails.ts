@@ -102,15 +102,18 @@ export const listingPublished = (to: string, title: string): MailMessage => ({
   ].join('\n'),
 });
 
-/** Mohamad sent a provider's listing or offer back, with his reason (M2). A live version stays in the app. */
+/**
+ * Mohamad sent a provider's listing or offer back, with his reason (M2): a request to change it, not a final no
+ * (Mohamad, 2026-11-07). A live version stays in the app.
+ */
 export const listingSentBack = (to: string, title: string, reason: string): MailMessage => ({
   to,
-  subject: 'Your Petra City listing was not approved',
+  subject: 'Your Petra City listing needs a change',
   text: [
-    `"${title}" was not approved this time.`,
+    `"${title}" needs a change before Petra City can publish it.`,
     '',
-    ...(reason ? [`The reason: ${reason}`, ''] : []),
-    'You can change it and send it again in Petra City: Account, Provider Mode, My listings.',
+    ...(reason ? [`What to change: ${reason}`, ''] : []),
+    'Change it and send it again in Petra City: Account, Provider Mode, My listings.',
     'If an earlier version is live, it stays in the app meanwhile.',
     '',
     SIGNATURE,

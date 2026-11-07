@@ -43,6 +43,14 @@ describe('the app visuals (SYSTEM → App visuals)', () => {
     const reset = await owner.post('/visuals/cover.restaurants/reset', {});
     expect((reset.body?.visuals as AppVisualView[]).find((v) => v.slot === 'cover.restaurants')?.media).toBeNull();
     expect((await owner.get(`/media/${second}`)).status).toBe(404);
+
+    // The change log names the slot (the dashboard words it), never "no longer exists".
+    const log = (await owner.get('/audit')).body?.entries as { action: string; title: string | null }[];
+    expect(log.filter((e) => e.action.startsWith('visual.')).map((e) => [e.action, e.title])).toEqual([
+      ['visual.reset', 'cover.restaurants'],
+      ['visual.set', 'cover.restaurants'],
+      ['visual.set', 'cover.restaurants'],
+    ]);
   });
 });
 

@@ -457,7 +457,7 @@ export interface PublishContext {
   readonly segmentCount?: number;
   /** Trails only: some point of the route lies outside Petra District. */
   readonly routeOutside?: boolean;
-  /** Places only: the gallery in order (task 1.6). */
+  /** Places, experiences and services: the gallery in order (task 1.6; M2.4). */
   readonly gallery?: readonly { readonly origin: string; readonly hasAlt: boolean }[];
   /** Offers only: whether the restaurant, place to stay or experience it comes from is in the app. */
   readonly providerLive?: boolean;
@@ -522,11 +522,14 @@ export function publishProblems(
   if (type === 'offers' && context.today && typeof record.ends_on === 'string' && record.ends_on < context.today) {
     problems.push({ field: 'ends_on', message: 'offer_ended' });
   }
-  // Every place opens with a real photo (CLAUDE.md: images); every photo has a description for screen readers.
-  if (type === 'places' && context.gallery) {
-    const first = context.gallery[0];
-    if (!first) problems.push({ field: 'gallery', message: 'photo_missing' });
-    else if (first.origin !== 'real_photo') problems.push({ field: 'gallery', message: 'first_photo_not_real' });
+  // Every place opens with a real photo (CLAUDE.md: images). Experiences and services may have none (M2.4), but every
+  // photo, wherever it is, has a description for screen readers (Mohamad, 2026-11-07).
+  if (context.gallery) {
+    if (type === 'places') {
+      const first = context.gallery[0];
+      if (!first) problems.push({ field: 'gallery', message: 'photo_missing' });
+      else if (first.origin !== 'real_photo') problems.push({ field: 'gallery', message: 'first_photo_not_real' });
+    }
     if (context.gallery.some((g) => !g.hasAlt)) problems.push({ field: 'gallery', message: 'alt_missing' });
   }
   // A provider's own words carry no phone number, link or email: visitors book in the app (Q89).

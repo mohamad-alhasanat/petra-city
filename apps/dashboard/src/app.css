@@ -577,6 +577,17 @@ fieldset.card:disabled {
   display: grid;
   gap: var(--space-1);
 }
+/* "Providers can choose it", or Petra City's own: the same width either way, so the name boxes line up. */
+.providers-cell {
+  min-width: 11rem;
+}
+/* A delete question or an error of one option: its own line under the row, the full width. */
+.option-below {
+  grid-column: 1 / -1;
+}
+.option-below .notice {
+  margin: 0;
+}
 .option-name input {
   min-height: 48px;
 }

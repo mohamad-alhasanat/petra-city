@@ -1,4 +1,4 @@
-// What happened to the app's content after a publish, an archive or a closure (task 1.7), and why a record was left
+// What happened to the app's content after a publish, a delete or a closure (task 1.7), and why a record was left
 // out. Every reason is put into words (Mohamad, 2026-11-04: every refusal says why).
 import { useTranslation } from 'react-i18next';
 import type { PackExclusion, PackResult } from '@petra-city/shared';
