@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration11) {
-        return migration11.file;
+      getMigrationName(migration13) {
+        return migration13.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration11) => {
-        const migrationName = migrationSource.getMigrationName(migration11);
+      return migrations.filter((migration13) => {
+        const migrationName = migrationSource.getMigrationName(migration13);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration11) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration11);
+          migrations.map(async (migration13) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration13);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name = this.config.name;
         if (name) {
           if (!completed.map((m) => m.name).includes(name)) {
-            migrationToRun = newMigrations.find((migration11) => {
-              return this.config.migrationSource.getMigrationName(migration11) === name;
+            migrationToRun = newMigrations.find((migration13) => {
+              return this.config.migrationSource.getMigrationName(migration13) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration11) => {
-              return completedMigrations.map((migration12) => migration12.name).includes(
-                this.config.migrationSource.getMigrationName(migration11)
+            return all ? allMigrations.filter((migration13) => {
+              return completedMigrations.map((migration14) => migration14.name).includes(
+                this.config.migrationSource.getMigrationName(migration13)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration11) => {
-            return completed.map((migration12) => migration12.name).includes(this.config.migrationSource.getMigrationName(migration11));
+          const completedMigrations = all.filter((migration13) => {
+            return completed.map((migration14) => migration14.name).includes(this.config.migrationSource.getMigrationName(migration13));
           });
           let migrationToRun;
           const name = this.config.name;
           if (name) {
-            migrationToRun = completedMigrations.find((migration11) => {
-              return this.config.migrationSource.getMigrationName(migration11) === name;
+            migrationToRun = completedMigrations.find((migration13) => {
+              return this.config.migrationSource.getMigrationName(migration13) === name;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration11) => this.config.migrationSource.getMigrationName(migration11) === name
+          (migration13) => this.config.migrationSource.getMigrationName(migration13) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration11) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration13) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration11)
+            this.config.migrationSource.getMigrationName(migration13)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration11) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration11);
+          migrationsToRun.map(async (migration13) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration13);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration11) => this.config.migrationSource.getMigrationName(migration11) === name
+          (migration13) => this.config.migrationSource.getMigrationName(migration13) === name
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration11) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration13) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration11)
+            this.config.migrationSource.getMigrationName(migration13)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration11) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration11);
+          migrationsToRun.map(async (migration13) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration13);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration11) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration11);
+      async _validateMigrationStructure(migration13) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration13);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration11
+          migration13
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration11;
+        return migration13;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration11) => {
+        const lastBatchMigrations = migrationNames.map((migration13) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration11.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration13.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration11) => {
-          const name = this.config.migrationSource.getMigrationName(migration11);
+        migrations.forEach((migration13) => {
+          const name = this.config.migrationSource.getMigrationName(migration13);
           this._activeMigration.fileName = name;
-          const migrationContent = this.config.migrationSource.getMigration(migration11);
+          const migrationContent = this.config.migrationSource.getMigration(migration13);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration11]);
+                await beforeEach(trx2, [migration13]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name
                 );
-                await afterEach(trx2, [migration11]);
+                await afterEach(trx2, [migration13]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration11]);
+            await beforeEach(trxOrKnex, [migration13]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name
             );
-            await afterEach(trxOrKnex, [migration11]);
+            await afterEach(trxOrKnex, [migration13]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -11732,10 +11732,10 @@ var require_querycompiler = __commonJS({
       _preValidate() {
         const method = this.method;
         const verb = hasOwn(methodAliases, method) ? methodAliases[method] : method;
-        const invalid = this.invalidClauses[verb];
-        if (!invalid) return;
-        for (let i = 0; i < invalid.length; i++) {
-          const clause = invalid[i];
+        const invalid2 = this.invalidClauses[verb];
+        if (!invalid2) return;
+        for (let i = 0; i < invalid2.length; i++) {
+          const clause = invalid2[i];
           const hasNonEmptyGrouped = hasOwn(this.grouped, clause) && this.grouped[clause].length > 0;
           const hasNonEmptySingle = hasOwn(this.single, clause) && this.single[clause] != null;
           if (hasNonEmptyGrouped || hasNonEmptySingle) {
@@ -16128,27 +16128,27 @@ var require_sqlite_viewcompiler = __commonJS({
 // ../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/tokenizer.js
 var require_tokenizer = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/tokenizer.js"(exports2, module2) {
-    function tokenize(text, tokens) {
+    function tokenize(text2, tokens) {
       const compiledRegex = new RegExp(
         Object.entries(tokens).map(([type, regex]) => `(?<${type}>${regex.source})`).join("|"),
         "yi"
       );
       let index = 0;
       const ast = [];
-      while (index < text.length) {
+      while (index < text2.length) {
         compiledRegex.lastIndex = index;
-        const result = text.match(compiledRegex);
+        const result = text2.match(compiledRegex);
         if (result !== null) {
-          const [type, text2] = Object.entries(result.groups).find(
+          const [type, text3] = Object.entries(result.groups).find(
             ([name, group]) => group !== void 0
           );
-          index += text2.length;
+          index += text3.length;
           if (!type.startsWith("_")) {
-            ast.push({ type, text: text2 });
+            ast.push({ type, text: text3 });
           }
         } else {
           throw new Error(
-            `No matching tokenizer rule found at: [${text.substring(index)}]`
+            `No matching tokenizer rule found at: [${text2.substring(index)}]`
           );
         }
       }
@@ -16214,9 +16214,9 @@ var require_parser_combinator = __commonJS({
         }
       };
     }
-    function o(optional3, post = (v) => v) {
+    function o(optional4, post = (v) => v) {
       return function({ index = 0, input: input2 }) {
-        const result = optional3({ index, input: input2 });
+        const result = optional4({ index, input: input2 });
         if (result.success) {
           return {
             success: true,
@@ -33387,12 +33387,12 @@ var require_helpers3 = __commonJS({
       const REQUIRE_TERMINATOR = "";
       highlightFn = require(`cardinal${REQUIRE_TERMINATOR}`).highlight;
     } catch {
-      highlightFn = (text) => {
+      highlightFn = (text2) => {
         if (!cardinalRecommended) {
           console.log("For nicer debug output consider install cardinal@^2.0.0");
           cardinalRecommended = true;
         }
-        return text;
+        return text2;
       };
     }
     function printDebugWithCode(msg, code) {
@@ -57874,8 +57874,8 @@ var require_text = __commonJS({
     var debug = require_src2()("body-parser:text");
     var read = require_read();
     var { normalizeOptions, passthrough } = require_utils5();
-    module2.exports = text;
-    function text(options) {
+    module2.exports = text2;
+    function text2(options) {
       const normalizedOptions = normalizeOptions(options, "text/plain");
       return function textParser(req, res, next) {
         read(req, res, next, passthrough, debug, normalizedOptions);
@@ -62305,11 +62305,11 @@ var require_dist2 = __commonJS({
     exports2.TokenData = TokenData;
     var PathError = class extends TypeError {
       constructor(message, originalPath) {
-        let text = message;
+        let text2 = message;
         if (originalPath)
-          text += `: ${originalPath}`;
-        text += `; visit https://git.new/pathToRegexpError for info`;
-        super(text);
+          text2 += `: ${originalPath}`;
+        text2 += `; visit https://git.new/pathToRegexpError for info`;
+        super(text2);
         this.originalPath = originalPath;
       }
     };
@@ -66185,7 +66185,7 @@ function loadEnvFile() {
 }
 
 // src/app.ts
-var import_express11 = __toESM(require_express2(), 1);
+var import_express12 = __toESM(require_express2(), 1);
 
 // src/accounts/routes.ts
 var import_express = __toESM(require_express2(), 1);
@@ -66237,7 +66237,6 @@ function containsPosition(area, position) {
 
 // ../../packages/shared/src/content-check.ts
 var TBD_MARKER = "[TBD]";
-var PROVENANCE_FIELDS = ["source", "source_url", "verified_by", "last_verified", "confidence"];
 var CONFIDENCE_VALUES = ["confirmed", "needs_check"];
 var GEO_KEYS = /* @__PURE__ */ new Set(["location", "position", "coordinates", "geometry", "path", "points", "line"]);
 var isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -66265,8 +66264,6 @@ function collectPositions(value, path, insideGeoKey, out) {
     }
   }
 }
-var isNonEmptyString = (value) => typeof value === "string" && value.trim() !== "";
-var ISO_DATE = /^\d{4}-\d{2}-\d{2}/;
 function checkRecord(record2, boundary, label) {
   if (!isObject(record2)) return [{ record: label, rule: "provenance", message: "Record is not an object" }];
   if (record2.status !== "published") return [];
@@ -66274,18 +66271,6 @@ function checkRecord(record2, boundary, label) {
   const tbd = [];
   findTbd(record2, "", tbd);
   for (const path of tbd) issues.push({ record: label, rule: "tbd", message: `${TBD_MARKER} in ${path}` });
-  for (const field of PROVENANCE_FIELDS) {
-    if (field === "source_url" && record2.source_type === "field") continue;
-    if (!isNonEmptyString(record2[field])) {
-      issues.push({ record: label, rule: "provenance", message: `Missing ${field}` });
-    }
-  }
-  if (isNonEmptyString(record2.last_verified) && !ISO_DATE.test(record2.last_verified)) {
-    issues.push({ record: label, rule: "provenance", message: `last_verified is not a YYYY-MM-DD date` });
-  }
-  if (isNonEmptyString(record2.confidence) && !CONFIDENCE_VALUES.includes(record2.confidence)) {
-    issues.push({ record: label, rule: "provenance", message: `confidence must be confirmed or needs_check` });
-  }
   const positions = { valid: [], invalid: [] };
   collectPositions(record2, "", false, positions);
   for (const path of positions.invalid) {
@@ -75653,8 +75638,8 @@ function ko_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text) => {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+var capitalizeFirstCharacter = (text2) => {
+  return text2.charAt(0).toUpperCase() + text2.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -82865,8 +82850,8 @@ var tupleProcessor = (schema, ctx, _json, params) => {
   let minItems = def.items.length;
   while (minItems > 0) {
     const item = def.items[minItems - 1];
-    const optional3 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
-    if (!optional3)
+    const optional4 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
+    if (!optional4)
       break;
     minItems--;
   }
@@ -86089,12 +86074,15 @@ var ACTIVITY_KINDS = [
   "horses",
   "craft_workshop",
   "siq_experience",
-  "viator_tour"
+  "viator_tour",
+  /** A tour guide's tour (Q82, Mohamad 2026-11-07): the app's Tour Guides category. */
+  "guided_tour"
 ];
 var OFFER_PLACE_CATEGORIES = [
   "food",
   "accommodation"
 ];
+var PRICE_UNITS = ["person", "night", "trip", "hour", "group"];
 var ALERT_TYPES = ["flood", "heat", "closure", "other"];
 var ALERT_SEVERITIES = ["info", "warning", "danger"];
 var MEDIA_KINDS = ["image", "audio"];
@@ -86142,11 +86130,28 @@ var bookkeepingShape = {
   published_data: external_exports.record(external_exports.string(), external_exports.unknown()).nullable()
 };
 var contentRecord = (shape) => external_exports.strictObject({ id: IdSchema, ...shape, ...provenanceShape, ...bookkeepingShape });
+var listingRecord = (shape) => external_exports.strictObject({
+  id: IdSchema,
+  ...shape,
+  ...provenanceShape,
+  ...bookkeepingShape,
+  created_by: IdSchema.nullable(),
+  /** The provider who owns it (providers.id); null for Petra City's own records. */
+  provider_id: IdSchema.nullable(),
+  /** Why Mohamad sent the provider's listing or change back; shown to the provider, cleared when sent again. */
+  review_note: external_exports.string().max(1e3).nullable()
+});
+var contactAndPrice = {
+  phone: external_exports.string().max(32).nullable(),
+  whatsapp: external_exports.string().max(32).nullable(),
+  price_fils: external_exports.int().min(0).nullable(),
+  price_unit: external_exports.enum(PRICE_UNITS).nullable()
+};
 var recommended = external_exports.boolean();
 var lengthM = external_exports.number().min(0).nullable();
 var elevationDeltaM = external_exports.number().min(0).nullable();
 var minutes = external_exports.int().min(0).nullable();
-var PlaceSchema = contentRecord({
+var PlaceSchema = listingRecord({
   name: LocalizedTextSchema,
   summary: LocalizedTextSchema.nullable(),
   description: LocalizedTextSchema.nullable(),
@@ -86158,7 +86163,10 @@ var PlaceSchema = contentRecord({
   ticket_info: LocalizedTextSchema.nullable(),
   /** Phase 4: the only Tripadvisor field stored. */
   tripadvisor_location_id: external_exports.string().max(32).nullable(),
-  recommended
+  recommended,
+  ...contactAndPrice,
+  /** A restaurant's price range in words (Q83). */
+  price_info: LocalizedTextSchema.nullable()
 });
 var TrailSchema = contentRecord({
   name: LocalizedTextSchema,
@@ -86222,14 +86230,16 @@ var SegmentClosureSchema = external_exports.strictObject({
   created_at: DateTimeSchema,
   reopened_at: DateTimeSchema.nullable()
 });
-var AmenitySchema = contentRecord({
+var AmenitySchema = listingRecord({
   type: external_exports.enum(AMENITY_TYPES),
   lng: LngSchema.nullable(),
   lat: LatSchema.nullable(),
   name: LocalizedTextSchema,
   hours: HoursSchema.nullable(),
   notes: LocalizedTextSchema.nullable(),
-  recommended
+  recommended,
+  ...contactAndPrice,
+  website: UrlSchema.nullable()
 });
 var EventSchema = contentRecord({
   title: LocalizedTextSchema,
@@ -86244,7 +86254,7 @@ var EventSchema = contentRecord({
   price_info: LocalizedTextSchema.nullable(),
   recommended
 });
-var ActivitySchema = contentRecord({
+var ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
   kind: external_exports.enum(ACTIVITY_KINDS),
@@ -86257,9 +86267,13 @@ var ActivitySchema = contentRecord({
   viator_product_code: external_exports.string().max(64).nullable(),
   duration_min: minutes,
   price_info: LocalizedTextSchema.nullable(),
-  recommended
+  recommended,
+  ...contactAndPrice,
+  website: UrlSchema.nullable(),
+  /** When it runs: the provider's simple week and note (Q85). */
+  hours: HoursSchema.nullable()
 });
-var OfferSchema = contentRecord({
+var OfferSchema = listingRecord({
   title: LocalizedTextSchema,
   details: LocalizedTextSchema.nullable(),
   place_id: IdSchema.nullable(),
@@ -86676,9 +86690,15 @@ var provenanceInput = {
   source_url: optional2(UrlInput),
   verified_by: optional2(external_exports.string().max(120, "text_too_long")),
   last_verified: optional2(DateInput),
-  confidence: choice(CONFIDENCE_VALUES)
+  confidence: external_exports.preprocess((value) => value ?? "needs_check", choice(CONFIDENCE_VALUES))
 };
 var location = { lng: optional2(LngInput), lat: optional2(LatInput) };
+var contactAndPrice2 = {
+  phone: optional2(PhoneSchema),
+  whatsapp: optional2(PhoneSchema),
+  price_fils: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
+  price_unit: optional2(choice(PRICE_UNITS))
+};
 var recommended2 = external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" }));
 var WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -86722,6 +86742,15 @@ function locationComplete(value, ctx) {
     ctx.addIssue({ code: "custom", path: [value.lng === null ? "lng" : "lat"], message: "location_incomplete" });
   }
 }
+function priceComplete(value, ctx) {
+  if (value.price_fils === null !== (value.price_unit === null)) {
+    ctx.addIssue({
+      code: "custom",
+      path: [value.price_fils === null ? "price_fils" : "price_unit"],
+      message: "price_incomplete"
+    });
+  }
+}
 function endsAfterStart(value, ctx) {
   if (value.starts_at && value.ends_at && Date.parse(value.ends_at) < Date.parse(value.starts_at)) {
     ctx.addIssue({ code: "custom", path: ["ends_at"], message: "ends_before_start" });
@@ -86737,8 +86766,14 @@ var PlaceInputSchema = external_exports.strictObject({
   hours: optional2(HoursInputSchema),
   ticket_info: optionalText(2e3),
   recommended: recommended2,
+  ...contactAndPrice2,
+  /** A restaurant's price range in words (Q83). */
+  price_info: optionalText(200),
   ...provenanceInput
-}).superRefine(locationComplete);
+}).superRefine((value, ctx) => {
+  locationComplete(value, ctx);
+  priceComplete(value, ctx);
+});
 var EventInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
@@ -86766,8 +86801,14 @@ var ActivityInputSchema = external_exports.strictObject({
   booking_url: optional2(UrlInput),
   price_info: optionalText(2e3),
   recommended: recommended2,
+  ...contactAndPrice2,
+  website: optional2(UrlInput),
+  hours: optional2(HoursInputSchema),
   ...provenanceInput
-}).superRefine(locationComplete);
+}).superRefine((value, ctx) => {
+  locationComplete(value, ctx);
+  priceComplete(value, ctx);
+});
 var AmenityInputSchema = external_exports.strictObject({
   type: choice(AMENITY_TYPES),
   name: requiredText(200),
@@ -86775,8 +86816,13 @@ var AmenityInputSchema = external_exports.strictObject({
   hours: optional2(HoursInputSchema),
   notes: optionalText(2e3),
   recommended: recommended2,
+  ...contactAndPrice2,
+  website: optional2(UrlInput),
   ...provenanceInput
-}).superRefine(locationComplete);
+}).superRefine((value, ctx) => {
+  locationComplete(value, ctx);
+  priceComplete(value, ctx);
+});
 var AlertInputSchema = external_exports.strictObject({
   type: choice(ALERT_TYPES),
   severity: choice(ALERT_SEVERITIES),
@@ -86887,13 +86933,8 @@ function locationInDistrict(record2) {
 function publishProblems(type, record2, context) {
   if (type === "alerts") return [];
   const problems = [];
-  if (isBlank(record2.source_id)) problems.push({ field: "source_id", message: "source_missing" });
-  if (isBlank(record2.source_url) && context.sourceType !== "field") {
-    problems.push({ field: "source_url", message: "source_url_missing" });
-  }
-  if (isBlank(record2.verified_by)) problems.push({ field: "verified_by", message: "verified_by_missing" });
-  if (isBlank(record2.last_verified)) problems.push({ field: "last_verified", message: "last_verified_missing" });
-  if ((type === "places" || type === "amenities") && isBlank(record2.lng)) {
+  const locationNeeded = type === "places" || type === "amenities" && record2.type !== "transport";
+  if (locationNeeded && isBlank(record2.lng)) {
     problems.push({ field: "lng", message: "location_missing" });
   }
   if (!locationInDistrict(record2)) problems.push({ field: "lng", message: "outside_boundary" });
@@ -86969,11 +87010,15 @@ var PlaceMediaLinkSchema = external_exports.strictObject({
 var PlaceMediaOrderSchema = external_exports.strictObject({ media_ids: external_exports.array(IdSchema).max(100) });
 
 // ../../packages/shared/src/categories.ts
-var GROUP_FIELDS = { places: "category", amenities: "type" };
+var GROUP_FIELDS = { places: "category", amenities: "type", activities: "kind" };
 var groupFieldOf = (type) => Object.hasOwn(GROUP_FIELDS, type) ? GROUP_FIELDS[type] : null;
 var CATEGORY_PARTS = {
   archaeological_sites: [{ type: "places", field: "category", values: ["landmark"] }],
-  things_to_do: [{ type: "activities" }, { type: "events" }],
+  things_to_do: [
+    { type: "activities", field: "kind", values: ACTIVITY_KINDS.filter((kind) => kind !== "guided_tour") },
+    { type: "events" }
+  ],
+  tour_guides: [{ type: "activities", field: "kind", values: ["guided_tour"] }],
   restaurants: [{ type: "places", field: "category", values: ["food"] }],
   accommodation: [{ type: "places", field: "category", values: ["accommodation"] }],
   viewpoints: [{ type: "places", field: "category", values: ["nature_viewpoint"] }],
@@ -87473,6 +87518,211 @@ function petraDate(at) {
   }).formatToParts(at);
   const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+// ../../packages/shared/src/listings.ts
+var LISTING_TYPES = ["places", "activities", "amenities"];
+var isListingType = (value) => LISTING_TYPES.includes(value);
+var OWNED_CONTENT_TYPES = [...LISTING_TYPES, "offers"];
+var isOwnedType = (value) => OWNED_CONTENT_TYPES.includes(value);
+var PROVIDER_ACTIVITY_KINDS = [
+  "cooking",
+  "turkish_bath",
+  "bedouin_dinner",
+  "horses",
+  "craft_workshop"
+];
+var LISTING_RULES = {
+  restaurant: {
+    type: "places",
+    fixed: { field: "category", value: "food" },
+    locationRequired: true,
+    priceRequired: false,
+    priceInWords: true,
+    duration: false
+  },
+  accommodation: {
+    type: "places",
+    fixed: { field: "category", value: "accommodation" },
+    locationRequired: true,
+    priceRequired: true,
+    priceInWords: false,
+    duration: false
+  },
+  experience: {
+    type: "activities",
+    fixed: null,
+    locationRequired: false,
+    priceRequired: true,
+    priceInWords: false,
+    duration: true
+  },
+  tour_guide: {
+    type: "activities",
+    fixed: { field: "kind", value: "guided_tour" },
+    locationRequired: false,
+    priceRequired: true,
+    priceInWords: false,
+    duration: true
+  },
+  transport: {
+    type: "amenities",
+    fixed: { field: "type", value: "transport" },
+    locationRequired: false,
+    priceRequired: true,
+    priceInWords: false,
+    duration: false
+  }
+};
+var OFFER_PROVIDER_CATEGORIES = [
+  "restaurant",
+  "accommodation",
+  "experience",
+  "tour_guide"
+];
+var canMakeOffers = (category) => OFFER_PROVIDER_CATEGORIES.includes(category);
+var MAX_PRICE_FILS = 1e7;
+var trimmedOrNull = (value) => {
+  if (value === void 0) return null;
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+};
+var optional3 = (schema) => external_exports.preprocess(trimmedOrNull, schema.nullable());
+var requiredText2 = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
+var UrlInput2 = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
+var whole = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
+var ListingInputSchema = external_exports.strictObject({
+  name: requiredText2(200),
+  description: requiredText2(4e3),
+  /** Experiences only: what kind (PROVIDER_ACTIVITY_KINDS). */
+  kind: optional3(external_exports.enum(PROVIDER_ACTIVITY_KINDS, { error: "choice_required" })),
+  lng: optional3(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
+  lat: optional3(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
+  phone: PhoneSchema,
+  whatsapp: optional3(PhoneSchema),
+  website: optional3(UrlInput2),
+  /** A simple week plus a note (Q85). */
+  hours: optional3(HoursInputSchema),
+  price_fils: optional3(whole(MAX_PRICE_FILS)),
+  price_unit: optional3(external_exports.enum(PRICE_UNITS, { error: "choice_required" })),
+  /** Restaurants: the price range in words (Q83). */
+  price_info: optional3(external_exports.string().max(200, "text_too_long")),
+  /** Experiences and tours, in minutes. */
+  duration_min: optional3(whole(10080))
+});
+function listingProblems(category, input2) {
+  const rule = LISTING_RULES[category];
+  const problems = [];
+  if (category === "experience" && input2.kind === null) problems.push({ field: "kind", message: "choice_required" });
+  if (input2.lng === null !== (input2.lat === null)) {
+    problems.push({ field: input2.lng === null ? "lng" : "lat", message: "location_incomplete" });
+  } else if (input2.lng === null) {
+    if (rule.locationRequired) problems.push({ field: "lng", message: "location_missing" });
+  } else if (!locationInDistrict(input2)) {
+    problems.push({ field: "lng", message: "outside_boundary" });
+  }
+  if (rule.priceRequired) {
+    if (input2.price_fils === null) problems.push({ field: "price_fils", message: "price_missing" });
+    if (input2.price_unit === null) problems.push({ field: "price_unit", message: "choice_required" });
+  }
+  return problems;
+}
+var text = (value) => value === null ? null : { en: value };
+var english = (value) => {
+  if (value === null || value === void 0) return null;
+  if (typeof value === "string") return value;
+  return value.en ?? null;
+};
+function listingColumns(category, input2) {
+  const rule = LISTING_RULES[category];
+  const price = rule.priceInWords ? { price_fils: null, price_unit: null } : { price_fils: input2.price_fils, price_unit: input2.price_unit };
+  const shared = {
+    lng: input2.lng,
+    lat: input2.lat,
+    phone: input2.phone,
+    whatsapp: input2.whatsapp,
+    hours: input2.hours,
+    ...price
+  };
+  if (rule.type === "places") {
+    return {
+      ...shared,
+      name: text(input2.name),
+      description: text(input2.description),
+      category: rule.fixed?.value,
+      official_url: input2.website,
+      price_info: rule.priceInWords ? text(input2.price_info) : null
+    };
+  }
+  if (rule.type === "activities") {
+    return {
+      ...shared,
+      title: text(input2.name),
+      description: text(input2.description),
+      kind: rule.fixed?.value ?? input2.kind,
+      website: input2.website,
+      duration_min: input2.duration_min
+    };
+  }
+  return {
+    ...shared,
+    name: text(input2.name),
+    notes: text(input2.description),
+    type: rule.fixed?.value,
+    website: input2.website
+  };
+}
+function listingFromRecord(type, record2) {
+  const value = (key) => record2[key] ?? null;
+  return {
+    name: english(type === "activities" ? record2.title : record2.name) ?? "",
+    description: english(type === "amenities" ? record2.notes : record2.description) ?? "",
+    kind: type === "activities" ? value("kind") : null,
+    lng: value("lng"),
+    lat: value("lat"),
+    phone: value("phone") ?? "",
+    whatsapp: value("whatsapp"),
+    website: type === "places" ? value("official_url") : value("website"),
+    hours: value("hours"),
+    price_fils: value("price_fils"),
+    price_unit: value("price_unit"),
+    price_info: type === "places" ? english(record2.price_info) : null,
+    duration_min: type === "activities" ? value("duration_min") : null
+  };
+}
+var RequiredDate = external_exports.preprocess(
+  trimmedOrNull,
+  external_exports.iso.date({ error: (issue2) => issue2.input === null ? "date_required" : "date_invalid" })
+);
+var ProviderOfferInputSchema = external_exports.strictObject({
+  /** The provider's own listing the offer comes from. */
+  listing_id: IdSchema,
+  title: requiredText2(120),
+  details: optional3(external_exports.string().max(2e3, "text_too_long")),
+  starts_on: optional3(external_exports.iso.date({ error: "date_invalid" })),
+  ends_on: RequiredDate
+}).superRefine((value, ctx) => {
+  if (value.starts_on && value.ends_on < value.starts_on) {
+    ctx.addIssue({ code: "custom", path: ["ends_on"], message: "ends_before_start" });
+  }
+});
+function offerFromRecord(record2) {
+  return {
+    listing_id: String(record2.place_id ?? record2.activity_id ?? ""),
+    title: english(record2.title) ?? "",
+    details: english(record2.details),
+    starts_on: record2.starts_on ?? null,
+    ends_on: String(record2.ends_on ?? "")
+  };
+}
+var CreateListingRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
+var SaveListingRequestSchema = external_exports.strictObject({ revision: external_exports.int().min(1), data: external_exports.unknown() });
+function listingState(status, live, reviewNote) {
+  if (status === "archived") return "removed";
+  if (status === "published") return "live";
+  if (status === "draft" && reviewNote) return "sent_back";
+  return live ? "change_waiting" : "waiting";
 }
 
 // ../../packages/shared/src/legal.ts
@@ -89168,6 +89418,29 @@ function dummyHash(cost) {
   return value;
 }
 
+// src/time.ts
+var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
+function fromDbTime(value) {
+  if (value === null || value === void 0) return null;
+  const [date5, clock = "00:00:00"] = value.split(" ");
+  const [hms, ms = "0"] = clock.split(".");
+  return `${date5}T${hms}.${ms.padEnd(3, "0").slice(0, 3)}Z`;
+}
+
+// src/audit.ts
+async function writeAudit(db2, entry, now = /* @__PURE__ */ new Date()) {
+  await db2("audit_log").insert({
+    at: toDbTime(now),
+    user_id: entry.userId,
+    action: entry.action,
+    entity_type: entry.entityType,
+    entity_id: entry.entityId ?? null,
+    before: entry.before === void 0 ? null : JSON.stringify(entry.before),
+    after: entry.after === void 0 ? null : JSON.stringify(entry.after),
+    note: entry.note ?? null
+  });
+}
+
 // src/http.ts
 useMessageCodes();
 function sendError(res, status, error62, extra = {}) {
@@ -89215,15 +89488,6 @@ function readCookie(req, name) {
 function clientIp(req) {
   const value = req.get("cf-connecting-ip") ?? req.socket.remoteAddress ?? null;
   return value ? value.slice(0, 45) : null;
-}
-
-// src/time.ts
-var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
-function fromDbTime(value) {
-  if (value === null || value === void 0) return null;
-  const [date5, clock = "00:00:00"] = value.split(" ");
-  const [hms, ms = "0"] = clock.split(".");
-  return `${date5}T${hms}.${ms.padEnd(3, "0").slice(0, 3)}Z`;
 }
 
 // src/accounts/codes.ts
@@ -89331,6 +89595,30 @@ var providerRejected = (to, businessName, reason) => ({
     `The reason: ${reason}`,
     "",
     "You can change your details and apply again in Petra City, under Account.",
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var listingPublished = (to, title) => ({
+  to,
+  subject: "Your Petra City listing is live",
+  text: [
+    `"${title}" was approved and is now in Petra City.`,
+    "",
+    "Visitors see it once their app updates its guide (when they are online).",
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var listingSentBack = (to, title, reason) => ({
+  to,
+  subject: "Your Petra City listing was not approved",
+  text: [
+    `"${title}" was not approved this time.`,
+    "",
+    ...reason ? [`The reason: ${reason}`, ""] : [],
+    "You can change it and send it again in Petra City: Account, Provider Mode, My listings.",
+    "If an earlier version is live, it stays in the app meanwhile.",
     "",
     SIGNATURE
   ].join("\n")
@@ -89486,7 +89774,7 @@ function tooMany(res, kind) {
   sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
 }
 var wrongCode = (res) => sendError(res, 400, "invalid_request", { fields: [{ field: "code", message: "code_invalid" }] });
-function accountRoutes({ db: db2, config: config3, mailer, now }) {
+function accountRoutes({ db: db2, config: config3, mailer, now, pack = null }) {
   const router = import_express.default.Router();
   async function send(message) {
     if (!mailer) return false;
@@ -89719,25 +90007,37 @@ function accountRoutes({ db: db2, config: config3, mailer, now }) {
     if (!account.password_hash || !await verifyPassword(body.password, account.password_hash)) {
       return sendError(res, 403, "password_incorrect");
     }
+    const provider = await findProviderByAccount(db2, account.id);
+    const t = now();
+    let tookOffApp = false;
+    if (provider) {
+      for (const table of ["places", "activities", "amenities", "offers"]) {
+        const owned = await db2(table).where({ provider_id: provider.id }).whereNot({ status: "archived" }).select("id", "status", "revision", "published_data");
+        for (const row of owned) {
+          tookOffApp ||= row.published_data !== null;
+          await db2(table).where({ id: row.id }).update({ status: "archived", published_data: null, updated_at: toDbTime(t), revision: row.revision + 1 });
+          await writeAudit(
+            db2,
+            {
+              userId: null,
+              action: "content.archive",
+              entityType: table,
+              entityId: row.id,
+              before: { status: row.status },
+              after: { status: "archived" },
+              note: "The provider deleted their account"
+            },
+            t
+          );
+        }
+      }
+    }
     await db2("accounts").where({ id: account.id }).delete();
+    if (tookOffApp && pack) await pack.build(null, "account.delete");
     await send(accountDeleted(account.email));
     res.status(204).end();
   });
   return router;
-}
-
-// src/audit.ts
-async function writeAudit(db2, entry, now = /* @__PURE__ */ new Date()) {
-  await db2("audit_log").insert({
-    at: toDbTime(now),
-    user_id: entry.userId,
-    action: entry.action,
-    entity_type: entry.entityType,
-    entity_id: entry.entityId ?? null,
-    before: entry.before === void 0 ? null : JSON.stringify(entry.before),
-    after: entry.after === void 0 ? null : JSON.stringify(entry.after),
-    note: entry.note ?? null
-  });
 }
 
 // src/providers/purge.ts
@@ -89779,8 +90079,345 @@ function hourlyPurge(db2, now) {
   };
 }
 
-// src/providers/routes.ts
+// src/providers/listings.ts
 var import_express2 = __toESM(require_express2(), 1);
+
+// src/content/rows.ts
+var JSON_TYPES = /* @__PURE__ */ new Set(["object", "record", "union", "array", "tuple", "unknown"]);
+function kindOf(field) {
+  const def = field.def;
+  if (!def?.type) return "plain";
+  if (def.type === "nullable" || def.type === "optional") return kindOf(def.innerType);
+  if (JSON_TYPES.has(def.type)) return "json";
+  if (def.type === "boolean") return "bool";
+  if (def.type === "string" && def.format === "datetime") return "datetime";
+  return "plain";
+}
+var kindsCache = /* @__PURE__ */ new Map();
+function columnKinds(table) {
+  let kinds = kindsCache.get(table);
+  if (!kinds) {
+    const shape = TABLES[table].schema.shape;
+    kinds = new Map(Object.entries(shape).map(([column, field]) => [column, kindOf(field)]));
+    kindsCache.set(table, kinds);
+  }
+  return kinds;
+}
+var parseJson = (value) => typeof value === "string" ? JSON.parse(value) : value;
+function fromRow(table, row) {
+  const record2 = {};
+  for (const [column, kind] of columnKinds(table)) {
+    const value = row[column];
+    if (value === null || value === void 0) {
+      record2[column] = null;
+    } else if (kind === "json") {
+      record2[column] = parseJson(value);
+    } else if (kind === "bool") {
+      record2[column] = Boolean(value);
+    } else if (kind === "datetime") {
+      record2[column] = fromDbTime(String(value));
+    } else {
+      record2[column] = value;
+    }
+  }
+  return record2;
+}
+function toRow(table, values) {
+  const kinds = columnKinds(table);
+  const row = {};
+  for (const [column, value] of Object.entries(values)) {
+    const kind = kinds.get(column) ?? "plain";
+    if (value === null || value === void 0) row[column] = null;
+    else if (kind === "json") row[column] = JSON.stringify(value);
+    else if (kind === "datetime") row[column] = toDbTime(new Date(String(value)));
+    else row[column] = value;
+  }
+  return row;
+}
+var isTimeColumn = (table, column) => columnKinds(table).get(column) === "datetime";
+function canonical(value) {
+  return JSON.stringify(
+    value,
+    (_key2, v) => v !== null && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(
+      Object.entries(v).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    ) : v
+  );
+}
+
+// src/providers/listings.ts
+var OWN_LIMIT = 500;
+var english2 = (value) => value?.en ?? "";
+var invalid = (res, fields) => sendError(res, 400, "invalid_request", { fields });
+function providerListingRoutes({ db: db2, now }) {
+  const router = import_express2.default.Router();
+  async function approvedProvider(res) {
+    const row = await findProviderByAccount(db2, myAccount(res).account.id);
+    if (row?.status === "approved") return row;
+    sendError(res, 403, "not_a_provider");
+    return null;
+  }
+  function listingView(type, row) {
+    const record2 = fromRow(type, row);
+    const live = record2.published_data !== null;
+    return {
+      id: String(record2.id),
+      type,
+      state: listingState(record2.status, live, record2.review_note),
+      live,
+      review_note: record2.review_note ?? null,
+      revision: Number(record2.revision),
+      updated_at: String(record2.updated_at),
+      listing: listingFromRecord(type, record2)
+    };
+  }
+  function offerView(row, listingName) {
+    const record2 = fromRow("offers", row);
+    const live = record2.published_data !== null;
+    return {
+      id: String(record2.id),
+      state: listingState(record2.status, live, record2.review_note),
+      live,
+      review_note: record2.review_note ?? null,
+      revision: Number(record2.revision),
+      updated_at: String(record2.updated_at),
+      offer: offerFromRecord(record2),
+      listing_name: listingName
+    };
+  }
+  async function everything(provider) {
+    const type = LISTING_RULES[provider.category].type;
+    const rows = await db2(type).where({ provider_id: provider.id }).orderBy("updated_at", "desc").limit(OWN_LIMIT);
+    const listings = rows.map((row) => listingView(type, row));
+    const names = new Map(listings.map((l) => [l.id, l.listing.name]));
+    const offerRows = await db2("offers").where({ provider_id: provider.id }).orderBy("updated_at", "desc").limit(OWN_LIMIT);
+    const offers = offerRows.map(
+      (row) => offerView(row, names.get(String(row.place_id ?? row.activity_id ?? "")) ?? "")
+    );
+    return { category: provider.category, listings, offers };
+  }
+  function readListing(provider, data, res) {
+    const input2 = validate2(ListingInputSchema, data, res);
+    if (!input2) return null;
+    const problems = listingProblems(provider.category, input2);
+    if (problems.length > 0) {
+      invalid(res, problems);
+      return null;
+    }
+    return input2;
+  }
+  const providerNote = (provider) => `By the provider ${provider.business_name}`;
+  router.get("/account/listings", requireAccount, async (_req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    res.json(await everything(provider));
+  });
+  router.post("/account/listings", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const body = readBody(CreateListingRequestSchema, req, res);
+    if (!body) return;
+    const input2 = readListing(provider, body.data, res);
+    if (!input2) return;
+    const type = LISTING_RULES[provider.category].type;
+    const columns = listingColumns(provider.category, input2);
+    const t = now();
+    const id2 = newId(t.getTime());
+    await db2(type).insert({
+      id: id2,
+      ...toRow(type, columns),
+      // An experience or tour shows who runs it (the dashboard may change the wording).
+      ...type === "activities" ? { provider: provider.business_name } : {},
+      provider_id: provider.id,
+      review_note: null,
+      status: "in_review",
+      confidence: "needs_check",
+      recommended: false,
+      created_by: null,
+      updated_by: null,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t),
+      published_at: null,
+      revision: 1,
+      published_data: null
+    });
+    await writeAudit(
+      db2,
+      {
+        userId: null,
+        action: "listing.create",
+        entityType: type,
+        entityId: id2,
+        after: columns,
+        note: providerNote(provider)
+      },
+      t
+    );
+    const row = await db2(type).where({ id: id2 }).first();
+    res.status(201).json(listingView(type, row));
+  });
+  router.post("/account/listings/:type/:id", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const type = String(req.params.type);
+    const id2 = String(req.params.id);
+    if (!isListingType(type) || !isUlid(id2)) return sendError(res, 404, "not_found");
+    const body = readBody(SaveListingRequestSchema, req, res);
+    if (!body) return;
+    const row = await db2(type).where({ id: id2, provider_id: provider.id }).first();
+    if (!row) return sendError(res, 404, "not_found");
+    const current = fromRow(type, row);
+    if (current.status === "archived") return sendError(res, 409, "record_archived");
+    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    if (LISTING_RULES[provider.category].type !== type) return sendError(res, 409, "not_allowed_now");
+    const input2 = readListing(provider, body.data, res);
+    if (!input2) return;
+    const columns = listingColumns(provider.category, input2);
+    const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
+    if (changed.length === 0 && current.status === "in_review") return res.json(listingView(type, row));
+    const t = now();
+    const updated = await db2(type).where({ id: id2, revision: body.revision }).update({
+      ...toRow(type, Object.fromEntries(changed.map((key) => [key, columns[key]]))),
+      // Every change waits for review; a published version stays in the app meanwhile (Q86).
+      status: "in_review",
+      review_note: null,
+      updated_by: null,
+      updated_at: toDbTime(t),
+      revision: body.revision + 1
+    });
+    if (updated !== 1) return sendError(res, 409, "revision_conflict");
+    await writeAudit(
+      db2,
+      {
+        userId: null,
+        action: "listing.update",
+        entityType: type,
+        entityId: id2,
+        before: { ...Object.fromEntries(changed.map((key) => [key, current[key]])), status: current.status },
+        after: { ...Object.fromEntries(changed.map((key) => [key, columns[key]])), status: "in_review" },
+        note: providerNote(provider)
+      },
+      t
+    );
+    res.json(listingView(type, await db2(type).where({ id: id2 }).first()));
+  });
+  async function readOffer(provider, data, res) {
+    if (!canMakeOffers(provider.category)) {
+      sendError(res, 403, "not_allowed_now");
+      return null;
+    }
+    const input2 = validate2(ProviderOfferInputSchema, data, res);
+    if (!input2) return null;
+    const type = LISTING_RULES[provider.category].type;
+    const listing = await db2(type).where({ id: input2.listing_id, provider_id: provider.id }).whereNot({ status: "archived" }).first("id");
+    if (!listing) {
+      invalid(res, [{ field: "listing_id", message: "listing_unknown" }]);
+      return null;
+    }
+    if (input2.ends_on < petraDate(now())) {
+      invalid(res, [{ field: "ends_on", message: "offer_ended" }]);
+      return null;
+    }
+    return {
+      title: { en: input2.title },
+      details: input2.details === null ? null : { en: input2.details },
+      place_id: type === "places" ? input2.listing_id : null,
+      activity_id: type === "activities" ? input2.listing_id : null,
+      starts_on: input2.starts_on,
+      ends_on: input2.ends_on
+    };
+  }
+  async function offerResponse(provider, id2) {
+    const row = await db2("offers").where({ id: id2 }).first();
+    const type = LISTING_RULES[provider.category].type;
+    const listingId = String(row.place_id ?? row.activity_id ?? "");
+    const listing = await db2(type).where({ id: listingId }).first(type === "activities" ? "title" : "name");
+    const name = listing ? english2(fromRow(type, listing)[type === "activities" ? "title" : "name"]) : "";
+    return offerView(row, name);
+  }
+  router.post("/account/offers", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const body = readBody(CreateListingRequestSchema, req, res);
+    if (!body) return;
+    const columns = await readOffer(provider, body.data, res);
+    if (!columns) return;
+    const t = now();
+    const id2 = newId(t.getTime());
+    await db2("offers").insert({
+      id: id2,
+      ...toRow("offers", columns),
+      provider_id: provider.id,
+      review_note: null,
+      status: "in_review",
+      confidence: "needs_check",
+      created_by: null,
+      updated_by: null,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t),
+      published_at: null,
+      revision: 1,
+      published_data: null
+    });
+    await writeAudit(
+      db2,
+      {
+        userId: null,
+        action: "listing.create",
+        entityType: "offers",
+        entityId: id2,
+        after: columns,
+        note: providerNote(provider)
+      },
+      t
+    );
+    res.status(201).json(await offerResponse(provider, id2));
+  });
+  router.post("/account/offers/:id", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const id2 = String(req.params.id);
+    if (!isUlid(id2)) return sendError(res, 404, "not_found");
+    const body = readBody(SaveListingRequestSchema, req, res);
+    if (!body) return;
+    const row = await db2("offers").where({ id: id2, provider_id: provider.id }).first();
+    if (!row) return sendError(res, 404, "not_found");
+    const current = fromRow("offers", row);
+    if (current.status === "archived") return sendError(res, 409, "record_archived");
+    if (current.revision !== body.revision) return sendError(res, 409, "revision_conflict");
+    const columns = await readOffer(provider, body.data, res);
+    if (!columns) return;
+    const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
+    if (changed.length === 0 && current.status === "in_review") return res.json(await offerResponse(provider, id2));
+    const t = now();
+    const updated = await db2("offers").where({ id: id2, revision: body.revision }).update({
+      ...toRow("offers", Object.fromEntries(changed.map((key) => [key, columns[key]]))),
+      status: "in_review",
+      review_note: null,
+      updated_by: null,
+      updated_at: toDbTime(t),
+      revision: body.revision + 1
+    });
+    if (updated !== 1) return sendError(res, 409, "revision_conflict");
+    await writeAudit(
+      db2,
+      {
+        userId: null,
+        action: "listing.update",
+        entityType: "offers",
+        entityId: id2,
+        before: { ...Object.fromEntries(changed.map((key) => [key, current[key]])), status: current.status },
+        after: { ...Object.fromEntries(changed.map((key) => [key, columns[key]])), status: "in_review" },
+        note: providerNote(provider)
+      },
+      t
+    );
+    res.json(await offerResponse(provider, id2));
+  });
+  return router;
+}
+
+// src/providers/routes.ts
+var import_express3 = __toESM(require_express2(), 1);
 
 // src/auth/users.ts
 var USER_COLUMNS = [
@@ -89914,7 +90551,7 @@ var detail = (row) => ({
   agreement_accepted_at: fromDbTime(row.agreement_accepted_at)
 });
 function providerReviewRoutes({ db: db2, mailer, now }) {
-  const router = import_express2.default.Router();
+  const router = import_express3.default.Router();
   const review = requirePermission("providers.review");
   const joined = () => db2("providers").join("accounts", "accounts.id", "providers.account_id").leftJoin("users", "users.id", "providers.reviewed_by").select(
     "providers.*",
@@ -90024,7 +90661,7 @@ function providerReviewRoutes({ db: db2, mailer, now }) {
 }
 
 // src/auth/routes.ts
-var import_express3 = __toESM(require_express2(), 1);
+var import_express4 = __toESM(require_express2(), 1);
 
 // src/auth/rate-limit.ts
 var LIMIT_WINDOW_MS = 15 * 60 * 1e3;
@@ -90060,7 +90697,7 @@ function tooManyAttempts(res) {
   sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
 }
 function accessRoutes({ db: db2, config: config3, now }) {
-  const router = import_express3.default.Router();
+  const router = import_express4.default.Router();
   const cookie = { secure: config3.cookieSecure };
   const setupCode = config3.setupCode && config3.setupCode.length >= SETUP_CODE_MIN_LENGTH ? config3.setupCode : null;
   router.get("/auth/status", async (_req, res) => {
@@ -90316,11 +90953,11 @@ function accessRoutes({ db: db2, config: config3, now }) {
 }
 
 // src/content/routes.ts
-var import_express5 = __toESM(require_express2(), 1);
+var import_express6 = __toESM(require_express2(), 1);
 
 // src/content/media.ts
 var import_node_crypto3 = require("node:crypto");
-var import_express4 = __toESM(require_express2(), 1);
+var import_express5 = __toESM(require_express2(), 1);
 
 // src/monitoring/storage.ts
 var import_promises = require("node:fs/promises");
@@ -90394,7 +91031,7 @@ async function folderBytes(path, deadline = Infinity) {
 }
 var IMAGE_EXT = new Set(Object.values(IMAGE_TYPES));
 var AUDIO_EXT = new Set(Object.values(AUDIO_TYPES));
-var kindOf = (key) => {
+var kindOf2 = (key) => {
   const ext = key.split(".").pop()?.toLowerCase() ?? "";
   return IMAGE_EXT.has(ext) ? "images" : AUDIO_EXT.has(ext) ? "audio" : "content";
 };
@@ -90417,8 +91054,8 @@ async function rawLogFiles(monitoring) {
 async function measureUsage(deps, deadlineMs = 4e4) {
   const deadline = Date.now() + deadlineMs;
   const sizes = { content: 0, images: 0, audio: 0 };
-  for (const file2 of deps.content ? await deps.content.list("content/") : []) sizes[kindOf(file2.key)] += file2.size;
-  for (const file2 of deps.uploads ? await deps.uploads.list("media/") : []) sizes[kindOf(file2.key)] += file2.size;
+  for (const file2 of deps.content ? await deps.content.list("content/") : []) sizes[kindOf2(file2.key)] += file2.size;
+  for (const file2 of deps.uploads ? await deps.uploads.list("media/") : []) sizes[kindOf2(file2.key)] += file2.size;
   const database = await databaseBytes(deps.db);
   let logs = await folderBytes(deps.monitoring.appLogsDir, deadline);
   for (const file2 of await rawLogFiles(deps.monitoring)) logs += (await (0, import_promises.lstat)(file2.path)).size;
@@ -90466,9 +91103,9 @@ async function currentLevel(db2) {
 }
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var LINE = /\[(\d{2})\/([A-Z][a-z]{2})\/(\d{4}):[^\]]*\] "[^"]*" (\d{3}) /;
-function countErrors(text) {
+function countErrors(text2) {
   const days = /* @__PURE__ */ new Map();
-  for (const line of text.split("\n")) {
+  for (const line of text2.split("\n")) {
     const m = LINE.exec(line);
     if (!m) continue;
     const status = Number(m[4]);
@@ -90492,13 +91129,13 @@ async function updateErrorCounts(db2, monitoring, now) {
   }
   const totals = /* @__PURE__ */ new Map();
   for (const name of wanted) {
-    let text;
+    let text2;
     try {
-      text = (0, import_node_zlib.gunzipSync)(await (0, import_promises.readFile)((0, import_node_path3.join)(monitoring.rawLogsDir, name))).toString("utf8");
+      text2 = (0, import_node_zlib.gunzipSync)(await (0, import_promises.readFile)((0, import_node_path3.join)(monitoring.rawLogsDir, name))).toString("utf8");
     } catch {
       continue;
     }
-    for (const [day, counts] of countErrors(text)) {
+    for (const [day, counts] of countErrors(text2)) {
       const into = totals.get(day) ?? /* @__PURE__ */ new Map();
       for (const [status, count2] of counts) into.set(status, (into.get(status) ?? 0) + count2);
       totals.set(day, into);
@@ -90595,68 +91232,6 @@ async function storageStatus(deps, now) {
   };
 }
 
-// src/content/rows.ts
-var JSON_TYPES = /* @__PURE__ */ new Set(["object", "record", "union", "array", "tuple", "unknown"]);
-function kindOf2(field) {
-  const def = field.def;
-  if (!def?.type) return "plain";
-  if (def.type === "nullable" || def.type === "optional") return kindOf2(def.innerType);
-  if (JSON_TYPES.has(def.type)) return "json";
-  if (def.type === "boolean") return "bool";
-  if (def.type === "string" && def.format === "datetime") return "datetime";
-  return "plain";
-}
-var kindsCache = /* @__PURE__ */ new Map();
-function columnKinds(table) {
-  let kinds = kindsCache.get(table);
-  if (!kinds) {
-    const shape = TABLES[table].schema.shape;
-    kinds = new Map(Object.entries(shape).map(([column, field]) => [column, kindOf2(field)]));
-    kindsCache.set(table, kinds);
-  }
-  return kinds;
-}
-var parseJson = (value) => typeof value === "string" ? JSON.parse(value) : value;
-function fromRow(table, row) {
-  const record2 = {};
-  for (const [column, kind] of columnKinds(table)) {
-    const value = row[column];
-    if (value === null || value === void 0) {
-      record2[column] = null;
-    } else if (kind === "json") {
-      record2[column] = parseJson(value);
-    } else if (kind === "bool") {
-      record2[column] = Boolean(value);
-    } else if (kind === "datetime") {
-      record2[column] = fromDbTime(String(value));
-    } else {
-      record2[column] = value;
-    }
-  }
-  return record2;
-}
-function toRow(table, values) {
-  const kinds = columnKinds(table);
-  const row = {};
-  for (const [column, value] of Object.entries(values)) {
-    const kind = kinds.get(column) ?? "plain";
-    if (value === null || value === void 0) row[column] = null;
-    else if (kind === "json") row[column] = JSON.stringify(value);
-    else if (kind === "datetime") row[column] = toDbTime(new Date(String(value)));
-    else row[column] = value;
-  }
-  return row;
-}
-var isTimeColumn = (table, column) => columnKinds(table).get(column) === "datetime";
-function canonical(value) {
-  return JSON.stringify(
-    value,
-    (_key2, v) => v !== null && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(
-      Object.entries(v).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
-    ) : v
-  );
-}
-
 // src/content/media.ts
 var TYPES = { ...IMAGE_TYPES, ...AUDIO_TYPES };
 function looksLike(mime, bytes) {
@@ -90705,7 +91280,7 @@ async function placeMedia(db2, placeId) {
   };
 }
 function mediaRoutes({ db: db2, now, uploads }) {
-  const router = import_express4.default.Router();
+  const router = import_express5.default.Router();
   async function load(id2) {
     if (!isUlid(id2)) return null;
     const row = await db2("media").where({ id: id2 }).first();
@@ -90717,7 +91292,7 @@ function mediaRoutes({ db: db2, now, uploads }) {
   router.post(
     "/media/upload",
     requirePermission("content.edit"),
-    import_express4.default.raw({ type: Object.keys(TYPES), limit: MAX_AUDIO_BYTES }),
+    import_express5.default.raw({ type: Object.keys(TYPES), limit: MAX_AUDIO_BYTES }),
     async (req, res) => {
       const mime = String(req.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
       const bytes = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : null;
@@ -91019,6 +91594,8 @@ var INTERNAL = /* @__PURE__ */ new Set([
   "published_data",
   "verified_by",
   "source_id",
+  // Why Mohamad sent a provider's listing back: for the provider only (M2).
+  "review_note",
   "lng",
   "lat",
   "route",
@@ -91542,12 +92119,12 @@ var LIST_LIMIT = 2e3;
 var CHANGE_LOG_PAGE = 50;
 var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources", "trail_nodes", "trail_edges", "media", "stale_check"];
 var titleOf2 = (value) => {
-  const text = parseJson(value);
-  return text?.en ?? "";
+  const text2 = parseJson(value);
+  return text2?.en ?? "";
 };
 var pick2 = (values, keys) => Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
-function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
-  const router = import_express5.default.Router();
+function contentRoutes({ db: db2, now, elevation = null, pack = null, mailer = null }) {
+  const router = import_express6.default.Router();
   function typeParam(req, res) {
     const type = String(req.params.type ?? "");
     if (isContentType(type)) return type;
@@ -91564,6 +92141,53 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     if (unique.length === 0) return /* @__PURE__ */ new Map();
     const rows = await db2("users").whereIn("id", unique).select("id", "name");
     return new Map(rows.map((row) => [row.id, row.name]));
+  }
+  async function owners(ids, withContact = false) {
+    const unique = [...new Set(ids.filter((id2) => typeof id2 === "string"))];
+    if (unique.length === 0) return /* @__PURE__ */ new Map();
+    const rows = await db2("providers").join("accounts", "accounts.id", "providers.account_id").whereIn("providers.id", unique).select(
+      "providers.id",
+      "providers.business_name",
+      "providers.category",
+      "providers.status",
+      "providers.phone",
+      "providers.whatsapp",
+      "accounts.name as account_name",
+      "accounts.email as account_email"
+    );
+    return new Map(
+      rows.map((row) => [
+        row.id,
+        {
+          id: row.id,
+          business_name: row.business_name,
+          category: row.category,
+          status: row.status,
+          contact: withContact ? {
+            phone: row.phone,
+            whatsapp: row.whatsapp,
+            account_name: row.account_name,
+            account_email: row.account_email
+          } : null,
+          email: row.account_email
+        }
+      ])
+    );
+  }
+  const ownerView = ({ email: _email2, ...owner }) => owner;
+  const providerIdOf = (record2) => record2.provider_id ?? null;
+  async function tellProvider(type, record2, action, note) {
+    const providerId = providerIdOf(record2);
+    if (!mailer || !providerId || action !== "publish" && action !== "send_back") return;
+    const owner = (await owners([providerId])).get(providerId);
+    if (!owner) return;
+    const title = titleOf2(record2[CONTENT_TYPES[type].title]);
+    const message = action === "publish" ? listingPublished(owner.email, title) : listingSentBack(owner.email, title, note ?? "");
+    try {
+      await mailer(message);
+    } catch (error62) {
+      console.error("Listing decision email not sent:", error62);
+    }
   }
   async function sourceType(id2) {
     if (!id2) return null;
@@ -91591,13 +92215,19 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
       ...offer
     });
   }
+  async function ownerOf(providerId, role) {
+    const found = (await owners([providerId], can(role, "providers.review"))).get(providerId);
+    return found ? ownerView(found) : null;
+  }
   async function detail2(type, record2, role) {
     const names = await userNames([record2.created_by, record2.updated_by]);
     const live = record2.published_data !== null;
+    const providerId = providerIdOf(record2);
     return {
       record: record2,
       live,
-      created_by_name: names.get(record2.created_by) ?? null,
+      provider: providerId ? await ownerOf(providerId, role) : null,
+      created_by_name: record2.created_by ? names.get(record2.created_by) ?? null : null,
       updated_by_name: record2.updated_by ? names.get(record2.updated_by) ?? null : null,
       problems: await problemsFor(type, record2),
       actions: allowedActions(role, record2.status, live),
@@ -91651,6 +92281,33 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     sendError(res, 400, "invalid_request", { fields: [{ field: "source_id", message: "source_unknown" }] });
     return false;
   }
+  router.get("/marketplace/listings", requirePermission("providers.review"), async (_req, res) => {
+    const waiting = [];
+    for (const type of OWNED_CONTENT_TYPES) {
+      const rows = await db2(type).whereNotNull("provider_id").where({ status: "in_review" }).select(
+        "id",
+        `${CONTENT_TYPES[type].title} as title`,
+        "provider_id",
+        "updated_at",
+        db2.raw("(?? is not null) as ??", ["published_data", "live"])
+      ).limit(LIST_LIMIT);
+      waiting.push(...rows.map((row) => ({ ...row, type })));
+    }
+    const providers = await owners(waiting.map((row) => row.provider_id));
+    const items = waiting.map((row) => {
+      const owner = providers.get(String(row.provider_id));
+      return {
+        type: row.type,
+        id: String(row.id),
+        title: titleOf2(row.title),
+        live: Boolean(row.live),
+        provider_name: owner?.business_name ?? "",
+        provider_category: owner?.category ?? "experience",
+        sent_at: fromDbTime(String(row.updated_at))
+      };
+    }).sort((a, b) => a.sent_at < b.sent_at ? -1 : a.sent_at > b.sent_at ? 1 : 0);
+    res.json({ items });
+  });
   router.get("/content/summary", requireUser, async (_req, res) => {
     const types = {};
     const groups = {};
@@ -91688,11 +92345,13 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
       "last_verified",
       "updated_at",
       "updated_by",
+      isOwnedType(type) ? "provider_id" : db2.raw("null as provider_id"),
       db2.raw("(?? is not null) as ??", ["published_data", "live"])
     ).orderBy("updated_at", "desc").limit(LIST_LIMIT);
     if (status) query.where({ status });
     const rows = await query;
     const names = await userNames(rows.map((row) => row.updated_by));
+    const providers = await owners(rows.map((row) => row.provider_id));
     const items = rows.map((row) => ({
       id: String(row.id),
       title: titleOf2(row.title),
@@ -91702,7 +92361,8 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
       last_verified: row.last_verified ?? null,
       updated_at: fromDbTime(String(row.updated_at)),
       updated_by_name: row.updated_by ? names.get(row.updated_by) ?? null : null,
-      group: row.list_group === null || row.list_group === void 0 ? null : String(row.list_group)
+      group: row.list_group === null || row.list_group === void 0 ? null : String(row.list_group),
+      provider_name: row.provider_id ? providers.get(row.provider_id)?.business_name ?? null : null
     }));
     res.json({ items });
   });
@@ -91820,6 +92480,10 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
     } else if (action === "archive") {
       changes = { status: "archived", published_data: null };
     }
+    if (isOwnedType(type) && providerIdOf(current)) {
+      if (action === "send_back") changes.review_note = body.note ?? null;
+      if (action === "publish") changes.review_note = null;
+    }
     const updated = await db2(type).where({ id: id2, revision: body.revision }).update({ ...changes, updated_by: user.id, updated_at: at, revision: body.revision + 1 });
     if (updated !== 1) return sendError(res, 409, "revision_conflict");
     await writeAudit(
@@ -91835,6 +92499,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
       },
       t
     );
+    await tellProvider(type, current, action, body.note ?? null);
     const changesApp = action === "publish" || action === "archive" && live;
     const packResult = changesApp && pack ? await pack.build(user.id, `${type}.${action}`) : null;
     res.json({ ...await detail2(type, await load(type, id2), user.role), pack: packResult });
@@ -92034,7 +92699,7 @@ function contentRoutes({ db: db2, now, elevation = null, pack = null }) {
 }
 
 // src/content/pack-routes.ts
-var import_express6 = __toESM(require_express2(), 1);
+var import_express7 = __toESM(require_express2(), 1);
 var notesOf = (value) => {
   try {
     return typeof value === "string" ? JSON.parse(value) : value ?? {};
@@ -92044,7 +92709,7 @@ var notesOf = (value) => {
 };
 var noteLine = (notes) => notes.error ?? notes.reason ?? null;
 function packRoutes({ db: db2, content, pack }) {
-  const router = import_express6.default.Router();
+  const router = import_express7.default.Router();
   async function current() {
     const row = await db2("content_versions").leftJoin("users", "users.id", "content_versions.published_by").where("content_versions.status", "published").orderBy("content_versions.n", "desc").first("content_versions.*", "users.name as by_name");
     if (!row) return null;
@@ -92101,7 +92766,7 @@ function packRoutes({ db: db2, content, pack }) {
     const found = await currentFiles();
     if (!found) return sendError(res, 404, "not_found");
     const features = [];
-    const text = (value) => value?.en ?? null;
+    const text2 = (value) => value?.en ?? null;
     for (const kind of ["places", "amenities", "events", "activities"]) {
       for (const record2 of found.files[kind]?.records ?? []) {
         const location2 = record2.location;
@@ -92112,7 +92777,7 @@ function packRoutes({ db: db2, content, pack }) {
           properties: {
             kind,
             id: record2.id,
-            name: text(record2.name) ?? text(record2.title),
+            name: text2(record2.name) ?? text2(record2.title),
             category: record2.category ?? record2.type ?? record2.kind ?? null,
             last_verified: record2.last_verified ?? null,
             confidence: record2.confidence ?? null
@@ -92123,7 +92788,7 @@ function packRoutes({ db: db2, content, pack }) {
     const trailsOfEdge = /* @__PURE__ */ new Map();
     for (const trail of found.files.trails?.records ?? []) {
       for (const segment of trail.segments ?? []) {
-        trailsOfEdge.set(segment.edge_id, [...trailsOfEdge.get(segment.edge_id) ?? [], text(trail.name) ?? ""]);
+        trailsOfEdge.set(segment.edge_id, [...trailsOfEdge.get(segment.edge_id) ?? [], text2(trail.name) ?? ""]);
       }
     }
     const closed = new Set(
@@ -92151,7 +92816,7 @@ function packRoutes({ db: db2, content, pack }) {
       features.push({
         type: "Feature",
         geometry: { type: "Point", coordinates: node2.location },
-        properties: { kind: "point", id: node2.id, type: node2.type, name: text(node2.name) }
+        properties: { kind: "point", id: node2.id, type: node2.type, name: text2(node2.name) }
       });
     }
     res.attachment(`petra-city-content-v${found.manifest.version}.geojson`);
@@ -92162,9 +92827,9 @@ function packRoutes({ db: db2, content, pack }) {
 }
 
 // src/content/preview.ts
-var import_express7 = __toESM(require_express2(), 1);
+var import_express8 = __toESM(require_express2(), 1);
 function previewRoutes({ db: db2, now }) {
-  const router = import_express7.default.Router();
+  const router = import_express8.default.Router();
   router.get("/content/:type/:id/preview", requireUser, async (req, res) => {
     const type = String(req.params.type);
     const id2 = String(req.params.id);
@@ -92212,7 +92877,7 @@ function previewRoutes({ db: db2, now }) {
 }
 
 // src/content/stale.ts
-var import_express8 = __toESM(require_express2(), 1);
+var import_express9 = __toESM(require_express2(), 1);
 async function staleRecords(db2, now) {
   const items = [];
   for (const type of STALE_TYPES) {
@@ -92237,7 +92902,7 @@ async function staleRecords(db2, now) {
   return items.sort((a, b) => (b.days ?? Infinity) - b.limit - ((a.days ?? Infinity) - a.limit));
 }
 function staleRoutes({ db: db2, now }) {
-  const router = import_express8.default.Router();
+  const router = import_express9.default.Router();
   router.get("/stale-records", requireUser, async (_req, res) => {
     const at = now();
     const last = await db2("audit_log").where({ action: "stale.weekly" }).orderBy("id", "desc").first("at", "note");
@@ -92252,9 +92917,9 @@ function staleRoutes({ db: db2, now }) {
 }
 
 // src/monitoring/routes.ts
-var import_express9 = __toESM(require_express2(), 1);
+var import_express10 = __toESM(require_express2(), 1);
 function storageRoutes(deps) {
-  const router = import_express9.default.Router();
+  const router = import_express10.default.Router();
   router.get("/storage", requireUser, async (_req, res) => {
     res.json(await storageStatus(deps, deps.now()));
   });
@@ -92282,11 +92947,11 @@ function storageRoutes(deps) {
 }
 
 // src/content/trail-parts.ts
-var import_express10 = __toESM(require_express2(), 1);
+var import_express11 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
 function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
-  const router = import_express10.default.Router();
+  const router = import_express11.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -92775,20 +93440,13 @@ function trailPartRoutes({ db: db2, now, elevation = null, pack = null }) {
 
 // src/migrations/helpers.ts
 var isMysql = (knex2) => knex2.client.dialect === "mysql";
-async function setEnumValues(knex2, table, column, values) {
-  if (isMysql(knex2)) {
-    await knex2.schema.alterTable(table, (t) => {
-      t.enu(column, [...values]).notNullable().alter();
-    });
-    return;
-  }
+async function rebuildSqliteTable(knex2, table, edit) {
   const current = await knex2("sqlite_master").where({ type: "table", name: table }).first("sql");
   const indexes = await knex2("sqlite_master").where({ type: "index", tbl_name: table }).whereNotNull("sql").select("sql");
   const quote = (name) => "`" + name + "`";
-  const list = values.map((v) => `'${v}'`).join(", ");
-  const check2 = new RegExp(`${quote(column)} in \\([^)]*\\)`);
-  if (!check2.test(current.sql)) throw new Error(`${table}.${column} has no allowed-values check to change`);
-  const next = current.sql.replace(check2, `${quote(column)} in (${list})`).replace(/^CREATE TABLE [`"]?\w+[`"]?/i, `CREATE TABLE ${quote(`${table}_next`)}`);
+  const edited = edit(current.sql);
+  if (edited === current.sql) throw new Error(`${table}: nothing to change`);
+  const next = edited.replace(/^CREATE TABLE [`"]?\w+[`"]?/i, `CREATE TABLE ${quote(`${table}_next`)}`);
   await knex2.raw("PRAGMA foreign_keys = OFF");
   try {
     await knex2.transaction(async (trx) => {
@@ -92801,6 +93459,36 @@ async function setEnumValues(knex2, table, column, values) {
   } finally {
     await knex2.raw("PRAGMA foreign_keys = ON");
   }
+}
+async function setEnumValues(knex2, table, column, values) {
+  if (isMysql(knex2)) {
+    await knex2.schema.alterTable(table, (t) => {
+      t.enu(column, [...values]).notNullable().alter();
+    });
+    return;
+  }
+  const quote = (name) => "`" + name + "`";
+  const list = values.map((v) => `'${v}'`).join(", ");
+  const check2 = new RegExp(`${quote(column)} in ?\\([^)]*\\)`, "i");
+  await rebuildSqliteTable(knex2, table, (sql) => {
+    if (!check2.test(sql)) throw new Error(`${table}.${column} has no allowed-values check to change`);
+    return sql.replace(check2, `${quote(column)} in (${list})`);
+  });
+}
+async function setIdNullable(knex2, table, column, nullable2) {
+  if (isMysql(knex2)) {
+    await knex2.schema.alterTable(table, (t) => {
+      const c = t.specificType(column, "char(26)");
+      (nullable2 ? c.nullable() : c.notNullable()).alter();
+    });
+    return;
+  }
+  const definition = new RegExp("`" + column + "` char\\(26\\)( not null| null)?", "i");
+  await rebuildSqliteTable(
+    knex2,
+    table,
+    (sql) => sql.replace(definition, "`" + column + "` char(26) " + (nullable2 ? "NULL" : "NOT NULL"))
+  );
 }
 function createTable(knex2, name, build) {
   return knex2.schema.createTable(name, (t) => {
@@ -93428,15 +94116,131 @@ var migration10 = {
   }
 };
 
+// src/migrations/011_guided_tours.ts
+var BEFORE2 = [
+  "petra_by_night",
+  "cooking",
+  "turkish_bath",
+  "bedouin_dinner",
+  "horses",
+  "craft_workshop",
+  "siq_experience",
+  "viator_tour"
+];
+var migration11 = {
+  name: "011_guided_tours",
+  // The SQLite rebuild switches foreign keys off, which SQLite ignores inside a transaction.
+  config: { transaction: false },
+  async up(knex2) {
+    await setEnumValues(knex2, "activities", "kind", [...BEFORE2, "guided_tour"]);
+  },
+  async down(knex2) {
+    await knex2("activities").where({ kind: "guided_tour" }).update({ kind: "viator_tour" });
+    await setEnumValues(knex2, "activities", "kind", BEFORE2);
+  }
+};
+
+// src/migrations/012_provider_listings.ts
+var PRICE_UNITS2 = ["person", "night", "trip", "hour", "group"];
+var LISTING_TABLES = ["places", "activities", "amenities", "offers"];
+function ownership(t) {
+  t.specificType("provider_id", "char(26)").nullable();
+  t.text("review_note").nullable();
+  t.index(["provider_id"]);
+  t.foreign("provider_id").references("providers.id").onDelete("SET NULL");
+}
+function contactAndPrice3(t) {
+  t.string("phone", 32).nullable();
+  t.string("whatsapp", 32).nullable();
+  t.integer("price_fils").unsigned().nullable();
+  t.enu("price_unit", PRICE_UNITS2).nullable();
+}
+var migration12 = {
+  name: "012_provider_listings",
+  // SQLite rebuilds the tables to let created_by be empty, with foreign keys off: not inside a transaction.
+  config: { transaction: false },
+  async up(knex2) {
+    const alter = async (table, build) => {
+      if (!await knex2.schema.hasColumn(table, "provider_id")) await knex2.schema.alterTable(table, build);
+    };
+    await alter("places", (t) => {
+      ownership(t);
+      contactAndPrice3(t);
+      t.json("price_info").nullable();
+    });
+    await alter("activities", (t) => {
+      ownership(t);
+      contactAndPrice3(t);
+      t.string("website", 2048).nullable();
+      t.json("hours").nullable();
+    });
+    await alter("amenities", (t) => {
+      ownership(t);
+      contactAndPrice3(t);
+      t.string("website", 2048).nullable();
+    });
+    await alter("offers", (t) => {
+      ownership(t);
+    });
+    for (const table of LISTING_TABLES) await setIdNullable(knex2, table, "created_by", true);
+  },
+  async down(knex2) {
+    for (const table of LISTING_TABLES) {
+      const unowned = await knex2(table).whereNull("created_by").first("id");
+      if (unowned) throw new Error(`${table} has records created by providers: they need a dashboard author first`);
+      await setIdNullable(knex2, table, "created_by", false);
+    }
+    const dropOwnership = (t) => {
+      t.dropForeign(["provider_id"]);
+      t.dropIndex(["provider_id"]);
+      t.dropColumn("provider_id");
+      t.dropColumn("review_note");
+    };
+    const dropContact = (t) => {
+      for (const column of ["phone", "whatsapp", "price_fils", "price_unit"]) t.dropColumn(column);
+    };
+    await knex2.schema.alterTable("offers", dropOwnership);
+    await knex2.schema.alterTable("amenities", (t) => {
+      dropOwnership(t);
+      dropContact(t);
+      t.dropColumn("website");
+    });
+    await knex2.schema.alterTable("activities", (t) => {
+      dropOwnership(t);
+      dropContact(t);
+      t.dropColumn("website");
+      t.dropColumn("hours");
+    });
+    await knex2.schema.alterTable("places", (t) => {
+      dropOwnership(t);
+      dropContact(t);
+      t.dropColumn("price_info");
+    });
+  }
+};
+
 // src/migrations/index.ts
-var MIGRATIONS = [migration, migration2, migration3, migration4, migration5, migration6, migration7, migration8, migration9, migration10];
+var MIGRATIONS = [
+  migration,
+  migration2,
+  migration3,
+  migration4,
+  migration5,
+  migration6,
+  migration7,
+  migration8,
+  migration9,
+  migration10,
+  migration11,
+  migration12
+];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration11) => migration11.name,
-  getMigration: async (migration11) => migration11
+  getMigrationName: (migration13) => migration13.name,
+  getMigration: async (migration13) => migration13
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
@@ -93498,15 +94302,15 @@ function createApp({
   monitoring = null,
   mailer = null
 }) {
-  const app = (0, import_express11.default)();
+  const app = (0, import_express12.default)();
   app.disable("x-powered-by");
-  app.use(import_express11.default.json({ limit: "1mb" }));
+  app.use(import_express12.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express11.default.Router();
+  const router = import_express12.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -93541,7 +94345,8 @@ function createApp({
     "/export",
     "/stale-records",
     "/storage",
-    "/providers"
+    "/providers",
+    "/marketplace"
   ];
   const accountPaths = ["/account"];
   router.use([...withDatabase, ...accountPaths], async (_req, res, next) => {
@@ -93556,13 +94361,14 @@ function createApp({
     });
     router.use(withDatabase, loadSession(db2, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db: db2, config: auth, now }));
-    router.use(accountPaths, loadAccount(db2, now));
-    router.use(accountRoutes({ db: db2, config: auth, mailer, now }));
-    router.use(providerReviewRoutes({ db: db2, mailer, now }));
     const pack = content ? createPackBuilder({ db: db2, now, uploads, content }) : null;
+    router.use(accountPaths, loadAccount(db2, now));
+    router.use(accountRoutes({ db: db2, config: auth, mailer, now, pack }));
+    router.use(providerListingRoutes({ db: db2, now }));
+    router.use(providerReviewRoutes({ db: db2, mailer, now }));
     router.use(previewRoutes({ db: db2, now }));
     router.use(staleRoutes({ db: db2, now }));
-    router.use(contentRoutes({ db: db2, now, elevation, pack }));
+    router.use(contentRoutes({ db: db2, now, elevation, pack, mailer }));
     router.use(trailPartRoutes({ db: db2, now, elevation, pack }));
     if (uploads) router.use(mediaRoutes({ db: db2, now, uploads }));
     if (content && pack) router.use(packRoutes({ db: db2, content, pack }));
@@ -93972,7 +94778,7 @@ function guessServiceRegion(url2, headers) {
 
 // src/storage/s3.ts
 var xmlValues = (xml, tag) => [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => decodeXml(m[1] ?? ""));
-var decodeXml = (text) => text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+var decodeXml = (text2) => text2.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 function createS3Storage(config3, fetchImpl = fetch) {
   const client = new AwsClient({
     accessKeyId: config3.accessKeyId,

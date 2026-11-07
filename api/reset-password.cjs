@@ -16214,9 +16214,9 @@ var require_parser_combinator = __commonJS({
         }
       };
     }
-    function o(optional3, post = (v) => v) {
+    function o(optional4, post = (v) => v) {
       return function({ index = 0, input: input2 }) {
-        const result = optional3({ index, input: input2 });
+        const result = optional4({ index, input: input2 });
         if (result.success) {
           return {
             success: true,
@@ -62592,8 +62592,8 @@ var tupleProcessor = (schema, ctx, _json, params) => {
   let minItems = def.items.length;
   while (minItems > 0) {
     const item = def.items[minItems - 1];
-    const optional3 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
-    if (!optional3)
+    const optional4 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
+    if (!optional4)
       break;
     minItems--;
   }
@@ -65798,8 +65798,11 @@ var ACTIVITY_KINDS = [
   "horses",
   "craft_workshop",
   "siq_experience",
-  "viator_tour"
+  "viator_tour",
+  /** A tour guide's tour (Q82, Mohamad 2026-11-07): the app's Tour Guides category. */
+  "guided_tour"
 ];
+var PRICE_UNITS = ["person", "night", "trip", "hour", "group"];
 var ALERT_TYPES = ["flood", "heat", "closure", "other"];
 var ALERT_SEVERITIES = ["info", "warning", "danger"];
 var MEDIA_KINDS = ["image", "audio"];
@@ -65847,11 +65850,28 @@ var bookkeepingShape = {
   published_data: external_exports.record(external_exports.string(), external_exports.unknown()).nullable()
 };
 var contentRecord = (shape) => external_exports.strictObject({ id: IdSchema, ...shape, ...provenanceShape, ...bookkeepingShape });
+var listingRecord = (shape) => external_exports.strictObject({
+  id: IdSchema,
+  ...shape,
+  ...provenanceShape,
+  ...bookkeepingShape,
+  created_by: IdSchema.nullable(),
+  /** The provider who owns it (providers.id); null for Petra City's own records. */
+  provider_id: IdSchema.nullable(),
+  /** Why Mohamad sent the provider's listing or change back; shown to the provider, cleared when sent again. */
+  review_note: external_exports.string().max(1e3).nullable()
+});
+var contactAndPrice = {
+  phone: external_exports.string().max(32).nullable(),
+  whatsapp: external_exports.string().max(32).nullable(),
+  price_fils: external_exports.int().min(0).nullable(),
+  price_unit: external_exports.enum(PRICE_UNITS).nullable()
+};
 var recommended = external_exports.boolean();
 var lengthM = external_exports.number().min(0).nullable();
 var elevationDeltaM = external_exports.number().min(0).nullable();
 var minutes = external_exports.int().min(0).nullable();
-var PlaceSchema = contentRecord({
+var PlaceSchema = listingRecord({
   name: LocalizedTextSchema,
   summary: LocalizedTextSchema.nullable(),
   description: LocalizedTextSchema.nullable(),
@@ -65863,7 +65883,10 @@ var PlaceSchema = contentRecord({
   ticket_info: LocalizedTextSchema.nullable(),
   /** Phase 4: the only Tripadvisor field stored. */
   tripadvisor_location_id: external_exports.string().max(32).nullable(),
-  recommended
+  recommended,
+  ...contactAndPrice,
+  /** A restaurant's price range in words (Q83). */
+  price_info: LocalizedTextSchema.nullable()
 });
 var TrailSchema = contentRecord({
   name: LocalizedTextSchema,
@@ -65927,14 +65950,16 @@ var SegmentClosureSchema = external_exports.strictObject({
   created_at: DateTimeSchema,
   reopened_at: DateTimeSchema.nullable()
 });
-var AmenitySchema = contentRecord({
+var AmenitySchema = listingRecord({
   type: external_exports.enum(AMENITY_TYPES),
   lng: LngSchema.nullable(),
   lat: LatSchema.nullable(),
   name: LocalizedTextSchema,
   hours: HoursSchema.nullable(),
   notes: LocalizedTextSchema.nullable(),
-  recommended
+  recommended,
+  ...contactAndPrice,
+  website: UrlSchema.nullable()
 });
 var EventSchema = contentRecord({
   title: LocalizedTextSchema,
@@ -65949,7 +65974,7 @@ var EventSchema = contentRecord({
   price_info: LocalizedTextSchema.nullable(),
   recommended
 });
-var ActivitySchema = contentRecord({
+var ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
   kind: external_exports.enum(ACTIVITY_KINDS),
@@ -65962,9 +65987,13 @@ var ActivitySchema = contentRecord({
   viator_product_code: external_exports.string().max(64).nullable(),
   duration_min: minutes,
   price_info: LocalizedTextSchema.nullable(),
-  recommended
+  recommended,
+  ...contactAndPrice,
+  website: UrlSchema.nullable(),
+  /** When it runs: the provider's simple week and note (Q85). */
+  hours: HoursSchema.nullable()
 });
-var OfferSchema = contentRecord({
+var OfferSchema = listingRecord({
   title: LocalizedTextSchema,
   details: LocalizedTextSchema.nullable(),
   place_id: IdSchema.nullable(),
@@ -66282,9 +66311,15 @@ var provenanceInput = {
   source_url: optional2(UrlInput),
   verified_by: optional2(external_exports.string().max(120, "text_too_long")),
   last_verified: optional2(DateInput),
-  confidence: choice(CONFIDENCE_VALUES)
+  confidence: external_exports.preprocess((value) => value ?? "needs_check", choice(CONFIDENCE_VALUES))
 };
 var location = { lng: optional2(LngInput), lat: optional2(LatInput) };
+var contactAndPrice2 = {
+  phone: optional2(PhoneSchema),
+  whatsapp: optional2(PhoneSchema),
+  price_fils: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
+  price_unit: optional2(choice(PRICE_UNITS))
+};
 var recommended2 = external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" }));
 var WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -66328,6 +66363,15 @@ function locationComplete(value, ctx) {
     ctx.addIssue({ code: "custom", path: [value.lng === null ? "lng" : "lat"], message: "location_incomplete" });
   }
 }
+function priceComplete(value, ctx) {
+  if (value.price_fils === null !== (value.price_unit === null)) {
+    ctx.addIssue({
+      code: "custom",
+      path: [value.price_fils === null ? "price_fils" : "price_unit"],
+      message: "price_incomplete"
+    });
+  }
+}
 function endsAfterStart(value, ctx) {
   if (value.starts_at && value.ends_at && Date.parse(value.ends_at) < Date.parse(value.starts_at)) {
     ctx.addIssue({ code: "custom", path: ["ends_at"], message: "ends_before_start" });
@@ -66343,8 +66387,14 @@ var PlaceInputSchema = external_exports.strictObject({
   hours: optional2(HoursInputSchema),
   ticket_info: optionalText(2e3),
   recommended: recommended2,
+  ...contactAndPrice2,
+  /** A restaurant's price range in words (Q83). */
+  price_info: optionalText(200),
   ...provenanceInput
-}).superRefine(locationComplete);
+}).superRefine((value, ctx) => {
+  locationComplete(value, ctx);
+  priceComplete(value, ctx);
+});
 var EventInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
@@ -66372,8 +66422,14 @@ var ActivityInputSchema = external_exports.strictObject({
   booking_url: optional2(UrlInput),
   price_info: optionalText(2e3),
   recommended: recommended2,
+  ...contactAndPrice2,
+  website: optional2(UrlInput),
+  hours: optional2(HoursInputSchema),
   ...provenanceInput
-}).superRefine(locationComplete);
+}).superRefine((value, ctx) => {
+  locationComplete(value, ctx);
+  priceComplete(value, ctx);
+});
 var AmenityInputSchema = external_exports.strictObject({
   type: choice(AMENITY_TYPES),
   name: requiredText(200),
@@ -66381,8 +66437,13 @@ var AmenityInputSchema = external_exports.strictObject({
   hours: optional2(HoursInputSchema),
   notes: optionalText(2e3),
   recommended: recommended2,
+  ...contactAndPrice2,
+  website: optional2(UrlInput),
   ...provenanceInput
-}).superRefine(locationComplete);
+}).superRefine((value, ctx) => {
+  locationComplete(value, ctx);
+  priceComplete(value, ctx);
+});
 var AlertInputSchema = external_exports.strictObject({
   type: choice(ALERT_TYPES),
   severity: choice(ALERT_SEVERITIES),
@@ -66504,7 +66565,11 @@ var PlaceMediaOrderSchema = external_exports.strictObject({ media_ids: external_
 // ../../packages/shared/src/categories.ts
 var CATEGORY_PARTS = {
   archaeological_sites: [{ type: "places", field: "category", values: ["landmark"] }],
-  things_to_do: [{ type: "activities" }, { type: "events" }],
+  things_to_do: [
+    { type: "activities", field: "kind", values: ACTIVITY_KINDS.filter((kind) => kind !== "guided_tour") },
+    { type: "events" }
+  ],
+  tour_guides: [{ type: "activities", field: "kind", values: ["guided_tour"] }],
   restaurants: [{ type: "places", field: "category", values: ["food"] }],
   accommodation: [{ type: "places", field: "category", values: ["accommodation"] }],
   viewpoints: [{ type: "places", field: "category", values: ["nature_viewpoint"] }],
@@ -66572,6 +66637,65 @@ var CleanupRequestSchema = external_exports.strictObject({
 
 // ../../packages/shared/src/hours.ts
 var DAY_MS = 24 * 60 * 60 * 1e3;
+
+// ../../packages/shared/src/listings.ts
+var LISTING_TYPES = ["places", "activities", "amenities"];
+var OWNED_CONTENT_TYPES = [...LISTING_TYPES, "offers"];
+var PROVIDER_ACTIVITY_KINDS = [
+  "cooking",
+  "turkish_bath",
+  "bedouin_dinner",
+  "horses",
+  "craft_workshop"
+];
+var MAX_PRICE_FILS = 1e7;
+var trimmedOrNull = (value) => {
+  if (value === void 0) return null;
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+};
+var optional3 = (schema) => external_exports.preprocess(trimmedOrNull, schema.nullable());
+var requiredText2 = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
+var UrlInput2 = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
+var whole = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
+var ListingInputSchema = external_exports.strictObject({
+  name: requiredText2(200),
+  description: requiredText2(4e3),
+  /** Experiences only: what kind (PROVIDER_ACTIVITY_KINDS). */
+  kind: optional3(external_exports.enum(PROVIDER_ACTIVITY_KINDS, { error: "choice_required" })),
+  lng: optional3(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
+  lat: optional3(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
+  phone: PhoneSchema,
+  whatsapp: optional3(PhoneSchema),
+  website: optional3(UrlInput2),
+  /** A simple week plus a note (Q85). */
+  hours: optional3(HoursInputSchema),
+  price_fils: optional3(whole(MAX_PRICE_FILS)),
+  price_unit: optional3(external_exports.enum(PRICE_UNITS, { error: "choice_required" })),
+  /** Restaurants: the price range in words (Q83). */
+  price_info: optional3(external_exports.string().max(200, "text_too_long")),
+  /** Experiences and tours, in minutes. */
+  duration_min: optional3(whole(10080))
+});
+var RequiredDate = external_exports.preprocess(
+  trimmedOrNull,
+  external_exports.iso.date({ error: (issue2) => issue2.input === null ? "date_required" : "date_invalid" })
+);
+var ProviderOfferInputSchema = external_exports.strictObject({
+  /** The provider's own listing the offer comes from. */
+  listing_id: IdSchema,
+  title: requiredText2(120),
+  details: optional3(external_exports.string().max(2e3, "text_too_long")),
+  starts_on: optional3(external_exports.iso.date({ error: "date_invalid" })),
+  ends_on: RequiredDate
+}).superRefine((value, ctx) => {
+  if (value.starts_on && value.ends_on < value.starts_on) {
+    ctx.addIssue({ code: "custom", path: ["ends_on"], message: "ends_before_start" });
+  }
+});
+var CreateListingRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
+var SaveListingRequestSchema = external_exports.strictObject({ revision: external_exports.int().min(1), data: external_exports.unknown() });
 
 // src/time.ts
 var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
