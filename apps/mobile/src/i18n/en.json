@@ -104,16 +104,16 @@
     "content": {
       "title": "Content on this phone",
       "none": "Not downloaded yet.",
-      "version": "Version {{version}}, checked {{date}}.",
       "checking": "Checking for updates…",
       "offline": "No internet: the app keeps what it has.",
       "failed": "Could not update: {{message}}",
       "updated": "Updated to version {{version}}.",
       "current": "Up to date.",
-      "checkNow": "Check for updates"
+      "checkNow": "Check for updates",
+      "short": "Version {{version}}",
+      "checked": "Checked {{date}}."
     },
     "about": {
-      "title": "About Petra City",
       "version": "Version {{version}}",
       "map": "Map: {{credits}}"
     },
@@ -132,7 +132,37 @@
       "switchToProvider": "Switch to Provider Mode",
       "switchToTourist": "Switch to Tourist Mode"
     },
-    "legal": "Legal"
+    "legal": "Legal",
+    "memberSince": "Member since {{date}}",
+    "edit": "Edit",
+    "support": "Help and legal",
+    "legalHint": "Terms of Use, Privacy Policy, Provider Agreement",
+    "walking": {
+      "title": "Walking preferences",
+      "intro": "Go starts every route with this choice. You can still change it on each route.",
+      "modes": {
+        "shortest": "The shortest way along the paths.",
+        "fewer_steps": "Avoids recorded stairs where it can, and says where steps were not counted.",
+        "stroller": "Only paths marked stroller-friendly in the field."
+      },
+      "phoneOnly": "Saved on this phone only. It works without an account."
+    },
+    "help": {
+      "title": "Help & contact",
+      "intro": "A question, a problem or an idea? Write to us.",
+      "contact": "Contact",
+      "email": "Email Petra City",
+      "emailSubject": "Petra City",
+      "report": "Report a problem with the app",
+      "reportHint": "The email includes the app version",
+      "reportSubject": "A problem with the Petra City app",
+      "reportBody": "App version: {{version}}\nPhone: {{phone}}\n\nWhat happened:\n",
+      "noEmailApp": "No email app opened on this phone. Write to {{email}}."
+    },
+    "download": {
+      "title": "Download everything",
+      "size": "{{size}} MB"
+    }
   },
   "common": {
     "wait": "One moment…"
@@ -184,7 +214,6 @@
   "settings": {
     "title": "Account settings",
     "signedOut": "You are signed out.",
-    "signedInAs": "Signed in as {{email}}",
     "name": "Name",
     "saveName": "Save the name",
     "saved": "Saved.",
@@ -201,7 +230,11 @@
     "deleteConfirmTitle": "Delete your account?",
     "deleteConfirm": "Your account and its details are deleted for good.",
     "deleteYes": "Delete",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "profile": "Profile",
+    "email": "Email",
+    "emailHint": "Used to sign in",
+    "signInTitle": "Signing in"
   },
   "apply": {
     "title": "Become a provider",
@@ -529,7 +562,6 @@
     "firstBit": "The start place is {{distance}} from the path."
   },
   "offline": {
-    "title": "For your visit offline",
     "ready": "Everything is on your phone: photos and audio guides work without internet.",
     "missing_one": "{{count}} photo or audio guide is not on your phone yet ({{size}} MB).",
     "missing_other": "{{count}} photos and audio guides are not on your phone yet ({{size}} MB).",

@@ -1,9 +1,10 @@
-// Download everything (task 3.5): every photo and audio guide in the content, so the visit works without internet.
-// The size is shown before anything is downloaded; a failed file stops the run and can be tried again.
+// Download everything (task 3.5; a row of Account's settings from 2026-11-08): every photo and audio guide in the
+// content, so the visit works without internet. The size is shown before anything is downloaded; a failed file stops
+// the run and can be tried again.
+import { Download } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { AppText, Button, Card, layout } from '../ui';
+import { Row } from '../ui/rows';
 import { useContent, useQuery } from './ContentProvider';
 import { missingMedia } from './db';
 import { downloadMediaFile } from './sync';
@@ -36,27 +37,24 @@ export function DownloadAll() {
     }
   }
 
+  const done = missing.length === 0;
+  const hint = done
+    ? t('offline.ready')
+    : run
+      ? t('offline.progress', { done: run.done, total: run.total })
+      : failed
+        ? t('offline.failed')
+        : t('offline.missing', { count: missing.length, size: mb(bytes) });
   return (
-    <Card>
-      <AppText variant="title" tone="text">
-        {t('offline.title')}
-      </AppText>
-      {missing.length === 0 ? (
-        <AppText>{t('offline.ready')}</AppText>
-      ) : (
-        <>
-          <AppText>{t('offline.missing', { count: missing.length, size: mb(bytes) })}</AppText>
-          {run && <AppText tone="muted">{t('offline.progress', { done: run.done, total: run.total })}</AppText>}
-          {failed && <AppText tone="muted">{t('offline.failed')}</AppText>}
-          <View style={layout.section}>
-            <Button
-              label={t('offline.download', { size: mb(bytes) })}
-              onPress={() => void downloadAll()}
-              disabled={run !== null}
-            />
-          </View>
-        </>
-      )}
-    </Card>
+    <Row
+      icon={Download}
+      title={t('account.download.title')}
+      hint={hint}
+      value={done ? null : t('account.download.size', { size: mb(bytes) })}
+      onPress={done ? undefined : () => void downloadAll()}
+      disabled={run !== null}
+      accessibilityHint={done ? undefined : t('offline.download', { size: mb(bytes) })}
+      chevron={false}
+    />
   );
 }
