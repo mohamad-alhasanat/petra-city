@@ -21,7 +21,8 @@ export function Choices<K extends string>({
 }: {
   label: string;
   options: readonly Choice<K>[];
-  selected: K;
+  /** Null while nothing is chosen yet. */
+  selected: K | null;
   onSelect: (key: K) => void;
 }) {
   const { colors } = useTheme();
