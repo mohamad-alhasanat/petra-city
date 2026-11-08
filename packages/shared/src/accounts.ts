@@ -5,6 +5,9 @@ import { z } from 'zod';
 import { EmailSchema, PASSWORD_MAX_BYTES, PersonNameSchema, utf8Length } from './auth.ts';
 import { DateTimeSchema, PROVIDER_CATEGORIES } from './model.ts';
 import type { ProviderCategory, ProviderStatus } from './model.ts';
+import type { ContentType } from './content.ts';
+import type { ListingState } from './listings.ts';
+import type { QualityLevel } from './quality.ts';
 
 /** Mohamad, 2026-11-07: at least 8 characters for visitors (the dashboard keeps 12). */
 export const ACCOUNT_PASSWORD_MIN_LENGTH = 8;
@@ -143,6 +146,21 @@ export interface ProviderDetail extends ProviderListItem {
   readonly agreement_accepted_at: string | null;
   /** Their listings and offers now, so the dashboard can say what withdrawing the approval deletes. */
   readonly owned: ProviderOwned;
+  /** Their listings and offers, listed on their page in the dashboard (A4, 2026-11-08). */
+  readonly items: { readonly listings: readonly ProviderItem[]; readonly offers: readonly ProviderItem[] };
+}
+
+/** One of a provider's listings or offers on their page in the dashboard: where it stands, and a listing's quality. */
+export interface ProviderItem {
+  readonly type: ContentType;
+  readonly id: string;
+  readonly title: string;
+  readonly state: ListingState;
+  /** A listing's quality (Q94); null for an offer. */
+  readonly quality: QualityLevel | null;
+  /** An offer's last day and the listing it is on; null for a listing. */
+  readonly ends_on: string | null;
+  readonly listing_name: string | null;
 }
 
 export type SignUpRequest = z.infer<typeof SignUpRequestSchema>;

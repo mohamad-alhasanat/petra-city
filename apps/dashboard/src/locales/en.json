@@ -22,7 +22,9 @@
     "roles": {
       "owner": "Owner",
       "editor": "Editor"
-    }
+    },
+    "waiting_one": "{{count}} waiting",
+    "waiting_other": "{{count}} waiting"
   },
   "home": {
     "eyebrow": "Dashboard",
@@ -38,7 +40,14 @@
     "checking": "Checking…",
     "online": "Online",
     "offline": "Offline",
-    "statusLine": "Version {{version}}, database {{database}}, schema {{schema}}."
+    "statusLine": "Version {{version}}, database {{database}}, schema {{schema}}.",
+    "needs": {
+      "title": "Needs you",
+      "listings_one": "listing or offer to review",
+      "listings_other": "listings and offers to review",
+      "applications_one": "application to decide",
+      "applications_other": "applications to decide"
+    }
   },
   "sections": {
     "trails": {
@@ -1522,7 +1531,21 @@
     "agreement": "Provider Agreement accepted on {{date}} (version {{version}}), with the confirmation of being 18 or over.",
     "noAgreement": "Sent before the Provider Agreement was in the app.",
     "agreementLabel": "Agreement",
-    "phone": "Phone"
+    "phone": "Phone",
+    "items": {
+      "title": "Listings and offers",
+      "none": "No listings or offers yet.",
+      "name": "Name",
+      "where": "Where it stands",
+      "quality": "Quality",
+      "until": "until {{date}}",
+      "state": {
+        "waiting": "Waiting for review",
+        "change_waiting": "Live · change waiting",
+        "live": "Live",
+        "sent_back": "Sent back"
+      }
+    }
   },
   "listingsReview": {
     "title": "Listings to review",
@@ -1537,6 +1560,55 @@
     "types": {
       "listing": "Listing",
       "offer": "Offer"
+    },
+    "queue_one": "{{count}} waiting, oldest first",
+    "queue_other": "{{count}} waiting, oldest first",
+    "panel": {
+      "choose": "Choose one in the list to review it here.",
+      "kind": {
+        "listingNew": "New listing",
+        "listingChange": "Change to a live listing",
+        "offerNew": "New offer",
+        "offerChange": "Change to a live offer"
+      },
+      "sentBy": "Sent by {{name}} · {{category}} · {{date}}",
+      "whatChanged": "What changed",
+      "whatSent": "What they sent",
+      "field": "Field",
+      "inApp": "In the app now",
+      "now": "Sent now",
+      "sent": "Sent",
+      "unchanged_one": "{{count}} other field is unchanged.",
+      "unchanged_other": "{{count}} other fields are unchanged.",
+      "nothingChanged": "No field changed.",
+      "photos": "Photos",
+      "hoursSet": "Opening hours set",
+      "hoursChanged": "Changed: open the full record to see the days",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "checks": "Checks",
+      "checksOk": "Nothing stops publishing.",
+      "quality": "Quality",
+      "sendBack": "Send back…",
+      "open": "Open the full record",
+      "done": {
+        "publish": "Published: {{title}}.",
+        "send_back": "Sent back: {{title}}. The provider sees your reason in the app and by email."
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "kind": "Kind",
+        "price": "Price",
+        "duration": "How long",
+        "hours": "Opening hours",
+        "location": "Location (longitude, latitude)",
+        "contact": "Contact for Petra City",
+        "title": "Offer",
+        "details": "Details",
+        "starts_on": "First day",
+        "ends_on": "Last day"
+      }
     }
   },
   "choiceLists": {
@@ -1609,6 +1681,21 @@
       "cover_services": "Services cover",
       "cover_trails": "Trails cover",
       "cover_my_trip": "My Trip cover"
+    }
+  },
+  "quality": {
+    "excellent": "Excellent",
+    "good": "Good",
+    "needs_work": "Needs work",
+    "toNext": "Tips to reach {{level}}:",
+    "tips": {
+      "photos_one": "Add {{count}} more photo",
+      "photos_other": "Add {{count}} more photos",
+      "characters_one": "Write {{count}} more character in the description",
+      "characters_other": "Write {{count}} more characters in the description",
+      "price": "Add the price and what it is for",
+      "price_range": "Add the price range",
+      "hours": "Add the opening hours"
     }
   }
 }

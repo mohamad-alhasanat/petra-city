@@ -6,6 +6,7 @@ import type { AuthStatus, User } from '@petra-city/shared';
 import lockupDark from '../../../brand/logo/lockup-horizontal-dark.svg';
 import lockupLight from '../../../brand/logo/lockup-horizontal-light.svg';
 import { api, post, setSessionEndedHandler } from './api.ts';
+import { useWaiting } from './marketplace.ts';
 import type { Page, Route } from './router.ts';
 import { PAGES, listPath, useRoute } from './router.ts';
 import { AcceptInvitation } from './screens/AcceptInvitation.tsx';
@@ -144,13 +145,27 @@ function SignedInShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const [recordPage, setRecordPage] = useState<Page | null>(null);
   const current = menuKey(route, recordPage);
+  const reviews = can(user.role, 'providers.review');
+  // What waits in MARKETPLACE (A4): read again on each screen, and after a decision taken in place.
+  const waiting = useWaiting(reviews, route);
 
   // On a phone the menu closes when a screen opens.
   useEffect(() => setMenuOpen(false), [route]);
 
-  const link = (key: string, href: string, label: string) => (
-    <a key={key} className="nav-item" href={href} aria-current={current === key ? 'page' : undefined}>
+  const link = (key: string, href: string, label: string, count?: number) => (
+    <a
+      key={key}
+      className="nav-item"
+      href={href}
+      aria-current={current === key ? 'page' : undefined}
+      aria-label={count ? `${label}, ${t('nav.waiting', { count })}` : undefined}
+    >
       {label}
+      {count ? (
+        <span className="nav-count" aria-hidden="true">
+          {count}
+        </span>
+      ) : null}
     </a>
   );
 
@@ -174,6 +189,14 @@ function SignedInShell({
         <div id="main-menu" className="sidebar-menu">
           <nav aria-label={t('nav.label')} className="nav">
             {link('home', '#/', t('nav.home'))}
+            {/* MARKETPLACE first (A4, 2026-11-08): what providers sent waits for the owner. */}
+            {reviews && (
+              <>
+                <p className="nav-group">{t('nav.marketplace')}</p>
+                {link('listings', '#/listings', t('listingsReview.title'), waiting?.listings)}
+                {link('providers', '#/providers', t('providers.title'), waiting?.applications)}
+              </>
+            )}
             <p className="nav-group">{t('nav.categories')}</p>
             {PAGES.filter((page) => page.group === 'categories').map((page) =>
               link(page.slug, `#${listPath(page)}`, t(`pages.${page.slug}.title`)),
@@ -183,13 +206,6 @@ function SignedInShell({
               link(page.slug, `#${listPath(page)}`, t(`pages.${page.slug}.title`)),
             )}
             {link('routes', '#/routes', t('routeTest.title'))}
-            {can(user.role, 'providers.review') && (
-              <>
-                <p className="nav-group">{t('nav.marketplace')}</p>
-                {link('listings', '#/listings', t('listingsReview.title'))}
-                {link('providers', '#/providers', t('providers.title'))}
-              </>
-            )}
             <p className="nav-group">{t('nav.records')}</p>
             {link('changes', '#/changes', t('changes.title'))}
             <p className="nav-group">{t('nav.system')}</p>

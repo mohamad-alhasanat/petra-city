@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { can } from '@petra-city/shared';
 import type { ContentStatus, ContentSummary, User } from '@petra-city/shared';
 import { api } from '../api.ts';
+import { useWaiting } from '../marketplace.ts';
 import type { Page } from '../router.ts';
 import { PAGES, listPath } from '../router.ts';
 import { ErrorNotice } from '../ui.tsx';
@@ -24,6 +26,30 @@ function countOf(summary: ContentSummary, page: Page, status: ContentStatus): nu
     const values = tab.except ? Object.keys(groups).filter((g) => !tab.except?.includes(g)) : (tab.values ?? []);
     return sum + values.reduce((n, value) => n + (groups[value]?.[status] ?? 0), 0);
   }, 0);
+}
+
+/** Needs you (A4, 2026-11-08): what providers sent and what applicants wait for, each opening its list. */
+function NeedsYou() {
+  const { t } = useTranslation();
+  const waiting = useWaiting(true);
+  if (!waiting) return null;
+  const tiles = [
+    { key: 'listings', href: '#/listings', count: waiting.listings },
+    { key: 'applications', href: '#/providers?status=pending', count: waiting.applications },
+  ];
+  return (
+    <section className="needs" aria-labelledby="needs-title">
+      <h2 id="needs-title">{t('home.needs.title')}</h2>
+      <div className="needs-grid">
+        {tiles.map((tile) => (
+          <a key={tile.key} className={`need${tile.count > 0 ? ' waiting' : ''}`} href={tile.href}>
+            <span className="need-count">{tile.count}</span>
+            <span className="need-label">{t(`home.needs.${tile.key}`, { count: tile.count })}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export function Home({ user }: { user: User }) {
@@ -61,6 +87,8 @@ export function Home({ user }: { user: User }) {
       <h1>{t('home.title')}</h1>
       <p className="lede">{t('home.lede', { name: user.name })}</p>
 
+      {can(user.role, 'providers.review') && <NeedsYou />}
+
       <section className="card">
         <h2>{t('home.contentTitle')}</h2>
         {summaryError !== null && <ErrorNotice error={summaryError} />}
@@ -72,39 +100,41 @@ export function Home({ user }: { user: User }) {
                 ? t('home.waitingOwner', { count: waiting })
                 : t('home.waitingEditor', { count: waiting })}
             </p>
-            <table className="counts">
-              <thead>
-                <tr>
-                  <th scope="col">{t('home.section')}</th>
-                  {COLUMNS.map((status) => (
-                    <th key={status} scope="col">
-                      {t(`options.status.${status}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {PAGES.map((page) => (
-                  <tr key={page.slug}>
-                    <th scope="row">
-                      <a href={`#${listPath(page)}`}>{t(`pages.${page.slug}.title`)}</a>
-                    </th>
-                    {COLUMNS.map((status) => {
-                      const n = countOf(summary, page, status);
-                      return (
-                        <td key={status}>
-                          {n > 0 ? (
-                            <a href={`#${listPath(page, undefined, status)}`}>{n}</a>
-                          ) : (
-                            <span className="muted">0</span>
-                          )}
-                        </td>
-                      );
-                    })}
+            <div className="table-scroll">
+              <table className="counts">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('home.section')}</th>
+                    {COLUMNS.map((status) => (
+                      <th key={status} scope="col">
+                        {t(`options.status.${status}`)}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {PAGES.map((page) => (
+                    <tr key={page.slug}>
+                      <th scope="row">
+                        <a href={`#${listPath(page)}`}>{t(`pages.${page.slug}.title`)}</a>
+                      </th>
+                      {COLUMNS.map((status) => {
+                        const n = countOf(summary, page, status);
+                        return (
+                          <td key={status}>
+                            {n > 0 ? (
+                              <a href={`#${listPath(page, undefined, status)}`}>{n}</a>
+                            ) : (
+                              <span className="muted">0</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         )}
       </section>

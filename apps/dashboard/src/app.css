@@ -1510,3 +1510,254 @@ dl.facts dd {
 .reject-form {
   margin-top: var(--space-3);
 }
+
+/* MARKETPLACE first in the menu, with what waits (A4, 2026-11-08) */
+.nav-count {
+  margin-inline-start: auto;
+  min-width: 24px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+}
+
+/* Home → Needs you (A4) */
+.needs {
+  margin-top: var(--space-8);
+}
+.needs h2 {
+  margin-bottom: var(--space-3);
+}
+.needs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+.need {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 112px;
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.need:hover {
+  border-color: var(--color-highlight);
+}
+.need:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.need-count {
+  font: 700 40px/1.1 var(--font-display);
+  color: var(--color-text-muted);
+}
+.need.waiting .need-count {
+  color: var(--color-highlight);
+}
+.need-label {
+  color: var(--color-text-body);
+  font-weight: 600;
+}
+
+/* MARKETPLACE → Listings to review: the queue beside the review panel (A4) */
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 1.8fr);
+  gap: var(--space-6);
+  align-items: start;
+  margin-top: var(--space-6);
+}
+.review-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.queue-count {
+  margin: 0 0 var(--space-1);
+  font-size: 13px;
+}
+.queue-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.queue-item:hover {
+  border-color: var(--color-text-muted);
+}
+.queue-item[aria-current='true'] {
+  border-color: var(--color-highlight);
+  box-shadow: inset 3px 0 0 var(--color-highlight);
+}
+.queue-item:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.queue-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.queue-sub {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.queue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+}
+.review-side {
+  position: sticky;
+  top: var(--space-6);
+}
+.review-panel {
+  margin-top: 0;
+}
+.review-panel h3 {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-highlight);
+}
+.diff-wrap {
+  overflow-x: auto;
+}
+.diff {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.diff th,
+.diff td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+.diff thead th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.diff tbody th {
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.diff .before {
+  color: var(--color-text-muted);
+}
+.ok-line {
+  color: var(--color-text-body);
+}
+.tips {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-text-body);
+}
+.review-actions {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.send-back {
+  margin-top: var(--space-6);
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--color-highlight);
+  font-weight: 600;
+}
+.text-link:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.badge.quality-excellent {
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+}
+.badge.quality-good {
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text-body);
+}
+.badge.quality-needs_work {
+  background: var(--color-attention);
+  color: var(--color-on-attention);
+}
+/* A provider's listings and offers: name, where it stands, quality */
+.records.provider-items .records-head,
+.records.provider-items .records-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1fr);
+}
+@media (max-width: 900px) {
+  .review-layout {
+    grid-template-columns: 1fr;
+  }
+  .review-side {
+    position: static;
+  }
+}
+
+/* At phone width (A4): wide tables scroll in their card; "What changed" stacks, each value named */
+.table-scroll {
+  overflow-x: auto;
+}
+@media (max-width: 700px) {
+  .diff thead {
+    display: none;
+  }
+  .diff,
+  .diff tbody,
+  .diff tr,
+  .diff th,
+  .diff td {
+    display: block;
+    width: 100%;
+  }
+  .diff tr {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .diff th,
+  .diff td {
+    padding: var(--space-1) 0;
+    border-bottom: none;
+  }
+  .diff td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+}

@@ -1,11 +1,14 @@
 // MARKETPLACE → Service Providers (Mohamad, 2026-11-07; step M1.2): the applications sent from the app, and Approve or
-// Reject with a reason. Text only (no documents): Mohamad reviews each one himself. Owner only.
+// Reject with a reason. Text only (no documents): Mohamad reviews each one himself. Owner only. A provider's page also
+// lists their listings and offers, where each stands and a listing's quality (A4, 2026-11-08).
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PROVIDER_STATUSES } from '@petra-city/shared';
-import type { ProviderDetail, ProviderListItem, ProviderOwned, ProviderStatus } from '@petra-city/shared';
+import type { ProviderDetail, ProviderItem, ProviderListItem, ProviderOwned, ProviderStatus } from '@petra-city/shared';
 import { ApiError, api, post } from '../api.ts';
+import { marketplaceChanged } from '../marketplace.ts';
+import { recordPath, sectionByType } from '../router.ts';
 import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate } from '../ui.tsx';
 
 /** A provider status, styled like the content statuses (waiting, live, out). */
@@ -17,6 +20,72 @@ function ProviderBadge({ status }: { status: ProviderStatus }) {
 
 /** Digits only, for a WhatsApp link (wa.me needs the number with its country code, no + or spaces). */
 const waDigits = (phone: string) => phone.replace(/\D/g, '');
+
+/** Where a provider's listing or offer stands, styled like the content statuses. */
+const STATE_LOOK = {
+  waiting: 'in_review',
+  change_waiting: 'in_review',
+  live: 'published',
+  sent_back: 'draft',
+} as const;
+
+/** Their listings and offers (A4): where each stands and a listing's quality; each opens its record. */
+function ProviderItems({ items }: { items: ProviderDetail['items'] }) {
+  const { t } = useTranslation();
+  const row = (item: ProviderItem) => {
+    const section = sectionByType(item.type);
+    const content = (
+      <>
+        <span role="cell" className="records-title">
+          {item.title || t('list.untitled')}
+          {item.ends_on && (
+            <span className="records-sub">
+              {item.listing_name ? `${item.listing_name} · ` : ''}
+              {t('providers.items.until', { date: item.ends_on })}
+            </span>
+          )}
+        </span>
+        <span role="cell">
+          <span className={`badge status-${STATE_LOOK[item.state]}`}>{t(`providers.items.state.${item.state}`)}</span>
+        </span>
+        <span role="cell">
+          {item.quality ? (
+            <span className={`badge quality-${item.quality}`}>{t(`quality.${item.quality}`)}</span>
+          ) : (
+            <span className="muted">—</span>
+          )}
+        </span>
+      </>
+    );
+    return section ? (
+      <a key={item.id} className="records-row" role="row" href={`#${recordPath(section, item.id)}`}>
+        {content}
+      </a>
+    ) : (
+      <div key={item.id} className="records-row" role="row">
+        {content}
+      </div>
+    );
+  };
+  const all = [...items.listings, ...items.offers];
+  return (
+    <section className="card">
+      <h2>{t('providers.items.title')}</h2>
+      {all.length === 0 ? (
+        <p className="muted">{t('providers.items.none')}</p>
+      ) : (
+        <div className="records provider-items" role="table" aria-label={t('providers.items.title')}>
+          <div className="records-head" role="row">
+            <span role="columnheader">{t('providers.items.name')}</span>
+            <span role="columnheader">{t('providers.items.where')}</span>
+            <span role="columnheader">{t('providers.items.quality')}</span>
+          </div>
+          {all.map(row)}
+        </div>
+      )}
+    </section>
+  );
+}
 
 export function ProviderList({ status }: { status: ProviderStatus }) {
   const { t } = useTranslation();
@@ -141,6 +210,7 @@ export function ProviderReview({ id }: { id: string }) {
         ...(action === 'reject' ? { note } : {}),
       });
       setProvider(res.provider);
+      marketplaceChanged();
       setRejecting(false);
       setNote('');
       // A withdrawn approval says what was deleted with it (Q90).
@@ -248,6 +318,8 @@ export function ProviderReview({ id }: { id: string }) {
           </form>
         )}
       </section>
+
+      <ProviderItems items={provider.items} />
 
       <section className="card">
         <h2>{t('providers.details')}</h2>
