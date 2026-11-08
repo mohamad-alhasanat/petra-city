@@ -9,6 +9,59 @@
 
 ## Open
 
+### Account pages, provider workspace and dashboard (asked 2026-11-08)
+On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) these are questions 1–10. Plan: PHASES.md → Account pages, provider workspace and dashboard.
+
+#### Q91 · Provider Mode: its own tabs, or a hub inside Account
+- Phase: before 6 (account pages) · Asked 2026-11-08
+- A: in Provider Mode the bottom tabs become Today · Bookings · Calendar · Listings · Account (restaurants: Today · Listings · Offers · Account). B: the tabs stay; the Account tab becomes a hub of tiles. Recommended: A.
+- Answer: —
+
+#### Q92 · Which new provider features stay
+- Phase: before 6 · Asked 2026-11-08
+- Today, Add a listing step by step (with drafts), Calendar, Quality score, Business profile, Updates from Petra City.
+- Answer: —
+
+#### Q93 · Calendar changes: at once, or after review
+- Phase: before 6 · Asked 2026-11-08
+- A day marked Sold out or Not operating: applies at once (recommended: it is operational, not content), or waits for Mohamad's review like listing changes (Q86).
+- Answer: —
+
+#### Q94 · Quality score and photos
+- Phase: before 6 · Asked 2026-11-08
+- Proposed: Excellent = 5 or more photos, a description of 300 or more characters, price, and hours where needed; Good = a photo, 120 or more characters, price; otherwise Needs work. Photos needed to send a listing: 1 (as now for places) or 3 (as on Viator)?
+- Answer: —
+
+#### Q95 · A public "Hosted by" card
+- Phase: before 6 · Asked 2026-11-08
+- The business profile (display name, logo, languages, a short about, no contact details: Q89) shown on the provider's listings in the app.
+- Answer: —
+
+#### Q96 · New listing fields
+- Phase: before 6 or M3 · Asked 2026-11-08
+- What's included and not included (from Choice lists, as on Viator), languages offered, accessibility (wheelchair, stroller). A data change: now, or with M3?
+- Answer: —
+
+#### Q97 · Messages inside a booking
+- Phase: M3 · Asked 2026-11-08
+- A: messages between visitor and provider inside a booking, with phone numbers, links and emails blocked (as listing text, Q89) and readable by Mohamad. B: no messages; everything goes through Petra City.
+- Answer: —
+
+#### Q98 · Push notifications for bookings
+- Phase: M3 · Asked 2026-11-08
+- A: push notifications for new bookings and replies (needs a free Firebase project for FCM; Phase 5 dropped push for alerts). B: the in-app Notifications and email only.
+- Answer: —
+
+#### Q99 · Traveller features and the Account header
+- Phase: before 6 · Asked 2026-11-08
+- Which stay: My bookings and reviews (M3, M4), Notifications, Walking preferences, Help & contact, "Go to the meeting point" from a booking. Header: the approved time-of-day photo, or plain black.
+- Answer: —
+
+#### Q100 · Provider updates by email too
+- Phase: before 6 · Asked 2026-11-08
+- An update written in the dashboard reaches providers on Today and in Notifications. Also by email?
+- Answer: —
+
 ### Infrastructure
 
 ---

@@ -425,6 +425,21 @@ Mohamad's spec: accounts for visitors and service providers, provider approval, 
 - **M4 — Ratings and reviews** (Step 3.1): 1–5 stars and text from signed-in visitors on places, restaurants, accommodation, things to do and transportation; moderation in the dashboard; the rating badge on pins and cards once ratings exist.
 - **M5 — Web app** (Step 4): the app on the web at petracity.siqexperiance.com, with the same API, accounts, content and bookings (sessions by secure cookie on the web).
 
+### Account pages, provider workspace and dashboard (asked by Mohamad 2026-11-08; proposed, waiting for his choices)
+Mohamad asked for a premium Account area on the phone, more features modelled on the Viator Supplier Center, a step-by-step way for providers to add a listing, and a premium dashboard, all working together. Nothing is built yet. The design is on the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf): 35 screens on 4 pages (Choose the layout, Traveller, Provider, Dashboard). Mohamad edits the text in place and answers Q91–Q100 (questions 1–10 on the canvas). Names and numbers on the screens are samples.
+- **What Viator showed** (read-only tour of Mohamad's supplier account and of viator.com, 2026-11-08):
+  - Supplier site: Dashboard (what needs you, quality, next payout), Bookings (9 statuses; Today, Tomorrow, Next 7 days), Products (quality badge; Improve, Manage, Clone), Availability (Sold out or Not operating, per day), Performance, Reviews (public replies), Finance (payouts, payout methods, tax form, invoices), Account (details, verification).
+  - Create a product: 5 steps with a % bar and Save & exit (Basics, Product content, Schedules & pricing, Booking & tickets, Finish). The type chosen first changes the next questions; at least 3 photos to continue; live character counters; fixed lists for what is included; every accessibility question answered; the price and "Amount you will get paid" side by side; timing by start times, opening hours or a time agreed with the traveller; cut-off time, instant or manual confirmation, 24-hour cancellation; a 29 USD submission fee at the end. Petra City stays free to list and earns 20% only on bookings.
+  - A test draft "TEST - Petra City research - do not publish" (5701002P9) is in Mohamad's Viator products for him to delete; nothing was submitted or paid.
+  - Product pages for visitors: one template, with parts by type (a sample menu for food, an itinerary with "admission ticket not included" for tours, pickup points for transfers). Viator lists no hotels or restaurants as places.
+- **Proposed stages.** Each starts with a short plan for approval, on its own branch, merged only when Mohamad says.
+  - **A · no data change:** the Account tab redesign (time-of-day header, monogram, grouped settings, Walking preferences saved on the phone, Help & contact); Provider Mode (Q91); Today from the existing listings and offers; the listing editor in sections; the quality score (`packages/shared/src/quality.ts`, also shown in Listings to review); the provider application in 4 steps; the dashboard's new look (Marketplace first in the menu with counts, Home, Listings to review with a review panel, one page per provider).
+  - **B · data changes, each approved first** (migration numbers read from `origin/main`; next is 016): drafts for provider listings and Add a listing in 5 steps (the `draft` status exists; the provider API and the review queue change); the calendar (`listing_availability`); the business profile (fields on `providers`, reviewed like listings); Notifications and Provider updates (`account_notifications`, `provider_updates`); the new listing fields if Q96 says now.
+  - **C · with M3:** bookings, booking codes and check-in, earnings and payouts, booking rules (cut-off time, confirmation, most guests, timing), messages (Q97) and push notifications (Q98).
+  - **D · with M4:** reviews, public replies, reported reviews in the dashboard.
+- [ ] Mohamad edits the canvas text and answers Q91–Q100.
+- [ ] A short plan for stage A, then approval.
+
 ### Phase 6 checklist
 - [ ] Full design review
 - [ ] Full consistency review of all images; store marketing graphics
