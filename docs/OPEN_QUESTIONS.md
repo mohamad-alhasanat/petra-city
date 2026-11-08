@@ -10,31 +10,7 @@
 ## Open
 
 ### Account pages, provider workspace and dashboard (asked 2026-11-08)
-On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10. Mohamad answered Q91–Q94, Q97 and Q100 on 2026-11-08 (under Answered); Q101 comes from his note on the canvas. Plan: PHASES.md → Account pages, provider workspace and dashboard.
-
-#### Q95 · A public "Hosted by" card
-- Phase: before 6 · Asked 2026-11-08
-- The business profile (display name, logo, languages, a short about, no contact details: Q89) shown on the provider's listings in the app.
-- 2026-11-08: Mohamad asked for a recommendation. Recommended: yes. The app already shows the business name on Things To Do and Tour Guides listings; the card adds a logo, a short about (reviewed by Mohamad like a listing, with no phone numbers, links or emails) and the languages.
-- Answer: —
-
-#### Q96 · New listing fields
-- Phase: before 6 or M3 · Asked 2026-11-08
-- What's included and not included (from Choice lists, as on Viator), languages offered, accessibility (wheelchair, stroller). A data change: now, or with M3?
-- 2026-11-08: explained to Mohamad. Now: providers answer them the first time they add a listing (step 3, Details) and visitors see them from the start. With M3: Add a listing ships without them, and every provider goes back later to fill them in on each listing. Recommended: now (stage B).
-- Answer: —
-
-#### Q98 · Push notifications for bookings
-- Phase: M3 · Asked 2026-11-08
-- A: push notifications for new bookings and replies (needs a free Firebase project for FCM; Phase 5 dropped push for alerts). B: the in-app Notifications and email only.
-- 2026-11-08: two answers on the canvas (page 1: inbox and email only; page 2: yes). Asked again.
-- Answer: —
-
-#### Q99 · Traveller features and the Account header
-- Phase: before 6 · Asked 2026-11-08
-- Which stay: My bookings and reviews (M3, M4), Notifications, Walking preferences, Help & contact, "Go to the meeting point" from a booking. Header: the approved time-of-day photo, or plain black.
-- 2026-11-08: Mohamad asked which screens these are; explained with the screens on canvas page 2. The header has two answers on the canvas (page 1: plain black; page 2: the time-of-day photo, as on the old Home). Asked again.
-- Answer: —
+On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10, all answered on 2026-11-08 (under Answered). Q101 comes from Mohamad's note on the canvas. Plan: PHASES.md → Account pages, provider workspace and dashboard.
 
 #### Q101 · Duplicate a listing
 - Phase: before 6 (needs drafts, stage B) · Asked 2026-11-08
@@ -181,10 +157,30 @@ Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/
 - Proposed: Excellent = 5 or more photos, a description of 300 or more characters, price, and hours where needed; Good = a photo, 120 or more characters, price; otherwise Needs work. Photos needed to send a listing: 1 (as now for places) or 3 (as on Viator)?
 - Answer (2026-11-08): **3 photos to send a listing, as on Viator.** The score as proposed, so Good now starts at the 3 photos: Excellent = 5 or more photos, 300 or more characters, price, hours where needed; Good = 3 photos, 120 or more characters, price.
 
+#### Q95 · A public "Hosted by" card
+- Phase: before 6 · Asked and answered 2026-11-08
+- The business profile (display name, logo, languages, a short about, no contact details: Q89) shown on the provider's listings in the app.
+- Answer (2026-11-08): **Yes, as recommended.** The app already shows the business name on Things To Do and Tour Guides listings; the card adds a logo, a short about (reviewed by Mohamad like a listing, with no phone numbers, links or emails) and the languages.
+
+#### Q96 · New listing fields
+- Phase: before 6 (stage B) · Asked and answered 2026-11-08
+- What's included and not included (from Choice lists, as on Viator), languages offered, accessibility (wheelchair, stroller). A data change: now, or with M3? Now: providers answer them the first time they add a listing (step 3, Details) and visitors see them from the start. With M3: every provider goes back later to fill them in on each listing.
+- Answer (2026-11-08): **Now**, in stage B with Add a listing (its data change still comes as a plan for approval).
+
 #### Q97 · Messages inside a booking
 - Phase: M3 · Asked and answered 2026-11-08
 - A: messages between visitor and provider inside a booking, with phone numbers, links and emails blocked (as listing text, Q89) and readable by Mohamad. B: no messages; everything goes through Petra City.
 - Answer (2026-11-08): **B, no messages.** The canvas's two booking screens now offer "Email Petra City about this booking" instead (proposed).
+
+#### Q98 · Push notifications for bookings
+- Phase: M3 · Asked and answered 2026-11-08
+- A: push notifications for new bookings and replies (needs a free Firebase project for FCM; Phase 5 dropped push for alerts). B: the in-app Notifications and email only.
+- Answer (2026-11-08): **B: no push and no Firebase.** Bookings and decisions reach people through Notifications in the app and by email. (The canvas had two answers, "inbox and email only" on page 1 and "yes" on page 2; Mohamad settled it in the chat.)
+
+#### Q99 · Traveller features and the Account header
+- Phase: before 6 · Asked and answered 2026-11-08
+- Which stay: My bookings and reviews (M3, M4), Notifications, Walking preferences, Help & contact, "Go to the meeting point" from a booking. Header: the approved time-of-day photo, or plain black.
+- Answer (2026-11-08): **All five stay, as recommended. The header is the photo of the moment, as on the old Home** (morning, sunset or night by the hour in Petra). (The canvas had two header answers; Mohamad settled it in the chat.)
 
 #### Q100 · Provider updates by email too
 - Phase: before 6 · Asked and answered 2026-11-08
