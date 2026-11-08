@@ -1,0 +1,275 @@
+// Provider Mode's cards (Q91, Q94; 2026-11-08): the business, a listing with where it stands and its quality, an
+// offer, and the screens' loading and error states.
+import { Image } from 'expo-image';
+import { BadgePercent, ImageOff } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { formatJod, listingQuality, radius, space } from '@petra-city/shared';
+import type {
+  AppCategory,
+  ListingState,
+  ProviderApplication,
+  ProviderCategory,
+  ProviderListing,
+  ProviderOfferView,
+  QualityLevel,
+  QualityTip,
+} from '@petra-city/shared';
+import type { TFunction } from 'i18next';
+import { useAccount } from '../account/AccountProvider';
+import { formText } from '../account/errors';
+import { fontFamily, useTheme } from '../theme';
+import { AppText, Button, Card, Notice, layout } from '../ui';
+import { Monogram } from '../ui/rows';
+
+/** Where each kind of provider shows in the app (categories.ts), for the short name on their card. */
+export const PROVIDER_APP_CATEGORY: Record<ProviderCategory, AppCategory> = {
+  restaurant: 'restaurants',
+  accommodation: 'accommodation',
+  experience: 'things_to_do',
+  tour_guide: 'tour_guides',
+  transport: 'transportation',
+};
+
+type ChipLook = 'gold' | 'line' | 'ember';
+
+/** A small label: gold (live, Excellent), a line (waiting, Good), ember (needs a change, needs work). */
+export function Chip({ label, look }: { label: string; look: ChipLook }) {
+  const { colors } = useTheme();
+  const box =
+    look === 'gold'
+      ? { backgroundColor: colors.highlightFill, borderColor: colors.highlightFill }
+      : look === 'ember'
+        ? { backgroundColor: colors.attention, borderColor: colors.attention }
+        : { backgroundColor: 'transparent', borderColor: colors.border };
+  const color = look === 'gold' ? colors.onHighlightFill : look === 'ember' ? colors.onAttention : colors.textBody;
+  return (
+    <View style={[styles.chip, box]}>
+      <AppText variant="small" style={[styles.chipText, { color }]}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+const STATE_LOOK: Record<ListingState, ChipLook> = {
+  live: 'gold',
+  change_waiting: 'line',
+  waiting: 'line',
+  sent_back: 'ember',
+};
+
+export function StateChip({ state }: { state: ListingState }) {
+  const { t } = useTranslation();
+  return <Chip label={t(`provider.state.${state}`)} look={STATE_LOOK[state]} />;
+}
+
+const QUALITY_LOOK: Record<QualityLevel, ChipLook> = { excellent: 'gold', good: 'line', needs_work: 'ember' };
+
+export function QualityChip({ level }: { level: QualityLevel }) {
+  const { t } = useTranslation();
+  return <Chip label={t(`quality.${level}`)} look={QUALITY_LOOK[level]} />;
+}
+
+/** One quality tip in words ("Add 2 more photos"). */
+export function tipText(t: TFunction, tip: QualityTip): string {
+  return tip.kind === 'photos' || tip.kind === 'characters'
+    ? t(`quality.tips.${tip.kind}`, { count: tip.count })
+    : t(`quality.tips.${tip.kind}`);
+}
+
+/** The approved business: its initials, its name and its category, with a note on the side (gold when it is good news). */
+export function BusinessCard({
+  provider,
+  note,
+  noteLook = 'gold',
+}: {
+  provider: ProviderApplication;
+  note?: string | null;
+  noteLook?: 'gold' | 'line';
+}) {
+  const { t } = useTranslation();
+  return (
+    <Card>
+      <View style={styles.business}>
+        <Monogram name={provider.business_name} square />
+        <View style={styles.grow}>
+          <AppText variant="strong" tone="text" numberOfLines={2}>
+            {provider.business_name}
+          </AppText>
+          <View style={styles.chips}>
+            <Chip label={t(`categories.names.${PROVIDER_APP_CATEGORY[provider.category]}`)} look="line" />
+            {note ? <Chip label={note} look={noteLook} /> : null}
+          </View>
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+/** A listing in the provider's list: its first photo, name, price, where it stands and its quality. */
+export function ListingCard({
+  item,
+  category,
+  onPress,
+}: {
+  item: ProviderListing;
+  category: ProviderCategory;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { authedSource } = useAccount();
+  const { listing } = item;
+  const photo = item.photos[0];
+  const quality = listingQuality(category, listing, item.photos.length);
+  const price =
+    listing.price_fils !== null && listing.price_unit
+      ? t('record.priceAmount', {
+          amount: formatJod(listing.price_fils),
+          unit: t(`record.priceUnits.${listing.price_unit}`, { defaultValue: listing.price_unit }),
+        })
+      : listing.price_info;
+  return (
+    <Card onPress={onPress} label={listing.name}>
+      <View style={styles.listing}>
+        {photo ? (
+          <Image
+            source={authedSource(photo.url)}
+            style={styles.thumb}
+            contentFit="cover"
+            transition={150}
+            accessibilityIgnoresInvertColors
+          />
+        ) : (
+          <View style={[styles.thumb, styles.noPhoto, { backgroundColor: colors.bg }]}>
+            <ImageOff color={colors.textMuted} size={24} strokeWidth={2} />
+          </View>
+        )}
+        <View style={styles.grow}>
+          <AppText variant="title" tone="text" numberOfLines={2}>
+            {listing.name}
+          </AppText>
+          {price ? (
+            <AppText variant="small" tone="muted" numberOfLines={1}>
+              {price}
+            </AppText>
+          ) : null}
+          <View style={styles.chips}>
+            <StateChip state={item.state} />
+            <QualityChip level={quality.level} />
+          </View>
+        </View>
+      </View>
+      {item.state === 'sent_back' && item.review_note ? (
+        <AppText style={styles.reason}>{t('provider.reason', { note: item.review_note })}</AppText>
+      ) : null}
+    </Card>
+  );
+}
+
+export function OfferCard({ item, onPress }: { item: ProviderOfferView; onPress: () => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <Card onPress={onPress} label={item.offer.title}>
+      <View style={styles.listing}>
+        <View style={[styles.offerIcon, { backgroundColor: colors.bg }]}>
+          <BadgePercent color={colors.highlight} size={22} strokeWidth={2} />
+        </View>
+        <View style={styles.grow}>
+          <AppText variant="strong" tone="text">
+            {item.offer.title}
+          </AppText>
+          <AppText variant="small" tone="muted">
+            {t('provider.offerLine', { listing: item.listing_name, until: item.offer.ends_on })}
+          </AppText>
+          <View style={styles.chips}>
+            <StateChip state={item.state} />
+          </View>
+        </View>
+      </View>
+      {item.state === 'sent_back' && item.review_note ? (
+        <AppText style={styles.reason}>{t('provider.reason', { note: item.review_note })}</AppText>
+      ) : null}
+    </Card>
+  );
+}
+
+/** The offers, or what an offer is when there is none yet. */
+export function OffersList({ offers, onOpen }: { offers: readonly ProviderOfferView[]; onOpen: (id: string) => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  if (offers.length === 0) {
+    return (
+      <Card>
+        <View style={styles.empty}>
+          <BadgePercent color={colors.highlight} size={28} strokeWidth={2} />
+          <AppText tone="muted" style={styles.centerText}>
+            {t('provider.noOffers')}
+          </AppText>
+        </View>
+      </Card>
+    );
+  }
+  return (
+    <View style={layout.gap}>
+      {offers.map((item) => (
+        <OfferCard key={item.id} item={item} onPress={() => onOpen(item.id)} />
+      ))}
+    </View>
+  );
+}
+
+/** Loading the listings: a quiet spinner. */
+export function Loading() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View style={styles.center}>
+      <ActivityIndicator color={colors.highlight} />
+      <AppText tone="muted">{t('provider.loading')}</AppText>
+    </View>
+  );
+}
+
+/** The listings could not be loaded: the reason in words, and a way to try again. */
+export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Notice kind="attention">
+      <AppText tone="onAttention">{formText(t, error)}</AppText>
+      <View style={layout.section}>
+        <Button kind="secondary" label={t('provider.retry')} onPress={onRetry} />
+      </View>
+    </Notice>
+  );
+}
+
+const styles = StyleSheet.create({
+  grow: { flex: 1, gap: space['1'] },
+  business: { flexDirection: 'row', alignItems: 'center', gap: space['4'] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'], marginTop: space['1'] },
+  chip: {
+    minHeight: space['6'] + space['1'],
+    paddingHorizontal: space['3'],
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: 'center',
+  },
+  chipText: { fontFamily: fontFamily.uiSemiBold },
+  listing: { flexDirection: 'row', alignItems: 'center', gap: space['3'] },
+  thumb: { width: space['20'], height: space['20'], borderRadius: radius.lg },
+  noPhoto: { alignItems: 'center', justifyContent: 'center' },
+  offerIcon: {
+    width: space['12'],
+    height: space['12'],
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reason: { marginTop: space['3'] },
+  empty: { alignItems: 'center', gap: space['2'], paddingVertical: space['4'] },
+  centerText: { textAlign: 'center' },
+  center: { alignItems: 'center', gap: space['3'], paddingVertical: space['8'] },
+});

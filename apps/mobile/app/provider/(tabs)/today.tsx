@@ -1,0 +1,220 @@
+// Provider Mode → Today (Q91, Q92; Mohamad 2026-11-08): the first screen of Provider Mode. A greeting, the business and
+// how many of its listings are live, then what needs the provider (a listing or an offer Petra City sent back, with the
+// reason; an offer ending within 7 days) and what waits for Petra City's review. "This month" (bookings, earnings)
+// comes with M3 and "Updates from Petra City" with stage B.
+import { useFocusEffect, useRouter } from 'expo-router';
+import { ArrowLeftRight, BadgePercent, CircleAlert, Clock } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { PETRA_TIME_ZONE, canMakeOffers, radius, space, touchTargetMin } from '@petra-city/shared';
+import type { ProviderListings } from '@petra-city/shared';
+import { useAccount } from '../../../src/account/AccountProvider';
+import { BusinessCard, LoadError, Loading } from '../../../src/provider/cards';
+import { useProviderListings } from '../../../src/provider/useProviderListings';
+import { useTheme } from '../../../src/theme';
+import { AppText, Button, Card, Screen, layout } from '../../../src/ui';
+import { dayPart } from '../../../src/ui/moment';
+import { Row, RowGroup } from '../../../src/ui/rows';
+
+/** How many days ahead an offer's last day counts as "ends soon". */
+const ENDS_SOON_DAYS = 7;
+
+/** Today in Petra as year-month-day. */
+const petraDate = (now: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: PETRA_TIME_ZONE }).format(now);
+
+/** Whole days from Petra's today to a year-month-day. */
+const daysUntil = (day: string, now: Date) => Math.round((Date.parse(day) - Date.parse(petraDate(now))) / 86_400_000);
+
+/** "Friday 13 November", for a year-month-day. */
+const longDay = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+
+/** What needs the provider, and what waits for Petra City. */
+function sortOut(data: ProviderListings, now: Date) {
+  const sentBack = data.listings.filter((l) => l.state === 'sent_back');
+  const offersBack = data.offers.filter((o) => o.state === 'sent_back');
+  const ending = data.offers.filter((o) => {
+    if (!o.live) return false;
+    const days = daysUntil(o.offer.ends_on, now);
+    return days >= 0 && days <= ENDS_SOON_DAYS;
+  });
+  const waiting = [
+    ...data.listings.filter((l) => l.state === 'waiting' || l.state === 'change_waiting'),
+    ...data.offers.filter((o) => o.state === 'waiting' || o.state === 'change_waiting'),
+  ];
+  return { sentBack, offersBack, ending, waiting };
+}
+
+export default function Today() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const router = useRouter();
+  const { state, setMode } = useAccount();
+  const { data, error, loading, reload } = useProviderListings();
+  const [now, setNow] = useState(() => new Date());
+  useFocusEffect(
+    useCallback(() => {
+      setNow(new Date());
+    }, []),
+  );
+  const view = state.status === 'signed_in' ? state.view : null;
+  const provider = view?.provider;
+  if (!view || !provider) return null;
+
+  const firstName = view.account.name.trim().split(/\s+/)[0] ?? '';
+  const today = now.toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: PETRA_TIME_ZONE,
+  });
+  const live = data?.listings.filter((l) => l.live).length ?? 0;
+  const offersAllowed = canMakeOffers(provider.category);
+  const openListing = (id?: string) => router.push({ pathname: '/provider/listing', params: id ? { id } : {} });
+  const openOffer = (id?: string) => router.push({ pathname: '/provider/offer', params: id ? { id } : {} });
+  const sorted = data ? sortOut(data, now) : null;
+  const attention = sorted ? sorted.sentBack.length + sorted.offersBack.length + sorted.ending.length : 0;
+
+  return (
+    <Screen>
+      <View style={styles.top}>
+        <AppText variant="eyebrow" tone="highlight">
+          {t('account.mode.provider')}
+        </AppText>
+        <Pressable
+          onPress={() => setMode('tourist')}
+          accessibilityRole="button"
+          accessibilityLabel={t('account.mode.switchToTourist')}
+          style={({ pressed }) => [styles.pill, { borderColor: colors.border }, pressed && styles.pressed]}
+        >
+          <ArrowLeftRight color={colors.highlight} size={18} strokeWidth={2} />
+          <AppText variant="strong" tone="body">
+            {t('account.mode.tourist')}
+          </AppText>
+        </Pressable>
+      </View>
+      <AppText variant="small" tone="muted" style={styles.date}>
+        {today}
+      </AppText>
+      <AppText variant="display" tone="text" style={styles.greeting}>
+        {t(`provider.today.greeting.${dayPart(now)}`, { name: firstName })}
+      </AppText>
+
+      <BusinessCard
+        provider={provider}
+        note={data ? (live > 0 ? t('provider.today.live', { count: live }) : t('provider.today.noneLive')) : null}
+        noteLook={live > 0 ? 'gold' : 'line'}
+      />
+
+      {loading && !data && <Loading />}
+      {error !== null && (
+        <View style={layout.section}>
+          <LoadError error={error} onRetry={() => void reload()} />
+        </View>
+      )}
+
+      {data && sorted && data.listings.length === 0 && (
+        <Card style={styles.section}>
+          <AppText variant="title" tone="text">
+            {t('provider.empty.title')}
+          </AppText>
+          <AppText tone="muted" style={styles.lede}>
+            {t('provider.empty.text')}
+          </AppText>
+          <View style={styles.lede}>
+            <Button label={t('provider.add')} onPress={() => openListing()} />
+          </View>
+        </Card>
+      )}
+
+      {data && sorted && data.listings.length > 0 && (
+        <>
+          <RowGroup title={t('provider.today.attention')} style={styles.section}>
+            {attention === 0 && <Row title={t('provider.today.nothing')} />}
+            {sorted.sentBack.map((item) => (
+              <Row
+                key={item.id}
+                icon={CircleAlert}
+                title={t('provider.today.needsChange', { name: item.listing.name })}
+                hint={item.review_note ? t('provider.reason', { note: item.review_note }) : null}
+                onPress={() => openListing(item.id)}
+              />
+            ))}
+            {sorted.offersBack.map((item) => (
+              <Row
+                key={item.id}
+                icon={CircleAlert}
+                title={t('provider.today.needsChange', { name: item.offer.title })}
+                hint={item.review_note ? t('provider.reason', { note: item.review_note }) : null}
+                onPress={() => openOffer(item.id)}
+              />
+            ))}
+            {sorted.ending.map((item) => (
+              <Row
+                key={item.id}
+                icon={BadgePercent}
+                title={t('provider.today.offerEnds', { title: item.offer.title, date: longDay(item.offer.ends_on) })}
+                hint={item.listing_name}
+                onPress={() => openOffer(item.id)}
+              />
+            ))}
+          </RowGroup>
+
+          {sorted.waiting.length > 0 && (
+            <RowGroup title={t('provider.today.waiting')} style={styles.section}>
+              {sorted.waiting.map((item) =>
+                'listing' in item ? (
+                  <Row
+                    key={item.id}
+                    icon={Clock}
+                    title={item.listing.name}
+                    hint={t(`provider.state.${item.state}`)}
+                    onPress={() => openListing(item.id)}
+                  />
+                ) : (
+                  <Row
+                    key={item.id}
+                    icon={Clock}
+                    title={item.offer.title}
+                    hint={t(`provider.state.${item.state}`)}
+                    onPress={() => openOffer(item.id)}
+                  />
+                ),
+              )}
+            </RowGroup>
+          )}
+
+          <View style={[styles.actions, styles.section]}>
+            <Button kind="outline" label={t('provider.add')} onPress={() => openListing()} />
+            {offersAllowed && <Button kind="outline" label={t('provider.addOffer')} onPress={() => openOffer()} />}
+          </View>
+        </>
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space['3'] },
+  pill: {
+    minHeight: touchTargetMin,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    paddingHorizontal: space['4'],
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  pressed: { opacity: 0.85 },
+  date: { marginTop: space['3'] },
+  greeting: { marginTop: space['1'], marginBottom: space['5'] },
+  section: { marginTop: space['8'] },
+  lede: { marginTop: space['3'] },
+  actions: { gap: space['3'] },
+});

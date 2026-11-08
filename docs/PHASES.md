@@ -442,7 +442,7 @@ Mohamad asked for a premium Account area on the phone, more features modelled on
 - [ ] Mohamad answers Q101 (Duplicate; needed for stage B only).
 - [x] A short plan for stage A, then approval (Mohamad, 2026-11-08: four parts, each its own pull request, tried before the next).
 - [x] A1 · The Account tab (PR #17): the photo of the moment as header; the guest's way in or the visitor's card (monogram, member since, Edit); settings as rows (Theme and Walking preferences on their own screens, the content on this phone, Download everything); Help & contact (email Petra City, report a problem with the app's version, legal texts); a Legal screen; Account settings in the new look; Sign out on the tab too. Go starts every route with the walking choice. Tested on the Android test phone, light and dark, signed out, signed in and as a provider.
-- [ ] A2 · Provider Mode with its own tabs, Today, listings with the quality score (Q94).
+- [x] A2 · Provider Mode with its own tabs (PR #18): Today · Listings · Account (a restaurant also Offers; Calendar with stage B, Bookings with M3), opened at launch in the saved mode and left from Today or Account; Today (greeting, the business and how many listings are live, what needs the provider: sent back with the reason, offers ending within 7 days; what waits for review); Listings with filters, "Listings | Offers", each listing's photo, state and quality; the quality score in `packages/shared/src/quality.ts` (Q94; hours count for restaurants and Things To Do); the listing form in sections with the quality card and its tips. Tested on the Android test phone, light and dark.
 - [ ] A3 · Become a provider in 4 steps.
 - [ ] A4 · The dashboard's new look.
 

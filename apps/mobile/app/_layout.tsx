@@ -33,6 +33,8 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          {/* Provider Mode's own tabs (Q91, 2026-11-08); its forms (listing, offer, pin) open over them. */}
+          <Stack.Screen name="provider/(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
         </Stack>
       </AccountProvider>
