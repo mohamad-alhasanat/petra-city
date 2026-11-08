@@ -35,6 +35,7 @@ import { FollowMap, RouteMap, locateOnce, useLiveFix } from '../src/map';
 import { useTheme } from '../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../src/ui';
 import { Chips } from '../src/ui/lists';
+import { readWalkingMode } from '../src/walking';
 
 /** How far a place, or the visitor, may be from the paths and still be routed (to be tuned in the field test). */
 const NEAR_M = 150;
@@ -72,7 +73,8 @@ export default function Go() {
   const network = useQuery((db) => getRecord(db, 'network' as never, 'network'), []);
   const closures = useQuery((db) => listRecords(db, 'closures'), []) ?? [];
   const places = useQuery((db) => listRecords(db, 'places'), []) ?? [];
-  const [mode, setMode] = useState<RouteMode>('shortest');
+  // Starts with the visitor's walking preference (Account → Walking preferences); changed here for this route only.
+  const [mode, setMode] = useState<RouteMode>(readWalkingMode);
   const [start, setStart] = useState<string>(locateOnce ? 'here' : '');
   const here = useHere(start === 'here');
   const [following, setFollowing] = useState(false);

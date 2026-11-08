@@ -1,17 +1,21 @@
-// Account settings (step M1.3): the name, the password, signing out, and deleting the account (Apple and Google ask
-// for deletion inside the app). Deleting asks for the password and then once more.
+// Account settings (step M1.3; new look 2026-11-08): the name, the email used to sign in, the password, signing out,
+// and deleting the account (Apple and Google ask for deletion inside the app). Deleting asks for the password and then
+// once more.
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, View } from 'react-native';
-import { ACCOUNT_PASSWORD_MIN_LENGTH } from '@petra-city/shared';
+import { Alert, StyleSheet, View } from 'react-native';
+import { ACCOUNT_PASSWORD_MIN_LENGTH, space } from '@petra-city/shared';
 import { useAccount } from '../src/account/AccountProvider';
 import { fieldText, formText } from '../src/account/errors';
+import { useTheme } from '../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../src/ui';
 import { Problem, TextField } from '../src/ui/form';
+import { Monogram } from '../src/ui/rows';
 
 export default function AccountSettings() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const router = useRouter();
   const { state, updateName, changePassword, signOut, deleteAccount } = useAccount();
   const signed = state.status === 'signed_in' ? state.view.account : null;
@@ -65,15 +69,24 @@ export default function AccountSettings() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t('settings.title') }} />
-      <AppText tone="muted" style={layout.gapBelow}>
-        {t('settings.signedInAs', { email: signed.email })}
-      </AppText>
+      <View style={styles.who}>
+        <Monogram name={signed.name} size={space['16']} />
+        <View style={styles.grow}>
+          <AppText variant="title" tone="text" numberOfLines={2}>
+            {signed.name}
+          </AppText>
+          <AppText tone="muted">{signed.email}</AppText>
+        </View>
+      </View>
       {done && (
         <Notice>
           <AppText>{done}</AppText>
         </Notice>
       )}
 
+      <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+        {t('settings.profile')}
+      </AppText>
       <Card>
         <TextField
           label={t('settings.name')}
@@ -85,14 +98,26 @@ export default function AccountSettings() {
         />
         <Problem text={formText(t, errorOf('name'), ['name'])} />
         <Button
-          kind="secondary"
+          kind="outline"
           label={t('settings.saveName')}
           onPress={() => void run('name', () => updateName(name.trim()), t('settings.saved'))}
           disabled={busy !== null || name.trim() === '' || name.trim() === signed.name}
         />
+        <View style={[styles.email, { borderTopColor: colors.border }]}>
+          <AppText variant="small" tone="muted">
+            {t('settings.email')}
+          </AppText>
+          <AppText tone="text">{signed.email}</AppText>
+          <AppText variant="small" tone="muted">
+            {t('settings.emailHint')}
+          </AppText>
+        </View>
       </Card>
 
-      <Card style={layout.section}>
+      <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+        {t('settings.signInTitle')}
+      </AppText>
+      <Card>
         <AppText variant="title" tone="text" style={layout.gapBelow}>
           {t('settings.passwordTitle')}
         </AppText>
@@ -117,7 +142,7 @@ export default function AccountSettings() {
         />
         <Problem text={formText(t, errorOf('password'), ['current_password', 'new_password'])} />
         <Button
-          kind="secondary"
+          kind="outline"
           label={t('settings.savePassword')}
           onPress={() =>
             void run(
@@ -134,9 +159,9 @@ export default function AccountSettings() {
         />
       </Card>
 
-      <View style={layout.section}>
+      <View style={styles.section}>
         <Button
-          kind="secondary"
+          kind="outline"
           label={t('settings.signOut')}
           onPress={() =>
             void run('signout', async () => {
@@ -148,7 +173,7 @@ export default function AccountSettings() {
         />
       </View>
 
-      <Card style={layout.section}>
+      <View style={[styles.section, styles.danger, { borderTopColor: colors.border }]}>
         <AppText variant="title" tone="text">
           {t('settings.deleteTitle')}
         </AppText>
@@ -164,12 +189,21 @@ export default function AccountSettings() {
         />
         <Problem text={formText(t, errorOf('delete'), ['password'])} />
         <Button
-          kind="secondary"
+          kind="attention"
           label={t('settings.delete')}
           onPress={confirmDelete}
           disabled={busy !== null || deletePassword === ''}
         />
-      </Card>
+      </View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  who: { flexDirection: 'row', alignItems: 'center', gap: space['4'], marginBottom: space['2'] },
+  grow: { flex: 1, gap: space['1'] },
+  heading: { marginTop: space['8'], marginBottom: space['3'] },
+  email: { marginTop: space['5'], paddingTop: space['4'], borderTopWidth: StyleSheet.hairlineWidth, gap: space['1'] },
+  section: { marginTop: space['8'] },
+  danger: { paddingTop: space['6'], borderTopWidth: StyleSheet.hairlineWidth, gap: space['1'] },
+});

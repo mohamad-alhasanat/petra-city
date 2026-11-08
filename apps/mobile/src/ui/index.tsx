@@ -57,40 +57,53 @@ export function AppText({
   );
 }
 
-/** A scrolling screen with its title. `footer` stays at the bottom, within thumb reach (the one primary action). */
+/**
+ * A scrolling screen with its title. `footer` stays at the bottom, within thumb reach (the one primary action).
+ * `hero`: a full-width picture across the top that carries the screen's title (Account); the content starts just over
+ * its lower edge.
+ */
 export function Screen({
   eyebrow,
   title,
   children,
   footer,
   padded = true,
+  hero,
 }: {
   eyebrow?: string;
   title?: string;
   children: ReactNode;
   footer?: ReactNode;
   padded?: boolean;
+  hero?: ReactNode;
 }) {
   const { colors } = useTheme();
   return (
     <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bg }]}>
       <ScrollView
-        contentContainerStyle={padded ? styles.padded : undefined}
+        contentContainerStyle={hero ? styles.heroScroll : padded ? styles.padded : undefined}
         // Forms (account screens): a tap on a button works while the keyboard is open, and iOS scrolls the box into view.
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        {eyebrow && (
-          <AppText variant="eyebrow" tone="highlight" style={padded ? undefined : styles.headerInset}>
-            {eyebrow}
-          </AppText>
+        {hero}
+        {hero ? (
+          <View style={styles.heroBody}>{children}</View>
+        ) : (
+          <>
+            {eyebrow && (
+              <AppText variant="eyebrow" tone="highlight" style={padded ? undefined : styles.headerInset}>
+                {eyebrow}
+              </AppText>
+            )}
+            {title && (
+              <AppText variant="display" tone="text" style={[styles.title, padded ? undefined : styles.headerInset]}>
+                {title}
+              </AppText>
+            )}
+            {children}
+          </>
         )}
-        {title && (
-          <AppText variant="display" tone="text" style={[styles.title, padded ? undefined : styles.headerInset]}>
-            {title}
-          </AppText>
-        )}
-        {children}
       </ScrollView>
       {footer && (
         <View style={[styles.footer, { backgroundColor: colors.bg, borderTopColor: colors.border }]}>{footer}</View>
@@ -126,7 +139,10 @@ export function Card({
   );
 }
 
-/** primary: the screen's one main action (red, white label); secondary: sand with a black label. */
+/**
+ * primary: the screen's one main action (red, white label); secondary: sand with a black label; outline: a quieter
+ * action, a line in the highlight colour; attention: an action that deletes (ember, black label).
+ */
 export function Button({
   label,
   onPress,
@@ -135,21 +151,29 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
-  kind?: 'primary' | 'secondary';
+  kind?: 'primary' | 'secondary' | 'outline' | 'attention';
   disabled?: boolean;
 }) {
   const { colors } = useTheme();
-  const bg = kind === 'primary' ? colors.primary : colors.highlightFill;
-  const fg = kind === 'primary' ? colors.onPrimary : colors.onHighlightFill;
+  const look = {
+    primary: { backgroundColor: colors.primary, color: colors.onPrimary },
+    secondary: { backgroundColor: colors.highlightFill, color: colors.onHighlightFill },
+    outline: { backgroundColor: 'transparent', color: colors.highlight },
+    attention: { backgroundColor: colors.attention, color: colors.onAttention },
+  }[kind];
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [styles.button, { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }]}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: look.backgroundColor, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
+        kind === 'outline' && [styles.outline, { borderColor: colors.highlight }],
+      ]}
     >
-      <Text style={[typeScale.button, { color: fg }]}>{label}</Text>
+      <Text style={[typeScale.button, { color: look.color }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -207,6 +231,8 @@ export const layout = StyleSheet.create({
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   padded: { padding: space['5'], paddingBottom: space['10'] },
+  heroScroll: { paddingBottom: space['10'] },
+  heroBody: { paddingHorizontal: space['5'], marginTop: -space['6'] },
   headerInset: { marginHorizontal: space['5'] },
   title: { marginTop: space['1'], marginBottom: space['4'] },
   footer: {
@@ -229,5 +255,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: space['5'],
   },
+  outline: { borderWidth: 1 },
   notice: { padding: space['4'], borderRadius: radius.lg, marginBottom: space['3'] },
 });
