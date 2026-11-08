@@ -1,5 +1,7 @@
-// Become a Service Provider in Petra (step M1.3): text only (Mohamad, 2026-11-07), reviewed in the dashboard. A
-// rejected applicant sees the reason here and can change the details and apply again.
+// Become a Service Provider in Petra (step M1.3; in 4 steps from 2026-11-08, A3): what you offer, your business, where
+// you work and your phone, then the answers to check and the Provider Agreement. Text only (Mohamad, 2026-11-07),
+// reviewed in the dashboard. A refused applicant sees the reason, with the answers they sent to change and send again.
+// The answers go to the API exactly as before; one it refuses opens its step, with the reason.
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,26 +9,47 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { PROVIDER_CATEGORIES, space } from '@petra-city/shared';
 import type { ProviderCategory } from '@petra-city/shared';
 import { useAccount } from '../src/account/AccountProvider';
+import { AccountApiError } from '../src/account/api';
 import { checkAbove, fieldText, formText } from '../src/account/errors';
-import { AppText, Button, Notice, Screen, layout } from '../src/ui';
-import { ChoiceList, Problem, TextField } from '../src/ui/form';
-import { LegalLink } from '../src/ui/legal';
 import { useTheme } from '../src/theme';
+import { AppText, Button, Notice, Screen, layout } from '../src/ui';
+import { Choices } from '../src/ui/choices';
+import { Problem, TextField } from '../src/ui/form';
+import { LegalLink } from '../src/ui/legal';
+import { Row, RowGroup } from '../src/ui/rows';
+import { StepHeader } from '../src/ui/steps';
+
+const STEPS = ['offer', 'business', 'contact', 'agreement'] as const;
+
+/** The step that asks each answer: a refused answer opens it. */
+const STEP_OF: Readonly<Record<string, number>> = {
+  category: 1,
+  business_name: 2,
+  description: 2,
+  location: 3,
+  phone: 3,
+  whatsapp: 3,
+  accept_agreement: 4,
+};
+
+/** A long answer, shortened for the check on the last step. */
+const short = (text: string) => (text.length > 140 ? `${text.slice(0, 140).trimEnd()}…` : text);
 
 export default function ProviderApply() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { colors } = useTheme();
   const { state, apply } = useAccount();
   const before = state.status === 'signed_in' ? state.view.provider : null;
+  const [step, setStep] = useState(1);
   const [category, setCategory] = useState<ProviderCategory | null>(before?.category ?? null);
   const [businessName, setBusinessName] = useState(before?.business_name ?? '');
-  const [phone, setPhone] = useState(before?.phone ?? '');
-  const [whatsapp, setWhatsapp] = useState(before?.whatsapp ?? '');
   const [description, setDescription] = useState(before?.description ?? '');
   const [location, setLocation] = useState(before?.location ?? '');
+  const [phone, setPhone] = useState(before?.phone ?? '');
+  const [whatsapp, setWhatsapp] = useState(before?.whatsapp ?? '');
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { colors } = useTheme();
   const [error, setError] = useState<unknown>(null);
 
   if (state.status !== 'signed_in') {
@@ -37,6 +60,14 @@ export default function ProviderApply() {
       </Screen>
     );
   }
+
+  /** What each step needs before Continue. */
+  const ready = [
+    category !== null,
+    businessName.trim() !== '' && description.trim() !== '',
+    location.trim() !== '' && phone.trim() !== '',
+    agreed,
+  ];
 
   async function submit() {
     if (!category || !agreed) return;
@@ -52,123 +83,208 @@ export default function ProviderApply() {
         location: location.trim(),
         accept_agreement: true,
       });
-      router.back();
+      router.replace('/provider-application');
     } catch (e) {
       setError(e);
+      if (e instanceof AccountApiError) {
+        const steps = e.fields.map((f) => STEP_OF[f.field]).filter((s): s is number => s !== undefined);
+        if (steps.length > 0) setStep(Math.min(...steps));
+      }
     } finally {
       setBusy(false);
     }
   }
 
-  const fields = ['category', 'business_name', 'phone', 'whatsapp', 'description', 'location', 'accept_agreement'];
-  return (
-    <Screen>
-      <Stack.Screen options={{ title: t('apply.title') }} />
-      <AppText style={layout.gapBelow}>{t('apply.intro')}</AppText>
-      {before?.status === 'rejected' && before.review_note && (
-        <Notice kind="attention">
-          <AppText variant="strong" tone="onAttention">
-            {t('apply.rejected')}
-          </AppText>
-          <AppText tone="onAttention">{t('apply.reason', { note: before.review_note })}</AppText>
-        </Notice>
+  const footer = (
+    <View style={styles.footer}>
+      {step > 1 && (
+        <View style={styles.back}>
+          <Button kind="outline" label={t('apply.back')} onPress={() => setStep(step - 1)} disabled={busy} />
+        </View>
       )}
-      <ChoiceList
-        label={t('apply.category')}
-        options={PROVIDER_CATEGORIES.map((value) => ({ value, label: t(`apply.categories.${value}`) }))}
-        value={category}
-        onChange={setCategory}
-        error={fieldText(t, error, 'category')}
-      />
-      <TextField
-        label={t('apply.businessName')}
-        value={businessName}
-        onChangeText={setBusinessName}
-        autoComplete="organization"
-        textContentType="organizationName"
-        error={fieldText(t, error, 'business_name')}
-      />
-      <TextField
-        label={t('apply.phone')}
-        hint={t('apply.phoneHint')}
-        value={phone}
-        onChangeText={setPhone}
-        keyboardType="phone-pad"
-        autoComplete="tel"
-        textContentType="telephoneNumber"
-        error={fieldText(t, error, 'phone')}
-      />
-      <TextField
-        label={t('apply.whatsapp')}
-        hint={t('apply.whatsappHint')}
-        value={whatsapp}
-        onChangeText={setWhatsapp}
-        keyboardType="phone-pad"
-        error={fieldText(t, error, 'whatsapp')}
-      />
-      <TextField
-        label={t('apply.description')}
-        hint={t('apply.descriptionHint')}
-        value={description}
-        onChangeText={setDescription}
-        multiline
-        maxLength={2000}
-        error={fieldText(t, error, 'description')}
-      />
-      <TextField
-        label={t('apply.location')}
-        hint={t('apply.locationHint')}
-        value={location}
-        onChangeText={setLocation}
-        maxLength={300}
-        error={fieldText(t, error, 'location')}
-      />
-      <View style={styles.agree}>
-        <Switch
-          value={agreed}
-          onValueChange={setAgreed}
-          accessibilityLabel={t('apply.agreeLabel')}
-          trackColor={{ false: colors.border, true: colors.highlightFill }}
-          thumbColor={agreed ? colors.onHighlightFill : colors.textMuted}
-        />
-        <AppText style={styles.grow}>
-          {t('apply.agreeStart')}
-          <LegalLink document="provider" label={t('legal.provider')} />
-          {t('apply.agreeEnd')}
-        </AppText>
+      <View style={styles.next}>
+        {step < STEPS.length ? (
+          <Button label={t('apply.continue')} onPress={() => setStep(step + 1)} disabled={!ready[step - 1]} />
+        ) : (
+          <Button
+            label={busy ? t('common.wait') : t('apply.submit')}
+            onPress={() => void submit()}
+            disabled={busy || !ready.every(Boolean)}
+          />
+        )}
       </View>
-      <Problem text={formText(t, error, fields)} />
-      {/* A refusal about boxes higher up is also named here, next to the button. */}
-      <Problem
-        text={checkAbove(t, error, {
-          category: t('apply.category'),
-          business_name: t('apply.businessName'),
-          phone: t('apply.phone'),
-          whatsapp: t('apply.whatsapp'),
-          description: t('apply.description'),
-          location: t('apply.location'),
-        })}
-      />
-      <View style={layout.section}>
-        <Button
-          label={busy ? t('common.wait') : t('apply.submit')}
-          onPress={() => void submit()}
-          disabled={
-            busy ||
-            !agreed ||
-            category === null ||
-            businessName.trim() === '' ||
-            phone.trim() === '' ||
-            description.trim() === '' ||
-            location.trim() === ''
-          }
-        />
-      </View>
+    </View>
+  );
+
+  const categoryName = category ? t(`apply.categories.${category}`) : '';
+  return (
+    // A new step starts at its top.
+    <Screen key={step} footer={footer}>
+      <Stack.Screen options={{ title: t('apply.title') }} />
+      <StepHeader step={step} total={STEPS.length} name={t(`apply.steps.${STEPS[step - 1]}`)} />
+
+      {step === 1 && (
+        <>
+          <AppText tone="muted" style={layout.gapBelow}>
+            {t('apply.intro')}
+          </AppText>
+          {before?.status === 'rejected' && before.review_note && (
+            <Notice kind="attention">
+              <AppText variant="strong" tone="onAttention">
+                {t('apply.rejected')}
+              </AppText>
+              <AppText tone="onAttention">{t('apply.reason', { note: before.review_note })}</AppText>
+            </Notice>
+          )}
+          <AppText variant="title" tone="text">
+            {t('apply.category')}
+          </AppText>
+          <AppText tone="muted" style={layout.gapBelow}>
+            {t('apply.categoryHint')}
+          </AppText>
+          <Choices
+            label={t('apply.category')}
+            options={PROVIDER_CATEGORIES.map((key) => ({
+              key,
+              title: t(`apply.categories.${key}`),
+              text: t(`apply.categoryHints.${key}`),
+            }))}
+            selected={category}
+            onSelect={setCategory}
+          />
+          <Problem text={fieldText(t, error, 'category')} />
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <TextField
+            label={t('apply.businessName')}
+            value={businessName}
+            onChangeText={setBusinessName}
+            autoComplete="organization"
+            textContentType="organizationName"
+            error={fieldText(t, error, 'business_name')}
+          />
+          <TextField
+            label={t('apply.description')}
+            hint={t('apply.descriptionHint')}
+            value={description}
+            onChangeText={setDescription}
+            multiline
+            maxLength={2000}
+            error={fieldText(t, error, 'description')}
+          />
+        </>
+      )}
+
+      {step === 3 && (
+        <>
+          <TextField
+            label={t('apply.location')}
+            hint={t('apply.locationHint')}
+            value={location}
+            onChangeText={setLocation}
+            maxLength={300}
+            error={fieldText(t, error, 'location')}
+          />
+          <AppText tone="muted" style={layout.gapBelow}>
+            {t('apply.contactNote')}
+          </AppText>
+          <TextField
+            label={t('apply.phone')}
+            hint={t('apply.phoneHint')}
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+            error={fieldText(t, error, 'phone')}
+          />
+          <TextField
+            label={t('apply.whatsapp')}
+            hint={t('apply.whatsappHint')}
+            value={whatsapp}
+            onChangeText={setWhatsapp}
+            keyboardType="phone-pad"
+            error={fieldText(t, error, 'whatsapp')}
+          />
+        </>
+      )}
+
+      {step === 4 && (
+        <>
+          <RowGroup title={t('apply.check')}>
+            <Row title={t('apply.category')} hint={categoryName} value={t('apply.change')} onPress={() => setStep(1)} />
+            <Row
+              title={t('apply.businessName')}
+              hint={businessName.trim()}
+              value={t('apply.change')}
+              onPress={() => setStep(2)}
+            />
+            <Row
+              title={t('apply.description')}
+              hint={short(description.trim())}
+              value={t('apply.change')}
+              onPress={() => setStep(2)}
+            />
+            <Row
+              title={t('apply.locationShort')}
+              hint={location.trim()}
+              value={t('apply.change')}
+              onPress={() => setStep(3)}
+            />
+            <Row
+              title={t('apply.phone')}
+              hint={whatsapp.trim() ? `${phone.trim()} · WhatsApp ${whatsapp.trim()}` : phone.trim()}
+              value={t('apply.change')}
+              onPress={() => setStep(3)}
+            />
+          </RowGroup>
+
+          <View style={styles.agree}>
+            <Switch
+              value={agreed}
+              onValueChange={setAgreed}
+              accessibilityLabel={t('apply.agreeLabel')}
+              trackColor={{ false: colors.border, true: colors.highlightFill }}
+              thumbColor={agreed ? colors.onHighlightFill : colors.textMuted}
+            />
+            <AppText style={styles.grow}>
+              {t('apply.agreeStart')}
+              <LegalLink document="provider" label={t('legal.provider')} />
+              {t('apply.agreeEnd')}
+            </AppText>
+          </View>
+          <Problem text={fieldText(t, error, 'accept_agreement')} />
+          <Problem text={formText(t, error, Object.keys(STEP_OF))} />
+          {/* A refusal about an answer on another step is also named here, next to the button. */}
+          <Problem
+            text={checkAbove(t, error, {
+              category: t('apply.category'),
+              business_name: t('apply.businessName'),
+              phone: t('apply.phone'),
+              whatsapp: t('apply.whatsapp'),
+              description: t('apply.description'),
+              location: t('apply.location'),
+            })}
+          />
+        </>
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  agree: { flexDirection: 'row', alignItems: 'center', gap: space['3'], marginBottom: space['4'] },
+  footer: { flexDirection: 'row', gap: space['3'] },
+  back: { flex: 1 },
+  next: { flex: 2 },
+  agree: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['3'],
+    marginTop: space['6'],
+    marginBottom: space['4'],
+  },
   grow: { flex: 1 },
 });

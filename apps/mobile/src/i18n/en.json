@@ -85,7 +85,8 @@
       "business": "{{name}} · {{category}}",
       "status": {
         "pending": "Application sent",
-        "rejected": "Not approved"
+        "rejected": "Not approved",
+        "approved": "Approved"
       },
       "pending": "We are reviewing your application, and will reply by email.",
       "again": "Change and apply again"
@@ -265,7 +266,43 @@
     "submit": "Send the application",
     "agreeStart": "I am at least 18 years old, and I accept the ",
     "agreeEnd": " (20% commission on bookings).",
-    "agreeLabel": "I am at least 18 and accept the Provider Agreement"
+    "agreeLabel": "I am at least 18 and accept the Provider Agreement",
+    "steps": {
+      "offer": "What you offer",
+      "business": "Your business",
+      "contact": "Where you work and your phone",
+      "agreement": "The Provider Agreement"
+    },
+    "categoryHint": "Choose one. It decides what you can list in the app.",
+    "categoryHints": {
+      "transport": "Rides and transfers you offer",
+      "tour_guide": "Guided tours you lead",
+      "restaurant": "Your restaurant",
+      "accommodation": "Your hotel or camp",
+      "experience": "Activities and experiences you host"
+    },
+    "contactNote": "Your phone is for Petra City only. Visitors never see it.",
+    "check": "Check your answers",
+    "change": "Change",
+    "continue": "Continue",
+    "back": "Back",
+    "statusTitle": "Your application",
+    "open": "See your application",
+    "none": "You have not applied yet.",
+    "whatNext": "What happens next",
+    "timeline": {
+      "sent": "Sent",
+      "review": "Petra City checks your details",
+      "reviewHint": "Now",
+      "decision": "The decision",
+      "decisionHint": "By email.",
+      "listings": "Add your listings",
+      "listingsHint": "Once approved, switch to Provider Mode."
+    },
+    "yourDetails": "What you sent",
+    "locationShort": "Where",
+    "approvedText": "Approved. Your business adds its listings and offers in Provider Mode.",
+    "openProviderMode": "Open Provider Mode"
   },
   "accountErrors": {
     "network": "No connection. Try again when you are online.",
@@ -730,5 +767,8 @@
       "price_range": "Add the price range",
       "hours": "Add the opening hours"
     }
+  },
+  "steps": {
+    "of": "Step {{step}} of {{total}}"
   }
 }

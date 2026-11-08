@@ -42,6 +42,7 @@ export function ProviderBanner({ onPress }: { onPress: () => void }) {
 /** Tourist Mode: the banner, the application's status once sent, or the approved business. */
 export function ProviderStatus({ provider }: { provider: ProviderApplication | null }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const router = useRouter();
   const open = () => router.push('/provider-apply');
   if (!provider) return <ProviderBanner onPress={open} />;
@@ -62,6 +63,26 @@ export function ProviderStatus({ provider }: { provider: ProviderApplication | n
     name: provider.business_name,
     category: t(`apply.categories.${provider.category}`),
   });
+  if (provider.status === 'pending') {
+    // Waiting: the card opens "Your application" (what happens next, what was sent).
+    return (
+      <Card onPress={() => router.push('/provider-application')} label={t('apply.statusTitle')}>
+        <AppText variant="eyebrow" tone="highlight">
+          {t('account.provider.status.pending')}
+        </AppText>
+        <AppText variant="title" tone="text">
+          {what}
+        </AppText>
+        <AppText>{t('account.provider.pending')}</AppText>
+        <View style={[layout.row, styles.more]}>
+          <AppText variant="strong" tone="highlight">
+            {t('apply.open')}
+          </AppText>
+          <ChevronRight color={colors.highlight} size={18} strokeWidth={2} />
+        </View>
+      </Card>
+    );
+  }
   return (
     <Card>
       <AppText variant="eyebrow" tone="highlight">
@@ -70,16 +91,10 @@ export function ProviderStatus({ provider }: { provider: ProviderApplication | n
       <AppText variant="title" tone="text">
         {what}
       </AppText>
-      {provider.status === 'pending' ? (
-        <AppText>{t('account.provider.pending')}</AppText>
-      ) : (
-        <>
-          {provider.review_note && <AppText>{t('apply.reason', { note: provider.review_note })}</AppText>}
-          <View style={layout.section}>
-            <Button kind="secondary" label={t('account.provider.again')} onPress={open} />
-          </View>
-        </>
-      )}
+      {provider.review_note && <AppText>{t('apply.reason', { note: provider.review_note })}</AppText>}
+      <View style={layout.section}>
+        <Button kind="secondary" label={t('account.provider.again')} onPress={open} />
+      </View>
     </Card>
   );
 }
@@ -103,6 +118,7 @@ export function ModeSwitch({ mode, onChange }: { mode: AccountMode; onChange: (m
 const styles = StyleSheet.create({
   grow: { flex: 1, gap: space['1'] },
   heading: { marginTop: space['4'] },
+  more: { marginTop: space['3'] },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
