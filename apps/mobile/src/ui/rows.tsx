@@ -109,21 +109,38 @@ export function Row({
   );
 }
 
-/** The account's picture: the first letter of its name in a gold ring. */
-export function Monogram({ name, size = space['12'] + space['2'] }: { name: string; size?: number }) {
+/**
+ * The account's picture: the first letter of its name in a gold ring. A business (`square`) shows the first letters of
+ * its first two words in a rounded square.
+ */
+export function Monogram({
+  name,
+  size = space['12'] + space['2'],
+  square = false,
+}: {
+  name: string;
+  size?: number;
+  square?: boolean;
+}) {
   const { colors } = useTheme();
-  const letter = Array.from(name.trim())[0]?.toLocaleUpperCase('en') ?? '?';
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const letter =
+    (square ? words.slice(0, 2) : words.slice(0, 1))
+      .map((word) => Array.from(word)[0] ?? '')
+      .join('')
+      .toLocaleUpperCase('en') || '?';
   return (
     <View
       style={[
         styles.monogram,
+        square && styles.square,
         { width: size, height: size, borderColor: colors.highlight, backgroundColor: colors.surface },
       ]}
     >
       <Text
         style={{
           fontFamily: fontFamily.display,
-          fontSize: Math.round(size * 0.4),
+          fontSize: Math.round(size * (letter.length > 1 ? 0.32 : 0.4)),
           lineHeight: Math.round(size * 0.52),
           color: colors.highlight,
         }}
@@ -162,4 +179,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  square: { borderRadius: radius.xl },
 });

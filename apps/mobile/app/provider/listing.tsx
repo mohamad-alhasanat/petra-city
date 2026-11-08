@@ -2,12 +2,13 @@
 // category (LISTING_RULES): a restaurant gives its price range in words, others one price in JOD with its unit; a
 // restaurant or a place to stay needs its pin on the map; an experience chooses its kind. "Send for review" is the one
 // action: nothing reaches the app until Mohamad publishes it, and a live listing stays as it was meanwhile (Q86).
+// In sections from 2026-11-08 (A2), with the listing's quality and tips on top as the provider types (Q94).
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { MapPin } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { LISTING_RULES, formatJod, parseJod, space } from '@petra-city/shared';
+import { LISTING_RULES, formatJod, listingQuality, parseJod, space } from '@petra-city/shared';
 import type { ListingInput, OptionLists, Position, ProviderListing, ProviderListings } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
@@ -19,6 +20,7 @@ import { TextLink } from '../../src/ui/detail';
 import { ChoiceList, Problem, TextField } from '../../src/ui/form';
 import { emptyWeek, hoursFromWeek, weekFromHours, weekProblem } from '../../src/content/week';
 import type { WeekDraft } from '../../src/content/week';
+import { QualityCard } from '../../src/provider/QualityCard';
 import { ListingPhotos } from '../../src/ui/photos';
 import { WeekEditor } from '../../src/ui/week';
 
@@ -145,6 +147,17 @@ export default function ListingForm() {
   }));
   const priceFils = parseJod(price);
   const durationMin = duration.trim() === '' ? null : Number(duration.trim());
+  const quality = listingQuality(
+    provider.category,
+    {
+      description,
+      price_fils: rule.priceInWords ? null : priceFils,
+      price_unit: rule.priceInWords ? null : unit,
+      price_info: rule.priceInWords ? priceInfo : null,
+      hours: hoursFromWeek(hoursOn, week, hoursNote),
+    },
+    existing?.photos.length ?? 0,
+  );
 
   async function send() {
     setChecked(true);
@@ -286,6 +299,11 @@ export default function ListingForm() {
         </View>
       )}
 
+      <QualityCard quality={quality} />
+
+      <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+        {t('provider.form.sections.listing')}
+      </AppText>
       <TextField
         label={t('provider.form.name')}
         value={name}
@@ -304,7 +322,7 @@ export default function ListingForm() {
       )}
       <TextField
         label={t('provider.form.description')}
-        hint={t('provider.form.descriptionHint')}
+        hint={`${t('provider.form.descriptionHint')} ${t('provider.form.characters', { count: description.trim().length })}`}
         value={description}
         onChangeText={setDescription}
         multiline
@@ -312,61 +330,24 @@ export default function ListingForm() {
         error={fieldText(t, error, 'description')}
       />
 
-      <Card style={styles.block}>
-        <View style={layout.row}>
-          <MapPin color={colors.highlight} size={22} strokeWidth={2} />
-          <AppText variant="strong" tone="text" style={styles.grow}>
-            {rule.locationRequired ? t('provider.form.pin') : t('provider.form.pinOptional')}
-          </AppText>
-        </View>
-        <AppText tone="muted" style={styles.small}>
-          {pin ? t('provider.form.pinSet') : t('provider.form.pinNone')}
-        </AppText>
-        <View style={styles.pinActions}>
-          <TextLink
-            label={pin ? t('provider.form.pinChange') : t('provider.form.pinChoose')}
-            onPress={() =>
-              router.push({
-                pathname: '/provider/pin',
-                params: pin ? { lng: String(pin[0]), lat: String(pin[1]) } : {},
-              })
-            }
-          />
-          {pin && !rule.locationRequired && (
-            <TextLink label={t('provider.form.pinRemove')} onPress={() => setPin(null)} />
-          )}
-        </View>
-        <Problem text={fieldText(t, error, 'lng') ?? fieldText(t, error, 'lat')} />
-      </Card>
+      <View style={styles.part}>
+        {existing ? (
+          <ListingPhotos listing={existing} onChanged={(next) => setExisting(next)} />
+        ) : (
+          <>
+            <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+              {t('provider.photos.title')}
+            </AppText>
+            <AppText tone="muted" style={layout.gapBelow}>
+              {t('provider.photos.afterSend')}
+            </AppText>
+          </>
+        )}
+      </View>
 
-      <TextField
-        label={t('apply.phone')}
-        hint={t('provider.form.phoneHint')}
-        value={phone}
-        onChangeText={setPhone}
-        keyboardType="phone-pad"
-        autoComplete="tel"
-        error={fieldText(t, error, 'phone')}
-      />
-      <TextField
-        label={t('apply.whatsapp')}
-        hint={t('provider.form.whatsappHint')}
-        value={whatsapp}
-        onChangeText={setWhatsapp}
-        keyboardType="phone-pad"
-        error={fieldText(t, error, 'whatsapp')}
-      />
-      <TextField
-        label={t('provider.form.website')}
-        value={website}
-        onChangeText={setWebsite}
-        placeholder="https://"
-        keyboardType="url"
-        autoCapitalize="none"
-        autoCorrect={false}
-        error={fieldText(t, error, 'website')}
-      />
-
+      <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+        {t('provider.form.sections.price')}
+      </AppText>
       {rule.priceInWords ? (
         <TextField
           label={t('provider.form.priceRange')}
@@ -407,22 +388,77 @@ export default function ListingForm() {
         />
       )}
 
-      {existing ? (
-        <ListingPhotos listing={existing} onChanged={(next) => setExisting(next)} />
-      ) : (
-        <AppText tone="muted" style={layout.gapBelow}>
-          {t('provider.photos.afterSend')}
-        </AppText>
-      )}
+      <View style={styles.part}>
+        <WeekEditor
+          on={hoursOn}
+          onToggle={setHoursOn}
+          week={week}
+          onChange={setWeek}
+          note={hoursNote}
+          onNote={setHoursNote}
+          problem={hoursError}
+        />
+      </View>
 
-      <WeekEditor
-        on={hoursOn}
-        onToggle={setHoursOn}
-        week={week}
-        onChange={setWeek}
-        note={hoursNote}
-        onNote={setHoursNote}
-        problem={hoursError}
+      <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+        {t('provider.form.sections.location')}
+      </AppText>
+      <Card style={styles.block}>
+        <View style={layout.row}>
+          <MapPin color={colors.highlight} size={22} strokeWidth={2} />
+          <AppText variant="strong" tone="text" style={styles.grow}>
+            {rule.locationRequired ? t('provider.form.pin') : t('provider.form.pinOptional')}
+          </AppText>
+        </View>
+        <AppText tone="muted" style={styles.small}>
+          {pin ? t('provider.form.pinSet') : t('provider.form.pinNone')}
+        </AppText>
+        <View style={styles.pinActions}>
+          <TextLink
+            label={pin ? t('provider.form.pinChange') : t('provider.form.pinChoose')}
+            onPress={() =>
+              router.push({
+                pathname: '/provider/pin',
+                params: pin ? { lng: String(pin[0]), lat: String(pin[1]) } : {},
+              })
+            }
+          />
+          {pin && !rule.locationRequired && (
+            <TextLink label={t('provider.form.pinRemove')} onPress={() => setPin(null)} />
+          )}
+        </View>
+        <Problem text={fieldText(t, error, 'lng') ?? fieldText(t, error, 'lat')} />
+      </Card>
+
+      <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+        {t('provider.form.sections.contact')}
+      </AppText>
+      <TextField
+        label={t('apply.phone')}
+        hint={t('provider.form.phoneHint')}
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        error={fieldText(t, error, 'phone')}
+      />
+      <TextField
+        label={t('apply.whatsapp')}
+        hint={t('provider.form.whatsappHint')}
+        value={whatsapp}
+        onChangeText={setWhatsapp}
+        keyboardType="phone-pad"
+        error={fieldText(t, error, 'whatsapp')}
+      />
+      <TextField
+        label={t('provider.form.website')}
+        value={website}
+        onChangeText={setWebsite}
+        placeholder="https://"
+        keyboardType="url"
+        autoCapitalize="none"
+        autoCorrect={false}
+        error={fieldText(t, error, 'website')}
       />
 
       <Problem text={formText(t, error, [...FIELDS, ...hoursFields])} />
@@ -435,6 +471,8 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: space['3'], paddingVertical: space['8'] },
   block: { marginBottom: space['5'] },
   grow: { flex: 1 },
+  heading: { marginTop: space['4'], marginBottom: space['3'] },
+  part: { marginTop: space['2'] },
   small: { marginTop: space['1'] },
   pinActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space['5'] },
 });

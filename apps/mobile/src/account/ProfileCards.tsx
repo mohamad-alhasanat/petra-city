@@ -2,6 +2,7 @@
 // quiet placeholder while the phone reads the saved session.
 import { useRouter } from 'expo-router';
 import { Pencil } from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import type { AccountView } from '@petra-city/shared';
@@ -9,6 +10,7 @@ import { PETRA_TIME_ZONE, radius, space } from '@petra-city/shared';
 import { useTheme } from '../theme';
 import { AppText, Button, Card, layout } from '../ui';
 import { Monogram } from '../ui/rows';
+import { useAccount } from './AccountProvider';
 
 /** Not signed in: what an account is for, and the way in. */
 export function GuestCard() {
@@ -73,6 +75,26 @@ export function ProfileCard({ view, offline }: { view: AccountView; offline: boo
   );
 }
 
+/** Signing out from the Account tab itself (both modes); the phone forgets the session even offline. */
+export function SignOutButton() {
+  const { t } = useTranslation();
+  const { signOut } = useAccount();
+  const [busy, setBusy] = useState(false);
+  return (
+    <View style={styles.signOut}>
+      <Button
+        kind="outline"
+        label={t('settings.signOut')}
+        disabled={busy}
+        onPress={() => {
+          setBusy(true);
+          void signOut().finally(() => setBusy(false));
+        }}
+      />
+    </View>
+  );
+}
+
 /** While the phone reads the saved session (a moment at launch). */
 export function ProfileSkeleton() {
   const { colors } = useTheme();
@@ -104,6 +126,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
   },
+  signOut: { marginTop: space['8'] },
   dot: { width: space['12'] + space['2'], height: space['12'] + space['2'], borderRadius: radius.full },
   bar: { height: space['3'], width: '40%', borderRadius: radius.full },
   barWide: { width: '70%', height: space['4'] },

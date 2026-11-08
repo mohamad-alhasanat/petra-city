@@ -88,11 +88,7 @@
         "rejected": "Not approved"
       },
       "pending": "We are reviewing your application, and will reply by email.",
-      "again": "Change and apply again",
-      "approvedTitle": "You are a Petra City provider",
-      "approvedText": "Switch to Provider Mode at the top to see your business.",
-      "next": "Bookings and earnings will appear here later.",
-      "listings": "My listings and offers"
+      "again": "Change and apply again"
     },
     "settings": "Settings",
     "theme": {
@@ -129,8 +125,10 @@
     "mode": {
       "tourist": "Tourist Mode",
       "provider": "Provider Mode",
-      "switchToProvider": "Switch to Provider Mode",
-      "switchToTourist": "Switch to Tourist Mode"
+      "switchToTourist": "Switch to Tourist Mode",
+      "label": "Mode",
+      "providerHint": "Provider Mode shows your own tabs, starting with Today.",
+      "touristHint": "Tourist Mode brings back Explore, Map, Trails and My Trip."
     },
     "legal": "Legal",
     "memberSince": "Member since {{date}}",
@@ -162,7 +160,12 @@
     "download": {
       "title": "Download everything",
       "size": "{{size}} MB"
-    }
+    },
+    "business": {
+      "title": "Your business",
+      "approved": "Approved"
+    },
+    "yours": "Your account"
   },
   "common": {
     "wait": "One moment…"
@@ -575,7 +578,6 @@
     "provider": "Provider Agreement"
   },
   "provider": {
-    "title": "My listings",
     "intro": "What you add or change is checked by Petra City before it appears in the app. A listing already in the app stays as it is until your change is approved.",
     "loading": "Loading your listings…",
     "retry": "Try again",
@@ -591,7 +593,6 @@
       "sent_back": "Needs a change"
     },
     "reason": "What to change: {{note}}",
-    "offers": "My offers",
     "noOffers": "No offers yet. An offer shows on your listing in the app until its last day.",
     "addOffer": "Add an offer",
     "offerLine": "{{listing}} · until {{until}}",
@@ -633,7 +634,15 @@
       "send": "Send for review",
       "whatsappHint": "For Petra City only. Leave it empty if it is the same as the phone.",
       "type": "Type",
-      "addedNotice": "Sent for review. Now add photos of your business: Petra City sees them with your listing."
+      "addedNotice": "Sent for review. Now add photos of your business: Petra City sees them with your listing.",
+      "sections": {
+        "listing": "Your listing",
+        "price": "Price",
+        "location": "Location",
+        "contact": "Contact for Petra City"
+      },
+      "characters_one": "{{count}} character so far.",
+      "characters_other": "{{count}} characters so far."
     },
     "offer": {
       "title": "New offer",
@@ -669,6 +678,57 @@
       "first": "First photo",
       "photo": "Photo {{n}}",
       "afterSend": "Photos: send the listing first, then add your photos here."
+    },
+    "today": {
+      "greeting": {
+        "morning": "Good morning, {{name}}",
+        "afternoon": "Good afternoon, {{name}}",
+        "evening": "Good evening, {{name}}"
+      },
+      "attention": "Needs your attention",
+      "nothing": "Nothing needs you right now.",
+      "needsChange": "{{name}} needs a change",
+      "offerEnds": "{{title}} ends on {{date}}",
+      "waiting": "Waiting for review",
+      "live_one": "{{count}} listing live",
+      "live_other": "{{count}} listings live",
+      "noneLive": "Not live yet"
+    },
+    "view": {
+      "listings": "Listings",
+      "offers": "Offers"
+    },
+    "filter": {
+      "all": "All · {{count}}",
+      "live": "Live · {{count}}",
+      "review": "In review · {{count}}",
+      "change": "Needs a change · {{count}}",
+      "none": "No listings here."
+    },
+    "offerNeedsListing": "An offer is on one of your listings: add a listing first."
+  },
+  "providerTabs": {
+    "today": "Today",
+    "listings": "Listings",
+    "offers": "Offers"
+  },
+  "quality": {
+    "title": "Quality",
+    "excellent": "Excellent",
+    "good": "Good",
+    "needs_work": "Needs work",
+    "toNext_one": "{{count}} tip to reach {{level}}",
+    "toNext_other": "{{count}} tips to reach {{level}}",
+    "excellentText": "This listing has everything for Excellent.",
+    "rules": "Good: 3 photos, 120 characters and a price. Excellent: 5 photos, 300 characters, a price, and the hours for restaurants and Things To Do.",
+    "tips": {
+      "photos_one": "Add {{count}} more photo",
+      "photos_other": "Add {{count}} more photos",
+      "characters_one": "Write {{count}} more character in the description",
+      "characters_other": "Write {{count}} more characters in the description",
+      "price": "Add the price and what it is for",
+      "price_range": "Add the price range",
+      "hours": "Add the opening hours"
     }
   }
 }

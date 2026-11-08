@@ -1,0 +1,68 @@
+// Provider Mode → Account (Q91, 2026-11-08): the photo of the moment, Tourist Mode | Provider Mode, the approved
+// business, the provider's own links (account settings, help, the Provider Agreement), the theme, and signing out.
+// Business profile, reviews, earnings and payouts, and Petra City's updates join in their own stages.
+import { useFocusEffect, useRouter } from 'expo-router';
+import { LifeBuoy, ScrollText, Settings } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { space } from '@petra-city/shared';
+import { useAccount } from '../../../src/account/AccountProvider';
+import { SignOutButton } from '../../../src/account/ProfileCards';
+import { ModeSwitch } from '../../../src/account/ProviderCards';
+import { ThemeRow } from '../../../src/account/SettingsRows';
+import { BusinessCard } from '../../../src/provider/cards';
+import { AppText, Screen, layout } from '../../../src/ui';
+import { MomentHero } from '../../../src/ui/MomentHero';
+import { Row, RowGroup } from '../../../src/ui/rows';
+
+export default function ProviderAccount() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { state, setMode, refresh } = useAccount();
+  const [now, setNow] = useState(() => new Date());
+  // The approval is checked again each time the tab opens (when online); a withdrawn approval leaves Provider Mode.
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+      setNow(new Date());
+    }, [refresh]),
+  );
+  const provider = state.status === 'signed_in' ? state.view.provider : null;
+  if (!provider) return null;
+  return (
+    <Screen hero={<MomentHero eyebrow={t('account.mode.provider')} title={t('tabs.account')} now={now} />}>
+      <View style={layout.gap}>
+        <ModeSwitch mode="provider" onChange={setMode} />
+        <AppText variant="small" tone="muted">
+          {t('account.mode.touristHint')}
+        </AppText>
+        <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+          {t('account.business.title')}
+        </AppText>
+        <BusinessCard provider={provider} note={t('account.business.approved')} />
+      </View>
+
+      <RowGroup title={t('account.yours')} style={styles.section}>
+        <Row icon={Settings} title={t('settings.title')} onPress={() => router.push('/account-settings')} />
+        <Row icon={LifeBuoy} title={t('account.help.title')} onPress={() => router.push('/help')} />
+        <Row
+          icon={ScrollText}
+          title={t('legal.provider')}
+          onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'provider' } })}
+        />
+      </RowGroup>
+
+      <RowGroup title={t('account.settings')} style={styles.section}>
+        <ThemeRow />
+      </RowGroup>
+
+      <SignOutButton />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  heading: { marginTop: space['4'] },
+  section: { marginTop: space['8'] },
+});

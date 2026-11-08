@@ -1,13 +1,17 @@
-// The service-provider parts of the Account tab (M1.2, M2; moved here 2026-11-08): the gold "Become a Service Provider
-// in Petra" banner, the application's status, and for an approved provider the Provider Mode switch and card.
+// The service-provider parts of the visitor's Account tab (M1.2, M2; moved here 2026-11-08): the gold "Become a
+// Service Provider in Petra" banner, the application's status, and for an approved provider the business and the
+// switch to Provider Mode, which has its own tabs (Q91).
 import { useRouter } from 'expo-router';
 import { ChevronRight, Store } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { ProviderApplication } from '@petra-city/shared';
 import { radius, space } from '@petra-city/shared';
+import { BusinessCard } from '../provider/cards';
 import { useTheme } from '../theme';
 import { AppText, Button, Card, layout } from '../ui';
+import { Segmented } from '../ui/choices';
+import type { AccountMode } from './storage';
 
 /** The gold banner: a guest signs in first; a signed-in visitor opens the application. */
 export function ProviderBanner({ onPress }: { onPress: () => void }) {
@@ -35,27 +39,29 @@ export function ProviderBanner({ onPress }: { onPress: () => void }) {
   );
 }
 
-/** Tourist Mode: the banner, or the application's status once sent. */
+/** Tourist Mode: the banner, the application's status once sent, or the approved business. */
 export function ProviderStatus({ provider }: { provider: ProviderApplication | null }) {
   const { t } = useTranslation();
   const router = useRouter();
   const open = () => router.push('/provider-apply');
   if (!provider) return <ProviderBanner onPress={open} />;
+  if (provider.status === 'approved') {
+    return (
+      <View style={layout.gap}>
+        <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+          {t('account.business.title')}
+        </AppText>
+        <BusinessCard provider={provider} note={t('account.business.approved')} />
+        <AppText variant="small" tone="muted">
+          {t('account.mode.providerHint')}
+        </AppText>
+      </View>
+    );
+  }
   const what = t('account.provider.business', {
     name: provider.business_name,
     category: t(`apply.categories.${provider.category}`),
   });
-  if (provider.status === 'approved') {
-    return (
-      <Card>
-        <AppText variant="title" tone="text">
-          {t('account.provider.approvedTitle')}
-        </AppText>
-        <AppText tone="muted">{what}</AppText>
-        <AppText>{t('account.provider.approvedText')}</AppText>
-      </Card>
-    );
-  }
   return (
     <Card>
       <AppText variant="eyebrow" tone="highlight">
@@ -78,58 +84,25 @@ export function ProviderStatus({ provider }: { provider: ProviderApplication | n
   );
 }
 
-/** The switch at the top of the tab, for an approved provider. */
-export function ModeSwitch({ provider, onChange }: { provider: boolean; onChange: (provider: boolean) => void }) {
+/** Tourist Mode | Provider Mode, for an approved provider: the mode opens its own tabs. */
+export function ModeSwitch({ mode, onChange }: { mode: AccountMode; onChange: (mode: AccountMode) => void }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   return (
-    <Card>
-      <View style={layout.row}>
-        <View style={styles.grow}>
-          <AppText variant="strong" tone="text">
-            {provider ? t('account.mode.provider') : t('account.mode.tourist')}
-          </AppText>
-          <AppText variant="small" tone="muted">
-            {provider ? t('account.mode.switchToTourist') : t('account.mode.switchToProvider')}
-          </AppText>
-        </View>
-        <Switch
-          value={provider}
-          onValueChange={onChange}
-          accessibilityLabel={t('account.mode.switchToProvider')}
-          trackColor={{ false: colors.border, true: colors.highlightFill }}
-          thumbColor={provider ? colors.onHighlightFill : colors.textMuted}
-        />
-      </View>
-    </Card>
-  );
-}
-
-/** Provider Mode: the approved business and its listings and offers (M2). Bookings and earnings come with step M3. */
-export function ProviderModeCard({ provider }: { provider: ProviderApplication }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  return (
-    <Card>
-      <AppText variant="eyebrow" tone="highlight">
-        {t(`apply.categories.${provider.category}`)}
-      </AppText>
-      <AppText variant="title" tone="text">
-        {provider.business_name}
-      </AppText>
-      <AppText tone="muted">{provider.location}</AppText>
-      <View style={layout.section}>
-        <Button label={t('account.provider.listings')} onPress={() => router.push('/provider/listings')} />
-      </View>
-      <AppText tone="muted" style={layout.section}>
-        {t('account.provider.next')}
-      </AppText>
-    </Card>
+    <Segmented
+      label={t('account.mode.label')}
+      items={[
+        { key: 'tourist', label: t('account.mode.tourist') },
+        { key: 'provider', label: t('account.mode.provider') },
+      ]}
+      selected={mode}
+      onSelect={onChange}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   grow: { flex: 1, gap: space['1'] },
+  heading: { marginTop: space['4'] },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',

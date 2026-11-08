@@ -1,9 +1,52 @@
-// The content on this phone, as a row of Account's settings (redesigned 2026-11-08): its version and last check; a tap
-// checks for updates.
-import { RefreshCw } from 'lucide-react-native';
+// Rows of Account's settings (redesigned 2026-11-08): the theme and the walking preference, each opening its own
+// screen with the current choice under the title, and the content on this phone, where a tap checks for updates.
+import { useFocusEffect, useRouter } from 'expo-router';
+import { Footprints, Moon, RefreshCw } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useContent } from '../content/ContentProvider';
+import { readThemeChoice } from '../theme';
 import { Row } from '../ui/rows';
+import { readWalkingMode } from '../walking';
+
+/** A saved choice, read again each time the screen comes back (it is changed on its own screen). */
+function useSaved<T>(read: () => T): T {
+  const [value, setValue] = useState(read);
+  useFocusEffect(
+    useCallback(() => {
+      setValue(read());
+    }, [read]),
+  );
+  return value;
+}
+
+export function ThemeRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const theme = useSaved(readThemeChoice);
+  return (
+    <Row
+      icon={Moon}
+      title={t('account.theme.title')}
+      hint={t(`account.theme.${theme}`)}
+      onPress={() => router.push('/theme')}
+    />
+  );
+}
+
+export function WalkingRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const walking = useSaved(readWalkingMode);
+  return (
+    <Row
+      icon={Footprints}
+      title={t('account.walking.title')}
+      hint={t(`go.modes.${walking}`)}
+      onPress={() => router.push('/walking')}
+    />
+  );
+}
 
 export function ContentRow() {
   const { t } = useTranslation();

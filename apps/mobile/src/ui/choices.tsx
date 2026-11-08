@@ -69,7 +69,67 @@ export function Choices<K extends string>({
   );
 }
 
+/** Two or three options side by side in one pill (Tourist Mode | Provider Mode, Listings | Offers). */
+export function Segmented<K extends string>({
+  label,
+  items,
+  selected,
+  onSelect,
+}: {
+  label: string;
+  items: readonly { key: K; label: string }[];
+  selected: K;
+  onSelect: (key: K) => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={label}
+      style={[styles.segmented, { backgroundColor: colors.surface, borderColor: colors.border }]}
+    >
+      {items.map((item) => {
+        const on = item.key === selected;
+        return (
+          <Pressable
+            key={item.key}
+            onPress={() => {
+              if (!on) onSelect(item.key);
+            }}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            style={({ pressed }) => [
+              styles.segment,
+              on && { backgroundColor: colors.highlightFill },
+              pressed && !on && styles.pressed,
+            ]}
+          >
+            <AppText variant="strong" style={{ color: on ? colors.onHighlightFill : colors.textBody }}>
+              {item.label}
+            </AppText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  segmented: {
+    flexDirection: 'row',
+    gap: space['1'],
+    padding: space['1'],
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  segment: {
+    flex: 1,
+    minHeight: touchTargetMin,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space['3'],
+  },
   option: {
     minHeight: touchTargetMin + space['5'],
     flexDirection: 'row',

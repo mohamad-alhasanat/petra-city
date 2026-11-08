@@ -25,6 +25,7 @@ export * from './walk.ts';
 export * from './events.ts';
 export * from './offers.ts';
 export * from './listings.ts';
+export * from './quality.ts';
 export * from './contact.ts';
 export * from './options.ts';
 export * from './visuals.ts';

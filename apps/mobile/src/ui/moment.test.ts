@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { momentSlot } from './moment';
+import { dayPart, momentSlot } from './moment';
 
 // Petra keeps UTC+3 all year (Asia/Amman): 02:00 UTC is 05:00 in Petra.
 const at = (utc: string) => new Date(`2026-11-08T${utc}:00Z`);
@@ -19,5 +19,16 @@ describe('momentSlot', () => {
     expect(momentSlot(at('16:00'))).toBe('home-night');
     expect(momentSlot(at('21:00'))).toBe('home-night');
     expect(momentSlot(at('01:59'))).toBe('home-night');
+  });
+});
+
+describe('dayPart', () => {
+  it('greets the morning from 5:00, the afternoon from 12:00 and the evening from 18:00 in Petra', () => {
+    expect(dayPart(at('02:00'))).toBe('morning');
+    expect(dayPart(at('08:59'))).toBe('morning');
+    expect(dayPart(at('09:00'))).toBe('afternoon');
+    expect(dayPart(at('14:59'))).toBe('afternoon');
+    expect(dayPart(at('15:00'))).toBe('evening');
+    expect(dayPart(at('01:59'))).toBe('evening');
   });
 });
