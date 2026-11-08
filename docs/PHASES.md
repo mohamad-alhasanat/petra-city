@@ -425,8 +425,8 @@ Mohamad's spec: accounts for visitors and service providers, provider approval, 
 - **M4 — Ratings and reviews** (Step 3.1): 1–5 stars and text from signed-in visitors on places, restaurants, accommodation, things to do and transportation; moderation in the dashboard; the rating badge on pins and cards once ratings exist.
 - **M5 — Web app** (Step 4): the app on the web at petracity.siqexperiance.com, with the same API, accounts, content and bookings (sessions by secure cookie on the web).
 
-### Account pages, provider workspace and dashboard (asked by Mohamad 2026-11-08; his choices made 2026-11-08; stage A plan proposed)
-Mohamad asked for a premium Account area on the phone, more features modelled on the Viator Supplier Center, a step-by-step way for providers to add a listing, and a premium dashboard, all working together. Nothing is built yet. The design is on the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf): 35 screens on 4 pages (Choose the layout, Traveller, Provider, Dashboard). Mohamad edits the text in place and answers Q91–Q100 (questions 1–10 on the canvas). Names and numbers on the screens are samples.
+### Account pages, provider workspace and dashboard (asked by Mohamad 2026-11-08; his choices made 2026-11-08; stage A approved 2026-11-08)
+Mohamad asked for a premium Account area on the phone, more features modelled on the Viator Supplier Center, a step-by-step way for providers to add a listing, and a premium dashboard, all working together. Stage A is being built, one part at a time. The design is on the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf): 35 screens on 4 pages (Choose the layout, Traveller, Provider, Dashboard). Mohamad edits the text in place and answers Q91–Q100 (questions 1–10 on the canvas). Names and numbers on the screens are samples.
 - **Answered 2026-11-08** (on the canvas and in the chat): Provider Mode with its own tabs (Q91); all six provider features (Q92); calendar changes at once (Q93); 3 photos to send a listing (Q94); the public "Hosted by" card (Q95); the new listing fields now (Q96); no messages inside a booking (Q97); no push notifications and no Firebase, only Notifications in the app and email (Q98); all five traveller features and the photo of the moment as the Account header, as on the old Home (Q99); provider updates on Today, in Notifications and by email (Q100). Open: Q101 (Duplicate, needed for stage B only). Mohamad also confirmed who adds what: providers and he add Things To Do, Accommodation, Restaurant, Tour Guide, Driver / Transportation and Offers; Viewpoints, Services and the other categories are his only, as the app already works (`categories.ts` and the provider categories).
 - **What Viator showed** (read-only tour of Mohamad's supplier account and of viator.com, 2026-11-08):
   - Supplier site: Dashboard (what needs you, quality, next payout), Bookings (9 statuses; Today, Tomorrow, Next 7 days), Products (quality badge; Improve, Manage, Clone), Availability (Sold out or Not operating, per day), Performance, Reviews (public replies), Finance (payouts, payout methods, tax form, invoices), Account (details, verification).
@@ -440,7 +440,11 @@ Mohamad asked for a premium Account area on the phone, more features modelled on
   - **D · with M4:** reviews, public replies, reported reviews in the dashboard.
 - [x] Mohamad answers Q91–Q100 (2026-11-08).
 - [ ] Mohamad answers Q101 (Duplicate; needed for stage B only).
-- [ ] A short plan for stage A, then approval.
+- [x] A short plan for stage A, then approval (Mohamad, 2026-11-08: four parts, each its own pull request, tried before the next).
+- [x] A1 · The Account tab (PR #17): the photo of the moment as header; the guest's way in or the visitor's card (monogram, member since, Edit); settings as rows (Theme and Walking preferences on their own screens, the content on this phone, Download everything); Help & contact (email Petra City, report a problem with the app's version, legal texts); a Legal screen; Account settings in the new look; Sign out on the tab too. Go starts every route with the walking choice. Tested on the Android test phone, light and dark, signed out, signed in and as a provider.
+- [ ] A2 · Provider Mode with its own tabs, Today, listings with the quality score (Q94).
+- [ ] A3 · Become a provider in 4 steps.
+- [ ] A4 · The dashboard's new look.
 
 ### Phase 6 checklist
 - [ ] Full design review
