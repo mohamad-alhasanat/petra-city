@@ -796,7 +796,8 @@
       "noneLive": "Not live yet",
       "notSent": "{{name}} is not sent yet",
       "notSentLive": "Your change is saved. Send it when you are ready.",
-      "continue": "Continue where you left off"
+      "continue": "Continue where you left off",
+      "updates": "Updates from Petra City"
     },
     "view": {
       "listings": "Listings",
@@ -915,6 +916,75 @@
       "price": "Add the price and what it is for",
       "price_range": "Add the price range",
       "hours": "Add the opening hours"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "today": "Today",
+    "earlier": "Earlier",
+    "new": "New",
+    "unread_one": "{{count}} new",
+    "unread_other": "{{count}} new",
+    "nothingNew": "Nothing new",
+    "bellNew_one": "Notifications, {{count}} new",
+    "bellNew_other": "Notifications, {{count}} new",
+    "loading": "Loading your notifications",
+    "justNow": "Just now",
+    "minutesAgo_one": "{{count}} min ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} h ago",
+    "hoursAgo_other": "{{count}} h ago",
+    "emailToo": "Everything here also comes to you by email.",
+    "empty": {
+      "title": "Nothing yet",
+      "text": "Petra City's answers about your application, listings, offers and business profile come here, and its updates for providers."
+    },
+    "kinds": {
+      "application_approved": {
+        "title": "Your application is approved",
+        "text": "{{subject}} is a Petra City service provider now. Switch to Provider Mode to add your listings."
+      },
+      "application_rejected": {
+        "title": "Your application was not approved",
+        "text": "You can change your details and apply again.",
+        "textWithNote": "Reason: {{note}}"
+      },
+      "approval_withdrawn": {
+        "title": "Your approval was withdrawn",
+        "text": "{{subject}} is no longer a Petra City service provider.",
+        "textWithNote": "Reason: {{note}}"
+      },
+      "listing_live": {
+        "title": "Your listing is live",
+        "text": "{{subject}} was approved and is in Petra City now."
+      },
+      "listing_sent_back": {
+        "title": "Your listing needs a change",
+        "text": "{{subject}} needs a change before Petra City can publish it.",
+        "textWithNote": "{{subject}}. What to change: {{note}}"
+      },
+      "offer_live": {
+        "title": "Your offer is live",
+        "text": "{{subject}} was approved and is in Petra City now."
+      },
+      "offer_sent_back": {
+        "title": "Your offer needs a change",
+        "text": "{{subject}} needs a change before Petra City can publish it.",
+        "textWithNote": "{{subject}}. What to change: {{note}}"
+      },
+      "profile_live": {
+        "title": "Your business profile is live",
+        "text": "It shows on your listings now."
+      },
+      "profile_sent_back": {
+        "title": "Your business profile needs a change",
+        "text": "Change it and send it again.",
+        "textWithNote": "What to change: {{note}}"
+      },
+      "update": {
+        "title": "Update from Petra City"
+      }
     }
   },
   "steps": {

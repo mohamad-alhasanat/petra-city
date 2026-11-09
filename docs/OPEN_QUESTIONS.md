@@ -179,6 +179,7 @@ Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/
 - Phase: M3 · Asked and answered 2026-11-08
 - A: push notifications for new bookings and replies (needs a free Firebase project for FCM; Phase 5 dropped push for alerts). B: the in-app Notifications and email only.
 - Answer (2026-11-08): **B: no push and no Firebase.** Bookings and decisions reach people through Notifications in the app and by email. (The canvas had two answers, "inbox and email only" on page 1 and "yes" on page 2; Mohamad settled it in the chat.)
+- Built 2026-11-09 (B4): Account → Notifications in the app (decisions on applications, listings, offers and business profiles, and Provider updates), read when Account, Today or Notifications opens; bookings will use the same inbox (M3).
 
 #### Q99 · Traveller features and the Account header
 - Phase: before 6 · Asked and answered 2026-11-08
@@ -189,6 +190,7 @@ Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/
 - Phase: before 6 · Asked and answered 2026-11-08
 - An update written in the dashboard reaches providers on Today and in Notifications. Also by email?
 - Answer (2026-11-08): **Both**: on Today, in Notifications and by email.
+- Built 2026-11-09 (B4): dashboard MARKETPLACE → Provider updates (all providers or chosen categories, a preview, how many have seen each).
 
 ### Provider listings (asked and answered 2026-11-07)
 

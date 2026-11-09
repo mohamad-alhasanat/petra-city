@@ -24,6 +24,7 @@ import { SignIn } from './screens/SignIn.tsx';
 import { AppVisuals } from './screens/AppVisuals.tsx';
 import { ChoiceLists } from './screens/ChoiceLists.tsx';
 import { ListingsToReview } from './screens/ListingsToReview.tsx';
+import { ProviderUpdates } from './screens/ProviderUpdates.tsx';
 import { ProviderList, ProviderReview } from './screens/Providers.tsx';
 import { ErrorNotice, Notice, ThemeContext, ThemeToggle, useTheme } from './ui.tsx';
 
@@ -200,6 +201,7 @@ function SignedInShell({
                   t('providers.title'),
                   waiting ? waiting.applications + waiting.profiles : undefined,
                 )}
+                {link('updates', '#/updates', t('providerUpdates.title'))}
               </>
             )}
             <p className="nav-group">{t('nav.categories')}</p>
@@ -302,6 +304,9 @@ function Screen({
     case 'listings':
       if (!can(user.role, 'providers.review')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
       return <ListingsToReview />;
+    case 'updates':
+      if (!can(user.role, 'providers.review')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
+      return <ProviderUpdates />;
     case 'visuals':
       if (!can(user.role, 'visuals.manage')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
       return <AppVisuals />;

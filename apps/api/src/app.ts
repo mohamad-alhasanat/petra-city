@@ -7,6 +7,8 @@ import { accountRoutes } from './accounts/routes.ts';
 import { hourlyPurge } from './providers/purge.ts';
 import { availabilityRoutes } from './providers/availability.ts';
 import { profileRoutes } from './providers/profile.ts';
+import { providerUpdateRoutes } from './providers/updates.ts';
+import { notificationRoutes } from './accounts/notifications.ts';
 import { providerListingRoutes } from './providers/listings.ts';
 import { providerReviewRoutes } from './providers/routes.ts';
 import { loadAccount } from './accounts/sessions.ts';
@@ -131,6 +133,7 @@ export function createApp({
     '/export',
     '/storage',
     '/providers',
+    '/provider-updates',
     '/marketplace',
     '/options',
     '/visuals',
@@ -157,6 +160,8 @@ export function createApp({
     router.use(providerListingRoutes({ db, now, uploads }));
     router.use(availabilityRoutes({ db, now, pack }));
     router.use(profileRoutes({ db, now, uploads }));
+    router.use(notificationRoutes({ db, now }));
+    router.use(providerUpdateRoutes({ db, now, mailer }));
     router.use(providerReviewRoutes({ db, mailer, now, pack, uploads }));
     router.use(previewRoutes({ db, now }));
     router.use(optionRoutes({ db, now }));

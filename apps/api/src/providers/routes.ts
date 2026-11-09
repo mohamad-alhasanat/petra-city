@@ -39,6 +39,7 @@ import type {
   ProviderStatus,
 } from '@petra-city/shared';
 import { profilePublished, profileSentBack, providerApproved, providerRejected } from '../accounts/emails.ts';
+import { notify } from '../accounts/notifications.ts';
 import { writeAudit } from '../audit.ts';
 import { deleteFiles, deleteProviderListings, dropUnusedMedia, logDeleted } from '../content/delete.ts';
 import { recordMedia } from '../content/media.ts';
@@ -291,7 +292,15 @@ export function providerReviewRoutes({
       },
       t,
     );
-    if (row.status !== 'approved') await tell(providerApproved(row.account_email, row.business_name));
+    if (row.status !== 'approved') {
+      await notify(
+        db,
+        row.account_id,
+        { kind: 'application_approved', subject: row.business_name, target_type: 'application' },
+        t,
+      );
+      await tell(providerApproved(row.account_email, row.business_name));
+    }
     res.json({ provider: await detailOf((await load(row.id)) as JoinedRow) });
   });
 
@@ -349,6 +358,7 @@ export function providerReviewRoutes({
     // The photos of the copy it replaces, unless the profile still uses them.
     await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, before)));
     if (pack) await pack.build(reviewer.id, 'profile.publish');
+    await notify(db, row.account_id, { kind: 'profile_live', subject: copy.display_name, target_type: 'profile' }, t);
     await tell(profilePublished(row.account_email, copy.display_name));
     res.json({ provider: await detailOf((await load(row.id)) as JoinedRow) });
   });
@@ -380,6 +390,12 @@ export function providerReviewRoutes({
         entityId: row.id,
         note: body.note,
       },
+      t,
+    );
+    await notify(
+      db,
+      row.account_id,
+      { kind: 'profile_sent_back', subject: currentProfile(p).display_name, note: body.note, target_type: 'profile' },
       t,
     );
     await tell(profileSentBack(row.account_email, currentProfile(p).display_name, body.note));
@@ -434,6 +450,17 @@ export function providerReviewRoutes({
         offers: removed.deleted.filter((d) => d.type === 'offers').length,
       };
     }
+    await notify(
+      db,
+      row.account_id,
+      {
+        kind: row.status === 'approved' ? 'approval_withdrawn' : 'application_rejected',
+        subject: row.business_name,
+        note: body.note,
+        target_type: 'application',
+      },
+      t,
+    );
     await tell(providerRejected(row.account_email, row.business_name, body.note));
     res.json({ provider: await detailOf((await load(row.id)) as JoinedRow), ...(deleted ? { deleted } : {}) });
   });
