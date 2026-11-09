@@ -84,7 +84,7 @@ export default function Notifications() {
     <Screen>
       {header}
       {data.items.length === 0 ? (
-        <Card>
+        <Card style={styles.group}>
           <View style={styles.empty}>
             <BellOff color={colors.highlight} size={32} strokeWidth={2} />
             <AppText variant="title" tone="text">
