@@ -346,6 +346,7 @@
       "time_invalid": "Type the time like 09:00.",
       "contact_in_text": "Remove phone numbers, links and emails from the text: visitors book in the app.",
       "too_many_photos": "This listing has the most photos it can have (12): remove one first.",
+      "photos_needed": "Add at least 3 photos to send it.",
       "file_type": "This photo could not be read. Try another one.",
       "file_too_big": "This photo is too large. Try another one.",
       "file_size_unknown": "This photo could not be read. Try another one."
@@ -412,7 +413,21 @@
       "hour": "Per hour",
       "group": "Per group"
     },
-    "priceRange": "Prices: {{range}}"
+    "priceRange": "Prices: {{range}}",
+    "facts": {
+      "included": "What's included",
+      "notIncluded": "Not included",
+      "languages": "Languages",
+      "whoCanJoin": "Who can join",
+      "wheelchair": {
+        "yes": "Wheelchair users can join",
+        "no": "Not suitable for wheelchairs"
+      },
+      "stroller": {
+        "yes": "Strollers welcome",
+        "no": "Not suitable for strollers"
+      }
+    }
   },
   "categories": {
     "names": {
@@ -624,6 +639,8 @@
       "text": "Add your business, with its price, contact and opening hours. We review it and tell you by email."
     },
     "state": {
+      "draft": "Not sent yet",
+      "draftLive": "Live · change not sent yet",
       "waiting": "Waiting for review",
       "change_waiting": "Live · change waiting for review",
       "live": "Live in the app",
@@ -638,10 +655,30 @@
       "edit": "Change listing",
       "intro": "Write it in your own words. Petra City checks it before it appears in the app.",
       "liveNote": "This listing is in the app. What you send now waits for review; the app keeps showing the approved version until then.",
+      "liveDraftNote": "This listing is in the app. Your change is saved but not sent yet: the app keeps showing the approved version.",
+      "nameHint": "The name visitors see, for example the name of your business or tour.",
+      "included": "What's included",
+      "includedHint": "Tap everything the price includes.",
+      "notIncluded": "Not included",
+      "notIncludedHint": "What visitors pay for or bring themselves.",
+      "languages": "Languages",
+      "languagesHint": "The languages you offer it in.",
+      "listEmpty": "Petra City has not added choices here yet.",
+      "allIncluded": "Everything on the list is included.",
+      "whoCanJoin": "Who can join",
+      "wheelchair": "Wheelchair users",
+      "stroller": "Strollers",
+      "yes": "Yes",
+      "no": "No",
+      "unsaid": "Not said",
+      "splitTitle": "When a visitor books",
+      "split": "They pay {{price}} JOD · Petra City keeps {{percent}}% · You get {{yours}} JOD",
+      "stillNeeded": "Still needed to send: {{fields}}.",
+      "saveOnly": "Save without sending",
       "name": "Name",
       "kind": "What kind of experience",
       "description": "Description",
-      "descriptionHint": "What visitors get, what is included, languages, anything they should know.",
+      "descriptionHint": "What visitors do and get, and anything they should know.",
       "pin": "Location on the map",
       "pinOptional": "Location on the map (optional)",
       "pinSet": "The pin is set.",
@@ -671,15 +708,41 @@
       "send": "Send for review",
       "whatsappHint": "For Petra City only. Leave it empty if it is the same as the phone.",
       "type": "Type",
-      "addedNotice": "Sent for review. Now add photos of your business: Petra City sees them with your listing.",
       "sections": {
         "listing": "Your listing",
-        "price": "Price",
+        "details": "Details",
+        "price": "Price and hours",
         "location": "Location",
         "contact": "Contact for Petra City"
       },
       "characters_one": "{{count}} character so far.",
       "characters_other": "{{count}} characters so far."
+    },
+    "addFlow": {
+      "steps": {
+        "basics": "The basics",
+        "photos": "Photos",
+        "details": "Details",
+        "price": "Price and hours",
+        "check": "Check and send"
+      },
+      "intro": {
+        "basics": "Start with its name. It is saved at every step, and only you see it until you send it.",
+        "photos": "At least 3 photos to send it; 5 or more make it Excellent.",
+        "details": "Tell visitors what they get. Leave anything you are not sure of.",
+        "price": "The price visitors see, your opening hours, and how Petra City reaches you.",
+        "check": "This is how your listing starts in the app. Petra City checks it before it appears."
+      },
+      "photosMore_one": "Add {{count}} more photo to send it.",
+      "photosMore_other": "Add {{count}} more photos to send it.",
+      "photosEnough": "Enough photos to send it.",
+      "beforeSend": "Before you send",
+      "ready": "Everything needed is here. Send it when you are ready.",
+      "free": "Listing on Petra City is free. Petra City takes {{percent}}% only when a visitor books.",
+      "finishLater": "Finish later",
+      "sentTitle": "Sent for review",
+      "sentText": "Petra City checks your listing and tells you by email. You can follow it in Listings.",
+      "backToListings": "Back to your listings"
     },
     "offer": {
       "title": "New offer",
@@ -713,8 +776,7 @@
       "removeConfirm": "Yes, remove this photo",
       "keep": "Keep it",
       "first": "First photo",
-      "photo": "Photo {{n}}",
-      "afterSend": "Photos: send the listing first, then add your photos here."
+      "photo": "Photo {{n}}"
     },
     "today": {
       "greeting": {
@@ -729,7 +791,10 @@
       "waiting": "Waiting for review",
       "live_one": "{{count}} listing live",
       "live_other": "{{count}} listings live",
-      "noneLive": "Not live yet"
+      "noneLive": "Not live yet",
+      "notSent": "{{name}} is not sent yet",
+      "notSentLive": "Your change is saved. Send it when you are ready.",
+      "continue": "Continue where you left off"
     },
     "view": {
       "listings": "Listings",
@@ -740,6 +805,7 @@
       "live": "Live · {{count}}",
       "review": "In review · {{count}}",
       "change": "Needs a change · {{count}}",
+      "draft": "Not sent yet · {{count}}",
       "none": "No listings here."
     },
     "offerNeedsListing": "An offer is on one of your listings: add a listing first."

@@ -107,6 +107,24 @@ const OptionValueInput = z
   .min(1, 'choice_required')
   .max(64, 'choice_required');
 
+/** Several values of an open choice list (checked by the API); none chosen is stored as null. */
+const OptionValuesInput = z.preprocess(
+  (value) => (value === undefined || (Array.isArray(value) && value.length === 0) ? null : value),
+  z.array(OptionValueInput).max(40, 'choice_required').nullable(),
+);
+
+/**
+ * A listing's details (B1, Q96, 2026-11-09): what is included and not included (the `included_item` list), the
+ * languages it is offered in (`language`), and who can join. Filled by the provider in the app, or here.
+ */
+const listingDetailsInput = {
+  included: OptionValuesInput,
+  not_included: OptionValuesInput,
+  languages: OptionValuesInput,
+  wheelchair: optional(z.boolean()),
+  stroller: optional(z.boolean()),
+};
+
 /** "Recommended for You" on the app's Home (Q67): a tick box, off unless ticked. */
 const recommended = z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' }));
 
@@ -218,6 +236,7 @@ export const PlaceInputSchema = z
     price_info: optionalText(200),
     /** Restaurants and places to stay: their type, from an open list (Q88). */
     kind: optional(OptionValueInput),
+    ...listingDetailsInput,
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {
@@ -259,6 +278,7 @@ export const ActivityInputSchema = z
     ...contactAndPrice,
     website: optional(UrlInput),
     hours: optional(HoursInputSchema),
+    ...listingDetailsInput,
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {
@@ -278,6 +298,7 @@ export const AmenityInputSchema = z
     website: optional(UrlInput),
     /** Transport services: their type, from an open list (Q88). */
     kind: optional(OptionValueInput),
+    ...listingDetailsInput,
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {

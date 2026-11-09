@@ -1,5 +1,6 @@
 // Provider Mode → Listings (M2.3; its own tab from 2026-11-08, Q91): the provider's listings with where each stands
-// (waiting for review, live, a change waiting, sent back with the reason) and its quality (Q94), filtered by state.
+// (not sent yet, waiting for review, live, a change waiting, sent back with the reason) and its quality (Q94),
+// filtered by state. A listing not sent yet continues in Add a listing (B1).
 // Offers are behind "Listings | Offers" here, except for a restaurant, which has an Offers tab. Adding or changing
 // anything sends it for review; the app keeps the approved version meanwhile (Q86). Needs a connection.
 import { useRouter } from 'expo-router';
@@ -10,14 +11,14 @@ import { StyleSheet, View } from 'react-native';
 import { canMakeOffers, space } from '@petra-city/shared';
 import type { ProviderListing } from '@petra-city/shared';
 import { useAccount } from '../../../src/account/AccountProvider';
-import { ListingCard, LoadError, Loading, OffersList } from '../../../src/provider/cards';
+import { ListingCard, LoadError, Loading, OffersList, listingHref } from '../../../src/provider/cards';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
 import { useTheme } from '../../../src/theme';
 import { AppText, Button, Card, Screen, layout } from '../../../src/ui';
 import { Segmented } from '../../../src/ui/choices';
 import { Chips } from '../../../src/ui/lists';
 
-const FILTERS = ['all', 'live', 'review', 'change'] as const;
+const FILTERS = ['all', 'live', 'review', 'change', 'draft'] as const;
 type Filter = (typeof FILTERS)[number];
 
 const SHOWN: Record<Filter, (item: ProviderListing) => boolean> = {
@@ -25,6 +26,7 @@ const SHOWN: Record<Filter, (item: ProviderListing) => boolean> = {
   live: (item) => item.live,
   review: (item) => item.state === 'waiting' || item.state === 'change_waiting',
   change: (item) => item.state === 'sent_back',
+  draft: (item) => item.state === 'draft',
 };
 
 export default function Listings() {
@@ -41,7 +43,7 @@ export default function Listings() {
   const offersHere = canMakeOffers(provider.category) && provider.category !== 'restaurant';
   const showOffers = offersHere && view === 'offers';
   const anyListing = (data?.listings.length ?? 0) > 0;
-  const openListing = (id?: string) => router.push({ pathname: '/provider/listing', params: id ? { id } : {} });
+  const openListing = (item?: ProviderListing) => router.push(listingHref(item));
   const openOffer = (id?: string) => router.push({ pathname: '/provider/offer', params: id ? { id } : {} });
   const shown = (data?.listings ?? []).filter(SHOWN[filter]);
 
@@ -123,7 +125,7 @@ export default function Listings() {
                       key={item.id}
                       item={item}
                       category={provider.category}
-                      onPress={() => openListing(item.id)}
+                      onPress={() => openListing(item)}
                     />
                   ))}
                 </View>

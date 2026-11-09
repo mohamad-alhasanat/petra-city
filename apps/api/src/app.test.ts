@@ -1,5 +1,8 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
 import type { DatabaseStatus } from './app.ts';
@@ -64,6 +67,26 @@ describe('GET /api/health', () => {
     expect(res.status).toBe(404);
     expect(res.headers.get('x-powered-by')).toBeNull();
     expect(await res.json()).toEqual({ error: 'not_found' });
+  });
+});
+
+describe('the local content pack (development only)', () => {
+  it('is served at /content when the development API is given its folder, and never otherwise', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'petra-content-'));
+    mkdirSync(join(folder, 'content'));
+    writeFileSync(join(folder, 'content', 'manifest.json'), '{"schema":1,"version":1}');
+    const app = createApp({ checkDatabase: async () => 'ok', version: 'test', localContentRoot: folder });
+    server = await new Promise<Server>((resolve) => {
+      const s = app.listen(0, () => resolve(s));
+    });
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    expect(await (await fetch(`${base}/content/manifest.json`)).json()).toEqual({ schema: 1, version: 1 });
+    // A file that is not there falls through to the API (here without a database).
+    expect((await fetch(`${base}/content/nothing.json`)).status).not.toBe(200);
+    await new Promise<void>((resolve) => server!.close(() => resolve()));
+
+    const plain = await start('ok');
+    expect((await fetch(`${plain}/content/manifest.json`)).status).not.toBe(200);
   });
 });
 

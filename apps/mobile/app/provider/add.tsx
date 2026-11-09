@@ -1,0 +1,406 @@
+// Provider Mode → Add a listing in 5 steps (B1, Mohamad 2026-11-09; Viator's "Create a product" as the model): the
+// basics, photos (3 to send, Q94), details (what is included, languages, who can join, Q96), price and hours, then
+// check and send. It is saved as a draft at every Continue, so "Finish later" keeps it; only the provider sees it until
+// it is sent. Opened again from Listings ("Not sent yet"), it continues at the first step that still needs something.
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Image } from 'expo-image';
+import { CircleCheck, ImageOff } from 'lucide-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
+import {
+  COMMISSION_PERCENT,
+  LISTING_RULES,
+  PHOTOS_TO_SEND,
+  formatJod,
+  listingQuality,
+  sendProblems,
+  space,
+} from '@petra-city/shared';
+import type { ListingInput, OptionLists, ProviderCategory, ProviderListing } from '@petra-city/shared';
+import { useAccount } from '../../src/account/AccountProvider';
+import { AccountApiError } from '../../src/account/api';
+import { checkAbove, formText } from '../../src/account/errors';
+import { weekProblem } from '../../src/content/week';
+import {
+  BOXED_FIELDS,
+  BasicsFields,
+  ContactFields,
+  DescriptionField,
+  DetailsFields,
+  FormHeading,
+  HoursFields,
+  LocationCard,
+  PriceFields,
+  fieldLabels,
+} from '../../src/provider/ListingFields';
+import { QualityCard } from '../../src/provider/QualityCard';
+import { ADD_STEPS, inputFromDraft, priceTyped, stepOfField } from '../../src/provider/draft';
+import { useListingEditor } from '../../src/provider/useListingEditor';
+import { useTheme } from '../../src/theme';
+import { AppText, Button, Card, Notice, Screen, layout } from '../../src/ui';
+import { TextLink } from '../../src/ui/detail';
+import { Problem } from '../../src/ui/form';
+import { ListingPhotos } from '../../src/ui/photos';
+import { Row, RowGroup } from '../../src/ui/rows';
+import { StepHeader } from '../../src/ui/steps';
+
+const TOTAL = ADD_STEPS.length;
+
+export default function AddListing() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { provider, existing, setExisting, form, set, lists, loading, loadError, retry, save } = useListingEditor(id);
+  const [step, setStep] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [hoursChecked, setHoursChecked] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  // A draft opened again continues at the first step that still needs something.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current || !id || !existing || !provider) return;
+    resumed.current = true;
+    const steps = sendProblems(provider.category, existing.listing, existing.photos.length)
+      .map((p) => stepOfField(p.field))
+      .filter((s): s is number => s !== null);
+    setStep(steps.length > 0 ? Math.max(2, Math.min(...steps)) : TOTAL);
+  }, [existing, id, provider]);
+
+  // Android's back button goes one step back.
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (step > 1 && !sent) {
+          setStep(step - 1);
+          return true;
+        }
+        return false;
+      });
+      return () => sub.remove();
+    }, [step, sent]),
+  );
+
+  if (!provider || provider.status !== 'approved') {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: t('provider.add') }} />
+        <AppText>{t('accountErrors.not_a_provider')}</AppText>
+      </Screen>
+    );
+  }
+  const category = provider.category;
+
+  if (loadError !== null) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: t('provider.add') }} />
+        <Notice kind="attention">
+          <AppText tone="onAttention">{formText(t, loadError)}</AppText>
+        </Notice>
+        <View style={layout.section}>
+          <Button kind="secondary" label={t('provider.retry')} onPress={retry} />
+        </View>
+      </Screen>
+    );
+  }
+  if (loading || !lists) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: t('provider.add') }} />
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.highlight} />
+          <AppText tone="muted">{t('provider.loading')}</AppText>
+        </View>
+      </Screen>
+    );
+  }
+
+  if (sent) {
+    return (
+      <Screen
+        footer={
+          <Button label={t('provider.addFlow.backToListings')} onPress={() => router.replace('/provider/listings')} />
+        }
+      >
+        <Stack.Screen options={{ title: t('provider.add'), headerBackVisible: false }} />
+        <View style={styles.center}>
+          <CircleCheck color={colors.highlight} size={48} strokeWidth={1.5} />
+          <AppText variant="display" tone="text" style={styles.centerText}>
+            {t('provider.addFlow.sentTitle')}
+          </AppText>
+          <AppText tone="muted" style={styles.centerText}>
+            {t('provider.addFlow.sentText')}
+          </AppText>
+        </View>
+      </Screen>
+    );
+  }
+
+  const input = inputFromDraft(category, form);
+  const photos = existing?.photos.length ?? 0;
+  const hoursIssue = weekProblem(form.hoursOn, form.week);
+  const labels = fieldLabels(t, category);
+  const nameReady = form.name.trim() !== '' && (category !== 'experience' || form.kind !== null);
+
+  /** Saves the draft and moves to a step; a refusal opens the step that asks the field. */
+  async function saveAndGo(next: number | null) {
+    setBusy(true);
+    setError(null);
+    try {
+      await save(false);
+      if (next === null) router.back();
+      else setStep(next);
+    } catch (e) {
+      setError(e);
+      openRefusedStep(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openRefusedStep(e: unknown) {
+    if (!(e instanceof AccountApiError)) return;
+    const steps = e.fields.map((f) => stepOfField(f.field)).filter((s): s is number => s !== null);
+    if (steps.length > 0) setStep(Math.min(...steps));
+  }
+
+  async function send() {
+    setBusy(true);
+    setError(null);
+    try {
+      await save(true);
+      setSent(true);
+    } catch (e) {
+      setError(e);
+      openRefusedStep(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function next() {
+    if (step === 4 && hoursIssue) {
+      setHoursChecked(true);
+      return;
+    }
+    // The photos are saved as they are added: nothing more to save on that step.
+    if (step === 2) setStep(3);
+    else void saveAndGo(step + 1);
+  }
+
+  /** Finish later: the draft is kept (nothing is made before it has a name). */
+  function later() {
+    if (!existing && form.name.trim() === '') router.back();
+    else void saveAndGo(null);
+  }
+
+  const problems = sendProblems(category, input, photos);
+  const ready = [nameReady, true, true, priceTyped(form), problems.length === 0 && !hoursIssue];
+  const hoursError =
+    hoursChecked && hoursIssue ? t('provider.form.hoursProblem', { day: t(`days.${hoursIssue}`) }) : null;
+
+  const footer = (
+    <View style={styles.footer}>
+      {step === TOTAL && <Problem text={checkAbove(t, error, labels)} />}
+      <Problem text={formText(t, error, [...BOXED_FIELDS, 'hours'])} />
+      <View style={styles.buttons}>
+        {step > 1 && (
+          <View style={styles.back}>
+            <Button kind="outline" label={t('apply.back')} onPress={() => setStep(step - 1)} disabled={busy} />
+          </View>
+        )}
+        <View style={styles.next}>
+          {step < TOTAL ? (
+            <Button
+              label={busy ? t('common.wait') : t('apply.continue')}
+              onPress={next}
+              disabled={busy || !ready[step - 1]}
+            />
+          ) : (
+            <Button
+              label={busy ? t('common.wait') : t('provider.form.send')}
+              onPress={() => void send()}
+              disabled={busy || !ready[TOTAL - 1]}
+            />
+          )}
+        </View>
+      </View>
+      <View style={styles.later}>
+        <TextLink label={t('provider.addFlow.finishLater')} onPress={later} />
+      </View>
+    </View>
+  );
+
+  const fieldsProps = { form, set, category, lists, error };
+  return (
+    // A new step starts at its top.
+    <Screen key={step} footer={footer}>
+      <Stack.Screen options={{ title: t('provider.add') }} />
+      <StepHeader step={step} total={TOTAL} name={t(`provider.addFlow.steps.${ADD_STEPS[step - 1]}`)} />
+      <AppText tone="muted" style={layout.gapBelow}>
+        {t(`provider.addFlow.intro.${ADD_STEPS[step - 1]}`)}
+      </AppText>
+
+      {step === 1 && <BasicsFields {...fieldsProps} />}
+
+      {step === 2 && existing && (
+        <>
+          <ListingPhotos listing={existing} onChanged={setExisting} />
+          <AppText variant="strong" tone={photos >= PHOTOS_TO_SEND ? 'highlight' : 'text'}>
+            {photos >= PHOTOS_TO_SEND
+              ? t('provider.addFlow.photosEnough')
+              : t('provider.addFlow.photosMore', { count: PHOTOS_TO_SEND - photos })}
+          </AppText>
+        </>
+      )}
+
+      {step === 3 && (
+        <>
+          <DescriptionField {...fieldsProps} />
+          <DetailsFields {...fieldsProps} />
+          <FormHeading>{t('provider.form.sections.location')}</FormHeading>
+          <LocationCard form={form} set={set} category={category} error={error} />
+        </>
+      )}
+
+      {step === 4 && (
+        <>
+          <PriceFields {...fieldsProps} />
+          <View style={styles.part}>
+            <HoursFields form={form} set={set} problem={hoursError} />
+          </View>
+          <FormHeading>{t('provider.form.sections.contact')}</FormHeading>
+          <ContactFields {...fieldsProps} />
+        </>
+      )}
+
+      {step === 5 && existing && (
+        <>
+          <ListingPreview item={existing} input={input} category={category} lists={lists} />
+          <View style={styles.part}>
+            <QualityCard quality={listingQuality(category, input, photos)} />
+          </View>
+          {problems.length > 0 || hoursIssue ? (
+            <RowGroup title={t('provider.addFlow.beforeSend')} style={styles.part}>
+              {problems.map((p) => {
+                const at = stepOfField(p.field);
+                return (
+                  <Row
+                    key={`${p.field}:${p.message}`}
+                    title={labels[p.field] ?? p.field}
+                    hint={
+                      p.field === 'photos'
+                        ? t('provider.addFlow.photosMore', { count: PHOTOS_TO_SEND - photos })
+                        : t(`accountErrors.fields.${p.message}`, {
+                            defaultValue: t('accountErrors.fields.value_invalid'),
+                          })
+                    }
+                    value={t('apply.change')}
+                    onPress={at ? () => setStep(at) : undefined}
+                  />
+                );
+              })}
+              {hoursIssue && (
+                <Row
+                  title={labels.hours ?? ''}
+                  hint={t('provider.form.hoursProblem', { day: t(`days.${hoursIssue}`) })}
+                  value={t('apply.change')}
+                  onPress={() => setStep(4)}
+                />
+              )}
+            </RowGroup>
+          ) : (
+            <View style={styles.part}>
+              <Notice>
+                <AppText>{t('provider.addFlow.ready')}</AppText>
+              </Notice>
+            </View>
+          )}
+          <AppText tone="muted" style={styles.part}>
+            {t('provider.addFlow.free', { percent: COMMISSION_PERCENT })}
+          </AppText>
+        </>
+      )}
+    </Screen>
+  );
+}
+
+/** How the listing will look in the app: its first photo, name, kind and price, and the start of its description. */
+function ListingPreview({
+  item,
+  input,
+  category,
+  lists,
+}: {
+  item: ProviderListing;
+  input: ListingInput;
+  category: ProviderCategory;
+  lists: OptionLists;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { authedSource } = useAccount();
+  const photo = item.photos[0];
+  const rule = LISTING_RULES[category];
+  const kind = rule.kindList && input.kind ? lists[rule.kindList]?.find((o) => o.value === input.kind)?.label : null;
+  const unit = input.price_unit ? lists.price_unit?.find((o) => o.value === input.price_unit)?.label : null;
+  const price =
+    input.price_fils !== null && unit
+      ? t('record.priceAmount', { amount: formatJod(input.price_fils), unit })
+      : input.price_info;
+  return (
+    <Card style={styles.preview}>
+      {photo ? (
+        <Image
+          source={authedSource(photo.url)}
+          style={styles.photo}
+          contentFit="cover"
+          accessibilityLabel={t('provider.photos.first')}
+        />
+      ) : (
+        <View style={[styles.photo, styles.noPhoto, { backgroundColor: colors.bg }]}>
+          <ImageOff color={colors.textMuted} size={28} strokeWidth={2} />
+        </View>
+      )}
+      <View style={styles.previewText}>
+        {kind ? (
+          <AppText variant="eyebrow" tone="highlight">
+            {kind}
+          </AppText>
+        ) : null}
+        <AppText variant="title" tone="text">
+          {input.name}
+        </AppText>
+        {price ? (
+          <AppText variant="strong" tone="text">
+            {price}
+          </AppText>
+        ) : null}
+        {input.description ? (
+          <AppText tone="muted" numberOfLines={3}>
+            {input.description}
+          </AppText>
+        ) : null}
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { alignItems: 'center', gap: space['3'], paddingVertical: space['8'] },
+  centerText: { textAlign: 'center' },
+  footer: { gap: space['2'] },
+  buttons: { flexDirection: 'row', gap: space['3'] },
+  back: { flex: 1 },
+  next: { flex: 2 },
+  later: { alignItems: 'center' },
+  part: { marginTop: space['5'] },
+  preview: { padding: 0, overflow: 'hidden' },
+  photo: { width: '100%', aspectRatio: 16 / 9 },
+  noPhoto: { alignItems: 'center', justifyContent: 'center' },
+  previewText: { padding: space['4'], gap: space['1'] },
+});

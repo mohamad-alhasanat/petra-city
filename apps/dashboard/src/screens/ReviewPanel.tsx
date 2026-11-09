@@ -12,12 +12,15 @@ import type {
   ContentDetail,
   ListingInput,
   ListingToReview,
+  OptionList,
+  OptionLists,
   PlaceMediaView,
   ProviderOfferInput,
   QualityTip,
 } from '@petra-city/shared';
 import { api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
+import { useOptions } from '../options.ts';
 import { recordPath, sectionByType } from '../router.ts';
 import { ErrorNotice, TextAreaField, fieldError, fieldLabel, fieldMessage, formatDate } from '../ui.tsx';
 
@@ -33,7 +36,11 @@ interface Line {
 /** "Bedouin dinner" for the value bedouin_dinner (the provider chose it from the choice list). */
 const words = (value: string) => value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
 
-function listingLines(t: TFunction, listing: ListingInput): Line[] {
+/** An option's words from its choice list (Q88), or the value made readable when the list has no such option. */
+const optionWords = (lists: OptionLists | null, list: OptionList, value: string) =>
+  lists?.[list]?.find((o) => o.value === value)?.label ?? words(value);
+
+function listingLines(t: TFunction, lists: OptionLists | null, listing: ListingInput): Line[] {
   const price =
     listing.price_fils !== null
       ? `${formatJod(listing.price_fils)} JOD${listing.price_unit ? ` · ${t(`options.price_unit.${listing.price_unit}`, { defaultValue: words(listing.price_unit) })}` : ''}`
@@ -42,6 +49,13 @@ function listingLines(t: TFunction, listing: ListingInput): Line[] {
     .filter(Boolean)
     .join(' · ');
   const value = (key: string, now: string): Line => ({ key, before: '', now });
+  const several = (list: OptionList, values: readonly string[]) =>
+    values.map((v) => optionWords(lists, list, v)).join(', ');
+  const yesNo = (key: 'wheelchair' | 'stroller') =>
+    listing[key] === null
+      ? ''
+      : `${t(`listingsReview.panel.fields.${key}`)}: ${t(listing[key] ? 'edit.yes' : 'edit.no')}`;
+  const whoCanJoin = [yesNo('wheelchair'), yesNo('stroller')].filter(Boolean).join(' · ');
   return [
     value('name', listing.name),
     value('description', listing.description),
@@ -56,6 +70,10 @@ function listingLines(t: TFunction, listing: ListingInput): Line[] {
       'location',
       listing.lng !== null && listing.lat !== null ? `${listing.lng.toFixed(5)}, ${listing.lat.toFixed(5)}` : '',
     ),
+    value('included', several('included_item', listing.included)),
+    value('not_included', several('included_item', listing.not_included)),
+    value('languages', several('language', listing.languages)),
+    value('who_can_join', whoCanJoin),
     value('contact', contact),
   ];
 }
@@ -71,10 +89,10 @@ function offerLines(offer: ProviderOfferInput): Line[] {
 }
 
 /** The fields of the version sent now, next to the version in the app when there is one. */
-function linesOf(t: TFunction, type: string, record: Values): Line[] {
+function linesOf(t: TFunction, lists: OptionLists | null, type: string, record: Values): Line[] {
   const published = (record.published_data ?? null) as Values | null;
   const read = (r: Values) =>
-    isListingType(type) ? listingLines(t, listingFromRecord(type, r)) : offerLines(offerFromRecord(r));
+    isListingType(type) ? listingLines(t, lists, listingFromRecord(type, r)) : offerLines(offerFromRecord(r));
   const now = read(record);
   if (!published) return now;
   const before = read(published);
@@ -239,7 +257,8 @@ export function ReviewPanel({ item, onDone }: { item: ListingToReview; onDone: (
 /** What changed (a change to a live listing), or what was sent (a new one); the photos before and now. */
 function Changes({ item, record, photos }: { item: ListingToReview; record: Values; photos: number | null }) {
   const { t } = useTranslation();
-  const lines = linesOf(t, item.type, record);
+  const lists = useOptions();
+  const lines = linesOf(t, lists, item.type, record);
   const published = (record.published_data ?? null) as Values | null;
   const photosBefore = ((published?.media as { gallery?: unknown[] } | undefined)?.gallery ?? []).length;
   const changed = item.live ? lines.filter((l) => l.before !== l.now) : lines.filter((l) => l.now !== '');

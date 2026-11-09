@@ -53,15 +53,30 @@ export function Chip({ label, look }: { label: string; look: ChipLook }) {
 }
 
 const STATE_LOOK: Record<ListingState, ChipLook> = {
+  draft: 'line',
   live: 'gold',
   change_waiting: 'line',
   waiting: 'line',
   sent_back: 'ember',
 };
 
-export function StateChip({ state }: { state: ListingState }) {
+/** Where a listing or offer stands; a live listing with a change not sent yet says so (B1). */
+export function StateChip({ state, live = false }: { state: ListingState; live?: boolean }) {
   const { t } = useTranslation();
-  return <Chip label={t(`provider.state.${state}`)} look={STATE_LOOK[state]} />;
+  return <Chip label={stateText(t, state, live)} look={STATE_LOOK[state]} />;
+}
+
+/** Where a listing stands, in words. */
+export const stateText = (t: TFunction, state: ListingState, live = false): string =>
+  state === 'draft' && live ? t('provider.state.draftLive') : t(`provider.state.${state}`);
+
+/**
+ * Where a listing opens: a new one, or a draft never sent, in Add a listing (its steps, B1); any other in its form.
+ */
+export function listingHref(item?: ProviderListing) {
+  if (!item) return { pathname: '/provider/add' } as const;
+  if (item.state === 'draft' && !item.live) return { pathname: '/provider/add', params: { id: item.id } } as const;
+  return { pathname: '/provider/listing', params: { id: item.id } } as const;
 }
 
 const QUALITY_LOOK: Record<QualityLevel, ChipLook> = { excellent: 'gold', good: 'line', needs_work: 'ember' };
@@ -156,7 +171,7 @@ export function ListingCard({
             </AppText>
           ) : null}
           <View style={styles.chips}>
-            <StateChip state={item.state} />
+            <StateChip state={item.state} live={item.live} />
             <QualityChip level={quality.level} />
           </View>
         </View>

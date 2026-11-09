@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ProviderCategory, ProviderListing, ProviderListings, ProviderOfferView } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
-import { addEditor, addPhoto, setUpOwner, startApi, stopApis, verifiedVisitor } from '../testing/api.ts';
+import { addEditor, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -80,10 +80,41 @@ async function approvedProvider(
 const send = (p: Provider, method: 'GET' | 'POST', path: string, body?: unknown) =>
   p.app.send(method, path, body, p.auth);
 
-async function create(p: Provider, data: Record<string, unknown>): Promise<ProviderListing> {
+/** A photo added from the provider's phone (a test WebP; M2.4). */
+async function addProviderPhoto(p: Provider, l: ProviderListing, seed: number): Promise<ProviderListing> {
+  const res = await fetch(`${p.app.base}/api/account/listings/${l.type}/${l.id}/photos?width=800&height=600`, {
+    method: 'POST',
+    headers: { 'content-type': 'image/webp', ...p.auth },
+    body: testWebp(seed),
+  });
+  expect(res.status).toBe(201);
+  return (await res.json()) as ProviderListing;
+}
+
+/** A new listing's draft (B1). */
+async function draft(p: Provider, data: Record<string, unknown>): Promise<ProviderListing> {
   const res = await send(p, 'POST', '/account/listings', { data });
   expect(res.status).toBe(201);
   return res.body as unknown as ProviderListing;
+}
+
+/** Sends a listing for review (B1) with these fields. */
+const sendListing = (p: Provider, l: ProviderListing, revision: number, data: Record<string, unknown>) =>
+  send(p, 'POST', `/account/listings/${l.type}/${l.id}`, { revision, data, send: true });
+
+/** A listing written, given its 3 photos (Q94) and sent for review: waiting for the owner. */
+async function create(p: Provider, data: Record<string, unknown>): Promise<ProviderListing> {
+  let made = await draft(p, data);
+  for (const seed of [1, 2, 3]) made = await addProviderPhoto(p, made, seed);
+  const sent = await sendListing(p, made, made.revision, data);
+  expect(sent.status).toBe(200);
+  return sent.body as unknown as ProviderListing;
+}
+
+/** What the checks answer when a new listing is sent with these fields (they run when it is sent, B1). */
+async function sendNew(p: Provider, data: Record<string, unknown>) {
+  const made = await draft(p, { name: 'Test Listing' });
+  return sendListing(p, made, made.revision, data);
 }
 
 const contentPath = (l: ProviderListing) => `/content/${l.type}/${l.id}`;
@@ -113,19 +144,46 @@ describe('provider listings (step M2.1)', () => {
     expect((await send(visitor, 'POST', '/account/listings', { data: { ...LISTING, ...INSIDE } })).status).toBe(403);
   });
 
-  it('wait for review, carry the provider, and go live only when the owner publishes', async () => {
+  it('are drafts until sent, then wait for review, carry the provider, and go live only when the owner publishes', async () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     const p = await approvedProvider(api, owner, 'restaurant');
 
-    // A restaurant needs its pin inside Petra District.
-    const noPin = await send(p, 'POST', '/account/listings', { data: LISTING });
-    expect(noPin).toMatchObject({ status: 400, body: { fields: [{ field: 'lng', message: 'location_missing' }] } });
-    const outside = await send(p, 'POST', '/account/listings', { data: { ...LISTING, ...OUTSIDE } });
-    expect(outside.body?.fields).toEqual([{ field: 'lng', message: 'outside_boundary' }]);
+    // Written in steps (B1): a draft needs only its name, and only the provider sees it (never the review queue).
+    expect((await send(p, 'POST', '/account/listings', { data: { name: ' ' } })).body?.fields).toEqual([
+      { field: 'name', message: 'text_required' },
+    ]);
+    const started = await draft(p, { name: 'Test Listing' });
+    expect(started).toMatchObject({ type: 'places', state: 'draft', live: false, revision: 1, photos: [] });
+    expect((await owner.get('/marketplace/listings')).body?.items).toEqual([]);
+    // The dashboard sees it, but nothing can be decided until the provider sends it.
+    expect((await owner.get(contentPath(started))).body).toMatchObject({ record: { status: 'draft' }, actions: [] });
+    expect(await owner.post(`${contentPath(started)}/publish`, { revision: 1 })).toMatchObject({
+      status: 409,
+      body: { error: 'not_allowed_now' },
+    });
 
-    const made = await create(p, { ...LISTING, ...INSIDE });
-    expect(made).toMatchObject({ type: 'places', state: 'waiting', live: false, revision: 1 });
+    // Finish later: saved, still a draft.
+    const saved = await send(p, 'POST', `/account/listings/places/${started.id}`, { revision: 1, data: LISTING });
+    expect(saved.body).toMatchObject({ state: 'draft', revision: 2, listing: { description: 'Test description.' } });
+
+    // Sending checks it all: a restaurant needs its pin inside Petra District, and 3 photos (Q94).
+    expect((await sendListing(p, started, 2, LISTING)).body?.fields).toEqual([
+      { field: 'lng', message: 'location_missing' },
+    ]);
+    expect((await sendListing(p, started, 2, { ...LISTING, ...OUTSIDE })).body?.fields).toEqual([
+      { field: 'lng', message: 'outside_boundary' },
+    ]);
+    expect((await sendListing(p, started, 2, { ...LISTING, ...INSIDE })).body?.fields).toEqual([
+      { field: 'photos', message: 'photos_needed' },
+    ]);
+    let withPhotos = started;
+    for (const seed of [1, 2, 3]) withPhotos = await addProviderPhoto(p, withPhotos, seed);
+    expect(withPhotos).toMatchObject({ state: 'draft', revision: 5 });
+    const sent = await sendListing(p, started, 5, { ...LISTING, ...INSIDE });
+    expect(sent.status).toBe(200);
+    const made = sent.body as unknown as ProviderListing;
+    expect(made).toMatchObject({ state: 'waiting', live: false, revision: 6 });
     // A restaurant gives a price range in words, not one price (Q83).
     expect(made.listing).toMatchObject({ name: 'Test Listing', price_info: 'Test range', price_fils: null });
 
@@ -160,7 +218,7 @@ describe('provider listings (step M2.1)', () => {
     });
 
     // Sent back with a reason: the provider sees it and is told by email.
-    const sentBack = await owner.post(`${contentPath(made)}/send_back`, { revision: 1, note: 'Test reason.' });
+    const sentBack = await owner.post(`${contentPath(made)}/send_back`, { revision: 6, note: 'Test reason.' });
     expect(sentBack.status).toBe(200);
     expect(api.mails.at(-1)).toMatchObject({
       to: 'visitor@example.test',
@@ -168,17 +226,17 @@ describe('provider listings (step M2.1)', () => {
       text: expect.stringContaining('What to change: Test reason.'),
     });
     const mine = (await send(p, 'GET', '/account/listings')).body as unknown as ProviderListings;
-    expect(mine.listings[0]).toMatchObject({ state: 'sent_back', review_note: 'Test reason.', revision: 2 });
+    expect(mine.listings[0]).toMatchObject({ state: 'sent_back', review_note: 'Test reason.', revision: 7 });
 
-    // Changed and sent again: back in review, the reason cleared.
-    const again = await send(p, 'POST', `/account/listings/places/${made.id}`, {
-      revision: 2,
-      data: { ...LISTING, ...INSIDE, description: 'Test description, changed.' },
-    });
-    expect(again.body).toMatchObject({ state: 'waiting', review_note: null, revision: 3 });
+    // Changed and saved: the reason stays in view until it is sent again.
+    const changed = { ...LISTING, ...INSIDE, description: 'Test description, changed.' };
+    const kept = await send(p, 'POST', `/account/listings/places/${made.id}`, { revision: 7, data: changed });
+    expect(kept.body).toMatchObject({ state: 'sent_back', review_note: 'Test reason.', revision: 8 });
+    // Sent again: back in review, the reason cleared.
+    const again = await sendListing(p, made, 8, changed);
+    expect(again.body).toMatchObject({ state: 'waiting', review_note: null, revision: 9 });
 
-    // The owner publishes (a place needs a photo first): live, and the provider is told.
-    await addPhoto(owner, made.id);
+    // The owner publishes (the provider's photos count as a place's real photos, Q81): live, and the provider is told.
     const detail = await owner.get(contentPath(made));
     const published = await owner.post(`${contentPath(made)}/publish`, { revision: revisionOf(detail.body) });
     expect(published.status).toBe(200);
@@ -187,20 +245,24 @@ describe('provider listings (step M2.1)', () => {
     expect(live.listings[0]).toMatchObject({ state: 'live', live: true });
   });
 
-  it('keep the published version in the app while a change waits (Q86)', async () => {
+  it('keep the published version in the app while a change is written or waits (Q86)', async () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     const p = await approvedProvider(api, owner, 'restaurant');
     const made = await create(p, { ...LISTING, ...INSIDE });
-    await addPhoto(owner, made.id);
-    const before = await owner.get(contentPath(made));
-    await owner.post(`${contentPath(made)}/publish`, { revision: revisionOf(before.body) });
+    await owner.post(`${contentPath(made)}/publish`, { revision: made.revision });
     const live = (await send(p, 'GET', '/account/listings')).body as unknown as ProviderListings;
 
-    const changed = await send(p, 'POST', `/account/listings/places/${made.id}`, {
+    // Saved, not sent: the provider's draft; the published version stays.
+    const renamed = { ...LISTING, ...INSIDE, name: 'Test Listing, new name' };
+    const saved = await send(p, 'POST', `/account/listings/places/${made.id}`, {
       revision: live.listings[0]!.revision,
-      data: { ...LISTING, ...INSIDE, name: 'Test Listing, new name' },
+      data: renamed,
     });
+    expect(saved.body).toMatchObject({ state: 'draft', live: true, listing: { name: 'Test Listing, new name' } });
+    expect((await owner.get('/marketplace/listings')).body?.items).toEqual([]);
+
+    const changed = await sendListing(p, made, (saved.body as unknown as ProviderListing).revision, renamed);
     expect(changed.body).toMatchObject({
       state: 'change_waiting',
       live: true,
@@ -230,9 +292,7 @@ describe('provider listings (step M2.1)', () => {
     const owner = await setUpOwner(api);
 
     const guide = await approvedProvider(api, owner, 'tour_guide', 'guide@example.test');
-    const noPrice = await send(guide, 'POST', '/account/listings', {
-      data: { ...LISTING, price_fils: null, price_unit: null },
-    });
+    const noPrice = await sendNew(guide, { ...LISTING, price_fils: null, price_unit: null });
     expect(noPrice.body?.fields).toEqual([
       { field: 'price_fils', message: 'price_missing' },
       { field: 'price_unit', message: 'choice_required' },
@@ -248,8 +308,10 @@ describe('provider listings (step M2.1)', () => {
     });
 
     const host = await approvedProvider(api, owner, 'experience', 'host@example.test');
-    const noKind = await send(host, 'POST', '/account/listings', { data: LISTING });
+    // An experience's kind is chosen with its name, in the first step.
+    const noKind = await send(host, 'POST', '/account/listings', { data: { name: 'Test Listing' } });
     expect(noKind.body?.fields).toEqual([{ field: 'kind', message: 'choice_required' }]);
+    // A kind not offered to providers is refused even in a draft.
     const notTheirs = await send(host, 'POST', '/account/listings', { data: { ...LISTING, kind: 'guided_tour' } });
     expect(notTheirs.status).toBe(400);
     const cooking = await create(host, { ...LISTING, kind: 'cooking' });
@@ -263,8 +325,64 @@ describe('provider listings (step M2.1)', () => {
       record: { type: 'transport', lng: null, notes: { en: 'Test description.' }, website: 'https://example.test' },
       problems: [],
     });
-    const published = await owner.post(`${contentPath(transfer)}/publish`, { revision: 1 });
+    const published = await owner.post(`${contentPath(transfer)}/publish`, { revision: transfer.revision });
     expect(published.body?.record).toMatchObject({ status: 'published' });
+  });
+
+  it('carry what is included, the languages and who can join, from the choice lists (B1, Q96)', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    // The lists start empty; Mohamad fills them (test words only).
+    for (const [list, label] of [
+      ['included_item', 'Test lunch'],
+      ['included_item', 'Test transfer'],
+      ['language', 'Test language'],
+    ]) {
+      expect((await owner.post('/options', { list, label })).status).toBe(201);
+    }
+    const host = await approvedProvider(api, owner, 'experience');
+    const lists = (await send(host, 'GET', '/account/options')).body?.lists as Record<string, { value: string }[]>;
+    expect(lists.included_item?.map((o) => o.value)).toEqual(['test_lunch', 'test_transfer']);
+    expect(lists.language?.map((o) => o.value)).toEqual(['test_language']);
+
+    // Only values from the lists, even in a draft.
+    const unknown = await send(host, 'POST', '/account/listings', {
+      data: { name: 'Test Listing', kind: 'cooking', languages: ['test_other'] },
+    });
+    expect(unknown.body?.fields).toEqual([{ field: 'languages', message: 'choice_required' }]);
+
+    const details = {
+      included: ['test_lunch'],
+      not_included: ['test_transfer'],
+      languages: ['test_language'],
+      wheelchair: true,
+      stroller: false,
+    };
+    const made = await create(host, { ...LISTING, kind: 'cooking', ...details });
+    expect(made.listing).toMatchObject(details);
+    expect((await owner.get(contentPath(made))).body?.record).toMatchObject(details);
+    // The dashboard checks them too.
+    const edited = await owner.post(contentPath(made), {
+      revision: made.revision,
+      data: { title: { en: 'Test Listing' }, kind: 'cooking', languages: ['test_other'] },
+    });
+    expect(edited.body?.fields).toEqual([{ field: 'languages', message: 'choice_required' }]);
+
+    // In use: the option cannot be deleted.
+    const all = (await owner.get('/options')).body?.lists as Record<string, { id: string; value: string }[]>;
+    const lunch = all.included_item!.find((o) => o.value === 'test_lunch')!;
+    expect(await owner.post(`/options/${lunch.id}/delete`, {})).toMatchObject({
+      status: 409,
+      body: { error: 'option_in_use', count: 1 },
+    });
+
+    // Published: the app gets them, never the draft marker.
+    const published = await owner.post(`${contentPath(made)}/publish`, { revision: made.revision });
+    const version = (published.body?.pack as { version: number }).version;
+    const bytes = api.content.files.get(`content/v${version}/activities.json`);
+    const { records } = JSON.parse(new TextDecoder().decode(bytes)) as { records: Record<string, unknown>[] };
+    expect(records[0]).toMatchObject(details);
+    expect(records[0]).not.toHaveProperty('provider_draft');
   });
 });
 
@@ -273,9 +391,7 @@ describe('provider contact (Q89)', () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     const driver = await approvedProvider(api, owner, 'transport');
-    const inText = await send(driver, 'POST', '/account/listings', {
-      data: { ...LISTING, price_unit: 'trip', description: 'Call 079 000 0000 to book.' },
-    });
+    const inText = await sendNew(driver, { ...LISTING, price_unit: 'trip', description: 'Call 079 000 0000 to book.' });
     expect(inText.body?.fields).toEqual([{ field: 'description', message: 'contact_in_text' }]);
 
     const transfer = await create(driver, { ...LISTING, price_unit: 'trip' });
@@ -284,7 +400,7 @@ describe('provider contact (Q89)', () => {
       phone: '+000 00 000 0000',
       website: 'https://example.test',
     });
-    const published = await owner.post(`${contentPath(transfer)}/publish`, { revision: 1 });
+    const published = await owner.post(`${contentPath(transfer)}/publish`, { revision: transfer.revision });
     expect(published.body?.pack).toMatchObject({ ok: true });
     const version = (published.body?.pack as { version: number }).version;
     const bytes = api.content.files.get(`content/v${version}/amenities.json`);
@@ -369,7 +485,7 @@ describe('deleting a provider account, or withdrawing the approval (Q90)', () =>
     // Withdrawing an approval does the same.
     const driver = await approvedProvider(api, owner, 'transport', 'driver@example.test');
     const transfer = await create(driver, { ...LISTING, price_unit: 'trip' });
-    await owner.post(`${contentPath(transfer)}/publish`, { revision: 1 });
+    await owner.post(`${contentPath(transfer)}/publish`, { revision: transfer.revision });
     const list = await owner.get('/providers?status=approved');
     const item = (list.body?.items as { id: string; submitted_at: string }[])[0]!;
     // The dashboard says what withdrawing would delete before it is done, and what was deleted after.
@@ -395,6 +511,7 @@ describe("a provider's page in the dashboard (A4, 2026-11-08)", () => {
     const owner = await setUpOwner(api);
     const p = await approvedProvider(api, owner, 'accommodation');
     const stay = await create(p, { ...LISTING, ...INSIDE, price_unit: 'night' });
+    const unsent = await draft(p, { name: 'Test draft' });
     await send(p, 'POST', '/account/offers', {
       data: { listing_id: stay.id, title: 'Test offer', details: '', starts_on: '', ends_on: '2026-11-30' },
     });
@@ -402,10 +519,14 @@ describe("a provider's page in the dashboard (A4, 2026-11-08)", () => {
     const id = (list.body?.items as { id: string }[])[0]!.id;
     const page = await owner.get(`/providers/${id}`);
     expect(page.body?.provider).toMatchObject({
-      owned: { listings: 1, offers: 1 },
+      owned: { listings: 2, offers: 1 },
       items: {
-        // A short description and no photos yet: Needs work (Q94).
-        listings: [{ type: 'places', id: stay.id, title: 'Test Listing', state: 'waiting', quality: 'needs_work' }],
+        listings: expect.arrayContaining([
+          // A short description: Needs work, even with its 3 photos (Q94).
+          expect.objectContaining({ id: stay.id, title: 'Test Listing', state: 'waiting', quality: 'needs_work' }),
+          // Not sent yet (B1).
+          expect.objectContaining({ id: unsent.id, title: 'Test draft', state: 'draft' }),
+        ]),
         offers: [
           {
             type: 'offers',

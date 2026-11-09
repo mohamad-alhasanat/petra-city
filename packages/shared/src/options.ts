@@ -37,6 +37,9 @@ export const OPTION_LISTS = {
   restaurant_type: { open: true, builtIn: [] },
   transport_type: { open: true, builtIn: [] },
   price_unit: { open: true, builtIn: PRICE_UNITS },
+  // A listing's details (B1, Q96, 2026-11-09): empty until Mohamad adds his options (CLAUDE.md: invent nothing).
+  included_item: { open: true, builtIn: [] },
+  language: { open: true, builtIn: [] },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },

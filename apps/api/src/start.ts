@@ -15,6 +15,7 @@ export async function startServer({
   version,
   describe,
   mailer = config.mail.from ? sendmailMailer({ from: config.mail.from }) : null,
+  serveLocalContent = false,
 }: {
   config: Config;
   db: Knex | null;
@@ -23,6 +24,8 @@ export async function startServer({
   describe: string;
   /** Visitor account emails: the server's mail program with MAIL_FROM; local development prints them instead. */
   mailer?: Mailer | null;
+  /** Local development: serve the local content pack at /content (the host's web server does it on the server). */
+  serveLocalContent?: boolean;
 }): Promise<void> {
   // The schema is brought up to date before the API answers (a deploy applies new migrations this way).
   const schema = schemaKeeper(db);
@@ -43,6 +46,7 @@ export async function startServer({
     content: createStorage(config.storage),
     monitoring: { config: config.monitoring, quotaBytes: config.storage.quotaBytes },
     mailer,
+    localContentRoot: serveLocalContent && config.storage.driver === 'local' ? config.storage.localRoot : null,
   });
 
   // cPanel's Node.js hosting (Phusion Passenger) provides the port; locally it defaults to 3000.

@@ -23,6 +23,7 @@ const waDigits = (phone: string) => phone.replace(/\D/g, '');
 
 /** Where a provider's listing or offer stands, styled like the content statuses. */
 const STATE_LOOK = {
+  draft: 'draft',
   waiting: 'in_review',
   change_waiting: 'in_review',
   live: 'published',

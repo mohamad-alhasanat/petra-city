@@ -104,6 +104,13 @@ export interface ContentDependencies {
 
 /** More records than this per type is far beyond Petra's content; the list stays one page. */
 const LIST_LIMIT = 2000;
+
+/** A listing's details kept as lists of a choice list's values (B1, Q96). */
+const LIST_FIELDS: readonly (readonly [string, OptionList])[] = [
+  ['included', 'included_item'],
+  ['not_included', 'included_item'],
+  ['languages', 'language'],
+];
 const CHANGE_LOG_PAGE = 50;
 /** What editors see in the change log: content and sources (not the owner's user management). */
 const EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, 'sources', 'trail_nodes', 'trail_edges', 'media', 'stale_check'];
@@ -114,6 +121,9 @@ const titleOf = (value: unknown): string => {
   const text = parseJson(value) as LocalizedText | null;
   return text?.en ?? '';
 };
+
+/** A provider's listing they are still writing (B1): saved, not sent for review yet. */
+const providerDraft = (record: object): boolean => (record as { provider_draft?: unknown }).provider_draft === true;
 
 const pick = (values: Readonly<Values>, keys: readonly string[]): Values =>
   Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
@@ -261,6 +271,8 @@ export function contentRoutes({
   async function detail(type: ContentType, record: ContentRecord, role: Role): Promise<ContentDetail> {
     const names = await userNames([record.created_by, record.updated_by]);
     const live = record.published_data !== null;
+    // A provider still writing it (B1): nothing to decide until they send it.
+    const writing = providerDraft(record);
     const providerId = providerIdOf(record);
     return {
       record,
@@ -269,7 +281,7 @@ export function contentRoutes({
       created_by_name: record.created_by ? (names.get(record.created_by) ?? null) : null,
       updated_by_name: record.updated_by ? (names.get(record.updated_by) ?? null) : null,
       problems: await problemsFor(type, record),
-      actions: allowedActions(role, record.status, live),
+      actions: writing ? [] : allowedActions(role, record.status, live),
       can_delete: can(role, 'content.delete'),
       editable: canEdit(role, record.status),
     };
@@ -347,7 +359,16 @@ export function contentRoutes({
     if (type === 'activities') await check('kind', 'activity_kind');
     if (type === 'places') await check('kind', kindListOf('places', data.category as string));
     if (type === 'amenities') await check('kind', kindListOf('amenities', data.type as string));
-    if (type === 'places' || type === 'activities' || type === 'amenities') await check('price_unit', 'price_unit');
+    if (type === 'places' || type === 'activities' || type === 'amenities') {
+      await check('price_unit', 'price_unit');
+      // A listing's details (B1): every value must be in its list.
+      for (const [field, list] of LIST_FIELDS) {
+        const values = data[field];
+        if (!Array.isArray(values)) continue;
+        const known = await optionValues(db, list);
+        if (values.some((v) => !known.has(String(v)))) problems.push({ field, message: 'choice_required' });
+      }
+    }
     if (problems.length === 0) return true;
     sendError(res, 400, 'invalid_request', { fields: problems });
     return false;
@@ -586,7 +607,7 @@ export function contentRoutes({
     if (!current) return sendError(res, 404, 'not_found');
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
     const live = current.published_data !== null;
-    if (!allowedActions(user.role, current.status, live).includes(action)) {
+    if (providerDraft(current) || !allowedActions(user.role, current.status, live).includes(action)) {
       return sendError(res, 409, 'not_allowed_now');
     }
 

@@ -62,6 +62,8 @@ void startServer({
   db,
   // Account emails (codes) are printed in this terminal, never sent, unless .env sets MAIL_FROM.
   mailer: process.env.MAIL_FROM ? undefined : consoleMailer,
+  // The content pack it publishes, at http://localhost:3000/content/manifest.json, as the host's web server serves it.
+  serveLocalContent: true,
   version: 'dev',
   describe: `development; settings ${envFile ? 'from .env' : 'defaults'}; database ${base.database ? 'MySQL' : 'local SQLite (.data/dev.sqlite)'}`,
 });

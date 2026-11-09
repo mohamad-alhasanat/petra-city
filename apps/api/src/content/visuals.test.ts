@@ -76,23 +76,17 @@ describe("a provider's photos (M2.4)", () => {
     );
     const pending = (await owner.get('/providers')).body?.items as { id: string; submitted_at: string }[];
     await owner.post(`/providers/${pending[0]!.id}/approve`, { submitted_at: pending[0]!.submitted_at });
-    const made = (
-      await app.send(
-        'POST',
-        '/account/listings',
-        {
-          data: {
-            name: 'Test transfer',
-            description: 'Test description.',
-            phone: '+000 00 000 0000',
-            price_fils: 10000,
-            price_unit: 'trip',
-          },
-        },
-        auth,
-      )
-    ).body as unknown as ProviderListing;
-    await owner.post(`/content/amenities/${made.id}/publish`, { revision: 1 });
+    const data = {
+      name: 'Test transfer',
+      description: 'Test description.',
+      phone: '+000 00 000 0000',
+      price_fils: 10000,
+      price_unit: 'trip',
+    };
+    const made = (await app.send('POST', '/account/listings', { data }, auth)).body as unknown as ProviderListing;
+    const sendIt = async (revision: number) =>
+      (await app.send('POST', `/account/listings/amenities/${made.id}`, { revision, data, send: true }, auth))
+        .body as unknown as ProviderListing;
 
     const photo = async (bytes: Uint8Array, query = '?width=800&height=600', headers = auth) =>
       fetch(`${app.base}/api/account/listings/amenities/${made.id}/photos${query}`, {
@@ -103,22 +97,39 @@ describe("a provider's photos (M2.4)", () => {
     expect((await photo(testWebp(1), '')).status).toBe(400);
     // Without the provider's sign-in, a file is refused before anything else.
     expect((await photo(testWebp(1), '?width=800&height=600', {})).status).toBe(415);
-    const added = await photo(testWebp(1));
+
+    // Its 3 photos (Q94), then sent and published: live.
+    let view = made;
+    for (const seed of [1, 2, 3]) {
+      const added = await photo(testWebp(seed));
+      expect(added.status).toBe(201);
+      view = (await added.json()) as ProviderListing;
+    }
+    expect(view).toMatchObject({ state: 'draft', live: false, photos: [{ width: 800, height: 600 }, {}, {}] });
+    await owner.post(`/content/amenities/${made.id}/publish`, { revision: (await sendIt(view.revision)).revision });
+
+    // A photo added to a live listing is the provider's change, sent with "Send for review" (B1).
+    const added = await photo(testWebp(4));
     expect(added.status).toBe(201);
-    const view = (await added.json()) as ProviderListing;
-    expect(view).toMatchObject({ state: 'change_waiting', live: true, photos: [{ width: 800, height: 600 }] });
+    view = (await added.json()) as ProviderListing;
+    expect(view).toMatchObject({ state: 'draft', live: true });
+    expect(view.photos).toHaveLength(4);
 
     // The provider sees their own photo; the dashboard sees it on the record, credited to them.
     const file = await fetch(`${app.base}/api${view.photos[0]!.url}`, { headers: auth });
     expect(file.status).toBe(200);
     const gallery = (await owner.get(`/amenities/${made.id}/media`)).body?.gallery as { credit: string; alt: string }[];
-    expect(gallery).toEqual([expect.objectContaining({ credit: 'Test Transfers', alt: 'Test transfer' })]);
+    expect(gallery).toHaveLength(4);
+    expect(gallery[0]).toMatchObject({ credit: 'Test Transfers', alt: 'Test transfer' });
 
-    // Published: the app gets the service with its photo.
-    const detail = (await owner.get(`/content/amenities/${made.id}`)).body as { record: { revision: number } };
-    const published = await owner.post(`/content/amenities/${made.id}/publish`, { revision: detail.record.revision });
+    // Sent and published: the app gets the service with its photos.
+    const published = await owner.post(`/content/amenities/${made.id}/publish`, {
+      revision: (await sendIt(view.revision)).revision,
+    });
     const version = (published.body?.pack as PackResult).version;
-    expect(packFile(api, version as number, 'amenities')?.records[0]).toMatchObject({ gallery: [view.photos[0]!.id] });
+    expect(packFile(api, version as number, 'amenities')?.records[0]).toMatchObject({
+      gallery: view.photos.map((p) => p.id),
+    });
 
     // Removed: deleted, since nothing else uses it.
     const removed = await app.send(
@@ -127,6 +138,8 @@ describe("a provider's photos (M2.4)", () => {
       {},
       auth,
     );
-    expect((removed.body as unknown as ProviderListing).photos).toEqual([]);
+    expect((removed.body as unknown as ProviderListing).photos.map((p) => p.id)).toEqual(
+      view.photos.slice(1).map((p) => p.id),
+    );
   });
 });

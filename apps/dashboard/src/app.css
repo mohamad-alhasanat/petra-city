@@ -1078,6 +1078,12 @@ fieldset.card:disabled {
   height: 20px;
   accent-color: var(--color-primary);
 }
+/* A listing's details (B1): the hint and any problem sit under the tick boxes. */
+.option-checks .hint,
+.option-checks .field-error {
+  flex-basis: 100%;
+  margin: 0;
+}
 .scope-choice {
   display: flex;
   flex-wrap: wrap;

@@ -4,7 +4,7 @@
 >
 > **Where it lives:**
 > - Allowed values and zod schemas: `packages/shared/src/model.ts`, one definition for the API and the dashboard.
-> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`, `011_guided_tours`, `012_provider_listings`, `013_no_archive`, `014_options`, `015_photos_and_visuals`).
+> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`, `011_guided_tours`, `012_provider_listings`, `013_no_archive`, `014_options`, `015_photos_and_visuals`, `016_listing_drafts_and_details`).
 > - Changes since approval: `published_data` on every content table (Q55, approved 2026-11-04); node type `exit` (Q62, 2026-11-05); `recommended` on places, events, activities and amenities (Q67, approved 2026-11-06); the `offers` table (Q75, approved 2026-11-06).
 > - A test runs every migration and checks each table's columns, NULL rules and allowed values against the shared schemas, so the two cannot drift apart.
 > - A migration is frozen once it has run on the server. Changes come as new migrations, with Mohamad's approval.
@@ -158,6 +158,7 @@ Rules in `packages/shared/src/content.ts`. Every time and date is typed by an ed
 - **Choice lists** (`options`, migration `014_options`, Q88): `list`, `value` (never changes), `label` (localized), `position`, `system` (built in: renamed and reordered only), `providers` (experience kinds offered to providers). Open lists: `activity_kind`, `accommodation_type`, `restaurant_type`, `transport_type`, `price_unit` (their columns are free text checked by the API: `activities.kind`, `price_unit`, and the new `places.kind`, `amenities.kind` types); built-in lists: `place_category`, `amenity_type`, `alert_type`, `alert_severity`, `node_type`, `difficulty`, `shade`, `provider_category`.
 - **Photos of experiences and services** (`activity_media`, `amenity_media`, migration 015, M2.4): like `place_media` (gallery only). `media.created_by` may be empty: a provider's photo from the app.
 - **App visuals** (`app_visuals`, migration 015): `slot` (`cover.<category>`, `cover.trails`, `cover.my_trip`), `media_id`, `updated_by`, `updated_at`; in the content pack as `visuals.json`.
+- **Listing drafts and details** (migration `016_listing_drafts_and_details`, B1, approved 2026-11-09): `places`, `activities` and `amenities` have `provider_draft` (the provider saved it in Add a listing and has not sent it yet: status `draft`, not in Listings to review, no Publish or Send back in the dashboard, never in the content pack), `included` and `not_included` (lists of `included_item` values), `languages` (a list of `language` values), and `wheelchair` and `stroller` (yes, no, or empty when not said; Q96). `included_item` and `language` are open choice lists that start empty: Mohamad fills them. A listing is sent for review with all its fields and at least 3 photos (Q94).
 
 ## Support tables
 - **`sources`** (hidden since 2026-11-07, Q84: no page in the dashboard; kept for older records):

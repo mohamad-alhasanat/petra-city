@@ -10,7 +10,16 @@ import { offersFrom } from '../../src/content/offers';
 import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
 import { AppText, Button, Card, Screen } from '../../src/ui';
-import { Gallery, PriceCard, HoursTable, ReportLink, TextLink, TodayLine, detailStyles } from '../../src/ui/detail';
+import {
+  Gallery,
+  HoursTable,
+  ListingFacts,
+  PriceCard,
+  ReportLink,
+  TextLink,
+  TodayLine,
+  detailStyles,
+} from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
 import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
@@ -97,6 +106,7 @@ export default function Page() {
             <HoursTable hours={record.hours as HoursInput} />
           </Card>
         )}
+        <ListingFacts record={record} />
         <PriceCard record={record} />
         <ReportLink name={en(record.title)} />
       </View>

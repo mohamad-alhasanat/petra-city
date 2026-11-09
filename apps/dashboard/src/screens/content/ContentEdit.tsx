@@ -542,6 +542,8 @@ function FormField({
         />
       );
     }
+    case 'options':
+      return <OptionChecks {...common} list={spec.list} lists={lists} />;
     case 'option': {
       const list = typeof spec.list === 'function' ? spec.list(values) : spec.list;
       if (!list) return null;
@@ -557,6 +559,78 @@ function FormField({
       );
     }
   }
+}
+
+/** The values chosen in a several-values field (JSON text in the form); anything else is none. */
+function chosenValues(value: string): string[] {
+  try {
+    const parsed = JSON.parse(value || '[]') as unknown;
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Several values of a choice list (B1: what is included, languages), as tick boxes in the list's order. */
+function OptionChecks({
+  id,
+  label,
+  hint,
+  error,
+  value,
+  onChange,
+  list,
+  lists,
+}: {
+  id: string;
+  label: string;
+  hint: string | undefined;
+  error: string | undefined;
+  value: string;
+  onChange: (e: { target: { value: string } }) => void;
+  list: OptionList;
+  lists: OptionLists | null;
+}) {
+  const { t } = useTranslation();
+  const chosen = chosenValues(value);
+  const choices = choicesOf(lists, list) ?? [];
+  // A value no longer in the list stays visible, so saving does not drop it silently.
+  for (const v of chosen) if (!choices.some((c) => c.value === v)) choices.push({ value: v, label: v });
+  const shownHint = hint ?? (choices.length === 0 ? t('options.emptyList') : undefined);
+  const described = [shownHint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ');
+  const toggle = (option: string, on: boolean) => {
+    // Kept in the list's order.
+    const next = on
+      ? choices.map((c) => c.value).filter((v) => v === option || chosen.includes(v))
+      : chosen.filter((v) => v !== option);
+    onChange({ target: { value: JSON.stringify(next) } });
+  };
+  return (
+    <fieldset id={id} className="days option-checks" aria-describedby={described || undefined}>
+      <legend className="field-label">{label}</legend>
+      {choices.map((choice) => (
+        <label key={choice.value} className="day-check">
+          <input
+            type="checkbox"
+            checked={chosen.includes(choice.value)}
+            onChange={(e) => toggle(choice.value, e.target.checked)}
+            aria-invalid={error ? true : undefined}
+          />
+          {choice.label}
+        </label>
+      ))}
+      {shownHint && (
+        <p id={`${id}-hint`} className="hint">
+          {shownHint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="field-error">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
 }
 
 /** What stops publishing, as "Field: what to do". A missing location is reported on longitude. */
@@ -598,8 +672,10 @@ function StatusPanel({
 }) {
   const { t } = useTranslation();
   const { status } = detail.record;
-  const explain = detail.live && status !== 'published' ? `${status}Live` : status;
-  const showChecklist = (status === 'draft' || status === 'in_review') && detail.problems.length > 0;
+  // A provider still writing it (B1): it reaches Listings to review when they send it.
+  const writing = (detail.record as { provider_draft?: unknown }).provider_draft === true;
+  const explain = writing ? 'providerDraft' : detail.live && status !== 'published' ? `${status}Live` : status;
+  const showChecklist = !writing && (status === 'draft' || status === 'in_review') && detail.problems.length > 0;
 
   return (
     <section className="card status-panel" aria-live="polite">

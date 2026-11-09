@@ -175,8 +175,9 @@ const INTERNAL = new Set([
   'published_data',
   'verified_by',
   'source_id',
-  // Why Mohamad sent a provider's listing back: for the provider only (M2).
+  // Why Mohamad sent a provider's listing back, and whether they are still writing a change: for the provider only.
   'review_note',
+  'provider_draft',
   // A provider's phone, WhatsApp and website: for Petra City only, never shown to visitors (Q89).
   ...CONTACT_FIELDS,
   'lng',

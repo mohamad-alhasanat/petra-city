@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import express from 'express';
 import type { Express, NextFunction, Request, Response } from 'express';
 import type { Knex } from 'knex';
@@ -49,6 +50,12 @@ export interface AppDependencies {
   readonly monitoring?: { readonly config: MonitoringConfig; readonly quotaBytes: number | null } | null;
   /** Sends visitor account emails (codes); null when MAIL_FROM is not set (step M1.1). */
   readonly mailer?: Mailer | null;
+  /**
+   * Local development only: the local content store's folder, whose content pack is served at /content as the host's
+   * web server serves it (docs/DEV_SETUP.md), so a phone can read what the local dashboard publishes. Never on the
+   * server.
+   */
+  readonly localContentRoot?: string | null;
 }
 
 const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
@@ -70,6 +77,7 @@ export function createApp({
   content = null,
   monitoring = null,
   mailer = null,
+  localContentRoot = null,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -160,6 +168,8 @@ export function createApp({
     }
   }
 
+  // A file that is not there falls through to the API's own routes.
+  if (localContentRoot) app.use('/content', express.static(join(localContentRoot, 'content'), { index: false }));
   app.use('/api', router);
   app.use('/', router);
 

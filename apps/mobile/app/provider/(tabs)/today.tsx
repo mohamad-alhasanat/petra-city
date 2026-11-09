@@ -1,16 +1,17 @@
 // Provider Mode → Today (Q91, Q92; Mohamad 2026-11-08): the first screen of Provider Mode. A greeting, the business and
 // how many of its listings are live, then what needs the provider (a listing or an offer Petra City sent back, with the
-// reason; an offer ending within 7 days) and what waits for Petra City's review. "This month" (bookings, earnings)
+// reason; a listing not sent yet, B1; an offer ending within 7 days) and what waits for Petra City's review. "This
+// month" (bookings, earnings)
 // comes with M3 and "Updates from Petra City" with stage B.
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ArrowLeftRight, BadgePercent, CircleAlert, Clock } from 'lucide-react-native';
+import { ArrowLeftRight, BadgePercent, CircleAlert, Clock, PencilLine } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { PETRA_TIME_ZONE, canMakeOffers, radius, space, touchTargetMin } from '@petra-city/shared';
-import type { ProviderListings } from '@petra-city/shared';
+import type { ProviderListing, ProviderListings } from '@petra-city/shared';
 import { useAccount } from '../../../src/account/AccountProvider';
-import { BusinessCard, LoadError, Loading } from '../../../src/provider/cards';
+import { BusinessCard, LoadError, Loading, listingHref, stateText } from '../../../src/provider/cards';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
 import { useTheme } from '../../../src/theme';
 import { AppText, Button, Card, Screen, layout } from '../../../src/ui';
@@ -38,6 +39,7 @@ const longDay = (day: string) =>
 /** What needs the provider, and what waits for Petra City. */
 function sortOut(data: ProviderListings, now: Date) {
   const sentBack = data.listings.filter((l) => l.state === 'sent_back');
+  const drafts = data.listings.filter((l) => l.state === 'draft');
   const offersBack = data.offers.filter((o) => o.state === 'sent_back');
   const ending = data.offers.filter((o) => {
     if (!o.live) return false;
@@ -48,7 +50,7 @@ function sortOut(data: ProviderListings, now: Date) {
     ...data.listings.filter((l) => l.state === 'waiting' || l.state === 'change_waiting'),
     ...data.offers.filter((o) => o.state === 'waiting' || o.state === 'change_waiting'),
   ];
-  return { sentBack, offersBack, ending, waiting };
+  return { sentBack, drafts, offersBack, ending, waiting };
 }
 
 export default function Today() {
@@ -76,10 +78,12 @@ export default function Today() {
   });
   const live = data?.listings.filter((l) => l.live).length ?? 0;
   const offersAllowed = canMakeOffers(provider.category);
-  const openListing = (id?: string) => router.push({ pathname: '/provider/listing', params: id ? { id } : {} });
+  const openListing = (item?: ProviderListing) => router.push(listingHref(item));
   const openOffer = (id?: string) => router.push({ pathname: '/provider/offer', params: id ? { id } : {} });
   const sorted = data ? sortOut(data, now) : null;
-  const attention = sorted ? sorted.sentBack.length + sorted.offersBack.length + sorted.ending.length : 0;
+  const attention = sorted
+    ? sorted.sentBack.length + sorted.drafts.length + sorted.offersBack.length + sorted.ending.length
+    : 0;
 
   return (
     <Screen>
@@ -143,7 +147,16 @@ export default function Today() {
                 icon={CircleAlert}
                 title={t('provider.today.needsChange', { name: item.listing.name })}
                 hint={item.review_note ? t('provider.reason', { note: item.review_note }) : null}
-                onPress={() => openListing(item.id)}
+                onPress={() => openListing(item)}
+              />
+            ))}
+            {sorted.drafts.map((item) => (
+              <Row
+                key={item.id}
+                icon={PencilLine}
+                title={t('provider.today.notSent', { name: item.listing.name })}
+                hint={item.live ? t('provider.today.notSentLive') : t('provider.today.continue')}
+                onPress={() => openListing(item)}
               />
             ))}
             {sorted.offersBack.map((item) => (
@@ -174,8 +187,8 @@ export default function Today() {
                     key={item.id}
                     icon={Clock}
                     title={item.listing.name}
-                    hint={t(`provider.state.${item.state}`)}
-                    onPress={() => openListing(item.id)}
+                    hint={stateText(t, item.state, item.live)}
+                    onPress={() => openListing(item)}
                   />
                 ) : (
                   <Row
