@@ -3,7 +3,7 @@
 // listing. It applies at once, without review: visitors see it on the listing at their next content update, and when
 // bookings come (M3) those days cannot be booked. Not for restaurants (the tab is hidden for them). Needs a connection.
 import { useRouter } from 'expo-router';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
@@ -135,6 +135,14 @@ export default function Calendar() {
   const footer = ready ? (
     <View style={styles.footer}>
       <Problem text={saveError ? (fieldText(t, saveError, 'day') ?? formText(t, saveError)) : null} />
+      {saved && (
+        <View style={styles.savedRow} accessibilityLiveRegion="polite">
+          <CircleCheck color={colors.highlight} size={18} strokeWidth={2} />
+          <AppText variant="small" tone="text" style={styles.grow}>
+            {saved}
+          </AppText>
+        </View>
+      )}
       <Button
         label={busy ? t('common.wait') : t('calendar.save')}
         onPress={() => void save()}
@@ -267,14 +275,6 @@ export default function Calendar() {
               {t('calendar.hint')}
             </AppText>
           </Card>
-
-          {saved && (
-            <View style={styles.part}>
-              <Notice>
-                <AppText>{saved}</AppText>
-              </Notice>
-            </View>
-          )}
         </>
       )}
     </Screen>
@@ -331,4 +331,5 @@ const styles = StyleSheet.create({
   dayCard: { marginTop: space['5'], gap: space['4'] },
   allRow: { flexDirection: 'row', alignItems: 'center', gap: space['3'], minHeight: touchTargetMin },
   grow: { flex: 1 },
+  savedRow: { flexDirection: 'row', alignItems: 'center', gap: space['2'] },
 });

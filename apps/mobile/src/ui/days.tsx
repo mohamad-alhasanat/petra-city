@@ -1,6 +1,6 @@
 // Days as the calendar shows them (B2, Mohamad 2026-11-09; the canvas's Calendar screen, P3), for the provider's month
 // and the visitor's next two weeks. Sold out is filled in gold; not operating has an ember outline and its number
-// crossed out, so it never depends on colour alone; today has a dot. Every day can be told apart in words too.
+// crossed out with a line, so it never depends on colour alone; today has a dot. Every day can be told apart in words too.
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { radius, space, touchTargetMin } from '@petra-city/shared';
@@ -39,17 +39,12 @@ export function DayCell({
     soldOut && { backgroundColor: colors.highlightFill },
     status === 'not_operating' && { borderColor: colors.attention, borderWidth: 1.5 },
   ];
+  const ink = soldOut ? colors.onHighlightFill : disabled ? colors.textMuted : colors.text;
   const number = (
     <>
-      <AppText
-        style={[
-          styles.number,
-          { color: soldOut ? colors.onHighlightFill : disabled ? colors.textMuted : colors.text },
-          status === 'not_operating' && styles.crossed,
-        ]}
-      >
-        {dayNumber(day)}
-      </AppText>
+      <AppText style={[styles.number, { color: ink }]}>{dayNumber(day)}</AppText>
+      {/* Crossed out with a line of its own: a text strike-through is not redrawn reliably on Android. */}
+      {status === 'not_operating' && <View pointerEvents="none" style={[styles.strike, { backgroundColor: ink }]} />}
       {today && <View style={[styles.dot, { backgroundColor: soldOut ? colors.onHighlightFill : colors.highlight }]} />}
       {selected && <View pointerEvents="none" style={[styles.selected, { borderColor: colors.text }]} />}
     </>
@@ -171,7 +166,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   number: { fontFamily: fontFamily.uiSemiBold, fontSize: 15, lineHeight: 20 },
-  crossed: { textDecorationLine: 'line-through' },
+  strike: { position: 'absolute', width: space['6'], height: 1.5, borderRadius: radius.full },
   dot: { position: 'absolute', bottom: space['1'], width: space['1'], height: space['1'], borderRadius: radius.full },
   selected: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, borderRadius: radius.lg, borderWidth: 2 },
   pressed: { opacity: 0.85 },
