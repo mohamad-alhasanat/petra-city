@@ -36,6 +36,10 @@ function NeedsYou() {
   const tiles = [
     { key: 'listings', href: '#/listings', count: waiting.listings },
     { key: 'applications', href: '#/providers?status=pending', count: waiting.applications },
+    // Business profiles (B3): only when one waits, so Home does not grow a tile that is always zero.
+    ...(waiting.profiles > 0
+      ? [{ key: 'profiles', href: '#/providers?status=approved', count: waiting.profiles }]
+      : []),
   ];
   return (
     <section className="needs" aria-labelledby="needs-title">

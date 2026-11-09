@@ -7,6 +7,7 @@ import { DateTimeSchema, PROVIDER_CATEGORIES } from './model.ts';
 import type { ProviderCategory, ProviderStatus } from './model.ts';
 import type { ContentType } from './content.ts';
 import type { ListingState } from './listings.ts';
+import type { ProfileReview } from './profile.ts';
 import type { QualityLevel } from './quality.ts';
 
 /** Mohamad, 2026-11-07: at least 8 characters for visitors (the dashboard keeps 12). */
@@ -125,6 +126,8 @@ export interface ProviderListItem {
   readonly reviewed_at: string | null;
   readonly account_name: string;
   readonly account_email: string;
+  /** Their business profile waits for review (B3). */
+  readonly profile_waiting: boolean;
 }
 
 /** GET /providers/:id */
@@ -148,6 +151,8 @@ export interface ProviderDetail extends ProviderListItem {
   readonly owned: ProviderOwned;
   /** Their listings and offers, listed on their page in the dashboard (A4, 2026-11-08). */
   readonly items: { readonly listings: readonly ProviderItem[]; readonly offers: readonly ProviderItem[] };
+  /** Their business profile (B3, Q95); null before they first save one. */
+  readonly profile: ProfileReview | null;
 }
 
 /** One of a provider's listings or offers on their page in the dashboard: where it stands, and a listing's quality. */

@@ -12,16 +12,27 @@ import type { Storage } from '../storage/types.ts';
 
 type Values = Record<string, unknown>;
 
-/** Where a photo or recording can be used: links, point photos, the app's covers, and published copies. */
+/**
+ * Where a photo or recording can be used: links, point photos, the app's covers, a business profile's logo and cover
+ * (B3), and published copies.
+ */
 const MEDIA_LINKS = [
   { table: 'place_media', column: 'media_id' },
   { table: 'activity_media', column: 'media_id' },
   { table: 'amenity_media', column: 'media_id' },
   { table: 'trail_nodes', column: 'photo_media_id' },
   { table: 'app_visuals', column: 'media_id' },
+  { table: 'providers', column: 'logo_media_id' },
+  { table: 'providers', column: 'cover_media_id' },
 ] as const;
-/** Published copies that may still show a photo (a place's gallery, a trail's route points…). */
-const PUBLISHED_COPIES = ['places', 'activities', 'amenities', 'trails'] as const;
+/** Published copies that may still show a photo (a place's gallery, a trail's route points, a profile's logo…). */
+const PUBLISHED_COPIES = [
+  { table: 'places', column: 'published_data' },
+  { table: 'activities', column: 'published_data' },
+  { table: 'amenities', column: 'published_data' },
+  { table: 'trails', column: 'published_data' },
+  { table: 'providers', column: 'profile_published' },
+] as const;
 
 export interface Deleted {
   readonly type: string;
@@ -47,6 +58,11 @@ async function tableExists(trx: Knex, table: string): Promise<boolean> {
   return trx.schema.hasTable(table);
 }
 
+/** An earlier migration may drop photos before a later one adds a column that uses them. */
+async function columnExists(trx: Knex, table: string, column: string): Promise<boolean> {
+  return (await tableExists(trx, table)) && (await trx.schema.hasColumn(table, column));
+}
+
 /**
  * Photos and recordings among `ids` that nothing uses any more: deleted from the database. Returns their storage keys,
  * for deleteFiles once the transaction is done.
@@ -56,7 +72,7 @@ export async function dropUnusedMedia(trx: Knex, ids: Iterable<string>): Promise
   for (const id of new Set(ids)) {
     let used = false;
     for (const link of MEDIA_LINKS) {
-      if (!(await tableExists(trx, link.table))) continue;
+      if (!(await columnExists(trx, link.table, link.column))) continue;
       if (
         await trx(link.table)
           .where({ [link.column]: id })
@@ -66,9 +82,10 @@ export async function dropUnusedMedia(trx: Knex, ids: Iterable<string>): Promise
         break;
       }
     }
-    for (const table of PUBLISHED_COPIES) {
+    for (const copy of PUBLISHED_COPIES) {
       if (used) break;
-      if (await trx(table).where('published_data', 'like', `%${id}%`).first('id')) used = true;
+      if (!(await columnExists(trx, copy.table, copy.column))) continue;
+      if (await trx(copy.table).where(copy.column, 'like', `%${id}%`).first('id')) used = true;
     }
     if (used) continue;
     const media = (await trx('media').where({ id }).first('storage_key')) as { storage_key: string } | undefined;

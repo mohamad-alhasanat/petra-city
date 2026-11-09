@@ -6,6 +6,7 @@ import { Linking, View } from 'react-native';
 import type { HoursInput } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
+import { useHost } from '../../src/content/hosts';
 import { offersFrom } from '../../src/content/offers';
 import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
@@ -21,6 +22,7 @@ import {
   TodayLine,
   detailStyles,
 } from '../../src/ui/detail';
+import { HostedBy } from '../../src/ui/host';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
 import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
@@ -37,6 +39,7 @@ export default function Page() {
     [record?.place_id],
   );
   const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
+  const host = useHost(record?.provider_id);
   if (record === undefined) return null;
   if (!record) {
     return (
@@ -68,10 +71,11 @@ export default function Page() {
         <AppText variant="display" tone="text">
           {en(record.title)}
         </AppText>
-        {(typeof record.provider === 'string' || typeof record.duration_min === 'number') && (
+        {/* The provider's name, unless their "Hosted by" card shows it below (B3). */}
+        {((typeof record.provider === 'string' && !host) || typeof record.duration_min === 'number') && (
           <AppText variant="strong" tone="text" style={detailStyles.gap}>
             {[
-              typeof record.provider === 'string' ? record.provider : null,
+              typeof record.provider === 'string' && !host ? record.provider : null,
               typeof record.duration_min === 'number' ? t('experiences.minutes', { count: record.duration_min }) : null,
             ]
               .filter(Boolean)
@@ -107,6 +111,7 @@ export default function Page() {
             <HoursTable hours={record.hours as HoursInput} />
           </Card>
         )}
+        <HostedBy providerId={record.provider_id} />
         <NextDays type="activities" id={id} />
         <ListingFacts record={record} />
         <PriceCard record={record} />

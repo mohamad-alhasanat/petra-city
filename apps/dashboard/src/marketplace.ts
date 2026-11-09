@@ -1,4 +1,5 @@
-// How much waits in MARKETPLACE (A4, Mohamad 2026-11-08): listings and offers to review, and applications to decide.
+// How much waits in MARKETPLACE (A4, Mohamad 2026-11-08): listings and offers to review, applications to decide, and
+// business profiles to review (B3).
 // The menu and Home show it; it is read again when the screen changes and after a decision taken in place.
 import { useEffect, useState } from 'react';
 import type { ProviderStatus } from '@petra-city/shared';
@@ -7,6 +8,7 @@ import { api } from './api.ts';
 export interface Waiting {
   readonly listings: number;
   readonly applications: number;
+  readonly profiles: number;
 }
 
 const CHANGED = 'petra:marketplace-changed';
@@ -32,10 +34,15 @@ export function useWaiting(enabled: boolean, key?: unknown): Waiting | null {
     let active = true;
     Promise.all([
       api<{ items: unknown[] }>('/marketplace/listings'),
-      api<{ counts: Record<ProviderStatus, number> }>('/providers?status=pending'),
+      api<{ counts: Record<ProviderStatus, number>; profiles?: number }>('/providers?status=pending'),
     ]).then(
       ([listings, providers]) =>
-        active && setWaiting({ listings: listings.items.length, applications: providers.counts.pending ?? 0 }),
+        active &&
+        setWaiting({
+          listings: listings.items.length,
+          applications: providers.counts.pending ?? 0,
+          profiles: providers.profiles ?? 0,
+        }),
       // The counts are a convenience: without them the menu and Home still work.
       () => undefined,
     );

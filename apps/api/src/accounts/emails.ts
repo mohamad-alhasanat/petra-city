@@ -106,6 +106,35 @@ export const listingPublished = (to: string, title: string): MailMessage => ({
  * Mohamad sent a provider's listing or offer back, with his reason (M2): a request to change it, not a final no
  * (Mohamad, 2026-11-07). A live version stays in the app.
  */
+/** Mohamad approved a provider's business profile (B3, Q95): the "Hosted by" card shows on their listings. */
+export const profilePublished = (to: string, name: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City business profile is live',
+  text: [
+    `The business profile of "${name}" was approved and now shows on your listings in Petra City.`,
+    '',
+    'Visitors see it once their app updates its guide (when they are online).',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Mohamad sent a provider's business profile back with his reason (B3): a request to change it. */
+export const profileSentBack = (to: string, name: string, reason: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City business profile needs a change',
+  text: [
+    `The business profile of "${name}" needs a change before Petra City can publish it.`,
+    '',
+    `What to change: ${reason}`,
+    '',
+    'Change it and send it again in Petra City: Provider Mode, Account, Business profile.',
+    'If an earlier version is live, it stays in the app meanwhile.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
 export const listingSentBack = (to: string, title: string, reason: string): MailMessage => ({
   to,
   subject: 'Your Petra City listing needs a change',

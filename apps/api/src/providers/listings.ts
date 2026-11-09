@@ -64,6 +64,7 @@ import type { Storage } from '../storage/types.ts';
 import { optionValues } from '../content/options.ts';
 import { toDbTime } from '../time.ts';
 import { ownership, providerNote } from './own.ts';
+import { profileMediaIds, providerRecord } from './profile.ts';
 import type { ProviderRow } from './rows.ts';
 
 export interface ProviderListingDependencies {
@@ -408,8 +409,9 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     if (!provider) return;
     const id = String(req.params.id);
     if (!isUlid(id) || !uploads) return sendError(res, 404, 'not_found');
-    // Only a photo of one of their own listings.
-    let own = false;
+    // Only a photo of one of their own listings, or of their business profile (written or approved, B3).
+    const profile = await providerRecord(db, provider.id);
+    let own = profile !== null && profileMediaIds(profile).includes(id);
     for (const type of LISTING_TYPES) {
       const g = GALLERIES[type];
       const found = await db(g.table)

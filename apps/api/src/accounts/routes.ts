@@ -37,7 +37,7 @@ import {
 } from '@petra-city/shared';
 import type { AccountAttemptKind, AccountSession, AccountView, CodeSent } from '@petra-city/shared';
 import { dummyHash, hashPassword, verifyPassword } from '../auth/secrets.ts';
-import { deleteFiles, deleteProviderListings, logDeleted } from '../content/delete.ts';
+import { deleteFiles, deleteProviderListings, dropUnusedMedia, logDeleted } from '../content/delete.ts';
 import type { Storage } from '../storage/types.ts';
 import type { AuthConfig } from '../config.ts';
 import type { PackBuilder } from '../content/pack.ts';
@@ -48,6 +48,7 @@ import { CODE_TTL_MS, issueCode, useCode } from './codes.ts';
 import { accountDeleted, alreadyRegistered, resetPassword, verifyEmail } from './emails.ts';
 import { accountLimited, recordAccountAttempt, retryAfterSeconds } from './limits.ts';
 import type { AccountRow } from './rows.ts';
+import { profileMediaIds, providerRecord } from '../providers/profile.ts';
 import { findProviderByAccount, toApplication } from '../providers/rows.ts';
 import { findAccountByEmail, toAccount } from './rows.ts';
 import { endAccountSession, endAccountSessions, myAccount, requireAccount, startAccountSession } from './sessions.ts';
@@ -354,17 +355,24 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
     if (!account.password_hash || !(await verifyPassword(body.password, account.password_hash))) {
       return sendError(res, 403, 'password_incorrect');
     }
-    // A provider's listings and offers are deleted permanently with the account (Q90), with their photos.
+    // A provider's listings and offers are deleted permanently with the account (Q90), with their photos, and their
+    // business profile with its photos (B3).
     const provider = await findProviderByAccount(db, account.id);
+    const profile = provider ? await providerRecord(db, provider.id) : null;
     const t = now();
     const removed = provider ? await db.transaction((trx) => deleteProviderListings(trx, provider.id)) : null;
     // Its sessions, codes and provider application go with it (ON DELETE CASCADE). Rate-limit lines keep the email for
     // 30 days at most.
     await db('accounts').where({ id: account.id }).delete();
+    if (profile) {
+      await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, profileMediaIds(profile))));
+    }
     if (removed) {
       await deleteFiles(uploads, removed.files);
       await logDeleted(db, removed, { userId: null, note: 'The provider deleted their account' }, t);
-      if (removed.deleted.some((d) => d.live) && pack) await pack.build(null, 'account.delete');
+      if ((removed.deleted.some((d) => d.live) || profile?.profile_published) && pack) {
+        await pack.build(null, 'account.delete');
+      }
     }
     await send(accountDeleted(account.email));
     res.status(204).end();

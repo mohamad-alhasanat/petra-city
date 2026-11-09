@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { ACTIVITY_KINDS, AMENITY_TYPES, happensOn } from '@petra-city/shared';
 import type { ContentRecord } from '../content/db';
+import { useHosts } from '../content/hosts';
 import { optionLabel, orderedValues, useOptionLabels } from '../content/options';
 import { en } from '../content/text';
 import { describeWhen } from '../content/when';
@@ -33,6 +34,7 @@ export function ThingsToDoList({
 }) {
   const { t } = useTranslation();
   const labels = useOptionLabels();
+  const hosts = useHosts();
   const router = useRouter();
   const now = new Date();
   const today = events.filter((e) => happensOn(e, now));
@@ -89,9 +91,10 @@ export function ThingsToDoList({
                 <AppText variant="strong" tone="text">
                   {en(a.title)}
                 </AppText>
-                {typeof a.provider === 'string' && (
+                {/* Who hosts it: their approved name (B3), or the provider written on the record. */}
+                {(hosts.get(String(a.provider_id))?.name ?? (typeof a.provider === 'string' ? a.provider : null)) && (
                   <AppText tone="muted" variant="small">
-                    {a.provider}
+                    {hosts.get(String(a.provider_id))?.name ?? String(a.provider)}
                   </AppText>
                 )}
               </Card>
