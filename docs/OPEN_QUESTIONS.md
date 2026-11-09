@@ -10,12 +10,7 @@
 ## Open
 
 ### Account pages, provider workspace and dashboard (asked 2026-11-08)
-On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10, all answered on 2026-11-08 (under Answered). Q101 comes from Mohamad's note on the canvas. Plan: PHASES.md → Account pages, provider workspace and dashboard.
-
-#### Q101 · Duplicate a listing
-- Phase: before 6 (needs drafts, stage B) · Asked 2026-11-08
-- Mohamad's note on the Listings screen: a copy could show visitors the same listing twice. Proposed: Duplicate makes a private draft copy that visitors never see; it cannot be sent while its name and description are still the original's, and Mohamad reviews it like any new listing. Keep it like that, or remove Duplicate?
-- Answer: —
+On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10, all answered on 2026-11-08; Q101 came from Mohamad's note on the canvas, answered 2026-11-09 (all under Answered). Plan: PHASES.md → Account pages, provider workspace and dashboard.
 
 ### Infrastructure
 
@@ -146,6 +141,11 @@ Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/
 - Phase: before 6 · Asked and answered 2026-11-08
 - Today, Add a listing step by step (with drafts), Calendar, Quality score, Business profile, Updates from Petra City.
 - Answer (2026-11-08): **All six, as on the canvas's provider screens.** Duplicate on the Listings screen: Q101.
+
+#### Q101 · Duplicate a listing
+- Phase: before 6 (stage B) · Asked 2026-11-08 · Answered 2026-11-09
+- Mohamad's note on the Listings screen: a copy could show visitors the same listing twice. Proposed: Duplicate makes a private draft copy that visitors never see; it cannot be sent while its name and description are still the original's, and Mohamad reviews it like any new listing. Keep it like that, or remove Duplicate?
+- Answer (2026-11-09): **Not needed.** No Duplicate in the app (the canvas's Listings screen still shows the button as a design record).
 
 #### Q93 · Calendar changes: at once, or after review
 - Phase: before 6 · Asked and answered 2026-11-08
