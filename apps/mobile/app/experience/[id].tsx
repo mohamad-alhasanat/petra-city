@@ -14,6 +14,7 @@ import {
   Gallery,
   HoursTable,
   ListingFacts,
+  NextDays,
   PriceCard,
   ReportLink,
   TextLink,
@@ -106,6 +107,7 @@ export default function Page() {
             <HoursTable hours={record.hours as HoursInput} />
           </Card>
         )}
+        <NextDays type="activities" id={id} />
         <ListingFacts record={record} />
         <PriceCard record={record} />
         <ReportLink name={en(record.title)} />

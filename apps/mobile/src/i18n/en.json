@@ -347,6 +347,7 @@
       "contact_in_text": "Remove phone numbers, links and emails from the text: visitors book in the app.",
       "too_many_photos": "This listing has the most photos it can have (12): remove one first.",
       "photos_needed": "Add at least 3 photos to send it.",
+      "day_out_of_range": "Choose a day from today to a year ahead.",
       "file_type": "This photo could not be read. Try another one.",
       "file_too_big": "This photo is too large. Try another one.",
       "file_size_unknown": "This photo could not be read. Try another one."
@@ -414,6 +415,7 @@
       "group": "Per group"
     },
     "priceRange": "Prices: {{range}}",
+    "nextDays": "Next 2 weeks",
     "facts": {
       "included": "What's included",
       "notIncluded": "Not included",
@@ -812,8 +814,42 @@
   },
   "providerTabs": {
     "today": "Today",
+    "calendar": "Calendar",
     "listings": "Listings",
     "offers": "Offers"
+  },
+  "calendar": {
+    "available": "Available",
+    "sold_out": "Sold out",
+    "not_operating": "Not operating",
+    "explain": {
+      "available": "Open as usual.",
+      "sold_out": "It runs, but there is no room left.",
+      "not_operating": "It does not run that day."
+    },
+    "today": "today",
+    "thisDay": "This day",
+    "previous": "Previous month",
+    "next": "Next month",
+    "allListings": "Same for all my listings",
+    "allListingsShort": "All my listings",
+    "hint": "Applies at once: visitors see it on your listing at their next content update. Days before today cannot be changed.",
+    "save": "Save this day",
+    "saved": {
+      "available": "{{day}} is available again.",
+      "sold_out": "{{day}} is sold out.",
+      "not_operating": "{{day}} is marked not operating."
+    },
+    "savedAll": {
+      "available": "{{day}} is available again for all your listings.",
+      "sold_out": "{{day}} is sold out for all your listings.",
+      "not_operating": "{{day}} is marked not operating for all your listings."
+    },
+    "empty": {
+      "title": "No listings yet",
+      "text": "Add a listing first. Then mark the days it is sold out or not operating."
+    },
+    "noCalendar": "Restaurants have no calendar: your opening hours say when you are closed."
   },
   "quality": {
     "title": "Quality",

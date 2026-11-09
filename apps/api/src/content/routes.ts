@@ -49,6 +49,7 @@ import {
   isUlid,
   newId,
   OFFER_PLACE_CATEGORIES,
+  isListingType,
   petraDate,
   publishProblems,
 } from '@petra-city/shared';
@@ -85,6 +86,7 @@ import type { Mailer } from '../mail.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 import { isGalleryType, recordMedia } from './media.ts';
 import { snapshotFor } from './pack.ts';
+import { markedDays } from './availability.ts';
 import type { PackBuilder } from './pack.ts';
 import { RouteError, networkView, routeFacts, saveRoute, trailRoute } from './network-store.ts';
 import { canonical, fromRow, isTimeColumn, parseJson, toRow } from './rows.ts';
@@ -284,6 +286,8 @@ export function contentRoutes({
       actions: writing ? [] : allowedActions(role, record.status, live),
       can_delete: can(role, 'content.delete'),
       editable: canEdit(role, record.status),
+      // The days its provider marked in the calendar (B2), from today in Petra.
+      availability: isListingType(type) ? await markedDays(db, type, record.id, petraDate(now())) : null,
     };
   }
 

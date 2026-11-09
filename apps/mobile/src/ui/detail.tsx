@@ -8,21 +8,25 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import {
   WEEK_DAYS,
+  availabilityId,
   formatJod,
   periodCovers,
+  petraDate,
   petraDay,
   radius,
   space,
   todayHours,
   touchTargetMin,
 } from '@petra-city/shared';
-import type { HoursInput } from '@petra-city/shared';
+import type { AvailabilityStatus, HoursInput, ListingType } from '@petra-city/shared';
 import { reportEmail } from '../config';
 import { useContent, useQuery } from '../content/ContentProvider';
-import { mediaFile } from '../content/db';
+import { getRecord, mediaFile } from '../content/db';
 import { downloadMediaFile } from '../content/sync';
 import { en } from '../content/text';
 import { optionLabel, useOptionLabels } from '../content/options';
+import { daysFrom } from './calendar';
+import { DayCell, DayLegend, WeekNames } from './days';
 import { useTheme } from '../theme';
 import { AppText, Button, Card, MediaImage } from './index';
 
@@ -315,6 +319,42 @@ export function ListingFacts({ record }: { record: Values }) {
   );
 }
 
+/** How many days ahead a listing's page shows its calendar: two weeks. */
+const NEXT_DAYS = 14;
+
+/**
+ * A listing's next two weeks (B2, Mohamad 2026-11-09): the days its provider marked sold out or not operating, from
+ * today in Petra, offline from the content. Nothing when none of these days is marked, so a calendar never used does
+ * not look like a promise that every day is open.
+ */
+export function NextDays({ type, id }: { type: ListingType; id: string }) {
+  const { t } = useTranslation();
+  const record = useQuery((db) => getRecord(db, 'availability', availabilityId(type, id)), [type, id]);
+  const marks = (record?.days ?? {}) as Readonly<Record<string, AvailabilityStatus>>;
+  const today = petraDate(new Date());
+  const days = daysFrom(today, NEXT_DAYS);
+  const used = new Set(days.map((day) => marks[day]).filter((s): s is AvailabilityStatus => s !== undefined));
+  if (used.size === 0) return null;
+  return (
+    <Card style={styles.nextDays}>
+      <AppText variant="eyebrow" tone="muted">
+        {t('record.nextDays')}
+      </AppText>
+      <View style={styles.dayGrid}>
+        <WeekNames days={days.slice(0, 7)} />
+        {[days.slice(0, 7), days.slice(7)].map((week) => (
+          <View key={week[0]} style={styles.dayRow}>
+            {week.map((day) => (
+              <DayCell key={day} day={day} status={marks[day]} today={day === today} />
+            ))}
+          </View>
+        ))}
+      </View>
+      <DayLegend only={(['sold_out', 'not_operating'] as const).filter((s) => used.has(s))} />
+    </Card>
+  );
+}
+
 /** "Report an error": an email to Petra City with the record's name (Q33, address Q59). */
 export function ReportLink({ name }: { name: string }) {
   const { t } = useTranslation();
@@ -354,6 +394,9 @@ const styles = StyleSheet.create({
   link: { minHeight: touchTargetMin, justifyContent: 'center' },
   facts: { marginTop: space['4'], gap: space['5'] },
   factGroup: { gap: space['2'] },
+  nextDays: { marginTop: space['4'], gap: space['3'] },
+  dayGrid: { gap: space['1'] },
+  dayRow: { flexDirection: 'row', gap: space['1'] },
   factIcon: { paddingTop: space['1'] / 2 },
   factLine: { flexDirection: 'row', alignItems: 'flex-start', gap: space['3'] },
   factText: { flex: 1 },

@@ -4,9 +4,10 @@
 // deletes (CLAUDE.md: never delete without Mohamad's confirmation); a provider's own account deletion, or Mohamad
 // withdrawing an approval, deletes that provider's listings and offers (Mohamad's decision, Q90).
 import type { Knex } from 'knex';
-import { CONTENT_TYPES, isOwnedType } from '@petra-city/shared';
+import { CONTENT_TYPES, isListingType, isOwnedType } from '@petra-city/shared';
 import type { ContentType, LocalizedText } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
+import { deleteDays } from './availability.ts';
 import type { Storage } from '../storage/types.ts';
 
 type Values = Record<string, unknown>;
@@ -135,6 +136,7 @@ export async function dropUnusedNodes(trx: Knex, nodeIds: Iterable<string>): Pro
  * Deletes one content record and what belongs only to it, inside the caller's transaction:
  * - a place: its offers, its links to trails and photos (events and experiences there lose the link);
  * - an experience: its offers and photos; a service: its photos;
+ * - a place, an experience or a service: its days in the calendar (B2);
  * - a trail: its route list and place links, and the segments and points no other trail uses.
  * Each record's change-log lines are deleted. Returns what was deleted and the files to delete afterwards.
  */
@@ -172,6 +174,8 @@ export async function deleteRecord(trx: Knex, type: ContentType, id: string): Pr
     media.push(...((await trx('amenity_media').where({ amenity_id: id }).pluck('media_id')) as string[]));
     await trx('amenity_media').where({ amenity_id: id }).delete();
   }
+  // The calendar's days (migration 017; an earlier migration may delete records before the table exists).
+  if (isListingType(type) && (await tableExists(trx, 'listing_availability'))) await deleteDays(trx, type, id);
   let edges: string[] = [];
   if (type === 'trails') {
     edges = (await trx('trail_segments').where({ trail_id: id }).pluck('edge_id')) as string[];

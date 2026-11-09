@@ -419,6 +419,23 @@ export const AmenityMediaSchema = z.strictObject({
   position: z.int().min(0),
 });
 
+/** A day in a listing's calendar (B2, Q93): sold out (it runs but is full) or not operating (it does not run). */
+export const AVAILABILITY_STATUSES = ['sold_out', 'not_operating'] as const;
+export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number];
+
+/**
+ * A provider's day marked in a listing's calendar (migration 017, B2, Mohamad 2026-11-09): set in the app's Provider
+ * Mode and applied at once, without review (Q93). A day with no row is available. `day` is a date in Petra.
+ * `listing_type` is one of LISTING_TYPES (listings.ts; a test checks they match).
+ */
+export const ListingAvailabilitySchema = z.strictObject({
+  listing_type: z.enum(['places', 'activities', 'amenities']),
+  listing_id: IdSchema,
+  day: DateSchema,
+  status: z.enum(AVAILABILITY_STATUSES),
+  updated_at: DateTimeSchema,
+});
+
 /** The app's visuals edited in the dashboard (migration 015): the photo each slot shows instead of the built-in one. */
 export const AppVisualSchema = z.strictObject({
   slot: z.string().max(64),
@@ -661,6 +678,7 @@ export const TABLES = {
   activity_media: { schema: ActivityMediaSchema, extraColumns: [] },
   amenity_media: { schema: AmenityMediaSchema, extraColumns: [] },
   app_visuals: { schema: AppVisualSchema, extraColumns: [] },
+  listing_availability: { schema: ListingAvailabilitySchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
   trail_edges: { schema: TrailEdgeSchema, extraColumns: [] },
   trails: { schema: TrailSchema, extraColumns: [] },

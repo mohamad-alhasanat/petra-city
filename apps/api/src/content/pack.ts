@@ -29,6 +29,7 @@ import type {
   PackClosure,
   PackEdge,
   PackExclusion,
+  PackAvailability,
   PackFileEntry,
   PackFileName,
   PackManifest,
@@ -45,6 +46,7 @@ import type {
 import { writeAudit } from '../audit.ts';
 import type { Storage } from '../storage/index.ts';
 import { toDbTime } from '../time.ts';
+import { packAvailability } from './availability.ts';
 import { fromRow, parseJson } from './rows.ts';
 
 type Values = Record<string, unknown>;
@@ -258,6 +260,11 @@ export interface PackDependencies {
 export interface PackBuilder {
   /** Builds the next version from every published copy. Never throws: a failure is reported in the result. */
   build(userId: string | null, reason: string): Promise<PackResult>;
+  /**
+   * The calendar changed (B2: a provider's day applies at once, Q93): writes the calendar file again and points the
+   * manifest to it, with no new version (a version per day changed would fill the hosting). Never throws.
+   */
+  refreshAvailability(): Promise<{ readonly ok: boolean; readonly error: string | null }>;
 }
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -309,6 +316,52 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       await content.put(`${PACK_PREFIX}/media/.htaccess`, HTACCESS_IMMUTABLE, 'text/plain');
     }
     await content.put(`${PACK_PREFIX}/v${n}/.htaccess`, HTACCESS_IMMUTABLE, 'text/plain');
+  }
+
+  /**
+   * Writes the calendar file into a version's folder, named by its fingerprint: a new file each time the days change,
+   * so a file never changes once written (version folders are cached as unchanging), and an old one goes with its
+   * version when Mohamad confirms the cleanup in Storage.
+   */
+  async function writeAvailability(n: number, records: readonly PackAvailability[]): Promise<PackFileEntry> {
+    const body = encode({ version: n, records });
+    const hash = sha256(body);
+    const key = `${PACK_PREFIX}/v${n}/availability-${hash.slice(0, 16)}.json`;
+    if (!(await content.stat(key))) await content.put(key, body, 'application/json');
+    return {
+      name: 'availability',
+      url: content.url(key),
+      sha256: hash,
+      bytes: body.byteLength,
+      records: records.length,
+    };
+  }
+
+  async function refresh(): Promise<{ ok: boolean; error: string | null }> {
+    try {
+      const bytes = await content.get(`${PACK_PREFIX}/manifest.json`);
+      // Nothing published yet: the first version takes the days.
+      if (!bytes) return { ok: true, error: null };
+      const manifest = JSON.parse(new TextDecoder().decode(bytes)) as PackManifest;
+      const entry = await writeAvailability(manifest.version, await packAvailability(db, petraDate(now())));
+      if (manifest.files.some((f) => f.name === 'availability' && f.sha256 === entry.sha256)) {
+        return { ok: true, error: null };
+      }
+      const next: PackManifest = {
+        ...manifest,
+        files: [...manifest.files.filter((f) => f.name !== 'availability'), entry],
+      };
+      await content.put(`${PACK_PREFIX}/manifest.json`, encode(next), 'application/json');
+      // The version's record keeps the manifest phones are given.
+      await db('content_versions')
+        .where({ n: manifest.version, status: 'published' })
+        .update({ manifest: JSON.stringify(next) });
+      return { ok: true, error: null };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`Calendar file update failed: ${message}`);
+      return { ok: false, error: message };
+    }
   }
 
   async function run(userId: string | null, reason: string): Promise<PackResult> {
@@ -452,10 +505,16 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
           artistic_label: c.artistic_label,
         }));
 
-      // The version's files, then the manifest that points to them.
+      // The version's files, then the manifest that points to them. The calendar is read last, so a day changed
+      // during the build is in it.
       await writeHtaccess(n);
       const entries: PackFileEntry[] = [];
+      const availability = await packAvailability(db, petraDate(started));
       for (const name of PACK_FILES) {
+        if (name === 'availability') {
+          entries.push(await writeAvailability(n, availability));
+          continue;
+        }
         const records = name === 'network' ? files.network : files[name];
         const body = encode(name === 'network' ? { version: n, ...(records[0] as Values) } : { version: n, records });
         const key = `${PACK_PREFIX}/v${n}/${name}.json`;
@@ -523,9 +582,15 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
     }
   }
 
+  // Builds and calendar updates take turns, so a manifest is never written by two at once in this process.
   return {
     build(userId, reason) {
       const result = queue.then(() => run(userId, reason));
+      queue = result.catch(() => undefined);
+      return result;
+    },
+    refreshAvailability() {
+      const result = queue.then(() => refresh());
       queue = result.catch(() => undefined);
       return result;
     },
