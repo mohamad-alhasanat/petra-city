@@ -1,0 +1,48 @@
+// How much waits in MARKETPLACE (A4, Mohamad 2026-11-08): listings and offers to review, and applications to decide.
+// The menu and Home show it; it is read again when the screen changes and after a decision taken in place.
+import { useEffect, useState } from 'react';
+import type { ProviderStatus } from '@petra-city/shared';
+import { api } from './api.ts';
+
+export interface Waiting {
+  readonly listings: number;
+  readonly applications: number;
+}
+
+const CHANGED = 'petra:marketplace-changed';
+
+/** Tells the menu and Home that something was published, sent back, approved or refused. */
+export function marketplaceChanged(): void {
+  window.dispatchEvent(new Event(CHANGED));
+}
+
+/** The counts, for the owner (`enabled`); `key` reloads them (the current screen). */
+export function useWaiting(enabled: boolean, key?: unknown): Waiting | null {
+  const [waiting, setWaiting] = useState<Waiting | null>(null);
+  const [changes, setChanges] = useState(0);
+
+  useEffect(() => {
+    const changed = () => setChanges((n) => n + 1);
+    window.addEventListener(CHANGED, changed);
+    return () => window.removeEventListener(CHANGED, changed);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    Promise.all([
+      api<{ items: unknown[] }>('/marketplace/listings'),
+      api<{ counts: Record<ProviderStatus, number> }>('/providers?status=pending'),
+    ]).then(
+      ([listings, providers]) =>
+        active && setWaiting({ listings: listings.items.length, applications: providers.counts.pending ?? 0 }),
+      // The counts are a convenience: without them the menu and Home still work.
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
+  }, [enabled, key, changes]);
+
+  return waiting;
+}

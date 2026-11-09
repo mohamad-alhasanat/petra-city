@@ -9,23 +9,38 @@
 //                                                      offers permanently (Q90), and says how many were deleted
 //
 // An application's details carry how many listings and offers the provider has (`owned`), so the dashboard says what
-// withdrawing the approval would delete before it is done.
+// withdrawing the approval would delete before it is done, and the listings and offers themselves (`items`, A4,
+// 2026-11-08): where each stands and a listing's quality (Q94), for the provider's page.
 import express from 'express';
 import type { Router } from 'express';
 import type { Knex } from 'knex';
 import {
   ApproveProviderRequestSchema,
+  LISTING_RULES,
   LISTING_TYPES,
   PROVIDER_STATUSES,
   RejectProviderRequestSchema,
   isListingType,
   isUlid,
+  listingFromRecord,
+  listingQuality,
+  listingState,
+  offerFromRecord,
 } from '@petra-city/shared';
-import type { ProviderDetail, ProviderListItem, ProviderOwned, ProviderStatus } from '@petra-city/shared';
+import type {
+  ContentStatus,
+  ProviderDetail,
+  ProviderItem,
+  ProviderListItem,
+  ProviderOwned,
+  ProviderStatus,
+} from '@petra-city/shared';
 import { providerApproved, providerRejected } from '../accounts/emails.ts';
 import { writeAudit } from '../audit.ts';
 import { deleteFiles, deleteProviderListings, logDeleted } from '../content/delete.ts';
+import { recordMedia } from '../content/media.ts';
 import type { PackBuilder } from '../content/pack.ts';
+import { fromRow } from '../content/rows.ts';
 import type { Storage } from '../storage/types.ts';
 import { me, requirePermission } from '../auth/guard.ts';
 import { readBody, sendError } from '../http.ts';
@@ -51,6 +66,15 @@ interface JoinedRow extends ProviderRow {
   reviewed_by_name: string | null;
 }
 
+type Values = Record<string, unknown>;
+
+/** Listings and offers per provider listed on their page: far beyond what one business lists. */
+const ITEMS_LIMIT = 500;
+
+/** Where a listing or offer stands, as the provider sees it (listings.ts). */
+const stateOf = (record: Values) =>
+  listingState(record.status as ContentStatus, record.published_data !== null, record.review_note as string | null);
+
 const listItem = (row: JoinedRow): ProviderListItem => ({
   id: row.id,
   category: row.category,
@@ -63,7 +87,7 @@ const listItem = (row: JoinedRow): ProviderListItem => ({
   account_email: row.account_email,
 });
 
-const detail = (row: JoinedRow): Omit<ProviderDetail, 'owned'> => ({
+const detail = (row: JoinedRow): Omit<ProviderDetail, 'owned' | 'items'> => ({
   ...listItem(row),
   phone: row.phone,
   whatsapp: row.whatsapp,
@@ -114,7 +138,56 @@ export function providerReviewRoutes({
     return { listings, offers: await count('offers', providerId) };
   }
 
-  const detailOf = async (row: JoinedRow): Promise<ProviderDetail> => ({ ...detail(row), owned: await owned(row.id) });
+  /** Their listings and offers, newest change first: where each stands, and a listing's quality (Q94). */
+  async function itemsOf(row: JoinedRow): Promise<ProviderDetail['items']> {
+    const type = LISTING_RULES[row.category].type;
+    const listingRows = (await db(type)
+      .where({ provider_id: row.id })
+      .orderBy('updated_at', 'desc')
+      .limit(ITEMS_LIMIT)) as Values[];
+    const listings = await Promise.all(
+      listingRows.map(async (listingRow): Promise<ProviderItem> => {
+        const record = fromRow<Values>(type, listingRow);
+        const id = String(record.id);
+        const listing = listingFromRecord(type, record);
+        const photos = (await recordMedia(db, type, id)).gallery.length;
+        return {
+          type,
+          id,
+          title: listing.name,
+          state: stateOf(record),
+          quality: listingQuality(row.category, listing, photos).level,
+          ends_on: null,
+          listing_name: null,
+        };
+      }),
+    );
+    const names = new Map(listings.map((l) => [l.id, l.title]));
+    const offerRows = (await db('offers')
+      .where({ provider_id: row.id })
+      .orderBy('updated_at', 'desc')
+      .limit(ITEMS_LIMIT)) as Values[];
+    const offers = offerRows.map((offerRow): ProviderItem => {
+      const record = fromRow<Values>('offers', offerRow);
+      const offer = offerFromRecord(record);
+      return {
+        type: 'offers',
+        id: String(record.id),
+        title: offer.title,
+        state: stateOf(record),
+        quality: null,
+        ends_on: offer.ends_on,
+        listing_name: names.get(offer.listing_id) ?? null,
+      };
+    });
+    return { listings, offers };
+  }
+
+  const detailOf = async (row: JoinedRow): Promise<ProviderDetail> => ({
+    ...detail(row),
+    owned: await owned(row.id),
+    items: await itemsOf(row),
+  });
 
   async function tell(message: Parameters<Mailer>[0]) {
     if (!mailer) return;

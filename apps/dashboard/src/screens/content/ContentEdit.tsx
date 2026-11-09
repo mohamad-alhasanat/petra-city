@@ -14,6 +14,7 @@ import type {
 } from '@petra-city/shared';
 import { CONTENT_TYPES, can } from '@petra-city/shared';
 import { ApiError, api, post } from '../../api.ts';
+import { marketplaceChanged } from '../../marketplace.ts';
 import type { Page, PageTab, Preset, Section } from '../../router.ts';
 import { go, listPath, pageOf, recordPath } from '../../router.ts';
 import {
@@ -186,6 +187,8 @@ export function ContentEdit({
         ...(action === 'send_back' && note.trim() ? { note } : {}),
       });
       show(next);
+      // A provider's listing left the review queue (or came back to it): the menu's count follows.
+      if (next.provider) marketplaceChanged();
       setAsking(null);
       setNote('');
       setSaved(t(`edit.done.${action}`));

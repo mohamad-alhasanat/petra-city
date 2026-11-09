@@ -388,3 +388,35 @@ describe('deleting a provider account, or withdrawing the approval (Q90)', () =>
     expect((await owner.get(contentPath(transfer))).status).toBe(404);
   });
 });
+
+describe("a provider's page in the dashboard (A4, 2026-11-08)", () => {
+  it('lists their listings with where each stands and its quality, and their offers', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    const p = await approvedProvider(api, owner, 'accommodation');
+    const stay = await create(p, { ...LISTING, ...INSIDE, price_unit: 'night' });
+    await send(p, 'POST', '/account/offers', {
+      data: { listing_id: stay.id, title: 'Test offer', details: '', starts_on: '', ends_on: '2026-11-30' },
+    });
+    const list = await owner.get('/providers?status=approved');
+    const id = (list.body?.items as { id: string }[])[0]!.id;
+    const page = await owner.get(`/providers/${id}`);
+    expect(page.body?.provider).toMatchObject({
+      owned: { listings: 1, offers: 1 },
+      items: {
+        // A short description and no photos yet: Needs work (Q94).
+        listings: [{ type: 'places', id: stay.id, title: 'Test Listing', state: 'waiting', quality: 'needs_work' }],
+        offers: [
+          {
+            type: 'offers',
+            title: 'Test offer',
+            state: 'waiting',
+            quality: null,
+            ends_on: '2026-11-30',
+            listing_name: 'Test Listing',
+          },
+        ],
+      },
+    });
+  });
+});
