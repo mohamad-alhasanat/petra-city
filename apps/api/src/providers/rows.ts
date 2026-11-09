@@ -1,6 +1,6 @@
 // Service-provider rows ⇄ what the API sends (step M1.2).
 import type { Knex } from 'knex';
-import type { ProviderApplication, ProviderCategory, ProviderStatus } from '@petra-city/shared';
+import type { ProfileStatus, ProviderApplication, ProviderCategory, ProviderStatus } from '@petra-city/shared';
 import { fromDbTime } from '../time.ts';
 
 export interface ProviderRow {
@@ -21,6 +21,8 @@ export interface ProviderRow {
   agreement_accepted_at: string | null;
   created_at: string;
   updated_at: string;
+  /** Where the business profile stands (B3); its other columns are read with providerRecord (profile.ts). */
+  profile_status: ProfileStatus | null;
 }
 
 /** The application as its applicant sees it (who reviewed it stays in the dashboard). */

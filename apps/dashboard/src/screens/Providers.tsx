@@ -9,6 +9,7 @@ import type { ProviderDetail, ProviderItem, ProviderListItem, ProviderOwned, Pro
 import { ApiError, api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
 import { recordPath, sectionByType } from '../router.ts';
+import { ProfileCard } from './ProfileReview.tsx';
 import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate } from '../ui.tsx';
 
 /** A provider status, styled like the content statuses (waiting, live, out). */
@@ -150,6 +151,11 @@ export function ProviderList({ status }: { status: ProviderStatus }) {
             <a key={item.id} className="records-row" role="row" href={`#/providers/${item.id}`}>
               <span role="cell" className="records-title">
                 {item.business_name}
+                {item.profile_waiting && (
+                  <span className="records-sub">
+                    <span className="badge status-in_review">{t('providers.profileWaiting')}</span>
+                  </span>
+                )}
               </span>
               <span role="cell">{t(`options.provider_category.${item.category}`)}</span>
               <span role="cell" className="muted">
@@ -319,6 +325,8 @@ export function ProviderReview({ id }: { id: string }) {
           </form>
         )}
       </section>
+
+      {provider.profile && <ProfileCard providerId={provider.id} profile={provider.profile} onChanged={setProvider} />}
 
       <ProviderItems items={provider.items} />
 

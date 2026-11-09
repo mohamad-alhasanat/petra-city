@@ -19,6 +19,7 @@ import {
   TodayLine,
   detailStyles,
 } from '../../src/ui/detail';
+import { HostedBy } from '../../src/ui/host';
 import { FavouriteButton } from '../../src/ui/lists';
 
 export default function Service() {
@@ -57,6 +58,7 @@ export default function Service() {
             <HoursTable hours={hours} />
           </Card>
         )}
+        <HostedBy providerId={service.provider_id} />
         <NextDays type="amenities" id={id} />
         <ListingFacts record={service} />
         <PriceCard record={service} />

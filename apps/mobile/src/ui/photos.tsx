@@ -18,9 +18,18 @@ import { AppText, Card } from './index';
 import { Problem } from './form';
 import { TextLink } from './detail';
 
-/** Picks one photo and makes it ready to send: WebP, at most MAX_IMAGE_EDGE on its long side. Null when cancelled. */
-async function pickPhoto(): Promise<{ uri: string; width: number; height: number } | null> {
-  const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+/**
+ * Picks one photo and makes it ready to send: WebP, at most MAX_IMAGE_EDGE on its long side. Null when cancelled.
+ * With an aspect, the phone lets the person crop it to that shape first (a business profile's square logo, B3).
+ */
+export async function pickPhoto(
+  aspect?: [number, number],
+): Promise<{ uri: string; width: number; height: number } | null> {
+  const picked = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    quality: 1,
+    ...(aspect ? { allowsEditing: true, aspect } : {}),
+  });
   const asset = picked.canceled ? null : picked.assets[0];
   if (!asset) return null;
   const long = Math.max(asset.width, asset.height);

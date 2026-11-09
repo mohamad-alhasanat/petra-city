@@ -63,7 +63,9 @@ export type ContentKind =
   /** The app's visuals set in the dashboard: slot → photo. */
   | 'visuals'
   /** The providers' calendars (B2): a listing's days sold out or not operating. */
-  | 'availability';
+  | 'availability'
+  /** The providers' approved business profiles (B3): the "Hosted by" card and their page. */
+  | 'hosts';
 export type ContentRecord = Readonly<Record<string, unknown>> & { readonly id: string };
 
 export async function listRecords(db: ContentDb, kind: ContentKind): Promise<ContentRecord[]> {

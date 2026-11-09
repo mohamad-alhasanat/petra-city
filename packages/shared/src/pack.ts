@@ -31,6 +31,8 @@ export const PACK_FILES = [
   'visuals',
   /** The providers' calendars (B2): days sold out or not operating, applied at once (Q93). */
   'availability',
+  /** The providers' approved business profiles (B3, Q95): the "Hosted by" card and the provider's page. */
+  'hosts',
   'media',
 ] as const;
 export type PackFileName = (typeof PACK_FILES)[number];

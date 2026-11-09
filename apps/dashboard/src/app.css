@@ -423,6 +423,57 @@ a {
   color: var(--color-text-muted);
   box-shadow: inset 0 0 0 1px var(--color-border);
 }
+/* A provider's business profile (B3): the "Hosted by" card as visitors see it, the cover, the about. */
+.profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.host-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.host-logo {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+.host-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1.5px var(--color-highlight);
+  color: var(--color-highlight);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.host-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.profile-cover {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin-top: var(--space-4);
+  border-radius: var(--radius-xl);
+  object-fit: cover;
+}
+.profile-about {
+  margin-top: var(--space-4);
+}
+
 /* A listing's calendar days (B2), as the app marks them: sold out filled, not operating outlined. */
 .badge.day-sold_out {
   background: var(--color-highlight-fill);

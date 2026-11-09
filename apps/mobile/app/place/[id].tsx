@@ -24,6 +24,7 @@ import {
   TodayLine,
   detailStyles,
 } from '../../src/ui/detail';
+import { HostedBy } from '../../src/ui/host';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
 
@@ -96,6 +97,7 @@ export default function Place() {
             {p}
           </AppText>
         ))}
+        <HostedBy providerId={place.provider_id} />
         <NextDays type="places" id={id} />
         <ListingFacts record={place} />
         <PriceCard record={place} priceInWords />

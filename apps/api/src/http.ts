@@ -32,8 +32,12 @@ export function validate<T extends z.ZodType>(schema: T, value: unknown, res: Re
 
 /** The one dashboard route that takes a file instead of JSON, and the file types it takes. */
 const UPLOAD_PATH = /\/media\/upload$/;
-/** A provider's photo from the app (M2.4): a WebP file, signed in with a bearer token. */
-const PROVIDER_PHOTO_PATH = /\/account\/listings\/[a-z]+\/[0-9A-Z]{26}\/photos$/;
+/**
+ * A provider's photo from the app, signed in with a bearer token: a listing's photo (M2.4), or their business profile's
+ * logo or cover (B3). A WebP file.
+ */
+const PROVIDER_PHOTO_PATH =
+  /\/account\/(listings\/[a-z]+\/[0-9A-Z]{26}\/photos|provider\/profile\/photos\/(logo|cover))$/;
 export const UPLOAD_TYPES = ['image/webp', 'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg'];
 
 /**

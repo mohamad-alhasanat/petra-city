@@ -194,7 +194,12 @@ function SignedInShell({
               <>
                 <p className="nav-group">{t('nav.marketplace')}</p>
                 {link('listings', '#/listings', t('listingsReview.title'), waiting?.listings)}
-                {link('providers', '#/providers', t('providers.title'), waiting?.applications)}
+                {link(
+                  'providers',
+                  '#/providers',
+                  t('providers.title'),
+                  waiting ? waiting.applications + waiting.profiles : undefined,
+                )}
               </>
             )}
             <p className="nav-group">{t('nav.categories')}</p>

@@ -4,7 +4,7 @@
 // month" (bookings, earnings)
 // comes with M3 and "Updates from Petra City" with stage B.
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ArrowLeftRight, BadgePercent, CircleAlert, Clock, PencilLine } from 'lucide-react-native';
+import { ArrowLeftRight, BadgePercent, CircleAlert, Clock, IdCard, PencilLine } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -13,6 +13,7 @@ import type { ProviderListing, ProviderListings } from '@petra-city/shared';
 import { useAccount } from '../../../src/account/AccountProvider';
 import { BusinessCard, LoadError, Loading, listingHref, stateText } from '../../../src/provider/cards';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
+import { useProviderProfile } from '../../../src/provider/useProviderProfile';
 import { useTheme } from '../../../src/theme';
 import { AppText, Button, Card, Screen, layout } from '../../../src/ui';
 import { dayPart } from '../../../src/ui/moment';
@@ -59,6 +60,7 @@ export default function Today() {
   const router = useRouter();
   const { state, setMode } = useAccount();
   const { data, error, loading, reload } = useProviderListings();
+  const profile = useProviderProfile();
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(
     useCallback(() => {
@@ -81,8 +83,14 @@ export default function Today() {
   const openListing = (item?: ProviderListing) => router.push(listingHref(item));
   const openOffer = (id?: string) => router.push({ pathname: '/provider/offer', params: id ? { id } : {} });
   const sorted = data ? sortOut(data, now) : null;
+  // The business profile (B3): sent back with a reason, or not started yet (it shows on every listing).
+  const profileRow = profile && (profile.state === 'sent_back' || profile.state === 'none') ? profile : null;
   const attention = sorted
-    ? sorted.sentBack.length + sorted.drafts.length + sorted.offersBack.length + sorted.ending.length
+    ? sorted.sentBack.length +
+      sorted.drafts.length +
+      sorted.offersBack.length +
+      sorted.ending.length +
+      (profileRow ? 1 : 0)
     : 0;
 
   return (
@@ -141,6 +149,18 @@ export default function Today() {
         <>
           <RowGroup title={t('provider.today.attention')} style={styles.section}>
             {attention === 0 && <Row title={t('provider.today.nothing')} />}
+            {profileRow && (
+              <Row
+                icon={profileRow.state === 'sent_back' ? CircleAlert : IdCard}
+                title={profileRow.state === 'sent_back' ? t('profile.todayBack') : t('profile.todayNone')}
+                hint={
+                  profileRow.state === 'sent_back' && profileRow.review_note
+                    ? t('provider.reason', { note: profileRow.review_note })
+                    : t('profile.todayNoneHint')
+                }
+                onPress={() => router.push('/provider/profile')}
+              />
+            )}
             {sorted.sentBack.map((item) => (
               <Row
                 key={item.id}

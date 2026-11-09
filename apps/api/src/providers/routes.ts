@@ -7,15 +7,18 @@
 //   POST /providers/:id/reject                         reject it with a reason, shown and emailed to the applicant;
 //                                                      withdrawing an approval deletes the provider's listings and
 //                                                      offers permanently (Q90), and says how many were deleted
+//   POST /providers/:id/profile/publish                publish the business profile waiting for review (B3, Q95)
+//   POST /providers/:id/profile/send_back              send it back with a reason, shown and emailed to the provider
 //
 // An application's details carry how many listings and offers the provider has (`owned`), so the dashboard says what
 // withdrawing the approval would delete before it is done, and the listings and offers themselves (`items`, A4,
 // 2026-11-08): where each stands and a listing's quality (Q94), for the provider's page.
 import express from 'express';
-import type { Router } from 'express';
+import type { Response, Router } from 'express';
 import type { Knex } from 'knex';
 import {
   ApproveProviderRequestSchema,
+  ProfileDecisionRequestSchema,
   LISTING_RULES,
   LISTING_TYPES,
   PROVIDER_STATUSES,
@@ -35,9 +38,9 @@ import type {
   ProviderOwned,
   ProviderStatus,
 } from '@petra-city/shared';
-import { providerApproved, providerRejected } from '../accounts/emails.ts';
+import { profilePublished, profileSentBack, providerApproved, providerRejected } from '../accounts/emails.ts';
 import { writeAudit } from '../audit.ts';
-import { deleteFiles, deleteProviderListings, logDeleted } from '../content/delete.ts';
+import { deleteFiles, deleteProviderListings, dropUnusedMedia, logDeleted } from '../content/delete.ts';
 import { recordMedia } from '../content/media.ts';
 import type { PackBuilder } from '../content/pack.ts';
 import { fromRow } from '../content/rows.ts';
@@ -46,6 +49,14 @@ import { me, requirePermission } from '../auth/guard.ts';
 import { readBody, sendError } from '../http.ts';
 import type { Mailer } from '../mail.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
+import {
+  approvedCopy,
+  clearProfile,
+  currentProfile,
+  profileMediaIds,
+  profileReview,
+  providerRecord,
+} from './profile.ts';
 import type { ProviderRow } from './rows.ts';
 
 export interface ProviderReviewDependencies {
@@ -90,9 +101,10 @@ const listItem = (row: JoinedRow): ProviderListItem => ({
   reviewed_at: fromDbTime(row.reviewed_at),
   account_name: row.account_name,
   account_email: row.account_email,
+  profile_waiting: row.profile_status === 'in_review',
 });
 
-const detail = (row: JoinedRow): Omit<ProviderDetail, 'owned' | 'items'> => ({
+const detail = (row: JoinedRow): Omit<ProviderDetail, 'owned' | 'items' | 'profile'> => ({
   ...listItem(row),
   phone: row.phone,
   whatsapp: row.whatsapp,
@@ -188,11 +200,15 @@ export function providerReviewRoutes({
     return { listings, offers };
   }
 
-  const detailOf = async (row: JoinedRow): Promise<ProviderDetail> => ({
-    ...detail(row),
-    owned: await owned(row.id),
-    items: await itemsOf(row),
-  });
+  const detailOf = async (row: JoinedRow): Promise<ProviderDetail> => {
+    const p = await providerRecord(db, row.id);
+    return {
+      ...detail(row),
+      owned: await owned(row.id),
+      items: await itemsOf(row),
+      profile: p ? profileReview(p) : null,
+    };
+  };
 
   async function tell(message: Parameters<Mailer>[0]) {
     if (!mailer) return;
@@ -219,7 +235,16 @@ export function providerReviewRoutes({
     }[];
     const counts = Object.fromEntries(PROVIDER_STATUSES.map((s) => [s, 0])) as Record<ProviderStatus, number>;
     for (const row of counted) counts[row.status] = Number(row.n);
-    res.json({ items: rows.map(listItem), counts });
+    // Business profiles waiting for review (B3): the menu and Home count them with the applications.
+    const profiles = Number(
+      (
+        (await db('providers')
+          .where({ status: 'approved', profile_status: 'in_review' })
+          .count({ n: '*' })
+          .first()) as { n: number | string }
+      ).n,
+    );
+    res.json({ items: rows.map(listItem), counts, profiles });
   });
 
   router.get('/providers/:id', review, async (req, res) => {
@@ -270,6 +295,97 @@ export function providerReviewRoutes({
     res.json({ provider: await detailOf((await load(row.id)) as JoinedRow) });
   });
 
+  /** A business profile decision on the version shown (its revision), while it waits for review (B3, Q95). */
+  async function profileShown(id: string, revision: number, res: Response) {
+    const row = await load(id);
+    const p = row ? await providerRecord(db, row.id) : null;
+    if (!row || !p) {
+      sendError(res, 404, 'not_found');
+      return null;
+    }
+    if (p.profile_revision !== revision) {
+      sendError(res, 409, 'revision_conflict');
+      return null;
+    }
+    if (row.status !== 'approved' || p.profile_status !== 'in_review') {
+      sendError(res, 409, 'not_allowed_now');
+      return null;
+    }
+    return { row, p };
+  }
+
+  router.post('/providers/:id/profile/publish', review, async (req, res) => {
+    const body = readBody(ProfileDecisionRequestSchema, req, res);
+    if (!body) return;
+    const shownProfile = await profileShown(String(req.params.id), body.revision, res);
+    if (!shownProfile) return;
+    const { row, p } = shownProfile;
+    const problems = profileReview(p)?.problems ?? [];
+    if (problems.length > 0) return sendError(res, 422, 'publish_blocked', { problems });
+    const t = now();
+    const reviewer = me(res).user;
+    const before = profileMediaIds(p);
+    const copy = approvedCopy(p, t);
+    await db('providers')
+      .where({ id: row.id })
+      .update({
+        profile_status: 'published',
+        profile_published: JSON.stringify(copy),
+        profile_review_note: null,
+        profile_revision: p.profile_revision + 1,
+        updated_at: toDbTime(t),
+      });
+    await writeAudit(
+      db,
+      {
+        userId: reviewer.id,
+        action: 'profile.publish',
+        entityType: 'providers',
+        entityId: row.id,
+        after: { display_name: copy.display_name },
+      },
+      t,
+    );
+    // The photos of the copy it replaces, unless the profile still uses them.
+    await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, before)));
+    if (pack) await pack.build(reviewer.id, 'profile.publish');
+    await tell(profilePublished(row.account_email, copy.display_name));
+    res.json({ provider: await detailOf((await load(row.id)) as JoinedRow) });
+  });
+
+  router.post('/providers/:id/profile/send_back', review, async (req, res) => {
+    const body = readBody(ProfileDecisionRequestSchema, req, res);
+    if (!body) return;
+    if (!body.note)
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'note', message: 'text_required' }] });
+    const shownProfile = await profileShown(String(req.params.id), body.revision, res);
+    if (!shownProfile) return;
+    const { row, p } = shownProfile;
+    const t = now();
+    const reviewer = me(res).user;
+    await db('providers')
+      .where({ id: row.id })
+      .update({
+        profile_status: 'draft',
+        profile_review_note: body.note,
+        profile_revision: p.profile_revision + 1,
+        updated_at: toDbTime(t),
+      });
+    await writeAudit(
+      db,
+      {
+        userId: reviewer.id,
+        action: 'profile.send_back',
+        entityType: 'providers',
+        entityId: row.id,
+        note: body.note,
+      },
+      t,
+    );
+    await tell(profileSentBack(row.account_email, currentProfile(p).display_name, body.note));
+    res.json({ provider: await detailOf((await load(row.id)) as JoinedRow) });
+  });
+
   router.post('/providers/:id/reject', review, async (req, res) => {
     const body = readBody(RejectProviderRequestSchema, req, res);
     if (!body) return;
@@ -301,13 +417,18 @@ export function providerReviewRoutes({
       },
       t,
     );
-    // A withdrawn approval: the provider's listings and offers are deleted permanently (Q90), with their photos.
+    // A withdrawn approval: the provider's listings and offers are deleted permanently (Q90), with their photos, and
+    // their business profile with its photos (B3).
     let deleted: ProviderOwned | null = null;
     if (row.status === 'approved') {
       const removed = await db.transaction((trx) => deleteProviderListings(trx, row.id));
       await deleteFiles(uploads, removed.files);
       await logDeleted(db, removed, { userId: reviewer.id, note: "The provider's approval was withdrawn" }, t);
-      if (removed.deleted.some((d) => d.live) && pack) await pack.build(reviewer.id, 'provider.withdraw');
+      const profile = await clearProfile(db, row.id);
+      await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, profile.media)));
+      if ((removed.deleted.some((d) => d.live) || profile.wasLive) && pack) {
+        await pack.build(reviewer.id, 'provider.withdraw');
+      }
       deleted = {
         listings: removed.deleted.filter((d) => isListingType(d.type)).length,
         offers: removed.deleted.filter((d) => d.type === 'offers').length,

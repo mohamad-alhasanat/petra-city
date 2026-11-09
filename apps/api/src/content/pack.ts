@@ -47,6 +47,7 @@ import { writeAudit } from '../audit.ts';
 import type { Storage } from '../storage/index.ts';
 import { toDbTime } from '../time.ts';
 import { packAvailability } from './availability.ts';
+import { packHosts } from '../providers/profile.ts';
 import { fromRow, parseJson } from './rows.ts';
 
 type Values = Record<string, unknown>;
@@ -458,6 +459,15 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
         label: parseJson(row.label),
         position: Number(row.position),
       }));
+
+      // The providers' approved business profiles (B3, Q95), and their logos and covers.
+      const hosts = await packHosts(db);
+      files.hosts = hosts;
+      for (const copy of await mediaCopies(
+        db,
+        hosts.flatMap((h) => [h.logo, h.cover]).filter((id): id is string => id !== null),
+      ))
+        media.set(copy.id, copy);
 
       // The app's visuals set in the dashboard, and their photos.
       const visuals = (await db('app_visuals').select('slot', 'media_id')) as { slot: string; media_id: string }[];

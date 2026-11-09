@@ -162,6 +162,7 @@ Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/
 - Phase: before 6 · Asked and answered 2026-11-08
 - The business profile (display name, logo, languages, a short about, no contact details: Q89) shown on the provider's listings in the app.
 - Answer (2026-11-08): **Yes, as recommended.** The app already shows the business name on Things To Do and Tour Guides listings; the card adds a logo, a short about (reviewed by Mohamad like a listing, with no phone numbers, links or emails) and the languages.
+- Built 2026-11-09 (B3, plan approved that day, with the cover photo as on the canvas): the business profile in Provider Mode, reviewed on the provider's page in the dashboard; the "Hosted by" card on the provider's listings opens their page (cover, logo, name, languages, about, their listings).
 
 #### Q96 · New listing fields
 - Phase: before 6 (stage B) · Asked and answered 2026-11-08

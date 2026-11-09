@@ -46,7 +46,9 @@
       "listings_one": "listing or offer to review",
       "listings_other": "listings and offers to review",
       "applications_one": "application to decide",
-      "applications_other": "applications to decide"
+      "applications_other": "applications to decide",
+      "profiles_one": "business profile to review",
+      "profiles_other": "business profiles to review"
     }
   },
   "sections": {
@@ -611,6 +613,8 @@
     "providers": "Providers can choose it",
     "ids": "Order",
     "day": "Day",
+    "display_name": "Name shown to visitors",
+    "about": "About the business",
     "all": "Same for all my listings",
     "send": "Send for review",
     "photos": "Photos"
@@ -820,6 +824,13 @@
         "approve": "approved",
         "reject": "rejected",
         "purge": "deleted, 14 days after the rejection,"
+      },
+      "profile": {
+        "save": "saved, without sending it yet, the business profile of the",
+        "send": "sent for review the business profile of the",
+        "photo": "changed a photo of the business profile of the",
+        "publish": "published the business profile of the",
+        "send_back": "sent back the business profile of the"
       },
       "listing": {
         "create": "sent for review a new",
@@ -1517,6 +1528,51 @@
   },
   "providers": {
     "title": "Service Providers",
+    "profileWaiting": "Profile to review",
+    "profile": {
+      "title": "Business profile",
+      "state": {
+        "none": "Not started",
+        "draft": "Being written",
+        "sent_back": "Sent back",
+        "waiting": "Waiting for review",
+        "change_waiting": "Live · change waiting for review",
+        "live": "Live"
+      },
+      "explain": {
+        "none": "The provider has not started their profile.",
+        "draft": "The provider is still writing it. It comes here for review when they send it.",
+        "sent_back": "",
+        "waiting": "Shown on each of the provider's listings in the app once you publish it.",
+        "change_waiting": "The version in the app stays until you publish this change.",
+        "live": "This is what visitors see on the provider's listings, and on the provider's page."
+      },
+      "sentBackNote": "Sent back. Your reason: {{note}}",
+      "hostedBy": "Hosted by",
+      "speaks": "Speaks {{languages}}",
+      "and": " and ",
+      "logo": "Logo",
+      "cover": "Cover photo",
+      "photoSet": "Photo added",
+      "noPhoto": "No photo",
+      "checksOk": "No phone numbers, links or emails in the text.",
+      "fields": {
+        "display_name": "Name shown to visitors",
+        "about": "About the business",
+        "languages": "Languages",
+        "logo": "Logo",
+        "cover": "Cover photo"
+      },
+      "publish": "Publish",
+      "sendBack": "Send back…",
+      "sendBackConfirm": "Send back",
+      "reasonLabel": "Reason (the provider sees it)",
+      "reasonHint": "What should change? The provider sees this in the app and gets it by email.",
+      "done": {
+        "publish": "Published. The card shows on the provider's listings at the next content update.",
+        "send_back": "Sent back. The provider sees your reason in the app and by email."
+      }
+    },
     "lede": "Applications from the app: drivers, tour guides, restaurants, places to stay and activity providers. Approve them, or reject them with a reason the applicant sees.",
     "empty": {
       "pending": "No applications waiting.",

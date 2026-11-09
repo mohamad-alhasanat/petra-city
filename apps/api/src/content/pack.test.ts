@@ -89,6 +89,8 @@ describe('the content pack', () => {
       'visuals',
       // The providers' calendars (B2), under a name that changes with the days.
       'availability',
+      // The providers' approved business profiles (B3).
+      'hosts',
       'media',
     ]);
     expect(manifest.files.find((f) => f.name === 'availability')?.url).toMatch(

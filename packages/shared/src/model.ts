@@ -590,6 +590,21 @@ export const PROVIDER_STATUSES = ['pending', 'approved', 'rejected'] as const;
  * A service provider's application, one per account (step M1.2). Text only: Mohamad asked for no documents
  * (2026-11-07) and reviews each one himself. Payout details come with bookings (Q78, step M3).
  */
+/** Where a business profile stands (B3): being written, waiting for review, or approved. */
+export const PROFILE_STATUSES = ['draft', 'in_review', 'published'] as const;
+export type ProfileStatus = (typeof PROFILE_STATUSES)[number];
+
+/** A business profile as Mohamad approved it: what the app shows (the content pack's hosts file). */
+export const PublishedProfileSchema = z.strictObject({
+  display_name: z.string().max(200),
+  about: LocalizedTextSchema,
+  languages: z.array(z.string().max(64)),
+  logo_media_id: IdSchema.nullable(),
+  cover_media_id: IdSchema.nullable(),
+  published_at: DateTimeSchema,
+});
+export type PublishedProfile = z.infer<typeof PublishedProfileSchema>;
+
 export const ProviderSchema = z.strictObject({
   id: IdSchema,
   account_id: IdSchema,
@@ -611,6 +626,25 @@ export const ProviderSchema = z.strictObject({
   agreement_accepted_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
+  /**
+   * The business profile (B3, Q95; migration 018), as the provider writes it: the name shown to visitors, a short
+   * about (no phone numbers, links or emails, Q89), the languages they speak (values of the `language` list) and their
+   * own logo and cover photo. Reviewed by Mohamad like a listing: `profile_published` is the approved copy the app
+   * shows, so a change waits for review while the app keeps the approved one (Q55, Q86).
+   */
+  display_name: z.string().max(200).nullable(),
+  about: LocalizedTextSchema.nullable(),
+  languages: z.array(z.string().max(64)).nullable(),
+  logo_media_id: IdSchema.nullable(),
+  cover_media_id: IdSchema.nullable(),
+  /** Empty until the provider first saves a profile. */
+  profile_status: z.enum(PROFILE_STATUSES).nullable(),
+  profile_published: PublishedProfileSchema.nullable(),
+  /** Why Mohamad sent the profile back; shown to the provider, cleared when sent again or published. */
+  profile_review_note: z.string().max(1000).nullable(),
+  profile_revision: z.int().min(0),
+  /** When the profile was last sent for review (the queue's order). */
+  profile_sent_at: DateTimeSchema.nullable(),
 });
 
 /** One option as the database keeps it. */

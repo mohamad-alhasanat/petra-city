@@ -1,8 +1,8 @@
 // Provider Mode → Account (Q91, 2026-11-08): the photo of the moment, Tourist Mode | Provider Mode, the approved
-// business, the provider's own links (account settings, help, the Provider Agreement), the theme, and signing out.
-// Business profile, reviews, earnings and payouts, and Petra City's updates join in their own stages.
+// business, the business profile (B3) and the provider's own links (account settings, help, the Provider Agreement),
+// the theme, and signing out. Reviews, earnings and payouts, and Petra City's updates join in their own stages.
 import { useFocusEffect, useRouter } from 'expo-router';
-import { LifeBuoy, ScrollText, Settings } from 'lucide-react-native';
+import { IdCard, LifeBuoy, ScrollText, Settings } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -11,7 +11,8 @@ import { useAccount } from '../../../src/account/AccountProvider';
 import { SignOutButton } from '../../../src/account/ProfileCards';
 import { ModeSwitch } from '../../../src/account/ProviderCards';
 import { ThemeRow } from '../../../src/account/SettingsRows';
-import { BusinessCard } from '../../../src/provider/cards';
+import { BusinessCard, stateText } from '../../../src/provider/cards';
+import { useProviderProfile } from '../../../src/provider/useProviderProfile';
 import { AppText, Screen, layout } from '../../../src/ui';
 import { MomentHero } from '../../../src/ui/MomentHero';
 import { Row, RowGroup } from '../../../src/ui/rows';
@@ -28,6 +29,7 @@ export default function ProviderAccount() {
       setNow(new Date());
     }, [refresh]),
   );
+  const profile = useProviderProfile();
   const provider = state.status === 'signed_in' ? state.view.provider : null;
   if (!provider) return null;
   return (
@@ -44,6 +46,18 @@ export default function ProviderAccount() {
       </View>
 
       <RowGroup title={t('account.yours')} style={styles.section}>
+        <Row
+          icon={IdCard}
+          title={t('profile.title')}
+          hint={
+            profile
+              ? profile.state === 'none'
+                ? t('profile.rowNone')
+                : stateText(t, profile.state, profile.live)
+              : null
+          }
+          onPress={() => router.push('/provider/profile')}
+        />
         <Row icon={Settings} title={t('settings.title')} onPress={() => router.push('/account-settings')} />
         <Row icon={LifeBuoy} title={t('account.help.title')} onPress={() => router.push('/help')} />
         <Row
