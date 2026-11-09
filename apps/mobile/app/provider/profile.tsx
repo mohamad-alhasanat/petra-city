@@ -250,9 +250,14 @@ export default function BusinessProfile() {
           onPress={() => void addPhoto('cover')}
         />
       </View>
+      {/* Each "Remove" under its own button. */}
       <View style={styles.removeRow}>
-        {logo && <TextLink label={t('profile.removeLogo')} onPress={() => void removePhoto('logo')} />}
-        {cover && <TextLink label={t('profile.removeCover')} onPress={() => void removePhoto('cover')} />}
+        <View style={styles.removeCell}>
+          {logo && <TextLink label={t('profile.removeLogo')} onPress={() => void removePhoto('logo')} />}
+        </View>
+        <View style={styles.removeCell}>
+          {cover && <TextLink label={t('profile.removeCover')} onPress={() => void removePhoto('cover')} />}
+        </View>
       </View>
       <AppText variant="small" tone="muted" style={styles.photoHint}>
         {t('profile.photosHint')}
@@ -352,15 +357,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
   },
   logo: { width: LOGO, height: LOGO, borderRadius: radius.lg },
-  photoActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    gap: space['2'],
-    marginTop: space['3'],
-    marginStart: LOGO + space['6'],
-  },
+  // Under the cover, clear of the logo over its corner.
+  photoActions: { flexDirection: 'row', gap: space['3'], marginTop: LOGO / 2 + space['4'] },
   pill: {
+    flex: 1,
     minHeight: touchTargetMin,
     paddingHorizontal: space['4'],
     borderRadius: radius.full,
@@ -368,7 +368,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  removeRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', columnGap: space['5'] },
+  removeRow: { flexDirection: 'row', gap: space['3'] },
+  removeCell: { flex: 1, alignItems: 'center' },
   photoHint: { marginTop: space['2'] },
   fields: { marginTop: space['5'] },
   locked: {
