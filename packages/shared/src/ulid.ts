@@ -27,3 +27,27 @@ export function newId(now: number = Date.now(), random: RandomSource = defaultRa
 }
 
 export const isUlid = (value: unknown): value is string => typeof value === 'string' && ULID_PATTERN.test(value);
+
+/**
+ * A source of ULIDs that sort in the order they are made, also within one millisecond: the same time part and the
+ * random part one higher, as the ULID specification's monotonic mode does (B4: the inbox lists the newest first).
+ */
+export function monotonicIds(random: RandomSource = defaultRandom): (now?: number) => string {
+  let last = '';
+  return (now = Date.now()) => {
+    const id = newId(now, random);
+    if (id.slice(0, 10) > last.slice(0, 10)) return (last = id);
+    // The same millisecond (or a clock set back): one more than the last, keeping its time.
+    const chars = [...last];
+    for (let i = chars.length - 1; i >= 10; i--) {
+      const value = ALPHABET.indexOf(chars[i] as string);
+      if (value < 31) {
+        chars[i] = ALPHABET.charAt(value + 1);
+        return (last = chars.join(''));
+      }
+      chars[i] = ALPHABET.charAt(0);
+    }
+    // 2^80 ids in one millisecond: start again from a new one.
+    return (last = id);
+  };
+}

@@ -66,6 +66,7 @@ import type {
   FieldProblem,
   ListingOwner,
   ListingToReview,
+  NotificationTarget,
   OptionList,
   LocalizedText,
   Role,
@@ -76,6 +77,7 @@ import type {
 } from '@petra-city/shared';
 import type { z } from 'zod';
 import { listingPublished, listingSentBack } from '../accounts/emails.ts';
+import { notifyProvider } from '../accounts/notifications.ts';
 import type { Storage } from '../storage/types.ts';
 import { deleteFiles, deleteRecord, logDeleted } from './delete.ts';
 import { optionValues } from './options.ts';
@@ -213,13 +215,31 @@ export function contentRoutes({
   const providerIdOf = (record: ContentRecord): string | null =>
     ((record as unknown as Values).provider_id as string | null | undefined) ?? null;
 
-  /** Tells a provider about Mohamad's decision on their listing or offer; a failed email never stops the action. */
+  /**
+   * Tells a provider about Mohamad's decision on their listing or offer: in the app's inbox (B4) and by email. A failed
+   * email never stops the action.
+   */
   async function tellProvider(type: ContentType, record: ContentRecord, action: ContentAction, note: string | null) {
     const providerId = providerIdOf(record);
-    if (!mailer || !providerId || (action !== 'publish' && action !== 'send_back')) return;
+    if (!providerId || (action !== 'publish' && action !== 'send_back')) return;
+    const title = titleOf((record as unknown as Values)[CONTENT_TYPES[type].title]);
+    const offer = type === 'offers';
+    await notifyProvider(
+      db,
+      providerId,
+      {
+        kind:
+          action === 'publish' ? (offer ? 'offer_live' : 'listing_live') : offer ? 'offer_sent_back' : 'listing_sent_back',
+        subject: title,
+        note: action === 'send_back' ? note : null,
+        target_type: type as NotificationTarget,
+        target_id: record.id,
+      },
+      now(),
+    );
+    if (!mailer) return;
     const owner = (await owners([providerId])).get(providerId);
     if (!owner) return;
-    const title = titleOf((record as unknown as Values)[CONTENT_TYPES[type].title]);
     const message =
       action === 'publish' ? listingPublished(owner.email, title) : listingSentBack(owner.email, title, note ?? '');
     try {
@@ -878,6 +898,10 @@ export function contentRoutes({
       } else if (entityType === 'user') {
         const found = (await db('users').whereIn('id', ids).select('id', 'name')) as { id: string; name: string }[];
         for (const u of found) titles.set(`user:${u.id}`, u.name);
+      } else if (entityType === 'provider_updates') {
+        // An update to providers is named by its title (B4).
+        const found = (await db('provider_updates').whereIn('id', ids).select('id', 'title')) as Values[];
+        for (const u of found) titles.set(`provider_updates:${String(u.id)}`, String(u.title));
       } else if (entityType === 'options') {
         // A choice-list option is named by its words (Q88).
         const found = (await db('options').whereIn('id', ids).select('id', 'label')) as Values[];

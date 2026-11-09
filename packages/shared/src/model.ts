@@ -647,6 +647,64 @@ export const ProviderSchema = z.strictObject({
   profile_sent_at: DateTimeSchema.nullable(),
 });
 
+/**
+ * What a notification in the app's inbox is about (B4, Mohamad 2026-11-09; Q98: no push, no Firebase). Each decision
+ * that already sends an email also leaves one; Provider updates leave one per provider (Q100).
+ */
+export const NOTIFICATION_KINDS = [
+  'application_approved',
+  'application_rejected',
+  'approval_withdrawn',
+  'listing_live',
+  'listing_sent_back',
+  'offer_live',
+  'offer_sent_back',
+  'profile_live',
+  'profile_sent_back',
+  'update',
+] as const;
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+
+/** What a notification opens: a listing (by its table), an offer, the business profile, the application, an update. */
+export const NOTIFICATION_TARGETS = [
+  'places',
+  'activities',
+  'amenities',
+  'offers',
+  'profile',
+  'application',
+  'update',
+] as const;
+export type NotificationTarget = (typeof NOTIFICATION_TARGETS)[number];
+
+/** One notification in an account's inbox (migration 019); deleted with the account. */
+export const AccountNotificationSchema = z.strictObject({
+  id: IdSchema,
+  account_id: IdSchema,
+  kind: z.enum(NOTIFICATION_KINDS),
+  /** The listing's, offer's or business's name, or the update's title. */
+  subject: z.string().max(200).nullable(),
+  /** The reason it was sent back or refused. */
+  note: z.string().max(1000).nullable(),
+  target_type: z.enum(NOTIFICATION_TARGETS).nullable(),
+  target_id: IdSchema.nullable(),
+  created_at: DateTimeSchema,
+  read_at: DateTimeSchema.nullable(),
+});
+
+/** An update Mohamad sent to providers from the dashboard (migration 019, Q100); never changed once sent. */
+export const ProviderUpdateSchema = z.strictObject({
+  id: IdSchema,
+  title: z.string().max(120),
+  message: z.string().max(2000),
+  /** The provider categories it was for; empty for every provider. */
+  audience: z.array(z.enum(PROVIDER_CATEGORIES)).nullable(),
+  /** How many providers received it. */
+  recipients: z.int().min(0),
+  created_by: IdSchema.nullable(),
+  created_at: DateTimeSchema,
+});
+
 /** One option as the database keeps it. */
 export const OptionSchema = z.strictObject({
   id: IdSchema,
@@ -713,6 +771,8 @@ export const TABLES = {
   amenity_media: { schema: AmenityMediaSchema, extraColumns: [] },
   app_visuals: { schema: AppVisualSchema, extraColumns: [] },
   listing_availability: { schema: ListingAvailabilitySchema, extraColumns: [] },
+  account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
+  provider_updates: { schema: ProviderUpdateSchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
   trail_edges: { schema: TrailEdgeSchema, extraColumns: [] },
   trails: { schema: TrailSchema, extraColumns: [] },

@@ -72,7 +72,14 @@ function LogLine({ entry }: { entry: ChangeLogEntry }) {
   const item = title ?? (entry.entity_id ? t('changes.removedItem') : null);
   const weekly = entry.action === 'stale.weekly';
   // Choice lists and app visuals have a page of their own rather than one per record.
-  const page = entry.entity_type === 'options' ? '#/options' : entry.entity_type === 'app_visuals' ? '#/visuals' : null;
+  const page =
+    entry.entity_type === 'options'
+      ? '#/options'
+      : entry.entity_type === 'app_visuals'
+        ? '#/visuals'
+        : entry.entity_type === 'provider_updates'
+          ? '#/updates'
+          : null;
   const href = !entry.entity_id ? null : section ? `#${recordPath(section, entry.entity_id)}` : title ? page : null;
   // A provider's changes from the app have no dashboard user: the note names the provider.
   const fromProvider = entry.action.startsWith('listing.') || entry.action.startsWith('profile.');

@@ -102,10 +102,13 @@ export const listingPublished = (to: string, title: string): MailMessage => ({
   ].join('\n'),
 });
 
-/**
- * Mohamad sent a provider's listing or offer back, with his reason (M2): a request to change it, not a final no
- * (Mohamad, 2026-11-07). A live version stays in the app.
- */
+/** An update from Petra City to providers (B4, Q100), also on Today and in Notifications in the app. */
+export const providerUpdate = (to: string, title: string, message: string): MailMessage => ({
+  to,
+  subject: `Petra City: ${title}`,
+  text: [message, '', 'You also find it in the Petra City app: Provider Mode, Today.', '', SIGNATURE].join('\n'),
+});
+
 /** Mohamad approved a provider's business profile (B3, Q95): the "Hosted by" card shows on their listings. */
 export const profilePublished = (to: string, name: string): MailMessage => ({
   to,
@@ -135,6 +138,10 @@ export const profileSentBack = (to: string, name: string, reason: string): MailM
   ].join('\n'),
 });
 
+/**
+ * Mohamad sent a provider's listing or offer back, with his reason (M2): a request to change it, not a final no
+ * (Mohamad, 2026-11-07). A live version stays in the app.
+ */
 export const listingSentBack = (to: string, title: string, reason: string): MailMessage => ({
   to,
   subject: 'Your Petra City listing needs a change',

@@ -614,6 +614,7 @@
     "ids": "Order",
     "day": "Day",
     "display_name": "Name shown to visitors",
+    "audience": "Who sees it",
     "about": "About the business",
     "all": "Same for all my listings",
     "send": "Send for review",
@@ -825,6 +826,9 @@
         "reject": "rejected",
         "purge": "deleted, 14 days after the rejection,"
       },
+      "update": {
+        "send": "sent the update"
+      },
       "profile": {
         "save": "saved, without sending it yet, the business profile of the",
         "send": "sent for review the business profile of the",
@@ -856,6 +860,7 @@
       }
     },
     "type": {
+      "provider_updates": "to providers:",
       "trails": "trail",
       "places": "place",
       "events": "event",
@@ -1077,7 +1082,8 @@
     "contact_in_text": "remove the phone number, link or email from this text: visitors book in the app (Q89).",
     "too_many_photos": "This listing has the most photos it can have: remove one first.",
     "photos_needed": "Add at least 3 photos before sending it for review.",
-    "day_out_of_range": "Choose a day from today to a year ahead."
+    "day_out_of_range": "Choose a day from today to a year ahead.",
+    "no_recipients": "No approved provider in these categories yet: choose others."
   },
   "pack": {
     "title": "App content",
@@ -1525,6 +1531,39 @@
       "fewer_steps": "No route: these points are not connected by open segments.",
       "stroller": "No stroller-friendly route: some segment on every way is not marked \"stroller OK\", or is closed."
     }
+  },
+  "providerUpdates": {
+    "title": "Provider updates",
+    "lede": "Write once. Every provider you choose sees it on Today and in Notifications in the app, and by email.",
+    "new": "New update",
+    "titleLabel": "Title",
+    "message": "Message",
+    "audience": "Who sees it",
+    "all": "All providers",
+    "categories": {
+      "transport": "Transportation",
+      "tour_guide": "Tour Guides",
+      "restaurant": "Restaurants",
+      "accommodation": "Accommodation",
+      "experience": "Things To Do"
+    },
+    "emailToo": "Providers get it on Today, in Notifications and by email. It cannot be changed once sent.",
+    "send_one": "Send to {{count}} provider",
+    "send_other": "Send to {{count}} providers",
+    "noOne": "No provider to send to",
+    "done_one": "Sent to {{count}} provider.",
+    "done_other": "Sent to {{count}} providers.",
+    "preview": "How providers see it",
+    "todayTitle": "Updates from Petra City",
+    "titlePlaceholder": "Your title",
+    "messagePlaceholder": "Your message",
+    "now": "Now",
+    "sent": "Sent",
+    "none": "Nothing sent yet.",
+    "date": "Sent",
+    "seen": "Seen",
+    "seenOf_one": "{{seen}} of {{count}}",
+    "seenOf_other": "{{seen}} of {{count}}"
   },
   "providers": {
     "title": "Service Providers",

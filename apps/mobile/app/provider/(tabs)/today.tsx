@@ -1,16 +1,18 @@
 // Provider Mode → Today (Q91, Q92; Mohamad 2026-11-08): the first screen of Provider Mode. A greeting, the business and
 // how many of its listings are live, then what needs the provider (a listing or an offer Petra City sent back, with the
 // reason; a listing not sent yet, B1; an offer ending within 7 days) and what waits for Petra City's review. "This
-// month" (bookings, earnings)
-// comes with M3 and "Updates from Petra City" with stage B.
+// month" (bookings, earnings) comes with M3. Then the latest "Updates from Petra City" (B4, Q100), the new ones marked;
+// one opens the whole message. The inbox is read again each time Today opens (no push, Q98).
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ArrowLeftRight, BadgePercent, CircleAlert, Clock, IdCard, PencilLine } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { PETRA_TIME_ZONE, canMakeOffers, radius, space, touchTargetMin } from '@petra-city/shared';
-import type { ProviderListing, ProviderListings } from '@petra-city/shared';
+import type { AccountNotificationView, ProviderListing, ProviderListings } from '@petra-city/shared';
 import { useAccount } from '../../../src/account/AccountProvider';
+import { NotificationRow } from '../../../src/account/notifications';
+import { useNotifications } from '../../../src/account/useNotifications';
 import { BusinessCard, LoadError, Loading, listingHref, stateText } from '../../../src/provider/cards';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
 import { useProviderProfile } from '../../../src/provider/useProviderProfile';
@@ -21,6 +23,9 @@ import { Row, RowGroup } from '../../../src/ui/rows';
 
 /** How many days ahead an offer's last day counts as "ends soon". */
 const ENDS_SOON_DAYS = 7;
+
+/** How many of Petra City's latest updates Today shows; Notifications has them all. */
+const TODAY_UPDATES = 3;
 
 /** Today in Petra as year-month-day. */
 const petraDate = (now: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: PETRA_TIME_ZONE }).format(now);
@@ -61,6 +66,7 @@ export default function Today() {
   const { state, setMode } = useAccount();
   const { data, error, loading, reload } = useProviderListings();
   const profile = useProviderProfile();
+  const inbox = useNotifications();
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(
     useCallback(() => {
@@ -83,6 +89,12 @@ export default function Today() {
   const openListing = (item?: ProviderListing) => router.push(listingHref(item));
   const openOffer = (id?: string) => router.push({ pathname: '/provider/offer', params: id ? { id } : {} });
   const sorted = data ? sortOut(data, now) : null;
+  const updates = inbox.data?.items.filter((n) => n.kind === 'update').slice(0, TODAY_UPDATES) ?? [];
+  // It opens at once; marking it read goes on meanwhile.
+  const openUpdate = (n: AccountNotificationView) => {
+    if (!n.read) inbox.markRead([n.id]).catch(() => undefined);
+    if (n.target_id) router.push({ pathname: '/update/[id]', params: { id: n.target_id } });
+  };
   // The business profile (B3): sent back with a reason, or not started yet (it shows on every listing).
   const profileRow = profile && (profile.state === 'sent_back' || profile.state === 'none') ? profile : null;
   const attention = sorted
@@ -222,12 +234,22 @@ export default function Today() {
               )}
             </RowGroup>
           )}
-
-          <View style={[styles.actions, styles.section]}>
-            <Button kind="outline" label={t('provider.add')} onPress={() => openListing()} />
-            {offersAllowed && <Button kind="outline" label={t('provider.addOffer')} onPress={() => openOffer()} />}
-          </View>
         </>
+      )}
+
+      {updates.length > 0 && (
+        <RowGroup title={t('provider.today.updates')} style={styles.section}>
+          {updates.map((n) => (
+            <NotificationRow key={n.id} item={n} now={now} onPress={() => openUpdate(n)} />
+          ))}
+        </RowGroup>
+      )}
+
+      {data && data.listings.length > 0 && (
+        <View style={[styles.actions, styles.section]}>
+          <Button kind="outline" label={t('provider.add')} onPress={() => openListing()} />
+          {offersAllowed && <Button kind="outline" label={t('provider.addOffer')} onPress={() => openOffer()} />}
+        </View>
       )}
     </Screen>
   );

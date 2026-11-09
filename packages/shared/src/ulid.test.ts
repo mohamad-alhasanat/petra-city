@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ULID_PATTERN, isUlid, newId } from './ulid.ts';
+import { ULID_PATTERN, isUlid, monotonicIds, newId } from './ulid.ts';
 
 describe('newId', () => {
   it('makes 26-character ULIDs', () => {
@@ -26,5 +26,31 @@ describe('newId', () => {
     expect(isUlid('01ARZ3NDEKTSV4RRFFQ69G5FAI')).toBe(false); // I is not in the alphabet
     expect(isUlid('short')).toBe(false);
     expect(isUlid(42)).toBe(false);
+  });
+});
+
+describe('monotonicIds', () => {
+  it('sorts in the order made, also within one millisecond', () => {
+    const next = monotonicIds();
+    const ids = Array.from({ length: 50 }, () => next(1_700_000_000_000));
+    expect([...ids].sort()).toEqual(ids);
+    expect(new Set(ids).size).toBe(50);
+    expect(ids.every((id) => isUlid(id) && id.slice(0, 10) === ids[0]!.slice(0, 10))).toBe(true);
+    // A later millisecond starts afresh, still after the others.
+    const later = next(1_700_000_000_001);
+    expect(later > ids.at(-1)!).toBe(true);
+  });
+
+  it('carries over when a character is at its highest', () => {
+    const next = monotonicIds((length) => new Uint8Array(length).fill(31));
+    const first = next(0);
+    expect(first.slice(10)).toBe('Z'.repeat(16));
+    // All the random part at its highest: a fresh id (the random source gives the same again).
+    expect(next(0)).toBe(first);
+    const counting = monotonicIds((length) => Uint8Array.from({ length }, (_, i) => (i === length - 1 ? 31 : 0)));
+    const a = counting(0);
+    const b = counting(0);
+    expect(a.slice(10)).toBe(`${'0'.repeat(15)}Z`);
+    expect(b.slice(10)).toBe(`${'0'.repeat(14)}10`);
   });
 });

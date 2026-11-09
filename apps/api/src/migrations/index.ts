@@ -19,6 +19,7 @@ import { migration as m015 } from './015_photos_and_visuals.ts';
 import { migration as m016 } from './016_listing_drafts_and_details.ts';
 import { migration as m017 } from './017_listing_availability.ts';
 import { migration as m018 } from './018_business_profile.ts';
+import { migration as m019 } from './019_notifications_and_updates.ts';
 
 export type { Migration } from './helpers.ts';
 export const MIGRATIONS: readonly Migration[] = [
@@ -40,4 +41,5 @@ export const MIGRATIONS: readonly Migration[] = [
   m016,
   m017,
   m018,
+  m019,
 ];

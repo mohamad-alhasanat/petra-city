@@ -1,6 +1,8 @@
 // The photo of the moment across the top of a screen (Account, 2026-11-08, Q99), as on the old Home: morning, sunset
-// or night by the hour in Petra, fading into the background, with the screen's eyebrow and title on it.
+// or night by the hour in Petra, fading into the background, with the screen's eyebrow and title on it, and an
+// optional action at its top end (the Notifications bell, B4).
 import { Image } from 'expo-image';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { space } from '@petra-city/shared';
@@ -14,7 +16,17 @@ function momentImage(now: Date) {
   return APPROVED_IMAGES[momentSlot(now)] ?? APPROVED_IMAGES['home-sunset'] ?? APPROVED_IMAGES['home-morning'] ?? null;
 }
 
-export function MomentHero({ eyebrow, title, now }: { eyebrow: string; title: string; now: Date }) {
+export function MomentHero({
+  eyebrow,
+  title,
+  now,
+  action,
+}: {
+  eyebrow: string;
+  title: string;
+  now: Date;
+  action?: ReactNode;
+}) {
   const { colors } = useTheme();
   const image = momentImage(now);
   return (
@@ -47,11 +59,13 @@ export function MomentHero({ eyebrow, title, now }: { eyebrow: string; title: st
           {title}
         </AppText>
       </View>
+      {action && <View style={styles.action}>{action}</View>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   hero: { width: '100%', aspectRatio: 3 / 2, maxHeight: space['24'] * 3, overflow: 'hidden' },
-  titles: { position: 'absolute', left: space['5'], right: space['5'], bottom: space['10'], gap: space['1'] },
+  titles: { position: 'absolute', start: space['5'], end: space['5'], bottom: space['10'], gap: space['1'] },
+  action: { position: 'absolute', top: space['3'], end: space['4'] },
 });

@@ -129,13 +129,25 @@ export type Route =
   | { page: 'provider'; id: string }
   /** MARKETPLACE → Listings to review (step M2.2). */
   | { page: 'listings' }
+  /** MARKETPLACE → Provider updates (B4, Q100). */
+  | { page: 'updates' }
   /** SYSTEM → Choice lists (Q88), on one list. */
   | { page: 'options'; list: OptionList }
   /** SYSTEM → App visuals. */
   | { page: 'visuals' }
   | { page: 'notFound' };
 
-const SIMPLE_PAGES = ['changes', 'storage', 'guide', 'routes', 'editors', 'account', 'listings', 'visuals'] as const;
+const SIMPLE_PAGES = [
+  'changes',
+  'storage',
+  'guide',
+  'routes',
+  'editors',
+  'account',
+  'listings',
+  'updates',
+  'visuals',
+] as const;
 
 /** A preset from a new record's address, if a page could have made it (…/places/new?category=food). */
 function presetOf(section: Section, params: URLSearchParams): Preset | null {
