@@ -165,6 +165,23 @@ const listingRecord = <T extends z.ZodRawShape>(shape: T) =>
   });
 
 /**
+ * Whether the provider is still writing it, what a listing includes and leaves out and the languages it is offered in (values of the open `included_item` and
+ * `language` lists, Q88), and who can join (B1, Q96, 2026-11-09). Null when nothing is said.
+ */
+const listingDetails = {
+  /**
+   * The provider is still writing it (B1, 2026-11-09): saved, not sent for review yet, and not in Mohamad's queue.
+   * False once sent, and for Petra City's own records.
+   */
+  provider_draft: z.boolean(),
+  included: z.array(z.string().max(64)).nullable(),
+  not_included: z.array(z.string().max(64)).nullable(),
+  languages: z.array(z.string().max(64)).nullable(),
+  wheelchair: z.boolean().nullable(),
+  stroller: z.boolean().nullable(),
+};
+
+/**
  * How Petra City reaches a provider (never shown to visitors, Q89), and one price in JOD (in fils, 1 JOD = 1,000 fils)
  * with its unit (Q83). Units are an open choice list (Q88): a value of the `price_unit` list.
  */
@@ -208,6 +225,7 @@ export const PlaceSchema = listingRecord({
   price_info: LocalizedTextSchema.nullable(),
   /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). */
   kind: subType,
+  ...listingDetails,
 });
 
 export const TrailSchema = contentRecord({
@@ -293,6 +311,7 @@ export const AmenitySchema = listingRecord({
   website: UrlSchema.nullable(),
   /** Transport services: transport_type (Q88). */
   kind: subType,
+  ...listingDetails,
 });
 
 export const EventSchema = contentRecord({
@@ -328,6 +347,7 @@ export const ActivitySchema = listingRecord({
   website: UrlSchema.nullable(),
   /** When it runs: the provider's simple week and note (Q85). */
   hours: HoursSchema.nullable(),
+  ...listingDetails,
 });
 
 /**

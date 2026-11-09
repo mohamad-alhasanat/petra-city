@@ -156,6 +156,7 @@ Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/
 - Phase: before 6 · Asked and answered 2026-11-08
 - Proposed: Excellent = 5 or more photos, a description of 300 or more characters, price, and hours where needed; Good = a photo, 120 or more characters, price; otherwise Needs work. Photos needed to send a listing: 1 (as now for places) or 3 (as on Viator)?
 - Answer (2026-11-08): **3 photos to send a listing, as on Viator.** The score as proposed, so Good now starts at the 3 photos: Excellent = 5 or more photos, 300 or more characters, price, hours where needed; Good = 3 photos, 120 or more characters, price.
+- Built 2026-11-09 (B1): Add a listing in 5 steps saves a draft at every step; "Send for review" needs the 3 photos.
 
 #### Q95 · A public "Hosted by" card
 - Phase: before 6 · Asked and answered 2026-11-08
@@ -166,6 +167,7 @@ Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/
 - Phase: before 6 (stage B) · Asked and answered 2026-11-08
 - What's included and not included (from Choice lists, as on Viator), languages offered, accessibility (wheelchair, stroller). A data change: now, or with M3? Now: providers answer them the first time they add a listing (step 3, Details) and visitors see them from the start. With M3: every provider goes back later to fill them in on each listing.
 - Answer (2026-11-08): **Now**, in stage B with Add a listing (its data change still comes as a plan for approval).
+- Built 2026-11-09 (B1, plan approved that day): what's included and not included, languages, and who can join (wheelchair users, strollers), from two new choice lists Mohamad fills (SYSTEM → Choice lists → What's included, Languages); shown on the listing's page in the app once published.
 
 #### Q97 · Messages inside a booking
 - Phase: M3 · Asked and answered 2026-11-08

@@ -8,7 +8,16 @@ const extra = (Constants.expoConfig?.extra ?? {}) as {
   reportEmail?: string | null;
 };
 
-export const manifestUrl: string = extra.manifestUrl ?? 'https://petracity.siqexperiance.com/content/manifest.json';
+/**
+ * The content list. EXPO_PUBLIC_MANIFEST_URL points a development build at the content pack the API on this computer
+ * publishes (docs/DEV_SETUP.md), for example http://192.168.1.10:3000/content/manifest.json. The phone keeps what it
+ * downloaded by each file's fingerprint, so switching back to the live list downloads the live files again.
+ */
+export const manifestUrl: string = (
+  process.env.EXPO_PUBLIC_MANIFEST_URL ||
+  extra.manifestUrl ||
+  'https://petracity.siqexperiance.com/content/manifest.json'
+).trim();
 
 /**
  * The API, for visitor accounts only (step M1.3); browsing never calls it. EXPO_PUBLIC_API_URL points a development

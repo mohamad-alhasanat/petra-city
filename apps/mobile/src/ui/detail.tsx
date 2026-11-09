@@ -1,6 +1,8 @@
 // Parts of the record pages (task 2.3), in the layout Mohamad approved from the dashboard preview (Q58).
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useRouter } from 'expo-router';
+import { Check, Languages, Users, X } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -262,6 +264,57 @@ export function PriceCard({ record, priceInWords = false }: { record: Values; pr
   );
 }
 
+/** "Bedouin dinner" for a value a list does not hold (any more): the value made readable. */
+const readable = (value: string) => value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+
+/** One group of a listing's details: a small title, then one line per item with its icon. */
+function FactGroup({ title, icon: Icon, lines }: { title: string; icon: LucideIcon; lines: readonly string[] }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.factGroup}>
+      <AppText variant="eyebrow" tone="muted">
+        {title}
+      </AppText>
+      {lines.map((line) => (
+        <View key={line} style={styles.factLine}>
+          <View style={styles.factIcon}>
+            <Icon color={colors.highlight} size={18} strokeWidth={2} />
+          </View>
+          <AppText style={styles.factText}>{line}</AppText>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/**
+ * A listing's details (B1, Q96, 2026-11-09): what is included and not, the languages it is offered in, and who can
+ * join, in the choice lists' words. Nothing when the listing says none of it.
+ */
+export function ListingFacts({ record }: { record: Values }) {
+  const { t } = useTranslation();
+  const labels = useOptionLabels();
+  const words = (list: string, values: unknown): string[] =>
+    Array.isArray(values) ? values.map((v) => optionLabel(labels, list, v, readable(String(v)))) : [];
+  const included = words('included_item', record.included);
+  const notIncluded = words('included_item', record.not_included);
+  const languages = words('language', record.languages);
+  const join = (['wheelchair', 'stroller'] as const)
+    .filter((key) => typeof record[key] === 'boolean')
+    .map((key) => t(`record.facts.${key}.${record[key] ? 'yes' : 'no'}`));
+  if (included.length + notIncluded.length + languages.length + join.length === 0) return null;
+  return (
+    <Card style={styles.facts}>
+      {included.length > 0 && <FactGroup title={t('record.facts.included')} icon={Check} lines={included} />}
+      {notIncluded.length > 0 && <FactGroup title={t('record.facts.notIncluded')} icon={X} lines={notIncluded} />}
+      {languages.length > 0 && (
+        <FactGroup title={t('record.facts.languages')} icon={Languages} lines={[languages.join(', ')]} />
+      )}
+      {join.length > 0 && <FactGroup title={t('record.facts.whoCanJoin')} icon={Users} lines={join} />}
+    </Card>
+  );
+}
+
 /** "Report an error": an email to Petra City with the record's name (Q33, address Q59). */
 export function ReportLink({ name }: { name: string }) {
   const { t } = useTranslation();
@@ -299,5 +352,10 @@ const styles = StyleSheet.create({
   gap: { marginTop: space['3'] },
   hoursRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space['1'] },
   link: { minHeight: touchTargetMin, justifyContent: 'center' },
+  facts: { marginTop: space['4'], gap: space['5'] },
+  factGroup: { gap: space['2'] },
+  factIcon: { paddingTop: space['1'] / 2 },
+  factLine: { flexDirection: 'row', alignItems: 'flex-start', gap: space['3'] },
+  factText: { flex: 1 },
   underline: { textDecorationLine: 'underline' },
 });

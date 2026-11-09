@@ -24,6 +24,8 @@ export type FieldSpec =
   /** A calendar date (an offer's first and last day). */
   | { readonly key: string; readonly kind: 'date'; readonly required?: boolean }
   | { readonly key: string; readonly kind: 'yesno' }
+  /** Several values of an editable choice list (Q88; a listing's details, B1), kept in the form as JSON text. */
+  | { readonly key: string; readonly kind: 'options'; readonly list: OptionList }
   /** A tick box: yes or no, never "not known" (Recommended, Q67). */
   | { readonly key: string; readonly kind: 'check' }
   /**
@@ -67,6 +69,14 @@ const PRICE: readonly FieldSpec[] = [
   { key: 'price_fils', kind: 'price' },
   { key: 'price_unit', kind: 'option', list: 'price_unit', optional: true },
 ];
+/** What a listing includes and leaves out, its languages, and who can join (B1, Q96: filled by the provider, or here). */
+const DETAILS: readonly FieldSpec[] = [
+  { key: 'included', kind: 'options', list: 'included_item' },
+  { key: 'not_included', kind: 'options', list: 'included_item' },
+  { key: 'languages', kind: 'options', list: 'language' },
+  { key: 'wheelchair', kind: 'yesno' },
+  { key: 'stroller', kind: 'yesno' },
+];
 
 /** The type-specific fields, in form order. Location is added by the form. */
 export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
@@ -95,6 +105,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     ...PRICE,
     { key: 'price_info', kind: 'text', lines: 2 },
     { key: 'hours', kind: 'hours' },
+    ...DETAILS,
     { key: 'recommended', kind: 'check' },
   ],
   events: [
@@ -121,6 +132,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     ...PRICE,
     { key: 'price_info', kind: 'text', lines: 3 },
     { key: 'hours', kind: 'hours' },
+    ...DETAILS,
     { key: 'recommended', kind: 'check' },
   ],
   amenities: [
@@ -138,6 +150,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     ...CONTACT,
     ...PRICE,
     { key: 'hours', kind: 'hours' },
+    ...DETAILS,
     { key: 'recommended', kind: 'check' },
   ],
   alerts: [
@@ -160,7 +173,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   ],
 };
 
-const JSON_KINDS = new Set(['hours', 'recurrence', 'scope']);
+const JSON_KINDS = new Set(['hours', 'recurrence', 'scope', 'options']);
 
 export const PROVENANCE_KEYS = ['source_id', 'source_url', 'verified_by', 'last_verified', 'confidence'] as const;
 export const LOCATION_KEYS = ['lng', 'lat'] as const;

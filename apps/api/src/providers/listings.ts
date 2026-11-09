@@ -1,16 +1,18 @@
 // A service provider's own listings and offers (M2.1; Mohamad, 2026-11-07, Q81–Q86), from the app's Provider Mode.
 //
 //   GET  /account/listings              the provider's listings and offers, each with where it stands
-//   POST /account/listings              a new listing: waits for review
-//   POST /account/listings/:type/:id    a change (with the revision the provider saw): waits for review
-//   POST /account/listings/:type/:id/photos              add a photo (WebP made on the phone, M2.4): waits for review
+//   POST /account/listings              a new listing: a draft, which only the provider sees (B1)
+//   POST /account/listings/:type/:id    a change (with the revision the provider saw): saved as a draft, or with
+//                                       `send` sent for review (all fields and 3 photos needed, Q94)
+//   POST /account/listings/:type/:id/photos              add a photo (WebP made on the phone, M2.4)
 //   POST /account/listings/:type/:id/photos/:id/remove   remove a photo (deleted when nothing else uses it, Q90)
 //   GET  /account/media/:id/file        one of the provider's own photos
 //   POST /account/offers                a new offer on one of their restaurants, places to stay or experiences
 //   POST /account/offers/:id            a change to an offer
 //
-// Only an approved provider, and only their own records. Every new listing or change goes straight to review: the app
-// keeps the published version until Mohamad publishes the change (Q55, Q86). The provider writes only the listing's
+// Only an approved provider, and only their own records. A listing is written as a draft and sent when ready (B1,
+// 2026-11-09: Add a listing in steps); what is sent waits for review, and the app keeps the published version until
+// Mohamad publishes the change (Q55, Q86). The provider writes only the listing's
 // own fields (LISTING_RULES); status, "Recommended", links and Petra City's notes stay with the dashboard. No source is
 // needed (Q84). Each change is in the change log, marked as the provider's.
 import express from 'express';
@@ -20,10 +22,12 @@ import {
   CreateListingRequestSchema,
   LISTING_RULES,
   LISTING_TYPES,
+  ListingDraftSchema,
   MAX_IMAGE_BYTES,
   MAX_IMAGE_EDGE,
   MAX_LISTING_PHOTOS,
   ListingInputSchema,
+  PHOTOS_TO_SEND,
   ProviderOfferInputSchema,
   SaveListingRequestSchema,
   canMakeOffers,
@@ -105,7 +109,12 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       photos: await photosOf(type, String(record.id)),
       id: String(record.id),
       type,
-      state: listingState(record.status as ContentStatus, live, record.review_note as string | null),
+      state: listingState(
+        record.status as ContentStatus,
+        live,
+        record.review_note as string | null,
+        record.provider_draft === true,
+      ),
       live,
       review_note: (record.review_note as string | null) ?? null,
       revision: Number(record.revision),
@@ -149,15 +158,33 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
 
   /**
    * The listing as sent, checked against the provider's category and the choice lists (Q88: its kind, offered to
-   * providers, and its price unit); answers 400 with the fields when it is not.
+   * providers, its price unit, and its details' lists); answers 400 with the fields when it is not. A draft (B1) needs
+   * only its name and known choices; what is sent for review is checked in full.
    */
-  async function readListing(provider: ProviderRow, data: unknown, res: Response): Promise<ListingInput | null> {
-    const parsed = validate(ListingInputSchema, data, res);
+  async function readListing(
+    provider: ProviderRow,
+    data: unknown,
+    res: Response,
+    draft = false,
+  ): Promise<ListingInput | null> {
+    const parsed = validate(draft ? ListingDraftSchema : ListingInputSchema, data, res) as ListingInput | null;
     if (!parsed) return null;
     const rule = LISTING_RULES[provider.category];
     // A guided tour's kind is fixed: whatever was sent is ignored.
     const input: ListingInput = rule.kindList ? parsed : { ...parsed, kind: null };
-    const problems = listingProblems(provider.category, input);
+    const problems = draft ? [] : listingProblems(provider.category, input);
+    // An experience's kind is chosen first, with its name (Add a listing, step 1): the record needs it.
+    if (draft && provider.category === 'experience' && input.kind === null) {
+      problems.push({ field: 'kind', message: 'choice_required' });
+    }
+    for (const [field, list] of [
+      ['included', 'included_item'],
+      ['not_included', 'included_item'],
+      ['languages', 'language'],
+    ] as const) {
+      const known = await optionValues(db, list);
+      if (input[field].some((value) => !known.has(value))) problems.push({ field, message: 'choice_required' });
+    }
     if (rule.kindList && input.kind !== null && !(await optionValues(db, rule.kindList, true)).has(input.kind)) {
       problems.push({ field: 'kind', message: 'choice_required' });
     }
@@ -184,7 +211,7 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     if (!provider) return;
     const body = readBody(CreateListingRequestSchema, req, res);
     if (!body) return;
-    const input = await readListing(provider, body.data, res);
+    const input = await readListing(provider, body.data, res, true);
     if (!input) return;
     const type = LISTING_RULES[provider.category].type;
     const columns = listingColumns(provider.category, input);
@@ -197,7 +224,9 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       ...(type === 'activities' ? { provider: provider.business_name } : {}),
       provider_id: provider.id,
       review_note: null,
-      status: 'in_review',
+      // Written in steps and sent when ready (B1): only the provider sees it until then.
+      status: 'draft',
+      provider_draft: true,
       confidence: 'needs_check',
       recommended: false,
       created_by: null,
@@ -238,22 +267,31 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
     // A listing made for another category (the provider's category changed since) is changed in the dashboard.
     if (LISTING_RULES[provider.category].type !== type) return sendError(res, 409, 'not_allowed_now');
-    const input = await readListing(provider, body.data, res);
+    const send = body.send === true;
+    const input = await readListing(provider, body.data, res, !send);
     if (!input) return;
+    // Sent for review with its photos (Q94: 3, as on Viator).
+    if (send && (await recordMedia(db, type, id)).gallery.length < PHOTOS_TO_SEND) {
+      return invalid(res, [{ field: 'photos', message: 'photos_needed' }]);
+    }
 
     const columns = listingColumns(provider.category, input);
     const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
-    // Nothing changed and nothing to send again: the listing stays as it is.
-    if (changed.length === 0 && current.status === 'in_review') return res.json(await listingView(type, row));
+    // Nothing changed: a draft stays as it is, and so does what already waits for review.
+    if (changed.length === 0 && (!send || current.status === 'in_review')) {
+      return res.json(await listingView(type, row));
+    }
 
     const t = now();
     const updated = await db(type)
       .where({ id, revision: body.revision })
       .update({
         ...toRow(type, Object.fromEntries(changed.map((key) => [key, columns[key]]))),
-        // Every change waits for review; a published version stays in the app meanwhile (Q86).
-        status: 'in_review',
-        review_note: null,
+        // Sent: it waits for review. Saved: a draft only the provider sees (B1). A published version stays in the app
+        // meanwhile (Q86); a reason it was sent back stays in view until it is sent again.
+        status: send ? 'in_review' : 'draft',
+        provider_draft: !send,
+        review_note: send ? null : (current.review_note ?? null),
         updated_by: null,
         updated_at: toDbTime(t),
         revision: body.revision + 1,
@@ -267,7 +305,10 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
         entityType: type,
         entityId: id,
         before: { ...Object.fromEntries(changed.map((key) => [key, current[key]])), status: current.status },
-        after: { ...Object.fromEntries(changed.map((key) => [key, columns[key]])), status: 'in_review' },
+        after: {
+          ...Object.fromEntries(changed.map((key) => [key, columns[key]])),
+          status: send ? 'in_review' : 'draft',
+        },
         note: providerNote(provider),
       },
       t,
@@ -293,18 +334,22 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     return { type, id, row };
   }
 
-  /** A change to the photos waits for review like any change (Q86); the live version stays meanwhile. */
+  /**
+   * A change to the photos: a listing waiting for review keeps waiting, with its new photos; any other becomes the
+   * provider's draft, sent with "Send for review" (B1). The live version stays in the app meanwhile (Q86).
+   */
   async function photosChanged(
     own: { type: ListingType; id: string; row: Values },
     provider: ProviderRow,
     action: string,
     t: Date,
   ) {
+    const waiting = own.row.status === 'in_review';
     await db(own.type)
       .where({ id: own.id })
       .update({
-        status: 'in_review',
-        review_note: null,
+        status: waiting ? 'in_review' : 'draft',
+        provider_draft: !waiting,
         updated_by: null,
         updated_at: toDbTime(t),
         revision: Number(own.row.revision) + 1,

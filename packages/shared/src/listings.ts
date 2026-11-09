@@ -117,6 +117,13 @@ export const MAX_LISTING_PHOTOS = 12;
 /** The most a listing may cost, in fils (10,000 JOD): far above anything in Petra, so a typo is caught. */
 export const MAX_PRICE_FILS = 10_000_000;
 
+/** Petra City's commission on a completed booking, in percent of the listed price (Provider Agreement §4, Q79). */
+export const COMMISSION_PERCENT = 20;
+
+/** What the provider is paid for a booking at this listed price, in fils (the price less the commission). */
+export const providerShareFils = (priceFils: number): number =>
+  Math.round((priceFils * (100 - COMMISSION_PERCENT)) / 100);
+
 // ── What the app sends ──────────────────────────────────────────────────────────────────────────
 
 const trimmedOrNull = (value: unknown) => {
@@ -128,6 +135,11 @@ const trimmedOrNull = (value: unknown) => {
 const optional = <T extends z.ZodType>(schema: T) => z.preprocess(trimmedOrNull, schema.nullable());
 const requiredText = (max: number) => z.string().trim().min(1, 'text_required').max(max, 'text_too_long');
 const UrlInput = z.url({ protocol: /^https?$/, error: 'url_invalid' }).max(2048, 'text_too_long');
+/** Values of an open choice list (checked by the API, Q88), in the order chosen. */
+const OptionValues = z
+  .array(z.string().trim().min(1, 'choice_required').max(64, 'choice_required'))
+  .max(40, 'choice_required')
+  .default([]);
 const whole = (max: number) => z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(max, 'number_invalid');
 
 /**
@@ -153,8 +165,46 @@ export const ListingInputSchema = z.strictObject({
   price_info: optional(z.string().max(200, 'text_too_long')),
   /** Experiences and tours, in minutes. */
   duration_min: optional(whole(10080)),
+  /**
+   * What is included and not included (values of the `included_item` list), the languages it is offered in
+   * (`language`), and who can join (B1, Q96, 2026-11-09). An app made before sends none of them.
+   */
+  included: OptionValues,
+  not_included: OptionValues,
+  languages: OptionValues,
+  wheelchair: z.boolean({ error: 'choice_required' }).nullable().default(null),
+  stroller: z.boolean({ error: 'choice_required' }).nullable().default(null),
 });
 export type ListingInput = z.infer<typeof ListingInputSchema>;
+
+/**
+ * A listing saved while the provider writes it (B1: Add a listing in steps, Finish later): only the name is needed;
+ * "Send for review" checks the rest (ListingInputSchema, sendProblems).
+ */
+export const ListingDraftSchema = ListingInputSchema.extend({
+  description: z.string().trim().max(4000, 'text_too_long').default(''),
+  phone: z.preprocess(
+    (value) => (typeof value === 'string' ? value.trim() : (value ?? '')),
+    z.union([z.literal(''), PhoneSchema]),
+  ),
+});
+
+/** Photos needed to send a listing for review (Q94, as on Viator); more make it Excellent (quality.ts). */
+export const PHOTOS_TO_SEND = 3;
+
+/**
+ * What stops a listing from being sent for review, for the app's last step (Check and send): the boxes every listing
+ * needs, listingProblems, and fewer than PHOTOS_TO_SEND photos. The API checks the same when it is sent.
+ */
+export function sendProblems(category: ProviderCategory, input: ListingInput, photos: number): FieldProblem[] {
+  const problems: FieldProblem[] = [];
+  for (const field of ['name', 'description', 'phone'] as const) {
+    if (input[field].trim() === '') problems.push({ field, message: 'text_required' });
+  }
+  problems.push(...listingProblems(category, input));
+  if (photos < PHOTOS_TO_SEND) problems.push({ field: 'photos', message: 'photos_needed' });
+  return problems;
+}
 
 /** What a listing still needs, for the provider's category (beyond the shape ListingInputSchema checks). */
 export function listingProblems(category: ProviderCategory, input: ListingInput): FieldProblem[] {
@@ -180,7 +230,9 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
   return problems;
 }
 
-const text = (value: string | null): LocalizedText | null => (value === null ? null : { en: value });
+const text = (value: string | null): LocalizedText | null => (value === null || value === '' ? null : { en: value });
+/** None chosen is stored as null. */
+const list = (values: readonly string[]): string[] | null => (values.length === 0 ? null : [...values]);
 const english = (value: unknown): string | null => {
   if (value === null || value === undefined) return null;
   if (typeof value === 'string') return value;
@@ -200,10 +252,16 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
   const shared = {
     lng: input.lng,
     lat: input.lat,
-    phone: input.phone,
+    // A draft may have no phone yet (B1).
+    phone: input.phone === '' ? null : input.phone,
     whatsapp: input.whatsapp,
     hours: input.hours,
     ...price,
+    included: list(input.included),
+    not_included: list(input.not_included),
+    languages: list(input.languages),
+    wheelchair: input.wheelchair,
+    stroller: input.stroller,
   };
   if (rule.type === 'places') {
     return {
@@ -253,6 +311,11 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
     price_unit: value<ListingInput['price_unit']>('price_unit'),
     price_info: type === 'places' ? english(record.price_info) : null,
     duration_min: type === 'activities' ? value<number>('duration_min') : null,
+    included: value<string[]>('included') ?? [],
+    not_included: value<string[]>('not_included') ?? [],
+    languages: value<string[]>('languages') ?? [],
+    wheelchair: value<boolean>('wheelchair'),
+    stroller: value<boolean>('stroller'),
   };
 }
 
@@ -298,21 +361,36 @@ export function offerFromRecord(record: Readonly<Record<string, unknown>>): Prov
 
 /** POST /account/listings, POST /account/offers: `data` is checked against the input schema. */
 export const CreateListingRequestSchema = z.strictObject({ data: z.unknown() });
-/** POST /account/listings/:type/:id, POST /account/offers/:id: with the revision the provider saw. */
-export const SaveListingRequestSchema = z.strictObject({ revision: z.int().min(1), data: z.unknown() });
+/**
+ * POST /account/listings/:type/:id, POST /account/offers/:id: with the revision the provider saw. A listing is saved as
+ * a draft, or sent for review with `send` (B1, 2026-11-09); an offer is always sent.
+ */
+export const SaveListingRequestSchema = z.strictObject({
+  revision: z.int().min(1),
+  data: z.unknown(),
+  send: z.boolean().optional(),
+});
 
 /**
  * Where a listing or offer stands, as the provider sees it:
+ * - draft: saved by the provider, not sent for review yet (B1; a live listing keeps its live version meanwhile);
  * - waiting: new, waiting for review; change_waiting: live, and a change waits for review;
  * - live: in the app as it is; sent_back: not approved, with Mohamad's reason (a live version stays in the app).
  * A deleted listing is gone (Q90): there is no archived state.
  */
-export const LISTING_STATES = ['waiting', 'change_waiting', 'live', 'sent_back'] as const;
+export const LISTING_STATES = ['draft', 'waiting', 'change_waiting', 'live', 'sent_back'] as const;
 export type ListingState = (typeof LISTING_STATES)[number];
 
-export function listingState(status: ContentStatus, live: boolean, reviewNote: string | null): ListingState {
+export function listingState(
+  status: ContentStatus,
+  live: boolean,
+  reviewNote: string | null,
+  providerDraft = false,
+): ListingState {
   if (status === 'published') return 'live';
+  // Sent back: the reason stays in view while the provider changes it.
   if (status === 'draft' && reviewNote) return 'sent_back';
+  if (status === 'draft' && providerDraft) return 'draft';
   // In review, or a draft of Petra City's own corrections.
   return live ? 'change_waiting' : 'waiting';
 }

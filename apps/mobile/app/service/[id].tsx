@@ -8,7 +8,16 @@ import { getRecord } from '../../src/content/db';
 import { en } from '../../src/content/text';
 import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { AppText, Card, Screen } from '../../src/ui';
-import { Gallery, PriceCard, GoBar, HoursTable, ReportLink, TodayLine, detailStyles } from '../../src/ui/detail';
+import {
+  Gallery,
+  GoBar,
+  HoursTable,
+  ListingFacts,
+  PriceCard,
+  ReportLink,
+  TodayLine,
+  detailStyles,
+} from '../../src/ui/detail';
 import { FavouriteButton } from '../../src/ui/lists';
 
 export default function Service() {
@@ -47,6 +56,7 @@ export default function Service() {
             <HoursTable hours={hours} />
           </Card>
         )}
+        <ListingFacts record={service} />
         <PriceCard record={service} />
         <ReportLink name={en(service.name)} />
       </View>

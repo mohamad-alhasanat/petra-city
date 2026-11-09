@@ -259,6 +259,7 @@
     "status": {
       "draft": "Draft: not in the app.",
       "draftLive": "Changes in draft. The published version stays in the app until these changes are published.",
+      "providerDraft": "The provider is still writing this and has not sent it yet. It comes to Listings to review when they send it.",
       "in_review": "Waiting for the owner's review.",
       "in_reviewLive": "Changes waiting for the owner's review. The published version stays in the app meanwhile.",
       "published": "Published: in the app. Phones get it the next time they are online."
@@ -587,6 +588,11 @@
     "accept_agreement": "Provider Agreement",
     "price_fils": "Price (JOD)",
     "price_unit": "Price per",
+    "included": "What's included",
+    "not_included": "Not included",
+    "languages": "Languages",
+    "wheelchair": "Wheelchair users can join",
+    "stroller": "Strollers can come",
     "website": "Website",
     "listing_id": "Listing",
     "activity_kind": "Kind of experience",
@@ -595,7 +601,9 @@
     "list": "List",
     "label": "Name",
     "providers": "Providers can choose it",
-    "ids": "Order"
+    "ids": "Order",
+    "send": "Send for review",
+    "photos": "Photos"
   },
   "fieldHint": {
     "summary": "One or two sentences, shown on cards in the app.",
@@ -612,6 +620,9 @@
     "ends_on": "The app stops showing it after this day, even without internet.",
     "details": "What is included, the conditions, and how to claim it.",
     "price_fils": "In JOD, for example 12.5. Choose what it is for under \"Price per\".",
+    "included": "Shown on the listing in the app. The options come from SYSTEM → Choice lists → What's included.",
+    "not_included": "What visitors pay for or bring themselves. Same options as What's included.",
+    "languages": "The languages it is offered in. The options come from SYSTEM → Choice lists → Languages.",
     "phone": "For Petra City only: never shown in the app (Q89).",
     "whatsapp": "For Petra City only: never shown in the app (Q89).",
     "website": "For Petra City only: never shown in the app (Q89).",
@@ -1039,7 +1050,8 @@
     "price_missing": "Give the price in JOD.",
     "listing_unknown": "Choose one of your own listings.",
     "contact_in_text": "remove the phone number, link or email from this text: visitors book in the app (Q89).",
-    "too_many_photos": "This listing has the most photos it can have: remove one first."
+    "too_many_photos": "This listing has the most photos it can have: remove one first.",
+    "photos_needed": "Add at least 3 photos before sending it for review."
   },
   "pack": {
     "title": "App content",
@@ -1540,6 +1552,7 @@
       "quality": "Quality",
       "until": "until {{date}}",
       "state": {
+        "draft": "Not sent yet",
         "waiting": "Waiting for review",
         "change_waiting": "Live · change waiting",
         "live": "Live",
@@ -1603,6 +1616,12 @@
         "duration": "How long",
         "hours": "Opening hours",
         "location": "Location (longitude, latitude)",
+        "included": "What's included",
+        "not_included": "Not included",
+        "languages": "Languages",
+        "who_can_join": "Who can join",
+        "wheelchair": "Wheelchair users",
+        "stroller": "Strollers",
         "contact": "Contact for Petra City",
         "title": "Offer",
         "details": "Details",
@@ -1643,6 +1662,8 @@
       "restaurant_type": "Restaurant types",
       "transport_type": "Transport types",
       "price_unit": "Price units",
+      "included_item": "What's included",
+      "language": "Languages",
       "place_category": "Place categories",
       "amenity_type": "Service types",
       "alert_type": "Alert types",

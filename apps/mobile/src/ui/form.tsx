@@ -1,7 +1,7 @@
 // Form parts for the account screens (step M1.3): a labelled text box with its hint and problem, and a row of choices.
 // Tokens only; touch targets at least 44 pt. A problem is shown with an icon in the attention colour and the text in
 // the body colour, so it stays readable in both themes.
-import { CircleAlert } from 'lucide-react-native';
+import { Check, CircleAlert } from 'lucide-react-native';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 import { radius, space, touchTargetMin } from '@petra-city/shared';
@@ -110,6 +110,79 @@ export function ChoiceList<T extends string>({
   );
 }
 
+/**
+ * Several choices as chips that wrap (a listing's details, B1: what is included, languages): each chip toggles, the
+ * chosen ones filled in gold with a check. The values stay in the list's order.
+ */
+export function MultiChoiceList<T extends string>({
+  label,
+  hint,
+  options,
+  values,
+  onChange,
+  empty,
+  error,
+}: {
+  label: string;
+  hint?: string;
+  options: readonly { readonly value: T; readonly label: string }[];
+  values: readonly T[];
+  onChange: (values: T[]) => void;
+  /** Shown instead of the chips when the list has no options yet. */
+  empty?: string;
+  error?: string | null;
+}) {
+  const { colors } = useTheme();
+  const toggle = (value: T) =>
+    onChange(
+      values.includes(value)
+        ? values.filter((v) => v !== value)
+        : options.map((o) => o.value).filter((v) => v === value || values.includes(v)),
+    );
+  return (
+    <View style={styles.field}>
+      <AppText variant="strong" tone="text">
+        {label}
+      </AppText>
+      {hint ? (
+        <AppText variant="small" tone="muted">
+          {hint}
+        </AppText>
+      ) : null}
+      {options.length === 0 && empty ? (
+        <AppText tone="muted">{empty}</AppText>
+      ) : (
+        <View accessibilityLabel={label} style={styles.wrap}>
+          {options.map((option) => {
+            const on = values.includes(option.value);
+            return (
+              <Pressable
+                key={option.value}
+                onPress={() => toggle(option.value)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: on }}
+                style={({ pressed }) => [
+                  styles.chip,
+                  on
+                    ? { backgroundColor: colors.highlightFill, borderColor: colors.highlightFill }
+                    : { backgroundColor: colors.surface, borderColor: colors.border },
+                  pressed && styles.pressed,
+                ]}
+              >
+                {on && <Check color={colors.onHighlightFill} size={16} strokeWidth={2.5} />}
+                <AppText variant="strong" style={{ color: on ? colors.onHighlightFill : colors.text }}>
+                  {option.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+      <Problem text={error} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   field: { gap: space['2'], marginBottom: space['5'] },
   input: {
@@ -132,4 +205,15 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
   },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] },
+  chip: {
+    minHeight: touchTargetMin,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['1'] + space['1'] / 2,
+    paddingHorizontal: space['4'],
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  pressed: { opacity: 0.85 },
 });

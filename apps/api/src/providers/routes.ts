@@ -73,7 +73,12 @@ const ITEMS_LIMIT = 500;
 
 /** Where a listing or offer stands, as the provider sees it (listings.ts). */
 const stateOf = (record: Values) =>
-  listingState(record.status as ContentStatus, record.published_data !== null, record.review_note as string | null);
+  listingState(
+    record.status as ContentStatus,
+    record.published_data !== null,
+    record.review_note as string | null,
+    record.provider_draft === true,
+  );
 
 const listItem = (row: JoinedRow): ProviderListItem => ({
   id: row.id,

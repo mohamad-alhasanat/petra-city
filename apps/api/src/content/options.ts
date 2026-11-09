@@ -84,9 +84,30 @@ async function uses(db: Knex, list: OptionList, value: string): Promise<number> 
         (await count('activities', { price_unit: value })) +
         (await count('amenities', { price_unit: value }))
       );
+    case 'included_item':
+      return usesInLists(db, ['included', 'not_included'], value);
+    case 'language':
+      return usesInLists(db, ['languages'], value);
     default:
       return 0;
   }
+}
+
+/** How many listings hold a value in one of these list columns (B1: kept as JSON lists, read here). */
+async function usesInLists(db: Knex, columns: readonly string[], value: string): Promise<number> {
+  let n = 0;
+  for (const table of ['places', 'activities', 'amenities']) {
+    const rows = (await db(table).select(columns)) as Record<string, unknown>[];
+    for (const row of rows) {
+      const held = columns.some((column) => {
+        const raw = row[column];
+        const values = typeof raw === 'string' ? (JSON.parse(raw) as unknown) : raw;
+        return Array.isArray(values) && values.includes(value);
+      });
+      if (held) n++;
+    }
+  }
+  return n;
 }
 
 export function optionRoutes({ db, now }: { db: Knex; now: () => Date }): Router {
@@ -107,6 +128,8 @@ export function optionRoutes({ db, now }: { db: Knex; now: () => Date }): Router
       'restaurant_type',
       'transport_type',
       'price_unit',
+      'included_item',
+      'language',
     ]);
     // Providers see the experience kinds Mohamad offers them; never Petra City's own or Tour Guides'.
     lists.activity_kind = (lists.activity_kind ?? []).filter(

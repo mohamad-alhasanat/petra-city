@@ -17,6 +17,7 @@ import {
   GoBar,
   PriceCard,
   HoursTable,
+  ListingFacts,
   ReportLink,
   TextLink,
   TodayLine,
@@ -94,6 +95,7 @@ export default function Place() {
             {p}
           </AppText>
         ))}
+        <ListingFacts record={place} />
         <PriceCard record={place} priceInWords />
         <ReportLink name={en(place.name)} />
       </View>
