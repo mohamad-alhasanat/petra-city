@@ -1,9 +1,11 @@
-// Provider Mode's own tabs (Q91, Mohamad 2026-11-08): Today · Listings · Account; a restaurant also gets Offers (it has
-// no bookings). Calendar joins with stage B and Bookings with M3. Leaving Provider Mode (or the approval, or the
-// session) brings the visitor's tabs back.
+// Provider Mode's own tabs (Q91, Mohamad 2026-11-08): Today · Calendar · Listings · Account (Calendar from B2,
+// 2026-11-09, as on the canvas); a restaurant has Today · Listings · Offers · Account instead (it has no bookings and no
+// calendar). Bookings join with M3. Leaving Provider Mode (or the approval, or the session) brings the visitor's tabs
+// back.
 import { Redirect, Tabs } from 'expo-router';
-import { BadgePercent, CircleUserRound, House, Store } from 'lucide-react-native';
+import { BadgePercent, CalendarDays, CircleUserRound, House, Store } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { hasCalendar } from '@petra-city/shared';
 import { useAccount } from '../../../src/account/AccountProvider';
 import { TAB_ICON, useTabOptions } from '../../../src/ui/tabs';
 
@@ -19,6 +21,15 @@ export default function ProviderTabs() {
       <Tabs.Screen
         name="today"
         options={{ title: t('providerTabs.today'), tabBarIcon: ({ color }) => <House color={color} {...TAB_ICON} /> }}
+      />
+      <Tabs.Screen
+        name="calendar"
+        options={{
+          title: t('providerTabs.calendar'),
+          tabBarIcon: ({ color }) => <CalendarDays color={color} {...TAB_ICON} />,
+          // Every kind of provider but restaurants.
+          href: hasCalendar(provider.category) ? undefined : null,
+        }}
       />
       <Tabs.Screen
         name="listings"

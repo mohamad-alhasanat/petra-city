@@ -87,8 +87,13 @@ describe('the content pack', () => {
       'closures',
       'options',
       'visuals',
+      // The providers' calendars (B2), under a name that changes with the days.
+      'availability',
       'media',
     ]);
+    expect(manifest.files.find((f) => f.name === 'availability')?.url).toMatch(
+      /\/content\/v1\/availability-[0-9a-f]{16}\.json$/,
+    );
     expect(manifest.files[0]).toMatchObject({ url: 'http://localhost/uploads/content/v1/places.json', records: 1 });
     const [place] = recordsOf(api, 1, 'places');
     expect(place).toMatchObject({

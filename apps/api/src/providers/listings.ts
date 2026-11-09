@@ -53,7 +53,7 @@ import type {
   ProviderOfferInput,
   ProviderOfferView,
 } from '@petra-city/shared';
-import { requireAccount, myAccount } from '../accounts/sessions.ts';
+import { requireAccount } from '../accounts/sessions.ts';
 import { writeAudit } from '../audit.ts';
 import { canonical, fromRow, toRow } from '../content/rows.ts';
 import { readBody, sendError, validate } from '../http.ts';
@@ -63,8 +63,8 @@ import { currentLevel } from '../monitoring/storage.ts';
 import type { Storage } from '../storage/types.ts';
 import { optionValues } from '../content/options.ts';
 import { toDbTime } from '../time.ts';
+import { ownership, providerNote } from './own.ts';
 import type { ProviderRow } from './rows.ts';
-import { findProviderByAccount } from './rows.ts';
 
 export interface ProviderListingDependencies {
   readonly db: Knex;
@@ -85,13 +85,7 @@ const invalid = (res: Response, fields: readonly FieldProblem[]) => sendError(re
 export function providerListingRoutes({ db, now, uploads = null }: ProviderListingDependencies): Router {
   const router = express.Router();
 
-  /** The signed-in account's provider details, if approved; otherwise answers 403. */
-  async function approvedProvider(res: Response): Promise<ProviderRow | null> {
-    const row = await findProviderByAccount(db, myAccount(res).account.id);
-    if (row?.status === 'approved') return row;
-    sendError(res, 403, 'not_a_provider');
-    return null;
-  }
+  const { approvedProvider, ownListing } = ownership(db);
 
   async function photosOf(type: ListingType, id: string): Promise<ListingPhoto[]> {
     return (await recordMedia(db, type, id)).gallery.map((m) => ({
@@ -198,8 +192,6 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     return input;
   }
 
-  const providerNote = (provider: ProviderRow) => `By the provider ${provider.business_name}`;
-
   router.get('/account/listings', requireAccount, async (_req, res) => {
     const provider = await approvedProvider(res);
     if (!provider) return;
@@ -241,7 +233,7 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       db,
       {
         userId: null,
-        action: 'listing.create',
+        action: 'listing.start',
         entityType: type,
         entityId: id,
         after: columns,
@@ -301,7 +293,7 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       db,
       {
         userId: null,
-        action: 'listing.update',
+        action: send ? 'listing.send' : 'listing.save',
         entityType: type,
         entityId: id,
         before: { ...Object.fromEntries(changed.map((key) => [key, current[key]])), status: current.status },
@@ -319,21 +311,6 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
   // -- Photos (M2.4; Q81: a provider's own real photos of their listing, seen by Mohamad before publishing) --
 
   /** The provider's own listing of this type and id, or null (answers 404). */
-  async function ownListing(provider: ProviderRow, typeParam: unknown, idParam: unknown, res: Response) {
-    const type = String(typeParam);
-    const id = String(idParam);
-    if (!isListingType(type) || !isUlid(id)) {
-      sendError(res, 404, 'not_found');
-      return null;
-    }
-    const row = (await db(type).where({ id, provider_id: provider.id }).first()) as Values | undefined;
-    if (!row) {
-      sendError(res, 404, 'not_found');
-      return null;
-    }
-    return { type, id, row };
-  }
-
   /**
    * A change to the photos: a listing waiting for review keeps waiting, with its new photos; any other becomes the
    * provider's draft, sent with "Send for review" (B1). The live version stays in the app meanwhile (Q86).

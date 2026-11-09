@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
+  AvailabilityDay,
   ContentAction,
   ContentDetail,
   FieldProblem,
@@ -253,6 +254,7 @@ export function ContentEdit({
       <PackResultNotice result={packResult} />
 
       {detail?.provider && <ProviderCard owner={detail.provider} />}
+      {detail?.availability && detail.availability.length > 0 && <CalendarCard days={detail.availability} />}
 
       {(type === 'places' || type === 'trails') && detail && (
         <PreviewSection type={type} id={detail.record.id} revision={detail.record.revision} />
@@ -404,6 +406,44 @@ const waDigits = (phone: string) => phone.replace(/\D/g, '');
  * The service provider who owns this listing or offer (M2): their business, and for the owner how to reach them and a
  * link to their application. Whatever is sent back reaches them in the app and by email.
  */
+/** How many of a listing's marked days the record page lists. */
+const CALENDAR_SHOWN = 10;
+
+/** "Thu 12 Nov 2026", for a date. */
+const dayLabel = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+/** The days the provider marked in the listing's calendar (B2), from today: set in the app, applied at once (Q93). */
+function CalendarCard({ days }: { days: readonly AvailabilityDay[] }) {
+  const { t } = useTranslation();
+  const shown = days.slice(0, CALENDAR_SHOWN);
+  return (
+    <section className="card" aria-labelledby="calendar-card-title">
+      <h2 className="card-title" id="calendar-card-title">
+        {t('edit.calendar.title')}
+      </h2>
+      <p className="hint">{t('edit.calendar.hint')}</p>
+      <ul className="calendar-days">
+        {shown.map((d) => (
+          <li key={d.day}>
+            <span>{dayLabel(d.day)}</span>
+            <span className={`badge day-${d.status}`}>{t(`edit.calendar.${d.status}`)}</span>
+          </li>
+        ))}
+      </ul>
+      {days.length > shown.length && (
+        <p className="muted">{t('edit.calendar.more', { count: days.length - shown.length })}</p>
+      )}
+    </section>
+  );
+}
+
 function ProviderCard({ owner }: { owner: ListingOwner }) {
   const { t } = useTranslation();
   const { contact } = owner;

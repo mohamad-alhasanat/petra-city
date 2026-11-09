@@ -18,6 +18,7 @@ import {
   PriceCard,
   HoursTable,
   ListingFacts,
+  NextDays,
   ReportLink,
   TextLink,
   TodayLine,
@@ -95,6 +96,7 @@ export default function Place() {
             {p}
           </AppText>
         ))}
+        <NextDays type="places" id={id} />
         <ListingFacts record={place} />
         <PriceCard record={place} priceInWords />
         <ReportLink name={en(place.name)} />

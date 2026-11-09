@@ -5,6 +5,7 @@ import type { Knex } from 'knex';
 import type { ElevationGrid } from '@petra-city/shared';
 import { accountRoutes } from './accounts/routes.ts';
 import { hourlyPurge } from './providers/purge.ts';
+import { availabilityRoutes } from './providers/availability.ts';
 import { providerListingRoutes } from './providers/listings.ts';
 import { providerReviewRoutes } from './providers/routes.ts';
 import { loadAccount } from './accounts/sessions.ts';
@@ -153,6 +154,7 @@ export function createApp({
     router.use(accountPaths, loadAccount(db, now));
     router.use(accountRoutes({ db, config: auth, mailer, now, pack, uploads }));
     router.use(providerListingRoutes({ db, now, uploads }));
+    router.use(availabilityRoutes({ db, now, pack }));
     router.use(providerReviewRoutes({ db, mailer, now, pack, uploads }));
     router.use(previewRoutes({ db, now }));
     router.use(optionRoutes({ db, now }));

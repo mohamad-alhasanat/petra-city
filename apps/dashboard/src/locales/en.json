@@ -295,6 +295,14 @@
       "hint": "This listing belongs to a service provider. Their changes wait here for review; Publish puts them in the app, Send back returns them with your reason. They are told by email either way."
     },
     "noteLabelProvider": "Reason (the provider sees it)",
+    "calendar": {
+      "title": "Calendar",
+      "hint": "Set by the provider in the app and in the app at once (Q93): visitors see these days on the listing.",
+      "sold_out": "Sold out",
+      "not_operating": "Not operating",
+      "more_one": "And {{count}} more day.",
+      "more_other": "And {{count}} more days."
+    },
     "delete": {
       "title": "Delete",
       "hint": "Deleting is permanent: the record leaves the app and the database, with its offers and the photos nothing else uses. It cannot be undone.",
@@ -602,6 +610,8 @@
     "label": "Name",
     "providers": "Providers can choose it",
     "ids": "Order",
+    "day": "Day",
+    "all": "Same for all my listings",
     "send": "Send for review",
     "photos": "Photos"
   },
@@ -814,6 +824,10 @@
       "listing": {
         "create": "sent for review a new",
         "update": "sent for review a change to",
+        "start": "started a new",
+        "save": "saved, without sending it yet,",
+        "send": "sent for review",
+        "calendar": "marked days in the calendar of",
         "photo_add": "added a photo to",
         "photo_remove": "removed a photo from"
       },
@@ -1051,7 +1065,8 @@
     "listing_unknown": "Choose one of your own listings.",
     "contact_in_text": "remove the phone number, link or email from this text: visitors book in the app (Q89).",
     "too_many_photos": "This listing has the most photos it can have: remove one first.",
-    "photos_needed": "Add at least 3 photos before sending it for review."
+    "photos_needed": "Add at least 3 photos before sending it for review.",
+    "day_out_of_range": "Choose a day from today to a year ahead."
   },
   "pack": {
     "title": "App content",

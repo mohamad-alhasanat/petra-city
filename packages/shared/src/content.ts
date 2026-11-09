@@ -4,6 +4,7 @@
 // Field and problem messages are codes (`text_required`, `source_missing`…); the dashboard words them.
 import { z } from 'zod';
 import { PhoneSchema } from './accounts.ts';
+import type { AvailabilityDay } from './availability.ts';
 import type { Permission } from './auth.ts';
 import { can } from './auth.ts';
 import { containsPosition } from './boundary.ts';
@@ -628,6 +629,8 @@ export interface ContentDetail<T extends ContentType = ContentType> {
   /** The signed-in person may delete it permanently (the owner, Q90). */
   readonly can_delete: boolean;
   readonly editable: boolean;
+  /** A listing's days marked in its calendar from today (B2, set by the provider); null for other records. */
+  readonly availability: readonly AvailabilityDay[] | null;
 }
 
 type StatusCounts = Partial<Record<ContentStatus, number>>;

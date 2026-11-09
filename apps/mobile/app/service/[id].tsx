@@ -13,6 +13,7 @@ import {
   GoBar,
   HoursTable,
   ListingFacts,
+  NextDays,
   PriceCard,
   ReportLink,
   TodayLine,
@@ -56,6 +57,7 @@ export default function Service() {
             <HoursTable hours={hours} />
           </Card>
         )}
+        <NextDays type="amenities" id={id} />
         <ListingFacts record={service} />
         <PriceCard record={service} />
         <ReportLink name={en(service.name)} />

@@ -2,6 +2,8 @@
 //
 //   content/manifest.json              the current version and every file, with its fingerprint (never cached)
 //   content/v{n}/{name}.json           one file per kind of record: { "version": n, "records": [...] } (never changes)
+//   content/v{n}/availability-{sha}.json  the providers' calendars (B2, Q93): written again, under a new name, each
+//                                      time a day changes, with the manifest pointing to it (no new version)
 //   content/media/{sha256}.{ext}       photos and audio, stored once by fingerprint (Q34; never changes)
 //
 // The app reads the manifest and downloads only files whose fingerprint it does not have yet. Every URL is built from
@@ -27,6 +29,8 @@ export const PACK_FILES = [
   'options',
   /** The app's visuals Mohamad set in the dashboard: slot → photo. */
   'visuals',
+  /** The providers' calendars (B2): days sold out or not operating, applied at once (Q93). */
+  'availability',
   'media',
 ] as const;
 export type PackFileName = (typeof PACK_FILES)[number];

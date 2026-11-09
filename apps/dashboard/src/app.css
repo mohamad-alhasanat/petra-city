@@ -423,6 +423,29 @@ a {
   color: var(--color-text-muted);
   box-shadow: inset 0 0 0 1px var(--color-border);
 }
+/* A listing's calendar days (B2), as the app marks them: sold out filled, not operating outlined. */
+.badge.day-sold_out {
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+}
+.badge.day-not_operating {
+  box-shadow: inset 0 0 0 1px var(--color-attention);
+  color: var(--color-text-body);
+}
+.calendar-days {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.calendar-days li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
 
 /* Record forms */
 .back {
