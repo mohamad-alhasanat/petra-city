@@ -7,7 +7,7 @@ import type {
   ProviderUpdatesView,
 } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
-import { addEditor, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
+import { TEST_BOOKING, addEditor, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -63,6 +63,7 @@ const LISTING = {
   price_fils: 12500,
   price_unit: 'person',
   kind: 'cooking',
+  ...TEST_BOOKING,
 };
 
 /** A listing written, given its 3 photos and sent for review. */

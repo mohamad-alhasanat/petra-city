@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ProviderCategory, ProviderListing, ProviderListings, ProviderOfferView } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
-import { addEditor, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
+import { TEST_BOOKING, addEditor, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -292,12 +292,12 @@ describe('provider listings (step M2.1)', () => {
     const owner = await setUpOwner(api);
 
     const guide = await approvedProvider(api, owner, 'tour_guide', 'guide@example.test');
-    const noPrice = await sendNew(guide, { ...LISTING, price_fils: null, price_unit: null });
+    const noPrice = await sendNew(guide, { ...LISTING, ...TEST_BOOKING, price_fils: null, price_unit: null });
     expect(noPrice.body?.fields).toEqual([
       { field: 'price_fils', message: 'price_missing' },
       { field: 'price_unit', message: 'choice_required' },
     ]);
-    const tour = await create(guide, LISTING);
+    const tour = await create(guide, { ...LISTING, ...TEST_BOOKING });
     expect((await owner.get(contentPath(tour))).body?.record).toMatchObject({
       kind: 'guided_tour',
       provider: 'Test tour_guide',
@@ -314,7 +314,7 @@ describe('provider listings (step M2.1)', () => {
     // A kind not offered to providers is refused even in a draft.
     const notTheirs = await send(host, 'POST', '/account/listings', { data: { ...LISTING, kind: 'guided_tour' } });
     expect(notTheirs.status).toBe(400);
-    const cooking = await create(host, { ...LISTING, kind: 'cooking' });
+    const cooking = await create(host, { ...LISTING, ...TEST_BOOKING, kind: 'cooking' });
     expect((await owner.get(contentPath(cooking))).body?.record).toMatchObject({ kind: 'cooking' });
 
     // A driver needs no pin; the service can be published without one (it shows in the Transportation list).
@@ -358,7 +358,7 @@ describe('provider listings (step M2.1)', () => {
       wheelchair: true,
       stroller: false,
     };
-    const made = await create(host, { ...LISTING, kind: 'cooking', ...details });
+    const made = await create(host, { ...LISTING, ...TEST_BOOKING, kind: 'cooking', ...details });
     expect(made.listing).toMatchObject(details);
     expect((await owner.get(contentPath(made))).body?.record).toMatchObject(details);
     // The dashboard checks them too.
@@ -539,5 +539,106 @@ describe("a provider's page in the dashboard (A4, 2026-11-08)", () => {
         ],
       },
     });
+  });
+});
+
+describe('booking rules (C1, Q104–Q108)', () => {
+  it('are needed to send a Things To Do or Tour Guides listing, are checked, and reach the app', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    const host = await approvedProvider(api, owner, 'experience', 'host@example.test');
+    const base = { ...LISTING, kind: 'cooking' };
+    // What the checks answer when a new experience is sent with these fields.
+    const check = async (data: Record<string, unknown>) => {
+      const made = await draft(host, { name: 'Test Listing', kind: 'cooking' });
+      return sendListing(host, made, made.revision, data);
+    };
+
+    // A draft needs none of them (Finish later).
+    const saved = await draft(host, base);
+    expect(saved.listing).toMatchObject({ booking_timing: null, start_times: [], instant_confirm: false });
+
+    // Sent without them: the meeting point's pin, each rule and the meeting point in words are asked.
+    expect((await check(base)).body?.fields).toEqual([
+      { field: 'lng', message: 'location_missing' },
+      { field: 'booking_timing', message: 'choice_required' },
+      { field: 'book_until_hours', message: 'number_required' },
+      { field: 'max_guests', message: 'number_required' },
+      { field: 'meeting_point', message: 'text_required' },
+    ]);
+    // At set start times: at least one time. Any time in the opening hours: the hours.
+    expect((await check({ ...base, ...TEST_BOOKING, start_times: [] })).body?.fields).toEqual([
+      { field: 'start_times', message: 'times_needed' },
+    ]);
+    expect(
+      (await check({ ...base, ...TEST_BOOKING, booking_timing: 'opening_hours', hours: null })).body?.fields,
+    ).toEqual([{ field: 'hours', message: 'hours_needed' }]);
+    // Times written as 18:30, and the limits approved on 2026-11-10 (0–72 hours, 1–99 guests).
+    const outside = await check({
+      ...base,
+      ...TEST_BOOKING,
+      start_times: ['6pm'],
+      book_until_hours: 73,
+      max_guests: 0,
+    });
+    expect(outside.body?.fields).toEqual([
+      { field: 'start_times.0', message: 'time_invalid' },
+      { field: 'book_until_hours', message: 'number_invalid' },
+      { field: 'max_guests', message: 'number_invalid' },
+    ]);
+    // No phone number, link or email in the meeting point (Q89).
+    const contact = await check({ ...base, ...TEST_BOOKING, meeting_point: 'Call 079 000 0000 to meet.' });
+    expect(contact.body?.fields).toEqual([{ field: 'meeting_point', message: 'contact_in_text' }]);
+
+    // Sent with them: kept as sent, start times in the order of the day, each once.
+    const rules = { ...TEST_BOOKING, start_times: ['18:30', '10:00', '18:30'], instant_confirm: true };
+    const made = await create(host, { ...base, ...rules });
+    expect(made.listing).toMatchObject({ ...rules, start_times: ['10:00', '18:30'] });
+    expect((await owner.get(contentPath(made))).body?.record).toMatchObject({
+      booking_timing: 'start_times',
+      start_times: ['10:00', '18:30'],
+      book_until_hours: 2,
+      max_guests: 10,
+      instant_confirm: true,
+      meeting_point: { en: 'Test meeting point.' },
+    });
+
+    // The dashboard keeps them when it saves the record, and checks them too.
+    const detail = (await owner.get(contentPath(made))).body as { record: Record<string, unknown> };
+    const { record } = detail;
+    const keep = {
+      title: record.title,
+      kind: 'cooking',
+      recommended: false,
+      lng: record.lng,
+      lat: record.lat,
+      booking_timing: 'start_times',
+      start_times: [],
+      book_until_hours: 2,
+      max_guests: 10,
+      instant_confirm: true,
+      meeting_point: { en: 'Test meeting point.' },
+    };
+    const noTimes = await owner.post(contentPath(made), { revision: record.revision, data: keep });
+    expect(noTimes.body?.fields).toEqual([{ field: 'start_times', message: 'times_needed' }]);
+
+    // Published: the app gets the rules with the listing.
+    const published = await owner.post(`${contentPath(made)}/publish`, { revision: made.revision });
+    const version = (published.body?.pack as { version: number }).version;
+    const bytes = api.content.files.get(`content/v${version}/activities.json`);
+    const { records } = JSON.parse(new TextDecoder().decode(bytes)) as { records: Record<string, unknown>[] };
+    expect(records[0]).toMatchObject({
+      booking_timing: 'start_times',
+      start_times: ['10:00', '18:30'],
+      book_until_hours: 2,
+      max_guests: 10,
+      instant_confirm: true,
+      meeting_point: { en: 'Test meeting point.' },
+    });
+
+    // A restaurant takes no bookings yet (Q104): its listing is sent without any rule.
+    const cook = await approvedProvider(api, owner, 'restaurant', 'cook@example.test');
+    const restaurant = await create(cook, { ...LISTING, kind: null, price_fils: null, price_unit: null, ...INSIDE });
+    expect(restaurant.listing).toMatchObject({ booking_timing: null, max_guests: null });
   });
 });

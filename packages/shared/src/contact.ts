@@ -27,6 +27,8 @@ export const LISTING_TEXT_FIELDS = [
   'notes',
   'details',
   'price_info',
+  /** A bookable listing's meeting point in words (C1). */
+  'meeting_point',
 ] as const;
 
 /** The columns that hold a provider's contact: kept for Petra City, never in the content pack (Q89). */

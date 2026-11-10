@@ -1,8 +1,8 @@
 // The provider's listing form as typed (B1, 2026-11-09), shared by Add a listing (5 steps) and Change a listing: the
-// boxes' values, filled from a saved listing, and the listing as the API takes it. Pure, so it is tested without a
-// phone.
-import { LISTING_RULES, formatJod, parseJod } from '@petra-city/shared';
-import type { ListingInput, Position, ProviderCategory } from '@petra-city/shared';
+// boxes' values, filled from a saved listing, and the listing as the API takes it. A bookable listing's booking rules
+// (C1, 2026-11-10) are asked with its price, in step 4. Pure, so it is tested without a phone.
+import { LISTING_RULES, formatJod, parseJod, sortTimes } from '@petra-city/shared';
+import type { BookingTiming, ListingInput, Position, ProviderCategory } from '@petra-city/shared';
 import { emptyWeek, hoursFromWeek, weekFromHours } from '../content/week';
 import type { WeekDraft } from '../content/week';
 
@@ -29,6 +29,13 @@ export interface ListingDraft {
   readonly phone: string;
   readonly whatsapp: string;
   readonly website: string;
+  /** How visitors book it (C1): set start times or any time in the opening hours, and the rules. */
+  readonly timing: BookingTiming | null;
+  readonly startTimes: readonly string[];
+  readonly bookUntil: string;
+  readonly maxGuests: string;
+  readonly instantConfirm: boolean;
+  readonly meetingPoint: string;
 }
 
 /** Sets one box of the form. */
@@ -59,6 +66,12 @@ export function emptyDraft(contact: { phone?: string | null; whatsapp?: string |
     phone: contact?.phone ?? '',
     whatsapp: contact?.whatsapp ?? '',
     website: '',
+    timing: null,
+    startTimes: [],
+    bookUntil: '',
+    maxGuests: '',
+    instantConfirm: false,
+    meetingPoint: '',
   };
 }
 
@@ -85,14 +98,34 @@ export function draftFromListing(l: ListingInput): ListingDraft {
     phone: l.phone,
     whatsapp: l.whatsapp ?? '',
     website: l.website ?? '',
+    timing: l.booking_timing,
+    startTimes: l.start_times,
+    bookUntil: l.book_until_hours !== null ? String(l.book_until_hours) : '',
+    maxGuests: l.max_guests !== null ? String(l.max_guests) : '',
+    instantConfirm: l.instant_confirm,
+    meetingPoint: l.meeting_point ?? '',
   };
 }
 
+/** A whole number typed in a box, or null when none or not a whole number. */
+export function wholeNumber(text: string): number | null {
+  const value = Number(text.trim());
+  return text.trim() !== '' && Number.isInteger(value) ? value : null;
+}
+
 /** The minutes typed, or null when none or not a whole number. */
-export function durationOf(d: ListingDraft): number | null {
-  const text = d.duration.trim();
-  const minutes = Number(text);
-  return text !== '' && Number.isInteger(minutes) ? minutes : null;
+export const durationOf = (d: ListingDraft): number | null => wholeNumber(d.duration);
+
+/** The booking rules' numbers are typed as whole numbers, or not at all. */
+export const bookingTyped = (d: ListingDraft): boolean =>
+  [d.bookUntil, d.maxGuests].every((text) => text.trim() === '' || wholeNumber(text) !== null);
+
+/** A start time added to the list (typed as 18:30; 9:30 becomes 09:30), in the order of the day. */
+export function withTime(times: readonly string[], typed: string): string[] | null {
+  const match = /^(\d{1,2})[:.](\d{2})$/.exec(typed.trim());
+  if (!match) return null;
+  const time = `${match[1]!.padStart(2, '0')}:${match[2]}`;
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? sortTimes([...times, time]) : null;
 }
 
 /** The listing as the API takes it; boxes that do not apply to the category are left empty. */
@@ -117,6 +150,12 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
     languages: [...d.languages],
     wheelchair: fromYesNo(d.wheelchair),
     stroller: fromYesNo(d.stroller),
+    booking_timing: rule.bookable ? d.timing : null,
+    start_times: rule.bookable && d.timing === 'start_times' ? sortTimes(d.startTimes) : [],
+    book_until_hours: rule.bookable ? wholeNumber(d.bookUntil) : null,
+    max_guests: rule.bookable ? wholeNumber(d.maxGuests) : null,
+    instant_confirm: rule.bookable && d.instantConfirm,
+    meeting_point: rule.bookable ? d.meetingPoint.trim() || null : null,
   };
 }
 
@@ -147,10 +186,23 @@ const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   phone: 'price',
   whatsapp: 'price',
   website: 'price',
+  booking_timing: 'price',
+  start_times: 'price',
+  book_until_hours: 'price',
+  max_guests: 'price',
+  instant_confirm: 'price',
+  meeting_point: 'price',
 };
 
-/** The step (1 to 5) that asks a field; a nested field (`hours.periods.0…`) goes by its first part. */
-export function stepOfField(field: string): number | null {
-  const step = STEP_OF_FIELD[field] ?? STEP_OF_FIELD[field.split('.')[0] ?? ''];
+/**
+ * The step (1 to 5) that asks a field; a nested field (`hours.periods.0…`) goes by its first part. A bookable listing's
+ * pin is its meeting point, asked with the booking rules in step 4 (C1).
+ */
+export function stepOfField(field: string, category?: ProviderCategory): number | null {
+  const first = field.split('.')[0] ?? '';
+  if (category && LISTING_RULES[category].bookable && (first === 'lng' || first === 'lat')) {
+    return ADD_STEPS.indexOf('price') + 1;
+  }
+  const step = STEP_OF_FIELD[field] ?? STEP_OF_FIELD[first];
   return step ? ADD_STEPS.indexOf(step) + 1 : null;
 }

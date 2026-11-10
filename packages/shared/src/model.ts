@@ -5,6 +5,7 @@
 // Records use the database's column names (snake_case). Times are ISO 8601 strings in UTC, dates are
 // YYYY-MM-DD, coordinates are WGS84, lengths and elevations in meters, durations in minutes.
 import { z } from 'zod';
+import { BOOKING_TIMINGS, MAX_BOOK_UNTIL_HOURS, MAX_GUESTS, MAX_START_TIMES, START_TIME_PATTERN } from './booking.ts';
 import { CONFIDENCE_VALUES } from './content-check.ts';
 import { ULID_PATTERN } from './ulid.ts';
 
@@ -348,6 +349,17 @@ export const ActivitySchema = listingRecord({
   /** When it runs: the provider's simple week and note (Q85). */
   hours: HoursSchema.nullable(),
   ...listingDetails,
+  /**
+   * How visitors book it (C1, migration 020; booking.ts): at set start times (Petra time) or any time in its hours;
+   * booking closes some hours before the start; the most guests in one booking; confirmed by the provider within 24
+   * hours or at once (Q106); the meeting point in words (its pin is lng/lat). Empty timing: not bookable yet.
+   */
+  booking_timing: z.enum(BOOKING_TIMINGS).nullable(),
+  start_times: z.array(z.string().regex(START_TIME_PATTERN)).max(MAX_START_TIMES).nullable(),
+  book_until_hours: z.int().min(0).max(MAX_BOOK_UNTIL_HOURS).nullable(),
+  max_guests: z.int().min(1).max(MAX_GUESTS).nullable(),
+  instant_confirm: z.boolean(),
+  meeting_point: LocalizedTextSchema.nullable(),
 });
 
 /**

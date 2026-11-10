@@ -537,6 +537,8 @@ function FormField({
       return <Field {...common} inputMode="numeric" />;
     case 'price':
       return <Field {...common} inputMode="decimal" />;
+    case 'times':
+      return <Field {...common} placeholder="10:00, 18:30" />;
     case 'datetime':
       return <Field {...common} type="datetime-local" hint={hint ?? t('edit.localTime')} />;
     case 'date':

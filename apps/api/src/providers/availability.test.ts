@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { addDays } from '@petra-city/shared';
 import type { PackManifest, ProviderCategory, ProviderListing } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
-import { setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
+import { TEST_BOOKING, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -15,6 +15,7 @@ const LISTING = {
   price_fils: 12500,
   price_unit: 'person',
   kind: 'cooking',
+  ...TEST_BOOKING,
 };
 
 interface Provider {

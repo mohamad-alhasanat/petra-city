@@ -5,6 +5,7 @@ import {
   ALERT_SEVERITIES,
   ALERT_TYPES,
   AMENITY_TYPES,
+  BOOKING_TIMINGS,
   CONTENT_TYPES,
   DIFFICULTIES,
   OFFER_PLACE_CATEGORIES,
@@ -26,6 +27,8 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'yesno' }
   /** Several values of an editable choice list (Q88; a listing's details, B1), kept in the form as JSON text. */
   | { readonly key: string; readonly kind: 'options'; readonly list: OptionList }
+  /** Start times, typed as "10:00, 18:30" (a listing's booking rules, C1). */
+  | { readonly key: string; readonly kind: 'times' }
   /** A tick box: yes or no, never "not known" (Recommended, Q67). */
   | { readonly key: string; readonly kind: 'check' }
   /**
@@ -76,6 +79,18 @@ const DETAILS: readonly FieldSpec[] = [
   { key: 'languages', kind: 'options', list: 'language' },
   { key: 'wheelchair', kind: 'yesno' },
   { key: 'stroller', kind: 'yesno' },
+];
+/**
+ * How visitors book an experience or a tour (C1, 2026-11-10): filled by the provider in the app, or here. Its pin
+ * (Location) is the meeting point.
+ */
+const BOOKING: readonly FieldSpec[] = [
+  { key: 'booking_timing', kind: 'choice', group: 'booking_timing', options: BOOKING_TIMINGS, optional: true },
+  { key: 'start_times', kind: 'times' },
+  { key: 'book_until_hours', kind: 'number' },
+  { key: 'max_guests', kind: 'number' },
+  { key: 'instant_confirm', kind: 'check' },
+  { key: 'meeting_point', kind: 'text', lines: 2 },
 ];
 
 /** The type-specific fields, in form order. Location is added by the form. */
@@ -133,6 +148,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'price_info', kind: 'text', lines: 3 },
     { key: 'hours', kind: 'hours' },
     ...DETAILS,
+    ...BOOKING,
     { key: 'recommended', kind: 'check' },
   ],
   amenities: [
@@ -216,6 +232,7 @@ export function formFromRecord(type: ContentType, record: Readonly<Record<string
     else if (kind === 'yesno' || kind === 'check') values[key] = value ? 'yes' : 'no';
     else if (kind === 'datetime') values[key] = toLocalInput(String(value));
     else if (kind === 'price') values[key] = String(Number(value) / 1000);
+    else if (kind === 'times') values[key] = (value as string[]).join(', ');
     else if (JSON_KINDS.has(kind)) values[key] = JSON.stringify(value);
     else values[key] = String(value);
   }
@@ -247,6 +264,9 @@ export function dataFromForm(
       // JOD with up to 3 decimals, sent in fils. Not a number: sent as typed, so the API names the problem.
       const jod = Number(value.trim().replace(',', '.'));
       data[key] = blank ? null : Number.isFinite(jod) ? Math.round(jod * 1000) : value;
+    } else if (kind === 'times') {
+      // "10:00, 18:30" or "10:00 18:30": the API checks each time.
+      data[key] = blank ? null : value.split(/[\s,]+/).filter(Boolean);
     } else if (kind === 'datetime') {
       const time = new Date(value);
       data[key] = blank ? null : Number.isNaN(time.getTime()) ? value : time.toISOString();

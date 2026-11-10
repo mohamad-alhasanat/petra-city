@@ -7,6 +7,15 @@
 // Field and problem messages are codes (`text_required`, `price_missing`…); the app words them.
 import { z } from 'zod';
 import { PhoneSchema } from './accounts.ts';
+import {
+  BOOKING_TIMINGS,
+  MAX_BOOK_UNTIL_HOURS,
+  MAX_GUESTS,
+  MAX_START_TIMES,
+  MEETING_POINT_MAX,
+  START_TIME_PATTERN,
+  sortTimes,
+} from './booking.ts';
 import { contactInText } from './contact.ts';
 import { HoursInputSchema, locationInDistrict } from './content.ts';
 import type { FieldProblem } from './content.ts';
@@ -41,6 +50,11 @@ export interface ListingRule {
   readonly priceInWords: boolean;
   /** How long it takes (experiences and tours). */
   readonly duration: boolean;
+  /**
+   * Visitors book it in the app (C1, Q104: Things To Do and Tour Guides first): it needs its booking rules to be sent,
+   * and its pin is where visitors meet the provider (booking.ts).
+   */
+  readonly bookable: boolean;
 }
 
 /** What each kind of provider lists (their category from the application), and where it shows in the app. */
@@ -53,6 +67,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     priceRequired: false,
     priceInWords: true,
     duration: false,
+    bookable: false,
   },
   accommodation: {
     type: 'places',
@@ -62,6 +77,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     priceRequired: true,
     priceInWords: false,
     duration: false,
+    bookable: false,
   },
   experience: {
     type: 'activities',
@@ -71,6 +87,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     priceRequired: true,
     priceInWords: false,
     duration: true,
+    bookable: true,
   },
   tour_guide: {
     type: 'activities',
@@ -80,6 +97,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     priceRequired: true,
     priceInWords: false,
     duration: true,
+    bookable: true,
   },
   transport: {
     type: 'amenities',
@@ -89,8 +107,12 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     priceRequired: true,
     priceInWords: false,
     duration: false,
+    bookable: false,
   },
 };
+
+/** Visitors book this category's listings in the app (C1, Q104). */
+export const isBookableCategory = (category: ProviderCategory): boolean => LISTING_RULES[category].bookable;
 
 /** Offers come from restaurants, places to stay and experiences (Q66, Q75): not from transport services. */
 export const OFFER_PROVIDER_CATEGORIES = [
@@ -174,6 +196,20 @@ export const ListingInputSchema = z.strictObject({
   languages: OptionValues,
   wheelchair: z.boolean({ error: 'choice_required' }).nullable().default(null),
   stroller: z.boolean({ error: 'choice_required' }).nullable().default(null),
+  /**
+   * How visitors book it (C1, 2026-11-10; booking.ts): at set start times or any time in the opening hours, booking
+   * closing some hours before the start, the most guests in one booking, confirmed by the provider or at once, and the
+   * meeting point in words (its pin is lng/lat). Asked of bookable listings only; an app made before sends none.
+   */
+  booking_timing: optional(z.enum(BOOKING_TIMINGS, { error: 'choice_required' })),
+  start_times: z
+    .array(z.string().trim().regex(START_TIME_PATTERN, 'time_invalid'))
+    .max(MAX_START_TIMES, 'times_too_many')
+    .default([]),
+  book_until_hours: optional(whole(MAX_BOOK_UNTIL_HOURS)),
+  max_guests: optional(z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_GUESTS, 'number_invalid')),
+  instant_confirm: z.boolean({ error: 'choice_required' }).default(false),
+  meeting_point: optional(z.string().max(MEETING_POINT_MAX, 'text_too_long')),
 });
 export type ListingInput = z.infer<typeof ListingInputSchema>;
 
@@ -211,14 +247,15 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
   const rule = LISTING_RULES[category];
   const problems: FieldProblem[] = [];
   // Visitors book in the app: no phone number, link or email in the listing's own words (Q89).
-  for (const field of ['name', 'description', 'price_info'] as const) {
+  for (const field of ['name', 'description', 'price_info', 'meeting_point'] as const) {
     if (contactInText(input[field])) problems.push({ field, message: 'contact_in_text' });
   }
   if (category === 'experience' && input.kind === null) problems.push({ field: 'kind', message: 'choice_required' });
   if ((input.lng === null) !== (input.lat === null)) {
     problems.push({ field: input.lng === null ? 'lng' : 'lat', message: 'location_incomplete' });
   } else if (input.lng === null) {
-    if (rule.locationRequired) problems.push({ field: 'lng', message: 'location_missing' });
+    // A bookable listing's pin is its meeting point (C1).
+    if (rule.locationRequired || rule.bookable) problems.push({ field: 'lng', message: 'location_missing' });
   } else if (!locationInDistrict(input)) {
     // Petra City shows only Petra District (CLAUDE.md: scope).
     problems.push({ field: 'lng', message: 'outside_boundary' });
@@ -227,6 +264,22 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
     if (input.price_fils === null) problems.push({ field: 'price_fils', message: 'price_missing' });
     if (input.price_unit === null) problems.push({ field: 'price_unit', message: 'choice_required' });
   }
+  if (rule.bookable) problems.push(...bookingProblems(input));
+  return problems;
+}
+
+/** What a bookable listing's booking rules still need (C1, Q108). */
+export function bookingProblems(input: ListingInput): FieldProblem[] {
+  const problems: FieldProblem[] = [];
+  if (input.booking_timing === null) problems.push({ field: 'booking_timing', message: 'choice_required' });
+  else if (input.booking_timing === 'start_times' && input.start_times.length === 0) {
+    problems.push({ field: 'start_times', message: 'times_needed' });
+  } else if (input.booking_timing === 'opening_hours' && input.hours === null) {
+    problems.push({ field: 'hours', message: 'hours_needed' });
+  }
+  if (input.book_until_hours === null) problems.push({ field: 'book_until_hours', message: 'number_required' });
+  if (input.max_guests === null) problems.push({ field: 'max_guests', message: 'number_required' });
+  if (input.meeting_point === null) problems.push({ field: 'meeting_point', message: 'text_required' });
   return problems;
 }
 
@@ -282,6 +335,13 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
       kind: rule.fixed?.value ?? input.kind,
       website: input.website,
       duration_min: input.duration_min,
+      // C1: the booking rules (start times only when the listing has set start times).
+      booking_timing: input.booking_timing,
+      start_times: input.booking_timing === 'start_times' ? list(sortTimes(input.start_times)) : null,
+      book_until_hours: input.book_until_hours,
+      max_guests: input.max_guests,
+      instant_confirm: input.instant_confirm,
+      meeting_point: text(input.meeting_point),
     };
   }
   return {
@@ -316,6 +376,12 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
     languages: value<string[]>('languages') ?? [],
     wheelchair: value<boolean>('wheelchair'),
     stroller: value<boolean>('stroller'),
+    booking_timing: type === 'activities' ? value<ListingInput['booking_timing']>('booking_timing') : null,
+    start_times: type === 'activities' ? (value<string[]>('start_times') ?? []) : [],
+    book_until_hours: type === 'activities' ? value<number>('book_until_hours') : null,
+    max_guests: type === 'activities' ? value<number>('max_guests') : null,
+    instant_confirm: type === 'activities' && record.instant_confirm === true,
+    meeting_point: type === 'activities' ? english(record.meeting_point) : null,
   };
 }
 

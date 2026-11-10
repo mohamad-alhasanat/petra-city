@@ -5,6 +5,14 @@
 import { z } from 'zod';
 import { PhoneSchema } from './accounts.ts';
 import type { AvailabilityDay } from './availability.ts';
+import {
+  BOOKING_TIMINGS,
+  MAX_BOOK_UNTIL_HOURS,
+  MAX_GUESTS,
+  MAX_START_TIMES,
+  MEETING_POINT_MAX,
+  START_TIME_PATTERN,
+} from './booking.ts';
 import type { Permission } from './auth.ts';
 import { can } from './auth.ts';
 import { containsPosition } from './boundary.ts';
@@ -125,6 +133,34 @@ const listingDetailsInput = {
   wheelchair: optional(z.boolean()),
   stroller: optional(z.boolean()),
 };
+
+/**
+ * A bookable listing's booking rules (C1, 2026-11-10; booking.ts): filled by the provider in the app, or here. Start
+ * times are Petra time; none given is stored as null.
+ */
+const bookingInput = {
+  booking_timing: optional(z.enum(BOOKING_TIMINGS, { error: 'choice_required' })),
+  start_times: z.preprocess(
+    (value) => (value === undefined || (Array.isArray(value) && value.length === 0) ? null : value),
+    z
+      .array(z.string().trim().regex(START_TIME_PATTERN, 'time_invalid'))
+      .max(MAX_START_TIMES, 'times_too_many')
+      .nullable(),
+  ),
+  book_until_hours: optional(
+    z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_BOOK_UNTIL_HOURS, 'number_invalid'),
+  ),
+  max_guests: optional(z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_GUESTS, 'number_invalid')),
+  instant_confirm: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
+  meeting_point: optionalText(MEETING_POINT_MAX),
+};
+
+/** At set start times: at least one time. */
+function startTimesGiven(value: { booking_timing: string | null; start_times: string[] | null }, ctx: Refinement) {
+  if (value.booking_timing === 'start_times' && (value.start_times ?? []).length === 0) {
+    ctx.addIssue({ code: 'custom', path: ['start_times'], message: 'times_needed' });
+  }
+}
 
 /** "Recommended for You" on the app's Home (Q67): a tick box, off unless ticked. */
 const recommended = z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' }));
@@ -280,11 +316,13 @@ export const ActivityInputSchema = z
     website: optional(UrlInput),
     hours: optional(HoursInputSchema),
     ...listingDetailsInput,
+    ...bookingInput,
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {
     locationComplete(value, ctx);
     priceComplete(value, ctx);
+    startTimesGiven(value, ctx);
   });
 
 export const AmenityInputSchema = z

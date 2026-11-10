@@ -56,6 +56,22 @@ function listingLines(t: TFunction, lists: OptionLists | null, listing: ListingI
       ? ''
       : `${t(`listingsReview.panel.fields.${key}`)}: ${t(listing[key] ? 'edit.yes' : 'edit.no')}`;
   const whoCanJoin = [yesNo('wheelchair'), yesNo('stroller')].filter(Boolean).join(' · ');
+  // How it is booked (C1): when, until when, how many, and who confirms.
+  const booking =
+    listing.booking_timing === null
+      ? ''
+      : [
+          listing.booking_timing === 'start_times'
+            ? `${t('options.booking_timing.start_times')}: ${listing.start_times.join(', ')}`
+            : t('options.booking_timing.opening_hours'),
+          listing.book_until_hours !== null
+            ? t('listingsReview.panel.bookUntil', { count: listing.book_until_hours })
+            : null,
+          listing.max_guests !== null ? t('listingsReview.panel.maxGuests', { count: listing.max_guests }) : null,
+          listing.instant_confirm ? t('listingsReview.panel.instant') : t('listingsReview.panel.providerConfirms'),
+        ]
+          .filter(Boolean)
+          .join(' · ');
   return [
     value('name', listing.name),
     value('description', listing.description),
@@ -74,6 +90,8 @@ function listingLines(t: TFunction, lists: OptionLists | null, listing: ListingI
     value('not_included', several('included_item', listing.not_included)),
     value('languages', several('language', listing.languages)),
     value('who_can_join', whoCanJoin),
+    value('booking', booking),
+    value('meeting_point', listing.meeting_point ?? ''),
     value('contact', contact),
   ];
 }
