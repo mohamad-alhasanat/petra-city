@@ -1,22 +1,36 @@
 // The boxes of the provider's listing form in groups (B1, 2026-11-09), shared by Add a listing (one group per step)
 // and Change a listing (all groups on one screen). They follow the provider's category (LISTING_RULES): a restaurant
 // gives its price range in words, others one price in JOD with its unit; a restaurant or a place to stay needs its pin;
-// an experience chooses its kind. The lists (kinds, units, what is included, languages) are Mohamad's (Q88).
+// an experience chooses its kind. The lists (kinds, units, what is included, languages) are Mohamad's (Q88). A bookable
+// listing (C1: Things To Do and Tour Guides) also has its booking rules, with its pin as the meeting point.
 import { useRouter } from 'expo-router';
-import { MapPin } from 'lucide-react-native';
+import { MapPin, Minus, Plus, X } from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import { COMMISSION_PERCENT, LISTING_RULES, formatJod, parseJod, providerShareFils, space } from '@petra-city/shared';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import {
+  COMMISSION_PERCENT,
+  LISTING_RULES,
+  MAX_BOOK_UNTIL_HOURS,
+  MAX_GUESTS,
+  MEETING_POINT_MAX,
+  formatJod,
+  parseJod,
+  providerShareFils,
+  radius,
+  space,
+  touchTargetMin,
+} from '@petra-city/shared';
 import type { OptionList, OptionLists, ProviderCategory } from '@petra-city/shared';
 import type { TFunction } from 'i18next';
 import { fieldText } from '../account/errors';
-import { useTheme } from '../theme';
-import { AppText, Card } from '../ui';
+import { fontFamily, useTheme } from '../theme';
+import { AppText, Card, typeScale } from '../ui';
 import { Segmented } from '../ui/choices';
 import { TextLink } from '../ui/detail';
 import { ChoiceList, MultiChoiceList, Problem, TextField } from '../ui/form';
 import { WeekEditor } from '../ui/week';
-import { durationOf, priceTyped } from './draft';
+import { durationOf, priceTyped, wholeNumber, withTime } from './draft';
 import type { ListingDraft, SetDraft, YesNo } from './draft';
 
 export interface FieldsProps {
@@ -33,7 +47,12 @@ const choices = (lists: OptionLists, list: OptionList) =>
 
 /** The name of each box, for "Check above" and the checklist before sending. */
 export function fieldLabels(t: TFunction, category: ProviderCategory): Record<string, string> {
-  const pin = LISTING_RULES[category].locationRequired ? t('provider.form.pin') : t('provider.form.pinOptional');
+  const rule = LISTING_RULES[category];
+  const pin = rule.bookable
+    ? t('provider.form.meetingPin')
+    : rule.locationRequired
+      ? t('provider.form.pin')
+      : t('provider.form.pinOptional');
   return {
     name: t('provider.form.name'),
     kind: category === 'experience' ? t('provider.form.kind') : t('provider.form.type'),
@@ -54,6 +73,12 @@ export function fieldLabels(t: TFunction, category: ProviderCategory): Record<st
     phone: t('apply.phone'),
     whatsapp: t('apply.whatsapp'),
     website: t('provider.form.website'),
+    booking_timing: t('provider.form.booking.timing'),
+    start_times: t('provider.form.booking.startTimes'),
+    book_until_hours: t('provider.form.booking.until'),
+    max_guests: t('provider.form.booking.guests'),
+    instant_confirm: t('provider.form.booking.confirming'),
+    meeting_point: t('provider.form.booking.meetingWords'),
   };
 }
 
@@ -77,6 +102,12 @@ export const BOXED_FIELDS = [
   'phone',
   'whatsapp',
   'website',
+  'booking_timing',
+  'start_times',
+  'book_until_hours',
+  'max_guests',
+  'instant_confirm',
+  'meeting_point',
 ];
 
 /** Step 1: the name, and the kind or type when the category has a list. */
@@ -201,13 +232,18 @@ export function LocationCard({ form, set, category, error }: Omit<FieldsProps, '
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const required = LISTING_RULES[category].locationRequired;
+  const rule = LISTING_RULES[category];
+  const required = rule.locationRequired || rule.bookable;
   return (
     <Card style={styles.block}>
       <View style={styles.row}>
         <MapPin color={colors.highlight} size={22} strokeWidth={2} />
         <AppText variant="strong" tone="text" style={styles.grow}>
-          {required ? t('provider.form.pin') : t('provider.form.pinOptional')}
+          {rule.bookable
+            ? t('provider.form.meetingPin')
+            : required
+              ? t('provider.form.pin')
+              : t('provider.form.pinOptional')}
         </AppText>
       </View>
       <AppText tone="muted" style={styles.small}>
@@ -299,6 +335,242 @@ export function HoursFields({ form, set, problem }: Pick<FieldsProps, 'form' | '
   );
 }
 
+/** A whole number with a minus and a plus button (44 pt each); it can also be typed. */
+function NumberStepper({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  suffix,
+  error,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  min: number;
+  max: number;
+  suffix?: string;
+  error?: string | null;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const n = wholeNumber(value);
+  const step = (by: number) => onChange(String(n === null ? min : Math.min(max, Math.max(min, n + by))));
+  const button = (by: number) => {
+    const disabled = n !== null && (by < 0 ? n <= min : n >= max);
+    const Icon = by < 0 ? Minus : Plus;
+    return (
+      <Pressable
+        onPress={() => step(by)}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={t(by < 0 ? 'provider.form.booking.fewer' : 'provider.form.booking.more', { label })}
+        accessibilityState={{ disabled }}
+        style={({ pressed }) => [
+          styles.stepButton,
+          { borderColor: colors.border, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+        ]}
+      >
+        <Icon color={colors.text} size={18} strokeWidth={2} />
+      </Pressable>
+    );
+  };
+  return (
+    <View style={styles.field}>
+      <AppText variant="strong" tone="text">
+        {label}
+      </AppText>
+      <View style={styles.row}>
+        {button(-1)}
+        <TextInput
+          accessibilityLabel={label}
+          value={value}
+          onChangeText={onChange}
+          keyboardType="number-pad"
+          maxLength={3}
+          style={[
+            typeScale.title,
+            styles.number,
+            {
+              color: colors.text,
+              borderColor: error ? colors.attention : colors.border,
+              fontFamily: fontFamily.display,
+            },
+          ]}
+        />
+        {button(1)}
+        {suffix ? <AppText tone="body">{suffix}</AppText> : null}
+      </View>
+      <Problem text={error} />
+    </View>
+  );
+}
+
+/** The start times: each one removable, and a box to add another (typed like 18:30). */
+function StartTimes({ form, set, error }: Pick<FieldsProps, 'form' | 'set' | 'error'>) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const [typed, setTyped] = useState('');
+  const [wrong, setWrong] = useState(false);
+  const add = () => {
+    const times = withTime(form.startTimes, typed);
+    setWrong(times === null);
+    if (times) {
+      set('startTimes', times);
+      setTyped('');
+    }
+  };
+  return (
+    <View style={styles.field}>
+      <AppText variant="strong" tone="text">
+        {t('provider.form.booking.startTimes')}
+      </AppText>
+      <AppText variant="small" tone="muted">
+        {t('provider.form.booking.startTimesHint')}
+      </AppText>
+      {form.startTimes.length > 0 && (
+        <View style={styles.chips}>
+          {form.startTimes.map((time) => (
+            <Pressable
+              key={time}
+              onPress={() =>
+                set(
+                  'startTimes',
+                  form.startTimes.filter((x) => x !== time),
+                )
+              }
+              accessibilityRole="button"
+              accessibilityLabel={t('provider.form.booking.removeTime', { time })}
+              style={({ pressed }) => [
+                styles.chip,
+                { borderColor: colors.highlight, backgroundColor: colors.surface },
+                pressed && styles.pressed,
+              ]}
+            >
+              <AppText variant="strong" tone="text">
+                {time}
+              </AppText>
+              <X color={colors.textMuted} size={16} strokeWidth={2} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+      <View style={styles.addRow}>
+        <View style={styles.grow}>
+          <TextField
+            label={t('provider.form.booking.addTime')}
+            hint={t('provider.form.booking.timeHint')}
+            value={typed}
+            onChangeText={(v) => {
+              setTyped(v);
+              setWrong(false);
+            }}
+            onSubmitEditing={add}
+            placeholder="18:30"
+            keyboardType="numbers-and-punctuation"
+            maxLength={5}
+            error={wrong ? t('accountErrors.fields.time_invalid') : null}
+          />
+        </View>
+        <Pressable
+          onPress={add}
+          disabled={typed.trim() === ''}
+          accessibilityRole="button"
+          accessibilityLabel={t('provider.form.booking.addTime')}
+          style={({ pressed }) => [
+            styles.addButton,
+            { borderColor: colors.highlight, opacity: typed.trim() === '' ? 0.5 : pressed ? 0.7 : 1 },
+          ]}
+        >
+          <AppText variant="strong" tone="highlight">
+            {t('provider.form.booking.add')}
+          </AppText>
+        </Pressable>
+      </View>
+      <Problem text={fieldText(t, error, 'start_times')} />
+    </View>
+  );
+}
+
+/**
+ * How visitors book a bookable listing (C1, Q108; the canvas's "Add a listing · 4 Price and booking"): when they can
+ * come, how late they can book, the most guests, who confirms (Q106), and where to meet (the pin and a line of words).
+ */
+export function BookingFields({ form, set, category, error }: Omit<FieldsProps, 'lists'>) {
+  const { t } = useTranslation();
+  const timings = (['start_times', 'opening_hours'] as const).map((value) => ({
+    value,
+    label: t(`provider.form.booking.timings.${value}`),
+  }));
+  const confirm = form.instantConfirm ? 'instant' : 'provider';
+  return (
+    <>
+      <ChoiceList
+        label={t('provider.form.booking.timing')}
+        options={timings}
+        value={form.timing}
+        onChange={(v) => set('timing', v)}
+        error={fieldText(t, error, 'booking_timing')}
+      />
+      {form.timing === 'start_times' && <StartTimes form={form} set={set} error={error} />}
+      {form.timing === 'opening_hours' && (
+        <View style={styles.field}>
+          <AppText tone="muted">{t('provider.form.booking.hoursHint')}</AppText>
+          <Problem text={fieldText(t, error, 'hours')} />
+        </View>
+      )}
+      <NumberStepper
+        label={t('provider.form.booking.until')}
+        value={form.bookUntil}
+        onChange={(v) => set('bookUntil', v)}
+        min={0}
+        max={MAX_BOOK_UNTIL_HOURS}
+        suffix={t('provider.form.booking.untilSuffix')}
+        error={
+          form.bookUntil.trim() !== '' && wholeNumber(form.bookUntil) === null
+            ? t('accountErrors.fields.number_invalid')
+            : fieldText(t, error, 'book_until_hours')
+        }
+      />
+      <NumberStepper
+        label={t('provider.form.booking.guests')}
+        value={form.maxGuests}
+        onChange={(v) => set('maxGuests', v)}
+        min={1}
+        max={MAX_GUESTS}
+        error={
+          form.maxGuests.trim() !== '' && wholeNumber(form.maxGuests) === null
+            ? t('accountErrors.fields.number_invalid')
+            : fieldText(t, error, 'max_guests')
+        }
+      />
+      <ChoiceList
+        label={t('provider.form.booking.confirming')}
+        options={(['provider', 'instant'] as const).map((value) => ({
+          value,
+          label: t(`provider.form.booking.confirm.${value}`),
+        }))}
+        value={confirm}
+        onChange={(v) => set('instantConfirm', v === 'instant')}
+        error={fieldText(t, error, 'instant_confirm')}
+      />
+      <AppText variant="small" tone="muted" style={styles.confirmHint}>
+        {t(`provider.form.booking.confirmHint.${confirm}`)}
+      </AppText>
+      <LocationCard form={form} set={set} category={category} error={error} />
+      <TextField
+        label={t('provider.form.booking.meetingWords')}
+        hint={t('provider.form.booking.meetingHint')}
+        value={form.meetingPoint}
+        onChangeText={(v) => set('meetingPoint', v)}
+        maxLength={MEETING_POINT_MAX}
+        error={fieldText(t, error, 'meeting_point')}
+      />
+    </>
+  );
+}
+
 /** How Petra City reaches the provider: never shown to visitors (Q89). */
 export function ContactFields({ form, set, error }: Pick<FieldsProps, 'form' | 'set' | 'error'>) {
   const { t } = useTranslation();
@@ -352,4 +624,44 @@ const styles = StyleSheet.create({
   yesNo: { gap: space['2'], marginTop: space['3'], marginBottom: space['2'] },
   heading: { marginTop: space['4'], marginBottom: space['3'] },
   pinActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space['5'] },
+  field: { gap: space['2'], marginBottom: space['5'] },
+  stepButton: {
+    width: touchTargetMin,
+    height: touchTargetMin,
+    borderRadius: radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  number: {
+    minWidth: touchTargetMin + space['4'],
+    minHeight: touchTargetMin,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    textAlign: 'center',
+    paddingHorizontal: space['2'],
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] },
+  chip: {
+    minHeight: touchTargetMin,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    paddingHorizontal: space['4'],
+    borderRadius: radius.full,
+    borderWidth: 1,
+  },
+  addRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space['3'] },
+  addButton: {
+    minHeight: touchTargetMin,
+    minWidth: touchTargetMin + space['5'],
+    marginBottom: space['5'],
+    paddingHorizontal: space['4'],
+    borderRadius: radius.full,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmHint: { marginTop: -space['3'], marginBottom: space['5'] },
+  pressed: { opacity: 0.85 },
 });

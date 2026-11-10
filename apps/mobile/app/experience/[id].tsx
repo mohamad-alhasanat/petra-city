@@ -1,5 +1,6 @@
 // An experience (task 2.3): when (its length and hours), where, what, booking and price, the provider's contact (M2)
-// and "Report an error". Booking opens the provider's own page (no sales in the app until bookings, M3).
+// and "Report an error". Booking opens the provider's own page (no sales in the app until bookings, M3). A listing with
+// booking rules shows "How booking works" (C1); its Book button comes with C2.
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
@@ -11,6 +12,7 @@ import { offersFrom } from '../../src/content/offers';
 import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
 import { AppText, Button, Card, Screen } from '../../src/ui';
+import { BookingFacts } from '../../src/ui/booking';
 import {
   Gallery,
   HoursTable,
@@ -113,6 +115,7 @@ export default function Page() {
         )}
         <HostedBy providerId={record.provider_id} />
         <NextDays type="activities" id={id} />
+        <BookingFacts record={record} />
         <ListingFacts record={record} />
         <PriceCard record={record} />
         <ReportLink name={en(record.title)} />

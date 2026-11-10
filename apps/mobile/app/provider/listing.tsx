@@ -8,11 +8,12 @@ import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { PHOTOS_TO_SEND, listingQuality, sendProblems, space } from '@petra-city/shared';
+import { LISTING_RULES, PHOTOS_TO_SEND, listingQuality, sendProblems, space } from '@petra-city/shared';
 import { checkAbove, formText } from '../../src/account/errors';
 import { weekProblem } from '../../src/content/week';
 import {
   BOXED_FIELDS,
+  BookingFields,
   BasicsFields,
   ContactFields,
   DescriptionField,
@@ -24,7 +25,7 @@ import {
   fieldLabels,
 } from '../../src/provider/ListingFields';
 import { QualityCard } from '../../src/provider/QualityCard';
-import { inputFromDraft, priceTyped } from '../../src/provider/draft';
+import { bookingTyped, inputFromDraft, priceTyped } from '../../src/provider/draft';
 import { useListingEditor } from '../../src/provider/useListingEditor';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Notice, Screen, layout } from '../../src/ui';
@@ -125,7 +126,7 @@ export default function ListingForm() {
           <Button
             label={busy ? t('common.wait') : t('provider.form.send')}
             onPress={() => void act(true)}
-            disabled={busy || missing.length > 0 || !priceTyped(form)}
+            disabled={busy || missing.length > 0 || !priceTyped(form) || !bookingTyped(form)}
           />
           {canSaveOnly && (
             <View style={styles.saveOnly}>
@@ -187,8 +188,18 @@ export default function ListingForm() {
         <HoursFields form={form} set={set} problem={hoursError} />
       </View>
 
-      <FormHeading>{t('provider.form.sections.location')}</FormHeading>
-      <LocationCard form={form} set={set} category={category} error={error} />
+      {/* A bookable listing: its booking rules, with its pin as the meeting point (C1). */}
+      {LISTING_RULES[category].bookable ? (
+        <>
+          <FormHeading>{t('provider.form.sections.booking')}</FormHeading>
+          <BookingFields form={form} set={set} category={category} error={error} />
+        </>
+      ) : (
+        <>
+          <FormHeading>{t('provider.form.sections.location')}</FormHeading>
+          <LocationCard form={form} set={set} category={category} error={error} />
+        </>
+      )}
 
       <FormHeading>{t('provider.form.sections.contact')}</FormHeading>
       <ContactFields {...fieldsProps} />

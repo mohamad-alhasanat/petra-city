@@ -36,6 +36,20 @@ export function memoryStorage(): Storage & { files: Map<string, Uint8Array> } {
 export const SETUP_CODE = 'test-setup-code-123';
 export const OWNER = { name: 'Owner Test', email: 'Owner@Example.test', password: 'owner-test-password-1' };
 export const EDITOR = { name: 'Editor Test', email: 'editor@example.test', password: 'editor-test-password-1' };
+/**
+ * What a Things To Do or Tour Guides listing needs to be sent from C1 on: its booking rules, and its pin (the meeting
+ * point) inside Petra District. Test values only.
+ */
+export const TEST_BOOKING = {
+  lng: 35.44,
+  lat: 30.32,
+  booking_timing: 'start_times',
+  start_times: ['18:30'],
+  book_until_hours: 2,
+  max_guests: 10,
+  instant_confirm: false,
+  meeting_point: 'Test meeting point.',
+} as const;
 
 export interface Reply {
   status: number;

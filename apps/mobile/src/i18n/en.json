@@ -344,6 +344,10 @@
       "offer_ended": "This last day has passed.",
       "listing_unknown": "Choose one of your listings.",
       "time_invalid": "Type the time like 09:00.",
+      "times_needed": "Add at least one start time.",
+      "times_too_many": "At most 12 start times.",
+      "hours_needed": "Add your opening hours: visitors come any time in them.",
+      "number_required": "Enter a number.",
       "contact_in_text": "Remove phone numbers, links and emails from the text: visitors book in the app.",
       "too_many_photos": "This listing has the most photos it can have (12): remove one first.",
       "photos_needed": "Add at least 3 photos to send it.",
@@ -416,6 +420,24 @@
     },
     "priceRange": "Prices: {{range}}",
     "nextDays": "Next 2 weeks",
+    "booking": {
+      "title": "How booking works",
+      "startsAt": "Starts at {{times}}",
+      "or": "or",
+      "startsHint": "On the days in the provider's calendar",
+      "openingHours": "Any time in its opening hours",
+      "until_zero": "Book until it starts",
+      "until_one": "Book until {{count}} hour before",
+      "until_other": "Book until {{count}} hours before",
+      "guests_one": "Up to {{count}} guest in one booking",
+      "guests_other": "Up to {{count}} guests in one booking",
+      "provider": "The provider confirms within 24 hours",
+      "providerHint": "If not, the booking is cancelled and refunded in full.",
+      "instant": "Confirmed at once",
+      "refund": "Full refund if you cancel at least 24 hours before",
+      "refundHint": "Later, or if you do not come: no refund.",
+      "meeting": "Meeting point: {{place}}"
+    },
     "facts": {
       "included": "What's included",
       "notIncluded": "Not included",
@@ -715,7 +737,39 @@
         "details": "Details",
         "price": "Price and hours",
         "location": "Location",
+        "booking": "Booking",
         "contact": "Contact for Petra City"
+      },
+      "meetingPin": "Meeting point on the map",
+      "booking": {
+        "timing": "When can visitors come?",
+        "timings": {
+          "start_times": "At set start times",
+          "opening_hours": "Any time in opening hours"
+        },
+        "startTimesHint": "Visitors choose one of these times, Petra time.",
+        "hoursHint": "Visitors choose a time in your opening hours, above.",
+        "startTimes": "Start times",
+        "addTime": "Add a start time",
+        "add": "Add",
+        "removeTime": "Remove {{time}}",
+        "timeHint": "Written like 18:30.",
+        "until": "Book until",
+        "untilSuffix": "hours before the start",
+        "guests": "Most guests per booking",
+        "fewer": "Fewer: {{label}}",
+        "more": "More: {{label}}",
+        "confirming": "Confirming bookings",
+        "confirm": {
+          "provider": "I confirm each booking",
+          "instant": "Confirm instantly"
+        },
+        "confirmHint": {
+          "provider": "Within 24 hours, or the booking is cancelled and the visitor refunded.",
+          "instant": "Bookings are confirmed at once: keep your calendar up to date."
+        },
+        "meetingWords": "Where to meet, in words",
+        "meetingHint": "Visitors see it with the pin on the map. No phone numbers or links."
       },
       "characters_one": "{{count}} character so far.",
       "characters_other": "{{count}} characters so far."
@@ -726,6 +780,7 @@
         "photos": "Photos",
         "details": "Details",
         "price": "Price and hours",
+        "priceBooking": "Price and booking",
         "check": "Check and send"
       },
       "intro": {
@@ -733,6 +788,7 @@
         "photos": "At least 3 photos to send it; 5 or more make it Excellent.",
         "details": "Tell visitors what they get. Leave anything you are not sure of.",
         "price": "The price visitors see, your opening hours, and how Petra City reaches you.",
+        "priceBooking": "The price visitors see, your hours, how visitors book and where you meet them, and how Petra City reaches you.",
         "check": "This is how your listing starts in the app. Petra City checks it before it appears."
       },
       "photosMore_one": "Add {{count}} more photo to send it.",

@@ -2,6 +2,8 @@
 // basics, photos (3 to send, Q94), details (what is included, languages, who can join, Q96), price and hours, then
 // check and send. It is saved as a draft at every Continue, so "Finish later" keeps it; only the provider sees it until
 // it is sent. Opened again from Listings ("Not sent yet"), it continues at the first step that still needs something.
+// A bookable listing (C1: Things To Do and Tour Guides) asks its booking rules and meeting point in step 4, "Price and
+// booking".
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { CircleCheck, ImageOff } from 'lucide-react-native';
@@ -25,6 +27,7 @@ import { weekProblem } from '../../src/content/week';
 import {
   BOXED_FIELDS,
   BasicsFields,
+  BookingFields,
   ContactFields,
   DescriptionField,
   DetailsFields,
@@ -35,7 +38,7 @@ import {
   fieldLabels,
 } from '../../src/provider/ListingFields';
 import { QualityCard } from '../../src/provider/QualityCard';
-import { ADD_STEPS, inputFromDraft, priceTyped, stepOfField } from '../../src/provider/draft';
+import { ADD_STEPS, bookingTyped, inputFromDraft, priceTyped, stepOfField } from '../../src/provider/draft';
 import { useListingEditor } from '../../src/provider/useListingEditor';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../../src/ui';
@@ -65,7 +68,7 @@ export default function AddListing() {
     if (resumed.current || !id || !existing || !provider) return;
     resumed.current = true;
     const steps = sendProblems(provider.category, existing.listing, existing.photos.length)
-      .map((p) => stepOfField(p.field))
+      .map((p) => stepOfField(p.field, provider.category))
       .filter((s): s is number => s !== null);
     setStep(steps.length > 0 ? Math.max(2, Math.min(...steps)) : TOTAL);
   }, [existing, id, provider]);
@@ -164,7 +167,7 @@ export default function AddListing() {
 
   function openRefusedStep(e: unknown) {
     if (!(e instanceof AccountApiError)) return;
-    const steps = e.fields.map((f) => stepOfField(f.field)).filter((s): s is number => s !== null);
+    const steps = e.fields.map((f) => stepOfField(f.field, category)).filter((s): s is number => s !== null);
     if (steps.length > 0) setStep(Math.min(...steps));
   }
 
@@ -199,7 +202,10 @@ export default function AddListing() {
   }
 
   const problems = sendProblems(category, input, photos);
-  const ready = [nameReady, true, true, priceTyped(form), problems.length === 0 && !hoursIssue];
+  const ready = [nameReady, true, true, priceTyped(form) && bookingTyped(form), problems.length === 0 && !hoursIssue];
+  const bookable = LISTING_RULES[category].bookable;
+  /** The step's name and line: a bookable listing's step 4 is "Price and booking". */
+  const stepKey = bookable && ADD_STEPS[step - 1] === 'price' ? 'priceBooking' : ADD_STEPS[step - 1];
   const hoursError =
     hoursChecked && hoursIssue ? t('provider.form.hoursProblem', { day: t(`days.${hoursIssue}`) }) : null;
 
@@ -240,9 +246,9 @@ export default function AddListing() {
     // A new step starts at its top.
     <Screen key={step} footer={footer}>
       <Stack.Screen options={{ title: t('provider.add') }} />
-      <StepHeader step={step} total={TOTAL} name={t(`provider.addFlow.steps.${ADD_STEPS[step - 1]}`)} />
+      <StepHeader step={step} total={TOTAL} name={t(`provider.addFlow.steps.${stepKey}`)} />
       <AppText tone="muted" style={layout.gapBelow}>
-        {t(`provider.addFlow.intro.${ADD_STEPS[step - 1]}`)}
+        {t(`provider.addFlow.intro.${stepKey}`)}
       </AppText>
 
       {step === 1 && <BasicsFields {...fieldsProps} />}
@@ -262,8 +268,13 @@ export default function AddListing() {
         <>
           <DescriptionField {...fieldsProps} />
           <DetailsFields {...fieldsProps} />
-          <FormHeading>{t('provider.form.sections.location')}</FormHeading>
-          <LocationCard form={form} set={set} category={category} error={error} />
+          {/* A bookable listing's pin is its meeting point, asked with the booking rules in step 4 (C1). */}
+          {!bookable && (
+            <>
+              <FormHeading>{t('provider.form.sections.location')}</FormHeading>
+              <LocationCard form={form} set={set} category={category} error={error} />
+            </>
+          )}
         </>
       )}
 
@@ -273,6 +284,12 @@ export default function AddListing() {
           <View style={styles.part}>
             <HoursFields form={form} set={set} problem={hoursError} />
           </View>
+          {bookable && (
+            <>
+              <FormHeading>{t('provider.form.sections.booking')}</FormHeading>
+              <BookingFields form={form} set={set} category={category} error={error} />
+            </>
+          )}
           <FormHeading>{t('provider.form.sections.contact')}</FormHeading>
           <ContactFields {...fieldsProps} />
         </>
@@ -287,7 +304,7 @@ export default function AddListing() {
           {problems.length > 0 || hoursIssue ? (
             <RowGroup title={t('provider.addFlow.beforeSend')} style={styles.part}>
               {problems.map((p) => {
-                const at = stepOfField(p.field);
+                const at = stepOfField(p.field, category);
                 return (
                   <Row
                     key={`${p.field}:${p.message}`}
