@@ -23,8 +23,21 @@ Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C.
 #### Q103 · The accountant's view
 - Phase: M3 (needed before C3 goes live) · Asked 2026-11-09
 - SIQ collects the full price and pays providers 80%. What must SIQ's receipt to the visitor and the provider's statement show (invoices, tax on the 20%), and does SIQ's registration allow collecting on the providers' behalf? Mohamad asks his accountant.
-- Status (2026-11-10): Mohamad asks his accountant.
-- Answer: —
+- Status (2026-11-10), Mohamad's answers part by part:
+  1. The visitor's receipt: Mohamad asked for Claude's recommendation (below).
+  2. The provider's statement: no invoice for the 20% is needed; a statement is enough.
+  3. No sales tax for now.
+  4. Whether SIQ's registration allows collecting for providers: "maybe". Still to confirm before payments go live (C3).
+- Recommended receipt (Claude, 2026-11-10; built with C3 unless the accountant asks for more):
+  - The word "Receipt" (not a tax invoice: no sales tax for now, part 3), its number (each one once, in order) and the day it was paid.
+  - SIQ (Siq for Creative Technical Solutions), Wadi Musa, Petra District, Ma'an Governorate, Hashemite Kingdom of Jordan, and info@siqexperiance.com, as in the Terms of Use.
+  - The booking code, the listing, the provider's business name, the day and start time, and the guests.
+  - The price times the guests and the total paid, in JOD, and how it was paid (card, with its last 4 digits when the payment company gives them).
+  - "The service is provided by <provider>. SIQ runs Petra City, the booking and payment platform", as the Terms of Use say.
+  - The refund rule. A refund gets its own receipt, naming the first.
+  - Sent by email and kept with the booking in My bookings.
+- The provider's weekly statement (part 2): each booking (code, day, price, Petra City's 20%, their 80%), then the total paid and how (bank transfer or CliQ). No invoice.
+- Answer: — (open until part 4 is confirmed)
 
 ### Account pages, provider workspace and dashboard (asked 2026-11-08)
 On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10, all answered on 2026-11-08; Q101 came from Mohamad's note on the canvas, answered 2026-11-09 (all under Answered). Plan: PHASES.md → Account pages, provider workspace and dashboard.
