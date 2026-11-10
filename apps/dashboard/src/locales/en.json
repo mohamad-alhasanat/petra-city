@@ -1728,6 +1728,7 @@
       "hoursChanged": "Changed: open the full record to see the days",
       "minutes_one": "{{count}} minute",
       "minutes_other": "{{count}} minutes",
+      "bookUntil_zero": "Book until it starts",
       "bookUntil_one": "Book until {{count}} hour before",
       "bookUntil_other": "Book until {{count}} hours before",
       "maxGuests_one": "Up to {{count}} guest",
