@@ -161,8 +161,9 @@ Do everything that can be done on the web yourself, through Mohamad's browser, i
 - **OpenStreetMap:** download the Petra District boundary.
 
 Stop and hand over to Mohamad for:
-- Login pages, two-factor authentication, CAPTCHA.
+- Login pages, two-factor authentication, CAPTCHA (except local testing, below).
 - Any password, API key, or secret token. Mohamad types it into the field himself. Never repeat it in chat or write it to any file other than `.env`.
+- **Local testing only (Mohamad, 2026-11-10):** Claude signs in itself on the local development servers (the dashboard at `http://localhost:5173/admin/`, the local API, and the development build on the Android test emulator) with the local test accounts in `apps/api/.data/local-test-login.txt` (git-ignored; local test database only). Never shown in chat. Never used on the live site, cPanel or any other service: every real password stays Mohamad's to type.
 - Creating new accounts, any payment (e.g. Apple and Google Play fees, Gemini billing), accepting terms or agreements.
 - Any irreversible action: deleting files or databases, DNS changes, submitting the app for review or publishing it, sending messages or email.
 
