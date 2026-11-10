@@ -20,6 +20,7 @@ describe('booking rules (C1)', () => {
       max_guests: 10,
       instant_confirm: true,
       meeting_point: { en: 'Test meeting point.' },
+      places: null,
     });
     expect(bookingRulesOf({ booking_timing: null, max_guests: 10 })).toBeNull();
     expect(bookingRulesOf({})).toBeNull();

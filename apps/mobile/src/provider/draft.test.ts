@@ -24,6 +24,7 @@ const LISTING = ListingInputSchema.parse({
   max_guests: 10,
   instant_confirm: true,
   meeting_point: 'Test meeting point.',
+  places: 4,
 });
 
 describe("the provider's listing form (B1)", () => {

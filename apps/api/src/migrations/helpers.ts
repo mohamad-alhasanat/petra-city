@@ -47,15 +47,21 @@ export async function rebuildSqliteTable(knex: Knex, table: string, edit: (creat
 }
 
 /**
- * Changes the allowed values of an enum column. MySQL changes the column in place; SQLite (tests and local development)
- * rebuilds the table (rebuildSqliteTable), so the migration that calls this must run outside a transaction.
+ * Changes the allowed values of an enum column (required, unless `nullable`). MySQL changes the column in place; SQLite
+ * (tests and local development) rebuilds the table (rebuildSqliteTable), so the migration that calls this must run
+ * outside a transaction.
  */
-export async function setEnumValues(knex: Knex, table: string, column: string, values: readonly string[]) {
+export async function setEnumValues(
+  knex: Knex,
+  table: string,
+  column: string,
+  values: readonly string[],
+  { nullable = false }: { nullable?: boolean } = {},
+) {
   if (isMysql(knex)) {
     await knex.schema.alterTable(table, (t) => {
-      t.enu(column, [...values])
-        .notNullable()
-        .alter();
+      const enu = t.enu(column, [...values]);
+      (nullable ? enu.nullable() : enu.notNullable()).alter();
     });
     return;
   }

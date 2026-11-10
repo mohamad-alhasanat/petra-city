@@ -4,6 +4,7 @@ import type { Express, NextFunction, Request, Response } from 'express';
 import type { Knex } from 'knex';
 import type { ElevationGrid } from '@petra-city/shared';
 import { accountRoutes } from './accounts/routes.ts';
+import { bookingRoutes, minuteExpiry } from './bookings/routes.ts';
 import { hourlyPurge } from './providers/purge.ts';
 import { availabilityRoutes } from './providers/availability.ts';
 import { profileRoutes } from './providers/profile.ts';
@@ -60,6 +61,8 @@ export interface AppDependencies {
    * server.
    */
   readonly localContentRoot?: string | null;
+  /** Booking is switched on (C2.1, BOOKINGS_OPEN): off for real visitors until payments (Q109). */
+  readonly bookingsOpen?: boolean;
 }
 
 const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
@@ -82,6 +85,7 @@ export function createApp({
   monitoring = null,
   mailer = null,
   localContentRoot = null,
+  bookingsOpen = false,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -134,6 +138,7 @@ export function createApp({
     '/storage',
     '/providers',
     '/provider-updates',
+    '/bookings',
     '/marketplace',
     '/options',
     '/visuals',
@@ -147,8 +152,11 @@ export function createApp({
   if (db) {
     // Rejected provider applications are deleted 14 days after the rejection (Privacy Policy), checked hourly.
     const purge = hourlyPurge(db, now);
+    // Bookings the provider did not answer in time expire (Q107), checked at most once a minute (C2.1).
+    const expiry = minuteExpiry(db, now, mailer);
     router.use([...withDatabase, ...accountPaths], async (_req: Request, _res: Response, next: NextFunction) => {
       await purge();
+      await expiry();
       next();
     });
     router.use(withDatabase, loadSession(db, now, { secure: auth.cookieSecure }));
@@ -161,6 +169,7 @@ export function createApp({
     router.use(availabilityRoutes({ db, now, pack }));
     router.use(profileRoutes({ db, now, uploads }));
     router.use(notificationRoutes({ db, now }));
+    router.use(bookingRoutes({ db, now, mailer, open: bookingsOpen }));
     router.use(providerUpdateRoutes({ db, now, mailer }));
     router.use(providerReviewRoutes({ db, mailer, now, pack, uploads }));
     router.use(previewRoutes({ db, now }));

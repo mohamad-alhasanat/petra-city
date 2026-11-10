@@ -84,6 +84,11 @@ export interface Config {
   readonly auth: AuthConfig;
   readonly monitoring: MonitoringConfig;
   readonly mail: MailConfig;
+  /**
+   * BOOKINGS_OPEN: booking is switched on (C2.1). Off unless set to "true": on the server it stays off for real visitors
+   * until payments work (Q109); local development switches it on.
+   */
+  readonly bookings: { readonly open: boolean };
 }
 
 /** MAIL_FROM, checked: one line, with an email address (alone or as `Name <address>`). */
@@ -167,5 +172,6 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
       bcryptCost,
     },
     mail: { from: mailFrom(env.MAIL_FROM) },
+    bookings: { open: env.BOOKINGS_OPEN === 'true' },
   };
 }

@@ -564,6 +564,7 @@ describe('booking rules (C1, Q104–Q108)', () => {
       { field: 'booking_timing', message: 'choice_required' },
       { field: 'book_until_hours', message: 'number_required' },
       { field: 'max_guests', message: 'number_required' },
+      { field: 'places', message: 'number_required' },
       { field: 'meeting_point', message: 'text_required' },
     ]);
     // At set start times: at least one time. Any time in the opening hours: the hours.

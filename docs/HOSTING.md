@@ -179,6 +179,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 
 ### Email (visitor account codes, step M1.1, 2026-11-07)
 - The API sends account emails (6-digit codes, "account deleted") through the hosting's own mail program (`/usr/sbin/sendmail`, cPanel's Exim): no mail password, no new library.
+- `BOOKINGS_OPEN` (C2.1, 2026-11-10): leave it out of `~/petra-api/.env` (booking stays off for real visitors until payments work, Q109); `true` switches booking on. Not a secret.
 - `MAIL_FROM` in `~/petra-api/.env`: `Petra City <info@siqexperiance.com>` (Q77, 2026-11-07). It is not a secret. Without it the API sends no account email and sign-up answers `mail_unavailable`; `/api/health` shows `"mail": "ok"` or `"not_configured"`.
 - siqexperiance.com's mail is on this server (MX → 209.172.2.60), its SPF allows the server's address, and a DKIM key is published (checked 2026-11-07), so mail From @siqexperiance.com is authenticated. No DMARC record yet: adding one in Cloudflare (`p=none` to start) helps delivery, and is a DNS change that needs Mohamad's approval.
 - The shared server's IP is used by other customers too, so test a code to a Gmail inbox after each mail change. If codes land in spam, use an email service through its SMTP settings instead.

@@ -9,6 +9,7 @@ import {
   BOOKING_TIMINGS,
   MAX_BOOK_UNTIL_HOURS,
   MAX_GUESTS,
+  MAX_PLACES,
   MAX_START_TIMES,
   MEETING_POINT_MAX,
   START_TIME_PATTERN,
@@ -153,6 +154,7 @@ const bookingInput = {
   max_guests: optional(z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_GUESTS, 'number_invalid')),
   instant_confirm: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
   meeting_point: optionalText(MEETING_POINT_MAX),
+  places: optional(z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_PLACES, 'number_invalid')),
 };
 
 /** At set start times: at least one time. */

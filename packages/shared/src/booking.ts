@@ -17,6 +17,8 @@ export const MAX_GUESTS = 99;
 export const MAX_START_TIMES = 12;
 /** The meeting point in words: a short line. */
 export const MEETING_POINT_MAX = 160;
+/** The most places a listing has at each time (C2.1, Q112; approved 2026-11-10: 1 to 999). */
+export const MAX_PLACES = 999;
 /** A start time, in Petra's time: 18:30. */
 export const START_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -31,6 +33,8 @@ export interface BookingRules {
   readonly max_guests: number | null;
   readonly instant_confirm: boolean;
   readonly meeting_point: LocalizedText | null;
+  /** Places at each start time (for "any time in opening hours": places per day), Q112. */
+  readonly places: number | null;
 }
 
 /** A record's (or published copy's) booking rules; null when it has none yet, so it cannot be booked. */
@@ -45,5 +49,31 @@ export function bookingRulesOf(record: Readonly<Record<string, unknown>>): Booki
     max_guests: number(record.max_guests),
     instant_confirm: record.instant_confirm === true,
     meeting_point: (record.meeting_point ?? null) as LocalizedText | null,
+    places: number(record.places),
   };
 }
+
+// ── Bookings (C2.1) ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Where a booking stands: waiting for the provider (who has 24 hours, or until the start if sooner), confirmed (at once
+ * when the listing says "Confirm instantly", Q106), declined by the provider, expired (no answer in time, Q107),
+ * cancelled (by the visitor, the provider or Petra City), or checked in at the meeting point.
+ */
+export const BOOKING_STATUSES = ['waiting', 'confirmed', 'declined', 'expired', 'cancelled', 'checked_in'] as const;
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+/** Who cancelled a booking. Petra City: the listing was deleted, or the provider's approval withdrawn. */
+export const CANCELLED_BY = ['visitor', 'provider', 'petra_city'] as const;
+export type CancelledBy = (typeof CANCELLED_BY)[number];
+/** What the visitor gets back (Q79): everything, or nothing (a late cancellation). Paid with C3. */
+export const REFUNDS = ['full', 'none'] as const;
+export type Refund = (typeof REFUNDS)[number];
+/** Bookings whose guests take places (Q112). */
+export const HOLDS_PLACES: readonly BookingStatus[] = ['waiting', 'confirmed', 'checked_in'];
+
+/**
+ * A booking code, "PC-7K2Q": four characters without look-alikes (no 0, O, 1 or I), easy to read out and to type at
+ * the meeting point.
+ */
+export const BOOKING_CODE_LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+export const BOOKING_CODE_PATTERN = /^PC-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;

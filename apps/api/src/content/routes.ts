@@ -79,6 +79,7 @@ import type { z } from 'zod';
 import { listingPublished, listingSentBack } from '../accounts/emails.ts';
 import { notifyProvider } from '../accounts/notifications.ts';
 import type { Storage } from '../storage/types.ts';
+import { emailCancelledBookings } from '../bookings/routes.ts';
 import { deleteFiles, deleteRecord, logDeleted } from './delete.ts';
 import { optionValues } from './options.ts';
 import { writeAudit } from '../audit.ts';
@@ -229,7 +230,13 @@ export function contentRoutes({
       providerId,
       {
         kind:
-          action === 'publish' ? (offer ? 'offer_live' : 'listing_live') : offer ? 'offer_sent_back' : 'listing_sent_back',
+          action === 'publish'
+            ? offer
+              ? 'offer_live'
+              : 'listing_live'
+            : offer
+              ? 'offer_sent_back'
+              : 'listing_sent_back',
         subject: title,
         note: action === 'send_back' ? note : null,
         target_type: type as NotificationTarget,
@@ -609,7 +616,8 @@ export function contentRoutes({
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
     const { user } = me(res);
     const t = now();
-    const result = await db.transaction((trx) => deleteRecord(trx, type, id));
+    const result = await db.transaction((trx) => deleteRecord(trx, type, id, t));
+    await emailCancelledBookings(db, result.bookings ?? [], mailer);
     await deleteFiles(uploads, result.files);
     await logDeleted(db, result, { userId: user.id }, t);
     const packResult = result.deleted.some((d) => d.live) && pack ? await pack.build(user.id, `${type}.delete`) : null;

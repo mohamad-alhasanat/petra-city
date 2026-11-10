@@ -1,0 +1,220 @@
+// A booking, as its visitor sees it (C2.1, Mohamad 2026-11-10; the canvas's "A booking"): where it stands, the booking
+// code and its QR code to show on arrival (without signal too: the phone keeps it), the details (when, guests, meeting
+// point, who hosts it, the total), "Email Petra City about this booking" (Q97: no messages), cancelling while it is
+// ahead (the refund rule, Q79), and "Go to the meeting point" with Go (Q99).
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { CircleX, Mail } from 'lucide-react-native';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
+import { fullRefundUntil, space, touchTargetMin } from '@petra-city/shared';
+import type { BookingView } from '@petra-city/shared';
+import { useAccount } from '../../src/account/AccountProvider';
+import { formText } from '../../src/account/errors';
+import { StatusChip, isActive, jod, momentWords, whenWords } from '../../src/bookings/parts';
+import { saveBooking, useAccountId, useBooking } from '../../src/bookings/store';
+import { reportEmail } from '../../src/config';
+import { useQuery } from '../../src/content/ContentProvider';
+import { getRecord } from '../../src/content/db';
+import { useTheme } from '../../src/theme';
+import { AppText, Button, Card, Notice, Screen, layout } from '../../src/ui';
+import { Problem } from '../../src/ui/form';
+import { QrCode } from '../../src/ui/qr';
+import { Row, RowGroup } from '../../src/ui/rows';
+
+export default function Booking() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { authed } = useAccount();
+  const accountId = useAccountId();
+  const { data: booking, setData, offline, error, reload } = useBooking(id);
+  // Go walks to the listing's pin: only while the listing is in the guide on this phone.
+  const listing = useQuery(
+    (db) => (booking?.listing_id ? getRecord(db, 'activities', booking.listing_id) : Promise.resolve(null)),
+    [booking?.listing_id],
+  );
+  const [busy, setBusy] = useState(false);
+  const [cancelError, setCancelError] = useState<unknown>(null);
+
+  if (!booking) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: t('bookings.title') }} />
+        {error !== null ? (
+          <>
+            <Notice kind="attention">
+              <AppText tone="onAttention">{formText(t, error)}</AppText>
+            </Notice>
+            <View style={layout.section}>
+              <Button kind="secondary" label={t('provider.retry')} onPress={() => void reload()} />
+            </View>
+          </>
+        ) : (
+          <ActivityIndicator color={colors.highlight} style={styles.loading} />
+        )}
+      </Screen>
+    );
+  }
+
+  const now = new Date();
+  const active = isActive(booking, now);
+  const refundFull = Date.now() <= fullRefundUntil(new Date(booking.starts_at)).getTime();
+
+  function email(b: BookingView) {
+    if (!reportEmail) return;
+    const subject = encodeURIComponent(t('bookings.emailSubject', { code: b.code }));
+    const body = encodeURIComponent(
+      t('bookings.emailBody', { code: b.code, name: b.listing_name, when: whenWords(b), guests: b.guests }),
+    );
+    void Linking.openURL(`mailto:${reportEmail}?subject=${subject}&body=${body}`);
+  }
+
+  function confirmCancel(b: BookingView) {
+    Alert.alert(t('bookings.cancelTitle'), refundFull ? t('bookings.cancelFull') : t('bookings.cancelNone'), [
+      { text: t('bookings.cancelNo'), style: 'cancel' },
+      { text: t('bookings.cancelYes'), style: 'destructive', onPress: () => void cancel(b) },
+    ]);
+  }
+
+  async function cancel(b: BookingView) {
+    setBusy(true);
+    setCancelError(null);
+    try {
+      const updated = await authed<BookingView>(`/account/bookings/${b.id}/cancel`, { method: 'POST', body: {} });
+      if (accountId) saveBooking(accountId, updated);
+      setData(updated);
+    } catch (e) {
+      setCancelError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen
+      footer={
+        active && listing ? (
+          <View style={styles.footer}>
+            <Button
+              label={t('bookings.goMeeting')}
+              onPress={() =>
+                router.push({ pathname: '/go', params: { kind: 'activities', id: booking.listing_id ?? '' } })
+              }
+            />
+            <AppText variant="small" tone="muted" style={styles.center}>
+              {t('bookings.goHint')}
+            </AppText>
+          </View>
+        ) : undefined
+      }
+    >
+      <Stack.Screen options={{ title: t('bookings.title') }} />
+      {offline && (
+        <AppText variant="small" tone="muted" style={styles.offline}>
+          {t('bookings.savedOffline')}
+        </AppText>
+      )}
+      <StatusChip booking={booking} />
+      <AppText variant="display" tone="text" style={styles.name}>
+        {booking.listing_name}
+      </AppText>
+      {booking.status === 'waiting' && booking.reply_by && (
+        <AppText tone="muted">{t('bookings.replyBy', { date: momentWords(booking.reply_by) })}</AppText>
+      )}
+
+      {(booking.status === 'confirmed' || booking.status === 'waiting' || booking.status === 'checked_in') && (
+        <Card style={[styles.codeCard, { borderColor: colors.highlight }]}>
+          <AppText variant="eyebrow" tone="highlight">
+            {t('bookings.codeTitle')}
+          </AppText>
+          <AppText variant="display" tone="highlight" style={styles.code}>
+            {booking.code}
+          </AppText>
+          <QrCode value={booking.code} size={150} label={t('bookings.qr', { code: booking.code })} />
+          <AppText tone="muted" style={styles.center}>
+            {t('bookings.codeHint')}
+          </AppText>
+        </Card>
+      )}
+
+      <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+        {t('bookings.details')}
+      </AppText>
+      <Card style={styles.details}>
+        <Line label={t('bookings.when')} value={whenWords(booking)} first />
+        <Line label={t('bookings.guestsTitle')} value={String(booking.guests)} />
+        {booking.meeting_point && <Line label={t('bookings.meetingPoint')} value={booking.meeting_point} />}
+        {booking.provider_name && <Line label={t('bookings.hostedBy')} value={booking.provider_name} />}
+        <Line label={t('bookings.totalLabel')} value={jod(booking.total_fils)} />
+      </Card>
+
+      <RowGroup style={styles.section}>
+        {reportEmail && (
+          <Row
+            icon={Mail}
+            title={t('bookings.emailPetraCity')}
+            hint={t('bookings.emailHint')}
+            onPress={() => email(booking)}
+          />
+        )}
+        {active && (
+          <Row
+            icon={CircleX}
+            title={busy ? t('common.wait') : t('bookings.cancel')}
+            hint={
+              refundFull
+                ? t('bookings.cancelFullHint', {
+                    date: momentWords(fullRefundUntil(new Date(booking.starts_at)).toISOString()),
+                  })
+                : t('bookings.cancelNoneHint')
+            }
+            onPress={() => confirmCancel(booking)}
+            disabled={busy}
+          />
+        )}
+      </RowGroup>
+      <Problem text={cancelError !== null ? formText(t, cancelError) : null} />
+      {active && !listing && booking.listing_id === null && (
+        <AppText variant="small" tone="muted" style={styles.offline}>
+          {t('bookings.noGo')}
+        </AppText>
+      )}
+    </Screen>
+  );
+}
+
+function Line({ label, value, first = false }: { label: string; value: string; first?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.line, !first && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
+      <AppText tone="muted">{label}</AppText>
+      <AppText tone="text" style={styles.lineValue}>
+        {value}
+      </AppText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: { marginTop: space['8'] },
+  offline: { marginBottom: space['3'] },
+  name: { marginTop: space['3'], marginBottom: space['1'] },
+  codeCard: { marginTop: space['5'], alignItems: 'center', gap: space['3'], paddingVertical: space['5'] },
+  code: { letterSpacing: 4 },
+  center: { textAlign: 'center' },
+  heading: { marginTop: space['6'], marginBottom: space['3'] },
+  details: { paddingVertical: 0 },
+  line: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: space['3'],
+    minHeight: touchTargetMin + space['1'],
+    paddingVertical: space['2'],
+  },
+  lineValue: { flexShrink: 1, textAlign: 'right' },
+  section: { marginTop: space['5'] },
+  footer: { gap: space['2'] },
+});
