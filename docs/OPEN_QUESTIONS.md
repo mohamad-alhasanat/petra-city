@@ -9,6 +9,23 @@
 
 ## Open
 
+### Stage C: bookings and payments, with M3 (asked 2026-11-09)
+Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
+
+#### Q102 · The payment provider
+- Phase: M3 (needed for C3) · Asked 2026-11-09
+- Which company takes the visitors' card payments for SIQ? It must serve a business registered in Jordan, accept cards from abroad, settle in JOD, and refund by API.
+- Found on 2026-11-09, from the companies' own pages (terms, fees and licensing still to confirm with each): PayTabs (JOD, Visa and Mastercard, a refund API); MEPS (a payment service provider licensed by the Central Bank of Jordan, offered through Jordanian banks); Telr (in Jordan since October 2024); Amazon Payment Services (its Middle East business is being bought by PayTabs). Stripe does not serve businesses in Jordan (third-party sources).
+- Recommended: Mohamad asks SIQ's own bank and PayTabs for a merchant offer; Claude then compares their current terms and developer documentation (hosted payment page, refunds, webhooks) before anything is built against one.
+- Status (2026-11-10): not decided yet. C3 waits for it; C1 and C2 go ahead without money (Q109).
+- Answer: —
+
+#### Q103 · The accountant's view
+- Phase: M3 (needed before C3 goes live) · Asked 2026-11-09
+- SIQ collects the full price and pays providers 80%. What must SIQ's receipt to the visitor and the provider's statement show (invoices, tax on the 20%), and does SIQ's registration allow collecting on the providers' behalf? Mohamad asks his accountant.
+- Status (2026-11-10): Mohamad asks his accountant.
+- Answer: —
+
 ### Account pages, provider workspace and dashboard (asked 2026-11-08)
 On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10, all answered on 2026-11-08; Q101 came from Mohamad's note on the canvas, answered 2026-11-09 (all under Answered). Plan: PHASES.md → Account pages, provider workspace and dashboard.
 
@@ -128,6 +145,50 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ---
 
 ## Answered
+
+### Stage C: bookings and payments, with M3 (asked 2026-11-09, answered 2026-11-10)
+Q102 and Q103 are still open (under Open).
+
+#### Q104 · Which listings can be booked first
+- Phase: M3 (C1, C2) · Asked 2026-11-09, answered 2026-11-10
+- A: Things To Do and Tour Guides first (a day, a start time, guests, a meeting point); then Transportation (a pickup place the visitor writes), then Accommodation (nights) and Restaurants (tables). B: all five at once.
+- Recommended: A, one category group per part, so each is tried properly.
+- Answer (2026-11-10): **A, as Claude recommended** (Mohamad asked for the recommendation): Things To Do and Tour Guides first; then Transportation, then Accommodation and Restaurants.
+
+#### Q105 · When the visitor pays
+- Phase: M3 (C3) · Asked 2026-11-09, answered 2026-11-10
+- A: when booking; a full refund at once if the provider declines or does not answer within 24 hours. B: the card is only held when booking and charged when the provider confirms (possible only if the payment provider offers it).
+- Recommended: A (works with every payment provider, and the visitor's booking is certain once confirmed).
+- Answer (2026-11-10): **A.** The visitor pays when booking; a full refund at once if the provider declines or does not answer within 24 hours.
+
+#### Q106 · Confirming bookings
+- Phase: M3 (C1, C2) · Asked 2026-11-09, answered 2026-11-10
+- A: every booking waits for the provider to confirm, within 24 hours (as the Provider Agreement says). B: a provider may also choose "Confirm instantly" for a listing, as on Viator.
+- Recommended: A for the first release.
+- Answer (2026-11-10): **B.** A provider may choose "Confirm instantly" for a listing; otherwise the booking waits for the provider, within 24 hours.
+
+#### Q107 · No answer within 24 hours
+- Phase: M3 (C2) · Asked 2026-11-09, answered 2026-11-10
+- A: the booking is cancelled automatically, the visitor is told in Notifications and by email (and refunded in full once payments work). B: it waits for Mohamad to decide in the dashboard.
+- Recommended: A.
+- Answer (2026-11-10): **A.** Cancelled automatically, the visitor told in Notifications and by email (and refunded in full once payments work).
+
+#### Q108 · Booking rules on a listing
+- Phase: M3 (C1) · Asked 2026-11-09, answered 2026-11-10
+- The provider sets, on each bookable listing: the timing (fixed start times such as 10:00 and 18:30, or during its opening hours), the latest time to book before the start (in hours), the most guests in one booking, and the meeting point (a pin in Petra District and a line of words). Days marked Sold out or Not operating in the calendar cannot be booked (B2). OK, or anything to add or leave out?
+- Answer (2026-11-10): **OK, as written**, with "Confirm instantly" among the rules (Q106).
+
+#### Q109 · Bookings before payments
+- Phase: M3 · Asked 2026-11-09, answered 2026-11-10
+- A: build the booking rules (C1) and bookings without money (C2) now, tried with local test bookings, while booking stays switched off for real visitors until payments (C3) work. B: wait until the payment provider is chosen.
+- Recommended: A.
+- Answer (2026-11-10): **A.** C1 and C2 are built now and tried with local test bookings; booking stays switched off for real visitors until payments work.
+
+#### Q110 · Moving the API off the shared plan
+- Phase: M3 (before C3 goes live) · Asked 2026-11-09, answered 2026-11-10
+- With bookings, visitors call the API for the first time (booking and paying), so the cPanel plan's limits matter (1 GB of memory shared with the SIQ website, the app stopped when idle). PHASES lists the move to a small VPS (HOSTING.md → Migration plan, step 2) before M3. A: Claude compares 2–3 VPS offers with their monthly prices for Mohamad to choose, and the move happens before payments go live. B: stay on cPanel for now and move later.
+- Recommended: A.
+- Answer (2026-11-10): **B.** Stay on cPanel for now; the move is asked again before payments go live.
 
 ### Account pages, provider workspace and dashboard (asked and answered 2026-11-08)
 Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf).
