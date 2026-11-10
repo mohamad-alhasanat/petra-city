@@ -9,6 +9,57 @@
 
 ## Open
 
+### Stage C2: bookings without money (asked 2026-11-10)
+Plan: PHASES.md → Stage C → C2, in three parts. Already settled: Things To Do and Tour Guides first (Q104); "Confirm instantly" or the provider confirms within 24 hours, and no answer cancels the booking (Q106, Q107); switched off for real visitors until payments (Q109); no messages, "Email Petra City about this booking" (Q97); Notifications and email, no push (Q98); booking records kept as Jordanian accounting law requires, with the visitor's name removed if they delete their account (Privacy Policy).
+
+#### Q111 · The total for each price unit
+- Phase: M3 (C2.1) · Asked 2026-11-10
+- Per person: the price times the guests. Per group and per trip: the price once (up to the most guests). Per hour: the price times the listing's length in hours (a listing per hour needs its length to be booked). Per night: not for Things To Do or Tour Guides (it comes with Accommodation). A unit Mohamad adds to the choice list himself: counted once, unless he says otherwise.
+- Recommended: as written.
+- Answer: —
+
+#### Q112 · Places at each time
+- Phase: M3 (C2.1) · Asked 2026-11-10
+- A: no limit in the app; the provider marks the day Sold out in the calendar when full (as now). B: the listing also gets "Places at each time" (for "any time in opening hours": places per day), and the app stops taking bookings for a time once its places are taken, so a listing set to "Confirm instantly" is never overbooked.
+- Recommended: B.
+- Answer: —
+
+#### Q113 · Choosing a time in the opening hours
+- Phase: M3 (C2.1) · Asked 2026-11-10
+- For a listing booked "any time in its opening hours": the visitor picks a start every 30 minutes, from opening until the last start that still ends by closing time (using the listing's length).
+- Recommended: every 30 minutes, as written.
+- Answer: —
+
+#### Q114 · How far ahead visitors can book
+- Phase: M3 (C2.1) · Asked 2026-11-10
+- A: up to a year ahead, the same range as the provider's calendar (B2). B: a shorter range.
+- Recommended: A.
+- Answer: —
+
+#### Q115 · What the provider sees about the visitor
+- Phase: M3 (C2.2) · Asked 2026-11-10
+- The visitor's first name and the first letter of the family name (as on the canvas: "Sara M."), the guests, the day and time, and the booking code. No phone number or email: everything else goes through Petra City (Q97), and the Privacy Policy says providers see "the booking details they need".
+- Recommended: as written.
+- Answer: —
+
+#### Q116 · A provider cancelling a confirmed booking
+- Phase: M3 (C2.2) · Asked 2026-11-10
+- A: in the app, with a reason the visitor reads; the visitor is told and gets a full refund (Q79); the dashboard shows how often each provider cancels. B: only by emailing Petra City.
+- Recommended: A.
+- Answer: —
+
+#### Q117 · Scanning the visitor's QR code
+- Phase: M3 (C2.2) · Asked 2026-11-10
+- Typing the code works on every phone. Scanning needs the camera module, so a new development build of the app (EAS, from Mohamad's Expo account). A: add scanning in C2.2, with the build when Mohamad asks. B: typing only for now; scanning later.
+- Recommended: A.
+- Answer: —
+
+#### Q118 · Checking visitors in without signal
+- Phase: M3 (C2.2) · Asked 2026-11-10
+- Parts of Petra have no signal. A: the provider's phone keeps today's and tomorrow's bookings, checks a code without signal, and sends the check-ins when it is back online. B: checking in needs a connection.
+- Recommended: A.
+- Answer: —
+
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
 
