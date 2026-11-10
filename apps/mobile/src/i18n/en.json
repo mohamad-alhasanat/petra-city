@@ -348,6 +348,11 @@
       "times_too_many": "At most 12 start times.",
       "hours_needed": "Add your opening hours: visitors come any time in them.",
       "number_required": "Enter a number.",
+      "day_unavailable": "That day cannot be booked. Choose another.",
+      "time_unavailable": "That time is not offered that day.",
+      "too_late": "It is too late to book that time.",
+      "too_many_guests": "Too many guests for one booking.",
+      "places_left": "Not enough places left at that time. Choose again.",
       "contact_in_text": "Remove phone numbers, links and emails from the text: visitors book in the app.",
       "too_many_photos": "This listing has the most photos it can have (12): remove one first.",
       "photos_needed": "Add at least 3 photos to send it.",
@@ -359,6 +364,7 @@
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
     "not_found": "Not found. Go back and try again.",
+    "bookings_closed": "Booking is not open yet.",
     "forbidden": "This is not possible for your account."
   },
   "experiences": {
@@ -757,6 +763,9 @@
         "until": "Book until",
         "untilSuffix": "hours before the start",
         "guests": "Most guests per booking",
+        "places": "Places at each time",
+        "placesHint": "Bookings stop when they are taken. 1 to 999.",
+        "placesDayHint": "For any time in opening hours: places for the whole day. 1 to 999.",
         "fewer": "Fewer: {{label}}",
         "more": "More: {{label}}",
         "confirming": "Confirming bookings",
@@ -974,6 +983,90 @@
       "hours": "Add the opening hours"
     }
   },
+  "bookings": {
+    "book": "Book",
+    "title": "Booking",
+    "myTitle": "My bookings",
+    "step1": "Day, time and guests",
+    "step2": "Check and book",
+    "signInTitle": "Sign in to book",
+    "signInText": "Your bookings and their codes go with your account.",
+    "chooseDay": "Choose a day",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "markedHint": "These days cannot be booked.",
+    "time": "Time on {{day}}",
+    "noTimes": "No start times that day. Choose another day.",
+    "closed": {
+      "too_late": "Too late",
+      "full": "Full"
+    },
+    "left_one": "{{count}} place left",
+    "left_other": "{{count}} places left",
+    "guestsTitle": "Guests",
+    "upTo_one": "Up to {{count}} guest in this booking",
+    "upTo_other": "Up to {{count}} guests in this booking",
+    "fewerGuests": "Fewer guests",
+    "moreGuests": "More guests",
+    "perPerson_one": "{{count}} guest × {{price}}",
+    "perPerson_other": "{{count}} guests × {{price}}",
+    "totalLabel": "Total",
+    "checkTitle": "Check your booking",
+    "when": "When",
+    "meetingPoint": "Meeting point",
+    "hostedBy": "Hosted by",
+    "instant": "Confirmed at once",
+    "providerConfirms": "The provider confirms within 24 hours",
+    "providerConfirmsHint": "If they do not, the booking is cancelled and you get a full refund. We tell you in Notifications and by email.",
+    "refundUntil": "Full refund if you cancel by {{date}}",
+    "refundHint": "24 hours before the start. Later, or if you do not come: no refund.",
+    "terms": "By booking, you accept the Terms of Use.",
+    "readTerms": "Read the Terms of Use",
+    "status": {
+      "waiting": "Waiting for the provider",
+      "confirmed": "Confirmed",
+      "declined": "Declined",
+      "expired": "Not confirmed in time",
+      "cancelled": "Cancelled",
+      "checked_in": "Checked in"
+    },
+    "cancelledRefund": {
+      "full": "Cancelled · full refund",
+      "none": "Cancelled · no refund"
+    },
+    "replyBy": "The provider answers by {{date}}.",
+    "codeTitle": "Your booking code",
+    "codeHint": "Show it when you arrive. It works without internet.",
+    "qr": "QR code of booking {{code}}",
+    "details": "Details",
+    "emailPetraCity": "Email Petra City about this booking",
+    "emailHint": "The email includes your booking code.",
+    "emailSubject": "My booking {{code}}",
+    "emailBody": "Booking {{code}}: {{name}}, {{when}}, {{guests}} guests.\n\n",
+    "cancel": "Cancel this booking",
+    "cancelFullHint": "Full refund until {{date}}: 24 hours before.",
+    "cancelNoneHint": "Less than 24 hours before the start: no refund.",
+    "cancelTitle": "Cancel this booking?",
+    "cancelFull": "You get a full refund.",
+    "cancelNone": "It is less than 24 hours before the start: there is no refund.",
+    "cancelYes": "Cancel the booking",
+    "cancelNo": "Keep it",
+    "goMeeting": "Go to the meeting point",
+    "goHint": "Walking directions on the offline map, like Go.",
+    "noGo": "This listing is no longer on Petra City.",
+    "savedOffline": "No connection: showing what this phone saved.",
+    "upcoming_zero": "Upcoming",
+    "upcoming_one": "Upcoming · {{count}}",
+    "upcoming_other": "Upcoming · {{count}}",
+    "past": "Past",
+    "emptyTitle": "No upcoming bookings",
+    "emptyPastTitle": "No past bookings",
+    "emptyText": "Things To Do and Tour Guides can be booked from their page.",
+    "explore": "Explore Petra",
+    "codesOffline": "Your booking codes work without internet.",
+    "guests_one": "{{count}} guest",
+    "guests_other": "{{count}} guests"
+  },
   "notifications": {
     "title": "Notifications",
     "markAll": "Mark all as read",
@@ -994,7 +1087,7 @@
     "emailToo": "Everything here also comes to you by email.",
     "empty": {
       "title": "Nothing yet",
-      "text": "Petra City's answers about your application, listings, offers and business profile come here, and its updates for providers."
+      "text": "Your bookings, Petra City's answers about your application, listings, offers and business profile, and its updates for providers come here."
     },
     "kinds": {
       "application_approved": {
@@ -1040,6 +1133,47 @@
       },
       "update": {
         "title": "Update from Petra City"
+      },
+      "booking_waiting": {
+        "title": "Your booking is waiting for the provider",
+        "text": "{{subject}}: the provider confirms within 24 hours."
+      },
+      "booking_confirmed": {
+        "title": "Your booking is confirmed",
+        "text": "{{subject}}. Your booking code is in My bookings."
+      },
+      "booking_declined": {
+        "title": "Your booking was declined",
+        "text": "{{subject}}. You get a full refund.",
+        "textWithNote": "{{subject}}. Reason: {{note}} You get a full refund."
+      },
+      "booking_expired": {
+        "title": "Your booking was not confirmed",
+        "text": "{{subject}}: the provider did not answer in time. You get a full refund.",
+        "textWithNote": "{{subject}}: {{note}} You get a full refund."
+      },
+      "booking_cancelled": {
+        "title": "Your booking is cancelled",
+        "text": "{{subject}}. You get a full refund.",
+        "textWithNote": "{{subject}}. Reason: {{note}} You get a full refund."
+      },
+      "booking_new": {
+        "title": "New booking",
+        "text": "{{subject}}: confirmed at once."
+      },
+      "booking_request": {
+        "title": "A booking to confirm",
+        "text": "{{subject}}: confirm or decline it within 24 hours."
+      },
+      "booking_visitor_cancelled": {
+        "title": "A visitor cancelled a booking",
+        "text": "{{subject}}.",
+        "textWithNote": "{{subject}}: {{note}}"
+      },
+      "booking_missed": {
+        "title": "A booking was not confirmed in time",
+        "text": "{{subject}}: it is cancelled and the visitor refunded.",
+        "textWithNote": "{{subject}}: {{note}}"
       }
     }
   },

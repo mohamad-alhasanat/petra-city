@@ -60,6 +60,8 @@ void startServer({
     },
   },
   db,
+  // Booking is on locally, so test bookings can be tried (Q109), unless .env sets BOOKINGS_OPEN=false.
+  bookingsOpen: process.env.BOOKINGS_OPEN !== 'false',
   // Account emails (codes) are printed in this terminal, never sent, unless .env sets MAIL_FROM.
   mailer: process.env.MAIL_FROM ? undefined : consoleMailer,
   // The content pack it publishes, at http://localhost:3000/content/manifest.json, as the host's web server serves it.

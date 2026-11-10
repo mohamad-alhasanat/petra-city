@@ -68,6 +68,7 @@ function listingLines(t: TFunction, lists: OptionLists | null, listing: ListingI
             ? t('listingsReview.panel.bookUntil', { count: listing.book_until_hours })
             : null,
           listing.max_guests !== null ? t('listingsReview.panel.maxGuests', { count: listing.max_guests }) : null,
+          listing.places !== null ? t('listingsReview.panel.places', { count: listing.places }) : null,
           listing.instant_confirm ? t('listingsReview.panel.instant') : t('listingsReview.panel.providerConfirms'),
         ]
           .filter(Boolean)

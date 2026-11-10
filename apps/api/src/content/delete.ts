@@ -6,7 +6,9 @@
 import type { Knex } from 'knex';
 import { CONTENT_TYPES, isListingType, isOwnedType } from '@petra-city/shared';
 import type { ContentType, LocalizedText } from '@petra-city/shared';
+import { notify } from '../accounts/notifications.ts';
 import { writeAudit } from '../audit.ts';
+import { toDbTime } from '../time.ts';
 import { deleteDays } from './availability.ts';
 import type { Storage } from '../storage/types.ts';
 
@@ -46,6 +48,46 @@ export interface DeleteResult {
   readonly deleted: readonly Deleted[];
   /** Photos and recordings no longer used, deleted from the database: their files are deleted next (deleteFiles). */
   readonly files: readonly string[];
+  /** Upcoming bookings cancelled because their listing left Petra City (C2.1): their visitors are emailed next. */
+  readonly bookings?: readonly string[];
+}
+
+/**
+ * A listing leaves Petra City (C2.1): its upcoming bookings are cancelled with a full refund (Q79), each visitor gets a
+ * notification (the email follows the deletion), and every booking of it keeps its record without the link.
+ */
+async function releaseBookings(trx: Knex, type: string, id: string, at: Date): Promise<string[]> {
+  const upcoming = (await trx('bookings')
+    .where({ listing_type: type, listing_id: id })
+    .whereIn('status', ['waiting', 'confirmed'])
+    .andWhere('starts_at', '>', toDbTime(at))
+    .select('id', 'account_id', 'listing_name')) as { id: string; account_id: string | null; listing_name: string }[];
+  if (upcoming.length > 0) {
+    await trx('bookings')
+      .whereIn(
+        'id',
+        upcoming.map((b) => b.id),
+      )
+      .update({
+        status: 'cancelled',
+        cancelled_by: 'petra_city',
+        refund: 'full',
+        ended_at: toDbTime(at),
+        updated_at: toDbTime(at),
+      });
+  }
+  for (const b of upcoming) {
+    if (b.account_id) {
+      await notify(
+        trx,
+        b.account_id,
+        { kind: 'booking_cancelled', subject: b.listing_name, target_type: 'booking', target_id: b.id },
+        at,
+      );
+    }
+  }
+  await trx('bookings').where({ listing_type: type, listing_id: id }).update({ listing_id: null });
+  return upcoming.map((b) => b.id);
 }
 
 const parse = (value: unknown): unknown => (typeof value === 'string' ? JSON.parse(value) : value);
@@ -157,15 +199,22 @@ export async function dropUnusedNodes(trx: Knex, nodeIds: Iterable<string>): Pro
  * - a trail: its route list and place links, and the segments and points no other trail uses.
  * Each record's change-log lines are deleted. Returns what was deleted and the files to delete afterwards.
  */
-export async function deleteRecord(trx: Knex, type: ContentType, id: string): Promise<DeleteResult> {
+export async function deleteRecord(
+  trx: Knex,
+  type: ContentType,
+  id: string,
+  at: Date = new Date(),
+): Promise<DeleteResult> {
   const row = (await trx(type).where({ id }).first()) as Values | undefined;
-  if (!row) return { deleted: [], files: [] };
+  if (!row) return { deleted: [], files: [], bookings: [] };
   const deleted: Deleted[] = [];
   const media: string[] = [];
+  const bookings: string[] = [];
 
   const cascade = async (childType: ContentType, childId: string) => {
-    const child = await deleteRecord(trx, childType, childId);
+    const child = await deleteRecord(trx, childType, childId, at);
     deleted.push(...child.deleted);
+    bookings.push(...(child.bookings ?? []));
   };
 
   if (type === 'places') {
@@ -193,6 +242,9 @@ export async function deleteRecord(trx: Knex, type: ContentType, id: string): Pr
   }
   // The calendar's days (migration 017; an earlier migration may delete records before the table exists).
   if (isListingType(type) && (await tableExists(trx, 'listing_availability'))) await deleteDays(trx, type, id);
+  // Its bookings (migration 021): the upcoming ones are cancelled; every one keeps its record.
+  if (isListingType(type) && (await tableExists(trx, 'bookings')))
+    bookings.push(...(await releaseBookings(trx, type, id, at)));
   let edges: string[] = [];
   if (type === 'trails') {
     edges = (await trx('trail_segments').where({ trail_id: id }).pluck('edge_id')) as string[];
@@ -215,7 +267,7 @@ export async function deleteRecord(trx: Knex, type: ContentType, id: string): Pr
     media.push(...(await dropUnusedNodes(trx, startEnd)));
   }
   const files = await dropUnusedMedia(trx, media);
-  return { deleted, files };
+  return { deleted, files, bookings };
 }
 
 /** One change-log line per deleted record: who deleted what, and nothing of its content. */
@@ -242,17 +294,23 @@ export async function logDeleted(
 }
 
 /** Deletes every listing and offer of a provider (their account deleted, or their approval withdrawn: Q90). */
-export async function deleteProviderListings(trx: Knex, providerId: string): Promise<DeleteResult> {
+export async function deleteProviderListings(
+  trx: Knex,
+  providerId: string,
+  at: Date = new Date(),
+): Promise<DeleteResult> {
   const deleted: Deleted[] = [];
   const files: string[] = [];
+  const bookings: string[] = [];
   // Offers first: a listing's own offers go with it anyway.
   for (const type of ['offers', 'places', 'activities', 'amenities'] as const) {
     if (!isOwnedType(type)) continue;
     for (const id of (await trx(type).where({ provider_id: providerId }).pluck('id')) as string[]) {
-      const result = await deleteRecord(trx, type, id);
+      const result = await deleteRecord(trx, type, id, at);
       deleted.push(...result.deleted);
       files.push(...result.files);
+      bookings.push(...(result.bookings ?? []));
     }
   }
-  return { deleted, files };
+  return { deleted, files, bookings };
 }

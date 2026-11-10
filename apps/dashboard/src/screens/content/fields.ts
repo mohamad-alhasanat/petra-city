@@ -89,6 +89,7 @@ const BOOKING: readonly FieldSpec[] = [
   { key: 'start_times', kind: 'times' },
   { key: 'book_until_hours', kind: 'number' },
   { key: 'max_guests', kind: 'number' },
+  { key: 'places', kind: 'number' },
   { key: 'instant_confirm', kind: 'check' },
   { key: 'meeting_point', kind: 'text', lines: 2 },
 ];

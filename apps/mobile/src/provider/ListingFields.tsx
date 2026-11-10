@@ -13,6 +13,7 @@ import {
   LISTING_RULES,
   MAX_BOOK_UNTIL_HOURS,
   MAX_GUESTS,
+  MAX_PLACES,
   MEETING_POINT_MAX,
   formatJod,
   parseJod,
@@ -77,6 +78,7 @@ export function fieldLabels(t: TFunction, category: ProviderCategory): Record<st
     start_times: t('provider.form.booking.startTimes'),
     book_until_hours: t('provider.form.booking.until'),
     max_guests: t('provider.form.booking.guests'),
+    places: t('provider.form.booking.places'),
     instant_confirm: t('provider.form.booking.confirming'),
     meeting_point: t('provider.form.booking.meetingWords'),
   };
@@ -106,6 +108,7 @@ export const BOXED_FIELDS = [
   'start_times',
   'book_until_hours',
   'max_guests',
+  'places',
   'instant_confirm',
   'meeting_point',
 ];
@@ -338,6 +341,7 @@ export function HoursFields({ form, set, problem }: Pick<FieldsProps, 'form' | '
 /** A whole number with a minus and a plus button (44 pt each); it can also be typed. */
 function NumberStepper({
   label,
+  hint,
   value,
   onChange,
   min,
@@ -346,6 +350,7 @@ function NumberStepper({
   error,
 }: {
   label: string;
+  hint?: string;
   value: string;
   onChange: (value: string) => void;
   min: number;
@@ -381,6 +386,11 @@ function NumberStepper({
       <AppText variant="strong" tone="text">
         {label}
       </AppText>
+      {hint ? (
+        <AppText variant="small" tone="muted">
+          {hint}
+        </AppText>
+      ) : null}
       <View style={styles.row}>
         {button(-1)}
         <TextInput
@@ -543,6 +553,23 @@ export function BookingFields({ form, set, category, error }: Omit<FieldsProps, 
           form.maxGuests.trim() !== '' && wholeNumber(form.maxGuests) === null
             ? t('accountErrors.fields.number_invalid')
             : fieldText(t, error, 'max_guests')
+        }
+      />
+      <NumberStepper
+        label={t('provider.form.booking.places')}
+        hint={
+          form.timing === 'opening_hours'
+            ? t('provider.form.booking.placesDayHint')
+            : t('provider.form.booking.placesHint')
+        }
+        value={form.places}
+        onChange={(v) => set('places', v)}
+        min={1}
+        max={MAX_PLACES}
+        error={
+          form.places.trim() !== '' && wholeNumber(form.places) === null
+            ? t('accountErrors.fields.number_invalid')
+            : fieldText(t, error, 'places')
         }
       />
       <ChoiceList

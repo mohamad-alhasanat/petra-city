@@ -11,6 +11,7 @@ import {
   BOOKING_TIMINGS,
   MAX_BOOK_UNTIL_HOURS,
   MAX_GUESTS,
+  MAX_PLACES,
   MAX_START_TIMES,
   MEETING_POINT_MAX,
   START_TIME_PATTERN,
@@ -210,6 +211,8 @@ export const ListingInputSchema = z.strictObject({
   max_guests: optional(z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_GUESTS, 'number_invalid')),
   instant_confirm: z.boolean({ error: 'choice_required' }).default(false),
   meeting_point: optional(z.string().max(MEETING_POINT_MAX, 'text_too_long')),
+  /** Places at each start time; for "any time in opening hours", places per day (C2.1, Q112). */
+  places: optional(z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_PLACES, 'number_invalid')),
 });
 export type ListingInput = z.infer<typeof ListingInputSchema>;
 
@@ -279,6 +282,7 @@ export function bookingProblems(input: ListingInput): FieldProblem[] {
   }
   if (input.book_until_hours === null) problems.push({ field: 'book_until_hours', message: 'number_required' });
   if (input.max_guests === null) problems.push({ field: 'max_guests', message: 'number_required' });
+  if (input.places === null) problems.push({ field: 'places', message: 'number_required' });
   if (input.meeting_point === null) problems.push({ field: 'meeting_point', message: 'text_required' });
   return problems;
 }
@@ -342,6 +346,7 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
       max_guests: input.max_guests,
       instant_confirm: input.instant_confirm,
       meeting_point: text(input.meeting_point),
+      places: input.places,
     };
   }
   return {
@@ -382,6 +387,7 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
     max_guests: type === 'activities' ? value<number>('max_guests') : null,
     instant_confirm: type === 'activities' && record.instant_confirm === true,
     meeting_point: type === 'activities' ? english(record.meeting_point) : null,
+    places: type === 'activities' ? value<number>('places') : null,
   };
 }
 

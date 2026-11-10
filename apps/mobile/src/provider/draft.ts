@@ -36,6 +36,8 @@ export interface ListingDraft {
   readonly maxGuests: string;
   readonly instantConfirm: boolean;
   readonly meetingPoint: string;
+  /** Places at each start time (or per day, for any time in opening hours), C2.1. */
+  readonly places: string;
 }
 
 /** Sets one box of the form. */
@@ -72,6 +74,7 @@ export function emptyDraft(contact: { phone?: string | null; whatsapp?: string |
     maxGuests: '',
     instantConfirm: false,
     meetingPoint: '',
+    places: '',
   };
 }
 
@@ -104,6 +107,7 @@ export function draftFromListing(l: ListingInput): ListingDraft {
     maxGuests: l.max_guests !== null ? String(l.max_guests) : '',
     instantConfirm: l.instant_confirm,
     meetingPoint: l.meeting_point ?? '',
+    places: l.places !== null ? String(l.places) : '',
   };
 }
 
@@ -118,7 +122,7 @@ export const durationOf = (d: ListingDraft): number | null => wholeNumber(d.dura
 
 /** The booking rules' numbers are typed as whole numbers, or not at all. */
 export const bookingTyped = (d: ListingDraft): boolean =>
-  [d.bookUntil, d.maxGuests].every((text) => text.trim() === '' || wholeNumber(text) !== null);
+  [d.bookUntil, d.maxGuests, d.places].every((text) => text.trim() === '' || wholeNumber(text) !== null);
 
 /** A start time added to the list (typed as 18:30; 9:30 becomes 09:30), in the order of the day. */
 export function withTime(times: readonly string[], typed: string): string[] | null {
@@ -156,6 +160,7 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
     max_guests: rule.bookable ? wholeNumber(d.maxGuests) : null,
     instant_confirm: rule.bookable && d.instantConfirm,
     meeting_point: rule.bookable ? d.meetingPoint.trim() || null : null,
+    places: rule.bookable ? wholeNumber(d.places) : null,
   };
 }
 
@@ -192,6 +197,7 @@ const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   max_guests: 'price',
   instant_confirm: 'price',
   meeting_point: 'price',
+  places: 'price',
 };
 
 /**

@@ -1,0 +1,104 @@
+// The parts of the booking screens (C2.1; the canvas's My bookings and A booking): how a day and time read, a booking's
+// status as a chip, and its card in My bookings (at most four things: status, listing, when and guests, code).
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { PETRA_TIME_ZONE, formatJod, radius, space } from '@petra-city/shared';
+import type { BookingStatus, BookingView } from '@petra-city/shared';
+import { fontFamily, useTheme } from '../theme';
+import { AppText, Card } from '../ui';
+
+/** "Tue 10 Nov" for a day (YYYY-MM-DD). */
+export const shortDay = (day: string): string =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+
+/** "Tue 10 Nov · 18:30". */
+export const whenWords = (b: Pick<BookingView, 'day' | 'start_time'>): string => `${shortDay(b.day)} · ${b.start_time}`;
+
+/** "Mon 9 Nov, 18:30" for a moment in Petra (a reply-by or refund-until time). */
+export const momentWords = (iso: string): string => {
+  const at = new Date(iso);
+  const day = at.toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: PETRA_TIME_ZONE,
+  });
+  const time = at.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: PETRA_TIME_ZONE,
+  });
+  return `${day}, ${time}`;
+};
+
+export const jod = (fils: number): string => `${formatJod(fils)} JOD`;
+
+/** Still ahead and on: the visitor can show its code, cancel it, and walk to the meeting point. */
+export const isActive = (b: BookingView, now: Date): boolean =>
+  (b.status === 'waiting' || b.status === 'confirmed') && Date.parse(b.starts_at) > now.getTime();
+
+/** The status in words; a cancelled one says what comes back (Q79). */
+export function statusWords(t: TFunction, b: BookingView): string {
+  if (b.status === 'cancelled' && b.refund) return t(`bookings.cancelledRefund.${b.refund}`);
+  return t(`bookings.status.${b.status}`);
+}
+
+export function StatusChip({ booking }: { booking: BookingView }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const look: Record<BookingStatus, { bg: string; fg: string; border: string }> = {
+    confirmed: { bg: colors.highlightFill, fg: colors.onHighlightFill, border: colors.highlightFill },
+    checked_in: { bg: colors.highlightFill, fg: colors.onHighlightFill, border: colors.highlightFill },
+    waiting: { bg: 'transparent', fg: colors.text, border: colors.highlight },
+    declined: { bg: colors.attention, fg: colors.onAttention, border: colors.attention },
+    expired: { bg: colors.attention, fg: colors.onAttention, border: colors.attention },
+    cancelled: { bg: 'transparent', fg: colors.textMuted, border: colors.border },
+  };
+  const l = look[booking.status];
+  return (
+    <View style={[styles.chip, { backgroundColor: l.bg, borderColor: l.border }]}>
+      <AppText variant="small" style={[styles.chipText, { color: l.fg }]}>
+        {statusWords(t, booking)}
+      </AppText>
+    </View>
+  );
+}
+
+/** A booking in My bookings: its status, listing, when and guests, and its code. */
+export function BookingCard({ booking, onPress }: { booking: BookingView; onPress: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Card onPress={onPress} label={`${booking.listing_name}, ${whenWords(booking)}, ${statusWords(t, booking)}`}>
+      <View style={styles.cardTop}>
+        <StatusChip booking={booking} />
+        <AppText variant="strong" tone="highlight">
+          {booking.code}
+        </AppText>
+      </View>
+      <AppText variant="title" tone="text" style={styles.name}>
+        {booking.listing_name}
+      </AppText>
+      <AppText tone="muted">{`${whenWords(booking)} · ${t('bookings.guests', { count: booking.guests })}`}</AppText>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  chip: {
+    alignSelf: 'flex-start',
+    borderRadius: radius.full,
+    borderWidth: 1,
+    paddingHorizontal: space['3'],
+    paddingVertical: space['1'],
+  },
+  chipText: { fontFamily: fontFamily.uiSemiBold },
+  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space['3'] },
+  name: { marginTop: space['3'], marginBottom: space['1'] },
+});

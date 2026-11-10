@@ -1,10 +1,13 @@
 // An experience (task 2.3): when (its length and hours), where, what, booking and price, the provider's contact (M2)
-// and "Report an error". Booking opens the provider's own page (no sales in the app until bookings, M3). A listing with
-// booking rules shows "How booking works" (C1); its Book button comes with C2.
+// and "Report an error". A listing with booking rules shows "How booking works" (C1) and, while booking is switched on
+// (C2.1, Q109), a Book button: a guest signs in first. Petra City's own records may open a booking page of their own.
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
+import { bookingRulesOf } from '@petra-city/shared';
 import type { HoursInput } from '@petra-city/shared';
+import { useAccount } from '../../src/account/AccountProvider';
+import { useBookingsOpen } from '../../src/bookings/store';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
 import { useHost } from '../../src/content/hosts';
@@ -42,6 +45,8 @@ export default function Page() {
   );
   const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
   const host = useHost(record?.provider_id);
+  const bookingsOpen = useBookingsOpen();
+  const { state } = useAccount();
   if (record === undefined) return null;
   if (!record) {
     return (
@@ -52,10 +57,20 @@ export default function Page() {
   }
   const booking = typeof record.booking_url === 'string' ? record.booking_url : null;
   const photos = (record.gallery as string[] | undefined) ?? [];
+  const rules = bookingRulesOf(record);
+  const bookable = bookingsOpen === true && rules !== null && rules.places !== null;
+  const book = () =>
+    state.status === 'signed_in' ? router.push({ pathname: '/book/[id]', params: { id } }) : router.push('/sign-in');
   return (
     <Screen
       padded={false}
-      footer={booking ? <Button label={t('record.book')} onPress={() => void Linking.openURL(booking)} /> : undefined}
+      footer={
+        bookable ? (
+          <Button label={t('bookings.book')} onPress={book} />
+        ) : booking ? (
+          <Button label={t('record.book')} onPress={() => void Linking.openURL(booking)} />
+        ) : undefined
+      }
     >
       <Stack.Screen options={{ title: '', headerRight: () => <FavouriteButton kind="activities" id={id} /> }} />
       {/* The provider's own photos (M2.4) when it has some; otherwise the kind's mood picture. */}

@@ -153,5 +153,7 @@ export const API_ERRORS = [
   // Choice lists (Q88): a built-in option is never deleted; one in use waits until no record uses it.
   'option_built_in',
   'option_in_use',
+  // Bookings (C2.1): booking is switched off (for real visitors until payments, Q109).
+  'bookings_closed',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

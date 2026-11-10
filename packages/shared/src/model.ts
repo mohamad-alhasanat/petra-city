@@ -5,7 +5,19 @@
 // Records use the database's column names (snake_case). Times are ISO 8601 strings in UTC, dates are
 // YYYY-MM-DD, coordinates are WGS84, lengths and elevations in meters, durations in minutes.
 import { z } from 'zod';
-import { BOOKING_TIMINGS, MAX_BOOK_UNTIL_HOURS, MAX_GUESTS, MAX_START_TIMES, START_TIME_PATTERN } from './booking.ts';
+import {
+  BOOKING_CODE_PATTERN,
+  BOOKING_STATUSES,
+  BOOKING_TIMINGS,
+  CANCELLED_BY,
+  MAX_BOOK_UNTIL_HOURS,
+  MAX_GUESTS,
+  MAX_PLACES,
+  MAX_START_TIMES,
+  MEETING_POINT_MAX,
+  REFUNDS,
+  START_TIME_PATTERN,
+} from './booking.ts';
 import { CONFIDENCE_VALUES } from './content-check.ts';
 import { ULID_PATTERN } from './ulid.ts';
 
@@ -360,6 +372,8 @@ export const ActivitySchema = listingRecord({
   max_guests: z.int().min(1).max(MAX_GUESTS).nullable(),
   instant_confirm: z.boolean(),
   meeting_point: LocalizedTextSchema.nullable(),
+  /** Places at each start time; for "any time in opening hours", places per day (C2.1, migration 021, Q112). */
+  places: z.int().min(1).max(MAX_PLACES).nullable(),
 });
 
 /**
@@ -674,6 +688,18 @@ export const NOTIFICATION_KINDS = [
   'profile_live',
   'profile_sent_back',
   'update',
+  // Bookings (C2, migration 021). To the visitor: sent and waiting for the provider, confirmed, declined, expired (no
+  // answer in time), cancelled by the provider or Petra City. To the provider: a new booking (confirmed at once), one
+  // to confirm, one the visitor cancelled, one not answered in time.
+  'booking_waiting',
+  'booking_confirmed',
+  'booking_declined',
+  'booking_expired',
+  'booking_cancelled',
+  'booking_new',
+  'booking_request',
+  'booking_visitor_cancelled',
+  'booking_missed',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -686,8 +712,59 @@ export const NOTIFICATION_TARGETS = [
   'profile',
   'application',
   'update',
+  'booking',
 ] as const;
 export type NotificationTarget = (typeof NOTIFICATION_TARGETS)[number];
+
+/**
+ * A booking (C2.1, migration 021): who booked which listing of which provider, for which day and start time (Petra),
+ * how many guests, and the money as booked: the price and its unit, the total, Petra City's 20% and the provider's 80%
+ * (fils). The listing's and provider's names and the meeting point are kept with it, so the record and the visitor's
+ * code stay whole when the listing changes or is deleted. Kept as Jordanian accounting law requires; the visitor is
+ * removed when they delete their account (Privacy Policy).
+ */
+export const BookingSchema = z.strictObject({
+  id: IdSchema,
+  code: z.string().regex(BOOKING_CODE_PATTERN),
+  /** The visitor; null once they delete their account. */
+  account_id: IdSchema.nullable(),
+  /** null once the provider is deleted. */
+  provider_id: IdSchema.nullable(),
+  listing_type: z.enum(['places', 'activities', 'amenities']),
+  /** null once the listing is deleted. */
+  listing_id: IdSchema.nullable(),
+  listing_name: z.string().max(200),
+  provider_name: z.string().max(200).nullable(),
+  /** The day and start time in Petra, and that moment. */
+  day: DateSchema,
+  start_time: z.string().regex(START_TIME_PATTERN),
+  starts_at: DateTimeSchema,
+  guests: z.int().min(1).max(MAX_GUESTS),
+  price_fils: z.int().min(0),
+  price_unit: z.string().max(32).nullable(),
+  total_fils: z.int().min(0),
+  commission_fils: z.int().min(0),
+  provider_fils: z.int().min(0),
+  meeting_point: z.string().max(MEETING_POINT_MAX).nullable(),
+  lng: LngSchema.nullable(),
+  lat: LatSchema.nullable(),
+  /** Confirmed at once (the listing said "Confirm instantly", Q106). */
+  instant: z.boolean(),
+  status: z.enum(BOOKING_STATUSES),
+  /** Waiting: the provider answers by then (24 hours, or the start if sooner), or it expires (Q107). */
+  reply_by: DateTimeSchema.nullable(),
+  cancelled_by: z.enum(CANCELLED_BY).nullable(),
+  cancel_reason: z.string().max(500).nullable(),
+  /** What the visitor gets back once it ended (Q79); paid with C3. */
+  refund: z.enum(REFUNDS).nullable(),
+  confirmed_at: DateTimeSchema.nullable(),
+  /** When it was declined, expired or cancelled. */
+  ended_at: DateTimeSchema.nullable(),
+  checked_in_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
+export type Booking = z.infer<typeof BookingSchema>;
 
 /** One notification in an account's inbox (migration 019); deleted with the account. */
 export const AccountNotificationSchema = z.strictObject({
@@ -784,6 +861,7 @@ export const TABLES = {
   app_visuals: { schema: AppVisualSchema, extraColumns: [] },
   listing_availability: { schema: ListingAvailabilitySchema, extraColumns: [] },
   account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
+  bookings: { schema: BookingSchema, extraColumns: [] },
   provider_updates: { schema: ProviderUpdateSchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
   trail_edges: { schema: TrailEdgeSchema, extraColumns: [] },

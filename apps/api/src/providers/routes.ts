@@ -41,6 +41,7 @@ import type {
 import { profilePublished, profileSentBack, providerApproved, providerRejected } from '../accounts/emails.ts';
 import { notify } from '../accounts/notifications.ts';
 import { writeAudit } from '../audit.ts';
+import { emailCancelledBookings } from '../bookings/routes.ts';
 import { deleteFiles, deleteProviderListings, dropUnusedMedia, logDeleted } from '../content/delete.ts';
 import { recordMedia } from '../content/media.ts';
 import type { PackBuilder } from '../content/pack.ts';
@@ -437,7 +438,8 @@ export function providerReviewRoutes({
     // their business profile with its photos (B3).
     let deleted: ProviderOwned | null = null;
     if (row.status === 'approved') {
-      const removed = await db.transaction((trx) => deleteProviderListings(trx, row.id));
+      const removed = await db.transaction((trx) => deleteProviderListings(trx, row.id, t));
+      await emailCancelledBookings(db, removed.bookings ?? [], mailer);
       await deleteFiles(uploads, removed.files);
       await logDeleted(db, removed, { userId: reviewer.id, note: "The provider's approval was withdrawn" }, t);
       const profile = await clearProfile(db, row.id);

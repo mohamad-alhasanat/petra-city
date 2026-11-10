@@ -1,7 +1,16 @@
 // The inbox's parts (B4, Mohamad 2026-11-09; the canvas's Notifications screen, T10): a notification's icon, its row
 // (Notifications and Provider Mode's Today), and the bell on the Account tab with its dot. Its words, where it opens
 // and when it came are in inbox.ts.
-import { Bell, CircleAlert, CircleCheck, Megaphone, ShieldCheck } from 'lucide-react-native';
+import {
+  Bell,
+  CalendarCheck,
+  CalendarClock,
+  CalendarX,
+  CircleAlert,
+  CircleCheck,
+  Megaphone,
+  ShieldCheck,
+} from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -13,6 +22,9 @@ import { needsChange, notificationWords, whenLabel } from './inbox';
 
 export function kindIcon(kind: NotificationKind): LucideIcon {
   if (kind === 'update') return Megaphone;
+  if (kind === 'booking_confirmed' || kind === 'booking_new') return CalendarCheck;
+  if (kind === 'booking_waiting' || kind === 'booking_request') return CalendarClock;
+  if (kind.startsWith('booking_')) return CalendarX;
   if (kind === 'application_approved') return ShieldCheck;
   return needsChange(kind) ? CircleAlert : CircleCheck;
 }

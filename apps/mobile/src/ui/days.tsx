@@ -92,6 +92,7 @@ export function MonthGrid({
   marks,
   selected,
   onSelect,
+  blockMarked = false,
 }: {
   month: string;
   today: string;
@@ -100,6 +101,8 @@ export function MonthGrid({
   marks: Marks;
   selected: string;
   onSelect: (day: string) => void;
+  /** A visitor booking (C2.1): a day marked sold out or not operating cannot be chosen. */
+  blockMarked?: boolean;
 }) {
   return (
     <View style={styles.grid}>
@@ -114,7 +117,7 @@ export function MonthGrid({
                 status={marks[day]}
                 today={day === today}
                 selected={day === selected}
-                disabled={day < first || day > last}
+                disabled={day < first || day > last || (blockMarked && marks[day] !== undefined)}
                 onPress={() => onSelect(day)}
               />
             ) : (

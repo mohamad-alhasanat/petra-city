@@ -32,6 +32,8 @@ export async function forgetSession(): Promise<void> {
   try {
     Storage.removeItemSync(VIEW_KEY);
     Storage.removeItemSync(MODE_KEY);
+    // My bookings saved for offline (C2.1, bookings/store.ts).
+    Storage.removeItemSync('petra_my_bookings');
   } catch {
     // Nothing saved.
   }

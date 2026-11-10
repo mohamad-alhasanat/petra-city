@@ -49,6 +49,7 @@ export const TEST_BOOKING = {
   max_guests: 10,
   instant_confirm: false,
   meeting_point: 'Test meeting point.',
+  places: 4,
 } as const;
 
 export interface Reply {
@@ -137,6 +138,8 @@ export async function startApi({
   monitoring = null as { config: MonitoringConfig; quotaBytes: number | null } | null,
   /** false: no mail program (as on a server without MAIL_FROM). */
   mail = true,
+  /** false: booking switched off (as on the server until payments, Q109). */
+  bookings = true,
 } = {}): Promise<TestApi> {
   const mails: MailMessage[] = [];
   const db = createSqliteDatabase();
@@ -160,6 +163,7 @@ export async function startApi({
           mails.push(message);
         }
       : null,
+    bookingsOpen: bookings,
   });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));

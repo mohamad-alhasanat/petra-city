@@ -6,13 +6,29 @@ import type { AccountNotificationView, NotificationKind, NotificationsView } fro
 import type { Href } from 'expo-router';
 import type { TFunction } from 'i18next';
 
-/** A decision that asks for a change, or a refusal: shown with the attention colour, and with Petra City's reason. */
+/**
+ * A decision that asks for a change, or a refusal, or a booking that will not happen: shown with the attention colour,
+ * with the reason when there is one.
+ */
 export const needsChange = (kind: NotificationKind): boolean =>
   kind === 'listing_sent_back' ||
   kind === 'offer_sent_back' ||
   kind === 'profile_sent_back' ||
   kind === 'application_rejected' ||
-  kind === 'approval_withdrawn';
+  kind === 'approval_withdrawn' ||
+  kind === 'booking_declined' ||
+  kind === 'booking_expired' ||
+  kind === 'booking_cancelled' ||
+  kind === 'booking_visitor_cancelled' ||
+  kind === 'booking_missed';
+
+/** The booking notifications a provider gets (their Bookings screen comes with C2.2). */
+const PROVIDER_BOOKING_KINDS: readonly NotificationKind[] = [
+  'booking_new',
+  'booking_request',
+  'booking_visitor_cancelled',
+  'booking_missed',
+];
 
 /**
  * The notification's title and line, in the app's words (Arabic later). An update shows its own title and the opening
@@ -44,6 +60,10 @@ export function notificationHref(n: AccountNotificationView): Href | null {
       return '/provider-application';
     case 'update':
       return n.target_id ? { pathname: '/update/[id]', params: { id: n.target_id } } : null;
+    case 'booking':
+      return n.target_id && !PROVIDER_BOOKING_KINDS.includes(n.kind)
+        ? { pathname: '/booking/[id]', params: { id: n.target_id } }
+        : null;
     default:
       return null;
   }
