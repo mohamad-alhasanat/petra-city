@@ -50,7 +50,8 @@ pnpm typecheck
 - **App:** `pnpm --filter @petra-city/mobile start`, then open it in the **development build** on the phone (same Wi-Fi). Expo Go no longer works: the MapLibre map needs native code.
   - The development build already on Mohamad's phone (profile `development`, 2026-11-05) works with either Windows user. Since 2026-11-06 the app also has `expo-localization` (left to right only): that build runs the new code, and lays out left to right from its second launch; a new build does it from the first.
   - A new one is needed only when a native module or `app.json` changes: `eas build --profile development --platform android`.
-  - **Scanning booking codes** (C2.2, 2026-11-10, Q117): the app now has the camera (`expo-camera`, its permission words in `app.json`). Builds made before it have no camera: Check in a visitor shows no Scan button there, and typing the code works. The next development build (after C2.2 is merged, when Mohamad asks) brings scanning.
+  - **Scanning booking codes** (C2.2, Q117): the app has the camera (`expo-camera`, its permission words in `app.json`). The development build of 2026-11-11 (EAS, profile `development`, Android, from `main` at f2a22f0; on the EAS project's Builds page) has it; builds made before it show no Scan button, and typing the code works there. Install it on the phone from that page to scan.
+  - **The camera on the Android test phone (emulator):** start it with `-camera-back virtualscene -gpu host` to see a virtual room through the camera (with the software graphics, `-gpu swiftshader_indirect`, the picture stays black). `adb emu virtualscene-image wall|table <png>` puts a picture on a poster in that room, but turning the view to it needs the emulator's window, so a real QR code is read on a phone.
 
 ## 4. Sign in to Expo (EAS)
 Expo project: `@mohamadriyad/petra-city` (ID in `apps/mobile/app.json`). The Android signing key is kept by Expo.

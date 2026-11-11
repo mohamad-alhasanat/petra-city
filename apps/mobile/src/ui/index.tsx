@@ -181,7 +181,9 @@ export function Button({
         kind === 'outline' && [styles.outline, { borderColor: colors.highlight }],
       ]}
     >
-      <Text style={[typeScale.button, { color: look.color }]}>{label}</Text>
+      {/* The label spans the button, centred: sized to its own words, Android can measure it a little narrower than it
+          draws it and cut its last word ("Allow the camera", 2026-11-11). */}
+      <Text style={[typeScale.button, styles.buttonLabel, { color: look.color }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -263,6 +265,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: space['5'],
   },
+  buttonLabel: { alignSelf: 'stretch', textAlign: 'center' },
   outline: { borderWidth: 1 },
   notice: { padding: space['4'], borderRadius: radius.lg, marginBottom: space['3'] },
 });
