@@ -79,7 +79,9 @@ function LogLine({ entry }: { entry: ChangeLogEntry }) {
         ? '#/visuals'
         : entry.entity_type === 'provider_updates'
           ? '#/updates'
-          : null;
+          : entry.entity_type === 'bookings' && entry.entity_id
+            ? `#/bookings/${entry.entity_id}`
+            : null;
   const href = !entry.entity_id ? null : section ? `#${recordPath(section, entry.entity_id)}` : title ? page : null;
   // A provider's changes from the app have no dashboard user: the note names the provider.
   const fromProvider = entry.action.startsWith('listing.') || entry.action.startsWith('profile.');

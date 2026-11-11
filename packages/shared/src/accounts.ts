@@ -153,6 +153,23 @@ export interface ProviderDetail extends ProviderListItem {
   readonly items: { readonly listings: readonly ProviderItem[]; readonly offers: readonly ProviderItem[] };
   /** Their business profile (B3, Q95); null before they first save one. */
   readonly profile: ProfileReview | null;
+  /** Their bookings in numbers (C2.3), with how often they cancel (Q116). */
+  readonly bookings: ProviderBookingStats;
+}
+
+/**
+ * A provider's bookings in numbers (C2.3, Q116), on their page in the dashboard: all of them, the ones they confirmed
+ * (or that were confirmed at once), checked in, declined, not answered in time, and cancelled, by whom.
+ */
+export interface ProviderBookingStats {
+  readonly total: number;
+  readonly confirmed: number;
+  readonly checked_in: number;
+  readonly declined: number;
+  readonly missed: number;
+  readonly cancelled_by_provider: number;
+  readonly cancelled_by_visitor: number;
+  readonly cancelled_by_petra_city: number;
 }
 
 /** One of a provider's listings or offers on their page in the dashboard: where it stands, and a listing's quality. */

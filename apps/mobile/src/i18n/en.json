@@ -1074,7 +1074,9 @@
     "explore": "Explore Petra",
     "codesOffline": "Your booking codes work without internet.",
     "guests_one": "{{count}} guest",
-    "guests_other": "{{count}} guests"
+    "guests_other": "{{count}} guests",
+    "cancelledByPetraCity": "Cancelled by Petra City · full refund",
+    "petraCityReason": "Petra City's reason: {{reason}}"
   },
   "providerBookings": {
     "title": "Bookings",
@@ -1168,7 +1170,8 @@
     "checkInTitle": "Check in {{name}}?",
     "checkInText": "Check that the code the visitor shows you is {{code}}.",
     "checkInYes": "Check in",
-    "checkInNo": "Not now"
+    "checkInNo": "Not now",
+    "petraCityReason": "Petra City's reason: {{reason}}"
   },
   "checkIn": {
     "title": "Check in a visitor",
@@ -1316,6 +1319,11 @@
         "title": "A booking was not confirmed in time",
         "text": "{{subject}}: it is cancelled and the visitor refunded.",
         "textWithNote": "{{subject}}: {{note}}"
+      },
+      "booking_petra_city_cancelled": {
+        "title": "Petra City cancelled a booking",
+        "text": "{{subject}}: the visitor gets a full refund.",
+        "textWithNote": "{{subject}}: {{note}} The visitor gets a full refund."
       }
     }
   },

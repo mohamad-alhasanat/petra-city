@@ -130,6 +130,25 @@ export function normalBookingCode(text: string): string {
   return `PC-${letters.startsWith('PC') ? letters.slice(2) : letters}`;
 }
 
+// ── The dashboard (C2.3) ────────────────────────────────────────────────────────────────────────
+
+/** A provider has not answered a booking after this many hours: the dashboard's menu and Home count it (canvas D1). */
+export const SLOW_REPLY_HOURS = 20;
+
+/** The days the dashboard's Bookings list shows, by the booking's day in Petra: the next 7 days start today. */
+export const BOOKING_DAYS = ['all', 'today', 'tomorrow', 'week', 'month'] as const;
+export type BookingDays = (typeof BOOKING_DAYS)[number];
+
+/**
+ * A booking that stands, for the money (Q121, the Provider Agreement §5): waiting, confirmed or checked in, or cancelled
+ * late by the visitor (no refund: paid out as completed). Declined, not answered in time and refunded in full: nothing.
+ */
+export const bookingStands = (b: { status: BookingStatus; refund: Refund | null }): boolean =>
+  b.status === 'waiting' ||
+  b.status === 'confirmed' ||
+  b.status === 'checked_in' ||
+  (b.status === 'cancelled' && b.refund === 'none');
+
 /** A visitor is checked in on the booking's day, in Petra (with or without signal, Q118). */
 export const checkInDay = (day: string, at: Date): boolean => petraDate(at) === day;
 
@@ -184,6 +203,14 @@ export const BookingReasonRequestSchema = z.strictObject({
     .refine((text) => !contactInText(text), 'contact_in_text'),
 });
 export type BookingReasonRequest = z.infer<typeof BookingReasonRequestSchema>;
+
+/**
+ * POST /marketplace/bookings/:id/cancel (C2.3, Q119): Petra City's reason, which the visitor and the provider read. It
+ * may name Petra City's own email: the rule against contact details is for providers (Q89).
+ */
+export const PetraCityReasonRequestSchema = z.strictObject({
+  reason: z.string().trim().min(1, 'text_required').max(BOOKING_REASON_MAX, 'text_too_long'),
+});
 
 /**
  * POST /account/provider/check-ins: visitors checked in by their code, each at the moment it was done on the phone (the
@@ -295,6 +322,68 @@ export interface ProviderBookingView {
 /** GET /account/provider/bookings: the provider's bookings, the coming ones first (soonest first), then the past ones. */
 export interface ProviderBookingsView {
   readonly bookings: readonly ProviderBookingView[];
+}
+
+/** A booking in the dashboard's list (C2.3): the listing and provider, the visitor, when, guests, money, status. */
+export interface AdminBookingRow {
+  readonly id: string;
+  readonly code: string;
+  readonly status: BookingStatus;
+  readonly listing_id: string | null;
+  readonly listing_name: string;
+  readonly provider_id: string | null;
+  readonly provider_name: string | null;
+  /** The visitor's name; null once they deleted their account. */
+  readonly visitor: string | null;
+  readonly day: string;
+  readonly start_time: string;
+  readonly starts_at: string;
+  readonly guests: number;
+  readonly total_fils: number;
+  readonly commission_fils: number;
+  readonly provider_fils: number;
+  readonly reply_by: string | null;
+  readonly cancelled_by: CancelledBy | null;
+  readonly refund: Refund | null;
+  readonly created_at: string;
+}
+
+/** This month's bookings that stand (Q121), by the booking's day in Petra: how many, and the money as booked. */
+export interface BookingMonth {
+  readonly month: string;
+  readonly count: number;
+  readonly total_fils: number;
+  readonly commission_fils: number;
+  readonly provider_fils: number;
+}
+
+/** GET /marketplace/bookings/summary: for the menu and Home. */
+export interface BookingsSummary {
+  /** Waiting for the provider for more than 20 hours. */
+  readonly slow: number;
+  readonly month: BookingMonth;
+}
+
+/** GET /marketplace/bookings: the chosen bookings (at most 500), how many in each status, and the month. */
+export interface AdminBookingsView extends BookingsSummary {
+  readonly bookings: readonly AdminBookingRow[];
+  /** In the chosen days, for the chosen provider and search, before the status filter. */
+  readonly counts: Readonly<Record<BookingStatus, number>>;
+}
+
+/** GET /marketplace/bookings/:id: one booking, with the visitor's email (the owner only, Q120) and its history. */
+export interface AdminBookingView extends AdminBookingRow {
+  readonly visitor_email: string | null;
+  readonly listing_type: 'places' | 'activities' | 'amenities';
+  readonly meeting_point: string | null;
+  readonly instant: boolean;
+  readonly price_fils: number;
+  readonly price_unit: string | null;
+  readonly cancel_reason: string | null;
+  readonly confirmed_at: string | null;
+  readonly checked_in_at: string | null;
+  readonly ended_at: string | null;
+  readonly updated_at: string;
 }
 
 /** POST /account/provider/check-ins: what each check-in came to, with the booking when it is the provider's. */

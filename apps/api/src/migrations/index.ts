@@ -22,6 +22,7 @@ import { migration as m018 } from './018_business_profile.ts';
 import { migration as m019 } from './019_notifications_and_updates.ts';
 import { migration as m020 } from './020_booking_rules.ts';
 import { migration as m021 } from './021_bookings.ts';
+import { migration as m022 } from './022_petra_city_cancels.ts';
 
 export type { Migration } from './helpers.ts';
 export const MIGRATIONS: readonly Migration[] = [
@@ -46,4 +47,5 @@ export const MIGRATIONS: readonly Migration[] = [
   m019,
   m020,
   m021,
+  m022,
 ];

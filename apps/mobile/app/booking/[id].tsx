@@ -127,6 +127,9 @@ export default function Booking() {
       {(booking.status === 'declined' || booking.cancelled_by === 'provider') && booking.cancel_reason && (
         <AppText tone="muted">{t('bookings.providerReason', { reason: booking.cancel_reason })}</AppText>
       )}
+      {booking.cancelled_by === 'petra_city' && booking.cancel_reason && (
+        <AppText tone="muted">{t('bookings.petraCityReason', { reason: booking.cancel_reason })}</AppText>
+      )}
 
       {(booking.status === 'confirmed' || booking.status === 'waiting' || booking.status === 'checked_in') && (
         <Card style={[styles.codeCard, { borderColor: colors.highlight }]}>

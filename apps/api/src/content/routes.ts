@@ -917,6 +917,10 @@ export function contentRoutes({
       } else if (entityType === 'app_visuals') {
         // An app visual is its slot, which always exists; the dashboard words it ("Tour Guides cover").
         for (const slot of ids) titles.set(`app_visuals:${slot}`, slot);
+      } else if (entityType === 'bookings') {
+        // A booking is named by its code and listing (C2.3; owner only: editors never see these lines).
+        const found = (await db('bookings').whereIn('id', ids).select('id', 'code', 'listing_name')) as Values[];
+        for (const b of found) titles.set(`bookings:${String(b.id)}`, `${String(b.code)} · ${String(b.listing_name)}`);
       }
     }
 

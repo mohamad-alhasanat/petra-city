@@ -108,6 +108,8 @@ export const PERMISSIONS = {
   'storage.manage': ['owner'],
   /** See service-provider applications (their phone numbers included) and approve or reject them (step M1.2). */
   'providers.review': ['owner'],
+  /** See every booking (the visitor's name and email included, Q120) and cancel one for Petra City (C2.3, Q119). */
+  'bookings.manage': ['owner'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

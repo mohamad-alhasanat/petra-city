@@ -159,6 +159,27 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 ## Answered
 
+### Stage C2.3: the dashboard's Bookings list (asked and answered 2026-11-11)
+Asked with the C2.3 plan, each with a recommendation. Mohamad replied "approved" to the plan without naming a choice, so each is taken as recommended; he can change any of them.
+
+#### Q119 · What Mohamad can do with a booking in the dashboard
+- Phase: M3 (C2.3) · Asked and answered 2026-11-11
+- A: look only.
+- B (recommended): also cancel it for Petra City, with a reason: the visitor gets a full refund, and both sides are told in the app and by email.
+- Answer (2026-11-11): **B**, as recommended (the plan approved).
+
+#### Q120 · The visitor in a booking's panel
+- Phase: M3 (C2.3) · Asked and answered 2026-11-11
+- A (recommended): the name and email, for the owner only, to answer "Email Petra City about this booking" (the Privacy Policy: "to deliver your booking").
+- B: the name only.
+- Answer (2026-11-11): **A**, as recommended (the plan approved).
+
+#### Q121 · The money figures before payments exist
+- Phase: M3 (C2.3) · Asked and answered 2026-11-11
+- A (recommended): shown, labelled "booked", not "paid", until payments (C3), counting the bookings that stand: waiting, confirmed, checked in, and late cancellations with no refund (Provider Agreement §5).
+- B: counts only, no money until C3.
+- Answer (2026-11-11): **A**, as recommended (the plan approved).
+
 ### Stage C2: bookings without money (asked and answered 2026-11-10)
 Plan: PHASES.md → Stage C → C2, in three parts. Already settled: Things To Do and Tour Guides first (Q104); "Confirm instantly" or the provider confirms within 24 hours, and no answer cancels the booking (Q106, Q107); switched off for real visitors until payments (Q109); no messages, "Email Petra City about this booking" (Q97); Notifications and email, no push (Q98); booking records kept as Jordanian accounting law requires, with the visitor's name removed if they delete their account (Privacy Policy).
 
