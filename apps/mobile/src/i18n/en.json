@@ -1433,7 +1433,7 @@
     "replyLabel": "Your public reply",
     "noContactHint": "No phone numbers, links or emails.",
     "noContactReply": "Remove phone numbers, links and emails from your reply.",
-    "replyInfo": "Everyone who reads this review in Petra City sees your reply under it, as \"Reply from\" your business name. {{name}} is told about your first reply, in Notifications and by email.",
+    "replyInfo": "Everyone who reads this review in Petra City sees your reply under it, with your business profile's name once it is published. {{name}} is told about your first reply, in Notifications and by email.",
     "replyInfoChange": "Everyone who reads this review in Petra City sees your reply under it. A change shows at once; {{name}} is not told again.",
     "post": "Post reply",
     "save": "Save reply",
