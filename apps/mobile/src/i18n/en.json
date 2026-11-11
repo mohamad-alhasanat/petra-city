@@ -1195,7 +1195,7 @@
       "already": "already checked in.",
       "not_found": "not one of your bookings.",
       "not_confirmed": "it was not confirmed.",
-      "not_valid": "it was cancelled or not confirmed in time.",
+      "not_valid": "it can no longer be checked in.",
       "not_today": "it is for another day."
     }
   },

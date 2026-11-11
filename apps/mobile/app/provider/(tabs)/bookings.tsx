@@ -11,7 +11,15 @@ import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react
 import { radius, space, touchTargetMin } from '@petra-city/shared';
 import { bookingErrorText } from '../../../src/bookings/providerParts';
 import { ProviderBookingCard } from '../../../src/bookings/providerParts';
-import { QUICK_DAYS, coming, matchesSearch, onQuickDays, past, toConfirm } from '../../../src/bookings/providerRules';
+import {
+  QUICK_DAYS,
+  coming,
+  matchesSearch,
+  onQuickDays,
+  past,
+  providerStatus,
+  toConfirm,
+} from '../../../src/bookings/providerRules';
 import type { QuickDays } from '../../../src/bookings/providerRules';
 import { useBookingAction, useProviderBookings } from '../../../src/bookings/providerStore';
 import { useBookingsOpen } from '../../../src/bookings/store';
@@ -95,7 +103,14 @@ export default function Bookings() {
           </AppText>
           {problems.map((p) => (
             <AppText key={`${p.code}-${p.outcome}`} tone="onAttention">
-              {t('providerBookings.problem', { code: p.code, reason: t(`checkIn.later.${p.outcome}`) })}
+              {t('providerBookings.problem', {
+                code: p.code,
+                // What happened to it (the visitor cancelled it meanwhile), or why it could not be checked in.
+                reason:
+                  p.outcome === 'not_valid' && p.booking
+                    ? t(`providerBookings.status.${providerStatus(p.booking, now)}`)
+                    : t(`checkIn.later.${p.outcome}`),
+              })}
             </AppText>
           ))}
           <View style={layout.section}>
@@ -223,7 +238,7 @@ const styles = StyleSheet.create({
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'], marginTop: space['4'] },
   pill: {
     minHeight: touchTargetMin,
-    paddingHorizontal: space['4'],
+    paddingHorizontal: space['3'],
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',

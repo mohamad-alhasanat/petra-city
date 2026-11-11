@@ -1,7 +1,7 @@
 // Provider Mode → Bookings, the parts (C2.2, Mohamad 2026-11-10; the canvas's P7–P8): a booking's status as its
 // provider reads it, its card in the list (at most four things: the status with the reply-by time or the code; the
-// listing and guests; when and who; what the provider earns), with Decline and Confirm while it waits, and a line of
-// the booking's details.
+// listing; when, guests and who; what the provider earns), with Decline and Confirm while it waits, and a line of the
+// booking's details.
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -63,11 +63,13 @@ export function ProviderBookingCard({
   const { t } = useTranslation();
   const status = providerStatus(booking, now);
   const waiting = status === 'waiting';
-  const title = t('providerBookings.listingGuests', { name: booking.listing_name, count: booking.guests });
+  const guestsWho = [t('providerBookings.guestsCount', { count: booking.guests }), booking.visitor]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <Card
       onPress={onPress}
-      label={`${title}, ${whenWho(booking)}, ${t(`providerBookings.status.${status}`)}`}
+      label={`${booking.listing_name}, ${whenWords(booking)}, ${guestsWho}, ${t(`providerBookings.status.${status}`)}`}
       style={styles.card}
     >
       <View style={styles.top}>
@@ -78,12 +80,13 @@ export function ProviderBookingCard({
             : booking.code}
         </AppText>
       </View>
+      <AppText variant="title" tone="text" numberOfLines={2}>
+        {booking.listing_name}
+      </AppText>
       <View style={styles.middle}>
         <View style={styles.grow}>
-          <AppText variant="title" tone="text">
-            {title}
-          </AppText>
-          <AppText tone="body">{whenWho(booking)}</AppText>
+          <AppText tone="body">{whenWords(booking)}</AppText>
+          <AppText tone="muted">{guestsWho}</AppText>
         </View>
         <View style={styles.earn}>
           <AppText variant="small" tone="muted">
@@ -130,7 +133,7 @@ const styles = StyleSheet.create({
   card: { gap: space['3'] },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space['3'] },
   topText: { flexShrink: 1, textAlign: 'right' },
-  middle: { flexDirection: 'row', alignItems: 'flex-start', gap: space['3'] },
+  middle: { flexDirection: 'row', alignItems: 'flex-end', gap: space['3'] },
   grow: { flex: 1, gap: space['1'] },
   earn: { alignItems: 'flex-end' },
   actions: { flexDirection: 'row', gap: space['2'] },

@@ -18,10 +18,11 @@ import { useAccountId } from './store';
 export const PROVIDER_BOOKINGS_KEY = 'petra_provider_bookings';
 export const CHECK_INS_KEY = 'petra_provider_check_ins';
 
-/** A check-in sent later that did not go through, shown once on Bookings. */
+/** A check-in sent later that did not go through, shown once on Bookings, with the booking as it now stands. */
 export interface CheckInProblem {
   readonly code: string;
   readonly outcome: CheckInOutcome;
+  readonly booking: ProviderBookingView | null;
 }
 
 interface Saved {
@@ -124,7 +125,7 @@ async function sendWaiting(authed: Authed, accountId: string): Promise<void> {
   for (const r of results) if (r.booking) list = withBooking(list, r.booking);
   const problems = results
     .filter((r) => r.outcome !== 'checked_in' && r.outcome !== 'already')
-    .map((r) => ({ code: r.code, outcome: r.outcome }));
+    .map((r) => ({ code: r.code, outcome: r.outcome, booking: r.booking }));
   const after = waitingOf(accountId);
   keepWaiting({ accountId, items: after.items.slice(batch.length), problems: [...after.problems, ...problems] });
   save(accountId, list);

@@ -35,12 +35,15 @@ export function AppText({
   style,
   children,
   numberOfLines,
+  fit,
 }: {
   variant?: keyof typeof typeScale;
   tone?: Tone;
   style?: StyleProp<TextStyle>;
   children: ReactNode;
   numberOfLines?: number;
+  /** Shrinks the text (down to 70%) to fit on its lines, instead of wrapping or cutting it (a segment's label). */
+  fit?: boolean;
 }) {
   const { colors } = useTheme();
   const color = {
@@ -51,7 +54,12 @@ export function AppText({
     onAttention: colors.onAttention,
   }[tone];
   return (
-    <Text style={[typeScale[variant], { color }, style]} numberOfLines={numberOfLines}>
+    <Text
+      style={[typeScale[variant], { color }, style]}
+      numberOfLines={numberOfLines}
+      adjustsFontSizeToFit={fit}
+      minimumFontScale={fit ? 0.7 : undefined}
+    >
       {children}
     </Text>
   );

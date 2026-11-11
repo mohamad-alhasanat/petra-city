@@ -91,7 +91,7 @@ export default function CheckIn() {
         importantForAccessibility="no-hide-descendants"
         style={styles.codeRow}
       >
-        <AppText variant="display" tone="muted">
+        <AppText variant="display" tone="muted" style={styles.letter}>
           PC-
         </AppText>
         {Array.from({ length: CODE_LENGTH }, (_, i) => {

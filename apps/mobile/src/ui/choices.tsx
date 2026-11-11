@@ -105,7 +105,12 @@ export function Segmented<K extends string>({
               pressed && !on && styles.pressed,
             ]}
           >
-            <AppText variant="strong" style={{ color: on ? colors.onHighlightFill : colors.textBody }}>
+            <AppText
+              variant="strong"
+              numberOfLines={1}
+              fit
+              style={{ color: on ? colors.onHighlightFill : colors.textBody }}
+            >
               {item.label}
             </AppText>
           </Pressable>
