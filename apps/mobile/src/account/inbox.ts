@@ -22,7 +22,7 @@ export const needsChange = (kind: NotificationKind): boolean =>
   kind === 'booking_visitor_cancelled' ||
   kind === 'booking_missed';
 
-/** The booking notifications a provider gets (their Bookings screen comes with C2.2). */
+/** The booking notifications a provider gets: they open the booking in Provider Mode (C2.2). */
 const PROVIDER_BOOKING_KINDS: readonly NotificationKind[] = [
   'booking_new',
   'booking_request',
@@ -61,9 +61,10 @@ export function notificationHref(n: AccountNotificationView): Href | null {
     case 'update':
       return n.target_id ? { pathname: '/update/[id]', params: { id: n.target_id } } : null;
     case 'booking':
-      return n.target_id && !PROVIDER_BOOKING_KINDS.includes(n.kind)
-        ? { pathname: '/booking/[id]', params: { id: n.target_id } }
-        : null;
+      if (!n.target_id) return null;
+      return PROVIDER_BOOKING_KINDS.includes(n.kind)
+        ? { pathname: '/provider/booking/[id]', params: { id: n.target_id } }
+        : { pathname: '/booking/[id]', params: { id: n.target_id } };
     default:
       return null;
   }

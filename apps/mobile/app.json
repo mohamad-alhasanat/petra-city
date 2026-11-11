@@ -64,8 +64,16 @@
         "expo-image-picker",
         {
           "photosPermission": "Petra City opens your photos only when you add a photo to your listing.",
-          "cameraPermission": false,
+          "cameraPermission": "Petra City uses the camera only to scan a visitor's booking code.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Petra City uses the camera only to scan a visitor's booking code.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

@@ -3,11 +3,17 @@
 // as booked, the total, Petra City's 20% and the provider's 80% (in fils), and a code the visitor shows at the meeting
 // point. No money moves yet (Q109): paying comes with C3, and booking stays switched off for real visitors until then.
 // Petra keeps UTC+3 all year (hours.ts), so a day and a start time in Petra are one exact moment.
+//
+// Provider Mode → Bookings (C2.2, Mohamad 2026-11-10; the canvas's P7–P9): the provider confirms or declines a waiting
+// booking, cancels a confirmed one (with a reason the visitor reads, Q116), and checks visitors in by their code, typed
+// or scanned (Q117), also without signal (Q118). They see the visitor as "Sara M." and never their contact (Q115).
 import { z } from 'zod';
 import { AVAILABILITY_DAYS_AHEAD, addDays } from './availability.ts';
-import { MAX_GUESTS, START_TIME_PATTERN } from './booking.ts';
+import { BOOKING_CODE_PATTERN, MAX_GUESTS, START_TIME_PATTERN } from './booking.ts';
 import type { BookingRules, BookingStatus, CancelledBy, Refund } from './booking.ts';
+import { contactInText } from './contact.ts';
 import type { HoursInput } from './content.ts';
+import { petraDate } from './events.ts';
 import { todayHours } from './hours.ts';
 import { providerShareFils } from './listings.ts';
 import { IdSchema } from './model.ts';
@@ -98,6 +104,62 @@ export const visitorRefund = (startsAt: Date, at: Date): Refund =>
 /** The last moment a visitor can cancel and get everything back. */
 export const fullRefundUntil = (startsAt: Date): Date => new Date(startsAt.getTime() - FULL_REFUND_HOURS * HOUR_MS);
 
+// ── Provider Mode (C2.2) ────────────────────────────────────────────────────────────────────────
+
+/** The longest reason a provider gives when declining or cancelling (the visitor reads it, Q116). */
+export const BOOKING_REASON_MAX = 300;
+/** The most check-ins one request sends (the ones made without signal go together, Q118). */
+export const MAX_CHECK_INS = 50;
+
+/**
+ * The visitor as the provider sees them (Q115): the first name and the first letter of the family name, "Sara M.".
+ * One name stays as it is. Null without a name (the visitor deleted their account).
+ */
+export function shortName(name: string | null | undefined): string | null {
+  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  const first = words[0];
+  if (!first) return null;
+  const last = words.length > 1 ? words[words.length - 1] : undefined;
+  const initial = last ? [...last][0] : undefined;
+  return initial ? `${first} ${initial.toUpperCase()}.` : first;
+}
+
+/** A booking code as the visitor shows it: "pc 7k2q", "7K2Q" and "PC-7K2Q" all read as "PC-7K2Q". */
+export function normalBookingCode(text: string): string {
+  const letters = text.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  return `PC-${letters.startsWith('PC') ? letters.slice(2) : letters}`;
+}
+
+/** A visitor is checked in on the booking's day, in Petra (with or without signal, Q118). */
+export const checkInDay = (day: string, at: Date): boolean => petraDate(at) === day;
+
+/**
+ * What a check-in came to:
+ * - `checked_in`: done now;
+ * - `already`: it was checked in before;
+ * - `not_found`: none of this provider's bookings has this code;
+ * - `not_confirmed`: it still waits for the provider's answer (confirm it first);
+ * - `not_valid`: it was declined, cancelled or not confirmed in time;
+ * - `not_today`: it is for another day.
+ */
+export const CHECK_IN_OUTCOMES = [
+  'checked_in',
+  'already',
+  'not_found',
+  'not_confirmed',
+  'not_valid',
+  'not_today',
+] as const;
+export type CheckInOutcome = (typeof CHECK_IN_OUTCOMES)[number];
+
+/** Where a booking stands for a check-in at a moment (the booking is the provider's own, with that code). */
+export function checkInOutcome(b: { status: BookingStatus; day: string }, at: Date): CheckInOutcome {
+  if (b.status === 'checked_in') return 'already';
+  if (b.status === 'waiting') return 'not_confirmed';
+  if (b.status !== 'confirmed') return 'not_valid';
+  return checkInDay(b.day, at) ? 'checked_in' : 'not_today';
+}
+
 // ── Requests ────────────────────────────────────────────────────────────────────────────────────
 
 /** POST /account/bookings: a listing, a day and a start time in Petra, and the guests. */
@@ -108,6 +170,37 @@ export const BookingRequestSchema = z.strictObject({
   guests: z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_GUESTS, 'number_invalid'),
 });
 export type BookingRequest = z.infer<typeof BookingRequestSchema>;
+
+/**
+ * POST /account/provider/bookings/:id/decline and …/cancel: the provider's reason, which the visitor reads (Q116), in a
+ * few words, without a phone number, link or email (Q89).
+ */
+export const BookingReasonRequestSchema = z.strictObject({
+  reason: z
+    .string()
+    .trim()
+    .min(1, 'text_required')
+    .max(BOOKING_REASON_MAX, 'text_too_long')
+    .refine((text) => !contactInText(text), 'contact_in_text'),
+});
+export type BookingReasonRequest = z.infer<typeof BookingReasonRequestSchema>;
+
+/**
+ * POST /account/provider/check-ins: visitors checked in by their code, each at the moment it was done on the phone (the
+ * ones done without signal are sent together later, Q118).
+ */
+export const CheckInRequestSchema = z.strictObject({
+  check_ins: z
+    .array(
+      z.strictObject({
+        code: z.string().regex(BOOKING_CODE_PATTERN, 'booking_code_invalid'),
+        at: z.iso.datetime({ offset: true, error: 'time_invalid' }),
+      }),
+    )
+    .min(1, 'value_invalid')
+    .max(MAX_CHECK_INS, 'value_invalid'),
+});
+export type CheckInRequest = z.infer<typeof CheckInRequestSchema>;
 
 // ── Answers ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -158,10 +251,58 @@ export interface BookingView {
   readonly cancelled_by: CancelledBy | null;
   readonly cancel_reason: string | null;
   readonly refund: Refund | null;
+  /** When the provider checked the visitor in (C2.2). */
+  readonly checked_in_at: string | null;
   readonly created_at: string;
 }
 
 /** GET /account/bookings: the signed-in visitor's bookings, the next first, then the past ones newest first. */
 export interface MyBookingsView {
   readonly bookings: readonly BookingView[];
+}
+
+/** A booking as its provider sees it (C2.2; Provider Mode → Bookings): the visitor as "Sara M.", no contact (Q115). */
+export interface ProviderBookingView {
+  readonly id: string;
+  readonly code: string;
+  readonly status: BookingStatus;
+  /** The listing, while it is in the guide (null once deleted). */
+  readonly listing_id: string | null;
+  readonly listing_name: string;
+  /** "Sara M."; null once the visitor deleted their account. */
+  readonly visitor: string | null;
+  readonly day: string;
+  readonly start_time: string;
+  readonly starts_at: string;
+  readonly guests: number;
+  /** The total, Petra City's 20% and the provider's 80%, in fils. */
+  readonly total_fils: number;
+  readonly commission_fils: number;
+  readonly provider_fils: number;
+  readonly meeting_point: string | null;
+  readonly instant: boolean;
+  /** Waiting: the provider answers by then, or it expires (Q107). */
+  readonly reply_by: string | null;
+  readonly cancelled_by: CancelledBy | null;
+  /** The provider's reason when they declined or cancelled it (Q116). */
+  readonly cancel_reason: string | null;
+  readonly refund: Refund | null;
+  readonly confirmed_at: string | null;
+  readonly checked_in_at: string | null;
+  readonly created_at: string;
+}
+
+/** GET /account/provider/bookings: the provider's bookings, the coming ones first (soonest first), then the past ones. */
+export interface ProviderBookingsView {
+  readonly bookings: readonly ProviderBookingView[];
+}
+
+/** POST /account/provider/check-ins: what each check-in came to, with the booking when it is the provider's. */
+export interface CheckInsView {
+  readonly results: readonly {
+    readonly code: string;
+    readonly at: string;
+    readonly outcome: CheckInOutcome;
+    readonly booking: ProviderBookingView | null;
+  }[];
 }

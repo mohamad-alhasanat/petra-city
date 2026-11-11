@@ -1,17 +1,19 @@
 // Provider Mode → Today (Q91, Q92; Mohamad 2026-11-08): the first screen of Provider Mode. A greeting, the business and
 // how many of its listings are live, then what needs the provider (a listing or an offer Petra City sent back, with the
-// reason; a listing not sent yet, B1; an offer ending within 7 days) and what waits for Petra City's review. "This
-// month" (bookings, earnings) comes with M3. Then the latest "Updates from Petra City" (B4, Q100), the new ones marked;
+// reason; a listing not sent yet, B1; an offer ending within 7 days; bookings waiting for the provider's answer, C2.2)
+// and what waits for Petra City's review. "This month" (bookings, earnings) comes with C4. Then the latest "Updates from Petra City" (B4, Q100), the new ones marked;
 // one opens the whole message. The inbox is read again each time Today opens (no push, Q98).
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ArrowLeftRight, BadgePercent, CircleAlert, Clock, IdCard, PencilLine } from 'lucide-react-native';
+import { ArrowLeftRight, BadgePercent, CircleAlert, Clock, IdCard, PencilLine, TicketCheck } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { PETRA_TIME_ZONE, canMakeOffers, radius, space, touchTargetMin } from '@petra-city/shared';
+import { PETRA_TIME_ZONE, canMakeOffers, isBookableCategory, radius, space, touchTargetMin } from '@petra-city/shared';
 import type { AccountNotificationView, ProviderListing, ProviderListings } from '@petra-city/shared';
 import { useAccount } from '../../../src/account/AccountProvider';
 import { NotificationRow } from '../../../src/account/notifications';
+import { toConfirm } from '../../../src/bookings/providerRules';
+import { useProviderBookings } from '../../../src/bookings/providerStore';
 import { useNotifications } from '../../../src/account/useNotifications';
 import { BusinessCard, LoadError, Loading, listingHref, stateText } from '../../../src/provider/cards';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
@@ -67,6 +69,8 @@ export default function Today() {
   const { data, error, loading, reload } = useProviderListings();
   const profile = useProviderProfile();
   const inbox = useNotifications();
+  // The provider's bookings (C2.2): read again each time Today opens, which also sends check-ins made without signal.
+  const bookings = useProviderBookings();
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(
     useCallback(() => {
@@ -97,12 +101,15 @@ export default function Today() {
   };
   // The business profile (B3): sent back with a reason, or not started yet (it shows on every listing).
   const profileRow = profile && (profile.state === 'sent_back' || profile.state === 'none') ? profile : null;
+  // Bookings waiting for an answer, within 24 hours (Q107): one row, opening Bookings.
+  const answer = isBookableCategory(provider.category) && bookings.data ? toConfirm(bookings.data, now).length : 0;
   const attention = sorted
     ? sorted.sentBack.length +
       sorted.drafts.length +
       sorted.offersBack.length +
       sorted.ending.length +
-      (profileRow ? 1 : 0)
+      (profileRow ? 1 : 0) +
+      (answer > 0 ? 1 : 0)
     : 0;
 
   return (
@@ -161,6 +168,14 @@ export default function Today() {
         <>
           <RowGroup title={t('provider.today.attention')} style={styles.section}>
             {attention === 0 && <Row title={t('provider.today.nothing')} />}
+            {answer > 0 && (
+              <Row
+                icon={TicketCheck}
+                title={t('provider.today.toConfirm', { count: answer })}
+                hint={t('provider.today.toConfirmHint')}
+                onPress={() => router.navigate('/provider/bookings')}
+              />
+            )}
             {profileRow && (
               <Row
                 icon={profileRow.state === 'sent_back' ? CircleAlert : IdCard}

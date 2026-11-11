@@ -1,18 +1,22 @@
-// Provider Mode's own tabs (Q91, Mohamad 2026-11-08): Today · Calendar · Listings · Account (Calendar from B2,
-// 2026-11-09, as on the canvas); a restaurant has Today · Listings · Offers · Account instead (it has no bookings and no
-// calendar). Bookings join with M3. Leaving Provider Mode (or the approval, or the session) brings the visitor's tabs
-// back.
+// Provider Mode's own tabs (Q91, Mohamad 2026-11-08): Today · Bookings · Calendar · Listings · Account (Calendar from
+// B2, 2026-11-09; Bookings from C2.2, 2026-11-10, for the kinds visitors can book: Things To Do and Tour Guides, Q104,
+// with how many wait for an answer); a restaurant has Today · Listings · Offers · Account instead (no bookings and no
+// calendar yet). Leaving Provider Mode (or the approval, or the session) brings the visitor's tabs back.
 import { Redirect, Tabs } from 'expo-router';
-import { BadgePercent, CalendarDays, CircleUserRound, House, Store } from 'lucide-react-native';
+import { BadgePercent, CalendarDays, CircleUserRound, House, Store, TicketCheck } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { hasCalendar } from '@petra-city/shared';
+import { hasCalendar, isBookableCategory } from '@petra-city/shared';
 import { useAccount } from '../../../src/account/AccountProvider';
+import { useToConfirmCount } from '../../../src/bookings/providerStore';
+import { useTheme } from '../../../src/theme';
 import { TAB_ICON, useTabOptions } from '../../../src/ui/tabs';
 
 export default function ProviderTabs() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const options = useTabOptions();
   const { state, mode } = useAccount();
+  const toConfirm = useToConfirmCount();
   if (state.status === 'loading') return null;
   const provider = state.status === 'signed_in' ? state.view.provider : null;
   if (mode !== 'provider' || provider?.status !== 'approved') return <Redirect href="/account" />;
@@ -21,6 +25,19 @@ export default function ProviderTabs() {
       <Tabs.Screen
         name="today"
         options={{ title: t('providerTabs.today'), tabBarIcon: ({ color }) => <House color={color} {...TAB_ICON} /> }}
+      />
+      <Tabs.Screen
+        name="bookings"
+        options={{
+          title: t('providerTabs.bookings'),
+          tabBarIcon: ({ color }) => <TicketCheck color={color} {...TAB_ICON} />,
+          // The kinds visitors can book (Q104).
+          href: isBookableCategory(provider.category) ? undefined : null,
+          tabBarBadge: toConfirm > 0 ? toConfirm : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.attention, color: colors.onAttention },
+          tabBarAccessibilityLabel:
+            toConfirm > 0 ? t('providerTabs.bookingsToConfirm', { count: toConfirm }) : t('providerTabs.bookings'),
+        }}
       />
       <Tabs.Screen
         name="calendar"

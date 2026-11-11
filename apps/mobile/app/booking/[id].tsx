@@ -1,7 +1,8 @@
 // A booking, as its visitor sees it (C2.1, Mohamad 2026-11-10; the canvas's "A booking"): where it stands, the booking
 // code and its QR code to show on arrival (without signal too: the phone keeps it), the details (when, guests, meeting
 // point, who hosts it, the total), "Email Petra City about this booking" (Q97: no messages), cancelling while it is
-// ahead (the refund rule, Q79), and "Go to the meeting point" with Go (Q99).
+// ahead (the refund rule, Q79), and "Go to the meeting point" with Go (Q99). From C2.2: the provider's reason when they
+// declined or cancelled it, and when the visitor was checked in.
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { CircleX, Mail } from 'lucide-react-native';
 import { useState } from 'react';
@@ -11,7 +12,7 @@ import { fullRefundUntil, space, touchTargetMin } from '@petra-city/shared';
 import type { BookingView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { formText } from '../../src/account/errors';
-import { StatusChip, isActive, jod, momentWords, whenWords } from '../../src/bookings/parts';
+import { StatusChip, clockWords, isActive, jod, momentWords, whenWords } from '../../src/bookings/parts';
 import { saveBooking, useAccountId, useBooking } from '../../src/bookings/store';
 import { reportEmail } from '../../src/config';
 import { useQuery } from '../../src/content/ContentProvider';
@@ -123,6 +124,9 @@ export default function Booking() {
       {booking.status === 'waiting' && booking.reply_by && (
         <AppText tone="muted">{t('bookings.replyBy', { date: momentWords(booking.reply_by) })}</AppText>
       )}
+      {(booking.status === 'declined' || booking.cancelled_by === 'provider') && booking.cancel_reason && (
+        <AppText tone="muted">{t('bookings.providerReason', { reason: booking.cancel_reason })}</AppText>
+      )}
 
       {(booking.status === 'confirmed' || booking.status === 'waiting' || booking.status === 'checked_in') && (
         <Card style={[styles.codeCard, { borderColor: colors.highlight }]}>
@@ -148,6 +152,7 @@ export default function Booking() {
         {booking.meeting_point && <Line label={t('bookings.meetingPoint')} value={booking.meeting_point} />}
         {booking.provider_name && <Line label={t('bookings.hostedBy')} value={booking.provider_name} />}
         <Line label={t('bookings.totalLabel')} value={jod(booking.total_fils)} />
+        {booking.checked_in_at && <Line label={t('bookings.checkedInAt')} value={clockWords(booking.checked_in_at)} />}
       </Card>
 
       <RowGroup style={styles.section}>
