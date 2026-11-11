@@ -9,6 +9,36 @@
 
 ## Open
 
+### Stage D: reviews, with M4 (asked 2026-11-11)
+Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage D, in three parts (D1 writing and reading, D2 replies and reports, D3 the dashboard). Each question has choices; the recommended one is marked.
+
+#### Q122 · Who can review what
+- Phase: M4 (D1) · Asked 2026-11-11
+- A (recommended): a listing that can be booked (Things To Do and Tour Guides now, the others when they can be booked) is reviewed only after a checked-in booking of it, one review per booking, marked "Booked through Petra City". Restaurants, accommodation and transportation, which cannot be booked yet, can be reviewed by any signed-in visitor, once per listing. Archaeological sites, viewpoints and services are not reviewed.
+- B: only after a checked-in booking: restaurants, accommodation and transportation get reviews once they can be booked.
+- C: any signed-in visitor, once per listing, on everything in M4's list, the archaeological sites too.
+- Answer: —
+
+#### Q123 · When a review shows
+- Phase: M4 (D1) · Asked 2026-11-11
+- A (recommended, as on the canvas): at once, after the automatic check for phone numbers, links and emails. Providers can report one, and Mohamad keeps or removes reported reviews in the dashboard (Terms of Use §5).
+- B: every review waits for Mohamad's approval in the dashboard before it shows.
+- Answer: —
+
+#### Q124 · The rating on cards and pins
+- Phase: M4 (D1) · Asked 2026-11-11
+- Q65 left ratings out "for now"; M4 adds them "once ratings exist". The listing's page lists its reviews from the first one in every choice.
+- A: "4.8 · 12" on the listing's page, its card and its pin's preview, from the first review.
+- B (recommended): the same, from the third review, so one review alone does not set a listing's stars.
+- C: on the listing's page only; no rating on cards or pins.
+- Answer: —
+
+#### Q125 · The visitor's name on a review
+- Phase: M4 (D1) · Asked 2026-11-11
+- A (recommended): the first name only ("Sara"), as the Privacy Policy says now.
+- B: the first name and the first letter of the family name ("Sara M."), as on the canvas: the Privacy Policy line changes, and visitors accept the new version.
+- Answer: —
+
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
 
