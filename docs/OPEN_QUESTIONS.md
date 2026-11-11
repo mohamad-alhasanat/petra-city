@@ -159,6 +159,36 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 ## Answered
 
+### Stage D: reviews, with M4 (asked and answered 2026-11-11)
+Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage D, in three parts (D1 writing and reading, D2 replies and reports, D3 the dashboard). Each question has choices; the recommended one is marked.
+
+#### Q122 · Who can review what
+- Phase: M4 (D1) · Asked and answered 2026-11-11
+- A (recommended): a listing that can be booked (Things To Do and Tour Guides now, the others when they can be booked) is reviewed only after a checked-in booking of it, one review per booking, marked "Booked through Petra City". Restaurants, accommodation and transportation, which cannot be booked yet, can be reviewed by any signed-in visitor, once per listing. Archaeological sites, viewpoints and services are not reviewed.
+- B: only after a checked-in booking: restaurants, accommodation and transportation get reviews once they can be booked.
+- C: any signed-in visitor, once per listing, on everything in M4's list, the archaeological sites too.
+- Answer (2026-11-11): **A**, as recommended.
+
+#### Q123 · When a review shows
+- Phase: M4 (D1) · Asked and answered 2026-11-11
+- A (recommended, as on the canvas): at once, after the automatic check for phone numbers, links and emails. Providers can report one, and Mohamad keeps or removes reported reviews in the dashboard (Terms of Use §5).
+- B: every review waits for Mohamad's approval in the dashboard before it shows.
+- Answer (2026-11-11): **A**, as recommended.
+
+#### Q124 · The rating on cards and pins
+- Phase: M4 (D1) · Asked and answered 2026-11-11
+- Q65 left ratings out "for now"; M4 adds them "once ratings exist". The listing's page lists its reviews from the first one in every choice.
+- A: "4.8 · 12" on the listing's page, its card and its pin's preview, from the first review.
+- B (recommended): the same, from the third review, so one review alone does not set a listing's stars.
+- C: on the listing's page only; no rating on cards or pins.
+- Answer (2026-11-11): **B**, as recommended.
+
+#### Q125 · The visitor's name on a review
+- Phase: M4 (D1) · Asked and answered 2026-11-11
+- A (recommended): the first name only ("Sara"), as the Privacy Policy says now.
+- B: the first name and the first letter of the family name ("Sara M."), as on the canvas: the Privacy Policy line changes, and visitors accept the new version.
+- Answer (2026-11-11): **A**, as recommended.
+
 ### Stage C2.3: the dashboard's Bookings list (asked and answered 2026-11-11)
 Asked with the C2.3 plan, each with a recommendation. Mohamad replied "approved" to the plan without naming a choice, so each is taken as recommended; he can change any of them.
 
@@ -457,6 +487,7 @@ Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/
 - Phase: before 6 (Mohamad's edits) · Asked and answered 2026-11-06
 - The app has no ratings: live Tripadvisor ratings went with Phase 4, and copying ratings from other sites is not allowed. A: no ratings for now. B: bring back the Tripadvisor API.
 - Answer (2026-11-06): **A.** No ratings on pins or cards for now. Later, Mohamad wants the app's own visitor accounts with ratings and reviews written in the app (noted in Phase 7; it changes the "no visitor accounts" rule when that phase comes).
+- Later (2026-11-11): with the app's own reviews (Stage D), Q124 B: the rating shows on cards and pins from a listing's third review.
 
 #### Q66 · Offers
 - Phase: before 6 · Asked and answered 2026-11-06
