@@ -27,6 +27,8 @@ export * from './offers.ts';
 export * from './listings.ts';
 export * from './booking.ts';
 export * from './bookings.ts';
+export * from './review.ts';
+export * from './reviews.ts';
 export * from './availability.ts';
 export * from './profile.ts';
 export * from './notifications.ts';

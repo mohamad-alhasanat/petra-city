@@ -91,6 +91,8 @@ describe('the content pack', () => {
       'availability',
       // The providers' approved business profiles (B3).
       'hosts',
+      // Visitors' reviews (D1), under a name that changes with each review.
+      'reviews',
       'media',
     ]);
     expect(manifest.files.find((f) => f.name === 'availability')?.url).toMatch(

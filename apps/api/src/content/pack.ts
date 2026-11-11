@@ -48,6 +48,7 @@ import type { Storage } from '../storage/index.ts';
 import { toDbTime } from '../time.ts';
 import { packAvailability } from './availability.ts';
 import { packHosts } from '../providers/profile.ts';
+import { packReviews } from '../reviews/pack.ts';
 import { fromRow, parseJson } from './rows.ts';
 
 type Values = Record<string, unknown>;
@@ -266,6 +267,8 @@ export interface PackBuilder {
    * manifest to it, with no new version (a version per day changed would fill the hosting). Never throws.
    */
   refreshAvailability(): Promise<{ readonly ok: boolean; readonly error: string | null }>;
+  /** A review was written, changed or deleted (D1, Q123: it shows at once): the same for the reviews file. */
+  refreshReviews(): Promise<{ readonly ok: boolean; readonly error: string | null }>;
 }
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -325,12 +328,21 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
    * version when Mohamad confirms the cleanup in Storage.
    */
   async function writeAvailability(n: number, records: readonly PackAvailability[]): Promise<PackFileEntry> {
+    return writeLive(n, 'availability', records);
+  }
+
+  /** A file that changes between versions (the calendar, the reviews), written under its fingerprint's name. */
+  async function writeLive(
+    n: number,
+    name: 'availability' | 'reviews',
+    records: readonly unknown[],
+  ): Promise<PackFileEntry> {
     const body = encode({ version: n, records });
     const hash = sha256(body);
-    const key = `${PACK_PREFIX}/v${n}/availability-${hash.slice(0, 16)}.json`;
+    const key = `${PACK_PREFIX}/v${n}/${name}-${hash.slice(0, 16)}.json`;
     if (!(await content.stat(key))) await content.put(key, body, 'application/json');
     return {
-      name: 'availability',
+      name,
       url: content.url(key),
       sha256: hash,
       bytes: body.byteLength,
@@ -344,13 +356,18 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       // Nothing published yet: the first version takes the days.
       if (!bytes) return { ok: true, error: null };
       const manifest = JSON.parse(new TextDecoder().decode(bytes)) as PackManifest;
-      const entry = await writeAvailability(manifest.version, await packAvailability(db, petraDate(now())));
-      if (manifest.files.some((f) => f.name === 'availability' && f.sha256 === entry.sha256)) {
-        return { ok: true, error: null };
-      }
+      // The calendar (B2) and the reviews (D1): each written again when it changed.
+      const entries = [
+        await writeAvailability(manifest.version, await packAvailability(db, petraDate(now()))),
+        await writeLive(manifest.version, 'reviews', await packReviews(db)),
+      ];
+      const changed = entries.filter(
+        (entry) => !manifest.files.some((f) => f.name === entry.name && f.sha256 === entry.sha256),
+      );
+      if (changed.length === 0) return { ok: true, error: null };
       const next: PackManifest = {
         ...manifest,
-        files: [...manifest.files.filter((f) => f.name !== 'availability'), entry],
+        files: [...manifest.files.filter((f) => !changed.some((c) => c.name === f.name)), ...changed],
       };
       await content.put(`${PACK_PREFIX}/manifest.json`, encode(next), 'application/json');
       // The version's record keeps the manifest phones are given.
@@ -360,7 +377,7 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       return { ok: true, error: null };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      console.error(`Calendar file update failed: ${message}`);
+      console.error(`Calendar or reviews file update failed: ${message}`);
       return { ok: false, error: message };
     }
   }
@@ -520,9 +537,14 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       await writeHtaccess(n);
       const entries: PackFileEntry[] = [];
       const availability = await packAvailability(db, petraDate(started));
+      const reviews = await packReviews(db);
       for (const name of PACK_FILES) {
         if (name === 'availability') {
           entries.push(await writeAvailability(n, availability));
+          continue;
+        }
+        if (name === 'reviews') {
+          entries.push(await writeLive(n, 'reviews', reviews));
           continue;
         }
         const records = name === 'network' ? files.network : files[name];
@@ -600,6 +622,11 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       return result;
     },
     refreshAvailability() {
+      const result = queue.then(() => refresh());
+      queue = result.catch(() => undefined);
+      return result;
+    },
+    refreshReviews() {
       const result = queue.then(() => refresh());
       queue = result.catch(() => undefined);
       return result;

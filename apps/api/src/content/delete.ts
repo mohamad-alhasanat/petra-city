@@ -245,6 +245,10 @@ export async function deleteRecord(
   // Its bookings (migration 021): the upcoming ones are cancelled; every one keeps its record.
   if (isListingType(type) && (await tableExists(trx, 'bookings')))
     bookings.push(...(await releaseBookings(trx, type, id, at)));
+  // Its reviews (migration 023, D1): deleted with it (Q90).
+  if (isListingType(type) && (await tableExists(trx, 'reviews'))) {
+    await trx('reviews').where({ listing_type: type, listing_id: id }).delete();
+  }
   let edges: string[] = [];
   if (type === 'trails') {
     edges = (await trx('trail_segments').where({ trail_id: id }).pluck('edge_id')) as string[];

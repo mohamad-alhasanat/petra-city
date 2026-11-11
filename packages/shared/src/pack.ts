@@ -4,6 +4,7 @@
 //   content/v{n}/{name}.json           one file per kind of record: { "version": n, "records": [...] } (never changes)
 //   content/v{n}/availability-{sha}.json  the providers' calendars (B2, Q93): written again, under a new name, each
 //                                      time a day changes, with the manifest pointing to it (no new version)
+//   content/v{n}/reviews-{sha}.json    visitors' reviews (D1): the same way, each time a review changes
 //   content/media/{sha256}.{ext}       photos and audio, stored once by fingerprint (Q34; never changes)
 //
 // The app reads the manifest and downloads only files whose fingerprint it does not have yet. Every URL is built from
@@ -33,6 +34,8 @@ export const PACK_FILES = [
   'availability',
   /** The providers' approved business profiles (B3, Q95): the "Hosted by" card and the provider's page. */
   'hosts',
+  /** Visitors' reviews of providers' listings (D1, Q122–Q125): written again whenever a review changes. */
+  'reviews',
   'media',
 ] as const;
 export type PackFileName = (typeof PACK_FILES)[number];

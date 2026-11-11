@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import type { HoursInput } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord } from '../../src/content/db';
+import { useHost } from '../../src/content/hosts';
 import { en } from '../../src/content/text';
 import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { AppText, Card, Screen } from '../../src/ui';
@@ -21,12 +22,14 @@ import {
 } from '../../src/ui/detail';
 import { HostedBy } from '../../src/ui/host';
 import { FavouriteButton } from '../../src/ui/lists';
+import { ListingReviews, RatingLine } from '../../src/reviews/parts';
 
 export default function Service() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const labels = useOptionLabels();
   const service = useQuery((db) => getRecord(db, 'amenities', id), [id]);
+  const host = useHost(service?.provider_id);
   if (service === undefined) return null;
   if (!service) {
     return (
@@ -51,6 +54,7 @@ export default function Service() {
         <AppText variant="display" tone="text">
           {en(service.name)}
         </AppText>
+        <RatingLine type="amenities" id={id} style={detailStyles.gap} />
         <TodayLine hours={hours} />
         {en(service.notes) !== '' && <AppText style={detailStyles.gap}>{en(service.notes)}</AppText>}
         {hours && (
@@ -62,6 +66,7 @@ export default function Service() {
         <NextDays type="amenities" id={id} />
         <ListingFacts record={service} />
         <PriceCard record={service} />
+        <ListingReviews type="amenities" id={id} record={service} hostName={host?.name ?? null} />
         <ReportLink name={en(service.name)} />
       </View>
     </Screen>

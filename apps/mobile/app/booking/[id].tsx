@@ -2,13 +2,14 @@
 // code and its QR code to show on arrival (without signal too: the phone keeps it), the details (when, guests, meeting
 // point, who hosts it, the total), "Email Petra City about this booking" (Q97: no messages), cancelling while it is
 // ahead (the refund rule, Q79), and "Go to the meeting point" with Go (Q99). From C2.2: the provider's reason when they
-// declined or cancelled it, and when the visitor was checked in.
+// declined or cancelled it, and when the visitor was checked in. From D1: once checked in, "Write a review" (or the
+// visitor's review of it, to change).
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { CircleX, Mail } from 'lucide-react-native';
+import { CircleX, Mail, Star } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
-import { fullRefundUntil, space, touchTargetMin } from '@petra-city/shared';
+import { fullRefundUntil, reviewRuleOf, space, touchTargetMin } from '@petra-city/shared';
 import type { BookingView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { formText } from '../../src/account/errors';
@@ -17,6 +18,7 @@ import { saveBooking, useAccountId, useBooking } from '../../src/bookings/store'
 import { reportEmail } from '../../src/config';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord } from '../../src/content/db';
+import { useMyReviews } from '../../src/reviews/store';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../../src/ui';
 import { Problem } from '../../src/ui/form';
@@ -38,6 +40,8 @@ export default function Booking() {
   );
   const [busy, setBusy] = useState(false);
   const [cancelError, setCancelError] = useState<unknown>(null);
+  // Its review, once checked in (D1): the visitor's own, or the button to write one.
+  const reviews = useMyReviews();
 
   if (!booking) {
     return (
@@ -61,6 +65,20 @@ export default function Booking() {
 
   const now = new Date();
   const active = isActive(booking, now);
+  const review = reviews.data?.reviews.find((r) => r.booking_id === booking.id) ?? null;
+  const canReview =
+    booking.status === 'checked_in' &&
+    review === null &&
+    listing !== null &&
+    listing !== undefined &&
+    reviewRuleOf('activities', listing) === 'booking';
+  const writeReview = () =>
+    router.push({
+      pathname: '/write-review',
+      params: review
+        ? { type: 'activities', listing: review.listing_id, review: review.id }
+        : { type: 'activities', listing: booking.listing_id ?? '', booking: booking.id },
+    });
   const refundFull = Date.now() <= fullRefundUntil(new Date(booking.starts_at)).getTime();
 
   function email(b: BookingView) {
@@ -108,6 +126,8 @@ export default function Booking() {
               {t('bookings.goHint')}
             </AppText>
           </View>
+        ) : canReview ? (
+          <Button label={t('reviews.write')} onPress={writeReview} />
         ) : undefined
       }
     >
@@ -159,6 +179,14 @@ export default function Booking() {
       </Card>
 
       <RowGroup style={styles.section}>
+        {review && (
+          <Row
+            icon={Star}
+            title={t('reviews.yours')}
+            hint={t('reviews.yoursHint', { count: review.stars })}
+            onPress={writeReview}
+          />
+        )}
         {reportEmail && (
           <Row
             icon={Mail}

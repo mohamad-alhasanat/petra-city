@@ -19,6 +19,7 @@ import {
   START_TIME_PATTERN,
 } from './booking.ts';
 import { CONFIDENCE_VALUES } from './content-check.ts';
+import { MAX_STARS, REVIEW_REASON_MAX, REVIEW_TEXT_MAX } from './review.ts';
 import { ULID_PATTERN } from './ulid.ts';
 
 // ── Allowed values ──────────────────────────────────────────────────────────────────────────────
@@ -766,6 +767,31 @@ export const BookingSchema = z.strictObject({
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });
+
+/**
+ * A review (stage D, migration 023; Q122–Q125): a visitor's stars (1–5) and words (optional) on a provider's listing,
+ * after a checked-in booking for one that can be booked. Deleted with the visitor's account and with the listing (Q90).
+ * The provider's public reply (D2) and a report (D3) have their columns here too.
+ */
+export const ReviewSchema = z.strictObject({
+  id: IdSchema,
+  account_id: IdSchema,
+  listing_type: z.enum(['places', 'activities', 'amenities']),
+  listing_id: IdSchema,
+  /** null once the provider is deleted (their listings, and so these reviews, go with them). */
+  provider_id: IdSchema.nullable(),
+  /** The checked-in booking it was written after ("Booked through Petra City"); one review per booking. */
+  booking_id: IdSchema.nullable(),
+  stars: z.int().min(1).max(MAX_STARS),
+  text: z.string().max(REVIEW_TEXT_MAX).nullable(),
+  reply_text: z.string().max(REVIEW_TEXT_MAX).nullable(),
+  replied_at: DateTimeSchema.nullable(),
+  report_reason: z.string().max(REVIEW_REASON_MAX).nullable(),
+  reported_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
+export type Review = z.infer<typeof ReviewSchema>;
 export type Booking = z.infer<typeof BookingSchema>;
 
 /** One notification in an account's inbox (migration 019); deleted with the account. */
@@ -864,6 +890,7 @@ export const TABLES = {
   listing_availability: { schema: ListingAvailabilitySchema, extraColumns: [] },
   account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
   bookings: { schema: BookingSchema, extraColumns: [] },
+  reviews: { schema: ReviewSchema, extraColumns: [] },
   provider_updates: { schema: ProviderUpdateSchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
   trail_edges: { schema: TrailEdgeSchema, extraColumns: [] },
