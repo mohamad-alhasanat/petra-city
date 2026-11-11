@@ -2,9 +2,9 @@
 // after "PC-" that the visitor shows, or scans the visitor's QR code (Q117, in a build with the camera), and sees who
 // it is: "Checked in · Sara M. · 2 guests", or why not (not their booking, waiting for their answer, cancelled, another
 // day). Without signal it checks the code against the bookings this phone saved and sends the check-in later (Q118).
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { CircleAlert, CircleCheck, ScanLine } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -14,7 +14,7 @@ import { bookingErrorText } from '../../src/bookings/providerParts';
 import { providerStatus } from '../../src/bookings/providerRules';
 import type { CheckInResult } from '../../src/bookings/providerStore';
 import { useCheckIn } from '../../src/bookings/providerStore';
-import { Scanner, canScan } from '../../src/bookings/Scanner';
+import { canScan, takeScanned } from '../../src/bookings/Scanner';
 import { fontFamily, useTheme } from '../../src/theme';
 import { AppText, Button, Card, Screen } from '../../src/ui';
 import { Problem } from '../../src/ui/form';
@@ -33,6 +33,7 @@ const codeLetters = (text: string): string =>
 
 export default function CheckIn() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { colors } = useTheme();
   const checkIn = useCheckIn();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
@@ -41,7 +42,6 @@ export default function CheckIn() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<CheckInResult | null>(null);
   const [error, setError] = useState<unknown>(null);
-  const [scanning, setScanning] = useState(false);
   const code = `PC-${letters}`;
   const ready = BOOKING_CODE_PATTERN.test(code);
 
@@ -62,12 +62,18 @@ export default function CheckIn() {
     }
   }
 
-  function scanned(text: string) {
-    setScanning(false);
-    const read = normalBookingCode(text);
-    setLetters(read.slice(3));
-    void submit(read);
-  }
+  // Back from Scan the QR code with a code: it is checked in at once (with the screen's latest submit).
+  const latestSubmit = useRef(submit);
+  latestSubmit.current = submit;
+  useFocusEffect(
+    useCallback(() => {
+      const read = takeScanned();
+      if (!read) return;
+      const scannedCode = normalBookingCode(read);
+      setLetters(scannedCode.slice(3));
+      void latestSubmit.current(scannedCode);
+    }, []),
+  );
 
   return (
     <Screen
@@ -140,7 +146,7 @@ export default function CheckIn() {
 
       {canScan && (
         <Pressable
-          onPress={() => setScanning(true)}
+          onPress={() => router.push('/provider/scan')}
           accessibilityRole="button"
           style={({ pressed }) => [styles.scan, { borderColor: colors.highlight }, pressed && styles.pressed]}
         >
@@ -153,7 +159,6 @@ export default function CheckIn() {
 
       <Problem text={error !== null ? bookingErrorText(t, error) : null} />
       {result && <ResultCard result={result} />}
-      <Scanner open={scanning} onCode={scanned} onClose={() => setScanning(false)} />
     </Screen>
   );
 }

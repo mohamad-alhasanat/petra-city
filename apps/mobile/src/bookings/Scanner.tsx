@@ -1,13 +1,13 @@
-// Scanning a visitor's QR code (C2.2, Q117; the canvas's P9 "Scan the QR code"): the camera, full screen, reads the
-// booking code from the QR code on the visitor's phone. The camera came with a new build of the app: a build without it
-// shows no Scan button (typing the code works on every phone). Petra City uses the camera only for this, and the
-// picture never leaves the phone.
+// Scanning a visitor's QR code (C2.2, Q117; the canvas's P9 "Scan the QR code"): the camera reads the booking code from
+// the QR code on the visitor's phone. It is its own screen (app/provider/scan.tsx), not a pop-up: on Android a camera
+// picture inside a pop-up window can stay black. The camera came with a new build of the app (2026-11-11): a build
+// without it shows no Scan button (typing the code works on every phone). Petra City uses the camera only for this, and
+// the picture never leaves the phone.
 import type * as CameraModule from 'expo-camera';
 import { requireOptionalNativeModule } from 'expo';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, Modal, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 import { BOOKING_CODE_PATTERN, normalBookingCode, radius, space } from '@petra-city/shared';
 import { useTheme } from '../theme';
 import { AppText, Button } from '../ui';
@@ -15,38 +15,21 @@ import { AppText, Button } from '../ui';
 /** Whether this build of the app has the camera. */
 export const canScan = requireOptionalNativeModule('ExpoCamera') !== null;
 
-type Camera = typeof CameraModule;
+export type Camera = typeof CameraModule;
 
-/** The camera over the whole screen; `onCode` gets a booking code ("PC-7K2Q") read from a QR code. */
-export function Scanner({
-  open,
-  onCode,
-  onClose,
-}: {
-  open: boolean;
-  onCode: (code: string) => void;
-  onClose: () => void;
-}) {
-  const { colors } = useTheme();
-  const [camera, setCamera] = useState<Camera | null>(null);
-  useEffect(() => {
-    // Loaded only in a build that has the camera: an older build would stop at it.
-    if (open && canScan && !camera) void import('expo-camera').then(setCamera);
-  }, [open, camera]);
-  return (
-    <Modal visible={open} animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={[styles.screen, { backgroundColor: colors.bg }]}>
-        {camera ? (
-          <ScanView camera={camera} onCode={onCode} onClose={onClose} />
-        ) : (
-          <ActivityIndicator color={colors.highlight} style={styles.loading} />
-        )}
-      </SafeAreaView>
-    </Modal>
-  );
-}
+// The code read on the scan screen, waiting for Check in a visitor to take it when it shows again.
+let scanned: string | null = null;
+export const keepScanned = (code: string): void => {
+  scanned = code;
+};
+export const takeScanned = (): string | null => {
+  const code = scanned;
+  scanned = null;
+  return code;
+};
 
-function ScanView({
+/** The camera, asking for it first; `onCode` gets a booking code ("PC-7K2Q") read from a QR code. */
+export function ScanView({
   camera,
   onCode,
   onClose,
@@ -77,10 +60,7 @@ function ScanView({
   if (!permission.granted) {
     return (
       <View style={styles.ask}>
-        <AppText variant="title" tone="text">
-          {t('scanner.title')}
-        </AppText>
-        <AppText tone="muted">{permission.canAskAgain ? t('scanner.allowText') : t('scanner.settingsText')}</AppText>
+        <AppText tone="body">{permission.canAskAgain ? t('scanner.allowText') : t('scanner.settingsText')}</AppText>
         <View style={styles.buttons}>
           {permission.canAskAgain ? (
             <Button label={t('scanner.allow')} onPress={() => void ask()} />
@@ -100,7 +80,7 @@ function ScanView({
         barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
         onBarcodeScanned={(result) => read(result.data)}
       />
-      <View style={[styles.panel, { backgroundColor: colors.bg }]}>
+      <View style={[styles.panel, { backgroundColor: colors.bg, borderTopColor: colors.border }]}>
         <AppText tone="text" style={styles.center}>
           {notACode ? t('scanner.notACode') : t('scanner.hint')}
         </AppText>
@@ -111,7 +91,6 @@ function ScanView({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
   grow: { flex: 1 },
   loading: { marginTop: space['10'] },
   ask: { padding: space['5'], gap: space['3'] },
@@ -119,6 +98,7 @@ const styles = StyleSheet.create({
   panel: {
     padding: space['5'],
     gap: space['4'],
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
   },
