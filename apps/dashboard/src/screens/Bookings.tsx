@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BOOKING_DAYS, BOOKING_STATUSES, BOOKING_REASON_MAX, formatJod } from '@petra-city/shared';
+import { BOOKING_DAYS, BOOKING_REASON_MAX, formatJod } from '@petra-city/shared';
 import type {
   AdminBookingRow,
   AdminBookingView,
@@ -39,6 +39,16 @@ function useStatusWords() {
     return t(`bookingsAdmin.status.${b.status}`);
   };
 }
+
+/** The status filters, in the order a booking goes: waiting, confirmed, checked in; then the ones that ended. */
+const STATUS_ORDER: readonly BookingStatus[] = [
+  'waiting',
+  'confirmed',
+  'checked_in',
+  'cancelled',
+  'declined',
+  'expired',
+];
 
 /** The badge's look: waiting in ember (it needs the provider), confirmed and checked in in sand, the rest quiet. */
 const LOOK: Record<BookingStatus, string> = {
@@ -154,7 +164,7 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
             >
               {t('bookingsAdmin.allStatuses')} <span className="filter-count">{total}</span>
             </a>
-            {BOOKING_STATUSES.map((status) => (
+            {STATUS_ORDER.map((status) => (
               <a
                 key={status}
                 className="filter"
@@ -222,9 +232,19 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
                   <span role="cell">
                     {formatDay(b.day)} · {b.start_time}
                   </span>
-                  <span role="cell">{b.guests}</span>
-                  <span role="cell">{jod(b.total_fils)}</span>
-                  <span role="cell">{jod(b.commission_fils)}</span>
+                  {/* On a phone the column names are hidden: these cells say what they are. */}
+                  <span role="cell">
+                    <span className="cell-label">{t('bookingsAdmin.col.guests')}: </span>
+                    {b.guests}
+                  </span>
+                  <span role="cell">
+                    <span className="cell-label">{t('bookingsAdmin.col.total')}: </span>
+                    {jod(b.total_fils)}
+                  </span>
+                  <span role="cell">
+                    <span className="cell-label">{t('bookingsAdmin.col.ours')}: </span>
+                    {jod(b.commission_fils)}
+                  </span>
                   <span role="cell">
                     <BookingBadge booking={b} />
                   </span>

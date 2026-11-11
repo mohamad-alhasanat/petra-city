@@ -2000,9 +2000,17 @@ dl.facts dd {
   margin-top: var(--space-3);
   color: var(--color-text-body);
 }
+/* A cell's own label, shown only when the column names are hidden (a phone). */
+.cell-label {
+  display: none;
+}
 @media (max-width: 700px) {
   .records.bookings-table .records-row {
     grid-template-columns: 1fr;
     gap: var(--space-1);
+  }
+  .records.bookings-table .cell-label {
+    display: inline;
+    color: var(--color-text-muted);
   }
 }

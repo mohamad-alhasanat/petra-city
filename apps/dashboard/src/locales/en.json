@@ -1654,7 +1654,7 @@
     },
     "search": "Code, visitor, listing or provider",
     "find": "Find",
-    "oneProvider": "Only {{name}}'s bookings.",
+    "oneProvider": "Only the bookings of {{name}}.",
     "thisProvider": "this provider",
     "allProviders": "Show all providers",
     "empty": "No bookings yet.",
