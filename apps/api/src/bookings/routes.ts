@@ -7,6 +7,8 @@
 //   GET  /account/bookings/:id                one of them
 //   POST /account/bookings/:id/cancel         the visitor cancels (the refund rule is recorded, Q79; paid with C3)
 //
+// The provider's side (confirm, decline, cancel, check-in; C2.2) is in provider.ts.
+//
 // A booking is checked against the listing's published rules (C1): the day is from today to a year ahead (Q114) and not
 // marked sold out or not operating (B2); the start time is one of the listing's (or every 30 minutes in its opening
 // hours, Q113) and not later than its "book until"; the guests are at most its "most guests" and the places left at
@@ -197,13 +199,14 @@ export const bookingView = (b: Booking): BookingView => ({
   cancelled_by: b.cancelled_by,
   cancel_reason: b.cancel_reason,
   refund: b.refund,
+  checked_in_at: b.checked_in_at,
   created_at: b.created_at,
 });
 
-const readBooking = (row: Record<string, unknown>) => fromRow<Booking>('bookings', row);
+export const readBooking = (row: Record<string, unknown>) => fromRow<Booking>('bookings', row);
 
 /** Sends an email when there is a mail program; a failure is logged, never shown to the person. */
-async function send(mailer: Mailer | null | undefined, message: MailMessage | null): Promise<void> {
+export async function send(mailer: Mailer | null | undefined, message: MailMessage | null): Promise<void> {
   if (!mailer || !message) return;
   try {
     await mailer(message);
@@ -212,7 +215,7 @@ async function send(mailer: Mailer | null | undefined, message: MailMessage | nu
   }
 }
 
-const emailOf = async (db: Knex, accountId: string | null): Promise<string | null> => {
+export const emailOf = async (db: Knex, accountId: string | null): Promise<string | null> => {
   if (!accountId) return null;
   const row = (await db('accounts').where({ id: accountId }).first('email')) as { email: string } | undefined;
   return row?.email ?? null;
@@ -224,10 +227,17 @@ const providerAccountOf = async (db: Knex, providerId: string | null): Promise<s
   return row?.account_id ?? null;
 };
 
-/** Leaves a booking notification in an account's inbox; it opens the booking. */
-const tell = (db: Knex, accountId: string | null, kind: NotificationKind, b: Booking, at: Date) =>
+/** Leaves a booking notification in an account's inbox, with the provider's reason if any; it opens the booking. */
+export const tell = (
+  db: Knex,
+  accountId: string | null,
+  kind: NotificationKind,
+  b: Booking,
+  at: Date,
+  note: string | null = null,
+) =>
   accountId
-    ? notify(db, accountId, { kind, subject: b.listing_name, target_type: 'booking', target_id: b.id }, at)
+    ? notify(db, accountId, { kind, subject: b.listing_name, note, target_type: 'booking', target_id: b.id }, at)
     : null;
 
 /**

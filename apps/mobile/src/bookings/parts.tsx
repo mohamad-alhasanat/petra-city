@@ -40,12 +40,22 @@ export const momentWords = (iso: string): string => {
 
 export const jod = (fils: number): string => `${formatJod(fils)} JOD`;
 
+/** "18:24" for a moment, in Petra (when a visitor was checked in). */
+export const clockWords = (iso: string): string =>
+  new Date(iso).toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: PETRA_TIME_ZONE,
+  });
+
 /** Still ahead and on: the visitor can show its code, cancel it, and walk to the meeting point. */
 export const isActive = (b: BookingView, now: Date): boolean =>
   (b.status === 'waiting' || b.status === 'confirmed') && Date.parse(b.starts_at) > now.getTime();
 
-/** The status in words; a cancelled one says what comes back (Q79). */
+/** The status in words; a cancelled one says what comes back (Q79), and who cancelled it when it was the provider. */
 export function statusWords(t: TFunction, b: BookingView): string {
+  if (b.status === 'cancelled' && b.cancelled_by === 'provider') return t('bookings.cancelledByProvider');
   if (b.status === 'cancelled' && b.refund) return t(`bookings.cancelledRefund.${b.refund}`);
   return t(`bookings.status.${b.status}`);
 }

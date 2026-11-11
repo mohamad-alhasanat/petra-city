@@ -82,6 +82,36 @@ export const visitorCancelled = (to: string, b: Booking): MailMessage => ({
   ].join('\n'),
 });
 
+const theirReason = (b: Booking) => (b.cancel_reason ? [`The provider's reason: ${b.cancel_reason}`] : []);
+
+/** The provider declined it (C2.2), with their reason: nothing is paid. */
+export const visitorDeclined = (to: string, b: Booking): MailMessage => ({
+  to,
+  subject: `Your Petra City booking was declined: ${b.code}`,
+  text: [
+    what(b),
+    '',
+    'The provider cannot take this booking, so it is cancelled. You get a full refund.',
+    ...theirReason(b),
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** The provider cancelled a confirmed booking (C2.2, Q116): a full refund, with their reason. */
+export const visitorCancelledByProvider = (to: string, b: Booking): MailMessage => ({
+  to,
+  subject: `Your Petra City booking is cancelled: ${b.code}`,
+  text: [
+    what(b),
+    '',
+    'The provider cancelled this booking. You get a full refund.',
+    ...theirReason(b),
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
 /** The listing left Petra City (deleted, or the provider's approval withdrawn): its bookings are cancelled. */
 export const visitorCancelledByPetraCity = (to: string, b: Booking): MailMessage => ({
   to,

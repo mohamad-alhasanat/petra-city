@@ -50,6 +50,7 @@ pnpm typecheck
 - **App:** `pnpm --filter @petra-city/mobile start`, then open it in the **development build** on the phone (same Wi-Fi). Expo Go no longer works: the MapLibre map needs native code.
   - The development build already on Mohamad's phone (profile `development`, 2026-11-05) works with either Windows user. Since 2026-11-06 the app also has `expo-localization` (left to right only): that build runs the new code, and lays out left to right from its second launch; a new build does it from the first.
   - A new one is needed only when a native module or `app.json` changes: `eas build --profile development --platform android`.
+  - **Scanning booking codes** (C2.2, 2026-11-10, Q117): the app now has the camera (`expo-camera`, its permission words in `app.json`). Builds made before it have no camera: Check in a visitor shows no Scan button there, and typing the code works. The next development build (after C2.2 is merged, when Mohamad asks) brings scanning.
 
 ## 4. Sign in to Expo (EAS)
 Expo project: `@mohamadriyad/petra-city` (ID in `apps/mobile/app.json`). The Android signing key is kept by Expo.

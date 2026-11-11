@@ -1,0 +1,252 @@
+// Provider Mode → A booking (C2.2, Mohamad 2026-11-10; the canvas's P8): where it stands (while it waits, the time to
+// answer by and the hours left), the listing, the details (the visitor as "Sara M." with no contact, Q115; guests,
+// meeting point, booked on, checked in), the money (the total, Petra City's 20%, what the provider earns: 80%), "Email
+// Petra City about this booking" (Q97: no messages), and the next step: Decline or Confirm while it waits; Check in on
+// its day; Cancel with a reason before it starts (Q116). Saved on the phone, so it opens without signal too (Q118).
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { CircleX, Mail } from 'lucide-react-native';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
+import { petraDate, radius, space } from '@petra-city/shared';
+import type { ProviderBookingView } from '@petra-city/shared';
+import { clockWords, jod, momentWords, whenWords } from '../../../src/bookings/parts';
+import { DetailLine, ProviderStatusChip, bookingErrorText } from '../../../src/bookings/providerParts';
+import { hoursLeft, providerStatus } from '../../../src/bookings/providerRules';
+import { useBookingAction, useCheckIn, useProviderBooking } from '../../../src/bookings/providerStore';
+import { reportEmail } from '../../../src/config';
+import { useQuery } from '../../../src/content/ContentProvider';
+import { getRecord } from '../../../src/content/db';
+import { useTheme } from '../../../src/theme';
+import { AppText, Button, Card, MediaImage, Notice, Screen, layout } from '../../../src/ui';
+import { Problem } from '../../../src/ui/form';
+import { Row, RowGroup } from '../../../src/ui/rows';
+
+export default function ProviderBooking() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data: booking, offline, error, reload } = useProviderBooking(id);
+  const act = useBookingAction();
+  const checkIn = useCheckIn();
+  // The listing's first photo, from the guide on this phone (while the listing is in it).
+  const listing = useQuery(
+    (db) => (booking?.listing_id ? getRecord(db, 'activities', booking.listing_id) : Promise.resolve(null)),
+    [booking?.listing_id],
+  );
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<unknown>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  if (!booking) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: t('providerBookings.booking') }} />
+        {error !== null ? (
+          <>
+            <Notice kind="attention">
+              <AppText tone="onAttention">{bookingErrorText(t, error)}</AppText>
+            </Notice>
+            <View style={layout.section}>
+              <Button kind="secondary" label={t('provider.retry')} onPress={() => void reload()} />
+            </View>
+          </>
+        ) : (
+          <ActivityIndicator color={colors.highlight} style={styles.loading} />
+        )}
+      </Screen>
+    );
+  }
+
+  const b = booking;
+  const now = new Date();
+  const status = providerStatus(b, now);
+  const canCheckIn = b.status === 'confirmed' && b.day === petraDate(now);
+  const canCancel = b.status === 'confirmed' && Date.parse(b.starts_at) > now.getTime();
+  const photo = (listing?.gallery as string[] | undefined)?.[0] ?? null;
+  const reasonShown = (b.status === 'declined' || status === 'cancelled_provider') && b.cancel_reason;
+
+  async function run(step: () => Promise<unknown>) {
+    setBusy(true);
+    setActionError(null);
+    setNote(null);
+    try {
+      await step();
+    } catch (e) {
+      setActionError(e);
+      void reload();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function askCheckIn(item: ProviderBookingView) {
+    Alert.alert(
+      t('providerBookings.checkInTitle', { name: item.visitor ?? t('providerBookings.aVisitor') }),
+      t('providerBookings.checkInText', { code: item.code }),
+      [
+        { text: t('providerBookings.checkInNo'), style: 'cancel' },
+        {
+          text: t('providerBookings.checkInYes'),
+          onPress: () =>
+            void run(async () => {
+              const result = await checkIn(item.code);
+              if (result.outcome === 'checked_in') {
+                if (result.offline) setNote(t('checkIn.offlineSaved'));
+              } else setNote(t(`checkIn.outcome.${result.outcome}`, { day: whenWords(item) }));
+            }),
+        },
+      ],
+    );
+  }
+
+  function email(item: ProviderBookingView) {
+    if (!reportEmail) return;
+    const subject = encodeURIComponent(t('providerBookings.emailSubject', { code: item.code }));
+    const body = encodeURIComponent(
+      t('providerBookings.emailBody', {
+        code: item.code,
+        name: item.listing_name,
+        when: whenWords(item),
+        count: item.guests,
+      }),
+    );
+    void Linking.openURL(`mailto:${reportEmail}?subject=${subject}&body=${body}`);
+  }
+
+  const footer =
+    status === 'waiting' ? (
+      <View style={styles.footerRow}>
+        <View style={styles.footerSmall}>
+          <Button
+            kind="outline"
+            label={t('providerBookings.decline')}
+            disabled={busy}
+            onPress={() =>
+              router.push({ pathname: '/provider/booking-reason', params: { id: b.id, action: 'decline' } })
+            }
+          />
+        </View>
+        <View style={styles.footerBig}>
+          <Button
+            label={busy ? t('common.wait') : t('providerBookings.confirmBooking')}
+            disabled={busy}
+            onPress={() => void run(() => act(b.id, 'confirm'))}
+          />
+        </View>
+      </View>
+    ) : canCheckIn ? (
+      <Button
+        label={busy ? t('common.wait') : t('providerBookings.checkInNow')}
+        disabled={busy}
+        onPress={() => askCheckIn(b)}
+      />
+    ) : undefined;
+
+  return (
+    <Screen footer={footer}>
+      <Stack.Screen options={{ title: t('providerBookings.bookingTitle', { code: b.code }) }} />
+      {offline && (
+        <AppText variant="small" tone="muted" style={styles.gapBelow}>
+          {t('providerBookings.savedOffline')}
+        </AppText>
+      )}
+      <View style={styles.statusRow}>
+        <ProviderStatusChip booking={b} now={now} />
+        {status === 'waiting' && b.reply_by && (
+          <AppText tone="text" style={styles.statusText}>
+            {t('providerBookings.replyByLeft', { date: momentWords(b.reply_by), count: hoursLeft(b.reply_by, now) })}
+          </AppText>
+        )}
+      </View>
+      {reasonShown && (
+        <AppText tone="muted" style={styles.reason}>
+          {t('providerBookings.reasonShown', { reason: b.cancel_reason })}
+        </AppText>
+      )}
+
+      <Card style={styles.listing}>
+        {photo && <MediaImage id={photo} alt="" style={styles.photo} />}
+        <View style={styles.grow}>
+          <AppText variant="title" tone="text">
+            {b.listing_name}
+          </AppText>
+          <AppText tone="body">{whenWords(b)}</AppText>
+        </View>
+      </Card>
+
+      <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+        {t('providerBookings.details')}
+      </AppText>
+      <Card style={styles.details}>
+        <DetailLine
+          label={t('providerBookings.visitor')}
+          value={b.visitor ?? t('providerBookings.visitorGone')}
+          first
+        />
+        <DetailLine label={t('providerBookings.guests')} value={String(b.guests)} />
+        {b.meeting_point && <DetailLine label={t('providerBookings.meetingPoint')} value={b.meeting_point} />}
+        <DetailLine label={t('providerBookings.bookedOn')} value={momentWords(b.created_at)} />
+        {b.checked_in_at && (
+          <DetailLine label={t('providerBookings.checkedInAt')} value={clockWords(b.checked_in_at)} />
+        )}
+      </Card>
+
+      <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+        {t('providerBookings.money')}
+      </AppText>
+      <Card style={styles.details}>
+        <DetailLine label={t('providerBookings.total')} value={jod(b.total_fils)} first />
+        <DetailLine label={t('providerBookings.commission')} value={`−${jod(b.commission_fils)}`} />
+        <DetailLine label={t('providerBookings.earn')} value={jod(b.provider_fils)} />
+      </Card>
+
+      <RowGroup style={styles.section}>
+        {reportEmail && (
+          <Row
+            icon={Mail}
+            title={t('providerBookings.emailPetraCity')}
+            hint={t('providerBookings.emailHint')}
+            onPress={() => email(b)}
+          />
+        )}
+        {canCancel && (
+          <Row
+            icon={CircleX}
+            title={t('providerBookings.cancel')}
+            hint={t('providerBookings.cancelHint')}
+            onPress={() =>
+              router.push({ pathname: '/provider/booking-reason', params: { id: b.id, action: 'cancel' } })
+            }
+            disabled={busy}
+          />
+        )}
+      </RowGroup>
+      {note && (
+        <AppText tone="muted" style={styles.note}>
+          {note}
+        </AppText>
+      )}
+      <Problem text={actionError !== null ? bookingErrorText(t, actionError) : null} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: { marginTop: space['8'] },
+  gapBelow: { marginBottom: space['3'] },
+  statusRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space['3'] },
+  statusText: { flexShrink: 1 },
+  reason: { marginTop: space['3'] },
+  listing: { marginTop: space['4'], flexDirection: 'row', alignItems: 'center', gap: space['4'] },
+  photo: { width: space['16'], height: space['16'], borderRadius: radius.lg },
+  grow: { flex: 1, gap: space['1'] },
+  heading: { marginTop: space['6'], marginBottom: space['3'] },
+  details: { paddingVertical: 0 },
+  section: { marginTop: space['5'] },
+  note: { marginTop: space['4'] },
+  footerRow: { flexDirection: 'row', gap: space['3'] },
+  footerSmall: { flex: 1 },
+  footerBig: { flex: 2 },
+});
