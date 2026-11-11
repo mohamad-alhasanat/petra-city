@@ -65,7 +65,9 @@ export type ContentKind =
   /** The providers' calendars (B2): a listing's days sold out or not operating. */
   | 'availability'
   /** The providers' approved business profiles (B3): the "Hosted by" card and their page. */
-  | 'hosts';
+  | 'hosts'
+  /** Visitors' reviews of providers' listings (D1): each listing's numbers and newest reviews. */
+  | 'reviews';
 export type ContentRecord = Readonly<Record<string, unknown>> & { readonly id: string };
 
 export async function listRecords(db: ContentDb, kind: ContentKind): Promise<ContentRecord[]> {

@@ -1,7 +1,8 @@
 // The map's preview card (Mohamad, 2026-11-06): tapping a pin shows it in place of the filter pills. A wide picture
 // with X (close, the pills come back) and the heart (save to My Trip) at the top, then the name, the category, the
 // distance in a straight line when the visitor's position is known, and whether it is open now. Tapping the card opens
-// the full page. Everything comes from the content on the phone: no ratings (Q65), no invented hours.
+// the full page. Everything comes from the content on the phone: no invented hours; a provider's listing shows its
+// visitors' rating from its third review (D1, Q124; Q65's "no ratings" was about ratings copied from other sites).
 import { X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,7 @@ import { AppText } from '../ui';
 import { PictureView } from '../ui/categories';
 import type { Picture } from '../ui/categories';
 import { FavouriteButton } from '../ui/lists';
+import { RatingLine } from '../reviews/parts';
 
 /** "Open now · closes 18:00", "Closed now · opens 08:00", "Closed today"…; nothing when no hours are entered. */
 export function OpenNowLine({ hours }: { hours: unknown }) {
@@ -138,6 +140,9 @@ export function PreviewCard(props: PreviewCardProps) {
           <AppText variant="small" tone="highlight">
             {meta}
           </AppText>
+        )}
+        {record && (kind === 'places' || kind === 'activities' || kind === 'amenities') && (
+          <RatingLine type={kind} id={record.id} short />
         )}
         {(kind === 'places' || kind === 'amenities') && <OpenNowLine hours={record?.hours} />}
         {kind === 'events' &&

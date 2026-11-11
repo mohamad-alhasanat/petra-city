@@ -366,9 +366,12 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
     // Their own upcoming bookings as a visitor are cancelled as if they cancelled them (the refund rule, Q79); the record
     // stays without them (Privacy Policy).
     await cancelVisitorBookings(db, account.id, t, mailer);
-    // Its sessions, codes and provider application go with it (ON DELETE CASCADE). Rate-limit lines keep the email for
-    // 30 days at most.
+    // Its sessions, codes, provider application and reviews (D1) go with it (ON DELETE CASCADE). Rate-limit lines keep
+    // the email for 30 days at most.
+    const reviewed = (await db('reviews').where({ account_id: account.id }).first('id')) !== undefined;
     await db('accounts').where({ id: account.id }).delete();
+    // Their reviews leave the app at once (the pack's reviews file).
+    if (reviewed && pack) await pack.refreshReviews();
     if (profile) {
       await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, profileMediaIds(profile))));
     }

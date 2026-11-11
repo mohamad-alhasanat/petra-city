@@ -30,6 +30,7 @@ import {
 import { HostedBy } from '../../src/ui/host';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
+import { ListingReviews, RatingLine } from '../../src/reviews/parts';
 import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
 
 export default function Page() {
@@ -88,6 +89,7 @@ export default function Page() {
         <AppText variant="display" tone="text">
           {en(record.title)}
         </AppText>
+        <RatingLine type="activities" id={id} style={detailStyles.gap} />
         {/* The provider's name, unless their "Hosted by" card shows it below (B3). */}
         {((typeof record.provider === 'string' && !host) || typeof record.duration_min === 'number') && (
           <AppText variant="strong" tone="text" style={detailStyles.gap}>
@@ -133,6 +135,12 @@ export default function Page() {
         <BookingFacts record={record} />
         <ListingFacts record={record} />
         <PriceCard record={record} />
+        <ListingReviews
+          type="activities"
+          id={id}
+          record={record}
+          hostName={host?.name ?? (typeof record.provider === 'string' ? record.provider : null)}
+        />
         <ReportLink name={en(record.title)} />
       </View>
     </Screen>

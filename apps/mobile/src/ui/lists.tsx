@@ -11,6 +11,7 @@ import type { ContentKind, ContentRecord } from '../content/db';
 import { optionLabel, useOptionLabels } from '../content/options';
 import { en, formatDistance } from '../content/text';
 import { useTheme } from '../theme';
+import { RatingLine } from '../reviews/parts';
 import { AppText, Card, MediaImage } from './index';
 
 export function Chips({
@@ -86,6 +87,7 @@ export function PlaceCard({ place }: { place: ContentRecord }) {
         <AppText variant="title" tone="text">
           {en(place.name)}
         </AppText>
+        <RatingLine type="places" id={place.id} short />
         {en(place.summary) !== '' && (
           <AppText tone="muted" numberOfLines={2}>
             {en(place.summary)}

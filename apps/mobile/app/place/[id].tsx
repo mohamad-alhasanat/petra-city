@@ -7,6 +7,7 @@ import type { HoursInput } from '@petra-city/shared';
 import { kindListOf } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
+import { useHost } from '../../src/content/hosts';
 import { offersFrom } from '../../src/content/offers';
 import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
@@ -27,6 +28,7 @@ import {
 import { HostedBy } from '../../src/ui/host';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
+import { ListingReviews, RatingLine } from '../../src/reviews/parts';
 
 export default function Place() {
   const { t } = useTranslation();
@@ -34,6 +36,7 @@ export default function Place() {
   const labels = useOptionLabels();
   const place = useQuery((db) => getRecord(db, 'places', id), [id]);
   const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
+  const host = useHost(place?.provider_id);
   if (place === undefined) return null;
   if (!place) {
     return (
@@ -62,6 +65,7 @@ export default function Place() {
         <AppText variant="display" tone="text">
           {en(place.name)}
         </AppText>
+        <RatingLine type="places" id={id} style={detailStyles.gap} />
         <TodayLine hours={hours} />
         {en(place.summary) !== '' && (
           <AppText variant="strong" style={detailStyles.gap}>
@@ -101,6 +105,7 @@ export default function Place() {
         <NextDays type="places" id={id} />
         <ListingFacts record={place} />
         <PriceCard record={place} priceInWords />
+        <ListingReviews type="places" id={id} record={place} hostName={host?.name ?? null} />
         <ReportLink name={en(place.name)} />
       </View>
     </Screen>

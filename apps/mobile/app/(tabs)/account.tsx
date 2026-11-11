@@ -5,7 +5,7 @@
 // something is new, and its row (B4, Q98). Below: the settings (theme, walking preferences, the content on this phone),
 // help and legal, and signing out. Browsing never needs an account.
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Bell, CalendarDays, FileText, LifeBuoy } from 'lucide-react-native';
+import { Bell, CalendarDays, FileText, LifeBuoy, Star } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -76,6 +76,7 @@ export default function Account() {
         <RowGroup style={styles.section}>
           <Row icon={Bell} title={t('notifications.title')} hint={unreadHint(t, inbox.data)} onPress={openInbox} />
           <Row icon={CalendarDays} title={t('bookings.myTitle')} onPress={() => router.push('/my-bookings')} />
+          <Row icon={Star} title={t('reviews.myTitle')} onPress={() => router.push('/my-reviews')} />
         </RowGroup>
       )}
 

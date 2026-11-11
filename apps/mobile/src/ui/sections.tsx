@@ -12,6 +12,7 @@ import { optionLabel, orderedValues, useOptionLabels } from '../content/options'
 import { en } from '../content/text';
 import { describeWhen } from '../content/when';
 import { useTheme } from '../theme';
+import { RatingLine } from '../reviews/parts';
 import { AppText, Card, layout } from './index';
 import { OpenLine, PlaceCard } from './lists';
 
@@ -91,6 +92,7 @@ export function ThingsToDoList({
                 <AppText variant="strong" tone="text">
                   {en(a.title)}
                 </AppText>
+                <RatingLine type="activities" id={a.id} short />
                 {/* Who hosts it: their approved name (B3), or the provider written on the record. */}
                 {(hosts.get(String(a.provider_id))?.name ?? (typeof a.provider === 'string' ? a.provider : null)) && (
                   <AppText tone="muted" variant="small">
@@ -155,6 +157,7 @@ export function ServiceList({
                 <AppText variant="strong" tone="text">
                   {en(s.name)}
                 </AppText>
+                <RatingLine type="amenities" id={s.id} short />
                 <OpenLine hours={s.hours} />
               </Card>
             ))}

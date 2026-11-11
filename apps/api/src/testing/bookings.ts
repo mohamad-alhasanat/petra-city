@@ -68,7 +68,7 @@ export const LISTING = {
   ...TEST_BOOKING,
 };
 
-/** A listing written, given its 3 photos, sent for review and published by the owner. */
+/** A listing written, given its 3 photos, sent for review and published by the owner (any category). */
 export async function liveListing(
   p: Person,
   owner: Browser,
@@ -91,7 +91,7 @@ export async function liveListing(
       send: true,
     })
   ).body as unknown as ProviderListing;
-  const published = await owner.post(`/content/activities/${sent.id}/publish`, { revision: sent.revision });
+  const published = await owner.post(`/content/${sent.type}/${sent.id}/publish`, { revision: sent.revision });
   expect(published.status).toBe(200);
   return sent;
 }
