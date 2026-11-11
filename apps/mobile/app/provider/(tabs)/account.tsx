@@ -1,9 +1,10 @@
 // Provider Mode → Account (Q91, 2026-11-08): the photo of the moment, Tourist Mode | Provider Mode, the approved
 // business, the business profile (B3) and the provider's own links (account settings, help, the Provider Agreement),
 // the theme, and signing out. Notifications (B4, Q98): decisions on the listings, offers and profile, and Petra City's
-// updates, with how many are new. Reviews, earnings and payouts join in their own stages.
+// updates, with how many are new. Reviews (D2): the visitors' reviews of the provider's listings, with how many wait for
+// a reply. Earnings and payouts join in their own stage.
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Bell, IdCard, LifeBuoy, ScrollText, Settings } from 'lucide-react-native';
+import { Bell, IdCard, LifeBuoy, ScrollText, Settings, Star } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -16,6 +17,8 @@ import { ThemeRow } from '../../../src/account/SettingsRows';
 import { useNotifications } from '../../../src/account/useNotifications';
 import { BusinessCard, stateText } from '../../../src/provider/cards';
 import { useProviderProfile } from '../../../src/provider/useProviderProfile';
+import { reviewsRowHint } from '../../../src/reviews/providerParts';
+import { useProviderReviews } from '../../../src/reviews/providerStore';
 import { AppText, Screen, layout } from '../../../src/ui';
 import { MomentHero } from '../../../src/ui/MomentHero';
 import { Row, RowGroup } from '../../../src/ui/rows';
@@ -34,6 +37,7 @@ export default function ProviderAccount() {
   );
   const profile = useProviderProfile();
   const inbox = useNotifications();
+  const reviews = useProviderReviews();
   const provider = state.status === 'signed_in' ? state.view.provider : null;
   if (!provider) return null;
   return (
@@ -55,6 +59,12 @@ export default function ProviderAccount() {
           title={t('notifications.title')}
           hint={unreadHint(t, inbox.data)}
           onPress={() => router.push('/notifications')}
+        />
+        <Row
+          icon={Star}
+          title={t('providerReviews.title')}
+          hint={reviewsRowHint(t, reviews.data)}
+          onPress={() => router.push('/provider/reviews')}
         />
         <Row
           icon={IdCard}

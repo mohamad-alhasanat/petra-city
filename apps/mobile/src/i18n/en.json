@@ -870,7 +870,10 @@
       "notSent": "{{name}} is not sent yet",
       "notSentLive": "Your change is saved. Send it when you are ready.",
       "continue": "Continue where you left off",
-      "updates": "Updates from Petra City"
+      "updates": "Updates from Petra City",
+      "toReply_one": "{{count}} review to reply to",
+      "toReply_other": "{{count}} reviews to reply to",
+      "toReplyHint": "Visitors read your reply under the review."
     },
     "view": {
       "listings": "Listings",
@@ -1329,6 +1332,14 @@
         "title": "Petra City cancelled a booking",
         "text": "{{subject}}: the visitor gets a full refund.",
         "textWithNote": "{{subject}}: {{note}} The visitor gets a full refund."
+      },
+      "review_new": {
+        "title": "New review",
+        "text": "{{subject}}: read it and reply publicly if you like."
+      },
+      "review_replied": {
+        "title": "The provider replied",
+        "text": "{{subject}}: the provider replied to your review."
       }
     }
   },
@@ -1390,5 +1401,49 @@
     "deleteNo": "Keep it",
     "deleteYes": "Delete",
     "savedOffline": "Saved on this phone. Connect to see changes."
+  },
+  "providerReviews": {
+    "title": "Reviews",
+    "emptyTitle": "No reviews yet",
+    "emptyText": "When visitors review your listings, their reviews show here, and you can reply to each one publicly.",
+    "toListings": "See your listings",
+    "fromThird": "Visitors see your rating from the third review.",
+    "filters": "Which reviews",
+    "filter": {
+      "all": "All",
+      "notReplied": "Not replied · {{count}}",
+      "low": "1 to 3 stars"
+    },
+    "noneWaiting": "Every review has your reply.",
+    "noneLow": "No reviews with 1 to 3 stars.",
+    "noWords": "Stars only, no words.",
+    "changedAfter": "Changed after your reply",
+    "yourReply": "Your reply",
+    "reply": "Reply publicly",
+    "changeReply": "Change my reply",
+    "report": "Report",
+    "reported": "Reported on {{date}} · Petra City is checking it",
+    "rule": "Reviews show the visitor's first name only. Petra City checks every review you report.",
+    "rowNone": "No reviews yet",
+    "rowWaiting_one": "{{count}} review without a reply",
+    "rowWaiting_other": "{{count}} reviews without a reply",
+    "rowAll_one": "{{average}} · {{count}} review",
+    "rowAll_other": "{{average}} · {{count}} reviews",
+    "replyTitle": "Reply publicly",
+    "replyLabel": "Your public reply",
+    "noContactHint": "No phone numbers, links or emails.",
+    "noContactReply": "Remove phone numbers, links and emails from your reply.",
+    "replyInfo": "Everyone who reads this review in Petra City sees your reply under it, with your business profile's name once it is published. {{name}} is told about your first reply, in Notifications and by email.",
+    "replyInfoChange": "Everyone who reads this review in Petra City sees your reply under it. A change shows at once; {{name}} is not told again.",
+    "post": "Post reply",
+    "save": "Save reply",
+    "remove": "Remove my reply",
+    "reportTitle": "Report a review",
+    "reportRules": "Petra City removes a review only when it breaks the review rules in the Terms of Use: a review must be about a real visit, honest, and free of insults, personal data and advertising.",
+    "reportLabel": "Why are you reporting it?",
+    "noContactReason": "Remove phone numbers, links and emails from the reason.",
+    "reportInfo": "The review stays in the app while Petra City checks it. In your Reviews it shows \"Reported\" until then, and you can still reply to it publicly.",
+    "send": "Send report",
+    "alreadyReported": "This review is already reported. Petra City is checking it."
   }
 }

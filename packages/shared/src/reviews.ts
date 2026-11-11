@@ -11,7 +11,7 @@ import { contactInText } from './contact.ts';
 import { LISTING_RULES, LISTING_TYPES } from './listings.ts';
 import type { ListingRule, ListingType } from './listings.ts';
 import { IdSchema } from './model.ts';
-import { MAX_STARS, RATING_FROM_REVIEWS, REVIEW_TEXT_MAX } from './review.ts';
+import { MAX_STARS, RATING_FROM_REVIEWS, REVIEW_REASON_MAX, REVIEW_TEXT_MAX } from './review.ts';
 
 /** How a listing is reviewed (Q122): after a checked-in booking of it, once per visitor, or not at all. */
 export type ReviewRule = 'booking' | 'once' | null;
@@ -112,6 +112,72 @@ export interface MyReviewsView {
   readonly reviews: readonly MyReviewView[];
   readonly waiting: readonly ReviewWaitingView[];
 }
+
+// ── The provider's side (D2, Mohamad 2026-11-11; Q126–Q128; the canvas's P11, P11A and P11B) ──────
+
+/** Words a provider writes about a review: required, no phone numbers, links or emails (Q89). */
+const providerWords = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, 'text_required')
+    .max(max, 'text_too_long')
+    .refine((text) => !contactInText(text), 'contact_in_text');
+
+/** POST /account/provider/reviews/:id/reply: the public reply, one per review, changed or removed later (Q126). */
+export const ReviewReplyRequestSchema = z.strictObject({ text: providerWords(REVIEW_TEXT_MAX) });
+export type ReviewReplyRequest = z.infer<typeof ReviewReplyRequestSchema>;
+
+/** POST /account/provider/reviews/:id/report: why, in the provider's own words (Q127); Petra City decides (D3). */
+export const ReviewReportRequestSchema = z.strictObject({ reason: providerWords(REVIEW_REASON_MAX) });
+export type ReviewReportRequest = z.infer<typeof ReviewReportRequestSchema>;
+
+/** One review of the provider's listings, as the provider reads it (Reviews, P11). */
+export interface ProviderReviewView {
+  readonly id: string;
+  readonly listing_type: ListingType;
+  readonly listing_id: string;
+  readonly listing_name: string;
+  /** The visitor's first name (Q125). */
+  readonly name: string;
+  readonly stars: number;
+  readonly text: string | null;
+  /** Written after a checked-in booking: "Booked through Petra City" (Q122). */
+  readonly booked: boolean;
+  readonly created_at: string;
+  /** The visitor changed it after the provider's reply: "Changed after your reply". */
+  readonly changed_after_reply: boolean;
+  readonly reply: string | null;
+  readonly replied_at: string | null;
+  /** When the provider reported it, and why; it stays reported until Petra City decides (D3). */
+  readonly reported_at: string | null;
+  readonly report_reason: string | null;
+}
+
+/** GET /account/provider/reviews: the numbers of all the provider's listings, how many wait for a reply, the reviews. */
+export interface ProviderReviewsView extends ReviewSummary {
+  readonly not_replied: number;
+  /** Newest first. */
+  readonly reviews: readonly ProviderReviewView[];
+}
+
+/** The filters on the provider's Reviews (P11): all, the ones without a reply yet (Q128), and 1 to 3 stars. */
+export type ProviderReviewFilter = 'all' | 'not_replied' | 'low';
+/** "1 to 3 stars": a review with this many stars or fewer. */
+export const LOW_STARS_MAX = 3;
+
+export function filterProviderReviews<R extends Pick<ProviderReviewView, 'reply' | 'stars'>>(
+  reviews: readonly R[],
+  filter: ProviderReviewFilter,
+): readonly R[] {
+  if (filter === 'not_replied') return reviews.filter((r) => r.reply === null);
+  if (filter === 'low') return reviews.filter((r) => r.stars <= LOW_STARS_MAX);
+  return reviews;
+}
+
+/** Whether the visitor changed their review after the provider's last reply (two ISO moments). */
+export const changedAfterReply = (updatedAt: string, repliedAt: string | null): boolean =>
+  repliedAt !== null && Date.parse(updatedAt) > Date.parse(repliedAt);
 
 // ── The content pack's reviews file ─────────────────────────────────────────────────────────────
 

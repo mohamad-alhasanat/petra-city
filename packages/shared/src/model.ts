@@ -703,6 +703,10 @@ export const NOTIFICATION_KINDS = [
   'booking_missed',
   // Petra City cancelled one of the provider's bookings from the dashboard (C2.3, Q119; migration 022).
   'booking_petra_city_cancelled',
+  // Reviews (D2, Q126; migration 024). To the provider: a new review of one of their listings. To the visitor: the
+  // provider's first public reply to their review.
+  'review_new',
+  'review_replied',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -716,6 +720,8 @@ export const NOTIFICATION_TARGETS = [
   'application',
   'update',
   'booking',
+  // A review (D2, migration 024): the provider's Reviews, or the visitor's My reviews.
+  'review',
 ] as const;
 export type NotificationTarget = (typeof NOTIFICATION_TARGETS)[number];
 
