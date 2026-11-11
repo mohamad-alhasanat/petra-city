@@ -1,14 +1,21 @@
 // MARKETPLACE → Service Providers (Mohamad, 2026-11-07; step M1.2): the applications sent from the app, and Approve or
 // Reject with a reason. Text only (no documents): Mohamad reviews each one himself. Owner only. A provider's page also
 // lists their listings and offers, where each stands and a listing's quality (A4, 2026-11-08).
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PROVIDER_STATUSES } from '@petra-city/shared';
-import type { ProviderDetail, ProviderItem, ProviderListItem, ProviderOwned, ProviderStatus } from '@petra-city/shared';
+import type {
+  ProviderBookingStats,
+  ProviderDetail,
+  ProviderItem,
+  ProviderListItem,
+  ProviderOwned,
+  ProviderStatus,
+} from '@petra-city/shared';
 import { ApiError, api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
-import { recordPath, sectionByType } from '../router.ts';
+import { bookingsPath, recordPath, sectionByType } from '../router.ts';
 import { ProfileCard } from './ProfileReview.tsx';
 import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate } from '../ui.tsx';
 
@@ -30,6 +37,52 @@ const STATE_LOOK = {
   live: 'published',
   sent_back: 'draft',
 } as const;
+
+/**
+ * Their bookings in numbers (C2.3): all, confirmed, checked in, declined, not answered in time, and cancelled by whom,
+ * with how often they cancel the bookings they confirmed (Q116); the list one link away.
+ */
+function ProviderBookings({ providerId, stats }: { providerId: string; stats: ProviderBookingStats }) {
+  const { t } = useTranslation();
+  const share = stats.confirmed > 0 ? Math.round((stats.cancelled_by_provider / stats.confirmed) * 100) : null;
+  const lines = [
+    { key: 'total', value: stats.total },
+    { key: 'confirmed', value: stats.confirmed },
+    { key: 'checked_in', value: stats.checked_in },
+    { key: 'declined', value: stats.declined },
+    { key: 'missed', value: stats.missed },
+    { key: 'cancelled_by_provider', value: stats.cancelled_by_provider },
+    { key: 'cancelled_by_visitor', value: stats.cancelled_by_visitor },
+    { key: 'cancelled_by_petra_city', value: stats.cancelled_by_petra_city },
+  ];
+  return (
+    <section className="card">
+      <h2>{t('providers.bookings.title')}</h2>
+      {stats.total === 0 ? (
+        <p className="muted">{t('providers.bookings.none')}</p>
+      ) : (
+        <>
+          <dl className="facts">
+            {lines.map((line) => (
+              <Fragment key={line.key}>
+                <dt>{t(`providers.bookings.${line.key}`)}</dt>
+                <dd>{line.value}</dd>
+              </Fragment>
+            ))}
+          </dl>
+          {share !== null && (
+            <p className={share > 0 ? '' : 'muted'}>
+              {t('providers.bookings.share', { share, count: stats.confirmed })}
+            </p>
+          )}
+          <p>
+            <a href={`#${bookingsPath({ provider: providerId })}`}>{t('providers.bookings.open')}</a>
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
 
 /** Their listings and offers (A4): where each stands and a listing's quality; each opens its record. */
 function ProviderItems({ items }: { items: ProviderDetail['items'] }) {
@@ -329,6 +382,8 @@ export function ProviderReview({ id }: { id: string }) {
       {provider.profile && <ProfileCard providerId={provider.id} profile={provider.profile} onChanged={setProvider} />}
 
       <ProviderItems items={provider.items} />
+
+      {provider.status === 'approved' && <ProviderBookings providerId={provider.id} stats={provider.bookings} />}
 
       <section className="card">
         <h2>{t('providers.details')}</h2>

@@ -700,6 +700,8 @@ export const NOTIFICATION_KINDS = [
   'booking_request',
   'booking_visitor_cancelled',
   'booking_missed',
+  // Petra City cancelled one of the provider's bookings from the dashboard (C2.3, Q119; migration 022).
+  'booking_petra_city_cancelled',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

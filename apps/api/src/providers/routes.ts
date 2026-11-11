@@ -32,6 +32,7 @@ import {
 } from '@petra-city/shared';
 import type {
   ContentStatus,
+  ProviderBookingStats,
   ProviderDetail,
   ProviderItem,
   ProviderListItem,
@@ -106,7 +107,7 @@ const listItem = (row: JoinedRow): ProviderListItem => ({
   profile_waiting: row.profile_status === 'in_review',
 });
 
-const detail = (row: JoinedRow): Omit<ProviderDetail, 'owned' | 'items' | 'profile'> => ({
+const detail = (row: JoinedRow): Omit<ProviderDetail, 'owned' | 'items' | 'profile' | 'bookings'> => ({
   ...listItem(row),
   phone: row.phone,
   whatsapp: row.whatsapp,
@@ -202,6 +203,28 @@ export function providerReviewRoutes({
     return { listings, offers };
   }
 
+  /** Their bookings in numbers (C2.3), with how often they cancel (Q116). */
+  async function bookingStats(providerId: string): Promise<ProviderBookingStats> {
+    const rows = (await db('bookings')
+      .where({ provider_id: providerId })
+      .select('status', 'cancelled_by', 'confirmed_at')) as {
+      status: string;
+      cancelled_by: string | null;
+      confirmed_at: unknown;
+    }[];
+    const count = (test: (r: (typeof rows)[number]) => boolean) => rows.filter(test).length;
+    return {
+      total: rows.length,
+      confirmed: count((r) => r.confirmed_at !== null && r.confirmed_at !== undefined),
+      checked_in: count((r) => r.status === 'checked_in'),
+      declined: count((r) => r.status === 'declined'),
+      missed: count((r) => r.status === 'expired'),
+      cancelled_by_provider: count((r) => r.status === 'cancelled' && r.cancelled_by === 'provider'),
+      cancelled_by_visitor: count((r) => r.status === 'cancelled' && r.cancelled_by === 'visitor'),
+      cancelled_by_petra_city: count((r) => r.status === 'cancelled' && r.cancelled_by === 'petra_city'),
+    };
+  }
+
   const detailOf = async (row: JoinedRow): Promise<ProviderDetail> => {
     const p = await providerRecord(db, row.id);
     return {
@@ -209,6 +232,7 @@ export function providerReviewRoutes({
       owned: await owned(row.id),
       items: await itemsOf(row),
       profile: p ? profileReview(p) : null,
+      bookings: await bookingStats(row.id),
     };
   };
 

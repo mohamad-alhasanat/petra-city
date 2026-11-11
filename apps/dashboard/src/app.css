@@ -1925,3 +1925,92 @@ dl.facts dd {
     color: var(--color-text-muted);
   }
 }
+
+/* MARKETPLACE → Bookings (C2.3): this month's figures, the filters, the search, the list, one booking. */
+.booking-month {
+  margin-top: var(--space-6);
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+}
+.figure-label {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.figure-value {
+  font: 700 26px/1.2 var(--font-display);
+  color: var(--color-text);
+}
+.figure.ours .figure-value {
+  color: var(--color-highlight);
+}
+.booking-filters {
+  margin-top: var(--space-4);
+}
+.list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-4);
+}
+.list-tools p {
+  margin: 0;
+}
+.booking-search {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  width: min(440px, 100%);
+}
+.booking-search .search {
+  width: auto;
+  flex: 1;
+}
+.records.bookings-table .records-head,
+.records.bookings-table .records-row {
+  grid-template-columns:
+    minmax(0, 0.9fr) minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 0.6fr) minmax(0, 0.9fr) minmax(0, 0.8fr)
+    minmax(0, 1.6fr);
+}
+.booking-code {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-highlight);
+}
+.booking-title {
+  letter-spacing: 0.04em;
+}
+/* Home: this month's bookings under Needs you. */
+.month-line {
+  display: inline-block;
+  margin-top: var(--space-3);
+  color: var(--color-text-body);
+}
+/* A cell's own label, shown only when the column names are hidden (a phone). */
+.cell-label {
+  display: none;
+}
+@media (max-width: 700px) {
+  .records.bookings-table .records-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+  .records.bookings-table .cell-label {
+    display: inline;
+    color: var(--color-text-muted);
+  }
+}

@@ -56,6 +56,10 @@ export const isActive = (b: BookingView, now: Date): boolean =>
 /** The status in words; a cancelled one says what comes back (Q79), and who cancelled it when it was the provider. */
 export function statusWords(t: TFunction, b: BookingView): string {
   if (b.status === 'cancelled' && b.cancelled_by === 'provider') return t('bookings.cancelledByProvider');
+  // Cancelled from the dashboard with a reason (C2.3, Q119); a listing that left Petra City says the refund only.
+  if (b.status === 'cancelled' && b.cancelled_by === 'petra_city' && b.cancel_reason) {
+    return t('bookings.cancelledByPetraCity');
+  }
   if (b.status === 'cancelled' && b.refund) return t(`bookings.cancelledRefund.${b.refund}`);
   return t(`bookings.status.${b.status}`);
 }

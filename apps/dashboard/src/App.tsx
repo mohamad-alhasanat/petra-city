@@ -23,6 +23,7 @@ import { Setup } from './screens/Setup.tsx';
 import { SignIn } from './screens/SignIn.tsx';
 import { AppVisuals } from './screens/AppVisuals.tsx';
 import { ChoiceLists } from './screens/ChoiceLists.tsx';
+import { BookingPage, BookingsList } from './screens/Bookings.tsx';
 import { ListingsToReview } from './screens/ListingsToReview.tsx';
 import { ProviderUpdates } from './screens/ProviderUpdates.tsx';
 import { ProviderList, ProviderReview } from './screens/Providers.tsx';
@@ -125,6 +126,7 @@ function menuKey(route: Route, recordPage: Page | null): string | null {
   if (route.page === 'list') return route.view.slug;
   if (route.page === 'record') return recordPage?.slug ?? null;
   if (route.page === 'provider') return 'providers';
+  if (route.page === 'booking') return 'bookings';
   return route.page;
 }
 
@@ -202,6 +204,9 @@ function SignedInShell({
                   waiting ? waiting.applications + waiting.profiles : undefined,
                 )}
                 {link('updates', '#/updates', t('providerUpdates.title'))}
+                {/* Bookings (C2.3): counted when a provider has not answered one after 20 hours. */}
+                {can(user.role, 'bookings.manage') &&
+                  link('bookings', '#/bookings', t('bookingsAdmin.title'), waiting?.bookings || undefined)}
               </>
             )}
             <p className="nav-group">{t('nav.categories')}</p>
@@ -307,6 +312,14 @@ function Screen({
     case 'updates':
       if (!can(user.role, 'providers.review')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
       return <ProviderUpdates />;
+    case 'bookings':
+    case 'booking':
+      if (!can(user.role, 'bookings.manage')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
+      return route.page === 'bookings' ? (
+        <BookingsList key={JSON.stringify(route.filters)} filters={route.filters} />
+      ) : (
+        <BookingPage key={route.id} id={route.id} />
+      );
     case 'visuals':
       if (!can(user.role, 'visuals.manage')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
       return <AppVisuals />;

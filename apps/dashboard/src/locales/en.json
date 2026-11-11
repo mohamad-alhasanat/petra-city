@@ -48,8 +48,12 @@
       "applications_one": "application to decide",
       "applications_other": "applications to decide",
       "profiles_one": "business profile to review",
-      "profiles_other": "business profiles to review"
-    }
+      "profiles_other": "business profiles to review",
+      "bookings_one": "booking not confirmed after 20 hours",
+      "bookings_other": "bookings not confirmed after 20 hours"
+    },
+    "bookingsMonth_one": "This month: {{count}} booking, {{booked}} JOD booked, {{ours}} JOD for Petra City.",
+    "bookingsMonth_other": "This month: {{count}} bookings, {{booked}} JOD booked, {{ours}} JOD for Petra City."
   },
   "sections": {
     "trails": {
@@ -877,6 +881,9 @@
       },
       "migration": {
         "no_archive": "deleted the archived records, as deleting became permanent (Q90)"
+      },
+      "booking": {
+        "cancel": "cancelled, for Petra City,"
       }
     },
     "type": {
@@ -899,7 +906,8 @@
       "providers": "service provider",
       "options": "choice-list option",
       "app_visuals": "",
-      "content": ""
+      "content": "",
+      "bookings": "the booking"
     },
     "provider": "A provider",
     "weeklyCheck_one": "ran the weekly check: {{count}} record to check again",
@@ -1596,6 +1604,114 @@
     "seenOf_one": "{{seen}} of {{count}}",
     "seenOf_other": "{{seen}} of {{count}}"
   },
+  "bookingsAdmin": {
+    "title": "Bookings",
+    "lede": "Every booking with its total, Petra City's 20% and the provider's 80%. Booked, not paid: nothing is paid until payments work.",
+    "month": {
+      "title": "This month: {{month}}",
+      "count": "Bookings",
+      "booked": "Booked",
+      "ours": "Petra City 20%",
+      "providers": "Providers 80%",
+      "note": "By the booking’s day: the bookings that stand (waiting, confirmed, checked in, and late cancellations with no refund)."
+    },
+    "daysLabel": "Days",
+    "days": {
+      "all": "All days",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "week": "Next 7 days",
+      "month": "This month"
+    },
+    "statusLabel": "Where it stands",
+    "allStatuses": "All",
+    "filter": {
+      "waiting": "Waiting for the provider",
+      "confirmed": "Confirmed",
+      "checked_in": "Checked in",
+      "cancelled": "Cancelled",
+      "declined": "Declined",
+      "expired": "Not answered in time"
+    },
+    "status": {
+      "waiting": "Waiting for the provider",
+      "confirmed": "Confirmed",
+      "checked_in": "Checked in",
+      "declined": "Declined by the provider",
+      "expired": "Not answered in time",
+      "cancelled": "Cancelled"
+    },
+    "waitingLeft_one": "Waiting · {{count}} h left",
+    "waitingLeft_other": "Waiting · {{count}} h left",
+    "cancelledBy": {
+      "visitor": "Cancelled by the visitor",
+      "provider": "Cancelled by the provider",
+      "petra_city": "Cancelled by Petra City"
+    },
+    "refund": {
+      "full": "full refund",
+      "none": "no refund"
+    },
+    "search": "Code, visitor, listing or provider",
+    "find": "Find",
+    "oneProvider": "Only the bookings of {{name}}.",
+    "thisProvider": "this provider",
+    "allProviders": "Show all providers",
+    "empty": "No bookings yet.",
+    "noMatch": "No bookings match.",
+    "first500": "Showing the first 500. Choose fewer days, or search, to see the rest.",
+    "col": {
+      "code": "Code",
+      "listing": "Listing · provider",
+      "when": "When",
+      "guests": "Guests",
+      "total": "Total",
+      "ours": "20%",
+      "status": "Status"
+    },
+    "providerGone": "Provider deleted",
+    "booking": "Booking",
+    "details": "The booking",
+    "listing": "Listing",
+    "listingGone": "no longer in the app",
+    "provider": "Provider",
+    "visitor": "Visitor",
+    "visitorGone": "Account deleted",
+    "emailSubject": "Your Petra City booking {{code}}",
+    "when": "When",
+    "guests": "Guests",
+    "meetingPoint": "Meeting point",
+    "confirms": "Confirmed",
+    "instant": "At once (Confirm instantly)",
+    "providerConfirms": "By the provider, within 24 hours",
+    "money": "Money, as booked",
+    "total": "Total",
+    "ours": "Petra City (20%)",
+    "theirs": "The provider (80%)",
+    "price": "Price",
+    "pricePer": "{{price}} · {{unit}}",
+    "moneyNote": "Nothing is paid yet: payments come later.",
+    "history": "History",
+    "bookedOn": "Booked",
+    "replyBy": "The provider answers by",
+    "confirmedOn": "Confirmed",
+    "checkedInOn": "Checked in",
+    "endedOn": {
+      "cancelled": "Cancelled",
+      "declined": "Declined",
+      "expired": "Not answered in time"
+    },
+    "reason": "Reason",
+    "cancelTitle": "Cancel for Petra City",
+    "cancelText": "The visitor gets a full refund. The visitor and the provider read your reason in the app and by email.",
+    "cancel": "Cancel this booking",
+    "reasonLabel": "Reason",
+    "reasonHint": "The visitor and the provider read it. You may give Petra City's email.",
+    "cancelConfirm": "Cancel the booking",
+    "keep": "Keep it",
+    "cancelDone": "Cancelled. The visitor and the provider were told.",
+    "changed": "It changed meanwhile: reload the page."
+  },
   "providers": {
     "title": "Service Providers",
     "profileWaiting": "Profile to review",
@@ -1699,6 +1815,21 @@
         "live": "Live",
         "sent_back": "Sent back"
       }
+    },
+    "bookings": {
+      "title": "Bookings",
+      "none": "No bookings yet.",
+      "total": "All bookings",
+      "confirmed": "Confirmed (by them, or at once)",
+      "checked_in": "Checked in",
+      "declined": "Declined",
+      "missed": "Not answered in time",
+      "cancelled_by_provider": "Cancelled by them",
+      "cancelled_by_visitor": "Cancelled by the visitor",
+      "cancelled_by_petra_city": "Cancelled by Petra City",
+      "share_one": "They cancelled {{share}}% of the {{count}} booking they confirmed.",
+      "share_other": "They cancelled {{share}}% of the {{count}} bookings they confirmed.",
+      "open": "Open their bookings"
     }
   },
   "listingsReview": {

@@ -112,6 +112,17 @@ export const visitorCancelledByProvider = (to: string, b: Booking): MailMessage 
   ].join('\n'),
 });
 
+const ourReason = (b: Booking) => (b.cancel_reason ? [`Petra City's reason: ${b.cancel_reason}`] : []);
+
+/** Petra City cancelled it from the dashboard (C2.3, Q119): a full refund, with Petra City's reason. */
+export const visitorCancelledForPetraCity = (to: string, b: Booking): MailMessage => ({
+  to,
+  subject: `Your Petra City booking is cancelled: ${b.code}`,
+  text: [what(b), '', 'Petra City cancelled this booking. You get a full refund.', ...ourReason(b), '', SIGNATURE].join(
+    '\n',
+  ),
+});
+
 /** The listing left Petra City (deleted, or the provider's approval withdrawn): its bookings are cancelled. */
 export const visitorCancelledByPetraCity = (to: string, b: Booking): MailMessage => ({
   to,
@@ -165,6 +176,20 @@ export const providerVisitorCancelled = (to: string, b: Booking): MailMessage =>
     b.refund === 'full'
       ? 'The visitor cancelled it at least 24 hours before the start.'
       : 'The visitor cancelled it less than 24 hours before the start: it is paid out as completed (Provider Agreement).',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Petra City cancelled one of the provider's bookings from the dashboard (C2.3, Q119): the visitor is refunded. */
+export const providerCancelledByPetraCity = (to: string, b: Booking): MailMessage => ({
+  to,
+  subject: `Petra City cancelled a booking: ${b.code}`,
+  text: [
+    what(b),
+    '',
+    'Petra City cancelled this booking. The visitor gets a full refund.',
+    ...ourReason(b),
     '',
     SIGNATURE,
   ].join('\n'),

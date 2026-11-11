@@ -7,6 +7,8 @@
 // table (#/places/ID), whichever page lists it.
 import { useEffect, useState } from 'react';
 import type {
+  BookingDays,
+  BookingStatus,
   CategoryPart,
   ContentStatus,
   ContentType,
@@ -16,6 +18,8 @@ import type {
 } from '@petra-city/shared';
 import {
   APP_CATEGORIES,
+  BOOKING_DAYS,
+  BOOKING_STATUSES,
   CATEGORY_PARTS,
   CONTENT_STATUSES,
   MAP_ONLY_PLACES,
@@ -131,6 +135,9 @@ export type Route =
   | { page: 'listings' }
   /** MARKETPLACE → Provider updates (B4, Q100). */
   | { page: 'updates' }
+  /** MARKETPLACE → Bookings (C2.3): the list, by days, status, provider and search; and one booking. */
+  | { page: 'bookings'; filters: BookingFilters }
+  | { page: 'booking'; id: string }
   /** SYSTEM → Choice lists (Q88), on one list. */
   | { page: 'options'; list: OptionList }
   /** SYSTEM → App visuals. */
@@ -161,6 +168,25 @@ function presetOf(section: Section, params: URLSearchParams): Preset | null {
   return null;
 }
 
+/** The Bookings list's filters, kept in its address so a link can open it filtered (Home, a provider's page). */
+export interface BookingFilters {
+  readonly days: BookingDays;
+  readonly status: BookingStatus | null;
+  readonly provider: string | null;
+  readonly q: string;
+}
+
+/** The Bookings list's address for some filters (only the ones set). */
+export function bookingsPath(filters: Partial<BookingFilters> = {}): string {
+  const params = new URLSearchParams();
+  if (filters.days && filters.days !== 'all') params.set('days', filters.days);
+  if (filters.status) params.set('status', filters.status);
+  if (filters.provider) params.set('provider', filters.provider);
+  if (filters.q) params.set('q', filters.q);
+  const query = params.toString();
+  return query ? `/bookings?${query}` : '/bookings';
+}
+
 export function parseRoute(hash: string): Route {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?');
   const params = new URLSearchParams(query);
@@ -171,6 +197,20 @@ export function parseRoute(hash: string): Route {
   if (first === 'options' && !second) {
     const list = params.get('list') ?? '';
     return { page: 'options', list: isOptionList(list) ? list : 'activity_kind' };
+  }
+  if (first === 'bookings') {
+    if (second) return { page: 'booking', id: second };
+    const days = params.get('days') ?? 'all';
+    const status = params.get('status') ?? '';
+    return {
+      page: 'bookings',
+      filters: {
+        days: (BOOKING_DAYS as readonly string[]).includes(days) ? (days as BookingDays) : 'all',
+        status: (BOOKING_STATUSES as readonly string[]).includes(status) ? (status as BookingStatus) : null,
+        provider: params.get('provider') || null,
+        q: params.get('q') ?? '',
+      },
+    };
   }
   if (first === 'providers') {
     if (second) return { page: 'provider', id: second };

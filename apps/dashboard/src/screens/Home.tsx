@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { can } from '@petra-city/shared';
+import { can, formatJod } from '@petra-city/shared';
 import type { ContentStatus, ContentSummary, User } from '@petra-city/shared';
 import { api } from '../api.ts';
 import { useWaiting } from '../marketplace.ts';
 import type { Page } from '../router.ts';
-import { PAGES, listPath } from '../router.ts';
+import { PAGES, bookingsPath, listPath } from '../router.ts';
 import { ErrorNotice } from '../ui.tsx';
 import { PackCard } from './PackCard.tsx';
 import { StorageCard } from './Storage.tsx';
@@ -28,8 +28,11 @@ function countOf(summary: ContentSummary, page: Page, status: ContentStatus): nu
   }, 0);
 }
 
-/** Needs you (A4, 2026-11-08): what providers sent and what applicants wait for, each opening its list. */
-function NeedsYou() {
+/**
+ * Needs you (A4, 2026-11-08): what providers sent and what applicants wait for, each opening its list; bookings a provider
+ * has not answered after 20 hours (C2.3), when there are some.
+ */
+function NeedsYou({ bookings }: { bookings: boolean }) {
   const { t } = useTranslation();
   const waiting = useWaiting(true);
   if (!waiting) return null;
@@ -39,6 +42,9 @@ function NeedsYou() {
     // Business profiles (B3): only when one waits, so Home does not grow a tile that is always zero.
     ...(waiting.profiles > 0
       ? [{ key: 'profiles', href: '#/providers?status=approved', count: waiting.profiles }]
+      : []),
+    ...(bookings && waiting.bookings > 0
+      ? [{ key: 'bookings', href: `#${bookingsPath({ status: 'waiting' })}`, count: waiting.bookings }]
       : []),
   ];
   return (
@@ -52,6 +58,15 @@ function NeedsYou() {
           </a>
         ))}
       </div>
+      {bookings && waiting.month && (
+        <a className="month-line" href={`#${bookingsPath({ days: 'month' })}`}>
+          {t('home.bookingsMonth', {
+            count: waiting.month.count,
+            booked: formatJod(waiting.month.total_fils),
+            ours: formatJod(waiting.month.commission_fils),
+          })}
+        </a>
+      )}
     </section>
   );
 }
@@ -91,7 +106,7 @@ export function Home({ user }: { user: User }) {
       <h1>{t('home.title')}</h1>
       <p className="lede">{t('home.lede', { name: user.name })}</p>
 
-      {can(user.role, 'providers.review') && <NeedsYou />}
+      {can(user.role, 'providers.review') && <NeedsYou bookings={can(user.role, 'bookings.manage')} />}
 
       <section className="card">
         <h2>{t('home.contentTitle')}</h2>

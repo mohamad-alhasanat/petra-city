@@ -20,7 +20,8 @@ export const needsChange = (kind: NotificationKind): boolean =>
   kind === 'booking_expired' ||
   kind === 'booking_cancelled' ||
   kind === 'booking_visitor_cancelled' ||
-  kind === 'booking_missed';
+  kind === 'booking_missed' ||
+  kind === 'booking_petra_city_cancelled';
 
 /** The booking notifications a provider gets: they open the booking in Provider Mode (C2.2). */
 const PROVIDER_BOOKING_KINDS: readonly NotificationKind[] = [
@@ -28,6 +29,8 @@ const PROVIDER_BOOKING_KINDS: readonly NotificationKind[] = [
   'booking_request',
   'booking_visitor_cancelled',
   'booking_missed',
+  // Petra City cancelled one of their bookings from the dashboard (C2.3, Q119).
+  'booking_petra_city_cancelled',
 ];
 
 /**

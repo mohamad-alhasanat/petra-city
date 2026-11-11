@@ -165,6 +165,11 @@ export default function ProviderBooking() {
           {t('providerBookings.reasonShown', { reason: b.cancel_reason })}
         </AppText>
       )}
+      {status === 'cancelled_petra_city' && b.cancel_reason && (
+        <AppText tone="muted" style={styles.reason}>
+          {t('providerBookings.petraCityReason', { reason: b.cancel_reason })}
+        </AppText>
+      )}
 
       <Card style={styles.listing}>
         {photo && <MediaImage id={photo} alt="" style={styles.photo} />}
