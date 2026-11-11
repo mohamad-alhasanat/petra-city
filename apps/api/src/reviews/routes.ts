@@ -7,7 +7,8 @@
 //   POST /account/reviews/:id/delete   delete it (permanent, Q90)
 //
 // A review shows at once (Q123): every change rewrites the content pack's reviews file. The words have no phone
-// numbers, links or emails (Q89); the app shows the visitor's first name only (Q125).
+// numbers, links or emails (Q89); the app shows the visitor's first name only (Q125). The provider hears of a new
+// review in Notifications and by email (D2); their replies and reports are in provider.ts.
 import express from 'express';
 import type { Router } from 'express';
 import type { Knex } from 'knex';
@@ -15,6 +16,7 @@ import {
   LISTING_TYPES,
   ReviewChangeRequestSchema,
   ReviewRequestSchema,
+  firstName,
   isUlid,
   newId,
   reviewRuleOf,
@@ -27,23 +29,28 @@ import type {
   Review,
   ReviewWaitingView,
 } from '@petra-city/shared';
+import { notifyProvider } from '../accounts/notifications.ts';
 import { myAccount, requireAccount } from '../accounts/sessions.ts';
 import type { PackBuilder } from '../content/pack.ts';
 import { findProviderByAccount } from '../providers/rows.ts';
 import { fromRow, parseJson, toRow } from '../content/rows.ts';
 import { readBody, sendError } from '../http.ts';
+import type { Mailer } from '../mail.ts';
 import { toDbTime } from '../time.ts';
+import * as emails from './emails.ts';
 
 export interface ReviewDependencies {
   readonly db: Knex;
   readonly now: () => Date;
   /** Rewrites the pack's reviews file (absent in some tests). */
   readonly pack?: PackBuilder | null;
+  /** Emails the provider about a new review (D2); none in some tests. */
+  readonly mailer?: Mailer | null;
 }
 
 type Values = Record<string, unknown>;
 
-const english = (value: unknown): string =>
+export const english = (value: unknown): string =>
   value && typeof value === 'object' ? ((value as LocalizedText).en ?? '') : typeof value === 'string' ? value : '';
 
 /** A listing in the app: its published copy with its provider, or null when it is not in the app. */
@@ -55,7 +62,10 @@ async function liveListing(db: Knex, type: ListingType, id: string): Promise<Val
 }
 
 /** The listings' names (their published titles), by `${type}:${id}`. */
-async function namesOf(db: Knex, listings: readonly { type: ListingType; id: string }[]): Promise<Map<string, string>> {
+export async function namesOf(
+  db: Knex,
+  listings: readonly { type: ListingType; id: string }[],
+): Promise<Map<string, string>> {
   const names = new Map<string, string>();
   for (const type of LISTING_TYPES) {
     const ids = [...new Set(listings.filter((l) => l.type === type).map((l) => l.id))];
@@ -85,12 +95,38 @@ const myView = (r: Review, name: string): MyReviewView => ({
   updated_at: r.updated_at,
 });
 
-export function reviewRoutes({ db, now, pack = null }: ReviewDependencies): Router {
+export function reviewRoutes({ db, now, pack = null, mailer = null }: ReviewDependencies): Router {
   const router = express.Router();
 
   /** The review shows (or leaves) at once (Q123); a failure is logged by the pack, never shown to the visitor. */
   const refresh = async () => {
     if (pack) await pack.refreshReviews();
+  };
+
+  /** A new review of a provider's listing: "New review" in their Notifications, and an email (D2). */
+  const tellProvider = async (review: Review, listingName: string, visitorName: string) => {
+    if (!review.provider_id) return;
+    await notifyProvider(
+      db,
+      review.provider_id,
+      { kind: 'review_new', subject: listingName, target_type: 'review', target_id: review.id },
+      now(),
+    );
+    const to = (await db('providers')
+      .join('accounts', 'accounts.id', 'providers.account_id')
+      .where('providers.id', review.provider_id)
+      .first('accounts.email')) as { email: string } | undefined;
+    await emails.deliver(
+      mailer,
+      to
+        ? emails.providerNewReview(to.email, {
+            listing: listingName,
+            name: firstName(visitorName),
+            stars: review.stars,
+            text: review.text,
+          })
+        : null,
+    );
   };
 
   /** One of the visitor's own reviews (another visitor's is never revealed: 404). */
@@ -211,7 +247,9 @@ export function reviewRoutes({ db, now, pack = null }: ReviewDependencies): Rout
     };
     await db('reviews').insert(toRow('reviews', review));
     await refresh();
-    res.status(201).json(myView(review, english(listing.title ?? listing.name)));
+    const listingName = english(listing.title ?? listing.name);
+    await tellProvider(review, listingName, account.name);
+    res.status(201).json(myView(review, listingName));
   });
 
   router.post('/account/reviews/:id', requireAccount, async (req, res) => {

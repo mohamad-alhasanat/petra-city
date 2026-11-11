@@ -68,6 +68,9 @@ export function notificationHref(n: AccountNotificationView): Href | null {
       return PROVIDER_BOOKING_KINDS.includes(n.kind)
         ? { pathname: '/provider/booking/[id]', params: { id: n.target_id } }
         : { pathname: '/booking/[id]', params: { id: n.target_id } };
+    case 'review':
+      // A new review opens the provider's Reviews; the provider's reply opens the visitor's My reviews (D2).
+      return n.kind === 'review_new' ? '/provider/reviews' : '/my-reviews';
     default:
       return null;
   }

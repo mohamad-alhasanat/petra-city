@@ -888,6 +888,12 @@
       },
       "booking": {
         "cancel": "cancelled, for Petra City,"
+      },
+      "review": {
+        "reply": "replied publicly to a review of the",
+        "reply_change": "changed their public reply to a review of the",
+        "reply_remove": "removed their public reply to a review of the",
+        "report": "reported to Petra City a review of the"
       }
     },
     "type": {

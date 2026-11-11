@@ -4,7 +4,16 @@
 // and what waits for Petra City's review. "This month" (bookings, earnings) comes with C4. Then the latest "Updates from Petra City" (B4, Q100), the new ones marked;
 // one opens the whole message. The inbox is read again each time Today opens (no push, Q98).
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ArrowLeftRight, BadgePercent, CircleAlert, Clock, IdCard, PencilLine, TicketCheck } from 'lucide-react-native';
+import {
+  ArrowLeftRight,
+  BadgePercent,
+  CircleAlert,
+  Clock,
+  IdCard,
+  MessageSquare,
+  PencilLine,
+  TicketCheck,
+} from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -18,6 +27,7 @@ import { useNotifications } from '../../../src/account/useNotifications';
 import { BusinessCard, LoadError, Loading, listingHref, stateText } from '../../../src/provider/cards';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
 import { useProviderProfile } from '../../../src/provider/useProviderProfile';
+import { useProviderReviews } from '../../../src/reviews/providerStore';
 import { useTheme } from '../../../src/theme';
 import { AppText, Button, Card, Screen, layout } from '../../../src/ui';
 import { dayPart } from '../../../src/ui/moment';
@@ -71,6 +81,7 @@ export default function Today() {
   const inbox = useNotifications();
   // The provider's bookings (C2.2): read again each time Today opens, which also sends check-ins made without signal.
   const bookings = useProviderBookings();
+  const reviews = useProviderReviews();
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(
     useCallback(() => {
@@ -103,13 +114,16 @@ export default function Today() {
   const profileRow = profile && (profile.state === 'sent_back' || profile.state === 'none') ? profile : null;
   // Bookings waiting for an answer, within 24 hours (Q107): one row, opening Bookings.
   const answer = isBookableCategory(provider.category) && bookings.data ? toConfirm(bookings.data, now).length : 0;
+  // Reviews waiting for a reply (Q128): one row, opening Reviews on Not replied.
+  const toReply = reviews.data?.not_replied ?? 0;
   const attention = sorted
     ? sorted.sentBack.length +
       sorted.drafts.length +
       sorted.offersBack.length +
       sorted.ending.length +
       (profileRow ? 1 : 0) +
-      (answer > 0 ? 1 : 0)
+      (answer > 0 ? 1 : 0) +
+      (toReply > 0 ? 1 : 0)
     : 0;
 
   return (
@@ -174,6 +188,14 @@ export default function Today() {
                 title={t('provider.today.toConfirm', { count: answer })}
                 hint={t('provider.today.toConfirmHint')}
                 onPress={() => router.navigate('/provider/bookings')}
+              />
+            )}
+            {toReply > 0 && (
+              <Row
+                icon={MessageSquare}
+                title={t('provider.today.toReply', { count: toReply })}
+                hint={t('provider.today.toReplyHint')}
+                onPress={() => router.push({ pathname: '/provider/reviews', params: { filter: 'not_replied' } })}
               />
             )}
             {profileRow && (

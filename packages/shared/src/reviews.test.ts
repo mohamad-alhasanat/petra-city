@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { RATING_FROM_REVIEWS } from './review.ts';
 import {
   ReviewChangeRequestSchema,
+  ReviewReplyRequestSchema,
+  ReviewReportRequestSchema,
   ReviewRequestSchema,
+  changedAfterReply,
+  filterProviderReviews,
   firstName,
   ratingShown,
   reviewRuleOf,
@@ -57,5 +61,45 @@ describe('reviews (D1)', () => {
     expect(problem({ ...base, stars: 4, text: 'x'.repeat(1001) })).toBe('text_too_long');
     expect(problem({ ...base, stars: 4, text: 'Call +000 00 000 0000' })).toBe('contact_in_text');
     expect(ReviewChangeRequestSchema.parse({ stars: 3, text: 'Changed.' })).toEqual({ stars: 3, text: 'Changed.' });
+  });
+});
+
+describe("the provider's replies and reports (D2)", () => {
+  const issue = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
+    result.success ? null : (result.error?.issues[0]?.message ?? null);
+
+  it('a reply: required, up to 1,000 characters, without phone numbers, links or emails (Q89, Q126)', () => {
+    expect(ReviewReplyRequestSchema.parse({ text: '  Thank you for the visit.  ' })).toEqual({
+      text: 'Thank you for the visit.',
+    });
+    expect(issue(ReviewReplyRequestSchema.safeParse({ text: '   ' }))).toBe('text_required');
+    expect(issue(ReviewReplyRequestSchema.safeParse({ text: 'x'.repeat(1001) }))).toBe('text_too_long');
+    expect(issue(ReviewReplyRequestSchema.safeParse({ text: 'Write to test@example.test' }))).toBe('contact_in_text');
+  });
+
+  it("a report: the provider's own reason, up to 500 characters (Q127)", () => {
+    expect(ReviewReportRequestSchema.parse({ reason: 'Not a real visit.' })).toEqual({ reason: 'Not a real visit.' });
+    expect(issue(ReviewReportRequestSchema.safeParse({ reason: '' }))).toBe('text_required');
+    expect(issue(ReviewReportRequestSchema.safeParse({ reason: 'x'.repeat(501) }))).toBe('text_too_long');
+    expect(issue(ReviewReportRequestSchema.safeParse({ reason: 'See https://example.test' }))).toBe('contact_in_text');
+  });
+
+  it('filters: all, not replied (Q128) and 1 to 3 stars', () => {
+    const reviews = [
+      { id: 'a', stars: 5, reply: null },
+      { id: 'b', stars: 3, reply: 'Thank you.' },
+      { id: 'c', stars: 1, reply: null },
+      { id: 'd', stars: 4, reply: 'Thank you.' },
+    ];
+    const ids = (filter: 'all' | 'not_replied' | 'low') => filterProviderReviews(reviews, filter).map((r) => r.id);
+    expect(ids('all')).toEqual(['a', 'b', 'c', 'd']);
+    expect(ids('not_replied')).toEqual(['a', 'c']);
+    expect(ids('low')).toEqual(['b', 'c']);
+  });
+
+  it('"Changed after your reply": only when the visitor changed it after the last reply', () => {
+    expect(changedAfterReply('2026-11-03T10:00:00.000Z', null)).toBe(false);
+    expect(changedAfterReply('2026-11-03T10:00:00.000Z', '2026-11-03T11:00:00.000Z')).toBe(false);
+    expect(changedAfterReply('2026-11-03T12:00:00.000Z', '2026-11-03T11:00:00.000Z')).toBe(true);
   });
 });

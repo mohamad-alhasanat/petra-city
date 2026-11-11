@@ -9,7 +9,9 @@ import {
   CircleAlert,
   CircleCheck,
   Megaphone,
+  MessageSquare,
   ShieldCheck,
+  Star,
 } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +27,8 @@ export function kindIcon(kind: NotificationKind): LucideIcon {
   if (kind === 'booking_confirmed' || kind === 'booking_new') return CalendarCheck;
   if (kind === 'booking_waiting' || kind === 'booking_request') return CalendarClock;
   if (kind.startsWith('booking_')) return CalendarX;
+  if (kind === 'review_new') return Star;
+  if (kind === 'review_replied') return MessageSquare;
   if (kind === 'application_approved') return ShieldCheck;
   return needsChange(kind) ? CircleAlert : CircleCheck;
 }

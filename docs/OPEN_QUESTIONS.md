@@ -159,6 +159,27 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 ## Answered
 
+### Stage D2: replies and reports in Provider Mode (asked and answered 2026-11-11)
+Asked with the D2 plan (the canvas's P11, P11A and P11B). Mohamad answered "Q126,A Q127,A Q128,A approved".
+
+#### Q126 · Changing and removing a reply
+- Phase: M4 (D2) · Asked and answered 2026-11-11
+- A (recommended): the provider can change or remove their reply at any time. The visitor is told once, for the first reply.
+- B: change only; a reply cannot be removed.
+- Answer (2026-11-11): **A**, as recommended.
+
+#### Q127 · How a provider reports a review
+- Phase: M4 (D2) · Asked and answered 2026-11-11
+- A (recommended): a reason in their own words (required, up to 500 characters, no phone numbers, links or emails), like declining a booking; it fits the reviews table as it is.
+- B: a reason from a short list (not a real visit, dishonest, insults, personal data, advertising, something else), with words if they like; one more column in the reviews table.
+- Answer (2026-11-11): **A**, as recommended.
+
+#### Q128 · Reviews on Today
+- Phase: M4 (D2) · Asked and answered 2026-11-11
+- A (recommended): Today shows "N reviews to reply to" when some wait, opening Reviews on Not replied (as "N bookings to confirm").
+- B: only Account → Reviews and Notifications.
+- Answer (2026-11-11): **A**, as recommended.
+
 ### Stage D: reviews, with M4 (asked and answered 2026-11-11)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage D, in three parts (D1 writing and reading, D2 replies and reports, D3 the dashboard). Each question has choices; the recommended one is marked.
 
