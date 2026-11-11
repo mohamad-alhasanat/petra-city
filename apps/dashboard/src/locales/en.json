@@ -1082,6 +1082,7 @@
     "not_reviewable": "This listing cannot be reviewed: only a provider’s listings in the app are.",
     "review_needs_booking": "Reviewed only after a checked-in booking of it.",
     "already_reviewed": "Already reviewed: change that review instead.",
+    "own_listing": "A provider cannot review their own listing.",
     "month_day_invalid": "Enter a month and day such as 04-01.",
     "hours_empty": "Add at least one period.",
     "hours_too_many": "At most 6 periods.",

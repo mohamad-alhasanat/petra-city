@@ -156,9 +156,13 @@ describe('reviews (D1)', () => {
       { field: 'listing_id', message: 'already_reviewed' },
     ]);
     const other = await visitor(api, 'other@example.test', 'Omar Test');
-    expect((await write(other, { ...listing, stars: 2 })).status).toBe(201);
+    expect((await write(other, { ...listing, booking_id: '01JZZZZZZZZZZZZZZZZZZZZZZZ', stars: 2 })).status).toBe(201);
     // Its booking, if one is sent, is not kept.
     expect((await mine(other)).reviews[0]).toMatchObject({ booking_id: null });
+    // Its own provider never reviews it (no fake reviews: Provider Agreement).
+    expect(fields(await write(cook, { ...listing, stars: 5 }))).toEqual([
+      { field: 'listing_id', message: 'own_listing' },
+    ]);
 
     // Not reviewed: Petra City's own places, a listing not in the app, the wrong table, an unknown listing.
     const site = await landmark(owner);

@@ -3,7 +3,7 @@
 // visitor's first name only, Q125; "Booked through Petra City" after a checked-in booking, Q122; the provider's reply,
 // D2), and the Reviews section of a listing's page.
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Star } from 'lucide-react-native';
+import { Star, StarHalf } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -24,21 +24,33 @@ export const PAGE_REVIEWS = 3;
 export const monthWords = (iso: string): string =>
   new Date(iso).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: PETRA_TIME_ZONE });
 
-/** Five stars, as many filled as `value` (rounded). Decorative: the words beside them say the rating. */
+/**
+ * Five stars for `value`, to the nearest half (an average of 3.5 shows three and a half). Decorative: the words beside
+ * them say the rating.
+ */
 export function Stars({ value, size = 16 }: { value: number; size?: number }) {
   const { colors } = useTheme();
-  const filled = Math.round(value);
+  const halves = Math.round(value * 2);
   return (
     <View style={styles.stars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {Array.from({ length: MAX_STARS }, (_, i) => (
-        <Star
-          key={i}
-          size={size}
-          strokeWidth={2}
-          color={colors.highlight}
-          fill={i < filled ? colors.highlight : 'transparent'}
-        />
-      ))}
+      {Array.from({ length: MAX_STARS }, (_, i) => {
+        const full = i < Math.floor(halves / 2);
+        const half = !full && i === Math.floor(halves / 2) && halves % 2 === 1;
+        return (
+          <View key={i}>
+            <Star size={size} strokeWidth={2} color={colors.highlight} fill={full ? colors.highlight : 'transparent'} />
+            {half && (
+              <StarHalf
+                size={size}
+                strokeWidth={2}
+                color={colors.highlight}
+                fill={colors.highlight}
+                style={styles.half}
+              />
+            )}
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -135,7 +147,7 @@ export function RatingSummary({ summary }: { summary: ReviewSummary }) {
               key={stars}
               style={styles.bar}
               accessible
-              accessibilityLabel={t('reviews.barA11y', { stars, count: n })}
+              accessibilityLabel={t('reviews.barA11y', { stars: t('reviews.stars', { count: stars }), count: n })}
             >
               <AppText variant="small" tone="muted" style={styles.barLabel}>
                 {stars}
@@ -302,6 +314,7 @@ export function ListingReviews({
 
 const styles = StyleSheet.create({
   stars: { flexDirection: 'row', gap: 2 },
+  half: { position: 'absolute', top: 0, start: 0 },
   picker: { flexDirection: 'row', justifyContent: 'space-between' },
   pick: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
   pressed: { opacity: 0.7 },

@@ -363,7 +363,8 @@
       "stars_required": "Choose 1 to 5 stars.",
       "not_reviewable": "This listing cannot be reviewed.",
       "review_needs_booking": "You can review it after a booking you were checked in for.",
-      "already_reviewed": "You have already reviewed it: change that review instead."
+      "already_reviewed": "You have already reviewed it: change that review instead.",
+      "own_listing": "You cannot review your own listing."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
@@ -1343,8 +1344,8 @@
     "ratingLine_other": "{{average}} · {{count}} reviews",
     "ratingA11y_one": "Rated {{average}} out of 5 from {{count}} review",
     "ratingA11y_other": "Rated {{average}} out of 5 from {{count}} reviews",
-    "barA11y_one": "{{stars}} stars: {{count}} review",
-    "barA11y_other": "{{stars}} stars: {{count}} reviews",
+    "barA11y_one": "{{stars}}: {{count}} review",
+    "barA11y_other": "{{stars}}: {{count}} reviews",
     "stars_one": "{{count}} star",
     "stars_other": "{{count}} stars",
     "ofFive": "{{count}} of 5",
@@ -1371,6 +1372,7 @@
     "yourRating": "Your rating",
     "wordsLabel": "In your words, if you like",
     "chars": "{{count}} of {{max}}",
+    "noContact": "Remove phone numbers, links and emails from your review.",
     "beforeTitle": "Before you send",
     "beforeText": "Write about your own visit, honestly. No insults, personal details or advertising, and no phone numbers, links or emails.",
     "shownAs": "Shown with your first name: {{name}}. You can change or delete it later.",

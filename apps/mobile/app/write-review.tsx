@@ -9,7 +9,8 @@ import { StyleSheet, View } from 'react-native';
 import { LISTING_TYPES, REVIEW_TEXT_MAX, firstName, space } from '@petra-city/shared';
 import type { ListingType } from '@petra-city/shared';
 import { useAccount } from '../src/account/AccountProvider';
-import { fieldText, formText } from '../src/account/errors';
+import { fieldProblem } from '../src/account/api';
+import { checkAbove, fieldText, formText } from '../src/account/errors';
 import { shortDay } from '../src/bookings/parts';
 import { savedBookings, useAccountId } from '../src/bookings/store';
 import { useQuery } from '../src/content/ContentProvider';
@@ -105,6 +106,13 @@ export default function WriteReview() {
     <Screen
       footer={
         <View style={styles.footer}>
+          {/* A refusal shows next to the button, where the visitor tapped (Mohamad, 2026-11-07). */}
+          <Problem
+            text={
+              formText(t, error, ['stars', 'text']) ??
+              checkAbove(t, error, { stars: t('reviews.yourRating'), text: t('reviews.wordsLabel') })
+            }
+          />
           <Button
             label={busy ? t('common.wait') : reviewId ? t('reviews.save') : t('reviews.send')}
             disabled={busy || stars === 0}
@@ -145,7 +153,10 @@ export default function WriteReview() {
           onChangeText={setText}
           multiline
           maxLength={REVIEW_TEXT_MAX}
-          error={fieldText(t, error, 'text')}
+          error={
+            // A review's own words for it (the shared ones speak of booking in the app).
+            fieldProblem(error, 'text') === 'contact_in_text' ? t('reviews.noContact') : fieldText(t, error, 'text')
+          }
         />
         <AppText variant="small" tone="muted" style={styles.count}>
           {t('reviews.chars', { count: text.length, max: REVIEW_TEXT_MAX.toLocaleString('en-GB') })}
@@ -159,7 +170,6 @@ export default function WriteReview() {
         <AppText>{t('reviews.beforeText')}</AppText>
         <AppText tone="muted">{t('reviews.shownAs', { name: firstName(state.view.account.name) })}</AppText>
       </Card>
-      <Problem text={formText(t, error, ['stars', 'text'])} />
     </Screen>
   );
 }

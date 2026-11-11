@@ -26,7 +26,8 @@ export default function MyReviews() {
   const { data, offline, error, reload } = useMyReviews();
   const { remove } = useReviewActions();
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [deleteError, setDeleteError] = useState<unknown>(null);
+  // A delete that failed: its message shows in that review's card, where the visitor tapped.
+  const [failed, setFailed] = useState<{ readonly id: string; readonly error: unknown } | null>(null);
 
   if (!data) {
     return (
@@ -65,12 +66,12 @@ export default function MyReviews() {
 
   async function destroy(r: MyReviewView) {
     setDeleting(r.id);
-    setDeleteError(null);
+    setFailed(null);
     try {
       await remove(r.id);
       await reload();
     } catch (e) {
-      setDeleteError(e);
+      setFailed({ id: r.id, error: e });
     } finally {
       setDeleting(null);
     }
@@ -122,7 +123,6 @@ export default function MyReviews() {
           <AppText variant="eyebrow" tone="highlight">
             {t('reviews.yoursTitle')}
           </AppText>
-          <Problem text={deleteError !== null ? formText(t, deleteError) : null} />
           {data.reviews.map((r) => (
             <Card key={r.id} style={styles.card}>
               <ListingHead type={r.listing_type} id={r.listing_id} name={r.listing_name} />
@@ -166,6 +166,7 @@ export default function MyReviews() {
                   </AppText>
                 </Pressable>
               </View>
+              {failed?.id === r.id && <Problem text={formText(t, failed.error)} />}
             </Card>
           ))}
         </View>

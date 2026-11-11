@@ -29,6 +29,7 @@ import type {
 } from '@petra-city/shared';
 import { myAccount, requireAccount } from '../accounts/sessions.ts';
 import type { PackBuilder } from '../content/pack.ts';
+import { findProviderByAccount } from '../providers/rows.ts';
 import { fromRow, parseJson, toRow } from '../content/rows.ts';
 import { readBody, sendError } from '../http.ts';
 import { toDbTime } from '../time.ts';
@@ -153,6 +154,11 @@ export function reviewRoutes({ db, now, pack = null }: ReviewDependencies): Rout
     const rule = listing ? reviewRuleOf(body.listing_type, listing) : null;
     if (!listing || !rule) {
       return sendError(res, 400, 'invalid_request', { fields: [{ field: 'listing_id', message: 'not_reviewable' }] });
+    }
+    // A provider never reviews their own listing (Provider Agreement: no fake reviews).
+    const own = await findProviderByAccount(db, account.id);
+    if (own && own.id === listing.provider_id) {
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'listing_id', message: 'own_listing' }] });
     }
     let bookingId: string | null = null;
     if (rule === 'booking') {
