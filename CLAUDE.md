@@ -34,7 +34,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 ## Two accounts (Mohamad, 2026-11-06)
 Mohamad works from two GitHub accounts, each in its own Windows user on the same PC, with its own clone and its own Claude Code session. Setup and the git commands: `docs/DEV_SETUP.md`.
 - **Main account:** `mohamad-alhasanat` (repo owner), Windows user `moham`. **Second account:** a collaborator, another Windows user.
-- **Active account:** the second account, from 2026-11-06; the main account's sessions pause that week. Mohamad changes this line when it changes.
+- **Active account:** the main account, from 2026-11-11 (before that, the second account from 2026-11-06). Mohamad changes this line when it changes.
 - Approvals ("approved", gates, choices) always come from Mohamad, whichever account he uses.
 - **Never two sessions in one folder.** Each account works only in its own clone.
 - **The second account never pushes to `main`:** one branch per task (`feat/…`, `fix/…`, `docs/…`) from the latest `main`, then a pull request (`gh pr create`). It is merged only when Mohamad says so; then the session merges it (`gh pr merge --merge --delete-branch`) and pulls `main`. The main account may keep committing to `main`, after pulling it first.
