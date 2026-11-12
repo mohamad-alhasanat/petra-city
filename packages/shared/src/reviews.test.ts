@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { RATING_FROM_REVIEWS } from './review.ts';
 import {
+  ReplyRemoveRequestSchema,
   ReviewChangeRequestSchema,
+  ReviewKeepRequestSchema,
+  ReviewRemoveRequestSchema,
   ReviewReplyRequestSchema,
   ReviewReportRequestSchema,
   ReviewRequestSchema,
+  canReport,
   changedAfterReply,
   filterProviderReviews,
   firstName,
   ratingShown,
   reviewRuleOf,
+  reviewStanding,
   summarize,
 } from './reviews.ts';
 
@@ -101,5 +106,46 @@ describe("the provider's replies and reports (D2)", () => {
     expect(changedAfterReply('2026-11-03T10:00:00.000Z', null)).toBe(false);
     expect(changedAfterReply('2026-11-03T10:00:00.000Z', '2026-11-03T11:00:00.000Z')).toBe(false);
     expect(changedAfterReply('2026-11-03T12:00:00.000Z', '2026-11-03T11:00:00.000Z')).toBe(true);
+  });
+});
+
+describe("Petra City's decisions on reviews (D3)", () => {
+  const issue = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
+    result.success ? null : (result.error?.issues[0]?.message ?? null);
+  const WRITTEN = '2026-11-03T10:00:00.000Z';
+  const REPORTED = '2026-11-03T11:00:00.000Z';
+  const KEPT = '2026-11-03T12:00:00.000Z';
+
+  it('a review is in the app, reported and waiting, or kept after a report', () => {
+    expect(reviewStanding({ reported_at: null, report_kept_at: null })).toBe('in_app');
+    expect(reviewStanding({ reported_at: REPORTED, report_kept_at: null })).toBe('reported');
+    expect(reviewStanding({ reported_at: REPORTED, report_kept_at: KEPT })).toBe('kept');
+  });
+
+  it('a kept review is not reported again unless the visitor changes it (Q130)', () => {
+    expect(canReport({ reported_at: null, report_kept_at: null, updated_at: WRITTEN })).toBe(true);
+    // Waiting for Petra City: not sent twice.
+    expect(canReport({ reported_at: REPORTED, report_kept_at: null, updated_at: WRITTEN })).toBe(false);
+    // Kept, and the same review since.
+    expect(canReport({ reported_at: REPORTED, report_kept_at: KEPT, updated_at: WRITTEN })).toBe(false);
+    expect(canReport({ reported_at: REPORTED, report_kept_at: KEPT, updated_at: KEPT })).toBe(false);
+    // Kept, then changed by the visitor.
+    expect(canReport({ reported_at: REPORTED, report_kept_at: KEPT, updated_at: '2026-11-03T13:00:00.000Z' })).toBe(true);
+  });
+
+  it("Petra City's reason is required, up to 500 characters, and may name its own email", () => {
+    expect(ReviewKeepRequestSchema.parse({ updated_at: WRITTEN })).toEqual({ updated_at: WRITTEN });
+    expect(issue(ReviewKeepRequestSchema.safeParse({ updated_at: 'yesterday' }))).not.toBeNull();
+    expect(ReviewRemoveRequestSchema.parse({ updated_at: WRITTEN, reason: ' Not about a visit. ' })).toEqual({
+      updated_at: WRITTEN,
+      reason: 'Not about a visit.',
+    });
+    expect(issue(ReviewRemoveRequestSchema.safeParse({ updated_at: WRITTEN, reason: ' ' }))).toBe('text_required');
+    expect(issue(ReviewRemoveRequestSchema.safeParse({ updated_at: WRITTEN, reason: 'x'.repeat(501) }))).toBe(
+      'text_too_long',
+    );
+    expect(
+      ReplyRemoveRequestSchema.safeParse({ replied_at: REPORTED, reason: 'Write to test@example.test' }).success,
+    ).toBe(true);
   });
 });

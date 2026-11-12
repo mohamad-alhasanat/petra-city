@@ -110,6 +110,8 @@ export const PERMISSIONS = {
   'providers.review': ['owner'],
   /** See every booking (the visitor's name and email included, Q120) and cancel one for Petra City (C2.3, Q119). */
   'bookings.manage': ['owner'],
+  /** See every review, decide the reported ones, and remove a review or a provider's reply (D3, Q129–Q132). */
+  'reviews.manage': ['owner'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

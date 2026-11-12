@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { contactInText } from './contact.ts';
 import { LISTING_RULES, LISTING_TYPES } from './listings.ts';
 import type { ListingRule, ListingType } from './listings.ts';
-import { IdSchema } from './model.ts';
+import { DateTimeSchema, IdSchema } from './model.ts';
 import { MAX_STARS, RATING_FROM_REVIEWS, REVIEW_REASON_MAX, REVIEW_TEXT_MAX } from './review.ts';
 
 /** How a listing is reviewed (Q122): after a checked-in booking of it, once per visitor, or not at all. */
@@ -152,6 +152,10 @@ export interface ProviderReviewView {
   /** When the provider reported it, and why; it stays reported until Petra City decides (D3). */
   readonly reported_at: string | null;
   readonly report_reason: string | null;
+  /** When Petra City kept it after that report (D3, Q130): "Petra City checked this review and kept it". */
+  readonly report_kept_at: string | null;
+  /** Whether the provider may report it now (`canReport`). */
+  readonly can_report: boolean;
 }
 
 /** GET /account/provider/reviews: the numbers of all the provider's listings, how many wait for a reply, the reviews. */
@@ -178,6 +182,82 @@ export function filterProviderReviews<R extends Pick<ProviderReviewView, 'reply'
 /** Whether the visitor changed their review after the provider's last reply (two ISO moments). */
 export const changedAfterReply = (updatedAt: string, repliedAt: string | null): boolean =>
   repliedAt !== null && Date.parse(updatedAt) > Date.parse(repliedAt);
+
+// ── Petra City's side: the dashboard (D3, Mohamad 2026-11-12; Q129–Q132; the canvas's DR1) ────────
+
+/** Where a review stands for Petra City: in the app, reported by its provider and waiting, or kept after a report. */
+export const REVIEW_STANDINGS = ['in_app', 'reported', 'kept'] as const;
+export type ReviewStanding = (typeof REVIEW_STANDINGS)[number];
+
+interface ReportState {
+  readonly reported_at: string | null;
+  readonly report_kept_at: string | null;
+}
+
+export const reviewStanding = (r: ReportState): ReviewStanding =>
+  r.reported_at === null ? 'in_app' : r.report_kept_at === null ? 'reported' : 'kept';
+
+/**
+ * Whether its provider may report a review (Q130): one never reported, or one Petra City kept once the visitor has
+ * changed it since. A report that waits for Petra City is not sent twice.
+ */
+export const canReport = (r: ReportState & { readonly updated_at: string }): boolean =>
+  r.reported_at === null || (r.report_kept_at !== null && Date.parse(r.updated_at) > Date.parse(r.report_kept_at));
+
+/** Petra City's reason, which the visitor or the provider reads: required. It may name Petra City's own email. */
+const ourWords = z.string().trim().min(1, 'text_required').max(REVIEW_REASON_MAX, 'text_too_long');
+
+/** POST /marketplace/reviews/:id/keep: the reported review as the dashboard showed it (the visitor's last change). */
+export const ReviewKeepRequestSchema = z.strictObject({ updated_at: DateTimeSchema });
+
+/** POST /marketplace/reviews/:id/remove: the review as shown, and the reason the visitor reads (Q131). */
+export const ReviewRemoveRequestSchema = z.strictObject({ updated_at: DateTimeSchema, reason: ourWords });
+
+/** POST /marketplace/reviews/:id/reply/remove: the reply as shown, and the reason the provider reads (Q132). */
+export const ReplyRemoveRequestSchema = z.strictObject({ replied_at: DateTimeSchema, reason: ourWords });
+
+/** A review as the dashboard's owner reads it (MARKETPLACE → Reviews). */
+export interface AdminReviewView {
+  readonly id: string;
+  readonly listing_type: ListingType;
+  readonly listing_id: string;
+  readonly listing_name: string;
+  readonly provider_id: string | null;
+  /** The business name; null once the provider is deleted. */
+  readonly provider_name: string | null;
+  /** The visitor's first name, as the app shows it (Q125). */
+  readonly name: string;
+  readonly stars: number;
+  readonly text: string | null;
+  /** Written after a checked-in booking (Q122). */
+  readonly booked: boolean;
+  readonly created_at: string;
+  /** The visitor's last change: a decision is taken on the version the dashboard showed. */
+  readonly updated_at: string;
+  readonly reply: string | null;
+  readonly replied_at: string | null;
+  readonly standing: ReviewStanding;
+  readonly reported_at: string | null;
+  readonly report_reason: string | null;
+  readonly report_kept_at: string | null;
+}
+
+/** The two lists of MARKETPLACE → Reviews: the reported ones waiting for a decision, and all of them. */
+export const REVIEW_LISTS = ['reported', 'all'] as const;
+export type ReviewList = (typeof REVIEW_LISTS)[number];
+
+/** GET /marketplace/reviews/summary: how many reported reviews wait for Petra City (the menu and Home). */
+export interface ReviewsSummary {
+  readonly reported: number;
+}
+
+/** GET /marketplace/reviews: the chosen reviews (at most 500), and how many have each number of stars. */
+export interface AdminReviewsView extends ReviewsSummary {
+  /** Reported: the oldest report first. All: the newest review first. */
+  readonly reviews: readonly AdminReviewView[];
+  /** For the chosen listing, provider and search, before the stars filter: 5 stars down to 1. */
+  readonly bars: readonly number[];
+}
 
 // ── The content pack's reviews file ─────────────────────────────────────────────────────────────
 

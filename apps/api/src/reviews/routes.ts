@@ -242,6 +242,7 @@ export function reviewRoutes({ db, now, pack = null, mailer = null }: ReviewDepe
       replied_at: null,
       report_reason: null,
       reported_at: null,
+      report_kept_at: null,
       created_at: at,
       updated_at: at,
     };

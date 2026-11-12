@@ -15,6 +15,7 @@ import type { Knex } from 'knex';
 import {
   ReviewReplyRequestSchema,
   ReviewReportRequestSchema,
+  canReport,
   changedAfterReply,
   firstName,
   summarize,
@@ -90,6 +91,8 @@ export function reviewReplyRoutes({ db, now, pack = null, mailer = null }: Revie
         replied_at: r.replied_at,
         reported_at: r.reported_at,
         report_reason: r.report_reason,
+        report_kept_at: r.report_kept_at,
+        can_report: canReport(r),
       };
     });
   };
@@ -204,12 +207,13 @@ export function reviewReplyRoutes({ db, now, pack = null, mailer = null }: Revie
     if (!body) return;
     const before = await ownReview(provider, req.params.id);
     if (!before) return sendError(res, 404, 'not_found');
-    // One report at a time: it stays until Petra City decides (D3).
-    if (before.reported_at !== null) return sendError(res, 409, 'not_allowed_now');
+    // One report at a time: it waits until Petra City decides (D3). A review Petra City kept is reported again only
+    // once the visitor has changed it (Q130); the new report waits like the first.
+    if (!before.can_report) return sendError(res, 409, 'not_allowed_now');
     const at = now();
     await db('reviews')
       .where({ id: before.id })
-      .update({ report_reason: body.reason, reported_at: toDbTime(at) });
+      .update({ report_reason: body.reason, reported_at: toDbTime(at), report_kept_at: null });
     await log(provider, 'review.report', before, at);
     res.json(await ownReview(provider, before.id));
   });
