@@ -14,7 +14,14 @@ import { setUpOwner, startApi } from './api.ts';
 import { approvedProvider, book, inbox, liveListing, send, visitor } from './bookings.ts';
 import type { Person } from './bookings.ts';
 
-export const RESTAURANT = { kind: null, lng: 35.44, lat: 30.32, price_fils: null, price_unit: null, duration_min: null };
+export const RESTAURANT = {
+  kind: null,
+  lng: 35.44,
+  lat: 30.32,
+  price_fils: null,
+  price_unit: null,
+  duration_min: null,
+};
 
 const json = (bytes: Uint8Array | undefined) =>
   bytes ? (JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>) : null;

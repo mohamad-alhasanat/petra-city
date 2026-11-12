@@ -1340,6 +1340,24 @@
       "review_replied": {
         "title": "The provider replied",
         "text": "{{subject}}: the provider replied to your review."
+      },
+      "review_removed": {
+        "title": "Your review was removed",
+        "text": "{{subject}}: Petra City removed your review.",
+        "textWithNote": "{{subject}}: Petra City removed your review. Reason: {{note}}"
+      },
+      "review_report_kept": {
+        "title": "Petra City kept the review",
+        "text": "{{subject}}: Petra City checked the review you reported, and it stays in the app."
+      },
+      "review_report_removed": {
+        "title": "Petra City removed the review",
+        "text": "{{subject}}: Petra City checked the review you reported, and removed it."
+      },
+      "review_reply_removed": {
+        "title": "Your reply was removed",
+        "text": "{{subject}}: Petra City removed your public reply. The review stays.",
+        "textWithNote": "{{subject}}: Petra City removed your public reply. Reason: {{note}}"
       }
     }
   },
@@ -1444,6 +1462,8 @@
     "noContactReason": "Remove phone numbers, links and emails from the reason.",
     "reportInfo": "The review stays in the app while Petra City checks it. In your Reviews it shows \"Reported\" until then, and you can still reply to it publicly.",
     "send": "Send report",
-    "alreadyReported": "This review is already reported. Petra City is checking it."
+    "alreadyReported": "This review is already reported. Petra City is checking it.",
+    "kept": "Petra City checked this review and kept it",
+    "alreadyKept": "Petra City checked this review and kept it. You can report it again only if the visitor changes it."
   }
 }

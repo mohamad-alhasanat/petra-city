@@ -35,7 +35,6 @@ import {
 import type {
   AdminReviewView,
   AdminReviewsView,
-  ListingType,
   LocalizedText,
   Review,
   ReviewList,

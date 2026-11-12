@@ -50,7 +50,9 @@
       "profiles_one": "business profile to review",
       "profiles_other": "business profiles to review",
       "bookings_one": "booking not confirmed after 20 hours",
-      "bookings_other": "bookings not confirmed after 20 hours"
+      "bookings_other": "bookings not confirmed after 20 hours",
+      "reviews_one": "reported review to decide",
+      "reviews_other": "reported reviews to decide"
     },
     "bookingsMonth_one": "This month: {{count}} booking, {{booked}} JOD booked, {{ours}} JOD for Petra City.",
     "bookingsMonth_other": "This month: {{count}} bookings, {{booked}} JOD booked, {{ours}} JOD for Petra City."
@@ -893,7 +895,10 @@
         "reply": "replied publicly to a review of the",
         "reply_change": "changed their public reply to a review of the",
         "reply_remove": "removed their public reply to a review of the",
-        "report": "reported to Petra City a review of the"
+        "report": "reported to Petra City a review of the",
+        "keep": "kept, after a report, a review of the",
+        "remove": "removed a review of the",
+        "reply_delete": "removed the provider's public reply to a review of the"
       }
     },
     "type": {
@@ -1375,6 +1380,22 @@
         ]
       },
       {
+        "id": "reviews",
+        "title": "Reviews",
+        "owner": true,
+        "paragraphs": [
+          "Signed-in visitors review a provider's listings in the app: 1 to 5 stars and, if they like, a few words. A review shows in the app at once. Its provider can reply publicly, and can report it to you with a reason."
+        ],
+        "steps": [
+          "Open Marketplace, then Reviews. The reviews a provider reported wait there, the oldest report first, each with the provider's reason. The menu and Home show how many wait.",
+          "Keep it: the review stays in the app. The provider is told, and cannot report it again unless the visitor changes it.",
+          "Remove…: write the reason, then Remove the review. It is deleted for good. The visitor reads your reason in the app and by email, and the provider who reported it is told. The visitor may write a new review.",
+          "All reviews: every review, by stars, or found by listing, provider, visitor or words. Open one to remove it the same way, even when nobody reported it.",
+          "A provider's reply that breaks the rules: open the review, then Remove the reply… with a reason the provider reads. The review itself stays.",
+          "A provider's page shows their average and how many reviews they have."
+        ]
+      },
+      {
         "id": "workflow",
         "title": "How a record reaches the app",
         "paragraphs": [
@@ -1727,6 +1748,72 @@
     "cancelDone": "Cancelled. The visitor and the provider were told.",
     "changed": "It changed meanwhile: reload the page."
   },
+  "reviewsAdmin": {
+    "title": "Reviews",
+    "lede": "Reviews show in the app at once. When a provider reports one, decide here: keep it, or remove it with a reason the visitor reads. A removed review is deleted for good, and the change log records it.",
+    "lists": "Which reviews",
+    "reported": "Reported",
+    "all": "All reviews",
+    "noneReported": "No reported reviews. When a provider reports one, it waits here for your decision.",
+    "empty": "No reviews yet.",
+    "noMatch": "No reviews match.",
+    "first500": "Showing the first 500. Choose a number of stars, or search, to see the rest.",
+    "starsLabel": "Stars",
+    "allStars": "All",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "search": "Listing, provider, visitor or words",
+    "find": "Find",
+    "oneProvider": "Only the reviews of {{name}}.",
+    "thisProvider": "this provider",
+    "allProviders": "Show all providers",
+    "oneListing": "Only the reviews of {{name}}.",
+    "thisListing": "this listing",
+    "allListings": "Show all listings",
+    "col": {
+      "listing": "Listing · provider",
+      "stars": "Stars",
+      "visitor": "Visitor",
+      "date": "Date",
+      "reply": "Reply",
+      "standing": "Where it stands"
+    },
+    "replied": "Replied",
+    "standing": {
+      "in_app": "In the app",
+      "reported": "Reported",
+      "kept": "Kept after a report"
+    },
+    "review": "Review",
+    "reviewOf": "Review of {{name}}",
+    "aVisitor": "A visitor",
+    "booked": "Booked through Petra City",
+    "noWords": "Stars only, no words.",
+    "changedOn": "Changed by the visitor on {{date}}.",
+    "providerGone": "Provider deleted",
+    "replyTitle": "The provider's public reply",
+    "reportedBy": "Reported by {{name}} on {{date}}",
+    "keptOn": "You kept it on {{date}}. It is not reported again unless the visitor changes it.",
+    "keep": "Keep it",
+    "remove": "Remove…",
+    "removeLabel": "Why it is removed",
+    "removeHint": "The visitor reads it in Notifications and by email. You may give Petra City's email. The review is deleted for good.",
+    "removeConfirm": "Remove the review",
+    "removeReply": "Remove the reply…",
+    "replyLabel": "Why the reply is removed",
+    "replyHint": "The provider reads it in Notifications and by email. The review itself stays in the app.",
+    "replyConfirm": "Remove the reply",
+    "back": "Back",
+    "changed": "It changed since you opened it: the visitor may have changed the review, or the provider the reply.",
+    "readAgain": "Read it again",
+    "gone": "This review no longer exists: the visitor deleted it.",
+    "done": {
+      "kept": "Kept. It stays in the app, and the provider was told.",
+      "removed": "Removed. The visitor was told.",
+      "removedReported": "Removed. The visitor and the provider who reported it were told.",
+      "replyRemoved": "The reply was removed. The provider was told."
+    }
+  },
   "providers": {
     "title": "Service Providers",
     "profileWaiting": "Profile to review",
@@ -1845,6 +1932,15 @@
       "share_one": "They cancelled {{share}}% of the {{count}} booking they confirmed.",
       "share_other": "They cancelled {{share}}% of the {{count}} bookings they confirmed.",
       "open": "Open their bookings"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "none": "No reviews yet.",
+      "line_one": "{{average}} average from {{count}} review.",
+      "line_other": "{{average}} average from {{count}} reviews.",
+      "reported_one": "{{count}} review they reported waits for your decision.",
+      "reported_other": "{{count}} reviews they reported wait for your decision.",
+      "open": "Open their reviews"
     }
   },
   "listingsReview": {

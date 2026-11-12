@@ -1,9 +1,9 @@
 // How much waits in MARKETPLACE (A4, Mohamad 2026-11-08): listings and offers to review, applications to decide,
-// business profiles to review (B3), and bookings a provider has not answered after 20 hours (C2.3), with this month's
-// bookings for Home.
+// business profiles to review (B3), bookings a provider has not answered after 20 hours (C2.3), with this month's
+// bookings for Home, and reported reviews to decide (D3).
 // The menu and Home show it; it is read again when the screen changes and after a decision taken in place.
 import { useEffect, useState } from 'react';
-import type { BookingMonth, BookingsSummary, ProviderStatus } from '@petra-city/shared';
+import type { BookingMonth, BookingsSummary, ProviderStatus, ReviewsSummary } from '@petra-city/shared';
 import { api } from './api.ts';
 
 export interface Waiting {
@@ -14,6 +14,8 @@ export interface Waiting {
   readonly bookings: number;
   /** This month's bookings that stand, and their money as booked (Q121); null without them. */
   readonly month: BookingMonth | null;
+  /** Reviews a provider reported, waiting for a decision (D3). */
+  readonly reviews: number;
 }
 
 const CHANGED = 'petra:marketplace-changed';
@@ -42,8 +44,10 @@ export function useWaiting(enabled: boolean, key?: unknown): Waiting | null {
       api<{ counts: Record<ProviderStatus, number>; profiles?: number }>('/providers?status=pending'),
       // Bookings (C2.3): without them (an older server), the rest still shows.
       api<BookingsSummary>('/marketplace/bookings/summary').catch(() => null),
+      // Reviews (D3): the same.
+      api<ReviewsSummary>('/marketplace/reviews/summary').catch(() => null),
     ]).then(
-      ([listings, providers, bookings]) =>
+      ([listings, providers, bookings, reviews]) =>
         active &&
         setWaiting({
           listings: listings.items.length,
@@ -51,6 +55,7 @@ export function useWaiting(enabled: boolean, key?: unknown): Waiting | null {
           profiles: providers.profiles ?? 0,
           bookings: bookings?.slow ?? 0,
           month: bookings?.month ?? null,
+          reviews: reviews?.reported ?? 0,
         }),
       // The counts are a convenience: without them the menu and Home still work.
       () => undefined,

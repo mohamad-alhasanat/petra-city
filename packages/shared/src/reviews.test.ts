@@ -130,7 +130,9 @@ describe("Petra City's decisions on reviews (D3)", () => {
     expect(canReport({ reported_at: REPORTED, report_kept_at: KEPT, updated_at: WRITTEN })).toBe(false);
     expect(canReport({ reported_at: REPORTED, report_kept_at: KEPT, updated_at: KEPT })).toBe(false);
     // Kept, then changed by the visitor.
-    expect(canReport({ reported_at: REPORTED, report_kept_at: KEPT, updated_at: '2026-11-03T13:00:00.000Z' })).toBe(true);
+    expect(canReport({ reported_at: REPORTED, report_kept_at: KEPT, updated_at: '2026-11-03T13:00:00.000Z' })).toBe(
+      true,
+    );
   });
 
   it("Petra City's reason is required, up to 500 characters, and may name its own email", () => {

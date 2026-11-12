@@ -11,13 +11,42 @@ import type {
   ProviderItem,
   ProviderListItem,
   ProviderOwned,
+  ProviderReviewStats,
   ProviderStatus,
 } from '@petra-city/shared';
 import { ApiError, api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
-import { bookingsPath, recordPath, sectionByType } from '../router.ts';
+import { bookingsPath, recordPath, reviewsPath, sectionByType } from '../router.ts';
 import { ProfileCard } from './ProfileReview.tsx';
 import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate } from '../ui.tsx';
+
+/**
+ * Their reviews in numbers (D3): the average and how many, the ones they reported that wait for a decision, and the
+ * list one link away.
+ */
+function ProviderReviews({ providerId, stats }: { providerId: string; stats: ProviderReviewStats }) {
+  const { t } = useTranslation();
+  return (
+    <section className="card">
+      <h2>{t('providers.reviews.title')}</h2>
+      {stats.count === 0 ? (
+        <p className="muted">{t('providers.reviews.none')}</p>
+      ) : (
+        <>
+          <p>{t('providers.reviews.line', { average: stats.average.toFixed(1), count: stats.count })}</p>
+          {stats.reported > 0 && (
+            <p>
+              <a href={`#${reviewsPath()}`}>{t('providers.reviews.reported', { count: stats.reported })}</a>
+            </p>
+          )}
+          <p>
+            <a href={`#${reviewsPath({ list: 'all', provider: providerId })}`}>{t('providers.reviews.open')}</a>
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
 
 /** A provider status, styled like the content statuses (waiting, live, out). */
 function ProviderBadge({ status }: { status: ProviderStatus }) {
@@ -384,6 +413,8 @@ export function ProviderReview({ id }: { id: string }) {
       <ProviderItems items={provider.items} />
 
       {provider.status === 'approved' && <ProviderBookings providerId={provider.id} stats={provider.bookings} />}
+
+      {provider.status === 'approved' && <ProviderReviews providerId={provider.id} stats={provider.reviews} />}
 
       <section className="card">
         <h2>{t('providers.details')}</h2>

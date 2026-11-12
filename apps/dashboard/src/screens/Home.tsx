@@ -30,9 +30,9 @@ function countOf(summary: ContentSummary, page: Page, status: ContentStatus): nu
 
 /**
  * Needs you (A4, 2026-11-08): what providers sent and what applicants wait for, each opening its list; bookings a provider
- * has not answered after 20 hours (C2.3), when there are some.
+ * has not answered after 20 hours (C2.3) and reviews a provider reported (D3), when there are some.
  */
-function NeedsYou({ bookings }: { bookings: boolean }) {
+function NeedsYou({ bookings, reviews }: { bookings: boolean; reviews: boolean }) {
   const { t } = useTranslation();
   const waiting = useWaiting(true);
   if (!waiting) return null;
@@ -46,6 +46,8 @@ function NeedsYou({ bookings }: { bookings: boolean }) {
     ...(bookings && waiting.bookings > 0
       ? [{ key: 'bookings', href: `#${bookingsPath({ status: 'waiting' })}`, count: waiting.bookings }]
       : []),
+    // Reviews a provider reported (D3): only when one waits.
+    ...(reviews && waiting.reviews > 0 ? [{ key: 'reviews', href: '#/reviews', count: waiting.reviews }] : []),
   ];
   return (
     <section className="needs" aria-labelledby="needs-title">
@@ -106,7 +108,9 @@ export function Home({ user }: { user: User }) {
       <h1>{t('home.title')}</h1>
       <p className="lede">{t('home.lede', { name: user.name })}</p>
 
-      {can(user.role, 'providers.review') && <NeedsYou bookings={can(user.role, 'bookings.manage')} />}
+      {can(user.role, 'providers.review') && (
+        <NeedsYou bookings={can(user.role, 'bookings.manage')} reviews={can(user.role, 'reviews.manage')} />
+      )}
 
       <section className="card">
         <h2>{t('home.contentTitle')}</h2>

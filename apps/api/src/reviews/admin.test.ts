@@ -1,7 +1,13 @@
 // Petra City's decisions on reviews in the dashboard (D3, Q129–Q132). Test values only: no real business, person,
 // place, price or phone number.
 import { afterEach, describe, expect, it } from 'vitest';
-import type { AdminReviewView, AdminReviewsView, MyReviewView, MyReviewsView, ProviderDetail } from '@petra-city/shared';
+import type {
+  AdminReviewView,
+  AdminReviewsView,
+  MyReviewView,
+  MyReviewsView,
+  ProviderDetail,
+} from '@petra-city/shared';
 import type { Browser } from '../testing/api.ts';
 import { addEditor, stopApis } from '../testing/api.ts';
 import { HOUR, send } from '../testing/bookings.ts';
@@ -92,9 +98,9 @@ describe('MARKETPLACE → Reviews (D3)', () => {
     const { editor } = await addEditor(api, owner);
     expect((await editor.get('/marketplace/reviews')).status).toBe(403);
     expect((await editor.get('/marketplace/reviews/summary')).status).toBe(403);
-    expect((await editor.post(`/marketplace/reviews/${review.id}/keep`, { updated_at: review.updated_at })).status).toBe(
-      403,
-    );
+    expect(
+      (await editor.post(`/marketplace/reviews/${review.id}/keep`, { updated_at: review.updated_at })).status,
+    ).toBe(403);
   });
 
   it('keeps a reported review: it stays, the provider is told, and reports it again only once it changes', async () => {
@@ -124,7 +130,9 @@ describe('MARKETPLACE → Reviews (D3)', () => {
 
     // The visitor changes it: it is a different review now, and can be reported again.
     api.advance(HOUR);
-    expect((await send(guest, 'POST', `/account/reviews/${review.id}`, { stars: 1, text: 'Changed.' })).status).toBe(200);
+    expect((await send(guest, 'POST', `/account/reviews/${review.id}`, { stars: 1, text: 'Changed.' })).status).toBe(
+      200,
+    );
     expect((await providerReviews(host)).reviews[0]).toMatchObject({ can_report: true });
     expect((await report(host, review.id, 'Not what happened.')).status).toBe(200);
     expect(await one(owner, review.id)).toMatchObject({
