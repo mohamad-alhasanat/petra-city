@@ -36,11 +36,15 @@ function ProviderReviews({ providerId, stats }: { providerId: string; stats: Pro
           <p>{t('providers.reviews.line', { average: stats.average.toFixed(1), count: stats.count })}</p>
           {stats.reported > 0 && (
             <p>
-              <a href={`#${reviewsPath()}`}>{t('providers.reviews.reported', { count: stats.reported })}</a>
+              <a className="card-link" href={`#${reviewsPath()}`}>
+                {t('providers.reviews.reported', { count: stats.reported })}
+              </a>
             </p>
           )}
           <p>
-            <a href={`#${reviewsPath({ list: 'all', provider: providerId })}`}>{t('providers.reviews.open')}</a>
+            <a className="card-link" href={`#${reviewsPath({ list: 'all', provider: providerId })}`}>
+              {t('providers.reviews.open')}
+            </a>
           </p>
         </>
       )}
@@ -105,7 +109,9 @@ function ProviderBookings({ providerId, stats }: { providerId: string; stats: Pr
             </p>
           )}
           <p>
-            <a href={`#${bookingsPath({ provider: providerId })}`}>{t('providers.bookings.open')}</a>
+            <a className="card-link" href={`#${bookingsPath({ provider: providerId })}`}>
+              {t('providers.bookings.open')}
+            </a>
           </p>
         </>
       )}

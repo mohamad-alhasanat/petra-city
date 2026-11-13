@@ -83,6 +83,7 @@ h2 {
 }
 .ghost {
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-5);
   border-radius: var(--radius-full);
   border: 1px solid var(--color-border);
@@ -101,6 +102,7 @@ h2 {
 }
 .danger {
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-5);
   border-radius: var(--radius-full);
   border: 1px solid var(--color-attention);
@@ -158,6 +160,7 @@ a {
 .home-link {
   display: inline-flex;
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   align-items: center;
 }
 .menu-button {
@@ -186,6 +189,7 @@ a {
   display: flex;
   align-items: center;
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-3);
   border-radius: var(--radius-lg);
   color: var(--color-text-body);
@@ -287,6 +291,7 @@ a {
   align-items: center;
   gap: var(--space-2);
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
@@ -316,6 +321,7 @@ a {
 .link-box input {
   width: 100%;
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -453,6 +459,7 @@ a {
 }
 .pill-toggle {
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-4);
   border-radius: 9999px;
   border: 1px solid var(--color-border);
@@ -587,6 +594,7 @@ a {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   font-weight: 600;
   text-decoration: none;
 }
@@ -630,10 +638,12 @@ fieldset.card:disabled {
   font-size: 14px;
 }
 .inline-links a,
+.card-link,
 .text-button {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
 }
 .text-button {
   padding: 0;
@@ -698,6 +708,7 @@ fieldset.card:disabled {
   justify-content: space-between;
   gap: var(--space-2);
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-3);
   border-radius: var(--radius-lg);
   color: var(--color-text-body);
@@ -748,6 +759,7 @@ fieldset.card:disabled {
 }
 .option-name input {
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
 }
 .option-add {
   display: flex;
@@ -764,6 +776,7 @@ fieldset.card:disabled {
   align-items: center;
   gap: var(--space-2);
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   font-size: 14px;
 }
 .small {
@@ -897,6 +910,17 @@ fieldset.card:disabled {
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
+/* Each section name and count opens its list: a 48 px target, as tall as its row. */
+.counts tbody th,
+.counts tbody td {
+  padding-block: 0;
+}
+.counts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+}
 
 /* Sign-in, setup and invitation screens */
 .auth {
@@ -963,6 +987,7 @@ fieldset.card:disabled {
 }
 .primary {
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-6);
   border: none;
   border-radius: var(--radius-full);
@@ -1166,6 +1191,7 @@ fieldset.card:disabled {
 }
 .inline-select {
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -1229,6 +1255,7 @@ fieldset.card:disabled {
   align-items: center;
   gap: var(--space-2);
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   font-size: 15px;
 }
 .day-check input {
@@ -1295,6 +1322,7 @@ fieldset.card:disabled {
 }
 .pack-versions summary {
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -1376,6 +1404,7 @@ fieldset.card:disabled {
 }
 .app-gallery-nav button {
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-4);
   border: none;
   border-radius: var(--radius-full);
@@ -1457,6 +1486,7 @@ fieldset.card:disabled {
 }
 .app-text-link {
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0;
   border: none;
   background: none;
@@ -1542,6 +1572,7 @@ fieldset.card:disabled {
 .go-progress input {
   width: 100%;
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   accent-color: var(--color-highlight-fill);
 }
 .go-controls {
@@ -1552,6 +1583,7 @@ fieldset.card:disabled {
 .go-controls select {
   flex: 1;
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
@@ -1659,6 +1691,15 @@ dl.facts dt {
 dl.facts dd {
   margin: 0;
 }
+/* A phone, WhatsApp or email link in the details is a 48 px target; each label stays level with its value. */
+dl.facts {
+  align-items: baseline;
+}
+dl.facts dd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
 @media (max-width: 640px) {
   dl.facts {
     grid-template-columns: 1fr;
@@ -1756,6 +1797,7 @@ dl.facts dd {
   gap: var(--space-1);
   width: 100%;
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -1856,6 +1898,7 @@ dl.facts dd {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0 var(--space-2);
   color: var(--color-highlight);
   font-weight: 600;
@@ -1996,8 +2039,10 @@ dl.facts dd {
 }
 /* Home: this month's bookings under Needs you. */
 .month-line {
-  display: inline-block;
-  margin-top: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  margin-top: var(--space-1);
   color: var(--color-text-body);
 }
 /* A cell's own label, shown only when the column names are hidden (a phone). */
