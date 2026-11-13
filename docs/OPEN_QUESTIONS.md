@@ -9,6 +9,18 @@
 
 ## Open
 
+### After stage D (asked 2026-11-13)
+
+#### Q133 · What comes next
+- Phase: 6 · Asked 2026-11-13
+- Stages A–D are merged (main `4311ffd`, PRs #37 and #38). PHASES records no deploy since 2026-11-07, so stages A–D and migrations 016–025 are not live yet. Those ten migrations have only run on SQLite (the local database and the tests), never on the server's MySQL.
+- A. **Put stages A–D live** (recommended): back up the live database, deploy main, check `/api/health` and the live dashboard, then a new EAS development build for Mohamad's phone and a try-out against the live API.
+- B. **The public web pages the stores need:** Privacy Policy, Terms of Use, Provider Agreement, the refund rule and an account deletion page (Google Play asks for one), on petracity.siqexperiance.com. A short plan and the canvas first.
+- C. **Phase 6 polish in the app:** the map credits ("© OpenStreetMap contributors", the Copernicus notice, Q57) and the permission texts.
+- D. **Cover images** for Restaurants, Accommodation, Transportation and Offers, made in Gemini for Mohamad's approval.
+- Waiting on Mohamad whichever is chosen: Q102 and Q103 part 4 (C3 payments), the Google Cloud and Apple Developer setup (M1.4), the field data (Q15–Q20) and Q22 [safety].
+- Answer: —
+
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
 
