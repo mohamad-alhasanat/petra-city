@@ -21,7 +21,17 @@ export const needsChange = (kind: NotificationKind): boolean =>
   kind === 'booking_cancelled' ||
   kind === 'booking_visitor_cancelled' ||
   kind === 'booking_missed' ||
-  kind === 'booking_petra_city_cancelled';
+  kind === 'booking_petra_city_cancelled' ||
+  // Petra City removed a review, or a provider's reply, with its reason (D3).
+  kind === 'review_removed' ||
+  kind === 'review_reply_removed';
+
+/**
+ * A decision whose reason is read nowhere else in the app, because the review or the reply it is about is gone (D3):
+ * its line is shown whole, however long the reason.
+ */
+export const readInFull = (kind: NotificationKind): boolean =>
+  kind === 'review_removed' || kind === 'review_reply_removed';
 
 /** The booking notifications a provider gets: they open the booking in Provider Mode (C2.2). */
 const PROVIDER_BOOKING_KINDS: readonly NotificationKind[] = [
@@ -31,6 +41,15 @@ const PROVIDER_BOOKING_KINDS: readonly NotificationKind[] = [
   'booking_missed',
   // Petra City cancelled one of their bookings from the dashboard (C2.3, Q119).
   'booking_petra_city_cancelled',
+];
+
+/** The review notifications a provider gets: they open Reviews in Provider Mode (D2, D3). */
+const PROVIDER_REVIEW_KINDS: readonly NotificationKind[] = [
+  'review_new',
+  // Petra City's decisions (D3): the review they reported was kept or removed (Q129); their reply was removed (Q132).
+  'review_report_kept',
+  'review_report_removed',
+  'review_reply_removed',
 ];
 
 /**
@@ -69,8 +88,8 @@ export function notificationHref(n: AccountNotificationView): Href | null {
         ? { pathname: '/provider/booking/[id]', params: { id: n.target_id } }
         : { pathname: '/booking/[id]', params: { id: n.target_id } };
     case 'review':
-      // A new review opens the provider's Reviews; the provider's reply opens the visitor's My reviews (D2).
-      return n.kind === 'review_new' ? '/provider/reviews' : '/my-reviews';
+      // The provider's open their Reviews; the visitor's (the provider replied, Petra City removed it) My reviews.
+      return PROVIDER_REVIEW_KINDS.includes(n.kind) ? '/provider/reviews' : '/my-reviews';
     default:
       return null;
   }

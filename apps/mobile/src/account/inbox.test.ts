@@ -5,7 +5,15 @@ import { describe, expect, it } from 'vitest';
 import { NOTIFICATION_KINDS } from '@petra-city/shared';
 import type { AccountNotificationView } from '@petra-city/shared';
 import en from '../i18n/en.json';
-import { cameToday, needsChange, notificationHref, notificationWords, unreadHint, whenLabel } from './inbox';
+import {
+  cameToday,
+  needsChange,
+  notificationHref,
+  notificationWords,
+  readInFull,
+  unreadHint,
+  whenLabel,
+} from './inbox';
 
 const i18n = createInstance();
 await i18n.init({ lng: 'en', resources: { en: { translation: en } }, interpolation: { escapeValue: false } });
@@ -92,5 +100,40 @@ describe("the Notifications row's line", () => {
     expect(unreadHint(t, null)).toBeNull();
     expect(unreadHint(t, { items: [], unread: 2 })).toBe('2 new');
     expect(unreadHint(t, { items: [], unread: 0 })).toBe('Nothing new');
+  });
+});
+
+describe('review notifications (D2, D3)', () => {
+  const review = (kind: AccountNotificationView['kind'], note: string | null = null) =>
+    item({ kind, note, subject: 'Test Listing', target_type: 'review', target_id: LISTING });
+
+  it("open the provider's Reviews, or the visitor's My reviews", () => {
+    for (const kind of ['review_new', 'review_report_kept', 'review_report_removed', 'review_reply_removed'] as const) {
+      expect(notificationHref(review(kind)), kind).toBe('/provider/reviews');
+    }
+    for (const kind of ['review_replied', 'review_removed'] as const) {
+      expect(notificationHref(review(kind)), kind).toBe('/my-reviews');
+    }
+  });
+
+  it("give Petra City's reason when it removed a review or a reply", () => {
+    expect(notificationWords(t, review('review_removed', 'Test reason.'))).toEqual({
+      title: 'Your review was removed',
+      text: 'Test Listing: Petra City removed your review. Reason: Test reason.',
+    });
+    expect(notificationWords(t, review('review_reply_removed', 'Test reason.'))).toEqual({
+      title: 'Your reply was removed',
+      text: 'Test Listing: Petra City removed your public reply. Reason: Test reason.',
+    });
+    expect(notificationWords(t, review('review_report_kept'))).toEqual({
+      title: 'Petra City kept the review',
+      text: 'Test Listing: the review you reported stays in the app.',
+    });
+    // Its reason is read nowhere else: the row shows it whole.
+    expect(readInFull('review_removed')).toBe(true);
+    expect(readInFull('review_reply_removed')).toBe(true);
+    expect(readInFull('listing_sent_back')).toBe(false);
+    expect(needsChange('review_removed')).toBe(true);
+    expect(needsChange('review_report_kept')).toBe(false);
   });
 });

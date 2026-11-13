@@ -7,6 +7,7 @@ import { accountRoutes } from './accounts/routes.ts';
 import { adminBookingRoutes } from './bookings/admin.ts';
 import { providerBookingRoutes } from './bookings/provider.ts';
 import { bookingRoutes, minuteExpiry } from './bookings/routes.ts';
+import { adminReviewRoutes } from './reviews/admin.ts';
 import { reviewReplyRoutes } from './reviews/provider.ts';
 import { reviewRoutes } from './reviews/routes.ts';
 import { hourlyPurge } from './providers/purge.ts';
@@ -180,6 +181,7 @@ export function createApp({
     router.use(providerUpdateRoutes({ db, now, mailer }));
     router.use(providerReviewRoutes({ db, mailer, now, pack, uploads }));
     router.use(adminBookingRoutes({ db, now, mailer }));
+    router.use(adminReviewRoutes({ db, now, pack, mailer }));
     router.use(previewRoutes({ db, now }));
     router.use(optionRoutes({ db, now }));
     router.use(visualRoutes({ db, now, uploads, pack }));

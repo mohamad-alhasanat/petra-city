@@ -707,6 +707,13 @@ export const NOTIFICATION_KINDS = [
   // provider's first public reply to their review.
   'review_new',
   'review_replied',
+  // Petra City's decisions on reviews (D3, Q129–Q132; migration 025). To the visitor: their review was removed, with
+  // the reason. To the provider: the review they reported was kept, or removed; their public reply was removed, with
+  // the reason.
+  'review_removed',
+  'review_report_kept',
+  'review_report_removed',
+  'review_reply_removed',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -794,6 +801,8 @@ export const ReviewSchema = z.strictObject({
   replied_at: DateTimeSchema.nullable(),
   report_reason: z.string().max(REVIEW_REASON_MAX).nullable(),
   reported_at: DateTimeSchema.nullable(),
+  /** When Petra City kept it after that report (D3, Q130): not reported again unless the visitor changes it. */
+  report_kept_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });

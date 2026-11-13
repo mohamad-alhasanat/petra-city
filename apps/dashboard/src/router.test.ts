@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AMENITY_TYPES, APP_CATEGORIES, PLACE_CATEGORIES } from '@petra-city/shared';
-import { PAGES, newPath, pageOf, parseRoute, sectionByType } from './router.ts';
+import { PAGES, newPath, pageOf, parseRoute, reviewsPath, sectionByType } from './router.ts';
 
 const places = sectionByType('places')!;
 const services = sectionByType('amenities')!;
@@ -56,5 +56,34 @@ describe('the dashboard menu (Mohamad, 2026-11-06)', () => {
     expect(newPath(PAGES.find((page) => page.slug === 'services')!.tabs[0]!)).toBe('/services/new');
     expect(parseRoute('#/places/new?category=nonsense')).toMatchObject({ preset: null });
     expect(parseRoute('#/places/01JABC')).toMatchObject({ page: 'record', id: '01JABC', preset: null });
+  });
+});
+
+describe('the Reviews screen (D3)', () => {
+  const ID = '01KTEST0000000000000000001';
+
+  it('opens on the reported reviews, and keeps its filters in its address', () => {
+    expect(reviewsPath()).toBe('/reviews');
+    expect(parseRoute('#/reviews')).toEqual({
+      page: 'reviews',
+      filters: { list: 'reported', stars: null, provider: null, listing: null, q: '' },
+    });
+    const filters = {
+      list: 'all' as const,
+      stars: 2,
+      provider: ID,
+      listing: { type: 'places' as const, id: ID },
+      q: 'slow',
+    };
+    expect(reviewsPath(filters)).toBe(`/reviews?list=all&stars=2&provider=${ID}&listing=places%3A${ID}&q=slow`);
+    expect(parseRoute(`#${reviewsPath(filters)}`)).toEqual({ page: 'reviews', filters });
+    // Values that mean nothing are left out.
+    expect(parseRoute('#/reviews?list=all&stars=9&listing=trails:x')).toMatchObject({
+      filters: { list: 'all', stars: null, listing: null },
+    });
+  });
+
+  it('gives each review its own address', () => {
+    expect(parseRoute(`#/reviews/${ID}`)).toEqual({ page: 'review', id: ID });
   });
 });

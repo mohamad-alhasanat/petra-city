@@ -9,7 +9,7 @@ import { REVIEW_REASON_MAX, space } from '@petra-city/shared';
 import { AccountApiError, fieldProblem } from '../../src/account/api';
 import { fieldText, formText } from '../../src/account/errors';
 import { LoadError, Loading } from '../../src/provider/cards';
-import { ReviewQuote } from '../../src/reviews/providerParts';
+import { ReviewQuote, mayReport } from '../../src/reviews/providerParts';
 import { useProviderReview, useProviderReviewActions } from '../../src/reviews/providerStore';
 import { AppText, Button, Notice, Screen, layout } from '../../src/ui';
 import { Problem, TextField } from '../../src/ui/form';
@@ -23,7 +23,9 @@ export default function ReviewReport() {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const already = review?.reported_at != null;
+  // Reported and waiting, or kept by Petra City and not changed since (Q130): not sent again.
+  const already = review ? !mayReport(review) : false;
+  const kept = already && review?.report_kept_at != null;
 
   async function send() {
     if (!review) return;
@@ -43,8 +45,9 @@ export default function ReviewReport() {
     fieldProblem(error, 'reason') === 'contact_in_text'
       ? t('providerReviews.noContactReason')
       : fieldText(t, error, 'reason');
-  const problem =
-    already || (error instanceof AccountApiError && error.code === 'not_allowed_now')
+  const problem = kept
+    ? t('providerReviews.alreadyKept')
+    : already || (error instanceof AccountApiError && error.code === 'not_allowed_now')
       ? t('providerReviews.alreadyReported')
       : formText(t, error, ['reason']);
 

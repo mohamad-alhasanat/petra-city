@@ -159,6 +159,33 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 ## Answered
 
+### Stage D3: Petra City's decisions on reviews (asked and answered 2026-11-12)
+Asked with the D3 plan (the canvas's DR1). Mohamad answered "APPROVED Q129,A Q130,A Q131,A Q123,A"; the last is read as Q132,A (Q123 was answered on 2026-11-11, and A is Q132's recommended choice).
+
+#### Q129 · Telling the provider the decision
+- Phase: M4 (D3) · Asked and answered 2026-11-12
+- A (recommended): the provider gets a notification and an email either way: "Petra City kept the review" or "Petra City removed the review".
+- B: no message; their Reviews screen just changes.
+- Answer (2026-11-12): **A**, as recommended.
+
+#### Q130 · After "Keep it"
+- Phase: M4 (D3) · Asked and answered 2026-11-12
+- A (recommended): the report is closed for good; the provider's card says "Petra City checked this review and kept it", and they cannot report it again unless the visitor changes the review. One new column (`reviews.report_kept_at`).
+- B: the report is simply cleared, and the provider can report the same review again.
+- Answer (2026-11-12): **A**, as recommended.
+
+#### Q131 · Removing a review nobody reported
+- Phase: M4 (D3) · Asked and answered 2026-11-12
+- A (recommended): any review can be removed from All reviews, with a reason, the same way (the Terms of Use already allow it).
+- B: only reported reviews can be removed.
+- Answer (2026-11-12): **A**, as recommended.
+
+#### Q132 · A provider's reply that breaks the rules
+- Phase: M4 (D3) · Asked and answered 2026-11-12
+- A (recommended): the owner can remove a provider's reply, with a reason the provider reads; the review stays.
+- B: not now; only reviews can be removed.
+- Answer (2026-11-12): **A** (written "Q123,A" in the reply; read as Q132).
+
 ### Stage D2: replies and reports in Provider Mode (asked and answered 2026-11-11)
 Asked with the D2 plan (the canvas's P11, P11A and P11B). Mohamad answered "Q126,A Q127,A Q128,A approved".
 

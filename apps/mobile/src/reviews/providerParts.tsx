@@ -24,6 +24,24 @@ export function reviewsRowHint(t: TFunction, view: ProviderReviewsView | null): 
   return t('providerReviews.rowAll', { average: view.average.toFixed(1), count: view.count });
 }
 
+/**
+ * Whether the provider may report the review now (D3, Q130): one never reported, or one Petra City kept once the
+ * visitor has changed it. An older server does not say: then a review never reported.
+ */
+export const mayReport = (review: ProviderReviewView): boolean =>
+  (review.can_report as boolean | undefined) ?? review.reported_at === null;
+
+/**
+ * Where a report stands, in a line: waiting for Petra City, or kept by Petra City (Q130). Nothing for a review never
+ * reported, or one the visitor changed after it was kept (it can be reported again).
+ */
+export function reportLine(t: TFunction, review: ProviderReviewView): string | null {
+  if (review.reported_at === null || mayReport(review)) return null;
+  return review.report_kept_at
+    ? t('providerReviews.kept')
+    : t('providerReviews.reported', { date: dayWords(review.reported_at) });
+}
+
 /** A text button for a quieter action (Report, Remove my reply), as large as any other target. */
 export function QuietButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   const { colors } = useTheme();
@@ -87,6 +105,7 @@ export function ProviderReviewCard({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const report = reportLine(t, review);
   return (
     <Card style={styles.card}>
       <StarsAndMonth review={review} />
@@ -114,11 +133,11 @@ export function ProviderReviewCard({
           </AppText>
         </View>
       )}
-      {review.reported_at !== null && (
+      {report !== null && (
         <View style={styles.reported}>
           <Flag size={16} strokeWidth={2} color={colors.highlight} />
           <AppText variant="small" tone="highlight" style={styles.grow}>
-            {t('providerReviews.reported', { date: dayWords(review.reported_at) })}
+            {report}
           </AppText>
         </View>
       )}
@@ -130,7 +149,7 @@ export function ProviderReviewCard({
             onPress={onReply}
           />
         </View>
-        {review.reported_at === null && <QuietButton label={t('providerReviews.report')} onPress={onReport} />}
+        {mayReport(review) && <QuietButton label={t('providerReviews.report')} onPress={onReport} />}
       </View>
     </Card>
   );

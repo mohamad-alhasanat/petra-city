@@ -13,8 +13,10 @@ import type {
   ContentStatus,
   ContentType,
   GroupField,
+  ListingType,
   OptionList,
   ProviderStatus,
+  ReviewList,
 } from '@petra-city/shared';
 import {
   APP_CATEGORIES,
@@ -23,7 +25,9 @@ import {
   CATEGORY_PARTS,
   CONTENT_STATUSES,
   MAP_ONLY_PLACES,
+  MAX_STARS,
   PROVIDER_STATUSES,
+  isListingType,
   isOptionList,
 } from '@petra-city/shared';
 
@@ -138,6 +142,9 @@ export type Route =
   /** MARKETPLACE → Bookings (C2.3): the list, by days, status, provider and search; and one booking. */
   | { page: 'bookings'; filters: BookingFilters }
   | { page: 'booking'; id: string }
+  /** MARKETPLACE → Reviews (D3): the reported ones, or all by stars, listing, provider and search; and one review. */
+  | { page: 'reviews'; filters: ReviewFilters }
+  | { page: 'review'; id: string }
   /** SYSTEM → Choice lists (Q88), on one list. */
   | { page: 'options'; list: OptionList }
   /** SYSTEM → App visuals. */
@@ -187,6 +194,42 @@ export function bookingsPath(filters: Partial<BookingFilters> = {}): string {
   return query ? `/bookings?${query}` : '/bookings';
 }
 
+/**
+ * The Reviews screen's filters (D3), kept in its address so a link can open it filtered (Home, a provider's page): the
+ * reported reviews, or all of them by stars, one listing ("places:ID"), one provider and a search.
+ */
+export interface ReviewFilters {
+  readonly list: ReviewList;
+  readonly stars: number | null;
+  readonly provider: string | null;
+  readonly listing: { readonly type: ListingType; readonly id: string } | null;
+  readonly q: string;
+}
+
+/** The Reviews screen's address for some filters (only the ones set; the reported ones without any). */
+export function reviewsPath(filters: Partial<ReviewFilters> = {}): string {
+  const params = new URLSearchParams();
+  if (filters.list === 'all') params.set('list', 'all');
+  if (filters.stars) params.set('stars', String(filters.stars));
+  if (filters.provider) params.set('provider', filters.provider);
+  if (filters.listing) params.set('listing', `${filters.listing.type}:${filters.listing.id}`);
+  if (filters.q) params.set('q', filters.q);
+  const query = params.toString();
+  return query ? `/reviews?${query}` : '/reviews';
+}
+
+function reviewFilters(params: URLSearchParams): ReviewFilters {
+  const stars = Number(params.get('stars'));
+  const [type = '', id = ''] = (params.get('listing') ?? '').split(':');
+  return {
+    list: params.get('list') === 'all' ? 'all' : 'reported',
+    stars: Number.isInteger(stars) && stars >= 1 && stars <= MAX_STARS ? stars : null,
+    provider: params.get('provider') || null,
+    listing: isListingType(type) && id ? { type, id } : null,
+    q: params.get('q') ?? '',
+  };
+}
+
 export function parseRoute(hash: string): Route {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?');
   const params = new URLSearchParams(query);
@@ -194,6 +237,9 @@ export function parseRoute(hash: string): Route {
   const [first, second, ...rest] = parts;
   if (!first) return { page: 'home' };
   if (rest.length > 0) return { page: 'notFound' };
+  if (first === 'reviews') {
+    return second ? { page: 'review', id: second } : { page: 'reviews', filters: reviewFilters(params) };
+  }
   if (first === 'options' && !second) {
     const list = params.get('list') ?? '';
     return { page: 'options', list: isOptionList(list) ? list : 'activity_kind' };

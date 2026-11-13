@@ -83,8 +83,10 @@ function LogLine({ entry }: { entry: ChangeLogEntry }) {
             ? `#/bookings/${entry.entity_id}`
             : null;
   const href = !entry.entity_id ? null : section ? `#${recordPath(section, entry.entity_id)}` : title ? page : null;
-  // A provider's changes from the app have no dashboard user: the note names the provider.
-  const fromProvider = entry.action.startsWith('listing.') || entry.action.startsWith('profile.');
+  // A provider's changes from the app have no dashboard user: the note names the provider. Their replies to reviews
+  // and their reports too (D2); the owner's decisions on reviews carry the owner's name (D3).
+  const fromProvider =
+    entry.action.startsWith('listing.') || entry.action.startsWith('profile.') || entry.action.startsWith('review.');
   const who = entry.user_name ?? (fromProvider ? t('changes.provider') : t('changes.system'));
   return (
     <li className="log-line">

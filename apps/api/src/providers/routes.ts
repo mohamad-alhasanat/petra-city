@@ -29,6 +29,7 @@ import {
   listingQuality,
   listingState,
   offerFromRecord,
+  summarize,
 } from '@petra-city/shared';
 import type {
   ContentStatus,
@@ -37,6 +38,7 @@ import type {
   ProviderItem,
   ProviderListItem,
   ProviderOwned,
+  ProviderReviewStats,
   ProviderStatus,
 } from '@petra-city/shared';
 import { profilePublished, profileSentBack, providerApproved, providerRejected } from '../accounts/emails.ts';
@@ -107,7 +109,7 @@ const listItem = (row: JoinedRow): ProviderListItem => ({
   profile_waiting: row.profile_status === 'in_review',
 });
 
-const detail = (row: JoinedRow): Omit<ProviderDetail, 'owned' | 'items' | 'profile' | 'bookings'> => ({
+const detail = (row: JoinedRow): Omit<ProviderDetail, 'owned' | 'items' | 'profile' | 'bookings' | 'reviews'> => ({
   ...listItem(row),
   phone: row.phone,
   whatsapp: row.whatsapp,
@@ -225,6 +227,20 @@ export function providerReviewRoutes({
     };
   }
 
+  /** Their reviews in numbers (D3): how many, the average, and the ones they reported that wait for Petra City. */
+  async function reviewStats(providerId: string): Promise<ProviderReviewStats> {
+    const rows = (await db('reviews')
+      .where({ provider_id: providerId })
+      .select('stars', 'reported_at', 'report_kept_at')) as {
+      stars: number | string;
+      reported_at: unknown;
+      report_kept_at: unknown;
+    }[];
+    const { count, average } = summarize(rows.map((r) => Number(r.stars)));
+    const set = (value: unknown) => value !== null && value !== undefined;
+    return { count, average, reported: rows.filter((r) => set(r.reported_at) && !set(r.report_kept_at)).length };
+  }
+
   const detailOf = async (row: JoinedRow): Promise<ProviderDetail> => {
     const p = await providerRecord(db, row.id);
     return {
@@ -233,6 +249,7 @@ export function providerReviewRoutes({
       items: await itemsOf(row),
       profile: p ? profileReview(p) : null,
       bookings: await bookingStats(row.id),
+      reviews: await reviewStats(row.id),
     };
   };
 

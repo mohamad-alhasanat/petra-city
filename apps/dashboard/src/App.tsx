@@ -24,6 +24,7 @@ import { SignIn } from './screens/SignIn.tsx';
 import { AppVisuals } from './screens/AppVisuals.tsx';
 import { ChoiceLists } from './screens/ChoiceLists.tsx';
 import { BookingPage, BookingsList } from './screens/Bookings.tsx';
+import { ReviewPage, ReviewsList } from './screens/Reviews.tsx';
 import { ListingsToReview } from './screens/ListingsToReview.tsx';
 import { ProviderUpdates } from './screens/ProviderUpdates.tsx';
 import { ProviderList, ProviderReview } from './screens/Providers.tsx';
@@ -127,6 +128,7 @@ function menuKey(route: Route, recordPage: Page | null): string | null {
   if (route.page === 'record') return recordPage?.slug ?? null;
   if (route.page === 'provider') return 'providers';
   if (route.page === 'booking') return 'bookings';
+  if (route.page === 'review') return 'reviews';
   return route.page;
 }
 
@@ -207,6 +209,9 @@ function SignedInShell({
                 {/* Bookings (C2.3): counted when a provider has not answered one after 20 hours. */}
                 {can(user.role, 'bookings.manage') &&
                   link('bookings', '#/bookings', t('bookingsAdmin.title'), waiting?.bookings || undefined)}
+                {/* Reviews (D3): counted when a provider reported one and it waits for a decision. */}
+                {can(user.role, 'reviews.manage') &&
+                  link('reviews', '#/reviews', t('reviewsAdmin.title'), waiting?.reviews || undefined)}
               </>
             )}
             <p className="nav-group">{t('nav.categories')}</p>
@@ -319,6 +324,14 @@ function Screen({
         <BookingsList key={JSON.stringify(route.filters)} filters={route.filters} />
       ) : (
         <BookingPage key={route.id} id={route.id} />
+      );
+    case 'reviews':
+    case 'review':
+      if (!can(user.role, 'reviews.manage')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
+      return route.page === 'reviews' ? (
+        <ReviewsList key={JSON.stringify(route.filters)} filters={route.filters} />
+      ) : (
+        <ReviewPage key={route.id} id={route.id} />
       );
     case 'visuals':
       if (!can(user.role, 'visuals.manage')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;

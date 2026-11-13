@@ -155,6 +155,17 @@ export interface ProviderDetail extends ProviderListItem {
   readonly profile: ProfileReview | null;
   /** Their bookings in numbers (C2.3), with how often they cancel (Q116). */
   readonly bookings: ProviderBookingStats;
+  /** Their reviews in numbers (D3): how many, the average, and how many they reported that wait for Petra City. */
+  readonly reviews: ProviderReviewStats;
+}
+
+/** A provider's reviews in numbers (D3), on their page in the dashboard. */
+export interface ProviderReviewStats {
+  readonly count: number;
+  /** One decimal; 0 without reviews. */
+  readonly average: number;
+  /** Reported by the provider and waiting for Petra City's decision. */
+  readonly reported: number;
 }
 
 /**
