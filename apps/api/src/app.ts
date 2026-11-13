@@ -8,6 +8,7 @@ import { adminBookingRoutes } from './bookings/admin.ts';
 import { providerBookingRoutes } from './bookings/provider.ts';
 import { bookingRoutes, minuteExpiry } from './bookings/routes.ts';
 import { adminReviewRoutes } from './reviews/admin.ts';
+import { searchRoutes } from './search/routes.ts';
 import { reviewReplyRoutes } from './reviews/provider.ts';
 import { reviewRoutes } from './reviews/routes.ts';
 import { hourlyPurge } from './providers/purge.ts';
@@ -147,6 +148,7 @@ export function createApp({
     '/marketplace',
     '/options',
     '/visuals',
+    '/search',
   ];
   // Visitor accounts: their own sessions (a bearer token), never the dashboard's cookie.
   const accountPaths = ['/account'];
@@ -185,6 +187,8 @@ export function createApp({
     router.use(previewRoutes({ db, now }));
     router.use(optionRoutes({ db, now }));
     router.use(visualRoutes({ db, now, uploads, pack }));
+    // The dashboard's search box (E1, Q135).
+    router.use(searchRoutes({ db }));
     router.use(contentRoutes({ db, now, elevation, pack, mailer, uploads }));
     router.use(trailPartRoutes({ db, now, elevation, pack, uploads }));
     if (uploads) router.use(mediaRoutes({ db, now, uploads }));

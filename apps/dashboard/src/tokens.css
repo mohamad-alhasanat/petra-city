@@ -46,6 +46,8 @@
   --color-on-highlight-fill: #000000;
   --color-attention: #d45e22;
   --color-on-attention: #000000;
+  --color-fill: rgba(255,255,255,0.06);
+  --color-overlay: rgba(0,0,0,0.60);
   color-scheme: dark;
 }
 [data-theme='light'] {
@@ -62,5 +64,7 @@
   --color-on-highlight-fill: #000000;
   --color-attention: #d45e22;
   --color-on-attention: #000000;
+  --color-fill: rgba(0,0,0,0.05);
+  --color-overlay: rgba(0,0,0,0.60);
   color-scheme: light;
 }

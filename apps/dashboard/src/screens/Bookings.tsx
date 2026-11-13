@@ -133,7 +133,7 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t('nav.marketplace')}</p>
+          <p className="eyebrow">{t('nav.groups.market')}</p>
           <h1>{t('bookingsAdmin.title')}</h1>
           <p className="lede">{t('bookingsAdmin.lede')}</p>
         </div>

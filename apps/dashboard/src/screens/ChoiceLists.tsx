@@ -78,7 +78,7 @@ export function ChoiceLists({ list }: { list: OptionList }) {
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t('nav.system')}</p>
+          <p className="eyebrow">{t('nav.groups.settings')}</p>
           <h1>{t('choiceLists.title')}</h1>
           <p className="lede">{t('choiceLists.lede')}</p>
         </div>

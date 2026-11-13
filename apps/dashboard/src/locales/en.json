@@ -7,13 +7,7 @@
   },
   "nav": {
     "label": "Dashboard sections",
-    "accountLabel": "Your account",
     "home": "Home",
-    "categories": "App categories",
-    "map": "Map & navigation",
-    "marketplace": "Marketplace",
-    "records": "Records",
-    "system": "System",
     "editors": "Editors",
     "account": "Account",
     "signOut": "Sign out",
@@ -24,7 +18,16 @@
       "editor": "Editor"
     },
     "waiting_one": "{{count}} waiting",
-    "waiting_other": "{{count}} waiting"
+    "waiting_other": "{{count}} waiting",
+    "groups": {
+      "market": "Marketplace",
+      "content": "App content",
+      "map": "Map & safety",
+      "settings": "Settings"
+    },
+    "fold": "Fold the menu to icons",
+    "unfold": "Open the full menu",
+    "youAreHere": "You are here"
   },
   "home": {
     "eyebrow": "Dashboard",
@@ -661,14 +664,14 @@
     "ends_on": "The app stops showing it after this day, even without internet.",
     "details": "What is included, the conditions, and how to claim it.",
     "price_fils": "In JOD, for example 12.5. Choose what it is for under \"Price per\".",
-    "included": "Shown on the listing in the app. The options come from SYSTEM → Choice lists → What's included.",
+    "included": "Shown on the listing in the app. The options come from Settings → Choice lists → What's included.",
     "not_included": "What visitors pay for or bring themselves. Same options as What's included.",
-    "languages": "The languages it is offered in. The options come from SYSTEM → Choice lists → Languages.",
+    "languages": "The languages it is offered in. The options come from Settings → Choice lists → Languages.",
     "phone": "For Petra City only: never shown in the app (Q89).",
     "whatsapp": "For Petra City only: never shown in the app (Q89).",
     "website": "For Petra City only: never shown in the app (Q89).",
-    "place_kind": "From SYSTEM → Choice lists.",
-    "service_kind": "From SYSTEM → Choice lists."
+    "place_kind": "From Settings → Choice lists.",
+    "service_kind": "From Settings → Choice lists."
   },
   "options": {
     "status": {
@@ -780,10 +783,10 @@
       "hour": "Per hour",
       "group": "Per group"
     },
-    "emptyList": "This list has no options yet: add them under SYSTEM → Choice lists."
+    "emptyList": "This list has no options yet: add them under Settings → Choice lists."
   },
   "changes": {
-    "eyebrow": "Records",
+    "eyebrow": "Dashboard",
     "title": "Change log",
     "lede": "Every save, status change and account change, newest first.",
     "empty": "Nothing has changed yet.",
@@ -1255,7 +1258,7 @@
     }
   },
   "storage": {
-    "eyebrow": "System",
+    "eyebrow": "Settings",
     "title": "Storage",
     "intro": "The hosting account's disk is shared with the SIQ website. It is measured every day: a warning at 70%, a strong warning and an email to you at 85%, and at 95% new photo and audio uploads pause until space is freed.",
     "notMeasured": "Not measured yet. The daily check measures it, or the owner can measure it now.",
@@ -1338,14 +1341,17 @@
       },
       {
         "id": "menu",
-        "title": "The menu matches the app",
+        "title": "The menu: six groups, one icon each",
         "paragraphs": [
-          "App categories has one page for each category in the app's Explore screen, in the same order: Archaeological Sites, Things To Do, Tour Guides, Restaurants, Accommodation, Viewpoints, Transportation, Offers and Services.",
+          "Similar pages sit together under six groups, each with its own icon: Home, Marketplace, App content, Map & safety, Change log and Settings. A group opens in place; the group of the page you are on stays open, and a number shows what waits for you.",
+          "Fold the menu to its icons with the button at its top when you want more room; this browser keeps your choice. On a phone the menu slides in from the side: open it with the menu button at the top.",
+          "The search box at the top finds pages, places and listings by name, service providers (by business or applicant name, or email) and bookings (by code, the visitor's name or the listing). Ctrl K puts the cursor in it from anywhere.",
+          "App content has one page for each category in the app's Explore screen, in the same order and with the same icons: Archaeological Sites, Things To Do, Tour Guides, Restaurants, Accommodation, Viewpoints, Transportation, Offers and Services.",
           "Add on a page starts the record in that page's category: New restaurant on Restaurants is already a Restaurant. You can still change the category; after saving, the record shows on its new page.",
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
-          "Map & navigation has Trails, Safety alerts, Villages & other places (on the app's map and in search only), and the Route test.",
-          "System → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units) take as many options as you need; built-in lists can be renamed and reordered.",
-          "System → App visuals (owner): upload your own photo for each category cover and the Trails and My Trip covers; phones show it at their next content update. \"Back to the built-in image\" undoes it."
+          "Map & safety has Trails, Villages & other places (on the app's map and in search only), Safety alerts, and the Route test.",
+          "Settings → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units) take as many options as you need; built-in lists can be renamed and reordered.",
+          "Settings → App visuals (owner): upload your own photo for each category cover and the Trails and My Trip covers; phones show it at their next content update. \"Back to the built-in image\" undoes it."
         ]
       },
       {
@@ -2112,5 +2118,19 @@
       "price_range": "Add the price range",
       "hours": "Add the opening hours"
     }
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search the dashboard",
+    "placeholder": "Search or jump to a place, provider or booking",
+    "for": "Results for “{{q}}”",
+    "hint": "Type at least 2 letters: part of a name, a booking code or an email.",
+    "searching": "Searching…",
+    "none": "Nothing found for “{{q}}”",
+    "noneHint": "Try part of a name, a booking code or an email.",
+    "pages": "Pages",
+    "records": "In the app",
+    "providers": "Service providers",
+    "bookings": "Bookings"
   }
 }

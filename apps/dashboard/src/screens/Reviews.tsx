@@ -319,7 +319,7 @@ export function ReviewsList({ filters }: { filters: ReviewFilters }) {
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t('nav.marketplace')}</p>
+          <p className="eyebrow">{t('nav.groups.market')}</p>
           <h1>{t('reviewsAdmin.title')}</h1>
           <p className="lede">{t('reviewsAdmin.lede')}</p>
         </div>

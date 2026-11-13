@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AMENITY_TYPES, APP_CATEGORIES, PLACE_CATEGORIES } from '@petra-city/shared';
-import { PAGES, newPath, pageOf, parseRoute, reviewsPath, sectionByType } from './router.ts';
+import { PAGES, newPath, pageOf, parseRoute, reviewsPath, searchPath, sectionByType } from './router.ts';
 
 const places = sectionByType('places')!;
 const services = sectionByType('amenities')!;
@@ -85,5 +85,14 @@ describe('the Reviews screen (D3)', () => {
 
   it('gives each review its own address', () => {
     expect(parseRoute(`#/reviews/${ID}`)).toEqual({ page: 'review', id: ID });
+  });
+});
+
+describe('the search box (E1, Q135)', () => {
+  it('keeps the words in the address, and opens the search screen without any', () => {
+    expect(searchPath('  Test Kitchen ')).toBe('/search?q=Test+Kitchen');
+    expect(parseRoute(`#${searchPath('PC-7K2Q & co')}`)).toEqual({ page: 'search', q: 'PC-7K2Q & co' });
+    expect(searchPath('  ')).toBe('/search');
+    expect(parseRoute('#/search')).toEqual({ page: 'search', q: '' });
   });
 });

@@ -13,7 +13,9 @@ export const themes = {
     "highlightFill": "#fac56e",
     "onHighlightFill": "#000000",
     "attention": "#d45e22",
-    "onAttention": "#000000"
+    "onAttention": "#000000",
+    "fill": "rgba(255,255,255,0.06)",
+    "overlay": "rgba(0,0,0,0.60)"
   },
   "light": {
     "bg": "#f9fafb",
@@ -28,7 +30,9 @@ export const themes = {
     "highlightFill": "#fac56e",
     "onHighlightFill": "#000000",
     "attention": "#d45e22",
-    "onAttention": "#000000"
+    "onAttention": "#000000",
+    "fill": "rgba(0,0,0,0.05)",
+    "overlay": "rgba(0,0,0,0.60)"
   }
 } as const;
 export type ThemeName = keyof typeof themes;

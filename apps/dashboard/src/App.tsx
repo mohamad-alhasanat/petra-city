@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { can } from '@petra-city/shared';
 import type { AuthStatus, User } from '@petra-city/shared';
 import lockupDark from '../../../brand/logo/lockup-horizontal-dark.svg';
 import lockupLight from '../../../brand/logo/lockup-horizontal-light.svg';
+import markDark from '../../../brand/logo/mark-dark.svg';
+import markLight from '../../../brand/logo/mark-light.svg';
 import { api, post, setSessionEndedHandler } from './api.ts';
 import { useWaiting } from './marketplace.ts';
 import type { Page, Route } from './router.ts';
-import { PAGES, listPath, useRoute } from './router.ts';
+import { useRoute } from './router.ts';
 import { AcceptInvitation } from './screens/AcceptInvitation.tsx';
 import { Account } from './screens/Account.tsx';
 import { ChangeLog } from './screens/ChangeLog.tsx';
@@ -28,6 +30,11 @@ import { ReviewPage, ReviewsList } from './screens/Reviews.tsx';
 import { ListingsToReview } from './screens/ListingsToReview.tsx';
 import { ProviderUpdates } from './screens/ProviderUpdates.tsx';
 import { ProviderList, ProviderReview } from './screens/Providers.tsx';
+import { SearchScreen } from './screens/Search.tsx';
+import { Menu } from './shell/Menu.tsx';
+import { TopBar } from './shell/TopBar.tsx';
+import type { MenuEntry } from './shell/menu.ts';
+import { crumbsOf, menuKeyOf, menuOf } from './shell/menu.ts';
 import { ErrorNotice, Notice, ThemeContext, ThemeToggle, useTheme } from './ui.tsx';
 
 type View =
@@ -84,6 +91,7 @@ export function App() {
   }
 
   const lockup = <img src={theme === 'dark' ? lockupDark : lockupLight} alt={t('app.name')} className="lockup" />;
+  const mark = <img src={theme === 'dark' ? markDark : markLight} alt={t('app.name')} className="mark" />;
 
   if (view.kind !== 'app') {
     return (
@@ -117,143 +125,135 @@ export function App() {
 
   return (
     <ThemeContext.Provider value={theme}>
-      <SignedInShell user={view.user} lockup={lockup} theme={theme} onToggleTheme={toggleTheme} onSignOut={signOut} />
+      <SignedInShell
+        user={view.user}
+        lockup={lockup}
+        mark={mark}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onSignOut={signOut}
+      />
     </ThemeContext.Provider>
   );
 }
 
-/** Which menu entry a screen belongs to: a record's is the page that lists it (`recordPage`, known once it loads). */
-function menuKey(route: Route, recordPage: Page | null): string | null {
-  if (route.page === 'list') return route.view.slug;
-  if (route.page === 'record') return recordPage?.slug ?? null;
-  if (route.page === 'provider') return 'providers';
-  if (route.page === 'booking') return 'bookings';
-  if (route.page === 'review') return 'reviews';
-  return route.page;
+/** A phone or a narrow window: the menu slides in from the side instead of staying beside the screen. */
+const PHONE = '(max-width: 900px)';
+
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
+  useEffect(() => {
+    const query = window.matchMedia(PHONE);
+    const onChange = () => setPhone(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+  return phone;
+}
+
+/** The menu folded to icons is kept in this browser (E1); without storage it lasts for the visit. */
+const FOLDED_KEY = 'petra-dashboard-menu-folded';
+
+function readFolded(): boolean {
+  try {
+    return window.localStorage.getItem(FOLDED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function keepFolded(folded: boolean) {
+  try {
+    window.localStorage.setItem(FOLDED_KEY, folded ? '1' : '0');
+  } catch {
+    // Not kept: the menu opens in full next time.
+  }
 }
 
 function SignedInShell({
   user,
   lockup,
+  mark,
   theme,
   onToggleTheme,
   onSignOut,
 }: {
   user: User;
   lockup: ReactNode;
+  mark: ReactNode;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   onSignOut: () => void;
 }) {
   const { t } = useTranslation();
   const route = useRoute();
+  const phone = usePhone();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [folded, setFolded] = useState(readFolded);
   const [recordPage, setRecordPage] = useState<Page | null>(null);
-  const current = menuKey(route, recordPage);
-  const reviews = can(user.role, 'providers.review');
-  // What waits in MARKETPLACE (A4): read again on each screen, and after a decision taken in place.
-  const waiting = useWaiting(reviews, route);
+  const aside = useRef<HTMLElement>(null);
+  // What waits in the Marketplace (A4): read again on each screen, and after a decision taken in place.
+  const waiting = useWaiting(can(user.role, 'providers.review'), route);
+  const entries = useMemo(() => menuOf(user.role, waiting), [user.role, waiting]);
+  const current = menuKeyOf(route, recordPage);
 
-  // On a phone the menu closes when a screen opens.
+  // On a phone the menu closes when a screen opens, and with Escape.
   useEffect(() => setMenuOpen(false), [route]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    // The menu's close button takes the focus, so the keyboard starts in the menu.
+    aside.current?.querySelector<HTMLElement>('.menu-top button')?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
-  const link = (key: string, href: string, label: string, count?: number) => (
-    <a
-      key={key}
-      className="nav-item"
-      href={href}
-      aria-current={current === key ? 'page' : undefined}
-      aria-label={count ? `${label}, ${t('nav.waiting', { count })}` : undefined}
-    >
-      {label}
-      {count ? (
-        <span className="nav-count" aria-hidden="true">
-          {count}
-        </span>
-      ) : null}
-    </a>
-  );
+  const fold = (next: boolean) => {
+    setFolded(next);
+    keepFolded(next);
+  };
 
   return (
-    <div className="app">
-      <aside className="sidebar" data-open={menuOpen}>
-        <div className="sidebar-top">
-          <a href="#/" className="home-link" aria-label={t('nav.home')}>
-            {lockup}
-          </a>
-          <button
-            type="button"
-            className="ghost menu-button"
-            aria-expanded={menuOpen}
-            aria-controls="main-menu"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? t('nav.closeMenu') : t('nav.menu')}
-          </button>
-        </div>
-        <div id="main-menu" className="sidebar-menu">
-          <nav aria-label={t('nav.label')} className="nav">
-            {link('home', '#/', t('nav.home'))}
-            {/* MARKETPLACE first (A4, 2026-11-08): what providers sent waits for the owner. */}
-            {reviews && (
-              <>
-                <p className="nav-group">{t('nav.marketplace')}</p>
-                {link('listings', '#/listings', t('listingsReview.title'), waiting?.listings)}
-                {link(
-                  'providers',
-                  '#/providers',
-                  t('providers.title'),
-                  waiting ? waiting.applications + waiting.profiles : undefined,
-                )}
-                {link('updates', '#/updates', t('providerUpdates.title'))}
-                {/* Bookings (C2.3): counted when a provider has not answered one after 20 hours. */}
-                {can(user.role, 'bookings.manage') &&
-                  link('bookings', '#/bookings', t('bookingsAdmin.title'), waiting?.bookings || undefined)}
-                {/* Reviews (D3): counted when a provider reported one and it waits for a decision. */}
-                {can(user.role, 'reviews.manage') &&
-                  link('reviews', '#/reviews', t('reviewsAdmin.title'), waiting?.reviews || undefined)}
-              </>
-            )}
-            <p className="nav-group">{t('nav.categories')}</p>
-            {PAGES.filter((page) => page.group === 'categories').map((page) =>
-              link(page.slug, `#${listPath(page)}`, t(`pages.${page.slug}.title`)),
-            )}
-            <p className="nav-group">{t('nav.map')}</p>
-            {PAGES.filter((page) => page.group === 'map').map((page) =>
-              link(page.slug, `#${listPath(page)}`, t(`pages.${page.slug}.title`)),
-            )}
-            {link('routes', '#/routes', t('routeTest.title'))}
-            <p className="nav-group">{t('nav.records')}</p>
-            {link('changes', '#/changes', t('changes.title'))}
-            <p className="nav-group">{t('nav.system')}</p>
-            {link('storage', '#/storage', t('storage.title'))}
-            {can(user.role, 'options.manage') && link('options', '#/options', t('choiceLists.title'))}
-            {can(user.role, 'visuals.manage') && link('visuals', '#/visuals', t('visuals.title'))}
-            {link('guide', '#/guide', t('guide.title'))}
-          </nav>
-          <div className="sidebar-foot">
-            <p className="who">
-              <strong>{user.name}</strong>
-              <span className="muted"> · {t(`nav.roles.${user.role}`)}</span>
-            </p>
-            <nav aria-label={t('nav.accountLabel')} className="nav">
-              {can(user.role, 'users.manage') && link('editors', '#/editors', t('nav.editors'))}
-              {link('account', '#/account', t('nav.account'))}
-            </nav>
-            <div className="top-actions">
-              <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-              <button type="button" className="ghost" onClick={onSignOut}>
-                {t('nav.signOut')}
-              </button>
-            </div>
-          </div>
-        </div>
+    <div className="app" data-folded={folded && !phone}>
+      <aside ref={aside} id="main-menu" className="sidebar" data-open={menuOpen}>
+        <Menu
+          user={user}
+          entries={entries}
+          current={current}
+          lockup={lockup}
+          mark={mark}
+          folded={folded}
+          onFold={fold}
+          phone={phone}
+          onClose={() => setMenuOpen(false)}
+          onSignOut={onSignOut}
+        />
       </aside>
-      <main className="main">
-        <div className="content wide">
-          <Screen route={route} user={user} onRecordPage={setRecordPage} />
-        </div>
-      </main>
+      {phone && menuOpen && (
+        <button
+          type="button"
+          className="backdrop"
+          tabIndex={-1}
+          aria-label={t('nav.closeMenu')}
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+      <div className="main">
+        <TopBar
+          crumbs={crumbsOf(route, recordPage, entries)}
+          query={route.page === 'search' ? route.q : ''}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+          mark={mark}
+          menuOpen={menuOpen}
+          onOpenMenu={() => setMenuOpen(true)}
+        />
+        <main className="content wide">
+          <Screen route={route} user={user} entries={entries} onRecordPage={setRecordPage} />
+        </main>
+      </div>
     </div>
   );
 }
@@ -261,16 +261,20 @@ function SignedInShell({
 function Screen({
   route,
   user,
+  entries,
   onRecordPage,
 }: {
   route: Route;
   user: User;
+  entries: readonly MenuEntry[];
   onRecordPage: (page: Page | null) => void;
 }) {
   const { t } = useTranslation();
   switch (route.page) {
     case 'home':
       return <Home user={user} />;
+    case 'search':
+      return <SearchScreen q={route.q} entries={entries} />;
     case 'list':
       return (
         <ContentList

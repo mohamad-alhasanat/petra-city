@@ -52,7 +52,7 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t(`nav.${view.group}`)}</p>
+          <p className="eyebrow">{t(view.group === 'categories' ? 'nav.groups.content' : 'nav.groups.map')}</p>
           <h1>{t(`pages.${view.slug}.title`)}</h1>
           <p className="lede">{t(`pages.${view.slug}.lede`)}</p>
         </div>

@@ -76,7 +76,7 @@ export function AppVisuals() {
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t('nav.system')}</p>
+          <p className="eyebrow">{t('nav.groups.settings')}</p>
           <h1>{t('visuals.title')}</h1>
           <p className="lede">{t('visuals.lede')}</p>
         </div>
