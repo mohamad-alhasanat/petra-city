@@ -13,8 +13,8 @@ var __commonJS = (cb, mod) => function __require() {
   }
 };
 var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+  for (var name2 in all)
+    __defProp(target, name2, { get: all[name2], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -3340,9 +3340,9 @@ var require_ms = __commonJS({
       }
       return ms + " ms";
     }
-    function plural2(ms, msAbs, n, name) {
+    function plural2(ms, msAbs, n, name2) {
       var isPlural = msAbs >= n * 1.5;
-      return Math.round(ms / n) + " " + name + (isPlural ? "s" : "");
+      return Math.round(ms / n) + " " + name2 + (isPlural ? "s" : "");
     }
   }
 });
@@ -3473,19 +3473,19 @@ var require_common = __commonJS({
         createDebug.enable("");
         return namespaces;
       }
-      function enabled(name) {
-        if (name[name.length - 1] === "*") {
+      function enabled(name2) {
+        if (name2[name2.length - 1] === "*") {
           return true;
         }
         let i;
         let len;
         for (i = 0, len = createDebug.skips.length; i < len; i++) {
-          if (createDebug.skips[i].test(name)) {
+          if (createDebug.skips[i].test(name2)) {
             return false;
           }
         }
         for (i = 0, len = createDebug.names.length; i < len; i++) {
-          if (createDebug.names[i].test(name)) {
+          if (createDebug.names[i].test(name2)) {
             return true;
           }
         }
@@ -3930,15 +3930,15 @@ var require_node = __commonJS({
       return "colors" in exports2.inspectOpts ? Boolean(exports2.inspectOpts.colors) : tty.isatty(process.stderr.fd);
     }
     function formatArgs(args) {
-      const { namespace: name, useColors: useColors2 } = this;
+      const { namespace: name2, useColors: useColors2 } = this;
       if (useColors2) {
         const c = this.color;
         const colorCode = "\x1B[3" + (c < 8 ? c : "8;5;" + c);
-        const prefix = `  ${colorCode};1m${name} \x1B[0m`;
+        const prefix = `  ${colorCode};1m${name2} \x1B[0m`;
         args[0] = prefix + args[0].split("\n").join("\n" + prefix);
         args.push(colorCode + "m+" + module2.exports.humanize(this.diff) + "\x1B[0m");
       } else {
-        args[0] = getDate() + name + " " + args[0];
+        args[0] = getDate() + name2 + " " + args[0];
       }
     }
     function getDate() {
@@ -6395,15 +6395,15 @@ var require_MigrationGenerator = __commonJS({
         this.config = getMergedConfig(migrationConfig, void 0, logger);
       }
       // Creates a new migration, with a given name.
-      async make(name, config2, logger) {
+      async make(name2, config2, logger) {
         this.config = getMergedConfig(config2, this.config, logger);
-        if (!name) {
+        if (!name2) {
           return Promise.reject(
             new Error("A name must be specified for the generated migration")
           );
         }
         await this._ensureFolder();
-        const createdMigrationFilePath = await this._writeNewMigration(name);
+        const createdMigrationFilePath = await this._writeNewMigration(name2);
         return createdMigrationFilePath;
       }
       // Ensures a folder for the migrations exist, dependent on the migration
@@ -6416,20 +6416,20 @@ var require_MigrationGenerator = __commonJS({
       _getStubPath() {
         return this.config.stub || path.join(__dirname, "stub", this.config.extension + ".stub");
       }
-      _getNewMigrationName(name) {
-        if (name[0] === "-") name = name.slice(1);
-        return yyyymmddhhmmss() + "_" + name + "." + this.config.extension.split("-")[0];
+      _getNewMigrationName(name2) {
+        if (name2[0] === "-") name2 = name2.slice(1);
+        return yyyymmddhhmmss() + "_" + name2 + "." + this.config.extension.split("-")[0];
       }
-      _getNewMigrationPath(name) {
-        const fileName = this._getNewMigrationName(name);
+      _getNewMigrationPath(name2) {
+        const fileName = this._getNewMigrationName(name2);
         const dirs = this._absoluteConfigDirs();
         const dir = dirs.slice(-1)[0];
         return path.join(dir, fileName);
       }
       // Write a new migration to disk, using the config and generated filename,
       // passing any `variables` given in the config to the template.
-      async _writeNewMigration(name) {
-        const migrationPath = this._getNewMigrationPath(name);
+      async _writeNewMigration(name2) {
+        const migrationPath = this._getNewMigrationPath(name2);
         await writeJsFileUsingTemplate(
           migrationPath,
           this._getStubPath(),
@@ -6553,14 +6553,14 @@ var require_Migrator = __commonJS({
           completed
         );
         let migrationToRun;
-        const name = this.config.name;
-        if (name) {
-          if (!completed.map((m) => m.name).includes(name)) {
+        const name2 = this.config.name;
+        if (name2) {
+          if (!completed.map((m) => m.name).includes(name2)) {
             migrationToRun = newMigrations.find((migration) => {
-              return this.config.migrationSource.getMigrationName(migration) === name;
+              return this.config.migrationSource.getMigrationName(migration) === name2;
             });
             if (!migrationToRun) {
-              throw new Error(`Migration "${name}" not found.`);
+              throw new Error(`Migration "${name2}" not found.`);
             }
           }
         } else {
@@ -6625,13 +6625,13 @@ var require_Migrator = __commonJS({
             return completed.map((migration2) => migration2.name).includes(this.config.migrationSource.getMigrationName(migration));
           });
           let migrationToRun;
-          const name = this.config.name;
-          if (name) {
+          const name2 = this.config.name;
+          if (name2) {
             migrationToRun = completedMigrations.find((migration) => {
-              return this.config.migrationSource.getMigrationName(migration) === name;
+              return this.config.migrationSource.getMigrationName(migration) === name2;
             });
             if (!migrationToRun) {
-              throw new Error(`Migration "${name}" was not run.`);
+              throw new Error(`Migration "${name2}" was not run.`);
             }
           } else {
             migrationToRun = completedMigrations[completedMigrations.length - 1];
@@ -6648,8 +6648,8 @@ var require_Migrator = __commonJS({
       async to(config2) {
         this._disableProcessing();
         this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
-        const name = this.config.name;
-        if (!name) {
+        const name2 = this.config.name;
+        if (!name2) {
           throw new Error(
             "A migration name must be specified when using migrate.to()"
           );
@@ -6663,10 +6663,10 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration) => this.config.migrationSource.getMigrationName(migration) === name
+          (migration) => this.config.migrationSource.getMigrationName(migration) === name2
         );
         if (targetIndex === -1) {
-          throw new Error(`Migration "${name}" not found.`);
+          throw new Error(`Migration "${name2}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
         const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration) => {
@@ -6693,8 +6693,8 @@ var require_Migrator = __commonJS({
       async before(config2) {
         this._disableProcessing();
         this.config = getMergedConfig(config2, this.config, this.knex.client.logger);
-        const name = this.config.name;
-        if (!name) {
+        const name2 = this.config.name;
+        if (!name2) {
           throw new Error(
             "A migration name must be specified when using migrate.before()"
           );
@@ -6708,10 +6708,10 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration) => this.config.migrationSource.getMigrationName(migration) === name
+          (migration) => this.config.migrationSource.getMigrationName(migration) === name2
         );
         if (targetIndex === -1) {
-          throw new Error(`Migration "${name}" not found.`);
+          throw new Error(`Migration "${name2}" not found.`);
         }
         if (targetIndex === 0) {
           return [0, []];
@@ -6792,8 +6792,8 @@ var require_Migrator = __commonJS({
         }
       }
       // Creates a new migration, with a given name.
-      make(name, config2) {
-        return this.generator.make(name, config2, this.knex.client.logger);
+      make(name2, config2) {
+        return this.generator.make(name2, config2, this.knex.client.logger);
       }
       _disableProcessing() {
         if (this.knex.disableProcessing) {
@@ -6932,15 +6932,15 @@ var require_Migrator = __commonJS({
         let current = Promise.resolve();
         const log = [];
         migrations.forEach((migration) => {
-          const name = this.config.migrationSource.getMigrationName(migration);
-          this._activeMigration.fileName = name;
+          const name2 = this.config.migrationSource.getMigrationName(migration);
+          this._activeMigration.fileName = name2;
           const migrationContent = this.config.migrationSource.getMigration(migration);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
           });
           current = current.then(async () => await migrationContent).then(async (migrationContent2) => {
-            this._activeMigration.fileName = name;
+            this._activeMigration.fileName = name2;
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
@@ -6948,7 +6948,7 @@ var require_Migrator = __commonJS({
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
-                  name
+                  name2
                 );
                 await afterEach(trx2, [migration]);
                 return migrationResult2;
@@ -6959,34 +6959,34 @@ var require_Migrator = __commonJS({
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
-              name
+              name2
             );
             await afterEach(trxOrKnex, [migration]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
             this.knex.disableProcessing();
-            log.push(name);
+            log.push(name2);
             if (direction === "up") {
               return trxOrKnex.into(getTableName(tableName, schemaName)).insert({
-                name,
+                name: name2,
                 batch: batchNo,
                 migration_time: /* @__PURE__ */ new Date()
               });
             }
             if (direction === "down") {
-              return trxOrKnex.from(getTableName(tableName, schemaName)).where({ name }).del();
+              return trxOrKnex.from(getTableName(tableName, schemaName)).where({ name: name2 }).del();
             }
           });
         });
         return current.then(() => [batchNo, log]);
       }
-      _transaction(knex2, migrationContent, direction, name) {
+      _transaction(knex2, migrationContent, direction, name2) {
         return knex2.transaction((trx) => {
           return checkPromise(
             knex2.client.logger,
             migrationContent[direction](trx),
-            name,
+            name2,
             () => {
               trx.commit();
             }
@@ -7016,9 +7016,9 @@ var require_Migrator = __commonJS({
         return c.name === migrationSource.getMigrationName(a);
       });
     }
-    function checkPromise(logger, migrationPromise, name) {
+    function checkPromise(logger, migrationPromise, name2) {
       if (!migrationPromise || typeof migrationPromise.then !== "function") {
-        logger.warn(`migration ${name} did not return a promise`);
+        logger.warn(`migration ${name2} did not return a promise`);
       }
       return migrationPromise;
     }
@@ -7298,12 +7298,12 @@ var require_Seeder = __commonJS({
         return this._runSeeds(files);
       }
       // Creates a new seed file, with a given name.
-      async make(name, config2) {
+      async make(name2, config2) {
         this.config = this.resolveConfig(config2);
-        if (!name)
+        if (!name2)
           throw new Error("A name must be specified for the generated seed");
         await this._ensureFolder(config2);
-        const seedPath = await this._writeNewSeed(name);
+        const seedPath = await this._writeNewSeed(name2);
         return seedPath;
       }
       // Ensures a folder for the seeds exist, dependent on the
@@ -7334,15 +7334,15 @@ var require_Seeder = __commonJS({
       _getStubPath() {
         return this.config.stub || path.join(__dirname, "stub", this.config.extension + ".stub");
       }
-      _getNewStubFileName(name) {
-        if (name[0] === "-") name = name.slice(1);
+      _getNewStubFileName(name2) {
+        if (name2[0] === "-") name2 = name2.slice(1);
         if (this.config.timestampFilenamePrefix === true) {
-          name = `${yyyymmddhhmmss()}_${name}`;
+          name2 = `${yyyymmddhhmmss()}_${name2}`;
         }
-        return `${name}.${this.config.extension}`;
+        return `${name2}.${this.config.extension}`;
       }
-      _getNewStubFilePath(name) {
-        const fileName = this._getNewStubFileName(name);
+      _getNewStubFilePath(name2) {
+        const fileName = this._getNewStubFileName(name2);
         const dirs = this.config.seedSource._getConfigDirectories(
           this.config.logger
         );
@@ -7351,8 +7351,8 @@ var require_Seeder = __commonJS({
       }
       // Write a new seed to disk, using the config and generated filename,
       // passing any `variables` given in the config to the template.
-      async _writeNewSeed(name) {
-        const seedPath = this._getNewStubFilePath(name);
+      async _writeNewSeed(name2) {
+        const seedPath = this._getNewStubFilePath(name2);
         await writeJsFileUsingTemplate(
           seedPath,
           this._getStubPath(),
@@ -13749,12 +13749,12 @@ var require_tablecompiler = __commonJS({
         });
       }
       tableName() {
-        const name = this.schemaNameRaw ? `${this.schemaNameRaw}.${this.tableNameRaw}` : this.tableNameRaw;
-        return this.formatter.wrap(name);
+        const name2 = this.schemaNameRaw ? `${this.schemaNameRaw}.${this.tableNameRaw}` : this.tableNameRaw;
+        return this.formatter.wrap(name2);
       }
       tableNameLike() {
-        const name = this.schemaNameRaw ? `${this.schemaNameRaw}.${this.tableNameLikeRaw}` : this.tableNameLikeRaw;
-        return this.formatter.wrap(name);
+        const name2 = this.schemaNameRaw ? `${this.schemaNameRaw}.${this.tableNameLikeRaw}` : this.tableNameLikeRaw;
+        return this.formatter.wrap(name2);
       }
       // Generate all of the alter column statements necessary for the query.
       alterTable() {
@@ -14530,8 +14530,8 @@ var require_viewcompiler = __commonJS({
         );
       }
       viewName() {
-        const name = this.schemaNameRaw ? `${this.schemaNameRaw}.${this.viewNameRaw}` : this.viewNameRaw;
-        return this.formatter.wrap(name);
+        const name2 = this.schemaNameRaw ? `${this.schemaNameRaw}.${this.viewNameRaw}` : this.viewNameRaw;
+        return this.formatter.wrap(name2);
       }
     };
     ViewCompiler.prototype.pushQuery = pushQuery;
@@ -15847,7 +15847,7 @@ var require_sqlite_tablecompiler = __commonJS({
         if (prefix === this.alterColumnsPrefix) {
           const compiler = this;
           const columnsInfo = colCompilers.map((col) => {
-            const name = this.client.customWrapIdentifier(
+            const name2 = this.client.customWrapIdentifier(
               col.getColumnName(),
               identity,
               col.columnBuilder.queryContext()
@@ -15855,7 +15855,7 @@ var require_sqlite_tablecompiler = __commonJS({
             const type = col.getColumnType();
             const defaultTo = col.modified["defaultTo"] ? formatDefault(col.modified["defaultTo"][0], col.type, this.client) : null;
             const notNull = col.modified["nullable"] && col.modified["nullable"][0] === false;
-            return { name, type, defaultTo, notNull };
+            return { name: name2, type, defaultTo, notNull };
           });
           this.pushQuery({
             sql: `PRAGMA table_info(${this.tableName()})`,
@@ -16140,7 +16140,7 @@ var require_tokenizer = __commonJS({
         const result = text.match(compiledRegex);
         if (result !== null) {
           const [type, text2] = Object.entries(result.groups).find(
-            ([name, group]) => group !== void 0
+            ([name2, group]) => group !== void 0
           );
           index += text2.length;
           if (!type.startsWith("_")) {
@@ -17867,8 +17867,8 @@ var require_pg_querycompiler = __commonJS({
       _returning(value) {
         return value ? ` returning ${this.formatter.columnize(value)}` : "";
       }
-      _updateFrom(name) {
-        return name ? ` from ${this.formatter.wrap(name)}` : "";
+      _updateFrom(name2) {
+        return name2 ? ` from ${this.formatter.wrap(name2)}` : "";
       }
       _ignore(columns) {
         if (columns === true) {
@@ -18068,8 +18068,8 @@ var require_pg_querybuilder = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/postgres/query/pg-querybuilder.js"(exports2, module2) {
     var QueryBuilder = require_querybuilder();
     module2.exports = class QueryBuilder_PostgreSQL extends QueryBuilder {
-      updateFrom(name) {
-        this._single.updateFrom = name;
+      updateFrom(name2) {
+        this._single.updateFrom = name2;
         return this;
       }
       using(tables) {
@@ -18555,8 +18555,8 @@ var require_pg_compiler = __commonJS({
         });
       }
       qualifiedTableName(tableName) {
-        const name = this.schema ? `${this.schema}.${tableName}` : tableName;
-        return this.formatter.wrap(name);
+        const name2 = this.schema ? `${this.schema}.${tableName}` : tableName;
+        return this.formatter.wrap(name2);
       }
       // Compile a rename table command.
       renameTable(from, to) {
@@ -19855,15 +19855,15 @@ var require_mssql_compiler = __commonJS({
         super(client, builder);
       }
       dropTableIfExists(tableName) {
-        const name = this.formatter.wrap(prefixedTableName(this.schema, tableName));
+        const name2 = this.formatter.wrap(prefixedTableName(this.schema, tableName));
         this.pushQuery(
-          `if object_id('${name}', 'U') is not null DROP TABLE ${name}`
+          `if object_id('${name2}', 'U') is not null DROP TABLE ${name2}`
         );
       }
       dropViewIfExists(viewName) {
-        const name = this.formatter.wrap(prefixedTableName(this.schema, viewName));
+        const name2 = this.formatter.wrap(prefixedTableName(this.schema, viewName));
         this.pushQuery(
-          `if object_id('${name}', 'V') is not null DROP VIEW ${name}`
+          `if object_id('${name2}', 'V') is not null DROP VIEW ${name2}`
         );
       }
       // Rename a table on the schema.
@@ -23646,13 +23646,13 @@ var require_connection_config = __commonJS({
         }
         return num;
       }
-      static getSSLProfile(name) {
+      static getSSLProfile(name2) {
         if (!SSLProfiles) {
           SSLProfiles = require_ssl_profiles();
         }
-        const ssl = SSLProfiles[name];
+        const ssl = SSLProfiles[name2];
         if (ssl === void 0) {
-          throw new TypeError(`Unknown SSL profile '${name}'`);
+          throw new TypeError(`Unknown SSL profile '${name2}'`);
         }
         return ssl;
       }
@@ -34706,10 +34706,10 @@ var require_auth_next_factor = __commonJS({
       }
       static fromPacket(packet, encoding) {
         packet.readInt8();
-        const name = packet.readNullTerminatedString(encoding);
+        const name2 = packet.readNullTerminatedString(encoding);
         const data = packet.readBuffer();
         return new _AuthNextFactor({
-          pluginName: name,
+          pluginName: name2,
           pluginData: data
         });
       }
@@ -34740,10 +34740,10 @@ var require_auth_switch_request = __commonJS({
       }
       static fromPacket(packet) {
         packet.readInt8();
-        const name = packet.readNullTerminatedString("cesu8");
+        const name2 = packet.readNullTerminatedString("cesu8");
         const data = packet.readBuffer();
         return new _AuthSwitchRequest({
-          pluginName: name,
+          pluginName: name2,
           pluginData: data
         });
       }
@@ -35728,9 +35728,9 @@ var require_column_definition = __commonJS({
         });
         const buffer = Buffer.allocUnsafe(length);
         const packet = new Packet(sequenceId, buffer, 0, length);
-        function writeField(name) {
+        function writeField(name2) {
           packet.writeLengthCodedString(
-            column[name],
+            column[name2],
             CharsetToEncoding[column.characterSet]
           );
         }
@@ -35750,12 +35750,12 @@ var require_column_definition = __commonJS({
         return this.schema;
       }
     };
-    var addString = function(name) {
-      const cacheKey = `_${name}Value`;
-      const startKey = `_${name}Start`;
-      const lengthKey = `_${name}Length`;
+    var addString = function(name2) {
+      const cacheKey = `_${name2}Value`;
+      const startKey = `_${name2}Start`;
+      const lengthKey = `_${name2}Length`;
       ColumnDefinition.prototype[cacheKey] = void 0;
-      Object.defineProperty(ColumnDefinition.prototype, name, {
+      Object.defineProperty(ColumnDefinition.prototype, name2, {
         get: function() {
           const cached2 = this[cacheKey];
           if (cached2 !== void 0) {
@@ -35853,11 +35853,11 @@ var require_typed_parameter = __commonJS({
         this.unsigned = unsigned;
       }
       [/* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")]() {
-        const name = Types[this.type] || `0x${this.type.toString(16)}`;
-        return `${name}${this.unsigned ? " UNSIGNED" : ""}(${String(this.value)})`;
+        const name2 = Types[this.type] || `0x${this.type.toString(16)}`;
+        return `${name2}${this.unsigned ? " UNSIGNED" : ""}(${String(this.value)})`;
       }
     };
-    function toInteger(value, name) {
+    function toInteger(value, name2) {
       switch (typeof value) {
         case "bigint":
           return value;
@@ -35866,12 +35866,12 @@ var require_typed_parameter = __commonJS({
         case "number":
           if (!Number.isInteger(value)) {
             throw new TypeError(
-              `${name} parameter must be an integer, got ${value}`
+              `${name2} parameter must be an integer, got ${value}`
             );
           }
           if (!Number.isSafeInteger(value)) {
             throw new RangeError(
-              `${name} parameter ${value} exceeds Number.MAX_SAFE_INTEGER and has already lost precision; pass a string or BigInt instead`
+              `${name2} parameter ${value} exceeds Number.MAX_SAFE_INTEGER and has already lost precision; pass a string or BigInt instead`
             );
           }
           return BigInt(value);
@@ -35880,25 +35880,25 @@ var require_typed_parameter = __commonJS({
             return BigInt(value.trim());
           } catch (cause) {
             throw new TypeError(
-              `${name} parameter must be an integer, got ${JSON.stringify(value)}`,
+              `${name2} parameter must be an integer, got ${JSON.stringify(value)}`,
               { cause }
             );
           }
         default:
           throw new TypeError(
-            `${name} parameter must be an integer, got ${typeof value}`
+            `${name2} parameter must be an integer, got ${typeof value}`
           );
       }
     }
     function checkedInteger(value, type, bytes, unsigned) {
-      const name = Types[type];
+      const name2 = Types[type];
       const bits = BigInt(bytes * 8);
-      const n = toInteger(value, name);
+      const n = toInteger(value, name2);
       const min = unsigned ? 0n : -(1n << bits - 1n);
       const max = unsigned ? (1n << bits) - 1n : (1n << bits - 1n) - 1n;
       if (n < min || n > max) {
         throw new RangeError(
-          `${name}${unsigned ? " UNSIGNED" : ""} parameter out of range: ${n} is not within ${min}..${max}`
+          `${name2}${unsigned ? " UNSIGNED" : ""} parameter out of range: ${n} is not within ${min}..${max}`
         );
       }
       return n;
@@ -35947,19 +35947,19 @@ var require_typed_parameter = __commonJS({
         };
       };
     }
-    function toDate(value, name) {
+    function toDate(value, name2) {
       const date5 = value instanceof Date ? value : new Date(value);
       if (Number.isNaN(date5.getTime())) {
         throw new TypeError(
-          `${name} parameter must be a valid Date, got ${String(value)}`
+          `${name2} parameter must be a valid Date, got ${String(value)}`
         );
       }
       return date5;
     }
     function temporalEncoder(type, timezone) {
-      const name = Types[type];
+      const name2 = Types[type];
       return (value) => ({
-        value: toDate(value, name),
+        value: toDate(value, name2),
         length: 12,
         writer(v) {
           this.writeDate(v, timezone);
@@ -36121,7 +36121,7 @@ var require_typed_parameter = __commonJS({
     ].map(Number);
     var types = /* @__PURE__ */ Object.create(null);
     for (const type of SUPPORTED) {
-      const name = Types[type];
+      const name2 = Types[type];
       const bytes = INTEGER_BYTES[type];
       const build = bytes ? (value, unsigned) => new TypedParameter(
         type,
@@ -36132,7 +36132,7 @@ var require_typed_parameter = __commonJS({
       if (bytes) {
         factory.unsigned = (value) => build(value, true);
       }
-      types[name] = factory;
+      types[name2] = factory;
     }
     types.NULL = () => new TypedParameter(Types.NULL, null, false);
     for (const [alias, target] of Object.entries(ALIASES)) {
@@ -36351,9 +36351,9 @@ var require_execute = __commonJS({
             length += numParams;
             attrNameBuffers = new Array(numAttrs);
             for (let i = 0; i < numAttrs; i++) {
-              const name = StringParser.encode(attrNames[i], this.encoding);
-              attrNameBuffers[i] = name;
-              length += Packet.lengthCodedNumberLength(name.length) + name.length;
+              const name2 = StringParser.encode(attrNames[i], this.encoding);
+              attrNameBuffers[i] = name2;
+              length += Packet.lengthCodedNumberLength(name2.length) + name2.length;
             }
           }
           for (let i = 0; i < totalParams; i++) {
@@ -36813,9 +36813,9 @@ var require_query = __commonJS({
             this.encoding,
             "local"
           );
-          const name = StringParser.encode(names[i], this.encoding);
-          nameBuffers[i] = name;
-          length += Packet.lengthCodedNumberLength(name.length) + name.length;
+          const name2 = StringParser.encode(names[i], this.encoding);
+          nameBuffers[i] = name2;
+          length += Packet.lengthCodedNumberLength(name2.length) + name2.length;
           if (!parameters[i].isNull) {
             length += parameters[i].length;
           }
@@ -37253,14 +37253,14 @@ var require_packets = __commonJS({
       SSLRequest,
       TextRow
     };
-    Object.entries(ctorMap).forEach(([name, ctor]) => {
-      module2.exports[name] = ctor;
+    Object.entries(ctorMap).forEach(([name2, ctor]) => {
+      module2.exports[name2] = ctor;
       if (process2.env.NODE_DEBUG) {
         if (ctor.prototype.toPacket) {
           const old = ctor.prototype.toPacket;
           ctor.prototype.toPacket = function() {
             const p = old.call(this);
-            p._name = name;
+            p._name = name2;
             return p;
           };
         }
@@ -38228,9 +38228,9 @@ var require_server_handshake = __commonJS({
         }
         return _ServerHandshake.prototype.dispatchCommands;
       }
-      _isStatement(query, name) {
+      _isStatement(query, name2) {
         const firstWord = query.split(" ")[0].toUpperCase();
-        return firstWord === name;
+        return firstWord === name2;
       }
       dispatchCommands(packet, connection) {
         let knownCommand = true;
@@ -38404,8 +38404,8 @@ var require_generate_function = __commonJS({
       RESERVED_MAP[RESERVED[i]] = true;
     }
     var i;
-    var isVariable = function(name) {
-      return isProperty(name) && !RESERVED_MAP.hasOwnProperty(name);
+    var isVariable = function(name2) {
+      return isProperty(name2) && !RESERVED_MAP.hasOwnProperty(name2);
     };
     var formats = {
       s: function(s) {
@@ -38460,19 +38460,19 @@ var require_generate_function = __commonJS({
       };
       line.scope = {};
       line.formats = formats;
-      line.sym = function(name) {
-        if (!name || !isVariable(name)) name = "tmp";
-        if (!vars[name]) vars[name] = 0;
-        return name + (vars[name]++ || "");
+      line.sym = function(name2) {
+        if (!name2 || !isVariable(name2)) name2 = "tmp";
+        if (!vars[name2]) vars[name2] = 0;
+        return name2 + (vars[name2]++ || "");
       };
-      line.property = function(obj, name) {
+      line.property = function(obj, name2) {
         if (arguments.length === 1) {
-          name = obj;
+          name2 = obj;
           obj = "";
         }
-        name = name + "";
-        if (isProperty(name)) return obj ? obj + "." + name : name;
-        return obj ? obj + "[" + JSON.stringify(name) + "]" : JSON.stringify(name);
+        name2 = name2 + "";
+        if (isProperty(name2)) return obj ? obj + "." + name2 : name2;
+        return obj ? obj + "[" + JSON.stringify(name2) + "]" : JSON.stringify(name2);
       };
       line.toString = function() {
         return lines.join("\n");
@@ -43235,10 +43235,10 @@ var require_utils3 = __commonJS({
           this.limit = 30;
         }
       }
-      generateCombinedName(logger, postfix, name, subNames) {
+      generateCombinedName(logger, postfix, name2, subNames) {
         const crypto2 = require("crypto");
         if (!Array.isArray(subNames)) subNames = subNames ? [subNames] : [];
-        const table = name.replace(/\.|-/g, "_");
+        const table = name2.replace(/\.|-/g, "_");
         const subNamesPart = subNames.join("_");
         let result = `${table}_${subNamesPart.length ? subNamesPart + "_" : ""}${postfix}`.toLowerCase();
         if (result.length > this.limit) {
@@ -43674,7 +43674,7 @@ var require_oracle_columncompiler = __commonJS({
       enu(allowed) {
         allowed = uniq(allowed);
         const maxLength = (allowed || []).reduce(
-          (maxLength2, name) => Math.max(maxLength2, String(name).length),
+          (maxLength2, name2) => Math.max(maxLength2, String(name2).length),
           1
         );
         this.columnBuilder._modifiers.checkIn = [allowed];
@@ -45980,7 +45980,8 @@ function readConfig(env = process.env) {
       cookieSecure: env.COOKIE_SECURE !== "false",
       bcryptCost
     },
-    mail: { from: mailFrom(env.MAIL_FROM) }
+    mail: { from: mailFrom(env.MAIL_FROM) },
+    bookings: { open: env.BOOKINGS_OPEN === "true" }
   };
 }
 
@@ -47149,12 +47150,12 @@ function merge(a, b) {
   });
   return clone(a, def);
 }
-function partial(Class2, schema, mask, name = "partial") {
+function partial(Class2, schema, mask, name2 = "partial") {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
-    throw new Error(`.${name}() cannot be used on object schemas containing refinements`);
+    throw new Error(`.${name2}() cannot be used on object schemas containing refinements`);
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
@@ -47494,7 +47495,7 @@ function newError(Definition) {
   return new Definition();
 }
 // @__NO_SIDE_EFFECTS__
-function $constructor(name, initializer3, proto, params) {
+function $constructor(name2, initializer3, proto, params) {
   const zodProto = {};
   function Internals(def) {
     this.def = def;
@@ -47512,10 +47513,10 @@ function $constructor(name, initializer3, proto, params) {
       } finally {
         _zodDesc.value = void 0;
       }
-    } else if (inst._zod.traits.has(name)) {
+    } else if (inst._zod.traits.has(name2)) {
       return;
     }
-    inst._zod.traits.add(name);
+    inst._zod.traits.add(name2);
     initializer3(inst, def);
     if (initialized) {
       const own2 = Object.getPrototypeOf(inst);
@@ -47541,7 +47542,7 @@ function $constructor(name, initializer3, proto, params) {
   const Parent = params?.Parent ?? Object;
   class Definition extends Parent {
   }
-  Object.defineProperty(Definition, "name", { value: name });
+  Object.defineProperty(Definition, "name", { value: name2 });
   function _(def) {
     const inst = params?.Parent ? newError(Definition) : this;
     init(inst, def);
@@ -47562,10 +47563,10 @@ function $constructor(name, initializer3, proto, params) {
     value: (inst) => {
       if (params?.Parent && inst instanceof params.Parent)
         return true;
-      return inst?._zod?.traits?.has(name);
+      return inst?._zod?.traits?.has(name2);
     }
   });
-  Object.defineProperty(_, "name", { value: name });
+  Object.defineProperty(_, "name", { value: name2 });
   return _;
 }
 var $brand = /* @__PURE__ */ Symbol("zod_brand");
@@ -47575,8 +47576,8 @@ var $ZodAsyncError = class extends Error {
   }
 };
 var $ZodEncodeError = class extends Error {
-  constructor(name) {
-    super(`Encountered unidirectional transform during encode: ${name}`);
+  constructor(name2) {
+    super(`Encountered unidirectional transform during encode: ${name2}`);
     this.name = "ZodEncodeError";
   }
 };
@@ -59103,13 +59104,13 @@ ${code}
   return fn;
 }
 function addConstant(ctx, value) {
-  for (const [name2, v] of ctx.constants) {
+  for (const [name3, v] of ctx.constants) {
     if (v === value)
-      return name2;
+      return name3;
   }
-  const name = `c${ctx.constantCounter++}`;
-  ctx.constants.set(name, value);
-  return name;
+  const name2 = `c${ctx.constantCounter++}`;
+  ctx.constants.set(name2, value);
+  return name2;
 }
 function addUserConstant(ctx, fn) {
   ctx.definite = false;
@@ -65747,6 +65748,24 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
+// ../../packages/shared/src/booking.ts
+var BOOKING_TIMINGS = ["start_times", "opening_hours"];
+var MAX_BOOK_UNTIL_HOURS = 72;
+var MAX_GUESTS = 99;
+var MAX_START_TIMES = 12;
+var MEETING_POINT_MAX = 160;
+var MAX_PLACES = 999;
+var START_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+var BOOKING_STATUSES = ["waiting", "confirmed", "declined", "expired", "cancelled", "checked_in"];
+var CANCELLED_BY = ["visitor", "provider", "petra_city"];
+var REFUNDS = ["full", "none"];
+var BOOKING_CODE_PATTERN = /^PC-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;
+
+// ../../packages/shared/src/review.ts
+var REVIEW_TEXT_MAX = 1e3;
+var MAX_STARS = 5;
+var REVIEW_REASON_MAX = 500;
+
 // ../../packages/shared/src/ulid.ts
 var ULID_PATTERN = /^[0-9A-HJKMNP-TV-Z]{26}$/;
 
@@ -65861,6 +65880,18 @@ var listingRecord = (shape) => external_exports.strictObject({
   /** Why Mohamad sent the provider's listing or change back; shown to the provider, cleared when sent again. */
   review_note: external_exports.string().max(1e3).nullable()
 });
+var listingDetails = {
+  /**
+   * The provider is still writing it (B1, 2026-11-09): saved, not sent for review yet, and not in Mohamad's queue.
+   * False once sent, and for Petra City's own records.
+   */
+  provider_draft: external_exports.boolean(),
+  included: external_exports.array(external_exports.string().max(64)).nullable(),
+  not_included: external_exports.array(external_exports.string().max(64)).nullable(),
+  languages: external_exports.array(external_exports.string().max(64)).nullable(),
+  wheelchair: external_exports.boolean().nullable(),
+  stroller: external_exports.boolean().nullable()
+};
 var contactAndPrice = {
   phone: external_exports.string().max(32).nullable(),
   whatsapp: external_exports.string().max(32).nullable(),
@@ -65889,7 +65920,8 @@ var PlaceSchema = listingRecord({
   /** A restaurant's price range in words (Q83). */
   price_info: LocalizedTextSchema.nullable(),
   /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). */
-  kind: subType
+  kind: subType,
+  ...listingDetails
 });
 var TrailSchema = contentRecord({
   name: LocalizedTextSchema,
@@ -65964,7 +65996,8 @@ var AmenitySchema = listingRecord({
   ...contactAndPrice,
   website: UrlSchema.nullable(),
   /** Transport services: transport_type (Q88). */
-  kind: subType
+  kind: subType,
+  ...listingDetails
 });
 var EventSchema = contentRecord({
   title: LocalizedTextSchema,
@@ -65997,7 +66030,21 @@ var ActivitySchema = listingRecord({
   ...contactAndPrice,
   website: UrlSchema.nullable(),
   /** When it runs: the provider's simple week and note (Q85). */
-  hours: HoursSchema.nullable()
+  hours: HoursSchema.nullable(),
+  ...listingDetails,
+  /**
+   * How visitors book it (C1, migration 020; booking.ts): at set start times (Petra time) or any time in its hours;
+   * booking closes some hours before the start; the most guests in one booking; confirmed by the provider within 24
+   * hours or at once (Q106); the meeting point in words (its pin is lng/lat). Empty timing: not bookable yet.
+   */
+  booking_timing: external_exports.enum(BOOKING_TIMINGS).nullable(),
+  start_times: external_exports.array(external_exports.string().regex(START_TIME_PATTERN)).max(MAX_START_TIMES).nullable(),
+  book_until_hours: external_exports.int().min(0).max(MAX_BOOK_UNTIL_HOURS).nullable(),
+  max_guests: external_exports.int().min(1).max(MAX_GUESTS).nullable(),
+  instant_confirm: external_exports.boolean(),
+  meeting_point: LocalizedTextSchema.nullable(),
+  /** Places at each start time; for "any time in opening hours", places per day (C2.1, migration 021, Q112). */
+  places: external_exports.int().min(1).max(MAX_PLACES).nullable()
 });
 var OfferSchema = listingRecord({
   title: LocalizedTextSchema,
@@ -66051,6 +66098,14 @@ var AmenityMediaSchema = external_exports.strictObject({
   amenity_id: IdSchema,
   media_id: IdSchema,
   position: external_exports.int().min(0)
+});
+var AVAILABILITY_STATUSES = ["sold_out", "not_operating"];
+var ListingAvailabilitySchema = external_exports.strictObject({
+  listing_type: external_exports.enum(["places", "activities", "amenities"]),
+  listing_id: IdSchema,
+  day: DateSchema,
+  status: external_exports.enum(AVAILABILITY_STATUSES),
+  updated_at: DateTimeSchema
 });
 var AppVisualSchema = external_exports.strictObject({
   slot: external_exports.string().max(64),
@@ -66166,6 +66221,15 @@ var AccountAttemptSchema = external_exports.strictObject({
 });
 var PROVIDER_CATEGORIES = ["transport", "tour_guide", "restaurant", "accommodation", "experience"];
 var PROVIDER_STATUSES = ["pending", "approved", "rejected"];
+var PROFILE_STATUSES = ["draft", "in_review", "published"];
+var PublishedProfileSchema = external_exports.strictObject({
+  display_name: external_exports.string().max(200),
+  about: LocalizedTextSchema,
+  languages: external_exports.array(external_exports.string().max(64)),
+  logo_media_id: IdSchema.nullable(),
+  cover_media_id: IdSchema.nullable(),
+  published_at: DateTimeSchema
+});
 var ProviderSchema = external_exports.strictObject({
   id: IdSchema,
   account_id: IdSchema,
@@ -66186,7 +66250,160 @@ var ProviderSchema = external_exports.strictObject({
   agreement_version: external_exports.string().max(20).nullable(),
   agreement_accepted_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+  /**
+   * The business profile (B3, Q95; migration 018), as the provider writes it: the name shown to visitors, a short
+   * about (no phone numbers, links or emails, Q89), the languages they speak (values of the `language` list) and their
+   * own logo and cover photo. Reviewed by Mohamad like a listing: `profile_published` is the approved copy the app
+   * shows, so a change waits for review while the app keeps the approved one (Q55, Q86).
+   */
+  display_name: external_exports.string().max(200).nullable(),
+  about: LocalizedTextSchema.nullable(),
+  languages: external_exports.array(external_exports.string().max(64)).nullable(),
+  logo_media_id: IdSchema.nullable(),
+  cover_media_id: IdSchema.nullable(),
+  /** Empty until the provider first saves a profile. */
+  profile_status: external_exports.enum(PROFILE_STATUSES).nullable(),
+  profile_published: PublishedProfileSchema.nullable(),
+  /** Why Mohamad sent the profile back; shown to the provider, cleared when sent again or published. */
+  profile_review_note: external_exports.string().max(1e3).nullable(),
+  profile_revision: external_exports.int().min(0),
+  /** When the profile was last sent for review (the queue's order). */
+  profile_sent_at: DateTimeSchema.nullable()
+});
+var NOTIFICATION_KINDS = [
+  "application_approved",
+  "application_rejected",
+  "approval_withdrawn",
+  "listing_live",
+  "listing_sent_back",
+  "offer_live",
+  "offer_sent_back",
+  "profile_live",
+  "profile_sent_back",
+  "update",
+  // Bookings (C2, migration 021). To the visitor: sent and waiting for the provider, confirmed, declined, expired (no
+  // answer in time), cancelled by the provider or Petra City. To the provider: a new booking (confirmed at once), one
+  // to confirm, one the visitor cancelled, one not answered in time.
+  "booking_waiting",
+  "booking_confirmed",
+  "booking_declined",
+  "booking_expired",
+  "booking_cancelled",
+  "booking_new",
+  "booking_request",
+  "booking_visitor_cancelled",
+  "booking_missed",
+  // Petra City cancelled one of the provider's bookings from the dashboard (C2.3, Q119; migration 022).
+  "booking_petra_city_cancelled",
+  // Reviews (D2, Q126; migration 024). To the provider: a new review of one of their listings. To the visitor: the
+  // provider's first public reply to their review.
+  "review_new",
+  "review_replied",
+  // Petra City's decisions on reviews (D3, Q129–Q132; migration 025). To the visitor: their review was removed, with
+  // the reason. To the provider: the review they reported was kept, or removed; their public reply was removed, with
+  // the reason.
+  "review_removed",
+  "review_report_kept",
+  "review_report_removed",
+  "review_reply_removed"
+];
+var NOTIFICATION_TARGETS = [
+  "places",
+  "activities",
+  "amenities",
+  "offers",
+  "profile",
+  "application",
+  "update",
+  "booking",
+  // A review (D2, migration 024): the provider's Reviews, or the visitor's My reviews.
+  "review"
+];
+var BookingSchema = external_exports.strictObject({
+  id: IdSchema,
+  code: external_exports.string().regex(BOOKING_CODE_PATTERN),
+  /** The visitor; null once they delete their account. */
+  account_id: IdSchema.nullable(),
+  /** null once the provider is deleted. */
+  provider_id: IdSchema.nullable(),
+  listing_type: external_exports.enum(["places", "activities", "amenities"]),
+  /** null once the listing is deleted. */
+  listing_id: IdSchema.nullable(),
+  listing_name: external_exports.string().max(200),
+  provider_name: external_exports.string().max(200).nullable(),
+  /** The day and start time in Petra, and that moment. */
+  day: DateSchema,
+  start_time: external_exports.string().regex(START_TIME_PATTERN),
+  starts_at: DateTimeSchema,
+  guests: external_exports.int().min(1).max(MAX_GUESTS),
+  price_fils: external_exports.int().min(0),
+  price_unit: external_exports.string().max(32).nullable(),
+  total_fils: external_exports.int().min(0),
+  commission_fils: external_exports.int().min(0),
+  provider_fils: external_exports.int().min(0),
+  meeting_point: external_exports.string().max(MEETING_POINT_MAX).nullable(),
+  lng: LngSchema.nullable(),
+  lat: LatSchema.nullable(),
+  /** Confirmed at once (the listing said "Confirm instantly", Q106). */
+  instant: external_exports.boolean(),
+  status: external_exports.enum(BOOKING_STATUSES),
+  /** Waiting: the provider answers by then (24 hours, or the start if sooner), or it expires (Q107). */
+  reply_by: DateTimeSchema.nullable(),
+  cancelled_by: external_exports.enum(CANCELLED_BY).nullable(),
+  cancel_reason: external_exports.string().max(500).nullable(),
+  /** What the visitor gets back once it ended (Q79); paid with C3. */
+  refund: external_exports.enum(REFUNDS).nullable(),
+  confirmed_at: DateTimeSchema.nullable(),
+  /** When it was declined, expired or cancelled. */
+  ended_at: DateTimeSchema.nullable(),
+  checked_in_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
   updated_at: DateTimeSchema
+});
+var ReviewSchema = external_exports.strictObject({
+  id: IdSchema,
+  account_id: IdSchema,
+  listing_type: external_exports.enum(["places", "activities", "amenities"]),
+  listing_id: IdSchema,
+  /** null once the provider is deleted (their listings, and so these reviews, go with them). */
+  provider_id: IdSchema.nullable(),
+  /** The checked-in booking it was written after ("Booked through Petra City"); one review per booking. */
+  booking_id: IdSchema.nullable(),
+  stars: external_exports.int().min(1).max(MAX_STARS),
+  text: external_exports.string().max(REVIEW_TEXT_MAX).nullable(),
+  reply_text: external_exports.string().max(REVIEW_TEXT_MAX).nullable(),
+  replied_at: DateTimeSchema.nullable(),
+  report_reason: external_exports.string().max(REVIEW_REASON_MAX).nullable(),
+  reported_at: DateTimeSchema.nullable(),
+  /** When Petra City kept it after that report (D3, Q130): not reported again unless the visitor changes it. */
+  report_kept_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
+var AccountNotificationSchema = external_exports.strictObject({
+  id: IdSchema,
+  account_id: IdSchema,
+  kind: external_exports.enum(NOTIFICATION_KINDS),
+  /** The listing's, offer's or business's name, or the update's title. */
+  subject: external_exports.string().max(200).nullable(),
+  /** The reason it was sent back or refused. */
+  note: external_exports.string().max(1e3).nullable(),
+  target_type: external_exports.enum(NOTIFICATION_TARGETS).nullable(),
+  target_id: IdSchema.nullable(),
+  created_at: DateTimeSchema,
+  read_at: DateTimeSchema.nullable()
+});
+var ProviderUpdateSchema = external_exports.strictObject({
+  id: IdSchema,
+  title: external_exports.string().max(120),
+  message: external_exports.string().max(2e3),
+  /** The provider categories it was for; empty for every provider. */
+  audience: external_exports.array(external_exports.enum(PROVIDER_CATEGORIES)).nullable(),
+  /** How many providers received it. */
+  recipients: external_exports.int().min(0),
+  created_by: IdSchema.nullable(),
+  created_at: DateTimeSchema
 });
 var OptionSchema = external_exports.strictObject({
   id: IdSchema,
@@ -66372,6 +66589,36 @@ var contactAndPrice2 = {
   price_unit: optional2(external_exports.string().max(32, "choice_required"))
 };
 var OptionValueInput = external_exports.string({ error: "choice_required" }).trim().min(1, "choice_required").max(64, "choice_required");
+var OptionValuesInput = external_exports.preprocess(
+  (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
+  external_exports.array(OptionValueInput).max(40, "choice_required").nullable()
+);
+var listingDetailsInput = {
+  included: OptionValuesInput,
+  not_included: OptionValuesInput,
+  languages: OptionValuesInput,
+  wheelchair: optional2(external_exports.boolean()),
+  stroller: optional2(external_exports.boolean())
+};
+var bookingInput = {
+  booking_timing: optional2(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
+  start_times: external_exports.preprocess(
+    (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
+    external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").nullable()
+  ),
+  book_until_hours: optional2(
+    external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_BOOK_UNTIL_HOURS, "number_invalid")
+  ),
+  max_guests: optional2(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  instant_confirm: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
+  meeting_point: optionalText(MEETING_POINT_MAX),
+  places: optional2(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid"))
+};
+function startTimesGiven(value, ctx) {
+  if (value.booking_timing === "start_times" && (value.start_times ?? []).length === 0) {
+    ctx.addIssue({ code: "custom", path: ["start_times"], message: "times_needed" });
+  }
+}
 var recommended2 = external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" }));
 var WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -66444,6 +66691,7 @@ var PlaceInputSchema = external_exports.strictObject({
   price_info: optionalText(200),
   /** Restaurants and places to stay: their type, from an open list (Q88). */
   kind: optional2(OptionValueInput),
+  ...listingDetailsInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
@@ -66479,10 +66727,13 @@ var ActivityInputSchema = external_exports.strictObject({
   ...contactAndPrice2,
   website: optional2(UrlInput),
   hours: optional2(HoursInputSchema),
+  ...listingDetailsInput,
+  ...bookingInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
   priceComplete(value, ctx);
+  startTimesGiven(value, ctx);
 });
 var AmenityInputSchema = external_exports.strictObject({
   type: choice(AMENITY_TYPES),
@@ -66495,6 +66746,7 @@ var AmenityInputSchema = external_exports.strictObject({
   website: optional2(UrlInput),
   /** Transport services: their type, from an open list (Q88). */
   kind: optional2(OptionValueInput),
+  ...listingDetailsInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
@@ -66715,6 +66967,7 @@ var trimmedOrNull = (value) => {
 var optional3 = (schema) => external_exports.preprocess(trimmedOrNull, schema.nullable());
 var requiredText2 = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
 var UrlInput2 = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
+var OptionValues = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
 var whole = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
 var ListingInputSchema = external_exports.strictObject({
   name: requiredText2(200),
@@ -66734,7 +66987,36 @@ var ListingInputSchema = external_exports.strictObject({
   /** Restaurants: the price range in words (Q83). */
   price_info: optional3(external_exports.string().max(200, "text_too_long")),
   /** Experiences and tours, in minutes. */
-  duration_min: optional3(whole(10080))
+  duration_min: optional3(whole(10080)),
+  /**
+   * What is included and not included (values of the `included_item` list), the languages it is offered in
+   * (`language`), and who can join (B1, Q96, 2026-11-09). An app made before sends none of them.
+   */
+  included: OptionValues,
+  not_included: OptionValues,
+  languages: OptionValues,
+  wheelchair: external_exports.boolean({ error: "choice_required" }).nullable().default(null),
+  stroller: external_exports.boolean({ error: "choice_required" }).nullable().default(null),
+  /**
+   * How visitors book it (C1, 2026-11-10; booking.ts): at set start times or any time in the opening hours, booking
+   * closing some hours before the start, the most guests in one booking, confirmed by the provider or at once, and the
+   * meeting point in words (its pin is lng/lat). Asked of bookable listings only; an app made before sends none.
+   */
+  booking_timing: optional3(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
+  start_times: external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").default([]),
+  book_until_hours: optional3(whole(MAX_BOOK_UNTIL_HOURS)),
+  max_guests: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  instant_confirm: external_exports.boolean({ error: "choice_required" }).default(false),
+  meeting_point: optional3(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
+  /** Places at each start time; for "any time in opening hours", places per day (C2.1, Q112). */
+  places: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid"))
+});
+var ListingDraftSchema = ListingInputSchema.extend({
+  description: external_exports.string().trim().max(4e3, "text_too_long").default(""),
+  phone: external_exports.preprocess(
+    (value) => typeof value === "string" ? value.trim() : value ?? "",
+    external_exports.union([external_exports.literal(""), PhoneSchema])
+  )
 });
 var RequiredDate = external_exports.preprocess(
   trimmedOrNull,
@@ -66756,7 +67038,100 @@ var ProviderOfferInputSchema = external_exports.strictObject({
   }
 });
 var CreateListingRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
-var SaveListingRequestSchema = external_exports.strictObject({ revision: external_exports.int().min(1), data: external_exports.unknown() });
+var SaveListingRequestSchema = external_exports.strictObject({
+  revision: external_exports.int().min(1),
+  data: external_exports.unknown(),
+  send: external_exports.boolean().optional()
+});
+
+// ../../packages/shared/src/availability.ts
+var DAY_STATES = ["available", ...AVAILABILITY_STATUSES];
+var SetAvailabilityRequestSchema = external_exports.strictObject({
+  day: external_exports.iso.date(),
+  status: external_exports.enum(DAY_STATES),
+  /** The same for every listing of the provider ("Same for all my listings"). */
+  all: external_exports.boolean().optional()
+});
+
+// ../../packages/shared/src/bookings.ts
+var HOUR_MS = 60 * 60 * 1e3;
+var BOOKING_REASON_MAX = 300;
+var MAX_CHECK_INS = 50;
+var BookingRequestSchema = external_exports.strictObject({
+  listing_id: IdSchema,
+  day: external_exports.iso.date({ error: "date_invalid" }),
+  start_time: external_exports.string().regex(START_TIME_PATTERN, "time_invalid"),
+  guests: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")
+});
+var BookingReasonRequestSchema = external_exports.strictObject({
+  reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text) => !contactInText(text), "contact_in_text")
+});
+var PetraCityReasonRequestSchema = external_exports.strictObject({
+  reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long")
+});
+var CheckInRequestSchema = external_exports.strictObject({
+  check_ins: external_exports.array(
+    external_exports.strictObject({
+      code: external_exports.string().regex(BOOKING_CODE_PATTERN, "booking_code_invalid"),
+      at: external_exports.iso.datetime({ offset: true, error: "time_invalid" })
+    })
+  ).min(1, "value_invalid").max(MAX_CHECK_INS, "value_invalid")
+});
+
+// ../../packages/shared/src/reviews.ts
+var ReviewWords = external_exports.string().trim().max(REVIEW_TEXT_MAX, "text_too_long").refine((text) => !contactInText(text), "contact_in_text").transform((text) => text === "" ? null : text);
+var Stars = external_exports.int({ error: "stars_required" }).min(1, "stars_required").max(MAX_STARS, "stars_required");
+var ReviewRequestSchema = external_exports.strictObject({
+  listing_type: external_exports.enum(LISTING_TYPES),
+  listing_id: IdSchema,
+  booking_id: IdSchema.nullable().default(null),
+  stars: Stars,
+  text: ReviewWords.nullable().default(null)
+});
+var ReviewChangeRequestSchema = external_exports.strictObject({
+  stars: Stars,
+  text: ReviewWords.nullable().default(null)
+});
+var providerWords = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long").refine((text) => !contactInText(text), "contact_in_text");
+var ReviewReplyRequestSchema = external_exports.strictObject({ text: providerWords(REVIEW_TEXT_MAX) });
+var ReviewReportRequestSchema = external_exports.strictObject({ reason: providerWords(REVIEW_REASON_MAX) });
+var ourWords = external_exports.string().trim().min(1, "text_required").max(REVIEW_REASON_MAX, "text_too_long");
+var ReviewKeepRequestSchema = external_exports.strictObject({ updated_at: DateTimeSchema });
+var ReviewRemoveRequestSchema = external_exports.strictObject({ updated_at: DateTimeSchema, reason: ourWords });
+var ReplyRemoveRequestSchema = external_exports.strictObject({ replied_at: DateTimeSchema, reason: ourWords });
+
+// ../../packages/shared/src/profile.ts
+var PROFILE_ABOUT_MAX = 600;
+var name = external_exports.string().trim().min(1, "text_required").max(200, "text_too_long");
+var languages = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
+var ProfileInputSchema = external_exports.strictObject({
+  display_name: name,
+  about: external_exports.string().trim().min(1, "text_required").max(PROFILE_ABOUT_MAX, "text_too_long"),
+  languages
+});
+var ProfileDraftSchema = ProfileInputSchema.extend({
+  about: external_exports.string().trim().max(PROFILE_ABOUT_MAX, "text_too_long").default("")
+});
+var SaveProfileRequestSchema = external_exports.strictObject({
+  revision: external_exports.int().min(0),
+  data: external_exports.unknown(),
+  send: external_exports.boolean().optional()
+});
+var ProfileDecisionRequestSchema = external_exports.strictObject({
+  revision: external_exports.int().min(0),
+  note: external_exports.string().trim().min(1, "text_required").max(1e3, "text_too_long").optional()
+});
+
+// ../../packages/shared/src/notifications.ts
+var NOTIFICATIONS_SHOWN = 100;
+var ReadNotificationsRequestSchema = external_exports.strictObject({
+  ids: external_exports.array(IdSchema).max(NOTIFICATIONS_SHOWN).optional()
+});
+var ProviderUpdateInputSchema = external_exports.strictObject({
+  title: external_exports.string().trim().min(1, "text_required").max(120, "text_too_long"),
+  message: external_exports.string().trim().min(1, "text_required").max(2e3, "text_too_long"),
+  audience: external_exports.array(external_exports.enum(PROVIDER_CATEGORIES)).max(PROVIDER_CATEGORIES.length).default([])
+});
 
 // ../../packages/shared/src/options.ts
 var OPTION_LISTS = {
@@ -66765,6 +67140,9 @@ var OPTION_LISTS = {
   restaurant_type: { open: true, builtIn: [] },
   transport_type: { open: true, builtIn: [] },
   price_unit: { open: true, builtIn: PRICE_UNITS },
+  // A listing's details (B1, Q96, 2026-11-09): empty until Mohamad adds his options (CLAUDE.md: invent nothing).
+  included_item: { open: true, builtIn: [] },
+  language: { open: true, builtIn: [] },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },

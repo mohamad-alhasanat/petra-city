@@ -73,7 +73,8 @@ function readConfig(env = process.env) {
       cookieSecure: env.COOKIE_SECURE !== "false",
       bcryptCost
     },
-    mail: { from: mailFrom(env.MAIL_FROM) }
+    mail: { from: mailFrom(env.MAIL_FROM) },
+    bookings: { open: env.BOOKINGS_OPEN === "true" }
   };
 }
 
