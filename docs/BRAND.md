@@ -62,7 +62,7 @@ Text neutrals, as on the website (proposal, Q40): white `#ffffff` for headings, 
 - Large imagery, generous whitespace.
 - One primary action per screen.
 - The "Go" button within thumb reach.
-- Touch targets of at least 44pt.
+- Touch targets of at least 44pt in the app, and 48 × 48 px on the web (the dashboard, M5): `size.touchTargetMin` and `size.touchTargetWeb` in `tokens.json` (the dashboard's `--touch-target`).
 - WCAG AA contrast (checked automatically from `tokens.json`).
 
 ## Decision log

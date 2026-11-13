@@ -29,6 +29,7 @@
   --duration-page: 400ms;
   --duration-slow: 500ms;
   --duration-hero: 800ms;
+  --touch-target: 48px;
 }
 :root,
 [data-theme='dark'] {

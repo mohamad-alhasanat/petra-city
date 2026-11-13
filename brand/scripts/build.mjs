@@ -124,6 +124,8 @@ export const space = ${JSON.stringify(tokens.space.scale)} as const;
 export const radius = ${JSON.stringify(tokens.radius.scale)} as const;
 export const motion = ${JSON.stringify({ easeStandard: tokens.motion.easeStandard, durationMs: tokens.motion.durationMs })} as const;
 export const touchTargetMin = ${tokens.size.touchTargetMin.value};
+/** The smallest button, chip, toggle or input on the web (the dashboard, M5), in CSS pixels (Mohamad, 2026-11-07). */
+export const touchTargetWeb = ${tokens.size.touchTargetWeb.value};
 `;
   writeFileSync(join(repoRoot, 'packages', 'shared', 'src', 'design-tokens.ts'), ts);
 
@@ -146,6 +148,7 @@ ${Object.entries(tokens.radius.scale)
 ${Object.entries(tokens.motion.durationMs)
   .map(([k, v]) => `  --duration-${k}: ${v}ms;`)
   .join('\n')}
+  --touch-target: ${tokens.size.touchTargetWeb.value}px;
 }
 :root,
 [data-theme='dark'] {

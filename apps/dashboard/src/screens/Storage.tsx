@@ -233,7 +233,9 @@ export function StorageCard() {
       {!status && error === null && <p className="muted">{t('app.loading')}</p>}
       {status && <StorageMeter status={status} />}
       {status && suggestions > 0 && <p className="muted">{t('storage.suggestions', { count: suggestions })}</p>}
-      <a href="#/storage">{t('storage.details')}</a>
+      <a className="card-link" href="#/storage">
+        {t('storage.details')}
+      </a>
     </section>
   );
 }

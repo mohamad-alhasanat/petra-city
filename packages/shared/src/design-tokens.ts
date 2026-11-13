@@ -39,3 +39,5 @@ export const space = {"0":0,"1":4,"2":8,"3":12,"4":16,"5":20,"6":24,"8":32,"10":
 export const radius = {"xs":2,"sm":4,"md":6,"lg":8,"xl":12,"2xl":16,"3xl":24,"full":9999} as const;
 export const motion = {"easeStandard":"cubic-bezier(0.4, 0, 0.2, 1)","durationMs":{"fast":150,"base":300,"page":400,"slow":500,"hero":800}} as const;
 export const touchTargetMin = 44;
+/** The smallest button, chip, toggle or input on the web (the dashboard, M5), in CSS pixels (Mohamad, 2026-11-07). */
+export const touchTargetWeb = 48;
