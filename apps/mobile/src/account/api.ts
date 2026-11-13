@@ -1,12 +1,14 @@
 // Calls to the API for visitor accounts (step M1.3). Browsing never uses this: it works offline from the content pack.
 import { apiUrl } from '../config';
+import type { FieldProblem } from './shape';
+import { readAnswer } from './shape';
 
-export interface FieldProblem {
-  readonly field: string;
-  readonly message: string;
-}
+export type { FieldProblem } from './shape';
 
-/** A refusal from the API (its error code and field problems), or `network` when it could not be reached. */
+/**
+ * A refusal from the API (its error code and field problems); `network` when it could not be reached, and
+ * `server_unreadable` when something else answered in its place (shape.ts).
+ */
 export class AccountApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -17,6 +19,19 @@ export class AccountApiError extends Error {
     this.code = code;
     this.fields = fields;
   }
+}
+
+/** The answer's JSON, or the AccountApiError it stands for. */
+async function answer<T>(res: Response): Promise<T> {
+  let text: string;
+  try {
+    text = await res.text();
+  } catch {
+    throw new AccountApiError(0, 'network');
+  }
+  const read = readAnswer(res.status, res.ok, text);
+  if (read.refused) throw new AccountApiError(read.status, read.code, read.fields);
+  return read.json as T;
 }
 
 /** Sends a request; the answer's JSON, or an AccountApiError. */
@@ -38,18 +53,7 @@ export async function call<T>(
   } catch {
     throw new AccountApiError(0, 'network');
   }
-  const text = await res.text();
-  let json: Record<string, unknown> | null;
-  try {
-    json = text ? (JSON.parse(text) as Record<string, unknown>) : null;
-  } catch {
-    json = null;
-  }
-  if (!res.ok) {
-    const code = typeof json?.error === 'string' ? json.error : res.status >= 500 ? 'unknown' : 'invalid_request';
-    throw new AccountApiError(res.status, code, (json?.fields as FieldProblem[] | undefined) ?? []);
-  }
-  return json as T;
+  return answer<T>(res);
 }
 
 /** Sends a file (a provider's photo, M2.4) signed in with the token; the answer's JSON, or an AccountApiError. */
@@ -68,18 +72,7 @@ export async function upload<T>(path: string, data: Blob, contentType: string, t
   } catch {
     throw new AccountApiError(0, 'network');
   }
-  const text = await res.text();
-  let json: Record<string, unknown> | null;
-  try {
-    json = text ? (JSON.parse(text) as Record<string, unknown>) : null;
-  } catch {
-    json = null;
-  }
-  if (!res.ok) {
-    const code = typeof json?.error === 'string' ? json.error : res.status >= 500 ? 'unknown' : 'invalid_request';
-    throw new AccountApiError(res.status, code, (json?.fields as FieldProblem[] | undefined) ?? []);
-  }
-  return json as T;
+  return answer<T>(res);
 }
 
 /** The problem for one field, if the API named one. */

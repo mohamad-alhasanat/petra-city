@@ -102,7 +102,9 @@ function useStored(accountId: string | null): { saved: Saved | null; waiting: Wa
 
 type Authed = <T>(path: string, options?: { method?: 'GET' | 'POST'; body?: unknown }) => Promise<T>;
 
-const isNetwork = (e: unknown) => e instanceof AccountApiError && e.code === 'network';
+// No signal, or something other than the API answered (the server cannot be used now): kept to send later.
+const isNetwork = (e: unknown) =>
+  e instanceof AccountApiError && (e.code === 'network' || e.code === 'server_unreadable');
 
 /** Sends the check-ins made without signal (Q118); the ones the API turns down are kept to show once. */
 async function sendWaiting(authed: Authed, accountId: string): Promise<void> {

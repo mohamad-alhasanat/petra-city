@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import type { AccountSession, AccountView, CodeSent, ProviderApplicationRequest } from '@petra-city/shared';
 import { apiUrl } from '../config';
 import { AccountApiError, call, upload } from './api';
+import { isAccountSession, isAccountView } from './shape';
 import type { AccountMode } from './storage';
 import {
   forgetSession,
@@ -16,6 +17,12 @@ import {
   saveView,
   secureStorageAvailable,
 } from './storage';
+
+/** The account from an answer; anything else counts as the server not answering properly (shape.ts). */
+function asView(value: unknown): AccountView {
+  if (!isAccountView(value)) throw new AccountApiError(0, 'server_unreadable');
+  return value;
+}
 
 export type AccountState =
   | { readonly status: 'loading' }
@@ -78,6 +85,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   const startSession = useCallback(
     async (session: AccountSession) => {
+      // A reply that is not a session (shape.ts) never signs in, nor is saved.
+      if (!isAccountSession(session)) throw new AccountApiError(0, 'server_unreadable');
       await saveToken(session.token);
       token.current = session.token;
       setPending(null);
@@ -89,7 +98,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     if (!token.current) return;
     try {
-      showView(await call<AccountView>('/account/me', { token: token.current }));
+      showView(asView(await call<unknown>('/account/me', { token: token.current })));
     } catch (error) {
       // Signed out elsewhere (password changed, account deleted): this phone signs out too.
       if (error instanceof AccountApiError && error.status === 401) await signedOut();
@@ -202,15 +211,17 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         await signedOut();
       },
       async updateName(name) {
-        showView(await call<AccountView>('/account/me', { method: 'POST', body: { name }, token: token.current }));
+        showView(asView(await call<unknown>('/account/me', { method: 'POST', body: { name }, token: token.current })));
       },
       async changePassword(current, next) {
         showView(
-          await call<AccountView>('/account/password', {
-            method: 'POST',
-            body: { current_password: current, new_password: next },
-            token: token.current,
-          }),
+          asView(
+            await call<unknown>('/account/password', {
+              method: 'POST',
+              body: { current_password: current, new_password: next },
+              token: token.current,
+            }),
+          ),
         );
       },
       async deleteAccount(password) {
@@ -219,7 +230,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       },
       async apply(application) {
         showView(
-          await call<AccountView>('/account/provider', { method: 'POST', body: application, token: token.current }),
+          asView(await call<unknown>('/account/provider', { method: 'POST', body: application, token: token.current })),
         );
       },
       authed,
