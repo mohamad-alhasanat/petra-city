@@ -223,7 +223,7 @@ function ReviewCard({
       {asking === null ? (
         <div className="actions">
           {r.standing === 'reported' && (
-            <button type="button" disabled={busy} onClick={() => void keep()}>
+            <button type="button" className="primary" disabled={busy} onClick={() => void keep()}>
               {busy ? t('app.loading') : t('reviewsAdmin.keep')}
             </button>
           )}

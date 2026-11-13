@@ -5,7 +5,15 @@ import { describe, expect, it } from 'vitest';
 import { NOTIFICATION_KINDS } from '@petra-city/shared';
 import type { AccountNotificationView } from '@petra-city/shared';
 import en from '../i18n/en.json';
-import { cameToday, needsChange, notificationHref, notificationWords, unreadHint, whenLabel } from './inbox';
+import {
+  cameToday,
+  needsChange,
+  notificationHref,
+  notificationWords,
+  readInFull,
+  unreadHint,
+  whenLabel,
+} from './inbox';
 
 const i18n = createInstance();
 await i18n.init({ lng: 'en', resources: { en: { translation: en } }, interpolation: { escapeValue: false } });
@@ -119,8 +127,12 @@ describe('review notifications (D2, D3)', () => {
     });
     expect(notificationWords(t, review('review_report_kept'))).toEqual({
       title: 'Petra City kept the review',
-      text: 'Test Listing: Petra City checked the review you reported, and it stays in the app.',
+      text: 'Test Listing: the review you reported stays in the app.',
     });
+    // Its reason is read nowhere else: the row shows it whole.
+    expect(readInFull('review_removed')).toBe(true);
+    expect(readInFull('review_reply_removed')).toBe(true);
+    expect(readInFull('listing_sent_back')).toBe(false);
     expect(needsChange('review_removed')).toBe(true);
     expect(needsChange('review_report_kept')).toBe(false);
   });

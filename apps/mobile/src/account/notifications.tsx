@@ -20,7 +20,7 @@ import { radius, space, touchTargetMin } from '@petra-city/shared';
 import type { AccountNotificationView, NotificationKind } from '@petra-city/shared';
 import { useTheme } from '../theme';
 import { AppText } from '../ui';
-import { needsChange, notificationWords, whenLabel } from './inbox';
+import { needsChange, notificationWords, readInFull, whenLabel } from './inbox';
 
 export function kindIcon(kind: NotificationKind): LucideIcon {
   if (kind === 'update') return Megaphone;
@@ -68,7 +68,7 @@ export function NotificationRow({
         <AppText variant="strong" tone="text">
           {words.title}
         </AppText>
-        {words.text !== '' && <AppText numberOfLines={3}>{words.text}</AppText>}
+        {words.text !== '' && <AppText numberOfLines={readInFull(item.kind) ? undefined : 3}>{words.text}</AppText>}
         <AppText variant="small" tone="muted">
           {item.read ? when : `${when} · ${t('notifications.new')}`}
         </AppText>

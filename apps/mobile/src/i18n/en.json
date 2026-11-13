@@ -1348,11 +1348,11 @@
       },
       "review_report_kept": {
         "title": "Petra City kept the review",
-        "text": "{{subject}}: Petra City checked the review you reported, and it stays in the app."
+        "text": "{{subject}}: the review you reported stays in the app."
       },
       "review_report_removed": {
         "title": "Petra City removed the review",
-        "text": "{{subject}}: Petra City checked the review you reported, and removed it."
+        "text": "{{subject}}: the review you reported was removed."
       },
       "review_reply_removed": {
         "title": "Your reply was removed",

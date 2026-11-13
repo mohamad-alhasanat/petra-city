@@ -26,6 +26,13 @@ export const needsChange = (kind: NotificationKind): boolean =>
   kind === 'review_removed' ||
   kind === 'review_reply_removed';
 
+/**
+ * A decision whose reason is read nowhere else in the app, because the review or the reply it is about is gone (D3):
+ * its line is shown whole, however long the reason.
+ */
+export const readInFull = (kind: NotificationKind): boolean =>
+  kind === 'review_removed' || kind === 'review_reply_removed';
+
 /** The booking notifications a provider gets: they open the booking in Provider Mode (C2.2). */
 const PROVIDER_BOOKING_KINDS: readonly NotificationKind[] = [
   'booking_new',
