@@ -46,7 +46,7 @@ Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage E.
 - The canvas shows "Earned (80%)", but nothing is paid until payments exist (C3).
 - A. "Booked (80%)" until then (recommended): the provider's 80% of this month's bookings that stand, as on the Bookings screen. B. Leave the figure out until C3.
 - Asked again (2026-11-13, Mohamad asked what "Booked (80%)" means: nothing is owed until payments exist; with C4 he marks each weekly payout as paid and it is recorded): A. "Your 20%" this month (what Petra City earns from them), with the total booked under it, marked "not paid yet" until payments start; with C4 also "Owed to them" and their payouts (recommended). B. "Their 80%". C. No money figure until payments start.
-- Answer: —
+- Answer (2026-11-13): **B**, "Their 80%": the provider's 80% of this month's bookings that stand, marked "not paid yet" until payments start (C3, C4).
 
 #### Q138 · Icons in the dashboard
 - Phase: 6 (E1) · Asked 2026-11-13
