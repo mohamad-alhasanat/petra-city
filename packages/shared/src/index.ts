@@ -38,6 +38,7 @@ export * from './options.ts';
 export * from './visuals.ts';
 export * from './legal.ts';
 export * from './routing.ts';
+export * from './search.ts';
 export * from './osm-paths.ts';
 export * from './directions.ts';
 export * from './follow.ts';

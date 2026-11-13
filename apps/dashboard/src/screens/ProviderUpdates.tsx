@@ -72,7 +72,7 @@ export function ProviderUpdates() {
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t('nav.marketplace')}</p>
+          <p className="eyebrow">{t('nav.groups.market')}</p>
           <h1>{t('providerUpdates.title')}</h1>
           <p className="lede">{t('providerUpdates.lede')}</p>
         </div>

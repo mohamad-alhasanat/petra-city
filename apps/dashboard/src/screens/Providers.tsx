@@ -199,7 +199,7 @@ export function ProviderList({ status }: { status: ProviderStatus }) {
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t('nav.marketplace')}</p>
+          <p className="eyebrow">{t('nav.groups.market')}</p>
           <h1>{t('providers.title')}</h1>
           <p className="lede">{t('providers.lede')}</p>
         </div>

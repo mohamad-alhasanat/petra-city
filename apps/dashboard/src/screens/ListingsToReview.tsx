@@ -49,7 +49,7 @@ export function ListingsToReview() {
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow">{t('nav.marketplace')}</p>
+          <p className="eyebrow">{t('nav.groups.market')}</p>
           <h1>{t('listingsReview.title')}</h1>
           <p className="lede">{t('listingsReview.lede')}</p>
         </div>

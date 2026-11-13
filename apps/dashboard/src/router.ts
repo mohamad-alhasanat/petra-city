@@ -149,6 +149,8 @@ export type Route =
   | { page: 'options'; list: OptionList }
   /** SYSTEM → App visuals. */
   | { page: 'visuals' }
+  /** The search box at the top (E1, Q135): what was searched for. */
+  | { page: 'search'; q: string }
   | { page: 'notFound' };
 
 const SIMPLE_PAGES = [
@@ -237,6 +239,7 @@ export function parseRoute(hash: string): Route {
   const [first, second, ...rest] = parts;
   if (!first) return { page: 'home' };
   if (rest.length > 0) return { page: 'notFound' };
+  if (first === 'search' && !second) return { page: 'search', q: params.get('q') ?? '' };
   if (first === 'reviews') {
     return second ? { page: 'review', id: second } : { page: 'reviews', filters: reviewFilters(params) };
   }
@@ -314,6 +317,12 @@ export function go(path: string, { replace = false } = {}) {
 }
 
 export const recordPath = (section: Section, id: string) => `/${section.slug}/${id}`;
+
+/** The search screen's address for some words (E1, Q135). */
+export function searchPath(q: string): string {
+  const words = q.trim();
+  return words ? `/search?${new URLSearchParams({ q: words }).toString()}` : '/search';
+}
 
 /** A page's list (a tab other than the first, and a status filter, in the query). */
 export function listPath(view: Page, tab?: PageTab, status?: ContentStatus): string {
