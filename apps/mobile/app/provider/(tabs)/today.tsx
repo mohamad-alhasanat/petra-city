@@ -147,9 +147,23 @@ export default function Today() {
       <AppText variant="small" tone="muted" style={styles.date}>
         {today}
       </AppText>
-      <AppText variant="display" tone="text" style={styles.greeting}>
-        {t(`provider.today.greeting.${dayPart(now)}`, { name: firstName })}
-      </AppText>
+      {/* The greeting on its line and the name on the next. On one line, "Good evening, Lina" just fits as Android
+          measures the display font, but is drawn a little wider: it wrapped inside a one-line box and lost the name. */}
+      <View
+        style={styles.greeting}
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={t(`provider.today.greeting.${dayPart(now)}`, { name: firstName })}
+      >
+        <AppText variant="display" tone="text">
+          {t(`provider.today.hello.${dayPart(now)}`)}
+        </AppText>
+        {firstName !== '' && (
+          <AppText variant="display" tone="text" numberOfLines={1} fit>
+            {firstName}
+          </AppText>
+        )}
+      </View>
 
       <BusinessCard
         provider={provider}

@@ -856,6 +856,11 @@
         "afternoon": "Good afternoon, {{name}}",
         "evening": "Good evening, {{name}}"
       },
+      "hello": {
+        "morning": "Good morning,",
+        "afternoon": "Good afternoon,",
+        "evening": "Good evening,"
+      },
       "attention": "Needs your attention",
       "nothing": "Nothing needs you right now.",
       "toConfirm_one": "{{count}} booking to confirm",
