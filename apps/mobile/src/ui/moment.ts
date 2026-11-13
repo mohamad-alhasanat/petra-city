@@ -14,10 +14,5 @@ export function momentSlot(now: Date): MomentSlot {
   return 'home-night';
 }
 
-/** The part of the day for a greeting (Provider Mode's Today): morning 5:00–11:59, afternoon to 17:59, evening. */
-export function dayPart(now: Date): 'morning' | 'afternoon' | 'evening' {
-  const hour = petraHour(now);
-  if (hour >= 5 && hour < 12) return 'morning';
-  if (hour >= 12 && hour < 18) return 'afternoon';
-  return 'evening';
-}
+/** The part of the day for a greeting: one rule with the dashboard's Home, in the shared package. */
+export { dayPart } from '@petra-city/shared';

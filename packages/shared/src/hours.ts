@@ -58,6 +58,27 @@ export function petraTime(at: Date): string {
   return `${get('hour')}:${get('minute')}`;
 }
 
+/**
+ * The part of the day for a greeting, by the hour in Petra: morning 5:00–11:59, afternoon to 17:59, evening (Provider
+ * Mode's Today in the app, and the dashboard's Home from E2: one rule for both).
+ */
+export function dayPart(at: Date): 'morning' | 'afternoon' | 'evening' {
+  const hour = Number(petraTime(at).slice(0, 2));
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 18) return 'afternoon';
+  return 'evening';
+}
+
+/** Whole days from one moment to a later one, by the calendar in Petra: 0 on the same day, 1 the day before. */
+export function petraDaysBetween(earlier: Date, later: Date): number {
+  // en-CA writes the date as YYYY-MM-DD.
+  const day = (at: Date) =>
+    Date.parse(
+      `${new Intl.DateTimeFormat('en-CA', { timeZone: PETRA_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at)}T00:00:00Z`,
+    );
+  return Math.round((day(later) - day(earlier)) / 86_400_000);
+}
+
 export type OpenNow =
   /** No hours entered for today's season: say nothing. */
   | { readonly state: 'none' }

@@ -30,35 +30,76 @@
     "youAreHere": "You are here"
   },
   "home": {
-    "eyebrow": "Dashboard",
-    "title": "Petra City dashboard",
-    "lede": "Signed in as {{name}}.",
-    "contentTitle": "Content",
-    "section": "Page",
-    "waitingOwner_one": "{{count}} record is waiting for your review.",
-    "waitingOwner_other": "{{count}} records are waiting for your review.",
     "waitingEditor_one": "{{count}} record is waiting for the owner's review.",
     "waitingEditor_other": "{{count}} records are waiting for the owner's review.",
-    "statusTitle": "API status",
     "checking": "Checking…",
-    "online": "Online",
     "offline": "Offline",
-    "statusLine": "Version {{version}}, database {{database}}, schema {{schema}}.",
-    "needs": {
-      "title": "Needs you",
-      "listings_one": "listing or offer to review",
-      "listings_other": "listings and offers to review",
-      "applications_one": "application to decide",
-      "applications_other": "applications to decide",
-      "profiles_one": "business profile to review",
-      "profiles_other": "business profiles to review",
-      "bookings_one": "booking not confirmed after 20 hours",
-      "bookings_other": "bookings not confirmed after 20 hours",
-      "reviews_one": "reported review to decide",
-      "reviews_other": "reported reviews to decide"
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
     },
-    "bookingsMonth_one": "This month: {{count}} booking, {{booked}} JOD booked, {{ours}} JOD for Petra City.",
-    "bookingsMonth_other": "This month: {{count}} bookings, {{booked}} JOD booked, {{ours}} JOD for Petra City."
+    "needCount_one": "1 thing needs you today.",
+    "needCount_other": "{{count}} things need you today.",
+    "nothing": "Nothing needs you right now.",
+    "waited": {
+      "yesterday": "The oldest has waited since yesterday.",
+      "days_one": "The oldest has waited {{count}} day.",
+      "days_other": "The oldest has waited {{count}} days."
+    },
+    "when": {
+      "today": "today",
+      "yesterday": "yesterday",
+      "days_one": "{{count}} day ago",
+      "days_other": "{{count}} days ago"
+    },
+    "sent_one": "Sent {{when}}",
+    "sent_other": "Oldest sent {{when}}",
+    "reported_one": "Reported {{when}}",
+    "reported_other": "Oldest reported {{when}}",
+    "needsTitle": "Needs you",
+    "cards": {
+      "listings": "Listings to review",
+      "applications": "Provider applications",
+      "profiles": "Business profiles to review",
+      "reviews": "Reported reviews",
+      "bookings": "Bookings not answered after 20 hours",
+      "bookingsRule": "Providers have 24 hours to confirm.",
+      "review": "Review now",
+      "open": "Open",
+      "decide": "Decide",
+      "nothingWaiting": "Nothing waiting"
+    },
+    "month": {
+      "title": "Marketplace this month",
+      "open": "Open bookings",
+      "providers": "Providers live",
+      "providersSub": "Approved in the dashboard",
+      "listings": "Listings live",
+      "listingsSub": "Providers' listings and offers in the app",
+      "bookings": "Bookings",
+      "bookingsSub": "This month, by the booking's day",
+      "ours": "Petra City's 20%",
+      "oursSub": "Booked, not paid until payments start",
+      "currency": "JOD"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "all": "Change log",
+      "empty": "Nothing has changed yet."
+    },
+    "system": "System",
+    "systemOk": "Server, database and mail OK",
+    "attention": "Check",
+    "statusLine": "Database {{database}}, schema {{schema}}, mail {{mail}}.",
+    "glance": {
+      "title": "App content at a glance",
+      "sub": "The app's 9 categories, with their own icons",
+      "published_one": "{{count}} published",
+      "published_other": "{{count}} published",
+      "inReview_one": "{{count}} in review",
+      "inReview_other": "{{count}} in review"
+    }
   },
   "sections": {
     "trails": {
@@ -1196,7 +1237,8 @@
       "provenance": "its source details are incomplete",
       "outside_boundary": "it is outside Petra District",
       "invalid_coordinates": "it has a location that is not valid"
-    }
+    },
+    "more": "What's in it, and downloads"
   },
   "preview": {
     "title": "Preview in app",

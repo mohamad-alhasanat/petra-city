@@ -220,22 +220,3 @@ export function StorageScreen({ me }: { me: User }) {
     </>
   );
 }
-
-/** Home: the bar, the level, and a link to the details. */
-export function StorageCard() {
-  const { t } = useTranslation();
-  const { status, error } = useStorage();
-  const suggestions = status ? status.cleanup.versions.length + status.cleanup.logs.length : 0;
-  return (
-    <section className="card" aria-labelledby="storage-card">
-      <h2 id="storage-card">{t('storage.title')}</h2>
-      {error !== null && <ErrorNotice error={error} />}
-      {!status && error === null && <p className="muted">{t('app.loading')}</p>}
-      {status && <StorageMeter status={status} />}
-      {status && suggestions > 0 && <p className="muted">{t('storage.suggestions', { count: suggestions })}</p>}
-      <a className="card-link" href="#/storage">
-        {t('storage.details')}
-      </a>
-    </section>
-  );
-}

@@ -1,7 +1,9 @@
-// The app's content on the Home screen (task 1.7): the version visitors' phones download, what is in it, what was
-// left out and why, recent versions, a manual update for the owner, and downloads as JSON and GeoJSON.
+// The app's content on the Home screen (task 1.7; compact from E2, 2026-11-13): the version visitors' phones download,
+// what was left out and why, and a manual update for the owner; what is in it, the downloads as JSON and GeoJSON, and
+// the recent versions fold away under their own lines.
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SmartphoneIcon } from 'lucide-react';
 import type { PackResult, PackStatus, User } from '@petra-city/shared';
 import { api, post } from '../api.ts';
 import { ErrorNotice, Notice, formatDate } from '../ui.tsx';
@@ -56,9 +58,13 @@ export function PackCard({ user }: { user: User }) {
   const counted = current?.files.filter((f) => !['network', 'closures', 'media'].includes(f.name)) ?? [];
 
   return (
-    <section className="card" aria-labelledby="pack-title">
-      <h2 id="pack-title">{t('pack.title')}</h2>
-      <p className="hint block">{t('pack.intro')}</p>
+    <section className="card home-card" aria-labelledby="pack-title">
+      <div className="card-head">
+        <span className="tile-icon" aria-hidden="true">
+          <SmartphoneIcon size={20} />
+        </span>
+        <h2 id="pack-title">{t('pack.title')}</h2>
+      </div>
       {error !== null && <ErrorNotice error={error} />}
       {!status && error === null && <p className="muted">{t('app.loading')}</p>}
       {status && !current && <p className="muted">{t('pack.none')}</p>}
@@ -71,6 +77,27 @@ export function PackCard({ user }: { user: User }) {
               name: current.built_by ?? t('pack.automatic'),
             })}
           </p>
+          {current.excluded.length > 0 && (
+            <Notice kind="error">
+              <p>{t('pack.excludedTitle', { count: current.excluded.length })}</p>
+              <ExclusionList excluded={current.excluded} />
+            </Notice>
+          )}
+          {current.missing_media.length > 0 && (
+            <Notice kind="error">{t('pack.missingMedia', { count: current.missing_media.length })}</Notice>
+          )}
+        </>
+      )}
+      <PackResultNotice result={result} />
+      {user.role === 'owner' && (
+        <button type="button" className="secondary" onClick={() => void buildNow()} disabled={busy}>
+          {busy ? t('pack.building') : t('pack.buildNow')}
+        </button>
+      )}
+      {current && (
+        <details className="pack-more">
+          <summary>{t('pack.more')}</summary>
+          <p className="hint block">{t('pack.intro')}</p>
           <ul className="pack-counts">
             {counted.map((f) => (
               <li key={f.name}>
@@ -88,35 +115,16 @@ export function PackCard({ user }: { user: User }) {
             </li>
           </ul>
           <p className="muted">{t('pack.size', { kb: kb(current.bytes) })}</p>
-          {current.excluded.length > 0 && (
-            <Notice kind="error">
-              <p>{t('pack.excludedTitle', { count: current.excluded.length })}</p>
-              <ExclusionList excluded={current.excluded} />
-            </Notice>
-          )}
-          {current.missing_media.length > 0 && (
-            <Notice kind="error">{t('pack.missingMedia', { count: current.missing_media.length })}</Notice>
-          )}
-        </>
-      )}
-      <PackResultNotice result={result} />
-      <div className="actions wrap">
-        {user.role === 'owner' && (
-          <button type="button" className="ghost strong" onClick={() => void buildNow()} disabled={busy}>
-            {busy ? t('pack.building') : t('pack.buildNow')}
-          </button>
-        )}
-        {current && (
-          <>
+          <div className="actions wrap">
             <a className="ghost button-link" href="/api/export/content.json" download>
               {t('pack.downloadJson')}
             </a>
             <a className="ghost button-link" href="/api/export/content.geojson" download>
               {t('pack.downloadGeojson')}
             </a>
-          </>
-        )}
-      </div>
+          </div>
+        </details>
+      )}
       {status && status.versions.length > 0 && (
         <details className="pack-versions">
           <summary>{t('pack.versions')}</summary>

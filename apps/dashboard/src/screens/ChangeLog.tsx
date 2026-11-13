@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { ChangeLogEntry } from '@petra-city/shared';
 import { api } from '../api.ts';
 import { recordPath, sectionByType } from '../router.ts';
@@ -60,8 +61,18 @@ export function ChangeLog() {
   );
 }
 
-function LogLine({ entry }: { entry: ChangeLogEntry }) {
-  const { t } = useTranslation();
+/** One change in words: who, what they did, to what (with its link), and the details (the change log and Home). */
+export interface EntryWords {
+  readonly who: string;
+  readonly what: string;
+  readonly kind: string;
+  readonly item: string | null;
+  readonly href: string | null;
+  readonly fields: string | null;
+  readonly note: string | null;
+}
+
+export function entryWords(entry: ChangeLogEntry, t: TFunction): EntryWords {
   const section = sectionByType(entry.entity_type);
   // An app visual is named by its slot ("Tour Guides cover").
   const title =
@@ -87,25 +98,33 @@ function LogLine({ entry }: { entry: ChangeLogEntry }) {
   // and their reports too (D2); the owner's decisions on reviews carry the owner's name (D3).
   const fromProvider =
     entry.action.startsWith('listing.') || entry.action.startsWith('profile.') || entry.action.startsWith('review.');
-  const who = entry.user_name ?? (fromProvider ? t('changes.provider') : t('changes.system'));
+  return {
+    who: entry.user_name ?? (fromProvider ? t('changes.provider') : t('changes.system')),
+    what: weekly
+      ? t('changes.weeklyCheck', { count: Number(entry.note ?? 0) })
+      : t(`changes.action.${entry.action}`, { defaultValue: entry.action }),
+    kind: t(`changes.type.${entry.entity_type}`, { defaultValue: entry.entity_type }),
+    item,
+    href,
+    fields:
+      entry.fields.length > 0
+        ? t('changes.fields', { fields: entry.fields.map((f) => t(`field.${f}`, { defaultValue: f })).join(', ') })
+        : null,
+    note: entry.note && !weekly ? t('changes.note', { note: entry.note }) : null,
+  };
+}
+
+function LogLine({ entry }: { entry: ChangeLogEntry }) {
+  const { t } = useTranslation();
+  const words = entryWords(entry, t);
   return (
     <li className="log-line">
       <span className="log-when muted">{formatDate(entry.at)}</span>
       <span className="log-what">
-        <strong>{who}</strong>{' '}
-        {weekly
-          ? t('changes.weeklyCheck', { count: Number(entry.note ?? 0) })
-          : t(`changes.action.${entry.action}`, { defaultValue: entry.action })}{' '}
-        <span className="muted">{t(`changes.type.${entry.entity_type}`, { defaultValue: entry.entity_type })}</span>{' '}
-        {item !== null && (href ? <a href={href}>{item}</a> : <span>{item}</span>)}
-        {entry.fields.length > 0 && (
-          <span className="log-detail muted">
-            {t('changes.fields', {
-              fields: entry.fields.map((f) => t(`field.${f}`, { defaultValue: f })).join(', '),
-            })}
-          </span>
-        )}
-        {entry.note && !weekly && <span className="log-detail">{t('changes.note', { note: entry.note })}</span>}
+        <strong>{words.who}</strong> {words.what} <span className="muted">{words.kind}</span>{' '}
+        {words.item !== null && (words.href ? <a href={words.href}>{words.item}</a> : <span>{words.item}</span>)}
+        {words.fields && <span className="log-detail muted">{words.fields}</span>}
+        {words.note && <span className="log-detail">{words.note}</span>}
       </span>
     </li>
   );

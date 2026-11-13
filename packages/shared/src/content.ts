@@ -654,6 +654,12 @@ export interface ListingToReview {
   readonly sent_at: string;
 }
 
+/** GET /marketplace/listings: what waits for review (oldest first), and how many providers' listings and offers are live. */
+export interface ListingsToReviewView {
+  readonly items: readonly ListingToReview[];
+  readonly live: number;
+}
+
 /** GET /content/:type/:id */
 export interface ContentDetail<T extends ContentType = ContentType> {
   readonly record: ContentRecords[T];
