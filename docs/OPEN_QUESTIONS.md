@@ -21,6 +21,32 @@
 - Waiting on Mohamad whichever is chosen: Q102 and Q103 part 4 (C3 payments), the Google Cloud and Apple Developer setup (M1.4), the field data (Q15–Q20) and Q22 [safety].
 - Answer (2026-11-13): **A**, put stages A–D live.
 
+### The dashboard as on the canvas (asked 2026-11-13)
+Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage E. The design is the canvas "Petra City · Account pages" (Mohamad's saved copy: `Layout/Dashboard.html`, not in git): Dashboard · Home and Dashboard · A provider's page.
+
+#### Q134 · "Listings in the app" on Home
+- Phase: 6 (E1) · Asked 2026-11-13
+- Home's "Marketplace this month" shows Providers live, Listings in the app, Bookings and Petra City's 20%. What does "Listings in the app" count?
+- A. The providers' listings and offers live in the app (recommended: the figure sits under Marketplace). B. Every published record visitors see (places, trails, services, everything).
+- Answer: —
+
+#### Q135 · Search on Home
+- Phase: 6 (E1) · Asked 2026-11-13
+- The canvas has "Search listings, providers, bookings" at the top of Home.
+- A. Now (recommended): records by name, providers by business or applicant name or email, bookings by code or the visitor's name; the results on one screen in three groups, each opening its page. B. Later, not in this part.
+- Answer: —
+
+#### Q136 · The menu
+- Phase: 6 (E1) · Asked 2026-11-13
+- A. As on the canvas (recommended): Home, MARKETPLACE with what waits, then THE GUIDE with App categories (9), Map & navigation (4), Change log and System (5). A group opens in place to show its pages; the group of the open screen stays open. B. The same groups, always open.
+- Answer: —
+
+#### Q137 · The money figure on a provider's page
+- Phase: 6 (E2) · Asked 2026-11-13
+- The canvas shows "Earned (80%)", but nothing is paid until payments exist (C3).
+- A. "Booked (80%)" until then (recommended): the provider's 80% of this month's bookings that stand, as on the Bookings screen. B. Leave the figure out until C3.
+- Answer: —
+
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
 
