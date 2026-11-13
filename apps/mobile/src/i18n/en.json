@@ -306,6 +306,7 @@
   },
   "accountErrors": {
     "network": "No connection. Try again when you are online.",
+    "server_unreadable": "Petra City's server is not answering properly. Try again later.",
     "invalid_request": "Check the details above.",
     "checkAbove": "Check above: {{fields}}.",
     "invalid_credentials": "The email or password is wrong.",

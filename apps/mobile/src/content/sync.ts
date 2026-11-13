@@ -5,7 +5,7 @@ import type { PackManifest } from '@petra-city/shared';
 import { manifestUrl } from '../config';
 import type { ContentDb } from './db';
 import { setMeta } from './db';
-import { mediaFileName, planSync } from './plan';
+import { isManifest, mediaFileName, planSync, recordsOf } from './plan';
 import type { LocalState } from './plan';
 
 export type SyncResult =
@@ -58,14 +58,17 @@ export async function downloadMediaFile(db: ContentDb, id: string): Promise<stri
 
 /** Downloads what changed. Never throws: the result says what happened. */
 export async function syncContent(db: ContentDb, onProgress?: (p: SyncProgress) => void): Promise<SyncResult> {
-  let manifest: PackManifest;
+  let body: unknown;
   try {
     const res = await fetch(manifestUrl, { headers: { 'cache-control': 'no-cache' } });
     if (!res.ok) return { state: 'failed', message: `The content list answered ${res.status}.` };
-    manifest = (await res.json()) as PackManifest;
+    body = await res.json().catch(() => null);
   } catch {
     return { state: 'offline' };
   }
+  // Something other than the content list answered (a web page, bot protection): the phone keeps what it has.
+  if (!isManifest(body)) return { state: 'failed', message: 'The content list could not be read.' };
+  const manifest: PackManifest = body;
   try {
     const plan = planSync(await localState(db), manifest);
     if (plan.tooNew) return { state: 'app_too_old' };
@@ -76,10 +79,9 @@ export async function syncContent(db: ContentDb, onProgress?: (p: SyncProgress) 
     for (const entry of plan.files) {
       const res = await fetch(entry.url);
       if (!res.ok) throw new Error(`${entry.name} answered ${res.status}.`);
-      const body = (await res.json()) as { records?: Record<string, unknown>[] } & Record<string, unknown>;
-      // network.json holds the path network as one object; every other file is a list of records.
-      const records =
-        entry.name === 'network' ? [{ ...body, id: 'network' }] : (body.records ?? []).map((r) => ({ ...r }));
+      // Checked before anything of this kind is replaced: a reply that is not the file changes nothing.
+      const records = recordsOf(entry.name, await res.json().catch(() => null));
+      if (!records) throw new Error(`${entry.name} could not be read.`);
       await db.withTransactionAsync(async () => {
         await db.runAsync('DELETE FROM records WHERE kind = ?', entry.name);
         for (const record of records) {

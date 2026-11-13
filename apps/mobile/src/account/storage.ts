@@ -5,6 +5,7 @@
 import Storage from 'expo-sqlite/kv-store';
 import { requireOptionalNativeModule } from 'expo';
 import type { AccountView } from '@petra-city/shared';
+import { isAccountView } from './shape';
 
 const TOKEN_KEY = 'petra_account_token';
 const VIEW_KEY = 'petra_account_view';
@@ -45,13 +46,19 @@ export async function forgetSession(): Promise<void> {
 export function readSavedView(): AccountView | null {
   try {
     const saved = Storage.getItemSync(VIEW_KEY);
-    return saved ? (JSON.parse(saved) as AccountView) : null;
+    if (!saved) return null;
+    const view: unknown = JSON.parse(saved);
+    if (isAccountView(view)) return view;
+    // Not an account (saved from a reply that was not the API's, shape.ts): forgotten, so the tab never breaks on it.
+    Storage.removeItemSync(VIEW_KEY);
+    return null;
   } catch {
     return null;
   }
 }
 
 export function saveView(view: AccountView): void {
+  if (!isAccountView(view)) return;
   try {
     Storage.setItemSync(VIEW_KEY, JSON.stringify(view));
   } catch {

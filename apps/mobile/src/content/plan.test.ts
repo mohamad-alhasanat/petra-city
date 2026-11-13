@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PackManifest } from '@petra-city/shared';
-import { mediaFileName, planSync } from './plan.ts';
+import { isManifest, mediaFileName, planSync, recordsOf } from './plan.ts';
 
 const manifest: PackManifest = {
   schema: 1,
@@ -69,5 +69,38 @@ describe('the content download', () => {
 
   it('names a media file by its fingerprint', () => {
     expect(mediaFileName({ sha256: 'abc', url: 'https://example.test/content/media/abc.webp' })).toBe('abc.webp');
+  });
+});
+
+// What the hosting's bot protection answered the app on 2026-11-13, with a 200.
+const BLOCKED = {
+  message: 'Access denied by Imunify360 bot-protection. IPs used for automation should be whitelisted',
+};
+
+describe('isManifest', () => {
+  it('takes the content list, and nothing else', () => {
+    expect(isManifest(manifest)).toBe(true);
+    expect(isManifest(BLOCKED)).toBe(false);
+    expect(isManifest(null)).toBe(false);
+    expect(isManifest({ ...manifest, files: undefined })).toBe(false);
+  });
+});
+
+describe('recordsOf', () => {
+  it('reads the records of a file, and the network as one record', () => {
+    expect(recordsOf('places', { version: 3, records: [{ id: 'a' }, { id: 'b' }] })).toEqual([
+      { id: 'a' },
+      { id: 'b' },
+    ]);
+    expect(recordsOf('places', { version: 3, records: [] })).toEqual([]);
+    expect(recordsOf('network', { version: 3, nodes: [], edges: [] })).toEqual([
+      { version: 3, nodes: [], edges: [], id: 'network' },
+    ]);
+  });
+
+  it('gives nothing for a reply that is not the file, so the phone keeps what it has', () => {
+    expect(recordsOf('places', BLOCKED)).toBeNull();
+    expect(recordsOf('network', BLOCKED)).toBeNull();
+    expect(recordsOf('places', null)).toBeNull();
   });
 });
