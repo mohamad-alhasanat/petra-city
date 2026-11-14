@@ -1716,6 +1716,7 @@ fieldset.card:disabled {
   align-items: center;
   cursor: pointer;
   font-weight: 600;
+  color: var(--color-highlight);
 }
 
 /* Preview in app (task 1.8). Inside the phone, colours come from the app's theme (data-theme on .phone-screen). */
@@ -2427,8 +2428,28 @@ dl.facts dd a {
   .home-greeting h1 {
     font-size: 30px;
   }
+  /* Two to a row on a phone, as drawn: the cards and the month's figures. */
+  .need-grid,
+  .figure-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
   .need-card {
+    gap: var(--space-3);
     min-height: 0;
+    padding: var(--space-4);
+  }
+  .need-count {
+    font-size: 30px;
+  }
+  .need-none {
+    display: none;
+  }
+  .figure {
+    padding: var(--space-4);
+  }
+  .figure-value {
+    font-size: 26px;
   }
 }
 
