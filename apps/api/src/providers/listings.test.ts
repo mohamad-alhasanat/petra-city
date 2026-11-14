@@ -207,6 +207,8 @@ describe('provider listings (step M2.1)', () => {
     expect(list.body?.items).toEqual([expect.objectContaining({ id: made.id, provider_name: 'Test restaurant' })]);
     // The review queue (owner only); an editor sees the provider but not their contact.
     const queue = await owner.get('/marketplace/listings');
+    // Nothing of the provider's is live yet (Home's figure, E2).
+    expect(queue.body?.live).toBe(0);
     expect(queue.body?.items).toEqual([
       expect.objectContaining({ type: 'places', id: made.id, live: false, provider_name: 'Test restaurant' }),
     ]);
@@ -260,7 +262,10 @@ describe('provider listings (step M2.1)', () => {
       data: renamed,
     });
     expect(saved.body).toMatchObject({ state: 'draft', live: true, listing: { name: 'Test Listing, new name' } });
-    expect((await owner.get('/marketplace/listings')).body?.items).toEqual([]);
+    const queueNow = (await owner.get('/marketplace/listings')).body;
+    expect(queueNow?.items).toEqual([]);
+    // The published version counts as live while a change is written (Home's figure, E2).
+    expect(queueNow?.live).toBe(1);
 
     const changed = await sendListing(p, made, (saved.body as unknown as ProviderListing).revision, renamed);
     expect(changed.body).toMatchObject({

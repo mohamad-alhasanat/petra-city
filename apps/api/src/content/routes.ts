@@ -66,6 +66,7 @@ import type {
   FieldProblem,
   ListingOwner,
   ListingToReview,
+  ListingsToReviewView,
   NotificationTarget,
   OptionList,
   LocalizedText,
@@ -449,7 +450,18 @@ export function contentRoutes({
         };
       })
       .sort((a, b) => (a.sent_at < b.sent_at ? -1 : a.sent_at > b.sent_at ? 1 : 0));
-    res.json({ items });
+    // How many providers' listings and offers are live in the app (Home, E2, Q134 A): those with a published copy.
+    let live = 0;
+    for (const type of OWNED_CONTENT_TYPES) {
+      const counted = (await db(type)
+        .whereNotNull('provider_id')
+        .whereNotNull('published_data')
+        .count({ n: '*' })
+        .first()) as { n: number | string } | undefined;
+      live += Number(counted?.n ?? 0);
+    }
+    const view: ListingsToReviewView = { items, live };
+    res.json(view);
   });
 
   router.get('/content/summary', requireUser, async (_req, res) => {

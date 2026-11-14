@@ -1716,6 +1716,7 @@ fieldset.card:disabled {
   align-items: center;
   cursor: pointer;
   font-weight: 600;
+  color: var(--color-highlight);
 }
 
 /* Preview in app (task 1.8). Inside the phone, colours come from the app's theme (data-theme on .phone-screen). */
@@ -2105,48 +2106,351 @@ dl.facts dd a {
   margin-top: var(--space-3);
 }
 
-/* Home → Needs you (A4) */
-.needs {
-  margin-top: var(--space-8);
+/* Home (E2, the redesign approved 2026-11-13): the greeting, Needs you, the month, recent activity beside the app's
+   content and the system, and the app's categories. */
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
 }
-.needs h2 {
-  margin-bottom: var(--space-3);
+.home .card {
+  margin-top: 0;
 }
-.needs-grid {
+.home-greeting h1 {
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: 42px;
+}
+.home-greeting .lede {
+  margin: 0;
+  font-size: 17px;
+}
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.section-head h2 {
+  margin: 0;
+}
+.section-title {
+  margin: 0;
+  font: 600 12px var(--font-ui);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.home .card-link {
+  gap: var(--space-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+.need-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-4);
+}
+.need-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 236px;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+}
+.need-card.zero {
+  border-style: dashed;
+  background: transparent;
+}
+.need-card.skeleton {
+  border-color: transparent;
+  background: var(--color-fill);
+}
+.need-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.need-count {
+  margin: 0;
+  font: 600 44px/1 var(--font-display);
+  color: var(--color-text);
+}
+.need-card.zero .need-count {
+  color: var(--color-text-muted);
+}
+.need-body h3 {
+  margin: var(--space-2) 0 0;
+  font: 600 16px var(--font-ui);
+}
+.need-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.need-action {
+  align-self: flex-start;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+.need-none {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  margin: auto 0 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+.tile-icon.attention {
+  color: var(--color-attention);
+}
+.figure-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-4);
 }
-.need {
+.figure {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  min-height: 112px;
-  padding: var(--space-5) var(--space-6);
-  background: var(--color-surface);
+  gap: var(--space-3);
+  padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+}
+.figure-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: 600 13px var(--font-ui);
+  color: var(--color-text-muted);
+}
+.figure-label svg {
+  color: var(--color-highlight);
+}
+.figure-value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font: 600 38px/1 var(--font-display);
+}
+.figure-value .accent {
+  color: var(--color-highlight);
+}
+.figure-unit {
+  font: 600 14px var(--font-ui);
+  color: var(--color-text-muted);
+}
+.figure-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.home-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+.home-columns > .home-card {
+  flex: 2 1 520px;
+  min-width: 0;
+}
+.home-side {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.home-card h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.activity-list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.activity-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.activity-row:last-child {
+  border-bottom: 0;
+}
+.round-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-fill);
+  color: var(--color-text-muted);
+}
+.round-icon.highlight {
+  color: var(--color-highlight);
+}
+.round-icon.attention {
+  color: var(--color-attention);
+}
+.activity-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 15px;
+}
+.activity-sub,
+.activity-when {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.activity-when {
+  flex: 0 0 auto;
+}
+.system-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  font-size: 14px;
+  color: var(--color-text-body);
+}
+.system-line svg {
+  color: var(--color-highlight);
+}
+.glance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: var(--space-3);
+}
+.glance-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 76px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
   color: var(--color-text);
   text-decoration: none;
-  transition: border-color var(--duration-fast) var(--ease-standard);
 }
-.need:hover {
+.glance-tile:hover {
   border-color: var(--color-highlight);
 }
-.need:focus-visible {
+.glance-tile:focus-visible {
   outline: 2px solid var(--color-highlight);
   outline-offset: 2px;
 }
-.need-count {
-  font: 700 40px/1.1 var(--font-display);
+.glance-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.glance-name {
+  font-weight: 600;
+}
+.glance-sub {
+  font-size: 13px;
   color: var(--color-text-muted);
 }
-.need.waiting .need-count {
-  color: var(--color-highlight);
+.pill-badge {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+  font: 600 12px var(--font-ui);
 }
-.need-label {
-  color: var(--color-text-body);
+/* A secondary action: the gold fill with a black label (tokens.json → usage), never the screen's primary red. */
+.secondary {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+}
+.secondary:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.secondary:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.pack-more {
+  margin-top: var(--space-4);
+}
+.pack-more summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
   font-weight: 600;
+  color: var(--color-highlight);
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .home {
+    gap: var(--space-10);
+  }
+  .home-greeting h1 {
+    font-size: 30px;
+  }
+  /* Two to a row on a phone, as drawn: the cards and the month's figures. */
+  .need-grid,
+  .figure-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+  .need-card {
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-4);
+  }
+  .need-count {
+    font-size: 30px;
+  }
+  .need-none {
+    display: none;
+  }
+  .figure {
+    padding: var(--space-4);
+  }
+  .figure-value {
+    font-size: 26px;
+  }
 }
 
 /* MARKETPLACE → Listings to review: the queue beside the review panel (A4) */
@@ -2412,14 +2716,6 @@ dl.facts dd a {
 }
 .booking-title {
   letter-spacing: 0.04em;
-}
-/* Home: this month's bookings under Needs you. */
-.month-line {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  margin-top: var(--space-1);
-  color: var(--color-text-body);
 }
 /* A cell's own label, shown only when the column names are hidden (a phone). */
 .cell-label {
