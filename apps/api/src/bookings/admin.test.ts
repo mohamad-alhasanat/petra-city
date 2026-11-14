@@ -18,6 +18,16 @@ afterEach(stopApis);
 
 const list = async (owner: Browser, query = '') =>
   (await owner.get(`/marketplace/bookings${query}`)).body as unknown as AdminBookingsView;
+/** A booking's 80% as stored (the provider's share). */
+const providerFilsOf = async (
+  api: { db: (table: string) => { where: (w: object) => { first: (c: string) => Promise<unknown> } } },
+  id: string,
+) =>
+  Number(
+    ((await api.db('bookings').where({ id }).first('provider_fils')) as { provider_fils: number | string })
+      .provider_fils,
+  );
+
 const providerIdOf = async (owner: Browser, email: string) =>
   (((await owner.get('/providers?status=approved')).body?.items ?? []) as { id: string; account_email: string }[]).find(
     (p) => p.account_email === email,
@@ -197,6 +207,28 @@ describe('bookings in the dashboard (C2.3)', () => {
       cancelled_by_provider: 1,
       cancelled_by_visitor: 0,
       cancelled_by_petra_city: 0,
+      // This month (E4, Q137 B): only the confirmed one stands; their 80% of it.
+      month: { month: '2026-11', count: 1, provider_fils: await providerFilsOf(api, a.id) },
     });
+    expect(detail.bookings.month.provider_fils).toBeGreaterThan(0);
+
+    // Their page's Activity (E4): the change log of their application, their listing and their bookings; another
+    // provider's lines are left out.
+    const other = await approvedProvider(api, owner, 'experience', 'other@example.test');
+    await liveListing(other, owner);
+    const otherId = await providerIdOf(owner, 'other@example.test');
+    const theirs = new Set([`providers:${id}`, `activities:${live.id}`]);
+    const activity = (await owner.get(`/audit?provider=${id}`)).body?.entries as {
+      entity_type: string;
+      entity_id: string;
+    }[];
+    const keys = activity.map((e) => `${e.entity_type}:${e.entity_id}`);
+    expect(keys).toContain(`providers:${id}`);
+    expect(keys).toContain(`activities:${live.id}`);
+    expect(keys.every((key) => theirs.has(key) || key.startsWith('bookings:'))).toBe(true);
+    expect(keys).not.toContain(`providers:${otherId}`);
+    // Without the filter, the change log has both.
+    const everything = (await owner.get('/audit')).body?.entries as { entity_type: string; entity_id: string }[];
+    expect(everything.map((e) => `${e.entity_type}:${e.entity_id}`)).toContain(`providers:${otherId}`);
   });
 });

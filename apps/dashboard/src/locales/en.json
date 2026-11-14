@@ -2033,6 +2033,58 @@
       "reported_one": "{{count}} review they reported waits for your decision.",
       "reported_other": "{{count}} reviews they reported wait for your decision.",
       "open": "Open their reviews"
+    },
+    "head": {
+      "pending": "Applied {{date}}",
+      "approved": "Approved {{date}}",
+      "rejected": "Rejected {{date}}",
+      "by": "by {{name}}",
+      "email": "Email the provider"
+    },
+    "tabs": {
+      "label": "About this provider",
+      "overview": "Overview",
+      "listings": "Listings",
+      "profile": "Business profile",
+      "calendar": "Calendar",
+      "bookings": "Bookings",
+      "reviews": "Reviews",
+      "activity": "Activity"
+    },
+    "overview": {
+      "waiting": "Waiting for you",
+      "profileTitle": "Business profile to review",
+      "profileText": "They wrote or changed their business profile. Visitors see it once you publish it.",
+      "profileOpen": "Review it",
+      "application": "Application",
+      "since": "account since {{date}}",
+      "contact": "Contact (only you see it)"
+    },
+    "figures": {
+      "live": "Listings live",
+      "liveSub": "Listings and offers in the app",
+      "review": "In review",
+      "reviewSub": "Sent, waiting for you",
+      "rating": "Rating",
+      "ratingSub_one": "From {{count}} review",
+      "ratingSub_other": "From {{count}} reviews",
+      "noRating": "No reviews yet",
+      "theirs": "Their 80%",
+      "theirsSub_one": "This month, {{count}} booking: booked, not paid yet",
+      "theirsSub_other": "This month, {{count}} bookings: booked, not paid yet"
+    },
+    "closed": {
+      "next": "Next closed days",
+      "title": "Closed and sold-out days",
+      "none": "No closed or sold-out days ahead.",
+      "all": "See the calendar",
+      "hint": "Set by the provider in the app.",
+      "hintAll": "Set by the provider in the app, and in the app at once: visitors cannot book these days. Each change is in Activity."
+    },
+    "activity": {
+      "title": "Activity",
+      "hint": "The change log about this provider: their application and profile, their listings and offers, and their bookings.",
+      "none": "Nothing yet."
     }
   },
   "listingsReview": {

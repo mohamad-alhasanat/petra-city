@@ -3074,3 +3074,239 @@ dl.facts dd a {
     color: var(--color-text-muted);
   }
 }
+
+/* A provider's page (E4, the redesign approved 2026-11-13): who they are and the decision, the tabs, the overview. */
+.provider-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+.provider-head.skeleton {
+  min-height: 96px;
+  border-radius: var(--radius-2xl);
+  background: var(--color-fill);
+}
+.provider-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.provider-mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--color-fill);
+  color: var(--color-highlight);
+  font: 600 26px var(--font-display);
+}
+.provider-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.provider-name {
+  min-width: 0;
+}
+.provider-name h1 {
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+.provider-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 14px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-fill);
+  color: var(--color-text-body);
+  font: 600 13px var(--font-ui);
+}
+.provider-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.provider-actions .button-link {
+  gap: var(--space-2);
+  margin-top: 0;
+}
+.provider-reason {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-body);
+}
+.page-tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin: var(--space-8) 0 var(--space-6);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+  /* On a phone the tabs scroll sideways; the cut-off last tab shows there is more. */
+  scrollbar-width: none;
+}
+.page-tabs::-webkit-scrollbar {
+  display: none;
+}
+.page-tabs a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-muted);
+  font: 600 15px var(--font-ui);
+  text-decoration: none;
+}
+.page-tabs a:hover {
+  color: var(--color-text);
+}
+.page-tabs a[aria-current='page'] {
+  border-bottom-color: var(--color-highlight);
+  color: var(--color-text);
+}
+.page-tabs a:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: -2px;
+}
+.tab-count {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-fill);
+  color: var(--color-text-body);
+  font: 600 12px var(--font-ui);
+}
+.tab-count.waiting {
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+}
+.provider-panel > .card:first-child,
+.provider-overview .card:first-child {
+  margin-top: 0;
+}
+.provider-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+.provider-main {
+  display: flex;
+  flex: 3 1 480px;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.provider-side {
+  display: flex;
+  flex: 2 1 340px;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.provider-main .card,
+.provider-side .card {
+  margin-top: 0;
+}
+.provider-figures {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.waiting-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  border-color: var(--color-highlight);
+}
+.waiting-text {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.waiting-text h2 {
+  margin: var(--space-1) 0;
+}
+.waiting-text p {
+  margin: 0;
+}
+.waiting-card .button-link {
+  margin-top: 0;
+}
+.contact-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.closed-days {
+  display: grid;
+  gap: 0;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.closed-days li {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  border-bottom: 1px solid var(--color-border);
+}
+.closed-days li:last-child {
+  border-bottom: none;
+}
+.closed-day {
+  font-weight: 600;
+}
+.closed-listing {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-body);
+}
+.closed-listing a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+@media (max-width: 700px) {
+  .provider-who {
+    gap: var(--space-4);
+  }
+  .provider-mark {
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
+  }
+  .provider-actions {
+    width: 100%;
+  }
+  .provider-actions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .page-tabs {
+    margin-top: var(--space-6);
+  }
+  .closed-days li {
+    grid-template-columns: auto 1fr;
+    padding-block: var(--space-2);
+  }
+  .closed-listing {
+    grid-column: 1 / -1;
+  }
+}

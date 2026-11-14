@@ -21,6 +21,7 @@ import {
   addDays,
   bookingStands,
   isUlid,
+  monthOf,
   petraDate,
 } from '@petra-city/shared';
 import type {
@@ -96,18 +97,6 @@ const withVisitor = (db: Knex) =>
   db('bookings')
     .leftJoin('accounts', 'accounts.id', 'bookings.account_id')
     .select('bookings.*', 'accounts.name as visitor_name', 'accounts.email as visitor_email');
-
-/** The first day of a month and of the next one ("2026-11-01", "2026-12-01"). */
-function monthOf(today: string): { month: string; first: string; next: string } {
-  const year = Number(today.slice(0, 4));
-  const month = Number(today.slice(5, 7));
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return {
-    month: today.slice(0, 7),
-    first: `${today.slice(0, 7)}-01`,
-    next: month === 12 ? `${year + 1}-01-01` : `${year}-${pad(month + 1)}-01`,
-  };
-}
 
 /** The days a list shows, by the booking's day in Petra; null for all. */
 function dayRange(days: BookingDays, today: string): { from: string; before: string } | null {

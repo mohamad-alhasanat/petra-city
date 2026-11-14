@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { addDays } from '@petra-city/shared';
-import type { PackManifest, ProviderCategory, ProviderListing } from '@petra-city/shared';
+import type { PackManifest, ProviderCategory, ProviderDetail, ProviderListing } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
 import { TEST_BOOKING, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
 
@@ -122,6 +122,15 @@ describe('the calendar (B2, Q93)', () => {
     // Available again: the day is no longer marked.
     await send(host, 'POST', path(made), { day, status: 'available' });
     expect(((await send(host, 'GET', path(made))).body?.days as unknown[]).length).toBe(2);
+
+    // On their page in the dashboard (E4): the marked days from today, in order, with the listing's name.
+    const approved = (await owner.get('/providers?status=approved')).body?.items as { id: string }[];
+    const page = (await owner.get(`/providers/${approved[0]!.id}`)).body?.provider as unknown as ProviderDetail;
+    const marked = { type: made.type, listing_id: made.id, listing_name: made.listing.name };
+    expect(page.closed_days).toEqual([
+      { day: TODAY, status: 'sold_out', ...marked },
+      { day: addDays(TODAY, 365), status: 'sold_out', ...marked },
+    ]);
 
     // In the change log as the provider's.
     expect(await api.db('audit_log').where({ action: 'listing.calendar' }).count({ n: '*' }).first()).toMatchObject({

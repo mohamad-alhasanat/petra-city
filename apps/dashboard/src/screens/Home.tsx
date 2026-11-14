@@ -11,22 +11,13 @@ import {
   BanknoteIcon,
   CalendarCheckIcon,
   CalendarClockIcon,
-  CalendarXIcon,
   CheckIcon,
-  CircleCheckIcon,
   ClipboardCheckIcon,
   IdCardIcon,
   MessageSquareWarningIcon,
-  PencilIcon,
-  PlusIcon,
-  RefreshCwIcon,
   ServerIcon,
-  StarIcon,
   StoreIcon,
-  Trash2Icon,
-  Undo2Icon,
   UserCheckIcon,
-  UserXIcon,
   UsersIcon,
 } from 'lucide-react';
 import { PETRA_TIME_ZONE, can, dayPart, formatJod, petraDaysBetween } from '@petra-city/shared';
@@ -44,11 +35,11 @@ import type {
 } from '@petra-city/shared';
 import { api } from '../api.ts';
 import type { Page } from '../router.ts';
-import { PAGES, bookingsPath, listPath } from '../router.ts';
+import { PAGES, bookingsPath, listPath, providerPath } from '../router.ts';
 import { Glyph } from '../shell/icons.tsx';
 import { PAGE_ICONS } from '../shell/menu.ts';
-import { ErrorNotice, formatDate } from '../ui.tsx';
-import { entryWords } from './ChangeLog.tsx';
+import { ErrorNotice } from '../ui.tsx';
+import { ActivityList } from './Activity.tsx';
 import { PackCard } from './PackCard.tsx';
 import { StorageMeter, useStorage } from './Storage.tsx';
 
@@ -86,7 +77,8 @@ function useLoad<T>(load: () => Promise<T>, enabled = true): Load<T> {
 interface Marketplace {
   readonly listings: { readonly count: number; readonly oldest: string | null };
   readonly applications: { readonly count: number; readonly oldest: string | null };
-  readonly profiles: { readonly count: number; readonly name: string | null };
+  /** One waiting: its business, whose page opens on the profile (E4). */
+  readonly profiles: { readonly count: number; readonly name: string | null; readonly id: string | null };
   readonly reviews: { readonly count: number; readonly oldest: string | null };
   /** Bookings a provider has not answered after 20 hours. */
   readonly slow: number;
@@ -113,10 +105,11 @@ async function loadMarketplace(): Promise<Marketplace> {
     // One business profile waiting: its business is named on the card.
     profiles === 1 ? api<{ items: ProviderListItem[] }>('/providers?status=approved') : Promise.resolve(null),
   ]);
+  const waiting = approved?.items.find((p) => p.profile_waiting);
   return {
     listings: { count: queue.items.length, oldest: earliest(queue.items.map((i) => i.sent_at)) },
     applications: { count: pending.items.length, oldest: earliest(pending.items.map((i) => i.submitted_at)) },
-    profiles: { count: profiles, name: approved?.items.find((p) => p.profile_waiting)?.business_name ?? null },
+    profiles: { count: profiles, name: waiting?.business_name ?? null, id: waiting?.id ?? null },
     reviews: { count: reviews.reported, oldest: earliest(reported?.reviews.map((r) => r.reported_at) ?? []) },
     slow: bookings.slow,
     providersLive: pending.counts.approved ?? 0,
@@ -265,7 +258,7 @@ function NeedsYou({ market, when }: { market: Load<Marketplace>; when: (at: stri
           count: m.profiles.count,
           title: t('home.cards.profiles'),
           meta: m.profiles.name,
-          href: '#/providers?status=approved',
+          href: m.profiles.id ? `#${providerPath(m.profiles.id, 'profile')}` : '#/providers?status=approved',
           action: t('home.cards.open'),
         },
         {
@@ -390,25 +383,6 @@ function MonthFigures({ market }: { market: Load<Marketplace> }) {
   );
 }
 
-/** An icon for a change, by what was done: published, sent back, deleted, approved, created, or changed. */
-function activityLook(action: string): {
-  readonly icon: LucideIcon;
-  readonly tone: 'highlight' | 'attention' | 'muted';
-} {
-  if (action === 'pack.build') return { icon: RefreshCwIcon, tone: 'highlight' };
-  if (action === 'booking.cancel') return { icon: CalendarXIcon, tone: 'attention' };
-  if (action === 'provider.approve') return { icon: UserCheckIcon, tone: 'highlight' };
-  if (action === 'provider.reject' || action === 'provider.purge') return { icon: UserXIcon, tone: 'attention' };
-  if (action.endsWith('.publish')) return { icon: CircleCheckIcon, tone: 'highlight' };
-  if (action.endsWith('send_back')) return { icon: Undo2Icon, tone: 'attention' };
-  if (/(delete|remove|purge|cleanup|discard)/.test(action)) return { icon: Trash2Icon, tone: 'attention' };
-  if (action.startsWith('review.')) return { icon: StarIcon, tone: 'muted' };
-  if (action.endsWith('create') || action.endsWith('upload') || action.endsWith('add')) {
-    return { icon: PlusIcon, tone: 'muted' };
-  }
-  return { icon: PencilIcon, tone: 'muted' };
-}
-
 function RecentActivity() {
   const { t } = useTranslation();
   const activity = useLoad(loadActivity);
@@ -425,32 +399,7 @@ function RecentActivity() {
       {activity.error !== null && <ErrorNotice error={activity.error} />}
       {!entries && activity.error === null && <p className="muted">{t('app.loading')}</p>}
       {entries?.length === 0 && <p className="muted">{t('home.activity.empty')}</p>}
-      {entries && entries.length > 0 && (
-        <ol className="activity-list">
-          {entries.map((entry) => {
-            const words = entryWords(entry, t);
-            const look = activityLook(entry.action);
-            const Icon = look.icon;
-            return (
-              <li key={entry.id} className="activity-row">
-                <span className={`round-icon ${look.tone}`} aria-hidden="true">
-                  <Icon size={18} />
-                </span>
-                <span className="activity-text">
-                  <span>
-                    <strong>{words.who}</strong> {words.what}{' '}
-                    {words.item !== null && (words.href ? <a href={words.href}>{words.item}</a> : words.item)}
-                  </span>
-                  <span className="activity-sub">{words.kind}</span>
-                </span>
-                <time className="activity-when" dateTime={entry.at}>
-                  {formatDate(entry.at)}
-                </time>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+      {entries && entries.length > 0 && <ActivityList entries={entries} />}
     </section>
   );
 }

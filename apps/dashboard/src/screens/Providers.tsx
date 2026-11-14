@@ -1,12 +1,25 @@
 // MARKETPLACE → Service Providers (Mohamad, 2026-11-07; step M1.2): the applications sent from the app, and Approve or
-// Reject with a reason. Text only (no documents): Mohamad reviews each one himself. Owner only. A provider's page also
-// lists their listings and offers, where each stands and a listing's quality (A4, 2026-11-08).
+// Reject with a reason. Text only (no documents): Mohamad reviews each one himself. Owner only. A provider's page (E4,
+// the redesign approved 2026-11-13): who they are and the decision at the top, then tabs: Overview (what waits, the
+// application, their figures with Their 80% this month, Q137 B, and their next closed days), Listings (A4), Business
+// profile (B3), Calendar (B2), Bookings (C2.3), Reviews (D3) and Activity (the change log about them).
 import { Fragment, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PROVIDER_STATUSES } from '@petra-city/shared';
+import {
+  ArrowRightIcon,
+  BanknoteIcon,
+  ClipboardCheckIcon,
+  IdCardIcon,
+  MailIcon,
+  StarIcon,
+  StoreIcon,
+} from 'lucide-react';
+import { PROVIDER_STATUSES, formatJod } from '@petra-city/shared';
 import type {
+  ChangeLogEntry,
   ProviderBookingStats,
+  ProviderClosedDay,
   ProviderDetail,
   ProviderItem,
   ProviderListItem,
@@ -16,7 +29,9 @@ import type {
 } from '@petra-city/shared';
 import { ApiError, api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
-import { bookingsPath, recordPath, reviewsPath, sectionByType } from '../router.ts';
+import type { ProviderTab } from '../router.ts';
+import { PROVIDER_TABS, bookingsPath, providerPath, recordPath, reviewsPath, sectionByType } from '../router.ts';
+import { ActivityList } from './Activity.tsx';
 import { ProfileCard } from './ProfileReview.tsx';
 import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate } from '../ui.tsx';
 
@@ -51,6 +66,9 @@ function ProviderReviews({ providerId, stats }: { providerId: string; stats: Pro
     </section>
   );
 }
+
+/** How many marked days the Overview shows; the Calendar tab has them all. */
+const OVERVIEW_DAYS = 5;
 
 /** A provider status, styled like the content statuses (waiting, live, out). */
 function ProviderBadge({ status }: { status: ProviderStatus }) {
@@ -263,7 +281,217 @@ export function ProviderList({ status }: { status: ProviderStatus }) {
   );
 }
 
-export function ProviderReview({ id }: { id: string }) {
+/** "Thu 12 Nov", for a marked day (the year when it is not this one). */
+function dayLabel(day: string): string {
+  const date = new Date(`${day}T12:00:00Z`);
+  const thisYear = new Date().getUTCFullYear() === date.getUTCFullYear();
+  return date.toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(thisYear ? {} : { year: 'numeric' }),
+    timeZone: 'UTC',
+  });
+}
+
+/** "SE" for "Sample Experiences": the business's mark when it has no logo in the app. */
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? '')
+    .join('');
+
+/** Their marked days (B2): the day, sold out or not operating, and the listing (each opens its record). */
+function ClosedDays({ days }: { days: readonly ProviderClosedDay[] }) {
+  const { t } = useTranslation();
+  return (
+    <ul className="closed-days">
+      {days.map((d) => {
+        const section = sectionByType(d.type);
+        return (
+          <li key={`${d.day}:${d.type}:${d.listing_id}`}>
+            <span className="closed-day">{dayLabel(d.day)}</span>
+            <span className={`badge day-${d.status}`}>{t(`edit.calendar.${d.status}`)}</span>
+            <span className="closed-listing">
+              {section ? (
+                <a href={`#${recordPath(section, d.listing_id)}`}>{d.listing_name || t('list.untitled')}</a>
+              ) : (
+                d.listing_name
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Overview: what waits, the application, their figures this month and their next closed days. */
+function Overview({ provider }: { provider: ProviderDetail }) {
+  const { t } = useTranslation();
+  const approved = provider.status === 'approved';
+  const all = [...provider.items.listings, ...provider.items.offers];
+  const live = all.filter((i) => i.state === 'live' || i.state === 'change_waiting').length;
+  const inReview = all.filter((i) => i.state === 'waiting' || i.state === 'change_waiting').length;
+  const profileWaiting = provider.profile?.state === 'waiting' || provider.profile?.state === 'change_waiting';
+  const next = provider.closed_days.slice(0, OVERVIEW_DAYS);
+  const { reviews, bookings } = provider;
+  return (
+    <div className="provider-overview">
+      <div className="provider-main">
+        {profileWaiting && (
+          <section className="card waiting-card" aria-labelledby="profile-waiting-title">
+            <span className="tile-icon" aria-hidden="true">
+              <IdCardIcon size={20} />
+            </span>
+            <div className="waiting-text">
+              <p className="eyebrow">{t('providers.overview.waiting')}</p>
+              <h2 id="profile-waiting-title">{t('providers.overview.profileTitle')}</h2>
+              <p className="muted">{t('providers.overview.profileText')}</p>
+            </div>
+            <a className="primary button-link" href={`#${providerPath(provider.id, 'profile')}`}>
+              {t('providers.overview.profileOpen')}
+            </a>
+          </section>
+        )}
+
+        <section className="card" aria-labelledby="application-title">
+          <h2 id="application-title">{t('providers.overview.application')}</h2>
+          <dl className="facts">
+            <dt>{t('field.category')}</dt>
+            <dd>{t(`options.provider_category.${provider.category}`)}</dd>
+            <dt>{t('field.location')}</dt>
+            <dd>{provider.location}</dd>
+            <dt>{t('field.description')}</dt>
+            <dd className="pre-line">{provider.description}</dd>
+            <dt>{t('providers.agreementLabel')}</dt>
+            <dd>
+              {provider.agreement_accepted_at
+                ? t('providers.agreement', {
+                    date: formatDate(provider.agreement_accepted_at),
+                    version: provider.agreement_version,
+                  })
+                : t('providers.noAgreement')}
+            </dd>
+            <dt>{t('providers.applicant')}</dt>
+            <dd>
+              {provider.account_name}
+              <span className="muted">
+                {' · '}
+                {t('providers.overview.since', { date: formatDate(provider.account_created_at) })}
+              </span>
+            </dd>
+            <dt>{t('providers.overview.contact')}</dt>
+            <dd className="contact-links">
+              <a href={`tel:${provider.phone.replace(/[^\d+]/g, '')}`}>{provider.phone}</a>
+              {provider.whatsapp ? (
+                <a href={`https://wa.me/${waDigits(provider.whatsapp)}`} target="_blank" rel="noopener noreferrer">
+                  {t('field.whatsapp')} {provider.whatsapp}
+                </a>
+              ) : (
+                <span className="muted">{t('providers.noWhatsapp')}</span>
+              )}
+              <a href={`mailto:${provider.account_email}`}>{provider.account_email}</a>
+            </dd>
+          </dl>
+        </section>
+      </div>
+
+      {approved && (
+        <div className="provider-side">
+          <div className="figure-grid provider-figures">
+            <div className="figure">
+              <p className="figure-label">
+                <StoreIcon size={16} aria-hidden="true" />
+                {t('providers.figures.live')}
+              </p>
+              <p className="figure-value">{live}</p>
+              <p className="figure-sub">{t('providers.figures.liveSub')}</p>
+            </div>
+            <div className="figure">
+              <p className="figure-label">
+                <ClipboardCheckIcon size={16} aria-hidden="true" />
+                {t('providers.figures.review')}
+              </p>
+              <p className="figure-value">{inReview}</p>
+              <p className="figure-sub">{t('providers.figures.reviewSub')}</p>
+            </div>
+            <div className="figure">
+              <p className="figure-label">
+                <StarIcon size={16} aria-hidden="true" />
+                {t('providers.figures.rating')}
+              </p>
+              <p className="figure-value">
+                {reviews.count > 0 ? <span className="accent">{reviews.average.toFixed(1)}</span> : '—'}
+              </p>
+              <p className="figure-sub">
+                {reviews.count > 0
+                  ? t('providers.figures.ratingSub', { count: reviews.count })
+                  : t('providers.figures.noRating')}
+              </p>
+            </div>
+            <div className="figure ours">
+              <p className="figure-label">
+                <BanknoteIcon size={16} aria-hidden="true" />
+                {t('providers.figures.theirs')}
+              </p>
+              <p className="figure-value">
+                <span className="accent">{formatJod(bookings.month.provider_fils)}</span>
+                <span className="figure-unit">{t('home.month.currency')}</span>
+              </p>
+              <p className="figure-sub">{t('providers.figures.theirsSub', { count: bookings.month.count })}</p>
+            </div>
+          </div>
+
+          <section className="card" aria-labelledby="closed-title">
+            <div className="section-head">
+              <h2 id="closed-title">{t('providers.closed.next')}</h2>
+              {provider.closed_days.length > 0 && (
+                <a className="card-link" href={`#${providerPath(provider.id, 'calendar')}`}>
+                  {t('providers.closed.all')}
+                  <ArrowRightIcon size={16} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            {next.length === 0 ? <p className="muted">{t('providers.closed.none')}</p> : <ClosedDays days={next} />}
+            <p className="hint">{t('providers.closed.hint')}</p>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Activity: the change log's lines about this provider, their listings and offers, and their bookings. */
+function ProviderActivity({ providerId }: { providerId: string }) {
+  const { t } = useTranslation();
+  const [entries, setEntries] = useState<ChangeLogEntry[] | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    let active = true;
+    api<{ entries: ChangeLogEntry[] }>(`/audit?provider=${providerId}`).then(
+      (res) => active && setEntries(res.entries),
+      (e: unknown) => active && setError(e),
+    );
+    return () => {
+      active = false;
+    };
+  }, [providerId]);
+  return (
+    <section className="card" aria-labelledby="activity-title">
+      <h2 id="activity-title">{t('providers.activity.title')}</h2>
+      <p className="hint">{t('providers.activity.hint')}</p>
+      {error !== null && <ErrorNotice error={error} />}
+      {!entries && error === null && <p className="muted">{t('app.loading')}</p>}
+      {entries?.length === 0 && <p className="muted">{t('providers.activity.none')}</p>}
+      {entries && entries.length > 0 && <ActivityList entries={entries} />}
+    </section>
+  );
+}
+
+export function ProviderPage({ id, tab }: { id: string; tab: ProviderTab }) {
   const { t } = useTranslation();
   const [provider, setProvider] = useState<ProviderDetail | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -322,69 +550,92 @@ export function ProviderReview({ id }: { id: string }) {
     }
   }
 
-  const back = (
-    <a className="back" href="#/providers">
-      ← {t('providers.title')}
-    </a>
-  );
-  if (loadError !== null) {
+  if (loadError !== null) return <ErrorNotice error={loadError} />;
+  if (!provider) {
     return (
-      <>
-        {back}
-        <ErrorNotice error={loadError} />
-      </>
+      <div aria-busy="true" aria-label={t('app.loading')}>
+        <div className="provider-head skeleton" />
+      </div>
     );
   }
-  if (!provider) return <p className="muted">{t('app.loading')}</p>;
+
+  const approved = provider.status === 'approved';
   const conflict = error instanceof ApiError && error.code === 'revision_conflict';
-  const withdrawing = provider.status === 'approved';
   // What withdrawing the approval would delete with it (Q90): said before the button, never after only.
-  const toDelete = withdrawing ? whatOf(provider.owned) : null;
+  const toDelete = approved ? whatOf(provider.owned) : null;
+  const logo = provider.profile?.live?.logo_media_id ?? null;
+  const profileWaiting = provider.profile?.state === 'waiting' || provider.profile?.state === 'change_waiting';
+  const itemCount = provider.items.listings.length + provider.items.offers.length;
+  // An application (waiting or rejected) has no listings, calendar, bookings or reviews yet.
+  const tabs: readonly ProviderTab[] = approved ? PROVIDER_TABS : ['overview', 'activity'];
+  const shown: ProviderTab = tabs.includes(tab) ? tab : 'overview';
+  const counts: Partial<Record<ProviderTab, { count: number; waiting?: boolean }>> = {
+    listings: { count: itemCount },
+    profile: profileWaiting ? { count: 1, waiting: true } : undefined,
+    calendar: provider.closed_days.length > 0 ? { count: provider.closed_days.length } : undefined,
+    bookings: { count: provider.bookings.total },
+    reviews: { count: provider.reviews.count, waiting: provider.reviews.reported > 0 },
+  };
+  const decided = provider.reviewed_at
+    ? t(`providers.head.${provider.status}`, { date: formatDate(provider.reviewed_at) })
+    : t('providers.head.pending', { date: formatDate(provider.submitted_at) });
 
   return (
     <>
-      {back}
-      <h1>{provider.business_name}</h1>
-      <section className="card">
-        <p>
-          <ProviderBadge status={provider.status} />{' '}
-          <span className="muted">
-            {t('providers.submittedOn', { date: formatDate(provider.submitted_at) })}
-            {provider.reviewed_at &&
-              ` · ${t('providers.reviewedOn', {
-                date: formatDate(provider.reviewed_at),
-                name: provider.reviewed_by_name ?? t('changes.system'),
-              })}`}
+      <section className="provider-head">
+        <div className="provider-who">
+          <span className="provider-mark" aria-hidden="true">
+            {logo ? <img src={`/api/media/${logo}/file`} alt="" /> : initialsOf(provider.business_name)}
           </span>
-        </p>
-        {provider.status === 'rejected' && provider.review_note && (
-          <p>{t('providers.reason', { note: provider.review_note })}</p>
-        )}
-        {done && <Notice kind="success">{done}</Notice>}
-        {error !== null && (
-          <ErrorNotice error={error}>
-            {conflict && (
-              <button type="button" className="ghost on-notice" onClick={() => window.location.reload()}>
-                {t('edit.reload')}
-              </button>
-            )}
-          </ErrorNotice>
-        )}
-        <div className="actions">
-          {provider.status !== 'approved' && (
+          <div className="provider-name">
+            <h1>{provider.business_name}</h1>
+            <div className="provider-meta">
+              <span className="pill">{t(`options.provider_category.${provider.category}`)}</span>
+              <ProviderBadge status={provider.status} />
+              <span className="muted">
+                {decided}
+                {provider.reviewed_at &&
+                  provider.reviewed_by_name &&
+                  ` · ${t('providers.head.by', { name: provider.reviewed_by_name })}`}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="provider-actions">
+          <a className="ghost button-link" href={`mailto:${provider.account_email}`}>
+            <MailIcon size={18} aria-hidden="true" />
+            {t('providers.head.email')}
+          </a>
+          {!approved && (
             <button type="button" className="primary" disabled={busy} onClick={() => void decide('approve')}>
               {t('providers.approve')}
             </button>
           )}
           {!rejecting && provider.status !== 'rejected' && (
             <button type="button" className="ghost" disabled={busy} onClick={() => setRejecting(true)}>
-              {provider.status === 'approved' ? t('providers.withdraw') : t('providers.reject')}
+              {approved ? t('providers.withdraw') : t('providers.reject')}
             </button>
           )}
         </div>
-        {rejecting && (
+      </section>
+
+      {provider.status === 'rejected' && provider.review_note && (
+        <p className="provider-reason">{t('providers.reason', { note: provider.review_note })}</p>
+      )}
+      {done && <Notice kind="success">{done}</Notice>}
+      {error !== null && (
+        <ErrorNotice error={error}>
+          {conflict && (
+            <button type="button" className="ghost on-notice" onClick={() => window.location.reload()}>
+              {t('edit.reload')}
+            </button>
+          )}
+        </ErrorNotice>
+      )}
+      {rejecting && (
+        <section className="card">
           <form onSubmit={(e) => void decide('reject', e)} className="reject-form">
-            {withdrawing && (
+            {approved && (
               <Notice kind="warning">
                 {toDelete ? t('providers.withdrawWarning', { what: toDelete }) : t('providers.withdrawNothing')}
               </Notice>
@@ -392,7 +643,7 @@ export function ProviderReview({ id }: { id: string }) {
             <TextAreaField
               id="note"
               label={t('providers.reasonLabel')}
-              hint={withdrawing ? t('providers.withdrawHint') : t('providers.reasonHint')}
+              hint={approved ? t('providers.withdrawHint') : t('providers.reasonHint')}
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -400,7 +651,7 @@ export function ProviderReview({ id }: { id: string }) {
             />
             <div className="actions">
               <button type="submit" className={toDelete ? 'danger' : 'primary'} disabled={busy || note.trim() === ''}>
-                {!withdrawing
+                {!approved
                   ? t('providers.rejectConfirm')
                   : toDelete
                     ? t('providers.withdrawDeleteConfirm')
@@ -411,65 +662,48 @@ export function ProviderReview({ id }: { id: string }) {
               </button>
             </div>
           </form>
-        )}
-      </section>
+        </section>
+      )}
 
-      {provider.profile && <ProfileCard providerId={provider.id} profile={provider.profile} onChanged={setProvider} />}
+      <nav className="page-tabs" aria-label={t('providers.tabs.label')}>
+        {tabs.map((key) => {
+          const count = counts[key];
+          return (
+            <a key={key} href={`#${providerPath(provider.id, key)}`} aria-current={key === shown ? 'page' : undefined}>
+              {t(`providers.tabs.${key}`)}
+              {count && <span className={`tab-count${count.waiting ? ' waiting' : ''}`}>{count.count}</span>}
+            </a>
+          );
+        })}
+      </nav>
 
-      <ProviderItems items={provider.items} />
-
-      {provider.status === 'approved' && <ProviderBookings providerId={provider.id} stats={provider.bookings} />}
-
-      {provider.status === 'approved' && <ProviderReviews providerId={provider.id} stats={provider.reviews} />}
-
-      <section className="card">
-        <h2>{t('providers.details')}</h2>
-        <dl className="facts">
-          <dt>{t('field.category')}</dt>
-          <dd>{t(`options.provider_category.${provider.category}`)}</dd>
-          <dt>{t('field.phone')}</dt>
-          <dd>
-            <a href={`tel:${provider.phone.replace(/[^\d+]/g, '')}`}>{provider.phone}</a>
-          </dd>
-          <dt>{t('field.whatsapp')}</dt>
-          <dd>
-            {provider.whatsapp ? (
-              <a href={`https://wa.me/${waDigits(provider.whatsapp)}`} target="_blank" rel="noopener noreferrer">
-                {provider.whatsapp}
-              </a>
+      <div className="provider-panel">
+        {shown === 'overview' && <Overview provider={provider} />}
+        {shown === 'listings' && <ProviderItems items={provider.items} />}
+        {shown === 'profile' &&
+          (provider.profile ? (
+            <ProfileCard providerId={provider.id} profile={provider.profile} onChanged={setProvider} />
+          ) : (
+            <section className="card">
+              <h2>{t('providers.profile.title')}</h2>
+              <p className="muted">{t('providers.profile.explain.none')}</p>
+            </section>
+          ))}
+        {shown === 'calendar' && (
+          <section className="card" aria-labelledby="calendar-title">
+            <h2 id="calendar-title">{t('providers.closed.title')}</h2>
+            <p className="hint">{t('providers.closed.hintAll')}</p>
+            {provider.closed_days.length === 0 ? (
+              <p className="muted">{t('providers.closed.none')}</p>
             ) : (
-              <span className="muted">{t('providers.noWhatsapp')}</span>
+              <ClosedDays days={provider.closed_days} />
             )}
-          </dd>
-          <dt>{t('field.location')}</dt>
-          <dd>{provider.location}</dd>
-          <dt>{t('field.description')}</dt>
-          <dd className="pre-line">{provider.description}</dd>
-          <dt>{t('providers.agreementLabel')}</dt>
-          <dd>
-            {provider.agreement_accepted_at
-              ? t('providers.agreement', {
-                  date: formatDate(provider.agreement_accepted_at),
-                  version: provider.agreement_version,
-                })
-              : t('providers.noAgreement')}
-          </dd>
-        </dl>
-      </section>
-
-      <section className="card">
-        <h2>{t('providers.applicant')}</h2>
-        <dl className="facts">
-          <dt>{t('field.name')}</dt>
-          <dd>{provider.account_name}</dd>
-          <dt>{t('field.email')}</dt>
-          <dd>
-            <a href={`mailto:${provider.account_email}`}>{provider.account_email}</a>
-          </dd>
-          <dt>{t('providers.accountSince')}</dt>
-          <dd>{formatDate(provider.account_created_at)}</dd>
-        </dl>
-      </section>
+          </section>
+        )}
+        {shown === 'bookings' && <ProviderBookings providerId={provider.id} stats={provider.bookings} />}
+        {shown === 'reviews' && <ProviderReviews providerId={provider.id} stats={provider.reviews} />}
+        {shown === 'activity' && <ProviderActivity providerId={provider.id} />}
+      </div>
     </>
   );
 }

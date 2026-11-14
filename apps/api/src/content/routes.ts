@@ -946,6 +946,23 @@ export function contentRoutes({
       .limit(CHANGE_LOG_PAGE + 1);
     if (Number.isInteger(before) && before > 0) query.where('audit_log.id', '<', before);
     if (user.role !== 'owner') query.whereIn('audit_log.entity_type', EDITOR_LOG_TYPES);
+    // One service provider's lines (E4, their page's Activity): their application and business profile, their listings
+    // and offers (with the reviews on them, logged on the listing), and their bookings.
+    const provider = typeof req.query.provider === 'string' && isUlid(req.query.provider) ? req.query.provider : null;
+    if (provider) {
+      const theirs: [string, string[]][] = [];
+      for (const type of OWNED_CONTENT_TYPES) {
+        theirs.push([type, (await db(type).where({ provider_id: provider }).pluck('id')) as string[]]);
+      }
+      theirs.push(['bookings', (await db('bookings').where({ provider_id: provider }).pluck('id')) as string[]]);
+      query.where((w) => {
+        w.where({ 'audit_log.entity_type': 'providers', 'audit_log.entity_id': provider });
+        for (const [type, ids] of theirs) {
+          if (ids.length > 0)
+            w.orWhere((x) => x.where('audit_log.entity_type', type).whereIn('audit_log.entity_id', ids));
+        }
+      });
+    }
     const rows = (await query) as {
       id: number;
       at: string;

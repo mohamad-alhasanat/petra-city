@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { AMENITY_TYPES, APP_CATEGORIES, PLACE_CATEGORIES } from '@petra-city/shared';
-import { PAGES, newPath, pageOf, parseRoute, reviewsPath, searchPath, sectionByType } from './router.ts';
+import {
+  PAGES,
+  PROVIDER_TABS,
+  newPath,
+  pageOf,
+  parseRoute,
+  providerPath,
+  reviewsPath,
+  searchPath,
+  sectionByType,
+} from './router.ts';
 
 const places = sectionByType('places')!;
 const services = sectionByType('amenities')!;
@@ -94,5 +104,17 @@ describe('the search box (E1, Q135)', () => {
     expect(parseRoute(`#${searchPath('PC-7K2Q & co')}`)).toEqual({ page: 'search', q: 'PC-7K2Q & co' });
     expect(searchPath('  ')).toBe('/search');
     expect(parseRoute('#/search')).toEqual({ page: 'search', q: '' });
+  });
+});
+
+describe("a provider's page (E4)", () => {
+  it('keeps its tab in the address; Overview, or a tab that does not exist, has none', () => {
+    const id = '01M75XYCRYWH4NQ7M1CPZSV4KS';
+    expect(providerPath(id)).toBe(`/providers/${id}`);
+    expect(parseRoute(`#${providerPath(id)}`)).toEqual({ page: 'provider', id, tab: 'overview' });
+    for (const tab of PROVIDER_TABS)
+      expect(parseRoute(`#${providerPath(id, tab)}`)).toEqual({ page: 'provider', id, tab });
+    expect(providerPath(id, 'calendar')).toBe(`/providers/${id}?tab=calendar`);
+    expect(parseRoute(`#/providers/${id}?tab=payments`)).toEqual({ page: 'provider', id, tab: 'overview' });
   });
 });
