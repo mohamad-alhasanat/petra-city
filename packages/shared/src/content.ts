@@ -15,6 +15,7 @@ import {
   START_TIME_PATTERN,
 } from './booking.ts';
 import type { Permission } from './auth.ts';
+import type { QualityLevel } from './quality.ts';
 import { can } from './auth.ts';
 import { containsPosition } from './boundary.ts';
 import { LISTING_TEXT_FIELDS, contactInText } from './contact.ts';
@@ -623,6 +624,10 @@ export interface ContentListItem {
   readonly group: string | null;
   /** A provider's listing or offer (M2): the business name. */
   readonly provider_name: string | null;
+  /** The first photo (places, experiences, services), shown in the list and the cards (E3); null without one. */
+  readonly photo_id: string | null;
+  /** A provider's listing: its quality (Q94), as the provider sees it. Petra City's own records and offers: null. */
+  readonly quality: QualityLevel | null;
 }
 
 /** The service provider who owns a listing or offer (M2), as the dashboard shows them. */

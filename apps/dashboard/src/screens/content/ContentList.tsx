@@ -1,27 +1,91 @@
+// One menu page (E3, from the redesign Mohamad approved on 2026-11-13): an app category, or Trails, Safety alerts,
+// Villages. Its icon, how many are published and waiting, and Add at the top; tabs when it lists two tables (Things To
+// Do: experiences and events); the search, the status filters with counts and the sorting; the records as a list or as
+// cards with their first photo (the choice is kept in this browser). A provider's listing shows who it belongs to and
+// its quality (Q94).
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ContentListItem, ContentStatus } from '@petra-city/shared';
-import { CONTENT_STATUSES } from '@petra-city/shared';
+import { ArrowDownUpIcon, LayoutGridIcon, ListIcon, PlusIcon, SearchIcon } from 'lucide-react';
+import type { ContentListItem, ContentStatus, QualityLevel } from '@petra-city/shared';
 import { api } from '../../api.ts';
 import type { Page, PageTab } from '../../router.ts';
-import { listPath, newPath, recordPath, tabHolds } from '../../router.ts';
-import { ErrorNotice, StatusBadge, formatDate } from '../../ui.tsx';
+import { go, listPath, newPath, recordPath, tabHolds } from '../../router.ts';
+import { Glyph } from '../../shell/icons.tsx';
+import type { IconName } from '../../shell/menu.ts';
+import { PAGE_ICONS } from '../../shell/menu.ts';
+import { ErrorNotice, StatusBadge, formatDate, formatDateOnly } from '../../ui.tsx';
 
-/** "active" shows every record (there is no archive, Q90). */
+/** "active" shows every record (there is no archive, Q90). Published first, as in the design. */
 type Filter = 'active' | ContentStatus;
-const FILTERS: readonly Filter[] = ['active', ...CONTENT_STATUSES];
+const FILTERS: readonly Filter[] = ['active', 'published', 'in_review', 'draft'];
 
-/**
- * One menu page (an app category, or Trails, Safety alerts, Villages): its records, newest change first, with tabs when
- * it lists two tables (Things To Do: experiences and events), a status filter and a search box.
- */
+type Sort = 'changed' | 'name' | 'quality';
+
+type View = 'list' | 'cards';
+const VIEW_KEY = 'petra-dashboard-list-view';
+
+function readView(): View {
+  try {
+    return window.localStorage.getItem(VIEW_KEY) === 'cards' ? 'cards' : 'list';
+  } catch {
+    return 'list';
+  }
+}
+
+function keepView(view: View) {
+  try {
+    window.localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // Not kept: the list opens next time.
+  }
+}
+
+/** Excellent first; records without a quality (Petra City's own) last. */
+const QUALITY_RANK: Readonly<Record<QualityLevel, number>> = { excellent: 0, good: 1, needs_work: 2 };
+const rankOf = (item: ContentListItem) => (item.quality ? QUALITY_RANK[item.quality] : 3);
+
+const newestFirst = (a: ContentListItem, b: ContentListItem) => b.updated_at.localeCompare(a.updated_at);
+
+const sorted = (items: readonly ContentListItem[], sort: Sort): ContentListItem[] =>
+  [...items].sort((a, b) =>
+    sort === 'name'
+      ? a.title.localeCompare(b.title, 'en', { sensitivity: 'base' })
+      : sort === 'quality'
+        ? rankOf(a) - rankOf(b) || newestFirst(a, b)
+        : newestFirst(a, b),
+  );
+
+/** A record's first photo, or the page's icon when it has none. */
+function Picture({ item, icon, size }: { item: ContentListItem; icon: IconName; size: number }) {
+  return item.photo_id ? (
+    <img src={`/api/media/${item.photo_id}/file`} alt="" loading="lazy" />
+  ) : (
+    <Glyph name={icon} size={size} />
+  );
+}
+
+function Quality({ level }: { level: QualityLevel | null }) {
+  const { t } = useTranslation();
+  return level ? (
+    <span className={`badge quality-${level}`}>{t(`quality.${level}`)}</span>
+  ) : (
+    <span className="muted" aria-label={t('list.noQuality')}>
+      —
+    </span>
+  );
+}
+
 export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; status: ContentStatus | null }) {
   const section = tab.section;
   const { t } = useTranslation();
   const [items, setItems] = useState<ContentListItem[] | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<Sort>('changed');
+  const [shape, setShape] = useState<View>(readView);
   const filter: Filter = status ?? 'active';
+  const icon = PAGE_ICONS[view.slug] ?? 'compass';
+  const words = `pages.${view.slug}.tabs.${tab.slug}`;
 
   useEffect(() => {
     let active = true;
@@ -39,25 +103,62 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
     };
   }, [section, tab]);
 
+  // Providers' listings have a quality (Q94): its column and its sorting appear only where there are some.
+  const rated = useMemo(() => (items ?? []).some((item) => item.quality !== null), [items]);
+  const sortBy: Sort = sort === 'quality' && !rated ? 'changed' : sort;
+
   const shown = useMemo(() => {
-    const words = search.trim().toLowerCase();
-    return (items ?? []).filter(
-      (item) => (filter === 'active' || item.status === filter) && (!words || item.title.toLowerCase().includes(words)),
+    const needle = search.trim().toLowerCase();
+    return sorted(
+      (items ?? []).filter(
+        (item) =>
+          (filter === 'active' || item.status === filter) && (!needle || item.title.toLowerCase().includes(needle)),
+      ),
+      sortBy,
     );
-  }, [items, filter, search]);
+  }, [items, filter, search, sortBy]);
 
   const count = (f: Filter) => (items ?? []).filter((item) => f === 'active' || item.status === f).length;
+  const choose = (next: View) => {
+    setShape(next);
+    keepView(next);
+  };
+  const showAll = () => {
+    setSearch('');
+    go(listPath(view, tab));
+  };
+  const addLabel = t(`${words}.new`);
+  const byLine = (item: ContentListItem) =>
+    item.provider_name ? t('list.byProvider', { name: item.provider_name }) : t('list.byPetraCity');
+  const changed = (item: ContentListItem) =>
+    `${formatDate(item.updated_at)}${item.updated_by_name ? ` · ${item.updated_by_name}` : ''}`;
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <p className="eyebrow">{t(view.group === 'categories' ? 'nav.groups.content' : 'nav.groups.map')}</p>
-          <h1>{t(`pages.${view.slug}.title`)}</h1>
-          <p className="lede">{t(`pages.${view.slug}.lede`)}</p>
+      <div className="page-head list-head">
+        <div className="list-title">
+          <span className="tile-icon big" aria-hidden="true">
+            <Glyph name={icon} size={30} />
+          </span>
+          <div>
+            <p className="eyebrow">{t(view.group === 'categories' ? 'nav.groups.content' : 'nav.groups.map')}</p>
+            <h1>{t(`pages.${view.slug}.title`)}</h1>
+            <p className="lede">
+              {t(`pages.${view.slug}.lede`)}
+              {items && items.length > 0 && (
+                <>
+                  {' '}
+                  {count('in_review') > 0
+                    ? t('list.summary', { published: count('published'), waiting: count('in_review') })
+                    : t('list.summaryPublished', { published: count('published') })}
+                </>
+              )}
+            </p>
+          </div>
         </div>
-        <a className="primary button-link" href={`#${newPath(tab)}`}>
-          {t(`pages.${view.slug}.tabs.${tab.slug}.new`)}
+        <a className="primary button-link list-add" href={`#${newPath(tab)}`}>
+          <PlusIcon size={18} aria-hidden="true" />
+          {addLabel}
         </a>
       </div>
 
@@ -76,7 +177,17 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
         </nav>
       )}
 
-      <div className="toolbar">
+      <div className="list-tools">
+        <label className="search-box">
+          <SearchIcon size={18} aria-hidden="true" />
+          <input
+            type="search"
+            placeholder={t('list.search')}
+            aria-label={t('list.search')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
         <nav className="filters" aria-label={t('list.filterLabel')}>
           {FILTERS.map((f) => (
             <a
@@ -90,49 +201,139 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
             </a>
           ))}
         </nav>
-        <input
-          type="search"
-          className="search"
-          placeholder={t('list.search')}
-          aria-label={t('list.search')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <label className="sort-box">
+          <ArrowDownUpIcon size={16} aria-hidden="true" />
+          <select aria-label={t('list.sort.label')} value={sortBy} onChange={(e) => setSort(e.target.value as Sort)}>
+            <option value="changed">{t('list.sort.changed')}</option>
+            <option value="name">{t('list.sort.name')}</option>
+            {rated && <option value="quality">{t('list.sort.quality')}</option>}
+          </select>
+        </label>
+        <div className="view-toggle" role="group" aria-label={t('list.view.label')}>
+          <button
+            type="button"
+            aria-pressed={shape === 'list'}
+            aria-label={t('list.view.list')}
+            title={t('list.view.list')}
+            onClick={() => choose('list')}
+          >
+            <ListIcon size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-pressed={shape === 'cards'}
+            aria-label={t('list.view.cards')}
+            title={t('list.view.cards')}
+            onClick={() => choose('cards')}
+          >
+            <LayoutGridIcon size={18} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {error !== null && <ErrorNotice error={error} />}
-      {!items && error === null && <p className="muted">{t('app.loading')}</p>}
-      {items && shown.length === 0 && (
-        <section className="card empty">
-          <p>{items.length === 0 ? t(`pages.${view.slug}.tabs.${tab.slug}.empty`) : t('list.noMatch')}</p>
+      {!items && error === null && (
+        <div className="records" aria-busy="true" aria-label={t('app.loading')}>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="records-row skeleton" />
+          ))}
+        </div>
+      )}
+      {items && items.length > 0 && (
+        <p className="list-count" aria-live="polite">
+          {t(`${words}.count`, { count: shown.length })}
+        </p>
+      )}
+
+      {items?.length === 0 && (
+        <section className="list-empty">
+          <span className="tile-icon big" aria-hidden="true">
+            <Glyph name={icon} size={30} />
+          </span>
+          <h2>{t(`${words}.empty`)}</h2>
+          <a className="ghost button-link" href={`#${newPath(tab)}`}>
+            <PlusIcon size={18} aria-hidden="true" />
+            {addLabel}
+          </a>
         </section>
       )}
-      {shown.length > 0 && (
-        <div className="records compact" role="table" aria-label={t(`pages.${view.slug}.title`)}>
+      {items && items.length > 0 && shown.length === 0 && (
+        <section className="list-empty">
+          <span className="tile-icon big" aria-hidden="true">
+            <SearchIcon size={28} />
+          </span>
+          <h2>{t('list.noMatch')}</h2>
+          <p>{t('list.noMatchHint')}</p>
+          <button type="button" className="ghost" onClick={showAll}>
+            {t('list.showAll')}
+          </button>
+        </section>
+      )}
+
+      {shown.length > 0 && shape === 'list' && (
+        <div
+          className={`records content-list${rated ? ' rated' : ''}`}
+          role="table"
+          aria-label={t(`pages.${view.slug}.title`)}
+        >
           <div className="records-head" role="row">
             <span role="columnheader">{t('list.name')}</span>
             <span role="columnheader">{t('list.status')}</span>
+            {rated && <span role="columnheader">{t('list.quality')}</span>}
             <span role="columnheader">{t('list.lastChange')}</span>
           </div>
           {shown.map((item) => (
             <a key={item.id} className="records-row" role="row" href={`#${recordPath(section, item.id)}`}>
-              <span role="cell" className="records-title">
-                {item.title || t('list.untitled')}
-                {item.provider_name && (
-                  <span className="records-sub">{t('list.byProvider', { name: item.provider_name })}</span>
-                )}
+              <span role="cell" className="record-name">
+                <span className="thumb" aria-hidden="true">
+                  <Picture item={item} icon={icon} size={22} />
+                </span>
+                <span className="records-title">
+                  {item.title || t('list.untitled')}
+                  <span className="records-sub">{byLine(item)}</span>
+                </span>
               </span>
               <span role="cell">
                 <StatusBadge status={item.status} />
                 {item.live && item.status !== 'published' && <span className="live-mark">{t('list.live')}</span>}
               </span>
-              <span role="cell" className="muted">
-                {formatDate(item.updated_at)}
-                {item.updated_by_name && ` · ${item.updated_by_name}`}
+              {rated && (
+                <span role="cell">
+                  <Quality level={item.quality} />
+                </span>
+              )}
+              <span role="cell" className="muted record-when">
+                {changed(item)}
               </span>
             </a>
           ))}
         </div>
+      )}
+
+      {shown.length > 0 && shape === 'cards' && (
+        <ul className="record-cards" aria-label={t(`pages.${view.slug}.title`)}>
+          {shown.map((item) => (
+            <li key={item.id}>
+              <a className="record-card" href={`#${recordPath(section, item.id)}`}>
+                <span className="record-card-photo">
+                  <Picture item={item} icon={icon} size={36} />
+                  <span className="record-card-status">
+                    <StatusBadge status={item.status} />
+                  </span>
+                </span>
+                <span className="record-card-body">
+                  <span className="record-card-name">{item.title || t('list.untitled')}</span>
+                  <span className="records-sub">{byLine(item)}</span>
+                  {item.live && item.status !== 'published' && <span className="live-mark">{t('list.live')}</span>}
+                  <span className="record-card-foot">
+                    {rated ? <Quality level={item.quality} /> : <span />}
+                    <span className="muted">{formatDateOnly(item.updated_at)}</span>
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
     </>
   );

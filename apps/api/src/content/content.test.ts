@@ -92,7 +92,14 @@ describe('content records', () => {
 
     const list = await editor.get('/content/places');
     expect(list.body?.items).toEqual([
-      expect.objectContaining({ id: created.record.id, title: 'Test place', status: 'draft', live: false }),
+      expect.objectContaining({
+        id: created.record.id,
+        title: 'Test place',
+        status: 'draft',
+        live: false,
+        photo_id: null,
+        quality: null,
+      }),
     ]);
     expect((await editor.get('/content/places?status=published')).body?.items).toEqual([]);
   });

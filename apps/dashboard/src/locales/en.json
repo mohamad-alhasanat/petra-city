@@ -138,7 +138,9 @@
       "tabs": {
         "places": {
           "new": "New archaeological site",
-          "empty": "No archaeological sites yet."
+          "empty": "No archaeological sites yet.",
+          "count_one": "1 archaeological site",
+          "count_other": "{{count}} archaeological sites"
         }
       }
     },
@@ -149,12 +151,16 @@
         "experiences": {
           "label": "Experiences",
           "new": "New experience",
-          "empty": "No experiences yet."
+          "empty": "No experiences yet.",
+          "count_one": "1 experience",
+          "count_other": "{{count}} experiences"
         },
         "events": {
           "label": "Events",
           "new": "New event",
-          "empty": "No events yet."
+          "empty": "No events yet.",
+          "count_one": "1 event",
+          "count_other": "{{count}} events"
         }
       }
     },
@@ -164,7 +170,9 @@
       "tabs": {
         "experiences": {
           "new": "New guided tour",
-          "empty": "No guided tours yet."
+          "empty": "No guided tours yet.",
+          "count_one": "1 guided tour",
+          "count_other": "{{count}} guided tours"
         }
       }
     },
@@ -174,7 +182,9 @@
       "tabs": {
         "places": {
           "new": "New restaurant",
-          "empty": "No restaurants yet."
+          "empty": "No restaurants yet.",
+          "count_one": "1 restaurant",
+          "count_other": "{{count}} restaurants"
         }
       }
     },
@@ -184,7 +194,9 @@
       "tabs": {
         "places": {
           "new": "New place to stay",
-          "empty": "No places to stay yet."
+          "empty": "No places to stay yet.",
+          "count_one": "1 place to stay",
+          "count_other": "{{count}} places to stay"
         }
       }
     },
@@ -194,7 +206,9 @@
       "tabs": {
         "places": {
           "new": "New viewpoint",
-          "empty": "No viewpoints yet."
+          "empty": "No viewpoints yet.",
+          "count_one": "1 viewpoint",
+          "count_other": "{{count}} viewpoints"
         }
       }
     },
@@ -204,7 +218,9 @@
       "tabs": {
         "services": {
           "new": "New transport service",
-          "empty": "No transport yet."
+          "empty": "No transport yet.",
+          "count_one": "1 transport service",
+          "count_other": "{{count}} transport services"
         }
       }
     },
@@ -214,7 +230,9 @@
       "tabs": {
         "offers": {
           "new": "New offer",
-          "empty": "No offers yet."
+          "empty": "No offers yet.",
+          "count_one": "1 offer",
+          "count_other": "{{count}} offers"
         }
       }
     },
@@ -225,12 +243,16 @@
         "services": {
           "label": "Services",
           "new": "New service",
-          "empty": "No services yet."
+          "empty": "No services yet.",
+          "count_one": "1 service",
+          "count_other": "{{count}} services"
         },
         "places": {
           "label": "Visitor centres",
           "new": "New visitor centre",
-          "empty": "No visitor centres yet."
+          "empty": "No visitor centres yet.",
+          "count_one": "1 visitor centre",
+          "count_other": "{{count}} visitor centres"
         }
       }
     },
@@ -240,7 +262,9 @@
       "tabs": {
         "trails": {
           "new": "New trail",
-          "empty": "No trails yet."
+          "empty": "No trails yet.",
+          "count_one": "1 trail",
+          "count_other": "{{count}} trails"
         }
       }
     },
@@ -250,7 +274,9 @@
       "tabs": {
         "alerts": {
           "new": "New safety alert",
-          "empty": "No safety alerts yet."
+          "empty": "No safety alerts yet.",
+          "count_one": "1 safety alert",
+          "count_other": "{{count}} safety alerts"
         }
       }
     },
@@ -260,7 +286,9 @@
       "tabs": {
         "places": {
           "new": "New place",
-          "empty": "No villages or other places yet."
+          "empty": "No villages or other places yet.",
+          "count_one": "1 place",
+          "count_other": "{{count}} places"
         }
       }
     }
@@ -274,16 +302,32 @@
       "published": "Published"
     },
     "search": "Search by name",
-    "noMatch": "Nothing matches.",
+    "noMatch": "Nothing matches",
     "name": "Name",
     "status": "Status",
-    "confidence": "Confidence",
-    "lastVerified": "Last verified",
     "lastChange": "Last change",
     "untitled": "(no name)",
     "live": "+ live version",
     "tabsLabel": "Lists",
-    "byProvider": "By {{name}}"
+    "byProvider": "By {{name}}",
+    "noMatchHint": "Try another name, or show everything on this page.",
+    "showAll": "Show all",
+    "summary": "{{published}} published, {{waiting}} waiting for review.",
+    "summaryPublished": "{{published}} published.",
+    "byPetraCity": "Added by Petra City",
+    "quality": "Quality",
+    "noQuality": "No quality: added by Petra City",
+    "sort": {
+      "label": "Sort",
+      "changed": "Last changed first",
+      "name": "Name, A to Z",
+      "quality": "Quality, best first"
+    },
+    "view": {
+      "label": "View",
+      "list": "Show as a list",
+      "cards": "Show as cards"
+    }
   },
   "edit": {
     "details": "Details",

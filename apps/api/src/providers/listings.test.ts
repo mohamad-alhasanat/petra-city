@@ -204,7 +204,11 @@ describe('provider listings (step M2.1)', () => {
       },
     });
     const list = await owner.get('/content/places');
-    expect(list.body?.items).toEqual([expect.objectContaining({ id: made.id, provider_name: 'Test restaurant' })]);
+    // The list shows the first of its photos (a category's page, E3).
+    expect(list.body?.items).toEqual([
+      expect.objectContaining({ id: made.id, provider_name: 'Test restaurant', photo_id: made.photos[0]?.id }),
+    ]);
+    expect(made.photos).toHaveLength(3);
     // The review queue (owner only); an editor sees the provider but not their contact.
     const queue = await owner.get('/marketplace/listings');
     // Nothing of the provider's is live yet (Home's figure, E2).
@@ -544,6 +548,14 @@ describe("a provider's page in the dashboard (A4, 2026-11-08)", () => {
         ],
       },
     });
+    // A category's page (E3) shows the same quality, and the first photo; Petra City's offers and records have none.
+    expect((await owner.get('/content/places')).body?.items).toEqual([
+      expect.objectContaining({ id: stay.id, quality: 'needs_work', photo_id: stay.photos[0]?.id }),
+      expect.objectContaining({ id: unsent.id, quality: 'needs_work', photo_id: null }),
+    ]);
+    expect((await owner.get('/content/offers')).body?.items).toEqual([
+      expect.objectContaining({ title: 'Test offer', quality: null, photo_id: null }),
+    ]);
   });
 });
 
