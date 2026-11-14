@@ -16128,27 +16128,27 @@ var require_sqlite_viewcompiler = __commonJS({
 // ../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/tokenizer.js
 var require_tokenizer = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/tokenizer.js"(exports2, module2) {
-    function tokenize(text3, tokens) {
+    function tokenize(text4, tokens) {
       const compiledRegex = new RegExp(
         Object.entries(tokens).map(([type, regex]) => `(?<${type}>${regex.source})`).join("|"),
         "yi"
       );
       let index = 0;
       const ast = [];
-      while (index < text3.length) {
+      while (index < text4.length) {
         compiledRegex.lastIndex = index;
-        const result = text3.match(compiledRegex);
+        const result = text4.match(compiledRegex);
         if (result !== null) {
-          const [type, text4] = Object.entries(result.groups).find(
+          const [type, text5] = Object.entries(result.groups).find(
             ([name2, group]) => group !== void 0
           );
-          index += text4.length;
+          index += text5.length;
           if (!type.startsWith("_")) {
-            ast.push({ type, text: text4 });
+            ast.push({ type, text: text5 });
           }
         } else {
           throw new Error(
-            `No matching tokenizer rule found at: [${text3.substring(index)}]`
+            `No matching tokenizer rule found at: [${text4.substring(index)}]`
           );
         }
       }
@@ -33387,12 +33387,12 @@ var require_helpers3 = __commonJS({
       const REQUIRE_TERMINATOR = "";
       highlightFn = require(`cardinal${REQUIRE_TERMINATOR}`).highlight;
     } catch {
-      highlightFn = (text3) => {
+      highlightFn = (text4) => {
         if (!cardinalRecommended) {
           console.log("For nicer debug output consider install cardinal@^2.0.0");
           cardinalRecommended = true;
         }
-        return text3;
+        return text4;
       };
     }
     function printDebugWithCode(msg, code) {
@@ -57874,8 +57874,8 @@ var require_text = __commonJS({
     var debug = require_src2()("body-parser:text");
     var read = require_read();
     var { normalizeOptions, passthrough } = require_utils5();
-    module2.exports = text3;
-    function text3(options) {
+    module2.exports = text4;
+    function text4(options) {
       const normalizedOptions = normalizeOptions(options, "text/plain");
       return function textParser(req, res, next) {
         read(req, res, next, passthrough, debug, normalizedOptions);
@@ -62305,11 +62305,11 @@ var require_dist2 = __commonJS({
     exports2.TokenData = TokenData;
     var PathError = class extends TypeError {
       constructor(message, originalPath) {
-        let text3 = message;
+        let text4 = message;
         if (originalPath)
-          text3 += `: ${originalPath}`;
-        text3 += `; visit https://git.new/pathToRegexpError for info`;
-        super(text3);
+          text4 += `: ${originalPath}`;
+        text4 += `; visit https://git.new/pathToRegexpError for info`;
+        super(text4);
         this.originalPath = originalPath;
       }
     };
@@ -66187,7 +66187,7 @@ function loadEnvFile() {
 
 // src/app.ts
 var import_node_path4 = require("node:path");
-var import_express23 = __toESM(require_express2(), 1);
+var import_express24 = __toESM(require_express2(), 1);
 
 // src/accounts/routes.ts
 var import_express6 = __toESM(require_express2(), 1);
@@ -75640,8 +75640,8 @@ function ko_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text3) => {
-  return text3.charAt(0).toUpperCase() + text3.slice(1);
+var capitalizeFirstCharacter = (text4) => {
+  return text4.charAt(0).toUpperCase() + text4.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -86921,10 +86921,10 @@ var RejectProviderRequestSchema = external_exports.strictObject({
 var DIGIT_RUN = /\+?\d[\d\s\-().]{7,}\d/g;
 var PHONE_DIGITS = 9;
 var LINK = /(https?:\/\/|www\.|wa\.me|\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|\b[\w-]+\.(com|net|org|jo|io|me|co)\b)/i;
-function contactInText(text3) {
-  if (!text3) return false;
-  if (LINK.test(text3)) return true;
-  for (const match of text3.matchAll(DIGIT_RUN)) {
+function contactInText(text4) {
+  if (!text4) return false;
+  if (LINK.test(text4)) return true;
+  for (const match of text4.matchAll(DIGIT_RUN)) {
     if (match[0].replace(/\D/g, "").length >= PHONE_DIGITS) return true;
   }
   return false;
@@ -87333,8 +87333,8 @@ function publishProblems(type, record2, context) {
   if (typeof record2.provider_id === "string") {
     for (const field of LISTING_TEXT_FIELDS) {
       const value = record2[field];
-      const text3 = typeof value === "string" ? value : value?.en;
-      if (contactInText(text3)) problems.push({ field, message: "contact_in_text" });
+      const text4 = typeof value === "string" ? value : value?.en;
+      if (contactInText(text4)) problems.push({ field, message: "contact_in_text" });
     }
   }
   for (const field of editableFields(type)) findTbd2(record2[field], field, problems);
@@ -88286,6 +88286,16 @@ function shortName(name2) {
 }
 var SLOW_REPLY_HOURS = 20;
 var BOOKING_DAYS = ["all", "today", "tomorrow", "week", "month"];
+function monthOf(today) {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  const pad = (n) => String(n).padStart(2, "0");
+  return {
+    month: today.slice(0, 7),
+    first: `${today.slice(0, 7)}-01`,
+    next: month === 12 ? `${year + 1}-01-01` : `${year}-${pad(month + 1)}-01`
+  };
+}
 var bookingStands = (b) => b.status === "waiting" || b.status === "confirmed" || b.status === "checked_in" || b.status === "cancelled" && b.refund === "none";
 var checkInDay = (day, at) => petraDate(at) === day;
 function checkInOutcome(b, at) {
@@ -88301,7 +88311,7 @@ var BookingRequestSchema = external_exports.strictObject({
   guests: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")
 });
 var BookingReasonRequestSchema = external_exports.strictObject({
-  reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text")
+  reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text4) => !contactInText(text4), "contact_in_text")
 });
 var PetraCityReasonRequestSchema = external_exports.strictObject({
   reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long")
@@ -88331,7 +88341,7 @@ function summarize(stars) {
   const average = count2 === 0 ? 0 : Math.round(stars.reduce((a, b) => a + b, 0) / count2 * 10) / 10;
   return { count: count2, average, bars };
 }
-var ReviewWords = external_exports.string().trim().max(REVIEW_TEXT_MAX, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text").transform((text3) => text3 === "" ? null : text3);
+var ReviewWords = external_exports.string().trim().max(REVIEW_TEXT_MAX, "text_too_long").refine((text4) => !contactInText(text4), "contact_in_text").transform((text4) => text4 === "" ? null : text4);
 var Stars = external_exports.int({ error: "stars_required" }).min(1, "stars_required").max(MAX_STARS, "stars_required");
 var ReviewRequestSchema = external_exports.strictObject({
   listing_type: external_exports.enum(LISTING_TYPES),
@@ -88344,7 +88354,7 @@ var ReviewChangeRequestSchema = external_exports.strictObject({
   stars: Stars,
   text: ReviewWords.nullable().default(null)
 });
-var providerWords = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text");
+var providerWords = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long").refine((text4) => !contactInText(text4), "contact_in_text");
 var ReviewReplyRequestSchema = external_exports.strictObject({ text: providerWords(REVIEW_TEXT_MAX) });
 var ReviewReportRequestSchema = external_exports.strictObject({ reason: providerWords(REVIEW_REASON_MAX) });
 var changedAfterReply = (updatedAt, repliedAt) => repliedAt !== null && Date.parse(updatedAt) > Date.parse(repliedAt);
@@ -88486,6 +88496,11 @@ var SetVisualRequestSchema = external_exports.strictObject({ media_id: IdSchema 
 
 // ../../packages/shared/src/legal.ts
 var LEGAL_VERSION = "2026-11-07.2";
+
+// ../../packages/shared/src/search.ts
+var SEARCH_MIN = 2;
+var SEARCH_MAX = 100;
+var SEARCH_LIMIT = 8;
 
 // src/auth/secrets.ts
 var import_node_crypto = require("node:crypto");
@@ -91677,9 +91692,9 @@ async function currentLevel(db2) {
 }
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var LINE = /\[(\d{2})\/([A-Z][a-z]{2})\/(\d{4}):[^\]]*\] "[^"]*" (\d{3}) /;
-function countErrors(text3) {
+function countErrors(text4) {
   const days = /* @__PURE__ */ new Map();
-  for (const line of text3.split("\n")) {
+  for (const line of text4.split("\n")) {
     const m = LINE.exec(line);
     if (!m) continue;
     const status = Number(m[4]);
@@ -91703,13 +91718,13 @@ async function updateErrorCounts(db2, monitoring, now) {
   }
   const totals = /* @__PURE__ */ new Map();
   for (const name2 of wanted) {
-    let text3;
+    let text4;
     try {
-      text3 = (0, import_node_zlib.gunzipSync)(await (0, import_promises.readFile)((0, import_node_path3.join)(monitoring.rawLogsDir, name2))).toString("utf8");
+      text4 = (0, import_node_zlib.gunzipSync)(await (0, import_promises.readFile)((0, import_node_path3.join)(monitoring.rawLogsDir, name2))).toString("utf8");
     } catch {
       continue;
     }
-    for (const [day, counts] of countErrors(text3)) {
+    for (const [day, counts] of countErrors(text4)) {
       const into = totals.get(day) ?? /* @__PURE__ */ new Map();
       for (const [status, count2] of counts) into.set(status, (into.get(status) ?? 0) + count2);
       totals.set(day, into);
@@ -92904,16 +92919,6 @@ var detailView = (b, row) => ({
   updated_at: b.updated_at
 });
 var withVisitor = (db2) => db2("bookings").leftJoin("accounts", "accounts.id", "bookings.account_id").select("bookings.*", "accounts.name as visitor_name", "accounts.email as visitor_email");
-function monthOf(today) {
-  const year = Number(today.slice(0, 4));
-  const month = Number(today.slice(5, 7));
-  const pad = (n) => String(n).padStart(2, "0");
-  return {
-    month: today.slice(0, 7),
-    first: `${today.slice(0, 7)}-01`,
-    next: month === 12 ? `${year + 1}-01-01` : `${year}-${pad(month + 1)}-01`
-  };
-}
 function dayRange(days, today) {
   switch (days) {
     case "today":
@@ -93562,12 +93567,110 @@ function adminReviewRoutes({ db: db2, now, pack = null, mailer = null }) {
   return router;
 }
 
+// src/search/routes.ts
+var import_express10 = __toESM(require_express2(), 1);
+var GROUP_FIELD = {
+  places: "category",
+  amenities: "type",
+  activities: "kind"
+};
+var english4 = (value) => (parseJson(value)?.en ?? "").trim();
+var text3 = (value) => typeof value === "string" ? value : value == null ? "" : String(value);
+var anywhere = (words) => `%${words.replace(/[!%_]/g, "!$&")}%`;
+var LIKE = "lower(??) like ? escape '!'";
+function searchRoutes({ db: db2 }) {
+  const router = import_express10.default.Router();
+  router.get("/search", requireUser, async (req, res) => {
+    const { user } = me(res);
+    const q = text3(req.query.q).trim().slice(0, SEARCH_MAX);
+    const seesProviders = can(user.role, "providers.review");
+    const seesBookings = can(user.role, "bookings.manage");
+    if (q.length < SEARCH_MIN) {
+      const empty = {
+        q,
+        records: [],
+        providers: seesProviders ? [] : null,
+        bookings: seesBookings ? [] : null
+      };
+      res.json(empty);
+      return;
+    }
+    const needle = q.toLowerCase();
+    const pattern = anywhere(needle);
+    const found = [];
+    for (const type of CONTENT_TYPE_NAMES) {
+      const nameField = CONTENT_TYPES[type].title;
+      const groupField = GROUP_FIELD[type];
+      const columns = ["id", nameField, "status", "updated_at", ...groupField ? [groupField] : []];
+      const rows = await db2(type).select(columns);
+      for (const row of rows) {
+        const name2 = english4(row[nameField]);
+        if (!name2.toLowerCase().includes(needle)) continue;
+        found.push({
+          record: {
+            type,
+            id: text3(row.id),
+            name: name2,
+            status: row.status,
+            group: groupField ? text3(row[groupField]) || null : null
+          },
+          changed: text3(row.updated_at)
+        });
+      }
+    }
+    const records = found.sort((a, b) => b.changed.localeCompare(a.changed)).slice(0, SEARCH_LIMIT).map((f) => f.record);
+    let providers = null;
+    if (seesProviders) {
+      const rows = await db2("providers").leftJoin("accounts", "accounts.id", "providers.account_id").where(
+        (w) => w.whereRaw(LIKE, ["providers.business_name", pattern]).orWhereRaw(LIKE, ["accounts.name", pattern]).orWhereRaw(LIKE, ["accounts.email", pattern])
+      ).orderBy("providers.submitted_at", "desc").limit(SEARCH_LIMIT).select(
+        "providers.id",
+        "providers.business_name",
+        "providers.category",
+        "providers.status",
+        "accounts.name as applicant"
+      );
+      providers = rows.map((r) => ({
+        id: text3(r.id),
+        business_name: text3(r.business_name),
+        applicant: text3(r.applicant),
+        category: r.category,
+        status: r.status
+      }));
+    }
+    let bookings = null;
+    if (seesBookings) {
+      const rows = await db2("bookings").leftJoin("accounts", "accounts.id", "bookings.account_id").where(
+        (w) => w.whereRaw(LIKE, ["bookings.code", pattern]).orWhereRaw(LIKE, ["bookings.listing_name", pattern]).orWhereRaw(LIKE, ["accounts.name", pattern])
+      ).orderBy("bookings.created_at", "desc").limit(SEARCH_LIMIT).select(
+        "bookings.id",
+        "bookings.code",
+        "bookings.listing_name",
+        "bookings.day",
+        "bookings.status",
+        "accounts.name as visitor"
+      );
+      bookings = rows.map((r) => ({
+        id: text3(r.id),
+        code: text3(r.code),
+        listing_name: text3(r.listing_name),
+        visitor: r.visitor == null ? null : text3(r.visitor),
+        day: text3(r.day).slice(0, 10),
+        status: r.status
+      }));
+    }
+    const results = { q, records, providers, bookings };
+    res.json(results);
+  });
+  return router;
+}
+
 // src/reviews/provider.ts
-var import_express11 = __toESM(require_express2(), 1);
+var import_express12 = __toESM(require_express2(), 1);
 
 // src/reviews/routes.ts
-var import_express10 = __toESM(require_express2(), 1);
-var english4 = (value) => value && typeof value === "object" ? value.en ?? "" : typeof value === "string" ? value : "";
+var import_express11 = __toESM(require_express2(), 1);
+var english5 = (value) => value && typeof value === "object" ? value.en ?? "" : typeof value === "string" ? value : "";
 async function liveListing(db2, type, id2) {
   if (!isUlid(id2)) return null;
   const row = await db2(type).where({ id: id2 }).first("id", "provider_id", "published_data");
@@ -93582,7 +93685,7 @@ async function namesOf(db2, listings) {
     const rows = await db2(type).whereIn("id", ids).select("id", "published_data");
     for (const row of rows) {
       const pd = row.published_data ? parseJson(row.published_data) : null;
-      names.set(`${type}:${String(row.id)}`, english4(pd?.title ?? pd?.name));
+      names.set(`${type}:${String(row.id)}`, english5(pd?.title ?? pd?.name));
     }
   }
   return names;
@@ -93602,7 +93705,7 @@ var myView = (r, name2) => ({
   updated_at: r.updated_at
 });
 function reviewRoutes({ db: db2, now, pack = null, mailer = null }) {
-  const router = import_express10.default.Router();
+  const router = import_express11.default.Router();
   const refresh = async () => {
     if (pack) await pack.refreshReviews();
   };
@@ -93651,7 +93754,7 @@ function reviewRoutes({ db: db2, now, pack = null, mailer = null }) {
         booking_id: b.id,
         listing_type: b.listing_type,
         listing_id: b.listing_id,
-        listing_name: english4(listing.title ?? listing.name),
+        listing_name: english5(listing.title ?? listing.name),
         day: b.day,
         start_time: b.start_time
       });
@@ -93721,7 +93824,7 @@ function reviewRoutes({ db: db2, now, pack = null, mailer = null }) {
     };
     await db2("reviews").insert(toRow("reviews", review));
     await refresh();
-    const listingName = english4(listing.title ?? listing.name);
+    const listingName = english5(listing.title ?? listing.name);
     await tellProvider(review, listingName, account.name);
     res.status(201).json(myView(review, listingName));
   });
@@ -93755,7 +93858,7 @@ function reviewRoutes({ db: db2, now, pack = null, mailer = null }) {
 
 // src/reviews/provider.ts
 function reviewReplyRoutes({ db: db2, now, pack = null, mailer = null }) {
-  const router = import_express11.default.Router();
+  const router = import_express12.default.Router();
   const { approvedProvider } = ownership(db2);
   const refresh = async () => {
     if (pack) await pack.refreshReviews();
@@ -93932,9 +94035,9 @@ function hourlyPurge(db2, now) {
 }
 
 // src/providers/availability.ts
-var import_express12 = __toESM(require_express2(), 1);
+var import_express13 = __toESM(require_express2(), 1);
 function availabilityRoutes({ db: db2, now, pack = null }) {
-  const router = import_express12.default.Router();
+  const router = import_express13.default.Router();
   const { approvedProvider, ownListing } = ownership(db2);
   router.get("/account/listings/:type/:id/availability", requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
@@ -93980,11 +94083,11 @@ function availabilityRoutes({ db: db2, now, pack = null }) {
 }
 
 // src/providers/updates.ts
-var import_express13 = __toESM(require_express2(), 1);
+var import_express14 = __toESM(require_express2(), 1);
 var SENT_SHOWN = 200;
 var UPDATE_PREVIEW = 300;
 function providerUpdateRoutes({ db: db2, now, mailer = null }) {
-  const router = import_express13.default.Router();
+  const router = import_express14.default.Router();
   const review = requirePermission("providers.review");
   async function providerCounts() {
     const rows = await db2("providers").where({ status: "approved" }).select("category").count({ n: "*" }).groupBy("category");
@@ -94075,12 +94178,12 @@ function providerUpdateRoutes({ db: db2, now, mailer = null }) {
 }
 
 // src/providers/listings.ts
-var import_express14 = __toESM(require_express2(), 1);
+var import_express15 = __toESM(require_express2(), 1);
 var OWN_LIMIT = 500;
-var english5 = (value) => value?.en ?? "";
+var english6 = (value) => value?.en ?? "";
 var invalid2 = (res, fields) => sendError(res, 400, "invalid_request", { fields });
 function providerListingRoutes({ db: db2, now, uploads = null }) {
-  const router = import_express14.default.Router();
+  const router = import_express15.default.Router();
   const { approvedProvider, ownListing } = ownership(db2);
   async function photosOf(type, id2) {
     return (await recordMedia(db2, type, id2)).gallery.map((m) => ({
@@ -94288,7 +94391,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
   router.post(
     "/account/listings/:type/:id/photos",
     requireAccount,
-    import_express14.default.raw({ type: "image/webp", limit: MAX_IMAGE_BYTES }),
+    import_express15.default.raw({ type: "image/webp", limit: MAX_IMAGE_BYTES }),
     async (req, res) => {
       const provider = await approvedProvider(res);
       if (!provider) return;
@@ -94392,7 +94495,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
     const type = LISTING_RULES[provider.category].type;
     const listingId = String(row.place_id ?? row.activity_id ?? "");
     const listing = await db2(type).where({ id: listingId }).first(type === "activities" ? "title" : "name");
-    const name2 = listing ? english5(fromRow(type, listing)[type === "activities" ? "title" : "name"]) : "";
+    const name2 = listing ? english6(fromRow(type, listing)[type === "activities" ? "title" : "name"]) : "";
     return offerView(row, name2);
   }
   router.post("/account/offers", requireAccount, async (req, res) => {
@@ -94477,8 +94580,9 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
 }
 
 // src/providers/routes.ts
-var import_express15 = __toESM(require_express2(), 1);
+var import_express16 = __toESM(require_express2(), 1);
 var ITEMS_LIMIT = 500;
+var CLOSED_DAYS_LIMIT = 200;
 var stateOf = (record2) => listingState(
   record2.status,
   record2.published_data !== null,
@@ -94515,7 +94619,7 @@ function providerReviewRoutes({
   pack = null,
   uploads = null
 }) {
-  const router = import_express15.default.Router();
+  const router = import_express16.default.Router();
   const review = requirePermission("providers.review");
   const joined2 = () => db2("providers").join("accounts", "accounts.id", "providers.account_id").leftJoin("users", "users.id", "providers.reviewed_by").select(
     "providers.*",
@@ -94574,7 +94678,9 @@ function providerReviewRoutes({
     return { listings, offers };
   }
   async function bookingStats(providerId) {
-    const rows = await db2("bookings").where({ provider_id: providerId }).select("status", "cancelled_by", "confirmed_at");
+    const rows = await db2("bookings").where({ provider_id: providerId }).select("status", "cancelled_by", "confirmed_at", "day", "refund", "provider_fils");
+    const { month, first, next } = monthOf(petraDate(now()));
+    const standing = rows.filter((r) => String(r.day) >= first && String(r.day) < next && bookingStands(r));
     const count3 = (test) => rows.filter(test).length;
     return {
       total: rows.length,
@@ -94584,8 +94690,32 @@ function providerReviewRoutes({
       missed: count3((r) => r.status === "expired"),
       cancelled_by_provider: count3((r) => r.status === "cancelled" && r.cancelled_by === "provider"),
       cancelled_by_visitor: count3((r) => r.status === "cancelled" && r.cancelled_by === "visitor"),
-      cancelled_by_petra_city: count3((r) => r.status === "cancelled" && r.cancelled_by === "petra_city")
+      cancelled_by_petra_city: count3((r) => r.status === "cancelled" && r.cancelled_by === "petra_city"),
+      month: {
+        month,
+        count: standing.length,
+        provider_fils: standing.reduce((sum, r) => sum + Number(r.provider_fils), 0)
+      }
     };
+  }
+  async function closedDays(items) {
+    const names = new Map(items.listings.map((l) => [`${l.type}:${l.id}`, l.title]));
+    const days = [];
+    for (const type of LISTING_TYPES) {
+      const ids = items.listings.filter((l) => l.type === type).map((l) => l.id);
+      if (ids.length === 0) continue;
+      const rows = await db2("listing_availability").where({ listing_type: type }).whereIn("listing_id", ids).where("day", ">=", petraDate(now())).select("listing_id", "day", "status");
+      for (const row of rows) {
+        days.push({
+          day: String(row.day),
+          status: row.status,
+          type,
+          listing_id: String(row.listing_id),
+          listing_name: names.get(`${type}:${String(row.listing_id)}`) ?? ""
+        });
+      }
+    }
+    return days.sort((a, b) => a.day.localeCompare(b.day) || a.listing_name.localeCompare(b.listing_name)).slice(0, CLOSED_DAYS_LIMIT);
   }
   async function reviewStats(providerId) {
     const rows = await db2("reviews").where({ provider_id: providerId }).select("stars", "reported_at", "report_kept_at");
@@ -94595,13 +94725,15 @@ function providerReviewRoutes({
   }
   const detailOf = async (row) => {
     const p = await providerRecord(db2, row.id);
+    const items = await itemsOf(row);
     return {
       ...detail(row),
       owned: await owned(row.id),
-      items: await itemsOf(row),
+      items,
       profile: p ? profileReview(p) : null,
       bookings: await bookingStats(row.id),
-      reviews: await reviewStats(row.id)
+      reviews: await reviewStats(row.id),
+      closed_days: await closedDays(items)
     };
   };
   async function tell2(message) {
@@ -94828,7 +94960,7 @@ function providerReviewRoutes({
 }
 
 // src/auth/routes.ts
-var import_express16 = __toESM(require_express2(), 1);
+var import_express17 = __toESM(require_express2(), 1);
 
 // src/auth/rate-limit.ts
 var LIMIT_WINDOW_MS = 15 * 60 * 1e3;
@@ -94864,7 +94996,7 @@ function tooManyAttempts(res) {
   sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
 }
 function accessRoutes({ db: db2, config: config3, now }) {
-  const router = import_express16.default.Router();
+  const router = import_express17.default.Router();
   const cookie = { secure: config3.cookieSecure };
   const setupCode = config3.setupCode && config3.setupCode.length >= SETUP_CODE_MIN_LENGTH ? config3.setupCode : null;
   router.get("/auth/status", async (_req, res) => {
@@ -95120,7 +95252,7 @@ function accessRoutes({ db: db2, config: config3, now }) {
 }
 
 // src/content/routes.ts
-var import_express17 = __toESM(require_express2(), 1);
+var import_express18 = __toESM(require_express2(), 1);
 
 // src/content/pack.ts
 var import_node_crypto5 = require("node:crypto");
@@ -95867,6 +95999,11 @@ async function afterNetworkChange(db2, trailIds, userId, at) {
 
 // src/content/routes.ts
 var LIST_LIMIT3 = 2e3;
+var PHOTO_LINKS = {
+  places: { table: "place_media", column: "place_id", gallery: true },
+  activities: { table: "activity_media", column: "activity_id" },
+  amenities: { table: "amenity_media", column: "amenity_id" }
+};
 var LIST_FIELDS = [
   ["included", "included_item"],
   ["not_included", "included_item"],
@@ -95875,8 +96012,8 @@ var LIST_FIELDS = [
 var CHANGE_LOG_PAGE = 50;
 var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources", "trail_nodes", "trail_edges", "media", "stale_check"];
 var titleOf3 = (value) => {
-  const text3 = parseJson(value);
-  return text3?.en ?? "";
+  const text4 = parseJson(value);
+  return text4?.en ?? "";
 };
 var providerDraft = (record2) => record2.provider_draft === true;
 var pick2 = (values, keys) => Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]]));
@@ -95888,7 +96025,7 @@ function contentRoutes({
   mailer = null,
   uploads = null
 }) {
-  const router = import_express17.default.Router();
+  const router = import_express18.default.Router();
   function typeParam(req, res) {
     const type = String(req.params.type ?? "");
     if (isContentType(type)) return type;
@@ -96116,7 +96253,13 @@ function contentRoutes({
         sent_at: fromDbTime(String(row.updated_at))
       };
     }).sort((a, b) => a.sent_at < b.sent_at ? -1 : a.sent_at > b.sent_at ? 1 : 0);
-    res.json({ items });
+    let live = 0;
+    for (const type of OWNED_CONTENT_TYPES) {
+      const counted = await db2(type).whereNotNull("provider_id").whereNotNull("published_data").count({ n: "*" }).first();
+      live += Number(counted?.n ?? 0);
+    }
+    const view4 = { items, live };
+    res.json(view4);
   });
   router.get("/content/summary", requireUser, async (_req, res) => {
     const types = {};
@@ -96137,6 +96280,42 @@ function contentRoutes({
     }
     res.json({ types, groups });
   });
+  async function photosOf(type, ids) {
+    const link = PHOTO_LINKS[type];
+    if (!link || ids.length === 0) return /* @__PURE__ */ new Map();
+    const query = db2(link.table).join("media", "media.id", `${link.table}.media_id`).where("media.kind", "image").whereIn(`${link.table}.${link.column}`, [...ids]).select({
+      owner: `${link.table}.${link.column}`,
+      media: `${link.table}.media_id`,
+      position: `${link.table}.position`
+    });
+    if (link.gallery) query.where(`${link.table}.role`, "gallery");
+    const photos = /* @__PURE__ */ new Map();
+    for (const row of await query) {
+      const position = Number(row.position);
+      const current = photos.get(String(row.owner));
+      if (!current) photos.set(String(row.owner), { first: String(row.media), count: 1, position });
+      else {
+        current.count += 1;
+        if (position < current.position) Object.assign(current, { first: String(row.media), position });
+      }
+    }
+    return new Map([...photos].map(([owner, { first, count: count2 }]) => [owner, { first, count: count2 }]));
+  }
+  async function qualityOf(type, rows, providers, photos) {
+    const quality = /* @__PURE__ */ new Map();
+    if (!isListingType(type)) return quality;
+    const ids = rows.filter((row) => row.provider_id).map((row) => String(row.id));
+    if (ids.length === 0) return quality;
+    for (const row of await db2(type).whereIn("id", ids)) {
+      const record2 = fromRow(type, row);
+      const owner = providers.get(String(record2.provider_id));
+      if (!owner) continue;
+      const id2 = String(record2.id);
+      const listing = listingFromRecord(type, record2);
+      quality.set(id2, listingQuality(owner.category, listing, photos.get(id2)?.count ?? 0).level);
+    }
+    return quality;
+  }
   router.get("/content/:type", requireUser, async (req, res) => {
     const type = typeParam(req, res);
     if (!type) return;
@@ -96162,6 +96341,11 @@ function contentRoutes({
     const rows = await query;
     const names = await userNames(rows.map((row) => row.updated_by));
     const providers = await owners(rows.map((row) => row.provider_id));
+    const photos = await photosOf(
+      type,
+      rows.map((row) => String(row.id))
+    );
+    const quality = await qualityOf(type, rows, providers, photos);
     const items = rows.map((row) => ({
       id: String(row.id),
       title: titleOf3(row.title),
@@ -96172,7 +96356,9 @@ function contentRoutes({
       updated_at: fromDbTime(String(row.updated_at)),
       updated_by_name: row.updated_by ? names.get(row.updated_by) ?? null : null,
       group: row.list_group === null || row.list_group === void 0 ? null : String(row.list_group),
-      provider_name: row.provider_id ? providers.get(row.provider_id)?.business_name ?? null : null
+      provider_name: row.provider_id ? providers.get(row.provider_id)?.business_name ?? null : null,
+      photo_id: photos.get(String(row.id))?.first ?? null,
+      quality: quality.get(String(row.id)) ?? null
     }));
     res.json({ items });
   });
@@ -96470,6 +96656,21 @@ function contentRoutes({
     ).orderBy("audit_log.id", "desc").limit(CHANGE_LOG_PAGE + 1);
     if (Number.isInteger(before) && before > 0) query.where("audit_log.id", "<", before);
     if (user.role !== "owner") query.whereIn("audit_log.entity_type", EDITOR_LOG_TYPES);
+    const provider = typeof req.query.provider === "string" && isUlid(req.query.provider) ? req.query.provider : null;
+    if (provider) {
+      const theirs = [];
+      for (const type of OWNED_CONTENT_TYPES) {
+        theirs.push([type, await db2(type).where({ provider_id: provider }).pluck("id")]);
+      }
+      theirs.push(["bookings", await db2("bookings").where({ provider_id: provider }).pluck("id")]);
+      query.where((w) => {
+        w.where({ "audit_log.entity_type": "providers", "audit_log.entity_id": provider });
+        for (const [type, ids] of theirs) {
+          if (ids.length > 0)
+            w.orWhere((x) => x.where("audit_log.entity_type", type).whereIn("audit_log.entity_id", ids));
+        }
+      });
+    }
     const rows = await query;
     const page = rows.slice(0, CHANGE_LOG_PAGE);
     const titles = /* @__PURE__ */ new Map();
@@ -96536,7 +96737,7 @@ function contentRoutes({
 }
 
 // src/content/visuals.ts
-var import_express18 = __toESM(require_express2(), 1);
+var import_express19 = __toESM(require_express2(), 1);
 async function visualViews(db2) {
   const rows = await db2("app_visuals").join("media", "media.id", "app_visuals.media_id").select("app_visuals.slot", "app_visuals.updated_at", "media.id", "media.width", "media.height");
   const bySlot = new Map(rows.map((r) => [r.slot, r]));
@@ -96550,7 +96751,7 @@ async function visualViews(db2) {
   });
 }
 function visualRoutes({ db: db2, now, uploads, pack }) {
-  const router = import_express18.default.Router();
+  const router = import_express19.default.Router();
   const manage = requirePermission("visuals.manage");
   const slotOf = (value) => {
     const slot = String(value ?? "");
@@ -96609,7 +96810,7 @@ function visualRoutes({ db: db2, now, uploads, pack }) {
 }
 
 // src/content/pack-routes.ts
-var import_express19 = __toESM(require_express2(), 1);
+var import_express20 = __toESM(require_express2(), 1);
 var notesOf = (value) => {
   try {
     return typeof value === "string" ? JSON.parse(value) : value ?? {};
@@ -96619,7 +96820,7 @@ var notesOf = (value) => {
 };
 var noteLine = (notes) => notes.error ?? notes.reason ?? null;
 function packRoutes({ db: db2, content, pack }) {
-  const router = import_express19.default.Router();
+  const router = import_express20.default.Router();
   async function current() {
     const row = await db2("content_versions").leftJoin("users", "users.id", "content_versions.published_by").where("content_versions.status", "published").orderBy("content_versions.n", "desc").first("content_versions.*", "users.name as by_name");
     if (!row) return null;
@@ -96676,7 +96877,7 @@ function packRoutes({ db: db2, content, pack }) {
     const found = await currentFiles();
     if (!found) return sendError(res, 404, "not_found");
     const features = [];
-    const text3 = (value) => value?.en ?? null;
+    const text4 = (value) => value?.en ?? null;
     for (const kind of ["places", "amenities", "events", "activities"]) {
       for (const record2 of found.files[kind]?.records ?? []) {
         const location2 = record2.location;
@@ -96687,7 +96888,7 @@ function packRoutes({ db: db2, content, pack }) {
           properties: {
             kind,
             id: record2.id,
-            name: text3(record2.name) ?? text3(record2.title),
+            name: text4(record2.name) ?? text4(record2.title),
             category: record2.category ?? record2.type ?? record2.kind ?? null,
             last_verified: record2.last_verified ?? null,
             confidence: record2.confidence ?? null
@@ -96698,7 +96899,7 @@ function packRoutes({ db: db2, content, pack }) {
     const trailsOfEdge = /* @__PURE__ */ new Map();
     for (const trail of found.files.trails?.records ?? []) {
       for (const segment of trail.segments ?? []) {
-        trailsOfEdge.set(segment.edge_id, [...trailsOfEdge.get(segment.edge_id) ?? [], text3(trail.name) ?? ""]);
+        trailsOfEdge.set(segment.edge_id, [...trailsOfEdge.get(segment.edge_id) ?? [], text4(trail.name) ?? ""]);
       }
     }
     const closed = new Set(
@@ -96726,7 +96927,7 @@ function packRoutes({ db: db2, content, pack }) {
       features.push({
         type: "Feature",
         geometry: { type: "Point", coordinates: node2.location },
-        properties: { kind: "point", id: node2.id, type: node2.type, name: text3(node2.name) }
+        properties: { kind: "point", id: node2.id, type: node2.type, name: text4(node2.name) }
       });
     }
     res.attachment(`petra-city-content-v${found.manifest.version}.geojson`);
@@ -96737,9 +96938,9 @@ function packRoutes({ db: db2, content, pack }) {
 }
 
 // src/content/preview.ts
-var import_express20 = __toESM(require_express2(), 1);
+var import_express21 = __toESM(require_express2(), 1);
 function previewRoutes({ db: db2, now }) {
-  const router = import_express20.default.Router();
+  const router = import_express21.default.Router();
   router.get("/content/:type/:id/preview", requireUser, async (req, res) => {
     const type = String(req.params.type);
     const id2 = String(req.params.id);
@@ -96787,9 +96988,9 @@ function previewRoutes({ db: db2, now }) {
 }
 
 // src/monitoring/routes.ts
-var import_express21 = __toESM(require_express2(), 1);
+var import_express22 = __toESM(require_express2(), 1);
 function storageRoutes(deps) {
-  const router = import_express21.default.Router();
+  const router = import_express22.default.Router();
   router.get("/storage", requireUser, async (_req, res) => {
     res.json(await storageStatus(deps, deps.now()));
   });
@@ -96817,7 +97018,7 @@ function storageRoutes(deps) {
 }
 
 // src/content/trail-parts.ts
-var import_express22 = __toESM(require_express2(), 1);
+var import_express23 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
 function trailPartRoutes({
@@ -96827,7 +97028,7 @@ function trailPartRoutes({
   pack = null,
   uploads = null
 }) {
-  const router = import_express22.default.Router();
+  const router = import_express23.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -98987,15 +99188,15 @@ function createApp({
   localContentRoot = null,
   bookingsOpen = false
 }) {
-  const app = (0, import_express23.default)();
+  const app = (0, import_express24.default)();
   app.disable("x-powered-by");
-  app.use(import_express23.default.json({ limit: "1mb" }));
+  app.use(import_express24.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express23.default.Router();
+  const router = import_express24.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -99036,7 +99237,8 @@ function createApp({
     "/bookings",
     "/marketplace",
     "/options",
-    "/visuals"
+    "/visuals",
+    "/search"
   ];
   const accountPaths = ["/account"];
   router.use([...withDatabase, ...accountPaths], async (_req, res, next) => {
@@ -99071,6 +99273,7 @@ function createApp({
     router.use(previewRoutes({ db: db2, now }));
     router.use(optionRoutes({ db: db2, now }));
     router.use(visualRoutes({ db: db2, now, uploads, pack }));
+    router.use(searchRoutes({ db: db2 }));
     router.use(contentRoutes({ db: db2, now, elevation, pack, mailer, uploads }));
     router.use(trailPartRoutes({ db: db2, now, elevation, pack, uploads }));
     if (uploads) router.use(mediaRoutes({ db: db2, now, uploads }));
@@ -99081,7 +99284,7 @@ function createApp({
       );
     }
   }
-  if (localContentRoot) app.use("/content", import_express23.default.static((0, import_node_path4.join)(localContentRoot, "content"), { index: false }));
+  if (localContentRoot) app.use("/content", import_express24.default.static((0, import_node_path4.join)(localContentRoot, "content"), { index: false }));
   app.use("/api", router);
   app.use("/", router);
   app.use((_req, res) => {
@@ -99482,7 +99685,7 @@ function guessServiceRegion(url2, headers) {
 
 // src/storage/s3.ts
 var xmlValues = (xml, tag) => [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => decodeXml(m[1] ?? ""));
-var decodeXml = (text3) => text3.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+var decodeXml = (text4) => text4.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 function createS3Storage(config3, fetchImpl = fetch) {
   const client = new AwsClient({
     accessKeyId: config3.accessKeyId,
