@@ -1415,13 +1415,13 @@
         "title": "Signing in and Home",
         "paragraphs": [
           "Open petracity.siqexperiance.com/admin and sign in with your email and password.",
-          "Home shows how many records each menu page has in draft, in review and published, what the app has now, and how full the hosting disk is.",
+          "Home greets you and says what needs you. The owner sees Needs you: listings to review, provider applications, business profiles to review, reported reviews and bookings not answered after 20 hours, each with how long the oldest has waited and one button; then the Marketplace this month. Everyone sees the latest changes, the app's content, the system, and the app's nine categories with how many are published and waiting.",
           "Forgot your password? Ask the owner: the dashboard sends no email, and the owner resets it on the server."
         ],
         "images": [
           {
             "src": "home",
-            "alt": "Home: the number of records on each menu page, in each status."
+            "alt": "Home: the greeting, Needs you with one reported review waiting, and the Marketplace this month, beside the menu."
           }
         ]
       },
@@ -1435,9 +1435,16 @@
           "App content has one page for each category in the app's Explore screen, in the same order and with the same icons: Archaeological Sites, Things To Do, Tour Guides, Restaurants, Accommodation, Viewpoints, Transportation, Offers and Services.",
           "Add on a page starts the record in that page's category: New restaurant on Restaurants is already a Restaurant. You can still change the category; after saving, the record shows on its new page.",
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
+          "A category's page shows its records with their first photo, who added them (Petra City or the provider) and where each stands. Search by name, show All, Published, In review or Draft, sort them, and switch between a list and cards; the browser keeps your choice. A provider's listing also shows its quality.",
           "Map & safety has Trails, Villages & other places (on the app's map and in search only), Safety alerts, and the Route test.",
           "Settings → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units) take as many options as you need; built-in lists can be renamed and reordered.",
           "Settings → App visuals (owner): upload your own photo for each category cover and the Trails and My Trip covers; phones show it at their next content update. \"Back to the built-in image\" undoes it."
+        ],
+        "images": [
+          {
+            "src": "category",
+            "alt": "A category's page: Viewpoints with its icon, New viewpoint, the search, the filters, sorting, list or cards, and one draft."
+          }
         ]
       },
       {
@@ -1467,8 +1474,15 @@
           "Approve: the applicant gets an email and can switch to Provider Mode in the app.",
           "Reject: write the reason. The applicant sees it by email and in the app, can change the details and apply again.",
           "To take back an approval, open the provider and choose Withdraw approval, with a reason.",
+          "A provider's page has tabs. Overview: a business profile waiting for you, their application with the contact only you see, their listings live and in review, their rating, Their 80% of this month's bookings (booked, not paid until payments start) and their next closed days. Listings, Business profile, Calendar, Bookings, Reviews and Activity (every change about them) each have their own tab.",
           "Their listings and offers: open Marketplace, then Listings to review. Each new listing, offer or change waits there, oldest first. Open one, correct it if needed (a place still needs its first photo before it can be published), then Publish, or Send back with a reason. The provider is told by email and sees it in the app.",
           "A change to a listing already in the app waits the same way: the app keeps showing the published version until you publish the change."
+        ],
+        "images": [
+          {
+            "src": "provider",
+            "alt": "A provider's page: the business, Email the provider and Withdraw approval, the tabs, the application and their figures."
+          }
         ]
       },
       {
@@ -1499,7 +1513,7 @@
         "images": [
           {
             "src": "record-top",
-            "alt": "The top of a record's page: its status, what the app shows, and the actions you may take now."
+            "alt": "The top of a record's page: its status and what the app shows; a provider's listing also shows its service provider."
           }
         ]
       },
@@ -1601,7 +1615,7 @@
         "images": [
           {
             "src": "preview",
-            "alt": "Preview in app: a place in a phone frame, with the reason it would be left out of the app above it."
+            "alt": "Preview in app: a viewpoint in a phone frame, as phones would get it."
           }
         ]
       },
@@ -1625,14 +1639,15 @@
       },
       {
         "id": "app",
-        "title": "What the app has now, and records to check again",
+        "title": "What the app has now",
         "paragraphs": [
-          "Home → App content shows the version phones download, what is in it, and any record left out, with the reason. Publishing, deleting and closing a segment update it at once; the owner can also press Update the app's content now. Download as JSON or GeoJSON for a copy."
+          "Home → App content shows the version phones download and any record left out, with the reason. Publishing, deleting and closing a segment update it at once; the owner can also press Update the app's content now. \"What's in it, and downloads\" opens what it holds and the JSON and GeoJSON downloads.",
+          "Home → System shows how full the hosting disk is and whether the server, the database and mail answer."
         ],
         "images": [
           {
             "src": "home-cards",
-            "alt": "Home: the App content card and the Records to check again card."
+            "alt": "Home: the latest changes, the App content card and the System card."
           }
         ]
       },
