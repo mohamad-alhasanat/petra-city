@@ -121,6 +121,11 @@ export function formatDate(iso: string): string {
   return new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 }
 
+/** A moment's date without its time ("Nov 11, 2026"): a category's cards (E3). */
+export function formatDateOnly(iso: string): string {
+  return new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(iso));
+}
+
 /** A calendar date (YYYY-MM-DD) in words, without moving it across time zones. */
 export function formatDay(day: string): string {
   const [y = 0, m = 1, d = 1] = day.split('-').map(Number);

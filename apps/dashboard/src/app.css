@@ -742,10 +742,16 @@ a {
 .records.review-queue .records-row {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr);
 }
-/* Content lists: name, status, last change (sources and verification removed, Q84). */
-.records.compact .records-head,
-.records.compact .records-row {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
+/* A category's page (E3): name with its photo, status, last change; and a provider's listing's quality (Q94). */
+.records.content-list .records-head,
+.records.content-list .records-row {
+  grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: var(--space-4);
+  padding-inline: var(--space-5);
+}
+.records.content-list.rated .records-head,
+.records.content-list.rated .records-row {
+  grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
 }
 .records-head {
   font-size: 12px;
@@ -796,10 +802,280 @@ a {
     display: none;
   }
   .records-row,
-  .records.compact .records-row,
+  .records.content-list .records-row,
+  .records.content-list.rated .records-row,
   .records.review-queue .records-row {
     grid-template-columns: 1fr;
     gap: var(--space-1);
+  }
+  .records.content-list .records-row {
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+  }
+}
+
+/* A category's page (E3, the redesign approved 2026-11-13): its icon, how many, and Add; search, the status filters,
+   the sorting and list or cards; the records with their first photo. */
+.list-head {
+  align-items: center;
+}
+.list-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.list-title h1 {
+  margin: var(--space-1) 0 var(--space-2);
+}
+.list-title .lede {
+  margin: 0;
+}
+.tile-icon.big {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-2xl);
+}
+.list-add {
+  gap: var(--space-2);
+  margin-top: 0;
+}
+.list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-4);
+}
+/* The hairline is drawn inside, so the box and the input or select in it are the full 48 px. */
+.search-box,
+.sort-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  border-radius: var(--radius-xl);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+.search-box {
+  flex: 1 1 260px;
+  padding: 0 var(--space-4);
+  cursor: text;
+}
+.sort-box {
+  padding: 0 var(--space-1) 0 var(--space-3);
+}
+.search-box:focus-within,
+.sort-box:focus-within {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.search-box input,
+.sort-box select {
+  min-height: var(--touch-target);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+}
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  font: 400 15px var(--font-ui);
+}
+.search-box input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+.sort-box select {
+  min-width: var(--touch-target);
+  padding-inline-end: var(--space-2);
+  font: 500 14px var(--font-ui);
+  cursor: pointer;
+}
+.sort-box option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.view-toggle {
+  display: flex;
+  border-radius: var(--radius-xl);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  overflow: hidden;
+}
+.view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.view-toggle button:hover {
+  color: var(--color-text);
+}
+.view-toggle button[aria-pressed='true'] {
+  background: var(--color-fill);
+  color: var(--color-highlight);
+}
+.view-toggle button:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: -2px;
+}
+.list-count {
+  margin: 0 0 var(--space-3);
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+.list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-16) var(--space-6);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-2xl);
+  text-align: center;
+}
+.list-empty h2 {
+  margin: var(--space-2) 0 0;
+}
+.list-empty p {
+  margin: 0;
+  color: var(--color-text-body);
+}
+.list-empty .button-link {
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.list-empty .tile-icon {
+  color: var(--color-text-muted);
+}
+.records-row.skeleton {
+  min-height: 77px;
+  background: var(--color-fill);
+}
+.record-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.record-name .records-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.thumb {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-fill);
+  color: var(--color-text-muted);
+}
+.thumb img,
+.record-card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.record-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.record-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.record-card:hover {
+  border-color: var(--color-highlight);
+}
+.record-card:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.record-card-photo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  background: var(--color-fill);
+  color: var(--color-text-muted);
+}
+.record-card-status {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-start: var(--space-3);
+}
+/* A draft's outlined label stays readable over a photo. */
+.record-card-status .badge.status-draft {
+  background: var(--color-surface);
+}
+.record-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+.record-card-name {
+  font: 600 16px var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.record-card-body .records-sub {
+  margin-top: 0;
+}
+.record-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .list-title {
+    gap: var(--space-4);
+  }
+  .list-title .tile-icon.big {
+    width: 52px;
+    height: 52px;
+  }
+  .list-add {
+    width: 100%;
+    justify-content: center;
+  }
+  .search-box,
+  .list-tools .filters {
+    flex-basis: 100%;
+  }
+  .sort-box,
+  .sort-box select {
+    flex: 1;
   }
 }
 

@@ -50,6 +50,8 @@ import {
   newId,
   OFFER_PLACE_CATEGORIES,
   isListingType,
+  listingFromRecord,
+  listingQuality,
   petraDate,
   publishProblems,
 } from '@petra-city/shared';
@@ -70,6 +72,7 @@ import type {
   NotificationTarget,
   OptionList,
   LocalizedText,
+  QualityLevel,
   Role,
   RouteSaveSummary,
   Source,
@@ -110,6 +113,13 @@ export interface ContentDependencies {
 
 /** More records than this per type is far beyond Petra's content; the list stays one page. */
 const LIST_LIMIT = 2000;
+
+/** Where each content type keeps its photos (places: the gallery role; experiences and services since M2.4). */
+const PHOTO_LINKS: Partial<Record<ContentType, { table: string; column: string; gallery?: boolean }>> = {
+  places: { table: 'place_media', column: 'place_id', gallery: true },
+  activities: { table: 'activity_media', column: 'activity_id' },
+  amenities: { table: 'amenity_media', column: 'amenity_id' },
+};
 
 /** A listing's details kept as lists of a choice list's values (B1, Q96). */
 const LIST_FIELDS: readonly (readonly [string, OptionList])[] = [
@@ -490,6 +500,65 @@ export function contentRoutes({
     res.json({ types, groups } satisfies ContentSummary);
   });
 
+  /**
+   * Each record's photos (a place's gallery, not its audio guide): the first (its lowest position), shown in the list
+   * and the cards of a category's page (E3), and how many (a listing's quality). Events, offers, trails and alerts have
+   * no photos of their own.
+   */
+  async function photosOf(
+    type: ContentType,
+    ids: readonly string[],
+  ): Promise<Map<string, { first: string; count: number }>> {
+    const link = PHOTO_LINKS[type];
+    if (!link || ids.length === 0) return new Map();
+    const query = db(link.table)
+      .join('media', 'media.id', `${link.table}.media_id`)
+      .where('media.kind', 'image')
+      .whereIn(`${link.table}.${link.column}`, [...ids])
+      .select({
+        owner: `${link.table}.${link.column}`,
+        media: `${link.table}.media_id`,
+        position: `${link.table}.position`,
+      });
+    if (link.gallery) query.where(`${link.table}.role`, 'gallery');
+    const photos = new Map<string, { first: string; count: number; position: number }>();
+    for (const row of (await query) as { owner: string; media: string; position: number | string }[]) {
+      const position = Number(row.position);
+      const current = photos.get(String(row.owner));
+      if (!current) photos.set(String(row.owner), { first: String(row.media), count: 1, position });
+      else {
+        current.count += 1;
+        if (position < current.position) Object.assign(current, { first: String(row.media), position });
+      }
+    }
+    return new Map([...photos].map(([owner, { first, count }]) => [owner, { first, count }]));
+  }
+
+  /**
+   * A provider's listings' quality (Q94: Excellent, Good, Needs work), as the provider sees it on their page. Petra
+   * City's own records and offers have none.
+   */
+  async function qualityOf(
+    type: ContentType,
+    rows: readonly (Values & { provider_id: string | null })[],
+    providers: ReadonlyMap<string, ListingOwner>,
+    photos: ReadonlyMap<string, { count: number }>,
+  ): Promise<Map<string, QualityLevel>> {
+    const quality = new Map<string, QualityLevel>();
+    if (!isListingType(type)) return quality;
+    const ids = rows.filter((row) => row.provider_id).map((row) => String(row.id));
+    if (ids.length === 0) return quality;
+    for (const row of (await db(type).whereIn('id', ids)) as Values[]) {
+      const record = fromRow<Values>(type, row);
+      const owner = providers.get(String(record.provider_id));
+      if (!owner) continue;
+      const id = String(record.id);
+      const listing = listingFromRecord(type, record);
+      quality.set(id, listingQuality(owner.category, listing, photos.get(id)?.count ?? 0).level);
+    }
+    return quality;
+  }
+
   router.get('/content/:type', requireUser, async (req, res) => {
     const type = typeParam(req, res);
     if (!type) return;
@@ -518,6 +587,11 @@ export function contentRoutes({
     const rows = (await query) as (Values & { updated_by: string | null; provider_id: string | null })[];
     const names = await userNames(rows.map((row) => row.updated_by));
     const providers = await owners(rows.map((row) => row.provider_id));
+    const photos = await photosOf(
+      type,
+      rows.map((row) => String(row.id)),
+    );
+    const quality = await qualityOf(type, rows, providers, photos);
     const items: ContentListItem[] = rows.map((row) => ({
       id: String(row.id),
       title: titleOf(row.title),
@@ -529,6 +603,8 @@ export function contentRoutes({
       updated_by_name: row.updated_by ? (names.get(row.updated_by) ?? null) : null,
       group: row.list_group === null || row.list_group === undefined ? null : String(row.list_group),
       provider_name: row.provider_id ? (providers.get(row.provider_id)?.business_name ?? null) : null,
+      photo_id: photos.get(String(row.id))?.first ?? null,
+      quality: quality.get(String(row.id)) ?? null,
     }));
     res.json({ items });
   });
