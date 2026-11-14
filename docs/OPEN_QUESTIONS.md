@@ -9,74 +9,32 @@
 
 ## Open
 
-### After testing the app (asked 2026-11-14)
-Mohamad's eight points after testing the app on 2026-11-14. What was found:
-- (2) The trail "my home" was published on 4 November and has had changes in draft since: the app keeps the published version (Q55, Q64).
-- (3) The listing was deleted on 2026-11-14 at 12:47 Petra time: it is no longer in the database or in content version 20. Its provider "Petra canion" stays approved: deleting a listing never removes its provider. Mohamad is asked what still shows.
-- (6) Languages already allow several choices, in listings and business profiles.
-- (7) Pasting a Plus Code or coordinates to set a location: in the plan, no question.
-- (8) The app has three intro pages and three time-of-day images.
+### After testing the app, second round (asked 2026-11-14)
+Asked with Mohamad's answers to Q139–Q146.
 
-#### Q139 · Safe points away from the trails
-- Phase: 6 · Asked 2026-11-14 · Q22 [safety] stays open
-- Today a safe point is a point on a recorded trail: Map & safety → Trails → a trail with a saved route → click a segment → Add a point → Safe high ground → click the spot. With no recorded trails yet (only the test trail "my home"), none can be added.
-- A. **A Safe points page** under Map & safety (recommended): click anywhere inside the district to add one (name, notes, a photo if wanted); the app's Safe points layer shows them. Points on trails keep working. Data change (migration 026).
-- B. Keep them on trails only; the Guide gets the steps.
-- Answer: —
-
-#### Q140 · A published record with changes in draft
-- Phase: 6 · Asked 2026-11-14
-- The app keeps a record's published version until its changes are published (Q55), so updating the app's content does not remove it; deleting does (Q90). The lists show such a record as "Draft + live version", which reads as "not in the app".
-- A. **Keep the rule, and make the lists say it** (recommended): "In the app · changes in draft".
-- B. A, plus a **Take out of the app** button: the record stays in the dashboard as a draft and leaves the app at the next content update; Publish puts it back.
-- Answer: —
-
-#### Q141 · Delete the test trail "my home"
-- Phase: 6 · Asked 2026-11-14 (Q64)
-- It shows the area of Mohamad's home to anyone with the app. Deleting is permanent (Q90).
-- A. **Delete it now** (recommended). B. Keep it for testing; ask again before release.
-- Answer: —
-
-#### Q142 · Built-in options in the choice lists
-- Phase: 6 · Asked 2026-11-14
-- Built-in options have no Delete. The code needs only some of them: the experience type "Guided tour" (it decides the Tour Guides page), Petra City's own kinds (Petra by Night, Siq experience, Viator tour), and the price units per person, per hour and per night (they work out a booking's total). The others are only the starting list.
-- The names changed on 2026-11-14 changed meanings (no experience uses them yet):
-  - "Guided tour" is now "Adventure, Nature & Cultural Activities": those experiences would show under Tour Guides, and providers cannot choose it.
-  - The new option "Tour Guide" puts experiences under Things To Do, not Tour Guides.
-  - "Turkish bath" is now "VR & Immersive Experience" but keeps the Turkish-bath picture in the app.
-  - "Viator tour" is now "4x4 Jeep Safari / Off-Road Tour", "Siq experience" is "Bedouin Dinner & Zarb", "Petra by Night" is "Night Walk & Candlelight Experience": all three are Petra City's own, so providers cannot choose them.
-- A. **Delete for the options the code does not need, and tidy the lists** (recommended): the options the code needs say what they do; with Mohamad's yes, the five built-in names go back, his new names become his own options offered to providers, "Bedouin Dinner & Zarb" becomes the name of "Bedouin dinner", and the duplicate "Tour Guide" is deleted.
-- B. Only the Delete change; Mohamad tidies the lists himself.
-- Answer: —
-
-#### Q143 · Providers adding their own options
-- Phase: 6 · Asked 2026-11-14
-- A. **"Not in the list? Add it", with Mohamad's review** (recommended): in the app's lists (types, what is included, languages) the provider types a new option. It goes on their listing at once (with the same check for phone numbers, links and emails) and waits in Choice lists under "Suggested by providers"; once Mohamad approves it, every provider can choose it. He can rename or delete it first. Data change (migration 026).
-- B. Every provider can choose it at once, without review.
-- C. Not now.
-- Answer: —
-
-#### Q144 · Several types for one listing
-- Phase: 6 · Asked 2026-11-14
-- Languages already allow several. The type of a restaurant, place to stay, transport or experience is one choice.
-- A. **Several types for restaurants** (recommended), for example "Rooftop Restaurant / Terrace" and "Asian Cuisine"; places to stay, transport and experiences keep one (an experience's type decides its page). Data change (migration 026); the type chosen today is kept.
-- B. Several for restaurants, places to stay and transport.
-- C. Keep one type.
-- Answer: —
-
-#### Q145 · Mohamad's photos for the time-of-day images and the intro pages
-- Phase: 6 · Asked 2026-11-14
-- The app has three intro pages on first launch (Welcome, Offline, Care) and three time-of-day images at the top of the Account tab (morning 05:00–15:00, sunset 15:00–19:00, night; Petra time). App visuals has the nine category covers, Trails and My Trip.
-- A. **The three time-of-day images in App visuals** (recommended): Mohamad's photos replace the built-in ones at the next content update (no data change). The intro pages show before any content reaches the phone, so they keep the built-in art; his photos for them go into the next app build.
-- B. A, plus the intro pages again from Help → "About the app", with his photos once content is on the phone.
-- C. Keep as now.
-- Answer: —
-
-#### Q146 · How the new price units count in a booking
+#### Q147 · The number on the booking screen (with Q146)
 - Phase: 6 (before booking opens) · Asked 2026-11-14
-- A booking's total (Q111): per person, the price times the guests; per hour, times the hours; any other unit, the price once per booking. So "Per Couple (2 Persons)", "Per Family", "Per Room / Per Tent" or "Per Vehicle" would charge once, whatever the number of guests. Booking is off on the live server until payments work.
-- A. **Decide before booking opens** (recommended): each unit then says how it counts (once per booking, per guest, or per group of a set number of guests).
-- B. Keep: every new unit counts once per booking.
+- Q146: a booking's total is the price × the number the visitor enters. Per hour stays the price × the listing's length (the visitor does not choose hours); nothing is booked per night yet.
+- A. **One number, counted in the listing's price unit** (recommended): the booking screen asks how many, with the unit ("2 × Per Family" is 2 families, 2 × the price). The listing's "up to … per booking" and its places at each start time count the same unit (families, vehicles…). The provider sees "2 × Per Family". No data change.
+- B. **Two numbers**: the guests, as now (for the places and the limits), and how many of the unit, for the price ("6 guests · 2 × Per Family"). One new column in bookings.
+- Answer: —
+
+#### Q148 · Removing a service provider
+- Phase: 6 · Asked 2026-11-14 (point 3 of Mohamad's test)
+- Deleting a listing removes only that listing. Today, Withdraw approval on the provider's page (with a reason, emailed to them) deletes their listings, offers and business profile from the app; their visitor account stays, and only they can delete it (the app: Account → Delete account).
+- A. **Keep it so** (recommended); the Guide says it.
+- B. Also a **Delete account** button for the owner on the provider's page: the account goes, with everything in it, permanently (Terms of Use: "We may suspend or close an account that breaks these terms, after telling you why").
+- Answer: —
+
+#### Q149 · The renamed experience types
+- Phase: 6 · Asked 2026-11-14 (after Q142)
+- On 2026-11-14 five built-in experience types got new names, and one option of Mohamad's repeats one of them. No record uses them yet.
+  - "Guided tour" decides the Tour Guides page; it is now "Adventure, Nature & Cultural Activities", so those experiences would show under Tour Guides, and providers cannot choose it.
+  - "Petra by Night", "The SIQ experience" and "Viator tour" are Petra City's own (providers cannot choose them); they are now "Night Walk & Candlelight Experience", "Bedouin Dinner & Zarb" and "4x4 Jeep Safari / Off-Road Tour".
+  - "Turkish bath" is now "VR & Immersive Experience"; the app shows a Turkish-bath picture for it.
+  - Mohamad's own "Tour Guide" puts its experiences under Things To Do, not Tour Guides.
+- A. **Claude fixes them on the live dashboard now** (recommended): "Adventure, Nature & Cultural Activities", "Night Walk & Candlelight Experience", "4x4 Jeep Safari / Off-Road Tour" and "VR & Immersive Experience" become options of his own that providers can choose, in the same places in the list; "Bedouin dinner" is renamed "Bedouin Dinner & Zarb" (it keeps the Bedouin-dinner picture); "Guided tour" is renamed "Tour Guide" and his own "Tour Guide" is deleted; "Petra by Night", "The SIQ experience", "Viator tour" and "Turkish bath" get their first names back, and once Delete is there he deletes the ones he does not want.
+- B. Leave them; Mohamad changes them himself.
 - Answer: —
 
 ### After stage D (asked 2026-11-13)
@@ -272,6 +230,76 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ---
 
 ## Answered
+
+### After testing the app (asked and answered 2026-11-14)
+Mohamad's eight points after testing the app on 2026-11-14. He answered: "Q139,A · Q140: no, I understand what happened, keep everything · Q141,B · (3) yes, the account is still there; I added two listings and they stick to the deleted account · Q142: add the Delete button to the open lists · Q143,A · Q144,B · (7) yes · Q145,A · Q146: the price × the number". What was found:
+- (2) The trail "my home" was published on 4 November and has had changes in draft since: the app keeps the published version (Q55, Q64).
+- (3) The listing was deleted on 2026-11-14 at 12:47 Petra time: it is no longer in the database or in content version 20. Its provider "Petra canion" stays approved: deleting a listing never removes its provider. Mohamad is asked what still shows. He answered that the account is still there, and the two listings he added stick to it: checked on the live dashboard on 2026-11-14, the listing deleted at 12:47 was "Petra canion"'s; the provider and its account stay, so the two listings added that evening ("Petra summit" and "Love Hotel", published at 18:45 and 19:10 Petra time) belong to it. Removing a provider: Q148.
+- (6) Languages already allow several choices, in listings and business profiles.
+- (7) Pasting a Plus Code or coordinates to set a location: in the plan, no question.
+- (8) The app has three intro pages and three time-of-day images.
+
+#### Q139 · Safe points away from the trails
+- Phase: 6 · Asked and answered 2026-11-14 · Q22 [safety] stays open
+- Today a safe point is a point on a recorded trail: Map & safety → Trails → a trail with a saved route → click a segment → Add a point → Safe high ground → click the spot. With no recorded trails yet (only the test trail "my home"), none can be added.
+- A. **A Safe points page** under Map & safety (recommended): click anywhere inside the district to add one (name, notes, a photo if wanted); the app's Safe points layer shows them. Points on trails keep working. Data change (migration 026).
+- B. Keep them on trails only; the Guide gets the steps.
+- Answer (2026-11-14): **A**, as recommended.
+
+#### Q140 · A published record with changes in draft
+- Phase: 6 · Asked and answered 2026-11-14
+- The app keeps a record's published version until its changes are published (Q55), so updating the app's content does not remove it; deleting does (Q90). The lists show such a record as "Draft + live version", which reads as "not in the app".
+- A. **Keep the rule, and make the lists say it** (recommended): "In the app · changes in draft".
+- B. A, plus a **Take out of the app** button: the record stays in the dashboard as a draft and leaves the app at the next content update; Publish puts it back.
+- Answer (2026-11-14): keep everything as it is ("no, I understand what happened, keep everything"): neither A nor B; nothing changes.
+
+#### Q141 · Delete the test trail "my home"
+- Phase: 6 · Asked and answered 2026-11-14 (Q64)
+- It shows the area of Mohamad's home to anyone with the app. Deleting is permanent (Q90).
+- A. **Delete it now** (recommended). B. Keep it for testing; ask again before release.
+- Answer (2026-11-14): **B**: "my home" stays for testing; ask again before release.
+
+#### Q142 · Built-in options in the choice lists
+- Phase: 6 · Asked and answered 2026-11-14
+- Built-in options have no Delete. The code needs only some of them: the experience type "Guided tour" (it decides the Tour Guides page), Petra City's own kinds (Petra by Night, Siq experience, Viator tour), and the price units per person, per hour and per night (they work out a booking's total). The others are only the starting list.
+- The names changed on 2026-11-14 changed meanings (no experience uses them yet):
+  - "Guided tour" is now "Adventure, Nature & Cultural Activities": those experiences would show under Tour Guides, and providers cannot choose it.
+  - The new option "Tour Guide" puts experiences under Things To Do, not Tour Guides.
+  - "Turkish bath" is now "VR & Immersive Experience" but keeps the Turkish-bath picture in the app.
+  - "Viator tour" is now "4x4 Jeep Safari / Off-Road Tour", "Siq experience" is "Bedouin Dinner & Zarb", "Petra by Night" is "Night Walk & Candlelight Experience": all three are Petra City's own, so providers cannot choose them.
+- A. **Delete for the options the code does not need, and tidy the lists** (recommended): the options the code needs say what they do; with Mohamad's yes, the five built-in names go back, his new names become his own options offered to providers, "Bedouin Dinner & Zarb" becomes the name of "Bedouin dinner", and the duplicate "Tour Guide" is deleted.
+- B. Only the Delete change; Mohamad tidies the lists himself.
+- Answer (2026-11-14): the Delete button: "some of the open lists have no Delete button; add it so I can delete a choice I don't need". Read as the first part of A: every option in the open lists gets Delete except those the app needs (Guided tour; per person, per hour, per night), which say why. The renamed options are asked again as Q149.
+
+#### Q143 · Providers adding their own options
+- Phase: 6 · Asked and answered 2026-11-14
+- A. **"Not in the list? Add it", with Mohamad's review** (recommended): in the app's lists (types, what is included, languages) the provider types a new option. It goes on their listing at once (with the same check for phone numbers, links and emails) and waits in Choice lists under "Suggested by providers"; once Mohamad approves it, every provider can choose it. He can rename or delete it first. Data change (migration 026).
+- B. Every provider can choose it at once, without review.
+- C. Not now.
+- Answer (2026-11-14): **A**, as recommended.
+
+#### Q144 · Several types for one listing
+- Phase: 6 · Asked and answered 2026-11-14
+- Languages already allow several. The type of a restaurant, place to stay, transport or experience is one choice.
+- A. **Several types for restaurants** (recommended), for example "Rooftop Restaurant / Terrace" and "Asian Cuisine"; places to stay, transport and experiences keep one (an experience's type decides its page). Data change (migration 026); the type chosen today is kept.
+- B. Several for restaurants, places to stay and transport.
+- C. Keep one type.
+- Answer (2026-11-14): **B**: several types for restaurants, places to stay and transport.
+
+#### Q145 · Mohamad's photos for the time-of-day images and the intro pages
+- Phase: 6 · Asked and answered 2026-11-14
+- The app has three intro pages on first launch (Welcome, Offline, Care) and three time-of-day images at the top of the Account tab (morning 05:00–15:00, sunset 15:00–19:00, night; Petra time). App visuals has the nine category covers, Trails and My Trip.
+- A. **The three time-of-day images in App visuals** (recommended): Mohamad's photos replace the built-in ones at the next content update (no data change). The intro pages show before any content reaches the phone, so they keep the built-in art; his photos for them go into the next app build.
+- B. A, plus the intro pages again from Help → "About the app", with his photos once content is on the phone.
+- C. Keep as now.
+- Answer (2026-11-14): **A**, as recommended.
+
+#### Q146 · How the new price units count in a booking
+- Phase: 6 (before booking opens) · Asked and answered 2026-11-14
+- A booking's total (Q111): per person, the price times the guests; per hour, times the hours; any other unit, the price once per booking. So "Per Couple (2 Persons)", "Per Family", "Per Room / Per Tent" or "Per Vehicle" would charge once, whatever the number of guests. Booking is off on the live server until payments work.
+- A. **Decide before booking opens** (recommended): each unit then says how it counts (once per booking, per guest, or per group of a set number of guests).
+- B. Keep: every new unit counts once per booking.
+- Answer (2026-11-14): the price × the number: "when the visitor books they add the number; if it is a family, 2 families × the price". How the number is counted: Q147.
 
 ### Stage D3: Petra City's decisions on reviews (asked and answered 2026-11-12)
 Asked with the D3 plan (the canvas's DR1). Mohamad answered "APPROVED Q129,A Q130,A Q131,A Q123,A"; the last is read as Q132,A (Q123 was answered on 2026-11-11, and A is Q132's recommended choice).
