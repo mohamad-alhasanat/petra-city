@@ -139,6 +139,18 @@ export const SLOW_REPLY_HOURS = 20;
 export const BOOKING_DAYS = ['all', 'today', 'tomorrow', 'week', 'month'] as const;
 export type BookingDays = (typeof BOOKING_DAYS)[number];
 
+/** A month by the booking's day in Petra: its first day and the next month's ("2026-11-01", "2026-12-01"). */
+export function monthOf(today: string): { month: string; first: string; next: string } {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return {
+    month: today.slice(0, 7),
+    first: `${today.slice(0, 7)}-01`,
+    next: month === 12 ? `${year + 1}-01-01` : `${year}-${pad(month + 1)}-01`,
+  };
+}
+
 /**
  * A booking that stands, for the money (Q121, the Provider Agreement §5): waiting, confirmed or checked in, or cancelled
  * late by the visitor (no refund: paid out as completed). Declined, not answered in time and refunded in full: nothing.

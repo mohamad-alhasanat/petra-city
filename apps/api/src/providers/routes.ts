@@ -21,6 +21,9 @@ import {
   ProfileDecisionRequestSchema,
   LISTING_RULES,
   LISTING_TYPES,
+  bookingStands,
+  monthOf,
+  petraDate,
   PROVIDER_STATUSES,
   RejectProviderRequestSchema,
   isListingType,
@@ -32,8 +35,12 @@ import {
   summarize,
 } from '@petra-city/shared';
 import type {
+  AvailabilityStatus,
+  BookingStatus,
   ContentStatus,
   ProviderBookingStats,
+  ProviderClosedDay,
+  Refund,
   ProviderDetail,
   ProviderItem,
   ProviderListItem,
@@ -86,6 +93,8 @@ type Values = Record<string, unknown>;
 
 /** Listings and offers per provider listed on their page: far beyond what one business lists. */
 const ITEMS_LIMIT = 500;
+/** The marked days a provider's page lists (E4): two months of a few listings fit. */
+const CLOSED_DAYS_LIMIT = 200;
 
 /** Where a listing or offer stands, as the provider sees it (listings.ts). */
 const stateOf = (record: Values) =>
@@ -109,7 +118,9 @@ const listItem = (row: JoinedRow): ProviderListItem => ({
   profile_waiting: row.profile_status === 'in_review',
 });
 
-const detail = (row: JoinedRow): Omit<ProviderDetail, 'owned' | 'items' | 'profile' | 'bookings' | 'reviews'> => ({
+const detail = (
+  row: JoinedRow,
+): Omit<ProviderDetail, 'owned' | 'items' | 'profile' | 'bookings' | 'reviews' | 'closed_days'> => ({
   ...listItem(row),
   phone: row.phone,
   whatsapp: row.whatsapp,
@@ -205,15 +216,20 @@ export function providerReviewRoutes({
     return { listings, offers };
   }
 
-  /** Their bookings in numbers (C2.3), with how often they cancel (Q116). */
+  /** Their bookings in numbers (C2.3), with how often they cancel (Q116), and this month's with their 80% (E4). */
   async function bookingStats(providerId: string): Promise<ProviderBookingStats> {
     const rows = (await db('bookings')
       .where({ provider_id: providerId })
-      .select('status', 'cancelled_by', 'confirmed_at')) as {
-      status: string;
+      .select('status', 'cancelled_by', 'confirmed_at', 'day', 'refund', 'provider_fils')) as {
+      status: BookingStatus;
       cancelled_by: string | null;
       confirmed_at: unknown;
+      day: string;
+      refund: Refund | null;
+      provider_fils: number | string;
     }[];
+    const { month, first, next } = monthOf(petraDate(now()));
+    const standing = rows.filter((r) => String(r.day) >= first && String(r.day) < next && bookingStands(r));
     const count = (test: (r: (typeof rows)[number]) => boolean) => rows.filter(test).length;
     return {
       total: rows.length,
@@ -224,7 +240,39 @@ export function providerReviewRoutes({
       cancelled_by_provider: count((r) => r.status === 'cancelled' && r.cancelled_by === 'provider'),
       cancelled_by_visitor: count((r) => r.status === 'cancelled' && r.cancelled_by === 'visitor'),
       cancelled_by_petra_city: count((r) => r.status === 'cancelled' && r.cancelled_by === 'petra_city'),
+      month: {
+        month,
+        count: standing.length,
+        provider_fils: standing.reduce((sum, r) => sum + Number(r.provider_fils), 0),
+      },
     };
+  }
+
+  /** The days they marked in their listings' calendars (B2), from today in Petra, with each listing's name (E4). */
+  async function closedDays(items: ProviderDetail['items']): Promise<ProviderClosedDay[]> {
+    const names = new Map(items.listings.map((l) => [`${l.type}:${l.id}`, l.title]));
+    const days: ProviderClosedDay[] = [];
+    for (const type of LISTING_TYPES) {
+      const ids = items.listings.filter((l) => l.type === type).map((l) => l.id);
+      if (ids.length === 0) continue;
+      const rows = (await db('listing_availability')
+        .where({ listing_type: type })
+        .whereIn('listing_id', ids)
+        .where('day', '>=', petraDate(now()))
+        .select('listing_id', 'day', 'status')) as { listing_id: string; day: string; status: AvailabilityStatus }[];
+      for (const row of rows) {
+        days.push({
+          day: String(row.day),
+          status: row.status,
+          type,
+          listing_id: String(row.listing_id),
+          listing_name: names.get(`${type}:${String(row.listing_id)}`) ?? '',
+        });
+      }
+    }
+    return days
+      .sort((a, b) => a.day.localeCompare(b.day) || a.listing_name.localeCompare(b.listing_name))
+      .slice(0, CLOSED_DAYS_LIMIT);
   }
 
   /** Their reviews in numbers (D3): how many, the average, and the ones they reported that wait for Petra City. */
@@ -243,13 +291,15 @@ export function providerReviewRoutes({
 
   const detailOf = async (row: JoinedRow): Promise<ProviderDetail> => {
     const p = await providerRecord(db, row.id);
+    const items = await itemsOf(row);
     return {
       ...detail(row),
       owned: await owned(row.id),
-      items: await itemsOf(row),
+      items,
       profile: p ? profileReview(p) : null,
       bookings: await bookingStats(row.id),
       reviews: await reviewStats(row.id),
+      closed_days: await closedDays(items),
     };
   };
 

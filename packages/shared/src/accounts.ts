@@ -4,9 +4,9 @@
 import { z } from 'zod';
 import { EmailSchema, PASSWORD_MAX_BYTES, PersonNameSchema, utf8Length } from './auth.ts';
 import { DateTimeSchema, PROVIDER_CATEGORIES } from './model.ts';
-import type { ProviderCategory, ProviderStatus } from './model.ts';
+import type { AvailabilityStatus, ProviderCategory, ProviderStatus } from './model.ts';
 import type { ContentType } from './content.ts';
-import type { ListingState } from './listings.ts';
+import type { ListingState, ListingType } from './listings.ts';
 import type { ProfileReview } from './profile.ts';
 import type { QualityLevel } from './quality.ts';
 
@@ -157,6 +157,17 @@ export interface ProviderDetail extends ProviderListItem {
   readonly bookings: ProviderBookingStats;
   /** Their reviews in numbers (D3): how many, the average, and how many they reported that wait for Petra City. */
   readonly reviews: ProviderReviewStats;
+  /** The days they marked in their listings' calendars (B2), from today, in order (E4: Overview and Calendar). */
+  readonly closed_days: readonly ProviderClosedDay[];
+}
+
+/** One marked day of one of a provider's listings (B2), on their page in the dashboard (E4). */
+export interface ProviderClosedDay {
+  readonly day: string;
+  readonly status: AvailabilityStatus;
+  readonly type: ListingType;
+  readonly listing_id: string;
+  readonly listing_name: string;
 }
 
 /** A provider's reviews in numbers (D3), on their page in the dashboard. */
@@ -181,6 +192,11 @@ export interface ProviderBookingStats {
   readonly cancelled_by_provider: number;
   readonly cancelled_by_visitor: number;
   readonly cancelled_by_petra_city: number;
+  /**
+   * This month by the booking's day (E4, Q137 B): the bookings that stand and their 80% ("Their 80%"), booked, not paid
+   * until payments start.
+   */
+  readonly month: { readonly month: string; readonly count: number; readonly provider_fils: number };
 }
 
 /** One of a provider's listings or offers on their page in the dashboard: where it stands, and a listing's quality. */

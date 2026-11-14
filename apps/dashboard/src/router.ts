@@ -134,7 +134,7 @@ export type Route =
   | { page: 'account' }
   /** MARKETPLACE → Service Providers (step M1.2): the applications in one status, and one application. */
   | { page: 'providers'; status: ProviderStatus }
-  | { page: 'provider'; id: string }
+  | { page: 'provider'; id: string; tab: ProviderTab }
   /** MARKETPLACE → Listings to review (step M2.2). */
   | { page: 'listings' }
   /** MARKETPLACE → Provider updates (B4, Q100). */
@@ -176,6 +176,22 @@ function presetOf(section: Section, params: URLSearchParams): Preset | null {
   }
   return null;
 }
+
+/** A service provider's page (E4): its tabs, in order; the tab is kept in the address. */
+export const PROVIDER_TABS = [
+  'overview',
+  'listings',
+  'profile',
+  'calendar',
+  'bookings',
+  'reviews',
+  'activity',
+] as const;
+export type ProviderTab = (typeof PROVIDER_TABS)[number];
+
+/** A provider's page, on one of its tabs (Overview has no tab in the address). */
+export const providerPath = (id: string, tab: ProviderTab = 'overview'): string =>
+  tab === 'overview' ? `/providers/${id}` : `/providers/${id}?tab=${tab}`;
 
 /** The Bookings list's filters, kept in its address so a link can open it filtered (Home, a provider's page). */
 export interface BookingFilters {
@@ -262,7 +278,14 @@ export function parseRoute(hash: string): Route {
     };
   }
   if (first === 'providers') {
-    if (second) return { page: 'provider', id: second };
+    if (second) {
+      const tab = params.get('tab') ?? '';
+      return {
+        page: 'provider',
+        id: second,
+        tab: (PROVIDER_TABS as readonly string[]).includes(tab) ? (tab as ProviderTab) : 'overview',
+      };
+    }
     const status = params.get('status');
     return {
       page: 'providers',

@@ -29,7 +29,7 @@ import { BookingPage, BookingsList } from './screens/Bookings.tsx';
 import { ReviewPage, ReviewsList } from './screens/Reviews.tsx';
 import { ListingsToReview } from './screens/ListingsToReview.tsx';
 import { ProviderUpdates } from './screens/ProviderUpdates.tsx';
-import { ProviderList, ProviderReview } from './screens/Providers.tsx';
+import { ProviderList, ProviderPage } from './screens/Providers.tsx';
 import { SearchScreen } from './screens/Search.tsx';
 import { Menu } from './shell/Menu.tsx';
 import { TopBar } from './shell/TopBar.tsx';
@@ -314,7 +314,11 @@ function Screen({
     case 'providers':
     case 'provider':
       if (!can(user.role, 'providers.review')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
-      return route.page === 'providers' ? <ProviderList status={route.status} /> : <ProviderReview id={route.id} />;
+      return route.page === 'providers' ? (
+        <ProviderList status={route.status} />
+      ) : (
+        <ProviderPage key={route.id} id={route.id} tab={route.tab} />
+      );
     case 'listings':
       if (!can(user.role, 'providers.review')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
       return <ListingsToReview />;
