@@ -9,77 +9,14 @@
 
 ## Open
 
-### After testing the app, second round (asked 2026-11-14)
-Asked with Mohamad's answers to Q139–Q146.
+### After testing the app, third round (asked 2026-11-15)
 
-#### Q147 · The number on the booking screen (with Q146)
-- Phase: 6 (before booking opens) · Asked 2026-11-14
-- Q146: a booking's total is the price × the number the visitor enters. Per hour stays the price × the listing's length (the visitor does not choose hours); nothing is booked per night yet.
-- A. **One number, counted in the listing's price unit** (recommended): the booking screen asks how many, with the unit ("2 × Per Family" is 2 families, 2 × the price). The listing's "up to … per booking" and its places at each start time count the same unit (families, vehicles…). The provider sees "2 × Per Family". No data change.
-- B. **Two numbers**: the guests, as now (for the places and the limits), and how many of the unit, for the price ("6 guests · 2 × Per Family"). One new column in bookings.
+#### Q150 · The pictures of the renamed experience types
+- Phase: 6 · Asked 2026-11-15 (after Q149)
+- Each built-in experience type has its own picture in the app, shown on the experience's cards and on its page when it has no photos: "The SIQ experience" a visitor wearing a VR headset, "Turkish bath" a stone hammam, "Bedouin dinner" a Bedouin dinner, "Petra by Night" candles along the Siq. On 2026-11-14 "The SIQ experience" was renamed "Bedouin Dinner & Zarb" (so it shows the VR picture) and "Turkish bath" was renamed "VR & Immersive Experience" (so it shows the hammam).
+- A. **Claude fixes it on the live dashboard** (recommended): "VR & Immersive Experience" moves to the type with the VR picture, "Bedouin Dinner & Zarb" to the type with the Bedouin-dinner picture (so there are no longer two Bedouin dinners), and "Turkish bath" gets its name back (Mohamad deletes it if he does not want it); the experience type "Tour Guide" is deleted (tour guides are a provider category, Q149). Once Part 1a is live, "Providers can choose it" is ticked on "Night Walk & Candlelight Experience" and "4x4 Jeep Safari / Off-Road Tour".
+- B. Mohamad does it himself in Choice lists, where Part 1a shows each type's picture.
 - Answer: —
-
-#### Q148 · Removing a service provider
-- Phase: 6 · Asked 2026-11-14 (point 3 of Mohamad's test)
-- Deleting a listing removes only that listing. Today, Withdraw approval on the provider's page (with a reason, emailed to them) deletes their listings, offers and business profile from the app; their visitor account stays, and only they can delete it (the app: Account → Delete account).
-- A. **Keep it so** (recommended); the Guide says it.
-- B. Also a **Delete account** button for the owner on the provider's page: the account goes, with everything in it, permanently (Terms of Use: "We may suspend or close an account that breaks these terms, after telling you why").
-- Answer: —
-
-#### Q149 · The renamed experience types
-- Phase: 6 · Asked 2026-11-14 (after Q142)
-- On 2026-11-14 five built-in experience types got new names, and one option of Mohamad's repeats one of them. No record uses them yet.
-  - "Guided tour" decides the Tour Guides page; it is now "Adventure, Nature & Cultural Activities", so those experiences would show under Tour Guides, and providers cannot choose it.
-  - "Petra by Night", "The SIQ experience" and "Viator tour" are Petra City's own (providers cannot choose them); they are now "Night Walk & Candlelight Experience", "Bedouin Dinner & Zarb" and "4x4 Jeep Safari / Off-Road Tour".
-  - "Turkish bath" is now "VR & Immersive Experience"; the app shows a Turkish-bath picture for it.
-  - Mohamad's own "Tour Guide" puts its experiences under Things To Do, not Tour Guides.
-- A. **Claude fixes them on the live dashboard now** (recommended): "Adventure, Nature & Cultural Activities", "Night Walk & Candlelight Experience", "4x4 Jeep Safari / Off-Road Tour" and "VR & Immersive Experience" become options of his own that providers can choose, in the same places in the list; "Bedouin dinner" is renamed "Bedouin Dinner & Zarb" (it keeps the Bedouin-dinner picture); "Guided tour" is renamed "Tour Guide" and his own "Tour Guide" is deleted; "Petra by Night", "The SIQ experience", "Viator tour" and "Turkish bath" get their first names back, and once Delete is there he deletes the ones he does not want.
-- B. Leave them; Mohamad changes them himself.
-- Answer: —
-
-### After stage D (asked 2026-11-13)
-
-#### Q133 · What comes next
-- Phase: 6 · Asked 2026-11-13
-- Stages A–D are merged (main `4311ffd`, PRs #37 and #38). PHASES records no deploy since 2026-11-07, so stages A–D and migrations 016–025 are not live yet. Those ten migrations have only run on SQLite (the local database and the tests), never on the server's MySQL.
-- A. **Put stages A–D live** (recommended): back up the live database, deploy main, check `/api/health` and the live dashboard, then a new EAS development build for Mohamad's phone and a try-out against the live API.
-- B. **The public web pages the stores need:** Privacy Policy, Terms of Use, Provider Agreement, the refund rule and an account deletion page (Google Play asks for one), on petracity.siqexperiance.com. A short plan and the canvas first.
-- C. **Phase 6 polish in the app:** the map credits ("© OpenStreetMap contributors", the Copernicus notice, Q57) and the permission texts.
-- D. **Cover images** for Restaurants, Accommodation, Transportation and Offers, made in Gemini for Mohamad's approval.
-- Waiting on Mohamad whichever is chosen: Q102 and Q103 part 4 (C3 payments), the Google Cloud and Apple Developer setup (M1.4), the field data (Q15–Q20) and Q22 [safety].
-- Answer (2026-11-13): **A**, put stages A–D live.
-
-### The dashboard as on the canvas (asked 2026-11-13)
-Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage E. First drawn from the canvas "Petra City · Account pages" (Mohamad's saved copy: `Layout/Dashboard.html`, not in git); then Mohamad asked for a premium redesign with similar pages grouped under one category, each with an icon, and approved it the same day: the canvas [Petra City Dashboard Redesign](https://claude.ai/artifact/7rFpZidFVgf1WARP6x7Je3). The plan (E1 to E4) was approved with Q134 A, Q135 A and Q138 A.
-
-#### Q134 · "Listings in the app" on Home
-- Phase: 6 (E1) · Asked 2026-11-13
-- Home's "Marketplace this month" shows Providers live, Listings in the app, Bookings and Petra City's 20%. What does "Listings in the app" count?
-- A. The providers' listings and offers live in the app (recommended: the figure sits under Marketplace). B. Every published record visitors see (places, trails, services, everything).
-- Answer (2026-11-13): **A**, the providers' listings and offers live in the app.
-
-#### Q135 · Search on Home
-- Phase: 6 (E1) · Asked 2026-11-13
-- The canvas has "Search listings, providers, bookings" at the top of Home.
-- A. Now (recommended): records by name, providers by business or applicant name or email, bookings by code or the visitor's name; the results on one screen in three groups, each opening its page. B. Later, not in this part.
-- Answer (2026-11-13): **A**, now, with the menu and top bar (E1).
-
-#### Q136 · The menu
-- Phase: 6 (E1) · Asked 2026-11-13
-- A. As on the canvas (recommended): Home, MARKETPLACE with what waits, then THE GUIDE with App categories (9), Map & navigation (4), Change log and System (5). A group opens in place to show its pages; the group of the open screen stays open. B. The same groups, always open.
-- Answer (2026-11-13): settled by the approved redesign: six groups, each with an icon (Home, Marketplace, App content, Map & safety, Change log, Settings); a group opens in place and the group of the open page stays open; the menu folds to icons.
-
-#### Q137 · The money figure on a provider's page
-- Phase: 6 (E4) · Asked 2026-11-13
-- The canvas shows "Earned (80%)", but nothing is paid until payments exist (C3).
-- A. "Booked (80%)" until then (recommended): the provider's 80% of this month's bookings that stand, as on the Bookings screen. B. Leave the figure out until C3.
-- Asked again (2026-11-13, Mohamad asked what "Booked (80%)" means: nothing is owed until payments exist; with C4 he marks each weekly payout as paid and it is recorded): A. "Your 20%" this month (what Petra City earns from them), with the total booked under it, marked "not paid yet" until payments start; with C4 also "Owed to them" and their payouts (recommended). B. "Their 80%". C. No money figure until payments start.
-- Answer (2026-11-13): **B**, "Their 80%": the provider's 80% of this month's bookings that stand, marked "not paid yet" until payments start (C3, C4).
-
-#### Q138 · Icons in the dashboard
-- Phase: 6 (E1) · Asked 2026-11-13
-- The redesign gives every menu group and page an icon (Lucide, the set the app uses). A. Add `lucide-react` to the dashboard (recommended). B. No new package: generate our own icon file from the app's Lucide package.
-- Answer (2026-11-13): **A**, add `lucide-react`.
 
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
@@ -130,14 +67,6 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 - Answer: —
 
 
-### Scope
-
-#### Q44 · Source for the Petra Archaeological Park boundary
-- Phase: 3 (needed for "open Google/Apple Maps outside the archaeological site") · Asked and answered 2026-11-05
-- It has no boundary in OpenStreetMap. Is there an official map (PDTRA), or should it be drawn in the dashboard from the field?
-- Answer (2026-11-05): **Mohamad draws it** in the dashboard.
-- **Changed (2026-11-05): not needed.** The "open Google/Apple Maps outside the archaeological site" feature is dropped (Mohamad), so no park boundary is drawn.
-
 ### Infrastructure
 
 #### Q32 · Storing push tokens
@@ -145,35 +74,6 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 - Sending alerts through Expo Push needs each device's push token. That means a `push_tokens` table and a public, rate-limited endpoint where the app registers its token (anonymous, no visitor accounts). This adds a table and must be mentioned in the privacy policy.
 - Answer: —
 
-
-### Navigation (Phase 3, asked 2026-11-05)
-
-#### Q60 · Stroller-friendly routes
-- Phase: 3 · Asked and answered 2026-11-05
-- Use only segments marked "stroller OK" in the dashboard, and leave out segments where it is not recorded? (Recommended: yes, never guess.)
-- Answer (2026-11-05): **yes.** Only segments marked "stroller OK"; unmarked segments are left out.
-
-#### Q61 · "Fewer steps" when a segment's step count is not recorded
-- Phase: 3 · Asked and answered 2026-11-05
-- Treat an unrecorded count as "may have steps" and prefer segments with a recorded count, saying so in the directions? (Recommended: yes.)
-- Answer (2026-11-05): **yes.** An unrecorded count is treated as "may have steps"; the directions say where counts are missing.
-
-#### Q62 · Exits on the path network
-- Phase: 3 · Asked and answered 2026-11-05
-- "Take me to the exit" needs to know where the exits are. Add a point type "Exit" that Mohamad marks on the path network in the dashboard? (A small data model change: one more point type.)
-- Answer (2026-11-05): **yes.** New point type "Exit", marked by Mohamad on the path network in the dashboard (data model change approved).
-
-#### Q63 · Closing-time reminder
-- Phase: 3 · Asked and answered 2026-11-05
-- The closing time comes from the opening hours Mohamad enters for the archaeological site (a place record). How many minutes before closing should the app remind the visitor? The app shows the distance to the exit, never a walking time (that would be invented).
-- Answer (2026-11-05): **90 minutes** before closing.
-- **Changed (2026-11-05): no closing-time reminder.** Mohamad does not need it ("i dont need this feature"), so no archaeological park record (area and hours) is added.
-
-#### Q64 · The "my home" trail is in the public content
-- Phase: 3 · Asked and answered 2026-11-05
-- The test trail recorded at Mohamad's home is published, so anyone can download it from the content pack. Archive it (it then leaves the next pack), and Claude removes the old pack versions v1–v3 with Mohamad's yes?
-- Answer (2026-11-05): **keep it for now**: Mohamad is testing with it. Ask again before release.
-- Note (2026-11-07): there is no archive any more (Q90). Taking the trail out means deleting it permanently from the dashboard; it then leaves the next content pack.
 
 ### Trails
 
@@ -199,27 +99,11 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 - Phase: 1 · Not asked yet
 - Answer: —
 
-#### Q20 · Approved horse and carriage prices
-- Phase: 4 · Not needed
-- Answer (2026-11-05): **not needed**: Phase 4 is dropped (Mohamad).
-
 ### Safety
 
 #### Q22 · Safe high-ground points [safety]
 - Phase: 5 · Asked 2026-11-05, partly answered
 - Partial answer (2026-11-05): **keep the "Safe points" layer**; Mohamad marks the safe high ground points on the paths. Stays open (and blocks a release build) until he confirms the points are marked and checked.
-
-### Content
-
-
-
-#### Q26 · Viator and Tripadvisor accounts
-- Phase: 4 · Not needed
-- Answer (2026-11-05): **not needed**: Phase 4 is dropped (Mohamad).
-
-#### Q27 · Local businesses to feature
-- Phase: 4 · Not needed
-- Answer (2026-11-05): **not needed**: Phase 4 is dropped (Mohamad).
 
 ### Arabic (when Arabic is added)
 
@@ -230,6 +114,34 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ---
 
 ## Answered
+
+### After testing the app, second round (asked 2026-11-14, answered 2026-11-15)
+Asked with Mohamad's answers to Q139–Q146. He answered on 2026-11-15: "Q149, there is no need to make the Provider categories / Tour Guide depend on Experience types … Q147,A Q148,A".
+
+#### Q147 · The number on the booking screen (with Q146)
+- Phase: 6 (before booking opens) · Asked 2026-11-14 · Answered 2026-11-15
+- Q146: a booking's total is the price × the number the visitor enters. Per hour stays the price × the listing's length (the visitor does not choose hours); nothing is booked per night yet.
+- A. **One number, counted in the listing's price unit** (recommended): the booking screen asks how many, with the unit ("2 × Per Family" is 2 families, 2 × the price). The listing's "up to … per booking" and its places at each start time count the same unit (families, vehicles…). The provider sees "2 × Per Family". No data change.
+- B. **Two numbers**: the guests, as now (for the places and the limits), and how many of the unit, for the price ("6 guests · 2 × Per Family"). One new column in bookings.
+- Answer (2026-11-15): **A**, as recommended.
+
+#### Q148 · Removing a service provider
+- Phase: 6 · Asked 2026-11-14 · Answered 2026-11-15 (point 3 of Mohamad's test)
+- Deleting a listing removes only that listing. Today, Withdraw approval on the provider's page (with a reason, emailed to them) deletes their listings, offers and business profile from the app; their visitor account stays, and only they can delete it (the app: Account → Delete account).
+- A. **Keep it so** (recommended); the Guide says it.
+- B. Also a **Delete account** button for the owner on the provider's page: the account goes, with everything in it, permanently (Terms of Use: "We may suspend or close an account that breaks these terms, after telling you why").
+- Answer (2026-11-15): **A**, as recommended: Withdraw approval stays the way to remove a provider; the Guide says it.
+
+#### Q149 · The renamed experience types
+- Phase: 6 · Asked 2026-11-14 · Answered 2026-11-15 (after Q142)
+- On 2026-11-14 five built-in experience types got new names, and one option of Mohamad's repeats one of them. No record uses them yet.
+  - "Guided tour" decides the Tour Guides page; it is now "Adventure, Nature & Cultural Activities", so those experiences would show under Tour Guides, and providers cannot choose it.
+  - "Petra by Night", "The SIQ experience" and "Viator tour" are Petra City's own (providers cannot choose them); they are now "Night Walk & Candlelight Experience", "Bedouin Dinner & Zarb" and "4x4 Jeep Safari / Off-Road Tour".
+  - "Turkish bath" is now "VR & Immersive Experience"; the app shows a Turkish-bath picture for it.
+  - Mohamad's own "Tour Guide" puts its experiences under Things To Do, not Tour Guides.
+- A. **Claude fixes them on the live dashboard now** (recommended): "Adventure, Nature & Cultural Activities", "Night Walk & Candlelight Experience", "4x4 Jeep Safari / Off-Road Tour" and "VR & Immersive Experience" become options of his own that providers can choose, in the same places in the list; "Bedouin dinner" is renamed "Bedouin Dinner & Zarb" (it keeps the Bedouin-dinner picture); "Guided tour" is renamed "Tour Guide" and his own "Tour Guide" is deleted; "Petra by Night", "The SIQ experience", "Viator tour" and "Turkish bath" get their first names back, and once Delete is there he deletes the ones he does not want.
+- B. Leave them; Mohamad changes them himself.
+- Answer (2026-11-15): neither A nor B. Mohamad: "there is no need to make the provider categories / Tour Guide depend on Experience types; each one serves a different thing; the options in Experience types are independent and we can use them if the provider chooses Things To Do". So Tour Guides no longer depends on an experience type: a tour guide's tours, and the records made on the Tour Guides page, are marked as Tour Guides automatically, as a tour guide's are today; "Guided tour" leaves Experience types, and its name "Adventure, Nature & Cultural Activities" stays as an ordinary type; no experience type is Petra City's own any more, and "Providers can choose it" decides for each. Built in Part 1a. The pictures of the renamed types: Q150.
 
 ### After testing the app (asked and answered 2026-11-14)
 Mohamad's eight points after testing the app on 2026-11-14. He answered: "Q139,A · Q140: no, I understand what happened, keep everything · Q141,B · (3) yes, the account is still there; I added two listings and they stick to the deleted account · Q142: add the Delete button to the open lists · Q143,A · Q144,B · (7) yes · Q145,A · Q146: the price × the number". What was found:
@@ -300,6 +212,50 @@ Mohamad's eight points after testing the app on 2026-11-14. He answered: "Q139,A
 - A. **Decide before booking opens** (recommended): each unit then says how it counts (once per booking, per guest, or per group of a set number of guests).
 - B. Keep: every new unit counts once per booking.
 - Answer (2026-11-14): the price × the number: "when the visitor books they add the number; if it is a family, 2 families × the price". How the number is counted: Q147.
+
+### After stage D (asked 2026-11-13)
+
+#### Q133 · What comes next
+- Phase: 6 · Asked 2026-11-13
+- Stages A–D are merged (main `4311ffd`, PRs #37 and #38). PHASES records no deploy since 2026-11-07, so stages A–D and migrations 016–025 are not live yet. Those ten migrations have only run on SQLite (the local database and the tests), never on the server's MySQL.
+- A. **Put stages A–D live** (recommended): back up the live database, deploy main, check `/api/health` and the live dashboard, then a new EAS development build for Mohamad's phone and a try-out against the live API.
+- B. **The public web pages the stores need:** Privacy Policy, Terms of Use, Provider Agreement, the refund rule and an account deletion page (Google Play asks for one), on petracity.siqexperiance.com. A short plan and the canvas first.
+- C. **Phase 6 polish in the app:** the map credits ("© OpenStreetMap contributors", the Copernicus notice, Q57) and the permission texts.
+- D. **Cover images** for Restaurants, Accommodation, Transportation and Offers, made in Gemini for Mohamad's approval.
+- Waiting on Mohamad whichever is chosen: Q102 and Q103 part 4 (C3 payments), the Google Cloud and Apple Developer setup (M1.4), the field data (Q15–Q20) and Q22 [safety].
+- Answer (2026-11-13): **A**, put stages A–D live.
+
+### The dashboard as on the canvas (asked 2026-11-13)
+Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage E. First drawn from the canvas "Petra City · Account pages" (Mohamad's saved copy: `Layout/Dashboard.html`, not in git); then Mohamad asked for a premium redesign with similar pages grouped under one category, each with an icon, and approved it the same day: the canvas [Petra City Dashboard Redesign](https://claude.ai/artifact/7rFpZidFVgf1WARP6x7Je3). The plan (E1 to E4) was approved with Q134 A, Q135 A and Q138 A.
+
+#### Q134 · "Listings in the app" on Home
+- Phase: 6 (E1) · Asked 2026-11-13
+- Home's "Marketplace this month" shows Providers live, Listings in the app, Bookings and Petra City's 20%. What does "Listings in the app" count?
+- A. The providers' listings and offers live in the app (recommended: the figure sits under Marketplace). B. Every published record visitors see (places, trails, services, everything).
+- Answer (2026-11-13): **A**, the providers' listings and offers live in the app.
+
+#### Q135 · Search on Home
+- Phase: 6 (E1) · Asked 2026-11-13
+- The canvas has "Search listings, providers, bookings" at the top of Home.
+- A. Now (recommended): records by name, providers by business or applicant name or email, bookings by code or the visitor's name; the results on one screen in three groups, each opening its page. B. Later, not in this part.
+- Answer (2026-11-13): **A**, now, with the menu and top bar (E1).
+
+#### Q136 · The menu
+- Phase: 6 (E1) · Asked 2026-11-13
+- A. As on the canvas (recommended): Home, MARKETPLACE with what waits, then THE GUIDE with App categories (9), Map & navigation (4), Change log and System (5). A group opens in place to show its pages; the group of the open screen stays open. B. The same groups, always open.
+- Answer (2026-11-13): settled by the approved redesign: six groups, each with an icon (Home, Marketplace, App content, Map & safety, Change log, Settings); a group opens in place and the group of the open page stays open; the menu folds to icons.
+
+#### Q137 · The money figure on a provider's page
+- Phase: 6 (E4) · Asked 2026-11-13
+- The canvas shows "Earned (80%)", but nothing is paid until payments exist (C3).
+- A. "Booked (80%)" until then (recommended): the provider's 80% of this month's bookings that stand, as on the Bookings screen. B. Leave the figure out until C3.
+- Asked again (2026-11-13, Mohamad asked what "Booked (80%)" means: nothing is owed until payments exist; with C4 he marks each weekly payout as paid and it is recorded): A. "Your 20%" this month (what Petra City earns from them), with the total booked under it, marked "not paid yet" until payments start; with C4 also "Owed to them" and their payouts (recommended). B. "Their 80%". C. No money figure until payments start.
+- Answer (2026-11-13): **B**, "Their 80%": the provider's 80% of this month's bookings that stand, marked "not paid yet" until payments start (C3, C4).
+
+#### Q138 · Icons in the dashboard
+- Phase: 6 (E1) · Asked 2026-11-13
+- The redesign gives every menu group and page an icon (Lucide, the set the app uses). A. Add `lucide-react` to the dashboard (recommended). B. No new package: generate our own icon file from the app's Lucide package.
+- Answer (2026-11-13): **A**, add `lucide-react`.
 
 ### Stage D3: Petra City's decisions on reviews (asked and answered 2026-11-12)
 Asked with the D3 plan (the canvas's DR1). Mohamad answered "APPROVED Q129,A Q130,A Q131,A Q123,A"; the last is read as Q132,A (Q123 was answered on 2026-11-11, and A is Q132's recommended choice).
@@ -751,6 +707,55 @@ Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/
 - Answer: approved as shown (Mohamad, 2026-11-05).
 
 ---
+
+### Navigation (Phase 3, asked 2026-11-05)
+
+#### Q60 · Stroller-friendly routes
+- Phase: 3 · Asked and answered 2026-11-05
+- Use only segments marked "stroller OK" in the dashboard, and leave out segments where it is not recorded? (Recommended: yes, never guess.)
+- Answer (2026-11-05): **yes.** Only segments marked "stroller OK"; unmarked segments are left out.
+
+#### Q61 · "Fewer steps" when a segment's step count is not recorded
+- Phase: 3 · Asked and answered 2026-11-05
+- Treat an unrecorded count as "may have steps" and prefer segments with a recorded count, saying so in the directions? (Recommended: yes.)
+- Answer (2026-11-05): **yes.** An unrecorded count is treated as "may have steps"; the directions say where counts are missing.
+
+#### Q62 · Exits on the path network
+- Phase: 3 · Asked and answered 2026-11-05
+- "Take me to the exit" needs to know where the exits are. Add a point type "Exit" that Mohamad marks on the path network in the dashboard? (A small data model change: one more point type.)
+- Answer (2026-11-05): **yes.** New point type "Exit", marked by Mohamad on the path network in the dashboard (data model change approved).
+
+#### Q63 · Closing-time reminder
+- Phase: 3 · Asked and answered 2026-11-05
+- The closing time comes from the opening hours Mohamad enters for the archaeological site (a place record). How many minutes before closing should the app remind the visitor? The app shows the distance to the exit, never a walking time (that would be invented).
+- Answer (2026-11-05): **90 minutes** before closing.
+- **Changed (2026-11-05): no closing-time reminder.** Mohamad does not need it ("i dont need this feature"), so no archaeological park record (area and hours) is added.
+
+#### Q64 · The "my home" trail is in the public content
+- Phase: 3 · Asked and answered 2026-11-05
+- The test trail recorded at Mohamad's home is published, so anyone can download it from the content pack. Archive it (it then leaves the next pack), and Claude removes the old pack versions v1–v3 with Mohamad's yes?
+- Answer (2026-11-05): **keep it for now**: Mohamad is testing with it. Ask again before release.
+- Note (2026-11-07): there is no archive any more (Q90). Taking the trail out means deleting it permanently from the dashboard; it then leaves the next content pack.
+
+### Scope, services and content (answered 2026-11-05; moved from Open on 2026-11-15)
+
+#### Q44 · Source for the Petra Archaeological Park boundary
+- Phase: 3 (needed for "open Google/Apple Maps outside the archaeological site") · Asked and answered 2026-11-05
+- It has no boundary in OpenStreetMap. Is there an official map (PDTRA), or should it be drawn in the dashboard from the field?
+- Answer (2026-11-05): **Mohamad draws it** in the dashboard.
+- **Changed (2026-11-05): not needed.** The "open Google/Apple Maps outside the archaeological site" feature is dropped (Mohamad), so no park boundary is drawn.
+
+#### Q20 · Approved horse and carriage prices
+- Phase: 4 · Not needed
+- Answer (2026-11-05): **not needed**: Phase 4 is dropped (Mohamad).
+
+#### Q26 · Viator and Tripadvisor accounts
+- Phase: 4 · Not needed
+- Answer (2026-11-05): **not needed**: Phase 4 is dropped (Mohamad).
+
+#### Q27 · Local businesses to feature
+- Phase: 4 · Not needed
+- Answer (2026-11-05): **not needed**: Phase 4 is dropped (Mohamad).
 
 ## Deferred to later phases (not asked yet)
 
