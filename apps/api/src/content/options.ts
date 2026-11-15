@@ -3,12 +3,13 @@
 //   GET  /options                 every list, each in its order (signed-in dashboard users)
 //   POST /options                 add an option to an open list (owner)
 //   POST /options/order           a list's new order (owner)
-//   POST /options/:id             rename an option; for an experience kind, whether providers may choose it (owner)
-//   POST /options/:id/delete      delete one of Mohamad's own options that no record uses (owner; built-in ones stay)
-//   GET  /account/options         the lists of the providers' forms (signed-in visitor accounts)
+//   POST /options/:id             rename an option (owner)
+//   POST /options/:id/delete      delete an open list's option that no record uses (owner; not the needed ones, Q142)
+//   GET  /account/options         the lists of the providers' forms, every option in them (Q150; visitor accounts)
 //
 // Values never change once made (records keep them); only the words and the order do. The content pack carries the
-// lists, so the app shows the same words.
+// lists, so the app shows the same words. Providers can choose every option: one Mohamad does not want is deleted
+// (Q150, 2026-11-15); the options table's providers column is no longer used.
 import express from 'express';
 import type { Router } from 'express';
 import type { Knex } from 'knex';
@@ -17,8 +18,10 @@ import {
   OPTION_LISTS,
   OPTION_LIST_NAMES,
   OrderOptionsRequestSchema,
-  RESERVED_ACTIVITY_KINDS,
   SaveOptionRequestSchema,
+  canDeleteOption,
+  isNeededOption,
+  isOptionList,
   isUlid,
   newId,
   optionValueOf,
@@ -37,7 +40,6 @@ interface OptionRow {
   label: string | LocalizedText;
   position: number;
   system: number | boolean;
-  providers: number | boolean;
   updated_at: string;
 }
 
@@ -46,7 +48,6 @@ const view = (row: OptionRow): OptionView => ({
   value: row.value,
   label: (typeof row.label === 'string' ? (JSON.parse(row.label) as LocalizedText) : row.label).en,
   system: Boolean(row.system),
-  providers: Boolean(row.providers),
   updated_at: fromDbTime(row.updated_at) as string,
 });
 
@@ -58,11 +59,9 @@ export async function optionLists(db: Knex, lists: readonly OptionList[] = OPTIO
   return result;
 }
 
-/** The values of a list (only those offered to providers, for an experience kind in a provider's form). */
-export async function optionValues(db: Knex, list: OptionList, forProviders = false): Promise<Set<string>> {
-  const query = db('options').where({ list });
-  if (forProviders && list === 'activity_kind') query.where({ providers: true });
-  return new Set((await query.pluck('value')) as string[]);
+/** The values of a list. */
+export async function optionValues(db: Knex, list: OptionList): Promise<Set<string>> {
+  return new Set((await db('options').where({ list }).pluck('value')) as string[]);
 }
 
 /** How many records use an option (it cannot be deleted while any does). */
@@ -122,6 +121,7 @@ export function optionRoutes({ db, now }: { db: Knex; now: () => Date }): Router
   });
 
   router.get('/account/options', requireAccount, async (_req, res) => {
+    // Every option of these lists: one Mohamad does not want is deleted (Q150).
     const lists = await optionLists(db, [
       'activity_kind',
       'accommodation_type',
@@ -131,10 +131,6 @@ export function optionRoutes({ db, now }: { db: Knex; now: () => Date }): Router
       'included_item',
       'language',
     ]);
-    // Providers see the experience kinds Mohamad offers them; never Petra City's own or Tour Guides'.
-    lists.activity_kind = (lists.activity_kind ?? []).filter(
-      (o) => o.providers && !(RESERVED_ACTIVITY_KINDS as readonly string[]).includes(o.value),
-    );
     res.json({ lists });
   });
 
@@ -157,7 +153,6 @@ export function optionRoutes({ db, now }: { db: Knex; now: () => Date }): Router
       label: JSON.stringify({ en: body.label }),
       position: (last?.p ?? -1) + 1,
       system: false,
-      providers: list === 'activity_kind' ? (body.providers ?? true) : false,
       created_at: toDbTime(t),
       updated_at: toDbTime(t),
     });
@@ -192,11 +187,7 @@ export function optionRoutes({ db, now }: { db: Knex; now: () => Date }): Router
     const t = now();
     await db('options')
       .where({ id: row.id })
-      .update({
-        label: JSON.stringify({ en: body.label }),
-        ...(row.list === 'activity_kind' && body.providers !== undefined ? { providers: body.providers } : {}),
-        updated_at: toDbTime(t),
-      });
+      .update({ label: JSON.stringify({ en: body.label }), updated_at: toDbTime(t) });
     await writeAudit(
       db,
       {
@@ -215,8 +206,12 @@ export function optionRoutes({ db, now }: { db: Knex; now: () => Date }): Router
   router.post('/options/:id/delete', manage, async (req, res) => {
     const row = await load(String(req.params.id));
     if (!row) return sendError(res, 404, 'not_found');
-    if (row.system) return sendError(res, 409, 'option_built_in');
-    const used = await uses(db, row.list as OptionList, row.value);
+    const list = isOptionList(row.list) ? row.list : null;
+    // An open list's option can go, built in or not (Q142), except those the app works with.
+    if (!list || !canDeleteOption(list, row.value)) {
+      return sendError(res, 409, list && isNeededOption(list, row.value) ? 'option_needed' : 'option_built_in');
+    }
+    const used = await uses(db, list, row.value);
     if (used > 0) return sendError(res, 409, 'option_in_use', { count: used });
     await db('options').where({ id: row.id }).delete();
     await writeAudit(

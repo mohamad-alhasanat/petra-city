@@ -28,6 +28,21 @@ export const BUILT_IN_VISUALS: Partial<Record<AppVisualSlot, string>> = {
   'cover.my_trip': 'cover-my-trip',
 };
 
+/**
+ * Each built-in experience type's picture (images/manifest.json slot): the app shows it on the experience's cards and
+ * page when the experience has no photos of its own, and Choice lists shows it beside the type (Q150), so a new name
+ * can match it. Viator tours and Mohamad's own types have none.
+ */
+export const EXPERIENCE_ART: Partial<Record<string, string>> = {
+  petra_by_night: 'experience-petra-by-night',
+  cooking: 'experience-cooking',
+  turkish_bath: 'experience-turkish-bath',
+  bedouin_dinner: 'experience-bedouin-dinner',
+  horses: 'experience-horse-riding',
+  craft_workshop: 'experience-craft-workshops',
+  siq_experience: 'experience-siq',
+};
+
 /** A slot as the dashboard shows it: its own photo, if Mohamad gave it one. */
 export interface AppVisualView {
   readonly slot: AppVisualSlot;

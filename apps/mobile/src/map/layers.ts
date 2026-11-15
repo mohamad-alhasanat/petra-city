@@ -3,7 +3,7 @@
 // filter pills choose the pins by category (src/content/categories.ts); the Layers button switches trails and safe
 // points. Plain data, so it is tested without a phone.
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
-import { PETRA_DISTRICT, containsPosition, isValidPosition } from '@petra-city/shared';
+import { PETRA_DISTRICT, TOUR_GUIDE_KIND, containsPosition, isValidPosition } from '@petra-city/shared';
 import type { PackEdge, PackNode, Position } from '@petra-city/shared';
 import { categoryOf, mapFilterOf } from '../content/categories';
 import type { Category, MapFilter } from '../content/categories';
@@ -112,7 +112,7 @@ export function mapPoints(input: {
       const position = inside(record.location) ?? placeAt.get(String(record.place_id)) ?? null;
       if (!position) continue;
       // A tour guide's tour (Q82) has its own pill and pin.
-      const guided = kind === 'activities' && record.kind === 'guided_tour';
+      const guided = kind === 'activities' && record.kind === TOUR_GUIDE_KIND;
       features.push(
         point(position, {
           key: `${kind}:${record.id}`,

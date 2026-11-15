@@ -10,6 +10,7 @@ import {
   DIFFICULTIES,
   OFFER_PLACE_CATEGORIES,
   PLACE_CATEGORIES,
+  TOUR_GUIDE_KIND,
   editableFields,
   kindListOf,
 } from '@petra-city/shared';
@@ -52,6 +53,13 @@ export type FieldSpec =
       readonly list: OptionList | ((values: FormValues) => OptionList | null);
       readonly optional?: boolean;
       readonly label?: string;
+      /** A value set automatically, not from the list: shown in words instead of the list (Q149: a tour guide's tour). */
+      readonly fixed?: {
+        readonly value: string;
+        readonly label: string;
+        readonly words: string;
+        readonly hint: string;
+      };
     }
   | {
       readonly key: string;
@@ -137,7 +145,18 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   ],
   activities: [
     { key: 'title', kind: 'text', required: true },
-    { key: 'kind', kind: 'option', list: 'activity_kind', label: 'activity_kind' },
+    {
+      key: 'kind',
+      kind: 'option',
+      list: 'activity_kind',
+      label: 'activity_kind',
+      fixed: {
+        value: TOUR_GUIDE_KIND,
+        label: 'edit.tourGuideKindLabel',
+        words: 'edit.tourGuideKind',
+        hint: 'edit.tourGuideKindHint',
+      },
+    },
     { key: 'provider', kind: 'plain' },
     { key: 'place_id', kind: 'place' },
     { key: 'duration_min', kind: 'number' },

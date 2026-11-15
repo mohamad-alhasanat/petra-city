@@ -26,6 +26,7 @@ import { migration as m022 } from './022_petra_city_cancels.ts';
 import { migration as m023 } from './023_reviews.ts';
 import { migration as m024 } from './024_review_notifications.ts';
 import { migration as m025 } from './025_review_decisions.ts';
+import { migration as m026 } from './026_tour_guides_apart.ts';
 
 export type { Migration } from './helpers.ts';
 export const MIGRATIONS: readonly Migration[] = [
@@ -54,4 +55,5 @@ export const MIGRATIONS: readonly Migration[] = [
   m023,
   m024,
   m025,
+  m026,
 ];

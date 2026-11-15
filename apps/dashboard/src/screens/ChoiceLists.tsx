@@ -1,11 +1,13 @@
 // SYSTEM → Choice lists (Q88, Mohamad 2026-11-07): every dropdown's options, edited here and shown at once in the
 // dashboard's forms and the app's Provider Mode forms, and in the app after the next content update. Open lists take
-// any number of options of Mohamad's own; built-in ones are renamed and reordered only (the app relies on their
-// values). An option of his own is deleted only when no record uses it. Owner only.
+// any number of options; any of them, built in or not, is deleted once no record uses it (Q142), except the price units
+// bookings count with. Providers can choose every option (Q150). A built-in list's values stay (the app relies on
+// them): renamed and reordered only. Owner only.
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { OPTION_LISTS, OPTION_LIST_NAMES, RESERVED_ACTIVITY_KINDS } from '@petra-city/shared';
+import { ImageOffIcon } from 'lucide-react';
+import { EXPERIENCE_ART, OPTION_LISTS, OPTION_LIST_NAMES, canDeleteOption, isNeededOption } from '@petra-city/shared';
 import type { OptionList, OptionLists, OptionView } from '@petra-city/shared';
 import { post } from '../api.ts';
 import { reloadOptions, setOptions } from '../options.ts';
@@ -13,6 +15,25 @@ import { ErrorNotice, Field, Notice } from '../ui.tsx';
 
 const OPEN = OPTION_LIST_NAMES.filter((l) => OPTION_LISTS[l].open);
 const BUILT_IN = OPTION_LIST_NAMES.filter((l) => !OPTION_LISTS[l].open);
+
+/** The pictures the app shows for the built-in experience types, from the app's own files (Q150). */
+const ART_FILES = import.meta.glob(
+  [
+    '../../../mobile/assets/images/experience-petra-by-night.webp',
+    '../../../mobile/assets/images/experience-cooking.webp',
+    '../../../mobile/assets/images/experience-turkish-bath.webp',
+    '../../../mobile/assets/images/experience-bedouin-dinner.webp',
+    '../../../mobile/assets/images/experience-horse-riding.webp',
+    '../../../mobile/assets/images/experience-craft-workshops.webp',
+    '../../../mobile/assets/images/experience-siq.webp',
+  ],
+  { eager: true, query: '?url', import: 'default' },
+) as Record<string, string>;
+
+const artOf = (value: string): string | null => {
+  const name = EXPERIENCE_ART[value];
+  return name ? (ART_FILES[`../../../mobile/assets/images/${name}.webp`] ?? null) : null;
+};
 
 export function ChoiceLists({ list }: { list: OptionList }) {
   const { t } = useTranslation();
@@ -106,14 +127,16 @@ export function ChoiceLists({ list }: { list: OptionList }) {
             {t(`choiceLists.lists.${list}`)}
           </h2>
           <p className="hint block">{open ? t('choiceLists.openHint') : t('choiceLists.builtInHint')}</p>
-          {list === 'activity_kind' && <p className="hint block">{t('choiceLists.providersHint')}</p>}
+          {(list === 'activity_kind' || list === 'price_unit') && (
+            <p className="hint block">{t(`choiceLists.listHint.${list}`)}</p>
+          )}
           {done && <Notice kind="success">{done}</Notice>}
           {loadError !== null && <ErrorNotice error={loadError} />}
           {error !== null && errorFor === null && <ErrorNotice error={error} />}
           {!lists && loadError === null && <p className="muted">{t('app.loading')}</p>}
           {lists && options.length === 0 && <p className="muted">{t('choiceLists.empty')}</p>}
           {options.length > 0 && (
-            <ol className="option-rows">
+            <ol className={list === 'activity_kind' ? 'option-rows with-art' : 'option-rows'}>
               {options.map((option, i) => (
                 <OptionRow
                   key={option.id}
@@ -182,7 +205,7 @@ function OptionRow({
   /** Why the last change to this option failed (for example: records still use it), shown in its row. */
   error: unknown;
   onMove: (step: number) => void;
-  onSave: (body: { updated_at: string; label: string; providers?: boolean }) => Promise<boolean>;
+  onSave: (body: { updated_at: string; label: string }) => Promise<boolean>;
   onDelete: () => Promise<boolean>;
 }) {
   const { t } = useTranslation();
@@ -191,10 +214,19 @@ function OptionRow({
   useEffect(() => setLabel(option.label), [option.label]);
   const changed = label.trim() !== option.label && label.trim() !== '';
   const id = `option-${option.id}`;
-  // Petra City's own kinds (Petra by Night, guided tours…) are never offered to providers, whatever the box says.
-  const reserved = list === 'activity_kind' && (RESERVED_ACTIVITY_KINDS as readonly string[]).includes(option.value);
+  const deletable = canDeleteOption(list, option.value);
+  const art = list === 'activity_kind' ? artOf(option.value) : null;
   return (
     <li className="option-row">
+      {list === 'activity_kind' &&
+        (art ? (
+          <img className="option-art" src={art} alt={t('choiceLists.artAlt', { label: option.label })} />
+        ) : (
+          <span className="option-art none" title={t('choiceLists.noArt')}>
+            <ImageOffIcon size={18} aria-hidden="true" />
+            <span className="visually-hidden">{t('choiceLists.noArt')}</span>
+          </span>
+        ))}
       <div className="option-name">
         <label htmlFor={id} className="visually-hidden">
           {t('choiceLists.nameOf', { value: option.value })}
@@ -222,22 +254,6 @@ function OptionRow({
             {t('edit.save')}
           </button>
         )}
-        {list === 'activity_kind' &&
-          (reserved ? (
-            <span className="check-inline providers-cell muted">{t('choiceLists.notForProviders')}</span>
-          ) : (
-            <label className="check-inline providers-cell">
-              <input
-                type="checkbox"
-                checked={option.providers}
-                disabled={busy}
-                onChange={(e) =>
-                  void onSave({ updated_at: option.updated_at, label: option.label, providers: e.target.checked })
-                }
-              />
-              {t('choiceLists.forProviders')}
-            </label>
-          ))}
         <button
           type="button"
           className="text-button"
@@ -256,14 +272,23 @@ function OptionRow({
         >
           {t('media.later')}
         </button>
-        {!option.system && !asking && (
-          <button type="button" className="text-button" disabled={busy} onClick={() => setAsking(true)}>
+        {deletable && !asking && (
+          <button
+            type="button"
+            className="text-button"
+            disabled={busy}
+            onClick={() => setAsking(true)}
+            aria-label={t('choiceLists.deleteLabel', { label: option.label })}
+          >
             {t('choiceLists.delete')}
           </button>
         )}
+        {isNeededOption(list, option.value) && (
+          <span className="muted small needed-note">{t('choiceLists.needed')}</span>
+        )}
       </div>
       {/* The question and any error get a line of their own below the row, so the name box keeps its width. */}
-      {!option.system && asking && (
+      {deletable && asking && (
         <div className="option-below ask-inline">
           <span>{t('choiceLists.deleteQuestion')}</span>
           <button

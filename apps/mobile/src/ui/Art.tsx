@@ -7,17 +7,6 @@ import { useContent } from '../content/ContentProvider';
 import { APPROVED_IMAGES } from '../images.generated';
 import { AppText } from './index';
 
-/** Each experience type's mood picture (a Viator tour has none). */
-export const EXPERIENCE_ART: Partial<Record<string, string>> = {
-  petra_by_night: 'experience-petra-by-night',
-  cooking: 'experience-cooking',
-  turkish_bath: 'experience-turkish-bath',
-  bedouin_dinner: 'experience-bedouin-dinner',
-  horses: 'experience-horse-riding',
-  craft_workshop: 'experience-craft-workshops',
-  siq_experience: 'experience-siq',
-};
-
 /** Each alert type's picture ("other" has none). */
 export const ALERT_ART: Partial<Record<string, string>> = {
   flood: 'alert-flood',

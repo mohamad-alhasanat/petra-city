@@ -16,13 +16,12 @@ import type { LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import type { ImageStyle, StyleProp } from 'react-native';
-import { radius, space } from '@petra-city/shared';
+import { EXPERIENCE_ART, radius, space } from '@petra-city/shared';
 import type { AppVisualSlot } from '@petra-city/shared';
 import type { Category } from '../content/categories';
 import type { ContentKind, ContentRecord } from '../content/db';
 import { APPROVED_IMAGES } from '../images.generated';
 import { useTheme } from '../theme';
-import { EXPERIENCE_ART } from './Art';
 import { VisualImage } from './Cover';
 import { AppText, Card, MediaImage } from './index';
 
@@ -92,6 +91,9 @@ export function pictureOf(
     return photo ? { media: photo } : null;
   }
   if (kind === 'activities') {
+    // The experience's own first photo (M2.4); without one, its type's picture (Q150).
+    const photo = firstPhoto(record);
+    if (photo) return { media: photo };
     const slot = EXPERIENCE_ART[String(record.kind)];
     return slot && APPROVED_IMAGES[slot] ? { art: slot } : null;
   }

@@ -13,6 +13,7 @@ import type { PackEdge, PackNode, Position } from '@petra-city/shared';
 import { MAP_FILTERS } from '../../src/content/categories';
 import type { MapFilter } from '../../src/content/categories';
 import { useQuery } from '../../src/content/ContentProvider';
+import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { getRecord, listRecords } from '../../src/content/db';
 import type { ContentRecord } from '../../src/content/db';
 import { en, formatDistance } from '../../src/content/text';
@@ -299,6 +300,7 @@ function SelectedCard({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const labels = useOptionLabels();
   const placesById = new Map((records.places ?? []).map((p) => [p.id, p]));
   const find = (list: ContentRecord[] | undefined, id: string) => list?.find((r) => r.id === id) ?? null;
 
@@ -378,7 +380,13 @@ function SelectedCard({
       : item.kind === 'amenities'
         ? t(`amenities.${String(record?.type ?? 'visitor_center')}`)
         : item.kind === 'activities'
-          ? t(`experiences.kinds.${String(record?.kind ?? 'viator_tour')}`)
+          ? // The type's name from the choice lists (Q88), as on the experience's page.
+            optionLabel(
+              labels,
+              'activity_kind',
+              record?.kind,
+              t(`experiences.kinds.${String(record?.kind)}`, { defaultValue: t('experiences.eyebrow') }),
+            )
           : t('event.eyebrow');
   const path = RECORD_PATH[item.kind];
   return (

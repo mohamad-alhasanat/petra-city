@@ -180,7 +180,7 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       const known = await optionValues(db, list);
       if (input[field].some((value) => !known.has(value))) problems.push({ field, message: 'choice_required' });
     }
-    if (rule.kindList && input.kind !== null && !(await optionValues(db, rule.kindList, true)).has(input.kind)) {
+    if (rule.kindList && input.kind !== null && !(await optionValues(db, rule.kindList)).has(input.kind)) {
       problems.push({ field: 'kind', message: 'choice_required' });
     }
     if (input.price_unit !== null && !(await optionValues(db, 'price_unit')).has(input.price_unit)) {

@@ -1403,7 +1403,8 @@ fieldset.card:disabled {
 }
 .option-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* One width for the actions in every row, so the name boxes line up whether a row has Delete or not. */
+  grid-template-columns: minmax(0, 1fr) 19rem;
   gap: var(--space-3) var(--space-4);
   align-items: center;
   padding: var(--space-3) 0;
@@ -1413,9 +1414,30 @@ fieldset.card:disabled {
   display: grid;
   gap: var(--space-1);
 }
-/* "Providers can choose it", or Petra City's own: the same width either way, so the name boxes line up. */
-.providers-cell {
-  min-width: 11rem;
+/* Experience types (Q150): the picture the app shows for a built-in type, so a new name can match it. */
+.option-rows.with-art .option-row {
+  grid-template-columns: 72px minmax(0, 1fr) 19rem;
+}
+.option-art {
+  width: 72px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+}
+.option-art.none {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  background: var(--color-fill);
+  border-style: dashed;
+}
+/* Per person, per hour, per night: no Delete, and why. */
+.needed-note {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
 }
 /* A delete question or an error of one option: its own line under the row, the full width. */
 .option-below {
@@ -1461,6 +1483,12 @@ fieldset.card:disabled {
   .choice-lists,
   .option-row {
     grid-template-columns: 1fr;
+  }
+  .option-rows.with-art .option-row {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .option-rows.with-art .option-row > .actions {
+    grid-column: 1 / -1;
   }
 }
 /* Asking once more before a removal (Q90): the question and its two answers on one line. */

@@ -66,6 +66,7 @@ export const AMENITY_TYPES = [
   'visitor_center',
   'sos',
 ] as const;
+/** The built-in experience types (the open `activity_kind` choice list, Q88): Things To Do. */
 export const ACTIVITY_KINDS = [
   'petra_by_night',
   'cooking',
@@ -75,9 +76,13 @@ export const ACTIVITY_KINDS = [
   'craft_workshop',
   'siq_experience',
   'viator_tour',
-  /** A tour guide's tour (Q82, Mohamad 2026-11-07): the app's Tour Guides category. */
-  'guided_tour',
 ] as const;
+/**
+ * The mark of a tour guide's tour (Q82): the app's Tour Guides category. Since Mohamad's rule of 2026-11-15 (Q149) it is
+ * not an experience type: Tour Guides does not depend on the choice lists. It is set automatically on a tour guide's
+ * listings and on the records made on the dashboard's Tour Guides page.
+ */
+export const TOUR_GUIDE_KIND = 'guided_tour';
 /** The places an offer may come from (Q66, Q75): restaurants and places to stay. Experiences may have offers too. */
 export const OFFER_PLACE_CATEGORIES = [
   'food',
@@ -345,7 +350,7 @@ export const EventSchema = contentRecord({
 export const ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
-  /** A value of the open `activity_kind` list (Q88); ACTIVITY_KINDS are the built-in ones. */
+  /** A value of the open `activity_kind` list (Q88; ACTIVITY_KINDS are the built-in ones), or TOUR_GUIDE_KIND. */
   kind: z.string().max(64),
   provider: z.string().max(200).nullable(),
   place_id: IdSchema.nullable(),
@@ -844,9 +849,12 @@ export const OptionSchema = z.strictObject({
   value: z.string().max(64),
   label: LocalizedTextSchema,
   position: z.int().min(0),
-  /** Built in: renamed and reordered only, never deleted. */
+  /** Built in: it came with the app (an open list's built-in options can be deleted, Q142). */
   system: z.boolean(),
-  /** Experience kinds only: offered in the providers' form. */
+  /**
+   * No longer used (Mohamad, 2026-11-15, Q150): providers can choose every option of a list, and an option Mohamad does
+   * not want is deleted. The column stays as it is.
+   */
   providers: z.boolean(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
