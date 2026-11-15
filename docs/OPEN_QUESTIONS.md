@@ -9,15 +9,6 @@
 
 ## Open
 
-### After testing the app, third round (asked 2026-11-15)
-
-#### Q150 · The pictures of the renamed experience types
-- Phase: 6 · Asked 2026-11-15 (after Q149)
-- Each built-in experience type has its own picture in the app, shown on the experience's cards and on its page when it has no photos: "The SIQ experience" a visitor wearing a VR headset, "Turkish bath" a stone hammam, "Bedouin dinner" a Bedouin dinner, "Petra by Night" candles along the Siq. On 2026-11-14 "The SIQ experience" was renamed "Bedouin Dinner & Zarb" (so it shows the VR picture) and "Turkish bath" was renamed "VR & Immersive Experience" (so it shows the hammam).
-- A. **Claude fixes it on the live dashboard** (recommended): "VR & Immersive Experience" moves to the type with the VR picture, "Bedouin Dinner & Zarb" to the type with the Bedouin-dinner picture (so there are no longer two Bedouin dinners), and "Turkish bath" gets its name back (Mohamad deletes it if he does not want it); the experience type "Tour Guide" is deleted (tour guides are a provider category, Q149). Once Part 1a is live, "Providers can choose it" is ticked on "Night Walk & Candlelight Experience" and "4x4 Jeep Safari / Off-Road Tour".
-- B. Mohamad does it himself in Choice lists, where Part 1a shows each type's picture.
-- Answer: —
-
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
 
@@ -27,26 +18,8 @@ Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C.
 - Found on 2026-11-09, from the companies' own pages (terms, fees and licensing still to confirm with each): PayTabs (JOD, Visa and Mastercard, a refund API); MEPS (a payment service provider licensed by the Central Bank of Jordan, offered through Jordanian banks); Telr (in Jordan since October 2024); Amazon Payment Services (its Middle East business is being bought by PayTabs). Stripe does not serve businesses in Jordan (third-party sources).
 - Recommended: Mohamad asks SIQ's own bank and PayTabs for a merchant offer; Claude then compares their current terms and developer documentation (hosted payment page, refunds, webhooks) before anything is built against one.
 - Status (2026-11-10): not decided yet. C3 waits for it; C1 and C2 go ahead without money (Q109).
+- Status (2026-11-15), Mohamad: "not ready; make a sandbox and do the UI and UX and everything of this stage before we test with a real payment provider". C3 is built first against a sandbox (a pretend payment provider, no real money), with every screen and step; the provider is chosen and tested later.
 - Answer: —
-
-#### Q103 · The accountant's view
-- Phase: M3 (needed before C3 goes live) · Asked 2026-11-09
-- SIQ collects the full price and pays providers 80%. What must SIQ's receipt to the visitor and the provider's statement show (invoices, tax on the 20%), and does SIQ's registration allow collecting on the providers' behalf? Mohamad asks his accountant.
-- Status (2026-11-10), Mohamad's answers part by part:
-  1. The visitor's receipt: Mohamad asked for Claude's recommendation (below).
-  2. The provider's statement: no invoice for the 20% is needed; a statement is enough.
-  3. No sales tax for now.
-  4. Whether SIQ's registration allows collecting for providers: "maybe". Still to confirm before payments go live (C3).
-- Recommended receipt (Claude, 2026-11-10; built with C3 unless the accountant asks for more):
-  - The word "Receipt" (not a tax invoice: no sales tax for now, part 3), its number (each one once, in order) and the day it was paid.
-  - SIQ (Siq for Creative Technical Solutions), Wadi Musa, Petra District, Ma'an Governorate, Hashemite Kingdom of Jordan, and info@siqexperiance.com, as in the Terms of Use.
-  - The booking code, the listing, the provider's business name, the day and start time, and the guests.
-  - The price times the guests and the total paid, in JOD, and how it was paid (card, with its last 4 digits when the payment company gives them).
-  - "The service is provided by <provider>. SIQ runs Petra City, the booking and payment platform", as the Terms of Use say.
-  - The refund rule. A refund gets its own receipt, naming the first.
-  - Sent by email and kept with the booking in My bookings.
-- The provider's weekly statement (part 2): each booking (code, day, price, Petra City's 20%, their 80%), then the total paid and how (bank transfer or CliQ). No invoice.
-- Answer: — (open until part 4 is confirmed)
 
 ### Account pages, provider workspace and dashboard (asked 2026-11-08)
 On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10, all answered on 2026-11-08; Q101 came from Mohamad's note on the canvas, answered 2026-11-09 (all under Answered). Plan: PHASES.md → Account pages, provider workspace and dashboard.
@@ -59,14 +32,6 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 ---
 
-### Dashboard
-
-#### Q37 · Real photos: which places have them, which need shooting
-- Phase: 2 · Not asked yet
-- Real photos are required for the first gallery image of every place, node photos, and service photos.
-- Answer: —
-
-
 ### Infrastructure
 
 #### Q32 · Storing push tokens
@@ -75,35 +40,12 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 - Answer: —
 
 
-### Trails
-
-#### Q15 · Approved step count for each trail, and its source
-- Phase: 1 · Not asked yet
-- Answer: —
-
-#### Q16 · Locations of stair starts and confusing junctions
-- Phase: 1 · Not asked yet
-- Answer: —
-
-#### Q17 · Trails that need a guide or an extra ticket
-- Phase: 1 · Not asked yet
-- Answer: —
-
-#### Q18 · Stroller-friendly trails
-- Phase: 1 · Not asked yet
-- Answer: —
-
-### Services
-
-#### Q19 · Locations of toilets, water, and first aid
-- Phase: 1 · Not asked yet
-- Answer: —
-
 ### Safety
 
 #### Q22 · Safe high-ground points [safety]
 - Phase: 5 · Asked 2026-11-05, partly answered
 - Partial answer (2026-11-05): **keep the "Safe points" layer**; Mohamad marks the safe high ground points on the paths. Stays open (and blocks a release build) until he confirms the points are marked and checked.
+- Note (2026-11-15): Mohamad asked for a Safe points page under Map & safety in the dashboard, to add the points himself (Q139 A); planned as Part 2. Q22 stays open until the points are marked and checked.
 
 ### Arabic (when Arabic is added)
 
@@ -114,6 +56,16 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ---
 
 ## Answered
+
+### After testing the app, third round (asked and answered 2026-11-15)
+
+#### Q150 · The pictures of the renamed experience types
+- Phase: 6 · Asked and answered 2026-11-15 (after Q149)
+- Each built-in experience type has its own picture in the app, shown on the experience's cards and on its page when it has no photos: "The SIQ experience" a visitor wearing a VR headset, "Turkish bath" a stone hammam, "Bedouin dinner" a Bedouin dinner, "Petra by Night" candles along the Siq. On 2026-11-14 "The SIQ experience" was renamed "Bedouin Dinner & Zarb" (so it shows the VR picture) and "Turkish bath" was renamed "VR & Immersive Experience" (so it shows the hammam).
+- A. **Claude fixes it on the live dashboard** (recommended): "VR & Immersive Experience" moves to the type with the VR picture, "Bedouin Dinner & Zarb" to the type with the Bedouin-dinner picture (so there are no longer two Bedouin dinners), and "Turkish bath" gets its name back (Mohamad deletes it if he does not want it); the experience type "Tour Guide" is deleted (tour guides are a provider category, Q149). Once Part 1 is live, "Providers can choose it" is ticked on "Night Walk & Candlelight Experience" and "4x4 Jeep Safari / Off-Road Tour".
+- B. Mohamad does it himself in Choice lists, where Part 1 shows each type's picture.
+- Answer (2026-11-15): **A**, and no "Providers can choose it" box: "it's automatic, all of the choices can be chosen unless I delete the choice" (built in Part 1).
+- Done on the live dashboard on 2026-11-15: "Turkish bath" back on the hammam type, "VR & Immersive Experience" on the type with the VR picture (The SIQ experience), "Bedouin Dinner & Zarb" on the Bedouin-dinner type; Mohamad had already deleted his own "Tour Guide" type that day; "Update the app's content now" built content version 28. Until Part 1 is live, "VR & Immersive Experience" is still kept from providers (it was one of Petra City's own types).
 
 ### After testing the app, second round (asked 2026-11-14, answered 2026-11-15)
 Asked with Mohamad's answers to Q139–Q146. He answered on 2026-11-15: "Q149, there is no need to make the Provider categories / Tour Guide depend on Experience types … Q147,A Q148,A".
@@ -141,7 +93,7 @@ Asked with Mohamad's answers to Q139–Q146. He answered on 2026-11-15: "Q149, t
   - Mohamad's own "Tour Guide" puts its experiences under Things To Do, not Tour Guides.
 - A. **Claude fixes them on the live dashboard now** (recommended): "Adventure, Nature & Cultural Activities", "Night Walk & Candlelight Experience", "4x4 Jeep Safari / Off-Road Tour" and "VR & Immersive Experience" become options of his own that providers can choose, in the same places in the list; "Bedouin dinner" is renamed "Bedouin Dinner & Zarb" (it keeps the Bedouin-dinner picture); "Guided tour" is renamed "Tour Guide" and his own "Tour Guide" is deleted; "Petra by Night", "The SIQ experience", "Viator tour" and "Turkish bath" get their first names back, and once Delete is there he deletes the ones he does not want.
 - B. Leave them; Mohamad changes them himself.
-- Answer (2026-11-15): neither A nor B. Mohamad: "there is no need to make the provider categories / Tour Guide depend on Experience types; each one serves a different thing; the options in Experience types are independent and we can use them if the provider chooses Things To Do". So Tour Guides no longer depends on an experience type: a tour guide's tours, and the records made on the Tour Guides page, are marked as Tour Guides automatically, as a tour guide's are today; "Guided tour" leaves Experience types, and its name "Adventure, Nature & Cultural Activities" stays as an ordinary type; no experience type is Petra City's own any more, and "Providers can choose it" decides for each. Built in Part 1a. The pictures of the renamed types: Q150.
+- Answer (2026-11-15): neither A nor B. Mohamad: "there is no need to make the provider categories / Tour Guide depend on Experience types; each one serves a different thing; the options in Experience types are independent and we can use them if the provider chooses Things To Do". So Tour Guides no longer depends on an experience type: a tour guide's tours, and the records made on the Tour Guides page, are marked as Tour Guides automatically, as a tour guide's are today; "Guided tour" leaves Experience types, and its name "Adventure, Nature & Cultural Activities" stays as an ordinary type; no experience type is Petra City's own any more, and "Providers can choose it" decides for each. Built in Part 1. The pictures of the renamed types: Q150.
 
 ### After testing the app (asked and answered 2026-11-14)
 Mohamad's eight points after testing the app on 2026-11-14. He answered: "Q139,A · Q140: no, I understand what happened, keep everything · Q141,B · (3) yes, the account is still there; I added two listings and they stick to the deleted account · Q142: add the Delete button to the open lists · Q143,A · Q144,B · (7) yes · Q145,A · Q146: the price × the number". What was found:
@@ -420,7 +372,26 @@ Plan: PHASES.md → Stage C → C2, in three parts. Already settled: Things To D
 
 
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09, answered 2026-11-10)
-Q102 and Q103 are still open (under Open).
+Q102 is still open (under Open); Q103 was answered on 2026-11-15.
+
+#### Q103 · The accountant's view
+- Phase: M3 (needed before C3 goes live) · Asked 2026-11-09 · Answered 2026-11-15
+- SIQ collects the full price and pays providers 80%. What must SIQ's receipt to the visitor and the provider's statement show (invoices, tax on the 20%), and does SIQ's registration allow collecting on the providers' behalf? Mohamad asks his accountant.
+- Status (2026-11-10), Mohamad's answers part by part:
+  1. The visitor's receipt: Mohamad asked for Claude's recommendation (below).
+  2. The provider's statement: no invoice for the 20% is needed; a statement is enough.
+  3. No sales tax for now.
+  4. Whether SIQ's registration allows collecting for providers: "maybe". Still to confirm before payments go live (C3).
+- Recommended receipt (Claude, 2026-11-10; built with C3 unless the accountant asks for more):
+  - The word "Receipt" (not a tax invoice: no sales tax for now, part 3), its number (each one once, in order) and the day it was paid.
+  - SIQ (Siq for Creative Technical Solutions), Wadi Musa, Petra District, Ma'an Governorate, Hashemite Kingdom of Jordan, and info@siqexperiance.com, as in the Terms of Use.
+  - The booking code, the listing, the provider's business name, the day and start time, and the guests.
+  - The price times the guests and the total paid, in JOD, and how it was paid (card, with its last 4 digits when the payment company gives them).
+  - "The service is provided by <provider>. SIQ runs Petra City, the booking and payment platform", as the Terms of Use say.
+  - The refund rule. A refund gets its own receipt, naming the first.
+  - Sent by email and kept with the booking in My bookings.
+- The provider's weekly statement (part 2): each booking (code, day, price, Petra City's 20%, their 80%), then the total paid and how (bank transfer or CliQ). No invoice.
+- Answer (2026-11-15): part 4 **yes** ("Q103, yes"): SIQ's registration allows collecting for providers. With parts 1–3, answered; the receipt is built as recommended, with C3.
 
 #### Q104 · Which listings can be booked first
 - Phase: M3 (C1, C2) · Asked 2026-11-09, answered 2026-11-10
@@ -758,6 +729,35 @@ Answered on the canvas [Petra City · Account pages](https://claude.ai/artifact/
 - Answer (2026-11-05): **not needed**: Phase 4 is dropped (Mohamad).
 
 ## Deferred to later phases (not asked yet)
+
+### Field data (moved from Open on 2026-11-15)
+Mohamad (2026-11-15): "not needed, we will check them later".
+
+#### Q37 · Real photos: which places have them, which need shooting
+- Phase: 2 · Not asked yet
+- Real photos are required for the first gallery image of every place, node photos, and service photos.
+- Answer: —
+
+
+#### Q15 · Approved step count for each trail, and its source
+- Phase: 1 · Not asked yet
+- Answer: —
+
+#### Q16 · Locations of stair starts and confusing junctions
+- Phase: 1 · Not asked yet
+- Answer: —
+
+#### Q17 · Trails that need a guide or an extra ticket
+- Phase: 1 · Not asked yet
+- Answer: —
+
+#### Q18 · Stroller-friendly trails
+- Phase: 1 · Not asked yet
+- Answer: —
+
+#### Q19 · Locations of toilets, water, and first aid
+- Phase: 1 · Not asked yet
+- Answer: —
 
 ### Images
 
