@@ -587,6 +587,18 @@ function FormField({
     case 'options':
       return <OptionChecks {...common} list={spec.list} lists={lists} />;
     case 'option': {
+      // A tour guide's tour: the Tour Guides mark is set by the page, never chosen from the experience types (Q149).
+      if (spec.fixed && value === spec.fixed.value) {
+        return (
+          <Field
+            id={spec.key}
+            label={t(spec.fixed.label)}
+            hint={t(spec.fixed.hint)}
+            value={t(spec.fixed.words)}
+            readOnly
+          />
+        );
+      }
       const list = typeof spec.list === 'function' ? spec.list(values) : spec.list;
       if (!list) return null;
       const choices = choicesOf(lists, list) ?? [];

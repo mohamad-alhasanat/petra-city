@@ -19,7 +19,7 @@ let db: Knex;
 beforeAll(async () => {
   db = createSqliteDatabase();
   const report = await runMigrations(db);
-  expect(report).toMatchObject({ status: 'ok', latest: '025_review_decisions' });
+  expect(report).toMatchObject({ status: 'ok', latest: '026_tour_guides_apart' });
 });
 
 afterAll(async () => {
@@ -105,6 +105,59 @@ describe('database migrations', () => {
       for (const migration of [...MIGRATIONS].reverse()) await migration.down(scratch);
       const rows = (await scratch('sqlite_master').where({ type: 'table' }).select('name')) as { name: string }[];
       expect(rows.map((r) => r.name).filter((n) => !n.startsWith('knex_') && !n.startsWith('sqlite_'))).toEqual([]);
+    } finally {
+      await scratch.destroy();
+    }
+  });
+});
+
+describe('026: Tour Guides apart from the experience types (Q149)', () => {
+  const m026 = MIGRATIONS.find((m) => m.name === '026_tour_guides_apart')!;
+  const kinds = async (scratch: Knex) =>
+    (await scratch('options')
+      .where({ list: 'activity_kind' })
+      .orderBy('position')
+      .select('value', 'label', 'position', 'system')) as {
+      value: string;
+      label: string;
+      position: number;
+      system: number | boolean;
+    }[];
+
+  it('takes "Guided tour" out of the list, keeping a new name as an ordinary type in its place', async () => {
+    const scratch = createSqliteDatabase();
+    try {
+      await runMigrations(scratch);
+      // As on the live server on 2026-11-15: "Guided tour" renamed, fourth in the list.
+      await m026.down(scratch);
+      await scratch('options')
+        .where({ list: 'activity_kind', value: 'guided_tour' })
+        .update({ label: JSON.stringify({ en: 'Test Adventure & Culture' }), position: 3 });
+      await m026.up(scratch);
+      const after = await kinds(scratch);
+      expect(after.some((k) => k.value === 'guided_tour')).toBe(false);
+      expect(after.find((k) => k.value === 'test_adventure_culture')).toMatchObject({
+        label: JSON.stringify({ en: 'Test Adventure & Culture' }),
+        position: 3,
+      });
+      expect(Boolean(after.find((k) => k.value === 'test_adventure_culture')?.system)).toBe(false);
+    } finally {
+      await scratch.destroy();
+    }
+  });
+
+  it('only takes it out when it kept its first name, and puts it back at the end when undone', async () => {
+    const scratch = createSqliteDatabase();
+    try {
+      await runMigrations(scratch);
+      const before = (await kinds(scratch)).map((k) => k.value);
+      await m026.down(scratch);
+      expect((await kinds(scratch)).at(-1)).toMatchObject({
+        value: 'guided_tour',
+        label: JSON.stringify({ en: 'Guided tour' }),
+      });
+      await m026.up(scratch);
+      expect((await kinds(scratch)).map((k) => k.value)).toEqual(before);
     } finally {
       await scratch.destroy();
     }

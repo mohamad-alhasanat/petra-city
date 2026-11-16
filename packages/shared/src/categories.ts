@@ -4,12 +4,12 @@
 //
 // - Archaeological Sites: places marked landmark. Restaurants: food. Accommodation: accommodation.
 // - Viewpoints: places marked "nature and viewpoints" (Q68); on the map also the trail points marked viewpoint.
-// - Things To Do: experiences and events. Tour Guides (Q82): experiences marked guided tour.
+// - Things To Do: experiences and events. Tour Guides (Q82): a tour guide's tours, marked TOUR_GUIDE_KIND (Q149).
 // - Transportation: services marked transport (drivers stay here).
 // - Offers: deals from restaurants, hotels and experiences (Q66, Q75).
 // - Services: every other service, and places marked visitor centre (Q69, Q74).
 // - Villages and other places belong to none: they stay on the map and in search (Q69, Q74).
-import { AMENITY_TYPES } from './model.ts';
+import { AMENITY_TYPES, TOUR_GUIDE_KIND } from './model.ts';
 import type { PLACE_CATEGORIES } from './model.ts';
 
 /** In the order of the Explore cards and the dashboard menu. */
@@ -51,8 +51,8 @@ export type CategoryPart =
 
 export const CATEGORY_PARTS: Readonly<Record<AppCategory, readonly CategoryPart[]>> = {
   archaeological_sites: [{ type: 'places', field: 'category', values: ['landmark'] }],
-  things_to_do: [{ type: 'activities', field: 'kind', except: ['guided_tour'] }, { type: 'events' }],
-  tour_guides: [{ type: 'activities', field: 'kind', values: ['guided_tour'] }],
+  things_to_do: [{ type: 'activities', field: 'kind', except: [TOUR_GUIDE_KIND] }, { type: 'events' }],
+  tour_guides: [{ type: 'activities', field: 'kind', values: [TOUR_GUIDE_KIND] }],
   restaurants: [{ type: 'places', field: 'category', values: ['food'] }],
   accommodation: [{ type: 'places', field: 'category', values: ['accommodation'] }],
   viewpoints: [{ type: 'places', field: 'category', values: ['nature_viewpoint'] }],

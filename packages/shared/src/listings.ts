@@ -20,7 +20,7 @@ import {
 import { contactInText } from './contact.ts';
 import { HoursInputSchema, locationInDistrict } from './content.ts';
 import type { FieldProblem } from './content.ts';
-import { IdSchema } from './model.ts';
+import { IdSchema, TOUR_GUIDE_KIND } from './model.ts';
 import type { OptionList } from './options.ts';
 import type { ContentStatus, LocalizedText, ProviderCategory } from './model.ts';
 
@@ -92,7 +92,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
   },
   tour_guide: {
     type: 'activities',
-    fixed: { field: 'kind', value: 'guided_tour' },
+    fixed: { field: 'kind', value: TOUR_GUIDE_KIND },
     kindList: null,
     locationRequired: false,
     priceRequired: true,

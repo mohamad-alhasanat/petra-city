@@ -320,11 +320,14 @@ describe('provider listings (step M2.1)', () => {
     // An experience's kind is chosen with its name, in the first step.
     const noKind = await send(host, 'POST', '/account/listings', { data: { name: 'Test Listing' } });
     expect(noKind.body?.fields).toEqual([{ field: 'kind', message: 'choice_required' }]);
-    // A kind not offered to providers is refused even in a draft.
+    // The Tour Guides mark is not an experience type (Q149): refused, even in a draft.
     const notTheirs = await send(host, 'POST', '/account/listings', { data: { ...LISTING, kind: 'guided_tour' } });
     expect(notTheirs.status).toBe(400);
     const cooking = await create(host, { ...LISTING, ...TEST_BOOKING, kind: 'cooking' });
     expect((await owner.get(contentPath(cooking))).body?.record).toMatchObject({ kind: 'cooking' });
+    // Every experience type can be chosen, the ones that were Petra City's own too (Q150).
+    const night = await create(host, { ...LISTING, ...TEST_BOOKING, kind: 'petra_by_night' });
+    expect((await owner.get(contentPath(night))).body?.record).toMatchObject({ kind: 'petra_by_night' });
 
     // A driver needs no pin; the service can be published without one (it shows in the Transportation list).
     const driver = await approvedProvider(api, owner, 'transport', 'driver@example.test');

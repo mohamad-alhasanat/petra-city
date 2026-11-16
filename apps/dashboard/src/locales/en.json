@@ -406,7 +406,10 @@
       "question": "Delete \"{{title}}\" permanently? It leaves the app at once, with its offers and the photos nothing else uses. This cannot be undone.",
       "confirm": "Yes, delete permanently",
       "deleting": "Deleting…"
-    }
+    },
+    "tourGuideKind": "A tour guide’s tour (Tour Guides)",
+    "tourGuideKindHint": "Set by the Tour Guides page. Experience types are for Things To Do.",
+    "tourGuideKindLabel": "Type"
   },
   "map": {
     "label": "Map of Petra District",
@@ -718,7 +721,6 @@
     "service_kind": "Type",
     "list": "List",
     "label": "Name",
-    "providers": "Providers can choose it",
     "ids": "Order",
     "day": "Day",
     "display_name": "Name shown to visitors",
@@ -1135,6 +1137,7 @@
     "mail_unavailable": "Emails cannot be sent right now (MAIL_FROM is not set on the server, or the mail program failed). Try again later.",
     "not_a_provider": "This account is not an approved service provider.",
     "option_built_in": "A built-in option cannot be deleted: the app relies on it. Rename it instead.",
+    "option_needed": "Bookings count with this price unit, so it cannot be deleted. You can rename it.",
     "option_in_use": "Records still use this option. Change them to another option first, then delete it.",
     "bookings_closed": "Booking is switched off."
   },
@@ -1437,7 +1440,7 @@
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
           "A category's page shows its records with their first photo, who added them (Petra City or the provider) and where each stands. Search by name, show All, Published, In review or Draft, sort them, and switch between a list and cards; the browser keeps your choice. A provider's listing also shows its quality.",
           "Map & safety has Trails, Villages & other places (on the app's map and in search only), Safety alerts, and the Route test.",
-          "Settings → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units) take as many options as you need; built-in lists can be renamed and reordered.",
+          "Settings → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units, what’s included, languages) take as many options as you need, and providers can choose every one of them. Delete an option you don’t want once no record uses it; per person, per hour and per night stay, because bookings count with them. Experience types are for Things To Do: a tour guide’s tours go on the Tour Guides page by themselves. Built-in lists can be renamed and reordered.",
           "Settings → App visuals (owner): upload your own photo for each category cover and the Trails and My Trip covers; phones show it at their next content update. \"Back to the built-in image\" undoes it."
         ],
         "images": [
@@ -1473,7 +1476,7 @@
           "Open one to see its details. Call or message the applicant with the phone or WhatsApp link if you need to check anything.",
           "Approve: the applicant gets an email and can switch to Provider Mode in the app.",
           "Reject: write the reason. The applicant sees it by email and in the app, can change the details and apply again.",
-          "To take back an approval, open the provider and choose Withdraw approval, with a reason.",
+          "To take back an approval, open the provider and choose Withdraw approval, with a reason. It deletes their listings, offers and business profile from the app, and they get the reason by email. Deleting one listing never removes its provider. The person’s account itself stays, for browsing and booking; only they can delete it, in the app (Account → Settings → Delete my account).",
           "A provider's page has tabs. Overview: a business profile waiting for you, their application with the contact only you see, their listings live and in review, their rating, Their 80% of this month's bookings (booked, not paid until payments start) and their next closed days. Listings, Business profile, Calendar, Bookings, Reviews and Activity (every change about them) each have their own tab.",
           "Their listings and offers: open Marketplace, then Listings to review. Each new listing, offer or change waits there, oldest first. Open one, correct it if needed (a place still needs its first photo before it can be published), then Publish, or Send back with a reason. The provider is told by email and sees it in the app.",
           "A change to a listing already in the app waits the same way: the app keeps showing the published version until you publish the change."
@@ -2189,9 +2192,12 @@
     "pickLabel": "Lists",
     "open": "Open lists",
     "builtIn": "Built-in lists",
-    "openHint": "Add as many options as you need; rename, reorder or delete them. A built-in option can be renamed and moved, not deleted. An option is deleted only when no record uses it.",
+    "openHint": "Add as many options as you need; rename, reorder or delete them. An option is deleted only when no record uses it. Providers can choose every option in these lists: delete the ones you don’t want.",
     "builtInHint": "The app relies on these values (categories, map pins, routing, safety): rename and reorder them; their meaning stays.",
-    "providersHint": "Tick \"Providers can choose it\" for the kinds experience providers may pick in the app. Petra City's own kinds (Petra by Night, the SIQ experience, Viator tours, guided tours) are never offered to providers.",
+    "listHint": {
+      "activity_kind": "Things To Do’s types. Tour Guides doesn’t use them: a tour guide’s tours go on the Tour Guides page by themselves.",
+      "price_unit": "Per person, per hour and per night can’t be deleted: bookings count with them. You can rename them."
+    },
     "empty": "No options yet. Add the first one below.",
     "newLabel": "New option",
     "newHint": "In English, for example: Hot-air balloon.",
@@ -2203,12 +2209,12 @@
     "nameOf": "Name of {{value}}",
     "builtInBadge": "Built in",
     "ownBadge": "Yours",
-    "forProviders": "Providers can choose it",
-    "notForProviders": "Petra City's own",
     "upLabel": "Move {{label}} up",
     "downLabel": "Move {{label}} down",
     "delete": "Delete",
     "deleteQuestion": "Delete this option permanently?",
+    "deleteLabel": "Delete {{label}}",
+    "needed": "Needed for bookings",
     "lists": {
       "activity_kind": "Experience types",
       "accommodation_type": "Accommodation types",

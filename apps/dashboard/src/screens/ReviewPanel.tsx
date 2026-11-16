@@ -5,7 +5,15 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatJod, isListingType, listingFromRecord, listingQuality, offerFromRecord } from '@petra-city/shared';
+import {
+  TOUR_GUIDE_KIND,
+  formatJod,
+  isListingType,
+  kindListOf,
+  listingFromRecord,
+  listingQuality,
+  offerFromRecord,
+} from '@petra-city/shared';
 import type { TFunction } from 'i18next';
 import type {
   ContentAction,
@@ -40,7 +48,26 @@ const words = (value: string) => value.replaceAll('_', ' ').replace(/^./, (c) =>
 const optionWords = (lists: OptionLists | null, list: OptionList, value: string) =>
   lists?.[list]?.find((o) => o.value === value)?.label ?? words(value);
 
-function listingLines(t: TFunction, lists: OptionLists | null, listing: ListingInput): Line[] {
+/** The choice list of a listing's type: an experience's, or a place's or service's sub-type list (Q88). */
+function kindListFor(type: string, record: Values): OptionList | null {
+  if (type === 'activities') return 'activity_kind';
+  if (type === 'places') return kindListOf('places', record.category as string | null);
+  if (type === 'amenities') return kindListOf('amenities', record.type as string | null);
+  return null;
+}
+
+/** A listing's type in words: its name in the choice lists, or the Tour Guides mark (Q149). */
+function kindWords(t: TFunction, lists: OptionLists | null, list: OptionList | null, kind: string): string {
+  if (kind === TOUR_GUIDE_KIND) return t('edit.tourGuideKind');
+  return list ? optionWords(lists, list, kind) : words(kind);
+}
+
+function listingLines(
+  t: TFunction,
+  lists: OptionLists | null,
+  listing: ListingInput,
+  kindList: OptionList | null,
+): Line[] {
   const price =
     listing.price_fils !== null
       ? `${formatJod(listing.price_fils)} JOD${listing.price_unit ? ` · ${t(`options.price_unit.${listing.price_unit}`, { defaultValue: words(listing.price_unit) })}` : ''}`
@@ -76,7 +103,7 @@ function listingLines(t: TFunction, lists: OptionLists | null, listing: ListingI
   return [
     value('name', listing.name),
     value('description', listing.description),
-    value('kind', listing.kind ? words(listing.kind) : ''),
+    value('kind', listing.kind ? kindWords(t, lists, kindList, listing.kind) : ''),
     value('price', price),
     value(
       'duration',
@@ -111,7 +138,9 @@ function offerLines(offer: ProviderOfferInput): Line[] {
 function linesOf(t: TFunction, lists: OptionLists | null, type: string, record: Values): Line[] {
   const published = (record.published_data ?? null) as Values | null;
   const read = (r: Values) =>
-    isListingType(type) ? listingLines(t, lists, listingFromRecord(type, r)) : offerLines(offerFromRecord(r));
+    isListingType(type)
+      ? listingLines(t, lists, listingFromRecord(type, r), kindListFor(type, r))
+      : offerLines(offerFromRecord(r));
   const now = read(record);
   if (!published) return now;
   const before = read(published);

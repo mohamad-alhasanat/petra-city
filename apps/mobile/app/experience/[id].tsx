@@ -4,7 +4,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
-import { bookingRulesOf } from '@petra-city/shared';
+import { EXPERIENCE_ART, bookingRulesOf } from '@petra-city/shared';
 import type { HoursInput } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { useBookingsOpen } from '../../src/bookings/store';
@@ -31,7 +31,7 @@ import { HostedBy } from '../../src/ui/host';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
 import { ListingReviews, RatingLine } from '../../src/reviews/parts';
-import { Art, EXPERIENCE_ART } from '../../src/ui/Art';
+import { Art } from '../../src/ui/Art';
 
 export default function Page() {
   const { t } = useTranslation();

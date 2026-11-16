@@ -1403,7 +1403,8 @@ fieldset.card:disabled {
 }
 .option-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* One width for the actions in every row, so the name boxes line up whether a row has Delete or not. */
+  grid-template-columns: minmax(0, 1fr) 19rem;
   gap: var(--space-3) var(--space-4);
   align-items: center;
   padding: var(--space-3) 0;
@@ -1413,9 +1414,11 @@ fieldset.card:disabled {
   display: grid;
   gap: var(--space-1);
 }
-/* "Providers can choose it", or Petra City's own: the same width either way, so the name boxes line up. */
-.providers-cell {
-  min-width: 11rem;
+/* Per person, per hour, per night: no Delete, and why. */
+.needed-note {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
 }
 /* A delete question or an error of one option: its own line under the row, the full width. */
 .option-below {

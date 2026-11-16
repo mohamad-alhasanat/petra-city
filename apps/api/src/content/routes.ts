@@ -45,6 +45,7 @@ import {
   isContentType,
   isOwnedType,
   kindListOf,
+  TOUR_GUIDE_KIND,
   OWNED_CONTENT_TYPES,
   isUlid,
   newId,
@@ -398,7 +399,8 @@ export function contentRoutes({
       }
       if (!(await optionValues(db, list)).has(String(value))) problems.push({ field, message: 'choice_required' });
     };
-    if (type === 'activities') await check('kind', 'activity_kind');
+    // A tour guide's tour carries the Tour Guides mark, which is not an experience type (Q149).
+    if (type === 'activities' && data.kind !== TOUR_GUIDE_KIND) await check('kind', 'activity_kind');
     if (type === 'places') await check('kind', kindListOf('places', data.category as string));
     if (type === 'amenities') await check('kind', kindListOf('amenities', data.type as string));
     if (type === 'places' || type === 'activities' || type === 'amenities') {

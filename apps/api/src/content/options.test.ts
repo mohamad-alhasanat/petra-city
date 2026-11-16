@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { categoryOf } from '@petra-city/shared';
+import { ACTIVITY_KINDS, categoryOf } from '@petra-city/shared';
 import type { OptionLists, OptionView } from '@petra-city/shared';
 import { addEditor, setUpOwner, startApi, stopApis, verifiedVisitor } from '../testing/api.ts';
 
@@ -16,14 +16,21 @@ describe('choice lists (Q88)', () => {
     const { editor } = await addEditor(api, owner);
 
     const all = await editor.get('/options');
-    expect(listOf(all.body, 'activity_kind').map((o) => o.value)).toContain('guided_tour');
+    // Tour Guides does not depend on the experience types (Q149): its mark is not in the list.
+    expect(listOf(all.body, 'activity_kind').map((o) => o.value)).toEqual([...ACTIVITY_KINDS]);
     expect(listOf(all.body, 'accommodation_type')).toEqual([]);
     expect((await editor.post('/options', { list: 'activity_kind', label: 'Test kind' })).status).toBe(403);
 
     const added = await owner.post('/options', { list: 'activity_kind', label: 'Test Kind-One' });
     expect(added.status).toBe(201);
     const option = listOf(added.body, 'activity_kind').at(-1)!;
-    expect(option).toMatchObject({ value: 'test_kind_one', label: 'Test Kind-One', system: false, providers: true });
+    expect(option).toEqual({
+      id: option.id,
+      value: 'test_kind_one',
+      label: 'Test Kind-One',
+      system: false,
+      updated_at: option.updated_at,
+    });
     // The same words again make a second value.
     const again = await owner.post('/options', { list: 'activity_kind', label: 'Test Kind One' });
     expect(listOf(again.body, 'activity_kind').at(-1)?.value).toBe('test_kind_one_2');
@@ -31,14 +38,19 @@ describe('choice lists (Q88)', () => {
     expect((await owner.post('/options', { list: 'node_type', label: 'Test point' })).status).toBe(409);
 
     api.advance(1000);
-    const renamed = await owner.post(`/options/${option.id}`, {
+    // There is no "Providers can choose it" any more (Q150): only the words change.
+    const withBox = await owner.post(`/options/${option.id}`, {
       updated_at: option.updated_at,
       label: 'Test kind renamed',
       providers: false,
     });
+    expect(withBox.status).toBe(400);
+    const renamed = await owner.post(`/options/${option.id}`, {
+      updated_at: option.updated_at,
+      label: 'Test kind renamed',
+    });
     expect(listOf(renamed.body, 'activity_kind').find((o) => o.id === option.id)).toMatchObject({
       label: 'Test kind renamed',
-      providers: false,
       value: 'test_kind_one',
     });
     const stale = await owner.post(`/options/${option.id}`, { updated_at: option.updated_at, label: 'Old' });
@@ -58,11 +70,29 @@ describe('choice lists (Q88)', () => {
       data: { title: { en: 'Test' }, kind: 'no_such_kind', recommended: false },
     });
     expect(unknown.body?.fields).toEqual([{ field: 'kind', message: 'choice_required' }]);
+    // A record made on the Tour Guides page carries the Tour Guides mark, which is not an experience type (Q149).
+    const tour = await owner.post('/content/activities', {
+      data: { title: { en: 'Test tour' }, kind: 'guided_tour', recommended: false },
+    });
+    expect(tour.status).toBe(201);
+    expect(categoryOf('activities', { kind: 'guided_tour' })).toBe('tour_guides');
     const inUse = await owner.post(`/options/${option.id}/delete`, {});
     expect(inUse).toMatchObject({ status: 409, body: { error: 'option_in_use', count: 1 } });
 
+    // An open list's built-in option goes like any other once no record uses it (Q142)…
     const builtIn = listOf(all.body, 'activity_kind').find((o) => o.value === 'cooking')!;
-    expect((await owner.post(`/options/${builtIn.id}/delete`, {})).body?.error).toBe('option_built_in');
+    const gone = await owner.post(`/options/${builtIn.id}/delete`, {});
+    expect(gone.status).toBe(200);
+    expect(listOf(gone.body, 'activity_kind').some((o) => o.value === 'cooking')).toBe(false);
+    const trip = listOf(all.body, 'price_unit').find((o) => o.value === 'trip')!;
+    expect((await owner.post(`/options/${trip.id}/delete`, {})).status).toBe(200);
+    // …except the price units bookings count with, and a built-in list's values.
+    for (const unit of ['person', 'hour', 'night']) {
+      const needed = listOf(all.body, 'price_unit').find((o) => o.value === unit)!;
+      expect((await owner.post(`/options/${needed.id}/delete`, {})).body?.error).toBe('option_needed');
+    }
+    const point = listOf(all.body, 'node_type').find((o) => o.value === 'junction')!;
+    expect((await owner.post(`/options/${point.id}/delete`, {})).body?.error).toBe('option_built_in');
     const second = listOf(again.body, 'activity_kind').at(-1)!;
     const deleted = await owner.post(`/options/${second.id}/delete`, {});
     expect(listOf(deleted.body, 'activity_kind').some((o) => o.id === second.id)).toBe(false);
@@ -73,20 +103,14 @@ describe('choice lists (Q88)', () => {
     expect(log.find((e) => e.action === 'option.delete')?.title).toBeNull();
   });
 
-  it('give providers the kinds offered to them, and types for places and transport', async () => {
+  it('give providers every option of their lists (Q150), and types for places and transport', async () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     await owner.post('/options', { list: 'accommodation_type', label: 'Test camp' });
     const { auth } = await verifiedVisitor(api);
     const res = await api.browser().send('GET', '/account/options', undefined, auth);
     expect(res.status).toBe(200);
-    expect(listOf(res.body, 'activity_kind').map((o) => o.value)).toEqual([
-      'cooking',
-      'turkish_bath',
-      'bedouin_dinner',
-      'horses',
-      'craft_workshop',
-    ]);
+    expect(listOf(res.body, 'activity_kind').map((o) => o.value)).toEqual([...ACTIVITY_KINDS]);
     expect(listOf(res.body, 'accommodation_type').map((o) => o.label)).toEqual(['Test camp']);
     expect(listOf(res.body, 'price_unit')).toHaveLength(5);
   });

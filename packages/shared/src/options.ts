@@ -2,11 +2,11 @@
 // in the dashboard (SYSTEM → Choice lists). They reach the dashboard's forms, the app's Provider Mode forms and, through
 // the content pack, the words the app shows.
 //
-// - Open lists: Mohamad adds, renames, reorders and deletes his own options (unlimited); the built-in ones can be renamed
-//   and reordered. Their values are free text in the database.
+// - Open lists: Mohamad adds, renames, reorders and deletes options, built-in or his own, once no record uses them
+//   (Q142, 2026-11-14), except the few the app works with (NEEDED_OPTIONS). Providers can choose every option of a list:
+//   one Mohamad does not want is deleted (Q150, 2026-11-15). Their values are free text in the database.
 // - Built-in lists: their values decide where a record shows in the app, its map pin, routing or safety, so the values
 //   stay as they are; Mohamad renames and reorders them.
-// A built-in option is never deleted; one of Mohamad's own is deleted only when no record uses it.
 import { z } from 'zod';
 import {
   ACTIVITY_KINDS,
@@ -25,13 +25,14 @@ import {
 } from './model.ts';
 
 export interface OptionListRule {
-  /** Mohamad may add (and delete) options of his own. */
+  /** Mohamad may add and delete options. */
   readonly open: boolean;
   /** The built-in values, in their first order. */
   readonly builtIn: readonly string[];
 }
 
 export const OPTION_LISTS = {
+  // Things To Do's types. Tour Guides does not depend on them (Q149): its mark is TOUR_GUIDE_KIND, never an option.
   activity_kind: { open: true, builtIn: ACTIVITY_KINDS },
   accommodation_type: { open: true, builtIn: [] },
   restaurant_type: { open: true, builtIn: [] },
@@ -54,8 +55,19 @@ export type OptionList = keyof typeof OPTION_LISTS;
 export const OPTION_LIST_NAMES = Object.keys(OPTION_LISTS) as OptionList[];
 export const isOptionList = (value: string): value is OptionList => Object.hasOwn(OPTION_LISTS, value);
 
-/** Experience kinds a provider cannot choose: the site's own show, Petra City's own, and Tour Guides' (Q82). */
-export const RESERVED_ACTIVITY_KINDS = ['petra_by_night', 'siq_experience', 'viator_tour', 'guided_tour'] as const;
+/**
+ * The open lists' options the app works with, which cannot be deleted (Q142): a booking's total is counted per person,
+ * per hour or per night. They can still be renamed.
+ */
+export const NEEDED_OPTIONS: Partial<Record<OptionList, readonly string[]>> = {
+  price_unit: ['person', 'hour', 'night'],
+};
+export const isNeededOption = (list: OptionList, value: string): boolean =>
+  NEEDED_OPTIONS[list]?.includes(value) ?? false;
+
+/** Whether an option may be deleted, records aside: any option of an open list except the needed ones. */
+export const canDeleteOption = (list: OptionList, value: string): boolean =>
+  OPTION_LISTS[list].open && !isNeededOption(list, value);
 
 /** The sub-type list of a place's category or a service's type, if it has one (a hotel or a camp, a taxi or a jeep). */
 export function kindListOf(type: 'places' | 'amenities', group: string | null | undefined): OptionList | null {
@@ -72,7 +84,6 @@ export interface OptionView {
   readonly value: string;
   readonly label: string;
   readonly system: boolean;
-  readonly providers: boolean;
   readonly updated_at: string;
 }
 
@@ -95,13 +106,11 @@ const label = z.string().trim().min(1, 'text_required').max(80, 'text_too_long')
 export const CreateOptionRequestSchema = z.strictObject({
   list: z.string().refine(isOptionList, 'choice_required'),
   label,
-  providers: z.boolean().optional(),
 });
-/** Rename an option (and, for an experience kind, whether providers may choose it); with the version shown. */
+/** Rename an option, with the version shown. */
 export const SaveOptionRequestSchema = z.strictObject({
   updated_at: DateTimeSchema,
   label,
-  providers: z.boolean().optional(),
 });
 export const OrderOptionsRequestSchema = z.strictObject({
   list: z.string().refine(isOptionList, 'choice_required'),
