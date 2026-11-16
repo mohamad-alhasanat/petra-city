@@ -10,6 +10,7 @@ import { notify } from '../accounts/notifications.ts';
 import { writeAudit } from '../audit.ts';
 import { toDbTime } from '../time.ts';
 import { deleteDays } from './availability.ts';
+import { dropUnusedSuggestions } from './options.ts';
 import type { Storage } from '../storage/types.ts';
 
 type Values = Record<string, unknown>;
@@ -274,6 +275,8 @@ export async function deleteRecord(
     media.push(...(await dropUnusedNetwork(trx, edges)));
     media.push(...(await dropUnusedNodes(trx, startEnd)));
   }
+  // A provider's own options that only this listing used (Part 4, Q90).
+  if (isListingType(type) && typeof row.provider_id === 'string') await dropUnusedSuggestions(trx, row.provider_id);
   const files = await dropUnusedMedia(trx, media);
   return { deleted, files, bookings };
 }

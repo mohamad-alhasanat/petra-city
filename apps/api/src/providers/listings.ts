@@ -61,7 +61,7 @@ import { deleteFiles, dropUnusedMedia } from '../content/delete.ts';
 import { GALLERIES, addToGallery, checkPhoto, intParam, recordMedia, storeMedia } from '../content/media.ts';
 import { currentLevel } from '../monitoring/storage.ts';
 import type { Storage } from '../storage/types.ts';
-import { optionValues } from '../content/options.ts';
+import { dropUnusedSuggestions, optionValues } from '../content/options.ts';
 import { toDbTime } from '../time.ts';
 import { ownership, providerNote } from './own.ts';
 import { profileMediaIds, providerRecord } from './profile.ts';
@@ -152,9 +152,10 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
   }
 
   /**
-   * The listing as sent, checked against the provider's category and the choice lists (Q88: its kind, offered to
-   * providers, its price unit, and its details' lists); answers 400 with the fields when it is not. A draft (B1) needs
-   * only its name and known choices; what is sent for review is checked in full.
+   * The listing as sent, checked against the provider's category and the choice lists (Q88: its kind, its price unit,
+   * and its details' lists; Petra City's options and the provider's own waiting ones, Part 4); answers 400 with the
+   * fields when it is not. A draft (B1) needs only its name and known choices; what is sent for review is checked in
+   * full.
    */
   async function readListing(
     provider: ProviderRow,
@@ -177,13 +178,13 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       ['not_included', 'included_item'],
       ['languages', 'language'],
     ] as const) {
-      const known = await optionValues(db, list);
+      const known = await optionValues(db, list, provider.id);
       if (input[field].some((value) => !known.has(value))) problems.push({ field, message: 'choice_required' });
     }
-    if (rule.kindList && input.kind !== null && !(await optionValues(db, rule.kindList)).has(input.kind)) {
+    if (rule.kindList && input.kind !== null && !(await optionValues(db, rule.kindList, provider.id)).has(input.kind)) {
       problems.push({ field: 'kind', message: 'choice_required' });
     }
-    if (input.price_unit !== null && !(await optionValues(db, 'price_unit')).has(input.price_unit)) {
+    if (input.price_unit !== null && !(await optionValues(db, 'price_unit', provider.id)).has(input.price_unit)) {
       problems.push({ field: 'price_unit', message: 'choice_required' });
     }
     if (problems.length > 0) {
@@ -242,6 +243,8 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       },
       t,
     );
+    // Their own options the listing no longer uses go (Part 4, Q90).
+    await dropUnusedSuggestions(db, provider.id);
     const row = (await db(type).where({ id }).first()) as Values;
     res.status(201).json(await listingView(type, row));
   });
@@ -306,6 +309,8 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       },
       t,
     );
+    // Their own options the listing no longer uses go (Part 4, Q90).
+    await dropUnusedSuggestions(db, provider.id);
     res.json(await listingView(type, (await db(type).where({ id }).first()) as Values));
   });
 

@@ -68,7 +68,8 @@
       "review": "Review now",
       "open": "Open",
       "decide": "Decide",
-      "nothingWaiting": "Nothing waiting"
+      "nothingWaiting": "Nothing waiting",
+      "options": "Options suggested by providers"
     },
     "month": {
       "title": "Marketplace this month",
@@ -99,7 +100,9 @@
       "published_other": "{{count}} published",
       "inReview_one": "{{count}} in review",
       "inReview_other": "{{count}} in review"
-    }
+    },
+    "suggested_one": "Suggested {{when}}",
+    "suggested_other": "Oldest suggested {{when}}"
   },
   "sections": {
     "trails": {
@@ -744,7 +747,8 @@
     "about": "About the business",
     "all": "Same for all my listings",
     "send": "Send for review",
-    "photos": "Photos"
+    "photos": "Photos",
+    "to": "Your option"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -985,7 +989,10 @@
       "option": {
         "create": "added",
         "update": "changed",
-        "delete": "deleted"
+        "delete": "deleted",
+        "suggest": "added by a provider",
+        "approve": "approved",
+        "swap": "replaced by one of yours"
       },
       "visual": {
         "set": "uploaded a photo for",
@@ -1458,7 +1465,7 @@
           "A category's page shows its records with their first photo, who added them (Petra City or the provider) and where each stands. Search by name, show All, Published, In review or Draft, sort them, and switch between a list and cards; the browser keeps your choice. A provider's listing also shows its quality.",
           "Map & safety has Trails, Safe points, Villages & other places (on the app’s map and in search only), Safety alerts, and the Route test.",
           "Safe points: high ground visitors can climb to in a flash flood, anywhere in the district. Click the map to place a point, give it a name and say how to reach it and what to do there, add a photo you took there if you have one, and publish it; drag the picked pin to move it, or paste a Plus Code or coordinates under Paste a place. Points marked on trails (a point of kind Safe high ground) show there too and are changed on their trail. Mark only ground you have checked yourself. The app shows them all in its Safe points layer, also offline.",
-          "Settings → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units, what’s included, languages) take as many options as you need, and providers can choose every one of them. Delete an option you don’t want once no record uses it; per person, per hour and per night stay, because bookings count with them. Experience types are for Things To Do: a tour guide’s tours go on the Tour Guides page by themselves. Built-in lists can be renamed and reordered.",
+          "Settings → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units, what’s included, languages) take as many options as you need, and providers can choose every one of them. Delete an option you don’t want once no record uses it; per person, per hour and per night stay, because bookings count with them. Experience types are for Things To Do: a tour guide’s tours go on the Tour Guides page by themselves. Built-in lists can be renamed and reordered. A provider who finds nothing that fits can add their own option in the app: their listing uses it at once, and it waits under To review → Suggested by providers. Approve it so every provider can choose it, rename it first, or use one of yours instead; the provider is told.",
           "Settings → App visuals (owner): upload your own photo for each category cover, the Trails and My Trip covers, and the photo at the top of the Account tab in the morning, at sunset and at night (Petra time); phones show it at their next content update. \"Back to the built-in image\" undoes it."
         ],
         "images": [
@@ -2201,7 +2208,8 @@
         "details": "Details",
         "starts_on": "First day",
         "ends_on": "Last day"
-      }
+      },
+      "suggested": "{{label}} (suggested by the provider: decide in Choice lists)"
     }
   },
   "choiceLists": {
@@ -2249,6 +2257,34 @@
       "difficulty": "Difficulty",
       "shade": "Shade",
       "provider_category": "Provider categories"
+    },
+    "toReview": "To review",
+    "countWithNew": "{{count}} · {{waiting}} new",
+    "waitingHere_one": "A provider suggested 1 option for this list: review it.",
+    "waitingHere_other": "Providers suggested {{count}} options for this list: review them.",
+    "suggestedChoice": "{{label}} (suggested by the provider)",
+    "suggested": {
+      "title": "Suggested by providers",
+      "hint": "A provider typed these in the app because your list had nothing that fits. Their own listing uses the words already; no other provider sees them. Approve one and every provider can choose it. Rename it first if the words need work, or use one of yours instead: the listing then shows yours. The provider is told in the app.",
+      "empty": "Nothing to review. When a provider adds their own option in the app, it waits here.",
+      "notUnits": "Price units are not open to suggestions: bookings count with them.",
+      "on": "on",
+      "providerGone": "A provider no longer with Petra City",
+      "unused": "No listing uses it now.",
+      "approve": "Approve",
+      "approveLabel": "Approve {{label}}",
+      "rename": "Rename",
+      "swap": "Use one of yours",
+      "newWords": "New words",
+      "renameHint": "The provider's listing shows your words too.",
+      "renameAndApprove": "Rename and approve",
+      "swapLabel": "One of your {{list}}",
+      "swapHint": "The listing switches to your option and the provider's words are removed. The provider is told in the app.",
+      "swapDo": "Use this one",
+      "approvedDone": "Approved: every provider can choose “{{label}}” in {{list}} now.",
+      "renamedDone": "Renamed and approved: every provider can choose “{{label}}” in {{list}} now.",
+      "swappedDone": "“{{label}}” is now “{{to}}” on the listing, and the provider is told.",
+      "unnamed": "a listing without a name yet"
     }
   },
   "visuals": {

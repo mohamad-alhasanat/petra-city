@@ -106,6 +106,14 @@ describe('the Safe points page (Q139)', () => {
   });
 });
 
+describe('Choice lists (Q88; Part 4)', () => {
+  it('opens one list, or the providers’ own options waiting for review', () => {
+    expect(parseRoute('#/options?list=language')).toEqual({ page: 'options', list: 'language' });
+    expect(parseRoute('#/options?list=suggested')).toEqual({ page: 'options', list: 'suggested' });
+    expect(parseRoute('#/options?list=nonsense')).toEqual({ page: 'options', list: 'activity_kind' });
+  });
+});
+
 describe('the search box (E1, Q135)', () => {
   it('keeps the words in the address, and opens the search screen without any', () => {
     expect(searchPath('  Test Kitchen ')).toBe('/search?q=Test+Kitchen');

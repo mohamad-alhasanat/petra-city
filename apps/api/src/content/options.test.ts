@@ -29,6 +29,7 @@ describe('choice lists (Q88)', () => {
       value: 'test_kind_one',
       label: 'Test Kind-One',
       system: false,
+      waiting: false,
       updated_at: option.updated_at,
     });
     // The same words again make a second value.

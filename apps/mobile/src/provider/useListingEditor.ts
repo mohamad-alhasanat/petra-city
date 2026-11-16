@@ -3,7 +3,7 @@
 // Needs a connection.
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import type { OptionLists, ProviderListing, ProviderListings } from '@petra-city/shared';
+import type { OptionList, OptionLists, OptionView, ProviderListing, ProviderListings } from '@petra-city/shared';
 import { useAccount } from '../account/AccountProvider';
 import { AccountApiError } from '../account/api';
 import { takePickedPin } from '../account/pin';
@@ -85,5 +85,30 @@ export function useListingEditor(id: string | undefined) {
     void loadLists();
   }, [load, loadLists]);
 
-  return { provider, existing, setExisting, form, set, lists, loading: loading || !lists, loadError, retry, save };
+  /** The provider's own option for a list (Part 4, Q143 A): made, or the one with the same words; the lists follow. */
+  const addOption = useCallback(
+    async (list: OptionList, words: string): Promise<OptionView> => {
+      const res = await authed<{ option: OptionView; lists: OptionLists }>('/account/options', {
+        method: 'POST',
+        body: { list, label: words },
+      });
+      setLists(res.lists);
+      return res.option;
+    },
+    [authed],
+  );
+
+  return {
+    provider,
+    existing,
+    setExisting,
+    form,
+    set,
+    lists,
+    addOption,
+    loading: loading || !lists,
+    loadError,
+    retry,
+    save,
+  };
 }

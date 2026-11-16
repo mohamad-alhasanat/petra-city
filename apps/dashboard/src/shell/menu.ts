@@ -159,7 +159,18 @@ export function menuOf(role: Role, waiting: Waiting | null): MenuEntry[] {
       icon: 'settings',
       items: [
         item('storage', '#/storage', 'storage.title', 'hard-drive'),
-        ...(can(role, 'options.manage') ? [item('options', '#/options', 'choiceLists.title', 'list-checks')] : []),
+        // Choice lists opens on the providers' own options while any waits (Part 4).
+        ...(can(role, 'options.manage')
+          ? [
+              item(
+                'options',
+                waiting?.options ? '#/options?list=suggested' : '#/options',
+                'choiceLists.title',
+                'list-checks',
+                waiting?.options,
+              ),
+            ]
+          : []),
         ...(can(role, 'visuals.manage') ? [item('visuals', '#/visuals', 'visuals.title', 'image')] : []),
         ...(can(role, 'users.manage') ? [item('editors', '#/editors', 'nav.editors', 'user-cog')] : []),
         item('guide', '#/guide', 'guide.title', 'book-open'),

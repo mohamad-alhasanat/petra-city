@@ -2,7 +2,7 @@
 // via @petra-city/shared); type sizes are set once here. Touch targets are at least 44 pt (BRAND.md).
 import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ImageStyle, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { radius, space, touchTargetMin } from '@petra-city/shared';
@@ -88,34 +88,38 @@ export function Screen({
   const { colors } = useTheme();
   return (
     <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bg }]}>
-      <ScrollView
-        contentContainerStyle={hero ? styles.heroScroll : padded ? styles.padded : undefined}
-        // Forms (account screens): a tap on a button works while the keyboard is open, and iOS scrolls the box into view.
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-      >
-        {hero}
-        {hero ? (
-          <View style={styles.heroBody}>{children}</View>
-        ) : (
-          <>
-            {eyebrow && (
-              <AppText variant="eyebrow" tone="highlight" style={padded ? undefined : styles.headerInset}>
-                {eyebrow}
-              </AppText>
-            )}
-            {title && (
-              <AppText variant="display" tone="text" style={[styles.title, padded ? undefined : styles.headerInset]}>
-                {title}
-              </AppText>
-            )}
-            {children}
-          </>
+      {/* Android keeps the window's size when the keyboard opens (edge to edge): the screen makes room itself, so the
+          box being typed in stays in view, and the footer sits above the keyboard (Part 4, 2026-11-16). */}
+      <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'android' ? 'padding' : undefined}>
+        <ScrollView
+          contentContainerStyle={hero ? styles.heroScroll : padded ? styles.padded : undefined}
+          // Forms (account screens): a tap on a button works while the keyboard is open, and iOS scrolls the box into view.
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+        >
+          {hero}
+          {hero ? (
+            <View style={styles.heroBody}>{children}</View>
+          ) : (
+            <>
+              {eyebrow && (
+                <AppText variant="eyebrow" tone="highlight" style={padded ? undefined : styles.headerInset}>
+                  {eyebrow}
+                </AppText>
+              )}
+              {title && (
+                <AppText variant="display" tone="text" style={[styles.title, padded ? undefined : styles.headerInset]}>
+                  {title}
+                </AppText>
+              )}
+              {children}
+            </>
+          )}
+        </ScrollView>
+        {footer && (
+          <View style={[styles.footer, { backgroundColor: colors.bg, borderTopColor: colors.border }]}>{footer}</View>
         )}
-      </ScrollView>
-      {footer && (
-        <View style={[styles.footer, { backgroundColor: colors.bg, borderTopColor: colors.border }]}>{footer}</View>
-      )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

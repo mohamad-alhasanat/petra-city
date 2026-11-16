@@ -7,6 +7,9 @@
 //   one Mohamad does not want is deleted (Q150, 2026-11-15). Their values are free text in the database.
 // - Built-in lists: their values decide where a record shows in the app, its map pin, routing or safety, so the values
 //   stay as they are; Mohamad renames and reorders them.
+// - Providers' own options (Part 4, Q143 A, Mohamad 2026-11-16): in the app's lists of types, what is included and
+//   languages, a provider may type an option the list lacks. Their listing uses it at once; it waits in Choice lists
+//   ("Suggested by providers") until Mohamad approves it (renamed if he likes), or puts one of his own in its place.
 import { z } from 'zod';
 import {
   ACTIVITY_KINDS,
@@ -84,7 +87,40 @@ export interface OptionView {
   readonly value: string;
   readonly label: string;
   readonly system: boolean;
+  /** A provider's own option waiting for Mohamad's review (Part 4): only that provider's listings use it. */
+  readonly waiting: boolean;
   readonly updated_at: string;
+}
+
+/** The lists a provider may add their own option to (Q143): the types, what is included, the languages. */
+export const SUGGESTION_LISTS: readonly OptionList[] = [
+  'activity_kind',
+  'accommodation_type',
+  'restaurant_type',
+  'transport_type',
+  'included_item',
+  'language',
+];
+
+/** The same words, whatever the letter case and spacing ("vegan  kitchen" is "Vegan Kitchen"). */
+export const sameOptionWords = (a: string, b: string): boolean =>
+  a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/** A suggestion as Choice lists shows it: the words, who typed them, and the listings that use them. */
+export interface OptionSuggestionView {
+  readonly id: string;
+  readonly list: OptionList;
+  readonly value: string;
+  readonly label: string;
+  readonly created_at: string;
+  readonly updated_at: string;
+  /** The provider who typed it (null once their account is gone). */
+  readonly provider: { readonly id: string; readonly name: string } | null;
+  readonly listings: readonly {
+    readonly type: 'places' | 'activities' | 'amenities';
+    readonly id: string;
+    readonly name: string;
+  }[];
 }
 
 /** GET /options, GET /account/options: the lists, each in its order. */
@@ -115,4 +151,20 @@ export const SaveOptionRequestSchema = z.strictObject({
 export const OrderOptionsRequestSchema = z.strictObject({
   list: z.string().refine(isOptionList, 'choice_required'),
   ids: z.array(IdSchema).max(500),
+});
+
+/** POST /account/options: a provider's own option for one of their lists (Part 4). */
+export const SuggestOptionRequestSchema = z.strictObject({
+  list: z.string().refine(isOptionList, 'choice_required'),
+  label,
+});
+/** POST /options/:id/approve: a provider's option joins the list, under these words if given (Rename and approve). */
+export const ApproveOptionRequestSchema = z.strictObject({
+  updated_at: DateTimeSchema,
+  label: label.optional(),
+});
+/** POST /options/:id/swap: one of Mohamad's options of the same list takes the provider's option's place. */
+export const SwapOptionRequestSchema = z.strictObject({
+  updated_at: DateTimeSchema,
+  to: IdSchema,
 });

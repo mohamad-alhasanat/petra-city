@@ -187,7 +187,7 @@ export function createApp({
     router.use(adminBookingRoutes({ db, now, mailer }));
     router.use(adminReviewRoutes({ db, now, pack, mailer }));
     router.use(previewRoutes({ db, now }));
-    router.use(optionRoutes({ db, now }));
+    router.use(optionRoutes({ db, now, pack }));
     router.use(visualRoutes({ db, now, uploads, pack }));
     // The dashboard's search box (E1, Q135).
     router.use(searchRoutes({ db }));

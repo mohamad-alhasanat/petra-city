@@ -1,37 +1,62 @@
 // Choice lists (Q88, Mohamad 2026-11-07): every dropdown's options, edited in the dashboard (SYSTEM → Choice lists).
 //
-//   GET  /options                 every list, each in its order (signed-in dashboard users)
+//   GET  /options                 every list, each in its order, a provider's waiting options marked (signed-in users)
 //   POST /options                 add an option to an open list (owner)
 //   POST /options/order           a list's new order (owner)
 //   POST /options/:id             rename an option (owner)
 //   POST /options/:id/delete      delete an open list's option that no record uses (owner; not the needed ones, Q142)
-//   GET  /account/options         the lists of the providers' forms, every option in them (Q150; visitor accounts)
+//   GET  /options/suggestions     the providers' own options waiting for review, with who and where (owner, Part 4)
+//   POST /options/:id/approve     a waiting option joins its list, renamed if words are given (owner, Part 4)
+//   POST /options/:id/swap        one of Mohamad's options takes a waiting option's place on the listings (owner)
+//   GET  /account/options         the lists of the providers' forms: every option, and the provider's own waiting ones
+//   POST /account/options         a provider's own option for one of their lists (approved providers, Part 4)
 //
 // Values never change once made (records keep them); only the words and the order do. The content pack carries the
 // lists, so the app shows the same words. Providers can choose every option: one Mohamad does not want is deleted
-// (Q150, 2026-11-15); the options table's providers column is no longer used.
+// (Q150, 2026-11-15); the options table's providers column is no longer used. A provider may add an option a list
+// lacks (Q143 A, Part 4): their listing uses it at once, nobody else sees it until Mohamad approves it, and it goes
+// when no listing uses it any more (Q90).
 import express from 'express';
 import type { Router } from 'express';
 import type { Knex } from 'knex';
 import {
+  ApproveOptionRequestSchema,
+  CONTENT_TYPES,
   CreateOptionRequestSchema,
+  LISTING_RULES,
   OPTION_LISTS,
   OPTION_LIST_NAMES,
   OrderOptionsRequestSchema,
+  SUGGESTION_LISTS,
   SaveOptionRequestSchema,
+  SuggestOptionRequestSchema,
+  SwapOptionRequestSchema,
   canDeleteOption,
+  contactInText,
   isNeededOption,
   isOptionList,
   isUlid,
   newId,
   optionValueOf,
+  sameOptionWords,
 } from '@petra-city/shared';
-import type { LocalizedText, OptionList, OptionLists, OptionView } from '@petra-city/shared';
-import { requireAccount } from '../accounts/sessions.ts';
+import type {
+  LocalizedText,
+  NotificationTarget,
+  OptionList,
+  OptionLists,
+  OptionSuggestionView,
+  OptionView,
+} from '@petra-city/shared';
+import { notifyProvider } from '../accounts/notifications.ts';
+import { myAccount, requireAccount } from '../accounts/sessions.ts';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError } from '../http.ts';
+import { ownership, providerNote } from '../providers/own.ts';
+import { findProviderByAccount } from '../providers/rows.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
+import type { PackBuilder } from './pack.ts';
 
 interface OptionRow {
   id: string;
@@ -40,98 +65,326 @@ interface OptionRow {
   label: string | LocalizedText;
   position: number;
   system: number | boolean;
+  suggested_by?: string | null;
+  waiting?: number | boolean | null;
+  created_at: string;
   updated_at: string;
 }
+
+type ListingTable = 'places' | 'activities' | 'amenities';
+type Values = Record<string, unknown>;
+
+const wordsOf = (row: OptionRow): string =>
+  (typeof row.label === 'string' ? (JSON.parse(row.label) as LocalizedText) : row.label).en;
 
 const view = (row: OptionRow): OptionView => ({
   id: row.id,
   value: row.value,
-  label: (typeof row.label === 'string' ? (JSON.parse(row.label) as LocalizedText) : row.label).en,
+  label: wordsOf(row),
   system: Boolean(row.system),
+  waiting: Boolean(row.waiting),
   updated_at: fromDbTime(row.updated_at) as string,
 });
 
+/** The lists of the providers' forms (Provider Mode): the types, the price units, what is included, the languages. */
+const PROVIDER_LISTS: readonly OptionList[] = [
+  'activity_kind',
+  'accommodation_type',
+  'restaurant_type',
+  'transport_type',
+  'price_unit',
+  'included_item',
+  'language',
+];
+
+/**
+ * Which options a reader may choose: every one (undefined: the dashboard, which also shows the waiting ones, marked),
+ * Petra City's own only (null), or those and one provider's own waiting ones (their id).
+ */
+type Chooser = string | null | undefined;
+
+function forChooser(query: Knex.QueryBuilder, chooser: Chooser): Knex.QueryBuilder {
+  if (chooser === undefined) return query;
+  return query.where((q) => {
+    void q.where({ waiting: false });
+    if (chooser) void q.orWhere({ suggested_by: chooser });
+  });
+}
+
 /** Every list (or these), each in its order. */
-export async function optionLists(db: Knex, lists: readonly OptionList[] = OPTION_LIST_NAMES): Promise<OptionLists> {
-  const rows = (await db('options').whereIn('list', lists).orderBy(['list', 'position'])) as OptionRow[];
+export async function optionLists(
+  db: Knex,
+  lists: readonly OptionList[] = OPTION_LIST_NAMES,
+  chooser?: Chooser,
+): Promise<OptionLists> {
+  const rows = (await forChooser(db('options').whereIn('list', lists), chooser).orderBy([
+    'list',
+    'position',
+  ])) as OptionRow[];
   const result: Record<string, OptionView[]> = Object.fromEntries(lists.map((l) => [l, []]));
   for (const row of rows) result[row.list]?.push(view(row));
   return result;
 }
 
-/** The values of a list. */
-export async function optionValues(db: Knex, list: OptionList): Promise<Set<string>> {
-  return new Set((await db('options').where({ list }).pluck('value')) as string[]);
+/** The values of a list a reader may choose (see Chooser). */
+export async function optionValues(db: Knex, list: OptionList, chooser?: Chooser): Promise<Set<string>> {
+  return new Set((await forChooser(db('options').where({ list }), chooser).pluck('value')) as string[]);
+}
+
+/** The listings that hold a value of a list: by their type (kind) or in their lists of details. */
+async function listingsUsing(
+  db: Knex,
+  list: OptionList,
+  value: string,
+): Promise<{ type: ListingTable; id: string; row: Values }[]> {
+  const found: { type: ListingTable; id: string; row: Values }[] = [];
+  const add = (type: ListingTable, rows: Values[]) => {
+    for (const row of rows) found.push({ type, id: String(row.id), row });
+  };
+  switch (list) {
+    case 'activity_kind':
+      add('activities', (await db('activities').where({ kind: value })) as Values[]);
+      break;
+    case 'accommodation_type':
+      add('places', (await db('places').where({ category: 'accommodation', kind: value })) as Values[]);
+      break;
+    case 'restaurant_type':
+      add('places', (await db('places').where({ category: 'food', kind: value })) as Values[]);
+      break;
+    case 'transport_type':
+      add('amenities', (await db('amenities').where({ type: 'transport', kind: value })) as Values[]);
+      break;
+    case 'price_unit':
+      for (const type of ['places', 'activities', 'amenities'] as const)
+        add(type, (await db(type).where({ price_unit: value })) as Values[]);
+      break;
+    case 'included_item':
+    case 'language': {
+      const columns = list === 'language' ? ['languages'] : ['included', 'not_included'];
+      for (const type of ['places', 'activities', 'amenities'] as const) {
+        const rows = (await db(type)) as Values[];
+        add(
+          type,
+          rows.filter((row) => columns.some((column) => listOf(row[column]).includes(value))),
+        );
+      }
+      break;
+    }
+    default:
+      break;
+  }
+  return found;
+}
+
+/** A JSON list column's values (B1: kept as JSON text in SQLite, JSON in MySQL). */
+function listOf(raw: unknown): string[] {
+  const values = typeof raw === 'string' ? (JSON.parse(raw) as unknown) : raw;
+  return Array.isArray(values) ? values.filter((v): v is string => typeof v === 'string') : [];
 }
 
 /** How many records use an option (it cannot be deleted while any does). */
 async function uses(db: Knex, list: OptionList, value: string): Promise<number> {
-  const count = async (table: string, where: Record<string, string>) =>
-    Number(((await db(table).where(where).count({ n: '*' }).first()) as { n: number | string }).n);
-  switch (list) {
-    case 'activity_kind':
-      return count('activities', { kind: value });
-    case 'accommodation_type':
-      return count('places', { category: 'accommodation', kind: value });
-    case 'restaurant_type':
-      return count('places', { category: 'food', kind: value });
-    case 'transport_type':
-      return count('amenities', { type: 'transport', kind: value });
-    case 'price_unit':
-      return (
-        (await count('places', { price_unit: value })) +
-        (await count('activities', { price_unit: value })) +
-        (await count('amenities', { price_unit: value }))
-      );
-    case 'included_item':
-      return usesInLists(db, ['included', 'not_included'], value);
-    case 'language':
-      return usesInLists(db, ['languages'], value);
-    default:
-      return 0;
-  }
+  return (await listingsUsing(db, list, value)).length;
 }
 
-/** How many listings hold a value in one of these list columns (B1: kept as JSON lists, read here). */
-async function usesInLists(db: Knex, columns: readonly string[], value: string): Promise<number> {
-  let n = 0;
-  for (const table of ['places', 'activities', 'amenities']) {
-    const rows = (await db(table).select(columns)) as Record<string, unknown>[];
-    for (const row of rows) {
-      const held = columns.some((column) => {
-        const raw = row[column];
-        const values = typeof raw === 'string' ? (JSON.parse(raw) as unknown) : raw;
-        return Array.isArray(values) && values.includes(value);
-      });
-      if (held) n++;
+/**
+ * A provider's waiting options that no listing uses any more (they chose another, or the listing is gone): deleted,
+ * as a photo is when nothing uses it (Q90). Only that provider's (or every provider's, without an id).
+ */
+export async function dropUnusedSuggestions(db: Knex, providerId?: string | null): Promise<number> {
+  // Migrations before 028 may delete records: the columns are not there yet.
+  if ((await db.schema.hasColumn('options', 'waiting')) !== true) return 0;
+  let query = db('options').where({ waiting: true });
+  if (providerId) query = query.where({ suggested_by: providerId });
+  const rows = (await query.select('id', 'list', 'value')) as { id: string; list: string; value: string }[];
+  let dropped = 0;
+  for (const row of rows) {
+    if (!isOptionList(row.list) || (await uses(db, row.list, row.value)) > 0) continue;
+    await db('options').where({ id: row.id }).delete();
+    dropped++;
+  }
+  return dropped;
+}
+
+/** The waiting options, oldest first, with who typed them and the listings that use them (Choice lists, Part 4). */
+export async function optionSuggestions(db: Knex): Promise<OptionSuggestionView[]> {
+  const rows = (await db('options').where({ waiting: true }).orderBy('created_at', 'asc')) as OptionRow[];
+  const result: OptionSuggestionView[] = [];
+  for (const row of rows) {
+    if (!isOptionList(row.list)) continue;
+    const provider = row.suggested_by
+      ? ((await db('providers').where({ id: row.suggested_by }).first('id', 'business_name')) as
+          { id: string; business_name: string } | undefined)
+      : undefined;
+    const listings = (await listingsUsing(db, row.list, row.value)).map(({ type, id, row: listing }) => {
+      const title = listing[CONTENT_TYPES[type].title];
+      const name = typeof title === 'string' ? (JSON.parse(title) as LocalizedText) : (title as LocalizedText | null);
+      return { type, id, name: name?.en ?? '' };
+    });
+    result.push({
+      id: row.id,
+      list: row.list,
+      value: row.value,
+      label: wordsOf(row),
+      created_at: fromDbTime(row.created_at) as string,
+      updated_at: fromDbTime(row.updated_at) as string,
+      provider: provider ? { id: provider.id, name: provider.business_name } : null,
+      listings,
+    });
+  }
+  return result;
+}
+
+/**
+ * One of Mohamad's options takes a waiting option's place on every listing that holds it, in the record and in its
+ * published copy (the app's version), so nothing keeps the old words. Each record changed gets a new revision. The
+ * records changed, and whether any is live, come back.
+ */
+async function replaceValue(
+  db: Knex,
+  list: OptionList,
+  from: string,
+  to: string,
+  at: Date,
+): Promise<{ type: ListingTable; id: string; live: boolean }[]> {
+  const kindList = list !== 'included_item' && list !== 'language' && list !== 'price_unit';
+  const columns = list === 'language' ? ['languages'] : list === 'included_item' ? ['included', 'not_included'] : [];
+  const swapIn = (values: string[]) => [...new Set(values.map((v) => (v === from ? to : v)))];
+  const changed: { type: ListingTable; id: string; live: boolean }[] = [];
+  for (const { type, id, row } of await listingsUsing(db, list, from)) {
+    const update: Values = {};
+    if (kindList && row.kind === from) update.kind = to;
+    for (const column of columns) {
+      const values = listOf(row[column]);
+      if (values.includes(from)) update[column] = JSON.stringify(swapIn(values));
     }
+    const rawCopy = row.published_data;
+    const copy = typeof rawCopy === 'string' ? (JSON.parse(rawCopy) as Values) : ((rawCopy ?? null) as Values | null);
+    let copyChanged = false;
+    if (copy) {
+      if (kindList && copy.kind === from) {
+        copy.kind = to;
+        copyChanged = true;
+      }
+      for (const column of columns) {
+        const values = listOf(copy[column]);
+        if (values.includes(from)) {
+          copy[column] = swapIn(values);
+          copyChanged = true;
+        }
+      }
+      if (copyChanged) update.published_data = JSON.stringify(copy);
+    }
+    if (Object.keys(update).length === 0) continue;
+    await db(type)
+      .where({ id })
+      .update({ ...update, revision: Number(row.revision ?? 1) + 1, updated_at: toDbTime(at) });
+    changed.push({ type, id, live: copyChanged });
   }
-  return n;
+  return changed;
 }
 
-export function optionRoutes({ db, now }: { db: Knex; now: () => Date }): Router {
+/** The first listing that uses an option, for the provider's notification to open. */
+async function firstListing(
+  db: Knex,
+  list: OptionList,
+  value: string,
+): Promise<{ target_type: NotificationTarget | null; target_id: string | null }> {
+  const first = (await listingsUsing(db, list, value))[0];
+  return { target_type: first?.type ?? null, target_id: first?.id ?? null };
+}
+
+export function optionRoutes({
+  db,
+  now,
+  pack = null,
+}: {
+  db: Knex;
+  now: () => Date;
+  /** Builds the content pack after a swap changed a live listing (null: no pack, as in some tests). */
+  pack?: PackBuilder | null;
+}): Router {
   const router = express.Router();
   const manage = requirePermission('options.manage');
+  const { approvedProvider } = ownership(db);
 
   const load = async (id: string) =>
     isUlid(id) ? ((await db('options').where({ id }).first()) as OptionRow | undefined) : undefined;
+
+  /** The answer of a decision on Choice lists: every list and what still waits. */
+  const decided = async () => ({ lists: await optionLists(db), suggestions: await optionSuggestions(db) });
 
   router.get('/options', requireUser, async (_req, res) => {
     res.json({ lists: await optionLists(db) });
   });
 
+  router.get('/options/suggestions', manage, async (_req, res) => {
+    res.json({ suggestions: await optionSuggestions(db) });
+  });
+
   router.get('/account/options', requireAccount, async (_req, res) => {
-    // Every option of these lists: one Mohamad does not want is deleted (Q150).
-    const lists = await optionLists(db, [
-      'activity_kind',
-      'accommodation_type',
-      'restaurant_type',
-      'transport_type',
-      'price_unit',
-      'included_item',
-      'language',
-    ]);
-    res.json({ lists });
+    // Every option of these lists (Q150), and an approved provider's own waiting ones (Part 4).
+    const provider = await findProviderByAccount(db, myAccount(res).account.id);
+    const chooser = provider?.status === 'approved' ? provider.id : null;
+    res.json({ lists: await optionLists(db, PROVIDER_LISTS, chooser) });
+  });
+
+  router.post('/account/options', requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const body = readBody(SuggestOptionRequestSchema, req, res);
+    if (!body) return;
+    const list = body.list as OptionList;
+    // Their category's types, what is included, the languages (Q143): never price units, which bookings count with.
+    const kindList = LISTING_RULES[provider.category].kindList;
+    if (!SUGGESTION_LISTS.includes(list) || (list !== kindList && list !== 'included_item' && list !== 'language')) {
+      return sendError(res, 409, 'not_allowed_now');
+    }
+    const words = body.label.trim().replace(/\s+/g, ' ');
+    // No phone numbers, links or emails (Q89), as in a listing's text.
+    if (contactInText(words)) {
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'label', message: 'contact_in_text' }] });
+    }
+    const lists = async () => optionLists(db, PROVIDER_LISTS, provider.id);
+    // Words the provider can already choose: that option, not another one.
+    const choosable = (await forChooser(db('options').where({ list }), provider.id)) as OptionRow[];
+    const same = choosable.find((row) => sameOptionWords(wordsOf(row), words));
+    if (same) return res.json({ option: view(same), lists: await lists() });
+
+    const taken = new Set((await db('options').where({ list }).pluck('value')) as string[]);
+    const base = optionValueOf(words);
+    let value = base;
+    for (let n = 2; taken.has(value); n++) value = `${base}_${n}`;
+    const last = (await db('options').where({ list }).max({ p: 'position' }).first()) as { p: number | null };
+    const t = now();
+    const id = newId(t.getTime());
+    await db('options').insert({
+      id,
+      list,
+      value,
+      label: JSON.stringify({ en: words }),
+      position: (last?.p ?? -1) + 1,
+      system: false,
+      providers: false,
+      suggested_by: provider.id,
+      waiting: true,
+      created_at: toDbTime(t),
+      updated_at: toDbTime(t),
+    });
+    await writeAudit(
+      db,
+      {
+        userId: null,
+        action: 'option.suggest',
+        entityType: 'options',
+        entityId: id,
+        after: { list, value, label: words },
+        note: providerNote(provider),
+      },
+      t,
+    );
+    const row = (await load(id)) as OptionRow;
+    res.status(201).json({ option: view(row), lists: await lists() });
   });
 
   router.post('/options', manage, async (req, res) => {
@@ -176,6 +429,90 @@ export function optionRoutes({ db, now }: { db: Knex; now: () => Date }): Router
       }
     });
     res.json({ lists: await optionLists(db) });
+  });
+
+  router.post('/options/:id/approve', manage, async (req, res) => {
+    const body = readBody(ApproveOptionRequestSchema, req, res);
+    if (!body) return;
+    const row = await load(String(req.params.id));
+    if (!row || !isOptionList(row.list)) return sendError(res, 404, 'not_found');
+    if (!row.waiting) return sendError(res, 409, 'not_allowed_now');
+    if (fromDbTime(row.updated_at) !== body.updated_at) return sendError(res, 409, 'revision_conflict');
+    const before = wordsOf(row);
+    const after = body.label ?? before;
+    const renamed = after !== before;
+    const t = now();
+    await db('options')
+      .where({ id: row.id })
+      .update({ label: JSON.stringify({ en: after }), waiting: false, updated_at: toDbTime(t) });
+    await writeAudit(
+      db,
+      {
+        userId: me(res).user.id,
+        action: 'option.approve',
+        entityType: 'options',
+        entityId: row.id,
+        before: { label: before },
+        after: { label: after },
+      },
+      t,
+    );
+    if (row.suggested_by) {
+      await notifyProvider(
+        db,
+        row.suggested_by,
+        {
+          kind: renamed ? 'option_renamed' : 'option_approved',
+          subject: before,
+          note: renamed ? after : null,
+          ...(await firstListing(db, row.list, row.value)),
+        },
+        t,
+      );
+    }
+    res.json(await decided());
+  });
+
+  router.post('/options/:id/swap', manage, async (req, res) => {
+    const body = readBody(SwapOptionRequestSchema, req, res);
+    if (!body) return;
+    const row = await load(String(req.params.id));
+    if (!row || !isOptionList(row.list)) return sendError(res, 404, 'not_found');
+    if (!row.waiting) return sendError(res, 409, 'not_allowed_now');
+    if (fromDbTime(row.updated_at) !== body.updated_at) return sendError(res, 409, 'revision_conflict');
+    const target = await load(body.to);
+    // One of Mohamad's options of the same list.
+    if (!target || target.list !== row.list || target.waiting) {
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'to', message: 'choice_required' }] });
+    }
+    const list = row.list;
+    const t = now();
+    const where = await firstListing(db, list, row.value);
+    const changed = await replaceValue(db, list, row.value, target.value, t);
+    await db('options').where({ id: row.id }).delete();
+    await writeAudit(
+      db,
+      {
+        userId: me(res).user.id,
+        action: 'option.swap',
+        entityType: 'options',
+        entityId: row.id,
+        before: { list, value: row.value, label: wordsOf(row) },
+        after: { value: target.value, label: wordsOf(target) },
+      },
+      t,
+    );
+    if (row.suggested_by) {
+      await notifyProvider(
+        db,
+        row.suggested_by,
+        { kind: 'option_swapped', subject: wordsOf(row), note: wordsOf(target), ...where },
+        t,
+      );
+    }
+    // A live listing changed: the app gets it with a new content pack.
+    const result = changed.some((c) => c.live) && pack ? await pack.build(me(res).user.id, 'option.swap') : null;
+    res.json({ ...(await decided()), pack: result });
   });
 
   router.post('/options/:id', manage, async (req, res) => {
@@ -225,7 +562,7 @@ export function optionRoutes({ db, now }: { db: Knex; now: () => Date }): Router
       },
       now(),
     );
-    res.json({ lists: await optionLists(db) });
+    res.json({ lists: await optionLists(db), suggestions: await optionSuggestions(db) });
   });
 
   return router;

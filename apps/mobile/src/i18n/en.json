@@ -787,7 +787,21 @@
         "meetingHint": "Visitors see it with the pin on the map. No phone numbers or links."
       },
       "characters_one": "{{count}} character so far.",
-      "characters_other": "{{count}} characters so far."
+      "characters_other": "{{count}} characters so far.",
+      "addOwn": {
+        "open": "Not in the list? Add it",
+        "chip": "Add your own",
+        "type": "Your own type",
+        "kind": "Your own kind of experience",
+        "item": "Your own item",
+        "language": "Your own language",
+        "hint": "Your listing uses it right away. Petra City checks new choices before other providers can choose them. No phone numbers, links or emails.",
+        "add": "Add",
+        "adding": "Adding…",
+        "cancel": "Cancel",
+        "waiting_one": "{{labels}} is yours: Petra City will check it. Your listing shows it now.",
+        "waiting_other": "{{labels}} are yours: Petra City will check them. Your listing shows them now."
+      }
     },
     "addFlow": {
       "steps": {
@@ -1376,6 +1390,20 @@
         "title": "Your reply was removed",
         "text": "{{subject}}: Petra City removed your public reply. The review stays.",
         "textWithNote": "{{subject}}: Petra City removed your public reply. Reason: {{note}}"
+      },
+      "option_approved": {
+        "title": "Petra City added your choice",
+        "text": "“{{subject}}” is in Petra City’s list now: other providers can choose it too."
+      },
+      "option_renamed": {
+        "title": "Petra City renamed your choice",
+        "text": "“{{subject}}” was renamed and added to Petra City’s list.",
+        "textWithNote": "“{{subject}}” is now “{{note}}” on your listing, and other providers can choose it too."
+      },
+      "option_swapped": {
+        "title": "Petra City changed a choice on your listing",
+        "text": "“{{subject}}” was replaced with one of Petra City’s choices.",
+        "textWithNote": "“{{subject}}” on your listing is now “{{note}}”, from Petra City’s list."
       }
     }
   },
