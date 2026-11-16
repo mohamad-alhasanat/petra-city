@@ -6,8 +6,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ImageOffIcon } from 'lucide-react';
-import { EXPERIENCE_ART, OPTION_LISTS, OPTION_LIST_NAMES, canDeleteOption, isNeededOption } from '@petra-city/shared';
+import { OPTION_LISTS, OPTION_LIST_NAMES, canDeleteOption, isNeededOption } from '@petra-city/shared';
 import type { OptionList, OptionLists, OptionView } from '@petra-city/shared';
 import { post } from '../api.ts';
 import { reloadOptions, setOptions } from '../options.ts';
@@ -15,25 +14,6 @@ import { ErrorNotice, Field, Notice } from '../ui.tsx';
 
 const OPEN = OPTION_LIST_NAMES.filter((l) => OPTION_LISTS[l].open);
 const BUILT_IN = OPTION_LIST_NAMES.filter((l) => !OPTION_LISTS[l].open);
-
-/** The pictures the app shows for the built-in experience types, from the app's own files (Q150). */
-const ART_FILES = import.meta.glob(
-  [
-    '../../../mobile/assets/images/experience-petra-by-night.webp',
-    '../../../mobile/assets/images/experience-cooking.webp',
-    '../../../mobile/assets/images/experience-turkish-bath.webp',
-    '../../../mobile/assets/images/experience-bedouin-dinner.webp',
-    '../../../mobile/assets/images/experience-horse-riding.webp',
-    '../../../mobile/assets/images/experience-craft-workshops.webp',
-    '../../../mobile/assets/images/experience-siq.webp',
-  ],
-  { eager: true, query: '?url', import: 'default' },
-) as Record<string, string>;
-
-const artOf = (value: string): string | null => {
-  const name = EXPERIENCE_ART[value];
-  return name ? (ART_FILES[`../../../mobile/assets/images/${name}.webp`] ?? null) : null;
-};
 
 export function ChoiceLists({ list }: { list: OptionList }) {
   const { t } = useTranslation();
@@ -136,7 +116,7 @@ export function ChoiceLists({ list }: { list: OptionList }) {
           {!lists && loadError === null && <p className="muted">{t('app.loading')}</p>}
           {lists && options.length === 0 && <p className="muted">{t('choiceLists.empty')}</p>}
           {options.length > 0 && (
-            <ol className={list === 'activity_kind' ? 'option-rows with-art' : 'option-rows'}>
+            <ol className="option-rows">
               {options.map((option, i) => (
                 <OptionRow
                   key={option.id}
@@ -215,18 +195,8 @@ function OptionRow({
   const changed = label.trim() !== option.label && label.trim() !== '';
   const id = `option-${option.id}`;
   const deletable = canDeleteOption(list, option.value);
-  const art = list === 'activity_kind' ? artOf(option.value) : null;
   return (
     <li className="option-row">
-      {list === 'activity_kind' &&
-        (art ? (
-          <img className="option-art" src={art} alt={t('choiceLists.artAlt', { label: option.label })} />
-        ) : (
-          <span className="option-art none" title={t('choiceLists.noArt')}>
-            <ImageOffIcon size={18} aria-hidden="true" />
-            <span className="visually-hidden">{t('choiceLists.noArt')}</span>
-          </span>
-        ))}
       <div className="option-name">
         <label htmlFor={id} className="visually-hidden">
           {t('choiceLists.nameOf', { value: option.value })}

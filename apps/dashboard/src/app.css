@@ -1414,25 +1414,6 @@ fieldset.card:disabled {
   display: grid;
   gap: var(--space-1);
 }
-/* Experience types (Q150): the picture the app shows for a built-in type, so a new name can match it. */
-.option-rows.with-art .option-row {
-  grid-template-columns: 72px minmax(0, 1fr) 19rem;
-}
-.option-art {
-  width: 72px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  object-fit: cover;
-  border: 1px solid var(--color-border);
-}
-.option-art.none {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-muted);
-  background: var(--color-fill);
-  border-style: dashed;
-}
 /* Per person, per hour, per night: no Delete, and why. */
 .needed-note {
   display: inline-flex;
@@ -1483,12 +1464,6 @@ fieldset.card:disabled {
   .choice-lists,
   .option-row {
     grid-template-columns: 1fr;
-  }
-  .option-rows.with-art .option-row {
-    grid-template-columns: 72px minmax(0, 1fr);
-  }
-  .option-rows.with-art .option-row > .actions {
-    grid-column: 1 / -1;
   }
 }
 /* Asking once more before a removal (Q90): the question and its two answers on one line. */

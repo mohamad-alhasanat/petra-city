@@ -1440,7 +1440,7 @@
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
           "A category's page shows its records with their first photo, who added them (Petra City or the provider) and where each stands. Search by name, show All, Published, In review or Draft, sort them, and switch between a list and cards; the browser keeps your choice. A provider's listing also shows its quality.",
           "Map & safety has Trails, Villages & other places (on the app's map and in search only), Safety alerts, and the Route test.",
-          "Settings → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units, what’s included, languages) take as many options as you need, and providers can choose every one of them. Delete an option you don’t want once no record uses it; per person, per hour and per night stay, because bookings count with them. Experience types are for Things To Do: a tour guide’s tours go on the Tour Guides page by themselves. A built-in experience type shows the picture the app uses when an experience has no photos, so keep its name close to the picture. Built-in lists can be renamed and reordered.",
+          "Settings → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units, what’s included, languages) take as many options as you need, and providers can choose every one of them. Delete an option you don’t want once no record uses it; per person, per hour and per night stay, because bookings count with them. Experience types are for Things To Do: a tour guide’s tours go on the Tour Guides page by themselves. Built-in lists can be renamed and reordered.",
           "Settings → App visuals (owner): upload your own photo for each category cover and the Trails and My Trip covers; phones show it at their next content update. \"Back to the built-in image\" undoes it."
         ],
         "images": [
@@ -2195,7 +2195,7 @@
     "openHint": "Add as many options as you need; rename, reorder or delete them. An option is deleted only when no record uses it. Providers can choose every option in these lists: delete the ones you don’t want.",
     "builtInHint": "The app relies on these values (categories, map pins, routing, safety): rename and reorder them; their meaning stays.",
     "listHint": {
-      "activity_kind": "Things To Do’s types. Tour Guides doesn’t use them: a tour guide’s tours go on the Tour Guides page by themselves. A built-in type shows the picture the app uses when an experience has no photos, so keep its name close to the picture.",
+      "activity_kind": "Things To Do’s types. Tour Guides doesn’t use them: a tour guide’s tours go on the Tour Guides page by themselves.",
       "price_unit": "Per person, per hour and per night can’t be deleted: bookings count with them. You can rename them."
     },
     "empty": "No options yet. Add the first one below.",
@@ -2215,8 +2215,6 @@
     "deleteQuestion": "Delete this option permanently?",
     "deleteLabel": "Delete {{label}}",
     "needed": "Needed for bookings",
-    "artAlt": "The app’s picture for {{label}}",
-    "noArt": "No picture: the app shows the experience’s own photos",
     "lists": {
       "activity_kind": "Experience types",
       "accommodation_type": "Accommodation types",
