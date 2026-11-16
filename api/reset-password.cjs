@@ -65948,6 +65948,15 @@ var TrailNodeSchema = contentRecord({
   photo_media_id: IdSchema.nullable(),
   notes: LocalizedTextSchema.nullable()
 });
+var SafePointSchema = contentRecord({
+  name: LocalizedTextSchema,
+  /** How to reach it and what to do there: shown on the point's card in the app. */
+  notes: LocalizedTextSchema.nullable(),
+  lng: LngSchema,
+  lat: LatSchema,
+  /** A real photo of the spot (optional). */
+  photo_media_id: IdSchema.nullable()
+});
 var TrailEdgeSchema = contentRecord({
   from_node_id: IdSchema,
   to_node_id: IdSchema,
@@ -66795,6 +66804,14 @@ var TrailInputSchema = external_exports.strictObject({
   needs_extra_ticket: optional2(external_exports.boolean()),
   ...provenanceInput
 });
+var SafePointInputSchema = external_exports.strictObject({
+  name: requiredText(200),
+  notes: optionalText(2e3),
+  lng: external_exports.number({ error: "location_missing" }).min(-180, "lng_invalid").max(180, "lng_invalid"),
+  lat: external_exports.number({ error: "location_missing" }).min(-90, "lat_invalid").max(90, "lat_invalid"),
+  photo_media_id: optional2(IdSchema),
+  ...provenanceInput
+});
 var CONTENT_TYPES = {
   trails: { input: TrailInputSchema, title: "name", location: false },
   places: { input: PlaceInputSchema, title: "name", location: true },
@@ -66802,7 +66819,8 @@ var CONTENT_TYPES = {
   activities: { input: ActivityInputSchema, title: "title", location: true },
   amenities: { input: AmenityInputSchema, title: "name", location: true },
   alerts: { input: AlertInputSchema, title: "title", location: false },
-  offers: { input: OfferInputSchema, title: "title", location: false }
+  offers: { input: OfferInputSchema, title: "title", location: false },
+  safe_points: { input: SafePointInputSchema, title: "name", location: true }
 };
 var CONTENT_TYPE_NAMES = Object.keys(CONTENT_TYPES);
 var CreateContentRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
