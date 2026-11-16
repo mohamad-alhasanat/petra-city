@@ -47741,10 +47741,10 @@ var require_dist = __commonJS({
     var QUOTE_REGEXP = /[\\"]/g;
     var TYPE_REGEXP = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
     var NullObject = /* @__PURE__ */ (() => {
-      const C = function() {
+      const C2 = function() {
       };
-      C.prototype = /* @__PURE__ */ Object.create(null);
-      return C;
+      C2.prototype = /* @__PURE__ */ Object.create(null);
+      return C2;
     })();
     function format(obj) {
       const { type, parameters } = obj;
@@ -64414,10 +64414,10 @@ var require_dist3 = __commonJS({
     exports2.format = format;
     exports2.encodeExtended = encodeExtended;
     var NullObject = /* @__PURE__ */ (() => {
-      const C = function() {
+      const C2 = function() {
       };
-      C.prototype = /* @__PURE__ */ Object.create(null);
-      return C;
+      C2.prototype = /* @__PURE__ */ Object.create(null);
+      return C2;
     })();
     function create(filename, options) {
       const type = options?.type || "attachment";
@@ -66235,6 +66235,24 @@ function containsPosition(area, position) {
   if (!isValidPosition(position)) return false;
   const polygons = area.type === "Polygon" ? [area.coordinates] : area.coordinates;
   return polygons.some((rings) => polygonContains(rings, position));
+}
+function boundingBox(area) {
+  const polygons = area.type === "Polygon" ? [area.coordinates] : area.coordinates;
+  let minLng = Infinity;
+  let minLat = Infinity;
+  let maxLng = -Infinity;
+  let maxLat = -Infinity;
+  for (const rings of polygons) {
+    for (const ring of rings) {
+      for (const [lng, lat] of ring) {
+        minLng = Math.min(minLng, lng);
+        minLat = Math.min(minLat, lat);
+        maxLng = Math.max(maxLng, lng);
+        maxLat = Math.max(maxLat, lat);
+      }
+    }
+  }
+  return [minLng, minLat, maxLng, maxLat];
 }
 
 // ../../packages/shared/src/content-check.ts
@@ -88515,10 +88533,32 @@ var APP_VISUAL_SLOTS = [
   ...APP_CATEGORIES.map((category) => `cover.${category}`),
   // Section covers.
   "cover.trails",
-  "cover.my_trip"
+  "cover.my_trip",
+  // The photo of the moment at the top of the Account tab, by the hour in Petra (apps/mobile/src/ui/moment.ts).
+  "moment.morning",
+  "moment.sunset",
+  "moment.night"
 ];
 var isAppVisualSlot = (value) => APP_VISUAL_SLOTS.includes(value);
 var SetVisualRequestSchema = external_exports.strictObject({ media_id: IdSchema });
+
+// ../../packages/shared/src/place-paste.ts
+var [WEST, SOUTH, EAST, NORTH] = boundingBox(PETRA_DISTRICT);
+var REFERENCE = { lat: (SOUTH + NORTH) / 2, lng: (WEST + EAST) / 2 };
+var C = "[23456789CFGHJMPQRVWX]";
+var PLUS_CODE = new RegExp(
+  `(?:^|[^0-9A-Z])(${C}{8}\\+(?:${C}{2,7})?|${C}{6}\\+${C}{2,7}|${C}{4}\\+${C}{2,7})(?=$|[^0-9A-Z])`
+);
+var DECIMAL = "[-+]?\\d{1,3}\\.\\d+";
+var PLACE_IN_LINK = new RegExp(`!3d(${DECIMAL})!4d(${DECIMAL})`);
+var EMBED_LINK = new RegExp(`!2d(${DECIMAL})!3d(${DECIMAL})`);
+var LINK_NUMBERS = [
+  new RegExp(`@(${DECIMAL}),\\s*(${DECIMAL})`),
+  new RegExp(`[?&](?:q|query|ll|sll|center|destination|daddr)=(?:loc:)?(${DECIMAL}),\\s*(${DECIMAL})`, "i"),
+  new RegExp(`\\bgeo:(${DECIMAL}),\\s*(${DECIMAL})`, "i")
+];
+var PAIR = new RegExp(`(${DECIMAL})\\s*[,;\\s]\\s*(${DECIMAL})`);
+var ANY_DECIMAL = new RegExp(DECIMAL, "g");
 
 // ../../packages/shared/src/legal.ts
 var LEGAL_VERSION = "2026-11-07.2";

@@ -46028,6 +46028,26 @@ function loadEnvFile() {
   return file2;
 }
 
+// ../../packages/shared/src/boundary.ts
+function boundingBox(area) {
+  const polygons = area.type === "Polygon" ? [area.coordinates] : area.coordinates;
+  let minLng = Infinity;
+  let minLat = Infinity;
+  let maxLng = -Infinity;
+  let maxLat = -Infinity;
+  for (const rings of polygons) {
+    for (const ring of rings) {
+      for (const [lng, lat] of ring) {
+        minLng = Math.min(minLng, lng);
+        minLat = Math.min(minLat, lat);
+        maxLng = Math.max(maxLng, lng);
+        maxLat = Math.max(maxLat, lat);
+      }
+    }
+  }
+  return [minLng, minLat, maxLng, maxLat];
+}
+
 // ../../packages/shared/src/content-check.ts
 var CONFIDENCE_VALUES = ["confirmed", "needs_check"];
 
@@ -66564,6 +66584,61 @@ function contactInText(text) {
   return false;
 }
 
+// ../../packages/shared/src/district.ts
+var PETRA_DISTRICT = {
+  type: "Polygon",
+  coordinates: [
+    [
+      [35.384021, 30.148227],
+      [35.443267, 30.127907],
+      [35.45494, 30.151065],
+      [35.490303, 30.223475],
+      [35.521545, 30.256992],
+      [35.528755, 30.335547],
+      [35.522232, 30.35288],
+      [35.523262, 30.373468],
+      [35.485153, 30.379688],
+      [35.467472, 30.410042],
+      [35.45007, 30.423171],
+      [35.439974, 30.419795],
+      [35.436917, 30.41881],
+      [35.43224, 30.415817],
+      [35.428159, 30.412053],
+      [35.4248, 30.407632],
+      [35.422267, 30.402694],
+      [35.42064, 30.397386],
+      [35.419065, 30.381014],
+      [35.417496, 30.365917],
+      [35.417164, 30.343158],
+      [35.413289, 30.334451],
+      [35.405778, 30.321718],
+      [35.404295, 30.31785],
+      [35.403717, 30.313748],
+      [35.404074, 30.309623],
+      [35.405347, 30.305685],
+      [35.407471, 30.302135],
+      [35.410338, 30.299153],
+      [35.420702, 30.288054],
+      [35.425768, 30.28078],
+      [35.429897, 30.272935],
+      [35.433024, 30.264639],
+      [35.435104, 30.256017],
+      [35.436103, 30.247204],
+      [35.436005, 30.238332],
+      [35.434815, 30.229539],
+      [35.432547, 30.22096],
+      [35.429238, 30.212723],
+      [35.407991, 30.176429],
+      [35.405004, 30.171836],
+      [35.401257, 30.167839],
+      [35.396868, 30.164559],
+      [35.391817, 30.159751],
+      [35.387505, 30.154269],
+      [35.384021, 30.148227]
+    ]
+  ]
+};
+
 // ../../packages/shared/src/content.ts
 function emptyToNull(value) {
   if (value === void 0) return null;
@@ -67195,9 +67270,31 @@ var APP_VISUAL_SLOTS = [
   ...APP_CATEGORIES.map((category) => `cover.${category}`),
   // Section covers.
   "cover.trails",
-  "cover.my_trip"
+  "cover.my_trip",
+  // The photo of the moment at the top of the Account tab, by the hour in Petra (apps/mobile/src/ui/moment.ts).
+  "moment.morning",
+  "moment.sunset",
+  "moment.night"
 ];
 var SetVisualRequestSchema = external_exports.strictObject({ media_id: IdSchema });
+
+// ../../packages/shared/src/place-paste.ts
+var [WEST, SOUTH, EAST, NORTH] = boundingBox(PETRA_DISTRICT);
+var REFERENCE = { lat: (SOUTH + NORTH) / 2, lng: (WEST + EAST) / 2 };
+var C = "[23456789CFGHJMPQRVWX]";
+var PLUS_CODE = new RegExp(
+  `(?:^|[^0-9A-Z])(${C}{8}\\+(?:${C}{2,7})?|${C}{6}\\+${C}{2,7}|${C}{4}\\+${C}{2,7})(?=$|[^0-9A-Z])`
+);
+var DECIMAL = "[-+]?\\d{1,3}\\.\\d+";
+var PLACE_IN_LINK = new RegExp(`!3d(${DECIMAL})!4d(${DECIMAL})`);
+var EMBED_LINK = new RegExp(`!2d(${DECIMAL})!3d(${DECIMAL})`);
+var LINK_NUMBERS = [
+  new RegExp(`@(${DECIMAL}),\\s*(${DECIMAL})`),
+  new RegExp(`[?&](?:q|query|ll|sll|center|destination|daddr)=(?:loc:)?(${DECIMAL}),\\s*(${DECIMAL})`, "i"),
+  new RegExp(`\\bgeo:(${DECIMAL}),\\s*(${DECIMAL})`, "i")
+];
+var PAIR = new RegExp(`(${DECIMAL})\\s*[,;\\s]\\s*(${DECIMAL})`);
+var ANY_DECIMAL = new RegExp(DECIMAL, "g");
 
 // src/time.ts
 var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
