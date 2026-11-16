@@ -23,7 +23,13 @@ describe('the menu (E1, the redesign approved 2026-11-13)', () => {
       'reviews',
       'updates',
     ]);
-    expect(group(entries, 'map').items.map((i) => i.key)).toEqual(['trails', 'villages', 'alerts', 'routes']);
+    expect(group(entries, 'map').items.map((i) => i.key)).toEqual([
+      'trails',
+      'safePoints',
+      'villages',
+      'alerts',
+      'routes',
+    ]);
     expect(group(entries, 'settings').items.map((i) => i.key)).toEqual([
       'storage',
       'options',

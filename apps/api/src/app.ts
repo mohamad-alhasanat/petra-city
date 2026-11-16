@@ -32,6 +32,7 @@ import { previewRoutes } from './content/preview.ts';
 import type { MonitoringConfig } from './config.ts';
 import { storageRoutes } from './monitoring/routes.ts';
 import { trailPartRoutes } from './content/trail-parts.ts';
+import { safePointRoutes } from './content/safe-points.ts';
 import type { Storage } from './storage/index.ts';
 import { sameSiteJsonOnly, sendError } from './http.ts';
 import type { Mailer } from './mail.ts';
@@ -149,6 +150,7 @@ export function createApp({
     '/options',
     '/visuals',
     '/search',
+    '/safe-points',
   ];
   // Visitor accounts: their own sessions (a bearer token), never the dashboard's cookie.
   const accountPaths = ['/account'];
@@ -190,6 +192,7 @@ export function createApp({
     // The dashboard's search box (E1, Q135).
     router.use(searchRoutes({ db }));
     router.use(contentRoutes({ db, now, elevation, pack, mailer, uploads }));
+    router.use(safePointRoutes({ db }));
     router.use(trailPartRoutes({ db, now, elevation, pack, uploads }));
     if (uploads) router.use(mediaRoutes({ db, now, uploads }));
     if (content && pack) router.use(packRoutes({ db, content, pack }));

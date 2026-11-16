@@ -158,6 +158,7 @@ function MapScreen() {
   const events = useQuery((db) => listRecords(db, 'events'), []);
   const trails = useQuery((db) => listRecords(db, 'trails'), []);
   const closures = useQuery((db) => listRecords(db, 'closures'), []);
+  const safePoints = useQuery((db) => listRecords(db, 'safe_points'), []);
   const network = useQuery((db) => getRecord(db, 'network' as never, 'network'), []);
   const map = useRef<DistrictMapHandle>(null);
   const [filter, setFilter] = useState<MapFilter | null>(null);
@@ -169,7 +170,8 @@ function MapScreen() {
   const [gpsOn, setGpsOn] = useState(false);
   const fix = useFix(gpsOn);
 
-  const loaded = places && services && activities && events && trails && closures && network !== undefined;
+  const loaded =
+    places && services && activities && events && trails && closures && safePoints && network !== undefined;
   const nodes = (network?.nodes as PackNode[] | undefined) ?? [];
   const hasExits = nodes.some((n) => n.type === 'exit');
   const all = useMemo(() => {
@@ -181,6 +183,7 @@ function MapScreen() {
       nodes: (network?.nodes as PackNode[] | undefined) ?? [],
       trails: trails ?? [],
       edges: (network?.edges as PackEdge[] | undefined) ?? [],
+      safePoints: safePoints ?? [],
     });
     const lines = mapLines({
       trails: trails ?? [],
@@ -188,7 +191,7 @@ function MapScreen() {
       closedEdges: new Set((closures ?? []).map((c) => String(c.edge_id))),
     });
     return { points, lines, bounds: boundsOf(positionsOf(points, lines)) };
-  }, [places, services, activities, events, trails, closures, network]);
+  }, [places, services, activities, events, trails, closures, safePoints, network]);
   const shown = useMemo(
     () => ({
       points: shownPoints(all.points, filter, overlays),
@@ -270,7 +273,7 @@ function MapScreen() {
           <View style={styles.cardSpot}>
             <SelectedCard
               item={selected}
-              records={{ places, services, activities, events, trails }}
+              records={{ places, services, activities, events, trails, safePoints }}
               nodes={nodes}
               here={fix?.position ?? null}
               onClose={() => setSelected(null)}
@@ -293,7 +296,10 @@ function SelectedCard({
   onClose,
 }: {
   item: MapPoint | MapLine;
-  records: Record<'places' | 'services' | 'activities' | 'events' | 'trails', ContentRecord[] | undefined>;
+  records: Record<
+    'places' | 'services' | 'activities' | 'events' | 'trails' | 'safePoints',
+    ContentRecord[] | undefined
+  >;
   nodes: readonly PackNode[];
   here: Position | null;
   onClose: () => void;
@@ -322,6 +328,27 @@ function SelectedCard({
         favourite={{ kind: 'trails', id: item.id }}
         onClose={onClose}
         onOpen={() => router.push({ pathname: RECORD_PATH.trails, params: { id: item.id } })}
+      />
+    );
+  }
+
+  if (item.kind === 'safe_points') {
+    // High ground marked on the dashboard's Safe points page (Q139): its name, notes and photo; no page.
+    const safe = find(records.safePoints, item.id);
+    const at = (safe?.location ?? null) as Position | null;
+    const notes = en(safe?.notes);
+    return (
+      <PreviewCard
+        title={item.title || t('points.safe_high_ground')}
+        label={t('points.safe_high_ground')}
+        picture={safe ? pictureOf('safe_points', safe, placesById) : null}
+        distanceM={here && at ? distanceM(here, at) : null}
+        record={null}
+        kind="nodes"
+        details={notes ? [notes] : []}
+        favourite={null}
+        onClose={onClose}
+        onOpen={null}
       />
     );
   }

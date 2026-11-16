@@ -36,6 +36,7 @@ export * from './quality.ts';
 export * from './contact.ts';
 export * from './options.ts';
 export * from './visuals.ts';
+export * from './safe-points.ts';
 export * from './legal.ts';
 export * from './routing.ts';
 export * from './search.ts';

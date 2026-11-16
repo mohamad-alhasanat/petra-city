@@ -366,6 +366,16 @@ export function contentRoutes({
         return false;
       }
     }
+    // A photo set on the record itself (a safe point's, Q139): one that was uploaded, and an image.
+    if (typeof data.photo_media_id === 'string') {
+      const photo = (await db('media').where({ id: data.photo_media_id }).first('kind')) as
+        { kind: string } | undefined;
+      if (!photo || photo.kind !== 'image') {
+        const message = photo ? 'media_wrong_kind' : 'media_unknown';
+        sendError(res, 400, 'invalid_request', { fields: [{ field: 'photo_media_id', message }] });
+        return false;
+      }
+    }
     const scope = data.scope as { trails?: string[]; edges?: string[] } | undefined;
     if (scope?.trails || scope?.edges) {
       const trails = scope.trails ?? [];

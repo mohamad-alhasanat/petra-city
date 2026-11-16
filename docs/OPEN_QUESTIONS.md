@@ -46,6 +46,7 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 - Phase: 5 · Asked 2026-11-05, partly answered
 - Partial answer (2026-11-05): **keep the "Safe points" layer**; Mohamad marks the safe high ground points on the paths. Stays open (and blocks a release build) until he confirms the points are marked and checked.
 - Note (2026-11-15): Mohamad asked for a Safe points page under Map & safety in the dashboard, to add the points himself (Q139 A); planned as Part 2. Q22 stays open until the points are marked and checked.
+- Note (2026-11-16): the Safe points page is built (Part 2, PR #46): Map & safety → Safe points. Q22 stays open until Mohamad confirms the points are marked and checked.
 
 ### Arabic (when Arabic is added)
 

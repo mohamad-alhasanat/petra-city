@@ -24,6 +24,8 @@ export const PACK_FILES = [
   'offers',
   'alerts',
   'trails',
+  /** High ground marked on the dashboard's Safe points page (Q139, Q22): the map's Safe points layer. */
+  'safe_points',
   'network',
   'closures',
   /** The choice lists' words (Q88). */

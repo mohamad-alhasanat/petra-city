@@ -129,6 +129,10 @@
     "offers": {
       "title": "Offers",
       "new": "New offer"
+    },
+    "safe-points": {
+      "title": "Safe points",
+      "new": "New safe point"
     }
   },
   "pages": {
@@ -1012,7 +1016,8 @@
       "options": "choice-list option",
       "app_visuals": "",
       "content": "",
-      "bookings": "the booking"
+      "bookings": "the booking",
+      "safe_points": "safe point"
     },
     "provider": "A provider",
     "weeklyCheck_one": "ran the weekly check: {{count}} record to check again",
@@ -1439,7 +1444,8 @@
           "Add on a page starts the record in that page's category: New restaurant on Restaurants is already a Restaurant. You can still change the category; after saving, the record shows on its new page.",
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
           "A category's page shows its records with their first photo, who added them (Petra City or the provider) and where each stands. Search by name, show All, Published, In review or Draft, sort them, and switch between a list and cards; the browser keeps your choice. A provider's listing also shows its quality.",
-          "Map & safety has Trails, Villages & other places (on the app's map and in search only), Safety alerts, and the Route test.",
+          "Map & safety has Trails, Safe points, Villages & other places (on the app’s map and in search only), Safety alerts, and the Route test.",
+          "Safe points: high ground visitors can climb to in a flash flood, anywhere in the district. Click the map to place a point, give it a name and say how to reach it and what to do there, add a photo you took there if you have one, and publish it; drag the picked pin to move it. Points marked on trails (a point of kind Safe high ground) show there too and are changed on their trail. Mark only ground you have checked yourself. The app shows them all in its Safe points layer, also offline.",
           "Settings → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units, what’s included, languages) take as many options as you need, and providers can choose every one of them. Delete an option you don’t want once no record uses it; per person, per hour and per night stay, because bookings count with them. Experience types are for Things To Do: a tour guide’s tours go on the Tour Guides page by themselves. Built-in lists can be renamed and reordered.",
           "Settings → App visuals (owner): upload your own photo for each category cover and the Trails and My Trip covers; phones show it at their next content update. \"Back to the built-in image\" undoes it."
         ],
@@ -2291,5 +2297,80 @@
     "records": "In the app",
     "providers": "Service providers",
     "bookings": "Bookings"
+  },
+  "safePoints": {
+    "title": "Safe points",
+    "lede": "High ground visitors can climb to in a flash flood. The app shows them in its Safe points layer, also offline, together with the safe points marked on trails.",
+    "add": "Add a safe point",
+    "checkedTitle": "Only ground you have checked.",
+    "checkedText": "Visitors will climb here in an emergency. Mark a point where you stood yourself, and say in the notes how to reach it.",
+    "mapTitle": "The district",
+    "mapLabel": "Map of the district with the safe points",
+    "legendHere": "Marked here",
+    "legendTrail": "On a trail",
+    "mapHint": "Click the map to place a new point; drag the picked pin to move it. Points on trails are moved on their trail.",
+    "mapHintView": "Pick a pin to see its point.",
+    "pinOnTrail": "{{name}}, on a trail",
+    "unsaved": "This point has changes that are not saved. Save them first, or",
+    "discardChanges": "discard them",
+    "pickTitle": "Pick a safe point",
+    "pickHint": "Pick a pin on the map or a point in the list, or click the map to add a new one.",
+    "pickHintView": "Pick a pin on the map or a point in the list.",
+    "unnamed": "A safe point with no name",
+    "newTitle": "New safe point",
+    "status": {
+      "live": "In the app",
+      "liveDraft": "In the app · changes in draft",
+      "draft": "Draft",
+      "in_review": "In review",
+      "published": "In the app",
+      "onTrail": "On a trail",
+      "notSaved": "Not saved yet"
+    },
+    "onTrailText": "This point is part of a trail. Change it on its trail, where it sits on the path.",
+    "openTrail": "Open {{name}}",
+    "name": "Name",
+    "notes": "How to reach it, what to do there",
+    "notesHint": "Shown on the point’s card in the app.",
+    "photo": "Photo (optional)",
+    "noPhoto": "No photo. A real photo of the spot helps visitors find it.",
+    "addPhoto": "Add a photo you took there",
+    "replacePhoto": "Replace the photo",
+    "removePhoto": "Remove the photo",
+    "where": "Where",
+    "placeHint": "Click the map to place it.",
+    "whereHint": "Drag the pin on the map to move it.",
+    "outside": "This spot is outside Petra District: it cannot be published.",
+    "publish": "Publish",
+    "publishChanges": "Publish the changes",
+    "published": "Published. Phones get it at their next content update.",
+    "submit": "Send for review",
+    "submitted": "Sent for review.",
+    "saveDraft": "Save draft",
+    "saved": "Saved as a draft.",
+    "delete": "Delete…",
+    "deleteQuestion": "Delete this safe point permanently? It leaves the app at the next content update.",
+    "deleteConfirm": "Delete",
+    "deleted": "Deleted.",
+    "listTitle": "All safe points",
+    "show": "Show",
+    "filters": {
+      "all": "All",
+      "here": "Marked here",
+      "trails": "On trails"
+    },
+    "empty": "No safe points yet. Click the map, or press Add a safe point.",
+    "emptyView": "No safe points yet.",
+    "columns": {
+      "point": "Safe point",
+      "inApp": "In the app",
+      "changed": "Last change",
+      "action": "Open"
+    },
+    "markedHere": "Marked on this page",
+    "onTrail": "On a trail: {{names}}",
+    "noTrail": "no trail yet",
+    "edit": "Edit",
+    "open": "Open"
   }
 }

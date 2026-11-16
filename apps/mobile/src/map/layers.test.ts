@@ -131,6 +131,37 @@ describe('the district map pins', () => {
     ]);
   });
 
+  it('show the safe points marked on the dashboard with the trails’ ones, by the Layers button, with no page (Q139)', () => {
+    const points = mapPoints({
+      places: [],
+      services: [],
+      nodes: [node('b', 'safe_high_ground')],
+      safePoints: [
+        { id: 's1', name: { en: 'Test high ground' }, notes: { en: 'Test notes.' }, location: near(0.002) },
+        // Outside the district: left out, as everything else.
+        { id: 's2', name: { en: 'Test far point' }, notes: null, location: [35.93, 31.95] },
+      ],
+    });
+    expect(points.features.map((f) => f.properties)).toEqual([
+      expect.objectContaining({ key: 'nodes:b', look: 'safe' }),
+      {
+        key: 'safe_points:s1',
+        kind: 'safe_points',
+        id: 's1',
+        title: 'Test high ground',
+        type: 'safe_high_ground',
+        category: null,
+        filter: null,
+        glyph: 'safe',
+        look: 'safe',
+        trailId: null,
+      },
+    ]);
+    // Safe points follow the Layers button, whatever the pill.
+    expect(shownPoints(points, 'viewpoints', new Set(['safe'])).features).toHaveLength(2);
+    expect(shownPoints(points, null, new Set(['trails'])).features).toHaveLength(0);
+  });
+
   it('show every pin with no pill chosen, only its own with a pill, and safe points by the Layers button', () => {
     const points = mapPoints({
       places: [

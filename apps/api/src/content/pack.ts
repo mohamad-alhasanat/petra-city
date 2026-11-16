@@ -111,6 +111,13 @@ export async function snapshotFor(db: Knex, type: ContentType, id: string): Prom
       .pluck('media_id')) as string[];
     return { media: { gallery, audio: [], files: await mediaCopies(db, gallery) } };
   }
+  // A safe point's photo (Q139): copied so the pack carries the file.
+  if (type === 'safe_points') {
+    const point = (await db('safe_points').where({ id }).first('photo_media_id')) as
+      { photo_media_id: string | null } | undefined;
+    const photo = point?.photo_media_id ?? null;
+    return { media: { files: await mediaCopies(db, photo ? [photo] : []) } };
+  }
   if (type === 'trails') {
     const segments = (await db('trail_segments').where({ trail_id: id }).orderBy('position')) as {
       edge_id: string;

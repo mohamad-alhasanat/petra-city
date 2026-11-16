@@ -207,6 +207,11 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'ends_on', kind: 'date', required: true },
     { key: 'details', kind: 'text', lines: 5 },
   ],
+  // Edited on the Safe points page (Q139); these serve any other form that opens one.
+  safe_points: [
+    { key: 'name', kind: 'text', required: true },
+    { key: 'notes', kind: 'text', lines: 4 },
+  ],
 };
 
 const JSON_KINDS = new Set(['hours', 'recurrence', 'scope', 'options']);

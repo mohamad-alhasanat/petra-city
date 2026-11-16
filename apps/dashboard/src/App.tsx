@@ -25,6 +25,7 @@ import { Setup } from './screens/Setup.tsx';
 import { SignIn } from './screens/SignIn.tsx';
 import { AppVisuals } from './screens/AppVisuals.tsx';
 import { ChoiceLists } from './screens/ChoiceLists.tsx';
+import { SafePoints } from './screens/SafePoints.tsx';
 import { BookingPage, BookingsList } from './screens/Bookings.tsx';
 import { ReviewPage, ReviewsList } from './screens/Reviews.tsx';
 import { ListingsToReview } from './screens/ListingsToReview.tsx';
@@ -344,6 +345,8 @@ function Screen({
     case 'visuals':
       if (!can(user.role, 'visuals.manage')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
       return <AppVisuals />;
+    case 'safePoints':
+      return <SafePoints key={route.id ?? 'all'} id={route.id} role={user.role} />;
     case 'options':
       if (!can(user.role, 'options.manage')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
       return <ChoiceLists key={route.list} list={route.list} />;

@@ -32,6 +32,7 @@ import type {
   ProviderCategory,
   ProviderStatus,
   Role,
+  SafePoint,
   SourceType,
   Trail,
 } from './model.ts';
@@ -400,6 +401,19 @@ export const TrailInputSchema = z.strictObject({
 });
 
 /**
+ * A safe point (Q139, Q22): high ground marked on the Safe points page. Its spot is required; it must lie inside the
+ * district to be published, like everything in the app.
+ */
+export const SafePointInputSchema = z.strictObject({
+  name: requiredText(200),
+  notes: optionalText(2000),
+  lng: z.number({ error: 'location_missing' }).min(-180, 'lng_invalid').max(180, 'lng_invalid'),
+  lat: z.number({ error: 'location_missing' }).min(-90, 'lat_invalid').max(90, 'lat_invalid'),
+  photo_media_id: optional(IdSchema),
+  ...provenanceInput,
+});
+
+/**
  * The content types the dashboard edits, in menu order. The key is the table name.
  * `title` is the field shown in lists and in the change log.
  */
@@ -411,6 +425,7 @@ export const CONTENT_TYPES = {
   amenities: { input: AmenityInputSchema, title: 'name', location: true },
   alerts: { input: AlertInputSchema, title: 'title', location: false },
   offers: { input: OfferInputSchema, title: 'title', location: false },
+  safe_points: { input: SafePointInputSchema, title: 'name', location: true },
 } as const;
 
 export type ContentType = keyof typeof CONTENT_TYPES;
@@ -427,6 +442,7 @@ export interface ContentRecords {
   amenities: Amenity;
   alerts: Alert;
   offers: Offer;
+  safe_points: SafePoint;
 }
 export type ContentRecord = ContentRecords[ContentType];
 
