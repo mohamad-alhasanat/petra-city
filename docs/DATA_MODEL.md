@@ -4,7 +4,7 @@
 >
 > **Where it lives:**
 > - Allowed values and zod schemas: `packages/shared/src/model.ts`, one definition for the API and the dashboard.
-> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`, `011_guided_tours`, `012_provider_listings`, `013_no_archive`, `014_options`, `015_photos_and_visuals`, `016_listing_drafts_and_details`, `017_listing_availability`, `018_business_profile`, `019_notifications_and_updates`, `020_booking_rules`, `021_bookings`, `022_petra_city_cancels`, `023_reviews`, `024_review_notifications`, `025_review_decisions`, `026_tour_guides_apart`).
+> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`, `011_guided_tours`, `012_provider_listings`, `013_no_archive`, `014_options`, `015_photos_and_visuals`, `016_listing_drafts_and_details`, `017_listing_availability`, `018_business_profile`, `019_notifications_and_updates`, `020_booking_rules`, `021_bookings`, `022_petra_city_cancels`, `023_reviews`, `024_review_notifications`, `025_review_decisions`, `026_tour_guides_apart`, `027_safe_points`).
 > - Changes since approval: `published_data` on every content table (Q55, approved 2026-11-04); node type `exit` (Q62, 2026-11-05); `recommended` on places, events, activities and amenities (Q67, approved 2026-11-06); the `offers` table (Q75, approved 2026-11-06).
 > - A test runs every migration and checks each table's columns, NULL rules and allowed values against the shared schemas, so the two cannot drift apart.
 > - A migration is frozen once it has run on the server. Changes come as new migrations, with Mohamad's approval.
@@ -63,6 +63,12 @@
 - Optional name.
 - `photo_media_id`: a real field photo.
 - Notes.
+
+### `safe_points` (**new**, Q139 A, Q22; Mohamad 2026-11-14/16, migration `027_safe_points`)
+- High ground visitors can climb to in a flash flood, marked on the dashboard's Safe points page anywhere in the district (until then only as `trail_nodes` of type `safe_high_ground`).
+- `name` (localized), `notes` (localized, nullable: how to reach it and what to do there, shown on its card in the app), `lng`, `lat` (required), `photo_media_id` (nullable: a real photo of the spot).
+- A content record like the others: provenance (hidden, Q84), `status` draft → in review → published, bookkeeping and `published_data` (Q55); no archive (Q90): deleting removes it and its photo once nothing else uses it.
+- The content pack's `safe_points` file carries the published copies; the app's Safe points layer shows them with the trails' safe high ground. Publishing refuses a spot outside the district.
 
 ### `trail_edges` (segments)
 - `from_node_id`, `to_node_id`, `geometry` (GeoJSON LineString).

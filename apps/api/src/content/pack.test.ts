@@ -83,6 +83,8 @@ describe('the content pack', () => {
       'offers',
       'alerts',
       'trails',
+      // Safe points (Q139).
+      'safe_points',
       'network',
       'closures',
       'options',

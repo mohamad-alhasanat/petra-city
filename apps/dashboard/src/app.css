@@ -3313,3 +3313,229 @@ dl.facts dd a {
     grid-column: 1 / -1;
   }
 }
+
+/* MAP & SAFETY → Safe points (Q139, Q22): the note, the map with its panel, and the list. */
+.safe-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
+  border: 1px solid var(--color-attention);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+}
+.safe-note svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--color-attention);
+}
+.safe-note p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.safe-note strong {
+  color: var(--color-text);
+}
+.safe-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+.safe-map-card {
+  flex: 1.6 1 520px;
+  min-width: 0;
+}
+.safe-panel {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.safe-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.safe-map-head .card-title,
+.safe-form-head .card-title,
+.safe-trail .card-title,
+.safe-empty .card-title {
+  margin: 0;
+}
+.safe-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-size: 13px;
+  color: var(--color-text-body);
+}
+.safe-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.legend-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+}
+.legend-dot.own {
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+}
+.legend-dot.on-trail {
+  border: 2px solid var(--color-highlight-fill);
+  color: var(--color-highlight);
+}
+.legend-dot.big {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+}
+.safe-points-map {
+  height: 480px;
+  margin-bottom: var(--space-3);
+}
+.safe-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-highlight-fill);
+  cursor: pointer;
+}
+.safe-pin.own {
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+}
+.safe-pin.on-trail {
+  background: var(--color-bg);
+  color: var(--color-highlight);
+}
+.safe-pin.picked {
+  width: 46px;
+  height: 46px;
+  box-shadow:
+    0 0 0 3px var(--color-bg),
+    0 0 0 6px var(--color-highlight);
+}
+.safe-pin.outside {
+  border-color: var(--color-attention);
+  background: var(--color-attention);
+  color: var(--color-on-attention);
+}
+.safe-pin:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 3px;
+}
+.safe-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.safe-form .field {
+  margin: 0;
+}
+.safe-form-head,
+.safe-trail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.safe-trail p {
+  margin: 0;
+  color: var(--color-text-body);
+  line-height: 1.5;
+}
+.safe-photo {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin: var(--space-2) 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.safe-where {
+  margin: var(--space-1) 0 0;
+  font: 500 14px var(--font-ui);
+  color: var(--color-text-body);
+}
+.text-button.attention-text {
+  color: var(--color-attention);
+}
+.safe-list .list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.safe-table {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  overflow-x: auto;
+}
+.safe-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 2.4fr) minmax(140px, 1fr) minmax(120px, 1fr) 120px;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 640px;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+.safe-row:last-child {
+  border-bottom: 0;
+}
+.safe-row.head {
+  font: 600 12px var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.safe-row.picked {
+  background: var(--color-fill);
+}
+.safe-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.safe-name > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pill.live {
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+}
+@media (max-width: 800px) {
+  .safe-points-map {
+    height: 380px;
+  }
+}

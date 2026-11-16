@@ -56,6 +56,8 @@ export type ContentKind =
   | 'offers'
   | 'alerts'
   | 'trails'
+  /** High ground marked on the dashboard's Safe points page (Q139): the map's Safe points layer. */
+  | 'safe_points'
   | 'closures'
   | 'media'
   /** The choice lists' words (Q88). */

@@ -40,6 +40,8 @@ export const SECTIONS = [
   { slug: 'services', type: 'amenities' },
   { slug: 'alerts', type: 'alerts' },
   { slug: 'offers', type: 'offers' },
+  // Edited on their own page, Map & safety → Safe points (Q139): a point's address opens that page on it.
+  { slug: 'safe-points', type: 'safe_points' },
 ] as const satisfies readonly { slug: string; type: ContentType }[];
 
 export type Section = (typeof SECTIONS)[number];
@@ -149,6 +151,8 @@ export type Route =
   | { page: 'options'; list: OptionList }
   /** SYSTEM → App visuals. */
   | { page: 'visuals' }
+  /** MAP & SAFETY → Safe points (Q139, Q22): the page, on one point when the address names it. */
+  | { page: 'safePoints'; id: string | null }
   /** The search box at the top (E1, Q135): what was searched for. */
   | { page: 'search'; q: string }
   | { page: 'notFound' };
@@ -259,6 +263,7 @@ export function parseRoute(hash: string): Route {
   if (first === 'reviews') {
     return second ? { page: 'review', id: second } : { page: 'reviews', filters: reviewFilters(params) };
   }
+  if (first === 'safe-points') return { page: 'safePoints', id: second ?? null };
   if (first === 'options' && !second) {
     const list = params.get('list') ?? '';
     return { page: 'options', list: isOptionList(list) ? list : 'activity_kind' };

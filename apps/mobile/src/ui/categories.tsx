@@ -97,7 +97,9 @@ export function pictureOf(
     const slot = EXPERIENCE_ART[String(record.kind)];
     return slot && APPROVED_IMAGES[slot] ? { art: slot } : null;
   }
-  if (kind === 'nodes' && typeof record.photo_media_id === 'string') return { media: record.photo_media_id };
+  if ((kind === 'nodes' || kind === 'safe_points') && typeof record.photo_media_id === 'string') {
+    return { media: record.photo_media_id };
+  }
   return null;
 }
 

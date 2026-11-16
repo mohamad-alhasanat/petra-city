@@ -98,6 +98,14 @@ describe('the Reviews screen (D3)', () => {
   });
 });
 
+describe('the Safe points page (Q139)', () => {
+  const POINT = '01JD0000000000000000000000';
+  it('opens on its own, or on one point (a safe point’s record address)', () => {
+    expect(parseRoute('#/safe-points')).toEqual({ page: 'safePoints', id: null });
+    expect(parseRoute(`#/safe-points/${POINT}`)).toEqual({ page: 'safePoints', id: POINT });
+  });
+});
+
 describe('the search box (E1, Q135)', () => {
   it('keeps the words in the address, and opens the search screen without any', () => {
     expect(searchPath('  Test Kitchen ')).toBe('/search?q=Test+Kitchen');

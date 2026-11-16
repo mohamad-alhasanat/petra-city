@@ -275,6 +275,21 @@ export const TrailNodeSchema = contentRecord({
   notes: LocalizedTextSchema.nullable(),
 });
 
+/**
+ * High ground visitors can climb to in a flash flood, marked by Mohamad on the dashboard's Safe points page (Q139,
+ * Q22; migration 027), anywhere in the district. The app's Safe points layer shows them with the trails' points of type
+ * safe_high_ground, offline.
+ */
+export const SafePointSchema = contentRecord({
+  name: LocalizedTextSchema,
+  /** How to reach it and what to do there: shown on the point's card in the app. */
+  notes: LocalizedTextSchema.nullable(),
+  lng: LngSchema,
+  lat: LatSchema,
+  /** A real photo of the spot (optional). */
+  photo_media_id: IdSchema.nullable(),
+});
+
 /** A segment of the one shared path network: trails that use the same path share the same segment. */
 export const TrailEdgeSchema = contentRecord({
   from_node_id: IdSchema,
@@ -916,6 +931,7 @@ export const TABLES = {
   reviews: { schema: ReviewSchema, extraColumns: [] },
   provider_updates: { schema: ProviderUpdateSchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
+  safe_points: { schema: SafePointSchema, extraColumns: [] },
   trail_edges: { schema: TrailEdgeSchema, extraColumns: [] },
   trails: { schema: TrailSchema, extraColumns: [] },
   trail_segments: { schema: TrailSegmentSchema, extraColumns: [] },
@@ -942,6 +958,7 @@ export type TableName = keyof typeof TABLES;
 export type Place = z.infer<typeof PlaceSchema>;
 export type Trail = z.infer<typeof TrailSchema>;
 export type TrailNode = z.infer<typeof TrailNodeSchema>;
+export type SafePoint = z.infer<typeof SafePointSchema>;
 export type TrailEdge = z.infer<typeof TrailEdgeSchema>;
 export type TrailSegment = z.infer<typeof TrailSegmentSchema>;
 export type TrailPlace = z.infer<typeof TrailPlaceSchema>;

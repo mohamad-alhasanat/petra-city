@@ -1,5 +1,6 @@
 // What the district map shows (task 2.8; pins and filters, Mohamad 2026-11-06), from the content on the phone only:
-// pins for places, experiences and events, services, trail viewpoints and safe high ground, and the trails. The six
+// pins for places, experiences and events, services, trail viewpoints and safe high ground (on trails, and marked on the
+// dashboard's Safe points page, Q139), and the trails. The six
 // filter pills choose the pins by category (src/content/categories.ts); the Layers button switches trails and safe
 // points. Plain data, so it is tested without a phone.
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
@@ -22,8 +23,8 @@ export type PinLook = 'place' | 'service' | 'safe';
 export interface MapPoint {
   /** Unique on the map. */
   readonly key: string;
-  /** The page it opens; null for points of the path network. */
-  readonly kind: 'places' | 'amenities' | 'activities' | 'events' | null;
+  /** The page it opens; null for points of the path network; a safe point (Q139) opens no page. */
+  readonly kind: 'places' | 'amenities' | 'activities' | 'events' | 'safe_points' | null;
   readonly id: string;
   readonly title: string;
   /** Points of the path network: their type (viewpoint or safe_high_ground); '' otherwise. */
@@ -80,6 +81,8 @@ export function mapPoints(input: {
   nodes: readonly PackNode[];
   trails?: readonly ContentRecord[];
   edges?: readonly PackEdge[];
+  /** Safe points marked on the dashboard's Safe points page (Q139). */
+  safePoints?: readonly ContentRecord[];
 }): MapPoints {
   const features: Feature<Point, MapPoint>[] = [];
   const placeAt = new Map(input.places.map((p) => [p.id, inside(p.location)]));
@@ -167,6 +170,25 @@ export function mapPoints(input: {
         glyph: viewpoint ? 'viewpoint' : 'safe',
         look: viewpoint ? 'place' : 'safe',
         trailId: viewpoint ? (trailOf.get(node.id) ?? null) : null,
+      }),
+    );
+  }
+  // Safe points marked on the dashboard's Safe points page (Q139): with the trails' ones, under the Layers button.
+  for (const safe of input.safePoints ?? []) {
+    const position = inside(safe.location);
+    if (!position) continue;
+    features.push(
+      point(position, {
+        key: `safe_points:${safe.id}`,
+        kind: 'safe_points',
+        id: safe.id,
+        title: en(safe.name),
+        type: 'safe_high_ground',
+        category: null,
+        filter: null,
+        glyph: 'safe',
+        look: 'safe',
+        trailId: null,
       }),
     );
   }

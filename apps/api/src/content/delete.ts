@@ -23,6 +23,7 @@ const MEDIA_LINKS = [
   { table: 'activity_media', column: 'media_id' },
   { table: 'amenity_media', column: 'media_id' },
   { table: 'trail_nodes', column: 'photo_media_id' },
+  { table: 'safe_points', column: 'photo_media_id' },
   { table: 'app_visuals', column: 'media_id' },
   { table: 'providers', column: 'logo_media_id' },
   { table: 'providers', column: 'cover_media_id' },
@@ -33,6 +34,7 @@ const PUBLISHED_COPIES = [
   { table: 'activities', column: 'published_data' },
   { table: 'amenities', column: 'published_data' },
   { table: 'trails', column: 'published_data' },
+  { table: 'safe_points', column: 'published_data' },
   { table: 'providers', column: 'profile_published' },
 ] as const;
 
@@ -236,6 +238,8 @@ export async function deleteRecord(
       await trx('activity_media').where({ activity_id: id }).delete();
     }
   }
+  // A safe point's photo (Q139), once nothing else uses it.
+  if (type === 'safe_points' && typeof row.photo_media_id === 'string') media.push(row.photo_media_id);
   if (type === 'amenities' && (await tableExists(trx, 'amenity_media'))) {
     media.push(...((await trx('amenity_media').where({ amenity_id: id }).pluck('media_id')) as string[]));
     await trx('amenity_media').where({ amenity_id: id }).delete();

@@ -33,6 +33,7 @@ export type IconName =
   | 'map-pin'
   | 'triangle-alert'
   | 'route'
+  | 'mountain'
   | 'scroll-text'
   | 'settings'
   | 'hard-drive'
@@ -140,7 +141,13 @@ export function menuOf(role: Role, waiting: Waiting | null): MenuEntry[] {
       key: 'map',
       label: 'nav.groups.map',
       icon: 'map',
-      items: [...mapPages.map(pageItem), item('routes', '#/routes', 'routeTest.title', 'route')],
+      items: [
+        ...mapPages.slice(0, 1).map(pageItem),
+        // Safe points (Q139, Q22), after Trails: its own page, not a list.
+        item('safePoints', '#/safe-points', 'safePoints.title', 'mountain'),
+        ...mapPages.slice(1).map(pageItem),
+        item('routes', '#/routes', 'routeTest.title', 'route'),
+      ],
     },
   });
   entries.push({ kind: 'item', item: item('changes', '#/changes', 'changes.title', 'scroll-text') });
