@@ -1,18 +1,19 @@
 // Provider Mode → choose the spot (M2.3): the district map with a pin in the middle; the provider moves the map until
-// the pin sits on their door, or uses where they are. Only a spot inside Petra District can be used (CLAUDE.md: scope).
+// the pin sits on their door, uses where they are, or pastes a Plus Code, coordinates or a map link (Part 3, read on
+// the phone without the internet). Only a spot inside Petra District can be used (CLAUDE.md: scope).
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { PETRA_DISTRICT, containsPosition, districtMapBounds, space } from '@petra-city/shared';
+import { PETRA_DISTRICT, containsPosition, districtMapBounds, readPlace, space } from '@petra-city/shared';
 import type { Position } from '@petra-city/shared';
 import { pickPin } from '../../src/account/pin';
 import { PinPicker, locateOnce } from '../../src/map';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Notice, Screen } from '../../src/ui';
 import { TextLink } from '../../src/ui/detail';
-import { Problem } from '../../src/ui/form';
+import { Problem, TextField } from '../../src/ui/form';
 
 /** The middle of the district map, until the map reports where it is. */
 function districtCentre(): Position {
@@ -28,6 +29,9 @@ export default function ChoosePin() {
   const start: Position | null = lng && lat ? [Number(lng), Number(lat)] : null;
   const [centre, setCentre] = useState<Position>(start ?? districtCentre());
   const [where, setWhere] = useState<string | null>(null);
+  // The paste box, open after "Paste a place".
+  const [pasting, setPasting] = useState(false);
+  const [pasted, setPasted] = useState('');
   // Starting from where the phone is moves the map there (it opens again centred on that spot).
   const [opened, setOpened] = useState<{ key: number; start: Position | null }>({ key: 0, start });
 
@@ -55,29 +59,85 @@ export default function ChoosePin() {
       setWhere(t('provider.pin.outside'));
       return;
     }
-    setCentre(fix.position);
-    setOpened((o) => ({ key: o.key + 1, start: fix.position }));
+    moveTo(fix.position);
+  }
+
+  function moveTo(position: Position) {
+    setCentre(position);
+    setOpened((o) => ({ key: o.key + 1, start: position }));
+  }
+
+  function readPasted() {
+    setWhere(null);
+    if (pasted.trim() === '') return;
+    const reading = readPlace(pasted);
+    if (!reading.ok) {
+      setWhere(t(`provider.pin.paste.problem.${reading.problem}`));
+      return;
+    }
+    moveTo(reading.position);
+    setPasted('');
+    setPasting(false);
   }
 
   return (
     <SafeAreaView edges={['bottom']} style={[styles.fill, { backgroundColor: colors.bg }]}>
       <Stack.Screen options={{ title: t('provider.pin.title') }} />
-      <View style={styles.fill}>
-        <PinPicker key={opened.key} start={opened.start} onChange={setCentre} />
-      </View>
-      <View style={[styles.bar, { borderTopColor: colors.border, backgroundColor: colors.bg }]}>
-        <AppText tone="muted">{t('provider.pin.hint')}</AppText>
-        <TextLink label={t('provider.pin.here')} onPress={() => void showWhereIAm()} />
-        <Problem text={where ?? (inside ? null : t('provider.pin.outside'))} />
-        <Button
-          label={t('provider.pin.use')}
-          disabled={!inside}
-          onPress={() => {
-            pickPin(centre);
-            router.back();
-          }}
-        />
-      </View>
+      {/* The bar moves up above the keyboard while the paste box is open (Android too: the window keeps its size). */}
+      <KeyboardAvoidingView style={styles.fill} behavior="padding">
+        <View style={styles.fill}>
+          <PinPicker key={opened.key} start={opened.start} onChange={setCentre} />
+        </View>
+        <View style={[styles.bar, { borderTopColor: colors.border, backgroundColor: colors.bg }]}>
+          <AppText tone="muted">{t('provider.pin.hint')}</AppText>
+          <View style={styles.links}>
+            <TextLink label={t('provider.pin.here')} onPress={() => void showWhereIAm()} />
+            {!pasting && (
+              <TextLink
+                label={t('provider.pin.paste.open')}
+                onPress={() => {
+                  setWhere(null);
+                  setPasting(true);
+                }}
+              />
+            )}
+          </View>
+          {pasting && (
+            <>
+              <TextField
+                label={t('provider.pin.paste.label')}
+                hint={t('provider.pin.paste.hint')}
+                placeholder={t('provider.pin.paste.placeholder')}
+                value={pasted}
+                onChangeText={(text) => {
+                  setPasted(text);
+                  setWhere(null);
+                }}
+                autoFocus
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="go"
+                onSubmitEditing={readPasted}
+              />
+              <Button
+                kind="outline"
+                label={t('provider.pin.paste.go')}
+                disabled={pasted.trim() === ''}
+                onPress={readPasted}
+              />
+            </>
+          )}
+          <Problem text={where ?? (inside ? null : t('provider.pin.outside'))} />
+          <Button
+            label={t('provider.pin.use')}
+            disabled={!inside}
+            onPress={() => {
+              pickPin(centre);
+              router.back();
+            }}
+          />
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -91,4 +151,5 @@ const styles = StyleSheet.create({
     gap: space['2'],
     borderTopWidth: StyleSheet.hairlineWidth,
   },
+  links: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space['5'] },
 });

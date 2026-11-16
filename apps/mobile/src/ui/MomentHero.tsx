@@ -1,6 +1,7 @@
 // The photo of the moment across the top of a screen (Account, 2026-11-08, Q99), as on the old Home: morning, sunset
 // or night by the hour in Petra, fading into the background, with the screen's eyebrow and title on it, and an
-// optional action at its top end (the Notifications bell, B4).
+// optional action at its top end (the Notifications bell, B4). Mohamad's photo for the moment (Settings → App visuals,
+// Q145 A) once the phone has it; otherwise the image built into the app.
 import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -8,12 +9,14 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { space } from '@petra-city/shared';
 import { APPROVED_IMAGES } from '../images.generated';
 import { useTheme } from '../theme';
+import { useVisualFile } from './Cover';
 import { AppText } from './index';
-import { momentSlot } from './moment';
+import { MOMENT_VISUALS, momentSlot } from './moment';
+import type { MomentSlot } from './moment';
 
-/** The approved photo for the moment; another approved one while a slot has none. */
-function momentImage(now: Date) {
-  return APPROVED_IMAGES[momentSlot(now)] ?? APPROVED_IMAGES['home-sunset'] ?? APPROVED_IMAGES['home-morning'] ?? null;
+/** The approved image built in for the moment; another approved one while a slot has none. */
+function builtInImage(slot: MomentSlot) {
+  return APPROVED_IMAGES[slot] ?? APPROVED_IMAGES['home-sunset'] ?? APPROVED_IMAGES['home-morning'] ?? null;
 }
 
 export function MomentHero({
@@ -28,12 +31,14 @@ export function MomentHero({
   action?: ReactNode;
 }) {
   const { colors } = useTheme();
-  const image = momentImage(now);
+  const slot = momentSlot(now);
+  const own = useVisualFile(MOMENT_VISUALS[slot]);
+  const source = own ? { uri: own } : builtInImage(slot)?.source;
   return (
     <View style={[styles.hero, { backgroundColor: colors.surface }]}>
-      {image && (
+      {source && (
         <Image
-          source={image.source}
+          source={source}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
           transition={200}

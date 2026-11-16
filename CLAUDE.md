@@ -44,7 +44,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 
 ## Images (details in `docs/IMAGE_STYLE.md`)
 - Every app image is exclusive to Petra City. No internet or stock images.
-- **App visuals** (Mohamad, 2026-11-07): the category covers and the Trails and My Trip covers can be replaced from the dashboard (Settings → App visuals) with Mohamad's own photos; phones get them with the content pack, and the built-in image stays as the fallback.
+- **App visuals** (Mohamad, 2026-11-07): the category covers, the Trails and My Trip covers, and the Account tab's morning, sunset and night photos (Q145 A, 2026-11-16) can be replaced from the dashboard (Settings → App visuals) with Mohamad's own photos; phones get them with the content pack, and the built-in image stays as the fallback.
 - **AI-generated art** (Gemini / Nano Banana, `ai_generated: true`): splash, onboarding, home by time of day, section covers, experience moods, empty/offline/download states, alert illustrations, store marketing graphics.
 - **Real photos only** (Mohamad's, or a provider's own photos of their own listing, reviewed before publishing: Q81, 2026-11-07): first gallery image of every place, node photos, service photos, store screenshots. Light and color correction only, and only after approval. Never add or remove any architectural or natural element.
 - No "Artistic image" label is shown on any image (Mohamad, 2026-11-05, Q38). A generated image is still never used as a place's photo: a place's first photo is always a real photo (Mohamad's, or the provider's own for their listing, Q81). No AI note in the credits either (Mohamad, 2026-11-05).

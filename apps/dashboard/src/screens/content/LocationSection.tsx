@@ -4,6 +4,7 @@ import { PETRA_DISTRICT, containsPosition } from '@petra-city/shared';
 import type { Pin } from '../../map/DistrictMap.tsx';
 import { MapFallback } from '../../map/MapFallback.tsx';
 import { Field, fieldError, useCurrentTheme } from '../../ui.tsx';
+import { PastePlace } from './PastePlace.tsx';
 
 /** The map code (MapLibre) loads only when a location is shown, so the rest of the dashboard stays light. */
 const DistrictMap = lazy(() => import('../../map/DistrictMap.tsx').then((m) => ({ default: m.DistrictMap })));
@@ -11,7 +12,10 @@ const DistrictMap = lazy(() => import('../../map/DistrictMap.tsx').then((m) => (
 /** Map points are kept to 6 decimals (about 10 cm), well within GPS accuracy. */
 const DECIMALS = 6;
 
-/** A record's location: click the district map or drag the pin; the numbers stay editable. */
+/**
+ * A record's location: click the district map or drag the pin, or paste a Plus Code, coordinates or a map link (Part 3);
+ * the numbers stay editable.
+ */
 export function LocationSection({
   lng,
   lat,
@@ -59,6 +63,7 @@ export function LocationSection({
           {t('map.outside')}
         </p>
       )}
+      {editable && <PastePlace onPlace={(x, y) => onChange(x.toFixed(DECIMALS), y.toFixed(DECIMALS))} />}
       <div className="row location-numbers">
         <Field
           id="lng"

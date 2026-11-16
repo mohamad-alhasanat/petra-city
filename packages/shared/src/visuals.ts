@@ -1,8 +1,9 @@
 // The app's visuals edited in the dashboard (Mohamad, 2026-11-07: SYSTEM → App visuals): a photo for each slot replaces
 // the image built into the app (approved AI art, images/manifest.json) once phones get the next content update. Without
-// one, the built-in image stays. The slots are the pictures the app shows today: the nine category covers and the
-// Trails and My Trip covers. The splash screen and the first-run screens stay in the app itself: they show before any
-// content is on the phone.
+// one, the built-in image stays. The slots are the pictures the app shows today: the nine category covers, the Trails
+// and My Trip covers, and the photo of the moment at the top of the Account tab (morning, sunset, night; Q145 A,
+// 2026-11-14). The splash screen and the first-run screens stay in the app itself: they show before any content is on
+// the phone.
 import { z } from 'zod';
 import { APP_CATEGORIES } from './categories.ts';
 import { IdSchema } from './model.ts';
@@ -13,6 +14,10 @@ export const APP_VISUAL_SLOTS = [
   // Section covers.
   'cover.trails',
   'cover.my_trip',
+  // The photo of the moment at the top of the Account tab, by the hour in Petra (apps/mobile/src/ui/moment.ts).
+  'moment.morning',
+  'moment.sunset',
+  'moment.night',
 ] as const;
 export type AppVisualSlot = (typeof APP_VISUAL_SLOTS)[number];
 export const isAppVisualSlot = (value: string): value is AppVisualSlot =>
@@ -26,6 +31,9 @@ export const BUILT_IN_VISUALS: Partial<Record<AppVisualSlot, string>> = {
   'cover.services': 'cover-services',
   'cover.trails': 'cover-trails',
   'cover.my_trip': 'cover-my-trip',
+  'moment.morning': 'home-morning',
+  'moment.sunset': 'home-sunset',
+  'moment.night': 'home-night',
 };
 
 /**

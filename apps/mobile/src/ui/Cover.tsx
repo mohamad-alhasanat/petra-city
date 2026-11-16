@@ -11,7 +11,7 @@ import { getRecord, mediaFile } from '../content/db';
 import { APPROVED_IMAGES } from '../images.generated';
 
 /** The file of Mohamad's photo for a slot, once the phone has downloaded it; null otherwise. */
-function useVisualFile(slot: AppVisualSlot): string | null {
+export function useVisualFile(slot: AppVisualSlot): string | null {
   return (
     useQuery(
       async (db) => {
