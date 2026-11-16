@@ -65822,10 +65822,9 @@ var ACTIVITY_KINDS = [
   "horses",
   "craft_workshop",
   "siq_experience",
-  "viator_tour",
-  /** A tour guide's tour (Q82, Mohamad 2026-11-07): the app's Tour Guides category. */
-  "guided_tour"
+  "viator_tour"
 ];
+var TOUR_GUIDE_KIND = "guided_tour";
 var PRICE_UNITS = ["person", "night", "trip", "hour", "group"];
 var ALERT_TYPES = ["flood", "heat", "closure", "other"];
 var ALERT_SEVERITIES = ["info", "warning", "danger"];
@@ -66020,7 +66019,7 @@ var EventSchema = contentRecord({
 var ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
-  /** A value of the open `activity_kind` list (Q88); ACTIVITY_KINDS are the built-in ones. */
+  /** A value of the open `activity_kind` list (Q88; ACTIVITY_KINDS are the built-in ones), or TOUR_GUIDE_KIND. */
   kind: external_exports.string().max(64),
   provider: external_exports.string().max(200).nullable(),
   place_id: IdSchema.nullable(),
@@ -66416,9 +66415,12 @@ var OptionSchema = external_exports.strictObject({
   value: external_exports.string().max(64),
   label: LocalizedTextSchema,
   position: external_exports.int().min(0),
-  /** Built in: renamed and reordered only, never deleted. */
+  /** Built in: it came with the app (an open list's built-in options can be deleted, Q142). */
   system: external_exports.boolean(),
-  /** Experience kinds only: offered in the providers' form. */
+  /**
+   * No longer used (Mohamad, 2026-11-15, Q150): providers can choose every option of a list, and an option Mohamad does
+   * not want is deleted. The column stays as it is.
+   */
   providers: external_exports.boolean(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
@@ -66891,8 +66893,8 @@ var APP_CATEGORIES = [
 ];
 var CATEGORY_PARTS = {
   archaeological_sites: [{ type: "places", field: "category", values: ["landmark"] }],
-  things_to_do: [{ type: "activities", field: "kind", except: ["guided_tour"] }, { type: "events" }],
-  tour_guides: [{ type: "activities", field: "kind", values: ["guided_tour"] }],
+  things_to_do: [{ type: "activities", field: "kind", except: [TOUR_GUIDE_KIND] }, { type: "events" }],
+  tour_guides: [{ type: "activities", field: "kind", values: [TOUR_GUIDE_KIND] }],
   restaurants: [{ type: "places", field: "category", values: ["food"] }],
   accommodation: [{ type: "places", field: "category", values: ["accommodation"] }],
   viewpoints: [{ type: "places", field: "category", values: ["nature_viewpoint"] }],
@@ -67122,6 +67124,7 @@ var ProviderUpdateInputSchema = external_exports.strictObject({
 
 // ../../packages/shared/src/options.ts
 var OPTION_LISTS = {
+  // Things To Do's types. Tour Guides does not depend on them (Q149): its mark is TOUR_GUIDE_KIND, never an option.
   activity_kind: { open: true, builtIn: ACTIVITY_KINDS },
   accommodation_type: { open: true, builtIn: [] },
   restaurant_type: { open: true, builtIn: [] },
@@ -67144,13 +67147,11 @@ var isOptionList = (value) => Object.hasOwn(OPTION_LISTS, value);
 var label = external_exports.string().trim().min(1, "text_required").max(80, "text_too_long");
 var CreateOptionRequestSchema = external_exports.strictObject({
   list: external_exports.string().refine(isOptionList, "choice_required"),
-  label,
-  providers: external_exports.boolean().optional()
+  label
 });
 var SaveOptionRequestSchema = external_exports.strictObject({
   updated_at: DateTimeSchema,
-  label,
-  providers: external_exports.boolean().optional()
+  label
 });
 var OrderOptionsRequestSchema = external_exports.strictObject({
   list: external_exports.string().refine(isOptionList, "choice_required"),

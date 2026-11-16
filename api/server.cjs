@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration26) {
-        return migration26.file;
+      getMigrationName(migration27) {
+        return migration27.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration26) => {
-        const migrationName = migrationSource.getMigrationName(migration26);
+      return migrations.filter((migration27) => {
+        const migrationName = migrationSource.getMigrationName(migration27);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration26) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration26);
+          migrations.map(async (migration27) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration27);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name2 = this.config.name;
         if (name2) {
           if (!completed.map((m) => m.name).includes(name2)) {
-            migrationToRun = newMigrations.find((migration26) => {
-              return this.config.migrationSource.getMigrationName(migration26) === name2;
+            migrationToRun = newMigrations.find((migration27) => {
+              return this.config.migrationSource.getMigrationName(migration27) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration26) => {
-              return completedMigrations.map((migration27) => migration27.name).includes(
-                this.config.migrationSource.getMigrationName(migration26)
+            return all ? allMigrations.filter((migration27) => {
+              return completedMigrations.map((migration28) => migration28.name).includes(
+                this.config.migrationSource.getMigrationName(migration27)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration26) => {
-            return completed.map((migration27) => migration27.name).includes(this.config.migrationSource.getMigrationName(migration26));
+          const completedMigrations = all.filter((migration27) => {
+            return completed.map((migration28) => migration28.name).includes(this.config.migrationSource.getMigrationName(migration27));
           });
           let migrationToRun;
           const name2 = this.config.name;
           if (name2) {
-            migrationToRun = completedMigrations.find((migration26) => {
-              return this.config.migrationSource.getMigrationName(migration26) === name2;
+            migrationToRun = completedMigrations.find((migration27) => {
+              return this.config.migrationSource.getMigrationName(migration27) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration26) => this.config.migrationSource.getMigrationName(migration26) === name2
+          (migration27) => this.config.migrationSource.getMigrationName(migration27) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration26) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration27) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration26)
+            this.config.migrationSource.getMigrationName(migration27)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration26) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration26);
+          migrationsToRun.map(async (migration27) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration27);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration26) => this.config.migrationSource.getMigrationName(migration26) === name2
+          (migration27) => this.config.migrationSource.getMigrationName(migration27) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration26) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration27) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration26)
+            this.config.migrationSource.getMigrationName(migration27)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration26) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration26);
+          migrationsToRun.map(async (migration27) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration27);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration26) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration26);
+      async _validateMigrationStructure(migration27) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration27);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration26
+          migration27
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration26;
+        return migration27;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration26) => {
+        const lastBatchMigrations = migrationNames.map((migration27) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration26.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration27.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration26) => {
-          const name2 = this.config.migrationSource.getMigrationName(migration26);
+        migrations.forEach((migration27) => {
+          const name2 = this.config.migrationSource.getMigrationName(migration27);
           this._activeMigration.fileName = name2;
-          const migrationContent = this.config.migrationSource.getMigration(migration26);
+          const migrationContent = this.config.migrationSource.getMigration(migration27);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration26]);
+                await beforeEach(trx2, [migration27]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name2
                 );
-                await afterEach(trx2, [migration26]);
+                await afterEach(trx2, [migration27]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration26]);
+            await beforeEach(trxOrKnex, [migration27]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name2
             );
-            await afterEach(trxOrKnex, [migration26]);
+            await afterEach(trxOrKnex, [migration27]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -58038,7 +58038,7 @@ var require_object_inspect = __commonJS({
         return inspect_(value, opts, depth + 1, seen);
       }
       if (typeof obj === "function" && !isRegExp(obj)) {
-        var name2 = nameOf(obj);
+        var name2 = nameOf2(obj);
         var keys = arrObjKeys(obj, inspect);
         return "[Function" + (name2 ? ": " + name2 : " (anonymous)") + "]" + (keys.length > 0 ? " { " + $join.call(keys, ", ") + " }" : "");
       }
@@ -58217,7 +58217,7 @@ var require_object_inspect = __commonJS({
     function toStr(obj) {
       return objectToString.call(obj);
     }
-    function nameOf(f) {
+    function nameOf2(f) {
       if (f.name) {
         return f.name;
       }
@@ -59814,9 +59814,9 @@ var require_utils6 = __commonJS({
       if (typeof value.toString === "function") {
         return value;
       }
-      var valueOf = value.valueOf;
-      if (typeof valueOf === "function") {
-        var primitive = valueOf.call(value);
+      var valueOf2 = value.valueOf;
+      if (typeof valueOf2 === "function") {
+        var primitive = valueOf2.call(value);
         if (!primitive || typeof primitive !== "object" && typeof primitive !== "function") {
           return String(primitive);
         }
@@ -86129,10 +86129,9 @@ var ACTIVITY_KINDS = [
   "horses",
   "craft_workshop",
   "siq_experience",
-  "viator_tour",
-  /** A tour guide's tour (Q82, Mohamad 2026-11-07): the app's Tour Guides category. */
-  "guided_tour"
+  "viator_tour"
 ];
+var TOUR_GUIDE_KIND = "guided_tour";
 var OFFER_PLACE_CATEGORIES = [
   "food",
   "accommodation"
@@ -86331,7 +86330,7 @@ var EventSchema = contentRecord({
 var ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
-  /** A value of the open `activity_kind` list (Q88); ACTIVITY_KINDS are the built-in ones. */
+  /** A value of the open `activity_kind` list (Q88; ACTIVITY_KINDS are the built-in ones), or TOUR_GUIDE_KIND. */
   kind: external_exports.string().max(64),
   provider: external_exports.string().max(200).nullable(),
   place_id: IdSchema.nullable(),
@@ -86727,9 +86726,12 @@ var OptionSchema = external_exports.strictObject({
   value: external_exports.string().max(64),
   label: LocalizedTextSchema,
   position: external_exports.int().min(0),
-  /** Built in: renamed and reordered only, never deleted. */
+  /** Built in: it came with the app (an open list's built-in options can be deleted, Q142). */
   system: external_exports.boolean(),
-  /** Experience kinds only: offered in the providers' form. */
+  /**
+   * No longer used (Mohamad, 2026-11-15, Q150): providers can choose every option of a list, and an option Mohamad does
+   * not want is deleted. The column stays as it is.
+   */
   providers: external_exports.boolean(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
@@ -87405,8 +87407,8 @@ var GROUP_FIELDS = { places: "category", amenities: "type", activities: "kind" }
 var groupFieldOf = (type) => Object.hasOwn(GROUP_FIELDS, type) ? GROUP_FIELDS[type] : null;
 var CATEGORY_PARTS = {
   archaeological_sites: [{ type: "places", field: "category", values: ["landmark"] }],
-  things_to_do: [{ type: "activities", field: "kind", except: ["guided_tour"] }, { type: "events" }],
-  tour_guides: [{ type: "activities", field: "kind", values: ["guided_tour"] }],
+  things_to_do: [{ type: "activities", field: "kind", except: [TOUR_GUIDE_KIND] }, { type: "events" }],
+  tour_guides: [{ type: "activities", field: "kind", values: [TOUR_GUIDE_KIND] }],
   restaurants: [{ type: "places", field: "category", values: ["food"] }],
   accommodation: [{ type: "places", field: "category", values: ["accommodation"] }],
   viewpoints: [{ type: "places", field: "category", values: ["nature_viewpoint"] }],
@@ -87959,7 +87961,7 @@ var LISTING_RULES = {
   },
   tour_guide: {
     type: "activities",
-    fixed: { field: "kind", value: "guided_tour" },
+    fixed: { field: "kind", value: TOUR_GUIDE_KIND },
     kindList: null,
     locationRequired: false,
     priceRequired: true,
@@ -88438,6 +88440,7 @@ function listingQuality(category, listing, photos) {
 
 // ../../packages/shared/src/options.ts
 var OPTION_LISTS = {
+  // Things To Do's types. Tour Guides does not depend on them (Q149): its mark is TOUR_GUIDE_KIND, never an option.
   activity_kind: { open: true, builtIn: ACTIVITY_KINDS },
   accommodation_type: { open: true, builtIn: [] },
   restaurant_type: { open: true, builtIn: [] },
@@ -88457,7 +88460,11 @@ var OPTION_LISTS = {
 };
 var OPTION_LIST_NAMES = Object.keys(OPTION_LISTS);
 var isOptionList = (value) => Object.hasOwn(OPTION_LISTS, value);
-var RESERVED_ACTIVITY_KINDS = ["petra_by_night", "siq_experience", "viator_tour", "guided_tour"];
+var NEEDED_OPTIONS = {
+  price_unit: ["person", "hour", "night"]
+};
+var isNeededOption = (list2, value) => NEEDED_OPTIONS[list2]?.includes(value) ?? false;
+var canDeleteOption = (list2, value) => OPTION_LISTS[list2].open && !isNeededOption(list2, value);
 function kindListOf(type, group) {
   if (type === "places")
     return group === "food" ? "restaurant_type" : group === "accommodation" ? "accommodation_type" : null;
@@ -88470,13 +88477,11 @@ function optionValueOf(label2) {
 var label = external_exports.string().trim().min(1, "text_required").max(80, "text_too_long");
 var CreateOptionRequestSchema = external_exports.strictObject({
   list: external_exports.string().refine(isOptionList, "choice_required"),
-  label,
-  providers: external_exports.boolean().optional()
+  label
 });
 var SaveOptionRequestSchema = external_exports.strictObject({
   updated_at: DateTimeSchema,
-  label,
-  providers: external_exports.boolean().optional()
+  label
 });
 var OrderOptionsRequestSchema = external_exports.strictObject({
   list: external_exports.string().refine(isOptionList, "choice_required"),
@@ -92146,7 +92151,6 @@ var view2 = (row) => ({
   value: row.value,
   label: (typeof row.label === "string" ? JSON.parse(row.label) : row.label).en,
   system: Boolean(row.system),
-  providers: Boolean(row.providers),
   updated_at: fromDbTime(row.updated_at)
 });
 async function optionLists(db2, lists = OPTION_LIST_NAMES) {
@@ -92155,10 +92159,8 @@ async function optionLists(db2, lists = OPTION_LIST_NAMES) {
   for (const row of rows) result[row.list]?.push(view2(row));
   return result;
 }
-async function optionValues(db2, list2, forProviders = false) {
-  const query = db2("options").where({ list: list2 });
-  if (forProviders && list2 === "activity_kind") query.where({ providers: true });
-  return new Set(await query.pluck("value"));
+async function optionValues(db2, list2) {
+  return new Set(await db2("options").where({ list: list2 }).pluck("value"));
 }
 async function uses(db2, list2, value) {
   const count2 = async (table, where) => Number((await db2(table).where(where).count({ n: "*" }).first()).n);
@@ -92213,9 +92215,6 @@ function optionRoutes({ db: db2, now }) {
       "included_item",
       "language"
     ]);
-    lists.activity_kind = (lists.activity_kind ?? []).filter(
-      (o) => o.providers && !RESERVED_ACTIVITY_KINDS.includes(o.value)
-    );
     res.json({ lists });
   });
   router.post("/options", manage, async (req, res) => {
@@ -92237,7 +92236,6 @@ function optionRoutes({ db: db2, now }) {
       label: JSON.stringify({ en: body.label }),
       position: (last?.p ?? -1) + 1,
       system: false,
-      providers: list2 === "activity_kind" ? body.providers ?? true : false,
       created_at: toDbTime(t),
       updated_at: toDbTime(t)
     });
@@ -92268,11 +92266,7 @@ function optionRoutes({ db: db2, now }) {
     if (!row) return sendError(res, 404, "not_found");
     if (fromDbTime(row.updated_at) !== body.updated_at) return sendError(res, 409, "revision_conflict");
     const t = now();
-    await db2("options").where({ id: row.id }).update({
-      label: JSON.stringify({ en: body.label }),
-      ...row.list === "activity_kind" && body.providers !== void 0 ? { providers: body.providers } : {},
-      updated_at: toDbTime(t)
-    });
+    await db2("options").where({ id: row.id }).update({ label: JSON.stringify({ en: body.label }), updated_at: toDbTime(t) });
     await writeAudit(
       db2,
       {
@@ -92290,8 +92284,11 @@ function optionRoutes({ db: db2, now }) {
   router.post("/options/:id/delete", manage, async (req, res) => {
     const row = await load(String(req.params.id));
     if (!row) return sendError(res, 404, "not_found");
-    if (row.system) return sendError(res, 409, "option_built_in");
-    const used = await uses(db2, row.list, row.value);
+    const list2 = isOptionList(row.list) ? row.list : null;
+    if (!list2 || !canDeleteOption(list2, row.value)) {
+      return sendError(res, 409, list2 && isNeededOption(list2, row.value) ? "option_needed" : "option_built_in");
+    }
+    const used = await uses(db2, list2, row.value);
     if (used > 0) return sendError(res, 409, "option_in_use", { count: used });
     await db2("options").where({ id: row.id }).delete();
     await writeAudit(
@@ -94255,7 +94252,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
       const known = await optionValues(db2, list2);
       if (input2[field].some((value) => !known.has(value))) problems.push({ field, message: "choice_required" });
     }
-    if (rule.kindList && input2.kind !== null && !(await optionValues(db2, rule.kindList, true)).has(input2.kind)) {
+    if (rule.kindList && input2.kind !== null && !(await optionValues(db2, rule.kindList)).has(input2.kind)) {
       problems.push({ field: "kind", message: "choice_required" });
     }
     if (input2.price_unit !== null && !(await optionValues(db2, "price_unit")).has(input2.price_unit)) {
@@ -96206,7 +96203,7 @@ function contentRoutes({
       }
       if (!(await optionValues(db2, list2)).has(String(value))) problems.push({ field, message: "choice_required" });
     };
-    if (type === "activities") await check2("kind", "activity_kind");
+    if (type === "activities" && data.kind !== TOUR_GUIDE_KIND) await check2("kind", "activity_kind");
     if (type === "places") await check2("kind", kindListOf("places", data.category));
     if (type === "amenities") await check2("kind", kindListOf("amenities", data.type));
     if (type === "places" || type === "activities" || type === "amenities") {
@@ -99090,6 +99087,78 @@ var migration25 = {
   }
 };
 
+// src/migrations/026_tour_guides_apart.ts
+var import_node_crypto7 = require("node:crypto");
+var LIST = "activity_kind";
+var MARK = "guided_tour";
+var FIRST_NAME = "Guided tour";
+function ulid4(at) {
+  const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  let time4 = "";
+  let t = at;
+  for (let i = 0; i < 10; i++) {
+    time4 = alphabet[t % 32] + time4;
+    t = Math.floor(t / 32);
+  }
+  const bytes = (0, import_node_crypto7.randomBytes)(16);
+  let rand = "";
+  for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
+  return time4 + rand;
+}
+function valueOf(name2) {
+  const value = name2.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 56);
+  return value || "option";
+}
+var nameOf = (label2) => {
+  const parsed = typeof label2 === "string" ? JSON.parse(label2) : label2;
+  return typeof parsed?.en === "string" ? parsed.en.trim() : "";
+};
+var dbTime = (now) => now.toISOString().replace("T", " ").replace("Z", "");
+var migration26 = {
+  name: "026_tour_guides_apart",
+  async up(knex2) {
+    const rows = await knex2("options").where({ list: LIST, value: MARK }).select("id", "label", "position");
+    const row = rows[0];
+    if (!row) return;
+    const name2 = nameOf(row.label);
+    await knex2("options").where({ id: row.id }).delete();
+    if (name2 === "" || name2 === FIRST_NAME) return;
+    const taken = new Set(await knex2("options").where({ list: LIST }).pluck("value"));
+    const base = valueOf(name2);
+    let value = base;
+    for (let n = 2; taken.has(value) || value === MARK; n++) value = `${base}_${n}`;
+    const now = /* @__PURE__ */ new Date();
+    await knex2("options").insert({
+      id: ulid4(now.getTime()),
+      list: LIST,
+      value,
+      label: JSON.stringify({ en: name2 }),
+      position: row.position,
+      system: false,
+      providers: true,
+      created_at: dbTime(now),
+      updated_at: dbTime(now)
+    });
+  },
+  async down(knex2) {
+    const there = await knex2("options").where({ list: LIST, value: MARK }).select("id");
+    if (there.length > 0) return;
+    const positions = await knex2("options").where({ list: LIST }).pluck("position");
+    const now = /* @__PURE__ */ new Date();
+    await knex2("options").insert({
+      id: ulid4(now.getTime()),
+      list: LIST,
+      value: MARK,
+      label: JSON.stringify({ en: FIRST_NAME }),
+      position: positions.length > 0 ? Math.max(...positions.map(Number)) + 1 : 0,
+      system: true,
+      providers: false,
+      created_at: dbTime(now),
+      updated_at: dbTime(now)
+    });
+  }
+};
+
 // src/migrations/index.ts
 var MIGRATIONS = [
   migration,
@@ -99116,15 +99185,16 @@ var MIGRATIONS = [
   migration22,
   migration23,
   migration24,
-  migration25
+  migration25,
+  migration26
 ];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration26) => migration26.name,
-  getMigration: async (migration26) => migration26
+  getMigrationName: (migration27) => migration27.name,
+  getMigration: async (migration27) => migration27
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
