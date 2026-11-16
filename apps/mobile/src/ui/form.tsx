@@ -1,7 +1,8 @@
 // Form parts for the account screens (step M1.3): a labelled text box with its hint and problem, and a row of choices.
 // Tokens only; touch targets at least 44 pt. A problem is shown with an icon in the attention colour and the text in
 // the body colour, so it stays readable in both themes.
-import { Check, CircleAlert } from 'lucide-react-native';
+import { Check, CircleAlert, Clock } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 import { radius, space, touchTargetMin } from '@petra-city/shared';
@@ -62,19 +63,21 @@ export function TextField({
   );
 }
 
-/** One choice among a few (a provider's category). */
+/** One choice among a few (a provider's category); `footer` ends the list ("Not in the list? Add it", Part 4). */
 export function ChoiceList<T extends string>({
   label,
   options,
   value,
   onChange,
   error,
+  footer,
 }: {
   label: string;
   options: readonly { readonly value: T; readonly label: string }[];
   value: T | null;
   onChange: (value: T) => void;
   error?: string | null;
+  footer?: ReactNode;
 }) {
   const { colors } = useTheme();
   return (
@@ -105,6 +108,7 @@ export function ChoiceList<T extends string>({
           );
         })}
       </View>
+      {footer}
       <Problem text={error} />
     </View>
   );
@@ -112,7 +116,8 @@ export function ChoiceList<T extends string>({
 
 /**
  * Several choices as chips that wrap (a listing's details, B1: what is included, languages): each chip toggles, the
- * chosen ones filled in gold with a check. The values stay in the list's order.
+ * chosen ones filled in gold with a check (a clock for the provider's own option waiting for Petra City's review,
+ * Part 4). The values stay in the list's order; `footer` ends the chips ("Add your own").
  */
 export function MultiChoiceList<T extends string>({
   label,
@@ -122,15 +127,17 @@ export function MultiChoiceList<T extends string>({
   onChange,
   empty,
   error,
+  footer,
 }: {
   label: string;
   hint?: string;
-  options: readonly { readonly value: T; readonly label: string }[];
+  options: readonly { readonly value: T; readonly label: string; readonly waiting?: boolean }[];
   values: readonly T[];
   onChange: (values: T[]) => void;
   /** Shown instead of the chips when the list has no options yet. */
   empty?: string;
   error?: string | null;
+  footer?: ReactNode;
 }) {
   const { colors } = useTheme();
   const toggle = (value: T) =>
@@ -150,7 +157,10 @@ export function MultiChoiceList<T extends string>({
         </AppText>
       ) : null}
       {options.length === 0 && empty ? (
-        <AppText tone="muted">{empty}</AppText>
+        <>
+          <AppText tone="muted">{empty}</AppText>
+          {footer}
+        </>
       ) : (
         <View accessibilityLabel={label} style={styles.wrap}>
           {options.map((option) => {
@@ -169,13 +179,19 @@ export function MultiChoiceList<T extends string>({
                   pressed && styles.pressed,
                 ]}
               >
-                {on && <Check color={colors.onHighlightFill} size={16} strokeWidth={2.5} />}
+                {on &&
+                  (option.waiting ? (
+                    <Clock color={colors.onHighlightFill} size={16} strokeWidth={2} />
+                  ) : (
+                    <Check color={colors.onHighlightFill} size={16} strokeWidth={2.5} />
+                  ))}
                 <AppText variant="strong" style={{ color: on ? colors.onHighlightFill : colors.text }}>
                   {option.label}
                 </AppText>
               </Pressable>
             );
           })}
+          {footer}
         </View>
       )}
       <Problem text={error} />

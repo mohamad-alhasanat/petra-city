@@ -4,7 +4,15 @@ import type { Waiting } from '../marketplace.ts';
 import { PAGE_ICONS, crumbsOf, groupCount, groupOf, menuKeyOf, menuOf } from './menu.ts';
 import type { MenuEntry, MenuGroup } from './menu.ts';
 
-const WAITING: Waiting = { listings: 3, applications: 1, profiles: 1, bookings: 0, month: null, reviews: 1 };
+const WAITING: Waiting = {
+  listings: 3,
+  applications: 1,
+  profiles: 1,
+  bookings: 0,
+  month: null,
+  reviews: 1,
+  options: 2,
+};
 const group = (entries: MenuEntry[], key: string): MenuGroup => {
   const found = entries.find((e) => e.kind === 'group' && e.group.key === key);
   if (!found || found.kind !== 'group') throw new Error(`no group ${key}`);
@@ -65,6 +73,10 @@ describe('the menu (E1, the redesign approved 2026-11-13)', () => {
       updates: 0,
     });
     expect(groupCount(market)).toBe(6);
+    // The providers' own options waiting in Choice lists (Part 4), which then opens on them.
+    const options = group(menuOf('owner', WAITING), 'settings').items.find((i) => i.key === 'options')!;
+    expect(options).toMatchObject({ count: 2, href: '#/options?list=suggested' });
+    expect(group(menuOf('owner', null), 'settings').items.find((i) => i.key === 'options')?.href).toBe('#/options');
   });
 
   it("leaves an editor's menu without the Marketplace and the owner's settings", () => {

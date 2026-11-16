@@ -22,7 +22,7 @@ import {
   space,
   touchTargetMin,
 } from '@petra-city/shared';
-import type { OptionList, OptionLists, ProviderCategory } from '@petra-city/shared';
+import type { OptionList, OptionLists, OptionView, ProviderCategory } from '@petra-city/shared';
 import type { TFunction } from 'i18next';
 import { fieldText } from '../account/errors';
 import { fontFamily, useTheme } from '../theme';
@@ -31,6 +31,7 @@ import { Segmented } from '../ui/choices';
 import { TextLink } from '../ui/detail';
 import { ChoiceList, MultiChoiceList, Problem, TextField } from '../ui/form';
 import { WeekEditor } from '../ui/week';
+import { AddOwnOption, WaitingNote } from './AddOwnOption';
 import { durationOf, priceTyped, wholeNumber, withTime } from './draft';
 import type { ListingDraft, SetDraft, YesNo } from './draft';
 
@@ -41,10 +42,16 @@ export interface FieldsProps {
   readonly lists: OptionLists;
   /** The API's refusal, if any: each box shows its own problem. */
   readonly error: unknown;
+  /** Adds the provider's own option to a list (Part 4, Q143 A); without it, the lists take no new options. */
+  readonly addOption?: (list: OptionList, words: string) => Promise<OptionView>;
 }
 
 const choices = (lists: OptionLists, list: OptionList) =>
-  (lists[list] ?? []).map((o) => ({ value: o.value, label: o.label }));
+  (lists[list] ?? []).map((o) => ({ value: o.value, label: o.label, waiting: o.waiting }));
+
+/** The chosen options of a list that are the provider's own, waiting for Petra City's review (Part 4). */
+const waitingLabels = (lists: OptionLists, list: OptionList, chosen: readonly (string | null)[]) =>
+  (lists[list] ?? []).filter((o) => o.waiting && chosen.includes(o.value)).map((o) => o.label);
 
 /** The name of each box, for "Check above" and the checklist before sending. */
 export function fieldLabels(t: TFunction, category: ProviderCategory): Record<string, string> {
@@ -114,10 +121,11 @@ export const BOXED_FIELDS = [
 ];
 
 /** Step 1: the name, and the kind or type when the category has a list. */
-export function BasicsFields({ form, set, category, lists, error }: FieldsProps) {
+export function BasicsFields({ form, set, category, lists, error, addOption }: FieldsProps) {
   const { t } = useTranslation();
   const rule = LISTING_RULES[category];
-  const kinds = rule.kindList ? choices(lists, rule.kindList) : [];
+  const kindList = rule.kindList;
+  const kinds = kindList ? choices(lists, kindList) : [];
   return (
     <>
       <TextField
@@ -128,14 +136,28 @@ export function BasicsFields({ form, set, category, lists, error }: FieldsProps)
         maxLength={200}
         error={fieldText(t, error, 'name')}
       />
-      {kinds.length > 0 && (
-        <ChoiceList
-          label={category === 'experience' ? t('provider.form.kind') : t('provider.form.type')}
-          options={kinds}
-          value={form.kind}
-          onChange={(v) => set('kind', v)}
-          error={fieldText(t, error, 'kind')}
-        />
+      {kindList && (kinds.length > 0 || addOption) && (
+        <>
+          <ChoiceList
+            label={category === 'experience' ? t('provider.form.kind') : t('provider.form.type')}
+            options={kinds}
+            value={form.kind}
+            onChange={(v) => set('kind', v)}
+            error={fieldText(t, error, 'kind')}
+            footer={
+              addOption && (
+                <AddOwnOption
+                  shape="row"
+                  fieldLabel={
+                    category === 'experience' ? t('provider.form.addOwn.kind') : t('provider.form.addOwn.type')
+                  }
+                  onAdd={async (words) => set('kind', (await addOption(kindList, words)).value)}
+                />
+              )
+            }
+          />
+          <WaitingNote labels={waitingLabels(lists, kindList, [form.kind])} />
+        </>
       )}
     </>
   );
@@ -158,9 +180,21 @@ export function DescriptionField({ form, set, error }: Pick<FieldsProps, 'form' 
 }
 
 /** What is included and not, the languages, who can join, and how long (Q96). */
-export function DetailsFields({ form, set, category, lists, error }: FieldsProps) {
+export function DetailsFields({ form, set, category, lists, error, addOption }: FieldsProps) {
   const { t } = useTranslation();
   const items = choices(lists, 'included_item');
+  /** "Add your own" at the end of a list of several (Part 4): the new option is chosen at once. */
+  const addOwn = (list: OptionList, label: string, chosen: readonly string[], choose: (values: string[]) => void) =>
+    addOption && (
+      <AddOwnOption
+        shape="chip"
+        fieldLabel={label}
+        onAdd={async (words) => {
+          const option = await addOption(list, words);
+          if (!chosen.includes(option.value)) choose([...chosen, option.value]);
+        }}
+      />
+    );
   const yesNo: { key: YesNo; label: string }[] = [
     { key: 'yes', label: t('provider.form.yes') },
     { key: 'no', label: t('provider.form.no') },
@@ -177,7 +211,9 @@ export function DetailsFields({ form, set, category, lists, error }: FieldsProps
         onChange={(v) => set('included', v)}
         empty={t('provider.form.listEmpty')}
         error={fieldText(t, error, 'included')}
+        footer={addOwn('included_item', t('provider.form.addOwn.item'), form.included, (v) => set('included', v))}
       />
+      <WaitingNote labels={waitingLabels(lists, 'included_item', form.included)} />
       <MultiChoiceList
         label={t('provider.form.notIncluded')}
         hint={t('provider.form.notIncludedHint')}
@@ -186,7 +222,9 @@ export function DetailsFields({ form, set, category, lists, error }: FieldsProps
         onChange={(v) => set('notIncluded', v)}
         empty={items.length === 0 ? t('provider.form.listEmpty') : t('provider.form.allIncluded')}
         error={fieldText(t, error, 'not_included')}
+        footer={addOwn('included_item', t('provider.form.addOwn.item'), form.notIncluded, (v) => set('notIncluded', v))}
       />
+      <WaitingNote labels={waitingLabels(lists, 'included_item', form.notIncluded)} />
       <MultiChoiceList
         label={t('provider.form.languages')}
         hint={t('provider.form.languagesHint')}
@@ -195,7 +233,9 @@ export function DetailsFields({ form, set, category, lists, error }: FieldsProps
         onChange={(v) => set('languages', v)}
         empty={t('provider.form.listEmpty')}
         error={fieldText(t, error, 'languages')}
+        footer={addOwn('language', t('provider.form.addOwn.language'), form.languages, (v) => set('languages', v))}
       />
+      <WaitingNote labels={waitingLabels(lists, 'language', form.languages)} />
       <AppText variant="strong" tone="text">
         {t('provider.form.whoCanJoin')}
       </AppText>

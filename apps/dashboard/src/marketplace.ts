@@ -1,6 +1,7 @@
 // How much waits in MARKETPLACE (A4, Mohamad 2026-11-08): listings and offers to review, applications to decide,
 // business profiles to review (B3), bookings a provider has not answered after 20 hours (C2.3), with this month's
-// bookings for Home, and reported reviews to decide (D3).
+// bookings for Home, and reported reviews to decide (D3); with the providers' own options waiting in Choice lists
+// (Part 4).
 // The menu and Home show it; it is read again when the screen changes and after a decision taken in place.
 import { useEffect, useState } from 'react';
 import type { BookingMonth, BookingsSummary, ProviderStatus, ReviewsSummary } from '@petra-city/shared';
@@ -16,6 +17,8 @@ export interface Waiting {
   readonly month: BookingMonth | null;
   /** Reviews a provider reported, waiting for a decision (D3). */
   readonly reviews: number;
+  /** Providers' own options waiting in Choice lists (Part 4). */
+  readonly options: number;
 }
 
 const CHANGED = 'petra:marketplace-changed';
@@ -46,8 +49,10 @@ export function useWaiting(enabled: boolean, key?: unknown): Waiting | null {
       api<BookingsSummary>('/marketplace/bookings/summary').catch(() => null),
       // Reviews (D3): the same.
       api<ReviewsSummary>('/marketplace/reviews/summary').catch(() => null),
+      // Providers' own options (Part 4): the same.
+      api<{ suggestions: unknown[] }>('/options/suggestions').catch(() => null),
     ]).then(
-      ([listings, providers, bookings, reviews]) =>
+      ([listings, providers, bookings, reviews, options]) =>
         active &&
         setWaiting({
           listings: listings.items.length,
@@ -56,6 +61,7 @@ export function useWaiting(enabled: boolean, key?: unknown): Waiting | null {
           bookings: bookings?.slow ?? 0,
           month: bookings?.month ?? null,
           reviews: reviews?.reported ?? 0,
+          options: options?.suggestions.length ?? 0,
         }),
       // The counts are a convenience: without them the menu and Home still work.
       () => undefined,

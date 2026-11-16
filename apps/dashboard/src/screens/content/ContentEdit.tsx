@@ -601,9 +601,12 @@ function FormField({
       }
       const list = typeof spec.list === 'function' ? spec.list(values) : spec.list;
       if (!list) return null;
-      const choices = choicesOf(lists, list) ?? [];
+      // A provider's own option waiting for review shows only on the listing that holds it, marked (Part 4).
+      const choices = (choicesOf(lists, list, undefined, value ? [value] : []) ?? []).map((c) =>
+        c.waiting ? { ...c, label: t('choiceLists.suggestedChoice', { label: c.label }) } : c,
+      );
       // A value no longer in the list stays visible, so saving does not change it silently.
-      if (value && !choices.some((c) => c.value === value)) choices.push({ value, label: value });
+      if (value && !choices.some((c) => c.value === value)) choices.push({ value, label: value, waiting: false });
       return (
         <SelectField
           {...common}
@@ -647,9 +650,12 @@ function OptionChecks({
 }) {
   const { t } = useTranslation();
   const chosen = chosenValues(value);
-  const choices = choicesOf(lists, list) ?? [];
+  // A provider's own option waiting for review shows only on the listing that holds it, marked (Part 4).
+  const choices = (choicesOf(lists, list, undefined, chosen) ?? []).map((c) =>
+    c.waiting ? { ...c, label: t('choiceLists.suggestedChoice', { label: c.label }) } : c,
+  );
   // A value no longer in the list stays visible, so saving does not drop it silently.
-  for (const v of chosen) if (!choices.some((c) => c.value === v)) choices.push({ value: v, label: v });
+  for (const v of chosen) if (!choices.some((c) => c.value === v)) choices.push({ value: v, label: v, waiting: false });
   const shownHint = hint ?? (choices.length === 0 ? t('options.emptyList') : undefined);
   const described = [shownHint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ');
   const toggle = (option: string, on: boolean) => {

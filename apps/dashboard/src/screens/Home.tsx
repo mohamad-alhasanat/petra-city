@@ -14,6 +14,7 @@ import {
   CheckIcon,
   ClipboardCheckIcon,
   IdCardIcon,
+  ListChecksIcon,
   MessageSquareWarningIcon,
   ServerIcon,
   StoreIcon,
@@ -28,6 +29,7 @@ import type {
   ContentStatus,
   ContentSummary,
   ListingsToReviewView,
+  OptionSuggestionView,
   ProviderListItem,
   ProviderStatus,
   ReviewsSummary,
@@ -80,6 +82,8 @@ interface Marketplace {
   /** One waiting: its business, whose page opens on the profile (E4). */
   readonly profiles: { readonly count: number; readonly name: string | null; readonly id: string | null };
   readonly reviews: { readonly count: number; readonly oldest: string | null };
+  /** Providers' own options waiting in Choice lists (Part 4). */
+  readonly options: { readonly count: number; readonly oldest: string | null };
   /** Bookings a provider has not answered after 20 hours. */
   readonly slow: number;
   readonly providersLive: number;
@@ -91,13 +95,15 @@ const earliest = (times: readonly (string | null)[]): string | null =>
   times.filter((t): t is string => t !== null).sort()[0] ?? null;
 
 async function loadMarketplace(): Promise<Marketplace> {
-  const [queue, pending, bookings, reviews] = await Promise.all([
+  const [queue, pending, bookings, reviews, suggested] = await Promise.all([
     api<ListingsToReviewView>('/marketplace/listings'),
     api<{ items: ProviderListItem[]; counts: Record<ProviderStatus, number>; profiles?: number }>(
       '/providers?status=pending',
     ),
     api<BookingsSummary>('/marketplace/bookings/summary'),
     api<ReviewsSummary>('/marketplace/reviews/summary'),
+    // Providers' own options (Part 4): without them (an older server), the rest still shows.
+    api<{ suggestions: OptionSuggestionView[] }>('/options/suggestions').catch(() => ({ suggestions: [] })),
   ]);
   const profiles = pending.profiles ?? 0;
   const [reported, approved] = await Promise.all([
@@ -111,6 +117,10 @@ async function loadMarketplace(): Promise<Marketplace> {
     applications: { count: pending.items.length, oldest: earliest(pending.items.map((i) => i.submitted_at)) },
     profiles: { count: profiles, name: waiting?.business_name ?? null, id: waiting?.id ?? null },
     reviews: { count: reviews.reported, oldest: earliest(reported?.reviews.map((r) => r.reported_at) ?? []) },
+    options: {
+      count: suggested.suggestions.length,
+      oldest: earliest(suggested.suggestions.map((s) => s.created_at)),
+    },
     slow: bookings.slow,
     providersLive: pending.counts.approved ?? 0,
     listingsLive: queue.live,
@@ -150,8 +160,9 @@ export function Home({ user }: { user: User }) {
   let lede: string | null = null;
   if (owner && market.data) {
     const m = market.data;
-    const total = m.listings.count + m.applications.count + m.profiles.count + m.reviews.count + m.slow;
-    const oldest = earliest([m.listings.oldest, m.applications.oldest, m.reviews.oldest]);
+    const total =
+      m.listings.count + m.applications.count + m.profiles.count + m.reviews.count + m.options.count + m.slow;
+    const oldest = earliest([m.listings.oldest, m.applications.oldest, m.reviews.oldest, m.options.oldest]);
     const days = oldest ? daysSince(oldest) : 0;
     lede =
       total === 0
@@ -271,6 +282,14 @@ function NeedsYou({ market, when }: { market: Load<Marketplace>; when: (at: stri
           action: t('home.cards.decide'),
         },
         {
+          icon: ListChecksIcon,
+          count: m.options.count,
+          title: t('home.cards.options'),
+          meta: m.options.oldest ? t('home.suggested', { count: m.options.count, when: when(m.options.oldest) }) : null,
+          href: '#/options?list=suggested',
+          action: t('home.cards.review'),
+        },
+        {
           icon: CalendarClockIcon,
           count: m.slow,
           title: t('home.cards.bookings'),
@@ -290,7 +309,7 @@ function NeedsYou({ market, when }: { market: Load<Marketplace>; when: (at: stri
       {market.error !== null && <ErrorNotice error={market.error} />}
       {!m && market.error === null && (
         <div className="need-grid" aria-busy="true">
-          {[0, 1, 2, 3, 4].map((i) => (
+          {[0, 1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="need-card skeleton" />
           ))}
         </div>

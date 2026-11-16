@@ -734,6 +734,11 @@ export const NOTIFICATION_KINDS = [
   'review_report_kept',
   'review_report_removed',
   'review_reply_removed',
+  // A provider's own option (Part 4, Q143 A; migration 028): Petra City approved it, renamed it and approved it, or
+  // put one of its own options on the listing in its place.
+  'option_approved',
+  'option_renamed',
+  'option_swapped',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -871,6 +876,13 @@ export const OptionSchema = z.strictObject({
    * not want is deleted. The column stays as it is.
    */
   providers: z.boolean(),
+  /**
+   * The provider who typed it in the app (Part 4, Q143 A, migration 028): their listing uses it at once; null for
+   * Petra City's own options.
+   */
+  suggested_by: IdSchema.nullable(),
+  /** A provider's option waiting for Mohamad's review: only their listings use it until he approves it. */
+  waiting: z.boolean(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });

@@ -148,7 +148,7 @@ export type Route =
   | { page: 'reviews'; filters: ReviewFilters }
   | { page: 'review'; id: string }
   /** SYSTEM → Choice lists (Q88), on one list. */
-  | { page: 'options'; list: OptionList }
+  | { page: 'options'; list: OptionList | 'suggested' }
   /** SYSTEM → App visuals. */
   | { page: 'visuals' }
   /** MAP & SAFETY → Safe points (Q139, Q22): the page, on one point when the address names it. */
@@ -266,7 +266,8 @@ export function parseRoute(hash: string): Route {
   if (first === 'safe-points') return { page: 'safePoints', id: second ?? null };
   if (first === 'options' && !second) {
     const list = params.get('list') ?? '';
-    return { page: 'options', list: isOptionList(list) ? list : 'activity_kind' };
+    // "Suggested by providers" (Part 4), or one list.
+    return { page: 'options', list: list === 'suggested' ? 'suggested' : isOptionList(list) ? list : 'activity_kind' };
   }
   if (first === 'bookings') {
     if (second) return { page: 'booking', id: second };

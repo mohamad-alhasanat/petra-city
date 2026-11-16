@@ -55,7 +55,8 @@ export default function AddListing() {
   const router = useRouter();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { provider, existing, setExisting, form, set, lists, loading, loadError, retry, save } = useListingEditor(id);
+  const { provider, existing, setExisting, form, set, lists, addOption, loading, loadError, retry, save } =
+    useListingEditor(id);
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -241,7 +242,7 @@ export default function AddListing() {
     </View>
   );
 
-  const fieldsProps = { form, set, category, lists, error };
+  const fieldsProps = { form, set, category, lists, error, addOption };
   return (
     // A new step starts at its top.
     <Screen key={step} footer={footer}>

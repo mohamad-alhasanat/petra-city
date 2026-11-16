@@ -44,9 +44,15 @@ interface Line {
 /** "Bedouin dinner" for the value bedouin_dinner (the provider chose it from the choice list). */
 const words = (value: string) => value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
 
-/** An option's words from its choice list (Q88), or the value made readable when the list has no such option. */
-const optionWords = (lists: OptionLists | null, list: OptionList, value: string) =>
-  lists?.[list]?.find((o) => o.value === value)?.label ?? words(value);
+/**
+ * An option's words from its choice list (Q88), or the value made readable when the list has no such option. A
+ * provider's own option waiting for review is marked (Part 4): it is decided in Choice lists.
+ */
+function optionWords(t: TFunction, lists: OptionLists | null, list: OptionList, value: string): string {
+  const option = lists?.[list]?.find((o) => o.value === value);
+  if (!option) return words(value);
+  return option.waiting ? t('listingsReview.panel.suggested', { label: option.label }) : option.label;
+}
 
 /** The choice list of a listing's type: an experience's, or a place's or service's sub-type list (Q88). */
 function kindListFor(type: string, record: Values): OptionList | null {
@@ -59,7 +65,7 @@ function kindListFor(type: string, record: Values): OptionList | null {
 /** A listing's type in words: its name in the choice lists, or the Tour Guides mark (Q149). */
 function kindWords(t: TFunction, lists: OptionLists | null, list: OptionList | null, kind: string): string {
   if (kind === TOUR_GUIDE_KIND) return t('edit.tourGuideKind');
-  return list ? optionWords(lists, list, kind) : words(kind);
+  return list ? optionWords(t, lists, list, kind) : words(kind);
 }
 
 function listingLines(
@@ -77,7 +83,7 @@ function listingLines(
     .join(' · ');
   const value = (key: string, now: string): Line => ({ key, before: '', now });
   const several = (list: OptionList, values: readonly string[]) =>
-    values.map((v) => optionWords(lists, list, v)).join(', ');
+    values.map((v) => optionWords(t, lists, list, v)).join(', ');
   const yesNo = (key: 'wheelchair' | 'stroller') =>
     listing[key] === null
       ? ''

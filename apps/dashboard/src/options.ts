@@ -46,13 +46,19 @@ export function useOptions(): OptionLists | null {
   return lists;
 }
 
-/** The options of a list in their order, as { value, label }; `only` keeps the values a field allows. */
+/**
+ * The options of a list in their order, as { value, label, waiting }; `only` keeps the values a field allows. A
+ * provider's option waiting for review (Part 4) is left out, unless the record holds it (`held`).
+ */
 export function choicesOf(
   lists: OptionLists | null,
   list: OptionList,
   only?: readonly string[],
-): { value: string; label: string }[] | null {
+  held: readonly string[] = [],
+): { value: string; label: string; waiting: boolean }[] | null {
   const options = lists?.[list];
   if (!options) return null;
-  return options.filter((o) => !only || only.includes(o.value)).map((o) => ({ value: o.value, label: o.label }));
+  return options
+    .filter((o) => (!only || only.includes(o.value)) && (!o.waiting || held.includes(o.value)))
+    .map((o) => ({ value: o.value, label: o.label, waiting: o.waiting }));
 }

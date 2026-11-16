@@ -82,7 +82,10 @@ export default function BusinessProfile() {
 
   const current = view;
   const waiting = current.state === 'waiting' || current.state === 'change_waiting';
-  const languageOptions = (lists.language ?? []).map((o) => ({ value: o.value, label: o.label }));
+  // Petra City's languages: a provider's own waiting option is for their listings (Part 4).
+  const languageOptions = (lists.language ?? [])
+    .filter((o) => !o.waiting)
+    .map((o) => ({ value: o.value, label: o.label }));
   const languageWords = languages.map((v) => languageOptions.find((o) => o.value === v)?.label ?? v);
   const speaks =
     languageWords.length <= 1

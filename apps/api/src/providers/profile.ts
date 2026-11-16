@@ -209,7 +209,8 @@ export function profileRoutes({ db, now, uploads = null }: ProfileDependencies):
     const parsed = validate(send ? ProfileInputSchema : ProfileDraftSchema, body.data, res);
     if (!parsed) return;
     const problems = send ? profileProblems(parsed) : [];
-    const known = await optionValues(db, 'language');
+    // Petra City's languages only: a provider's own waiting option is for their listings (Part 4).
+    const known = await optionValues(db, 'language', null);
     if (parsed.languages.some((v) => !known.has(v))) problems.push({ field: 'languages', message: 'choice_required' });
     if (problems.length > 0) return invalid(res, problems);
 

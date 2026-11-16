@@ -142,6 +142,7 @@ Mohamad's eight points after testing the app on 2026-11-14. He answered: "Q139,A
 - B. Every provider can choose it at once, without review.
 - C. Not now.
 - Answer (2026-11-14): **A**, as recommended.
+- Note (2026-11-16): built in Part 4 (PR #48, migration `028_option_suggestions`): Settings → Choice lists → Suggested by providers.
 
 #### Q144 · Several types for one listing
 - Phase: 6 · Asked and answered 2026-11-14

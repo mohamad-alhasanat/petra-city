@@ -38,7 +38,8 @@ export default function ListingForm() {
   const router = useRouter();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { provider, existing, setExisting, form, set, lists, loading, loadError, retry, save } = useListingEditor(id);
+  const { provider, existing, setExisting, form, set, lists, addOption, loading, loadError, retry, save } =
+    useListingEditor(id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [hoursChecked, setHoursChecked] = useState(false);
@@ -110,7 +111,7 @@ export default function ListingForm() {
     return null;
   })();
   const stillNeeded = [...new Set(missing.map((p) => labels[p.field] ?? p.field))];
-  const fieldsProps = { form, set, category, lists, error };
+  const fieldsProps = { form, set, category, lists, error, addOption };
 
   return (
     <Screen
