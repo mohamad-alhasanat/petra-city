@@ -1,6 +1,7 @@
-// SYSTEM → App visuals (Mohamad, 2026-11-07): the photos the app shows for its category covers and its section covers. A photo uploaded here replaces the image built into the app at the next content
-// update; "Back to the built-in image" undoes it. Photos are made WebP in the browser before upload (CLAUDE.md: the
-// server never processes images). Owner only.
+// SYSTEM → App visuals (Mohamad, 2026-11-07): the photos the app shows for its category covers, its section covers and
+// the Account tab's photo of the moment (morning, sunset, night; Q145 A). A photo uploaded here replaces the image built
+// into the app at the next content update; "Back to the built-in image" undoes it. Photos are made WebP in the browser
+// before upload (CLAUDE.md: the server never processes images). Owner only.
 import { useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +21,9 @@ const BUILT_IN_FILES = import.meta.glob(
     '../../../mobile/assets/images/cover-services.webp',
     '../../../mobile/assets/images/cover-trails.webp',
     '../../../mobile/assets/images/cover-my-trip.webp',
+    '../../../mobile/assets/images/home-morning.webp',
+    '../../../mobile/assets/images/home-sunset.webp',
+    '../../../mobile/assets/images/home-night.webp',
   ],
   { eager: true, query: '?url', import: 'default' },
 ) as Record<string, string>;

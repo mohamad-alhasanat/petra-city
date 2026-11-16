@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dayPart, momentSlot } from './moment';
+import { BUILT_IN_VISUALS } from '@petra-city/shared';
+import { MOMENT_VISUALS, dayPart, momentSlot } from './moment';
 
 // Petra keeps UTC+3 all year (Asia/Amman): 02:00 UTC is 05:00 in Petra.
 const at = (utc: string) => new Date(`2026-11-08T${utc}:00Z`);
@@ -19,6 +20,12 @@ describe('momentSlot', () => {
     expect(momentSlot(at('16:00'))).toBe('home-night');
     expect(momentSlot(at('21:00'))).toBe('home-night');
     expect(momentSlot(at('01:59'))).toBe('home-night');
+  });
+});
+
+describe('the moment’s photo in App visuals (Q145 A)', () => {
+  it('has a slot for each moment, whose built-in image is the moment’s own', () => {
+    for (const [moment, slot] of Object.entries(MOMENT_VISUALS)) expect(BUILT_IN_VISUALS[slot], slot).toBe(moment);
   });
 });
 

@@ -336,7 +336,7 @@
   "edit": {
     "details": "Details",
     "location": "Location",
-    "locationHint": "Click the map to place the point, or drag the pin to correct it. You can also type the numbers (decimal degrees, WGS84), for example from your GPS app.",
+    "locationHint": "Click the map to place the point, or drag the pin to correct it. You can also paste a Plus Code, coordinates or a Google Maps link below, or type the numbers (decimal degrees, WGS84), for example from your GPS app.",
     "trailNote": "The route (points, segments, length, climb) is imported below from a field recording. Totals are computed, never typed.",
     "alertNote": "Alerts are never blocked by the content checks. They reach phones with the app content; instant push notifications come in Phase 5.",
     "offerNote": "An offer comes from one restaurant or place to stay, or from one experience: choose one. The app shows it with that provider's photo and page, from the first day to the last day. Write the deal as the provider gives it; never guess a price or a discount.",
@@ -414,6 +414,18 @@
     "tourGuideKind": "A tour guide’s tour (Tour Guides)",
     "tourGuideKindHint": "Set by the Tour Guides page. Experience types are for Things To Do.",
     "tourGuideKindLabel": "Type"
+  },
+  "paste": {
+    "label": "Paste a place",
+    "placeholder": "Plus Code, coordinates or a Google Maps link",
+    "hint": "For example 8F9J+QH Wadi Musa, or 30.319438, 35.481438. Read here, without the internet.",
+    "move": "Move the pin",
+    "moved": "Moved the pin to latitude {{lat}}, longitude {{lng}}.",
+    "problem": {
+      "unreadable": "This is not a Plus Code, coordinates or a map link with the numbers in it.",
+      "link_without_numbers": "This link has no coordinates in it (short links never do). In Google Maps, copy the place's Plus Code or its coordinates instead.",
+      "outside": "This place is outside Petra District, so the pin stays where it was. Everything in the app lies inside the district line."
+    }
   },
   "map": {
     "label": "Map of Petra District",
@@ -1445,9 +1457,9 @@
           "Things To Do has two lists, Experiences and Events. Services has two, Services and Visitor centres.",
           "A category's page shows its records with their first photo, who added them (Petra City or the provider) and where each stands. Search by name, show All, Published, In review or Draft, sort them, and switch between a list and cards; the browser keeps your choice. A provider's listing also shows its quality.",
           "Map & safety has Trails, Safe points, Villages & other places (on the app’s map and in search only), Safety alerts, and the Route test.",
-          "Safe points: high ground visitors can climb to in a flash flood, anywhere in the district. Click the map to place a point, give it a name and say how to reach it and what to do there, add a photo you took there if you have one, and publish it; drag the picked pin to move it. Points marked on trails (a point of kind Safe high ground) show there too and are changed on their trail. Mark only ground you have checked yourself. The app shows them all in its Safe points layer, also offline.",
+          "Safe points: high ground visitors can climb to in a flash flood, anywhere in the district. Click the map to place a point, give it a name and say how to reach it and what to do there, add a photo you took there if you have one, and publish it; drag the picked pin to move it, or paste a Plus Code or coordinates under Paste a place. Points marked on trails (a point of kind Safe high ground) show there too and are changed on their trail. Mark only ground you have checked yourself. The app shows them all in its Safe points layer, also offline.",
           "Settings → Choice lists holds the options of every dropdown (owner). Open lists (experience, accommodation, restaurant and transport types, price units, what’s included, languages) take as many options as you need, and providers can choose every one of them. Delete an option you don’t want once no record uses it; per person, per hour and per night stay, because bookings count with them. Experience types are for Things To Do: a tour guide’s tours go on the Tour Guides page by themselves. Built-in lists can be renamed and reordered.",
-          "Settings → App visuals (owner): upload your own photo for each category cover and the Trails and My Trip covers; phones show it at their next content update. \"Back to the built-in image\" undoes it."
+          "Settings → App visuals (owner): upload your own photo for each category cover, the Trails and My Trip covers, and the photo at the top of the Account tab in the morning, at sunset and at night (Petra time); phones show it at their next content update. \"Back to the built-in image\" undoes it."
         ],
         "images": [
           {
@@ -1531,7 +1543,7 @@
         "title": "Places: details, location, hours, photos and audio",
         "steps": [
           "Fill in the name, category, summary and description, in your own words. The category decides the menu page and the app category: Archaeological site, Restaurant, Accommodation, Viewpoint, Visitor centre (under Services), or Village and Other (under Villages & other places).",
-          "Location: click the map to place the pin and drag it to correct it. A pin outside Petra District turns orange and cannot be published.",
+          "Location: click the map to place the pin and drag it to correct it. Or paste a place under Paste a place: a Plus Code as Google Maps shows it (8F9J+QH Wadi Musa; a short code is read as the one in Petra District), coordinates (30.319438, 35.481438, either way round, or in degrees, minutes and seconds) or a Google Maps link with the numbers in it. A short link (maps.app.goo.gl) has no numbers in it: copy the place's Plus Code or coordinates instead. A pin outside Petra District turns orange and cannot be published; a pasted place outside it is refused.",
           "Opening hours: Add opening hours, then one period for the whole year or one for each season. Each day is Open (with times), Closed, or Not known yet. Type exactly what you know; never guess. Holidays and Ramadan hours go under Exceptions, in words.",
           "Photos: Add photos. Only your own real photos: never photos from the internet. Each photo needs a description of what it shows: type it under the photo and click the Save under that photo. The first photo opens the place in the app; Move earlier and Move later change the order.",
           "Audio guide (optional): an MP3, M4A, AAC or OGG recording.",
@@ -2241,7 +2253,7 @@
   },
   "visuals": {
     "title": "App visuals",
-    "lede": "The pictures the app shows for its nine category covers and the Trails and My Trip covers. A photo you upload replaces the built-in image on phones at their next content update. Use only your own photos or approved Petra City images (no internet or stock images).",
+    "lede": "The pictures the app shows for its nine category covers, the Trails and My Trip covers, and the photo at the top of the Account tab in the morning, at sunset and at night. A photo you upload replaces the built-in image on phones at their next content update. Use only your own photos or approved Petra City images (no internet or stock images).",
     "own": "Your photo",
     "builtIn": "The image built into the app",
     "noneYet": "No image yet: the app shows the card without one.",
@@ -2266,7 +2278,10 @@
       "cover_offers": "Offers cover",
       "cover_services": "Services cover",
       "cover_trails": "Trails cover",
-      "cover_my_trip": "My Trip cover"
+      "cover_my_trip": "My Trip cover",
+      "moment_morning": "Account tab, morning (5:00–15:00)",
+      "moment_sunset": "Account tab, sunset (15:00–19:00)",
+      "moment_night": "Account tab, night (19:00–5:00)"
     }
   },
   "quality": {

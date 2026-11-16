@@ -13,6 +13,7 @@ import type { SafeMapPoint } from '../map/SafePointsMap.tsx';
 import { MapFallback } from '../map/MapFallback.tsx';
 import { uploadPhoto } from '../media/convert.ts';
 import { ErrorNotice, Field, Notice, TextAreaField, fieldError, formatDate, useCurrentTheme } from '../ui.tsx';
+import { PastePlace } from './content/PastePlace.tsx';
 
 /** The map code (MapLibre) loads only on this page, so the rest of the dashboard stays light. */
 const SafePointsMap = lazy(() => import('../map/SafePointsMap.tsx').then((m) => ({ default: m.SafePointsMap })));
@@ -375,6 +376,8 @@ export function SafePoints({ id, role }: { id: string | null; role: Role }) {
                 {t('safePoints.pickTitle')}
               </h2>
               <p className="muted">{canEdit ? t('safePoints.pickHint') : t('safePoints.pickHintView')}</p>
+              {/* Pasting a place starts a new point there (Part 3). */}
+              {canEdit && <PastePlace onPlace={place} />}
             </div>
           )}
 
@@ -494,6 +497,13 @@ export function SafePoints({ id, role }: { id: string | null; role: Role }) {
                   </p>
                 )}
               </div>
+              {/* Pasting a place moves the open point (Part 3). */}
+              {canEdit && (
+                <PastePlace
+                  disabled={busy}
+                  onPlace={(lng, lat) => setForm((f) => ({ ...f, lng: round(lng), lat: round(lat) }))}
+                />
+              )}
               {canEdit && (
                 <div className="actions wrap safe-actions">
                   {canPublish && (

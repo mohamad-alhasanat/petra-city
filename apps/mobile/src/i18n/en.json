@@ -836,7 +836,19 @@
       "use": "Use this spot",
       "outside": "This spot is outside Petra District. Petra City shows only Petra District.",
       "denied": "Location is off for Petra City. Move the map instead.",
-      "unknown": "Your position is not known yet. Move the map instead."
+      "unknown": "Your position is not known yet. Move the map instead.",
+      "paste": {
+        "open": "Paste a Plus Code or coordinates",
+        "label": "Plus Code, coordinates or map link",
+        "hint": "Copied from Google Maps, for example. A link works only with the numbers in it.",
+        "placeholder": "8F9J+QH Wadi Musa",
+        "go": "Move the map there",
+        "problem": {
+          "unreadable": "This is not a Plus Code, coordinates or a map link with the numbers in it.",
+          "link_without_numbers": "This link has no coordinates in it. In Google Maps, copy the place's Plus Code or its coordinates instead.",
+          "outside": "This place is outside Petra District. Petra City shows only Petra District."
+        }
+      }
     },
     "photos": {
       "title": "Photos",
