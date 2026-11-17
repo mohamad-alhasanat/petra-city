@@ -42,16 +42,20 @@ function useStatusWords() {
 
 /** The status filters, in the order a booking goes: waiting, confirmed, checked in; then the ones that ended. */
 const STATUS_ORDER: readonly BookingStatus[] = [
+  'paying',
   'waiting',
   'confirmed',
   'checked_in',
   'cancelled',
   'declined',
   'expired',
+  'unpaid',
 ];
 
 /** The badge's look: waiting in ember (it needs the provider), confirmed and checked in in sand, the rest quiet. */
 const LOOK: Record<BookingStatus, string> = {
+  paying: 'status-in_review',
+  unpaid: 'status-out',
   waiting: 'status-in_review',
   confirmed: 'status-published',
   checked_in: 'status-published',
@@ -127,7 +131,10 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
     window.location.hash = bookingsPath({ ...filters, q: search.trim() });
   }
 
-  const total = view ? Object.values(view.counts).reduce((n, c) => n + c, 0) : 0;
+  // All: every booking but the ones never paid (Part 6), as the list shows them.
+  const total = view
+    ? Object.entries(view.counts).reduce((n, [status, c]) => (status === 'unpaid' ? n : n + c), 0)
+    : 0;
   const providerName = filters.provider ? (view?.bookings[0]?.provider_name ?? null) : null;
   return (
     <>

@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
 import { petraDate, radius, space } from '@petra-city/shared';
 import type { ProviderBookingView } from '@petra-city/shared';
-import { clockWords, jod, momentWords, whenWords } from '../../../src/bookings/parts';
+import { clockWords, jod, momentWords, useCountWords, whenWords } from '../../../src/bookings/parts';
 import { DetailLine, ProviderStatusChip, bookingErrorText } from '../../../src/bookings/providerParts';
 import { hoursLeft, providerStatus } from '../../../src/bookings/providerRules';
 import { useBookingAction, useCheckIn, useProviderBooking } from '../../../src/bookings/providerStore';
@@ -24,6 +24,7 @@ import { Row, RowGroup } from '../../../src/ui/rows';
 
 export default function ProviderBooking() {
   const { t } = useTranslation();
+  const count = useCountWords();
   const router = useRouter();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -109,7 +110,7 @@ export default function ProviderBooking() {
         code: item.code,
         name: item.listing_name,
         when: whenWords(item),
-        count: item.guests,
+        guests: count(item),
       }),
     );
     void Linking.openURL(`mailto:${reportEmail}?subject=${subject}&body=${body}`);
@@ -190,7 +191,7 @@ export default function ProviderBooking() {
           value={b.visitor ?? t('providerBookings.visitorGone')}
           first
         />
-        <DetailLine label={t('providerBookings.guests')} value={String(b.guests)} />
+        <DetailLine label={t('providerBookings.howMany')} value={count(b)} />
         {b.meeting_point && <DetailLine label={t('providerBookings.meetingPoint')} value={b.meeting_point} />}
         <DetailLine label={t('providerBookings.bookedOn')} value={momentWords(b.created_at)} />
         {b.checked_in_at && (

@@ -160,7 +160,8 @@ describe('bookings in the dashboard (C2.3)', () => {
       note: reason,
       target_id: booking.id,
     });
-    expect(api.mails.slice(-2)).toEqual([
+    // Paid back in full, with the refund's receipt (Part 6).
+    expect(api.mails.slice(-3)).toEqual([
       expect.objectContaining({
         to: guest.email,
         subject: `Your Petra City booking is cancelled: ${booking.code}`,
@@ -169,6 +170,11 @@ describe('bookings in the dashboard (C2.3)', () => {
       expect.objectContaining({
         to: host.email,
         subject: `Petra City cancelled a booking: ${booking.code}`,
+      }),
+      expect.objectContaining({
+        to: guest.email,
+        subject: expect.stringContaining('refund receipt'),
+        text: expect.stringContaining('Petra City cancelled the booking.'),
       }),
     ]);
     // In the change log, by the owner.

@@ -1,4 +1,5 @@
-// Test helpers for bookings (C2.1, C2.2): an approved provider, a visitor, a live bookable listing, and booking it.
+// Test helpers for bookings (C2.1, C2.2): an approved provider, a visitor, a live bookable listing, and booking it,
+// paid on the sandbox's payment page as the app does (Part 6).
 // Test values only: no real business, person, place, price or phone number. The test clock starts on Tuesday
 // 3 November 2026 at 10:00 UTC, 13:00 in Petra.
 import { expect } from 'vitest';
@@ -96,5 +97,35 @@ export async function liveListing(
   return sent;
 }
 
-export const book = (v: Person, listing: ProviderListing, day: string, start_time: string, guests: number) =>
+/** Books without paying: the booking waits for its payment, its places kept for 15 minutes (Q152 A). */
+export const bookOnly = (v: Person, listing: ProviderListing, day: string, start_time: string, guests: number) =>
   send(v, 'POST', '/account/bookings', { listing_id: listing.id, day, start_time, guests });
+
+/** The sandbox's payment page for a booking, as the app opens it (POST …/pay): its address under the API. */
+export async function payPage(v: Person, bookingId: string): Promise<string> {
+  const started = await send(v, 'POST', `/account/bookings/${bookingId}/pay`, {});
+  expect(started.status).toBe(201);
+  return `${v.app.base}/api${String(started.body?.url)}`;
+}
+
+/** Presses one of the payment page's buttons, as the phone's browser does; the page's answer (a redirect). */
+export const pressOnPage = (page: string, outcome: string, origin: string | null = new URL(page).origin) =>
+  fetch(page, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', ...(origin ? { origin } : {}) },
+    body: `outcome=${outcome}`,
+    redirect: 'manual',
+  });
+
+/**
+ * Books and pays in the sandbox (Part 6), as the app does: the reply of booking, with the booking as it stands once
+ * paid. A refusal is the booking's own reply.
+ */
+export async function book(v: Person, listing: ProviderListing, day: string, start_time: string, guests: number) {
+  const made = await bookOnly(v, listing, day, start_time, guests);
+  if (made.status !== 201) return made;
+  const id = String(made.body?.id);
+  const paid = await pressOnPage(await payPage(v, id), 'paid');
+  expect(paid.status).toBe(303);
+  return { ...made, body: (await send(v, 'GET', `/account/bookings/${id}`)).body };
+}

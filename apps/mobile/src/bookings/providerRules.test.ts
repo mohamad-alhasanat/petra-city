@@ -30,6 +30,8 @@ function booking(id: string, values: Partial<ProviderBookingView> = {}): Provide
     start_time: time,
     starts_at: new Date(`${day}T${time}:00+03:00`).toISOString(),
     guests: 2,
+    price_fils: 12500,
+    price_unit: 'person',
     total_fils: 25000,
     commission_fils: 5000,
     provider_fils: 20000,

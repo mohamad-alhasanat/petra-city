@@ -1809,7 +1809,9 @@
       "checked_in": "Checked in",
       "cancelled": "Cancelled",
       "declined": "Declined",
-      "expired": "Not answered in time"
+      "expired": "Not answered in time",
+      "paying": "Waiting for payment",
+      "unpaid": "Not paid"
     },
     "status": {
       "waiting": "Waiting for the provider",
@@ -1817,7 +1819,9 @@
       "checked_in": "Checked in",
       "declined": "Declined by the provider",
       "expired": "Not answered in time",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "paying": "Waiting for payment",
+      "unpaid": "Not paid"
     },
     "waitingLeft_one": "Waiting · {{count}} h left",
     "waitingLeft_other": "Waiting · {{count}} h left",

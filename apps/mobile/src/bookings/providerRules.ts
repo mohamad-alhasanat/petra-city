@@ -83,6 +83,10 @@ export function providerStatus(b: ProviderBookingView, now: Date): ProviderStatu
       return 'declined';
     case 'cancelled':
       return `cancelled_${b.cancelled_by ?? 'visitor'}`;
+    // Never sent to the provider: not paid yet, or never paid (Part 6).
+    case 'paying':
+    case 'unpaid':
+      return 'missed';
   }
 }
 

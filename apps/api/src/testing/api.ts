@@ -138,8 +138,10 @@ export async function startApi({
   monitoring = null as { config: MonitoringConfig; quotaBytes: number | null } | null,
   /** false: no mail program (as on a server without MAIL_FROM). */
   mail = true,
-  /** false: booking switched off (as on the server until payments, Q109). */
+  /** false: booking switched off (as on the server until the real payment company, Q109). */
   bookings = true,
+  /** The accounts that can book while booking is off (BOOKING_TESTERS, Q153 A). */
+  testers = [] as readonly string[],
 } = {}): Promise<TestApi> {
   const mails: MailMessage[] = [];
   const db = createSqliteDatabase();
@@ -164,6 +166,7 @@ export async function startApi({
         }
       : null,
     bookingsOpen: bookings,
+    bookingTesters: testers,
   });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));

@@ -1,7 +1,7 @@
 // Provider Mode → Bookings, the parts (C2.2, Mohamad 2026-11-10; the canvas's P7–P8): a booking's status as its
 // provider reads it, its card in the list (at most four things: the status with the reply-by time or the code; the
-// listing; when, guests and who; what the provider earns), with Decline and Confirm while it waits, and a line of the
-// booking's details.
+// listing; when, how many (in the price unit, Q147 A: "2 × Per Family") and who; what the provider earns), with Decline
+// and Confirm while it waits, and a line of the booking's details.
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -12,7 +12,7 @@ import { formText } from '../account/errors';
 import { Chip } from '../provider/cards';
 import { useTheme } from '../theme';
 import { AppText, Button, Card } from '../ui';
-import { jod, momentWords, whenWords } from './parts';
+import { jod, momentWords, useCountWords, whenWords } from './parts';
 import type { ProviderStatus } from './providerRules';
 import { providerStatus } from './providerRules';
 
@@ -61,9 +61,10 @@ export function ProviderBookingCard({
   busy?: boolean;
 }) {
   const { t } = useTranslation();
+  const count = useCountWords();
   const status = providerStatus(booking, now);
   const waiting = status === 'waiting';
-  const guestsWho = [t('providerBookings.guestsCount', { count: booking.guests }), booking.visitor]
+  const guestsWho = [count(booking), booking.visitor]
     .filter(Boolean)
     .join(' · ');
   return (

@@ -8,6 +8,7 @@ import { CONTENT_TYPES, isListingType, isOwnedType } from '@petra-city/shared';
 import type { ContentType, LocalizedText } from '@petra-city/shared';
 import { notify } from '../accounts/notifications.ts';
 import { writeAudit } from '../audit.ts';
+import { cancelPending, refundBooking } from '../payments/payments.ts';
 import { toDbTime } from '../time.ts';
 import { deleteDays } from './availability.ts';
 import { dropUnusedSuggestions } from './options.ts';
@@ -56,10 +57,20 @@ export interface DeleteResult {
 }
 
 /**
- * A listing leaves Petra City (C2.1): its upcoming bookings are cancelled with a full refund (Q79), each visitor gets a
- * notification (the email follows the deletion), and every booking of it keeps its record without the link.
+ * A listing leaves Petra City (C2.1): its upcoming bookings are cancelled and paid back in full (Q79; Part 6), each
+ * visitor gets a notification (the email and the refund's receipt follow the deletion), one still being paid is not
+ * paid (its payment page closes; nothing was charged), and every booking of it keeps its record without the link.
  */
 async function releaseBookings(trx: Knex, type: string, id: string, at: Date): Promise<string[]> {
+  const paying = (await trx('bookings')
+    .where({ listing_type: type, listing_id: id, status: 'paying' })
+    .select('id')) as { id: string }[];
+  for (const b of paying) {
+    await trx('bookings')
+      .where({ id: b.id, status: 'paying' })
+      .update({ status: 'unpaid', ended_at: toDbTime(at), updated_at: toDbTime(at) });
+    await cancelPending(trx, b.id, at);
+  }
   const upcoming = (await trx('bookings')
     .where({ listing_type: type, listing_id: id })
     .whereIn('status', ['waiting', 'confirmed'])
@@ -80,6 +91,7 @@ async function releaseBookings(trx: Knex, type: string, id: string, at: Date): P
       });
   }
   for (const b of upcoming) {
+    await refundBooking(trx, b.id, at);
     if (b.account_id) {
       await notify(
         trx,

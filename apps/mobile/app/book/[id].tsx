@@ -1,8 +1,10 @@
-// Book a listing (C2.1, Mohamad 2026-11-10; the canvas's "Book · 1 Day, time and guests" and "Book · 2 Check and pay"):
-// a day from the provider's calendar (sold-out and not-operating days cannot be chosen, nor days past a year, Q114), a
-// start time with the places left (Q112, Q113), the guests up to the listing's most, and the total (Q111); then the
-// check: when, guests, meeting point, who hosts it, who confirms (Q106), the refund rule (Q79) and the Terms of Use.
-// The button says "Book": no money moves until payments (C3), and booking stays off for real visitors until then (Q109).
+// Book a listing (C2.1, Mohamad 2026-11-10; Part 6, 2026-11-17; the canvas's "1 · How many, in the listing's unit" and
+// "2 · Check, then pay"): a day from the provider's calendar (sold-out and not-operating days cannot be chosen, nor days
+// past a year, Q114), a start time with the places left (Q112, Q113), how many, counted in the listing's price unit
+// (Q147 A: guests per person or per hour, families per family…), up to the listing's most, and the total (Q111, Q146);
+// then the check: when, how many, meeting point, who hosts it, who confirms (Q106), the refund rule (Q79) and the Terms
+// of Use, and "Pay". Paying keeps the places for 15 minutes (Q152 A) and goes on in the payment screen (pay/[id]).
+// Booking stays off for real visitors until the real payment company (Q109), except the accounts Mohamad names (Q153 A).
 // Needs a connection and a signed-in account.
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react-native';
@@ -15,6 +17,7 @@ import {
   availabilityId,
   bookingRulesOf,
   bookingTotalFils,
+  countsGuests,
   fullRefundUntil,
   petraDate,
   radius,
@@ -24,13 +27,14 @@ import {
 } from '@petra-city/shared';
 import type { AvailabilityStatus, BookingTimesView, BookingView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
-import { AccountApiError, call } from '../../src/account/api';
+import { AccountApiError } from '../../src/account/api';
 import { fieldText, formText } from '../../src/account/errors';
-import { jod, momentWords, shortDay } from '../../src/bookings/parts';
+import { countWords, jod, momentWords, shortDay, unitLabel, unitNoun } from '../../src/bookings/parts';
 import { saveBooking, useAccountId } from '../../src/bookings/store';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord } from '../../src/content/db';
 import { useHost } from '../../src/content/hosts';
+import { useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../../src/ui';
@@ -50,6 +54,7 @@ export default function Book() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { authed } = useAccount();
   const accountId = useAccountId();
+  const labels = useOptionLabels();
   const record = useQuery((db) => getRecord(db, 'activities', id), [id]);
   const calendar = useQuery((db) => getRecord(db, 'availability', availabilityId('activities', id)), [id]);
   const host = useHost(record?.provider_id);
@@ -71,12 +76,13 @@ export default function Book() {
       setTimes(null);
       setTimesError(null);
       try {
-        setTimes(await call<BookingTimesView>(`/bookings/times?listing=${id}&day=${chosen}`));
+        // Signed in: booking may be open for this account only (Q153 A).
+        setTimes(await authed<BookingTimesView>(`/bookings/times?listing=${id}&day=${chosen}`));
       } catch (e) {
         setTimesError(e);
       }
     },
-    [id],
+    [id, authed],
   );
   useEffect(() => {
     if (day) void loadTimes(day);
@@ -123,6 +129,28 @@ export default function Book() {
   const hostName = host?.name ?? (typeof record.provider === 'string' ? record.provider : null);
   const meeting = en(rules.meeting_point);
 
+  // How many, in the listing's unit (Q147 A): guests per person or per hour; otherwise the unit's own thing.
+  const byGuests = countsGuests(unit);
+  const label = unit ? unitLabel(t, labels, unit) : '';
+  const noun = (count: number) => (byGuests || !unit ? null : unitNoun(label, count));
+  const howManyTitle = byGuests
+    ? t('bookings.guestsTitle')
+    : noun(2)
+      ? t('bookings.howManyThings', { things: noun(2) })
+      : t('bookings.howMany');
+  const upTo = byGuests
+    ? t('bookings.upTo', { count: maxGuests })
+    : noun(maxGuests)
+      ? t('bookings.upToThings', {
+          one: noun(1),
+          count: maxGuests,
+          things: noun(maxGuests),
+          left: chosen?.left ?? 0,
+          time: time ?? '',
+        })
+      : t('bookings.upToUnit', { unit: label, count: maxGuests, left: chosen?.left ?? 0, time: time ?? '' });
+  const counted = countWords(t, labels, { guests, price_unit: unit });
+
   function pickDay(next: string) {
     setDay(next);
     setTime(null);
@@ -130,17 +158,18 @@ export default function Book() {
     setError(null);
   }
 
-  async function book() {
+  async function pay() {
     if (!day || !time) return;
     setBusy(true);
     setError(null);
     try {
+      // The booking waits for its payment, its places kept for 15 minutes; the payment screen opens the page.
       const booking = await authed<BookingView>('/account/bookings', {
         method: 'POST',
         body: { listing_id: id, day, start_time: time, guests },
       });
       if (accountId) saveBooking(accountId, booking);
-      router.replace({ pathname: '/booking/[id]', params: { id: booking.id } });
+      router.replace({ pathname: '/pay/[id]', params: { id: booking.id, start: '1' } });
     } catch (e) {
       setError(e);
       if (e instanceof AccountApiError && e.fields.some((f) => BACK_TO_CHOOSING.has(f.message))) {
@@ -164,9 +193,9 @@ export default function Book() {
           </View>
           <View style={styles.next}>
             <Button
-              label={busy ? t('common.wait') : t('bookings.book')}
-              onPress={() => void book()}
-              disabled={busy || !ready}
+              label={busy ? t('common.wait') : t('bookings.pay', { amount: total !== null ? jod(total) : '' })}
+              onPress={() => void pay()}
+              disabled={busy || !ready || total === null}
             />
           </View>
         </View>
@@ -284,23 +313,28 @@ export default function Book() {
           {chosen && chosen.closed === null && (
             <View style={layout.section}>
               <AppText variant="strong" tone="text">
-                {t('bookings.guestsTitle')}
+                {howManyTitle}
               </AppText>
+              {!byGuests && noun(1) && (
+                <AppText variant="small" tone="muted">
+                  {t('bookings.priceIsPer', { thing: noun(1) })}
+                </AppText>
+              )}
               <AppText variant="small" tone="muted">
-                {t('bookings.upTo', { count: maxGuests })}
+                {upTo}
               </AppText>
               <View style={styles.stepper}>
                 <StepButton
-                  label={t('bookings.fewerGuests')}
+                  label={byGuests ? t('bookings.fewerGuests') : t('bookings.fewer')}
                   disabled={guests <= 1}
                   onPress={() => setGuests(guests - 1)}
                   minus
                 />
                 <AppText variant="title" tone="text" style={styles.count}>
-                  {String(guests)}
+                  {noun(guests) ? `${guests} ${noun(guests)}` : String(guests)}
                 </AppText>
                 <StepButton
-                  label={t('bookings.moreGuests')}
+                  label={byGuests ? t('bookings.moreGuests') : t('bookings.more')}
                   disabled={guests >= maxGuests}
                   onPress={() => setGuests(guests + 1)}
                 />
@@ -309,10 +343,12 @@ export default function Book() {
               {total !== null && (
                 <Card style={[styles.gapTop, { borderColor: colors.highlight }]}>
                   <View style={styles.totalRow}>
-                    <AppText tone="muted">
+                    <AppText tone="muted" style={styles.shrink}>
                       {unit === 'person'
                         ? t('bookings.perPerson', { count: guests, price: jod(priceFils) })
-                        : t('bookings.totalLabel')}
+                        : !byGuests
+                          ? t('bookings.unitTimes', { price: jod(priceFils), count: guests, unit: label })
+                          : t('bookings.totalLabel')}
                     </AppText>
                     <AppText variant="title" tone="highlight">
                       {jod(total)}
@@ -332,7 +368,7 @@ export default function Book() {
           </AppText>
           <Card style={styles.details}>
             <Line label={t('bookings.when')} value={`${shortDay(day)} · ${time}`} first />
-            <Line label={t('bookings.guestsTitle')} value={String(guests)} />
+            <Line label={t('bookings.howMany')} value={counted} />
             {meeting !== '' && <Line label={t('bookings.meetingPoint')} value={meeting} />}
             {hostName && <Line label={t('bookings.hostedBy')} value={hostName} />}
           </Card>
@@ -473,6 +509,7 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space['4'], marginTop: space['3'] },
   count: { minWidth: space['8'], textAlign: 'center' },
   totalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space['3'] },
+  shrink: { flexShrink: 1 },
   details: { paddingVertical: 0 },
   line: {
     flexDirection: 'row',
