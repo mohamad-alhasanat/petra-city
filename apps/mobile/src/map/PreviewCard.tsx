@@ -13,7 +13,7 @@ import type { ContentKind, ContentRecord } from '../content/db';
 import { formatDistance } from '../content/text';
 import { describeWhen } from '../content/when';
 import { useTheme } from '../theme';
-import { AppText } from '../ui';
+import { AppText, Button } from '../ui';
 import { PictureView } from '../ui/categories';
 import type { Picture } from '../ui/categories';
 import { FavouriteButton } from '../ui/lists';
@@ -84,12 +84,14 @@ export interface PreviewCardProps {
   readonly onClose: () => void;
   /** Opens the full page; null when there is none. */
   readonly onOpen: (() => void) | null;
+  /** The route there (Go), for a point with no page of its own: a safe point (Q151 B, 2026-11-17). */
+  readonly onGo?: (() => void) | null;
 }
 
 export function PreviewCard(props: PreviewCardProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { title, label, picture, distanceM, record, kind, details = [], favourite, onClose, onOpen } = props;
+  const { title, label, picture, distanceM, record, kind, details = [], favourite, onClose, onOpen, onGo } = props;
   const meta = [label, distanceM === null ? null : t('map.card.away', { distance: formatDistance(distanceM) })]
     .filter(Boolean)
     .join(' · ');
@@ -164,6 +166,11 @@ export function PreviewCard(props: PreviewCardProps) {
             {line}
           </AppText>
         ))}
+        {onGo && (
+          <View style={styles.go}>
+            <Button label={t('record.go')} onPress={onGo} />
+          </View>
+        )}
       </View>
     </Pressable>
   );
@@ -172,6 +179,7 @@ export function PreviewCard(props: PreviewCardProps) {
 const styles = StyleSheet.create({
   card: { borderRadius: radius['2xl'], borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   pressed: { opacity: 0.9 },
+  go: { marginTop: space['2'] },
   picture: { width: '100%', aspectRatio: 2 },
   buttons: { flexDirection: 'row', gap: space['2'], paddingHorizontal: space['3'], paddingTop: space['3'] },
   overPicture: { position: 'absolute', top: 0, start: 0 },

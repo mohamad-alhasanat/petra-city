@@ -58,6 +58,15 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 ## Answered
 
+### Going to a safe point (asked and answered 2026-11-17)
+
+#### Q151 · Going to a safe point
+- Phase: 6 · Asked and answered 2026-11-17
+- Mohamad: "the user can't go to the safe point using the navigation". A safe point's card on the map (the points marked on the Safe points page, Part 2, and the trails' Safe high ground) had no Go, and a safe point has no page of its own.
+- A. **Go on every safe point's card, and a "Take me to safe high ground" button on the map** (recommended), beside "Take me to the exit": one tap routes to the nearest safe point.
+- B. Go on every safe point's card only.
+- Answer (2026-11-17): **B**. Built as a fix (PR #50): a point marked on the page is reached as a place is (its route ends at the nearest known path within 150 m; farther, the app says it cannot give a route), a trail's Safe high ground straight on the trail. Q22 [safety] stays open.
+
 ### After testing the app, third round (asked and answered 2026-11-15)
 
 #### Q150 · The pictures of the renamed experience types
