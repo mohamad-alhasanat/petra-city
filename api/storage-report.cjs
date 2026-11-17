@@ -65923,6 +65923,8 @@ var contactAndPrice = {
   price_unit: external_exports.string().max(32).nullable()
 };
 var subType = external_exports.string().max(64).nullable();
+var MAX_KINDS = 3;
+var subTypes = external_exports.array(external_exports.string().max(64)).max(MAX_KINDS).nullable();
 var recommended = external_exports.boolean();
 var lengthM = external_exports.number().min(0).nullable();
 var elevationDeltaM = external_exports.number().min(0).nullable();
@@ -65943,8 +65945,10 @@ var PlaceSchema = listingRecord({
   ...contactAndPrice,
   /** A restaurant's price range in words (Q83). */
   price_info: LocalizedTextSchema.nullable(),
-  /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). */
+  /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). The first of `kinds` since Part 5. */
   kind: subType,
+  /** Up to 3 types of that list (Part 5, Q144 B; migration 029). */
+  kinds: subTypes,
   ...listingDetails
 });
 var TrailSchema = contentRecord({
@@ -66028,8 +66032,10 @@ var AmenitySchema = listingRecord({
   recommended,
   ...contactAndPrice,
   website: UrlSchema.nullable(),
-  /** Transport services: transport_type (Q88). */
+  /** Transport services: transport_type (Q88). The first of `kinds` since Part 5. */
   kind: subType,
+  /** Up to 3 types of that list (Part 5, Q144 B; migration 029). */
+  kinds: subTypes,
   ...listingDetails
 });
 var EventSchema = contentRecord({
@@ -66692,6 +66698,10 @@ var contactAndPrice2 = {
   price_unit: optional2(external_exports.string().max(32, "choice_required"))
 };
 var OptionValueInput = external_exports.string({ error: "choice_required" }).trim().min(1, "choice_required").max(64, "choice_required");
+var OptionKindsInput = external_exports.preprocess(
+  (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
+  external_exports.array(OptionValueInput).max(MAX_KINDS, "too_many_kinds").nullable()
+);
 var OptionValuesInput = external_exports.preprocess(
   (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
   external_exports.array(OptionValueInput).max(40, "choice_required").nullable()
@@ -66792,8 +66802,10 @@ var PlaceInputSchema = external_exports.strictObject({
   ...contactAndPrice2,
   /** A restaurant's price range in words (Q83). */
   price_info: optionalText(200),
-  /** Restaurants and places to stay: their type, from an open list (Q88). */
+  /** Restaurants and places to stay: their type, from an open list (Q88); the first of `kinds` (Part 5). */
   kind: optional2(OptionValueInput),
+  /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
+  kinds: OptionKindsInput,
   ...listingDetailsInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
@@ -66847,8 +66859,10 @@ var AmenityInputSchema = external_exports.strictObject({
   recommended: recommended2,
   ...contactAndPrice2,
   website: optional2(UrlInput),
-  /** Transport services: their type, from an open list (Q88). */
+  /** Transport services: their type, from an open list (Q88); the first of `kinds` (Part 5). */
   kind: optional2(OptionValueInput),
+  /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
+  kinds: OptionKindsInput,
   ...listingDetailsInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
@@ -67068,6 +67082,11 @@ var ListingInputSchema = external_exports.strictObject({
   description: requiredText2(4e3),
   /** Its kind or type, from the category's choice list (LISTING_RULES.kindList; checked by the API, Q88). */
   kind: optional3(external_exports.string().max(64, "choice_required")),
+  /**
+   * Its types where it may have several (LISTING_RULES.manyKinds; Part 5, Q144 B): up to MAX_KINDS, `kind` being the
+   * first. Null from an app made before, which sends its first type as `kind`.
+   */
+  kinds: external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(MAX_KINDS, "too_many_kinds").nullable().default(null),
   lng: optional3(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
   lat: optional3(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
   phone: PhoneSchema,

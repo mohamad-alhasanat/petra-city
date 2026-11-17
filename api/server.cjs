@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration29) {
-        return migration29.file;
+      getMigrationName(migration30) {
+        return migration30.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration29) => {
-        const migrationName = migrationSource.getMigrationName(migration29);
+      return migrations.filter((migration30) => {
+        const migrationName = migrationSource.getMigrationName(migration30);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration29) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration29);
+          migrations.map(async (migration30) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration30);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name2 = this.config.name;
         if (name2) {
           if (!completed.map((m) => m.name).includes(name2)) {
-            migrationToRun = newMigrations.find((migration29) => {
-              return this.config.migrationSource.getMigrationName(migration29) === name2;
+            migrationToRun = newMigrations.find((migration30) => {
+              return this.config.migrationSource.getMigrationName(migration30) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration29) => {
-              return completedMigrations.map((migration30) => migration30.name).includes(
-                this.config.migrationSource.getMigrationName(migration29)
+            return all ? allMigrations.filter((migration30) => {
+              return completedMigrations.map((migration31) => migration31.name).includes(
+                this.config.migrationSource.getMigrationName(migration30)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration29) => {
-            return completed.map((migration30) => migration30.name).includes(this.config.migrationSource.getMigrationName(migration29));
+          const completedMigrations = all.filter((migration30) => {
+            return completed.map((migration31) => migration31.name).includes(this.config.migrationSource.getMigrationName(migration30));
           });
           let migrationToRun;
           const name2 = this.config.name;
           if (name2) {
-            migrationToRun = completedMigrations.find((migration29) => {
-              return this.config.migrationSource.getMigrationName(migration29) === name2;
+            migrationToRun = completedMigrations.find((migration30) => {
+              return this.config.migrationSource.getMigrationName(migration30) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration29) => this.config.migrationSource.getMigrationName(migration29) === name2
+          (migration30) => this.config.migrationSource.getMigrationName(migration30) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration29) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration30) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration29)
+            this.config.migrationSource.getMigrationName(migration30)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration29) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration29);
+          migrationsToRun.map(async (migration30) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration30);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration29) => this.config.migrationSource.getMigrationName(migration29) === name2
+          (migration30) => this.config.migrationSource.getMigrationName(migration30) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration29) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration30) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration29)
+            this.config.migrationSource.getMigrationName(migration30)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration29) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration29);
+          migrationsToRun.map(async (migration30) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration30);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration29) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration29);
+      async _validateMigrationStructure(migration30) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration30);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration29
+          migration30
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration29;
+        return migration30;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration29) => {
+        const lastBatchMigrations = migrationNames.map((migration30) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration29.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration30.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration29) => {
-          const name2 = this.config.migrationSource.getMigrationName(migration29);
+        migrations.forEach((migration30) => {
+          const name2 = this.config.migrationSource.getMigrationName(migration30);
           this._activeMigration.fileName = name2;
-          const migrationContent = this.config.migrationSource.getMigration(migration29);
+          const migrationContent = this.config.migrationSource.getMigration(migration30);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration29]);
+                await beforeEach(trx2, [migration30]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name2
                 );
-                await afterEach(trx2, [migration29]);
+                await afterEach(trx2, [migration30]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration29]);
+            await beforeEach(trxOrKnex, [migration30]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name2
             );
-            await afterEach(trxOrKnex, [migration29]);
+            await afterEach(trxOrKnex, [migration30]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -86232,6 +86232,8 @@ var contactAndPrice = {
   price_unit: external_exports.string().max(32).nullable()
 };
 var subType = external_exports.string().max(64).nullable();
+var MAX_KINDS = 3;
+var subTypes = external_exports.array(external_exports.string().max(64)).max(MAX_KINDS).nullable();
 var recommended = external_exports.boolean();
 var lengthM = external_exports.number().min(0).nullable();
 var elevationDeltaM = external_exports.number().min(0).nullable();
@@ -86252,8 +86254,10 @@ var PlaceSchema = listingRecord({
   ...contactAndPrice,
   /** A restaurant's price range in words (Q83). */
   price_info: LocalizedTextSchema.nullable(),
-  /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). */
+  /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). The first of `kinds` since Part 5. */
   kind: subType,
+  /** Up to 3 types of that list (Part 5, Q144 B; migration 029). */
+  kinds: subTypes,
   ...listingDetails
 });
 var TrailSchema = contentRecord({
@@ -86337,8 +86341,10 @@ var AmenitySchema = listingRecord({
   recommended,
   ...contactAndPrice,
   website: UrlSchema.nullable(),
-  /** Transport services: transport_type (Q88). */
+  /** Transport services: transport_type (Q88). The first of `kinds` since Part 5. */
   kind: subType,
+  /** Up to 3 types of that list (Part 5, Q144 B; migration 029). */
+  kinds: subTypes,
   ...listingDetails
 });
 var EventSchema = contentRecord({
@@ -87075,6 +87081,10 @@ var contactAndPrice2 = {
   price_unit: optional2(external_exports.string().max(32, "choice_required"))
 };
 var OptionValueInput = external_exports.string({ error: "choice_required" }).trim().min(1, "choice_required").max(64, "choice_required");
+var OptionKindsInput = external_exports.preprocess(
+  (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
+  external_exports.array(OptionValueInput).max(MAX_KINDS, "too_many_kinds").nullable()
+);
 var OptionValuesInput = external_exports.preprocess(
   (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
   external_exports.array(OptionValueInput).max(40, "choice_required").nullable()
@@ -87175,8 +87185,10 @@ var PlaceInputSchema = external_exports.strictObject({
   ...contactAndPrice2,
   /** A restaurant's price range in words (Q83). */
   price_info: optionalText(200),
-  /** Restaurants and places to stay: their type, from an open list (Q88). */
+  /** Restaurants and places to stay: their type, from an open list (Q88); the first of `kinds` (Part 5). */
   kind: optional2(OptionValueInput),
+  /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
+  kinds: OptionKindsInput,
   ...listingDetailsInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
@@ -87230,8 +87242,10 @@ var AmenityInputSchema = external_exports.strictObject({
   recommended: recommended2,
   ...contactAndPrice2,
   website: optional2(UrlInput),
-  /** Transport services: their type, from an open list (Q88). */
+  /** Transport services: their type, from an open list (Q88); the first of `kinds` (Part 5). */
   kind: optional2(OptionValueInput),
+  /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
+  kinds: OptionKindsInput,
   ...listingDetailsInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
@@ -87984,6 +87998,7 @@ var LISTING_RULES = {
     type: "places",
     fixed: { field: "category", value: "food" },
     kindList: "restaurant_type",
+    manyKinds: true,
     locationRequired: true,
     priceRequired: false,
     priceInWords: true,
@@ -87994,6 +88009,7 @@ var LISTING_RULES = {
     type: "places",
     fixed: { field: "category", value: "accommodation" },
     kindList: "accommodation_type",
+    manyKinds: true,
     locationRequired: true,
     priceRequired: true,
     priceInWords: false,
@@ -88004,6 +88020,7 @@ var LISTING_RULES = {
     type: "activities",
     fixed: null,
     kindList: "activity_kind",
+    manyKinds: false,
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -88014,6 +88031,7 @@ var LISTING_RULES = {
     type: "activities",
     fixed: { field: "kind", value: TOUR_GUIDE_KIND },
     kindList: null,
+    manyKinds: false,
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -88024,6 +88042,7 @@ var LISTING_RULES = {
     type: "amenities",
     fixed: { field: "type", value: "transport" },
     kindList: "transport_type",
+    manyKinds: true,
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -88059,6 +88078,11 @@ var ListingInputSchema = external_exports.strictObject({
   description: requiredText2(4e3),
   /** Its kind or type, from the category's choice list (LISTING_RULES.kindList; checked by the API, Q88). */
   kind: optional3(external_exports.string().max(64, "choice_required")),
+  /**
+   * Its types where it may have several (LISTING_RULES.manyKinds; Part 5, Q144 B): up to MAX_KINDS, `kind` being the
+   * first. Null from an app made before, which sends its first type as `kind`.
+   */
+  kinds: external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(MAX_KINDS, "too_many_kinds").nullable().default(null),
   lng: optional3(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
   lat: optional3(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
   phone: PhoneSchema,
@@ -88141,6 +88165,9 @@ function bookingProblems(input2) {
 }
 var text = (value) => value === null || value === "" ? null : { en: value };
 var list = (values) => values.length === 0 ? null : [...values];
+var kindsOf = (input2) => [
+  ...new Set(input2.kinds ?? (input2.kind ? [input2.kind] : []))
+];
 var english = (value) => {
   if (value === null || value === void 0) return null;
   if (typeof value === "string") return value;
@@ -88163,13 +88190,15 @@ function listingColumns(category, input2) {
     wheelchair: input2.wheelchair,
     stroller: input2.stroller
   };
+  const kinds = rule.manyKinds ? kindsOf(input2) : input2.kind ? [input2.kind] : [];
   if (rule.type === "places") {
     return {
       ...shared,
       name: text(input2.name),
       description: text(input2.description),
       category: rule.fixed?.value,
-      kind: input2.kind,
+      kind: kinds[0] ?? null,
+      kinds: list(kinds),
       official_url: input2.website,
       price_info: rule.priceInWords ? text(input2.price_info) : null
     };
@@ -88197,7 +88226,8 @@ function listingColumns(category, input2) {
     name: text(input2.name),
     notes: text(input2.description),
     type: rule.fixed?.value,
-    kind: input2.kind,
+    kind: kinds[0] ?? null,
+    kinds: list(kinds),
     website: input2.website
   };
 }
@@ -88207,6 +88237,8 @@ function listingFromRecord(type, record2) {
     name: english(type === "activities" ? record2.title : record2.name) ?? "",
     description: english(type === "amenities" ? record2.notes : record2.description) ?? "",
     kind: value("kind"),
+    // A record from before Part 5 has its one type only.
+    kinds: type === "activities" ? null : value("kinds") ?? (typeof record2.kind === "string" ? [record2.kind] : []),
     lng: value("lng"),
     lat: value("lat"),
     phone: value("phone") ?? "",
@@ -91314,18 +91346,19 @@ async function listingsUsing(db2, list2, value) {
   const add = (type, rows) => {
     for (const row of rows) found.push({ type, id: String(row.id), row });
   };
+  const holding = (rows) => rows.filter((row) => row.kind === value || listOf(row.kinds).includes(value));
   switch (list2) {
     case "activity_kind":
       add("activities", await db2("activities").where({ kind: value }));
       break;
     case "accommodation_type":
-      add("places", await db2("places").where({ category: "accommodation", kind: value }));
+      add("places", holding(await db2("places").where({ category: "accommodation" })));
       break;
     case "restaurant_type":
-      add("places", await db2("places").where({ category: "food", kind: value }));
+      add("places", holding(await db2("places").where({ category: "food" })));
       break;
     case "transport_type":
-      add("amenities", await db2("amenities").where({ type: "transport", kind: value }));
+      add("amenities", holding(await db2("amenities").where({ type: "transport" })));
       break;
     case "price_unit":
       for (const type of ["places", "activities", "amenities"])
@@ -91399,7 +91432,14 @@ async function replaceValue(db2, list2, from, to, at) {
   const changed = [];
   for (const { type, id: id2, row } of await listingsUsing(db2, list2, from)) {
     const update = {};
-    if (kindList && row.kind === from) update.kind = to;
+    if (kindList) {
+      const kinds = listOf(row.kinds);
+      if (kinds.includes(from)) {
+        const next = swapIn(kinds);
+        update.kinds = JSON.stringify(next);
+        update.kind = next[0] ?? null;
+      } else if (row.kind === from) update.kind = to;
+    }
     for (const column of columns) {
       const values = listOf(row[column]);
       if (values.includes(from)) update[column] = JSON.stringify(swapIn(values));
@@ -91408,9 +91448,16 @@ async function replaceValue(db2, list2, from, to, at) {
     const copy = typeof rawCopy === "string" ? JSON.parse(rawCopy) : rawCopy ?? null;
     let copyChanged = false;
     if (copy) {
-      if (kindList && copy.kind === from) {
-        copy.kind = to;
-        copyChanged = true;
+      if (kindList) {
+        const kinds = listOf(copy.kinds);
+        if (kinds.includes(from)) {
+          copy.kinds = swapIn(kinds);
+          copy.kind = copy.kinds[0] ?? null;
+          copyChanged = true;
+        } else if (copy.kind === from) {
+          copy.kind = to;
+          copyChanged = true;
+        }
       }
       for (const column of columns) {
         const values = listOf(copy[column]);
@@ -94595,6 +94642,10 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
     if (rule.kindList && input2.kind !== null && !(await optionValues(db2, rule.kindList, provider.id)).has(input2.kind)) {
       problems.push({ field: "kind", message: "choice_required" });
     }
+    if (rule.kindList && rule.manyKinds && input2.kinds !== null) {
+      const known = await optionValues(db2, rule.kindList, provider.id);
+      if (input2.kinds.some((k) => !known.has(k))) problems.push({ field: "kinds", message: "choice_required" });
+    }
     if (input2.price_unit !== null && !(await optionValues(db2, "price_unit", provider.id)).has(input2.price_unit)) {
       problems.push({ field: "price_unit", message: "choice_required" });
     }
@@ -94675,7 +94726,11 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
     if (send2 && (await recordMedia(db2, type, id2)).gallery.length < PHOTOS_TO_SEND) {
       return invalid2(res, [{ field: "photos", message: "photos_needed" }]);
     }
-    const columns = listingColumns(provider.category, input2);
+    const keepKinds = LISTING_RULES[provider.category].manyKinds && input2.kinds === null && Array.isArray(current.kinds) && current.kinds[0] === input2.kind;
+    const columns = listingColumns(
+      provider.category,
+      keepKinds ? { ...input2, kinds: current.kinds } : input2
+    );
     const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
     if (changed.length === 0 && (!send2 || current.status === "in_review")) {
       return res.json(await listingView(type, row));
@@ -96559,8 +96614,21 @@ function contentRoutes({
       if (!(await optionValues(db2, list2)).has(String(value))) problems.push({ field, message: "choice_required" });
     };
     if (type === "activities" && data.kind !== TOUR_GUIDE_KIND) await check2("kind", "activity_kind");
-    if (type === "places") await check2("kind", kindListOf("places", data.category));
-    if (type === "amenities") await check2("kind", kindListOf("amenities", data.type));
+    const checkKinds = async (list2) => {
+      const sent = Array.isArray(data.kinds) ? data.kinds.map(String) : typeof data.kind === "string" ? [data.kind] : [];
+      const kinds = [...new Set(sent)];
+      if (!list2) {
+        data.kind = null;
+        data.kinds = null;
+        return;
+      }
+      const known = await optionValues(db2, list2);
+      if (kinds.some((k) => !known.has(k))) problems.push({ field: "kinds", message: "choice_required" });
+      data.kinds = kinds.length > 0 ? kinds : null;
+      data.kind = kinds[0] ?? null;
+    };
+    if (type === "places") await checkKinds(kindListOf("places", data.category));
+    if (type === "amenities") await checkKinds(kindListOf("amenities", data.type));
     if (type === "places" || type === "activities" || type === "amenities") {
       await check2("price_unit", "price_unit");
       for (const [field, list2] of LIST_FIELDS) {
@@ -99687,6 +99755,33 @@ var migration28 = {
   }
 };
 
+// src/migrations/029_several_types.ts
+var TABLES4 = ["places", "amenities"];
+var migration29 = {
+  name: "029_several_types",
+  async up(knex2) {
+    for (const table of TABLES4) {
+      if (await knex2.schema.hasColumn(table, "kinds") !== true) {
+        await knex2.schema.alterTable(table, (t) => {
+          t.json("kinds").nullable();
+        });
+      }
+      const rows = await knex2(table).whereNotNull("kind").whereNull("kinds").select("id", "kind");
+      for (const row of rows)
+        await knex2(table).where({ id: row.id }).update({ kinds: JSON.stringify([row.kind]) });
+    }
+  },
+  async down(knex2) {
+    for (const table of TABLES4) {
+      if (await knex2.schema.hasColumn(table, "kinds") === true) {
+        await knex2.schema.alterTable(table, (t) => {
+          t.dropColumn("kinds");
+        });
+      }
+    }
+  }
+};
+
 // src/migrations/index.ts
 var MIGRATIONS = [
   migration,
@@ -99716,15 +99811,16 @@ var MIGRATIONS = [
   migration25,
   migration26,
   migration27,
-  migration28
+  migration28,
+  migration29
 ];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration29) => migration29.name,
-  getMigration: async (migration29) => migration29
+  getMigrationName: (migration30) => migration30.name,
+  getMigration: async (migration30) => migration30
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
