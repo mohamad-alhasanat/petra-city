@@ -1,5 +1,6 @@
 // One Explore category (Mohamad, 2026-11-06): its cover, then everything in it in the app's card layout, or the empty
-// picture. Offers: the ones on today, with their providers (Q75).
+// picture. Offers: the ones on today, with their providers (Q75). Tour Guides: the tours (Q82, Q149), which are
+// experiences, not places.
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { CATEGORIES, inCategory } from '../../src/content/categories';
@@ -13,7 +14,7 @@ import { EmptyState } from '../../src/ui/Art';
 import { categoryCover } from '../../src/ui/categories';
 import { Cover } from '../../src/ui/Cover';
 import { OfferList } from '../../src/ui/offers';
-import { PlaceList, ServiceList, ThingsToDoList } from '../../src/ui/sections';
+import { PlaceList, ServiceList, ThingsToDoList, TourList } from '../../src/ui/sections';
 
 const isCategory = (value: unknown): value is Category => CATEGORIES.includes(value as Category);
 
@@ -51,6 +52,8 @@ export default function CategoryPage() {
       )}
       {key === 'offers' ? null : key === 'things_to_do' ? (
         <ThingsToDoList activities={ofKind('activities')} events={ofKind('events')} />
+      ) : key === 'tour_guides' ? (
+        <TourList tours={ofKind('activities')} />
       ) : key === 'services' || key === 'transportation' ? (
         <ServiceList services={ofKind('amenities')} centres={ofKind('places')} />
       ) : (
