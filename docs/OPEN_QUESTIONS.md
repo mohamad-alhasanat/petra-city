@@ -58,6 +58,20 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 ## Answered
 
+### Part 6: payments in a sandbox (asked and answered 2026-11-17)
+
+#### Q152 · How long places are kept while the visitor pays
+- Phase: 6 (Part 6, C3) · Asked and answered 2026-11-17
+- A booking waits for its payment while its places are kept; not paid in time, the places go back to others.
+- A. **15 minutes** (recommended). B. 30 minutes. C. 10 minutes.
+- Answer (2026-11-17): **A**, 15 minutes.
+
+#### Q153 · Where Mohamad can try the payment sandbox
+- Phase: 6 (Part 6, C3) · Asked and answered 2026-11-17
+- A. **On the live server too, only for the accounts Mohamad names in the server settings** (recommended); everyone else still cannot book (Q109). He books his own test listings, since the listing's provider gets the real notifications and emails.
+- B. Only on this computer (tested in Chrome and on the emulator); the live server stays as now.
+- Answer (2026-11-17): **A**.
+
 ### Going to a safe point (asked and answered 2026-11-17)
 
 #### Q151 · Going to a safe point
