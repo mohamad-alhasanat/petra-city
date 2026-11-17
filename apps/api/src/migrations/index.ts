@@ -29,6 +29,7 @@ import { migration as m025 } from './025_review_decisions.ts';
 import { migration as m026 } from './026_tour_guides_apart.ts';
 import { migration as m027 } from './027_safe_points.ts';
 import { migration as m028 } from './028_option_suggestions.ts';
+import { migration as m029 } from './029_several_types.ts';
 
 export type { Migration } from './helpers.ts';
 export const MIGRATIONS: readonly Migration[] = [
@@ -60,4 +61,5 @@ export const MIGRATIONS: readonly Migration[] = [
   m026,
   m027,
   m028,
+  m029,
 ];

@@ -11,6 +11,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import {
   COMMISSION_PERCENT,
   LISTING_RULES,
+  MAX_KINDS,
   MAX_BOOK_UNTIL_HOURS,
   MAX_GUESTS,
   MAX_PLACES,
@@ -126,6 +127,8 @@ export function BasicsFields({ form, set, category, lists, error, addOption }: F
   const rule = LISTING_RULES[category];
   const kindList = rule.kindList;
   const kinds = kindList ? choices(lists, kindList) : [];
+  // A restaurant, a place to stay or a transport: up to 3 types, as chips (Part 5, Q144 B).
+  const several = rule.manyKinds && kindList !== null;
   return (
     <>
       <TextField
@@ -136,7 +139,36 @@ export function BasicsFields({ form, set, category, lists, error, addOption }: F
         maxLength={200}
         error={fieldText(t, error, 'name')}
       />
-      {kindList && (kinds.length > 0 || addOption) && (
+      {several && kindList && (kinds.length > 0 || addOption) && (
+        <>
+          <MultiChoiceList
+            label={t('provider.form.types')}
+            hint={t('provider.form.typesHint', { count: MAX_KINDS })}
+            options={kinds}
+            values={form.kinds}
+            onChange={(v) => set('kinds', v)}
+            max={MAX_KINDS}
+            maxText={t('provider.form.typesMax', { count: MAX_KINDS })}
+            ordered
+            error={fieldText(t, error, 'kinds') ?? fieldText(t, error, 'kind')}
+            footer={
+              addOption &&
+              form.kinds.length < MAX_KINDS && (
+                <AddOwnOption
+                  shape="chip"
+                  fieldLabel={t('provider.form.addOwn.type')}
+                  onAdd={async (words) => {
+                    const option = await addOption(kindList, words);
+                    if (!form.kinds.includes(option.value)) set('kinds', [...form.kinds, option.value]);
+                  }}
+                />
+              )
+            }
+          />
+          <WaitingNote labels={waitingLabels(lists, kindList, form.kinds)} />
+        </>
+      )}
+      {!several && kindList && (kinds.length > 0 || addOption) && (
         <>
           <ChoiceList
             label={category === 'experience' ? t('provider.form.kind') : t('provider.form.type')}

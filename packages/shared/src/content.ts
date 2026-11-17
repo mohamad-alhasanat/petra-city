@@ -42,6 +42,7 @@ import {
   AMENITY_TYPES,
   DIFFICULTIES,
   IdSchema,
+  MAX_KINDS,
   NODE_TYPES,
   PLACE_CATEGORIES,
   SHADE_LEVELS,
@@ -118,6 +119,12 @@ const OptionValueInput = z
   .trim()
   .min(1, 'choice_required')
   .max(64, 'choice_required');
+
+/** A restaurant's, a place to stay's or a transport's types (Part 5, Q144 B): up to MAX_KINDS; none is null. */
+const OptionKindsInput = z.preprocess(
+  (value) => (value === undefined || (Array.isArray(value) && value.length === 0) ? null : value),
+  z.array(OptionValueInput).max(MAX_KINDS, 'too_many_kinds').nullable(),
+);
 
 /** Several values of an open choice list (checked by the API); none chosen is stored as null. */
 const OptionValuesInput = z.preprocess(
@@ -275,8 +282,10 @@ export const PlaceInputSchema = z
     ...contactAndPrice,
     /** A restaurant's price range in words (Q83). */
     price_info: optionalText(200),
-    /** Restaurants and places to stay: their type, from an open list (Q88). */
+    /** Restaurants and places to stay: their type, from an open list (Q88); the first of `kinds` (Part 5). */
     kind: optional(OptionValueInput),
+    /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
+    kinds: OptionKindsInput,
     ...listingDetailsInput,
     ...provenanceInput,
   })
@@ -339,8 +348,10 @@ export const AmenityInputSchema = z
     recommended,
     ...contactAndPrice,
     website: optional(UrlInput),
-    /** Transport services: their type, from an open list (Q88). */
+    /** Transport services: their type, from an open list (Q88); the first of `kinds` (Part 5). */
     kind: optional(OptionValueInput),
+    /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
+    kinds: OptionKindsInput,
     ...listingDetailsInput,
     ...provenanceInput,
   })

@@ -522,7 +522,8 @@ function FormField({
   const required =
     ((spec.kind === 'text' || spec.kind === 'date') && spec.required) ||
     ((spec.kind === 'choice' || spec.kind === 'option') && !spec.optional);
-  const words = ((spec.kind === 'place' || spec.kind === 'option') && spec.label) || spec.key;
+  const words =
+    ((spec.kind === 'place' || spec.kind === 'option' || spec.kind === 'options') && spec.label) || spec.key;
   const label = t(`field.${words}`) + (required ? ` ${t('edit.required')}` : '');
   const hint = t(`fieldHint.${words}`, { defaultValue: '' }) || undefined;
   const common = { id: spec.key, label, hint, value, onChange, error: fieldError(error, spec.key) };
@@ -584,8 +585,11 @@ function FormField({
         />
       );
     }
-    case 'options':
-      return <OptionChecks {...common} list={spec.list} lists={lists} />;
+    case 'options': {
+      const list = typeof spec.list === 'function' ? spec.list(values) : spec.list;
+      if (!list) return null;
+      return <OptionChecks {...common} list={list} lists={lists} max={spec.max} />;
+    }
     case 'option': {
       // A tour guide's tour: the Tour Guides mark is set by the page, never chosen from the experience types (Q149).
       if (spec.fixed && value === spec.fixed.value) {
@@ -638,6 +642,7 @@ function OptionChecks({
   onChange,
   list,
   lists,
+  max,
 }: {
   id: string;
   label: string;
@@ -647,6 +652,8 @@ function OptionChecks({
   onChange: (e: { target: { value: string } }) => void;
   list: OptionList;
   lists: OptionLists | null;
+  /** The most that may be ticked (Part 5: up to 3 types); the others wait until one is unticked. */
+  max?: number;
 }) {
   const { t } = useTranslation();
   const chosen = chosenValues(value);
@@ -659,9 +666,11 @@ function OptionChecks({
   const shownHint = hint ?? (choices.length === 0 ? t('options.emptyList') : undefined);
   const described = [shownHint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ');
   const toggle = (option: string, on: boolean) => {
-    // Kept in the list's order.
+    // Kept in the list's order; a capped field (Part 5: a listing's types) in the order ticked, the first shown first.
     const next = on
-      ? choices.map((c) => c.value).filter((v) => v === option || chosen.includes(v))
+      ? max !== undefined
+        ? [...chosen, option]
+        : choices.map((c) => c.value).filter((v) => v === option || chosen.includes(v))
       : chosen.filter((v) => v !== option);
     onChange({ target: { value: JSON.stringify(next) } });
   };
@@ -673,6 +682,7 @@ function OptionChecks({
           <input
             type="checkbox"
             checked={chosen.includes(choice.value)}
+            disabled={max !== undefined && chosen.length >= max && !chosen.includes(choice.value)}
             onChange={(e) => toggle(choice.value, e.target.checked)}
             aria-invalid={error ? true : undefined}
           />

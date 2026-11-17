@@ -109,7 +109,10 @@ function listingLines(
   return [
     value('name', listing.name),
     value('description', listing.description),
-    value('kind', listing.kind ? kindWords(t, lists, kindList, listing.kind) : ''),
+    // A restaurant's, a place to stay's or a transport's types (Part 5); an experience's one kind.
+    listing.kinds !== null
+      ? value('kinds', listing.kinds.map((k) => kindWords(t, lists, kindList, k)).join(', '))
+      : value('kind', listing.kind ? kindWords(t, lists, kindList, listing.kind) : ''),
     value('price', price),
     value(
       'duration',

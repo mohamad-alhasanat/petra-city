@@ -6,6 +6,7 @@ import type { HoursInput } from '@petra-city/shared';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord } from '../../src/content/db';
 import { useHost } from '../../src/content/hosts';
+import { kindsOf } from '../../src/content/kinds';
 import { en } from '../../src/content/text';
 import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { AppText, Card, Screen } from '../../src/ui';
@@ -47,8 +48,10 @@ export default function Service() {
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">
           {optionLabel(labels, 'amenity_type', service.type, t(`amenities.${String(service.type)}`))}
-          {typeof service.kind === 'string' && service.type === 'transport'
-            ? ` · ${optionLabel(labels, 'transport_type', service.kind, service.kind)}`
+          {service.type === 'transport'
+            ? kindsOf(service)
+                .map((kind) => ` · ${optionLabel(labels, 'transport_type', kind, kind)}`)
+                .join('')
             : ''}
         </AppText>
         <AppText variant="display" tone="text">

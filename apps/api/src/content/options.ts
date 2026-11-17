@@ -141,18 +141,20 @@ async function listingsUsing(
   const add = (type: ListingTable, rows: Values[]) => {
     for (const row of rows) found.push({ type, id: String(row.id), row });
   };
+  // A restaurant's, a place to stay's or a transport's types (Part 5): its first is also its kind.
+  const holding = (rows: Values[]) => rows.filter((row) => row.kind === value || listOf(row.kinds).includes(value));
   switch (list) {
     case 'activity_kind':
       add('activities', (await db('activities').where({ kind: value })) as Values[]);
       break;
     case 'accommodation_type':
-      add('places', (await db('places').where({ category: 'accommodation', kind: value })) as Values[]);
+      add('places', holding((await db('places').where({ category: 'accommodation' })) as Values[]));
       break;
     case 'restaurant_type':
-      add('places', (await db('places').where({ category: 'food', kind: value })) as Values[]);
+      add('places', holding((await db('places').where({ category: 'food' })) as Values[]));
       break;
     case 'transport_type':
-      add('amenities', (await db('amenities').where({ type: 'transport', kind: value })) as Values[]);
+      add('amenities', holding((await db('amenities').where({ type: 'transport' })) as Values[]));
       break;
     case 'price_unit':
       for (const type of ['places', 'activities', 'amenities'] as const)
@@ -253,7 +255,15 @@ async function replaceValue(
   const changed: { type: ListingTable; id: string; live: boolean }[] = [];
   for (const { type, id, row } of await listingsUsing(db, list, from)) {
     const update: Values = {};
-    if (kindList && row.kind === from) update.kind = to;
+    if (kindList) {
+      // Several types (Part 5): swapped among them, the first kept as the kind.
+      const kinds = listOf(row.kinds);
+      if (kinds.includes(from)) {
+        const next = swapIn(kinds);
+        update.kinds = JSON.stringify(next);
+        update.kind = next[0] ?? null;
+      } else if (row.kind === from) update.kind = to;
+    }
     for (const column of columns) {
       const values = listOf(row[column]);
       if (values.includes(from)) update[column] = JSON.stringify(swapIn(values));
@@ -262,9 +272,16 @@ async function replaceValue(
     const copy = typeof rawCopy === 'string' ? (JSON.parse(rawCopy) as Values) : ((rawCopy ?? null) as Values | null);
     let copyChanged = false;
     if (copy) {
-      if (kindList && copy.kind === from) {
-        copy.kind = to;
-        copyChanged = true;
+      if (kindList) {
+        const kinds = listOf(copy.kinds);
+        if (kinds.includes(from)) {
+          copy.kinds = swapIn(kinds);
+          copy.kind = (copy.kinds as string[])[0] ?? null;
+          copyChanged = true;
+        } else if (copy.kind === from) {
+          copy.kind = to;
+          copyChanged = true;
+        }
       }
       for (const column of columns) {
         const values = listOf(copy[column]);

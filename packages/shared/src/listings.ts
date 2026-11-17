@@ -20,7 +20,7 @@ import {
 import { contactInText } from './contact.ts';
 import { HoursInputSchema, locationInDistrict } from './content.ts';
 import type { FieldProblem } from './content.ts';
-import { IdSchema, TOUR_GUIDE_KIND } from './model.ts';
+import { IdSchema, MAX_KINDS, TOUR_GUIDE_KIND } from './model.ts';
 import type { OptionList } from './options.ts';
 import type { ContentStatus, LocalizedText, ProviderCategory } from './model.ts';
 
@@ -44,6 +44,11 @@ export interface ListingRule {
    * a transport's type (optional). Null when the kind is fixed (a guided tour).
    */
   readonly kindList: OptionList | null;
+  /**
+   * Several types, up to MAX_KINDS (Part 5, Q144 B): restaurants, places to stay and transport. An experience keeps one
+   * kind, which decides its page in the app.
+   */
+  readonly manyKinds: boolean;
   /** A restaurant or a place to stay needs its pin on the map; a guide, a driver or an experience may have none. */
   readonly locationRequired: boolean;
   /** One price in JOD with its unit (Q83): needed except for restaurants, which give a price range in words. */
@@ -64,6 +69,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     type: 'places',
     fixed: { field: 'category', value: 'food' },
     kindList: 'restaurant_type',
+    manyKinds: true,
     locationRequired: true,
     priceRequired: false,
     priceInWords: true,
@@ -74,6 +80,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     type: 'places',
     fixed: { field: 'category', value: 'accommodation' },
     kindList: 'accommodation_type',
+    manyKinds: true,
     locationRequired: true,
     priceRequired: true,
     priceInWords: false,
@@ -84,6 +91,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     type: 'activities',
     fixed: null,
     kindList: 'activity_kind',
+    manyKinds: false,
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -94,6 +102,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     type: 'activities',
     fixed: { field: 'kind', value: TOUR_GUIDE_KIND },
     kindList: null,
+    manyKinds: false,
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -104,6 +113,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     type: 'amenities',
     fixed: { field: 'type', value: 'transport' },
     kindList: 'transport_type',
+    manyKinds: true,
     locationRequired: false,
     priceRequired: true,
     priceInWords: false,
@@ -174,6 +184,15 @@ export const ListingInputSchema = z.strictObject({
   description: requiredText(4000),
   /** Its kind or type, from the category's choice list (LISTING_RULES.kindList; checked by the API, Q88). */
   kind: optional(z.string().max(64, 'choice_required')),
+  /**
+   * Its types where it may have several (LISTING_RULES.manyKinds; Part 5, Q144 B): up to MAX_KINDS, `kind` being the
+   * first. Null from an app made before, which sends its first type as `kind`.
+   */
+  kinds: z
+    .array(z.string().trim().min(1, 'choice_required').max(64, 'choice_required'))
+    .max(MAX_KINDS, 'too_many_kinds')
+    .nullable()
+    .default(null),
   lng: optional(z.number({ error: 'number_invalid' }).min(-180, 'lng_invalid').max(180, 'lng_invalid')),
   lat: optional(z.number({ error: 'number_invalid' }).min(-90, 'lat_invalid').max(90, 'lat_invalid')),
   phone: PhoneSchema,
@@ -290,6 +309,14 @@ export function bookingProblems(input: ListingInput): FieldProblem[] {
 const text = (value: string | null): LocalizedText | null => (value === null || value === '' ? null : { en: value });
 /** None chosen is stored as null. */
 const list = (values: readonly string[]): string[] | null => (values.length === 0 ? null : [...values]);
+
+/**
+ * A listing's types where it may have several (Part 5): the ones sent, or, from an app made before (null), its one
+ * type; each once, in the order chosen.
+ */
+export const kindsOf = (input: Pick<ListingInput, 'kind' | 'kinds'>): string[] => [
+  ...new Set(input.kinds ?? (input.kind ? [input.kind] : [])),
+];
 const english = (value: unknown): string | null => {
   if (value === null || value === undefined) return null;
   if (typeof value === 'string') return value;
@@ -320,13 +347,16 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
     wheelchair: input.wheelchair,
     stroller: input.stroller,
   };
+  // Several types (Part 5): `kind` is the first, for app builds made before.
+  const kinds = rule.manyKinds ? kindsOf(input) : input.kind ? [input.kind] : [];
   if (rule.type === 'places') {
     return {
       ...shared,
       name: text(input.name),
       description: text(input.description),
       category: rule.fixed?.value,
-      kind: input.kind,
+      kind: kinds[0] ?? null,
+      kinds: list(kinds),
       official_url: input.website,
       price_info: rule.priceInWords ? text(input.price_info) : null,
     };
@@ -354,7 +384,8 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
     name: text(input.name),
     notes: text(input.description),
     type: rule.fixed?.value,
-    kind: input.kind,
+    kind: kinds[0] ?? null,
+    kinds: list(kinds),
     website: input.website,
   };
 }
@@ -366,6 +397,11 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
     name: english(type === 'activities' ? record.title : record.name) ?? '',
     description: english(type === 'amenities' ? record.notes : record.description) ?? '',
     kind: value<string>('kind'),
+    // A record from before Part 5 has its one type only.
+    kinds:
+      type === 'activities'
+        ? null
+        : (value<string[]>('kinds') ?? (typeof record.kind === 'string' ? [record.kind] : [])),
     lng: value<number>('lng'),
     lat: value<number>('lat'),
     phone: value<string>('phone') ?? '',

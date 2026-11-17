@@ -411,8 +411,26 @@ export function contentRoutes({
     };
     // A tour guide's tour carries the Tour Guides mark, which is not an experience type (Q149).
     if (type === 'activities' && data.kind !== TOUR_GUIDE_KIND) await check('kind', 'activity_kind');
-    if (type === 'places') await check('kind', kindListOf('places', data.category as string));
-    if (type === 'amenities') await check('kind', kindListOf('amenities', data.type as string));
+    // A place's or service's types (Part 5, Q144 B): each in its list; `kind` is the first, for app builds made before.
+    const checkKinds = async (list: OptionList | null) => {
+      const sent = Array.isArray(data.kinds)
+        ? (data.kinds as unknown[]).map(String)
+        : typeof data.kind === 'string'
+          ? [data.kind]
+          : [];
+      const kinds = [...new Set(sent)];
+      if (!list) {
+        data.kind = null;
+        data.kinds = null;
+        return;
+      }
+      const known = await optionValues(db, list);
+      if (kinds.some((k) => !known.has(k))) problems.push({ field: 'kinds', message: 'choice_required' });
+      data.kinds = kinds.length > 0 ? kinds : null;
+      data.kind = kinds[0] ?? null;
+    };
+    if (type === 'places') await checkKinds(kindListOf('places', data.category as string));
+    if (type === 'amenities') await checkKinds(kindListOf('amenities', data.type as string));
     if (type === 'places' || type === 'activities' || type === 'amenities') {
       await check('price_unit', 'price_unit');
       // A listing's details (B1): every value must be in its list.

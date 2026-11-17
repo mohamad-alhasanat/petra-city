@@ -184,6 +184,11 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     if (rule.kindList && input.kind !== null && !(await optionValues(db, rule.kindList, provider.id)).has(input.kind)) {
       problems.push({ field: 'kind', message: 'choice_required' });
     }
+    // Several types (Part 5, Q144 B): each in the list.
+    if (rule.kindList && rule.manyKinds && input.kinds !== null) {
+      const known = await optionValues(db, rule.kindList, provider.id);
+      if (input.kinds.some((k) => !known.has(k))) problems.push({ field: 'kinds', message: 'choice_required' });
+    }
     if (input.price_unit !== null && !(await optionValues(db, 'price_unit', provider.id)).has(input.price_unit)) {
       problems.push({ field: 'price_unit', message: 'choice_required' });
     }
@@ -271,7 +276,16 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       return invalid(res, [{ field: 'photos', message: 'photos_needed' }]);
     }
 
-    const columns = listingColumns(provider.category, input);
+    // An app made before sends its first type only (Part 5): the listing keeps its other types while that one stays.
+    const keepKinds =
+      LISTING_RULES[provider.category].manyKinds &&
+      input.kinds === null &&
+      Array.isArray(current.kinds) &&
+      current.kinds[0] === input.kind;
+    const columns = listingColumns(
+      provider.category,
+      keepKinds ? { ...input, kinds: current.kinds as string[] } : input,
+    );
     const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
     // Nothing changed: a draft stays as it is, and so does what already waits for review.
     if (changed.length === 0 && (!send || current.status === 'in_review')) {
