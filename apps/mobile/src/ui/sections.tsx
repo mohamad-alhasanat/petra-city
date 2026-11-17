@@ -84,26 +84,48 @@ export function ThingsToDoList({
               {optionLabel(labels, 'activity_kind', kind, t(`experiences.kinds.${kind}`, { defaultValue: kind }))}
             </AppText>
             {items.map((a) => (
-              <Card
-                key={a.id}
-                label={en(a.title)}
-                onPress={() => router.push({ pathname: '/experience/[id]', params: { id: a.id } })}
-              >
-                <AppText variant="strong" tone="text">
-                  {en(a.title)}
-                </AppText>
-                <RatingLine type="activities" id={a.id} short />
-                {/* Who hosts it: their approved name (B3), or the provider written on the record. */}
-                {(hosts.get(String(a.provider_id))?.name ?? (typeof a.provider === 'string' ? a.provider : null)) && (
-                  <AppText tone="muted" variant="small">
-                    {hosts.get(String(a.provider_id))?.name ?? String(a.provider)}
-                  </AppText>
-                )}
-              </Card>
+              <ActivityCard key={a.id} activity={a} host={hostOf(hosts, a)} />
             ))}
           </View>
         );
       })}
+    </View>
+  );
+}
+
+/** Who hosts an experience or tour: their approved name (B3), or the provider written on the record. */
+const hostOf = (hosts: ReturnType<typeof useHosts>, a: ContentRecord): string | null =>
+  hosts.get(String(a.provider_id))?.name ?? (typeof a.provider === 'string' ? a.provider : null);
+
+/** An experience or a tour as a card: its title, its rating and who hosts it; it opens its page (and Book). */
+function ActivityCard({ activity: a, host }: { activity: ContentRecord; host: string | null }) {
+  const router = useRouter();
+  return (
+    <Card label={en(a.title)} onPress={() => router.push({ pathname: '/experience/[id]', params: { id: a.id } })}>
+      <AppText variant="strong" tone="text">
+        {en(a.title)}
+      </AppText>
+      <RatingLine type="activities" id={a.id} short />
+      {host && (
+        <AppText tone="muted" variant="small">
+          {host}
+        </AppText>
+      )}
+    </Card>
+  );
+}
+
+/**
+ * Tour Guides (Q82, Q149): the tour guides' tours, as cards like Things To Do's experiences (one kind only, so no
+ * headings).
+ */
+export function TourList({ tours }: { tours: readonly ContentRecord[] }) {
+  const hosts = useHosts();
+  return (
+    <View style={layout.gap}>
+      {tours.map((a) => (
+        <ActivityCard key={a.id} activity={a} host={hostOf(hosts, a)} />
+      ))}
     </View>
   );
 }
