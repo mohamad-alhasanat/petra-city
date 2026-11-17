@@ -9,7 +9,8 @@
 //                                          refund (Q119); both are told in Notifications and by email
 //
 // The month's money counts the bookings that stand (Q121): waiting, confirmed, checked in, and late cancellations with
-// no refund; "booked", not paid, until payments (C3).
+// no refund. From Part 6 each booking carries its payments (paid, paid back, with their receipts); one being paid or
+// never paid does not stand.
 import express from 'express';
 import type { Router } from 'express';
 import type { Knex } from 'knex';
@@ -22,6 +23,8 @@ import {
   bookingStands,
   isUlid,
   monthOf,
+  paidState,
+  payByOf,
   petraDate,
 } from '@petra-city/shared';
 import type {
@@ -33,14 +36,16 @@ import type {
   BookingMonth,
   BookingStatus,
   BookingsSummary,
+  Payment,
 } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission } from '../auth/guard.ts';
 import { readBody, sendError } from '../http.ts';
 import type { Mailer } from '../mail.ts';
+import { paymentViews, paymentsOf } from '../payments/payments.ts';
 import { toDbTime } from '../time.ts';
 import * as emails from './emails.ts';
-import { emailOf, expireBookings, readBooking, send, tell } from './routes.ts';
+import { emailOf, expireBookings, mailBooking, readBooking, refundAndTell, send, tell } from './routes.ts';
 
 export interface AdminBookingDependencies {
   readonly db: Knex;
@@ -55,7 +60,7 @@ type Row = Record<string, unknown>;
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null);
 
-const rowView = (b: Booking, row: Row): AdminBookingRow => ({
+const rowView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBookingRow => ({
   id: b.id,
   code: b.code,
   status: b.status,
@@ -68,23 +73,26 @@ const rowView = (b: Booking, row: Row): AdminBookingRow => ({
   start_time: b.start_time,
   starts_at: b.starts_at,
   guests: b.guests,
+  price_unit: b.price_unit,
   total_fils: b.total_fils,
   commission_fils: b.commission_fils,
   provider_fils: b.provider_fils,
   reply_by: b.reply_by,
   cancelled_by: b.cancelled_by,
   refund: b.refund,
+  paid: paidState(b.status, payments),
   created_at: b.created_at,
 });
 
-const detailView = (b: Booking, row: Row): AdminBookingView => ({
-  ...rowView(b, row),
+const detailView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBookingView => ({
+  ...rowView(b, row, payments),
   visitor_email: b.account_id ? text(row.visitor_email) : null,
   listing_type: b.listing_type,
   meeting_point: b.meeting_point,
   instant: b.instant,
   price_fils: b.price_fils,
-  price_unit: b.price_unit,
+  pay_by: b.status === 'paying' ? payByOf(new Date(b.created_at)).toISOString() : null,
+  payments: paymentViews(payments),
   cancel_reason: b.cancel_reason,
   confirmed_at: b.confirmed_at,
   checked_in_at: b.checked_in_at,
@@ -204,9 +212,11 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
     for (const row of counted) counts[row.status] = Number(row.n);
 
     // Today's and the coming ones first (soonest first), then the past ones (newest first).
+    // All: every booking but the ones never paid (they have their own filter).
     const chosen = () => {
       const query = filtered();
       if (status) query.andWhere('bookings.status', status);
+      else query.andWhereNot('bookings.status', 'unpaid');
       return query;
     };
     const coming = (await chosen()
@@ -226,8 +236,13 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
             ])
             .limit(LIST_LIMIT - coming.length)) as Row[])
         : [];
+    const listed = [...coming, ...past].map((row) => ({ row, b: readBooking(row) }));
+    const payments = await paymentsOf(
+      db,
+      listed.map(({ b }) => b.id),
+    );
     const result: AdminBookingsView = {
-      bookings: [...coming, ...past].map((row) => rowView(readBooking(row), row)),
+      bookings: listed.map(({ row, b }) => rowView(b, row, payments.get(b.id) ?? [])),
       counts,
       ...(await summary(at)),
     };
@@ -243,7 +258,8 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
     await expireBookings(db, now(), mailer);
     const row = await one(req.params.id);
     if (!row) return sendError(res, 404, 'not_found');
-    res.json(detailView(readBooking(row), row));
+    const b = readBooking(row);
+    res.json(detailView(b, row, (await paymentsOf(db, [b.id])).get(b.id) ?? []));
   });
 
   router.post('/marketplace/bookings/:id/cancel', manage, async (req, res) => {
@@ -296,11 +312,13 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
       ? ((await db('providers').where({ id: b.provider_id }).first('account_id')) as { account_id: string } | undefined)
       : undefined;
     await tell(db, providerAccount?.account_id ?? null, 'booking_petra_city_cancelled', b, at, body.reason);
+    const mail = await mailBooking(db, b);
     const visitorEmail = await emailOf(db, b.account_id);
-    await send(mailer, visitorEmail ? emails.visitorCancelledForPetraCity(visitorEmail, b) : null);
+    await send(mailer, visitorEmail ? emails.visitorCancelledForPetraCity(visitorEmail, mail) : null);
     const providerEmail = await emailOf(db, providerAccount?.account_id ?? null);
-    await send(mailer, providerEmail ? emails.providerCancelledByPetraCity(providerEmail, b) : null);
-    res.json(detailView(b, row));
+    await send(mailer, providerEmail ? emails.providerCancelledByPetraCity(providerEmail, mail) : null);
+    await refundAndTell(db, b, at, mailer);
+    res.json(detailView(b, row, (await paymentsOf(db, [b.id])).get(b.id) ?? []));
   });
 
   return router;

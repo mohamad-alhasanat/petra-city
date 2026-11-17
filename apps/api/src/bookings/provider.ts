@@ -7,17 +7,20 @@
 //   POST /account/provider/bookings/:id/decline  decline a waiting booking, with a reason the visitor reads
 //   POST /account/provider/bookings/:id/cancel   cancel a confirmed booking before it starts, with a reason the visitor
 //                                                reads; the visitor gets a full refund (Q116, Provider Agreement §5)
+//                                                (declining pays the visitor back in full too: Part 6)
 //   POST /account/provider/check-ins             check visitors in by their code, on the booking's day; the ones made
 //                                                without signal come later together, each at its own time (Q118)
 //
 // The provider sees the visitor as "Sara M.", never their email (Q115); another provider's booking is never revealed
-// (404). The visitor is told in Notifications and by email (Q98).
+// (404), nor one that was not paid (Part 6: being paid, or never paid; its code checks nobody in). The visitor is told
+// in Notifications and by email (Q98), with the refund's receipt (Q103).
 import express from 'express';
 import type { Router } from 'express';
 import type { Knex } from 'knex';
 import {
   BookingReasonRequestSchema,
   CheckInRequestSchema,
+  NOT_PAID,
   checkInOutcome,
   petraDate,
   shortName,
@@ -30,7 +33,7 @@ import { ownership } from '../providers/own.ts';
 import type { ProviderRow } from '../providers/rows.ts';
 import { toDbTime } from '../time.ts';
 import * as emails from './emails.ts';
-import { emailOf, expireBookings, readBooking, send, tell } from './routes.ts';
+import { emailOf, expireBookings, mailBooking, readBooking, refundAndTell, send, tell } from './routes.ts';
 
 export interface ProviderBookingDependencies {
   readonly db: Knex;
@@ -55,6 +58,8 @@ const providerView = (b: Booking, visitorName: string | null): ProviderBookingVi
   start_time: b.start_time,
   starts_at: b.starts_at,
   guests: b.guests,
+  price_fils: b.price_fils,
+  price_unit: b.price_unit,
   total_fils: b.total_fils,
   commission_fils: b.commission_fils,
   provider_fils: b.provider_fils,
@@ -72,10 +77,11 @@ const providerView = (b: Booking, visitorName: string | null): ProviderBookingVi
 const visitorNameOf = (row: Row): string | null => (typeof row.visitor_name === 'string' ? row.visitor_name : null);
 const viewOf = (row: Row): ProviderBookingView => providerView(readBooking(row), visitorNameOf(row));
 
-/** Bookings with their visitor's name (the name only). */
+/** Paid bookings with their visitor's name (the name only): one being paid, or never paid, is not the provider's yet. */
 const withVisitor = (db: Knex) =>
   db('bookings')
     .leftJoin('accounts', 'accounts.id', 'bookings.account_id')
+    .whereNotIn('bookings.status', NOT_PAID)
     .select('bookings.*', 'accounts.name as visitor_name');
 
 export function providerBookingRoutes({ db, now, mailer = null }: ProviderBookingDependencies): Router {
@@ -143,7 +149,7 @@ export function providerBookingRoutes({ db, now, mailer = null }: ProviderBookin
     const b: Booking = { ...before, status: 'confirmed', confirmed_at: at.toISOString(), updated_at: at.toISOString() };
     await tell(db, b.account_id, 'booking_confirmed', b, at);
     const email = await visitorEmail(b);
-    await send(mailer, email ? emails.visitorConfirmed(email, b) : null);
+    await send(mailer, email ? emails.visitorConfirmed(email, await mailBooking(db, b)) : null);
     res.json(providerView(b, visitorNameOf(row)));
   });
 
@@ -157,7 +163,7 @@ export function providerBookingRoutes({ db, now, mailer = null }: ProviderBookin
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, 'not_found');
     const before = readBooking(row);
-    // Nothing is paid for a declined booking: refunded in full once payments work.
+    // The visitor is paid back in full (Q105 A).
     const changed =
       before.status === 'waiting'
         ? await db('bookings')
@@ -181,7 +187,8 @@ export function providerBookingRoutes({ db, now, mailer = null }: ProviderBookin
     };
     await tell(db, b.account_id, 'booking_declined', b, at, body.reason);
     const email = await visitorEmail(b);
-    await send(mailer, email ? emails.visitorDeclined(email, b) : null);
+    await send(mailer, email ? emails.visitorDeclined(email, await mailBooking(db, b)) : null);
+    await refundAndTell(db, b, at, mailer);
     res.json(providerView(b, visitorNameOf(row)));
   });
 
@@ -221,7 +228,8 @@ export function providerBookingRoutes({ db, now, mailer = null }: ProviderBookin
     };
     await tell(db, b.account_id, 'booking_cancelled', b, at, body.reason);
     const email = await visitorEmail(b);
-    await send(mailer, email ? emails.visitorCancelledByProvider(email, b) : null);
+    await send(mailer, email ? emails.visitorCancelledByProvider(email, await mailBooking(db, b)) : null);
+    await refundAndTell(db, b, at, mailer);
     res.json(providerView(b, visitorNameOf(row)));
   });
 

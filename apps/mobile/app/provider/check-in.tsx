@@ -9,7 +9,7 @@ import type { ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { BOOKING_CODE_LETTERS, BOOKING_CODE_PATTERN, normalBookingCode, radius, space } from '@petra-city/shared';
-import { clockWords, whenWords } from '../../src/bookings/parts';
+import { clockWords, useCountWords, whenWords } from '../../src/bookings/parts';
 import { bookingErrorText } from '../../src/bookings/providerParts';
 import { providerStatus } from '../../src/bookings/providerRules';
 import type { CheckInResult } from '../../src/bookings/providerStore';
@@ -166,6 +166,7 @@ export default function CheckIn() {
 /** What the check-in came to: who was checked in, or why not. */
 function ResultCard({ result }: { result: CheckInResult }) {
   const { t } = useTranslation();
+  const count = useCountWords();
   const router = useRouter();
   const { colors } = useTheme();
   const b = result.booking;
@@ -186,7 +187,7 @@ function ResultCard({ result }: { result: CheckInResult }) {
           {b && (
             <>
               <AppText variant="strong" tone="text">
-                {[b.visitor, t('providerBookings.guestsCount', { count: b.guests })].filter(Boolean).join(' · ')}
+                {[b.visitor, count(b)].filter(Boolean).join(' · ')}
               </AppText>
               <AppText tone="body">{`${b.listing_name} · ${whenWords(b)}`}</AppText>
               {good && b.checked_in_at && (

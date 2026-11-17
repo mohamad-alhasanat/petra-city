@@ -1,6 +1,7 @@
 // The visitor's bookings on the phone (C2.1, Mohamad 2026-11-10; the canvas's My bookings and A booking): read from the
 // API when online and saved on the phone for the signed-in account, so the booking codes show without signal (parts
-// of Petra have none). Whether booking is switched on comes from the API too (off for real visitors until C3, Q109).
+// of Petra have none), with their payments and receipts (Part 6). Whether booking is switched on comes from the API
+// too: off for real visitors until the real payment company (Q109), on for the accounts Mohamad names (Q153 A).
 import { useFocusEffect } from 'expo-router';
 import Storage from 'expo-sqlite/kv-store';
 import { useCallback, useState } from 'react';
@@ -117,20 +118,25 @@ export function useBooking(id: string) {
   return { data, setData, offline, error, reload: load };
 }
 
-/** Whether booking is switched on; null while unknown or offline (then no Book button). */
+/**
+ * Whether booking is switched on for this visitor (signed in, the API knows them: Q153 A); null while unknown or
+ * offline (then no Book button).
+ */
 export function useBookingsOpen(): boolean | null {
+  const { authed } = useAccount();
+  const accountId = useAccountId();
   const [open, setOpen] = useState<boolean | null>(null);
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      call<BookingsOpenView>('/bookings/open').then(
+      (accountId ? authed<BookingsOpenView>('/bookings/open') : call<BookingsOpenView>('/bookings/open')).then(
         (res) => active && setOpen(res.open),
         () => active && setOpen(null),
       );
       return () => {
         active = false;
       };
-    }, []),
+    }, [authed, accountId]),
   );
   return open;
 }

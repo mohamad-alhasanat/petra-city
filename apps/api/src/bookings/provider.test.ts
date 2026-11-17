@@ -119,11 +119,19 @@ describe('bookings in Provider Mode (C2.2)', () => {
       note: 'Test reason: closed that evening.',
       target_id: waiting.id,
     });
-    expect(api.mails.at(-1)).toMatchObject({
-      to: guest.email,
-      subject: `Your Petra City booking was declined: ${waiting.code}`,
-      text: expect.stringContaining("The provider's reason: Test reason: closed that evening."),
-    });
+    // Paid back in full, with the refund's receipt (Part 6).
+    expect(api.mails.slice(-2)).toEqual([
+      expect.objectContaining({
+        to: guest.email,
+        subject: `Your Petra City booking was declined: ${waiting.code}`,
+        text: expect.stringContaining("The provider's reason: Test reason: closed that evening."),
+      }),
+      expect.objectContaining({
+        to: guest.email,
+        subject: expect.stringContaining(`refund receipt`),
+        text: expect.stringContaining('The provider declined the booking.'),
+      }),
+    ]);
     const times = (await send(guest, 'GET', `/bookings/times?listing=${live.id}&day=2026-11-04`))
       .body as unknown as BookingTimesView;
     expect(times.times[0]).toMatchObject({ left: 4 });
@@ -148,11 +156,18 @@ describe('bookings in Provider Mode (C2.2)', () => {
       kind: 'booking_cancelled',
       note: 'Test reason: the road is closed.',
     });
-    expect(api.mails.at(-1)).toMatchObject({
-      to: guest.email,
-      subject: `Your Petra City booking is cancelled: ${later.code}`,
-      text: expect.stringContaining('The provider cancelled this booking. You get a full refund.'),
-    });
+    expect(api.mails.slice(-2)).toEqual([
+      expect.objectContaining({
+        to: guest.email,
+        subject: `Your Petra City booking is cancelled: ${later.code}`,
+        text: expect.stringContaining('The provider cancelled this booking. You get a full refund.'),
+      }),
+      expect.objectContaining({
+        to: guest.email,
+        subject: expect.stringContaining('refund receipt'),
+        text: expect.stringContaining('The provider cancelled the booking.'),
+      }),
+    ]);
     expect((await act(host, later.id, 'cancel', 'Test reason.')).status).toBe(409);
     // Once it has started, it can no longer be cancelled.
     api.advance(6 * HOUR);

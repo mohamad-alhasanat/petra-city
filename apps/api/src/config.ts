@@ -85,10 +85,20 @@ export interface Config {
   readonly monitoring: MonitoringConfig;
   readonly mail: MailConfig;
   /**
-   * BOOKINGS_OPEN: booking is switched on (C2.1). Off unless set to "true": on the server it stays off for real visitors
-   * until payments work (Q109); local development switches it on.
+   * Booking (C2.1) and paying (Part 6). On the server it stays off for real visitors until the real payment company is
+   * chosen (Q102, Q109): BOOKINGS_OPEN waits for it, since real visitors never pay the sandbox. BOOKING_TESTERS names the
+   * accounts (their emails, separated by commas) that can book and pay in the sandbox meanwhile (Q153 A). Local
+   * development switches booking on for every account.
    */
-  readonly bookings: { readonly open: boolean };
+  readonly bookings: { readonly open: boolean; readonly testers: readonly string[] };
+}
+
+/** BOOKING_TESTERS, read: the emails as accounts keep them (lower case); anything that is not an email is left out. */
+export function testerEmails(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(/[\s,;]+/)
+    .map((email) => email.trim().toLowerCase())
+    .filter((email) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email));
 }
 
 /** MAIL_FROM, checked: one line, with an email address (alone or as `Name <address>`). */
@@ -172,6 +182,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
       bcryptCost,
     },
     mail: { from: mailFrom(env.MAIL_FROM) },
-    bookings: { open: env.BOOKINGS_OPEN === 'true' },
+    // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
+    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
   };
 }

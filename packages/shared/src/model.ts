@@ -19,6 +19,7 @@ import {
   START_TIME_PATTERN,
 } from './booking.ts';
 import { CONFIDENCE_VALUES } from './content-check.ts';
+import { PAYMENT_COMPANIES, PAYMENT_KINDS, PAYMENT_STATUSES } from './payments.ts';
 import { MAX_STARS, REVIEW_REASON_MAX, REVIEW_TEXT_MAX } from './review.ts';
 import { ULID_PATTERN } from './ulid.ts';
 
@@ -810,12 +811,40 @@ export const BookingSchema = z.strictObject({
   /** What the visitor gets back once it ended (Q79); paid with C3. */
   refund: z.enum(REFUNDS).nullable(),
   confirmed_at: DateTimeSchema.nullable(),
-  /** When it was declined, expired or cancelled. */
+  /** When it was declined, expired, cancelled, or not paid in time. */
   ended_at: DateTimeSchema.nullable(),
   checked_in_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });
+
+/**
+ * A payment (Part 6, migration 030; payments.ts): the visitor's charge for a booking, or a refund paying a charge back,
+ * in fils, with the payment company (the sandbox only for now, Q102), its own reference, how it was paid, and its
+ * receipt's number once done (each once, in order: Q103). Kept with the booking, as Jordanian accounting law requires.
+ * The payment page's key is kept only as a hash (`token_hash`, never sent).
+ */
+export const PaymentSchema = z.strictObject({
+  id: IdSchema,
+  booking_id: IdSchema,
+  kind: z.enum(PAYMENT_KINDS),
+  status: z.enum(PAYMENT_STATUSES),
+  amount_fils: z.int().min(0),
+  company: z.enum(PAYMENT_COMPANIES),
+  /** The payment company's own reference for it. */
+  company_ref: z.string().max(100).nullable(),
+  /** How it was paid, as the company says: "Card (test)" in the sandbox. */
+  method: z.string().max(60).nullable(),
+  /** Its receipt's number once done: 124 is "R-000124". */
+  receipt_no: z.int().min(1).nullable(),
+  /** A refund: the charge it pays back. */
+  refund_of: IdSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+  /** When it was paid, or paid back. */
+  done_at: DateTimeSchema.nullable(),
+});
+export type Payment = z.infer<typeof PaymentSchema>;
 
 /**
  * A review (stage D, migration 023; Q122–Q125): a visitor's stars (1–5) and words (optional) on a provider's listing,
@@ -951,6 +980,7 @@ export const TABLES = {
   listing_availability: { schema: ListingAvailabilitySchema, extraColumns: [] },
   account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
   bookings: { schema: BookingSchema, extraColumns: [] },
+  payments: { schema: PaymentSchema, extraColumns: ['token_hash'] },
   reviews: { schema: ReviewSchema, extraColumns: [] },
   provider_updates: { schema: ProviderUpdateSchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },

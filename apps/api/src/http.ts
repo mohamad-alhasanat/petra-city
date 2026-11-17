@@ -39,6 +39,11 @@ const UPLOAD_PATH = /\/media\/upload$/;
 const PROVIDER_PHOTO_PATH =
   /\/account\/(listings\/[a-z]+\/[0-9A-Z]{26}\/photos|provider\/profile\/photos\/(logo|cover))$/;
 export const UPLOAD_TYPES = ['image/webp', 'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg'];
+/**
+ * The sandbox's payment page (Part 6), in the phone's browser: its buttons are a form. Its address carries the page's
+ * key (43 characters, the only way in), so another site cannot send it.
+ */
+export const SANDBOX_PAY_PATH = /\/pay\/sandbox\/[A-Za-z0-9_-]{43}$/;
 
 /**
  * Cross-site request protection for every request that changes something (besides the SameSite=Strict cookie):
@@ -57,6 +62,11 @@ export function sameSiteJsonOnly(req: Request, res: Response, next: NextFunction
   if (UPLOAD_PATH.test(req.path) && req.is(UPLOAD_TYPES)) {
     const from = req.get('origin');
     if (!from || originHost(from) !== req.get('host')) return sendError(res, 403, 'bad_origin');
+    return next();
+  }
+  if (SANDBOX_PAY_PATH.test(req.path) && req.is('application/x-www-form-urlencoded')) {
+    const from = req.get('origin');
+    if (from && from !== 'null' && originHost(from) !== req.get('host')) return sendError(res, 403, 'bad_origin');
     return next();
   }
   if (!req.is('application/json')) return sendError(res, 415, 'json_required');

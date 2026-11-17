@@ -8,6 +8,7 @@ import {
   bookingTotalFils,
   checkInDay,
   checkInOutcome,
+  countsGuests,
   fullRefundUntil,
   normalBookingCode,
   replyByOf,
@@ -38,15 +39,21 @@ describe('bookings (C2.1)', () => {
     expect(startsAtOf('2026-07-04', '00:15').toISOString()).toBe('2026-07-03T21:15:00.000Z');
   });
 
-  it('total by the price unit (Q111): per person, once, per hour of its length', () => {
+  it('total by the price unit (Q111, Q146, Q147 A): the price times the number in its unit, per hour of its length', () => {
     expect(bookingTotalFils('person', 12500, 3, null)).toBe(37500);
-    expect(bookingTotalFils('group', 12500, 3, null)).toBe(12500);
-    expect(bookingTotalFils('trip', 12500, 3, null)).toBe(12500);
-    expect(bookingTotalFils('test_own_unit', 12500, 3, null)).toBe(12500);
+    expect(bookingTotalFils('group', 12500, 3, null)).toBe(37500);
+    expect(bookingTotalFils('trip', 12500, 1, null)).toBe(12500);
+    expect(bookingTotalFils('test_own_unit', 12500, 2, null)).toBe(25000);
+    // Per hour: the listing's length, whatever the number of guests.
     expect(bookingTotalFils('hour', 10000, 3, 90)).toBe(15000);
     expect(bookingTotalFils('hour', 10000, 3, null)).toBeNull();
     expect(bookingTotalFils('night', 10000, 3, null)).toBeNull();
     expect(bookingSplit(25000)).toEqual({ commission_fils: 5000, provider_fils: 20000 });
+  });
+
+  it('count guests per person and per hour, and the unit otherwise (Q147 A)', () => {
+    expect([null, 'person', 'hour'].map(countsGuests)).toEqual([true, true, true]);
+    expect(['group', 'per_family', 'trip'].map(countsGuests)).toEqual([false, false, false]);
   });
 
   it('offer the set start times, or every 30 minutes in the opening hours, ending by closing (Q113)', () => {

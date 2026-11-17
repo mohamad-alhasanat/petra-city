@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { space } from '@petra-city/shared';
+import type { BookingView } from '@petra-city/shared';
 import { formText } from '../src/account/errors';
 import { BookingCard, isActive } from '../src/bookings/parts';
 import { useMyBookings } from '../src/bookings/store';
@@ -44,10 +45,14 @@ export default function MyBookings() {
     );
   }
 
-  const upcoming = data.filter((b) => isActive(b, now));
-  const past = data.filter((b) => !isActive(b, now));
+  // One being paid is upcoming too (Part 6); one never paid is not a booking.
+  const ahead = (b: BookingView) => isActive(b, now) || b.status === 'paying';
+  const listed = data.filter((b) => b.status !== 'unpaid');
+  const upcoming = listed.filter(ahead);
+  const past = listed.filter((b) => !ahead(b));
   const shown = view === 'upcoming' ? upcoming : past;
-  const open = (id: string) => router.push({ pathname: '/booking/[id]', params: { id } });
+  const open = (b: BookingView) =>
+    router.push({ pathname: b.status === 'paying' ? '/pay/[id]' : '/booking/[id]', params: { id: b.id } });
 
   return (
     <Screen>
@@ -86,7 +91,7 @@ export default function MyBookings() {
       ) : (
         <View style={styles.list}>
           {shown.map((b) => (
-            <BookingCard key={b.id} booking={b} onPress={() => open(b.id)} />
+            <BookingCard key={b.id} booking={b} onPress={() => open(b)} />
           ))}
         </View>
       )}

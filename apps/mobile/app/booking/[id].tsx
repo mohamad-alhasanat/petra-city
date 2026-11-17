@@ -3,17 +3,27 @@
 // point, who hosts it, the total), "Email Petra City about this booking" (Q97: no messages), cancelling while it is
 // ahead (the refund rule, Q79), and "Go to the meeting point" with Go (Q99). From C2.2: the provider's reason when they
 // declined or cancelled it, and when the visitor was checked in. From D1: once checked in, "Write a review" (or the
-// visitor's review of it, to change).
+// visitor's review of it, to change). From Part 6 (the canvas's "5 · The booking, paid" and "7 · Cancelled: the
+// refund"): its Payment, with the receipt and any refund and its receipt; one still being paid goes to its payment.
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { CircleX, Mail, Star } from 'lucide-react-native';
+import { CircleX, Mail, ReceiptText, Star } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
-import { fullRefundUntil, reviewRuleOf, space, touchTargetMin } from '@petra-city/shared';
+import { doneRefunds, fullRefundUntil, paidCharge, reviewRuleOf, space, touchTargetMin } from '@petra-city/shared';
 import type { BookingView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { formText } from '../../src/account/errors';
-import { StatusChip, clockWords, isActive, jod, momentWords, whenWords } from '../../src/bookings/parts';
+import {
+  StatusChip,
+  clockWords,
+  dayMonth,
+  isActive,
+  jod,
+  momentWords,
+  useCountWords,
+  whenWords,
+} from '../../src/bookings/parts';
 import { saveBooking, useAccountId, useBooking } from '../../src/bookings/store';
 import { reportEmail } from '../../src/config';
 import { useQuery } from '../../src/content/ContentProvider';
@@ -32,6 +42,7 @@ export default function Booking() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { authed } = useAccount();
   const accountId = useAccountId();
+  const count = useCountWords();
   const { data: booking, setData, offline, error, reload } = useBooking(id);
   // Go walks to the listing's pin: only while the listing is in the guide on this phone.
   const listing = useQuery(
@@ -80,12 +91,19 @@ export default function Booking() {
         : { type: 'activities', listing: booking.listing_id ?? '', booking: booking.id },
     });
   const refundFull = Date.now() <= fullRefundUntil(new Date(booking.starts_at)).getTime();
+  // Its payment and refunds (Part 6); none for bookings made before payments.
+  const payments = booking.payments ?? [];
+  const paid = paidCharge(payments);
+  const refunds = doneRefunds(payments);
+  const openReceipt = (receipt: string | null) => {
+    if (receipt) router.push({ pathname: '/receipt/[id]', params: { id: booking.id, receipt } });
+  };
 
   function email(b: BookingView) {
     if (!reportEmail) return;
     const subject = encodeURIComponent(t('bookings.emailSubject', { code: b.code }));
     const body = encodeURIComponent(
-      t('bookings.emailBody', { code: b.code, name: b.listing_name, when: whenWords(b), guests: b.guests }),
+      t('bookings.emailBody', { code: b.code, name: b.listing_name, when: whenWords(b), count: count(b) }),
     );
     void Linking.openURL(`mailto:${reportEmail}?subject=${subject}&body=${body}`);
   }
@@ -114,7 +132,12 @@ export default function Booking() {
   return (
     <Screen
       footer={
-        active && listing ? (
+        booking.status === 'paying' ? (
+          <Button
+            label={t('payment.finish')}
+            onPress={() => router.push({ pathname: '/pay/[id]', params: { id: booking.id } })}
+          />
+        ) : active && listing ? (
           <View style={styles.footer}>
             <Button
               label={t('bookings.goMeeting')}
@@ -144,6 +167,10 @@ export default function Booking() {
       {booking.status === 'waiting' && booking.reply_by && (
         <AppText tone="muted">{t('bookings.replyBy', { date: momentWords(booking.reply_by) })}</AppText>
       )}
+      {booking.status === 'paying' && booking.pay_by && (
+        <AppText tone="muted">{t('payment.waitingText', { time: momentWords(booking.pay_by) })}</AppText>
+      )}
+      {booking.status === 'unpaid' && <AppText tone="muted">{t('payment.unpaidText')}</AppText>}
       {(booking.status === 'declined' || booking.cancelled_by === 'provider') && booking.cancel_reason && (
         <AppText tone="muted">{t('bookings.providerReason', { reason: booking.cancel_reason })}</AppText>
       )}
@@ -171,12 +198,62 @@ export default function Booking() {
       </AppText>
       <Card style={styles.details}>
         <Line label={t('bookings.when')} value={whenWords(booking)} first />
-        <Line label={t('bookings.guestsTitle')} value={String(booking.guests)} />
+        <Line label={t('bookings.howMany')} value={count(booking)} />
         {booking.meeting_point && <Line label={t('bookings.meetingPoint')} value={booking.meeting_point} />}
         {booking.provider_name && <Line label={t('bookings.hostedBy')} value={booking.provider_name} />}
         <Line label={t('bookings.totalLabel')} value={jod(booking.total_fils)} />
         {booking.checked_in_at && <Line label={t('bookings.checkedInAt')} value={clockWords(booking.checked_in_at)} />}
       </Card>
+
+      {paid && (
+        <>
+          <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+            {t('payment.title')}
+          </AppText>
+          <Card style={styles.details}>
+            <Line
+              label={t('payment.paidOn', { date: dayMonth(paid.done_at ?? paid.created_at) })}
+              value={jod(paid.amount_fils)}
+              first
+            />
+            {paid.method && <Line label={t('payment.how')} value={paid.method} />}
+            {refunds.map((r) => (
+              <Line
+                key={r.id}
+                label={t('payment.refundedOn', { date: dayMonth(r.done_at ?? r.created_at) })}
+                value={jod(r.amount_fils)}
+              />
+            ))}
+          </Card>
+          {refunds.length > 0 && (
+            <AppText variant="small" tone="muted" style={styles.note}>
+              {t('payment.backToCard', { method: refunds[0]?.method ?? paid.method ?? '' })}
+            </AppText>
+          )}
+          <RowGroup style={styles.receipts}>
+            <Row
+              icon={ReceiptText}
+              title={t('payment.view')}
+              hint={paid.receipt ? t('payment.receipt', { receipt: paid.receipt }) : null}
+              onPress={() => openReceipt(paid.receipt)}
+            />
+            {refunds.map((r) => (
+              <Row
+                key={r.id}
+                icon={ReceiptText}
+                title={t('payment.viewRefund')}
+                hint={r.receipt ? t('payment.refundReceipt', { receipt: r.receipt }) : null}
+                onPress={() => openReceipt(r.receipt)}
+              />
+            ))}
+          </RowGroup>
+          {refunds.length > 0 && (
+            <AppText variant="small" tone="muted" style={styles.note}>
+              {t('payment.alwaysFull')}
+            </AppText>
+          )}
+        </>
+      )}
 
       <RowGroup style={styles.section}>
         {review && (
@@ -252,5 +329,7 @@ const styles = StyleSheet.create({
   },
   lineValue: { flexShrink: 1, textAlign: 'right' },
   section: { marginTop: space['5'] },
+  receipts: { marginTop: space['3'] },
+  note: { marginTop: space['2'] },
   footer: { gap: space['2'] },
 });

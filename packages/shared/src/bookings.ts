@@ -1,7 +1,9 @@
 // Bookings (C2.1, Mohamad 2026-11-10; Q104–Q118; the canvas's "Book" screens, My bookings and A booking). A visitor
-// books a bookable listing (booking.ts: its rules) for a day, a start time and some guests; the booking keeps the price
-// as booked, the total, Petra City's 20% and the provider's 80% (in fils), and a code the visitor shows at the meeting
-// point. No money moves yet (Q109): paying comes with C3, and booking stays switched off for real visitors until then.
+// books a bookable listing (booking.ts: its rules) for a day, a start time and a number counted in the listing's price
+// unit (Q147 A: guests per person, families per family…); the booking keeps the price as booked, the total, Petra
+// City's 20% and the provider's 80% (in fils), and a code the visitor shows at the meeting point. The visitor pays when
+// booking (Part 6, payments.ts); booking stays switched off for real visitors until the real payment company (Q109),
+// except for the accounts Mohamad names to try the sandbox (Q153 A).
 // Petra keeps UTC+3 all year (hours.ts), so a day and a start time in Petra are one exact moment.
 //
 // Provider Mode → Bookings (C2.2, Mohamad 2026-11-10; the canvas's P7–P9): the provider confirms or declines a waiting
@@ -17,6 +19,7 @@ import { petraDate } from './events.ts';
 import { todayHours } from './hours.ts';
 import { providerShareFils } from './listings.ts';
 import { IdSchema } from './model.ts';
+import type { PaidState, PaymentView } from './payments.ts';
 
 /** Petra's offset from UTC, all year. */
 export const PETRA_UTC_OFFSET = '+03:00';
@@ -39,21 +42,28 @@ export const bookableDay = (day: string, today: string): boolean =>
   day >= today && day <= addDays(today, BOOKING_DAYS_AHEAD);
 
 /**
- * The total for the guests, in fils (Q111): per person, the price times the guests; per hour, the price times the
- * listing's length in hours (null without a length); per night, null (not for Things To Do or Tour Guides); per group,
- * per trip and any unit Mohamad adds himself, the price once.
+ * The total, in fils (Q111, Q146, Q147 A): the price times the number the visitor chose, counted in the listing's
+ * price unit (2 families × the price per family); per hour, the price times the listing's length in hours (null
+ * without a length; the visitor does not choose hours, and the number counts the guests); per night, null (not for
+ * Things To Do or Tour Guides).
  */
 export function bookingTotalFils(
   unit: string | null,
   priceFils: number,
-  guests: number,
+  count: number,
   durationMin: number | null,
 ): number | null {
-  if (unit === 'person') return priceFils * guests;
   if (unit === 'hour') return durationMin && durationMin > 0 ? Math.round((priceFils * durationMin) / 60) : null;
   if (unit === 'night') return null;
-  return priceFils;
+  return priceFils * count;
 }
+
+/**
+ * Whether a booking's number counts guests (per person, per hour, or without a unit: "2 guests") rather than the
+ * listing's price unit ("2 × Per Family": families, vehicles…, Q147 A). The listing's "up to … per booking" and its
+ * places count the same.
+ */
+export const countsGuests = (unit: string | null): boolean => unit === null || unit === 'person' || unit === 'hour';
 
 /** Petra City's 20% and the provider's 80% of a total, in fils (Provider Agreement §4). */
 export function bookingSplit(totalFils: number): { commission_fils: number; provider_fils: number } {
@@ -243,9 +253,13 @@ export type CheckInRequest = z.infer<typeof CheckInRequestSchema>;
 
 // ── Answers ─────────────────────────────────────────────────────────────────────────────────────
 
-/** GET /bookings/open: whether booking is switched on (off for real visitors until payments, Q109). */
+/**
+ * GET /bookings/open: whether booking is switched on for this visitor (off for real visitors until the real payment
+ * company, Q109; on for the accounts Mohamad names to try the sandbox, Q153 A), and whether payments are pretend.
+ */
 export interface BookingsOpenView {
   readonly open: boolean;
+  readonly sandbox: boolean;
 }
 
 /** Why a start time cannot be booked now: too late (the listing's "book until"), or its places are taken. */
@@ -276,10 +290,15 @@ export interface BookingView {
   readonly day: string;
   readonly start_time: string;
   readonly starts_at: string;
+  /** How many, in the price unit (Q147 A). */
   readonly guests: number;
   readonly price_fils: number;
   readonly price_unit: string | null;
   readonly total_fils: number;
+  /** Being paid: its places are kept until then (Q152 A). */
+  readonly pay_by: string | null;
+  /** Its payments and refunds, oldest first (Part 6): each done one with its receipt. */
+  readonly payments: readonly PaymentView[];
   /** The meeting point as booked: its words and its pin. */
   readonly meeting_point: string | null;
   readonly lng: number | null;
@@ -313,7 +332,10 @@ export interface ProviderBookingView {
   readonly day: string;
   readonly start_time: string;
   readonly starts_at: string;
+  /** How many, in the price unit (Q147 A: "2 × Per Family"). */
   readonly guests: number;
+  readonly price_fils: number;
+  readonly price_unit: string | null;
   /** The total, Petra City's 20% and the provider's 80%, in fils. */
   readonly total_fils: number;
   readonly commission_fils: number;
@@ -350,13 +372,17 @@ export interface AdminBookingRow {
   readonly day: string;
   readonly start_time: string;
   readonly starts_at: string;
+  /** How many, in the price unit (Q147 A). */
   readonly guests: number;
+  readonly price_unit: string | null;
   readonly total_fils: number;
   readonly commission_fils: number;
   readonly provider_fils: number;
   readonly reply_by: string | null;
   readonly cancelled_by: CancelledBy | null;
   readonly refund: Refund | null;
+  /** Its payment in a word (Part 6): waiting for it, paid, paid back, or nothing paid. */
+  readonly paid: PaidState;
   readonly created_at: string;
 }
 
@@ -390,7 +416,10 @@ export interface AdminBookingView extends AdminBookingRow {
   readonly meeting_point: string | null;
   readonly instant: boolean;
   readonly price_fils: number;
-  readonly price_unit: string | null;
+  /** Being paid: its places are kept until then (Q152 A). */
+  readonly pay_by: string | null;
+  /** Its payments and refunds, oldest first, with their receipts (Part 6). */
+  readonly payments: readonly PaymentView[];
   readonly cancel_reason: string | null;
   readonly confirmed_at: string | null;
   readonly checked_in_at: string | null;

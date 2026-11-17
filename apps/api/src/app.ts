@@ -7,6 +7,7 @@ import { accountRoutes } from './accounts/routes.ts';
 import { adminBookingRoutes } from './bookings/admin.ts';
 import { providerBookingRoutes } from './bookings/provider.ts';
 import { bookingRoutes, minuteExpiry } from './bookings/routes.ts';
+import { sandboxPayRoutes } from './payments/sandbox.ts';
 import { adminReviewRoutes } from './reviews/admin.ts';
 import { searchRoutes } from './search/routes.ts';
 import { reviewReplyRoutes } from './reviews/provider.ts';
@@ -68,8 +69,10 @@ export interface AppDependencies {
    * server.
    */
   readonly localContentRoot?: string | null;
-  /** Booking is switched on (C2.1, BOOKINGS_OPEN): off for real visitors until payments (Q109). */
+  /** Booking is switched on for everyone (C2.1): off for real visitors until the real payment company (Q102, Q109). */
   readonly bookingsOpen?: boolean;
+  /** The accounts (emails) that can book and pay in the sandbox while booking is off (BOOKING_TESTERS, Q153 A). */
+  readonly bookingTesters?: readonly string[];
 }
 
 const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
@@ -93,6 +96,7 @@ export function createApp({
   mailer = null,
   localContentRoot = null,
   bookingsOpen = false,
+  bookingTesters = [],
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -151,6 +155,8 @@ export function createApp({
     '/visuals',
     '/search',
     '/safe-points',
+    // The sandbox's payment page (Part 6), opened in the phone's browser.
+    '/pay',
   ];
   // Visitor accounts: their own sessions (a bearer token), never the dashboard's cookie.
   const accountPaths = ['/account'];
@@ -172,13 +178,15 @@ export function createApp({
     router.use(accessRoutes({ db, config: auth, now }));
     // Publishing builds the content pack the app downloads (task 1.7).
     const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
-    router.use(accountPaths, loadAccount(db, now));
+    // Booking's own paths know the visitor too, when the app says who it is: booking may be open for them (Q153 A).
+    router.use([...accountPaths, '/bookings'], loadAccount(db, now));
     router.use(accountRoutes({ db, config: auth, mailer, now, pack, uploads }));
     router.use(providerListingRoutes({ db, now, uploads }));
     router.use(availabilityRoutes({ db, now, pack }));
     router.use(profileRoutes({ db, now, uploads }));
     router.use(notificationRoutes({ db, now }));
-    router.use(bookingRoutes({ db, now, mailer, open: bookingsOpen }));
+    router.use(bookingRoutes({ db, now, mailer, open: bookingsOpen, testers: bookingTesters }));
+    router.use(sandboxPayRoutes({ db, now, mailer }));
     router.use(providerBookingRoutes({ db, now, mailer }));
     router.use(reviewRoutes({ db, now, pack, mailer }));
     router.use(reviewReplyRoutes({ db, now, pack, mailer }));

@@ -13,13 +13,13 @@ const times = async (v: Person, listing: ProviderListing, day: string) =>
   (await send(v, 'GET', `/bookings/times?listing=${listing.id}&day=${day}`)).body as unknown as BookingTimesView;
 
 describe('bookings (C2.1)', () => {
-  it('are switched off for real visitors until payments (Q109)', async () => {
+  it('are switched off for real visitors until the real payment company (Q109)', async () => {
     const api = await startApi({ bookings: false });
     const owner = await setUpOwner(api);
     const host = await approvedProvider(api, owner, 'experience', 'host@example.test');
     const listing = await liveListing(host, owner);
     const guest = await visitor(api);
-    expect((await guest.app.get('/bookings/open')).body).toEqual({ open: false });
+    expect((await guest.app.get('/bookings/open')).body).toEqual({ open: false, sandbox: true });
     expect((await book(guest, listing, '2026-11-04', '18:30', 2)).body).toMatchObject({ error: 'bookings_closed' });
     expect((await send(guest, 'GET', `/bookings/times?listing=${listing.id}&day=2026-11-04`)).status).toBe(403);
   });
@@ -30,7 +30,7 @@ describe('bookings (C2.1)', () => {
     const host = await approvedProvider(api, owner, 'experience', 'host@example.test');
     const listing = await liveListing(host, owner);
     const guest = await visitor(api);
-    expect((await guest.app.get('/bookings/open')).body).toEqual({ open: true });
+    expect((await guest.app.get('/bookings/open')).body).toEqual({ open: true, sandbox: true });
     expect(await times(guest, listing, '2026-11-04')).toEqual({
       day: '2026-11-04',
       day_closed: false,
@@ -177,8 +177,8 @@ describe('bookings (C2.1)', () => {
     const guest = await visitor(api);
     const later = (await book(guest, listing, '2026-11-10', '18:30', 3)).body as unknown as BookingView;
     const sooner = (await book(guest, listing, '2026-11-04', '18:30', 3)).body as unknown as BookingView;
-    // Per group: the price once (Q111).
-    expect(sooner).toMatchObject({ status: 'confirmed', instant: true, reply_by: null, total_fils: 12500 });
+    // Per group: the price times the groups (Q146, Q147 A).
+    expect(sooner).toMatchObject({ status: 'confirmed', instant: true, reply_by: null, total_fils: 37500 });
     expect((await inbox(guest))[0]).toMatchObject({ kind: 'booking_confirmed', target_id: sooner.id });
     expect((await inbox(host))[0]).toMatchObject({ kind: 'booking_new', target_id: sooner.id });
     expect(api.mails.map((m) => m.subject)).toEqual(
@@ -269,11 +269,23 @@ describe('bookings (C2.1)', () => {
       code: booking.code,
     });
     expect((await inbox(guest))[0]).toMatchObject({ kind: 'booking_cancelled', target_id: booking.id });
-    expect(api.mails.at(-1)).toMatchObject({
-      to: guest.email,
-      subject: `Your Petra City booking is cancelled: ${booking.code}`,
-      text: expect.stringContaining('no longer on Petra City'),
-    });
+    // Paid back in full, with the refund's receipt (Part 6).
+    expect(api.mails.slice(-2)).toEqual([
+      expect.objectContaining({
+        to: guest.email,
+        subject: `Your Petra City booking is cancelled: ${booking.code}`,
+        text: expect.stringContaining('no longer on Petra City'),
+      }),
+      expect.objectContaining({
+        to: guest.email,
+        subject: `Your Petra City refund receipt R-000002: booking ${booking.code}`,
+        text: expect.stringContaining('Petra City cancelled the booking.'),
+      }),
+    ]);
+    expect((await send(guest, 'GET', `/account/bookings/${booking.id}`)).body?.payments).toEqual([
+      expect.objectContaining({ kind: 'charge', status: 'done', amount_fils: 25000, receipt: 'R-000001' }),
+      expect.objectContaining({ kind: 'refund', status: 'done', amount_fils: 25000, receipt: 'R-000002' }),
+    ]);
   });
 
   it('stay without the visitor who deletes their account; the upcoming ones are cancelled', async () => {

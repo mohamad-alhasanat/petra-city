@@ -11,7 +11,10 @@ export type BookingTiming = (typeof BOOKING_TIMINGS)[number];
 
 /** Booking closes at most this many hours before the start (approved 2026-11-10: 0 to 72). */
 export const MAX_BOOK_UNTIL_HOURS = 72;
-/** The most guests one booking can have (approved 2026-11-10: 1 to 99). */
+/**
+ * The most one booking can have (approved 2026-11-10: 1 to 99), counted in the listing's price unit (Q147 A: guests
+ * per person, families per family, vehicles per vehicle…; guests per hour).
+ */
 export const MAX_GUESTS = 99;
 /** The most start times a listing has in a day. */
 export const MAX_START_TIMES = 12;
@@ -56,20 +59,36 @@ export function bookingRulesOf(record: Readonly<Record<string, unknown>>): Booki
 // ── Bookings (C2.1) ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Where a booking stands: waiting for the provider (who has 24 hours, or until the start if sooner), confirmed (at once
- * when the listing says "Confirm instantly", Q106), declined by the provider, expired (no answer in time, Q107),
- * cancelled (by the visitor, the provider or Petra City), or checked in at the meeting point.
+ * Where a booking stands: waiting for its payment (Part 6: its places are kept 15 minutes, Q152), waiting for the
+ * provider (who has 24 hours from the payment, or until the start if sooner), confirmed (at once when the listing says
+ * "Confirm instantly", Q106), declined by the provider, expired (no answer in time, Q107), cancelled (by the visitor,
+ * the provider or Petra City), checked in at the meeting point, or not paid (not paid in time, or left by the visitor:
+ * nothing was charged and its places went back to others).
  */
-export const BOOKING_STATUSES = ['waiting', 'confirmed', 'declined', 'expired', 'cancelled', 'checked_in'] as const;
+export const BOOKING_STATUSES = [
+  'waiting',
+  'confirmed',
+  'declined',
+  'expired',
+  'cancelled',
+  'checked_in',
+  'paying',
+  'unpaid',
+] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+/**
+ * Not a booking yet, for anyone but its visitor and Petra City: being paid, or never paid. Its provider is never told
+ * of it and never sees it, and its code checks nobody in.
+ */
+export const NOT_PAID: readonly BookingStatus[] = ['paying', 'unpaid'];
 /** Who cancelled a booking. Petra City: the listing was deleted, or the provider's approval withdrawn. */
 export const CANCELLED_BY = ['visitor', 'provider', 'petra_city'] as const;
 export type CancelledBy = (typeof CANCELLED_BY)[number];
-/** What the visitor gets back (Q79): everything, or nothing (a late cancellation). Paid with C3. */
+/** What the visitor gets back (Q79): everything, or nothing (a late cancellation). Paid back from Part 6 (C3). */
 export const REFUNDS = ['full', 'none'] as const;
 export type Refund = (typeof REFUNDS)[number];
-/** Bookings whose guests take places (Q112). */
-export const HOLDS_PLACES: readonly BookingStatus[] = ['waiting', 'confirmed', 'checked_in'];
+/** Bookings whose guests take places (Q112); one being paid keeps them for 15 minutes (Q152). */
+export const HOLDS_PLACES: readonly BookingStatus[] = ['paying', 'waiting', 'confirmed', 'checked_in'];
 
 /**
  * A booking code, "PC-7K2Q": four characters without look-alikes (no 0, O, 1 or I), easy to read out and to type at
