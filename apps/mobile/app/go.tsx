@@ -4,7 +4,8 @@
 // NEAR_M gives the best whole route, the walk off the paths counted three times (routing.ts → GAP_WEIGHT). Three modes (Q60, Q61); closed segments are never used; directions come from the
 // recorded network (turns from the paths' shapes, stairs from recorded counts). Distances only: no walking times.
 // Start (task 3.3) follows the route live: the visitor shown on it, the next instruction, a warning off the route with a
-// new route from there, and arrival. With kind "exit" it routes to the nearest point marked "Exit" (task 3.4, Q62).
+// new route from there, and arrival. With kind "exit" it routes to the nearest point marked "Exit" (task 3.4, Q62);
+// with kind "point", to one point of the path network (a trail's safe high ground, Q151 B, 2026-11-17).
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -65,11 +66,15 @@ function useHere(wanted: boolean): Here {
 export default function Go() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const params = useLocalSearchParams<{ kind: ContentKind | 'exit'; id: string }>();
+  const params = useLocalSearchParams<{ kind: ContentKind | 'exit' | 'point'; id: string }>();
   const toExit = params.kind === 'exit';
+  const toPoint = params.kind === 'point';
   const kind = params.kind as ContentKind;
   const id = params.id;
-  const target = useQuery((db) => (toExit ? Promise.resolve(null) : getRecord(db, kind, id)), [kind, id, toExit]);
+  const target = useQuery(
+    (db) => (toExit || toPoint ? Promise.resolve(null) : getRecord(db, kind, id)),
+    [kind, id, toExit, toPoint],
+  );
   const network = useQuery((db) => getRecord(db, 'network' as never, 'network'), []);
   const closures = useQuery((db) => listRecords(db, 'closures'), []) ?? [];
   const places = useQuery((db) => listRecords(db, 'places'), []) ?? [];
@@ -106,6 +111,7 @@ export default function Go() {
       const exits = nodes.filter((n) => n.type === 'exit').map((n) => ({ node: n.id, gapM: 0 }));
       return exits.length > 0 ? exits : null;
     }
+    if (toPoint) return nodes.some((n) => n.id === id) ? [{ node: id, gapM: 0 }] : null;
     if (!target) return null;
     if (kind === 'trails') {
       const segments = (target.segments as { edge_id: string; direction: 'forward' | 'reverse' }[] | undefined) ?? [];
@@ -115,7 +121,7 @@ export default function Go() {
     const location = target.location as Position | null | undefined;
     const near = location ? nodesNear(graph, location, NEAR_M) : [];
     return near.length > 0 ? near : null;
-  }, [toExit, target, kind, graph, edges, nodes]);
+  }, [toExit, toPoint, id, target, kind, graph, edges, nodes]);
 
   /** Start choices: where the visitor is (test app), or a place near the paths. */
   const starts = useMemo(
@@ -174,8 +180,14 @@ export default function Go() {
   }, [following, live, line]);
 
   if (target === undefined || network === undefined) return null;
-  const name = toExit ? t('go.nearestExit') : target ? en(target.name) || en(target.title) : '';
   const pointName = (node: PackNode | null) => (node ? en(node.name) || t(`points.${node.type}`) : '');
+  const name = toExit
+    ? t('go.nearestExit')
+    : toPoint
+      ? pointName(nodes.find((n) => n.id === id) ?? null)
+      : target
+        ? en(target.name) || en(target.title)
+        : '';
   const say = (step: Instruction): string => {
     switch (step.kind) {
       case 'start':

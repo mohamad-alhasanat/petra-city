@@ -333,7 +333,7 @@ function SelectedCard({
   }
 
   if (item.kind === 'safe_points') {
-    // High ground marked on the dashboard's Safe points page (Q139): its name, notes and photo; no page.
+    // High ground marked on the dashboard's Safe points page (Q139): its name, notes and photo, and Go (Q151 B); no page.
     const safe = find(records.safePoints, item.id);
     const at = (safe?.location ?? null) as Position | null;
     const notes = en(safe?.notes);
@@ -349,6 +349,7 @@ function SelectedCard({
         favourite={null}
         onClose={onClose}
         onOpen={null}
+        onGo={() => router.push({ pathname: '/go', params: { kind: 'safe_points', id: item.id } })}
       />
     );
   }
@@ -372,7 +373,7 @@ function SelectedCard({
   })();
 
   if (item.kind === null) {
-    // A point of the path network: a trail viewpoint (opens its trail) or safe high ground (no page).
+    // A point of the path network: a trail viewpoint (opens its trail) or safe high ground (no page; Go, Q151 B).
     const node = nodes.find((n) => n.id === item.id) ?? null;
     const trail = item.trailId ? find(records.trails, item.trailId) : null;
     const trailId = item.trailId;
@@ -388,6 +389,11 @@ function SelectedCard({
         favourite={null}
         onClose={onClose}
         onOpen={trailId ? () => router.push({ pathname: RECORD_PATH.trails, params: { id: trailId } }) : null}
+        onGo={
+          item.type === 'safe_high_ground'
+            ? () => router.push({ pathname: '/go', params: { kind: 'point', id: item.id } })
+            : null
+        }
       />
     );
   }
