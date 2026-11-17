@@ -151,6 +151,7 @@ Mohamad's eight points after testing the app on 2026-11-14. He answered: "Q139,A
 - B. Several for restaurants, places to stay and transport.
 - C. Keep one type.
 - Answer (2026-11-14): **B**: several types for restaurants, places to stay and transport.
+- Note (2026-11-16): built in Part 5 (PR #49, migration `029_several_types`), up to 3 types per listing (Mohamad approved the plan with 3).
 
 #### Q145 · Mohamad's photos for the time-of-day images and the intro pages
 - Phase: 6 · Asked and answered 2026-11-14

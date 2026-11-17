@@ -4,7 +4,7 @@
 >
 > **Where it lives:**
 > - Allowed values and zod schemas: `packages/shared/src/model.ts`, one definition for the API and the dashboard.
-> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`, `011_guided_tours`, `012_provider_listings`, `013_no_archive`, `014_options`, `015_photos_and_visuals`, `016_listing_drafts_and_details`, `017_listing_availability`, `018_business_profile`, `019_notifications_and_updates`, `020_booking_rules`, `021_bookings`, `022_petra_city_cancels`, `023_reviews`, `024_review_notifications`, `025_review_decisions`, `026_tour_guides_apart`, `027_safe_points`, `028_option_suggestions`).
+> - Migrations: `apps/api/src/migrations/` (`001_users_and_access`, `002_content`, `003_operations`, `004_published_copy`, `005_exit_points`, `006_recommended`, `007_offers`, `008_accounts`, `009_providers`, `010_legal_consent`, `011_guided_tours`, `012_provider_listings`, `013_no_archive`, `014_options`, `015_photos_and_visuals`, `016_listing_drafts_and_details`, `017_listing_availability`, `018_business_profile`, `019_notifications_and_updates`, `020_booking_rules`, `021_bookings`, `022_petra_city_cancels`, `023_reviews`, `024_review_notifications`, `025_review_decisions`, `026_tour_guides_apart`, `027_safe_points`, `028_option_suggestions`, `029_several_types`).
 > - Changes since approval: `published_data` on every content table (Q55, approved 2026-11-04); node type `exit` (Q62, 2026-11-05); `recommended` on places, events, activities and amenities (Q67, approved 2026-11-06); the `offers` table (Q75, approved 2026-11-06).
 > - A test runs every migration and checks each table's columns, NULL rules and allowed values against the shared schemas, so the two cannot drift apart.
 > - A migration is frozen once it has run on the server. Changes come as new migrations, with Mohamad's approval.
@@ -43,6 +43,7 @@
   - `landmark`, `village`, `nature_viewpoint`, `food`, `accommodation`, `visitor_center`;
   - `other` (needs approval).
 - Location: `lng`, `lat`.
+- Restaurants and places to stay: `kinds`, up to 3 values of `restaurant_type` or `accommodation_type`, in the order chosen (Part 5, Q144 B, migration `029_several_types`); `kind` is the first of them, kept for app builds made before.
 - `official_url`.
 - Hours as structured JSON (see Structured fields below).
 - `ticket_info` (text, sourced).
@@ -94,6 +95,7 @@
 ### `amenities` (services)
 - `type`, taken from `SCOPE.md`: `toilet`, `water`, `first_aid`, `atm`, `pharmacy`, `transport`, `visitor_center`, `sos`.
 - `lng`, `lat`, name, hours (JSON), notes.
+- Transport services: `kinds`, up to 3 values of `transport_type` in the order chosen (Part 5, migration `029_several_types`); `kind` is the first.
 
 ### `events`
 - Title, description.
