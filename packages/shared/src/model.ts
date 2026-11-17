@@ -213,6 +213,13 @@ const contactAndPrice = {
 
 /** A sub-type from an open choice list (Q88): a place to stay's or a restaurant's type, a transport's type. */
 const subType = z.string().max(64).nullable();
+/**
+ * The most types a restaurant, a place to stay or a transport service may have (Part 5, Q144 B; Mohamad approved 3 on
+ * 2026-11-16, so cards and pages stay readable).
+ */
+export const MAX_KINDS = 3;
+/** Several types, in the order chosen (Part 5, migration 029): the first is also kept as `kind`. */
+const subTypes = z.array(z.string().max(64)).max(MAX_KINDS).nullable();
 
 /**
  * Chosen by Mohamad for "Recommended for You" on the app's Home (Q67, 2026-11-06; migration 006): one card per
@@ -242,8 +249,10 @@ export const PlaceSchema = listingRecord({
   ...contactAndPrice,
   /** A restaurant's price range in words (Q83). */
   price_info: LocalizedTextSchema.nullable(),
-  /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). */
+  /** Restaurants: restaurant_type; places to stay: accommodation_type (Q88). The first of `kinds` since Part 5. */
   kind: subType,
+  /** Up to 3 types of that list (Part 5, Q144 B; migration 029). */
+  kinds: subTypes,
   ...listingDetails,
 });
 
@@ -343,8 +352,10 @@ export const AmenitySchema = listingRecord({
   recommended,
   ...contactAndPrice,
   website: UrlSchema.nullable(),
-  /** Transport services: transport_type (Q88). */
+  /** Transport services: transport_type (Q88). The first of `kinds` since Part 5. */
   kind: subType,
+  /** Up to 3 types of that list (Part 5, Q144 B; migration 029). */
+  kinds: subTypes,
   ...listingDetails,
 });
 

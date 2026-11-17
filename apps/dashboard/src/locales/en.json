@@ -748,7 +748,10 @@
     "all": "Same for all my listings",
     "send": "Send for review",
     "photos": "Photos",
-    "to": "Your option"
+    "to": "Your option",
+    "kinds": "Types",
+    "place_kinds": "Types",
+    "service_kinds": "Types"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -778,7 +781,9 @@
     "whatsapp": "For Petra City only: never shown in the app (Q89).",
     "website": "For Petra City only: never shown in the app (Q89).",
     "place_kind": "From Settings → Choice lists.",
-    "service_kind": "From Settings → Choice lists."
+    "service_kind": "From Settings → Choice lists.",
+    "place_kinds": "Up to 3, shown in the app in the order you tick them.",
+    "service_kinds": "Up to 3, shown in the app in the order you tick them."
   },
   "options": {
     "status": {
@@ -1257,7 +1262,8 @@
     "too_many_photos": "This listing has the most photos it can have: remove one first.",
     "photos_needed": "Add at least 3 photos before sending it for review.",
     "day_out_of_range": "Choose a day from today to a year ahead.",
-    "no_recipients": "No approved provider in these categories yet: choose others."
+    "no_recipients": "No approved provider in these categories yet: choose others.",
+    "too_many_kinds": "Choose up to 3 types."
   },
   "pack": {
     "title": "App content",
@@ -2207,7 +2213,8 @@
         "title": "Offer",
         "details": "Details",
         "starts_on": "First day",
-        "ends_on": "Last day"
+        "ends_on": "Last day",
+        "kinds": "Types"
       },
       "suggested": "{{label}} (suggested by the provider: decide in Choice lists)"
     }

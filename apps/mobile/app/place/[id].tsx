@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
 import type { HoursInput } from '@petra-city/shared';
 import { kindListOf } from '@petra-city/shared';
+import { kindsOf } from '../../src/content/kinds';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
 import { useHost } from '../../src/content/hosts';
@@ -58,8 +59,10 @@ export default function Place() {
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">
           {optionLabel(labels, 'place_category', place.category, t(`categories.place.${String(place.category)}`))}
-          {typeof place.kind === 'string' && kindList
-            ? ` · ${optionLabel(labels, kindList, place.kind, place.kind)}`
+          {kindList
+            ? kindsOf(place)
+                .map((kind) => ` · ${optionLabel(labels, kindList, kind, kind)}`)
+                .join('')
             : ''}
         </AppText>
         <AppText variant="display" tone="text">

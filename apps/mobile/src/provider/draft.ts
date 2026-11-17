@@ -12,6 +12,8 @@ export type YesNo = 'yes' | 'no' | 'unsaid';
 export interface ListingDraft {
   readonly name: string;
   readonly kind: string | null;
+  /** A restaurant's, a place to stay's or a transport's types (Part 5, up to 3); the first is also its kind. */
+  readonly kinds: readonly string[];
   readonly description: string;
   readonly included: readonly string[];
   readonly notIncluded: readonly string[];
@@ -51,6 +53,7 @@ export function emptyDraft(contact: { phone?: string | null; whatsapp?: string |
   return {
     name: '',
     kind: null,
+    kinds: [],
     description: '',
     included: [],
     notIncluded: [],
@@ -84,6 +87,7 @@ export function draftFromListing(l: ListingInput): ListingDraft {
   return {
     name: l.name,
     kind: l.kind,
+    kinds: l.kinds ?? (l.kind ? [l.kind] : []),
     description: l.description,
     included: l.included,
     notIncluded: l.not_included,
@@ -138,7 +142,9 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
   return {
     name: d.name.trim(),
     description: d.description.trim(),
-    kind: rule.kindList ? d.kind : null,
+    // Several types (Part 5): the first is sent as the kind too, as an app made before did.
+    kind: rule.kindList ? (rule.manyKinds ? (d.kinds[0] ?? null) : d.kind) : null,
+    kinds: rule.kindList && rule.manyKinds ? [...d.kinds] : null,
     lng: d.pin ? d.pin[0] : null,
     lat: d.pin ? d.pin[1] : null,
     phone: d.phone.trim(),
@@ -174,6 +180,7 @@ export type AddStep = (typeof ADD_STEPS)[number];
 const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   name: 'basics',
   kind: 'basics',
+  kinds: 'basics',
   photos: 'photos',
   description: 'details',
   included: 'details',

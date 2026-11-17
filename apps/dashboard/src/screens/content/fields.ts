@@ -12,6 +12,7 @@ import {
   PLACE_CATEGORIES,
   TOUR_GUIDE_KIND,
   editableFields,
+  MAX_KINDS,
   kindListOf,
 } from '@petra-city/shared';
 
@@ -26,8 +27,18 @@ export type FieldSpec =
   /** A calendar date (an offer's first and last day). */
   | { readonly key: string; readonly kind: 'date'; readonly required?: boolean }
   | { readonly key: string; readonly kind: 'yesno' }
-  /** Several values of an editable choice list (Q88; a listing's details, B1), kept in the form as JSON text. */
-  | { readonly key: string; readonly kind: 'options'; readonly list: OptionList }
+  /**
+   * Several values of an editable choice list (Q88; a listing's details, B1), kept in the form as JSON text. `list` may
+   * depend on the form (a place's types follow its category; no list: the field is not shown); `max` caps how many
+   * (Part 5: up to 3 types).
+   */
+  | {
+      readonly key: string;
+      readonly kind: 'options';
+      readonly list: OptionList | ((values: FormValues) => OptionList | null);
+      readonly max?: number;
+      readonly label?: string;
+    }
   /** Start times, typed as "10:00, 18:30" (a listing's booking rules, C1). */
   | { readonly key: string; readonly kind: 'times' }
   /** A tick box: yes or no, never "not known" (Recommended, Q67). */
@@ -114,12 +125,13 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   places: [
     { key: 'name', kind: 'text', required: true },
     { key: 'category', kind: 'choice', group: 'place_category', options: PLACE_CATEGORIES },
+    // Restaurants and places to stay: up to 3 types (Part 5, Q144 B); the API keeps the first as the kind.
     {
-      key: 'kind',
-      kind: 'option',
+      key: 'kinds',
+      kind: 'options',
       list: (v) => kindListOf('places', v.category),
-      optional: true,
-      label: 'place_kind',
+      max: MAX_KINDS,
+      label: 'place_kinds',
     },
     { key: 'summary', kind: 'text', lines: 3 },
     { key: 'description', kind: 'text', lines: 8 },
@@ -173,12 +185,13 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   ],
   amenities: [
     { key: 'type', kind: 'choice', group: 'amenity_type', options: AMENITY_TYPES },
+    // Transport services: up to 3 types (Part 5, Q144 B).
     {
-      key: 'kind',
-      kind: 'option',
+      key: 'kinds',
+      kind: 'options',
       list: (v) => kindListOf('amenities', v.type),
-      optional: true,
-      label: 'service_kind',
+      max: MAX_KINDS,
+      label: 'service_kinds',
     },
     { key: 'name', kind: 'text', required: true },
     { key: 'notes', kind: 'text', lines: 3 },

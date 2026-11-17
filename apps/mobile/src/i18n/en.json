@@ -365,7 +365,8 @@
       "not_reviewable": "This listing cannot be reviewed.",
       "review_needs_booking": "You can review it after a booking you were checked in for.",
       "already_reviewed": "You have already reviewed it: change that review instead.",
-      "own_listing": "You cannot review your own listing."
+      "own_listing": "You cannot review your own listing.",
+      "too_many_kinds": "Choose up to 3 types."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
@@ -801,7 +802,10 @@
         "cancel": "Cancel",
         "waiting_one": "{{labels}} is yours: Petra City will check it. Your listing shows it now.",
         "waiting_other": "{{labels}} are yours: Petra City will check them. Your listing shows them now."
-      }
+      },
+      "types": "Types",
+      "typesHint": "Up to {{count}}, shown in the app in the order you tap them.",
+      "typesMax": "Up to {{count}} types: untick one to choose another."
     },
     "addFlow": {
       "steps": {

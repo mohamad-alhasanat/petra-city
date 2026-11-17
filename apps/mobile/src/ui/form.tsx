@@ -2,6 +2,7 @@
 // Tokens only; touch targets at least 44 pt. A problem is shown with an icon in the attention colour and the text in
 // the body colour, so it stays readable in both themes.
 import { Check, CircleAlert, Clock } from 'lucide-react-native';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
@@ -128,6 +129,9 @@ export function MultiChoiceList<T extends string>({
   empty,
   error,
   footer,
+  max,
+  maxText,
+  ordered = false,
 }: {
   label: string;
   hint?: string;
@@ -138,14 +142,29 @@ export function MultiChoiceList<T extends string>({
   empty?: string;
   error?: string | null;
   footer?: ReactNode;
+  /** The most that may be chosen (Part 5: up to 3 types); `maxText` says so when one more is tapped. */
+  max?: number;
+  maxText?: string;
+  /** Keep the values in the order tapped (a listing's types: the first is the main one), not the list's order. */
+  ordered?: boolean;
 }) {
   const { colors } = useTheme();
-  const toggle = (value: T) =>
+  const [full, setFull] = useState(false);
+  const toggle = (value: T) => {
+    if (values.includes(value)) {
+      setFull(false);
+      onChange(values.filter((v) => v !== value));
+      return;
+    }
+    if (max !== undefined && values.length >= max) {
+      setFull(true);
+      return;
+    }
+    setFull(false);
     onChange(
-      values.includes(value)
-        ? values.filter((v) => v !== value)
-        : options.map((o) => o.value).filter((v) => v === value || values.includes(v)),
+      ordered ? [...values, value] : options.map((o) => o.value).filter((v) => v === value || values.includes(v)),
     );
+  };
   return (
     <View style={styles.field}>
       <AppText variant="strong" tone="text">
@@ -156,6 +175,8 @@ export function MultiChoiceList<T extends string>({
           {hint}
         </AppText>
       ) : null}
+      {/* At the most (Part 5): said where the chips start, so it is seen where the person taps. */}
+      <Problem text={full ? maxText : null} />
       {options.length === 0 && empty ? (
         <>
           <AppText tone="muted">{empty}</AppText>
@@ -165,17 +186,20 @@ export function MultiChoiceList<T extends string>({
         <View accessibilityLabel={label} style={styles.wrap}>
           {options.map((option) => {
             const on = values.includes(option.value);
+            // At the most, the others fade until one is unticked.
+            const waitsForRoom = !on && max !== undefined && values.length >= max;
             return (
               <Pressable
                 key={option.value}
                 onPress={() => toggle(option.value)}
                 accessibilityRole="checkbox"
-                accessibilityState={{ checked: on }}
+                accessibilityState={{ checked: on, disabled: waitsForRoom }}
                 style={({ pressed }) => [
                   styles.chip,
                   on
                     ? { backgroundColor: colors.highlightFill, borderColor: colors.highlightFill }
                     : { backgroundColor: colors.surface, borderColor: colors.border },
+                  waitsForRoom && styles.faded,
                   pressed && styles.pressed,
                 ]}
               >
@@ -185,7 +209,10 @@ export function MultiChoiceList<T extends string>({
                   ) : (
                     <Check color={colors.onHighlightFill} size={16} strokeWidth={2.5} />
                   ))}
-                <AppText variant="strong" style={{ color: on ? colors.onHighlightFill : colors.text }}>
+                <AppText
+                  variant="strong"
+                  style={[styles.chipText, { color: on ? colors.onHighlightFill : colors.text }]}
+                >
                   {option.label}
                 </AppText>
               </Pressable>
@@ -223,7 +250,10 @@ const styles = StyleSheet.create({
   },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] },
   chip: {
+    // A long option wraps inside the screen instead of running off its edge.
+    maxWidth: '100%',
     minHeight: touchTargetMin,
+    paddingVertical: space['2'],
     flexDirection: 'row',
     alignItems: 'center',
     gap: space['1'] + space['1'] / 2,
@@ -231,5 +261,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
   },
+  chipText: { flexShrink: 1 },
+  faded: { opacity: 0.45 },
   pressed: { opacity: 0.85 },
 });
