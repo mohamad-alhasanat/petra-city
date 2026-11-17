@@ -39,7 +39,6 @@ import {
   newId,
   payByOf,
   petraDate,
-  replyByOf,
   startTimesOn,
   startsAtOf,
   stillBookable,
@@ -121,8 +120,7 @@ const english = (value: unknown): string | null =>
 async function bookable(db: Knex, listingId: string): Promise<Bookable | null> {
   if (!isUlid(listingId)) return null;
   const row = (await db('activities').where({ id: listingId }).first('id', 'provider_id', 'published_data')) as
-    | { id: string; provider_id: string | null; published_data: unknown }
-    | undefined;
+    { id: string; provider_id: string | null; published_data: unknown } | undefined;
   if (!row?.published_data || !row.provider_id) return null;
   const pd = parseJson(row.published_data) as Record<string, unknown>;
   const rules = bookingRulesOf(pd);
@@ -262,8 +260,7 @@ export const emailOf = async (db: Knex, accountId: string | null): Promise<strin
 const providerAccountOf = async (db: Knex, providerId: string | null): Promise<string | null> => {
   if (!providerId) return null;
   const row = (await db('providers').where({ id: providerId }).first('account_id')) as
-    | { account_id: string }
-    | undefined;
+    { account_id: string } | undefined;
   return row?.account_id ?? null;
 };
 
@@ -271,8 +268,7 @@ const providerAccountOf = async (db: Knex, providerId: string | null): Promise<s
 export async function mailBooking(db: Knex, b: Booking): Promise<MailBooking> {
   if (!b.price_unit) return b;
   const row = (await db('options').where({ list: 'price_unit', value: b.price_unit }).first('label')) as
-    | { label: unknown }
-    | undefined;
+    { label: unknown } | undefined;
   return { ...b, unit_label: row ? english(parseJson(row.label)) : null };
 }
 
@@ -311,7 +307,10 @@ export async function tellBooked(
     await send(mailer, emails.receipt(visitorEmail, mail, paid));
   }
   const providerEmail = await emailOf(db, providerAccount);
-  await send(mailer, providerEmail ? (instant ? emails.providerNew : emails.providerRequest)(providerEmail, mail) : null);
+  await send(
+    mailer,
+    providerEmail ? (instant ? emails.providerNew : emails.providerRequest)(providerEmail, mail) : null,
+  );
 }
 
 /**
@@ -454,13 +453,15 @@ export async function cancelVisitorBookings(
   for (const row of rows) {
     const before = readBooking(row);
     const refund = visitorRefund(new Date(before.starts_at), at);
-    const changed = await db('bookings').where({ id: before.id, status: before.status }).update({
-      status: 'cancelled',
-      cancelled_by: 'visitor',
-      refund,
-      ended_at: toDbTime(at),
-      updated_at: toDbTime(at),
-    });
+    const changed = await db('bookings')
+      .where({ id: before.id, status: before.status })
+      .update({
+        status: 'cancelled',
+        cancelled_by: 'visitor',
+        refund,
+        ended_at: toDbTime(at),
+        updated_at: toDbTime(at),
+      });
     if (changed !== 1) continue;
     const b: Booking = { ...before, status: 'cancelled', cancelled_by: 'visitor', refund, ended_at: at.toISOString() };
     // Paid back to the card it came from; the receipt has nobody to go to.
@@ -672,13 +673,15 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
       return sendError(res, 409, 'not_allowed_now');
     }
     const refund = visitorRefund(startsAt, at);
-    const changed = await db('bookings').where({ id: before.id, status: before.status }).update({
-      status: 'cancelled',
-      cancelled_by: 'visitor',
-      refund,
-      ended_at: toDbTime(at),
-      updated_at: toDbTime(at),
-    });
+    const changed = await db('bookings')
+      .where({ id: before.id, status: before.status })
+      .update({
+        status: 'cancelled',
+        cancelled_by: 'visitor',
+        refund,
+        ended_at: toDbTime(at),
+        updated_at: toDbTime(at),
+      });
     if (changed !== 1) return sendError(res, 409, 'not_allowed_now');
     const b: Booking = { ...before, status: 'cancelled', cancelled_by: 'visitor', refund, ended_at: at.toISOString() };
     const mail = await mailBooking(db, b);

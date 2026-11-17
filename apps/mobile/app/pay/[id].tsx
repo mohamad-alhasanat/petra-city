@@ -9,11 +9,11 @@ import { ReceiptText } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, AppState, Linking, StyleSheet, View } from 'react-native';
-import { lastCharge, paidCharge, radius, space } from '@petra-city/shared';
+import { lastCharge, paidCharge, radius, space, touchTargetMin } from '@petra-city/shared';
 import type { BookingView, PayStartView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { formText } from '../../src/account/errors';
-import { StatusChip, jod, momentWords, useCountWords, whenWords } from '../../src/bookings/parts';
+import { StatusChip, dayMonth, jod, momentWords, useCountWords, whenWords } from '../../src/bookings/parts';
 import { saveBooking, useAccountId, useBooking } from '../../src/bookings/store';
 import { apiUrl } from '../../src/config';
 import { fontFamily, useTheme } from '../../src/theme';
@@ -139,8 +139,9 @@ export default function Pay() {
     </Card>
   );
 
-  // Paid: the booking and its code (canvas 4).
-  if (paid && booking.status !== 'unpaid') {
+  // Paid, and the booking stands: its code (canvas 4). Cancelled since: the booking's own screen says how.
+  const stands = booking.status === 'waiting' || booking.status === 'confirmed' || booking.status === 'checked_in';
+  if (paid && stands) {
     return (
       <Screen footer={<Button label={t('pay.myBookings')} onPress={() => router.replace('/my-bookings')} />}>
         <Stack.Screen options={{ title: t('bookings.title') }} />
@@ -151,7 +152,7 @@ export default function Pay() {
         <AppText tone="muted">
           {booking.status === 'waiting' ? t('pay.paidWaitingText') : t('pay.paidConfirmedText')}
         </AppText>
-        {(booking.status === 'waiting' || booking.status === 'confirmed' || booking.status === 'checked_in') && (
+        {stands && (
           <Card style={[styles.codeCard, { borderColor: colors.highlight }]}>
             <AppText variant="eyebrow" tone="highlight">
               {t('bookings.codeTitle')}
@@ -162,12 +163,22 @@ export default function Pay() {
             <QrCode value={booking.code} size={150} label={t('bookings.qr', { code: booking.code })} />
           </Card>
         )}
-        <RowGroup style={styles.section} title={t('payment.title')}>
+        <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+          {t('payment.title')}
+        </AppText>
+        <Card style={styles.lines}>
+          <Line
+            label={t('payment.paidOn', { date: dayMonth(paid.done_at ?? paid.created_at) })}
+            value={jod(paid.amount_fils)}
+            first
+          />
+          {paid.method && <Line label={t('payment.how')} value={paid.method} />}
+        </Card>
+        <RowGroup style={styles.gapTop}>
           <Row
             icon={ReceiptText}
-            title={t('pay.paidLine', { amount: jod(paid.amount_fils), method: paid.method ?? '' })}
+            title={t('payment.view')}
             hint={paid.receipt ? t('payment.receipt', { receipt: paid.receipt }) : null}
-            value={t('payment.view')}
             onPress={() => {
               if (paid.receipt) {
                 router.push({ pathname: '/receipt/[id]', params: { id: booking.id, receipt: paid.receipt } });
@@ -264,8 +275,35 @@ export default function Pay() {
   );
 }
 
+/** A label and its value, on one line of a card. */
+function Line({ label, value, first = false }: { label: string; value: string; first?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.line, !first && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
+      <AppText tone="muted" style={styles.lineLabel}>
+        {label}
+      </AppText>
+      <AppText tone="text" style={styles.lineValue}>
+        {value}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   loading: { marginTop: space['8'] },
+  heading: { marginTop: space['6'], marginBottom: space['3'] },
+  lines: { paddingVertical: 0 },
+  line: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: space['3'],
+    minHeight: touchTargetMin + space['1'],
+    paddingVertical: space['2'],
+  },
+  lineLabel: { flexShrink: 1 },
+  lineValue: { flexShrink: 1, textAlign: 'right' },
   section: { marginTop: space['6'] },
   gapTop: { marginTop: space['3'] },
   name: { marginTop: space['3'], marginBottom: space['2'] },

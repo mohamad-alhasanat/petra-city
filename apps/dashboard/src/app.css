@@ -3072,6 +3072,20 @@ dl.facts dd a {
 .booking-title {
   letter-spacing: 0.04em;
 }
+/* Part 6: the Sandbox banner on a booking (payments are pretend), and one refund per line in its Payment. */
+.notice.sandbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--color-attention);
+  color: var(--color-on-attention);
+}
+.notice.sandbox svg {
+  flex: 0 0 auto;
+}
+.payment-line {
+  display: block;
+}
 /* A cell's own label, shown only when the column names are hidden (a phone). */
 .cell-label {
   display: none;

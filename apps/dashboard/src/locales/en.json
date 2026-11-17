@@ -1784,7 +1784,7 @@
   },
   "bookingsAdmin": {
     "title": "Bookings",
-    "lede": "Every booking with its total, Petra City's 20% and the provider's 80%. Booked, not paid: nothing is paid until payments work.",
+    "lede": "Every booking with its payment, its total, Petra City's 20% and the provider's 80%.",
     "month": {
       "title": "This month: {{month}}",
       "count": "Bookings",
@@ -1846,7 +1846,7 @@
       "code": "Code",
       "listing": "Listing · provider",
       "when": "When",
-      "guests": "Guests",
+      "guests": "How many",
       "total": "Total",
       "ours": "20%",
       "status": "Status"
@@ -1866,13 +1866,13 @@
     "confirms": "Confirmed",
     "instant": "At once (Confirm instantly)",
     "providerConfirms": "By the provider, within 24 hours",
-    "money": "Money, as booked",
+    "money": "Money",
     "total": "Total",
     "ours": "Petra City (20%)",
     "theirs": "The provider (80%)",
     "price": "Price",
     "pricePer": "{{price}} · {{unit}}",
-    "moneyNote": "Nothing is paid yet: payments come later.",
+    "moneyNote": "The provider is paid with the weekly payouts, which come later.",
     "history": "History",
     "bookedOn": "Booked",
     "replyBy": "The provider answers by",
@@ -1881,18 +1881,50 @@
     "endedOn": {
       "cancelled": "Cancelled",
       "declined": "Declined",
-      "expired": "Not answered in time"
+      "expired": "Not answered in time",
+      "unpaid": "Not paid"
     },
     "reason": "Reason",
     "cancelTitle": "Cancel for Petra City",
-    "cancelText": "The visitor gets a full refund. The visitor and the provider read your reason in the app and by email.",
+    "cancelText": "The visitor is paid back in full, with a refund receipt by email. The visitor and the provider read your reason in the app and by email.",
     "cancel": "Cancel this booking",
     "reasonLabel": "Reason",
     "reasonHint": "The visitor and the provider read it. You may give Petra City's email.",
     "cancelConfirm": "Cancel the booking",
     "keep": "Keep it",
     "cancelDone": "Cancelled. The visitor and the provider were told.",
-    "changed": "It changed meanwhile: reload the page."
+    "changed": "It changed meanwhile: reload the page.",
+    "guestsCount_one": "{{count}} guest",
+    "guestsCount_other": "{{count}} guests",
+    "countUnit": "{{count}} × {{unit}}",
+    "howMany": "How many",
+    "paid": {
+      "waiting": "Waiting for payment",
+      "paid": "Paid",
+      "refunded": "Refunded",
+      "none": "Nothing paid"
+    },
+    "test": "test",
+    "sandboxTitle": "Sandbox:",
+    "sandboxText": "payments are pretend, no real money moves. The real payment company comes later (Q102).",
+    "times": "{{count}} × {{price}}",
+    "payment": {
+      "title": "Payment",
+      "paid": "Paid",
+      "how": "How",
+      "receipt": "Receipt",
+      "refunds": "Refunds",
+      "noRefunds": "None",
+      "refundLine": "{{amount}} on {{date}} · receipt {{receipt}}",
+      "waiting": "Waiting for the visitor's payment until {{time}}: its places are kept until then.",
+      "unpaid": "Not paid: nothing was charged, and its places went back to others.",
+      "none": "Booked before payments: nothing was paid.",
+      "rule": "A refund happens by the rules on its own: the visitor cancels 24 hours or more before, the provider declines or does not answer, or Petra City cancels."
+    },
+    "payBy": "Kept for the payment until",
+    "payFailed": "Payment did not go through",
+    "paidOn": "Paid",
+    "refundedOn": "Refunded"
   },
   "reviewsAdmin": {
     "title": "Reviews",

@@ -44,7 +44,8 @@ export function paymentViews(payments: readonly Payment[]): PaymentView[] {
 }
 
 /** Oldest first: by when they were made, then by id (in the order made, also within one millisecond). */
-const inOrder = (a: Payment, b: Payment): number => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id);
+const inOrder = (a: Payment, b: Payment): number =>
+  a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id);
 
 /** The payments of some bookings, oldest first, by booking. */
 export async function paymentsOf(db: Knex, bookingIds: readonly string[]): Promise<Map<string, Payment[]>> {
@@ -117,7 +118,9 @@ export async function startCharge(
 
 /** A payment page's charge, by its key, or undefined. */
 export async function chargeByToken(db: Knex, token: string): Promise<Payment | undefined> {
-  const row = (await db('payments').where({ token_hash: tokenHash(token), kind: 'charge' }).first()) as Row | undefined;
+  const row = (await db('payments')
+    .where({ token_hash: tokenHash(token), kind: 'charge' })
+    .first()) as Row | undefined;
   return row ? readPayment(row) : undefined;
 }
 
@@ -127,20 +130,24 @@ export async function chargeByToken(db: Knex, token: string): Promise<Payment | 
  */
 export async function chargePaid(trx: Knex, paymentId: string, method: string, at: Date): Promise<Payment | null> {
   const receiptNo = await nextReceiptNo(trx);
-  const changed = await trx('payments').where({ id: paymentId, status: 'pending' }).update({
-    status: 'done',
-    method,
-    receipt_no: receiptNo,
-    done_at: toDbTime(at),
-    updated_at: toDbTime(at),
-  });
+  const changed = await trx('payments')
+    .where({ id: paymentId, status: 'pending' })
+    .update({
+      status: 'done',
+      method,
+      receipt_no: receiptNo,
+      done_at: toDbTime(at),
+      updated_at: toDbTime(at),
+    });
   if (changed !== 1) return null;
   return readPayment((await trx('payments').where({ id: paymentId }).first()) as Row);
 }
 
 /** A waiting charge that did not go through (failed), or that the visitor left (cancelled): nothing was charged. */
 export const chargeEnded = (db: Knex, paymentId: string, status: 'failed' | 'cancelled', at: Date) =>
-  db('payments').where({ id: paymentId, status: 'pending' }).update({ status, updated_at: toDbTime(at) });
+  db('payments')
+    .where({ id: paymentId, status: 'pending' })
+    .update({ status, updated_at: toDbTime(at) });
 
 /**
  * Pays a booking back in full (Q79): each paid charge gets a refund of what is left of it, with its own receipt naming
@@ -153,7 +160,9 @@ export async function refundBooking(db: Knex, bookingId: string, at: Date): Prom
     const made: Payment[] = [];
     for (const charge of payments.filter((p) => p.kind === 'charge' && p.status === 'done')) {
       const paidBack = payments
-        .filter((p) => p.kind === 'refund' && p.refund_of === charge.id && (p.status === 'done' || p.status === 'pending'))
+        .filter(
+          (p) => p.kind === 'refund' && p.refund_of === charge.id && (p.status === 'done' || p.status === 'pending'),
+        )
         .reduce((n, p) => n + p.amount_fils, 0);
       const left = charge.amount_fils - paidBack;
       if (left <= 0) continue;

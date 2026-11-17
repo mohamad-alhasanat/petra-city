@@ -67,14 +67,16 @@ describe('paying for a booking in the sandbox (Part 6)', () => {
     const aboutBookings = async (p: Person) => (await inbox(p)).filter((n) => n.target_type === 'booking');
     expect(await aboutBookings(guest)).toEqual([]);
     expect(await aboutBookings(host)).toEqual([]);
-    expect(((await send(host, 'GET', '/account/provider/bookings')).body as unknown as ProviderBookingsView).bookings).toEqual(
-      [],
-    );
+    expect(
+      ((await send(host, 'GET', '/account/provider/bookings')).body as unknown as ProviderBookingsView).bookings,
+    ).toEqual([]);
     expect((await send(host, 'GET', `/account/provider/bookings/${booking.id}`)).status).toBe(404);
     const checked = (
-      (await send(host, 'POST', '/account/provider/check-ins', {
-        check_ins: [{ code: booking.code, at: '2026-11-03T10:01:00.000Z' }],
-      })).body as unknown as CheckInsView
+      (
+        await send(host, 'POST', '/account/provider/check-ins', {
+          check_ins: [{ code: booking.code, at: '2026-11-03T10:01:00.000Z' }],
+        })
+      ).body as unknown as CheckInsView
     ).results;
     expect(checked[0]).toMatchObject({ outcome: 'not_found', booking: null });
     // The visitor sees it waiting for its payment.
@@ -231,7 +233,8 @@ describe('paying for a booking in the sandbox (Part 6)', () => {
     await pressOnPage(page, 'cancelled');
     expect(await pageText(`${page}?done=cancelled`)).toContain('Payment cancelled');
     expect((await visitorsCopy(guest, booking.id)).status).toBe('paying');
-    const left = (await send(guest, 'POST', `/account/bookings/${booking.id}/cancel`, {})).body as unknown as BookingView;
+    const left = (await send(guest, 'POST', `/account/bookings/${booking.id}/cancel`, {}))
+      .body as unknown as BookingView;
     expect(left).toMatchObject({ status: 'unpaid', refund: null, cancelled_by: null });
     expect(await times(guest, live.id, '2026-11-04')).toEqual([{ time: '18:30', left: 4, closed: null }]);
     // Booking the same listing again gives back the places of an earlier try that was never paid.

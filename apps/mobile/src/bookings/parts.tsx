@@ -53,6 +53,10 @@ export const dayWords = (iso: string): string =>
     timeZone: PETRA_TIME_ZONE,
   });
 
+/** "17 Nov" for a moment, in Petra (when a booking was paid, or paid back). */
+export const dayMonth = (iso: string): string =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: PETRA_TIME_ZONE });
+
 /** A price unit's words, as Mohamad named it ("Per Family"), or the app's own, or the value made readable. */
 export function unitLabel(t: TFunction, labels: OptionLabels, unit: string): string {
   const readable = unit.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());

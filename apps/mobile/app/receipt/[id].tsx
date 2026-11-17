@@ -59,7 +59,11 @@ export default function Receipt() {
           unit: unitLabel(t, labels, unit),
         })
       : unit
-        ? t('receipt.pricePer', { price: jod(booking.price_fils), unit: unitLabel(t, labels, unit), count: count(booking) })
+        ? t('receipt.pricePer', {
+            price: jod(booking.price_fils),
+            unit: unitLabel(t, labels, unit),
+            count: count(booking),
+          })
         : count(booking);
   const when = payment.done_at ?? payment.created_at;
 

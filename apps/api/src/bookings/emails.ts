@@ -235,7 +235,12 @@ export const providerMissed = (to: string, b: MailBooking): MailMessage => ({
 
 /** "16 November 2026" for a moment, in Petra. */
 const dayOf = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: PETRA_TIME_ZONE });
+  new Date(iso).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: PETRA_TIME_ZONE,
+  });
 
 /**
  * The price times the number, as booked: "2 × 25 JOD (Per Family): 50 JOD"; per hour, the price for the listing's
@@ -293,7 +298,12 @@ export const receipt = (to: string, b: MailBooking, paid: Payment): MailMessage 
 });
 
 /** The visitor's receipt for a refund (Q103): its own number, naming the payment's receipt. */
-export const refundReceipt = (to: string, b: MailBooking, refund: Payment, paidReceiptNo: number | null): MailMessage => ({
+export const refundReceipt = (
+  to: string,
+  b: MailBooking,
+  refund: Payment,
+  paidReceiptNo: number | null,
+): MailMessage => ({
   to,
   subject: `Your Petra City refund receipt ${receiptNumber(refund.receipt_no ?? 0)}: booking ${b.code}`,
   text: [

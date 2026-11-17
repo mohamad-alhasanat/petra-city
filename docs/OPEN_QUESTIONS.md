@@ -19,6 +19,7 @@ Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C.
 - Recommended: Mohamad asks SIQ's own bank and PayTabs for a merchant offer; Claude then compares their current terms and developer documentation (hosted payment page, refunds, webhooks) before anything is built against one.
 - Status (2026-11-10): not decided yet. C3 waits for it; C1 and C2 go ahead without money (Q109).
 - Status (2026-11-15), Mohamad: "not ready; make a sandbox and do the UI and UX and everything of this stage before we test with a real payment provider". C3 is built first against a sandbox (a pretend payment provider, no real money), with every screen and step; the provider is chosen and tested later.
+- Status (2026-11-17): the sandbox is built (Part 6, PR #51, migration `030_payments`): paying when booking, refunds by the rules, numbered receipts. The real company plugs in where the sandbox is (`apps/api/src/payments/`) once chosen.
 - Answer: —
 
 ### Account pages, provider workspace and dashboard (asked 2026-11-08)

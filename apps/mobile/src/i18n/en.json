@@ -1534,7 +1534,7 @@
     "paidOn": "Paid on {{date}}",
     "how": "How",
     "refundedOn": "Refunded on {{date}}",
-    "backToCard": "Paid back the way you paid ({{method}}).",
+    "backToCard": "Paid back the way you paid: {{method}}.",
     "receipt": "Receipt {{receipt}}",
     "refundReceipt": "Refund receipt {{receipt}}",
     "view": "View the receipt",
@@ -1561,7 +1561,6 @@
     "lapsedText": "Nothing was charged, and the places went back to others. You can book again from the listing.",
     "paidWaitingText": "The provider confirms within 24 hours. If they do not, you get a full refund. We tell you in Notifications and by email.",
     "paidConfirmedText": "Your booking is confirmed. Show your code when you arrive: it works without internet.",
-    "paidLine": "Paid {{amount}} · {{method}}",
     "myBookings": "My bookings",
     "seeBooking": "See the booking"
   },

@@ -12,14 +12,7 @@
 import express from 'express';
 import type { Request, Response, Router } from 'express';
 import type { Knex } from 'knex';
-import {
-  SANDBOX_METHOD,
-  formatJod,
-  payByOf,
-  receiptNumber,
-  replyByOf,
-  themes,
-} from '@petra-city/shared';
+import { SANDBOX_METHOD, formatJod, payByOf, receiptNumber, replyByOf, themes } from '@petra-city/shared';
 import type { Booking, Payment } from '@petra-city/shared';
 import { readBooking, tellBooked } from '../bookings/routes.ts';
 import type { Mailer } from '../mail.ts';
@@ -171,7 +164,11 @@ export function sandboxPayRoutes({ db, now, mailer = null }: SandboxPayDependenc
     const found = await find(req);
     if (!found) return sendPage(res, 404, NOT_FOUND);
     const at = now();
-    sendPage(res, 200, page(found.charge, found.booking, stateOf(found.charge, found.booking, at), outcomeOf(req.query.done)));
+    sendPage(
+      res,
+      200,
+      page(found.charge, found.booking, stateOf(found.charge, found.booking, at), outcomeOf(req.query.done)),
+    );
   });
 
   router.post('/pay/sandbox/:key', express.urlencoded({ extended: false, limit: '2kb' }), async (req, res) => {

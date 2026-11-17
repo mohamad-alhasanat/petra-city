@@ -17,6 +17,7 @@ import { formText } from '../../src/account/errors';
 import {
   StatusChip,
   clockWords,
+  dayMonth,
   isActive,
   jod,
   momentWords,
@@ -211,7 +212,7 @@ export default function Booking() {
           </AppText>
           <Card style={styles.details}>
             <Line
-              label={t('payment.paidOn', { date: momentWords(paid.done_at ?? paid.created_at) })}
+              label={t('payment.paidOn', { date: dayMonth(paid.done_at ?? paid.created_at) })}
               value={jod(paid.amount_fils)}
               first
             />
@@ -219,7 +220,7 @@ export default function Booking() {
             {refunds.map((r) => (
               <Line
                 key={r.id}
-                label={t('payment.refundedOn', { date: momentWords(r.done_at ?? r.created_at) })}
+                label={t('payment.refundedOn', { date: dayMonth(r.done_at ?? r.created_at) })}
                 value={jod(r.amount_fils)}
               />
             ))}

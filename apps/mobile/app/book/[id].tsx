@@ -330,9 +330,21 @@ export default function Book() {
                   onPress={() => setGuests(guests - 1)}
                   minus
                 />
-                <AppText variant="title" tone="text" style={styles.count}>
-                  {noun(guests) ? `${guests} ${noun(guests)}` : String(guests)}
-                </AppText>
+                {/* The number, and under it what it counts ("2 families"). */}
+                <View
+                  style={styles.countBox}
+                  accessible
+                  accessibilityLabel={noun(guests) ? `${guests} ${noun(guests)}` : String(guests)}
+                >
+                  <AppText variant="title" tone="text" style={styles.count}>
+                    {String(guests)}
+                  </AppText>
+                  {noun(guests) && (
+                    <AppText variant="small" tone="muted" style={styles.count}>
+                      {noun(guests)}
+                    </AppText>
+                  )}
+                </View>
                 <StepButton
                   label={byGuests ? t('bookings.moreGuests') : t('bookings.more')}
                   disabled={guests >= maxGuests}
@@ -507,7 +519,8 @@ const styles = StyleSheet.create({
   closed: { opacity: 0.5 },
   pressed: { opacity: 0.85 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space['4'], marginTop: space['3'] },
-  count: { minWidth: space['8'], textAlign: 'center' },
+  countBox: { minWidth: space['16'], alignItems: 'center' },
+  count: { textAlign: 'center' },
   totalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space['3'] },
   shrink: { flexShrink: 1 },
   details: { paddingVertical: 0 },

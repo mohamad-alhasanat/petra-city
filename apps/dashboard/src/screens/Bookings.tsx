@@ -2,19 +2,26 @@
 // this month's bookings and their money as booked (not paid: payments come with C3), every booking by days, status,
 // provider and search (code, visitor, listing, provider), and one booking: the visitor (name and email, Q120), the
 // money, its history, and cancelling it for Petra City with a reason (a full refund, both told, Q119). Owner only.
-import { useEffect, useState } from 'react';
+// From Part 6 (Mohamad approved 2026-11-17; the canvas's "A booking and its payment"): each booking's payment under its
+// status in the list; on its page the Sandbox banner, its Payment (paid, how, the receipt, any refunds with theirs) and
+// those in its history; how many, in the listing's price unit (Q147 A: "2 × Per Family").
+import { Fragment, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { BOOKING_DAYS, BOOKING_REASON_MAX, formatJod } from '@petra-city/shared';
+import { TriangleAlertIcon } from 'lucide-react';
+import { BOOKING_DAYS, BOOKING_REASON_MAX, countsGuests, doneRefunds, formatJod, paidCharge } from '@petra-city/shared';
 import type {
   AdminBookingRow,
   AdminBookingView,
   AdminBookingsView,
   BookingMonth,
   BookingStatus,
+  OptionLists,
 } from '@petra-city/shared';
 import { ApiError, api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
+import { useOptions } from '../options.ts';
 import type { BookingFilters } from '../router.ts';
 import { bookingsPath, recordPath, sectionByType } from '../router.ts';
 import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate, formatDay } from '../ui.tsx';
@@ -24,6 +31,22 @@ const jod = (fils: number) => `${formatJod(fils)} JOD`;
 const href = (filters: Partial<BookingFilters>) => `#${bookingsPath(filters)}`;
 /** Whole hours left until a waiting booking expires (at least 0). */
 const hoursLeft = (iso: string) => Math.max(0, Math.floor((Date.parse(iso) - Date.now()) / 3_600_000));
+
+/** A price unit's words, as named in Choice lists ("Per Family"), or the built-in words. */
+function unitWords(t: TFunction, lists: OptionLists | null, unit: string): string {
+  const named = lists?.price_unit?.find((o) => o.value === unit)?.label;
+  return named ?? t(`options.price_unit.${unit}`, { defaultValue: unit.replaceAll('_', ' ') });
+}
+
+/** How many (Q147 A): "2 guests" per person or per hour, "2 × Per Family" in another unit. */
+function useCountWords() {
+  const { t } = useTranslation();
+  const lists = useOptions();
+  return (b: Pick<AdminBookingRow, 'guests' | 'price_unit'>): string =>
+    b.price_unit === null || countsGuests(b.price_unit)
+      ? t('bookingsAdmin.guestsCount', { count: b.guests })
+      : t('bookingsAdmin.countUnit', { count: b.guests, unit: unitWords(t, lists, b.price_unit) });
+}
 
 /** Where a booking stands, in words: who cancelled it and what comes back; a waiting one with the hours left. */
 function useStatusWords() {
@@ -106,6 +129,7 @@ function MonthFigures({ month }: { month: BookingMonth }) {
 
 export function BookingsList({ filters }: { filters: BookingFilters }) {
   const { t } = useTranslation();
+  const count = useCountWords();
   const [view, setView] = useState<AdminBookingsView | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [search, setSearch] = useState(filters.q);
@@ -132,9 +156,7 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
   }
 
   // All: every booking but the ones never paid (Part 6), as the list shows them.
-  const total = view
-    ? Object.entries(view.counts).reduce((n, [status, c]) => (status === 'unpaid' ? n : n + c), 0)
-    : 0;
+  const total = view ? Object.entries(view.counts).reduce((n, [status, c]) => (status === 'unpaid' ? n : n + c), 0) : 0;
   const providerName = filters.provider ? (view?.bookings[0]?.provider_name ?? null) : null;
   return (
     <>
@@ -242,7 +264,7 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
                   {/* On a phone the column names are hidden: these cells say what they are. */}
                   <span role="cell">
                     <span className="cell-label">{t('bookingsAdmin.col.guests')}: </span>
-                    {b.guests}
+                    {count(b)}
                   </span>
                   <span role="cell">
                     <span className="cell-label">{t('bookingsAdmin.col.total')}: </span>
@@ -254,6 +276,10 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
                   </span>
                   <span role="cell">
                     <BookingBadge booking={b} />
+                    {/* Its payment (Part 6): being paid and never paid say so in the badge already. */}
+                    {(b.paid === 'paid' || b.paid === 'refunded') && (
+                      <span className="records-sub">{t(`bookingsAdmin.paid.${b.paid}`)}</span>
+                    )}
                   </span>
                 </a>
               ))}
@@ -268,6 +294,8 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
 
 export function BookingPage({ id }: { id: string }) {
   const { t } = useTranslation();
+  const count = useCountWords();
+  const lists = useOptions();
   const [booking, setBooking] = useState<AdminBookingView | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -322,16 +350,40 @@ export function BookingPage({ id }: { id: string }) {
   const section = sectionByType(b.listing_type);
   const canCancel = (b.status === 'waiting' || b.status === 'confirmed') && Date.parse(b.starts_at) > Date.now();
   const changed = error instanceof ApiError && error.code === 'not_allowed_now';
+  // Its payment and refunds (Part 6); none for bookings made before payments.
+  const payments = b.payments ?? [];
+  const paid = paidCharge(payments);
+  const refunds = doneRefunds(payments);
+  const failed = payments.filter((p) => p.kind === 'charge' && p.status === 'failed');
+  // Only the sandbox for now (Q102): every payment is pretend.
+  const sandbox = payments.some((p) => p.sandbox) || b.status === 'paying';
+  const priceFor = b.price_unit
+    ? t('bookingsAdmin.pricePer', { price: jod(b.price_fils), unit: unitWords(t, lists, b.price_unit) })
+    : jod(b.price_fils);
 
   return (
     <>
       {back}
+      {sandbox && (
+        <div className="notice sandbox" role="note">
+          <TriangleAlertIcon aria-hidden="true" size={20} />
+          <p>
+            <strong>{t('bookingsAdmin.sandboxTitle')}</strong> {t('bookingsAdmin.sandboxText')}
+          </p>
+        </div>
+      )}
       <div className="page-head">
         <div>
           <p className="eyebrow">{t('bookingsAdmin.booking')}</p>
           <h1 className="booking-title">{b.code}</h1>
           <p>
             <BookingBadge booking={b} />
+            {(b.paid === 'paid' || b.paid === 'refunded') && (
+              <span className="badge">
+                {t(`bookingsAdmin.paid.${b.paid}`)}
+                {sandbox ? ` · ${t('bookingsAdmin.test')}` : ''}
+              </span>
+            )}
           </p>
         </div>
       </div>
@@ -376,8 +428,8 @@ export function BookingPage({ id }: { id: string }) {
           <dd>
             {formatDay(b.day)} · {b.start_time}
           </dd>
-          <dt>{t('bookingsAdmin.guests')}</dt>
-          <dd>{b.guests}</dd>
+          <dt>{t('bookingsAdmin.howMany')}</dt>
+          <dd>{count(b)}</dd>
           {b.meeting_point && (
             <>
               <dt>{t('bookingsAdmin.meetingPoint')}</dt>
@@ -392,23 +444,64 @@ export function BookingPage({ id }: { id: string }) {
       <section className="card">
         <h2>{t('bookingsAdmin.money')}</h2>
         <dl className="facts">
-          <dt>{t('bookingsAdmin.total')}</dt>
+          <dt>{t('bookingsAdmin.price')}</dt>
+          <dd>{priceFor}</dd>
+          {/* The price times how many; per hour, the price for the listing's length (Q147 A). */}
+          <dt>
+            {b.price_unit && b.price_unit !== 'hour'
+              ? t('bookingsAdmin.times', { count: b.guests, price: jod(b.price_fils) })
+              : t('bookingsAdmin.total')}
+          </dt>
           <dd>{jod(b.total_fils)}</dd>
           <dt>{t('bookingsAdmin.ours')}</dt>
           <dd>{jod(b.commission_fils)}</dd>
           <dt>{t('bookingsAdmin.theirs')}</dt>
           <dd>{jod(b.provider_fils)}</dd>
-          <dt>{t('bookingsAdmin.price')}</dt>
-          <dd>
-            {b.price_unit
-              ? t('bookingsAdmin.pricePer', {
-                  price: jod(b.price_fils),
-                  unit: t(`options.price_unit.${b.price_unit}`, { defaultValue: b.price_unit }),
-                })
-              : jod(b.price_fils)}
-          </dd>
         </dl>
         <p className="muted small">{t('bookingsAdmin.moneyNote')}</p>
+      </section>
+
+      <section className="card">
+        <h2>{t('bookingsAdmin.payment.title')}</h2>
+        {paid ? (
+          <dl className="facts">
+            <dt>{t('bookingsAdmin.payment.paid')}</dt>
+            <dd>
+              {formatDate(paid.done_at ?? paid.created_at)} · {jod(paid.amount_fils)}
+            </dd>
+            {paid.method && (
+              <>
+                <dt>{t('bookingsAdmin.payment.how')}</dt>
+                <dd>{paid.method}</dd>
+              </>
+            )}
+            <dt>{t('bookingsAdmin.payment.receipt')}</dt>
+            <dd>{paid.receipt ?? '—'}</dd>
+            <dt>{t('bookingsAdmin.payment.refunds')}</dt>
+            <dd>
+              {refunds.length === 0
+                ? t('bookingsAdmin.payment.noRefunds')
+                : refunds.map((r) => (
+                    <span key={r.id} className="payment-line">
+                      {t('bookingsAdmin.payment.refundLine', {
+                        amount: jod(r.amount_fils),
+                        date: formatDate(r.done_at ?? r.created_at),
+                        receipt: r.receipt ?? '—',
+                      })}
+                    </span>
+                  ))}
+            </dd>
+          </dl>
+        ) : (
+          <p>
+            {b.status === 'paying'
+              ? t('bookingsAdmin.payment.waiting', { time: b.pay_by ? formatDate(b.pay_by) : '' })
+              : b.status === 'unpaid'
+                ? t('bookingsAdmin.payment.unpaid')
+                : t('bookingsAdmin.payment.none')}
+          </p>
+        )}
+        <p className="muted small">{t('bookingsAdmin.payment.rule')}</p>
       </section>
 
       <section className="card">
@@ -416,6 +509,27 @@ export function BookingPage({ id }: { id: string }) {
         <dl className="facts">
           <dt>{t('bookingsAdmin.bookedOn')}</dt>
           <dd>{formatDate(b.created_at)}</dd>
+          {b.status === 'paying' && b.pay_by && (
+            <>
+              <dt>{t('bookingsAdmin.payBy')}</dt>
+              <dd>{formatDate(b.pay_by)}</dd>
+            </>
+          )}
+          {failed.map((p) => (
+            <Fragment key={p.id}>
+              <dt>{t('bookingsAdmin.payFailed')}</dt>
+              <dd>{formatDate(p.created_at)}</dd>
+            </Fragment>
+          ))}
+          {paid && (
+            <>
+              <dt>{t('bookingsAdmin.paidOn')}</dt>
+              <dd>
+                {formatDate(paid.done_at ?? paid.created_at)}
+                {paid.receipt ? ` · ${paid.receipt}` : ''}
+              </dd>
+            </>
+          )}
           {b.status === 'waiting' && b.reply_by && (
             <>
               <dt>{t('bookingsAdmin.replyBy')}</dt>
@@ -440,6 +554,15 @@ export function BookingPage({ id }: { id: string }) {
               <dd>{formatDate(b.ended_at)}</dd>
             </>
           )}
+          {refunds.map((r) => (
+            <Fragment key={r.id}>
+              <dt>{t('bookingsAdmin.refundedOn')}</dt>
+              <dd>
+                {formatDate(r.done_at ?? r.created_at)}
+                {r.receipt ? ` · ${r.receipt}` : ''}
+              </dd>
+            </Fragment>
+          ))}
           {b.cancel_reason && (
             <>
               <dt>{t('bookingsAdmin.reason')}</dt>

@@ -64,9 +64,7 @@ export function ProviderBookingCard({
   const count = useCountWords();
   const status = providerStatus(booking, now);
   const waiting = status === 'waiting';
-  const guestsWho = [count(booking), booking.visitor]
-    .filter(Boolean)
-    .join(' · ');
+  const guestsWho = [count(booking), booking.visitor].filter(Boolean).join(' · ');
   return (
     <Card
       onPress={onPress}
