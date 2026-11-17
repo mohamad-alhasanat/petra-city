@@ -45908,6 +45908,9 @@ var require_knex = __commonJS({
 
 // src/config.ts
 var import_node_path = require("node:path");
+function testerEmails(value) {
+  return (value ?? "").split(/[\s,;]+/).map((email) => email.trim().toLowerCase()).filter((email) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email));
+}
 function mailFrom(value) {
   const from = value?.trim();
   if (!from) return null;
@@ -45977,7 +45980,8 @@ function readConfig(env = process.env) {
       bcryptCost
     },
     mail: { from: mailFrom(env.MAIL_FROM) },
-    bookings: { open: env.BOOKINGS_OPEN === "true" }
+    // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
+    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) }
   };
 }
 

@@ -45912,6 +45912,9 @@ var require_knex = __commonJS({
 
 // src/config.ts
 var import_node_path = require("node:path");
+function testerEmails(value) {
+  return (value ?? "").split(/[\s,;]+/).map((email3) => email3.trim().toLowerCase()).filter((email3) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email3));
+}
 function mailFrom(value) {
   const from = value?.trim();
   if (!from) return null;
@@ -45981,7 +45984,8 @@ function readConfig(env = process.env) {
       bcryptCost
     },
     mail: { from: mailFrom(env.MAIL_FROM) },
-    bookings: { open: env.BOOKINGS_OPEN === "true" }
+    // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
+    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) }
   };
 }
 
@@ -65776,10 +65780,24 @@ var MAX_START_TIMES = 12;
 var MEETING_POINT_MAX = 160;
 var MAX_PLACES = 999;
 var START_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
-var BOOKING_STATUSES = ["waiting", "confirmed", "declined", "expired", "cancelled", "checked_in"];
+var BOOKING_STATUSES = [
+  "waiting",
+  "confirmed",
+  "declined",
+  "expired",
+  "cancelled",
+  "checked_in",
+  "paying",
+  "unpaid"
+];
 var CANCELLED_BY = ["visitor", "provider", "petra_city"];
 var REFUNDS = ["full", "none"];
 var BOOKING_CODE_PATTERN = /^PC-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;
+
+// ../../packages/shared/src/payments.ts
+var PAYMENT_KINDS = ["charge", "refund"];
+var PAYMENT_STATUSES = ["pending", "done", "failed", "cancelled"];
+var PAYMENT_COMPANIES = ["sandbox"];
 
 // ../../packages/shared/src/review.ts
 var REVIEW_TEXT_MAX = 1e3;
@@ -66394,11 +66412,31 @@ var BookingSchema = external_exports.strictObject({
   /** What the visitor gets back once it ended (Q79); paid with C3. */
   refund: external_exports.enum(REFUNDS).nullable(),
   confirmed_at: DateTimeSchema.nullable(),
-  /** When it was declined, expired or cancelled. */
+  /** When it was declined, expired, cancelled, or not paid in time. */
   ended_at: DateTimeSchema.nullable(),
   checked_in_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
+});
+var PaymentSchema = external_exports.strictObject({
+  id: IdSchema,
+  booking_id: IdSchema,
+  kind: external_exports.enum(PAYMENT_KINDS),
+  status: external_exports.enum(PAYMENT_STATUSES),
+  amount_fils: external_exports.int().min(0),
+  company: external_exports.enum(PAYMENT_COMPANIES),
+  /** The payment company's own reference for it. */
+  company_ref: external_exports.string().max(100).nullable(),
+  /** How it was paid, as the company says: "Card (test)" in the sandbox. */
+  method: external_exports.string().max(60).nullable(),
+  /** Its receipt's number once done: 124 is "R-000124". */
+  receipt_no: external_exports.int().min(1).nullable(),
+  /** A refund: the charge it pays back. */
+  refund_of: IdSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+  /** When it was paid, or paid back. */
+  done_at: DateTimeSchema.nullable()
 });
 var ReviewSchema = external_exports.strictObject({
   id: IdSchema,
