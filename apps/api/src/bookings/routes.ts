@@ -395,15 +395,19 @@ export async function expireBookings(db: Knex, at: Date, mailer?: Mailer | null)
   return expired;
 }
 
-/** Runs the expiry at most once a minute (per API process), on the requests that use the database. */
-export function minuteExpiry(db: Knex, now: () => Date, mailer?: Mailer | null) {
+/**
+ * Runs the expiry at most once a minute (per API process), on the requests that use the database. `onExpired` runs when
+ * bookings expired (the ranking file is written again: they count against their providers, Stage F1).
+ */
+export function minuteExpiry(db: Knex, now: () => Date, mailer?: Mailer | null, onExpired?: () => Promise<unknown>) {
   let last = 0;
   return async (): Promise<void> => {
     const t = now();
     if (t.getTime() - last < 60 * 1000) return;
     last = t.getTime();
     try {
-      await expireBookings(db, t, mailer);
+      const expired = await expireBookings(db, t, mailer);
+      if (expired > 0 && onExpired) await onExpired();
     } catch (error) {
       console.error('Bookings not expired:', error);
     }

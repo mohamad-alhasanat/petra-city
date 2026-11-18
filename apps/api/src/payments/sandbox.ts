@@ -15,6 +15,7 @@ import type { Knex } from 'knex';
 import { SANDBOX_METHOD, formatJod, payByOf, receiptNumber, replyByOf, themes } from '@petra-city/shared';
 import type { Booking, Payment } from '@petra-city/shared';
 import { readBooking, tellBooked } from '../bookings/routes.ts';
+import type { PackBuilder } from '../content/pack.ts';
 import type { Mailer } from '../mail.ts';
 import { toDbTime } from '../time.ts';
 import { chargeByToken, chargeEnded, chargePaid } from './payments.ts';
@@ -23,6 +24,8 @@ export interface SandboxPayDependencies {
   readonly db: Knex;
   readonly now: () => Date;
   readonly mailer?: Mailer | null;
+  /** A booking confirmed at once counts for the Petra City order (Stage F1): the ranking file is written again. */
+  readonly pack?: PackBuilder | null;
 }
 
 /** The app's own address scheme (apps/mobile/app.json). */
@@ -147,7 +150,7 @@ const NOT_FOUND = `<!doctype html><html lang="en"><head><meta charset="utf-8"><m
 const outcomeOf = (value: unknown): Outcome | null =>
   (OUTCOMES as readonly unknown[]).includes(value) ? (value as Outcome) : null;
 
-export function sandboxPayRoutes({ db, now, mailer = null }: SandboxPayDependencies): Router {
+export function sandboxPayRoutes({ db, now, mailer = null, pack = null }: SandboxPayDependencies): Router {
   const router = express.Router();
 
   /** The page's charge and its booking, by the key in the address. */
@@ -210,6 +213,7 @@ export function sandboxPayRoutes({ db, now, mailer = null }: SandboxPayDependenc
           return { b, paid };
         });
         if (done) await tellBooked(db, done.b, done.paid, at, mailer);
+        if (done?.b.status === 'confirmed' && pack) await pack.refreshRanking();
       } else {
         await chargeEnded(db, charge.id, outcome, at);
       }

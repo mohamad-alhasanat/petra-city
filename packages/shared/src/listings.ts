@@ -22,6 +22,7 @@ import { HoursInputSchema, locationInDistrict } from './content.ts';
 import type { FieldProblem } from './content.ts';
 import { IdSchema, MAX_KINDS, TOUR_GUIDE_KIND } from './model.ts';
 import type { OptionList } from './options.ts';
+import type { ListingRank } from './ranking.ts';
 import type { ContentStatus, LocalizedText, ProviderCategory } from './model.ts';
 
 /** The tables a provider's listings live in. Offers are in `offers`. */
@@ -528,6 +529,8 @@ export interface ProviderListing extends OwnedView {
   readonly listing: ListingInput;
   /** Its photos in order (the first opens it in the app). */
   readonly photos: readonly ListingPhoto[];
+  /** Its place in the Petra City order (Stage F1) while it is live; null otherwise. */
+  readonly rank: ListingRank | null;
 }
 
 export interface ProviderOfferView extends OwnedView {

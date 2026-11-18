@@ -34,6 +34,7 @@ export * from './availability.ts';
 export * from './profile.ts';
 export * from './notifications.ts';
 export * from './quality.ts';
+export * from './ranking.ts';
 export * from './contact.ts';
 export * from './options.ts';
 export * from './visuals.ts';
