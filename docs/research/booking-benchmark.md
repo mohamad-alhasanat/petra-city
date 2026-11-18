@@ -91,7 +91,7 @@ Dates + rooms + adults + each child's age → the room table → quantities → 
 | Tour itinerary from an attractions search | stops picked from **our own published places**, optionally one of **our recorded trails** (its length, climb, steps and shade come from field data, never from the provider) |
 | Admission per stop | one answer: Petra entry ticket included or not (Q161) |
 | Sample menu (food tastings and classes) | Things To Do's cooking experiences: sample menu, dietary options, hands-on or demonstration |
-| Transport pickup branch | pickup and drop-off typed, any place (Q158); pickup time; flight number for airports |
+| Transport pickup branch | pickup and drop-off places typed by the driver, any place (Q158); pickup time; flight number for airports |
 | Per vehicle/group, age bands | per vehicle (Q159); one group price up to N for private listings (Q160); a child price + free infants (Q157) |
 | Options | up to 3 versions per listing (Q163) |
 | Standard / All sales final | each listing chooses (Q156); places to stay free until 1, 3, 7 or 14 days, or non-refundable |

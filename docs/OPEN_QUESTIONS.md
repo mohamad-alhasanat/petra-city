@@ -23,7 +23,7 @@ Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C.
 - Answer: —
 
 ### Stage F: the five provider categories (asked 2026-11-18)
-Plan: PHASES.md → Stage F. Decisions Q154–Q173 are under Answered.
+Plan: PHASES.md → Stage F. Decisions Q154–Q173 and F1's Q175–Q177 are under Answered.
 
 #### Q174 · Licences, permits and documents to verify
 - Phase: 6 (Stage F6, before transport, places to stay and tours take real bookings) · Asked 2026-11-18
@@ -144,7 +144,7 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F); the recomme
 #### Q166 · Must a place to stay have the rating sheet before it is published
 - Phase: 6 (Stage F8) · Asked and answered 2026-11-18
 - A. **No, optional** (recommended): without it the place shows "Not rated" and the star filters hide it. B. Required for hotels only. C. Required for every place.
-- Answer (2026-11-18): **A**.
+- Answer (2026-11-18): **A**, changed by Mohamad the same day (in the Stage F document, then confirmed): a place with no certificate shows **nothing** about stars, not "Not rated", and the star filters hide it. "Not rated" stays a value he can set when a certificate says so (Q164).
 
 #### Q167 · The sheet's "valid until" date
 - Phase: 6 (Stage F8) · Asked and answered 2026-11-18
@@ -180,6 +180,21 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F); the recomme
 - Phase: 6 (Stage F6) · Asked and answered 2026-11-18
 - A. **Required for Tour Guides, Transportation and Places to stay** (recommended); restaurants and Things To Do may upload; listings already live get 30 days (then they leave the app, back to draft, nothing deleted, until Mohamad checks the documents). B. Optional for all, as a badge. C. Required for all five.
 - Answer (2026-11-18): **A**.
+
+#### Q175 · Which category pages get filters, Sort and the Petra City order in F1
+- Phase: 6 (Stage F1) · Asked and answered 2026-11-18
+- A. **The five provider pages** (recommended): Tour Guides, Things To Do, Transportation, Places to stay, Restaurants; Archaeological Sites, Viewpoints, Services and Offers stay as they are. B. The same, plus "Open now" and "Nearest" on Archaeological Sites and Viewpoints. C. Only Tour Guides and Things To Do in F1, the others in F7, F8 and F10.
+- Answer (2026-11-18): **A**.
+
+#### Q176 · Things To Do: events and experiences on one page with filters
+- Phase: 6 (Stage F1) · Asked and answered 2026-11-18
+- A. **Events in a sideways row at the top, in date order, never changed by the filters; then every experience in one list in Petra City order, with a chip for each kind** (recommended). B. A heading per kind as today, ranked inside each kind. C. Events on a page of their own, reached from a card at the top.
+- Answer (2026-11-18): **A**.
+
+#### Q177 · The price filter when prices come in different units
+- Phase: 6 (Stage F1) · Asked and answered 2026-11-18
+- A. **One unit at a time** (recommended): places to stay per night, Tour Guides and Things To Do per person; when a page has more than one unit, a switch picks the unit and listings in the other unit are hidden while the price filter is on (the sheet says how many). B. No price filter yet; only "Price: low to high" in Sort until each category's part.
+- Answer (2026-11-18): **A**. Restaurants keep no price filter until F10 (their price is in words).
 
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
