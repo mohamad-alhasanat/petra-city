@@ -1,0 +1,418 @@
+// The Filters and Sort sheets of the five provider pages (Stage F1; canvas screens 4 and 5). The Filters sheet works on
+// a copy: "Show N results" applies it (N counted live, offline), Clear all empties it, Close leaves the page as it was.
+import { Info } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { formatJod, radius, space, touchTargetMin } from '@petra-city/shared';
+import type { RankedCategory } from '@petra-city/shared';
+import { optionLabel, orderedValues, useOptionLabels } from '../content/options';
+import {
+  DURATIONS,
+  NO_FILTERS,
+  PAGE_FILTERS,
+  PAGE_SORTS,
+  RATING_STEPS,
+  filterListings,
+  hiddenByUnit,
+} from '../content/pages';
+import type { FilterGroup, PageFilters, PageListing, PageOptions, SortKey, Toggle } from '../content/pages';
+import { useTheme } from '../theme';
+import { Segmented } from './choices';
+import { AppText, Button } from './index';
+import { kindListOfPage, kindWords } from './pages';
+import { RangeSlider } from './RangeSlider';
+import { Sheet } from './Sheet';
+
+const JOD = 1000;
+
+function ToggleChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: on }}
+      style={({ pressed }) => [
+        styles.chip,
+        on
+          ? { backgroundColor: colors.highlightFill }
+          : { backgroundColor: colors.bg, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth },
+        pressed && styles.pressed,
+      ]}
+    >
+      <AppText variant="strong" style={{ color: on ? colors.onHighlightFill : colors.text }}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+function Section({ title, children, hint }: { title: string; children: ReactNode; hint?: string | null }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.section, { borderBottomColor: colors.border }]}>
+      <AppText variant="strong" tone="text" header>
+        {title}
+      </AppText>
+      {children}
+      {hint ? (
+        <AppText variant="small" tone="muted">
+          {hint}
+        </AppText>
+      ) : null}
+    </View>
+  );
+}
+
+function SwitchRow({
+  label,
+  hint,
+  on,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.switchRow}>
+      <View style={styles.grow}>
+        <AppText tone="text">{label}</AppText>
+        {hint ? (
+          <AppText variant="small" tone="muted">
+            {hint}
+          </AppText>
+        ) : null}
+      </View>
+      <Switch
+        value={on}
+        onValueChange={onChange}
+        accessibilityLabel={label}
+        trackColor={{ false: colors.border, true: colors.highlightFill }}
+        thumbColor={on ? colors.onHighlightFill : colors.text}
+        ios_backgroundColor={colors.border}
+      />
+    </View>
+  );
+}
+
+/** The Filters sheet: the page's filters that find something, the price in one unit at a time (Q177). */
+export function FilterSheet({
+  visible,
+  category,
+  listings,
+  options,
+  filters,
+  at,
+  onApply,
+  onClose,
+}: {
+  visible: boolean;
+  category: RankedCategory;
+  listings: readonly PageListing[];
+  options: PageOptions;
+  filters: PageFilters;
+  at: Date;
+  onApply: (filters: PageFilters) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const labels = useOptionLabels();
+  const [draft, setDraft] = useState<PageFilters>(filters);
+  // The unit the price section shows: the chosen one, else the page's most used.
+  const [unit, setUnit] = useState<string | null>(filters.price?.unit ?? options.units[0]?.unit ?? null);
+  useEffect(() => {
+    if (!visible) return;
+    setDraft(filters);
+    setUnit(filters.price?.unit ?? options.units[0]?.unit ?? null);
+  }, [visible, filters, options.units]);
+
+  const results = filterListings(listings, draft, at).length;
+  const hidden = hiddenByUnit(listings, draft, at);
+  const set = (change: Partial<PageFilters>) => setDraft({ ...draft, ...change });
+  const toggle = (values: readonly string[], value: string) =>
+    values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
+  const shown = (group: FilterGroup) => {
+    if (group === 'kinds') return options.kinds.length > 0;
+    if (group === 'price') return options.units.length > 0;
+    if (group === 'durations') return options.durations.length > 0;
+    if (group === 'languages') return options.languages.length > 0;
+    return options[group];
+  };
+  const groups = PAGE_FILTERS[category].filter(shown);
+  const toggles = groups.filter((g): g is Toggle =>
+    (['openNow', 'wheelchair', 'stroller', 'instant', 'offer'] as const).includes(g as Toggle),
+  );
+  const list = kindListOfPage(category);
+  const unitWords = (value: string) =>
+    optionLabel(labels, 'price_unit', value, t(`record.priceUnits.${value}`, { defaultValue: value }));
+  const range = options.units.find((u) => u.unit === unit) ?? null;
+  const low = draft.price && draft.price.unit === unit ? draft.price.min : (range?.min ?? 0);
+  const high = draft.price && draft.price.unit === unit ? draft.price.max : (range?.max ?? 0);
+
+  return (
+    <Sheet
+      visible={visible}
+      title={t('pages.filtersButton')}
+      subtitle={t(`categories.names.${category}`)}
+      onClose={onClose}
+      footer={
+        <>
+          <Pressable
+            onPress={() => setDraft(NO_FILTERS)}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.clear, pressed && styles.pressed]}
+          >
+            <AppText variant="button" tone="highlight" style={styles.underline}>
+              {t('pages.clearAll')}
+            </AppText>
+          </Pressable>
+          <View style={styles.grow}>
+            <Button label={t('pages.show', { count: results })} onPress={() => onApply(draft)} />
+          </View>
+        </>
+      }
+    >
+      {groups.includes('openNow') && (
+        <View style={styles.section}>
+          <SwitchRow label={t('pages.filters.openNow')} on={draft.openNow} onChange={(on) => set({ openNow: on })} />
+        </View>
+      )}
+      {groups.includes('kinds') && (
+        <Section title={t(category === 'things_to_do' ? 'pages.kind' : 'pages.type')}>
+          <View style={styles.chips}>
+            {orderedValues(labels, list, options.kinds, [])
+              .filter((k) => options.kinds.includes(k))
+              .map((k) => (
+                <ToggleChip
+                  key={k}
+                  label={kindWords(labels, list, k, t)}
+                  on={draft.kinds.includes(k)}
+                  onPress={() => set({ kinds: toggle(draft.kinds, k) })}
+                />
+              ))}
+          </View>
+        </Section>
+      )}
+      {groups.includes('price') && range && unit && (
+        <Section title={t('pages.price')} hint={hidden > 0 ? t('pages.hiddenByUnit', { count: hidden }) : null}>
+          {options.units.length > 1 && (
+            <Segmented
+              label={t('pages.priceUnit')}
+              items={options.units.map((u) => ({ key: u.unit, label: unitWords(u.unit) }))}
+              selected={unit}
+              onSelect={(next) => {
+                setUnit(next);
+                if (draft.price) set({ price: null });
+              }}
+            />
+          )}
+          {options.units.length === 1 && (
+            <AppText variant="small" tone="muted">
+              {unitWords(unit)}
+            </AppText>
+          )}
+          <View style={styles.amounts}>
+            <AppText variant="strong" tone="text">
+              {t('pages.amount', { amount: formatJod(low) })}
+            </AppText>
+            <AppText variant="strong" tone="text">
+              {t('pages.amount', { amount: formatJod(high) })}
+            </AppText>
+          </View>
+          {range.max > range.min && (
+            <RangeSlider
+              min={Math.floor(range.min / JOD) * JOD}
+              max={Math.ceil(range.max / JOD) * JOD}
+              step={JOD}
+              low={low}
+              high={high}
+              lowLabel={t('pages.lowest')}
+              highLabel={t('pages.highest')}
+              format={(v) => t('pages.amount', { amount: formatJod(v) })}
+              onChange={(min, max) => {
+                const full = min <= Math.floor(range.min / JOD) * JOD && max >= Math.ceil(range.max / JOD) * JOD;
+                set({ price: full ? null : { unit, min, max } });
+              }}
+            />
+          )}
+        </Section>
+      )}
+      {groups.includes('durations') && (
+        <Section title={t('pages.howLong')}>
+          <View style={styles.chips}>
+            {DURATIONS.filter((d) => options.durations.includes(d)).map((d) => (
+              <ToggleChip
+                key={d}
+                label={t(`pages.durations.${d}`)}
+                on={draft.durations.includes(d)}
+                onPress={() => set({ durations: toggle(draft.durations, d) as typeof draft.durations })}
+              />
+            ))}
+          </View>
+        </Section>
+      )}
+      {groups.includes('rating') && (
+        <Section title={t('pages.rating')} hint={t('pages.ratingHint')}>
+          <View style={styles.chips} accessibilityRole="radiogroup">
+            {[null, ...RATING_STEPS].map((step) => (
+              <ToggleChip
+                key={String(step)}
+                label={step === null ? t('pages.ratingAny') : t('pages.ratingAtLeast', { rating: step })}
+                on={draft.rating === step}
+                onPress={() => set({ rating: step })}
+              />
+            ))}
+          </View>
+        </Section>
+      )}
+      {groups.includes('languages') && (
+        <Section title={t('pages.language')}>
+          <View style={styles.chips}>
+            {orderedValues(labels, 'language', options.languages, [])
+              .filter((l) => options.languages.includes(l))
+              .map((l) => (
+                <ToggleChip
+                  key={l}
+                  label={optionLabel(labels, 'language', l, l)}
+                  on={draft.languages.includes(l)}
+                  onPress={() => set({ languages: toggle(draft.languages, l) })}
+                />
+              ))}
+          </View>
+        </Section>
+      )}
+      {toggles.filter((g) => g !== 'openNow').length > 0 && (
+        <View style={styles.section}>
+          {toggles
+            .filter((g) => g !== 'openNow')
+            .map((g) => (
+              <SwitchRow
+                key={g}
+                label={t(`pages.filters.${g}`)}
+                hint={g === 'instant' ? t('pages.instantHint') : undefined}
+                on={draft[g]}
+                onChange={(on) => set({ [g]: on })}
+              />
+            ))}
+        </View>
+      )}
+    </Sheet>
+  );
+}
+
+/** The Sort sheet: the Petra City order first, with "How we order results". */
+export function SortSheet({
+  visible,
+  category,
+  sort,
+  locationOff,
+  onSelect,
+  onInfo,
+  onClose,
+}: {
+  visible: boolean;
+  category: RankedCategory;
+  sort: SortKey;
+  /** The visitor said no to their location: Nearest says how to turn it on. */
+  locationOff: boolean;
+  onSelect: (sort: SortKey) => void;
+  onInfo: () => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <Sheet visible={visible} title={t('pages.sortBy')} onClose={onClose}>
+      <View accessibilityRole="radiogroup">
+        {PAGE_SORTS[category].map((key) => {
+          const on = key === sort;
+          const hint =
+            key === 'nearest' && locationOff ? t('pages.sortHints.locationOff') : t(`pages.sortHints.${key}`);
+          return (
+            <View key={key}>
+              <Pressable
+                onPress={() => onSelect(key)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={`${t(`pages.sorts.${key}`)}. ${hint}`}
+                style={({ pressed }) => [styles.radio, { borderBottomColor: colors.border }, pressed && styles.pressed]}
+              >
+                <View style={[styles.dot, { borderColor: on ? colors.highlight : colors.textMuted }]}>
+                  {on && <View style={[styles.dotInner, { backgroundColor: colors.highlight }]} />}
+                </View>
+                <View style={styles.grow}>
+                  <AppText variant="strong" tone="text">
+                    {t(`pages.sorts.${key}`)}
+                  </AppText>
+                  <AppText variant="small" tone="muted">
+                    {hint}
+                  </AppText>
+                </View>
+              </Pressable>
+              {key === 'order' && (
+                <Pressable
+                  onPress={onInfo}
+                  accessibilityRole="link"
+                  style={({ pressed }) => [styles.infoLink, pressed && styles.pressed]}
+                >
+                  <Info color={colors.highlight} size={18} strokeWidth={2} />
+                  <AppText variant="strong" tone="highlight">
+                    {t('order.title')}
+                  </AppText>
+                </Pressable>
+              )}
+            </View>
+          );
+        })}
+      </View>
+    </Sheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { paddingVertical: space['4'], gap: space['3'], borderBottomWidth: StyleSheet.hairlineWidth },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] },
+  chip: {
+    minHeight: touchTargetMin,
+    paddingHorizontal: space['4'],
+    borderRadius: radius.full,
+    justifyContent: 'center',
+  },
+  pressed: { opacity: 0.85 },
+  grow: { flex: 1 },
+  switchRow: { minHeight: touchTargetMin + space['3'], flexDirection: 'row', alignItems: 'center', gap: space['3'] },
+  amounts: { flexDirection: 'row', justifyContent: 'space-between' },
+  clear: { minHeight: touchTargetMin, justifyContent: 'center', paddingHorizontal: space['2'] },
+  underline: { textDecorationLine: 'underline' },
+  radio: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space['3'] + space['1'] / 2,
+    paddingVertical: space['3'],
+    minHeight: touchTargetMin,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  dot: {
+    width: space['5'] + space['1'] / 2,
+    height: space['5'] + space['1'] / 2,
+    marginTop: space['1'] / 4,
+    borderRadius: radius.full,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dotInner: { width: space['2'] + space['1'] / 2, height: space['2'] + space['1'] / 2, borderRadius: radius.full },
+  infoLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    minHeight: touchTargetMin,
+    paddingStart: space['8'] + space['1'],
+  },
+});

@@ -69,7 +69,9 @@ export type ContentKind =
   /** The providers' approved business profiles (B3): the "Hosted by" card and their page. */
   | 'hosts'
   /** Visitors' reviews of providers' listings (D1): each listing's numbers and newest reviews. */
-  | 'reviews';
+  | 'reviews'
+  /** The Petra City order's parts of each listing on the five provider pages (Stage F1, Q170). */
+  | 'ranking';
 export type ContentRecord = Readonly<Record<string, unknown>> & { readonly id: string };
 
 export async function listRecords(db: ContentDb, kind: ContentKind): Promise<ContentRecord[]> {

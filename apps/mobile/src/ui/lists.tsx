@@ -141,8 +141,11 @@ export function TrailCard({ trail, closedEdges }: { trail: ContentRecord; closed
   );
 }
 
-/** The heart in a record page's header: saved on this phone (task 2.6). */
-export function FavouriteButton({ kind, id }: { kind: ContentKind; id: string }) {
+/**
+ * The heart in a record page's header: saved on this phone (task 2.6). `floating`: over a photo (a card's, a page's
+ * gallery: Stage F1), on a round dimmed background.
+ */
+export function FavouriteButton({ kind, id, floating = false }: { kind: ContentKind; id: string; floating?: boolean }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { db, refresh } = useContent();
@@ -153,7 +156,7 @@ export function FavouriteButton({ kind, id }: { kind: ContentKind; id: string })
       accessibilityLabel={on ? t('trip.unsave') : t('trip.save')}
       accessibilityState={{ selected: on }}
       hitSlop={8}
-      style={styles.heart}
+      style={[styles.heart, floating && { backgroundColor: colors.overlay, borderRadius: radius.full }]}
       onPress={() => {
         if (!db) return;
         void setFavourite(db, kind, id, !on).then(refresh);
