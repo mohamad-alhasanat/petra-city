@@ -217,13 +217,16 @@ export function FilterSheet({
               {unitWords(unit)}
             </AppText>
           )}
+          {/* Every listing in this unit at one price: that price once, and nothing to slide. */}
           <View style={styles.amounts}>
             <AppText variant="strong" tone="text">
               {t('pages.amount', { amount: formatJod(low) })}
             </AppText>
-            <AppText variant="strong" tone="text">
-              {t('pages.amount', { amount: formatJod(high) })}
-            </AppText>
+            {range.max > range.min && (
+              <AppText variant="strong" tone="text">
+                {t('pages.amount', { amount: formatJod(high) })}
+              </AppText>
+            )}
           </View>
           {range.max > range.min && (
             <RangeSlider
