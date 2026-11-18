@@ -12,7 +12,7 @@ import { en } from '../content/text';
 import { useTheme } from '../theme';
 import { AppText, Card } from './index';
 
-interface Line {
+export interface FactLine {
   readonly icon: LucideIcon;
   readonly title: string;
   readonly hint?: string | null;
@@ -24,13 +24,29 @@ function timesInWords(times: readonly string[], or: string): string {
   return `${times.slice(0, -1).join(', ')} ${or} ${times[times.length - 1]}`;
 }
 
-export function BookingFacts({ record }: { record: Readonly<Record<string, unknown>> }) {
+/**
+ * `title`: the card's heading (the listing page's "Know before you go", Stage F1). `refund` and `meeting`: false where
+ * the page shows them in their own sections (the cancellation card, the meeting point with Go). `extra`: more lines at the
+ * end (who cannot join).
+ */
+export function BookingFacts({
+  record,
+  title,
+  refund = true,
+  meeting: withMeeting = true,
+  extra = [],
+}: {
+  record: Readonly<Record<string, unknown>>;
+  title?: string;
+  refund?: boolean;
+  meeting?: boolean;
+  extra?: readonly FactLine[];
+}) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const rules = bookingRulesOf(record);
   if (!rules) return null;
-  const meeting = en(rules.meeting_point);
-  const lines: Line[] = [
+  const meeting = withMeeting ? en(rules.meeting_point) : '';
+  const lines: FactLine[] = [
     rules.timing === 'start_times' && rules.start_times.length > 0
       ? {
           icon: Clock,
@@ -47,13 +63,21 @@ export function BookingFacts({ record }: { record: Readonly<Record<string, unkno
     rules.instant_confirm
       ? { icon: ShieldCheck, title: t('record.booking.instant') }
       : { icon: ShieldCheck, title: t('record.booking.provider'), hint: t('record.booking.providerHint') },
-    { icon: RotateCcw, title: t('record.booking.refund'), hint: t('record.booking.refundHint') },
+    ...(refund ? [{ icon: RotateCcw, title: t('record.booking.refund'), hint: t('record.booking.refundHint') }] : []),
     ...(meeting !== '' ? [{ icon: MapPin, title: t('record.booking.meeting', { place: meeting }) }] : []),
+    ...extra,
   ];
+  return <FactCard title={title ?? t('record.booking.title')} lines={lines} />;
+}
+
+/** A card of facts, each with its round icon: "How booking works", "Know before you go". */
+export function FactCard({ title, lines }: { title: string; lines: readonly FactLine[] }) {
+  const { colors } = useTheme();
+  if (lines.length === 0) return null;
   return (
     <Card style={styles.card}>
       <AppText variant="eyebrow" tone="highlight">
-        {t('record.booking.title')}
+        {title}
       </AppText>
       {lines.map((line) => {
         const Icon = line.icon;

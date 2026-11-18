@@ -134,14 +134,16 @@ export interface SearchHit {
   readonly kind: ContentKind;
   readonly id: string;
   readonly title: string;
+  /** The record, for its photo and its line under the name (Stage F1: search with photos). */
+  readonly record: ContentRecord;
 }
 
 /** Offline search over names, summaries and descriptions (task 2.6). */
 export async function searchRecords(db: ContentDb, query: string): Promise<SearchHit[]> {
   const q = `%${query.trim().replace(/[%_]/g, '')}%`;
   if (q === '%%') return [];
-  return db.getAllAsync<SearchHit>(
-    `SELECT kind, id, title FROM records
+  const rows = await db.getAllAsync<{ kind: ContentKind; id: string; title: string; data: string }>(
+    `SELECT kind, id, title, data FROM records
      WHERE kind IN ('places', 'trails', 'events', 'activities', 'amenities')
        AND (title LIKE ? OR json_extract(data, '$.summary.en') LIKE ? OR json_extract(data, '$.description.en') LIKE ?
             OR json_extract(data, '$.notes.en') LIKE ?)
@@ -153,6 +155,7 @@ export async function searchRecords(db: ContentDb, query: string): Promise<Searc
     q,
     q,
   );
+  return rows.map((r) => ({ kind: r.kind, id: r.id, title: r.title, record: JSON.parse(r.data) as ContentRecord }));
 }
 
 /** Photos and recordings in the content that are not on the phone yet (task 3.5: download everything). */

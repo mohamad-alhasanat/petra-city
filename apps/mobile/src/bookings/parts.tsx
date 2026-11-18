@@ -4,7 +4,7 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { PETRA_TIME_ZONE, countsGuests, formatJod, radius, space } from '@petra-city/shared';
+import { PETRA_TIME_ZONE, countsGuests, formatJod, fullRefundUntil, radius, space } from '@petra-city/shared';
 import type { BookingStatus, BookingView } from '@petra-city/shared';
 import { optionLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
@@ -150,10 +150,22 @@ export function StatusChip({ booking }: { booking: BookingView }) {
   );
 }
 
-/** A booking in My bookings: its status, listing, when and how many, and its code. */
+/**
+ * Until when a booking still ahead can be cancelled for free, as a date in Petra (Stage F1, canvas screen 10), or that it
+ * can no longer be; null for a booking that is not ahead any more.
+ */
+export function cancellationWords(t: TFunction, b: BookingView, now: Date): string | null {
+  if (!isActive(b, now)) return null;
+  const until = fullRefundUntil(new Date(b.starts_at));
+  const date = momentWords(until.toISOString());
+  return until.getTime() > now.getTime() ? t('bookings.freeUntil', { date }) : t('bookings.freeEnded', { date });
+}
+
+/** A booking in My bookings: its status, listing, when and how many, its code, and until when it is free to cancel. */
 export function BookingCard({ booking, onPress }: { booking: BookingView; onPress: () => void }) {
   const { t } = useTranslation();
   const count = useCountWords();
+  const cancellation = cancellationWords(t, booking, new Date());
   return (
     <Card onPress={onPress} label={`${booking.listing_name}, ${whenWords(booking)}, ${statusWords(t, booking)}`}>
       <View style={styles.cardTop}>
@@ -166,6 +178,11 @@ export function BookingCard({ booking, onPress }: { booking: BookingView; onPres
         {booking.listing_name}
       </AppText>
       <AppText tone="muted">{`${whenWords(booking)} · ${count(booking)}`}</AppText>
+      {cancellation && (
+        <AppText variant="small" tone="text" style={styles.cancellation}>
+          {cancellation}
+        </AppText>
+      )}
     </Card>
   );
 }
@@ -181,4 +198,5 @@ const styles = StyleSheet.create({
   chipText: { fontFamily: fontFamily.uiSemiBold },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space['3'] },
   name: { marginTop: space['3'], marginBottom: space['1'] },
+  cancellation: { marginTop: space['1'] },
 });
