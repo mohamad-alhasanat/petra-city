@@ -1,6 +1,6 @@
 // When an event happens, in words, in Petra's time (task 2.3). Only what the editor entered: nothing is estimated.
 import type { TFunction } from 'i18next';
-import { PETRA_TIME_ZONE, WEEK_DAYS } from '@petra-city/shared';
+import { PETRA_TIME_ZONE, WEEK_DAYS, happensOn } from '@petra-city/shared';
 import type { RecurrenceInput, WeekDay } from '@petra-city/shared';
 
 const dateTime = (iso: string) =>
@@ -33,4 +33,17 @@ export function describeWhen(record: Readonly<Record<string, unknown>>, t: TFunc
   const ends = typeof record.ends_at === 'string' ? record.ends_at : null;
   if (!starts) return [];
   return [ends ? t('event.fromTo', { from: dateTime(starts), to: dateTime(ends) }) : dateTime(starts)];
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** How far ahead Things To Do's events row looks for an event's next day (Stage F1, Q176). */
+export const EVENT_DAYS_AHEAD = 366;
+
+/**
+ * The next day an event happens, counted from today in Petra (0 is today), or null when it does not happen again within
+ * a year (it is over). Petra keeps UTC+3 all year, so a day is always 24 hours.
+ */
+export function nextEventDay(record: Readonly<Record<string, unknown>>, at: Date): number | null {
+  for (let d = 0; d <= EVENT_DAYS_AHEAD; d++) if (happensOn(record, new Date(at.getTime() + d * DAY_MS))) return d;
+  return null;
 }

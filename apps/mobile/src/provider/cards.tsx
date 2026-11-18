@@ -1,9 +1,9 @@
 // Provider Mode's cards (Q91, Q94; 2026-11-08): the business, a listing with where it stands and its quality, an
 // offer, and the screens' loading and error states.
 import { Image } from 'expo-image';
-import { BadgePercent, ImageOff } from 'lucide-react-native';
+import { BadgePercent, ChevronRight, ImageOff, TrendingUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { formatJod, listingQuality, radius, space } from '@petra-city/shared';
 import type {
   AppCategory,
@@ -122,15 +122,32 @@ export function BusinessCard({
   );
 }
 
-/** A listing in the provider's list: its first photo, name, price, where it stands and its quality. */
+/**
+ * "3rd of 12 in Things To Do": a live listing's place in the Petra City order (Stage F1, canvas screen 12), or null.
+ */
+export function rankWords(t: TFunction, item: ProviderListing): string | null {
+  if (!item.rank) return null;
+  return t('rank.line', {
+    position: t('rank.position', { count: item.rank.position, ordinal: true }),
+    total: item.rank.total,
+    page: t(`categories.names.${item.rank.category}`),
+  });
+}
+
+/**
+ * A listing in the provider's list: its first photo, name, price, where it stands and its quality; a live one also its
+ * place in the list, a button of its own under the card (`onRank`) that opens "Your place in the list".
+ */
 export function ListingCard({
   item,
   category,
   onPress,
+  onRank,
 }: {
   item: ProviderListing;
   category: ProviderCategory;
   onPress: () => void;
+  onRank?: () => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -145,41 +162,62 @@ export function ListingCard({
           unit: t(`record.priceUnits.${listing.price_unit}`, { defaultValue: listing.price_unit }),
         })
       : listing.price_info;
+  const rank = rankWords(t, item);
   return (
-    <Card onPress={onPress} label={listing.name}>
-      <View style={styles.listing}>
-        {photo ? (
-          <Image
-            source={authedSource(photo.url)}
-            style={styles.thumb}
-            contentFit="cover"
-            transition={150}
-            accessibilityIgnoresInvertColors
-          />
-        ) : (
-          <View style={[styles.thumb, styles.noPhoto, { backgroundColor: colors.bg }]}>
-            <ImageOff color={colors.textMuted} size={24} strokeWidth={2} />
-          </View>
-        )}
-        <View style={styles.grow}>
-          <AppText variant="title" tone="text" numberOfLines={2}>
-            {listing.name}
-          </AppText>
-          {price ? (
-            <AppText variant="small" tone="muted" numberOfLines={1}>
-              {price}
+    <View>
+      <Card onPress={onPress} label={listing.name}>
+        <View style={styles.listing}>
+          {photo ? (
+            <Image
+              source={authedSource(photo.url)}
+              style={styles.thumb}
+              contentFit="cover"
+              transition={150}
+              accessibilityIgnoresInvertColors
+            />
+          ) : (
+            <View style={[styles.thumb, styles.noPhoto, { backgroundColor: colors.bg }]}>
+              <ImageOff color={colors.textMuted} size={24} strokeWidth={2} />
+            </View>
+          )}
+          <View style={styles.grow}>
+            <AppText variant="title" tone="text" numberOfLines={2}>
+              {listing.name}
             </AppText>
-          ) : null}
-          <View style={styles.chips}>
-            <StateChip state={item.state} live={item.live} />
-            <QualityChip level={quality.level} />
+            {price ? (
+              <AppText variant="small" tone="muted" numberOfLines={1}>
+                {price}
+              </AppText>
+            ) : null}
+            <View style={styles.chips}>
+              <StateChip state={item.state} live={item.live} />
+              <QualityChip level={quality.level} />
+            </View>
           </View>
         </View>
-      </View>
-      {item.state === 'sent_back' && item.review_note ? (
-        <AppText style={styles.reason}>{t('provider.reason', { note: item.review_note })}</AppText>
+        {item.state === 'sent_back' && item.review_note ? (
+          <AppText style={styles.reason}>{t('provider.reason', { note: item.review_note })}</AppText>
+        ) : null}
+      </Card>
+      {rank && onRank ? (
+        <Pressable
+          onPress={onRank}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('rank.title')}: ${rank}`}
+          style={({ pressed }) => [
+            styles.rank,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+            pressed && styles.pressed,
+          ]}
+        >
+          <TrendingUp color={colors.highlight} size={18} strokeWidth={2} />
+          <AppText variant="strong" tone="text" style={styles.grow}>
+            {rank}
+          </AppText>
+          <ChevronRight color={colors.textMuted} size={18} strokeWidth={2} />
+        </Pressable>
       ) : null}
-    </Card>
+    </View>
   );
 }
 
@@ -284,6 +322,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   reason: { marginTop: space['3'] },
+  rank: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['3'],
+    minHeight: space['12'],
+    marginTop: space['1'],
+    paddingHorizontal: space['4'],
+    borderRadius: radius['2xl'],
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  pressed: { opacity: 0.85 },
   empty: { alignItems: 'center', gap: space['2'], paddingVertical: space['4'] },
   centerText: { textAlign: 'center' },
   center: { alignItems: 'center', gap: space['3'], paddingVertical: space['8'] },

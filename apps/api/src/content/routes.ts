@@ -780,6 +780,14 @@ export function contentRoutes({
         revision: body.revision + 1,
       };
       changes = { status: 'published', published_at: at, published_data: JSON.stringify(snapshot) };
+      // Its first publish (Stage F1, migration 031): "New on Petra City" counts from it; later publishes keep it.
+      if (isListingType(type)) {
+        const first = (await db(type).where({ id }).first('first_published_at')) as
+          { first_published_at: unknown } | undefined;
+        if (first?.first_published_at === null || first?.first_published_at === undefined) {
+          changes.first_published_at = at;
+        }
+      }
     } else if (action === 'discard') {
       // Back to the published version: its fields replace the unpublished changes.
       const published = current.published_data as Values;

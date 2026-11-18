@@ -167,8 +167,11 @@ export function createApp({
   if (db) {
     // Rejected provider applications are deleted 14 days after the rejection (Privacy Policy), checked hourly.
     const purge = hourlyPurge(db, now);
-    // Bookings the provider did not answer in time expire (Q107), checked at most once a minute (C2.1).
-    const expiry = minuteExpiry(db, now, mailer);
+    // Publishing builds the content pack the app downloads (task 1.7).
+    const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
+    // Bookings the provider did not answer in time expire (Q107), checked at most once a minute (C2.1); they count in
+    // the Petra City order, so the ranking file follows (Stage F1).
+    const expiry = minuteExpiry(db, now, mailer, pack ? () => pack.refreshRanking() : undefined);
     router.use([...withDatabase, ...accountPaths], async (_req: Request, _res: Response, next: NextFunction) => {
       await purge();
       await expiry();
@@ -176,8 +179,6 @@ export function createApp({
     });
     router.use(withDatabase, loadSession(db, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db, config: auth, now }));
-    // Publishing builds the content pack the app downloads (task 1.7).
-    const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
     // Booking's own paths know the visitor too, when the app says who it is: booking may be open for them (Q153 A).
     router.use([...accountPaths, '/bookings'], loadAccount(db, now));
     router.use(accountRoutes({ db, config: auth, mailer, now, pack, uploads }));
@@ -186,8 +187,8 @@ export function createApp({
     router.use(profileRoutes({ db, now, uploads }));
     router.use(notificationRoutes({ db, now }));
     router.use(bookingRoutes({ db, now, mailer, open: bookingsOpen, testers: bookingTesters }));
-    router.use(sandboxPayRoutes({ db, now, mailer }));
-    router.use(providerBookingRoutes({ db, now, mailer }));
+    router.use(sandboxPayRoutes({ db, now, mailer, pack }));
+    router.use(providerBookingRoutes({ db, now, mailer, pack }));
     router.use(reviewRoutes({ db, now, pack, mailer }));
     router.use(reviewReplyRoutes({ db, now, pack, mailer }));
     router.use(providerUpdateRoutes({ db, now, mailer }));

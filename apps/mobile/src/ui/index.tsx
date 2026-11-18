@@ -36,6 +36,7 @@ export function AppText({
   children,
   numberOfLines,
   fit,
+  header,
 }: {
   variant?: keyof typeof typeScale;
   tone?: Tone;
@@ -44,6 +45,8 @@ export function AppText({
   numberOfLines?: number;
   /** Shrinks the text (down to 70%) to fit on its lines, instead of wrapping or cutting it (a segment's label). */
   fit?: boolean;
+  /** A heading, for screen readers (a sheet's title, a section's). */
+  header?: boolean;
 }) {
   const { colors } = useTheme();
   const color = {
@@ -59,6 +62,7 @@ export function AppText({
       numberOfLines={numberOfLines}
       adjustsFontSizeToFit={fit}
       minimumFontScale={fit ? 0.7 : undefined}
+      accessibilityRole={header ? 'header' : undefined}
     >
       {children}
     </Text>

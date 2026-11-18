@@ -394,10 +394,16 @@ export default function Book() {
               </AppText>
             )}
             <AppText variant="strong" tone="text" style={styles.gapTop}>
-              {t('bookings.refundUntil', { date: momentWords(fullRefundUntil(startsAtOf(day, time)).toISOString()) })}
+              {fullRefundUntil(startsAtOf(day, time)).getTime() > Date.now()
+                ? t('bookings.refundUntil', {
+                    date: momentWords(fullRefundUntil(startsAtOf(day, time)).toISOString()),
+                  })
+                : t('bookings.noFreeCancellation')}
             </AppText>
             <AppText variant="small" tone="muted">
-              {t('bookings.refundHint')}
+              {fullRefundUntil(startsAtOf(day, time)).getTime() > Date.now()
+                ? t('bookings.refundHint')
+                : t('bookings.noFreeCancellationHint')}
             </AppText>
           </Card>
           <View style={styles.totalBig}>

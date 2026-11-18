@@ -1,0 +1,231 @@
+import { describe, expect, it } from 'vitest';
+import type { Position } from '@petra-city/shared';
+import type { ContentRecord } from './db';
+import {
+  FIRST_CHOICE,
+  NO_FILTERS,
+  activeFilters,
+  filterListings,
+  fitChoice,
+  hiddenByUnit,
+  pageListings,
+  pageOptions,
+  readChoice,
+  sortListings,
+} from './pages';
+import type { PageFilters } from './pages';
+
+// Test records only: none of these are facts about Petra. Noon in Petra on Wednesday 18 November 2026.
+const at = new Date('2026-11-18T09:00:00Z');
+const week = (open: string, close: string) => ({
+  periods: [
+    {
+      label: null,
+      from: null,
+      to: null,
+      days: {
+        mon: { open, close },
+        tue: { open, close },
+        wed: { open, close },
+        thu: { open, close },
+        fri: { open, close },
+        sat: { open, close },
+        sun: { open, close },
+      },
+    },
+  ],
+  note: null,
+});
+
+const experience = (id: string, extra: Record<string, unknown> = {}): ContentRecord => ({
+  id,
+  title: { en: id },
+  kind: 'cooking',
+  price_fils: 20000,
+  price_unit: 'person',
+  duration_min: 180,
+  ...extra,
+});
+const ranking = (id: string, rating: number, kind = 'activities'): ContentRecord => ({
+  id: `${kind}:${id}`,
+  type: kind,
+  listing_id: id,
+  rating,
+  quality: 0.5,
+  reliability: 1,
+  first_published_at: null,
+});
+const stars = (id: string, count: number, average: number, kind = 'activities'): ContentRecord => ({
+  id: `${kind}:${id}`,
+  count,
+  average,
+});
+
+function things(
+  records: ContentRecord[],
+  extra: { ranking?: ContentRecord[]; reviews?: ContentRecord[]; offers?: string[] } = {},
+) {
+  return pageListings(
+    'things_to_do',
+    { activities: records, events: [{ id: 'event-1', title: { en: 'An event' } }] },
+    extra.ranking ?? [],
+    extra.reviews ?? [],
+    new Set(extra.offers ?? []),
+  );
+}
+const ids = (listings: readonly { key: string }[]) => listings.map((l) => l.key.split(':')[1]);
+
+describe('the five provider pages (Stage F1)', () => {
+  it('list the page’s listings, not its events, with their ranking, reviews and offers', () => {
+    const listings = things([experience('a'), experience('tour', { kind: 'guided_tour' })], {
+      ranking: [ranking('a', 0.8)],
+      reviews: [stars('a', 4, 4.6)],
+      offers: ['activities:a'],
+    });
+    expect(listings).toHaveLength(1);
+    expect(listings[0]).toMatchObject({
+      key: 'activities:a',
+      kind: 'activities',
+      name: 'a',
+      reviews: 4,
+      recommended: false,
+      stars: { count: 4, average: 4.6 },
+      offerToday: true,
+      facts: { rating: 0.8, quality: 0.5, reliability: 1, first_published_at: null },
+    });
+  });
+
+  it('offer only the filters some listing has', () => {
+    const listings = things([
+      experience('a', { languages: ['en'], wheelchair: true }),
+      experience('b', { kind: 'turkish_bath', price_unit: 'hour', price_fils: 8000, duration_min: 60 }),
+    ]);
+    expect(pageOptions('things_to_do', listings)).toEqual({
+      kinds: ['cooking', 'turkish_bath'],
+      units: [
+        { unit: 'person', count: 1, min: 20000, max: 20000 },
+        { unit: 'hour', count: 1, min: 8000, max: 8000 },
+      ],
+      durations: ['short', 'mid'],
+      rating: false,
+      languages: ['en'],
+      wheelchair: true,
+      stroller: false,
+      instant: false,
+      offer: false,
+      openNow: false,
+    });
+  });
+
+  it('filter: any of a filter’s values, every filter that is on', () => {
+    const listings = things(
+      [
+        experience('a', { languages: ['en', 'ar'] }),
+        experience('b', { kind: 'turkish_bath', languages: ['fr'] }),
+        experience('c', { duration_min: 90, instant_confirm: true }),
+      ],
+      { reviews: [stars('a', 3, 4.6), stars('b', 2, 5)] },
+    );
+    const only = (f: Partial<PageFilters>) => ids(filterListings(listings, { ...NO_FILTERS, ...f }, at));
+    expect(only({ kinds: ['cooking'] })).toEqual(['a', 'c']);
+    expect(only({ languages: ['ar', 'fr'] })).toEqual(['a', 'b']);
+    expect(only({ durations: ['short'] })).toEqual(['c']);
+    expect(only({ instant: true })).toEqual(['c']);
+    // From the 3rd review only (Q124): b's two 5-star reviews do not count yet.
+    expect(only({ rating: 4.5 })).toEqual(['a']);
+    expect(only({ kinds: ['cooking'], languages: ['fr'] })).toEqual([]);
+  });
+
+  it('filter prices in one unit at a time, saying how many other units are hidden (Q177)', () => {
+    const listings = things([
+      experience('a', { price_fils: 15000 }),
+      experience('b', { price_fils: 30000 }),
+      experience('c', { price_unit: 'hour', price_fils: 5000 }),
+      experience('d', { price_fils: null, price_unit: null }),
+    ]);
+    const f = { ...NO_FILTERS, price: { unit: 'person', min: 10000, max: 20000 } };
+    expect(ids(filterListings(listings, f, at))).toEqual(['a']);
+    expect(hiddenByUnit(listings, f, at)).toBe(2);
+  });
+
+  it('find restaurants open now', () => {
+    const listings = pageListings(
+      'restaurants',
+      {
+        places: [
+          { id: 'open', name: { en: 'Open' }, category: 'food', hours: week('08:00', '22:00') },
+          { id: 'later', name: { en: 'Later' }, category: 'food', hours: week('18:00', '23:00') },
+          { id: 'none', name: { en: 'None' }, category: 'food', hours: null },
+        ],
+      },
+      [],
+      [],
+      new Set(),
+    );
+    expect(pageOptions('restaurants', listings).openNow).toBe(true);
+    expect(ids(filterListings(listings, { ...NO_FILTERS, openNow: true }, at))).toEqual(['open']);
+  });
+
+  it('keep a saved choice only as far as the page still has it', () => {
+    const listings = things([experience('a', { languages: ['en'] })]);
+    const options = pageOptions('things_to_do', listings);
+    const saved = readChoice(
+      JSON.stringify({
+        sort: 'price',
+        filters: {
+          kinds: ['cooking', 'gone'],
+          languages: ['en', 'de'],
+          price: { unit: 'person', min: 0, max: 99000 },
+          rating: 4,
+          offer: true,
+        },
+      }),
+    );
+    expect(fitChoice('things_to_do', saved, options)).toEqual({
+      sort: 'price',
+      filters: {
+        ...NO_FILTERS,
+        kinds: ['cooking'],
+        languages: ['en'],
+        price: { unit: 'person', min: 20000, max: 20000 },
+      },
+    });
+    // Restaurants have no price sort.
+    expect(fitChoice('restaurants', { ...FIRST_CHOICE, sort: 'price' }, pageOptions('restaurants', [])).sort).toBe(
+      'order',
+    );
+    expect(readChoice('not json')).toEqual(FIRST_CHOICE);
+    expect(activeFilters({ ...NO_FILTERS, kinds: ['a', 'b'], rating: 4, offer: true })).toBe(4);
+  });
+
+  it('sort by the Petra City order, price, guest rating or distance, ties in the Petra City order', () => {
+    const near: Position = [35.44, 30.32];
+    const listings = things(
+      [
+        experience('a', { price_fils: 30000, location: [35.45, 30.33], recommended: true }),
+        experience('b', { price_fils: 10000, location: [35.441, 30.321] }),
+        experience('c', { price_unit: 'hour', price_fils: 1000 }),
+      ],
+      {
+        ranking: [ranking('a', 0.2), ranking('b', 0.9), ranking('c', 0.5)],
+        reviews: [stars('a', 5, 4.9), stars('b', 3, 4.2), stars('c', 1, 5)],
+      },
+    );
+    const order = sortListings('things_to_do', listings, 'order', at);
+    // a is Mohamad's pick: first, labelled; then by score.
+    expect(order.map((s) => [s.listing.record.id, s.pinned])).toEqual([
+      ['a', true],
+      ['b', false],
+      ['c', false],
+    ]);
+    expect(ids(sortListings('things_to_do', listings, 'price', at).map((s) => s.listing))).toEqual(['b', 'a', 'c']);
+    expect(ids(sortListings('things_to_do', listings, 'rating', at).map((s) => s.listing))).toEqual(['a', 'b', 'c']);
+    expect(ids(sortListings('things_to_do', listings, 'nearest', at, near).map((s) => s.listing))).toEqual([
+      'b',
+      'a',
+      'c',
+    ]);
+    // Nearest without a position: the Petra City order, without the label.
+    expect(sortListings('things_to_do', listings, 'nearest', at).map((s) => s.pinned)).toEqual([false, false, false]);
+  });
+});

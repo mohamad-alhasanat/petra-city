@@ -30,6 +30,7 @@ import {
   PHOTOS_TO_SEND,
   ProviderOfferInputSchema,
   SaveListingRequestSchema,
+  availabilityId,
   canMakeOffers,
   isListingType,
   isUlid,
@@ -46,6 +47,7 @@ import type {
   FieldProblem,
   ListingInput,
   ListingPhoto,
+  ListingRank,
   ListingType,
   LocalizedText,
   ProviderListing,
@@ -55,6 +57,8 @@ import type {
 } from '@petra-city/shared';
 import { requireAccount } from '../accounts/sessions.ts';
 import { writeAudit } from '../audit.ts';
+import { liveListings } from '../content/pack.ts';
+import { providerRanks } from '../content/ranking.ts';
 import { canonical, fromRow, toRow } from '../content/rows.ts';
 import { readBody, sendError, validate } from '../http.ts';
 import { deleteFiles, dropUnusedMedia } from '../content/delete.ts';
@@ -97,9 +101,20 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     }));
   }
 
-  async function listingView(type: ListingType, row: Values): Promise<ProviderListing> {
+  /** A provider's live listings in the Petra City order (Stage F1): their place in the list and their own numbers. */
+  async function ranksOf(providerId: string): Promise<ReadonlyMap<string, ListingRank>> {
+    return providerRanks(db, await liveListings(db), providerId, now());
+  }
+
+  async function listingView(
+    type: ListingType,
+    row: Values,
+    ranks?: ReadonlyMap<string, ListingRank>,
+  ): Promise<ProviderListing> {
     const record = fromRow<Values>(type, row);
     const live = record.published_data !== null;
+    const providerId = typeof record.provider_id === 'string' ? record.provider_id : null;
+    const places = ranks ?? (live && providerId ? await ranksOf(providerId) : new Map<string, ListingRank>());
     return {
       photos: await photosOf(type, String(record.id)),
       id: String(record.id),
@@ -115,6 +130,7 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       revision: Number(record.revision),
       updated_at: String(record.updated_at),
       listing: listingFromRecord(type, record),
+      rank: places.get(availabilityId(type, String(record.id))) ?? null,
     };
   }
 
@@ -139,7 +155,8 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       .where({ provider_id: provider.id })
       .orderBy('updated_at', 'desc')
       .limit(OWN_LIMIT)) as Values[];
-    const listings = await Promise.all(rows.map((row) => listingView(type, row)));
+    const ranks = await ranksOf(provider.id);
+    const listings = await Promise.all(rows.map((row) => listingView(type, row, ranks)));
     const names = new Map(listings.map((l) => [l.id, l.listing.name]));
     const offerRows = (await db('offers')
       .where({ provider_id: provider.id })

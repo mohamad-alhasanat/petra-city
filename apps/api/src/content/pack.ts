@@ -14,6 +14,7 @@ import {
   AUDIO_TYPES,
   CONTENT_TYPES,
   IMAGE_TYPES,
+  LISTING_TYPES,
   PACK_FILES,
   PACK_SCHEMA,
   PETRA_DISTRICT,
@@ -24,6 +25,7 @@ import {
 } from '@petra-city/shared';
 import type {
   ContentType,
+  ListingType,
   LocalizedText,
   Media,
   PackClosure,
@@ -45,10 +47,11 @@ import type {
 } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
 import type { Storage } from '../storage/index.ts';
-import { toDbTime } from '../time.ts';
+import { fromDbTime, toDbTime } from '../time.ts';
 import { packAvailability } from './availability.ts';
 import { packHosts } from '../providers/profile.ts';
 import { packReviews } from '../reviews/pack.ts';
+import { packRanking } from './ranking.ts';
 import { fromRow, parseJson } from './rows.ts';
 
 type Values = Record<string, unknown>;
@@ -257,6 +260,53 @@ export function prepareRecord(type: ContentType, id: string, pd: Values, source:
   return { record, issues, media, route };
 }
 
+/** A listing in the app: its table, owner and first publish, and its record as the app gets it. */
+export interface LiveListing {
+  readonly type: ListingType;
+  readonly id: string;
+  readonly providerId: string | null;
+  /** Its first publish (migration 031), ISO; null when it was never recorded. */
+  readonly firstPublishedAt: string | null;
+  readonly record: Values;
+}
+
+/**
+ * Every listing a pack built now would carry (places, experiences and services): each published copy prepared as the
+ * pack prepares it, leaving out the ones the pack would leave out. The ranking file and a provider's place in the list
+ * use it, so they count exactly the listings phones have.
+ */
+export async function liveListings(db: Knex): Promise<LiveListing[]> {
+  const sources = new Map(
+    ((await db('sources').select('id', 'name', 'type')) as (Source & { id: string })[]).map((s) => [
+      s.id,
+      { name: s.name, type: s.type },
+    ]),
+  );
+  const listings: LiveListing[] = [];
+  for (const type of LISTING_TYPES) {
+    const rows = (await db(type)
+      .whereNotNull('published_data')
+      .select('id', 'provider_id', 'first_published_at', 'published_data')) as Values[];
+    for (const row of rows) {
+      let pd = parseJson(row.published_data) as Values | null;
+      if (!pd) continue;
+      // As the build: a place published before task 1.7 takes its photos as they are now.
+      if (type === 'places' && pd.media === undefined) pd = { ...pd, ...(await snapshotFor(db, type, String(row.id))) };
+      const source = typeof pd.source_id === 'string' ? (sources.get(pd.source_id) ?? null) : null;
+      const prepared = prepareRecord(type, String(row.id), pd, source);
+      if (prepared.issues.length > 0) continue;
+      listings.push({
+        type,
+        id: String(row.id),
+        providerId: typeof row.provider_id === 'string' ? row.provider_id : null,
+        firstPublishedAt: row.first_published_at ? fromDbTime(row.first_published_at as string) : null,
+        record: prepared.record,
+      });
+    }
+  }
+  return listings;
+}
+
 export interface PackDependencies {
   readonly db: Knex;
   readonly now: () => Date;
@@ -276,6 +326,11 @@ export interface PackBuilder {
   refreshAvailability(): Promise<{ readonly ok: boolean; readonly error: string | null }>;
   /** A review was written, changed or deleted (D1, Q123: it shows at once): the same for the reviews file. */
   refreshReviews(): Promise<{ readonly ok: boolean; readonly error: string | null }>;
+  /**
+   * A provider answered a booking, or it expired or was cancelled (Stage F1): the ranking file (and the other files that
+   * change between versions) written again when it changed.
+   */
+  refreshRanking(): Promise<{ readonly ok: boolean; readonly error: string | null }>;
 }
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -338,10 +393,10 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
     return writeLive(n, 'availability', records);
   }
 
-  /** A file that changes between versions (the calendar, the reviews), written under its fingerprint's name. */
+  /** A file that changes between versions (the calendar, the reviews, the ranking), written under its fingerprint's name. */
   async function writeLive(
     n: number,
-    name: 'availability' | 'reviews',
+    name: 'availability' | 'reviews' | 'ranking',
     records: readonly unknown[],
   ): Promise<PackFileEntry> {
     const body = encode({ version: n, records });
@@ -363,10 +418,11 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       // Nothing published yet: the first version takes the days.
       if (!bytes) return { ok: true, error: null };
       const manifest = JSON.parse(new TextDecoder().decode(bytes)) as PackManifest;
-      // The calendar (B2) and the reviews (D1): each written again when it changed.
+      // The calendar (B2), the reviews (D1) and the ranking (Stage F1): each written again when it changed.
       const entries = [
         await writeAvailability(manifest.version, await packAvailability(db, petraDate(now()))),
         await writeLive(manifest.version, 'reviews', await packReviews(db)),
+        await writeLive(manifest.version, 'ranking', await packRanking(db, await liveListings(db), now())),
       ];
       const changed = entries.filter(
         (entry) => !manifest.files.some((f) => f.name === entry.name && f.sha256 === entry.sha256),
@@ -384,7 +440,7 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       return { ok: true, error: null };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      console.error(`Calendar or reviews file update failed: ${message}`);
+      console.error(`Calendar, reviews or ranking file update failed: ${message}`);
       return { ok: false, error: message };
     }
   }
@@ -545,6 +601,7 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       const entries: PackFileEntry[] = [];
       const availability = await packAvailability(db, petraDate(started));
       const reviews = await packReviews(db);
+      const ranking = await packRanking(db, await liveListings(db), started);
       for (const name of PACK_FILES) {
         if (name === 'availability') {
           entries.push(await writeAvailability(n, availability));
@@ -552,6 +609,10 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
         }
         if (name === 'reviews') {
           entries.push(await writeLive(n, 'reviews', reviews));
+          continue;
+        }
+        if (name === 'ranking') {
+          entries.push(await writeLive(n, 'ranking', ranking));
           continue;
         }
         const records = name === 'network' ? files.network : files[name];
@@ -634,6 +695,11 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       return result;
     },
     refreshReviews() {
+      const result = queue.then(() => refresh());
+      queue = result.catch(() => undefined);
+      return result;
+    },
+    refreshRanking() {
       const result = queue.then(() => refresh());
       queue = result.catch(() => undefined);
       return result;

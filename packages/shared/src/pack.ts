@@ -5,6 +5,8 @@
 //   content/v{n}/availability-{sha}.json  the providers' calendars (B2, Q93): written again, under a new name, each
 //                                      time a day changes, with the manifest pointing to it (no new version)
 //   content/v{n}/reviews-{sha}.json    visitors' reviews (D1): the same way, each time a review changes
+//   content/v{n}/ranking-{sha}.json    the Petra City order's parts (Stage F1, Q170): the same way, each time a
+//                                      listing, a review or a provider's answer to a booking changes
 //   content/media/{sha256}.{ext}       photos and audio, stored once by fingerprint (Q34; never changes)
 //
 // The app reads the manifest and downloads only files whose fingerprint it does not have yet. Every URL is built from
@@ -38,6 +40,12 @@ export const PACK_FILES = [
   'hosts',
   /** Visitors' reviews of providers' listings (D1, Q122–Q125): written again whenever a review changes. */
   'reviews',
+  /**
+   * The Petra City order's parts of each listing on the five provider pages (Stage F1, Q170): guest rating, quality,
+   * reliability in steps of 5%, and the first publish. Written again with the reviews and the calendar. App builds made
+   * before keep it unread and stay A to Z.
+   */
+  'ranking',
   'media',
 ] as const;
 export type PackFileName = (typeof PACK_FILES)[number];

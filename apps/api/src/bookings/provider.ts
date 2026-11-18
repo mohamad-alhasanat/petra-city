@@ -28,6 +28,7 @@ import {
 import type { Booking, CheckInsView, ProviderBookingView, ProviderBookingsView } from '@petra-city/shared';
 import { requireAccount } from '../accounts/sessions.ts';
 import { readBody, sendError } from '../http.ts';
+import type { PackBuilder } from '../content/pack.ts';
 import type { Mailer } from '../mail.ts';
 import { ownership } from '../providers/own.ts';
 import type { ProviderRow } from '../providers/rows.ts';
@@ -39,6 +40,8 @@ export interface ProviderBookingDependencies {
   readonly db: Knex;
   readonly now: () => Date;
   readonly mailer?: Mailer | null;
+  /** The provider's answers count for the Petra City order (Stage F1): the ranking file is written again. */
+  readonly pack?: PackBuilder | null;
 }
 
 /** How many past bookings the list carries, the newest. */
@@ -84,7 +87,7 @@ const withVisitor = (db: Knex) =>
     .whereNotIn('bookings.status', NOT_PAID)
     .select('bookings.*', 'accounts.name as visitor_name');
 
-export function providerBookingRoutes({ db, now, mailer = null }: ProviderBookingDependencies): Router {
+export function providerBookingRoutes({ db, now, mailer = null, pack = null }: ProviderBookingDependencies): Router {
   const router = express.Router();
   const { approvedProvider } = ownership(db);
 
@@ -150,6 +153,7 @@ export function providerBookingRoutes({ db, now, mailer = null }: ProviderBookin
     await tell(db, b.account_id, 'booking_confirmed', b, at);
     const email = await visitorEmail(b);
     await send(mailer, email ? emails.visitorConfirmed(email, await mailBooking(db, b)) : null);
+    if (pack) await pack.refreshRanking();
     res.json(providerView(b, visitorNameOf(row)));
   });
 
@@ -189,6 +193,7 @@ export function providerBookingRoutes({ db, now, mailer = null }: ProviderBookin
     const email = await visitorEmail(b);
     await send(mailer, email ? emails.visitorDeclined(email, await mailBooking(db, b)) : null);
     await refundAndTell(db, b, at, mailer);
+    if (pack) await pack.refreshRanking();
     res.json(providerView(b, visitorNameOf(row)));
   });
 
@@ -230,6 +235,7 @@ export function providerBookingRoutes({ db, now, mailer = null }: ProviderBookin
     const email = await visitorEmail(b);
     await send(mailer, email ? emails.visitorCancelledByProvider(email, await mailBooking(db, b)) : null);
     await refundAndTell(db, b, at, mailer);
+    if (pack) await pack.refreshRanking();
     res.json(providerView(b, visitorNameOf(row)));
   });
 

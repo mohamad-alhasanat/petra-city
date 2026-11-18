@@ -1,5 +1,7 @@
-// A place (task 2.3), as approved (Q58): photos, today's hours, summary, audio, good to know, description,
-// "Last verified", "Report an error", and Go within thumb reach.
+// A place (task 2.3). Restaurants and places to stay take the listing page (Stage F1, canvas screen 9): photos, types,
+// name, rating and Recommended label, facts as chips, price and offers, Hosted by, the overview, what's included,
+// "Know before you go" (hours), next days, reviews, and Go within thumb reach. Every other place keeps the page Mohamad
+// approved (Q58; Q175): photos, today's hours, summary, audio, good to know, description, "Report an error", and Go.
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
@@ -8,11 +10,13 @@ import { kindListOf } from '@petra-city/shared';
 import { kindsOf } from '../../src/content/kinds';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
+import type { ContentRecord } from '../../src/content/db';
 import { useHost } from '../../src/content/hosts';
 import { offersFrom } from '../../src/content/offers';
 import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
 import { AppText, Card, Screen } from '../../src/ui';
+import { FactCard } from '../../src/ui/booking';
 import {
   AudioGuide,
   Gallery,
@@ -27,6 +31,18 @@ import {
   detailStyles,
 } from '../../src/ui/detail';
 import { HostedBy } from '../../src/ui/host';
+import {
+  FactChips,
+  IncludedList,
+  ListingHeader,
+  ListingPicture,
+  Overview,
+  PriceLine,
+  SectionTitle,
+  TitleBlock,
+  cannotJoin,
+  factChips,
+} from '../../src/ui/listing-page';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
 import { ListingReviews, RatingLine } from '../../src/reviews/parts';
@@ -34,10 +50,7 @@ import { ListingReviews, RatingLine } from '../../src/reviews/parts';
 export default function Place() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const labels = useOptionLabels();
   const place = useQuery((db) => getRecord(db, 'places', id), [id]);
-  const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
-  const host = useHost(place?.provider_id);
   if (place === undefined) return null;
   if (!place) {
     return (
@@ -46,11 +59,96 @@ export default function Place() {
       </Screen>
     );
   }
+  return place.category === 'food' || place.category === 'accommodation' ? (
+    <PlaceListing id={id} place={place} />
+  ) : (
+    <PlaceClassic id={id} place={place} />
+  );
+}
+
+/** The types after the category: "Restaurant · Asian Cuisine · Rooftop" (Part 5). */
+function useEyebrow(place: ContentRecord): string {
+  const { t } = useTranslation();
+  const labels = useOptionLabels();
+  const kindList = kindListOf('places', String(place.category));
+  return (
+    optionLabel(labels, 'place_category', place.category, t(`categories.place.${String(place.category)}`)) +
+    (kindList
+      ? kindsOf(place)
+          .map((kind) => ` · ${optionLabel(labels, kindList, kind, kind)}`)
+          .join('')
+      : '')
+  );
+}
+
+/** A restaurant or a place to stay: the listing page (Stage F1). */
+function PlaceListing({ id, place }: { id: string; place: ContentRecord }) {
+  const { t } = useTranslation();
+  const labels = useOptionLabels();
+  const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
+  const host = useHost(place.provider_id);
+  const eyebrow = useEyebrow(place);
+  const hours = place.hours as HoursInput | null;
+  const restaurant = place.category === 'food';
+  const notJoin = cannotJoin(place, t);
+  return (
+    <Screen padded={false} footer={place.location ? <GoBar kind="places" id={id} /> : undefined}>
+      <ListingHeader kind="places" id={id} />
+      <ListingPicture
+        photos={(place.gallery as string[] | undefined) ?? []}
+        category={restaurant ? 'restaurants' : 'accommodation'}
+      />
+      <View style={detailStyles.body}>
+        <TitleBlock
+          eyebrow={eyebrow}
+          title={en(place.name)}
+          type="places"
+          id={id}
+          recommended={place.recommended === true}
+        />
+        <TodayLine hours={hours} />
+        <FactChips chips={factChips(place, labels, t)} />
+        <PriceLine record={place} inWords={restaurant} />
+        <ProviderOffers offers={offersFrom(offers, 'places', id, new Date())} />
+        <HostedBy providerId={place.provider_id} />
+        <Overview lead={en(place.summary) || undefined} text={en(place.description)} />
+        <AudioGuide ids={(place.audio as string[] | undefined) ?? []} />
+        <IncludedList record={place} />
+        {(Boolean(hours) || notJoin.length > 0 || typeof place.official_url === 'string') && (
+          <View style={detailStyles.gap}>
+            <SectionTitle>{t('pages.knowBefore')}</SectionTitle>
+            {Boolean(hours) && (
+              <Card>
+                <HoursTable hours={hours} />
+              </Card>
+            )}
+            <FactCard title={t('pages.whoCanJoin')} lines={notJoin} />
+            {typeof place.official_url === 'string' && (
+              <TextLink
+                label={t('record.officialSite')}
+                onPress={() => void Linking.openURL(place.official_url as string)}
+              />
+            )}
+          </View>
+        )}
+        <NextDays type="places" id={id} />
+        <ListingReviews type="places" id={id} record={place} hostName={host?.name ?? null} />
+        <ReportLink name={en(place.name)} />
+      </View>
+    </Screen>
+  );
+}
+
+/** Every other place, as approved (Q58). */
+function PlaceClassic({ id, place }: { id: string; place: ContentRecord }) {
+  const { t } = useTranslation();
+  const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
+  const host = useHost(place.provider_id);
+  const eyebrow = useEyebrow(place);
   const hours = place.hours as HoursInput | null;
   const description = en(place.description)
     .split(/\n{2,}/)
     .filter((p) => p.trim());
-  const kindList = kindListOf('places', String(place.category));
   const hasFacts = Boolean(hours) || en(place.ticket_info) !== '' || typeof place.official_url === 'string';
   return (
     <Screen padded={false} footer={place.location ? <GoBar kind="places" id={id} /> : undefined}>
@@ -58,12 +156,7 @@ export default function Place() {
       <Gallery ids={(place.gallery as string[] | undefined) ?? []} />
       <View style={detailStyles.body}>
         <AppText variant="eyebrow" tone="highlight">
-          {optionLabel(labels, 'place_category', place.category, t(`categories.place.${String(place.category)}`))}
-          {kindList
-            ? kindsOf(place)
-                .map((kind) => ` · ${optionLabel(labels, kindList, kind, kind)}`)
-                .join('')
-            : ''}
+          {eyebrow}
         </AppText>
         <AppText variant="display" tone="text">
           {en(place.name)}

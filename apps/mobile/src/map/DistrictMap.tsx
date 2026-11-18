@@ -491,6 +491,63 @@ export function RouteMap({
   );
 }
 
+/**
+ * One point on the real map, fixed in place (Stage F1: a listing's meeting point on its page, canvas screen 9): the
+ * district map around it, its pin, and OpenStreetMap's line. Walking there is Go's job.
+ */
+export function PinMap({ position }: { position: Position }) {
+  const { colors } = useTheme();
+  const { style, failed } = useDistrictStyle();
+  const [lng, lat] = position;
+  const point = useMemo(
+    () => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: [lng, lat] },
+      properties: {},
+    }),
+    [lng, lat],
+  );
+  return (
+    <View style={[styles.pinMap, { backgroundColor: colors.surface }]}>
+      {style ? (
+        <>
+          <MapView
+            style={styles.fill}
+            mapStyle={style}
+            androidView="texture"
+            attribution={false}
+            logo={false}
+            compass={false}
+            dragPan={false}
+            touchZoom={false}
+            doubleTapZoom={false}
+            doubleTapHoldZoom={false}
+            touchRotate={false}
+            touchPitch={false}
+          >
+            <Camera initialViewState={{ center: [lng, lat], zoom: 16 }} />
+            <GeoJSONSource id="pin-point" data={point}>
+              <Layer
+                id="pin-dot"
+                type="circle"
+                paint={{
+                  'circle-radius': 9,
+                  'circle-color': colors.primary,
+                  'circle-stroke-width': 3,
+                  'circle-stroke-color': colors.highlight,
+                }}
+              />
+            </GeoJSONSource>
+          </MapView>
+          <Credits />
+        </>
+      ) : (
+        <Waiting failed={failed} />
+      )}
+    </View>
+  );
+}
+
 /** A trail's route on the real map (trail page): fixed in place, closed parts dashed in ember, its points marked. */
 export function TrailMap({ walk, closed }: { walk: Walk; closed: ReadonlySet<string> }) {
   const { colors } = useTheme();
@@ -648,6 +705,7 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   trail: { alignSelf: 'center', borderRadius: radius.xl, overflow: 'hidden' },
+  pinMap: { height: space['16'] * 2 + space['8'], borderRadius: radius.xl, overflow: 'hidden' },
   gpsSpot: { position: 'absolute', top: space['3'], start: space['3'] },
   gps: {
     paddingHorizontal: space['3'],
