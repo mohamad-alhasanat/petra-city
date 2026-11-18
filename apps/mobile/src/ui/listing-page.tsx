@@ -51,6 +51,8 @@ export function ListingHeader({ kind, id }: { kind: ContentKind; id: string }) {
       options={{
         title: '',
         headerTransparent: true,
+        // The app's header colour is set for every screen: here the photo shows through.
+        headerStyle: { backgroundColor: 'transparent' },
         headerShadowVisible: false,
         headerLeft: () => (
           <Pressable
@@ -60,7 +62,7 @@ export function ListingHeader({ kind, id }: { kind: ContentKind; id: string }) {
             hitSlop={8}
             style={({ pressed }) => [styles.round, { backgroundColor: colors.overlay }, pressed && styles.pressed]}
           >
-            <ArrowLeft color={colors.highlight} size={22} strokeWidth={2} />
+            <ArrowLeft color={colors.highlightFill} size={22} strokeWidth={2} />
           </Pressable>
         ),
         headerRight: () => <FavouriteButton kind={kind} id={id} floating />,

@@ -15,10 +15,11 @@ import { offersOn } from '../content/offers';
 import { FIRST_CHOICE, filterListings, fitChoice, pageListings, pageOptions, sortListings } from '../content/pages';
 import type { PageFilters, SortKey } from '../content/pages';
 import { usePageChoice } from '../content/usePageChoice';
+import { nextEventDay } from '../content/when';
 import { locateOnce } from '../map/DistrictMap';
 import { useTheme } from '../theme';
 import { categoryCover } from './categories';
-import { VisualImage } from './Cover';
+import { VisualImage, useHasVisual } from './Cover';
 import { EventsRow, FilterBar, ListSkeleton, NoMatch, PageCard, PageEmpty, ResultLine } from './pages';
 import { FilterSheet, SortSheet } from './PageSheets';
 
@@ -90,6 +91,8 @@ export function RankedPage({ category }: { category: RankedCategory }) {
     router.push('/how-we-order');
   };
   const withBar = loaded && listings.length > 0;
+  const hasCover = useHasVisual(categoryCover(category));
+  const hasEvents = category === 'things_to_do' && (events ?? []).some((e) => nextEventDay(e, now) !== null);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg }]}>
@@ -104,7 +107,7 @@ export function RankedPage({ category }: { category: RankedCategory }) {
             <ContentStatus />
           </View>
           {category === 'things_to_do' && events && <EventsRow events={events} at={now} />}
-          {withBar && <View style={styles.beforeBar} />}
+          {withBar && (hasCover || hasEvents) && <View style={styles.beforeBar} />}
         </View>
         {withBar ? (
           <FilterBar

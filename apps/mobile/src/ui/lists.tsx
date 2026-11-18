@@ -162,7 +162,13 @@ export function FavouriteButton({ kind, id, floating = false }: { kind: ContentK
         void setFavourite(db, kind, id, !on).then(refresh);
       }}
     >
-      <Heart color={colors.highlight} fill={on ? colors.highlight : 'transparent'} size={24} strokeWidth={2} />
+      {/* Over a photo the round background is dark in both themes: sand stands out on it (red would not). */}
+      <Heart
+        color={floating ? colors.highlightFill : colors.highlight}
+        fill={on ? (floating ? colors.highlightFill : colors.highlight) : 'transparent'}
+        size={24}
+        strokeWidth={2}
+      />
     </Pressable>
   );
 }

@@ -23,6 +23,13 @@ export function useVisualFile(slot: AppVisualSlot): string | null {
   );
 }
 
+/** Whether a slot has a picture to show (Mohamad's photo on the phone, or a built-in one). */
+export function useHasVisual(slot: AppVisualSlot): boolean {
+  const file = useVisualFile(slot);
+  const builtInSlot = BUILT_IN_VISUALS[slot];
+  return file !== null || Boolean(builtInSlot && APPROVED_IMAGES[builtInSlot]);
+}
+
 /** A slot's picture, or nothing when it has none. */
 export function VisualImage({ slot, style }: { slot: AppVisualSlot; style: StyleProp<ImageStyle> }) {
   const file = useVisualFile(slot);
