@@ -67284,6 +67284,9 @@ var ProviderUpdateInputSchema = external_exports.strictObject({
   audience: external_exports.array(external_exports.enum(PROVIDER_CATEGORIES)).max(PROVIDER_CATEGORIES.length).default([])
 });
 
+// ../../packages/shared/src/ranking.ts
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
+
 // ../../packages/shared/src/options.ts
 var OPTION_LISTS = {
   // Things To Do's types. Tour Guides does not depend on them (Q149): its mark is TOUR_GUIDE_KIND, never an option.

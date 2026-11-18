@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration31) {
-        return migration31.file;
+      getMigrationName(migration32) {
+        return migration32.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration31) => {
-        const migrationName = migrationSource.getMigrationName(migration31);
+      return migrations.filter((migration32) => {
+        const migrationName = migrationSource.getMigrationName(migration32);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration31) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration31);
+          migrations.map(async (migration32) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration32);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name2 = this.config.name;
         if (name2) {
           if (!completed.map((m) => m.name).includes(name2)) {
-            migrationToRun = newMigrations.find((migration31) => {
-              return this.config.migrationSource.getMigrationName(migration31) === name2;
+            migrationToRun = newMigrations.find((migration32) => {
+              return this.config.migrationSource.getMigrationName(migration32) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration31) => {
-              return completedMigrations.map((migration32) => migration32.name).includes(
-                this.config.migrationSource.getMigrationName(migration31)
+            return all ? allMigrations.filter((migration32) => {
+              return completedMigrations.map((migration33) => migration33.name).includes(
+                this.config.migrationSource.getMigrationName(migration32)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration31) => {
-            return completed.map((migration32) => migration32.name).includes(this.config.migrationSource.getMigrationName(migration31));
+          const completedMigrations = all.filter((migration32) => {
+            return completed.map((migration33) => migration33.name).includes(this.config.migrationSource.getMigrationName(migration32));
           });
           let migrationToRun;
           const name2 = this.config.name;
           if (name2) {
-            migrationToRun = completedMigrations.find((migration31) => {
-              return this.config.migrationSource.getMigrationName(migration31) === name2;
+            migrationToRun = completedMigrations.find((migration32) => {
+              return this.config.migrationSource.getMigrationName(migration32) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration31) => this.config.migrationSource.getMigrationName(migration31) === name2
+          (migration32) => this.config.migrationSource.getMigrationName(migration32) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration31) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration32) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration31)
+            this.config.migrationSource.getMigrationName(migration32)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration31) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration31);
+          migrationsToRun.map(async (migration32) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration32);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration31) => this.config.migrationSource.getMigrationName(migration31) === name2
+          (migration32) => this.config.migrationSource.getMigrationName(migration32) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration31) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration32) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration31)
+            this.config.migrationSource.getMigrationName(migration32)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration31) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration31);
+          migrationsToRun.map(async (migration32) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration32);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration31) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration31);
+      async _validateMigrationStructure(migration32) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration32);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration31
+          migration32
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration31;
+        return migration32;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration31) => {
+        const lastBatchMigrations = migrationNames.map((migration32) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration31.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration32.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration31) => {
-          const name2 = this.config.migrationSource.getMigrationName(migration31);
+        migrations.forEach((migration32) => {
+          const name2 = this.config.migrationSource.getMigrationName(migration32);
           this._activeMigration.fileName = name2;
-          const migrationContent = this.config.migrationSource.getMigration(migration31);
+          const migrationContent = this.config.migrationSource.getMigration(migration32);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration31]);
+                await beforeEach(trx2, [migration32]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name2
                 );
-                await afterEach(trx2, [migration31]);
+                await afterEach(trx2, [migration32]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration31]);
+            await beforeEach(trxOrKnex, [migration32]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name2
             );
-            await afterEach(trxOrKnex, [migration31]);
+            await afterEach(trxOrKnex, [migration32]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -28943,7 +28943,7 @@ var require_umd = __commonJS({
         };
         LongPrototype.gte = LongPrototype.greaterThanOrEqual;
         LongPrototype.ge = LongPrototype.greaterThanOrEqual;
-        LongPrototype.compare = function compare2(other) {
+        LongPrototype.compare = function compare3(other) {
           if (!isLong(other)) other = fromValue(other);
           if (this.eq(other)) return 0;
           var thisNeg = this.isNegative(), otherNeg = other.isNegative();
@@ -28958,7 +28958,7 @@ var require_umd = __commonJS({
           return this.not().add(ONE);
         };
         LongPrototype.neg = LongPrototype.negate;
-        LongPrototype.add = function add(addend) {
+        LongPrototype.add = function add2(addend) {
           if (!isLong(addend)) addend = fromValue(addend);
           var a48 = this.high >>> 16;
           var a32 = this.high & 65535;
@@ -86910,7 +86910,7 @@ var TABLES = {
   audit_log: { schema: AuditEntrySchema, extraColumns: [] },
   sources: { schema: SourceSchema, extraColumns: [] },
   media: { schema: MediaSchema, extraColumns: [] },
-  places: { schema: PlaceSchema, extraColumns: [] },
+  places: { schema: PlaceSchema, extraColumns: ["first_published_at"] },
   place_media: { schema: PlaceMediaSchema, extraColumns: [] },
   activity_media: { schema: ActivityMediaSchema, extraColumns: [] },
   amenity_media: { schema: AmenityMediaSchema, extraColumns: [] },
@@ -86928,9 +86928,9 @@ var TABLES = {
   trail_segments: { schema: TrailSegmentSchema, extraColumns: [] },
   trail_places: { schema: TrailPlaceSchema, extraColumns: [] },
   segment_closures: { schema: SegmentClosureSchema, extraColumns: [] },
-  amenities: { schema: AmenitySchema, extraColumns: [] },
+  amenities: { schema: AmenitySchema, extraColumns: ["first_published_at"] },
   events: { schema: EventSchema, extraColumns: [] },
-  activities: { schema: ActivitySchema, extraColumns: [] },
+  activities: { schema: ActivitySchema, extraColumns: ["first_published_at"] },
   alerts: { schema: AlertSchema, extraColumns: [] },
   offers: { schema: OfferSchema, extraColumns: [] },
   content_versions: { schema: ContentVersionSchema, extraColumns: [] },
@@ -87573,6 +87573,15 @@ var CATEGORY_PARTS = {
     { type: "places", field: "category", values: ["visitor_center"] }
   ]
 };
+function inPart(part, type, record2) {
+  if (part.type !== type) return false;
+  if (part.field === void 0) return true;
+  const value = String(record2[part.field]);
+  return "except" in part ? !part.except.includes(value) : part.values.includes(value);
+}
+function categoryOf(type, record2) {
+  return APP_CATEGORIES.find((category) => CATEGORY_PARTS[category].some((part) => inPart(part, type, record2))) ?? null;
+}
 
 // ../../packages/shared/src/geo-math.ts
 var EARTH_RADIUS_M = 63710088e-1;
@@ -87702,17 +87711,17 @@ function heightAt(grid, [lng, lat]) {
 }
 function heightsAlong(grid, coordinates, stepM = 10) {
   const heights = [];
-  const add = (p) => {
+  const add2 = (p) => {
     const h = heightAt(grid, p);
     if (h !== null) heights.push(h);
   };
   for (let i = 0; i < coordinates.length; i++) {
     const a = coordinates[i];
-    add(a);
+    add2(a);
     const b = coordinates[i + 1];
     if (!b) break;
     const steps = Math.floor(distanceM(a, b) / stepM);
-    for (let s = 1; s <= steps; s++) add(interpolate(a, b, s * stepM / distanceM(a, b)));
+    for (let s = 1; s <= steps; s++) add2(interpolate(a, b, s * stepM / distanceM(a, b)));
   }
   return heights;
 }
@@ -87768,10 +87777,10 @@ function locate(p, network, joinM) {
   return { kind: "edge", edgeId: bestEdge.edge.id, alongM: bestEdge.alongM, position: bestEdge.position };
 }
 function withCrossings(line, network) {
-  const points = [];
+  const points2 = [];
   for (let i = 0; i < line.length; i++) {
     const a = line[i];
-    points.push(a);
+    points2.push(a);
     const b = line[i + 1];
     if (!b) break;
     const crossings = [];
@@ -87782,17 +87791,17 @@ function withCrossings(line, network) {
       }
     }
     crossings.sort((p, q) => distanceM(a, p) - distanceM(a, q));
-    points.push(...crossings);
+    points2.push(...crossings);
   }
-  return points;
+  return points2;
 }
 var sameAnchor = (a, b) => distanceM(a.position, b.position) < 0.01;
 function planRoute(line, network, joinM = JOIN_DISTANCE_M) {
   if (line.length < 2) return { pieces: [] };
-  const points = withCrossings(line, network);
-  const anchors = points.map((p) => locate(p, network, joinM));
+  const points2 = withCrossings(line, network);
+  const anchors = points2.map((p) => locate(p, network, joinM));
   const pieces = [];
-  const first = anchors[0] ?? { kind: "free", position: points[0] };
+  const first = anchors[0] ?? { kind: "free", position: points2[0] };
   let current = first;
   let buffer = [current.position];
   const pushNew = (to, coordinates) => {
@@ -87801,20 +87810,20 @@ function planRoute(line, network, joinM = JOIN_DISTANCE_M) {
     pieces.push({ kind: "new", from: current, to, coordinates });
   };
   let i = anchors[0] ? 0 : 1;
-  while (i < points.length) {
+  while (i < points2.length) {
     const here = anchors[i];
     if (!here) {
-      buffer.push(points[i]);
+      buffer.push(points2[i]);
       i++;
       continue;
     }
     let j = i;
-    while (j + 1 < points.length && anchors[j + 1]) j++;
+    while (j + 1 < points2.length && anchors[j + 1]) j++;
     const entry = here;
     const exit = anchors[j];
     if (buffer.length > 1 || !sameAnchor(current, entry)) pushNew(entry, [...buffer, entry.position]);
     if (distanceM(entry.position, exit.position) >= joinM) {
-      pieces.push({ kind: "along", from: entry, to: exit, coordinates: points.slice(i, j + 1) });
+      pieces.push({ kind: "along", from: entry, to: exit, coordinates: points2.slice(i, j + 1) });
       current = exit;
     } else {
       current = entry;
@@ -87823,7 +87832,7 @@ function planRoute(line, network, joinM = JOIN_DISTANCE_M) {
     i = j + 1;
   }
   if (buffer.length > 1) {
-    const lastPoint = points.at(-1);
+    const lastPoint = points2.at(-1);
     const end = distanceM(lastPoint, first.position) < joinM ? first : { kind: "free", position: lastPoint };
     pushNew(end, end === first ? [...buffer, first.position] : buffer);
   }
@@ -88019,6 +88028,12 @@ var PACK_FILES = [
   "hosts",
   /** Visitors' reviews of providers' listings (D1, Q122–Q125): written again whenever a review changes. */
   "reviews",
+  /**
+   * The Petra City order's parts of each listing on the five provider pages (Stage F1, Q170): guest rating, quality,
+   * reliability in steps of 5%, and the first publish. Written again with the reviews and the calendar. App builds made
+   * before keep it unread and stay A to Z.
+   */
+  "ranking",
   "media"
 ];
 
@@ -88453,10 +88468,10 @@ var fullRefundUntil = (startsAt) => new Date(startsAt.getTime() - FULL_REFUND_HO
 var BOOKING_REASON_MAX = 300;
 var MAX_CHECK_INS = 50;
 function shortName(name2) {
-  const words = (name2 ?? "").trim().split(/\s+/).filter(Boolean);
-  const first = words[0];
+  const words3 = (name2 ?? "").trim().split(/\s+/).filter(Boolean);
+  const first = words3[0];
   if (!first) return null;
-  const last = words.length > 1 ? words[words.length - 1] : void 0;
+  const last = words3.length > 1 ? words3[words3.length - 1] : void 0;
   const initial = last ? [...last][0] : void 0;
   return initial ? `${first} ${initial.toUpperCase()}.` : first;
 }
@@ -88610,6 +88625,160 @@ function listingQuality(category, listing, photos) {
   if (!priced) tips.push({ kind: inWords ? "price_range" : "price" });
   if (next === "excellent" && !hours) tips.push({ kind: "hours" });
   return { level, next, tips };
+}
+
+// ../../packages/shared/src/ranking.ts
+var RANKED_CATEGORIES = [
+  "tour_guides",
+  "things_to_do",
+  "transportation",
+  "accommodation",
+  "restaurants"
+];
+var isRankedCategory = (value) => typeof value === "string" && RANKED_CATEGORIES.includes(value);
+var RANKED_PROVIDER_CATEGORY = {
+  tour_guides: "tour_guide",
+  things_to_do: "experience",
+  transportation: "transport",
+  accommodation: "accommodation",
+  restaurants: "restaurant"
+};
+var rankedCategoryOf = (category) => Object.keys(RANKED_PROVIDER_CATEGORY).find((c2) => RANKED_PROVIDER_CATEGORY[c2] === category) ?? "things_to_do";
+var BOOKED_WEIGHTS = { rating: 40, quality: 30, reliability: 20, fresh: 10 };
+var NOT_BOOKED_WEIGHTS = { rating: 55, quality: 35, reliability: 0, fresh: 10 };
+var weightsOf = (category) => LISTING_RULES[RANKED_PROVIDER_CATEGORY[category]].bookable ? BOOKED_WEIGHTS : NOT_BOOKED_WEIGHTS;
+var roundPart = (value) => Math.round(Math.min(1, Math.max(0, value)) * 1e3) / 1e3;
+var RATING_PRIOR_REVIEWS = 5;
+var PRIOR_FROM_REVIEWS = 5;
+var NEUTRAL_STARS = 3;
+function ratingPrior(provider, page2) {
+  if (provider && provider.count >= PRIOR_FROM_REVIEWS) return provider.sum / provider.count;
+  if (page2.count >= PRIOR_FROM_REVIEWS) return page2.sum / page2.count;
+  return NEUTRAL_STARS;
+}
+function ratingPart(listing, prior) {
+  const average = (listing.sum + RATING_PRIOR_REVIEWS * prior) / (listing.count + RATING_PRIOR_REVIEWS);
+  return roundPart((average - 1) / 4);
+}
+var QUALITY_PHOTOS = 8;
+var QUALITY_CHARACTERS = 600;
+var QUALITY_SHARES = { photos: 0.3, description: 0.2, price: 0.1, times: 0.1, details: 0.3 };
+var DETAIL_KEYS = ["included", "languages", "wheelchair", "stroller", "duration_min"];
+var words = (value) => typeof value === "string" ? value : value?.en ?? "";
+var filled = (value) => Array.isArray(value) && value.length > 0;
+function qualityFacts(type, category, record2) {
+  const rule = LISTING_RULES[RANKED_PROVIDER_CATEGORY[category]];
+  const description = type === "amenities" ? record2.notes : record2.description;
+  const priced = rule.priceInWords ? words(record2.price_info).trim() !== "" : typeof record2.price_fils === "number" && typeof record2.price_unit === "string" && record2.price_unit !== "";
+  const hours = record2.hours !== null && record2.hours !== void 0;
+  const timed = type === "activities" ? hours || filled(record2.start_times) : hours;
+  const keys = DETAIL_KEYS.filter((key) => key !== "duration_min" || rule.duration);
+  const answered = (key) => {
+    if (key === "included" || key === "languages") return filled(record2[key]);
+    if (key === "duration_min") return typeof record2.duration_min === "number";
+    return typeof record2[key] === "boolean";
+  };
+  return {
+    photos: Array.isArray(record2.gallery) ? record2.gallery.length : 0,
+    characters: words(description).trim().length,
+    priced,
+    timed,
+    details: keys.map((key) => ({ key, answered: answered(key) }))
+  };
+}
+function qualityPart(facts) {
+  const s = QUALITY_SHARES;
+  const answered = facts.details.length === 0 ? 1 : facts.details.filter((d) => d.answered).length / facts.details.length;
+  return roundPart(
+    s.photos * Math.min(facts.photos, QUALITY_PHOTOS) / QUALITY_PHOTOS + s.description * Math.min(facts.characters, QUALITY_CHARACTERS) / QUALITY_CHARACTERS + (facts.priced ? s.price : 0) + (facts.timed ? s.times : 0) + s.details * answered
+  );
+}
+var RELIABILITY_DAYS = 180;
+var RELIABILITY_PRIOR_BOOKINGS = 5;
+var PRIOR_FROM_BOOKINGS = 5;
+var RELIABILITY_STEP = 0.05;
+function bookingAnswer(booking) {
+  switch (booking.status) {
+    case "confirmed":
+    case "checked_in":
+      return "good";
+    case "declined":
+    case "expired":
+      return "bad";
+    case "cancelled":
+      return booking.cancelled_by === "provider" ? "bad" : null;
+    default:
+      return null;
+  }
+}
+var reliabilityPrior = (page2) => page2.total >= PRIOR_FROM_BOOKINGS ? page2.good / page2.total : 1;
+function reliabilityPart(provider, prior) {
+  const share = (provider.good + RELIABILITY_PRIOR_BOOKINGS * prior) / (provider.total + RELIABILITY_PRIOR_BOOKINGS);
+  return Math.round(Math.round(share / RELIABILITY_STEP) * RELIABILITY_STEP * 100) / 100;
+}
+var FRESH_FULL_DAYS = 14;
+var FRESH_END_DAYS = 60;
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
+var dayNumber = (isoDay) => Date.parse(`${isoDay}T00:00:00Z`) / DAY_MS2;
+function daysLive(firstPublishedAt, at) {
+  if (!firstPublishedAt) return null;
+  const first = new Date(firstPublishedAt);
+  if (Number.isNaN(first.getTime())) return null;
+  return dayNumber(petraDate(at)) - dayNumber(petraDate(first));
+}
+function freshPart(firstPublishedAt, at) {
+  const days = daysLive(firstPublishedAt, at);
+  if (days === null || days >= FRESH_END_DAYS) return 0;
+  if (days <= FRESH_FULL_DAYS) return 1;
+  return roundPart((FRESH_END_DAYS - days) / (FRESH_END_DAYS - FRESH_FULL_DAYS));
+}
+function freshEndsOn(firstPublishedAt) {
+  if (!firstPublishedAt) return null;
+  const first = new Date(firstPublishedAt);
+  if (Number.isNaN(first.getTime())) return null;
+  return new Date((dayNumber(petraDate(first)) + FRESH_END_DAYS) * DAY_MS2).toISOString().slice(0, 10);
+}
+var points = (value) => Math.round(value * 1e6) / 1e6;
+function scoreParts(category, facts, at) {
+  const w = weightsOf(category);
+  const rating = points(w.rating * facts.rating);
+  const quality = points(w.quality * facts.quality);
+  const reliability = points(w.reliability * (facts.reliability ?? 1));
+  const fresh = points(w.fresh * freshPart(facts.first_published_at, at));
+  return { rating, quality, reliability, fresh, total: points(rating + quality + reliability + fresh) };
+}
+var MAX_PINS = 3;
+function compare(a, b) {
+  const sa = a.score ?? -1;
+  const sb = b.score ?? -1;
+  if (sa !== sb) return sb - sa;
+  if (a.item.reviews !== b.item.reviews) return b.item.reviews - a.item.reviews;
+  const fa = a.item.facts?.first_published_at ?? null;
+  const fb = b.item.facts?.first_published_at ?? null;
+  if (fa !== fb) {
+    if (fa === null) return 1;
+    if (fb === null) return -1;
+    const ta = Date.parse(fa);
+    const tb = Date.parse(fb);
+    if (ta !== tb) return ta - tb;
+  }
+  const na = a.item.name.toLowerCase();
+  const nb = b.item.name.toLowerCase();
+  if (na !== nb) return na < nb ? -1 : 1;
+  return a.item.key < b.item.key ? -1 : a.item.key > b.item.key ? 1 : 0;
+}
+function petraCityOrder(category, items, at) {
+  const scored = items.map((item) => ({
+    item,
+    score: item.facts ? scoreParts(category, item.facts, at).total : null,
+    pinned: false
+  }));
+  const picks = new Set(
+    scored.filter((r) => r.item.recommended).sort(compare).slice(0, MAX_PINS).map((r) => r.item.key)
+  );
+  const pinned = scored.filter((r) => picks.has(r.item.key)).map((r) => ({ ...r, pinned: true }));
+  const others = scored.filter((r) => !picks.has(r.item.key));
+  return [...pinned.sort(compare), ...others.sort(compare)];
 }
 
 // ../../packages/shared/src/options.ts
@@ -88831,7 +89000,7 @@ function safeStringCompare(known, unknown2) {
   }
   return diff === 0;
 }
-function compare(password, hashValue, callback, progressCallback) {
+function compare2(password, hashValue, callback, progressCallback) {
   function _async(callback2) {
     if (typeof password !== "string" || typeof hashValue !== "string") {
       nextTick(
@@ -90403,7 +90572,7 @@ function sameSecret(a, b) {
   return (0, import_node_crypto.timingSafeEqual)(left, right);
 }
 var hashPassword = (password, cost) => hash2(password, cost);
-var verifyPassword = (password, passwordHash) => compare(password, passwordHash);
+var verifyPassword = (password, passwordHash) => compare2(password, passwordHash);
 var dummyHashes = /* @__PURE__ */ new Map();
 function dummyHash(cost) {
   let value = dummyHashes.get(cost);
@@ -91250,14 +91419,15 @@ async function expireBookings(db2, at, mailer) {
   }
   return expired;
 }
-function minuteExpiry(db2, now, mailer) {
+function minuteExpiry(db2, now, mailer, onExpired) {
   let last = 0;
   return async () => {
     const t = now();
     if (t.getTime() - last < 60 * 1e3) return;
     last = t.getTime();
     try {
-      await expireBookings(db2, t, mailer);
+      const expired = await expireBookings(db2, t, mailer);
+      if (expired > 0 && onExpired) await onExpired();
     } catch (error62) {
       console.error("Bookings not expired:", error62);
     }
@@ -91727,33 +91897,33 @@ async function optionValues(db2, list2, chooser) {
 }
 async function listingsUsing(db2, list2, value) {
   const found = [];
-  const add = (type, rows) => {
+  const add2 = (type, rows) => {
     for (const row of rows) found.push({ type, id: String(row.id), row });
   };
   const holding = (rows) => rows.filter((row) => row.kind === value || listOf(row.kinds).includes(value));
   switch (list2) {
     case "activity_kind":
-      add("activities", await db2("activities").where({ kind: value }));
+      add2("activities", await db2("activities").where({ kind: value }));
       break;
     case "accommodation_type":
-      add("places", holding(await db2("places").where({ category: "accommodation" })));
+      add2("places", holding(await db2("places").where({ category: "accommodation" })));
       break;
     case "restaurant_type":
-      add("places", holding(await db2("places").where({ category: "food" })));
+      add2("places", holding(await db2("places").where({ category: "food" })));
       break;
     case "transport_type":
-      add("amenities", holding(await db2("amenities").where({ type: "transport" })));
+      add2("amenities", holding(await db2("amenities").where({ type: "transport" })));
       break;
     case "price_unit":
       for (const type of ["places", "activities", "amenities"])
-        add(type, await db2(type).where({ price_unit: value }));
+        add2(type, await db2(type).where({ price_unit: value }));
       break;
     case "included_item":
     case "language": {
       const columns = list2 === "language" ? ["languages"] : ["included", "not_included"];
       for (const type of ["places", "activities", "amenities"]) {
         const rows = await db2(type);
-        add(
+        add2(
           type,
           rows.filter((row) => columns.some((column) => listOf(row[column]).includes(value)))
         );
@@ -91893,16 +92063,16 @@ function optionRoutes({
     if (!SUGGESTION_LISTS.includes(list2) || list2 !== kindList && list2 !== "included_item" && list2 !== "language") {
       return sendError(res, 409, "not_allowed_now");
     }
-    const words = body.label.trim().replace(/\s+/g, " ");
-    if (contactInText(words)) {
+    const words3 = body.label.trim().replace(/\s+/g, " ");
+    if (contactInText(words3)) {
       return sendError(res, 400, "invalid_request", { fields: [{ field: "label", message: "contact_in_text" }] });
     }
     const lists = async () => optionLists(db2, PROVIDER_LISTS, provider.id);
     const choosable = await forChooser(db2("options").where({ list: list2 }), provider.id);
-    const same = choosable.find((row2) => sameOptionWords(wordsOf(row2), words));
+    const same = choosable.find((row2) => sameOptionWords(wordsOf(row2), words3));
     if (same) return res.json({ option: view2(same), lists: await lists() });
     const taken = new Set(await db2("options").where({ list: list2 }).pluck("value"));
-    const base = optionValueOf(words);
+    const base = optionValueOf(words3);
     let value = base;
     for (let n = 2; taken.has(value); n++) value = `${base}_${n}`;
     const last = await db2("options").where({ list: list2 }).max({ p: "position" }).first();
@@ -91912,7 +92082,7 @@ function optionRoutes({
       id: id2,
       list: list2,
       value,
-      label: JSON.stringify({ en: words }),
+      label: JSON.stringify({ en: words3 }),
       position: (last?.p ?? -1) + 1,
       system: false,
       providers: false,
@@ -91928,7 +92098,7 @@ function optionRoutes({
         action: "option.suggest",
         entityType: "options",
         entityId: id2,
-        after: { list: list2, value, label: words },
+        after: { list: list2, value, label: words3 },
         note: providerNote(provider)
       },
       t
@@ -93882,7 +94052,7 @@ var providerView = (b, visitorName) => ({
 var visitorNameOf = (row) => typeof row.visitor_name === "string" ? row.visitor_name : null;
 var viewOf = (row) => providerView(readBooking(row), visitorNameOf(row));
 var withVisitor2 = (db2) => db2("bookings").leftJoin("accounts", "accounts.id", "bookings.account_id").whereNotIn("bookings.status", NOT_PAID).select("bookings.*", "accounts.name as visitor_name");
-function providerBookingRoutes({ db: db2, now, mailer = null }) {
+function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
   const router = import_express8.default.Router();
   const { approvedProvider } = ownership(db2);
   const ownBooking = async (provider, id2) => await withVisitor2(db2).where({ "bookings.id": String(id2), "bookings.provider_id": provider.id }).first();
@@ -93926,6 +94096,7 @@ function providerBookingRoutes({ db: db2, now, mailer = null }) {
     await tell(db2, b.account_id, "booking_confirmed", b, at);
     const email3 = await visitorEmail(b);
     await send(mailer, email3 ? visitorConfirmed(email3, await mailBooking(db2, b)) : null);
+    if (pack) await pack.refreshRanking();
     res.json(providerView(b, visitorNameOf(row)));
   });
   router.post("/account/provider/bookings/:id/decline", requireAccount, async (req, res) => {
@@ -93958,6 +94129,7 @@ function providerBookingRoutes({ db: db2, now, mailer = null }) {
     const email3 = await visitorEmail(b);
     await send(mailer, email3 ? visitorDeclined(email3, await mailBooking(db2, b)) : null);
     await refundAndTell(db2, b, at, mailer);
+    if (pack) await pack.refreshRanking();
     res.json(providerView(b, visitorNameOf(row)));
   });
   router.post("/account/provider/bookings/:id/cancel", requireAccount, async (req, res) => {
@@ -93992,6 +94164,7 @@ function providerBookingRoutes({ db: db2, now, mailer = null }) {
     const email3 = await visitorEmail(b);
     await send(mailer, email3 ? visitorCancelledByProvider(email3, await mailBooking(db2, b)) : null);
     await refundAndTell(db2, b, at, mailer);
+    if (pack) await pack.refreshRanking();
     res.json(providerView(b, visitorNameOf(row)));
   });
   router.post("/account/provider/check-ins", requireAccount, async (req, res) => {
@@ -94065,7 +94238,7 @@ function page(charge, b, state, ended) {
     cancelled: ended === "cancelled" ? "Payment cancelled" : "This payment page is closed",
     closed: "This payment page is closed"
   };
-  const words = {
+  const words3 = {
     open: "This test page stands in for the payment company's own page, which comes later. Nothing is charged here: choose how the test should end.",
     paid: `${jod2(charge.amount_fils)} \xB7 ${escape2(charge.method ?? SANDBOX_METHOD)}${charge.receipt_no ? ` \xB7 receipt ${receiptNumber(charge.receipt_no)}` : ""}. Go back to Petra City for your booking code.`,
     failed: "Nothing was charged. Go back to Petra City to try again while your places are kept.",
@@ -94115,7 +94288,7 @@ function page(charge, b, state, ended) {
     <p class="what">${escape2(b.listing_name)}</p>
     <p class="amount">${escape2(jod2(charge.amount_fils))}</p>
   </div>
-  <p class="words">${words[state]}</p>
+  <p class="words">${words3[state]}</p>
   ${buttons}
 </main>
 </body>
@@ -94132,7 +94305,7 @@ function sendPage(res, status, html) {
 }
 var NOT_FOUND = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Petra City \xB7 Payment</title><style>body{margin:0;background:${c.bg};color:${c.text};font:16px/1.5 Arimo,system-ui,sans-serif}main{max-width:480px;margin:0 auto;padding:32px 20px}</style></head><body><main><h1>This payment page does not exist</h1><p>Nothing was charged. Go back to Petra City to see your booking.</p></main></body></html>`;
 var outcomeOf = (value) => OUTCOMES.includes(value) ? value : null;
-function sandboxPayRoutes({ db: db2, now, mailer = null }) {
+function sandboxPayRoutes({ db: db2, now, mailer = null, pack = null }) {
   const router = import_express9.default.Router();
   async function find(req) {
     const token = String(req.params.key ?? "");
@@ -94188,6 +94361,7 @@ function sandboxPayRoutes({ db: db2, now, mailer = null }) {
           return { b, paid };
         });
         if (done) await tellBooked(db2, done.b, done.paid, at, mailer);
+        if (done?.b.status === "confirmed" && pack) await pack.refreshRanking();
       } else {
         await chargeEnded(db2, charge.id, outcome, at);
       }
@@ -94391,7 +94565,7 @@ function adminReviewRoutes({ db: db2, now, pack = null, mailer = null }) {
     let reviews = rows.map((row) => view3(row, names));
     if (list2 === "all" && q) {
       reviews = reviews.filter(
-        (r) => [r.listing_name, r.provider_name, r.name, r.text].some((words) => (words ?? "").toLowerCase().includes(q))
+        (r) => [r.listing_name, r.provider_name, r.name, r.text].some((words3) => (words3 ?? "").toLowerCase().includes(q))
       );
     }
     const bars = Array.from({ length: MAX_STARS }, (_, i) => reviews.filter((r) => r.stars === MAX_STARS - i).length);
@@ -94522,7 +94696,7 @@ var GROUP_FIELD = {
 };
 var english4 = (value) => (parseJson(value)?.en ?? "").trim();
 var text3 = (value) => typeof value === "string" ? value : value == null ? "" : String(value);
-var anywhere = (words) => `%${words.replace(/[!%_]/g, "!$&")}%`;
+var anywhere = (words3) => `%${words3.replace(/[!%_]/g, "!$&")}%`;
 var LIKE = "lower(??) like ? escape '!'";
 function searchRoutes({ db: db2 }) {
   const router = import_express11.default.Router();
@@ -94943,9 +95117,9 @@ function reviewReplyRoutes({ db: db2, now, pack = null, mailer = null }) {
 
 // src/providers/purge.ts
 var REJECTED_KEEP_DAYS = 14;
-var DAY_MS2 = 24 * 60 * 60 * 1e3;
+var DAY_MS3 = 24 * 60 * 60 * 1e3;
 async function purgeRejectedApplications(db2, now) {
-  const cutoff = toDbTime(new Date(now.getTime() - REJECTED_KEEP_DAYS * DAY_MS2));
+  const cutoff = toDbTime(new Date(now.getTime() - REJECTED_KEEP_DAYS * DAY_MS3));
   const old = await db2("providers").where({ status: "rejected" }).andWhere("reviewed_at", "<", cutoff).select("id", "category");
   for (const row of old) {
     const deleted = await db2("providers").where({ id: row.id, status: "rejected" }).delete();
@@ -95125,6 +95299,647 @@ function providerUpdateRoutes({ db: db2, now, mailer = null }) {
 
 // src/providers/listings.ts
 var import_express16 = __toESM(require_express2(), 1);
+
+// src/content/pack.ts
+var import_node_crypto6 = require("node:crypto");
+
+// src/reviews/pack.ts
+async function packReviews(db2) {
+  const rows = await db2("reviews").join("accounts", "accounts.id", "reviews.account_id").orderBy([
+    { column: "reviews.created_at", order: "desc" },
+    { column: "reviews.id", order: "desc" }
+  ]).select(
+    "reviews.id",
+    "reviews.listing_type",
+    "reviews.listing_id",
+    "reviews.booking_id",
+    "reviews.stars",
+    "reviews.text",
+    "reviews.reply_text",
+    "reviews.created_at",
+    "accounts.name as visitor_name"
+  );
+  const records = [];
+  for (const type of LISTING_TYPES) {
+    const mine = rows.filter((r) => r.listing_type === type);
+    if (mine.length === 0) continue;
+    const ids = [...new Set(mine.map((r) => r.listing_id))];
+    const live = new Set(await db2(type).whereIn("id", ids).whereNotNull("published_data").pluck("id"));
+    const byListing = /* @__PURE__ */ new Map();
+    for (const row of mine) {
+      if (!live.has(row.listing_id)) continue;
+      byListing.set(row.listing_id, [...byListing.get(row.listing_id) ?? [], row]);
+    }
+    for (const [listingId, reviews] of byListing) {
+      records.push({
+        id: availabilityId(type, listingId),
+        type,
+        listing_id: listingId,
+        ...summarize(reviews.map((r) => Number(r.stars))),
+        reviews: reviews.slice(0, PACK_REVIEWS_SHOWN).map((r) => ({
+          id: r.id,
+          stars: Number(r.stars),
+          text: r.text,
+          name: firstName(r.visitor_name ?? ""),
+          at: fromDbTime(r.created_at),
+          booked: r.booking_id !== null,
+          reply: r.reply_text
+        }))
+      });
+    }
+  }
+  return records;
+}
+
+// src/content/ranking.ts
+var DAY_MS4 = 24 * 60 * 60 * 1e3;
+var keyOf = (l) => availabilityId(l.type, l.id);
+var words2 = (value) => typeof value === "string" ? value : value?.en ?? "";
+var add = (map2, key, stars) => {
+  const was = map2.get(key) ?? { count: 0, sum: 0 };
+  map2.set(key, { count: was.count + stars.count, sum: was.sum + stars.sum });
+};
+async function rankedListings(db2, listings, at) {
+  const onPages = listings.map((listing) => ({ listing, category: categoryOf(listing.type, listing.record) })).filter((l) => isRankedCategory(l.category));
+  const byListing = /* @__PURE__ */ new Map();
+  for (const row of await db2("reviews").select("listing_type", "listing_id", "stars")) {
+    add(byListing, `${row.listing_type}:${row.listing_id}`, { count: 1, sum: Number(row.stars) });
+  }
+  const byProvider = /* @__PURE__ */ new Map();
+  const byPage = /* @__PURE__ */ new Map();
+  for (const { listing, category } of onPages) {
+    const stars = byListing.get(keyOf(listing));
+    if (!stars) continue;
+    if (listing.providerId) add(byProvider, listing.providerId, stars);
+    add(byPage, category, stars);
+  }
+  const pageOf = new Map(
+    (await db2("providers").select("id", "category")).map((p) => [
+      p.id,
+      rankedCategoryOf(p.category)
+    ])
+  );
+  const answersOf = /* @__PURE__ */ new Map();
+  const pageAnswers = /* @__PURE__ */ new Map();
+  const since = toDbTime(new Date(at.getTime() - RELIABILITY_DAYS * DAY_MS4));
+  for (const row of await db2("bookings").whereNotNull("provider_id").where("created_at", ">=", since).select("provider_id", "status", "cancelled_by")) {
+    const answer = bookingAnswer(row);
+    if (answer === null) continue;
+    for (const [map2, key] of [
+      [answersOf, row.provider_id],
+      [pageAnswers, pageOf.get(row.provider_id) ?? ""]
+    ]) {
+      const was = map2.get(key) ?? { good: 0, total: 0 };
+      map2.set(key, { good: was.good + (answer === "good" ? 1 : 0), total: was.total + 1 });
+    }
+  }
+  return onPages.map(({ listing, category }) => {
+    const stars = byListing.get(keyOf(listing)) ?? { count: 0, sum: 0 };
+    const provider = listing.providerId ? byProvider.get(listing.providerId) ?? null : null;
+    const quality = qualityFacts(listing.type, category, listing.record);
+    const booked = weightsOf(category).reliability > 0;
+    const answers = listing.providerId ? answersOf.get(listing.providerId) ?? { good: 0, total: 0 } : null;
+    return {
+      listing,
+      category,
+      name: words2(listing.record.name ?? listing.record.title),
+      recommended: listing.record.recommended === true,
+      stars,
+      quality,
+      answers,
+      facts: {
+        rating: ratingPart(stars, ratingPrior(provider, byPage.get(category) ?? { count: 0, sum: 0 })),
+        quality: qualityPart(quality),
+        reliability: booked ? reliabilityPart(
+          answers ?? { good: 0, total: 0 },
+          reliabilityPrior(pageAnswers.get(category) ?? { good: 0, total: 0 })
+        ) : null,
+        first_published_at: listing.firstPublishedAt
+      }
+    };
+  });
+}
+async function packRanking(db2, listings, at) {
+  return (await rankedListings(db2, listings, at)).map((r) => ({
+    id: keyOf(r.listing),
+    type: r.listing.type,
+    listing_id: r.listing.id,
+    rating: r.facts.rating,
+    quality: r.facts.quality,
+    reliability: r.facts.reliability,
+    first_published_at: r.facts.first_published_at
+  })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+var rankable = (r) => ({
+  key: keyOf(r.listing),
+  name: r.name,
+  reviews: r.stars.count,
+  recommended: r.recommended,
+  facts: r.facts,
+  ranked: r
+});
+async function providerRanks(db2, listings, providerId, at) {
+  const all = await rankedListings(db2, listings, at);
+  const ranks = /* @__PURE__ */ new Map();
+  const pages = new Set(all.filter((r) => r.listing.providerId === providerId).map((r) => r.category));
+  for (const category of pages) {
+    const order = petraCityOrder(category, all.filter((r) => r.category === category).map(rankable), at);
+    order.forEach((entry, index) => {
+      const r = entry.item.ranked;
+      if (r.listing.providerId !== providerId) return;
+      ranks.set(entry.item.key, {
+        category,
+        position: index + 1,
+        total: order.length,
+        pinned: entry.pinned,
+        pinned_above: order.slice(0, index).filter((e) => e.pinned).length,
+        weights: weightsOf(category),
+        parts: scoreParts(category, r.facts, at),
+        rating: {
+          count: r.stars.count,
+          average: r.stars.count > 0 ? Math.round(r.stars.sum / r.stars.count * 10) / 10 : null
+        },
+        quality: r.quality,
+        reliability: r.facts.reliability === null || !r.answers ? null : r.answers,
+        fresh_ends_on: freshEndsOn(r.facts.first_published_at)
+      });
+    });
+  }
+  return ranks;
+}
+
+// src/content/pack.ts
+var PACK_PREFIX = "content";
+var MEDIA_EXT = { ...IMAGE_TYPES, ...AUDIO_TYPES };
+async function mediaCopies(db2, ids) {
+  if (ids.length === 0) return [];
+  const rows = await db2("media").whereIn("id", [...new Set(ids)]);
+  return rows.map((row) => {
+    const m = fromRow("media", row);
+    return {
+      id: m.id,
+      kind: m.kind,
+      width: m.width,
+      height: m.height,
+      duration_s: m.duration_s,
+      alt: m.alt,
+      credit: m.credit,
+      origin: m.origin,
+      artistic_label: m.artistic_label,
+      sha256: m.sha256,
+      mime: m.mime,
+      bytes: m.bytes
+    };
+  });
+}
+async function snapshotFor(db2, type, id2) {
+  if (type === "places") {
+    const links = await db2("place_media").where({ place_id: id2 }).orderBy("position");
+    const gallery = links.filter((l) => l.role === "gallery").map((l) => l.media_id);
+    const audio = links.filter((l) => l.role === "audio_guide").map((l) => l.media_id);
+    return { media: { gallery, audio, files: await mediaCopies(db2, [...gallery, ...audio]) } };
+  }
+  if (type === "activities" || type === "amenities") {
+    const [table, key] = type === "activities" ? ["activity_media", "activity_id"] : ["amenity_media", "amenity_id"];
+    const gallery = await db2(table).where({ [key]: id2 }).orderBy("position").pluck("media_id");
+    return { media: { gallery, audio: [], files: await mediaCopies(db2, gallery) } };
+  }
+  if (type === "safe_points") {
+    const point = await db2("safe_points").where({ id: id2 }).first("photo_media_id");
+    const photo = point?.photo_media_id ?? null;
+    return { media: { files: await mediaCopies(db2, photo ? [photo] : []) } };
+  }
+  if (type === "trails") {
+    const segments = await db2("trail_segments").where({ trail_id: id2 }).orderBy("position");
+    const edgeRows = segments.length ? await db2("trail_edges").whereIn(
+      "id",
+      segments.map((s) => s.edge_id)
+    ) : [];
+    const edges = edgeRows.map((row) => packEdge(fromRow("trail_edges", row)));
+    const nodeIds = [...new Set(edges.flatMap((e) => [e.from_node_id, e.to_node_id]))];
+    const nodeRows = nodeIds.length ? await db2("trail_nodes").whereIn("id", nodeIds) : [];
+    const nodes = nodeRows.map((row) => packNode(fromRow("trail_nodes", row)));
+    const places = await db2("trail_places").where({ trail_id: id2 }).select("place_id", "role");
+    const photos = nodes.map((n) => n.photo_media_id).filter((m) => m !== null);
+    return {
+      route: { segments: segments.map((s) => ({ edge_id: s.edge_id, direction: s.direction })), edges, nodes },
+      linked_places: places,
+      media: { files: await mediaCopies(db2, photos) }
+    };
+  }
+  return {};
+}
+function packEdge(e) {
+  return {
+    id: e.id,
+    from_node_id: e.from_node_id,
+    to_node_id: e.to_node_id,
+    geometry: { type: "LineString", coordinates: e.geometry.coordinates.map((p) => [p[0], p[1]]) },
+    length_m: e.length_m,
+    ascent_m: e.ascent_m,
+    descent_m: e.descent_m,
+    steps_count: e.steps_count,
+    difficulty: e.difficulty,
+    shade: e.shade,
+    stroller_ok: e.stroller_ok,
+    notes: e.notes
+  };
+}
+function packNode(n) {
+  return {
+    id: n.id,
+    type: n.type,
+    name: n.name,
+    notes: n.notes,
+    location: [n.lng, n.lat],
+    elevation_m: n.elevation_m,
+    photo_media_id: n.photo_media_id
+  };
+}
+var INTERNAL = /* @__PURE__ */ new Set([
+  "status",
+  "created_by",
+  "updated_by",
+  "created_at",
+  "updated_at",
+  "revision",
+  "published_data",
+  "verified_by",
+  "source_id",
+  // Why Mohamad sent a provider's listing back, and whether they are still writing a change: for the provider only.
+  "review_note",
+  "provider_draft",
+  // A provider's phone, WhatsApp and website: for Petra City only, never shown to visitors (Q89).
+  ...CONTACT_FIELDS,
+  "lng",
+  "lat",
+  "route",
+  "linked_places",
+  "media"
+]);
+function prepareRecord(type, id2, pd, source2) {
+  const location2 = typeof pd.lng === "number" && typeof pd.lat === "number" ? [pd.lng, pd.lat] : null;
+  const route = pd.route ?? null;
+  const issues = type === "alerts" ? [] : checkRecord(
+    {
+      ...pd,
+      status: "published",
+      source: source2?.name ?? null,
+      source_type: source2?.type ?? null,
+      location: location2,
+      route: route ? { edges: route.edges, nodes: route.nodes } : void 0
+    },
+    PETRA_DISTRICT,
+    `${type}/${id2}`
+  ).map((i) => ({ rule: i.rule, detail: i.message }));
+  const record2 = {};
+  for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record2[key] = value;
+  if (typeof pd.provider_id === "string") delete record2.official_url;
+  if (CONTENT_TYPES[type].location) record2.location = location2;
+  record2.source = source2;
+  record2.confidence = pd.confidence ?? "needs_check";
+  if (type === "places" || type === "activities" || type === "amenities") {
+    const m = pd.media;
+    record2.gallery = m?.gallery ?? [];
+    if (type === "places") record2.audio = m?.audio ?? [];
+  }
+  if (type === "trails") {
+    record2.segments = route?.segments ?? [];
+    record2.places = pd.linked_places ?? [];
+  }
+  const media = pd.media?.files ?? [];
+  return { record: record2, issues, media, route };
+}
+async function liveListings(db2) {
+  const sources = new Map(
+    (await db2("sources").select("id", "name", "type")).map((s) => [
+      s.id,
+      { name: s.name, type: s.type }
+    ])
+  );
+  const listings = [];
+  for (const type of LISTING_TYPES) {
+    const rows = await db2(type).whereNotNull("published_data").select("id", "provider_id", "first_published_at", "published_data");
+    for (const row of rows) {
+      let pd = parseJson(row.published_data);
+      if (!pd) continue;
+      if (type === "places" && pd.media === void 0) pd = { ...pd, ...await snapshotFor(db2, type, String(row.id)) };
+      const source2 = typeof pd.source_id === "string" ? sources.get(pd.source_id) ?? null : null;
+      const prepared = prepareRecord(type, String(row.id), pd, source2);
+      if (prepared.issues.length > 0) continue;
+      listings.push({
+        type,
+        id: String(row.id),
+        providerId: typeof row.provider_id === "string" ? row.provider_id : null,
+        firstPublishedAt: row.first_published_at ? fromDbTime(row.first_published_at) : null,
+        record: prepared.record
+      });
+    }
+  }
+  return listings;
+}
+var sha256 = (bytes) => (0, import_node_crypto6.createHash)("sha256").update(bytes).digest("hex");
+var encode3 = (value) => new TextEncoder().encode(`${JSON.stringify(value)}
+`);
+var titleOf2 = (type, pd) => (pd[CONTENT_TYPES[type].title]?.en ?? "").trim();
+var HTACCESS_ROOT = `# Written by the Petra City API (content pack). The manifest must never be cached.
+Options -Indexes
+<IfModule mod_headers.c>
+  <Files "manifest.json">
+    Header set Cache-Control "no-cache, max-age=0"
+  </Files>
+</IfModule>
+`;
+var HTACCESS_IMMUTABLE = `# Written by the Petra City API (content pack). These files never change.
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
+`;
+function createPackBuilder({ db: db2, now, uploads, content }) {
+  let queue = Promise.resolve();
+  async function nextVersion(at) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const last = await db2("content_versions").max({ n: "n" }).first();
+      const n = Number(last?.n ?? 0) + 1;
+      const id2 = newId(now().getTime());
+      try {
+        await db2("content_versions").insert({ id: id2, n, status: "building", created_at: at });
+        return { id: id2, n };
+      } catch {
+      }
+    }
+    throw new Error("Could not reserve a version number");
+  }
+  async function writeHtaccess(n) {
+    if (content.driver !== "local") return;
+    if (!await content.stat(`${PACK_PREFIX}/.htaccess`)) {
+      await content.put(`${PACK_PREFIX}/.htaccess`, HTACCESS_ROOT, "text/plain");
+    }
+    if (!await content.stat(`${PACK_PREFIX}/media/.htaccess`)) {
+      await content.put(`${PACK_PREFIX}/media/.htaccess`, HTACCESS_IMMUTABLE, "text/plain");
+    }
+    await content.put(`${PACK_PREFIX}/v${n}/.htaccess`, HTACCESS_IMMUTABLE, "text/plain");
+  }
+  async function writeAvailability(n, records) {
+    return writeLive(n, "availability", records);
+  }
+  async function writeLive(n, name2, records) {
+    const body = encode3({ version: n, records });
+    const hash4 = sha256(body);
+    const key = `${PACK_PREFIX}/v${n}/${name2}-${hash4.slice(0, 16)}.json`;
+    if (!await content.stat(key)) await content.put(key, body, "application/json");
+    return {
+      name: name2,
+      url: content.url(key),
+      sha256: hash4,
+      bytes: body.byteLength,
+      records: records.length
+    };
+  }
+  async function refresh() {
+    try {
+      const bytes = await content.get(`${PACK_PREFIX}/manifest.json`);
+      if (!bytes) return { ok: true, error: null };
+      const manifest = JSON.parse(new TextDecoder().decode(bytes));
+      const entries = [
+        await writeAvailability(manifest.version, await packAvailability(db2, petraDate(now()))),
+        await writeLive(manifest.version, "reviews", await packReviews(db2)),
+        await writeLive(manifest.version, "ranking", await packRanking(db2, await liveListings(db2), now()))
+      ];
+      const changed = entries.filter(
+        (entry) => !manifest.files.some((f) => f.name === entry.name && f.sha256 === entry.sha256)
+      );
+      if (changed.length === 0) return { ok: true, error: null };
+      const next = {
+        ...manifest,
+        files: [...manifest.files.filter((f) => !changed.some((c2) => c2.name === f.name)), ...changed]
+      };
+      await content.put(`${PACK_PREFIX}/manifest.json`, encode3(next), "application/json");
+      await db2("content_versions").where({ n: manifest.version, status: "published" }).update({ manifest: JSON.stringify(next) });
+      return { ok: true, error: null };
+    } catch (error62) {
+      const message = error62 instanceof Error ? error62.message : String(error62);
+      console.error(`Calendar, reviews or ranking file update failed: ${message}`);
+      return { ok: false, error: message };
+    }
+  }
+  async function run(userId, reason) {
+    const started = now();
+    const at = toDbTime(started);
+    let version2 = null;
+    try {
+      version2 = await nextVersion(at);
+      const { n } = version2;
+      const sources = new Map(
+        (await db2("sources").select("id", "name", "type")).map((s) => [
+          s.id,
+          { name: s.name, type: s.type }
+        ])
+      );
+      const files = Object.fromEntries(PACK_FILES.map((f) => [f, []]));
+      const excluded = [];
+      const media = /* @__PURE__ */ new Map();
+      const edges = /* @__PURE__ */ new Map();
+      const nodes = /* @__PURE__ */ new Map();
+      for (const type of Object.keys(CONTENT_TYPES)) {
+        const rows = await db2(type).whereNotNull("published_data").select("id", "status", "published_data");
+        for (const row of rows) {
+          let pd = parseJson(row.published_data);
+          if (!pd) continue;
+          if (type === "offers" && typeof pd.ends_on === "string" && pd.ends_on < petraDate(started)) continue;
+          if (type === "places" && pd.media === void 0 || type === "trails" && pd.route === void 0) {
+            pd = { ...pd, ...await snapshotFor(db2, type, String(row.id)) };
+            if (row.status === "published") {
+              await db2(type).where({ id: row.id }).update({ published_data: JSON.stringify(pd) });
+            }
+          }
+          const source2 = typeof pd.source_id === "string" ? sources.get(pd.source_id) ?? null : null;
+          const prepared = prepareRecord(type, String(row.id), pd, source2);
+          if (prepared.issues.length > 0) {
+            excluded.push({ type, id: String(row.id), title: titleOf2(type, pd), reasons: prepared.issues });
+            continue;
+          }
+          for (const copy of prepared.media) media.set(copy.id, copy);
+          if (prepared.route) {
+            const when2 = String(pd.published_at ?? "");
+            for (const edge of prepared.route.edges) {
+              const seen = edges.get(edge.id);
+              if (!seen || seen.at < when2) edges.set(edge.id, { edge, at: when2 });
+            }
+            for (const node2 of prepared.route.nodes) {
+              const seen = nodes.get(node2.id);
+              if (!seen || seen.at < when2) nodes.set(node2.id, { node: node2, at: when2 });
+            }
+          }
+          files[type].push(prepared.record);
+        }
+      }
+      files.network = [
+        { nodes: [...nodes.values()].map((v) => v.node), edges: [...edges.values()].map((v) => v.edge) }
+      ];
+      const closureRows = edges.size ? await db2("segment_closures").whereIn("edge_id", [...edges.keys()]).whereNull("reopened_at") : [];
+      files.closures = closureRows.map((row) => fromRow("segment_closures", row)).filter((c2) => c2.ends_at === null || Date.parse(c2.ends_at) > started.getTime()).map((c2) => ({
+        id: c2.id,
+        edge_id: c2.edge_id,
+        reason: c2.reason,
+        starts_at: c2.starts_at,
+        ends_at: c2.ends_at
+      }));
+      files.options = (await db2("options").orderBy(["list", "position"])).map((row) => ({
+        id: `${String(row.list)}:${String(row.value)}`,
+        list: row.list,
+        value: row.value,
+        label: parseJson(row.label),
+        position: Number(row.position)
+      }));
+      const hosts = await packHosts(db2);
+      files.hosts = hosts;
+      for (const copy of await mediaCopies(
+        db2,
+        hosts.flatMap((h) => [h.logo, h.cover]).filter((id2) => id2 !== null)
+      ))
+        media.set(copy.id, copy);
+      const visuals = await db2("app_visuals").select("slot", "media_id");
+      files.visuals = visuals.map((v) => ({ id: v.slot, slot: v.slot, media_id: v.media_id }));
+      for (const copy of await mediaCopies(
+        db2,
+        visuals.map((v) => v.media_id)
+      ))
+        media.set(copy.id, copy);
+      const mediaEntries = [];
+      const missing = [];
+      for (const copy of media.values()) {
+        const ext = MEDIA_EXT[copy.mime];
+        const key = `${PACK_PREFIX}/media/${copy.sha256}.${ext}`;
+        if (!await content.stat(key)) {
+          const bytes2 = uploads ? await uploads.get(`media/${copy.sha256}.${ext}`) : null;
+          if (!bytes2) {
+            missing.push(copy.id);
+            continue;
+          }
+          await content.put(key, bytes2, copy.mime);
+        }
+        mediaEntries.push({
+          id: copy.id,
+          kind: copy.kind,
+          url: content.url(key),
+          sha256: copy.sha256,
+          mime: copy.mime,
+          bytes: copy.bytes
+        });
+      }
+      files.media = [...media.values()].filter((c2) => !missing.includes(c2.id)).map((c2) => ({
+        id: c2.id,
+        kind: c2.kind,
+        width: c2.width,
+        height: c2.height,
+        duration_s: c2.duration_s,
+        alt: c2.alt,
+        credit: c2.credit,
+        origin: c2.origin,
+        artistic_label: c2.artistic_label
+      }));
+      await writeHtaccess(n);
+      const entries = [];
+      const availability = await packAvailability(db2, petraDate(started));
+      const reviews = await packReviews(db2);
+      const ranking = await packRanking(db2, await liveListings(db2), started);
+      for (const name2 of PACK_FILES) {
+        if (name2 === "availability") {
+          entries.push(await writeAvailability(n, availability));
+          continue;
+        }
+        if (name2 === "reviews") {
+          entries.push(await writeLive(n, "reviews", reviews));
+          continue;
+        }
+        if (name2 === "ranking") {
+          entries.push(await writeLive(n, "ranking", ranking));
+          continue;
+        }
+        const records = name2 === "network" ? files.network : files[name2];
+        const body = encode3(name2 === "network" ? { version: n, ...records[0] } : { version: n, records });
+        const key = `${PACK_PREFIX}/v${n}/${name2}.json`;
+        await content.put(key, body, "application/json");
+        entries.push({
+          name: name2,
+          url: content.url(key),
+          sha256: sha256(body),
+          bytes: body.byteLength,
+          records: name2 === "network" ? edges.size : records.length
+        });
+      }
+      const manifest = {
+        schema: PACK_SCHEMA,
+        version: n,
+        built_at: started.toISOString(),
+        files: entries,
+        media: mediaEntries
+      };
+      const newer = await db2("content_versions").where("n", ">", n).where({ status: "published" }).first("n");
+      const notes = JSON.stringify({ reason, excluded, missing_media: missing });
+      if (newer) {
+        await db2("content_versions").where({ id: version2.id }).update({ status: "failed", notes: JSON.stringify({ reason, error: "superseded" }) });
+        return { ok: true, version: Number(newer.n), error: null, excluded, missing_media: missing };
+      }
+      await content.put(`${PACK_PREFIX}/manifest.json`, encode3(manifest), "application/json");
+      const bytes = entries.reduce((sum, f) => sum + f.bytes, 0);
+      await db2("content_versions").where({ id: version2.id }).update({
+        status: "published",
+        manifest: JSON.stringify(manifest),
+        files: entries.length,
+        bytes,
+        published_by: userId,
+        published_at: toDbTime(now()),
+        notes
+      });
+      await writeAudit(
+        db2,
+        {
+          userId,
+          action: "pack.build",
+          entityType: "content_versions",
+          entityId: version2.id,
+          after: { version: n, reason, bytes, excluded: excluded.length, missing_media: missing.length }
+        },
+        now()
+      );
+      return { ok: true, version: n, error: null, excluded, missing_media: missing };
+    } catch (error62) {
+      const message = error62 instanceof Error ? error62.message : String(error62);
+      console.error(`Content pack build failed: ${message}`);
+      if (version2) {
+        await db2("content_versions").where({ id: version2.id }).update({ status: "failed", notes: JSON.stringify({ reason, error: message }) }).catch(() => void 0);
+      }
+      return { ok: false, version: null, error: message, excluded: [], missing_media: [] };
+    }
+  }
+  return {
+    build(userId, reason) {
+      const result = queue.then(() => run(userId, reason));
+      queue = result.catch(() => void 0);
+      return result;
+    },
+    refreshAvailability() {
+      const result = queue.then(() => refresh());
+      queue = result.catch(() => void 0);
+      return result;
+    },
+    refreshReviews() {
+      const result = queue.then(() => refresh());
+      queue = result.catch(() => void 0);
+      return result;
+    },
+    refreshRanking() {
+      const result = queue.then(() => refresh());
+      queue = result.catch(() => void 0);
+      return result;
+    }
+  };
+}
+
+// src/providers/listings.ts
 var OWN_LIMIT = 500;
 var english6 = (value) => value?.en ?? "";
 var invalid2 = (res, fields) => sendError(res, 400, "invalid_request", { fields });
@@ -95139,9 +95954,14 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
       height: m.height
     }));
   }
-  async function listingView(type, row) {
+  async function ranksOf(providerId) {
+    return providerRanks(db2, await liveListings(db2), providerId, now());
+  }
+  async function listingView(type, row, ranks) {
     const record2 = fromRow(type, row);
     const live = record2.published_data !== null;
+    const providerId = typeof record2.provider_id === "string" ? record2.provider_id : null;
+    const places = ranks ?? (live && providerId ? await ranksOf(providerId) : /* @__PURE__ */ new Map());
     return {
       photos: await photosOf(type, String(record2.id)),
       id: String(record2.id),
@@ -95156,7 +95976,8 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
       review_note: record2.review_note ?? null,
       revision: Number(record2.revision),
       updated_at: String(record2.updated_at),
-      listing: listingFromRecord(type, record2)
+      listing: listingFromRecord(type, record2),
+      rank: places.get(availabilityId(type, String(record2.id))) ?? null
     };
   }
   function offerView(row, listingName) {
@@ -95176,7 +95997,8 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
   async function everything(provider) {
     const type = LISTING_RULES[provider.category].type;
     const rows = await db2(type).where({ provider_id: provider.id }).orderBy("updated_at", "desc").limit(OWN_LIMIT);
-    const listings = await Promise.all(rows.map((row) => listingView(type, row)));
+    const ranks = await ranksOf(provider.id);
+    const listings = await Promise.all(rows.map((row) => listingView(type, row, ranks)));
     const names = new Map(listings.map((l) => [l.id, l.listing.name]));
     const offerRows = await db2("offers").where({ provider_id: provider.id }).orderBy("updated_at", "desc").limit(OWN_LIMIT);
     const offers = offerRows.map(
@@ -96210,489 +97032,6 @@ function accessRoutes({ db: db2, config: config3, now }) {
 // src/content/routes.ts
 var import_express19 = __toESM(require_express2(), 1);
 
-// src/content/pack.ts
-var import_node_crypto6 = require("node:crypto");
-
-// src/reviews/pack.ts
-async function packReviews(db2) {
-  const rows = await db2("reviews").join("accounts", "accounts.id", "reviews.account_id").orderBy([
-    { column: "reviews.created_at", order: "desc" },
-    { column: "reviews.id", order: "desc" }
-  ]).select(
-    "reviews.id",
-    "reviews.listing_type",
-    "reviews.listing_id",
-    "reviews.booking_id",
-    "reviews.stars",
-    "reviews.text",
-    "reviews.reply_text",
-    "reviews.created_at",
-    "accounts.name as visitor_name"
-  );
-  const records = [];
-  for (const type of LISTING_TYPES) {
-    const mine = rows.filter((r) => r.listing_type === type);
-    if (mine.length === 0) continue;
-    const ids = [...new Set(mine.map((r) => r.listing_id))];
-    const live = new Set(await db2(type).whereIn("id", ids).whereNotNull("published_data").pluck("id"));
-    const byListing = /* @__PURE__ */ new Map();
-    for (const row of mine) {
-      if (!live.has(row.listing_id)) continue;
-      byListing.set(row.listing_id, [...byListing.get(row.listing_id) ?? [], row]);
-    }
-    for (const [listingId, reviews] of byListing) {
-      records.push({
-        id: availabilityId(type, listingId),
-        type,
-        listing_id: listingId,
-        ...summarize(reviews.map((r) => Number(r.stars))),
-        reviews: reviews.slice(0, PACK_REVIEWS_SHOWN).map((r) => ({
-          id: r.id,
-          stars: Number(r.stars),
-          text: r.text,
-          name: firstName(r.visitor_name ?? ""),
-          at: fromDbTime(r.created_at),
-          booked: r.booking_id !== null,
-          reply: r.reply_text
-        }))
-      });
-    }
-  }
-  return records;
-}
-
-// src/content/pack.ts
-var PACK_PREFIX = "content";
-var MEDIA_EXT = { ...IMAGE_TYPES, ...AUDIO_TYPES };
-async function mediaCopies(db2, ids) {
-  if (ids.length === 0) return [];
-  const rows = await db2("media").whereIn("id", [...new Set(ids)]);
-  return rows.map((row) => {
-    const m = fromRow("media", row);
-    return {
-      id: m.id,
-      kind: m.kind,
-      width: m.width,
-      height: m.height,
-      duration_s: m.duration_s,
-      alt: m.alt,
-      credit: m.credit,
-      origin: m.origin,
-      artistic_label: m.artistic_label,
-      sha256: m.sha256,
-      mime: m.mime,
-      bytes: m.bytes
-    };
-  });
-}
-async function snapshotFor(db2, type, id2) {
-  if (type === "places") {
-    const links = await db2("place_media").where({ place_id: id2 }).orderBy("position");
-    const gallery = links.filter((l) => l.role === "gallery").map((l) => l.media_id);
-    const audio = links.filter((l) => l.role === "audio_guide").map((l) => l.media_id);
-    return { media: { gallery, audio, files: await mediaCopies(db2, [...gallery, ...audio]) } };
-  }
-  if (type === "activities" || type === "amenities") {
-    const [table, key] = type === "activities" ? ["activity_media", "activity_id"] : ["amenity_media", "amenity_id"];
-    const gallery = await db2(table).where({ [key]: id2 }).orderBy("position").pluck("media_id");
-    return { media: { gallery, audio: [], files: await mediaCopies(db2, gallery) } };
-  }
-  if (type === "safe_points") {
-    const point = await db2("safe_points").where({ id: id2 }).first("photo_media_id");
-    const photo = point?.photo_media_id ?? null;
-    return { media: { files: await mediaCopies(db2, photo ? [photo] : []) } };
-  }
-  if (type === "trails") {
-    const segments = await db2("trail_segments").where({ trail_id: id2 }).orderBy("position");
-    const edgeRows = segments.length ? await db2("trail_edges").whereIn(
-      "id",
-      segments.map((s) => s.edge_id)
-    ) : [];
-    const edges = edgeRows.map((row) => packEdge(fromRow("trail_edges", row)));
-    const nodeIds = [...new Set(edges.flatMap((e) => [e.from_node_id, e.to_node_id]))];
-    const nodeRows = nodeIds.length ? await db2("trail_nodes").whereIn("id", nodeIds) : [];
-    const nodes = nodeRows.map((row) => packNode(fromRow("trail_nodes", row)));
-    const places = await db2("trail_places").where({ trail_id: id2 }).select("place_id", "role");
-    const photos = nodes.map((n) => n.photo_media_id).filter((m) => m !== null);
-    return {
-      route: { segments: segments.map((s) => ({ edge_id: s.edge_id, direction: s.direction })), edges, nodes },
-      linked_places: places,
-      media: { files: await mediaCopies(db2, photos) }
-    };
-  }
-  return {};
-}
-function packEdge(e) {
-  return {
-    id: e.id,
-    from_node_id: e.from_node_id,
-    to_node_id: e.to_node_id,
-    geometry: { type: "LineString", coordinates: e.geometry.coordinates.map((p) => [p[0], p[1]]) },
-    length_m: e.length_m,
-    ascent_m: e.ascent_m,
-    descent_m: e.descent_m,
-    steps_count: e.steps_count,
-    difficulty: e.difficulty,
-    shade: e.shade,
-    stroller_ok: e.stroller_ok,
-    notes: e.notes
-  };
-}
-function packNode(n) {
-  return {
-    id: n.id,
-    type: n.type,
-    name: n.name,
-    notes: n.notes,
-    location: [n.lng, n.lat],
-    elevation_m: n.elevation_m,
-    photo_media_id: n.photo_media_id
-  };
-}
-var INTERNAL = /* @__PURE__ */ new Set([
-  "status",
-  "created_by",
-  "updated_by",
-  "created_at",
-  "updated_at",
-  "revision",
-  "published_data",
-  "verified_by",
-  "source_id",
-  // Why Mohamad sent a provider's listing back, and whether they are still writing a change: for the provider only.
-  "review_note",
-  "provider_draft",
-  // A provider's phone, WhatsApp and website: for Petra City only, never shown to visitors (Q89).
-  ...CONTACT_FIELDS,
-  "lng",
-  "lat",
-  "route",
-  "linked_places",
-  "media"
-]);
-function prepareRecord(type, id2, pd, source2) {
-  const location2 = typeof pd.lng === "number" && typeof pd.lat === "number" ? [pd.lng, pd.lat] : null;
-  const route = pd.route ?? null;
-  const issues = type === "alerts" ? [] : checkRecord(
-    {
-      ...pd,
-      status: "published",
-      source: source2?.name ?? null,
-      source_type: source2?.type ?? null,
-      location: location2,
-      route: route ? { edges: route.edges, nodes: route.nodes } : void 0
-    },
-    PETRA_DISTRICT,
-    `${type}/${id2}`
-  ).map((i) => ({ rule: i.rule, detail: i.message }));
-  const record2 = {};
-  for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record2[key] = value;
-  if (typeof pd.provider_id === "string") delete record2.official_url;
-  if (CONTENT_TYPES[type].location) record2.location = location2;
-  record2.source = source2;
-  record2.confidence = pd.confidence ?? "needs_check";
-  if (type === "places" || type === "activities" || type === "amenities") {
-    const m = pd.media;
-    record2.gallery = m?.gallery ?? [];
-    if (type === "places") record2.audio = m?.audio ?? [];
-  }
-  if (type === "trails") {
-    record2.segments = route?.segments ?? [];
-    record2.places = pd.linked_places ?? [];
-  }
-  const media = pd.media?.files ?? [];
-  return { record: record2, issues, media, route };
-}
-var sha256 = (bytes) => (0, import_node_crypto6.createHash)("sha256").update(bytes).digest("hex");
-var encode3 = (value) => new TextEncoder().encode(`${JSON.stringify(value)}
-`);
-var titleOf2 = (type, pd) => (pd[CONTENT_TYPES[type].title]?.en ?? "").trim();
-var HTACCESS_ROOT = `# Written by the Petra City API (content pack). The manifest must never be cached.
-Options -Indexes
-<IfModule mod_headers.c>
-  <Files "manifest.json">
-    Header set Cache-Control "no-cache, max-age=0"
-  </Files>
-</IfModule>
-`;
-var HTACCESS_IMMUTABLE = `# Written by the Petra City API (content pack). These files never change.
-Options -Indexes
-<IfModule mod_headers.c>
-  Header set Cache-Control "public, max-age=31536000, immutable"
-</IfModule>
-`;
-function createPackBuilder({ db: db2, now, uploads, content }) {
-  let queue = Promise.resolve();
-  async function nextVersion(at) {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      const last = await db2("content_versions").max({ n: "n" }).first();
-      const n = Number(last?.n ?? 0) + 1;
-      const id2 = newId(now().getTime());
-      try {
-        await db2("content_versions").insert({ id: id2, n, status: "building", created_at: at });
-        return { id: id2, n };
-      } catch {
-      }
-    }
-    throw new Error("Could not reserve a version number");
-  }
-  async function writeHtaccess(n) {
-    if (content.driver !== "local") return;
-    if (!await content.stat(`${PACK_PREFIX}/.htaccess`)) {
-      await content.put(`${PACK_PREFIX}/.htaccess`, HTACCESS_ROOT, "text/plain");
-    }
-    if (!await content.stat(`${PACK_PREFIX}/media/.htaccess`)) {
-      await content.put(`${PACK_PREFIX}/media/.htaccess`, HTACCESS_IMMUTABLE, "text/plain");
-    }
-    await content.put(`${PACK_PREFIX}/v${n}/.htaccess`, HTACCESS_IMMUTABLE, "text/plain");
-  }
-  async function writeAvailability(n, records) {
-    return writeLive(n, "availability", records);
-  }
-  async function writeLive(n, name2, records) {
-    const body = encode3({ version: n, records });
-    const hash4 = sha256(body);
-    const key = `${PACK_PREFIX}/v${n}/${name2}-${hash4.slice(0, 16)}.json`;
-    if (!await content.stat(key)) await content.put(key, body, "application/json");
-    return {
-      name: name2,
-      url: content.url(key),
-      sha256: hash4,
-      bytes: body.byteLength,
-      records: records.length
-    };
-  }
-  async function refresh() {
-    try {
-      const bytes = await content.get(`${PACK_PREFIX}/manifest.json`);
-      if (!bytes) return { ok: true, error: null };
-      const manifest = JSON.parse(new TextDecoder().decode(bytes));
-      const entries = [
-        await writeAvailability(manifest.version, await packAvailability(db2, petraDate(now()))),
-        await writeLive(manifest.version, "reviews", await packReviews(db2))
-      ];
-      const changed = entries.filter(
-        (entry) => !manifest.files.some((f) => f.name === entry.name && f.sha256 === entry.sha256)
-      );
-      if (changed.length === 0) return { ok: true, error: null };
-      const next = {
-        ...manifest,
-        files: [...manifest.files.filter((f) => !changed.some((c2) => c2.name === f.name)), ...changed]
-      };
-      await content.put(`${PACK_PREFIX}/manifest.json`, encode3(next), "application/json");
-      await db2("content_versions").where({ n: manifest.version, status: "published" }).update({ manifest: JSON.stringify(next) });
-      return { ok: true, error: null };
-    } catch (error62) {
-      const message = error62 instanceof Error ? error62.message : String(error62);
-      console.error(`Calendar or reviews file update failed: ${message}`);
-      return { ok: false, error: message };
-    }
-  }
-  async function run(userId, reason) {
-    const started = now();
-    const at = toDbTime(started);
-    let version2 = null;
-    try {
-      version2 = await nextVersion(at);
-      const { n } = version2;
-      const sources = new Map(
-        (await db2("sources").select("id", "name", "type")).map((s) => [
-          s.id,
-          { name: s.name, type: s.type }
-        ])
-      );
-      const files = Object.fromEntries(PACK_FILES.map((f) => [f, []]));
-      const excluded = [];
-      const media = /* @__PURE__ */ new Map();
-      const edges = /* @__PURE__ */ new Map();
-      const nodes = /* @__PURE__ */ new Map();
-      for (const type of Object.keys(CONTENT_TYPES)) {
-        const rows = await db2(type).whereNotNull("published_data").select("id", "status", "published_data");
-        for (const row of rows) {
-          let pd = parseJson(row.published_data);
-          if (!pd) continue;
-          if (type === "offers" && typeof pd.ends_on === "string" && pd.ends_on < petraDate(started)) continue;
-          if (type === "places" && pd.media === void 0 || type === "trails" && pd.route === void 0) {
-            pd = { ...pd, ...await snapshotFor(db2, type, String(row.id)) };
-            if (row.status === "published") {
-              await db2(type).where({ id: row.id }).update({ published_data: JSON.stringify(pd) });
-            }
-          }
-          const source2 = typeof pd.source_id === "string" ? sources.get(pd.source_id) ?? null : null;
-          const prepared = prepareRecord(type, String(row.id), pd, source2);
-          if (prepared.issues.length > 0) {
-            excluded.push({ type, id: String(row.id), title: titleOf2(type, pd), reasons: prepared.issues });
-            continue;
-          }
-          for (const copy of prepared.media) media.set(copy.id, copy);
-          if (prepared.route) {
-            const when2 = String(pd.published_at ?? "");
-            for (const edge of prepared.route.edges) {
-              const seen = edges.get(edge.id);
-              if (!seen || seen.at < when2) edges.set(edge.id, { edge, at: when2 });
-            }
-            for (const node2 of prepared.route.nodes) {
-              const seen = nodes.get(node2.id);
-              if (!seen || seen.at < when2) nodes.set(node2.id, { node: node2, at: when2 });
-            }
-          }
-          files[type].push(prepared.record);
-        }
-      }
-      files.network = [
-        { nodes: [...nodes.values()].map((v) => v.node), edges: [...edges.values()].map((v) => v.edge) }
-      ];
-      const closureRows = edges.size ? await db2("segment_closures").whereIn("edge_id", [...edges.keys()]).whereNull("reopened_at") : [];
-      files.closures = closureRows.map((row) => fromRow("segment_closures", row)).filter((c2) => c2.ends_at === null || Date.parse(c2.ends_at) > started.getTime()).map((c2) => ({
-        id: c2.id,
-        edge_id: c2.edge_id,
-        reason: c2.reason,
-        starts_at: c2.starts_at,
-        ends_at: c2.ends_at
-      }));
-      files.options = (await db2("options").orderBy(["list", "position"])).map((row) => ({
-        id: `${String(row.list)}:${String(row.value)}`,
-        list: row.list,
-        value: row.value,
-        label: parseJson(row.label),
-        position: Number(row.position)
-      }));
-      const hosts = await packHosts(db2);
-      files.hosts = hosts;
-      for (const copy of await mediaCopies(
-        db2,
-        hosts.flatMap((h) => [h.logo, h.cover]).filter((id2) => id2 !== null)
-      ))
-        media.set(copy.id, copy);
-      const visuals = await db2("app_visuals").select("slot", "media_id");
-      files.visuals = visuals.map((v) => ({ id: v.slot, slot: v.slot, media_id: v.media_id }));
-      for (const copy of await mediaCopies(
-        db2,
-        visuals.map((v) => v.media_id)
-      ))
-        media.set(copy.id, copy);
-      const mediaEntries = [];
-      const missing = [];
-      for (const copy of media.values()) {
-        const ext = MEDIA_EXT[copy.mime];
-        const key = `${PACK_PREFIX}/media/${copy.sha256}.${ext}`;
-        if (!await content.stat(key)) {
-          const bytes2 = uploads ? await uploads.get(`media/${copy.sha256}.${ext}`) : null;
-          if (!bytes2) {
-            missing.push(copy.id);
-            continue;
-          }
-          await content.put(key, bytes2, copy.mime);
-        }
-        mediaEntries.push({
-          id: copy.id,
-          kind: copy.kind,
-          url: content.url(key),
-          sha256: copy.sha256,
-          mime: copy.mime,
-          bytes: copy.bytes
-        });
-      }
-      files.media = [...media.values()].filter((c2) => !missing.includes(c2.id)).map((c2) => ({
-        id: c2.id,
-        kind: c2.kind,
-        width: c2.width,
-        height: c2.height,
-        duration_s: c2.duration_s,
-        alt: c2.alt,
-        credit: c2.credit,
-        origin: c2.origin,
-        artistic_label: c2.artistic_label
-      }));
-      await writeHtaccess(n);
-      const entries = [];
-      const availability = await packAvailability(db2, petraDate(started));
-      const reviews = await packReviews(db2);
-      for (const name2 of PACK_FILES) {
-        if (name2 === "availability") {
-          entries.push(await writeAvailability(n, availability));
-          continue;
-        }
-        if (name2 === "reviews") {
-          entries.push(await writeLive(n, "reviews", reviews));
-          continue;
-        }
-        const records = name2 === "network" ? files.network : files[name2];
-        const body = encode3(name2 === "network" ? { version: n, ...records[0] } : { version: n, records });
-        const key = `${PACK_PREFIX}/v${n}/${name2}.json`;
-        await content.put(key, body, "application/json");
-        entries.push({
-          name: name2,
-          url: content.url(key),
-          sha256: sha256(body),
-          bytes: body.byteLength,
-          records: name2 === "network" ? edges.size : records.length
-        });
-      }
-      const manifest = {
-        schema: PACK_SCHEMA,
-        version: n,
-        built_at: started.toISOString(),
-        files: entries,
-        media: mediaEntries
-      };
-      const newer = await db2("content_versions").where("n", ">", n).where({ status: "published" }).first("n");
-      const notes = JSON.stringify({ reason, excluded, missing_media: missing });
-      if (newer) {
-        await db2("content_versions").where({ id: version2.id }).update({ status: "failed", notes: JSON.stringify({ reason, error: "superseded" }) });
-        return { ok: true, version: Number(newer.n), error: null, excluded, missing_media: missing };
-      }
-      await content.put(`${PACK_PREFIX}/manifest.json`, encode3(manifest), "application/json");
-      const bytes = entries.reduce((sum, f) => sum + f.bytes, 0);
-      await db2("content_versions").where({ id: version2.id }).update({
-        status: "published",
-        manifest: JSON.stringify(manifest),
-        files: entries.length,
-        bytes,
-        published_by: userId,
-        published_at: toDbTime(now()),
-        notes
-      });
-      await writeAudit(
-        db2,
-        {
-          userId,
-          action: "pack.build",
-          entityType: "content_versions",
-          entityId: version2.id,
-          after: { version: n, reason, bytes, excluded: excluded.length, missing_media: missing.length }
-        },
-        now()
-      );
-      return { ok: true, version: n, error: null, excluded, missing_media: missing };
-    } catch (error62) {
-      const message = error62 instanceof Error ? error62.message : String(error62);
-      console.error(`Content pack build failed: ${message}`);
-      if (version2) {
-        await db2("content_versions").where({ id: version2.id }).update({ status: "failed", notes: JSON.stringify({ reason, error: message }) }).catch(() => void 0);
-      }
-      return { ok: false, version: null, error: message, excluded: [], missing_media: [] };
-    }
-  }
-  return {
-    build(userId, reason) {
-      const result = queue.then(() => run(userId, reason));
-      queue = result.catch(() => void 0);
-      return result;
-    },
-    refreshAvailability() {
-      const result = queue.then(() => refresh());
-      queue = result.catch(() => void 0);
-      return result;
-    },
-    refreshReviews() {
-      const result = queue.then(() => refresh());
-      queue = result.catch(() => void 0);
-      return result;
-    }
-  };
-}
-
 // src/content/network-store.ts
 var RouteError = class extends Error {
 };
@@ -97469,6 +97808,12 @@ function contentRoutes({
         revision: body.revision + 1
       };
       changes = { status: "published", published_at: at, published_data: JSON.stringify(snapshot) };
+      if (isListingType(type)) {
+        const first = await db2(type).where({ id: id2 }).first("first_published_at");
+        if (first?.first_published_at === null || first?.first_published_at === void 0) {
+          changes.first_published_at = at;
+        }
+      }
     } else if (action === "discard") {
       const published = current.published_data;
       changes = { ...toRow(type, pick2(published, editableFields(type))), status: "published" };
@@ -98497,12 +98842,12 @@ function trailPartRoutes({
 // src/content/safe-points.ts
 var import_express25 = __toESM(require_express2(), 1);
 var en = (text4) => {
-  const words = text4?.en?.trim() ?? "";
-  return words === "" ? null : words;
+  const words3 = text4?.en?.trim() ?? "";
+  return words3 === "" ? null : words3;
 };
 async function safePointsView(db2) {
   const rows = await db2("safe_points").orderBy("updated_at", "desc");
-  const points = rows.map((row) => {
+  const points2 = rows.map((row) => {
     const p = fromRow("safe_points", row);
     return {
       id: p.id,
@@ -98554,7 +98899,7 @@ async function safePointsView(db2) {
     lat: Number(n.lat),
     trails: [...trailsOf.get(n.id) ?? []].map((id2) => ({ id: id2, name: names.get(id2) ?? "" })).sort((a, b) => a.name.localeCompare(b.name))
   }));
-  return { points, on_trails: onTrails };
+  return { points: points2, on_trails: onTrails };
 }
 function safePointRoutes({ db: db2 }) {
   const router = import_express25.default.Router();
@@ -100390,6 +100735,39 @@ var migration30 = {
   }
 };
 
+// src/migrations/031_first_published.ts
+var TABLES5 = ["places", "activities", "amenities"];
+var dbTime2 = (value) => value === null || value === void 0 ? null : value instanceof Date ? toDbTime(value) : String(value);
+var migration31 = {
+  name: "031_first_published",
+  async up(knex2) {
+    for (const table of TABLES5) {
+      if (await knex2.schema.hasColumn(table, "first_published_at") !== true) {
+        await knex2.schema.alterTable(table, (t) => {
+          time3(t, "first_published_at").nullable();
+        });
+      }
+      const live = await knex2(table).whereNotNull("published_data").whereNull("first_published_at").select("id", "published_at", "updated_at");
+      if (live.length === 0) continue;
+      const logged = await knex2("audit_log").where({ entity_type: table, action: "content.publish" }).whereNotNull("entity_id").groupBy("entity_id").select("entity_id").min({ first: "at" });
+      const firsts = new Map(logged.map((row) => [row.entity_id, dbTime2(row.first)]));
+      for (const row of live) {
+        const first = firsts.get(row.id) ?? dbTime2(row.published_at) ?? dbTime2(row.updated_at);
+        await knex2(table).where({ id: row.id }).update({ first_published_at: first });
+      }
+    }
+  },
+  async down(knex2) {
+    for (const table of TABLES5) {
+      if (await knex2.schema.hasColumn(table, "first_published_at") === true) {
+        await knex2.schema.alterTable(table, (t) => {
+          t.dropColumn("first_published_at");
+        });
+      }
+    }
+  }
+};
+
 // src/migrations/index.ts
 var MIGRATIONS = [
   migration,
@@ -100421,15 +100799,16 @@ var MIGRATIONS = [
   migration27,
   migration28,
   migration29,
-  migration30
+  migration30,
+  migration31
 ];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration31) => migration31.name,
-  getMigration: async (migration31) => migration31
+  getMigrationName: (migration32) => migration32.name,
+  getMigration: async (migration32) => migration32
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
@@ -100556,7 +100935,8 @@ function createApp({
   });
   if (db2) {
     const purge = hourlyPurge(db2, now);
-    const expiry = minuteExpiry(db2, now, mailer);
+    const pack = content ? createPackBuilder({ db: db2, now, uploads, content }) : null;
+    const expiry = minuteExpiry(db2, now, mailer, pack ? () => pack.refreshRanking() : void 0);
     router.use([...withDatabase, ...accountPaths], async (_req, _res, next) => {
       await purge();
       await expiry();
@@ -100564,7 +100944,6 @@ function createApp({
     });
     router.use(withDatabase, loadSession(db2, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db: db2, config: auth, now }));
-    const pack = content ? createPackBuilder({ db: db2, now, uploads, content }) : null;
     router.use([...accountPaths, "/bookings"], loadAccount(db2, now));
     router.use(accountRoutes({ db: db2, config: auth, mailer, now, pack, uploads }));
     router.use(providerListingRoutes({ db: db2, now, uploads }));
@@ -100572,8 +100951,8 @@ function createApp({
     router.use(profileRoutes({ db: db2, now, uploads }));
     router.use(notificationRoutes({ db: db2, now }));
     router.use(bookingRoutes({ db: db2, now, mailer, open: bookingsOpen, testers: bookingTesters }));
-    router.use(sandboxPayRoutes({ db: db2, now, mailer }));
-    router.use(providerBookingRoutes({ db: db2, now, mailer }));
+    router.use(sandboxPayRoutes({ db: db2, now, mailer, pack }));
+    router.use(providerBookingRoutes({ db: db2, now, mailer, pack }));
     router.use(reviewRoutes({ db: db2, now, pack, mailer }));
     router.use(reviewReplyRoutes({ db: db2, now, pack, mailer }));
     router.use(providerUpdateRoutes({ db: db2, now, mailer }));
