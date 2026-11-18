@@ -126,6 +126,7 @@ export default function Listings() {
                       item={item}
                       category={provider.category}
                       onPress={() => openListing(item)}
+                      onRank={() => router.push({ pathname: '/provider/place-in-list', params: { id: item.id } })}
                     />
                   ))}
                 </View>

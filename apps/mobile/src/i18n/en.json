@@ -1069,8 +1069,8 @@
     "instant": "Confirmed at once",
     "providerConfirms": "The provider confirms within 24 hours",
     "providerConfirmsHint": "If they do not, the booking is cancelled and you get a full refund. We tell you in Notifications and by email.",
-    "refundUntil": "Full refund if you cancel by {{date}}",
-    "refundHint": "24 hours before the start. Later, or if you do not come: no refund.",
+    "refundUntil": "Free cancellation until {{date}}",
+    "refundHint": "24 hours before the start, in Petra time. After that, or if you do not come: no refund.",
     "terms": "By paying, you accept the Terms of Use. You pay Petra City now; the provider is paid by Petra City.",
     "readTerms": "Read the Terms of Use",
     "status": {
@@ -1100,7 +1100,7 @@
     "emailSubject": "My booking {{code}}",
     "emailBody": "Booking {{code}}: {{name}}, {{when}}, {{count}}.\n\n",
     "cancel": "Cancel this booking",
-    "cancelFullHint": "Full refund until {{date}}: 24 hours before.",
+    "cancelFullHint": "Free cancellation until {{date}}: 24 hours before.",
     "cancelNoneHint": "Less than 24 hours before the start: no refund.",
     "cancelTitle": "Cancel this booking?",
     "cancelFull": "You get a full refund.",
@@ -1134,7 +1134,11 @@
     "unitTimes": "{{price}} × {{count}} · {{unit}}",
     "countUnit": "{{count}} × {{unit}}",
     "pay": "Pay {{amount}}",
-    "paidWaiting": "Paid · waiting for the provider"
+    "paidWaiting": "Paid · waiting for the provider",
+    "noFreeCancellation": "No free cancellation: it starts within 24 hours",
+    "noFreeCancellationHint": "If you cancel or do not come, there is no refund.",
+    "freeUntil": "Free cancellation until {{date}}",
+    "freeEnded": "Free cancellation ended {{date}}"
   },
   "providerBookings": {
     "title": "Bookings",
@@ -1680,7 +1684,22 @@
       "accommodation": "Places to stay appear here once their owners add them.",
       "restaurants": "Restaurants appear here once their owners add them."
     },
-    "backToExplore": "Back to Explore"
+    "backToExplore": "Back to Explore",
+    "back": "Back",
+    "overview": "Overview",
+    "readMore": "Read more",
+    "readLess": "Read less",
+    "includedA11y": "Included: {{item}}",
+    "notIncludedA11y": "Not included: {{item}}",
+    "meetingPoint": "Meeting point",
+    "knowBefore": "Know before you go",
+    "whoCanJoin": "Who can join",
+    "noWheelchair": "Not suitable for wheelchair users",
+    "noStroller": "Not suitable for strollers",
+    "cancellation": "Cancellation",
+    "freeCancellation_one": "Free cancellation up to {{count}} hour before it starts",
+    "freeCancellation_other": "Free cancellation up to {{count}} hours before it starts",
+    "cancellationHint": "Choose a day and time to see the exact date."
   },
   "order": {
     "title": "How we order results",
@@ -1715,5 +1734,60 @@
     "ties": "More reviews first, then the listing that has been on Petra City longer, then A to Z.",
     "ownTitle": "Your own order",
     "own": "Sort by price, guest rating or distance instead. Filters change what is shown, never the order."
+  },
+  "rank": {
+    "title": "Your place in the list",
+    "line": "{{position}} of {{total}} in {{page}}",
+    "of": "of {{total}} in {{page}}",
+    "position_ordinal_one": "{{count}}st",
+    "position_ordinal_two": "{{count}}nd",
+    "position_ordinal_few": "{{count}}rd",
+    "position_ordinal_other": "{{count}}th",
+    "score": "Score {{score}} of 100",
+    "pinned": "Petra City recommends this listing: it is shown first, with the label.",
+    "pinnedAbove_one": "{{count}} listing above you is Recommended by Petra City.",
+    "pinnedAbove_other": "{{count}} listings above you are Recommended by Petra City.",
+    "noPinsAbove": "The order is the same for everyone.",
+    "noPay": "Nobody can pay to move up.",
+    "points": "{{points}} of {{max}}",
+    "parts": {
+      "rating": "Guest rating",
+      "quality": "Listing quality",
+      "reliability": "Reliability",
+      "fresh": "New on Petra City"
+    },
+    "ratingLine_one": "{{average}} from {{count}} review",
+    "ratingLine_other": "{{average}} from {{count}} reviews",
+    "ratingNone": "No reviews yet: it starts close to the average.",
+    "qualityLine": "{{photos}} of {{maxPhotos}} photos · {{characters}} of {{maxCharacters}} characters · {{details}} of {{questions}} details",
+    "reliabilityLine": "{{good}} of {{total}} bookings answered in time and not cancelled by you, last 6 months",
+    "reliabilityNone": "No bookings to count in the last 6 months yet.",
+    "freshUntil": "Fades out by {{date}}",
+    "freshEnded": "Ended 60 days after this listing first went live",
+    "moveUp": "How to move up",
+    "tips": {
+      "photos_one": "Add {{count}} more photo",
+      "photos_other": "Add {{count}} more photos",
+      "characters_one": "Write {{count}} more character in the description",
+      "characters_other": "Write {{count}} more characters in the description",
+      "details_one": "Answer {{count}} more detail: {{keys}}",
+      "details_other": "Answer {{count}} more details: {{keys}}",
+      "price": "Add the price and what it is for",
+      "times": "Add the start times or opening hours",
+      "bookings": "Keep answering bookings in time"
+    },
+    "detailKeys": {
+      "included": "what's included",
+      "languages": "languages",
+      "wheelchair": "wheelchair users",
+      "stroller": "strollers",
+      "duration_min": "how long it takes"
+    },
+    "gain": "+{{points}}",
+    "allDone": "This listing has everything the score counts.",
+    "edit": "Edit this listing",
+    "how": "How Petra City orders results",
+    "notLive": "Its place in the list shows once it is live.",
+    "missing": "This listing is not in your list any more."
   }
 }
