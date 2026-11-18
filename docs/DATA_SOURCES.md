@@ -5,8 +5,8 @@
 2. Official sources: visitpetra.jo, pdtra.gov.jo, visitjordan.com.
 3. A licensed tour guide.
 4. OpenStreetMap (storage allowed, with attribution).
-5. Viator Partner API.
-6. Tripadvisor Content API.
+5. Viator Partner API (not used: Phase 4 dropped, 2026-11-05).
+6. Tripadvisor Content API (not used: Phase 4 dropped, 2026-11-05).
 7. Google Places.
 
 ## General rules
@@ -43,13 +43,16 @@
 - Terms last reviewed: 2026-11-04.
 
 ### Viator Partner API
-- Tours are shown from the partner API; commission is earned on bookings.
+- Not used. Phase 4 ("Viator tours", "live Tripadvisor ratings") was dropped by Mohamad on 2026-11-05: no Viator tours are shown and no commission is earned through Viator. The columns `activities.viator_product_code` and `activities.booking_url` stay, unused.
+- Viator is used only as a **design model**: its supplier product builder (read in Mohamad's own supplier account, never submitted) and its public product pages. We learn the structure, never the content. Research: `docs/research/booking-benchmark.md` (2026-11-08, 2026-11-17/18).
 - Terms last reviewed: —
 
 ### Tripadvisor Content API
-- Only `location_id` is stored.
-- Ratings are shown live from the API, with the Tripadvisor logo and link.
+- Not used (Phase 4 dropped, 2026-11-05). No ratings from other sites are shown (Q65); reviews are Petra City's own (Stage D). The column `places.tripadvisor_location_id` stays, unused.
 - Terms last reviewed: —
+
+### Booking.com
+- Not a data source: nothing from it is stored or shown. Its public property pages were studied as a **design model** for places to stay (room table, house rules, search by dates and guests), 2026-11-17. Research: `docs/research/booking-benchmark.md`.
 
 ### Google Places
 - Its content is not shown on top of a non-Google map.

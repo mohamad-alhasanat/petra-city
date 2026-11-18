@@ -27,6 +27,7 @@ Owner: Mohamad Riyad, founder of SIQ Experience.
 - **Brand by approval.** The logo and any color or font change are presented as options. Never choose on Mohamad's behalf.
 - **Five colors only:** `#000000`, `#1b1d26`, `#932207`, `#d45e22`, `#fac56e`, used the way siqexperiance.com uses them (see `docs/BRAND.md`), plus neutral white and greys. Dark theme by default, light theme available. Never show "by SIQ".
 - **Scope is Petra District.** Map, search, places, and events must lie inside `data/boundary/petra-district.geojson`. Reject or flag anything outside.
+  - Exception (Mohamad, 2026-11-18, Q158): a transport listing may name a pickup or drop-off outside the district (an airport, Amman, Aqaba…) as typed words. It never becomes a pin or appears on the map.
 - **After every feature,** tell Mohamad how to try it in 3–5 steps.
 - **Commit after every task** (Conventional Commits). Stage files **by name** after reading `git status`: never `git add -A` or `git commit -a`, because Mohamad edits files at the same time and a secret can slip in. `pnpm test` fails if an example env file holds a secret or a private key is tracked.
 - **Secrets** live only in `.env` on the server (and local `.env`, git-ignored) and in EAS secrets. Never in the repo. This includes `GEMINI_API_KEY`.
@@ -109,7 +110,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - `pnpm legal:build`: copies the legal texts (`docs/legal/*.md`: Terms of Use, Privacy Policy, Provider Agreement) into `packages/shared/src/legal.generated.ts` for the app. After a change to a text, run it and raise `LEGAL_VERSION` in `packages/shared/src/legal.ts`.
 
 ## Data model (MySQL). Changes need Mohamad's approval. Full proposal: `docs/DATA_MODEL.md`.
-- Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1); `offers` (Q75, 2026-11-06); visitor accounts: `accounts`, `account_sessions`, `account_codes`, `account_attempts`, and service-provider applications `providers` (2026-11-07; text only, no documents); `options` (Q88), `app_visuals`, `activity_media`, `amenity_media` (2026-11-07); `safe_points` (Q139, approved 2026-11-16); `payments` (Part 6, approved 2026-11-17: charges and refunds with their receipts; the sandbox until the real payment company, Q102).
+- Tables: `places`, `trails`, `trail_nodes`, `trail_edges`, `amenities`, `events`, `activities`, `alerts`, `sources`, `content_versions`, `users`, `audit_log`, `storage_usage` (Phase 1); `offers` (Q75, 2026-11-06); visitor accounts: `accounts`, `account_sessions`, `account_codes`, `account_attempts`, and service-provider applications `providers` (2026-11-07; text only until Stage F6 adds licence documents, seen only by Mohamad: Q162, Q173, 2026-11-18); `options` (Q88), `app_visuals`, `activity_media`, `amenity_media` (2026-11-07); `safe_points` (Q139, approved 2026-11-16); `payments` (Part 6, approved 2026-11-17: charges and refunds with their receipts; the sandbox until the real payment company, Q102).
 - The app's categories (Explore, map pills, Recommended) and the dashboard's menu come from one set of rules, `packages/shared/src/categories.ts`: change them there only.
 - Text fields are localized objects; only `en` is filled for now (`ar` later). Proposal pending approval.
 - Coordinates: WGS84, `[lng, lat]`.
@@ -192,7 +193,8 @@ docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURC
 - Show a provider's phone, WhatsApp or website to visitors (Q89).
 - Copy text, photos, or reviews from other websites into our database, or scrape websites. Write facts in our own words with a link.
 - Use internet or stock images in the app, or present a generated image of a real landmark as a real photo.
-- Sell entry tickets in the app. Link to the official gateway only.
+- Sell Petra entry tickets on their own in the app. Link to the official gateway only. (Mohamad, 2026-11-18, Q161: a provider's tour may include the entry ticket in its own price, shown to visitors as "Petra entry ticket included".)
+- Let anyone pay to appear higher in a list (Q172): the order comes only from the published ranking and Mohamad's labelled picks.
 - Put API keys, passwords, or secrets in the repo, in chat, or upload them through the browser.
 - Ship a release build containing `[TBD]` or with an open `[safety]` question.
 - Invent any route or fact.

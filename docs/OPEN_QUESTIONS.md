@@ -22,6 +22,23 @@ Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C.
 - Status (2026-11-17): the sandbox is built (Part 6, PR #51, migration `030_payments`): paying when booking, refunds by the rules, numbered receipts. The real company plugs in where the sandbox is (`apps/api/src/payments/`) once chosen.
 - Answer: —
 
+### Stage F: the five provider categories (asked 2026-11-18)
+Plan: PHASES.md → Stage F. Decisions Q154–Q173 are under Answered.
+
+#### Q174 · Licences, permits and documents to verify
+- Phase: 6 (Stage F6, before transport, places to stay and tours take real bookings) · Asked 2026-11-18
+- Nothing here is assumed; Mohamad checks each with the authorities or an adviser, and the answers decide which documents the app asks for (Q162, Q173):
+  - Tour guides in Petra and the Archaeological Park: which licence, who issues it, and must a platform check it? [TBD]
+  - Drivers carrying visitors for money, and on airport or intercity transfers: which licence or permit? [TBD]
+  - Places to stay (hotels, guesthouses, camps, homestays): which classification or licence, and may an unlicensed homestay be listed? [TBD]
+  - Which document to ask for in each category (licence card, permit, classification certificate…)? [TBD]
+  - May a tour include and resell the Petra entry ticket in its price (Q161)? [TBD]
+  - Does taking bookings and payments for tours, transport and places to stay need a tourism or travel-agency licence, and does SIQ's registration cover it (Q103 covered collecting payments only)? [TBD]
+  - Must businesses listed in the district register with PDTRA? [TBD]
+  - Rides with animals (horses, donkeys, camels) inside the park: any rules for listing them? [TBD]
+  - Cooking experiences: food permits for the host? [TBD]
+- Answer: —
+
 ### Account pages, provider workspace and dashboard (asked 2026-11-08)
 On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10, all answered on 2026-11-08; Q101 came from Mohamad's note on the canvas, answered 2026-11-09 (all under Answered). Plan: PHASES.md → Account pages, provider workspace and dashboard.
 
@@ -58,6 +75,111 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ---
 
 ## Answered
+
+### Stage F: the five provider categories, like Viator and Booking.com (asked and answered 2026-11-18)
+Asked in five rounds while planning Stage F (PHASES.md → Stage F); the recommended choice was always A. Research: `docs/research/booking-benchmark.md`.
+
+#### Q154 · How a guest pays for a place to stay
+- Phase: 6 (Stage F9) · Asked and answered 2026-11-18
+- Places to stay are booked like on Booking.com (dates, rooms, guests).
+- A. **Pay in the app when booking** (recommended), as tours already work; cancelling before the date the place sets is refunded in the app. B. Pay at the property; Petra City bills each place its 20% every month. C. Each place chooses.
+- Answer (2026-11-18): **A**.
+
+#### Q155 · How a place to stay prices its rooms
+- Phase: 6 (Stage F8–F9) · Asked and answered 2026-11-18
+- A. **Per room per night** (recommended): one price per room type per night; each room type says how many of it exist and how many adults and children fit, with an optional extra-bed price. B. By number of guests (Booking.com's occupancy prices). C. Per person per night.
+- Answer (2026-11-18): **A**.
+
+#### Q156 · Cancellation: one rule, or chosen per listing
+- Phase: 6 (Stage F5, F7, F9) · Asked and answered 2026-11-18
+- A. **Chosen per listing** (recommended): tours, activities and transport free until 24 hours before, or non-refundable; places to stay free until 1, 3, 7 or 14 days before, or non-refundable; the visitor sees an exact date and time. B. One rule for all (24 hours, as today).
+- Answer (2026-11-18): **A**.
+
+#### Q157 · Prices for children
+- Phase: 6 (Stage F5) · Asked and answered 2026-11-18
+- A. **A child price for an age range the provider sets, and free infants under an age** (recommended); booking asks for adults, children and infants. B. One price for all ages. C. Viator's five age bands.
+- Answer (2026-11-18): **A**. It applies to per-person prices; per-vehicle, per-group and per-room prices stay the same, and children count toward the seats, the group limit or the room's capacity.
+
+#### Q158 · Transfers to or from outside Petra District
+- Phase: 6 (Stage F7) · Asked and answered 2026-11-18
+- A. Allowed with one end in Petra District; the other end from a list kept in Choice lists, never on the map (recommended). B. Petra District only. C. Any place, typed by the driver.
+- Answer (2026-11-18): **C**. CLAUDE.md and SCOPE.md now say so: typed words only, never a pin or a place on the map.
+
+#### Q159 · How drivers price a trip
+- Phase: 6 (Stage F7) · Asked and answered 2026-11-18
+- A. **Per vehicle** (recommended): one price for the car per trip, hour or day, for as many passengers as it seats. B. Per person.
+- Answer (2026-11-18): **A**.
+
+#### Q160 · Private tours and activities
+- Phase: 6 (Stage F5) · Asked and answered 2026-11-18
+- A. **One group price for up to N people** (recommended): the visitor enters how many people (up to the provider's limit) and pays the group price once. B. Count groups, as today (Q147).
+- Answer (2026-11-18): **A**. It replaces Q147's counting of groups for private listings.
+
+#### Q161 · The Petra entry ticket inside a tour's price
+- Phase: 6 (Stage F3) · Asked and answered 2026-11-18
+- A. Never: tours inside the park show "Petra entry ticket not included" with the official link (recommended; the rule then was never to sell entry tickets). B. Allowed, when the provider says it is included.
+- Answer (2026-11-18): **B**. CLAUDE.md and SCOPE.md changed: Petra City never sells entry tickets on their own; a provider's tour may include it in its price, shown as "Petra entry ticket included". Whether this is allowed is still to verify (Q174).
+
+#### Q162 · Licences of guides, drivers and places to stay
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-18
+- A. A licence number per category, checked by Mohamad, never shown to visitors (recommended). B. The provider's word only (Provider Agreement §1). C. Upload documents (reverses "no documents" of 2026-11-07).
+- Answer (2026-11-18): **C**. The Privacy Policy and the Provider Agreement change with F6 (new legal version).
+
+#### Q163 · Versions of one listing
+- Phase: 6 (Stage F5) · Asked and answered 2026-11-18
+- Viator's "options", for example a 3-hour and a full-day version, or shared and private.
+- A. One listing per version (recommended). B. Up to 3 versions per listing, each with its own price, start times and places.
+- Answer (2026-11-18): **B**.
+
+#### Q164 · The official star rating of a place to stay
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-18
+- A. **1–5 stars, "Not rated", and Mohamad's own classes** (for example hotel apartments or camps) kept in Choice lists (recommended); the filters show each. B. 1–5 stars and "Not rated" only.
+- Answer (2026-11-18): **A**.
+
+#### Q165 · "Uploading the rating sheet"
+- Phase: 6 (Stage F6, F8) · Asked and answered 2026-11-18
+- A. **Each hotel's own certificate** (recommended): the hotel uploads it with its documents, or Mohamad uploads it in the dashboard; he reads it and sets the stars; providers can never set stars. B. One official list for all hotels, matched by name. C. Both.
+- Answer (2026-11-18): **A**.
+
+#### Q166 · Must a place to stay have the rating sheet before it is published
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-18
+- A. **No, optional** (recommended): without it the place shows "Not rated" and the star filters hide it. B. Required for hotels only. C. Required for every place.
+- Answer (2026-11-18): **A**.
+
+#### Q167 · The sheet's "valid until" date
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-18
+- A. Track it; the provider is asked for a new sheet 30 days before, and the stars hide after it (recommended). B. Don't track it.
+- Answer (2026-11-18): **B**. The stars stay until Mohamad changes them.
+
+#### Q168 · "A two-room apartment"
+- Phase: 6 (Stage F8–F9) · Asked and answered 2026-11-18
+- A. **Both, like Booking.com** (recommended): a "Bedrooms: 1, 2, 3+" filter for whole places, and the search asks how many rooms. B. Only the bedrooms filter. C. Only the rooms count in the search.
+- Answer (2026-11-18): **A**.
+
+#### Q169 · A search bar on the Accommodation page
+- Phase: 6 (Stage F9) · Asked and answered 2026-11-18
+- A. **Yes, when online** (recommended): dates, rooms, adults and children show only places with free rooms and the stay's price; without signal every place shows and dates are checked on its page. B. No.
+- Answer (2026-11-18): **A**.
+
+#### Q170 · The order of the cards ("Petra City order")
+- Phase: 6 (Stage F1) · Asked and answered 2026-11-18
+- A. **Guest rating 40%, listing quality 30%, reliability 20%, new listing 10%** (recommended); restaurants, which are not booked, 55 / 35 / 10; ties by more reviews, then the older listing, then A–Z. B. Rating counts more (50 / 25 / 15 / 10). C. Equal parts.
+- Answer (2026-11-18): **A**. The formula and how each part is measured: PHASES.md → Stage F.
+
+#### Q171 · Mohamad's "Recommended" tick on category pages
+- Phase: 6 (Stage F1) · Asked and answered 2026-11-18
+- A. **Up to 3 pinned first in each category, labelled "Recommended by Petra City"** (recommended). B. Only in Explore's row.
+- Answer (2026-11-18): **A**.
+
+#### Q172 · Paying to appear higher
+- Phase: 6 (Stage F1) · Asked and answered 2026-11-18
+- A. **Never** (recommended); the app and the Provider Agreement say so. B. Later, as a labelled "Sponsored" place.
+- Answer (2026-11-18): **A**. Added to CLAUDE.md → Never.
+
+#### Q173 · Licence documents before a listing goes live
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-18
+- A. **Required for Tour Guides, Transportation and Places to stay** (recommended); restaurants and Things To Do may upload; listings already live get 30 days (then they leave the app, back to draft, nothing deleted, until Mohamad checks the documents). B. Optional for all, as a badge. C. Required for all five.
+- Answer (2026-11-18): **A**.
 
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 

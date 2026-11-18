@@ -21,6 +21,7 @@ The app covers Petra District (لواء البتراء) only:
   - **The Petra Archaeological Park** has no boundary in OpenStreetMap (Q44).
 - Steps: download → show on a map to Mohamad → approve, or Mohamad draws it by hand in the dashboard if it is not accurate.
 - Every map, search result, place, and event must be inside the boundary. Anything outside is refused at publish time or flagged.
+- Exception (Mohamad, 2026-11-18, Q158): a transport listing (a transfer or a driver) may name a pickup or drop-off outside the district, such as an airport, Amman or Aqaba, as typed words. It is never stored as coordinates and never shown on the map.
 - Places outside the district are left out (Q07, 2026-11-02).
 
 ## Sections (first release)
@@ -35,5 +36,5 @@ Bottom tabs: Explore (the first screen) · Map · Trails · My Trip · Account (
 - **Account:** Sign in / Create Account and "Become a Service Provider in Petra", both "Coming soon" (Q73); then settings: theme (phone setting, dark, light), the content on this phone and Download everything, app version and credits. (A language setting comes when Arabic is added.)
 
 ## Not in the first release
-- Selling entry tickets (link to the official gateway only). This stays true in the marketplace too.
+- Selling Petra entry tickets on their own (link to the official gateway only). This stays true in the marketplace too. Since 2026-11-18 (Q161) a provider's tour may include the entry ticket in its own price, shown as "Petra entry ticket included"; whether this is allowed by the authorities is still to verify (Q174).
 - (Changed 2026-11-07, Q76: visitor accounts, the service-provider marketplace and bookings with in-app payment are now part of the first release, which waits until they are ready. PHASES.md → Accounts and marketplace.)
