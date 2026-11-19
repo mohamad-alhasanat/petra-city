@@ -231,6 +231,51 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F); the recomme
 - A. **Pickup yes or no and where in words; the end back at the meeting point, or somewhere else with its own pin and words, so Go works there too** (recommended). B. Both in words only. C. Pickup picked from our places to stay.
 - Answer (2026-11-19): **A**. Canvas approved the same day.
 
+#### Q185 · When a Things To Do listing asks about food
+- Phase: 6 (Stage F4) · Asked and answered 2026-11-19
+- A. **"Food served? Yes / No / Not said" first** (recommended): Yes opens the sample menu and the dietary options, for any type. B. Only types Mohamad marks as food in Choice lists. C. Always shown, all optional.
+- Answer (2026-11-19): **A**.
+
+#### Q186 · What a sample menu holds
+- Phase: 6 (Stage F4) · Asked and answered 2026-11-19
+- A. Up to 12 dishes in order, each a name and an optional short note (recommended). B. Dishes grouped by course. **C. One box of text** in the provider's words.
+- Answer (2026-11-19): **C**.
+
+#### Q187 · Dietary options
+- Phase: 6 (Stage F4) · Asked and answered 2026-11-19
+- A. **An open choice list starting with Vegetarian, Vegan, Halal, Gluten-free** (as in the approved plan; recommended): the provider ticks the needs its food can meet; Mohamad renames, adds or deletes; providers can add their own; a filter. B. The four, built in. C. An open list that starts empty.
+- Answer (2026-11-19): **A**.
+
+#### Q188 · Which tour questions Things To Do ask too
+- Phase: 6 (Stage F4) · Asked and answered 2026-11-19
+- A. Seven that fit any activity (recommended). **B. All of them:** private or shared, how visitors get around, hotel pickup, where it ends, the Petra entry ticket, fitness, steps or uneven ground, after dark, what to bring, not suitable for, stops on the map and the trail. C. Only four.
+- Answer (2026-11-19): **B**. All optional, as Q182. This widens Q161: a Things To Do listing, like a tour, may include the Petra entry ticket in its own price.
+
+#### Q189 · Where a Things To Do takes place
+- Phase: 6 (Stage F4) · Asked and answered 2026-11-19
+- A. **At the meeting point, or somewhere else with its own pin and words**, like a tour's end, so visitors can press Go to it (recommended). B. Somewhere else chosen from Petra City's places. C. Words only.
+- Answer (2026-11-19): **A**.
+
+#### Q190 · Hands-on or demonstration
+- Phase: 6 (Stage F4) · Asked and answered 2026-11-19
+- A. **Every Things To Do asks "How visitors take part: Hands-on / They watch / Both / Not said"**; Hands-on is a filter (recommended). B. Only when food is served. C. Not asked.
+- Answer (2026-11-19): **A**.
+
+#### Q191 · Who leads the experience ("Led by")
+- Phase: 6 (Stage F4) · Asked and answered 2026-11-19
+- A. **An open choice list starting with Guide, Instructor, Chef, Host** (as in the approved plan; recommended): one choice, shown as "Led by a chef". B. The four, built in. C. Not asked.
+- Answer (2026-11-19): **A**.
+
+#### Q192 · The Things To Do page's filters
+- Phase: 6 (Stage F4) · Asked and answered 2026-11-19
+- A. **The plan's five and the tour filters** (recommended): type, private or shared, price, how long, fitness, guest rating, language, dietary options, hands-on, hotel pickup, Petra entry ticket included, after dark, wheelchair, strollers, confirmed at once, offer today; each shown only when some listing answered it. B. Only the plan's five with today's.
+- Answer (2026-11-19): **A**.
+
+#### Q193 · The food questions on tours
+- Phase: 6 (Stage F4) · Asked and answered 2026-11-19
+- A. **Yes, tours too** (recommended): "Food served?", the sample menu and the dietary options, so a tour with a meal can show them; Tour Guides gets the Dietary options filter. B. Things To Do only.
+- Answer (2026-11-19): **A**.
+
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
 #### Q152 · How long places are kept while the visitor pays
