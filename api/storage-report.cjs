@@ -65926,6 +65926,11 @@ var FITNESS_LEVELS = ["easy", "moderate", "challenging"];
 var TOUR_ENDS = ["meeting_point", "elsewhere"];
 var MAX_TOUR_STOPS = 20;
 var MAX_STOP_MINUTES = 600;
+var PARTICIPATION = ["hands_on", "watch", "both"];
+var VENUES = ["meeting_point", "elsewhere"];
+var MENU_MAX = 1e3;
+var DIETARY_OPTIONS = ["vegetarian", "vegan", "halal", "gluten_free"];
+var LED_BY_OPTIONS = ["guide", "instructor", "chef", "host"];
 var SpotSchema = external_exports.tuple([LngSchema, LatSchema]);
 var TourStopSchema = external_exports.object({
   name: LocalizedTextSchema,
@@ -65957,9 +65962,29 @@ var TourAnswersSchema = external_exports.object({
   /** In the order visitors go (Q183). */
   stops: external_exports.array(TourStopSchema).max(MAX_TOUR_STOPS).nullable(),
   /** One of Petra City's published trails it follows: the app shows its length and climb from the field recording. */
-  trail_id: IdSchema.nullable()
+  trail_id: IdSchema.nullable(),
+  /**
+   * Food is served (Stage F4, Q185, Q193): a meal, a tasting, or food visitors cook. With it only: the sample menu in
+   * the provider's words (Q186) and the dietary needs it can meet, values of the open `dietary` list (Q187). Missing
+   * from answers saved before F4: read as not said.
+   */
+  food: external_exports.boolean().nullable().default(null),
+  menu: LocalizedTextSchema.nullable().default(null),
+  dietary: external_exports.array(external_exports.string().max(64)).nullable().default(null)
 });
-var ListingDetailsSchema = external_exports.object({ tour: TourAnswersSchema.nullable().optional() });
+var ExperienceAnswersSchema = TourAnswersSchema.extend({
+  /** At its meeting point, or somewhere else with its own words and pin, so Go works there too (Q189). */
+  venue: external_exports.enum(VENUES).nullable().default(null),
+  venue_info: LocalizedTextSchema.nullable().default(null),
+  venue_location: SpotSchema.nullable().default(null),
+  participation: external_exports.enum(PARTICIPATION).nullable().default(null),
+  /** Who leads it on the day: a value of the open `led_by` list (Q191). */
+  led_by: external_exports.string().max(64).nullable().default(null)
+});
+var ListingDetailsSchema = external_exports.object({
+  tour: TourAnswersSchema.nullable().optional(),
+  experience: ExperienceAnswersSchema.nullable().optional()
+});
 var listingDetails = {
   /** The answers to its category's own questions (Stage F3 onwards); null when none were given. */
   details: ListingDetailsSchema.nullable(),
@@ -66781,9 +66806,20 @@ var TourInputSchema = external_exports.strictObject({
   bring: OptionValues,
   not_suitable: OptionValues,
   stops: external_exports.array(TourStopInputSchema).max(MAX_TOUR_STOPS, "too_many_stops").default([]),
-  trail_id: optional2(IdSchema)
+  trail_id: optional2(IdSchema),
+  food: yesNo,
+  menu: optional2(external_exports.string().max(MENU_MAX, "text_too_long")),
+  dietary: OptionValues
+});
+var ExperienceInputSchema = TourInputSchema.extend({
+  venue: optional2(external_exports.enum(VENUES, { error: "choice_required" })),
+  venue_info: optional2(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  venue_location: SpotInput.nullable().default(null),
+  participation: optional2(external_exports.enum(PARTICIPATION, { error: "choice_required" })),
+  led_by: optional2(external_exports.string().max(64, "choice_required"))
 });
 var NO_TOUR_INPUT = TourInputSchema.parse({});
+var NO_EXPERIENCE_INPUT = ExperienceInputSchema.parse({});
 
 // ../../packages/shared/src/content.ts
 function emptyToNull(value) {
@@ -66876,11 +66912,22 @@ var TourAnswersInput = external_exports.strictObject({
     (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
     external_exports.array(TourStopInput).max(MAX_TOUR_STOPS, "too_many_stops").nullable()
   ),
-  trail_id: optional3(IdSchema)
+  trail_id: optional3(IdSchema),
+  // Food served, its sample menu in words and its dietary options (Stage F4, Q185–Q187, Q193).
+  food: optional3(external_exports.boolean()),
+  menu: optionalText(MENU_MAX),
+  dietary: OptionValuesInput
+});
+var ExperienceAnswersInput = TourAnswersInput.extend({
+  venue: optional3(choice(VENUES)),
+  venue_info: optionalText(200),
+  venue_location: optional3(SpotInput2),
+  participation: optional3(choice(PARTICIPATION)),
+  led_by: optional3(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required"))
 });
 var DetailsInput = external_exports.preprocess(
   (value) => value === void 0 || value === "" ? null : value,
-  external_exports.strictObject({ tour: optional3(TourAnswersInput) }).nullable()
+  external_exports.strictObject({ tour: optional3(TourAnswersInput), experience: optional3(ExperienceAnswersInput) }).nullable()
 );
 function startTimesGiven(value, ctx) {
   if (value.booking_timing === "start_times" && (value.start_times ?? []).length === 0) {
@@ -67283,7 +67330,9 @@ var ListingInputSchema = external_exports.strictObject({
    * A tour guide's answers to the tour's questions (Stage F3, Q182–Q184), every one optional. Null when not sent (an app
    * made before, or a category without them): the listing keeps the answers it has.
    */
-  tour: TourInputSchema.nullable().default(null)
+  tour: TourInputSchema.nullable().default(null),
+  /** A Things To Do provider's answers to its own questions (Stage F4, Q185–Q192), the same way. */
+  experience: ExperienceInputSchema.nullable().default(null)
 });
 var ListingDraftSchema = ListingInputSchema.extend({
   description: external_exports.string().trim().max(4e3, "text_too_long").default(""),
@@ -67427,6 +67476,10 @@ var OPTION_LISTS = {
   bring_item: { open: true, builtIn: [] },
   not_suitable: { open: true, builtIn: [] },
   fitness: { open: false, builtIn: FITNESS_LEVELS },
+  // A food experience's dietary options (Stage F4, Q187) and who leads an experience (Q191): the approved plan's four
+  // each, which Mohamad renames, adds to or deletes.
+  dietary: { open: true, builtIn: DIETARY_OPTIONS },
+  led_by: { open: true, builtIn: LED_BY_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },

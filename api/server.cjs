@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration33) {
-        return migration33.file;
+      getMigrationName(migration34) {
+        return migration34.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration33) => {
-        const migrationName = migrationSource.getMigrationName(migration33);
+      return migrations.filter((migration34) => {
+        const migrationName = migrationSource.getMigrationName(migration34);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration33) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration33);
+          migrations.map(async (migration34) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration34);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name2 = this.config.name;
         if (name2) {
           if (!completed.map((m) => m.name).includes(name2)) {
-            migrationToRun = newMigrations.find((migration33) => {
-              return this.config.migrationSource.getMigrationName(migration33) === name2;
+            migrationToRun = newMigrations.find((migration34) => {
+              return this.config.migrationSource.getMigrationName(migration34) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration33) => {
-              return completedMigrations.map((migration34) => migration34.name).includes(
-                this.config.migrationSource.getMigrationName(migration33)
+            return all ? allMigrations.filter((migration34) => {
+              return completedMigrations.map((migration35) => migration35.name).includes(
+                this.config.migrationSource.getMigrationName(migration34)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration33) => {
-            return completed.map((migration34) => migration34.name).includes(this.config.migrationSource.getMigrationName(migration33));
+          const completedMigrations = all.filter((migration34) => {
+            return completed.map((migration35) => migration35.name).includes(this.config.migrationSource.getMigrationName(migration34));
           });
           let migrationToRun;
           const name2 = this.config.name;
           if (name2) {
-            migrationToRun = completedMigrations.find((migration33) => {
-              return this.config.migrationSource.getMigrationName(migration33) === name2;
+            migrationToRun = completedMigrations.find((migration34) => {
+              return this.config.migrationSource.getMigrationName(migration34) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration33) => this.config.migrationSource.getMigrationName(migration33) === name2
+          (migration34) => this.config.migrationSource.getMigrationName(migration34) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration33) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration34) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration33)
+            this.config.migrationSource.getMigrationName(migration34)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration33) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration33);
+          migrationsToRun.map(async (migration34) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration34);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration33) => this.config.migrationSource.getMigrationName(migration33) === name2
+          (migration34) => this.config.migrationSource.getMigrationName(migration34) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration33) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration34) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration33)
+            this.config.migrationSource.getMigrationName(migration34)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration33) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration33);
+          migrationsToRun.map(async (migration34) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration34);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration33) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration33);
+      async _validateMigrationStructure(migration34) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration34);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration33
+          migration34
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration33;
+        return migration34;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration33) => {
+        const lastBatchMigrations = migrationNames.map((migration34) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration33.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration34.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration33) => {
-          const name2 = this.config.migrationSource.getMigrationName(migration33);
+        migrations.forEach((migration34) => {
+          const name2 = this.config.migrationSource.getMigrationName(migration34);
           this._activeMigration.fileName = name2;
-          const migrationContent = this.config.migrationSource.getMigration(migration33);
+          const migrationContent = this.config.migrationSource.getMigration(migration34);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration33]);
+                await beforeEach(trx2, [migration34]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name2
                 );
-                await afterEach(trx2, [migration33]);
+                await afterEach(trx2, [migration34]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration33]);
+            await beforeEach(trxOrKnex, [migration34]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name2
             );
-            await afterEach(trxOrKnex, [migration33]);
+            await afterEach(trxOrKnex, [migration34]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -66262,7 +66262,17 @@ function boundingBox(area) {
 // ../../packages/shared/src/content-check.ts
 var TBD_MARKER = "[TBD]";
 var CONFIDENCE_VALUES = ["confirmed", "needs_check"];
-var GEO_KEYS = /* @__PURE__ */ new Set(["location", "end_location", "position", "coordinates", "geometry", "path", "points", "line"]);
+var GEO_KEYS = /* @__PURE__ */ new Set([
+  "location",
+  "end_location",
+  "venue_location",
+  "position",
+  "coordinates",
+  "geometry",
+  "path",
+  "points",
+  "line"
+]);
 var isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 function findTbd(value, path, found) {
   if (typeof value === "string") {
@@ -86287,6 +86297,11 @@ var FITNESS_LEVELS = ["easy", "moderate", "challenging"];
 var TOUR_ENDS = ["meeting_point", "elsewhere"];
 var MAX_TOUR_STOPS = 20;
 var MAX_STOP_MINUTES = 600;
+var PARTICIPATION = ["hands_on", "watch", "both"];
+var VENUES = ["meeting_point", "elsewhere"];
+var MENU_MAX = 1e3;
+var DIETARY_OPTIONS = ["vegetarian", "vegan", "halal", "gluten_free"];
+var LED_BY_OPTIONS = ["guide", "instructor", "chef", "host"];
 var SpotSchema = external_exports.tuple([LngSchema, LatSchema]);
 var TourStopSchema = external_exports.object({
   name: LocalizedTextSchema,
@@ -86318,9 +86333,29 @@ var TourAnswersSchema = external_exports.object({
   /** In the order visitors go (Q183). */
   stops: external_exports.array(TourStopSchema).max(MAX_TOUR_STOPS).nullable(),
   /** One of Petra City's published trails it follows: the app shows its length and climb from the field recording. */
-  trail_id: IdSchema.nullable()
+  trail_id: IdSchema.nullable(),
+  /**
+   * Food is served (Stage F4, Q185, Q193): a meal, a tasting, or food visitors cook. With it only: the sample menu in
+   * the provider's words (Q186) and the dietary needs it can meet, values of the open `dietary` list (Q187). Missing
+   * from answers saved before F4: read as not said.
+   */
+  food: external_exports.boolean().nullable().default(null),
+  menu: LocalizedTextSchema.nullable().default(null),
+  dietary: external_exports.array(external_exports.string().max(64)).nullable().default(null)
 });
-var ListingDetailsSchema = external_exports.object({ tour: TourAnswersSchema.nullable().optional() });
+var ExperienceAnswersSchema = TourAnswersSchema.extend({
+  /** At its meeting point, or somewhere else with its own words and pin, so Go works there too (Q189). */
+  venue: external_exports.enum(VENUES).nullable().default(null),
+  venue_info: LocalizedTextSchema.nullable().default(null),
+  venue_location: SpotSchema.nullable().default(null),
+  participation: external_exports.enum(PARTICIPATION).nullable().default(null),
+  /** Who leads it on the day: a value of the open `led_by` list (Q191). */
+  led_by: external_exports.string().max(64).nullable().default(null)
+});
+var ListingDetailsSchema = external_exports.object({
+  tour: TourAnswersSchema.nullable().optional(),
+  experience: ExperienceAnswersSchema.nullable().optional()
+});
 var listingDetails = {
   /** The answers to its category's own questions (Stage F3 onwards); null when none were given. */
   details: ListingDetailsSchema.nullable(),
@@ -87217,14 +87252,27 @@ var TourInputSchema = external_exports.strictObject({
   bring: OptionValues,
   not_suitable: OptionValues,
   stops: external_exports.array(TourStopInputSchema).max(MAX_TOUR_STOPS, "too_many_stops").default([]),
-  trail_id: optional2(IdSchema)
+  trail_id: optional2(IdSchema),
+  food: yesNo,
+  menu: optional2(external_exports.string().max(MENU_MAX, "text_too_long")),
+  dietary: OptionValues
+});
+var ExperienceInputSchema = TourInputSchema.extend({
+  venue: optional2(external_exports.enum(VENUES, { error: "choice_required" })),
+  venue_info: optional2(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  venue_location: SpotInput.nullable().default(null),
+  participation: optional2(external_exports.enum(PARTICIPATION, { error: "choice_required" })),
+  led_by: optional2(external_exports.string().max(64, "choice_required"))
 });
 var NO_TOUR_INPUT = TourInputSchema.parse({});
+var NO_EXPERIENCE_INPUT = ExperienceInputSchema.parse({});
 var text = (value) => value === null || value === "" ? null : { en: value };
 var list = (values) => values.length === 0 ? null : [...values];
 var english = (value) => value?.en ?? null;
-function tourColumns(input2) {
-  const answers = {
+var nothingSaid = (answers) => Object.values(answers).every((v) => v === null);
+function tourAnswersOf(input2) {
+  const food = input2.food === true;
+  return {
     private: input2.private,
     transport: list(input2.transport),
     pickup: input2.pickup,
@@ -87239,9 +87287,27 @@ function tourColumns(input2) {
     bring: list(input2.bring),
     not_suitable: list(input2.not_suitable),
     stops: input2.stops.length === 0 ? null : input2.stops.map((stop) => ({ name: { en: stop.name }, location: stop.location, minutes: stop.minutes })),
-    trail_id: input2.trail_id
+    trail_id: input2.trail_id,
+    food: input2.food,
+    menu: food ? text(input2.menu) : null,
+    dietary: food ? list(input2.dietary) : null
   };
-  return Object.values(answers).every((value) => value === null) ? null : answers;
+}
+function tourColumns(input2) {
+  const answers = tourAnswersOf(input2);
+  return nothingSaid(answers) ? null : answers;
+}
+function experienceColumns(input2) {
+  const elsewhere = input2.venue === "elsewhere";
+  const answers = {
+    ...tourAnswersOf(input2),
+    venue: input2.venue,
+    venue_info: elsewhere ? text(input2.venue_info) : null,
+    venue_location: elsewhere ? input2.venue_location : null,
+    participation: input2.participation,
+    led_by: input2.led_by
+  };
+  return nothingSaid(answers) ? null : answers;
 }
 function tourInputOf(answers) {
   if (!answers) return { ...NO_TOUR_INPUT };
@@ -87264,7 +87330,21 @@ function tourInputOf(answers) {
       location: stop.location,
       minutes: stop.minutes
     })),
-    trail_id: answers.trail_id
+    trail_id: answers.trail_id,
+    food: answers.food,
+    menu: english(answers.menu),
+    dietary: answers.dietary ?? []
+  };
+}
+function experienceInputOf(answers) {
+  if (!answers) return { ...NO_EXPERIENCE_INPUT };
+  return {
+    ...tourInputOf(answers),
+    venue: answers.venue,
+    venue_info: english(answers.venue_info),
+    venue_location: answers.venue_location,
+    participation: answers.participation,
+    led_by: answers.led_by
   };
 }
 function tourOf(record2) {
@@ -87272,12 +87352,17 @@ function tourOf(record2) {
   const parsed = TourAnswersSchema.safeParse(details?.tour);
   return parsed.success ? parsed.data : null;
 }
+function experienceOf(record2) {
+  const details = record2?.details;
+  const parsed = ExperienceAnswersSchema.safeParse(details?.experience);
+  return parsed.success ? parsed.data : null;
+}
 var inDistrict = (spot) => containsPosition(PETRA_DISTRICT, [spot[0], spot[1]]);
 function tourProblems(answers, at, { contact = true } = {}) {
   if (!answers) return [];
   const problems = [];
   if (contact) {
-    for (const key of ["pickup_info", "end_info"]) {
+    for (const key of ["pickup_info", "end_info", "menu"]) {
       if (contactInText(answers[key]?.en)) problems.push({ field: `${at}.${key}`, message: "contact_in_text" });
     }
   }
@@ -87292,6 +87377,17 @@ function tourProblems(answers, at, { contact = true } = {}) {
   });
   return problems;
 }
+function experienceProblems(answers, at, { contact = true } = {}) {
+  if (!answers) return [];
+  const problems = tourProblems(answers, at, { contact });
+  if (contact && contactInText(answers.venue_info?.en)) {
+    problems.push({ field: `${at}.venue_info`, message: "contact_in_text" });
+  }
+  if (answers.venue_location && !inDistrict(answers.venue_location)) {
+    problems.push({ field: `${at}.venue_location`, message: "outside_boundary" });
+  }
+  return problems;
+}
 var TOUR_QUALITY_KEYS = [
   "tour_private",
   "tour_pickup",
@@ -87300,7 +87396,19 @@ var TOUR_QUALITY_KEYS = [
   "tour_fitness",
   "tour_uneven",
   "tour_after_dark",
-  "tour_stops"
+  "tour_stops",
+  "tour_food"
+];
+var EXPERIENCE_QUALITY_KEYS = [
+  "tour_private",
+  "tour_pickup",
+  "tour_fitness",
+  "tour_uneven",
+  "tour_after_dark",
+  "tour_food",
+  "experience_participation",
+  "experience_led_by",
+  "experience_venue"
 ];
 function tourAnswered(answers, key) {
   if (!answers) return false;
@@ -87321,6 +87429,21 @@ function tourAnswered(answers, key) {
       return answers.after_dark !== null;
     case "tour_stops":
       return (answers.stops ?? []).length > 0;
+    case "tour_food":
+      return answers.food !== null;
+  }
+}
+function experienceAnswered(answers, key) {
+  if (!answers) return false;
+  switch (key) {
+    case "experience_participation":
+      return answers.participation !== null;
+    case "experience_led_by":
+      return answers.led_by !== null;
+    case "experience_venue":
+      return answers.venue !== null;
+    default:
+      return tourAnswered(answers, key);
   }
 }
 
@@ -87415,11 +87538,22 @@ var TourAnswersInput = external_exports.strictObject({
     (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
     external_exports.array(TourStopInput).max(MAX_TOUR_STOPS, "too_many_stops").nullable()
   ),
-  trail_id: optional3(IdSchema)
+  trail_id: optional3(IdSchema),
+  // Food served, its sample menu in words and its dietary options (Stage F4, Q185–Q187, Q193).
+  food: optional3(external_exports.boolean()),
+  menu: optionalText(MENU_MAX),
+  dietary: OptionValuesInput
+});
+var ExperienceAnswersInput = TourAnswersInput.extend({
+  venue: optional3(choice(VENUES)),
+  venue_info: optionalText(200),
+  venue_location: optional3(SpotInput2),
+  participation: optional3(choice(PARTICIPATION)),
+  led_by: optional3(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required"))
 });
 var DetailsInput = external_exports.preprocess(
   (value) => value === void 0 || value === "" ? null : value,
-  external_exports.strictObject({ tour: optional3(TourAnswersInput) }).nullable()
+  external_exports.strictObject({ tour: optional3(TourAnswersInput), experience: optional3(ExperienceAnswersInput) }).nullable()
 );
 function startTimesGiven(value, ctx) {
   if (value.booking_timing === "start_times" && (value.start_times ?? []).length === 0) {
@@ -87687,7 +87821,9 @@ function publishProblems(type, record2, context) {
   }
   if (!locationInDistrict(record2)) problems.push({ field: "lng", message: "outside_boundary" });
   if (type === "activities") {
-    problems.push(...tourProblems(tourOf(record2), "details.tour", { contact: typeof record2.provider_id === "string" }));
+    const contact = typeof record2.provider_id === "string";
+    if (record2.kind === TOUR_GUIDE_KIND) problems.push(...tourProblems(tourOf(record2), "details.tour", { contact }));
+    else problems.push(...experienceProblems(experienceOf(record2), "details.experience", { contact }));
   }
   if (type === "events" && isBlank(record2.starts_at) && isBlank(record2.recurrence)) {
     problems.push({ field: "starts_at", message: "starts_at_missing" });
@@ -88358,7 +88494,7 @@ var LISTING_RULES = {
     priceInWords: false,
     duration: true,
     bookable: true,
-    questions: null
+    questions: "experience"
   },
   tour_guide: {
     type: "activities",
@@ -88458,7 +88594,9 @@ var ListingInputSchema = external_exports.strictObject({
    * A tour guide's answers to the tour's questions (Stage F3, Q182–Q184), every one optional. Null when not sent (an app
    * made before, or a category without them): the listing keeps the answers it has.
    */
-  tour: TourInputSchema.nullable().default(null)
+  tour: TourInputSchema.nullable().default(null),
+  /** A Things To Do provider's answers to its own questions (Stage F4, Q185–Q192), the same way. */
+  experience: ExperienceInputSchema.nullable().default(null)
 });
 var ListingDraftSchema = ListingInputSchema.extend({
   description: external_exports.string().trim().max(4e3, "text_too_long").default(""),
@@ -88488,6 +88626,9 @@ function listingProblems(category, input2) {
   }
   if (rule.bookable) problems.push(...bookingProblems(input2));
   if (rule.questions === "tour" && input2.tour) problems.push(...tourProblems(tourColumns(input2.tour), "tour"));
+  if (rule.questions === "experience" && input2.experience) {
+    problems.push(...experienceProblems(experienceColumns(input2.experience), "experience"));
+  }
   return problems;
 }
 function bookingProblems(input2) {
@@ -88545,10 +88686,10 @@ function listingColumns(category, input2) {
     };
   }
   if (rule.type === "activities") {
-    const answers = rule.questions === "tour" && input2.tour ? tourColumns(input2.tour) : void 0;
+    const answers = rule.questions === "tour" && input2.tour ? { tour: tourColumns(input2.tour) } : rule.questions === "experience" && input2.experience ? { experience: experienceColumns(input2.experience) } : void 0;
     return {
       ...shared,
-      ...answers === void 0 ? {} : { details: answers ? { tour: answers } : null },
+      ...answers === void 0 ? {} : { details: Object.values(answers)[0] ? answers : null },
       title: text2(input2.name),
       description: text2(input2.description),
       kind: rule.fixed?.value ?? input2.kind,
@@ -88604,7 +88745,8 @@ function listingFromRecord(type, record2) {
     instant_confirm: type === "activities" && record2.instant_confirm === true,
     meeting_point: type === "activities" ? english2(record2.meeting_point) : null,
     places: type === "activities" ? value("places") : null,
-    tour: type === "activities" && record2.kind === TOUR_GUIDE_KIND ? tourInputOf(tourOf(record2)) : null
+    tour: type === "activities" && record2.kind === TOUR_GUIDE_KIND ? tourInputOf(tourOf(record2)) : null,
+    experience: type === "activities" && record2.kind !== TOUR_GUIDE_KIND ? experienceInputOf(experienceOf(record2)) : null
   };
 }
 var RequiredDate = external_exports.preprocess(
@@ -88912,10 +89054,14 @@ function qualityFacts(type, category, record2) {
   const timed = type === "activities" ? hours || filled(record2.start_times) : hours;
   const keys = [
     ...DETAIL_KEYS.filter((key) => key !== "duration_min" || rule.duration),
-    ...rule.questions === "tour" ? TOUR_QUALITY_KEYS : []
+    ...rule.questions === "tour" ? TOUR_QUALITY_KEYS : rule.questions === "experience" ? EXPERIENCE_QUALITY_KEYS : []
   ];
   const tour = rule.questions === "tour" ? tourOf(record2) : null;
+  const experience = rule.questions === "experience" ? experienceOf(record2) : null;
   const answered = (key) => {
+    if (rule.questions === "experience" && EXPERIENCE_QUALITY_KEYS.includes(key)) {
+      return experienceAnswered(experience, key);
+    }
     if (TOUR_QUALITY_KEYS.includes(key)) return tourAnswered(tour, key);
     if (key === "included" || key === "languages") return filled(record2[key]);
     if (key === "duration_min") return typeof record2.duration_min === "number";
@@ -89041,6 +89187,10 @@ var OPTION_LISTS = {
   bring_item: { open: true, builtIn: [] },
   not_suitable: { open: true, builtIn: [] },
   fitness: { open: false, builtIn: FITNESS_LEVELS },
+  // A food experience's dietary options (Stage F4, Q187) and who leads an experience (Q191): the approved plan's four
+  // each, which Mohamad renames, adds to or deletes.
+  dietary: { open: true, builtIn: DIETARY_OPTIONS },
+  led_by: { open: true, builtIn: LED_BY_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -89071,9 +89221,14 @@ var SUGGESTION_LISTS = [
   "language",
   "tour_transport",
   "bring_item",
-  "not_suitable"
+  "not_suitable",
+  "dietary",
+  "led_by"
 ];
-var TOUR_OPTION_LISTS = ["tour_transport", "bring_item", "not_suitable"];
+var ANSWER_OPTION_LISTS = {
+  tour: ["tour_transport", "bring_item", "not_suitable", "dietary"],
+  experience: ["tour_transport", "bring_item", "not_suitable", "dietary", "led_by"]
+};
 var sameOptionWords = (a, b) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
 function optionValueOf(label2) {
   const value = label2.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 56);
@@ -92131,18 +92286,46 @@ var PROVIDER_LISTS = [
   "tour_transport",
   "bring_item",
   "not_suitable",
-  "fitness"
+  "fitness",
+  "dietary",
+  "led_by"
 ];
-var TOUR_LIST_KEYS = {
+var ANSWER_LIST_KEYS = {
   tour_transport: "transport",
   bring_item: "bring",
-  not_suitable: "not_suitable"
+  not_suitable: "not_suitable",
+  dietary: "dietary",
+  led_by: "led_by"
 };
+var ANSWER_SETS = ["tour", "experience"];
 function detailsOf(raw) {
   const value = typeof raw === "string" ? JSON.parse(raw) : raw;
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value : null;
 }
-var tourValuesOf = (details, key) => listOf((details?.tour ?? null)?.[key]);
+function answerValuesOf(details, set2, key) {
+  const raw = (details?.[set2] ?? null)?.[key];
+  return typeof raw === "string" ? [raw] : listOf(raw);
+}
+var answersHold = (details, key, value) => ANSWER_SETS.some((set2) => answerValuesOf(details, set2, key).includes(value));
+function swapInDetails(details, key, from, to) {
+  if (!details) return null;
+  const next = { ...details };
+  let changed = false;
+  for (const set2 of ANSWER_SETS) {
+    const answers = details[set2];
+    if (!answers || typeof answers !== "object") continue;
+    const raw = answers[key];
+    if (typeof raw === "string") {
+      if (raw !== from) continue;
+      next[set2] = { ...answers, [key]: to };
+      changed = true;
+    } else if (listOf(raw).includes(from)) {
+      next[set2] = { ...answers, [key]: [...new Set(listOf(raw).map((v) => v === from ? to : v))] };
+      changed = true;
+    }
+  }
+  return changed ? next : null;
+}
 function forChooser(query, chooser) {
   if (chooser === void 0) return query;
   return query.where((q) => {
@@ -92187,12 +92370,14 @@ async function listingsUsing(db2, list3, value) {
       break;
     case "tour_transport":
     case "bring_item":
-    case "not_suitable": {
-      const key = TOUR_LIST_KEYS[list3];
+    case "not_suitable":
+    case "dietary":
+    case "led_by": {
+      const key = ANSWER_LIST_KEYS[list3];
       add2(
         "activities",
         (await db2("activities").whereNotNull("details")).filter(
-          (row) => tourValuesOf(detailsOf(row.details), key).includes(value)
+          (row) => answersHold(detailsOf(row.details), key, value)
         )
       );
       break;
@@ -92259,8 +92444,8 @@ async function optionSuggestions(db2) {
   return result;
 }
 async function replaceValue(db2, list3, from, to, at) {
-  const tourKey = TOUR_LIST_KEYS[list3];
-  const kindList = !tourKey && list3 !== "included_item" && list3 !== "language" && list3 !== "price_unit";
+  const answerKey = ANSWER_LIST_KEYS[list3];
+  const kindList = !answerKey && list3 !== "included_item" && list3 !== "language" && list3 !== "price_unit";
   const columns = list3 === "language" ? ["languages"] : list3 === "included_item" ? ["included", "not_included"] : [];
   const swapIn = (values) => [...new Set(values.map((v) => v === from ? to : v))];
   const changed = [];
@@ -92278,14 +92463,8 @@ async function replaceValue(db2, list3, from, to, at) {
       const values = listOf(row[column]);
       if (values.includes(from)) update[column] = JSON.stringify(swapIn(values));
     }
-    const details = tourKey ? detailsOf(row.details) : null;
-    if (tourKey && details && tourValuesOf(details, tourKey).includes(from)) {
-      const tour = details.tour;
-      update.details = JSON.stringify({
-        ...details,
-        tour: { ...tour, [tourKey]: swapIn(tourValuesOf(details, tourKey)) }
-      });
-    }
+    const details = answerKey ? swapInDetails(detailsOf(row.details), answerKey, from, to) : null;
+    if (details) update.details = JSON.stringify(details);
     const rawCopy = row.published_data;
     const copy = typeof rawCopy === "string" ? JSON.parse(rawCopy) : rawCopy ?? null;
     let copyChanged = false;
@@ -92308,10 +92487,9 @@ async function replaceValue(db2, list3, from, to, at) {
           copyChanged = true;
         }
       }
-      const copyDetails = tourKey ? detailsOf(copy.details) : null;
-      if (tourKey && copyDetails && tourValuesOf(copyDetails, tourKey).includes(from)) {
-        const tour = copyDetails.tour;
-        copy.details = { ...copyDetails, tour: { ...tour, [tourKey]: swapIn(tourValuesOf(copyDetails, tourKey)) } };
+      const copyDetails = answerKey ? swapInDetails(detailsOf(copy.details), answerKey, from, to) : null;
+      if (copyDetails) {
+        copy.details = copyDetails;
         copyChanged = true;
       }
       if (copyChanged) update.published_data = JSON.stringify(copy);
@@ -92353,9 +92531,9 @@ function optionRoutes({
     const body = readBody(SuggestOptionRequestSchema, req, res);
     if (!body) return;
     const list3 = body.list;
-    const kindList = LISTING_RULES[provider.category].kindList;
-    const tourList = LISTING_RULES[provider.category].questions === "tour" && TOUR_OPTION_LISTS.includes(list3);
-    if (!SUGGESTION_LISTS.includes(list3) || list3 !== kindList && list3 !== "included_item" && list3 !== "language" && !tourList) {
+    const { kindList, questions } = LISTING_RULES[provider.category];
+    const answerList = questions !== null && ANSWER_OPTION_LISTS[questions].includes(list3);
+    if (!SUGGESTION_LISTS.includes(list3) || list3 !== kindList && list3 !== "included_item" && list3 !== "language" && !answerList) {
       return sendError(res, 409, "not_allowed_now");
     }
     const words3 = body.label.trim().replace(/\s+/g, " ");
@@ -96236,19 +96414,24 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
 }
 
 // src/content/tour.ts
-var TOUR_LIST_FIELDS = [
+var ANSWER_LIST_FIELDS = [
   ["transport", "tour_transport"],
   ["bring", "bring_item"],
-  ["not_suitable", "not_suitable"]
+  ["not_suitable", "not_suitable"],
+  ["dietary", "dietary"]
 ];
-async function tourKnownProblems(db2, answers, at, chooser) {
+async function answersKnownProblems(db2, answers, at, chooser) {
   if (!answers) return [];
   const problems = [];
-  for (const [key, list3] of TOUR_LIST_FIELDS) {
+  for (const [key, list3] of ANSWER_LIST_FIELDS) {
     const values = answers[key] ?? [];
     if (values.length === 0) continue;
     const known = await optionValues(db2, list3, chooser);
     if (values.some((value) => !known.has(value))) problems.push({ field: `${at}.${key}`, message: "choice_required" });
+  }
+  const ledBy = "led_by" in answers ? answers.led_by : null;
+  if (ledBy && !(await optionValues(db2, "led_by", chooser)).has(ledBy)) {
+    problems.push({ field: `${at}.led_by`, message: "choice_required" });
   }
   if (answers.trail_id) {
     const trail = await db2("trails").where({ id: answers.trail_id }).whereNotNull("published_data").first("id");
@@ -96352,7 +96535,12 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
       problems.push({ field: "price_unit", message: "choice_required" });
     }
     if (rule.questions === "tour" && input2.tour) {
-      problems.push(...await tourKnownProblems(db2, tourColumns(input2.tour), "tour", provider.id));
+      problems.push(...await answersKnownProblems(db2, tourColumns(input2.tour), "tour", provider.id));
+    }
+    if (rule.questions === "experience" && input2.experience) {
+      problems.push(
+        ...await answersKnownProblems(db2, experienceColumns(input2.experience), "experience", provider.id)
+      );
     }
     if (problems.length > 0) {
       invalid2(res, problems);
@@ -97878,8 +98066,14 @@ function contentRoutes({
     if (type === "amenities") await checkKinds(kindListOf("amenities", data.type));
     if (type === "activities") {
       const details = data.details ?? null;
-      if (details?.tour && data.kind !== TOUR_GUIDE_KIND) data.details = null;
-      else if (details?.tour) problems.push(...await tourKnownProblems(db2, details.tour, "details.tour"));
+      if (details) {
+        const kept = data.kind === TOUR_GUIDE_KIND ? details.tour ? { tour: details.tour } : null : details.experience ? { experience: details.experience } : null;
+        data.details = kept;
+        if (kept?.tour) problems.push(...await answersKnownProblems(db2, kept.tour, "details.tour"));
+        if (kept?.experience) {
+          problems.push(...await answersKnownProblems(db2, kept.experience, "details.experience"));
+        }
+      }
     }
     if (type === "places" || type === "activities" || type === "amenities") {
       await check2("price_unit", "price_unit");
@@ -101183,6 +101377,63 @@ var migration32 = {
   }
 };
 
+// src/migrations/033_activity_options.ts
+var import_node_crypto10 = require("node:crypto");
+var LISTS = {
+  dietary: [
+    ["vegetarian", "Vegetarian"],
+    ["vegan", "Vegan"],
+    ["halal", "Halal"],
+    ["gluten_free", "Gluten-free"]
+  ],
+  led_by: [
+    ["guide", "Guide"],
+    ["instructor", "Instructor"],
+    ["chef", "Chef"],
+    ["host", "Host"]
+  ]
+};
+function ulid6(at, n) {
+  const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  let time4 = "";
+  let t = at + n;
+  for (let i = 0; i < 10; i++) {
+    time4 = alphabet[t % 32] + time4;
+    t = Math.floor(t / 32);
+  }
+  const bytes = (0, import_node_crypto10.randomBytes)(16);
+  let rand = "";
+  for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
+  return time4 + rand;
+}
+var migration33 = {
+  name: "033_activity_options",
+  async up(knex2) {
+    const now = /* @__PURE__ */ new Date();
+    const at = now.toISOString().replace("T", " ").replace("Z", "");
+    let n = 0;
+    for (const [list3, options] of Object.entries(LISTS)) {
+      if (await knex2("options").where({ list: list3 }).first("id") !== void 0) continue;
+      await knex2("options").insert(
+        options.map(([value, label2], position) => ({
+          id: ulid6(now.getTime(), n++),
+          list: list3,
+          value,
+          label: JSON.stringify({ en: label2 }),
+          position,
+          system: true,
+          providers: false,
+          created_at: at,
+          updated_at: at
+        }))
+      );
+    }
+  },
+  async down(knex2) {
+    await knex2("options").whereIn("list", Object.keys(LISTS)).delete();
+  }
+};
+
 // src/migrations/index.ts
 var MIGRATIONS = [
   migration,
@@ -101216,15 +101467,16 @@ var MIGRATIONS = [
   migration29,
   migration30,
   migration31,
-  migration32
+  migration32,
+  migration33
 ];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration33) => migration33.name,
-  getMigration: async (migration33) => migration33
+  getMigrationName: (migration34) => migration34.name,
+  getMigration: async (migration34) => migration34
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
