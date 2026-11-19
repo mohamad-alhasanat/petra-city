@@ -1607,6 +1607,12 @@
           "Dietary options and Led by are open lists under Settings → Choice lists. They start with Vegetarian, Vegan, Halal and Gluten-free, and with Guide, Instructor, Chef and Host: rename, add or delete them. Providers can add their own, which wait under Suggested by providers. Visitors read who leads it as “Led by a chef”.",
           "On Things To Do, visitors can filter by type, private or shared, price, how long, fitness, guest rating, language, dietary options, hands-on, hotel pickup, the Petra entry ticket, after dark, wheelchair, strollers, confirmed at once and offer today; Tour Guides gets a Dietary options filter. While a filter is on, a listing that has not answered its question is left out.",
           "The answers count in the listing quality (The Petra City order), only those that fit every experience: private or shared, hotel pickup, fitness, steps or uneven ground, after dark, food, how visitors take part, who leads it and where it takes place. The preview shows them as the app does: chips, The experience, Food, and lines in Know before you go."
+        ],
+        "images": [
+          {
+            "src": "experience-step",
+            "alt": "A Things To Do listing on its step The experience: food served, the sample menu and dietary options, and the preview beside them with who leads it, where it takes place and Go."
+          }
         ]
       },
       {

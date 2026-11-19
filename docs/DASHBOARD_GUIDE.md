@@ -130,6 +130,7 @@ Each section is written after its screen is built, with a real screenshot. The p
 - [x] **Send an alert.**
 - [x] **A listing, one step at a time** and **The Petra City order and Recommended** (Stage F2, 2026-11-19): the steps and the live preview; the place, score and four parts; at most 3 Recommended per page. With screenshots (`listing-steps`, `listing-order`).
 - [x] **A tour's questions** (Stage F3, 2026-11-19): the step The tour, where it ends, stops pasted or clicked on the map, the trail, the three new lists and Fitness, the preview. With a screenshot (`tour-step`).
+- [x] **A Things To Do listing's questions** (Stage F4, 2026-11-19): the step The experience (food, the sample menu and dietary options; how visitors take part and who leads it; where it takes place with its own spot), the tour's questions after them, a tour's food card, the two new lists, the Things To Do and dietary filters, the preview. With a screenshot (`experience-step`).
 - [x] **Common mistakes:**
   - Jumps in the Siq.
   - Two junctions too close together.
