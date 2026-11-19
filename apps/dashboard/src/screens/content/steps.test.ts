@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIELDS } from './fields.ts';
-import { STEPS, TOUR_STEPS, stepFrom, stepOfField, stepPageOf, stepsOf } from './steps.ts';
+import { EXPERIENCE_STEPS, STEPS, TOUR_STEPS, stepFrom, stepOfField, stepPageOf, stepsOf } from './steps.ts';
 import type { StepType } from './steps.ts';
 
 const TYPES: readonly StepType[] = ['activities', 'places', 'amenities'];
@@ -15,9 +15,11 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
       const form = FIELDS[type].map((f) => f.key).filter((key) => key !== 'details');
       expect([...inSteps].sort(), type).toEqual(form.sort());
     }
-    const tour = keysOf(TOUR_STEPS);
-    expect(new Set(tour).size).toBe(tour.length);
-    expect([...tour].sort()).toEqual(FIELDS.activities.map((f) => f.key).sort());
+    for (const steps of [TOUR_STEPS, EXPERIENCE_STEPS]) {
+      const keys = keysOf(steps);
+      expect(new Set(keys).size).toBe(keys.length);
+      expect([...keys].sort()).toEqual(FIELDS.activities.map((f) => f.key).sort());
+    }
   });
 
   it('starts with Basics and ends with Publish, with Booking only for experiences', () => {
@@ -41,6 +43,22 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
       'publish',
     ]);
     expect(stepsOf('activities', 'things_to_do').some((s) => s.id === 'tour')).toBe(false);
+  });
+
+  it('gives a Things To Do listing its own step after Details: 8 steps (Stage F4)', () => {
+    expect(stepsOf('activities', 'things_to_do').map((s) => s.id)).toEqual([
+      'basics',
+      'details',
+      'experience',
+      'price',
+      'booking',
+      'location',
+      'photos',
+      'publish',
+    ]);
+    expect(stepOfField('activities', 'things_to_do', 'details.experience.venue_location')).toBe('experience');
+    expect(stepFrom('activities', 'things_to_do', 'experience')).toBe('experience');
+    expect(stepFrom('activities', 'tour_guides', 'experience')).toBe('basics');
   });
 
   it('is for the listings of the five provider pages only', () => {

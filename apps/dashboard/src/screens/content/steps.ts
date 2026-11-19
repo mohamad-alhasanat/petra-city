@@ -1,11 +1,12 @@
 // A listing on one of the five provider pages, one step at a time (Stage F2; Mohamad, 2026-11-18, Q178, Q179): which of
 // today's fields each step holds. Every field of the form is in exactly one step (steps.test.ts checks it), so nothing
 // is added or removed and every field keeps its words. Each category's own questions get a step of their own (Stage
-// F3: a tour's, The tour, on Tour Guides).
+// F3: a tour's, The tour, on Tour Guides; F4: a Things To Do listing's, The experience).
 import type { ContentType, RankedCategory } from '@petra-city/shared';
 import { categoryOf, isRankedCategory } from '@petra-city/shared';
 
-export type StepId = 'basics' | 'details' | 'tour' | 'price' | 'booking' | 'location' | 'photos' | 'publish';
+export type StepId =
+  'basics' | 'details' | 'tour' | 'experience' | 'price' | 'booking' | 'location' | 'photos' | 'publish';
 
 /** The tables whose records can be listings on the five pages: experiences, places, services. */
 export type StepType = 'activities' | 'places' | 'amenities';
@@ -89,9 +90,19 @@ export function stepPageOf(type: ContentType, record: Readonly<Record<string, un
   return isRankedCategory(page) ? page : null;
 }
 
-/** A listing's steps: its table's, with its category's own questions (a tour's on Tour Guides). */
-export const stepsOf = (type: StepType, page: RankedCategory): readonly Step[] =>
-  type === 'activities' && page === 'tour_guides' ? TOUR_STEPS : STEPS[type];
+/** A Things To Do listing (Stage F4, canvas approved 2026-11-19): its own questions after Details, 8 steps. */
+export const EXPERIENCE_STEPS: readonly Step[] = [
+  ACTIVITY_BASICS,
+  ACTIVITY_DETAILS,
+  { id: 'experience', fields: ['details'] },
+  ...ACTIVITY_REST,
+];
+
+/** A listing's steps: its table's, with its category's own questions (a tour's, a Things To Do listing's). */
+export function stepsOf(type: StepType, page: RankedCategory): readonly Step[] {
+  if (type !== 'activities') return STEPS[type];
+  return page === 'tour_guides' ? TOUR_STEPS : page === 'things_to_do' ? EXPERIENCE_STEPS : STEPS.activities;
+}
 
 /** The step's name in the words: experiences have times, places and services opening hours. */
 export const stepWords = (type: StepType, id: StepId): string =>

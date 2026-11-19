@@ -385,10 +385,12 @@ export function ContentEdit({
                     ))}
                   </fieldset>
                 )}
-                {/* A tour's answers (Stage F3): their own cards, each box with its own problem. */}
+                {/* A tour's or a Things To Do listing's answers (Stages F3, F4): their own cards, each box with its own
+                    problem. */}
                 {tourSpec && (
                   <TourEditor
                     id={tourSpec.key}
+                    mode={currentStep === 'experience' ? 'experience' : 'tour'}
                     value={values[tourSpec.key] ?? ''}
                     onChange={set(tourSpec.key)}
                     error={error}

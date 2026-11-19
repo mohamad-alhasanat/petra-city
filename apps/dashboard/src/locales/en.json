@@ -1597,6 +1597,18 @@
         ]
       },
       {
+        "id": "experience",
+        "title": "A Things To Do listing's questions",
+        "paragraphs": [
+          "A listing on Things To Do has one more step, The experience, after Details. Food: is food served? Yes opens the sample menu, in the provider’s own words, and the dietary options. Taking part: how visitors take part (hands-on, they watch, or both) and who leads it. Where it takes place: at the meeting point, or somewhere else, with its words and its own spot, so visitors can press Go to reach it.",
+          "Then the tour’s questions, as on a tour (see A tour’s questions): private or shared, hotel pickup, the Petra entry ticket (only when its price includes it), fitness, steps or uneven ground, after dark, how visitors get around, what to bring, who it is not suitable for, where it ends, stops for an experience that moves, and a trail it follows. Every answer is optional: the app shows only what is answered.",
+          "A tour asks the food questions too, at the end of its step The tour.",
+          "Dietary options and Led by are open lists under Settings → Choice lists. They start with Vegetarian, Vegan, Halal and Gluten-free, and with Guide, Instructor, Chef and Host: rename, add or delete them. Providers can add their own, which wait under Suggested by providers. Visitors read who leads it as “Led by a chef”.",
+          "On Things To Do, visitors can filter by type, private or shared, price, how long, fitness, guest rating, language, dietary options, hands-on, hotel pickup, the Petra entry ticket, after dark, wheelchair, strollers, confirmed at once and offer today; Tour Guides gets a Dietary options filter. While a filter is on, a listing that has not answered its question is left out.",
+          "The answers count in the listing quality (The Petra City order), only those that fit every experience: private or shared, hotel pickup, fitness, steps or uneven ground, after dark, food, how visitors take part, who leads it and where it takes place. The preview shows them as the app does: chips, The experience, Food, and lines in Know before you go."
+        ]
+      },
+      {
         "id": "order",
         "title": "The Petra City order and Recommended",
         "paragraphs": [
@@ -2358,6 +2370,8 @@
       "bring_item": "What to bring",
       "not_suitable": "Not suitable for",
       "fitness": "Fitness",
+      "dietary": "Dietary options",
+      "led_by": "Led by",
       "place_category": "Place categories",
       "amenity_type": "Service types",
       "alert_type": "Alert types",
@@ -2538,6 +2552,7 @@
     "basics": "Basics",
     "details": "Details",
     "tour": "The tour",
+    "experience": "The experience",
     "priceTimes": "Price and times",
     "priceHours": "Price and hours",
     "booking": "Booking",
@@ -2555,6 +2570,7 @@
       "basics": "Its name, its kind, and its own words.",
       "details": "What is included, its languages, and who can join.",
       "tour": "How the tour goes. Every answer is optional: the app shows only what is answered.",
+      "experience": "What visitors do and eat, and where. Every answer is optional: the app shows only what is answered.",
       "priceTimes": "What it costs, and when it is open.",
       "priceHours": "What it costs, and its opening hours.",
       "booking": "How visitors book it in the app.",
@@ -2677,7 +2693,21 @@
     "freeCancellation_other": "Free cancellation up to {{count}} hours before it starts",
     "cancellationHint": "Choose a day and time to see the exact date.",
     "book": "Book",
-    "go": "Go"
+    "go": "Go",
+    "theExperience": "The experience",
+    "handsOn": "Hands-on",
+    "demonstration": "Demonstration",
+    "ledBy": "Led by {{who}}",
+    "atMeeting": "At the meeting point",
+    "venueElsewhere": "Somewhere other than the meeting point",
+    "venue": "Where it takes place",
+    "venueMap": "The district map: where it takes place",
+    "goVenue": "Go to where it takes place",
+    "food": "Food",
+    "noFood": "No food served",
+    "foodServed": "Food is served",
+    "sampleMenu": "Sample menu",
+    "dietary": "Dietary options: {{list}}"
   },
   "tour": {
     "questions": "The tour's questions",
@@ -2696,7 +2726,7 @@
     "pickupInfo": "Where they are picked up",
     "pickupHint": "In words. No phone numbers, links or emails: visitors book in the app.",
     "ticket": "Petra entry ticket included",
-    "ticketHint": "Only when the tour’s price includes it. Petra City never sells the ticket on its own.",
+    "ticketHint": "Only when its price includes the ticket. Petra City never sells the ticket on its own.",
     "uneven": "Steps or uneven ground",
     "afterDark": "After dark",
     "afterDarkHint": "Runs after sunset, at least in part.",
@@ -2737,6 +2767,38 @@
     "trailHint": "One of your published trails: the app shows its length and climb from your recording.",
     "trailNone": "Not chosen",
     "trailLoading": "Loading the trails…",
-    "trailGone": "A trail that is not published any more"
+    "trailGone": "A trail that is not published any more",
+    "foodCard": "Food",
+    "food": "Food served?",
+    "foodHint": "A meal or a tasting that is part of it.",
+    "menu": "Sample menu",
+    "menuHint": "In words. A provider's words may not hold a phone number, link or email.",
+    "dietary": "Dietary options"
+  },
+  "experience": {
+    "label": "The experience",
+    "stopLabel": "The experience, stop {{n}}",
+    "takingPart": "Taking part",
+    "participation": "How visitors take part",
+    "ways": {
+      "hands_on": "Hands-on",
+      "watch": "They watch",
+      "both": "Both"
+    },
+    "ledBy": "Led by",
+    "venue": "Where it takes place",
+    "venueKind": "It takes place",
+    "venueMeeting": "At the meeting point",
+    "venueElsewhere": "Somewhere else",
+    "venueInfo": "Where it takes place, in words",
+    "venueSpot": "Its spot (paste a place)",
+    "venueInDistrict": "In Petra District: its pin is on the map below.",
+    "venueMapHint": "Click the map to put the place there, or drag its pin.",
+    "venueMap": "The district map: where it takes place",
+    "tourQuestions": "More questions",
+    "end": "Where it ends",
+    "endMark": "Where it ends",
+    "map": "The district map: the stops and where it ends",
+    "stopsHint": "Only when it moves between places, in the order visitors go. Each stop needs its name and its spot: paste a Plus Code, coordinates or a map link with the numbers in it, or click the map. Minutes are optional."
   }
 }

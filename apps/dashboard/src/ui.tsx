@@ -54,9 +54,14 @@ export const fieldMessage = (code: string): string => i18n.t(`fields.${code}`, {
 
 /** The label of the field a problem belongs to ("name.en" → "Name"), or null when it has no label to show. */
 export function fieldLabel(path: string): string | null {
-  // A tour's answers (Stage F3): "The tour", or its stop ("The tour, stop 2").
-  const tour = /^details\.tour(?:\.stops\.(\d+))?/.exec(path);
-  if (tour) return tour[1] === undefined ? i18n.t('tour.label') : i18n.t('tour.stopLabel', { n: Number(tour[1]) + 1 });
+  // A tour's or a Things To Do listing's answers (Stages F3, F4): "The tour", or its stop ("The tour, stop 2").
+  const answers = /^details\.(tour|experience)(?:\.stops\.(\d+))?/.exec(path);
+  if (answers) {
+    const set = answers[1] === 'experience' ? 'experience' : 'tour';
+    return answers[2] === undefined
+      ? i18n.t(`${set}.label`)
+      : i18n.t(`${set}.stopLabel`, { n: Number(answers[2]) + 1 });
+  }
   const key = path.split('.')[0] ?? path;
   if (key === 'lng' || key === 'lat') return i18n.t('edit.location');
   return i18n.exists(`field.${key}`) ? i18n.t(`field.${key}`) : null;

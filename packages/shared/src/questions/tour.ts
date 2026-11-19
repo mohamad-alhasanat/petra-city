@@ -220,6 +220,19 @@ export function activityAnswersOf(
     : null;
 }
 
+/**
+ * Who leads an experience, as visitors read it after "Led by" (Q191: "Led by a chef"): the list's words with a small
+ * first letter (unless its first word is written in capitals), after "a" or "an". English only for now.
+ */
+export function leaderWords(label: string): string {
+  const words = label.trim().replace(/\s+/g, ' ');
+  if (words === '') return '';
+  const first = words.split(' ')[0] ?? words;
+  const capitals = first.length > 1 && first === first.toUpperCase();
+  const small = capitals ? words : words.charAt(0).toLowerCase() + words.slice(1);
+  return `${/^[aeiou]/i.test(words) ? 'an' : 'a'} ${small}`;
+}
+
 const inDistrict = (spot: readonly [number, number]) => containsPosition(PETRA_DISTRICT, [spot[0], spot[1]]);
 
 /**

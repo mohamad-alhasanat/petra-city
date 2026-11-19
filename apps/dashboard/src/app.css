@@ -4481,3 +4481,20 @@ dl.facts dd a {
   flex: 1;
   gap: 2px;
 }
+/* A Things To Do listing's place and sample menu (Stage F4). */
+.app-venue {
+  margin-top: var(--space-4);
+}
+.app-lines + .app-venue,
+.app-venue + .app-tour-sketch,
+.app-lines + .app-tour-sketch {
+  margin-top: var(--space-4);
+}
+.phone-screen .app-menu {
+  margin: 0;
+  color: var(--color-text);
+  white-space: pre-line;
+}
+.app-card + .app-lines {
+  margin-top: var(--space-3);
+}

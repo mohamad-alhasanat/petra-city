@@ -12,6 +12,7 @@ import {
   experienceInputOf,
   experienceOf,
   experienceProblems,
+  leaderWords,
   tourColumns,
   tourInputOf,
   tourOf,
@@ -202,5 +203,18 @@ describe("food, and a Things To Do listing's own questions (Stage F4, Q185–Q19
       'experience_participation',
     ]);
     expect(facts.details.some((d) => d.key === 'tour_stops')).toBe(false);
+  });
+});
+
+describe('who leads an experience, in words (Q191)', () => {
+  it('reads "Led by a chef", with an before a vowel, and keeps capitals', () => {
+    expect(['Chef', 'Instructor', 'Host', ' Test  guide ', 'TEST cook', ''].map(leaderWords)).toEqual([
+      'a chef',
+      'an instructor',
+      'a host',
+      'a test guide',
+      'a TEST cook',
+      '',
+    ]);
   });
 });
