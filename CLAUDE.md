@@ -193,7 +193,7 @@ docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURC
 - Show a provider's phone, WhatsApp or website to visitors (Q89).
 - Copy text, photos, or reviews from other websites into our database, or scrape websites. Write facts in our own words with a link.
 - Use internet or stock images in the app, or present a generated image of a real landmark as a real photo.
-- Sell Petra entry tickets on their own in the app. Link to the official gateway only. (Mohamad, 2026-11-18, Q161: a provider's tour may include the entry ticket in its own price, shown to visitors as "Petra entry ticket included".)
+- Sell Petra entry tickets on their own in the app. Link to the official gateway only. (Mohamad, 2026-11-18, Q161: a provider's tour may include the entry ticket in its own price, shown to visitors as "Petra entry ticket included"; since 2026-11-19, Q188, a Things To Do listing may too.)
 - Let anyone pay to appear higher in a list (Q172): the order comes only from the published ranking and Mohamad's labelled picks.
 - Put API keys, passwords, or secrets in the repo, in chat, or upload them through the browser.
 - Ship a release build containing `[TBD]` or with an open `[safety]` question.

@@ -32,7 +32,7 @@ Plan: PHASES.md → Stage F. Decisions Q154–Q173 and F1's Q175–Q177 are unde
   - Drivers carrying visitors for money, and on airport or intercity transfers: which licence or permit? [TBD]
   - Places to stay (hotels, guesthouses, camps, homestays): which classification or licence, and may an unlicensed homestay be listed? [TBD]
   - Which document to ask for in each category (licence card, permit, classification certificate…)? [TBD]
-  - May a tour include and resell the Petra entry ticket in its price (Q161)? [TBD]
+  - May a tour, or a Things To Do listing, include and resell the Petra entry ticket in its price (Q161, Q188)? [TBD]
   - Does taking bookings and payments for tours, transport and places to stay need a tourism or travel-agency licence, and does SIQ's registration cover it (Q103 covered collecting payments only)? [TBD]
   - Must businesses listed in the district register with PDTRA? [TBD]
   - Rides with animals (horses, donkeys, camels) inside the park: any rules for listing them? [TBD]
