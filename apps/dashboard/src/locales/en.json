@@ -758,7 +758,8 @@
     "kinds": "Types",
     "place_kinds": "Types",
     "service_kinds": "Types",
-    "tour": "The tour"
+    "tour": "The tour",
+    "experience": "The experience"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
