@@ -32,14 +32,17 @@ import {
   RevisionRequestSchema,
   CreateContentRequestSchema,
   CreateSourceRequestSchema,
+  MAX_PINS,
   SaveContentRequestSchema,
   SaveRouteRequestSchema,
   SaveSourceRequestSchema,
   SourceInputSchema,
   TRANSITIONS,
   allowedActions,
+  availabilityId,
   can,
   canEdit,
+  categoryOf,
   editableFields,
   groupFieldOf,
   isContentType,
@@ -51,6 +54,7 @@ import {
   newId,
   OFFER_PLACE_CATEGORIES,
   isListingType,
+  isRankedCategory,
   listingFromRecord,
   listingQuality,
   petraDate,
@@ -68,12 +72,14 @@ import type {
   ElevationGrid,
   FieldProblem,
   ListingOwner,
+  ListingRank,
   ListingToReview,
   ListingsToReviewView,
   NotificationTarget,
   OptionList,
   LocalizedText,
   QualityLevel,
+  RecommendedPick,
   Role,
   RouteSaveSummary,
   Source,
@@ -93,7 +99,8 @@ import { readBody, sendError, validate } from '../http.ts';
 import type { Mailer } from '../mail.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 import { isGalleryType, recordMedia } from './media.ts';
-import { snapshotFor } from './pack.ts';
+import { liveListings, snapshotFor } from './pack.ts';
+import { listingRanks } from './ranking.ts';
 import { markedDays } from './availability.ts';
 import type { PackBuilder } from './pack.ts';
 import { RouteError, networkView, routeFacts, saveRoute, trailRoute } from './network-store.ts';
@@ -228,6 +235,52 @@ export function contentRoutes({
   const providerIdOf = (record: ContentRecord): string | null =>
     ((record as unknown as Values).provider_id as string | null | undefined) ?? null;
 
+  /** Every live listing's place in the Petra City order of its page (Stage F2, Q181), by `type:id`. */
+  async function ranksNow(): Promise<Map<string, ListingRank>> {
+    return listingRanks(db, await liveListings(db), now());
+  }
+
+  /**
+   * The other listings of a listing's page ticked Recommended, as they are now in the dashboard (Stage F2), A to Z; null
+   * when it is not on one of the five provider pages. Only listings count: an event's tick is for Explore's row.
+   */
+  async function picksOf(type: ContentType, id: string | null, record: Values): Promise<RecommendedPick[] | null> {
+    if (!isListingType(type)) return null;
+    const page = categoryOf(type, record);
+    if (!isRankedCategory(page)) return null;
+    const group = groupFieldOf(type);
+    const rows = (await db(type)
+      .where({ recommended: true })
+      .select(
+        'id',
+        `${CONTENT_TYPES[type].title} as title`,
+        group ? { list_group: group } : db.raw('null as list_group'),
+      )) as Values[];
+    return rows
+      .filter((row) => String(row.id) !== id && categoryOf(type, group ? { [group]: row.list_group } : {}) === page)
+      .map((row) => ({ type, id: String(row.id), title: titleOf(row.title) }))
+      .sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }));
+  }
+
+  /**
+   * At most 3 Recommended picks per provider page (Stage F2, Q171): a save that newly ticks Recommended is refused
+   * while 3 other listings of its page are ticked, naming them. A tick already there stays, and unticking always works.
+   * Answers true when it refused.
+   */
+  async function picksFull(
+    type: ContentType,
+    id: string | null,
+    data: Values,
+    before: Values | null,
+    res: Response,
+  ): Promise<boolean> {
+    if (data.recommended !== true || before?.recommended === true) return false;
+    const picks = await picksOf(type, id, { ...(before ?? {}), ...data });
+    if (picks === null || picks.length < MAX_PINS) return false;
+    sendError(res, 400, 'invalid_request', { fields: [{ field: 'recommended', message: 'recommended_full' }], picks });
+    return true;
+  }
+
   /**
    * Tells a provider about Mohamad's decision on their listing or offer: in the app's inbox (B4) and by email. A failed
    * email never stops the action.
@@ -327,6 +380,9 @@ export function contentRoutes({
       editable: canEdit(role, record.status),
       // The days its provider marked in the calendar (B2), from today in Petra.
       availability: isListingType(type) ? await markedDays(db, type, record.id, petraDate(now())) : null,
+      // Its place on its page as visitors see it now, and the page's other Recommended picks (Stage F2).
+      rank: isListingType(type) && live ? ((await ranksNow()).get(availabilityId(type, record.id)) ?? null) : null,
+      picks: await picksOf(type, record.id, record as unknown as Values),
     };
   }
 
@@ -622,6 +678,10 @@ export function contentRoutes({
       rows.map((row) => String(row.id)),
     );
     const quality = await qualityOf(type, rows, providers, photos);
+    // A live listing's place on its page, as visitors see it now (Stage F2, Q181).
+    const ranks = isListingType(type) ? await ranksNow() : null;
+    const rankOf = (row: Values): ListingRank | null =>
+      ranks && isListingType(type) && row.live ? (ranks.get(availabilityId(type, String(row.id))) ?? null) : null;
     const items: ContentListItem[] = rows.map((row) => ({
       id: String(row.id),
       title: titleOf(row.title),
@@ -635,6 +695,7 @@ export function contentRoutes({
       provider_name: row.provider_id ? (providers.get(row.provider_id)?.business_name ?? null) : null,
       photo_id: photos.get(String(row.id))?.first ?? null,
       quality: quality.get(String(row.id)) ?? null,
+      rank: rankOf(row),
     }));
     res.json({ items });
   });
@@ -646,6 +707,7 @@ export function contentRoutes({
     if (!body) return;
     const data = readInput(type, body.data, res);
     if (!data || !(await linksKnown(type, data, res))) return;
+    if (await picksFull(type, null, data, null, res)) return;
     const { user } = me(res);
     const t = now();
     const id = newId(t.getTime());
@@ -684,6 +746,7 @@ export function contentRoutes({
     const current = await load(type, id);
     if (!current) return sendError(res, 404, 'not_found');
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');
+    if (await picksFull(type, id, data, current as unknown as Values, res)) return;
 
     const { user } = me(res);
     const before = current as unknown as Values;

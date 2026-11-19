@@ -16,6 +16,7 @@ import {
 } from './booking.ts';
 import type { Permission } from './auth.ts';
 import type { QualityLevel } from './quality.ts';
+import type { ListingRank } from './ranking.ts';
 import { can } from './auth.ts';
 import { containsPosition } from './boundary.ts';
 import { LISTING_TEXT_FIELDS, contactInText } from './contact.ts';
@@ -655,6 +656,18 @@ export interface ContentListItem {
   readonly photo_id: string | null;
   /** A provider's listing: its quality (Q94), as the provider sees it. Petra City's own records and offers: null. */
   readonly quality: QualityLevel | null;
+  /**
+   * A live listing on one of the five provider pages (Stage F2, Q181): its place in the Petra City order, as visitors
+   * see it. Null for the other records and for a listing not in the app yet.
+   */
+  readonly rank: ListingRank | null;
+}
+
+/** Another listing of the same page ticked Recommended (Stage F2): named by the tick, with a link to it. */
+export interface RecommendedPick {
+  readonly type: ContentType;
+  readonly id: string;
+  readonly title: string;
 }
 
 /** The service provider who owns a listing or offer (M2), as the dashboard shows them. */
@@ -709,6 +722,13 @@ export interface ContentDetail<T extends ContentType = ContentType> {
   readonly editable: boolean;
   /** A listing's days marked in its calendar from today (B2, set by the provider); null for other records. */
   readonly availability: readonly AvailabilityDay[] | null;
+  /** A live listing on one of the five provider pages (Stage F2): its place in the Petra City order; else null. */
+  readonly rank: ListingRank | null;
+  /**
+   * A listing on one of the five provider pages (Stage F2): the other listings of its page ticked Recommended (at most
+   * 3 per page, Q171), as they are now in the dashboard; null for the other records.
+   */
+  readonly picks: readonly RecommendedPick[] | null;
 }
 
 type StatusCounts = Partial<Record<ContentStatus, number>>;
