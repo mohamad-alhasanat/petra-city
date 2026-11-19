@@ -276,6 +276,50 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F); the recomme
 - A. **Yes, tours too** (recommended): "Food served?", the sample menu and the dietary options, so a tour with a meal can show them; Tour Guides gets the Dietary options filter. B. Things To Do only.
 - Answer (2026-11-19): **A**.
 
+#### Q194 · What differs between a listing's versions
+- Phase: 6 (Stage F5) · Asked and answered 2026-11-19
+- With Q163 (up to 3 versions, each with its own price, start times and places).
+- A. **Name, length, price and how it counts (per person or one group price), start times, places and the most per booking**; the words, photos, meeting point, answers and cancellation stay the listing's (recommended). B. Only name, price, start times and places. C. As A, but how the price counts stays the listing's.
+- Answer (2026-11-19): **A**.
+
+#### Q195 · Which price units become one price for the whole party
+- Phase: 6 (Stage F5) · Asked and answered 2026-11-19
+- With Q160 (a private listing: one group price for up to N people).
+- A. **Every unit except per person, per hour and per night** (Per group, Per Family, Per trip and Mohamad's own units): one price for the whole party, up to N people the provider sets; the visitor says how many people and pays once (recommended). B. Only Per group; the others keep counting their unit (Q147).
+- Answer (2026-11-19): **A**. It replaces Q147's counting for those units.
+
+#### Q196 · What a group price's places count
+- Phase: 6 (Stage F5) · Asked 2026-11-19 · Answered the same day, after Mohamad asked for examples
+- A. **Groups** (recommended): each group booking uses one place at its start time; "up to N people" is the size of one group (2 places at 09:00 = 2 private groups). B. People: a group of 5 uses 5 places.
+- Answer (2026-11-19): **A**.
+
+#### Q197 · How booking asks for children and infants
+- Phase: 6 (Stage F5) · Asked 2026-11-19 · Answered the same day, after Mohamad asked for examples
+- With Q157 (a child price for ages the provider sets, infants free under an age; per-person prices only).
+- A. **Only when the version has a child price** (recommended): booking then asks for adults, children and infants; without one it asks how many people. Everyone, infants too, uses a place and counts toward the most per booking; at least one adult. B. Always adults, children and infants. C. As A, but infants take no place (on a lap).
+- Answer (2026-11-19): **A**.
+
+#### Q198 · The cancellation rule of listings already live
+- Phase: 6 (Stage F5) · Asked and answered 2026-11-19
+- With Q156 (each listing: free cancellation until 24 hours before, or non-refundable).
+- A. **They keep free cancellation until 24 hours before** (recommended); a provider can switch to non-refundable in a change Petra City reviews; every booking keeps the rule it was made with. B. Booking pauses until the provider chooses.
+- Answer (2026-11-19): **A**.
+
+#### Q199 · The order of the booking screen with versions
+- Phase: 6 (Stage F5) · Asked and answered 2026-11-19
+- A. **The day and who is coming first, then each version as a card with its start times, places left and its total for that party** (recommended, as on Viator). B. The version first, then the day, the time and who is coming.
+- Answer (2026-11-19): **A**.
+
+#### Q200 · The provider's calendar with versions
+- Phase: 6 (Stage F5) · Asked and answered 2026-11-19
+- A. **One calendar for the whole listing** (recommended): marking a day sold out or not operating closes every version that day; each version keeps its own start times and places. B. A calendar per version.
+- Answer (2026-11-19): **A**.
+
+#### Q201 · The price on cards and in the filters when versions differ
+- Phase: 6 (Stage F5) · Asked and answered 2026-11-19
+- A. **"From" the lowest version price, with its unit** (recommended); the price filter and Sort by price look at every version: a listing matches when one of its versions fits. B. The first version's price only.
+- Answer (2026-11-19): **A**.
+
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
 #### Q152 · How long places are kept while the visitor pays
