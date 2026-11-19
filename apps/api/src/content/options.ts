@@ -28,7 +28,7 @@ import {
   OPTION_LIST_NAMES,
   OrderOptionsRequestSchema,
   SUGGESTION_LISTS,
-  TOUR_OPTION_LISTS,
+  ANSWER_OPTION_LISTS,
   SaveOptionRequestSchema,
   SuggestOptionRequestSchema,
   SwapOptionRequestSchema,
@@ -103,14 +103,23 @@ const PROVIDER_LISTS: readonly OptionList[] = [
   'bring_item',
   'not_suitable',
   'fitness',
+  'dietary',
+  'led_by',
 ];
 
-/** A tour's answers kept as values of a list (Stage F3), by list. */
-const TOUR_LIST_KEYS: Partial<Record<OptionList, 'transport' | 'bring' | 'not_suitable'>> = {
+/**
+ * An activity's answers kept as values of a list (Stages F3, F4), by list: the answer's key in a tour's and a Things To
+ * Do listing's answers. Who leads it holds one value, the others several.
+ */
+const ANSWER_LIST_KEYS: Partial<Record<OptionList, 'transport' | 'bring' | 'not_suitable' | 'dietary' | 'led_by'>> = {
   tour_transport: 'transport',
   bring_item: 'bring',
   not_suitable: 'not_suitable',
+  dietary: 'dietary',
+  led_by: 'led_by',
 };
+/** The answer sets a listing's `details` may hold. */
+const ANSWER_SETS = ['tour', 'experience'] as const;
 
 /** A record's or published copy's `details` (JSON text in SQLite, JSON in MySQL), or null. */
 function detailsOf(raw: unknown): Values | null {
@@ -118,9 +127,34 @@ function detailsOf(raw: unknown): Values | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Values) : null;
 }
 
-/** The values a tour's answer holds (none for a record without a tour). */
-const tourValuesOf = (details: Values | null, key: string): string[] =>
-  listOf(((details?.tour ?? null) as Values | null)?.[key]);
+/** The values one answer holds in one answer set (a single value counts as one). */
+function answerValuesOf(details: Values | null, set: string, key: string): string[] {
+  const raw = ((details?.[set] ?? null) as Values | null)?.[key];
+  return typeof raw === 'string' ? [raw] : listOf(raw);
+}
+const answersHold = (details: Values | null, key: string, value: string): boolean =>
+  ANSWER_SETS.some((set) => answerValuesOf(details, set, key).includes(value));
+
+/** The details with `from` swapped for `to` in every answer set; null when nothing changed. */
+function swapInDetails(details: Values | null, key: string, from: string, to: string): Values | null {
+  if (!details) return null;
+  const next: Values = { ...details };
+  let changed = false;
+  for (const set of ANSWER_SETS) {
+    const answers = details[set];
+    if (!answers || typeof answers !== 'object') continue;
+    const raw = (answers as Values)[key];
+    if (typeof raw === 'string') {
+      if (raw !== from) continue;
+      next[set] = { ...(answers as Values), [key]: to };
+      changed = true;
+    } else if (listOf(raw).includes(from)) {
+      next[set] = { ...(answers as Values), [key]: [...new Set(listOf(raw).map((v) => (v === from ? to : v)))] };
+      changed = true;
+    }
+  }
+  return changed ? next : null;
+}
 
 /**
  * Which options a reader may choose: every one (undefined: the dashboard, which also shows the waiting ones, marked),
@@ -187,13 +221,15 @@ async function listingsUsing(
       break;
     case 'tour_transport':
     case 'bring_item':
-    case 'not_suitable': {
-      // A tour's answers (Stage F3): in its `details`.
-      const key = TOUR_LIST_KEYS[list] as string;
+    case 'not_suitable':
+    case 'dietary':
+    case 'led_by': {
+      // A tour's or a Things To Do listing's answers (Stages F3, F4): in its `details`.
+      const key = ANSWER_LIST_KEYS[list] as string;
       add(
         'activities',
         ((await db('activities').whereNotNull('details')) as Values[]).filter((row) =>
-          tourValuesOf(detailsOf(row.details), key).includes(value),
+          answersHold(detailsOf(row.details), key, value),
         ),
       );
       break;
@@ -287,8 +323,8 @@ async function replaceValue(
   to: string,
   at: Date,
 ): Promise<{ type: ListingTable; id: string; live: boolean }[]> {
-  const tourKey = TOUR_LIST_KEYS[list];
-  const kindList = !tourKey && list !== 'included_item' && list !== 'language' && list !== 'price_unit';
+  const answerKey = ANSWER_LIST_KEYS[list];
+  const kindList = !answerKey && list !== 'included_item' && list !== 'language' && list !== 'price_unit';
   const columns = list === 'language' ? ['languages'] : list === 'included_item' ? ['included', 'not_included'] : [];
   const swapIn = (values: string[]) => [...new Set(values.map((v) => (v === from ? to : v)))];
   const changed: { type: ListingTable; id: string; live: boolean }[] = [];
@@ -307,15 +343,9 @@ async function replaceValue(
       const values = listOf(row[column]);
       if (values.includes(from)) update[column] = JSON.stringify(swapIn(values));
     }
-    // A tour's answers (Stage F3): swapped in its `details`.
-    const details = tourKey ? detailsOf(row.details) : null;
-    if (tourKey && details && tourValuesOf(details, tourKey).includes(from)) {
-      const tour = details.tour as Values;
-      update.details = JSON.stringify({
-        ...details,
-        tour: { ...tour, [tourKey]: swapIn(tourValuesOf(details, tourKey)) },
-      });
-    }
+    // An activity's answers (Stages F3, F4): swapped in its `details`.
+    const details = answerKey ? swapInDetails(detailsOf(row.details), answerKey, from, to) : null;
+    if (details) update.details = JSON.stringify(details);
     const rawCopy = row.published_data;
     const copy = typeof rawCopy === 'string' ? (JSON.parse(rawCopy) as Values) : ((rawCopy ?? null) as Values | null);
     let copyChanged = false;
@@ -338,10 +368,9 @@ async function replaceValue(
           copyChanged = true;
         }
       }
-      const copyDetails = tourKey ? detailsOf(copy.details) : null;
-      if (tourKey && copyDetails && tourValuesOf(copyDetails, tourKey).includes(from)) {
-        const tour = copyDetails.tour as Values;
-        copy.details = { ...copyDetails, tour: { ...tour, [tourKey]: swapIn(tourValuesOf(copyDetails, tourKey)) } };
+      const copyDetails = answerKey ? swapInDetails(detailsOf(copy.details), answerKey, from, to) : null;
+      if (copyDetails) {
+        copy.details = copyDetails;
         copyChanged = true;
       }
       if (copyChanged) update.published_data = JSON.stringify(copy);
@@ -406,13 +435,13 @@ export function optionRoutes({
     const body = readBody(SuggestOptionRequestSchema, req, res);
     if (!body) return;
     const list = body.list as OptionList;
-    // Their category's types, what is included, the languages (Q143), and a tour guide's tour lists (Stage F3): never
-    // price units, which bookings count with.
-    const kindList = LISTING_RULES[provider.category].kindList;
-    const tourList = LISTING_RULES[provider.category].questions === 'tour' && TOUR_OPTION_LISTS.includes(list);
+    // Their category's types, what is included, the languages (Q143), and the lists of their category's own questions
+    // (Stages F3, F4): never price units, which bookings count with.
+    const { kindList, questions } = LISTING_RULES[provider.category];
+    const answerList = questions !== null && ANSWER_OPTION_LISTS[questions].includes(list);
     if (
       !SUGGESTION_LISTS.includes(list) ||
-      (list !== kindList && list !== 'included_item' && list !== 'language' && !tourList)
+      (list !== kindList && list !== 'included_item' && list !== 'language' && !answerList)
     ) {
       return sendError(res, 409, 'not_allowed_now');
     }

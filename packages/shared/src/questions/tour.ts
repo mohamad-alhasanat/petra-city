@@ -1,17 +1,31 @@
-// A tour's own questions (Stage F3; Mohamad, 2026-11-19, Q182–Q184; canvas approved the same day): what a tour guide
-// answers in Provider Mode or Petra City in the dashboard, kept in the listing's `details.tour` (model.ts), and what
-// the app shows and filters on. Every answer is optional (Q182 B). Each stop has its own spot, pasted from Google Maps
-// or chosen on the map (Q183); pickup is said in words and the end has its own pin when it is elsewhere (Q184). Spots
-// stay inside Petra District (CLAUDE.md: scope), and the words carry no phone numbers, links or emails (Q89).
+// An activity's own questions: a tour's (Stage F3; Mohamad, 2026-11-19, Q182–Q184) and a Things To Do listing's
+// (Stage F4, Q185–Q193). What a provider answers in Provider Mode or Petra City in the dashboard, kept in the listing's
+// `details.tour` or `details.experience` (model.ts), and what the app shows and filters on. Every answer is optional
+// (Q182 B). Each stop has its own spot, pasted from Google Maps or chosen on the map (Q183); pickup is said in words and
+// the end has its own pin when it is elsewhere (Q184), as does a Things To Do listing's place when it is not the meeting
+// point (Q189). With food served (Q185, Q193) come a sample menu in words (Q186) and dietary options (Q187). Spots stay
+// inside Petra District (CLAUDE.md: scope), and the words carry no phone numbers, links or emails (Q89).
 import { z } from 'zod';
 import { containsPosition } from '../boundary.ts';
 import { contactInText } from '../contact.ts';
 import type { FieldProblem } from '../content.ts';
 import { PETRA_DISTRICT } from '../district.ts';
-import type { LocalizedText, TourAnswers } from '../model.ts';
-import { FITNESS_LEVELS, IdSchema, MAX_STOP_MINUTES, MAX_TOUR_STOPS, TOUR_ENDS, TourAnswersSchema } from '../model.ts';
+import type { ExperienceAnswers, LocalizedText, TourAnswers } from '../model.ts';
+import {
+  ExperienceAnswersSchema,
+  FITNESS_LEVELS,
+  IdSchema,
+  MAX_STOP_MINUTES,
+  MAX_TOUR_STOPS,
+  MENU_MAX,
+  PARTICIPATION,
+  TOUR_ENDS,
+  TOUR_GUIDE_KIND,
+  TourAnswersSchema,
+  VENUES,
+} from '../model.ts';
 
-/** The longest stop name, and the longest pickup or end in words. */
+/** The longest stop name, and the longest pickup, end or place in words. */
 export const STOP_NAME_MAX = 120;
 export const TOUR_WORDS_MAX = 200;
 
@@ -61,22 +75,38 @@ export const TourInputSchema = z.strictObject({
   not_suitable: OptionValues,
   stops: z.array(TourStopInputSchema).max(MAX_TOUR_STOPS, 'too_many_stops').default([]),
   trail_id: optional(IdSchema),
+  food: yesNo,
+  menu: optional(z.string().max(MENU_MAX, 'text_too_long')),
+  dietary: OptionValues,
 });
 export type TourInput = z.infer<typeof TourInputSchema>;
 
+/** A Things To Do listing's answers as Provider Mode sends them (Stage F4): a tour's and its own. */
+export const ExperienceInputSchema = TourInputSchema.extend({
+  venue: optional(z.enum(VENUES, { error: 'choice_required' })),
+  venue_info: optional(z.string().max(TOUR_WORDS_MAX, 'text_too_long')),
+  venue_location: SpotInput.nullable().default(null),
+  participation: optional(z.enum(PARTICIPATION, { error: 'choice_required' })),
+  led_by: optional(z.string().max(64, 'choice_required')),
+});
+export type ExperienceInput = z.infer<typeof ExperienceInputSchema>;
+
 /** Nothing said yet: every answer empty. */
 export const NO_TOUR_INPUT: TourInput = TourInputSchema.parse({});
+export const NO_EXPERIENCE_INPUT: ExperienceInput = ExperienceInputSchema.parse({});
 
 const text = (value: string | null): LocalizedText | null => (value === null || value === '' ? null : { en: value });
 const list = (values: readonly string[]): string[] | null => (values.length === 0 ? null : [...values]);
 const english = (value: LocalizedText | null | undefined): string | null => value?.en ?? null;
+const nothingSaid = (answers: Readonly<Record<string, unknown>>) => Object.values(answers).every((v) => v === null);
 
 /**
- * The answers as the listing keeps them; null when nothing at all is said. Pickup words go only with a pickup, and the
- * end's words and pin only with an end somewhere else.
+ * A tour's answers as the listing keeps them. Pickup words go only with a pickup, the end's words and pin only with an
+ * end somewhere else, and the sample menu and dietary options only with food served.
  */
-export function tourColumns(input: TourInput): TourAnswers | null {
-  const answers: TourAnswers = {
+function tourAnswersOf(input: TourInput): TourAnswers {
+  const food = input.food === true;
+  return {
     private: input.private,
     transport: list(input.transport),
     pickup: input.pickup,
@@ -95,8 +125,30 @@ export function tourColumns(input: TourInput): TourAnswers | null {
         ? null
         : input.stops.map((stop) => ({ name: { en: stop.name }, location: stop.location, minutes: stop.minutes })),
     trail_id: input.trail_id,
+    food: input.food,
+    menu: food ? text(input.menu) : null,
+    dietary: food ? list(input.dietary) : null,
   };
-  return Object.values(answers).every((value) => value === null) ? null : answers;
+}
+
+/** A tour's answers as the listing keeps them; null when nothing at all is said. */
+export function tourColumns(input: TourInput): TourAnswers | null {
+  const answers = tourAnswersOf(input);
+  return nothingSaid(answers) ? null : answers;
+}
+
+/** A Things To Do listing's answers as kept (the place's words and pin only when it is elsewhere); null when none. */
+export function experienceColumns(input: ExperienceInput): ExperienceAnswers | null {
+  const elsewhere = input.venue === 'elsewhere';
+  const answers: ExperienceAnswers = {
+    ...tourAnswersOf(input),
+    venue: input.venue,
+    venue_info: elsewhere ? text(input.venue_info) : null,
+    venue_location: elsewhere ? input.venue_location : null,
+    participation: input.participation,
+    led_by: input.led_by,
+  };
+  return nothingSaid(answers) ? null : answers;
 }
 
 /** A listing's kept answers as the provider's form shows them (nothing said for a listing without any). */
@@ -122,6 +174,21 @@ export function tourInputOf(answers: TourAnswers | null | undefined): TourInput 
       minutes: stop.minutes,
     })),
     trail_id: answers.trail_id,
+    food: answers.food,
+    menu: english(answers.menu),
+    dietary: answers.dietary ?? [],
+  };
+}
+
+export function experienceInputOf(answers: ExperienceAnswers | null | undefined): ExperienceInput {
+  if (!answers) return { ...NO_EXPERIENCE_INPUT };
+  return {
+    ...tourInputOf(answers),
+    venue: answers.venue,
+    venue_info: english(answers.venue_info),
+    venue_location: answers.venue_location,
+    participation: answers.participation,
+    led_by: answers.led_by,
   };
 }
 
@@ -130,6 +197,27 @@ export function tourOf(record: Readonly<Record<string, unknown>> | null | undefi
   const details = record?.details as { tour?: unknown } | null | undefined;
   const parsed = TourAnswersSchema.safeParse(details?.tour);
   return parsed.success ? parsed.data : null;
+}
+
+/** A record's Things To Do answers, read safely. */
+export function experienceOf(record: Readonly<Record<string, unknown>> | null | undefined): ExperienceAnswers | null {
+  const details = record?.details as { experience?: unknown } | null | undefined;
+  const parsed = ExperienceAnswersSchema.safeParse(details?.experience);
+  return parsed.success ? parsed.data : null;
+}
+
+/**
+ * An activity's answers, whichever its page: a tour's (with nothing said of a Things To Do listing's own questions) or
+ * a Things To Do listing's. What the app's pages, filters and Go read.
+ */
+export function activityAnswersOf(
+  record: Readonly<Record<string, unknown>> | null | undefined,
+): ExperienceAnswers | null {
+  if (record?.kind !== TOUR_GUIDE_KIND) return experienceOf(record);
+  const tour = tourOf(record);
+  return tour
+    ? { ...tour, venue: null, venue_info: null, venue_location: null, participation: null, led_by: null }
+    : null;
 }
 
 const inDistrict = (spot: readonly [number, number]) => containsPosition(PETRA_DISTRICT, [spot[0], spot[1]]);
@@ -147,7 +235,7 @@ export function tourProblems(
   if (!answers) return [];
   const problems: FieldProblem[] = [];
   if (contact) {
-    for (const key of ['pickup_info', 'end_info'] as const) {
+    for (const key of ['pickup_info', 'end_info', 'menu'] as const) {
       if (contactInText(answers[key]?.en)) problems.push({ field: `${at}.${key}`, message: 'contact_in_text' });
     }
   }
@@ -163,7 +251,24 @@ export function tourProblems(
   return problems;
 }
 
-/** The tour's answers the listing quality counts (Stage F3: the plan's 30% part), each answered or not. */
+/** A Things To Do listing's problems: a tour's, and its place's words and spot (Stage F4). */
+export function experienceProblems(
+  answers: ExperienceAnswers | null | undefined,
+  at: string,
+  { contact = true }: { contact?: boolean } = {},
+): FieldProblem[] {
+  if (!answers) return [];
+  const problems = tourProblems(answers, at, { contact });
+  if (contact && contactInText(answers.venue_info?.en)) {
+    problems.push({ field: `${at}.venue_info`, message: 'contact_in_text' });
+  }
+  if (answers.venue_location && !inDistrict(answers.venue_location)) {
+    problems.push({ field: `${at}.venue_location`, message: 'outside_boundary' });
+  }
+  return problems;
+}
+
+/** The tour's answers the listing quality counts (Stage F3: the plan's 30% part; food from F4), each answered or not. */
 export const TOUR_QUALITY_KEYS = [
   'tour_private',
   'tour_pickup',
@@ -173,8 +278,26 @@ export const TOUR_QUALITY_KEYS = [
   'tour_uneven',
   'tour_after_dark',
   'tour_stops',
+  'tour_food',
 ] as const;
 export type TourQualityKey = (typeof TOUR_QUALITY_KEYS)[number];
+
+/**
+ * A Things To Do listing's: the questions that fit any experience (Stage F4). Stops, the trail, the Petra entry ticket
+ * and where it ends are left out, so an experience in one place is not marked down for having none.
+ */
+export const EXPERIENCE_QUALITY_KEYS = [
+  'tour_private',
+  'tour_pickup',
+  'tour_fitness',
+  'tour_uneven',
+  'tour_after_dark',
+  'tour_food',
+  'experience_participation',
+  'experience_led_by',
+  'experience_venue',
+] as const;
+export type ExperienceQualityKey = (typeof EXPERIENCE_QUALITY_KEYS)[number];
 
 /** Whether a tour has answered one of the questions the quality counts. */
 export function tourAnswered(answers: TourAnswers | null, key: TourQualityKey): boolean {
@@ -196,5 +319,22 @@ export function tourAnswered(answers: TourAnswers | null, key: TourQualityKey): 
       return answers.after_dark !== null;
     case 'tour_stops':
       return (answers.stops ?? []).length > 0;
+    case 'tour_food':
+      return answers.food !== null;
+  }
+}
+
+/** Whether a Things To Do listing has answered one of the questions its quality counts. */
+export function experienceAnswered(answers: ExperienceAnswers | null, key: ExperienceQualityKey): boolean {
+  if (!answers) return false;
+  switch (key) {
+    case 'experience_participation':
+      return answers.participation !== null;
+    case 'experience_led_by':
+      return answers.led_by !== null;
+    case 'experience_venue':
+      return answers.venue !== null;
+    default:
+      return tourAnswered(answers, key);
   }
 }

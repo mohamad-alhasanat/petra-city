@@ -18,8 +18,10 @@ import {
   AMENITY_TYPES,
   DIFFICULTIES,
   DateTimeSchema,
+  DIETARY_OPTIONS,
   FITNESS_LEVELS,
   IdSchema,
+  LED_BY_OPTIONS,
   NODE_TYPES,
   OptionSchema,
   PLACE_CATEGORIES,
@@ -51,6 +53,10 @@ export const OPTION_LISTS = {
   bring_item: { open: true, builtIn: [] },
   not_suitable: { open: true, builtIn: [] },
   fitness: { open: false, builtIn: FITNESS_LEVELS },
+  // A food experience's dietary options (Stage F4, Q187) and who leads an experience (Q191): the approved plan's four
+  // each, which Mohamad renames, adds to or deletes.
+  dietary: { open: true, builtIn: DIETARY_OPTIONS },
+  led_by: { open: true, builtIn: LED_BY_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -100,8 +106,8 @@ export interface OptionView {
 }
 
 /**
- * The lists a provider may add their own option to (Q143): the types, what is included, the languages, and a tour
- * guide's tour lists (Stage F3).
+ * The lists a provider may add their own option to (Q143): the types, what is included, the languages, and the lists of
+ * a tour's and a Things To Do listing's own questions (Stages F3, F4).
  */
 export const SUGGESTION_LISTS: readonly OptionList[] = [
   'activity_kind',
@@ -113,10 +119,15 @@ export const SUGGESTION_LISTS: readonly OptionList[] = [
   'tour_transport',
   'bring_item',
   'not_suitable',
+  'dietary',
+  'led_by',
 ];
 
-/** A tour guide's own lists (Stage F3): the tour's answers kept as values of a list. */
-export const TOUR_OPTION_LISTS: readonly OptionList[] = ['tour_transport', 'bring_item', 'not_suitable'];
+/** The lists of a category's own questions (Stages F3, F4), by the questions it asks: a tour's, a Things To Do's. */
+export const ANSWER_OPTION_LISTS: Readonly<Record<'tour' | 'experience', readonly OptionList[]>> = {
+  tour: ['tour_transport', 'bring_item', 'not_suitable', 'dietary'],
+  experience: ['tour_transport', 'bring_item', 'not_suitable', 'dietary', 'led_by'],
+};
 
 /** The same words, whatever the letter case and spacing ("vegan  kitchen" is "Vegan Kitchen"). */
 export const sameOptionWords = (a: string, b: string): boolean =>

@@ -45,8 +45,9 @@ describe('the Petra City order on the server (Stage F1)', () => {
         listing_id: live.id,
         // No reviews: the starting 3 stars.
         rating: 0.5,
-        // 0.3 × 3/8 photos + 0.2 × 17/600 characters + price 0.1 + start times 0.1 + 0.3 × 1/5 details (how long).
-        quality: 0.378,
+        // 0.3 × 3/8 photos + 0.2 × 17/600 characters + price 0.1 + start times 0.1 + 0.3 × 1/14 details (how long; its
+        // own questions, Stage F4, not answered).
+        quality: 0.34,
         // No bookings yet: the starting 100%.
         reliability: 1,
         first_published_at: '2026-11-03T10:00:00.000Z',
@@ -75,7 +76,7 @@ describe('the Petra City order on the server (Stage F1)', () => {
       rating: { count: 0, average: null },
       fresh_ends_on: '2027-01-02',
     });
-    expect(rank?.parts).toEqual({ rating: 20, quality: 11.34, reliability: 17, fresh: 10, total: 58.34 });
+    expect(rank?.parts).toEqual({ rating: 20, quality: 10.2, reliability: 17, fresh: 10, total: 57.2 });
   });
 
   it('keeps the first publish when a listing is published again', async () => {
@@ -93,7 +94,7 @@ describe('the Petra City order on the server (Stage F1)', () => {
     );
     const [record] = rankingFile(api);
     expect(record?.first_published_at).toBe('2026-11-03T10:00:00.000Z');
-    expect(record?.quality).toBeGreaterThan(0.378);
+    expect(record?.quality).toBeGreaterThan(0.34);
   });
 
   it("puts the owner's Recommended picks first in a provider's place in the list", async () => {
