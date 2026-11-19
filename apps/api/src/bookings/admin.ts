@@ -74,6 +74,7 @@ const rowView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBooki
   starts_at: b.starts_at,
   guests: b.guests,
   price_unit: b.price_unit,
+  adults: b.adults,
   total_fils: b.total_fils,
   commission_fils: b.commission_fils,
   provider_fils: b.provider_fils,

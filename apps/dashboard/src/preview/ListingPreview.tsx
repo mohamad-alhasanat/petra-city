@@ -3,7 +3,8 @@
 // three listing pages (experiences, restaurants and places to stay, transport) in the app's own words: when a later
 // part changes one of them, it changes this copy too. It opens at the part the current step changes. A tour's answers
 // (Stage F3) add chips, The tour and lines in Know before you go, as the app's tour page does; a Things To Do
-// listing's (Stage F4) add The experience, and both add Food.
+// listing's (Stage F4) add The experience, and both add Food. Several versions (Stage F5) show a "From" price, the
+// lengths from shortest to longest and a Versions part; the cancellation part follows the listing's rule.
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -45,13 +46,20 @@ import {
   TOUR_GUIDE_KIND,
   WEEK_DAYS,
   bookingRulesOf,
+  cancellationOf,
+  childAgesOf,
   formatJod,
   kindListOf,
   leaderWords,
   periodCovers,
   petraDay,
+  priceCountOf,
   ratingShown,
+  lowestPrice,
+  versionLengths,
+  versionsOf,
 } from '@petra-city/shared';
+import type { Version } from '@petra-city/shared';
 import type { StepId, StepType } from '../screens/content/steps.ts';
 import type { PreviewTour } from './tour.ts';
 import { previewTourOf, sketchPositions } from './tour.ts';
@@ -458,38 +466,61 @@ export function ListingPreview({
     : [];
 
   const languages = wordsOf(lists, 'language', record.languages);
+  // Its versions (Stage F5): one looks as before; several show "From", a length range and their own part.
+  const versions = experience ? versionsOf(record) : [];
+  const several = versions.length > 1;
+  const lengths = versionLengths(versions);
+  const lengthWords = (minutes: number) => {
+    const h = Math.floor(minutes / 60);
+    const m = Math.round(minutes % 60);
+    if (h === 0) return t('listingPreview.minutes', { m });
+    return m === 0 ? t('listingPreview.hours', { h }) : t('listingPreview.hoursMinutes', { h, m });
+  };
+  const shortest = lengths.length > 0 ? Math.min(...lengths) : null;
+  const longest = lengths.length > 0 ? Math.max(...lengths) : null;
+  const unitWords = (u: string) => labelOf(lists, 'price_unit', u, t(`options.price_unit.${u}`, { defaultValue: u }));
+  const cancellation = cancellationOf(record);
   const chips: Line[] = [
-    experience && typeof record.duration_min === 'number'
+    experience && shortest !== null && longest !== null
       ? {
           icon: Clock,
-          title: (() => {
-            const h = Math.floor(record.duration_min / 60);
-            const m = Math.round(record.duration_min % 60);
-            if (h === 0) return t('listingPreview.minutes', { m });
-            return m === 0 ? t('listingPreview.hours', { h }) : t('listingPreview.hoursMinutes', { h, m });
-          })(),
+          title:
+            shortest === longest
+              ? lengthWords(shortest)
+              : t('listingPreview.lengthRange', { from: lengthWords(shortest), to: lengthWords(longest) }),
         }
       : null,
     ...tourChips,
+    experience && bookingRulesOf(record)?.places != null && cancellation === 'free_24h'
+      ? { icon: CalendarCheck, title: t('listingPreview.freeCancel') }
+      : null,
     record.instant_confirm === true ? { icon: ShieldCheck, title: t('listingPreview.instant') } : null,
     languages.length > 0 ? { icon: Languages, title: languages.join(', ') } : null,
     record.wheelchair === true ? { icon: Accessibility, title: t('listingPreview.wheelchair') } : null,
     record.stroller === true ? { icon: Baby, title: t('listingPreview.stroller') } : null,
   ].filter((c): c is Line => c !== null);
 
-  // The price: a restaurant's range in words (Q83), else the amount and what it is for.
-  const fils = typeof record.price_fils === 'number' ? record.price_fils : null;
-  const unit = typeof record.price_unit === 'string' && record.price_unit !== '' ? record.price_unit : null;
+  // The price: a restaurant's range in words (Q83), else the amount and what it is for; with several versions, the
+  // lowest (Q201).
+  const lowest = several ? lowestPrice(versions) : null;
+  const fils = lowest ? lowest.fils : typeof record.price_fils === 'number' ? record.price_fils : null;
+  const unit = lowest
+    ? lowest.unit
+    : typeof record.price_unit === 'string' && record.price_unit !== ''
+      ? record.price_unit
+      : null;
   const price = restaurant
     ? en(record.price_info)
       ? { amount: t('listingPreview.priceRange', { range: en(record.price_info) }), unit: null }
       : null
     : fils !== null && unit
       ? {
-          amount: t('listingPreview.amount', { amount: formatJod(fils) }),
-          unit: labelOf(lists, 'price_unit', unit, t(`options.price_unit.${unit}`, { defaultValue: unit })),
+          amount: t(lowest ? 'listingPreview.fromAmount' : 'listingPreview.amount', { amount: formatJod(fils) }),
+          unit: unitWords(unit),
         }
       : null;
+  const ages = childAgesOf(record);
+  const anyTime = record.booking_timing === 'opening_hours';
 
   const lead = type === 'places' ? en(record.summary) : '';
   const text = en(experience || type === 'places' ? record.description : record.notes);
@@ -592,6 +623,24 @@ export function ListingPreview({
               <span className="app-muted">{t('listingPreview.hostedBy')}</span>
               <strong>{host}</strong>
             </div>
+          )}
+
+          {several && (
+            <section className="app-section" data-part="versions">
+              <h4 className="app-section-title">{t('listingPreview.versions')}</h4>
+              <p className="app-muted">{t('listingPreview.versionsHint')}</p>
+              {versions.map((v, i) => (
+                <VersionCard
+                  key={v.id ?? 'first'}
+                  version={v}
+                  index={i}
+                  length={v.duration_min ? lengthWords(v.duration_min) : null}
+                  unit={v.price_unit ? unitWords(v.price_unit) : null}
+                  ages={ages}
+                  anyTime={anyTime}
+                />
+              ))}
+            </section>
           )}
 
           {(lead || paragraphs.length > 0) && (
@@ -705,11 +754,17 @@ export function ListingPreview({
               <div className="app-card">
                 <Lines
                   lines={[
-                    {
-                      icon: CalendarCheck,
-                      title: t('listingPreview.freeCancellation', { count: FULL_REFUND_HOURS }),
-                      hint: t('listingPreview.cancellationHint'),
-                    },
+                    cancellation === 'non_refundable'
+                      ? {
+                          icon: Ban,
+                          title: t('listingPreview.nonRefundable'),
+                          hint: t('listingPreview.nonRefundableHint'),
+                        }
+                      : {
+                          icon: CalendarCheck,
+                          title: t('listingPreview.freeCancellation', { count: FULL_REFUND_HOURS }),
+                          hint: t('listingPreview.cancellationHint'),
+                        },
                   ]}
                 />
               </div>
@@ -729,6 +784,62 @@ export function ListingPreview({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** One version on the page (Stage F5): its name and length, its price, children or the group, its start times. */
+function VersionCard({
+  version,
+  index,
+  length,
+  unit,
+  ages,
+  anyTime,
+}: {
+  version: Version;
+  index: number;
+  length: string | null;
+  unit: string | null;
+  ages: { from: number; to: number } | null;
+  anyTime: boolean;
+}) {
+  const { t } = useTranslation();
+  const count = priceCountOf(version.price_unit);
+  const extra =
+    count === 'person' && version.child_price_fils !== null && ages
+      ? t('listingPreview.versionChildren', {
+          from: ages.from,
+          to: ages.to,
+          price: formatJod(version.child_price_fils),
+        })
+      : count === 'group' && version.group_size !== null
+        ? t('listingPreview.versionGroup', { count: version.group_size })
+        : null;
+  const times = version.start_times;
+  return (
+    <div className="app-card app-version">
+      <p className="app-version-head">
+        <span className="app-strong">{version.name ?? t('listingPreview.versionNumber', { n: index + 1 })}</span>
+        {length && <span className="app-muted">{length}</span>}
+      </p>
+      {version.price_fils !== null && (
+        <p className="app-version-price">
+          <span className="app-strong">{t('listingPreview.amount', { amount: formatJod(version.price_fils) })}</span>
+          {unit && <span className="app-muted"> {unit}</span>}
+        </p>
+      )}
+      {extra && <p className="app-muted">{extra}</p>}
+      {!anyTime && times.length > 0 && (
+        <p className="app-muted">
+          {t('listingPreview.startsAt', {
+            times:
+              times.length === 1
+                ? times[0]
+                : t('listingPreview.timesOr', { list: times.slice(0, -1).join(', '), last: times.at(-1) }),
+          })}
+        </p>
+      )}
     </div>
   );
 }

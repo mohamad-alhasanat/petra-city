@@ -419,9 +419,11 @@ export interface AdminBookingRow {
   readonly day: string;
   readonly start_time: string;
   readonly starts_at: string;
-  /** How many, in the price unit (Q147 A). */
+  /** How many: people since Stage F5; before, in the price unit (Q147 A). */
   readonly guests: number;
   readonly price_unit: string | null;
+  /** Its adults (Stage F5); null for a booking made before, whose guests counted the price unit. */
+  readonly adults: number | null;
   readonly total_fils: number;
   readonly commission_fils: number;
   readonly provider_fils: number;
