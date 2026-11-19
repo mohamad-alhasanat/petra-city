@@ -45,7 +45,7 @@ import type { Mailer } from '../mail.ts';
 import { paymentViews, paymentsOf } from '../payments/payments.ts';
 import { toDbTime } from '../time.ts';
 import * as emails from './emails.ts';
-import { emailOf, expireBookings, mailBooking, readBooking, refundAndTell, send, tell } from './routes.ts';
+import { emailOf, expireBookings, mailBooking, partyView, readBooking, refundAndTell, send, tell } from './routes.ts';
 
 export interface AdminBookingDependencies {
   readonly db: Knex;
@@ -86,6 +86,7 @@ const rowView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBooki
 
 const detailView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBookingView => ({
   ...rowView(b, row, payments),
+  ...partyView(b),
   visitor_email: b.account_id ? text(row.visitor_email) : null,
   listing_type: b.listing_type,
   meeting_point: b.meeting_point,

@@ -515,6 +515,15 @@ export function contentRoutes({
     }
     if (type === 'places' || type === 'activities' || type === 'amenities') {
       await check('price_unit', 'price_unit');
+      // Each further version's price unit, from the same list (Stage F5).
+      if (Array.isArray(data.versions)) {
+        const units = await optionValues(db, 'price_unit');
+        (data.versions as Values[]).forEach((v, i) => {
+          if (typeof v.price_unit === 'string' && !units.has(v.price_unit)) {
+            problems.push({ field: `versions.${i}.price_unit`, message: 'choice_required' });
+          }
+        });
+      }
       // A listing's details (B1): every value must be in its list.
       for (const [field, list] of LIST_FIELDS) {
         const values = data[field];

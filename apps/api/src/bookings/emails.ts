@@ -34,12 +34,37 @@ const jod = (fils: number) => `${formatJod(fils)} JOD`;
 /** A unit's words when its list has none: "per_family" as "Per family". */
 const readable = (value: string) => value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
 const unitWords = (b: MailBooking) => b.unit_label || (b.price_unit ? readable(b.price_unit) : '');
-/** "2 × Per Family" (Q147 A), or "2 guests" (per hour, or without a unit). */
-const count = (b: MailBooking) =>
-  countsGuests(b.price_unit) ? (b.guests === 1 ? '1 guest' : `${b.guests} guests`) : `${b.guests} × ${unitWords(b)}`;
-const what = (b: MailBooking) => `${b.listing_name}, ${when(b)}, ${count(b)}.`;
+/** "1 h 30 min", "3 h", "45 min". */
+const formatLength = (minutes: number) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m} min`;
+};
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/**
+ * Who's coming (Stage F5): "2 adults, 1 child, 1 infant", or "3 people" where ages are not asked. A booking made before
+ * F5: "2 × Per Family" (Q147 A), or "2 guests".
+ */
+const count = (b: MailBooking) => {
+  if (b.adults !== null) {
+    if (!(b.lines ?? []).some((l) => l.kind === 'adult')) return plural(b.guests, 'person', 'people');
+    return [
+      plural(b.adults, 'adult', 'adults'),
+      ...(b.children ? [plural(b.children, 'child', 'children')] : []),
+      ...(b.infants ? [plural(b.infants, 'infant', 'infants')] : []),
+    ].join(', ');
+  }
+  return countsGuests(b.price_unit) ? plural(b.guests, 'guest', 'guests') : `${b.guests} × ${unitWords(b)}`;
+};
+/** The listing, and its version when it has several (Stage F5). */
+const listingWords = (b: MailBooking) => (b.version_name ? `${b.listing_name} (${b.version_name})` : b.listing_name);
+const what = (b: MailBooking) => `${listingWords(b)}, ${when(b)}, ${count(b)}.`;
 const meeting = (b: Booking) => (b.meeting_point ? [`Meeting point: ${b.meeting_point}`, ''] : []);
 const refundRule = (b: Booking) => {
+  // The booking's own rule (Stage F5, Q156).
+  if (b.cancellation === 'non_refundable') {
+    return 'This booking is non-refundable: no refund if you cancel or do not come. If the provider or Petra City cancels it, you get everything back.';
+  }
   const until = fullRefundUntil(new Date(b.starts_at));
   return `Full refund if you cancel by ${longDate(until)}, ${b.start_time} (24 hours before). Later, or if you do not come: no refund.`;
 };
@@ -246,14 +271,30 @@ const dayOf = (iso: string) =>
  * The price times the number, as booked: "2 × 25 JOD (Per Family): 50 JOD"; per hour, the price for the listing's
  * length and the guests (the visitor does not choose hours, Q147).
  */
-const priceLine = (b: MailBooking) =>
+const oldPriceLine = (b: MailBooking) =>
   b.price_unit === 'hour' || !b.price_unit
     ? `${jod(b.price_fils)}${b.price_unit ? ` (${unitWords(b)})` : ''}, ${count(b)}: ${jod(b.total_fils)}`
     : `${b.guests} × ${jod(b.price_fils)} (${unitWords(b)}): ${jod(b.total_fils)}`;
 
+/** One line of the price as booked (Stage F5): "2 adults × 25 JOD = 50 JOD", "1 infant: free". */
+const lineWords = (l: NonNullable<Booking['lines']>[number], b: MailBooking): string => {
+  if (l.kind === 'group') return `One price for the group (${unitWords(b)}): ${jod(l.amount_fils)}`;
+  if (l.kind === 'hours') return `${formatLength(l.count)} × ${jod(l.price_fils)} an hour: ${jod(l.amount_fils)}`;
+  if (l.kind === 'infant') return `${plural(l.count, 'infant', 'infants')}: free`;
+  const who =
+    l.kind === 'adult' ? ['adult', 'adults'] : l.kind === 'child' ? ['child', 'children'] : ['person', 'people'];
+  return `${plural(l.count, who[0] as string, who[1] as string)} × ${jod(l.price_fils)}: ${jod(l.amount_fils)}`;
+};
+
+/** The price as booked: its lines and total (Stage F5), or the price times the number before (Q147). */
+const priceLine = (b: MailBooking) =>
+  b.lines && b.lines.length > 0
+    ? `${b.lines.map((l) => lineWords(l, b)).join('; ')}. Total: ${jod(b.total_fils)}`
+    : oldPriceLine(b);
+
 const bookingLines = (b: MailBooking) => [
   `Booking: ${b.code}`,
-  `Listing: ${b.listing_name}`,
+  `Listing: ${listingWords(b)}`,
   ...(b.provider_name ? [`Provider: ${b.provider_name}`] : []),
   `When: ${when(b)}`,
 ];

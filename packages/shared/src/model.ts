@@ -9,14 +9,20 @@ import {
   BOOKING_CODE_PATTERN,
   BOOKING_STATUSES,
   BOOKING_TIMINGS,
+  CANCELLATIONS,
   CANCELLED_BY,
   MAX_BOOK_UNTIL_HOURS,
+  MAX_CHILD_AGE,
   MAX_GUESTS,
   MAX_PLACES,
   MAX_START_TIMES,
+  MAX_VERSIONS,
   MEETING_POINT_MAX,
+  PRICE_LINE_KINDS,
   REFUNDS,
   START_TIME_PATTERN,
+  VERSION_ID_PATTERN,
+  VERSION_NAME_MAX,
 } from './booking.ts';
 import { CONFIDENCE_VALUES } from './content-check.ts';
 import { PAYMENT_COMPANIES, PAYMENT_KINDS, PAYMENT_STATUSES } from './payments.ts';
@@ -474,6 +480,23 @@ export const EventSchema = contentRecord({
   recommended,
 });
 
+/**
+ * A listing's second or third version (Stage F5, migration 034, Q163, Q194), in its `versions`: its own name, length,
+ * price and how it counts, child price or group size, start times, places and the most in one booking (versions.ts).
+ */
+export const VersionRecordSchema = z.object({
+  id: z.string().regex(VERSION_ID_PATTERN),
+  name: LocalizedTextSchema.nullable(),
+  duration_min: z.int().min(0).nullable(),
+  price_fils: z.int().min(0).nullable(),
+  price_unit: z.string().max(32).nullable(),
+  child_price_fils: z.int().min(0).nullable(),
+  group_size: z.int().min(1).max(MAX_GUESTS).nullable(),
+  start_times: z.array(z.string().regex(START_TIME_PATTERN)).max(MAX_START_TIMES).nullable(),
+  places: z.int().min(1).max(MAX_PLACES).nullable(),
+  max_guests: z.int().min(1).max(MAX_GUESTS).nullable(),
+});
+
 export const ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
@@ -507,6 +530,21 @@ export const ActivitySchema = listingRecord({
   meeting_point: LocalizedTextSchema.nullable(),
   /** Places at each start time; for "any time in opening hours", places per day (C2.1, migration 021, Q112). */
   places: z.int().min(1).max(MAX_PLACES).nullable(),
+  /**
+   * Versions and children (Stage F5, migration 034; versions.ts): the listing's own columns are its first version, with
+   * its name, its child price (per person) or group size (one price for the party, Q160, Q195); the children's ages for
+   * a child price (Q157); its second and third versions (Q163); its cancellation rule (Q156).
+   */
+  version_name: LocalizedTextSchema.nullable(),
+  child_price_fils: z.int().min(0).nullable(),
+  group_size: z.int().min(1).max(MAX_GUESTS).nullable(),
+  child_age_from: z.int().min(0).max(MAX_CHILD_AGE).nullable(),
+  child_age_to: z.int().min(0).max(MAX_CHILD_AGE).nullable(),
+  versions: z
+    .array(VersionRecordSchema)
+    .max(MAX_VERSIONS - 1)
+    .nullable(),
+  cancellation: z.enum(CANCELLATIONS),
 });
 
 /**
@@ -903,6 +941,27 @@ export const BookingSchema = z.strictObject({
   lat: LatSchema.nullable(),
   /** Confirmed at once (the listing said "Confirm instantly", Q106). */
   instant: z.boolean(),
+  /**
+   * As booked (Stage F5, migration 034; versions.ts): the version (null: the listing's first) and its name; who's coming
+   * (null before F5); the price lines; the places it holds (a group, one, Q196); the cancellation rule (Q156).
+   */
+  version_id: z.string().regex(VERSION_ID_PATTERN).nullable(),
+  version_name: z.string().max(VERSION_NAME_MAX).nullable(),
+  adults: z.int().min(0).max(MAX_GUESTS).nullable(),
+  children: z.int().min(0).max(MAX_GUESTS).nullable(),
+  infants: z.int().min(0).max(MAX_GUESTS).nullable(),
+  lines: z
+    .array(
+      z.object({
+        kind: z.enum(PRICE_LINE_KINDS),
+        count: z.int().min(0),
+        price_fils: z.int().min(0),
+        amount_fils: z.int().min(0),
+      }),
+    )
+    .nullable(),
+  places_used: z.int().min(0).max(MAX_GUESTS),
+  cancellation: z.enum(CANCELLATIONS),
   status: z.enum(BOOKING_STATUSES),
   /** Waiting: the provider answers by then (24 hours, or the start if sooner), or it expires (Q107). */
   reply_by: DateTimeSchema.nullable(),

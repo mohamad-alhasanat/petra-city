@@ -16,9 +16,10 @@
 // The provider's side (confirm, decline, cancel, check-in; C2.2) is in provider.ts, the dashboard's in admin.ts.
 //
 // A booking is checked against the listing's published rules (C1): the day is from today to a year ahead (Q114) and not
-// marked sold out or not operating (B2); the start time is one of the listing's (or every 30 minutes in its opening
-// hours, Q113) and not later than its "book until"; the number (counted in the listing's price unit, Q147 A) is at
-// most its "up to" and the places left at that time (Q112). Once paid it is confirmed at once when the listing says
+// marked sold out or not operating (B2); the start time is one of its version's (or every 30 minutes in its opening
+// hours, Q113) and not later than its "book until"; who's coming (Stage F5, versions.ts: an adult at least, a group no
+// bigger than its size, a booking no bigger than its most) fits the places left at that time (Q112): people, or one
+// place for a group (Q196). The total, its lines and the cancellation rule are kept as booked. Once paid it is confirmed at once when the listing says
 // "Confirm instantly" (Q106); otherwise the provider has 24 hours from the payment, or until the start if sooner, and
 // an unanswered booking expires (Q107). Only then are the visitor and the provider told, in Notifications and by email
 // (Q98), with the visitor's receipt (Q103). The provider never sees a booking that was not paid.
@@ -32,21 +33,32 @@ import {
   HOLDS_PLACES,
   PAY_HOLD_MIN,
   bookableDay,
+  asksAges,
   bookingRulesOf,
   bookingSplit,
-  bookingTotalFils,
+  cancellationOf,
+  childAgesOf,
+  freeUntilOf,
   isUlid,
   newId,
+  partyProblem,
   payByOf,
   petraDate,
+  priceCountOf,
+  quoteOf,
   startTimesOn,
   startsAtOf,
   stillBookable,
-  visitorRefund,
+  versionById,
+  versionsOf,
+  visitorRefundFor,
 } from '@petra-city/shared';
 import type {
+  BookedParty,
   Booking,
   BookingRules,
+  BookingTime,
+  Cancellation,
   BookingTimesView,
   BookingView,
   BookingsOpenView,
@@ -55,8 +67,10 @@ import type {
   LocalizedText,
   MyBookingsView,
   NotificationKind,
+  Party,
   PayStartView,
   Payment,
+  Version,
 } from '@petra-city/shared';
 import { notify } from '../accounts/notifications.ts';
 import { myAccount, requireAccount, signedInAccount } from '../accounts/sessions.ts';
@@ -93,15 +107,13 @@ export interface BookingDependencies {
 interface Bookable {
   readonly id: string;
   readonly name: string;
-  readonly rules: BookingRules & {
-    readonly book_until_hours: number;
-    readonly max_guests: number;
-    readonly places: number;
-  };
+  readonly rules: BookingRules & { readonly book_until_hours: number };
   readonly hours: HoursInput | null;
-  readonly durationMin: number | null;
-  readonly priceFils: number;
-  readonly priceUnit: string | null;
+  /** Its versions (Stage F5): the first is the listing's own. */
+  readonly versions: readonly Version[];
+  /** Booking asks adults, children and infants (Q197). */
+  readonly agesAsked: boolean;
+  readonly cancellation: Cancellation;
   readonly meetingPoint: string | null;
   readonly lng: number | null;
   readonly lat: number | null;
@@ -114,6 +126,19 @@ const english = (value: unknown): string | null =>
   value && typeof value === 'object' ? ((value as LocalizedText).en ?? null) : typeof value === 'string' ? value : null;
 
 /**
+ * A version can be booked: it has its places, a price that gives a total, and its limit (its group size for one price
+ * for the party, Q195; its most in one booking otherwise). A group price without its size waits until it is set.
+ */
+const versionReady = (v: Version): boolean =>
+  v.places !== null &&
+  quoteOf(v, { adults: 1, children: 0, infants: 0 }, false) !== null &&
+  (priceCountOf(v.price_unit) === 'group' ? v.group_size !== null : v.max_guests !== null);
+
+/** A version's start times on a day: its own, in the listing's timing (or every 30 minutes in the opening hours). */
+const versionTimes = (listing: Bookable, v: Version, day: string): string[] =>
+  startTimesOn({ ...listing.rules, start_times: v.start_times }, listing.hours, v.duration_min, day);
+
+/**
  * The listing as the app shows it (its published copy), when it can be booked: it has its booking rules, a price that
  * gives a total (Q111), and its provider is approved. Things To Do and Tour Guides only for now (Q104).
  */
@@ -124,11 +149,9 @@ async function bookable(db: Knex, listingId: string): Promise<Bookable | null> {
   if (!row?.published_data || !row.provider_id) return null;
   const pd = parseJson(row.published_data) as Record<string, unknown>;
   const rules = bookingRulesOf(pd);
-  if (!rules || rules.book_until_hours === null || rules.max_guests === null || rules.places === null) return null;
-  const priceFils = typeof pd.price_fils === 'number' ? pd.price_fils : null;
-  const priceUnit = typeof pd.price_unit === 'string' ? pd.price_unit : null;
-  const durationMin = typeof pd.duration_min === 'number' ? pd.duration_min : null;
-  if (priceFils === null || bookingTotalFils(priceUnit, priceFils, 1, durationMin) === null) return null;
+  if (!rules || rules.book_until_hours === null) return null;
+  const versions = versionsOf(pd);
+  if (!versions.some(versionReady)) return null;
   const provider = (await db('providers')
     .join('accounts', 'accounts.id', 'providers.account_id')
     .where('providers.id', row.provider_id)
@@ -156,16 +179,11 @@ async function bookable(db: Knex, listingId: string): Promise<Bookable | null> {
   return {
     id: row.id,
     name: english(pd.title) ?? '',
-    rules: {
-      ...rules,
-      book_until_hours: rules.book_until_hours,
-      max_guests: rules.max_guests,
-      places: rules.places,
-    },
+    rules: { ...rules, book_until_hours: rules.book_until_hours },
     hours: (pd.hours ?? null) as HoursInput | null,
-    durationMin,
-    priceFils,
-    priceUnit,
+    versions,
+    agesAsked: asksAges(versions, childAgesOf(pd)),
+    cancellation: cancellationOf(pd),
     meetingPoint: english(rules.meeting_point),
     lng: typeof pd.lng === 'number' ? pd.lng : null,
     lat: typeof pd.lat === 'number' ? pd.lat : null,
@@ -187,16 +205,37 @@ async function dayMarked(db: Knex, listingId: string, day: string): Promise<bool
 }
 
 /**
- * How many are already booked at that time (or that day, for "any time in opening hours"), in bookings that hold
- * places: being paid (for its 15 minutes), waiting for the provider, confirmed or checked in.
+ * The places already taken in a version at that time (or that day, for "any time in opening hours"), by bookings that
+ * hold them: being paid (for its 15 minutes), waiting for the provider, confirmed or checked in. A group holds one
+ * (Q196); a booking made before F5 holds its guests, in the listing's first version.
  */
-async function placesTaken(db: Knex, listing: Bookable, day: string, time: string): Promise<number> {
+async function placesTaken(
+  db: Knex,
+  listing: Bookable,
+  versionId: string | null,
+  day: string,
+  time: string,
+): Promise<number> {
   const query = db('bookings')
     .where({ listing_type: 'activities', listing_id: listing.id, day })
     .whereIn('status', HOLDS_PLACES);
+  if (versionId === null) query.whereNull('version_id');
+  else query.andWhere({ version_id: versionId });
   if (listing.rules.timing === 'start_times') query.andWhere({ start_time: time });
-  const row = (await query.sum({ n: 'guests' }).first()) as { n: number | string | null } | undefined;
+  const row = (await query.sum({ n: 'places_used' }).first()) as { n: number | string | null } | undefined;
   return Number(row?.n ?? 0);
+}
+
+/** A version's start times on a day, with the places left at each; none when it cannot be booked. */
+async function timesOf(db: Knex, listing: Bookable, v: Version, day: string, at: Date): Promise<BookingTime[]> {
+  if (!versionReady(v) || v.places === null) return [];
+  const times: BookingTime[] = [];
+  for (const time of versionTimes(listing, v, day)) {
+    const left = Math.max(0, v.places - (await placesTaken(db, listing, v.id, day, time)));
+    const late = !stillBookable(startsAtOf(day, time), listing.rules.book_until_hours, at);
+    times.push({ time, left, closed: late ? 'too_late' : left === 0 ? 'full' : null });
+  }
+  return times;
 }
 
 /** A booking code no booking has yet. */
@@ -208,7 +247,19 @@ async function newCode(db: Knex): Promise<string> {
   throw new Error('No free booking code after 20 tries');
 }
 
+/** A booking's version and who's coming, as booked, with the last moment to cancel for free (Stage F5). */
+export const partyView = (b: Booking): BookedParty => ({
+  version_name: b.version_name,
+  adults: b.adults,
+  children: b.children,
+  infants: b.infants,
+  lines: b.lines,
+  cancellation: b.cancellation,
+  free_until: freeUntilOf(b.cancellation, new Date(b.starts_at))?.toISOString() ?? null,
+});
+
 export const bookingView = (b: Booking, payments: readonly Payment[] = []): BookingView => ({
+  ...partyView(b),
   id: b.id,
   code: b.code,
   status: b.status,
@@ -456,7 +507,7 @@ export async function cancelVisitorBookings(
     .select('*')) as Record<string, unknown>[];
   for (const row of rows) {
     const before = readBooking(row);
-    const refund = visitorRefund(new Date(before.starts_at), at);
+    const refund = visitorRefundFor(before.cancellation, new Date(before.starts_at), at);
     const changed = await db('bookings')
       .where({ id: before.id, status: before.status })
       .update({
@@ -513,16 +564,20 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     const at = now();
     // Places kept for a payment that did not come go back first (Q152 A).
     await lapseUnpaid(db, at);
+    // One calendar for the whole listing (Q200): a day marked closes every version.
     const dayClosed = !bookableDay(day, petraDate(at)) || (await dayMarked(db, listing.id, day));
-    const times: BookingTimesView['times'][number][] = [];
-    if (!dayClosed) {
-      for (const time of startTimesOn(listing.rules, listing.hours, listing.durationMin, day)) {
-        const left = Math.max(0, listing.rules.places - (await placesTaken(db, listing, day, time)));
-        const late = !stillBookable(startsAtOf(day, time), listing.rules.book_until_hours, at);
-        times.push({ time, left, closed: late ? 'too_late' : left === 0 ? 'full' : null });
-      }
-    }
-    const result: BookingTimesView = { day, day_closed: dayClosed, times, max_guests: listing.rules.max_guests };
+    const versions: BookingTimesView['versions'][number][] = [];
+    for (const v of listing.versions)
+      versions.push({ id: v.id, times: dayClosed ? [] : await timesOf(db, listing, v, day, at) });
+    const first = listing.versions[0];
+    const result: BookingTimesView = {
+      day,
+      day_closed: dayClosed,
+      // The first version's, as an app made before F5 reads them.
+      times: versions[0]?.times ?? [],
+      max_guests: first?.max_guests ?? first?.group_size ?? 1,
+      versions,
+    };
     res.json(result);
   });
 
@@ -541,27 +596,41 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
       .select('id')) as { id: string }[];
     for (const { id } of earlier) await leaveUnpaid(db, id, at);
 
+    // The version (none named: the first) and who's coming (an app made before F5 sends guests: adults).
+    const version = versionById(listing.versions, body.version_id);
+    if (!version || !versionReady(version)) {
+      return sendError(res, 400, 'invalid_request', {
+        fields: [{ field: 'version_id', message: 'version_unavailable' }],
+      });
+    }
+    const party: Party =
+      body.adults !== undefined
+        ? { adults: body.adults, children: body.children ?? 0, infants: body.infants ?? 0 }
+        : { adults: body.guests ?? 0, children: 0, infants: 0 };
     const problems: FieldProblem[] = [];
     if (!bookableDay(body.day, petraDate(at)) || (await dayMarked(db, listing.id, body.day))) {
       problems.push({ field: 'day', message: 'day_unavailable' });
-    } else if (!startTimesOn(listing.rules, listing.hours, listing.durationMin, body.day).includes(body.start_time)) {
+    } else if (!versionTimes(listing, version, body.day).includes(body.start_time)) {
       problems.push({ field: 'start_time', message: 'time_unavailable' });
     } else if (!stillBookable(startsAtOf(body.day, body.start_time), listing.rules.book_until_hours, at)) {
       problems.push({ field: 'start_time', message: 'too_late' });
     }
-    if (body.guests > listing.rules.max_guests) problems.push({ field: 'guests', message: 'too_many_guests' });
-    if (problems.length > 0) return sendError(res, 400, 'invalid_request', { fields: problems });
+    const partyIssue = partyProblem(version, party, listing.agesAsked);
+    if (partyIssue) problems.push({ field: body.adults !== undefined ? 'adults' : 'guests', message: partyIssue });
+    const quote = quoteOf(version, party, listing.agesAsked);
+    if (problems.length > 0 || !quote) return sendError(res, 400, 'invalid_request', { fields: problems });
 
     const startsAt = startsAtOf(body.day, body.start_time);
-    const total = bookingTotalFils(listing.priceUnit, listing.priceFils, body.guests, listing.durationMin) ?? 0;
+    const total = quote.total_fils;
+    const places = version.places ?? 0;
     // One booking of a listing at a time (the listing's row is locked on MySQL), so its places are never oversold.
     const made = await db.transaction(async (trx) => {
       // SQLite (tests, local development) runs one write at a time already.
       if ((trx.client as { dialect?: string }).dialect === 'mysql') {
         await trx('activities').where({ id: listing.id }).forUpdate().first('id');
       }
-      const left = listing.rules.places - (await placesTaken(trx, listing, body.day, body.start_time));
-      if (body.guests > left) return null;
+      const left = places - (await placesTaken(trx, listing, version.id, body.day, body.start_time));
+      if (quote.places > left) return null;
       // It waits for its payment, its places kept for 15 minutes (Q152 A); the provider hears of it once it is paid.
       const booking: Booking = {
         id: newId(at.getTime()),
@@ -575,15 +644,23 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
         day: body.day,
         start_time: body.start_time,
         starts_at: startsAt.toISOString(),
-        guests: body.guests,
-        price_fils: listing.priceFils,
-        price_unit: listing.priceUnit,
+        guests: quote.people,
+        price_fils: version.price_fils ?? 0,
+        price_unit: version.price_unit,
         total_fils: total,
         ...bookingSplit(total),
         meeting_point: listing.meetingPoint,
         lng: listing.lng,
         lat: listing.lat,
         instant: listing.rules.instant_confirm,
+        version_id: version.id,
+        version_name: version.name,
+        adults: party.adults,
+        children: party.children,
+        infants: party.infants,
+        lines: [...quote.lines],
+        places_used: quote.places,
+        cancellation: listing.cancellation,
         status: 'paying',
         reply_by: null,
         cancelled_by: null,
@@ -598,7 +675,10 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
       await trx('bookings').insert(toRow('bookings', booking));
       return booking;
     });
-    if (!made) return sendError(res, 400, 'invalid_request', { fields: [{ field: 'guests', message: 'places_left' }] });
+    if (!made) {
+      const field = body.adults !== undefined ? 'adults' : 'guests';
+      return sendError(res, 400, 'invalid_request', { fields: [{ field, message: 'places_left' }] });
+    }
     res.status(201).json(bookingView(made));
   });
 
@@ -676,7 +756,8 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     if ((before.status !== 'waiting' && before.status !== 'confirmed') || startsAt.getTime() <= at.getTime()) {
       return sendError(res, 409, 'not_allowed_now');
     }
-    const refund = visitorRefund(startsAt, at);
+    // By the booking's own rule (Q156): free until 24 hours before, or non-refundable.
+    const refund = visitorRefundFor(before.cancellation, startsAt, at);
     const changed = await db('bookings')
       .where({ id: before.id, status: before.status })
       .update({

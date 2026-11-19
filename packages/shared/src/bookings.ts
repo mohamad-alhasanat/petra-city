@@ -11,8 +11,8 @@
 // or scanned (Q117), also without signal (Q118). They see the visitor as "Sara M." and never their contact (Q115).
 import { z } from 'zod';
 import { AVAILABILITY_DAYS_AHEAD, addDays } from './availability.ts';
-import { BOOKING_CODE_PATTERN, MAX_GUESTS, START_TIME_PATTERN } from './booking.ts';
-import type { BookingRules, BookingStatus, CancelledBy, Refund } from './booking.ts';
+import { BOOKING_CODE_PATTERN, MAX_GUESTS, START_TIME_PATTERN, VERSION_ID_PATTERN } from './booking.ts';
+import type { BookingRules, BookingStatus, Cancellation, CancelledBy, Refund } from './booking.ts';
 import { contactInText } from './contact.ts';
 import type { HoursInput } from './content.ts';
 import { petraDate } from './events.ts';
@@ -20,6 +20,7 @@ import { todayHours } from './hours.ts';
 import { providerShareFils } from './listings.ts';
 import { IdSchema } from './model.ts';
 import type { PaidState, PaymentView } from './payments.ts';
+import type { PriceLine } from './versions.ts';
 
 /** Petra's offset from UTC, all year. */
 export const PETRA_UTC_OFFSET = '+03:00';
@@ -114,6 +115,17 @@ export const visitorRefund = (startsAt: Date, at: Date): Refund =>
 /** The last moment a visitor can cancel and get everything back. */
 export const fullRefundUntil = (startsAt: Date): Date => new Date(startsAt.getTime() - FULL_REFUND_HOURS * HOUR_MS);
 
+/**
+ * What a visitor who cancels now gets back under the booking's rule (Stage F5, Q156): free until 24 hours before, as
+ * before (Q79); non-refundable, nothing. The provider or Petra City cancelling refunds in full whatever the rule.
+ */
+export const visitorRefundFor = (cancellation: Cancellation, startsAt: Date, at: Date): Refund =>
+  cancellation === 'non_refundable' ? 'none' : visitorRefund(startsAt, at);
+
+/** The last moment a booking can be cancelled for everything back; null when it is non-refundable. */
+export const freeUntilOf = (cancellation: Cancellation, startsAt: Date): Date | null =>
+  cancellation === 'non_refundable' ? null : fullRefundUntil(startsAt);
+
 // ── Provider Mode (C2.2) ────────────────────────────────────────────────────────────────────────
 
 /** The longest reason a provider gives when declining or cancelling (the visitor reads it, Q116). */
@@ -203,13 +215,26 @@ export function checkInOutcome(b: { status: BookingStatus; day: string }, at: Da
 
 // ── Requests ────────────────────────────────────────────────────────────────────────────────────
 
-/** POST /account/bookings: a listing, a day and a start time in Petra, and the guests. */
-export const BookingRequestSchema = z.strictObject({
-  listing_id: IdSchema,
-  day: z.iso.date({ error: 'date_invalid' }),
-  start_time: z.string().regex(START_TIME_PATTERN, 'time_invalid'),
-  guests: z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_GUESTS, 'number_invalid'),
-});
+const partyCount = (min: number) =>
+  z.int({ error: 'number_invalid' }).min(min, 'number_invalid').max(MAX_GUESTS, 'number_invalid');
+
+/**
+ * POST /account/bookings: a listing, its version (none: the first; Stage F5), a day and a start time in Petra, and who's
+ * coming: adults, children and infants (only adults where ages are not asked, Q197). An app made before F5 sends
+ * `guests` instead, booked as adults of the first version.
+ */
+export const BookingRequestSchema = z
+  .strictObject({
+    listing_id: IdSchema,
+    version_id: z.string().regex(VERSION_ID_PATTERN, 'value_invalid').nullable().optional(),
+    day: z.iso.date({ error: 'date_invalid' }),
+    start_time: z.string().regex(START_TIME_PATTERN, 'time_invalid'),
+    guests: partyCount(1).optional(),
+    adults: partyCount(1).optional(),
+    children: partyCount(0).optional(),
+    infants: partyCount(0).optional(),
+  })
+  .refine((b) => b.adults !== undefined || b.guests !== undefined, { path: ['adults'], message: 'adult_needed' });
 export type BookingRequest = z.infer<typeof BookingRequestSchema>;
 
 /**
@@ -265,21 +290,43 @@ export interface BookingsOpenView {
 /** Why a start time cannot be booked now: too late (the listing's "book until"), or its places are taken. */
 export type TimeClosed = 'too_late' | 'full';
 
-/** GET /bookings/times: a listing's start times on a day, with the places left at each (Q112). */
+/** A start time on a day, with the places left (people, or groups for a group price, Q196). */
+export interface BookingTime {
+  readonly time: string;
+  readonly left: number;
+  readonly closed: TimeClosed | null;
+}
+
+/**
+ * GET /bookings/times: a listing's start times on a day, with the places left at each (Q112): the first version's (as
+ * an app made before F5 reads them), and every version's (Stage F5, Q199: each shows as a card).
+ */
 export interface BookingTimesView {
   readonly day: string;
-  /** The day is marked sold out or not operating in the provider's calendar (B2), or out of range. */
+  /** The day is marked sold out or not operating in the provider's calendar (B2), or out of range; every version. */
   readonly day_closed: boolean;
-  readonly times: readonly {
-    readonly time: string;
-    readonly left: number;
-    readonly closed: TimeClosed | null;
-  }[];
+  readonly times: readonly BookingTime[];
   readonly max_guests: number;
+  readonly versions: readonly { readonly id: string | null; readonly times: readonly BookingTime[] }[];
+}
+
+/**
+ * A booking's version and who's coming, as booked (Stage F5): the version's name (null: a listing's only version), the
+ * adults, children and infants (null for a booking made before F5, which counted `guests` in its price unit), the
+ * price lines, and its cancellation rule with the last moment for a free cancellation (null: non-refundable).
+ */
+export interface BookedParty {
+  readonly version_name: string | null;
+  readonly adults: number | null;
+  readonly children: number | null;
+  readonly infants: number | null;
+  readonly lines: readonly PriceLine[] | null;
+  readonly cancellation: Cancellation;
+  readonly free_until: string | null;
 }
 
 /** A booking as its visitor sees it (My bookings, A booking): everything needed offline at the meeting point. */
-export interface BookingView {
+export interface BookingView extends BookedParty {
   readonly id: string;
   readonly code: string;
   readonly status: BookingStatus;
@@ -320,7 +367,7 @@ export interface MyBookingsView {
 }
 
 /** A booking as its provider sees it (C2.2; Provider Mode → Bookings): the visitor as "Sara M.", no contact (Q115). */
-export interface ProviderBookingView {
+export interface ProviderBookingView extends BookedParty {
   readonly id: string;
   readonly code: string;
   readonly status: BookingStatus;
@@ -410,7 +457,7 @@ export interface AdminBookingsView extends BookingsSummary {
 }
 
 /** GET /marketplace/bookings/:id: one booking, with the visitor's email (the owner only, Q120) and its history. */
-export interface AdminBookingView extends AdminBookingRow {
+export interface AdminBookingView extends AdminBookingRow, BookedParty {
   readonly visitor_email: string | null;
   readonly listing_type: 'places' | 'activities' | 'amenities';
   readonly meeting_point: string | null;

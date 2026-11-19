@@ -34,7 +34,7 @@ import { ownership } from '../providers/own.ts';
 import type { ProviderRow } from '../providers/rows.ts';
 import { toDbTime } from '../time.ts';
 import * as emails from './emails.ts';
-import { emailOf, expireBookings, mailBooking, readBooking, refundAndTell, send, tell } from './routes.ts';
+import { emailOf, expireBookings, mailBooking, partyView, readBooking, refundAndTell, send, tell } from './routes.ts';
 
 export interface ProviderBookingDependencies {
   readonly db: Knex;
@@ -51,6 +51,7 @@ type Row = Record<string, unknown>;
 
 /** A booking as its provider sees it: the visitor's first name and initial, no contact (Q115). */
 const providerView = (b: Booking, visitorName: string | null): ProviderBookingView => ({
+  ...partyView(b),
   id: b.id,
   code: b.code,
   status: b.status,
