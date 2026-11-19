@@ -196,6 +196,26 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F); the recomme
 - A. **One unit at a time** (recommended): places to stay per night, Tour Guides and Things To Do per person; when a page has more than one unit, a switch picks the unit and listings in the other unit are hidden while the price filter is on (the sheet says how many). B. No price filter yet; only "Price: low to high" in Sort until each category's part.
 - Answer (2026-11-18): **A**. Restaurants keep no price filter until F10 (their price is in words).
 
+#### Q178 · Which records get the dashboard's steps and live preview
+- Phase: 6 (Stage F2) · Asked and answered 2026-11-18
+- A. **The listings of the five provider pages** (recommended): Tour Guides, Things To Do, Transportation, Places to stay, Restaurants, whether Petra City's or a provider's; every other record keeps today's one page. B. Every record type, trails and alerts included.
+- Answer (2026-11-18): **A**.
+
+#### Q179 · How the steps work on a listing's page
+- Phase: 6 (Stage F2) · Asked and answered 2026-11-18
+- A. **One step at a time** (recommended): Basics, Details, Price and times, Booking, Location, Photos, Publish, with a step list to jump to any step; one Save keeps every step's changes. B. One page as today, with the step list as links to each part.
+- Answer (2026-11-18): **A**.
+
+#### Q180 · What the preview beside the steps shows
+- Phase: 6 (Stage F2) · Asked and answered 2026-11-18
+- A. **Live as you type** (recommended), marked "Not saved yet" until saved; the app's listing page, dark or light. B. Only the saved version, refreshed after each Save.
+- Answer (2026-11-18): **A**.
+
+#### Q181 · The score on the dashboard's five category pages
+- Phase: 6 (Stage F2) · Asked and answered 2026-11-18
+- A. **A Place column** (recommended): each listing's place (1st, 2nd…) and score, a click shows the four parts; "Petra City order" is a sort choice and "Last changed first" stays the default. B. The same column, with the lists opening in the Petra City order.
+- Answer (2026-11-18): **A**. Canvas approved the same day: a 4th Recommended pick on a page is greyed out and refused by the server.
+
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
 #### Q152 · How long places are kept while the visitor pays
