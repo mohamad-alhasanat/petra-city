@@ -1,0 +1,419 @@
+// The live preview beside a listing's steps (Stage F2; Mohamad, 2026-11-18, Q180): the app's listing page (Stage F1)
+// in a phone frame, from what is typed, with the saved photos, in the app's dark or light theme. It copies the app's
+// three listing pages (experiences, restaurants and places to stay, transport) in the app's own words: when a later
+// part changes one of them, it changes this copy too. It opens at the part the current step changes.
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  Accessibility,
+  Baby,
+  BadgeCheck,
+  CalendarCheck,
+  Check,
+  Clock,
+  Hourglass,
+  Languages,
+  MapPin,
+  ShieldCheck,
+  Star,
+  Users,
+  X,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import type { HoursInput, LocalizedText, OptionList, OptionLists, RankedCategory, ThemeName } from '@petra-city/shared';
+import {
+  FULL_REFUND_HOURS,
+  TOUR_GUIDE_KIND,
+  WEEK_DAYS,
+  bookingRulesOf,
+  formatJod,
+  kindListOf,
+  periodCovers,
+  petraDay,
+  ratingShown,
+} from '@petra-city/shared';
+import type { StepId, StepType } from '../screens/content/steps.ts';
+
+type Values = Record<string, unknown>;
+const en = (value: unknown): string => (value as LocalizedText | null | undefined)?.en ?? '';
+
+/** The parts of the app's page a step changes; the preview opens there. */
+type Part = 'top' | 'title' | 'facts' | 'price' | 'meeting' | 'know';
+const PART_OF_STEP: Readonly<Record<StepId, Part>> = {
+  basics: 'title',
+  details: 'facts',
+  price: 'price',
+  booking: 'know',
+  location: 'meeting',
+  photos: 'top',
+  publish: 'top',
+};
+
+/** A saved photo, with an address only signed-in editors can open. */
+export interface PreviewPhoto {
+  readonly id: string;
+  readonly url: string;
+  readonly alt: LocalizedText | null;
+}
+
+/** A value of a choice list in Mohamad's words (Q88), else the built-in words, else the value made readable. */
+function labelOf(lists: OptionLists | null, list: string, value: unknown, fallback?: string): string {
+  const text = String(value ?? '');
+  const found = lists?.[list as OptionList]?.find((o) => o.value === text);
+  return found?.label ?? fallback ?? text.replaceAll('_', ' ');
+}
+
+const wordsOf = (lists: OptionLists | null, list: string, values: unknown): string[] =>
+  Array.isArray(values) ? values.map((v) => labelOf(lists, list, v)) : [];
+
+/** "10:00", "10:00 or 18:30", "10:00, 14:00 or 18:30" (as the app says it). */
+function timesInWords(times: readonly string[], or: string): string {
+  if (times.length <= 1) return times.join('');
+  return `${times.slice(0, -1).join(', ')} ${or} ${times[times.length - 1]}`;
+}
+
+interface Line {
+  readonly icon: LucideIcon;
+  readonly title: string;
+  readonly hint?: string;
+}
+
+function Lines({ lines }: { lines: readonly Line[] }) {
+  return (
+    <ul className="app-lines">
+      {lines.map(({ icon: Icon, title, hint }) => (
+        <li key={title}>
+          <span className="app-line-icon" aria-hidden="true">
+            <Icon size={16} strokeWidth={2} />
+          </span>
+          <span>
+            <span className="app-line-title">{title}</span>
+            {hint && <span className="app-line-hint">{hint}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** This week's opening hours, as the app's hours table shows them. */
+function HoursTable({ hours }: { hours: HoursInput }) {
+  const { t } = useTranslation();
+  const today = petraDay(new Date()).monthDay;
+  const period = hours.periods.find((p) => periodCovers(p, today)) ?? hours.periods[0];
+  if (!period) return null;
+  return (
+    <table className="app-hours">
+      <tbody>
+        {WEEK_DAYS.map((day) => {
+          const v = period.days[day];
+          return (
+            <tr key={day}>
+              <th scope="row">{t(`structured.day.${day}`)}</th>
+              <td>
+                {v === null ? t('preview.notKnown') : v === 'closed' ? t('structured.closed') : `${v.open}–${v.close}`}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+export function ListingPreview({
+  type,
+  page,
+  record,
+  photos,
+  host,
+  rating,
+  lists,
+  theme,
+  step,
+}: {
+  type: StepType;
+  page: RankedCategory;
+  record: Values;
+  photos: readonly PreviewPhoto[];
+  /** The provider's name, for "Hosted by"; null for Petra City's own listings. */
+  host: string | null;
+  rating: { readonly count: number; readonly average: number | null } | null;
+  lists: OptionLists | null;
+  theme: ThemeName;
+  step: StepId;
+}) {
+  const { t } = useTranslation();
+  const screen = useRef<HTMLDivElement>(null);
+  const part = PART_OF_STEP[step];
+
+  // Open at the part this step changes (the top when the page has no such part).
+  useEffect(() => {
+    const box = screen.current;
+    if (!box) return;
+    const target = box.querySelector<HTMLElement>(`[data-part="${part}"]`);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollTo({ top: target ? Math.max(0, target.offsetTop - 12) : 0, behavior: still ? 'auto' : 'smooth' });
+  }, [part]);
+
+  const experience = type === 'activities';
+  const restaurant = page === 'restaurants';
+  const current = (name: Part) => (name === part && part !== 'top' ? { 'data-current': 'true' } : {});
+
+  // The kind (eyebrow): an experience's kind; a place's category and types; a service's type and types.
+  const kindList =
+    type === 'places' ? kindListOf('places', String(record.category)) : kindListOf('amenities', 'transport');
+  const types = Array.isArray(record.kinds) ? (record.kinds as string[]) : [];
+  const eyebrow = experience
+    ? record.kind === TOUR_GUIDE_KIND
+      ? t('listingPreview.guidedTour')
+      : labelOf(lists, 'activity_kind', record.kind, t('listingPreview.experience'))
+    : `${
+        type === 'places'
+          ? labelOf(lists, 'place_category', record.category, t(`options.place_category.${String(record.category)}`))
+          : labelOf(lists, 'amenity_type', record.type, t(`options.amenity_type.${String(record.type)}`))
+      }${kindList ? types.map((k) => ` · ${labelOf(lists, kindList, k)}`).join('') : ''}`;
+  const title = en(experience ? record.title : record.name);
+
+  const languages = wordsOf(lists, 'language', record.languages);
+  const chips: Line[] = [
+    experience && typeof record.duration_min === 'number'
+      ? {
+          icon: Clock,
+          title: (() => {
+            const h = Math.floor(record.duration_min / 60);
+            const m = Math.round(record.duration_min % 60);
+            if (h === 0) return t('listingPreview.minutes', { m });
+            return m === 0 ? t('listingPreview.hours', { h }) : t('listingPreview.hoursMinutes', { h, m });
+          })(),
+        }
+      : null,
+    record.instant_confirm === true ? { icon: ShieldCheck, title: t('listingPreview.instant') } : null,
+    languages.length > 0 ? { icon: Languages, title: languages.join(', ') } : null,
+    record.wheelchair === true ? { icon: Accessibility, title: t('listingPreview.wheelchair') } : null,
+    record.stroller === true ? { icon: Baby, title: t('listingPreview.stroller') } : null,
+  ].filter((c): c is Line => c !== null);
+
+  // The price: a restaurant's range in words (Q83), else the amount and what it is for.
+  const fils = typeof record.price_fils === 'number' ? record.price_fils : null;
+  const unit = typeof record.price_unit === 'string' && record.price_unit !== '' ? record.price_unit : null;
+  const price = restaurant
+    ? en(record.price_info)
+      ? { amount: t('listingPreview.priceRange', { range: en(record.price_info) }), unit: null }
+      : null
+    : fils !== null && unit
+      ? {
+          amount: t('listingPreview.amount', { amount: formatJod(fils) }),
+          unit: labelOf(lists, 'price_unit', unit, t(`options.price_unit.${unit}`, { defaultValue: unit })),
+        }
+      : null;
+
+  const lead = type === 'places' ? en(record.summary) : '';
+  const text = en(experience || type === 'places' ? record.description : record.notes);
+  const paragraphs = text.split(/\n{2,}/).filter((p) => p.trim());
+  const long = text.length > 320;
+  const included = wordsOf(lists, 'included_item', record.included);
+  const notIncluded = wordsOf(lists, 'included_item', record.not_included);
+  const location = Array.isArray(record.location) ? record.location : null;
+  const hours = (record.hours as HoursInput | null | undefined) ?? null;
+  const rules = experience ? bookingRulesOf(record) : null;
+  const cannotJoin: Line[] = [
+    record.wheelchair === false ? { icon: Accessibility, title: t('listingPreview.noWheelchair') } : null,
+    record.stroller === false ? { icon: Baby, title: t('listingPreview.noStroller') } : null,
+  ].filter((l): l is Line => l !== null);
+  const know: Line[] = rules
+    ? [
+        rules.timing === 'start_times' && rules.start_times.length > 0
+          ? {
+              icon: Clock,
+              title: t('listingPreview.startsAt', { times: timesInWords(rules.start_times, t('listingPreview.or')) }),
+              hint: t('listingPreview.startsHint'),
+            }
+          : { icon: Clock, title: t('listingPreview.openingHours') },
+        ...(rules.book_until_hours !== null
+          ? [{ icon: Hourglass, title: t('listingPreview.until', { count: rules.book_until_hours }) }]
+          : []),
+        ...(rules.max_guests !== null
+          ? [{ icon: Users, title: t('listingPreview.guests', { count: rules.max_guests }) }]
+          : []),
+        rules.instant_confirm
+          ? { icon: ShieldCheck, title: t('listingPreview.instant') }
+          : { icon: ShieldCheck, title: t('listingPreview.provider'), hint: t('listingPreview.providerHint') },
+        ...cannotJoin,
+      ]
+    : [];
+  const bookable = rules !== null && rules.places !== null;
+  const photo = ((record.gallery as string[] | undefined) ?? [])
+    .map((id) => photos.find((p) => p.id === id))
+    .find((p) => p !== undefined);
+
+  return (
+    <div className="phone-bezel listing-phone">
+      <div className="phone-screen" data-theme={theme} ref={screen}>
+        <div className="app-hero" data-part="top">
+          {photo ? (
+            <img src={photo.url} alt={en(photo.alt)} />
+          ) : (
+            <div className="app-hero-empty">{t('listingPreview.noPhoto')}</div>
+          )}
+        </div>
+        <div className="app-body">
+          <div className="app-block" data-part="title" {...current('title')}>
+            <p className="app-eyebrow">{eyebrow}</p>
+            <h3 className="app-title">{title || t('list.untitled')}</h3>
+            {rating && rating.average !== null && ratingShown(rating.count) && (
+              <p className="app-rating">
+                <Star size={16} strokeWidth={2} aria-hidden="true" />
+                {t('listingPreview.rating', { average: rating.average.toFixed(1), count: rating.count })}
+              </p>
+            )}
+            {record.recommended === true && (
+              <p className="app-pick">
+                <BadgeCheck size={16} strokeWidth={2} aria-hidden="true" />
+                {t('listingPreview.recommended')}
+              </p>
+            )}
+            {experience && !host && typeof record.provider === 'string' && record.provider !== '' && (
+              <p className="app-strong">{record.provider}</p>
+            )}
+          </div>
+
+          <div className="app-block" data-part="facts" {...current('facts')}>
+            {chips.length > 0 && (
+              <ul className="app-chips">
+                {chips.map(({ icon: Icon, title: label }) => (
+                  <li key={label}>
+                    <Icon size={16} strokeWidth={2} aria-hidden="true" />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="app-block" data-part="price" {...current('price')}>
+            {price && (
+              <p className="app-price">
+                <span className="app-price-amount">{price.amount}</span>
+                {price.unit && <span className="app-muted">{price.unit}</span>}
+              </p>
+            )}
+          </div>
+
+          {host && (
+            <div className="app-card app-host">
+              <span className="app-muted">{t('listingPreview.hostedBy')}</span>
+              <strong>{host}</strong>
+            </div>
+          )}
+
+          {(lead || paragraphs.length > 0) && (
+            <section className="app-section">
+              <h4 className="app-section-title">{t('listingPreview.overview')}</h4>
+              {lead && <p className="app-strong">{lead}</p>}
+              {(long ? paragraphs.slice(0, 1) : paragraphs).map((p, i) => (
+                <p key={i} className={long ? 'app-clamp' : undefined}>
+                  {p}
+                </p>
+              ))}
+              {long && <span className="app-link">{t('listingPreview.readMore')}</span>}
+            </section>
+          )}
+
+          {included.length + notIncluded.length > 0 && (
+            <section className="app-section">
+              <h4 className="app-section-title">{t('listingPreview.included')}</h4>
+              <ul className="app-included">
+                {included.map((item) => (
+                  <li key={`in:${item}`}>
+                    <Check size={18} strokeWidth={2} aria-hidden="true" className="app-yes" />
+                    {item}
+                  </li>
+                ))}
+                {notIncluded.map((item) => (
+                  <li key={`out:${item}`} className="app-muted">
+                    <X size={18} strokeWidth={2} aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {experience && location && (
+            <section className="app-section" data-part="meeting" {...current('meeting')}>
+              <h4 className="app-section-title">{t('listingPreview.meetingPoint')}</h4>
+              <div className="app-map" role="img" aria-label={t('listingPreview.map')}>
+                <MapPin size={28} strokeWidth={2} aria-hidden="true" />
+              </div>
+              {en(record.meeting_point) && <p className="app-strong">{en(record.meeting_point)}</p>}
+              <span className="app-outline">{t('listingPreview.goMeeting')}</span>
+            </section>
+          )}
+
+          {experience && know.length > 0 && (
+            <div className="app-card" data-part="know" {...current('know')}>
+              <p className="app-card-title">{t('listingPreview.knowBefore')}</p>
+              <Lines lines={know} />
+            </div>
+          )}
+
+          {experience && hours && (
+            <div className="app-card">
+              <HoursTable hours={hours} />
+            </div>
+          )}
+
+          {!experience && (hours || cannotJoin.length > 0 || typeof record.official_url === 'string') && (
+            <section className="app-section" data-part="know">
+              <h4 className="app-section-title">{t('listingPreview.knowBefore')}</h4>
+              {hours && (
+                <div className="app-card">
+                  <HoursTable hours={hours} />
+                </div>
+              )}
+              {cannotJoin.length > 0 && (
+                <div className="app-card">
+                  <p className="app-card-title">{t('listingPreview.whoCanJoin')}</p>
+                  <Lines lines={cannotJoin} />
+                </div>
+              )}
+              {typeof record.official_url === 'string' && (
+                <span className="app-link">{t('listingPreview.officialSite')}</span>
+              )}
+            </section>
+          )}
+
+          {rules && (
+            <section className="app-section">
+              <h4 className="app-section-title">{t('listingPreview.cancellation')}</h4>
+              <div className="app-card">
+                <Lines
+                  lines={[
+                    {
+                      icon: CalendarCheck,
+                      title: t('listingPreview.freeCancellation', { count: FULL_REFUND_HOURS }),
+                      hint: t('listingPreview.cancellationHint'),
+                    },
+                  ]}
+                />
+              </div>
+            </section>
+          )}
+        </div>
+
+        {(experience ? bookable || typeof record.booking_url === 'string' : location !== null) && (
+          <div className="app-action-bar app-book-bar">
+            {experience && bookable && price && (
+              <span className="app-book-price">
+                <span className="app-strong">{price.amount}</span>
+                {price.unit && <span className="app-muted">{price.unit}</span>}
+              </span>
+            )}
+            <span className="app-go">{experience ? t('listingPreview.book') : t('listingPreview.go')}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

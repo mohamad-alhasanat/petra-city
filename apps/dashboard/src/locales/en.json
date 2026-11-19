@@ -328,13 +328,19 @@
       "label": "Sort",
       "changed": "Last changed first",
       "name": "Name, A to Z",
-      "quality": "Quality, best first"
+      "quality": "Quality, best first",
+      "order": "Petra City order"
     },
     "view": {
       "label": "View",
       "list": "Show as a list",
       "cards": "Show as cards"
-    }
+    },
+    "place": "Place",
+    "notInApp": "Not in the app yet",
+    "placeButton": "{{position}} of {{total}}, score {{score}}: its four parts",
+    "orderNote": "The order visitors see: your Recommended picks first (at most 3), then the score. Click a place to see its four parts.",
+    "orderGuide": "How the order works"
   },
   "edit": {
     "details": "Details",
@@ -1263,7 +1269,8 @@
     "photos_needed": "Add at least 3 photos before sending it for review.",
     "day_out_of_range": "Choose a day from today to a year ahead.",
     "no_recipients": "No approved provider in these categories yet: choose others.",
-    "too_many_kinds": "Choose up to 3 types."
+    "too_many_kinds": "Choose up to 3 types.",
+    "recommended_full": "3 listings on this page are already Recommended. Untick one of them first."
   },
   "pack": {
     "title": "App content",
@@ -1552,6 +1559,38 @@
         ]
       },
       {
+        "id": "listings",
+        "title": "A listing, one step at a time",
+        "paragraphs": [
+          "A listing on the five provider pages (Tour Guides, Things To Do, Transportation, Accommodation, Restaurants), yours or a provider's, opens in steps: Basics, Details, Price and times (Price and hours for places and services), Booking (experiences), Location, Photos and Publish. Every other record keeps its one page.",
+          "The step list shows a tick where nothing is left to fix and an orange dot where something is. Back and Next walk the steps; the list jumps to any of them. One Save keeps the changes of every step, and the step stays in the page’s address, so a reload stays on it.",
+          "Beside the steps, the preview shows the listing as the app’s page shows it, from what you type: \"Not saved yet\" until you save, then \"Saved, not published\" or \"As in the app\". It opens at the part the step changes; switch Dark and Light. When the window is narrow it sits under the step: Show the preview.",
+          "Publish, the last step, lists what still stops publishing, each with a link to its step; then the Recommended tick, the listing’s place on its page, its provider and Delete."
+        ],
+        "images": [
+          {
+            "src": "listing-steps",
+            "alt": "A listing on its Booking step: the steps with their ticks, the step’s fields, and the preview beside them at \"Know before you go\"."
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "title": "The Petra City order and Recommended",
+        "paragraphs": [
+          "On the five provider pages the app lists your Recommended picks first, labelled \"Recommended by Petra City\", then every other listing by its score out of 100. Nobody can pay to appear higher.",
+          "The score has four parts: guest rating 40, listing quality 30, reliability 20 (bookings answered in time over the last 180 days) and new on Petra City 10 (full for its first 14 days, then less each day until day 60). Restaurants, places to stay and transport, not booked in the app yet, count guest rating 55, listing quality 35 and new 10.",
+          "On those pages’ lists, the Place column shows each live listing’s place and score: click it to see the four parts. Sort → Petra City order lists them as visitors see them. A listing not in the app yet has no place. The provider sees the same numbers in Provider Mode, with tips to raise them.",
+          "At most 3 listings per page can be Recommended. With 3 picked, the tick of every other listing on that page is greyed out and names the 3: untick one of them first. Picks also take turns in \"Recommended for You\" on Explore."
+        ],
+        "images": [
+          {
+            "src": "listing-order",
+            "alt": "Things To Do in the Petra City order: the Recommended pick first, each listing’s place and score, and one listing’s four parts opened."
+          }
+        ]
+      },
+      {
         "id": "places",
         "title": "Places: details, location, hours, photos and audio",
         "steps": [
@@ -1561,7 +1600,7 @@
           "Opening hours: Add opening hours, then one period for the whole year or one for each season. Each day is Open (with times), Closed, or Not known yet. Type exactly what you know; never guess. Holidays and Ramadan hours go under Exceptions, in words.",
           "Photos: Add photos. Only your own real photos: never photos from the internet. Each photo needs a description of what it shows: type it under the photo and click the Save under that photo. The first photo opens the place in the app; Move earlier and Move later change the order.",
           "Audio guide (optional): an MP3, M4A, AAC or OGG recording.",
-          "Recommended (optional): tick it to show the place in \"Recommended for You\" on the app's Explore screen, one card per category. Experiences, events and services have the same tick box. If you tick several in one category, they take turns day by day. Publish the change for the app to show it."
+          "Recommended (optional): tick it to show the place in \"Recommended for You\" on the app's Explore screen, one card per category. Experiences, events and services have the same tick box. If you tick several in one category, they take turns day by day. On the five provider pages the tick is on the listing’s Publish step: at most 3 per page, and they also come first on their page (see The Petra City order and Recommended). Publish the change for the app to show it."
         ],
         "images": [
           {
@@ -1643,7 +1682,7 @@
         "id": "preview",
         "title": "Preview in app, and the Go test",
         "steps": [
-          "On a place or trail page: Preview in app → Show the preview. It shows the saved version, as phones would get it. Switch Dark and Light.",
+          "On a trail, or a place that is not a listing (an archaeological site, a viewpoint…): Preview in app → Show the preview. It shows the saved version, as phones would get it. Switch Dark and Light. A listing of the five provider pages has its preview beside every step, from what you type (see A listing, one step at a time).",
           "If the record would be left out of the app, the reasons are listed above the phone.",
           "On a trail, press Go: a dot walks the saved route, and the panel shows the next point and how far it is, the segment you are on, closures here or ahead, and the arrival. Pause, change the speed, or drag the slider. It shows distances only, never walking times."
         ],
@@ -2467,5 +2506,116 @@
     "noTrail": "no trail yet",
     "edit": "Edit",
     "open": "Open"
+  },
+  "steps": {
+    "label": "Steps",
+    "basics": "Basics",
+    "details": "Details",
+    "priceTimes": "Price and times",
+    "priceHours": "Price and hours",
+    "booking": "Booking",
+    "location": "Location",
+    "photos": "Photos",
+    "publish": "Publish",
+    "count": "Step {{n}} of {{total}}",
+    "nameToFix": "{{name}}: something to fix",
+    "nameDone": "{{name}}: nothing to fix",
+    "oneSave": "One Save keeps every step's changes.",
+    "goTo": "Go to {{name}}",
+    "placeLine": "{{position}} of {{total}}",
+    "createFirst": "Create the draft first (Save at the bottom): then you can add photos, send it or publish it.",
+    "intro": {
+      "basics": "Its name, its kind, and its own words.",
+      "details": "What is included, its languages, and who can join.",
+      "priceTimes": "What it costs, and when it is open.",
+      "priceHours": "What it costs, and its opening hours.",
+      "booking": "How visitors book it in the app.",
+      "location": "Where it is on the map.",
+      "photos": "The first photo is the one visitors see first: it must be a real photo.",
+      "publish": "Check it, recommend it, and put it in the app."
+    },
+    "preview": "Preview in the app",
+    "previewState": {
+      "notSaved": "Not saved yet",
+      "savedOnly": "Saved, not published",
+      "inApp": "As in the app"
+    },
+    "previewShow": "Show the preview",
+    "previewHide": "Hide the preview",
+    "previewHint": "It follows what you type and opens at the part this step changes."
+  },
+  "picks": {
+    "title": "Recommended by Petra City",
+    "count_one": "{{count}} of {{max}} picked on {{page}}",
+    "count_other": "{{count}} of {{max}} picked on {{page}}",
+    "label": "Recommend this listing",
+    "full_one": "{{count}} is already picked on {{page}}:",
+    "full_other": "{{count}} are already picked on {{page}}:",
+    "and": "and",
+    "untick": "Untick one of them to pick this one.",
+    "hint": "Picked listings come first on their page in the app, labelled \"Recommended by Petra City\", best score first, at most 3 per page. They also take turns in \"Recommended for You\" on Explore. The app shows it once this change is published."
+  },
+  "place": {
+    "position_ordinal_one": "{{count}}st",
+    "position_ordinal_two": "{{count}}nd",
+    "position_ordinal_few": "{{count}}rd",
+    "position_ordinal_other": "{{count}}th",
+    "title": "Place on {{page}}",
+    "of": "of {{total}} · score {{score}}",
+    "recommended": "Recommended",
+    "points": "{{points}} of {{max}}",
+    "parts": {
+      "rating": "Guest rating",
+      "quality": "Listing quality",
+      "reliability": "Reliability",
+      "fresh": "New on Petra City"
+    },
+    "note": "The Recommended picks come first, then the score. The same numbers the provider sees in Provider Mode; changes count once published.",
+    "notLive": "Not in the app yet: it gets its place once it is published."
+  },
+  "listingPreview": {
+    "noPhoto": "No photo yet: the app shows its page picture here.",
+    "experience": "Experience",
+    "guidedTour": "Guided tour",
+    "rating_one": "{{average}} · {{count}} review",
+    "rating_other": "{{average}} · {{count}} reviews",
+    "recommended": "Recommended by Petra City",
+    "minutes": "{{m}} min",
+    "hours": "{{h}} h",
+    "hoursMinutes": "{{h}} h {{m}} min",
+    "instant": "Confirmed at once",
+    "wheelchair": "Wheelchair users can join",
+    "stroller": "Strollers are fine",
+    "amount": "{{amount}} JOD",
+    "priceRange": "Prices: {{range}}",
+    "hostedBy": "Hosted by",
+    "overview": "Overview",
+    "readMore": "Read more",
+    "included": "What's included",
+    "meetingPoint": "Meeting point",
+    "map": "Map of the meeting point",
+    "goMeeting": "Go to the meeting point",
+    "knowBefore": "Know before you go",
+    "startsAt": "Starts at {{times}}",
+    "or": "or",
+    "startsHint": "On the days in the provider's calendar",
+    "openingHours": "Any time in its opening hours",
+    "until_zero": "Book until it starts",
+    "until_one": "Book until {{count}} hour before",
+    "until_other": "Book until {{count}} hours before",
+    "guests_one": "Up to {{count}} guest in one booking",
+    "guests_other": "Up to {{count}} guests in one booking",
+    "provider": "The provider confirms within 24 hours",
+    "providerHint": "If not, the booking is cancelled and refunded in full.",
+    "noWheelchair": "Not suitable for wheelchair users",
+    "noStroller": "Not suitable for strollers",
+    "whoCanJoin": "Who can join",
+    "officialSite": "Official website",
+    "cancellation": "Cancellation",
+    "freeCancellation_one": "Free cancellation up to {{count}} hour before it starts",
+    "freeCancellation_other": "Free cancellation up to {{count}} hours before it starts",
+    "cancellationHint": "Choose a day and time to see the exact date.",
+    "book": "Book",
+    "go": "Go"
   }
 }
