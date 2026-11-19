@@ -575,6 +575,7 @@ export function TourMap({
     }),
     [spots],
   );
+  // The meeting point and the numbered stops, drawn above the end so a stop close to it stays visible.
   const points = useMemo(
     () => ({
       type: 'FeatureCollection' as const,
@@ -593,18 +594,18 @@ export function TourMap({
           geometry: { type: 'Point' as const, coordinates: [...p] },
           properties: { kind: 'stop', n: String(i + 1) },
         })),
-        ...(end
-          ? [
-              {
-                type: 'Feature' as const,
-                geometry: { type: 'Point' as const, coordinates: [...end] },
-                properties: { kind: 'end', n: '' },
-              },
-            ]
-          : []),
       ],
     }),
-    [meeting, stops, end],
+    [meeting, stops],
+  );
+  const endPoint = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: end
+        ? [{ type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [...end] }, properties: {} }]
+        : [],
+    }),
+    [end],
   );
   const bounds = boundsOf(spots);
   if (!bounds) return null;
@@ -637,7 +638,16 @@ export function TourMap({
               initialViewState={
                 one
                   ? { center: [west, south], zoom: 16 }
-                  : { bounds, padding: { top: space['8'], right: space['8'], bottom: space['8'], left: space['8'] } }
+                  : {
+                      bounds,
+                      // The bottom keeps clear of OpenStreetMap's line over the map.
+                      padding: {
+                        top: space['8'],
+                        right: space['8'],
+                        bottom: space['8'] + space['6'],
+                        left: space['8'],
+                      },
+                    }
               }
               maxZoom={17}
             />
@@ -651,19 +661,40 @@ export function TourMap({
                 />
               </GeoJSONSource>
             )}
+            <GeoJSONSource id="tour-end" data={endPoint}>
+              <Layer
+                id="tour-end-dot"
+                type="circle"
+                paint={{
+                  'circle-radius': 12,
+                  'circle-color': colors.surface,
+                  'circle-stroke-width': 2.5,
+                  'circle-stroke-color': colors.highlight,
+                }}
+              />
+              <Layer
+                id="tour-end-flag"
+                type="symbol"
+                layout={{
+                  'icon-image': 'guide',
+                  'icon-size': 0.8,
+                  'icon-allow-overlap': true,
+                  'icon-ignore-placement': true,
+                }}
+                paint={{ 'icon-color': colors.highlight }}
+              />
+            </GeoJSONSource>
             <GeoJSONSource id="tour-spots" data={points}>
               <Layer
                 id="tour-spot-dots"
                 type="circle"
                 paint={{
-                  'circle-radius': ['match', ['get', 'kind'], 'stop', 11, 'end', 12, 9] as unknown as number,
+                  'circle-radius': ['match', ['get', 'kind'], 'stop', 11, 9] as unknown as number,
                   'circle-color': [
                     'match',
                     ['get', 'kind'],
                     'stop',
                     colors.highlightFill,
-                    'end',
-                    colors.surface,
                     colors.primary,
                   ] as unknown as string,
                   'circle-stroke-width': ['match', ['get', 'kind'], 'stop', 1.5, 2.5] as unknown as number,
@@ -688,18 +719,6 @@ export function TourMap({
                   'text-ignore-placement': true,
                 }}
                 paint={{ 'text-color': colors.onHighlightFill }}
-              />
-              <Layer
-                id="tour-spot-end"
-                type="symbol"
-                filter={['==', ['get', 'kind'], 'end'] as FilterSpecification}
-                layout={{
-                  'icon-image': 'guide',
-                  'icon-size': 0.8,
-                  'icon-allow-overlap': true,
-                  'icon-ignore-placement': true,
-                }}
-                paint={{ 'icon-color': colors.highlight }}
               />
             </GeoJSONSource>
             <Images images={{ guide: PIN_IMAGES.guide }} />

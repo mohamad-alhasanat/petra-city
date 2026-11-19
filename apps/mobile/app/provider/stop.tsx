@@ -18,7 +18,7 @@ import {
 import type { Position } from '@petra-city/shared';
 import { takePickedPin } from '../../src/account/pin';
 import { PinMap } from '../../src/map/DistrictMap';
-import { saveStop, stopMinutes } from '../../src/provider/tour';
+import { roundSpot, saveStop, stopMinutes } from '../../src/provider/tour';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Screen } from '../../src/ui';
 import { TextLink } from '../../src/ui/detail';
@@ -85,7 +85,7 @@ export default function TourStop() {
   function save() {
     setChecked(true);
     if (name.trim() === '' || !spot || !inside || !minutesOk) return;
-    saveStop(index, { name: name.trim(), location: [spot[0], spot[1]], minutes: typedMinutes });
+    saveStop(index, { name: name.trim(), location: roundSpot(spot), minutes: typedMinutes });
     router.back();
   }
 

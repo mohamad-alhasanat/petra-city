@@ -137,6 +137,15 @@ function HoursTable({ hours }: { hours: HoursInput }) {
   );
 }
 
+/** Whether the tour's own part has anything to show, as the app decides it (Q182: only what is answered). */
+const tourShown = (tour: PreviewTour): boolean =>
+  tour.stops.length > 0 ||
+  tour.end !== null ||
+  tour.trailId !== null ||
+  (tour.pickup === true && tour.pickupInfo !== '') ||
+  tour.pickup === false ||
+  tour.transport.length > 0;
+
 /** A spot of the tour's sketch, placed by its shares of the sketch's width and height. */
 const placed = (p: { x: number; y: number }) => ({ insetInlineStart: `${p.x}%`, top: `${p.y}%` });
 
@@ -174,7 +183,6 @@ function TourBlock({
       : null,
   ].filter((l): l is Line => l !== null);
   const listed = tour.stops.length > 0 || tour.end !== null;
-  if (!listed && !tour.trailId && lines.length === 0) return null;
   return (
     <>
       <h4 className="app-section-title">{t('listingPreview.tour')}</h4>
@@ -187,6 +195,12 @@ function TourBlock({
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <polyline points={at.map((p) => `${p.x},${p.y}`).join(' ')} />
           </svg>
+          {/* The end first, so a stop close to it stays visible above it. */}
+          {endAt && (
+            <span className="app-sketch-mark app-sketch-end" style={placed(endAt)}>
+              <Flag size={12} strokeWidth={2} />
+            </span>
+          )}
           {meeting?.spot && at[0] && <span className="app-sketch-mark app-sketch-meeting" style={placed(at[0])} />}
           {tour.stops.map((_, i) => {
             const p = at[first + i];
@@ -196,15 +210,10 @@ function TourBlock({
               </span>
             ) : null;
           })}
-          {endAt && (
-            <span className="app-sketch-mark app-sketch-end" style={placed(endAt)}>
-              <Flag size={12} strokeWidth={2} />
-            </span>
-          )}
         </div>
       )}
       {listed && (
-        <ol className="app-stops">
+        <ol className="app-tour-stops">
           {meeting && (
             <li>
               <span className="app-stop-mark app-stop-meeting" aria-hidden="true" />
@@ -293,7 +302,10 @@ export function ListingPreview({
   useEffect(() => {
     const box = screen.current;
     if (!box) return;
-    const target = box.querySelector<HTMLElement>(`[data-part="${part}"]`);
+    // A tour's part shows once something in it is answered; until then the preview opens at the chips.
+    const target =
+      box.querySelector<HTMLElement>(`[data-part="${part}"]`) ??
+      (part === 'tour' ? box.querySelector<HTMLElement>('[data-part="facts"]') : null);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     box.scrollTo({ top: target ? Math.max(0, target.offsetTop - 12) : 0, behavior: still ? 'auto' : 'smooth' });
   }, [part]);
@@ -427,7 +439,10 @@ export function ListingPreview({
           : { icon: ShieldCheck, title: t('listingPreview.provider'), hint: t('listingPreview.providerHint') },
         ...cannotJoin,
       ]
-    : [];
+    : // A tour without booking rules still shows its answers there (Stage F3), as the app does.
+      tourKnow.length > 0
+      ? [...tourKnow, ...cannotJoin]
+      : [];
   const bookable = rules !== null && rules.places !== null;
   const photo = ((record.gallery as string[] | undefined) ?? [])
     .map((id) => photos.find((p) => p.id === id))
@@ -506,20 +521,18 @@ export function ListingPreview({
             </section>
           )}
 
-          {experience && (
+          {tour && tourShown(tour) && (
             <section className="app-section" data-part="tour" {...current('tour')}>
-              {tour && (
-                <TourBlock
-                  tour={tour}
-                  meeting={
-                    location || en(record.meeting_point)
-                      ? { spot: location ? [Number(location[0]), Number(location[1])] : null }
-                      : null
-                  }
-                  trailName={trailName}
-                  lists={lists}
-                />
-              )}
+              <TourBlock
+                tour={tour}
+                meeting={
+                  location || en(record.meeting_point)
+                    ? { spot: location ? [Number(location[0]), Number(location[1])] : null }
+                    : null
+                }
+                trailName={trailName}
+                lists={lists}
+              />
             </section>
           )}
 

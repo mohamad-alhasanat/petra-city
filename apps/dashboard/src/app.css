@@ -1533,6 +1533,7 @@ fieldset.card:disabled {
 .save-bar {
   position: sticky;
   bottom: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4255,6 +4256,7 @@ dl.facts dd a {
 .tour-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  align-items: start;
   gap: 0 var(--space-5);
 }
 .tour-card > .option-checks {
@@ -4442,14 +4444,14 @@ dl.facts dd a {
   background: var(--color-surface);
   color: var(--color-highlight);
 }
-.app-stops {
+.app-tour-stops {
   display: grid;
   gap: var(--space-3);
   margin: 0 0 var(--space-3);
   padding: 0;
   list-style: none;
 }
-.app-stops li {
+.app-tour-stops li {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -4457,8 +4459,10 @@ dl.facts dd a {
 .app-stop-mark {
   flex: none;
 }
-.app-stops li .app-muted {
-  margin-inline-start: auto;
+.app-tour-stops li .app-strong {
+  flex: 1;
+}
+.app-tour-stops li .app-muted {
   font-size: 13px;
 }
 .app-outline {

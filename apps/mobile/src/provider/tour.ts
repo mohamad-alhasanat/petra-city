@@ -53,6 +53,12 @@ export function movedStop(stops: readonly StopDraft[], index: number, by: -1 | 1
   return next;
 }
 
+/** A spot kept to 6 decimals (about 10 cm), as the dashboard keeps them: the map's centre carries tiny errors. */
+export const roundSpot = (spot: readonly [number, number]): [number, number] => [
+  Math.round(spot[0] * 1e6) / 1e6,
+  Math.round(spot[1] * 1e6) / 1e6,
+];
+
 /** Whole minutes typed for a stop, or null when none; NaN marks words that are not a whole number. */
 export function stopMinutes(text: string): number | null {
   const trimmed = text.trim();

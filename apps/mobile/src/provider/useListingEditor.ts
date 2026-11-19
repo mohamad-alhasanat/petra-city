@@ -9,7 +9,7 @@ import { AccountApiError } from '../account/api';
 import { takePickedPin } from '../account/pin';
 import { draftFromListing, emptyDraft, inputFromDraft } from './draft';
 import type { ListingDraft, SetDraft } from './draft';
-import { takePickedTrail, takeStopResult, withStop } from './tour';
+import { roundSpot, takePickedTrail, takeStopResult, withStop } from './tour';
 
 export function useListingEditor(id: string | undefined) {
   const { authed, state } = useAccount();
@@ -70,7 +70,7 @@ export function useListingEditor(id: string | undefined) {
           ...f,
           tour: {
             ...f.tour,
-            ...(end ? { end_location: [end[0], end[1]] as [number, number] } : {}),
+            ...(end ? { end_location: roundSpot(end) } : {}),
             ...(stop ? { stops: withStop(f.tour.stops, stop.index, stop.stop) } : {}),
             ...(trail ? { trail_id: trail.id } : {}),
           },
