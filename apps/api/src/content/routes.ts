@@ -84,6 +84,7 @@ import type {
   RouteSaveSummary,
   Source,
   SourceType,
+  TourAnswers,
   Trail,
 } from '@petra-city/shared';
 import type { z } from 'zod';
@@ -93,6 +94,7 @@ import type { Storage } from '../storage/types.ts';
 import { emailCancelledBookings } from '../bookings/routes.ts';
 import { deleteFiles, deleteRecord, logDeleted } from './delete.ts';
 import { optionValues } from './options.ts';
+import { tourKnownProblems } from './tour.ts';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
@@ -487,6 +489,12 @@ export function contentRoutes({
     };
     if (type === 'places') await checkKinds(kindListOf('places', data.category as string));
     if (type === 'amenities') await checkKinds(kindListOf('amenities', data.type as string));
+    // A tour's answers (Stage F3): only on a tour guide's tour; their choices in their lists, their trail published.
+    if (type === 'activities') {
+      const details = (data.details ?? null) as { tour?: TourAnswers | null } | null;
+      if (details?.tour && data.kind !== TOUR_GUIDE_KIND) data.details = null;
+      else if (details?.tour) problems.push(...(await tourKnownProblems(db, details.tour, 'details.tour')));
+    }
     if (type === 'places' || type === 'activities' || type === 'amenities') {
       await check('price_unit', 'price_unit');
       // A listing's details (B1): every value must be in its list.

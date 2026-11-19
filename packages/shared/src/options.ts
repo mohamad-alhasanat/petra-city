@@ -18,6 +18,7 @@ import {
   AMENITY_TYPES,
   DIFFICULTIES,
   DateTimeSchema,
+  FITNESS_LEVELS,
   IdSchema,
   NODE_TYPES,
   OptionSchema,
@@ -44,6 +45,12 @@ export const OPTION_LISTS = {
   // A listing's details (B1, Q96, 2026-11-09): empty until Mohamad adds his options (CLAUDE.md: invent nothing).
   included_item: { open: true, builtIn: [] },
   language: { open: true, builtIn: [] },
+  // A tour's answers (Stage F3, 2026-11-19): how visitors get around, what to bring and who it is not suitable for
+  // start empty, as What's included did (CLAUDE.md: invent nothing); the fitness levels are built in.
+  tour_transport: { open: true, builtIn: [] },
+  bring_item: { open: true, builtIn: [] },
+  not_suitable: { open: true, builtIn: [] },
+  fitness: { open: false, builtIn: FITNESS_LEVELS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -92,7 +99,10 @@ export interface OptionView {
   readonly updated_at: string;
 }
 
-/** The lists a provider may add their own option to (Q143): the types, what is included, the languages. */
+/**
+ * The lists a provider may add their own option to (Q143): the types, what is included, the languages, and a tour
+ * guide's tour lists (Stage F3).
+ */
 export const SUGGESTION_LISTS: readonly OptionList[] = [
   'activity_kind',
   'accommodation_type',
@@ -100,7 +110,13 @@ export const SUGGESTION_LISTS: readonly OptionList[] = [
   'transport_type',
   'included_item',
   'language',
+  'tour_transport',
+  'bring_item',
+  'not_suitable',
 ];
+
+/** A tour guide's own lists (Stage F3): the tour's answers kept as values of a list. */
+export const TOUR_OPTION_LISTS: readonly OptionList[] = ['tour_transport', 'bring_item', 'not_suitable'];
 
 /** The same words, whatever the letter case and spacing ("vegan  kitchen" is "Vegan Kitchen"). */
 export const sameOptionWords = (a: string, b: string): boolean =>

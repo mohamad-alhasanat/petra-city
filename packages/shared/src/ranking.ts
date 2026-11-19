@@ -12,6 +12,8 @@ import { petraDate } from './events.ts';
 import { LISTING_RULES } from './listings.ts';
 import type { ListingType } from './listings.ts';
 import type { ProviderCategory } from './model.ts';
+import { TOUR_QUALITY_KEYS, tourAnswered, tourOf } from './questions/tour.ts';
+import type { TourQualityKey } from './questions/tour.ts';
 
 /** The five pages with filters, Sort and the Petra City order (Q175); the other categories keep their own order. */
 export const RANKED_CATEGORIES = [
@@ -99,12 +101,12 @@ export const QUALITY_CHARACTERS = 600;
 export const QUALITY_SHARES = { photos: 0.3, description: 0.2, price: 0.1, times: 0.1, details: 0.3 } as const;
 
 /**
- * The details counted until each category's own questions come (F3 onwards): what is included, the languages, whether
- * wheelchair users and strollers can join, and how long it takes where the category asks it. "Not included" is not
- * counted: it can rightly be empty.
+ * The details counted for every listing: what is included, the languages, whether wheelchair users and strollers can
+ * join, and how long it takes where the category asks it. "Not included" is not counted: it can rightly be empty. A
+ * category with its own questions adds them (Stage F3: a tour's, TOUR_QUALITY_KEYS).
  */
 export const DETAIL_KEYS = ['included', 'languages', 'wheelchair', 'stroller', 'duration_min'] as const;
-export type DetailKey = (typeof DETAIL_KEYS)[number];
+export type DetailKey = (typeof DETAIL_KEYS)[number] | TourQualityKey;
 
 export interface QualityFacts {
   readonly photos: number;
@@ -136,8 +138,13 @@ export function qualityFacts(
     : typeof record.price_fils === 'number' && typeof record.price_unit === 'string' && record.price_unit !== '';
   const hours = record.hours !== null && record.hours !== undefined;
   const timed = type === 'activities' ? hours || filled(record.start_times) : hours;
-  const keys = DETAIL_KEYS.filter((key) => key !== 'duration_min' || rule.duration);
+  const keys: DetailKey[] = [
+    ...DETAIL_KEYS.filter((key) => key !== 'duration_min' || rule.duration),
+    ...(rule.questions === 'tour' ? TOUR_QUALITY_KEYS : []),
+  ];
+  const tour = rule.questions === 'tour' ? tourOf(record) : null;
   const answered = (key: DetailKey): boolean => {
+    if ((TOUR_QUALITY_KEYS as readonly string[]).includes(key)) return tourAnswered(tour, key as TourQualityKey);
     if (key === 'included' || key === 'languages') return filled(record[key]);
     if (key === 'duration_min') return typeof record.duration_min === 'number';
     return typeof record[key] === 'boolean';
