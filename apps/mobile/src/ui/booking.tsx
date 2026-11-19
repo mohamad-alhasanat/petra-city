@@ -7,7 +7,7 @@ import { Clock, Hourglass, MapPin, RotateCcw, ShieldCheck, Users } from 'lucide-
 import type { LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { bookingRulesOf, radius, space } from '@petra-city/shared';
+import { bookingRulesOf, cancellationOf, priceCountOf, radius, space, versionsOf } from '@petra-city/shared';
 import { en } from '../content/text';
 import { useTheme } from '../theme';
 import { AppText, Card } from './index';
@@ -48,28 +48,44 @@ export function BookingFacts({
   const rules = bookingRulesOf(record);
   if (!rules) return null;
   const meeting = withMeeting ? en(rules.meeting_point) : '';
+  // With several versions (Stage F5), each one's start times and limits are on its card under Versions.
+  const versions = versionsOf(record);
+  const several = versions.length > 1;
+  const group = !several && priceCountOf(versions[0]?.price_unit ?? null) === 'group' ? versions[0]?.group_size : null;
   const lines: FactLine[] = [
     ...lead,
-    rules.timing === 'start_times' && rules.start_times.length > 0
-      ? {
-          icon: Clock,
-          title: t('record.booking.startsAt', { times: timesInWords(rules.start_times, t('record.booking.or')) }),
-          hint: t('record.booking.startsHint'),
-        }
+    rules.timing === 'start_times'
+      ? rules.start_times.length > 0 && !several
+        ? {
+            icon: Clock,
+            title: t('record.booking.startsAt', { times: timesInWords(rules.start_times, t('record.booking.or')) }),
+            hint: t('record.booking.startsHint'),
+          }
+        : null
       : { icon: Clock, title: t('record.booking.openingHours') },
     ...(rules.book_until_hours !== null
       ? [{ icon: Hourglass, title: t('record.booking.until', { count: rules.book_until_hours }) }]
       : []),
-    ...(rules.max_guests !== null
-      ? [{ icon: Users, title: t('record.booking.guests', { count: rules.max_guests }) }]
-      : []),
+    ...(several
+      ? []
+      : group
+        ? [{ icon: Users, title: t('record.booking.group', { count: group }) }]
+        : rules.max_guests !== null
+          ? [{ icon: Users, title: t('record.booking.guests', { count: rules.max_guests }) }]
+          : []),
     rules.instant_confirm
       ? { icon: ShieldCheck, title: t('record.booking.instant') }
       : { icon: ShieldCheck, title: t('record.booking.provider'), hint: t('record.booking.providerHint') },
-    ...(refund ? [{ icon: RotateCcw, title: t('record.booking.refund'), hint: t('record.booking.refundHint') }] : []),
+    ...(refund
+      ? [
+          cancellationOf(record) === 'non_refundable'
+            ? { icon: RotateCcw, title: t('pages.nonRefundable'), hint: t('pages.nonRefundableHint') }
+            : { icon: RotateCcw, title: t('record.booking.refund'), hint: t('record.booking.refundHint') },
+        ]
+      : []),
     ...(meeting !== '' ? [{ icon: MapPin, title: t('record.booking.meeting', { place: meeting }) }] : []),
     ...extra,
-  ];
+  ].filter((line): line is FactLine => line !== null);
   return <FactCard title={title ?? t('record.booking.title')} lines={lines} />;
 }
 

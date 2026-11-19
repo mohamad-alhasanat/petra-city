@@ -10,7 +10,15 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
 import { petraDate, radius, space } from '@petra-city/shared';
 import type { ProviderBookingView } from '@petra-city/shared';
-import { clockWords, jod, momentWords, useCountWords, whenWords } from '../../../src/bookings/parts';
+import {
+  clockWords,
+  jod,
+  lineAmount,
+  lineWords,
+  momentWords,
+  useCountWords,
+  whenWords,
+} from '../../../src/bookings/parts';
 import { DetailLine, ProviderStatusChip, bookingErrorText } from '../../../src/bookings/providerParts';
 import { hoursLeft, providerStatus } from '../../../src/bookings/providerRules';
 import { useBookingAction, useCheckIn, useProviderBooking } from '../../../src/bookings/providerStore';
@@ -191,6 +199,7 @@ export default function ProviderBooking() {
           value={b.visitor ?? t('providerBookings.visitorGone')}
           first
         />
+        {b.version_name && <DetailLine label={t('bookings.version')} value={b.version_name} />}
         <DetailLine label={t('providerBookings.howMany')} value={count(b)} />
         {b.meeting_point && <DetailLine label={t('providerBookings.meetingPoint')} value={b.meeting_point} />}
         <DetailLine label={t('providerBookings.bookedOn')} value={momentWords(b.created_at)} />
@@ -203,7 +212,20 @@ export default function ProviderBooking() {
         {t('providerBookings.money')}
       </AppText>
       <Card style={styles.details}>
-        <DetailLine label={t('providerBookings.total')} value={jod(b.total_fils)} first />
+        {/* Its price lines as booked (Stage F5). */}
+        {(b.lines ?? []).map((l, i) => (
+          <DetailLine
+            key={l.kind}
+            label={lineWords(t, l, l.kind === 'group' ? b.guests : undefined)}
+            value={lineAmount(t, l)}
+            first={i === 0}
+          />
+        ))}
+        <DetailLine
+          label={t('providerBookings.total')}
+          value={jod(b.total_fils)}
+          first={(b.lines ?? []).length === 0}
+        />
         <DetailLine label={t('providerBookings.commission')} value={`−${jod(b.commission_fils)}`} />
         <DetailLine label={t('providerBookings.earn')} value={jod(b.provider_fils)} />
       </Card>

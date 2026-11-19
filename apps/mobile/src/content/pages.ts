@@ -10,10 +10,16 @@ import {
   RANKED_PROVIDER_CATEGORY,
   activityAnswersOf,
   availabilityId,
+  bookingRulesOf,
+  cancellationOf,
   distanceM,
+  lowestPrice,
   openNow,
   petraCityOrder,
   ratingShown,
+  versionLengths,
+  versionPrices,
+  versionsOf,
 } from '@petra-city/shared';
 import type {
   ExperienceAnswers,
@@ -103,11 +109,12 @@ export const RATING_STEPS = [4, 4.5] as const;
 
 /**
  * Filters that are on or off; a tour's (Stage F3): hotel pickup, the Petra entry ticket included, after dark; a Things
- * To Do listing's (Stage F4, Q190): hands-on.
+ * To Do listing's (Stage F4, Q190): hands-on; a bookable listing's free cancellation (Stage F5, Q156).
  */
 export const TOGGLES = [
   'wheelchair',
   'stroller',
+  'freeCancel',
   'instant',
   'offer',
   'openNow',
@@ -137,6 +144,8 @@ export interface PageFilters {
   readonly dietary: readonly string[];
   readonly wheelchair: boolean;
   readonly stroller: boolean;
+  /** Free cancellation until 24 hours before (Stage F5): no non-refundable listing. */
+  readonly freeCancel: boolean;
   readonly instant: boolean;
   readonly offer: boolean;
   readonly openNow: boolean;
@@ -157,6 +166,7 @@ export const NO_FILTERS: PageFilters = {
   dietary: [],
   wheelchair: false,
   stroller: false,
+  freeCancel: false,
   instant: false,
   offer: false,
   openNow: false,
@@ -187,6 +197,7 @@ export const PAGE_FILTERS: Readonly<Record<RankedCategory, readonly FilterGroup[
     'afterDark',
     'wheelchair',
     'stroller',
+    'freeCancel',
     'instant',
     'offer',
   ],
@@ -205,6 +216,7 @@ export const PAGE_FILTERS: Readonly<Record<RankedCategory, readonly FilterGroup[
     'afterDark',
     'wheelchair',
     'stroller',
+    'freeCancel',
     'instant',
     'offer',
   ],
@@ -252,11 +264,22 @@ export function kindsOf(listing: Pick<PageListing, 'kind' | 'record'>): string[]
   return typeof record.kind === 'string' && record.kind !== '' ? [record.kind] : [];
 }
 
-/** A price in one unit, in fils, or null. */
-export function priceOf(listing: Pick<PageListing, 'record'>): { readonly unit: string; readonly fils: number } | null {
-  const { price_fils: fils, price_unit: unit } = listing.record;
-  return typeof fils === 'number' && typeof unit === 'string' && unit !== '' ? { unit, fils } : null;
+/** Every price a listing has, in fils with its unit: each version's (Stage F5, Q201), or its one price. */
+export function pricesOf(listing: Pick<PageListing, 'record'>): { readonly unit: string; readonly fils: number }[] {
+  return versionPrices(versionsOf(listing.record));
 }
+
+/** Its price in one unit, in fils, or null: the lowest of its versions' (Q201: "From"). */
+export function priceOf(listing: Pick<PageListing, 'record'>): { readonly unit: string; readonly fils: number } | null {
+  return lowestPrice(versionsOf(listing.record));
+}
+
+/** Every length a listing has, in minutes: each version's (Q201). */
+const lengthsOf = (listing: Pick<PageListing, 'record'>): number[] => versionLengths(versionsOf(listing.record));
+
+/** Booked in the app with free cancellation until 24 hours before (Q156). */
+const freeCancel = (listing: Pick<PageListing, 'record'>): boolean =>
+  bookingRulesOf(listing.record) !== null && cancellationOf(listing.record) === 'free_24h';
 
 const shownRating = (l: Pick<PageListing, 'stars'>): number | null =>
   l.stars && ratingShown(l.stars.count) ? l.stars.average : null;
@@ -276,6 +299,7 @@ export interface PageOptions {
   readonly languages: readonly string[];
   readonly wheelchair: boolean;
   readonly stroller: boolean;
+  readonly freeCancel: boolean;
   readonly instant: boolean;
   readonly offer: boolean;
   readonly openNow: boolean;
@@ -302,27 +326,25 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
   const units = new Map<string, { unit: string; count: number; min: number; max: number }>();
   if (offered.has('price')) {
     for (const listing of listings) {
-      const price = priceOf(listing);
-      if (!price) continue;
-      const was = units.get(price.unit);
-      units.set(price.unit, {
-        unit: price.unit,
-        count: (was?.count ?? 0) + 1,
-        min: Math.min(was?.min ?? price.fils, price.fils),
-        max: Math.max(was?.max ?? price.fils, price.fils),
-      });
+      // Each version's price (Q201): a listing counts once in each unit it has.
+      const counted = new Set<string>();
+      for (const price of pricesOf(listing)) {
+        const was = units.get(price.unit);
+        units.set(price.unit, {
+          unit: price.unit,
+          count: (was?.count ?? 0) + (counted.has(price.unit) ? 0 : 1),
+          min: Math.min(was?.min ?? price.fils, price.fils),
+          max: Math.max(was?.max ?? price.fils, price.fils),
+        });
+        counted.add(price.unit);
+      }
     }
   }
   const builtIn = (unit: string) => {
     const i = (PRICE_UNITS as readonly string[]).indexOf(unit);
     return i === -1 ? PRICE_UNITS.length : i;
   };
-  const durations = new Set(
-    listings
-      .map((l) => l.record.duration_min)
-      .filter((m): m is number => typeof m === 'number')
-      .map(durationOf),
-  );
+  const durations = new Set(listings.flatMap(lengthsOf).map(durationOf));
   const tours = listings.map((l) => l.tour).filter((tour): tour is ExperienceAnswers => Boolean(tour));
   return {
     kinds: offered.has('kinds') ? unique(listings.flatMap(kindsOf)) : [],
@@ -336,6 +358,7 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
       : [],
     wheelchair: offered.has('wheelchair') && listings.some((l) => l.record.wheelchair === true),
     stroller: offered.has('stroller') && listings.some((l) => l.record.stroller === true),
+    freeCancel: offered.has('freeCancel') && listings.some(freeCancel),
     instant: offered.has('instant') && listings.some((l) => l.record.instant_confirm === true),
     offer: offered.has('offer') && listings.some((l) => l.offerToday),
     openNow: offered.has('openNow') && listings.some((l) => l.record.hours !== null && l.record.hours !== undefined),
@@ -382,6 +405,7 @@ export function fitChoice(category: RankedCategory, choice: PageChoice, options:
       dietary: f.dietary.filter((d) => options.dietary.includes(d)),
       wheelchair: f.wheelchair && options.wheelchair,
       stroller: f.stroller && options.stroller,
+      freeCancel: f.freeCancel && options.freeCancel,
       instant: f.instant && options.instant,
       offer: f.offer && options.offer,
       openNow: f.openNow && options.openNow,
@@ -417,6 +441,7 @@ export function readChoice(text: string | null): PageChoice {
         dietary: strings(f.dietary),
         wheelchair: f.wheelchair === true,
         stroller: f.stroller === true,
+        freeCancel: f.freeCancel === true,
         instant: f.instant === true,
         offer: f.offer === true,
         openNow: f.openNow === true,
@@ -450,13 +475,14 @@ export function activeFilters(f: PageFilters): number {
 export function passes(listing: PageListing, f: PageFilters, at: Date, ignorePrice = false): boolean {
   const { record } = listing;
   if (f.kinds.length > 0 && !kindsOf(listing).some((k) => f.kinds.includes(k))) return false;
+  // A listing passes when one of its versions fits (Q201).
   if (f.price && !ignorePrice) {
-    const price = priceOf(listing);
-    if (!price || price.unit !== f.price.unit || price.fils < f.price.min || price.fils > f.price.max) return false;
+    const range = f.price;
+    if (!pricesOf(listing).some((p) => p.unit === range.unit && p.fils >= range.min && p.fils <= range.max)) {
+      return false;
+    }
   }
-  if (f.durations.length > 0) {
-    if (typeof record.duration_min !== 'number' || !f.durations.includes(durationOf(record.duration_min))) return false;
-  }
+  if (f.durations.length > 0 && !lengthsOf(listing).some((m) => f.durations.includes(durationOf(m)))) return false;
   if (f.rating !== null && (shownRating(listing) ?? 0) < f.rating) return false;
   if (f.languages.length > 0) {
     const spoken = Array.isArray(record.languages) ? record.languages.map(String) : [];
@@ -464,6 +490,7 @@ export function passes(listing: PageListing, f: PageFilters, at: Date, ignorePri
   }
   if (f.wheelchair && record.wheelchair !== true) return false;
   if (f.stroller && record.stroller !== true) return false;
+  if (f.freeCancel && !freeCancel(listing)) return false;
   if (f.instant && record.instant_confirm !== true) return false;
   if (f.offer && !listing.offerToday) return false;
   if (f.openNow && openNow(record.hours as never, at).state !== 'open') return false;
@@ -489,7 +516,7 @@ export const filterListings = (listings: readonly PageListing[], f: PageFilters,
 export function hiddenByUnit(listings: readonly PageListing[], f: PageFilters, at: Date): number {
   if (!f.price) return 0;
   const unit = f.price.unit;
-  return listings.filter((l) => passes(l, f, at, true) && priceOf(l)?.unit !== unit).length;
+  return listings.filter((l) => passes(l, f, at, true) && !pricesOf(l).some((p) => p.unit === unit)).length;
 }
 
 // ── Sort ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -526,6 +553,7 @@ export function sortListings(
   const units = pageOptions(category, listings).units.map((u) => u.unit);
   const keyOf = (l: PageListing): readonly number[] => {
     if (sort === 'price') {
+      // The lowest price (Q201), in the page's most used unit first.
       const price = priceOf(l);
       return price ? [units.indexOf(price.unit), price.fils] : [Number.MAX_SAFE_INTEGER, 0];
     }

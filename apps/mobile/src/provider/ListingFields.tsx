@@ -2,22 +2,24 @@
 // and Change a listing (all groups on one screen). They follow the provider's category (LISTING_RULES): a restaurant
 // gives its price range in words, others one price in JOD with its unit; a restaurant or a place to stay needs its pin;
 // an experience chooses its kind. The lists (kinds, units, what is included, languages) are Mohamad's (Q88). A bookable
-// listing (C1: Things To Do and Tour Guides) also has its booking rules, with its pin as the meeting point.
+// listing (C1: Things To Do and Tour Guides) also has its booking rules, with its pin as the meeting point, and up to 3
+// versions, its children's ages and its cancellation rule (Stage F5): each version is written on its own screen.
 import { useRouter } from 'expo-router';
-import { MapPin, Minus, Plus, X } from 'lucide-react-native';
+import { ChevronRight, MapPin, Minus, Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import {
+  CANCELLATIONS,
   COMMISSION_PERCENT,
   LISTING_RULES,
   MAX_KINDS,
+  MAX_VERSIONS,
   MAX_BOOK_UNTIL_HOURS,
-  MAX_GUESTS,
-  MAX_PLACES,
   MEETING_POINT_MAX,
   formatJod,
   parseJod,
+  priceCountOf,
   providerShareFils,
   radius,
   space,
@@ -33,8 +35,10 @@ import { TextLink } from '../ui/detail';
 import { ChoiceList, MultiChoiceList, Problem, TextField } from '../ui/form';
 import { WeekEditor } from '../ui/week';
 import { AddOwnOption, WaitingNote } from './AddOwnOption';
-import { durationOf, priceTyped, wholeNumber, withTime } from './draft';
-import type { ListingDraft, SetDraft, YesNo } from './draft';
+import { durationOf, newVersion, priceTyped, versionsAt, wholeNumber, withTime } from './draft';
+import type { ListingDraft, SetDraft, VersionDraft, YesNo } from './draft';
+import { VERSION_BOXES, versionField } from './versions';
+import type { VersionBox } from './versions';
 
 export interface FieldsProps {
   readonly form: ListingDraft;
@@ -91,6 +95,13 @@ export function fieldLabels(t: TFunction, category: ProviderCategory): Record<st
     meeting_point: t('provider.form.booking.meetingWords'),
     tour: t('provider.tour.title'),
     experience: t('provider.experience.title'),
+    version_name: t('provider.versions.name'),
+    child_price_fils: t('provider.versions.childPrice'),
+    group_size: t('provider.versions.groupSize'),
+    versions: t('provider.versions.title'),
+    child_age_from: t('provider.versions.ages'),
+    child_age_to: t('provider.versions.ages'),
+    cancellation: t('provider.versions.cancellation'),
   };
 }
 
@@ -101,6 +112,9 @@ export function fieldLabels(t: TFunction, category: ProviderCategory): Record<st
 export function fieldName(t: TFunction, labels: Readonly<Record<string, string>>, field: string): string {
   const stop = /^(?:tour|experience)\.stops\.(\d+)/.exec(field);
   if (stop) return t('provider.tour.stopTitle', { n: Number(stop[1]) + 1 });
+  // A second or third version (Stage F5): "Version 2".
+  const version = /^versions\.(\d+)/.exec(field);
+  if (version) return t('provider.versions.number', { n: Number(version[1]) + 2 });
   return labels[field] ?? labels[field.split('.')[0] ?? ''] ?? field;
 }
 
@@ -134,6 +148,14 @@ export const BOXED_FIELDS = [
   // A tour's or a Things To Do listing's answers (Stages F3, F4): each in its own box of their step.
   'tour.',
   'experience.',
+  // Versions, children's ages and cancellation (Stage F5): a version's problems show on its card.
+  'version_name',
+  'child_price_fils',
+  'group_size',
+  'versions.',
+  'child_age_from',
+  'child_age_to',
+  'cancellation',
 ];
 
 /** Step 1: the name, and the kind or type when the category has a list. */
@@ -298,7 +320,8 @@ export function DetailsFields({ form, set, category, lists, error, addOption }: 
           <Problem text={fieldText(t, error, key)} />
         </View>
       ))}
-      {LISTING_RULES[category].duration && (
+      {/* A bookable listing's length is each version's (Stage F5), asked in Price and booking. */}
+      {LISTING_RULES[category].duration && !LISTING_RULES[category].bookable && (
         <TextField
           label={t('provider.form.duration')}
           hint={t('provider.form.durationHint')}
@@ -426,7 +449,7 @@ export function HoursFields({ form, set, problem }: Pick<FieldsProps, 'form' | '
 }
 
 /** A whole number with a minus and a plus button (44 pt each); it can also be typed. */
-function NumberStepper({
+export function NumberStepper({
   label,
   hint,
   value,
@@ -504,17 +527,25 @@ function NumberStepper({
   );
 }
 
-/** The start times: each one removable, and a box to add another (typed like 18:30). */
-function StartTimes({ form, set, error }: Pick<FieldsProps, 'form' | 'set' | 'error'>) {
+/** The start times: each one removable, and a box to add another (typed like 18:30). A version's (Stage F5). */
+export function StartTimes({
+  times: startTimes,
+  onChange,
+  error,
+}: {
+  times: readonly string[];
+  onChange: (times: string[]) => void;
+  error?: string | null;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [typed, setTyped] = useState('');
   const [wrong, setWrong] = useState(false);
   const add = () => {
-    const times = withTime(form.startTimes, typed);
+    const times = withTime(startTimes, typed);
     setWrong(times === null);
     if (times) {
-      set('startTimes', times);
+      onChange(times);
       setTyped('');
     }
   };
@@ -526,17 +557,12 @@ function StartTimes({ form, set, error }: Pick<FieldsProps, 'form' | 'set' | 'er
       <AppText variant="small" tone="muted">
         {t('provider.form.booking.startTimesHint')}
       </AppText>
-      {form.startTimes.length > 0 && (
+      {startTimes.length > 0 && (
         <View style={styles.chips}>
-          {form.startTimes.map((time) => (
+          {startTimes.map((time) => (
             <Pressable
               key={time}
-              onPress={() =>
-                set(
-                  'startTimes',
-                  form.startTimes.filter((x) => x !== time),
-                )
-              }
+              onPress={() => onChange(startTimes.filter((x) => x !== time))}
               accessibilityRole="button"
               accessibilityLabel={t('provider.form.booking.removeTime', { time })}
               style={({ pressed }) => [
@@ -585,14 +611,15 @@ function StartTimes({ form, set, error }: Pick<FieldsProps, 'form' | 'set' | 'er
           </AppText>
         </Pressable>
       </View>
-      <Problem text={fieldText(t, error, 'start_times')} />
+      <Problem text={error} />
     </View>
   );
 }
 
 /**
  * How visitors book a bookable listing (C1, Q108; the canvas's "Add a listing · 4 Price and booking"): when they can
- * come, how late they can book, the most guests, who confirms (Q106), and where to meet (the pin and a line of words).
+ * come, how late they can book, who confirms (Q106), and where to meet (the pin and a line of words). Each version has
+ * its own start times, places and most per booking (Stage F5).
  */
 export function BookingFields({ form, set, category, error }: Omit<FieldsProps, 'lists'>) {
   const { t } = useTranslation();
@@ -610,7 +637,11 @@ export function BookingFields({ form, set, category, error }: Omit<FieldsProps, 
         onChange={(v) => set('timing', v)}
         error={fieldText(t, error, 'booking_timing')}
       />
-      {form.timing === 'start_times' && <StartTimes form={form} set={set} error={error} />}
+      {form.timing === 'start_times' && (
+        <AppText variant="small" tone="muted" style={styles.confirmHint}>
+          {t('provider.versions.timesInVersions')}
+        </AppText>
+      )}
       {form.timing === 'opening_hours' && (
         <View style={styles.field}>
           <AppText tone="muted">{t('provider.form.booking.hoursHint')}</AppText>
@@ -628,35 +659,6 @@ export function BookingFields({ form, set, category, error }: Omit<FieldsProps, 
           form.bookUntil.trim() !== '' && wholeNumber(form.bookUntil) === null
             ? t('accountErrors.fields.number_invalid')
             : fieldText(t, error, 'book_until_hours')
-        }
-      />
-      <NumberStepper
-        label={t('provider.form.booking.guests')}
-        value={form.maxGuests}
-        onChange={(v) => set('maxGuests', v)}
-        min={1}
-        max={MAX_GUESTS}
-        error={
-          form.maxGuests.trim() !== '' && wholeNumber(form.maxGuests) === null
-            ? t('accountErrors.fields.number_invalid')
-            : fieldText(t, error, 'max_guests')
-        }
-      />
-      <NumberStepper
-        label={t('provider.form.booking.places')}
-        hint={
-          form.timing === 'opening_hours'
-            ? t('provider.form.booking.placesDayHint')
-            : t('provider.form.booking.placesHint')
-        }
-        value={form.places}
-        onChange={(v) => set('places', v)}
-        min={1}
-        max={MAX_PLACES}
-        error={
-          form.places.trim() !== '' && wholeNumber(form.places) === null
-            ? t('accountErrors.fields.number_invalid')
-            : fieldText(t, error, 'places')
         }
       />
       <ChoiceList
@@ -681,6 +683,207 @@ export function BookingFields({ form, set, category, error }: Omit<FieldsProps, 
         maxLength={MEETING_POINT_MAX}
         error={fieldText(t, error, 'meeting_point')}
       />
+    </>
+  );
+}
+
+/** "3 h", "1 h 30 min", "45 min". */
+function lengthWords(t: TFunction, text: string): string | null {
+  const minutes = wholeNumber(text);
+  if (minutes === null || minutes <= 0) return null;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return t('pages.minutes', { m });
+  return m === 0 ? t('pages.hours', { h }) : t('pages.hoursMinutes', { h, m });
+}
+
+/** A version's card lines (canvas screen 1): its name and length; its price; its times and places. */
+function versionLines(t: TFunction, lists: OptionLists, v: VersionDraft, index: number, anyTime: boolean) {
+  const unit = v.unit ? (lists.price_unit?.find((o) => o.value === v.unit)?.label ?? v.unit) : null;
+  const count = priceCountOf(v.unit);
+  const length = lengthWords(t, v.duration);
+  const name = v.name.trim() || t('provider.versions.number', { n: index + 1 });
+  const fils = parseJod(v.price);
+  const price =
+    fils === null
+      ? t('provider.versions.noPrice')
+      : [
+          unit
+            ? t('provider.versions.priceIn', { price: formatJod(fils), unit: unit.toLowerCase() })
+            : t('provider.versions.priceOnly', { price: formatJod(fils) }),
+          count === 'person' && parseJod(v.childPrice) !== null
+            ? t('provider.versions.childLine', { price: formatJod(parseJod(v.childPrice) ?? 0) })
+            : null,
+          count === 'group' && wholeNumber(v.groupSize) !== null
+            ? t('provider.versions.groupLine', { count: wholeNumber(v.groupSize) ?? 0 })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(' · ');
+  const places = wholeNumber(v.places);
+  const most = wholeNumber(v.maxGuests);
+  const when = anyTime ? t('provider.versions.anyTime') : v.startTimes.join(', ') || t('provider.versions.noTimes');
+  const room =
+    places === null
+      ? null
+      : count === 'group'
+        ? t('provider.versions.groupsAt', { count: places })
+        : most === null
+          ? t('provider.versions.placesAt', { count: places })
+          : t('provider.versions.placesMost', { count: places, most });
+  return { title: length ? `${name} · ${length}` : name, price, times: [when, room].filter(Boolean).join(' · ') };
+}
+
+/**
+ * A bookable listing's versions (Stage F5, Q163, Q194; canvas screen 1): a card for each, opening its own screen, and
+ * "Add a version" up to 3. A listing with one version looks as it does today: visitors see no versions.
+ */
+export function VersionsFields({ form, category, lists, error }: Omit<FieldsProps, 'set'>) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const router = useRouter();
+  if (!LISTING_RULES[category].bookable) return null;
+  const all = versionsAt(form);
+  const anyTime = form.timing === 'opening_hours';
+  const units = (lists.price_unit ?? []).map((o) => ({ value: o.value, label: o.label }));
+  /** Each box's problem from the last send, for its screen. */
+  const problemsOf = (index: number) =>
+    Object.fromEntries(
+      (Object.keys(VERSION_BOXES) as VersionBox[]).flatMap((box) => {
+        const text = fieldText(t, error, versionField(index, box));
+        return text ? [[box, text]] : [];
+      }),
+    );
+  const open = (index: number, version: VersionDraft, fresh = false) =>
+    router.push({
+      pathname: '/provider/version',
+      params: {
+        index: String(index),
+        fresh: fresh ? '1' : '0',
+        several: all.length + (fresh ? 1 : 0) > 1 ? '1' : '0',
+        timing: form.timing ?? '',
+        version: JSON.stringify(version),
+        units: JSON.stringify(units),
+        problems: JSON.stringify(problemsOf(index)),
+      },
+    });
+  return (
+    <View style={styles.field}>
+      <AppText variant="small" tone="muted">
+        {t('provider.versions.hint', { max: MAX_VERSIONS })}
+      </AppText>
+      {all.map((v, i) => {
+        const lines = versionLines(t, lists, v, i, anyTime);
+        const problem = Object.keys(problemsOf(i)).length > 0;
+        return (
+          <Pressable
+            key={v.id || 'first'}
+            onPress={() => open(i, v)}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('provider.versions.number', { n: i + 1 })}: ${lines.title}. ${lines.price}`}
+            accessibilityHint={t('provider.versions.openHint')}
+            style={({ pressed }) => [
+              styles.version,
+              { borderColor: problem ? colors.attention : colors.border, backgroundColor: colors.surface },
+              pressed && styles.pressed,
+            ]}
+          >
+            <View style={[styles.versionNumber, { borderColor: colors.highlight }]}>
+              <AppText variant="strong" tone="highlight">
+                {String(i + 1)}
+              </AppText>
+            </View>
+            <View style={styles.grow}>
+              <AppText variant="strong" tone="text">
+                {lines.title}
+              </AppText>
+              <AppText variant="small" tone="body">
+                {lines.price}
+              </AppText>
+              {lines.times ? (
+                <AppText variant="small" tone="muted">
+                  {lines.times}
+                </AppText>
+              ) : null}
+              {problem && <Problem text={t('provider.versions.toFix')} />}
+            </View>
+            <ChevronRight color={colors.textMuted} size={20} strokeWidth={2} />
+          </Pressable>
+        );
+      })}
+      {all.length < MAX_VERSIONS ? (
+        <TextLink label={t('provider.versions.add')} onPress={() => open(all.length, newVersion(form), true)} />
+      ) : (
+        <AppText variant="small" tone="muted">
+          {t('provider.versions.full', { max: MAX_VERSIONS })}
+        </AppText>
+      )}
+      <Problem text={fieldText(t, error, 'versions')} />
+    </View>
+  );
+}
+
+/** The children's ages a child price is for (Stage F5, Q157): set once for the listing. */
+export function ChildAgesFields({ form, set, error }: Pick<FieldsProps, 'form' | 'set' | 'error'>) {
+  const { t } = useTranslation();
+  const from = wholeNumber(form.childAgeFrom);
+  const to = wholeNumber(form.childAgeTo);
+  const number = (text: string, field: string) =>
+    text.trim() !== '' && wholeNumber(text) === null
+      ? t('accountErrors.fields.number_invalid')
+      : fieldText(t, error, field);
+  return (
+    <View style={styles.field}>
+      <AppText variant="small" tone="muted">
+        {t('provider.versions.agesHint')}
+      </AppText>
+      <View style={styles.ages}>
+        <View style={styles.grow}>
+          <TextField
+            label={t('provider.versions.ageFrom')}
+            value={form.childAgeFrom}
+            onChangeText={(v) => set('childAgeFrom', v)}
+            keyboardType="number-pad"
+            maxLength={2}
+            error={number(form.childAgeFrom, 'child_age_from')}
+          />
+        </View>
+        <View style={styles.grow}>
+          <TextField
+            label={t('provider.versions.ageTo')}
+            value={form.childAgeTo}
+            onChangeText={(v) => set('childAgeTo', v)}
+            keyboardType="number-pad"
+            maxLength={2}
+            error={number(form.childAgeTo, 'child_age_to')}
+          />
+        </View>
+      </View>
+      {from !== null && to !== null && from <= to && (
+        <AppText variant="small" tone="body">
+          {t('provider.versions.agesLine', { from, adult: to + 1 })}
+        </AppText>
+      )}
+    </View>
+  );
+}
+
+/** Free cancellation until 24 hours before, or non-refundable (Stage F5, Q156): for every version of the listing. */
+export function CancellationFields({ form, set, error }: Pick<FieldsProps, 'form' | 'set' | 'error'>) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <ChoiceList
+        label={t('provider.versions.cancellation')}
+        hint={t('provider.versions.cancellationHint')}
+        options={CANCELLATIONS.map((value) => ({ value, label: t(`provider.versions.rule.${value}`) }))}
+        value={form.cancellation}
+        onChange={(v) => set('cancellation', v)}
+        error={fieldText(t, error, 'cancellation')}
+      />
+      <AppText variant="small" tone="muted" style={styles.confirmHint}>
+        {t(`provider.versions.ruleHint.${form.cancellation}`)}
+      </AppText>
     </>
   );
 }
@@ -777,5 +980,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   confirmHint: { marginTop: -space['3'], marginBottom: space['5'] },
+  version: {
+    minHeight: touchTargetMin,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['3'],
+    padding: space['4'],
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  versionNumber: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ages: { flexDirection: 'row', gap: space['3'] },
   pressed: { opacity: 0.85 },
 });

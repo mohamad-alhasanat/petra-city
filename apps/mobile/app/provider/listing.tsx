@@ -14,6 +14,8 @@ import { weekProblem } from '../../src/content/week';
 import {
   BOXED_FIELDS,
   BookingFields,
+  CancellationFields,
+  ChildAgesFields,
   BasicsFields,
   ContactFields,
   DescriptionField,
@@ -22,6 +24,7 @@ import {
   HoursFields,
   LocationCard,
   PriceFields,
+  VersionsFields,
   fieldLabels,
   fieldName,
 } from '../../src/provider/ListingFields';
@@ -200,20 +203,28 @@ export default function ListingForm() {
         </>
       )}
 
-      <FormHeading>{t('provider.form.sections.price')}</FormHeading>
-      <PriceFields {...fieldsProps} />
-      <View style={styles.part}>
-        <HoursFields form={form} set={set} problem={hoursError} />
-      </View>
-
-      {/* A bookable listing: its booking rules, with its pin as the meeting point (C1). */}
+      {/* A bookable listing: its versions and children's ages (Stage F5), its booking rules with its pin as the
+          meeting point (C1), and its cancellation rule. */}
       {LISTING_RULES[category].bookable ? (
         <>
+          <FormHeading>{t('provider.versions.title')}</FormHeading>
+          <VersionsFields {...fieldsProps} />
+          <FormHeading>{t('provider.versions.ages')}</FormHeading>
+          <ChildAgesFields form={form} set={set} error={error} />
+          <View style={styles.part}>
+            <HoursFields form={form} set={set} problem={hoursError} />
+          </View>
           <FormHeading>{t('provider.form.sections.booking')}</FormHeading>
           <BookingFields form={form} set={set} category={category} error={error} />
+          <CancellationFields form={form} set={set} error={error} />
         </>
       ) : (
         <>
+          <FormHeading>{t('provider.form.sections.price')}</FormHeading>
+          <PriceFields {...fieldsProps} />
+          <View style={styles.part}>
+            <HoursFields form={form} set={set} problem={hoursError} />
+          </View>
           <FormHeading>{t('provider.form.sections.location')}</FormHeading>
           <LocationCard form={form} set={set} category={category} error={error} />
         </>

@@ -244,6 +244,7 @@ const QUICK_LABEL: Record<'rating' | Toggle, string> = {
   openNow: 'pages.quick.openNow',
   wheelchair: 'pages.filters.wheelchair',
   stroller: 'pages.filters.stroller',
+  freeCancel: 'pages.filters.freeCancel',
   pickup: 'pages.filters.pickup',
   ticket: 'pages.filters.ticket',
   afterDark: 'pages.filters.afterDark',

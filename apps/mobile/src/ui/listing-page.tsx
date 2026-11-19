@@ -8,8 +8,9 @@ import { Stack, useRouter } from 'expo-router';
 import {
   Accessibility,
   ArrowLeft,
-  BadgeCheck,
   Baby,
+  BadgeCheck,
+  Ban,
   CalendarCheck,
   Check,
   Clock,
@@ -22,7 +23,20 @@ import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { FULL_REFUND_HOURS, formatJod, radius, space, touchTargetMin } from '@petra-city/shared';
+import {
+  FULL_REFUND_HOURS,
+  bookingRulesOf,
+  cancellationOf,
+  childAgesOf,
+  formatJod,
+  lowestPrice,
+  priceCountOf,
+  radius,
+  space,
+  touchTargetMin,
+  versionLengths,
+  versionsOf,
+} from '@petra-city/shared';
 import type { ListingType, Position, RankedCategory } from '@petra-city/shared';
 import type { ContentKind } from '../content/db';
 import { optionLabel, useOptionLabels } from '../content/options';
@@ -144,10 +158,26 @@ const words = (labels: OptionLabels, list: string, values: unknown): string[] =>
   Array.isArray(values) ? values.map((v) => optionLabel(labels, list, v, String(v).replaceAll('_', ' '))) : [];
 
 /** The listing's facts at a glance: how long, confirmed at once, its languages, who can join. */
+/** "3 h", or with versions of several lengths "3 h to 7 h" (Stage F5); null without a length. */
+export function lengthWords(record: Values, t: TFunction): string | null {
+  const lengths = versionLengths(versionsOf(record));
+  if (lengths.length === 0) return null;
+  const shortest = Math.min(...lengths);
+  const longest = Math.max(...lengths);
+  return shortest === longest
+    ? durationWords(shortest, t)
+    : t('pages.lengthRange', { from: durationWords(shortest, t), to: durationWords(longest, t) });
+}
+
 export function factChips(record: Values, labels: OptionLabels, t: TFunction): FactChip[] {
   const languages = words(labels, 'language', record.languages);
+  const length = lengthWords(record, t);
   return [
-    typeof record.duration_min === 'number' ? { icon: Clock, label: durationWords(record.duration_min, t) } : null,
+    length ? { icon: Clock, label: length } : null,
+    // Booked in the app with free cancellation (Stage F5, Q156).
+    bookingRulesOf(record) && cancellationOf(record) === 'free_24h'
+      ? { icon: CalendarCheck, label: t('pages.filters.freeCancel') }
+      : null,
     record.instant_confirm === true ? { icon: ShieldCheck, label: t('pages.filters.instant') } : null,
     languages.length > 0 ? { icon: Languages, label: languages.join(', ') } : null,
     record.wheelchair === true ? { icon: Accessibility, label: t('pages.filters.wheelchair') } : null,
@@ -183,13 +213,92 @@ export function priceOfRecord(
     const range = en(record.price_info);
     return range === '' ? null : { amount: t('record.priceRange', { range }), unit: null };
   }
-  const fils = typeof record.price_fils === 'number' ? record.price_fils : null;
-  const unit = typeof record.price_unit === 'string' && record.price_unit !== '' ? record.price_unit : null;
+  // With several versions, the lowest price (Stage F5, Q201): "From 25 JOD".
+  const versions = versionsOf(record);
+  const lowest = versions.length > 1 ? lowestPrice(versions) : null;
+  const fils = lowest ? lowest.fils : typeof record.price_fils === 'number' ? record.price_fils : null;
+  const unit = lowest
+    ? lowest.unit
+    : typeof record.price_unit === 'string' && record.price_unit !== ''
+      ? record.price_unit
+      : null;
   if (fils === null || !unit) return null;
   return {
-    amount: t('pages.amount', { amount: formatJod(fils) }),
-    unit: optionLabel(labels, 'price_unit', unit, t(`record.priceUnits.${unit}`, { defaultValue: unit })),
+    amount: t(lowest ? 'pages.fromAmount' : 'pages.amount', { amount: formatJod(fils) }),
+    unit: unitWords(labels, unit, t),
   };
+}
+
+/** A price unit's words, as named in Choice lists ("Per Family"). */
+const unitWords = (labels: OptionLabels, unit: string, t: TFunction) =>
+  optionLabel(labels, 'price_unit', unit, t(`record.priceUnits.${unit}`, { defaultValue: unit }));
+
+/** "10:00", "10:00 or 18:30", "10:00, 14:00 or 18:30". */
+const timesWords = (times: readonly string[], t: TFunction) =>
+  times.length <= 1
+    ? times.join('')
+    : t('pages.timesOr', { list: times.slice(0, -1).join(', '), last: times[times.length - 1] });
+
+/**
+ * A listing's versions (Stage F5, Q194, Q199; canvas screen 4): each one's name and length, price, children or group,
+ * and start times. Only with several: visitors choose one when they book.
+ */
+export function VersionsSection({ record }: { record: Values }) {
+  const { t } = useTranslation();
+  const labels = useOptionLabels();
+  const versions = versionsOf(record);
+  if (versions.length < 2) return null;
+  const ages = childAgesOf(record);
+  const anyTime = bookingRulesOf(record)?.timing === 'opening_hours';
+  return (
+    <View style={styles.section}>
+      <SectionTitle>{t('pages.versions.title')}</SectionTitle>
+      <AppText tone="muted">{t('pages.versions.hint')}</AppText>
+      {versions.map((v, i) => {
+        const count = priceCountOf(v.price_unit);
+        const extra =
+          count === 'person' && v.child_price_fils !== null && ages
+            ? t('pages.versions.children', { from: ages.from, to: ages.to, price: formatJod(v.child_price_fils) })
+            : count === 'group' && v.group_size !== null
+              ? t('pages.versions.group', { count: v.group_size })
+              : null;
+        return (
+          <Card key={v.id ?? 'first'} style={styles.version}>
+            <View style={styles.versionHead}>
+              <AppText variant="strong" tone="text" style={styles.grow}>
+                {v.name ?? t('pages.versions.number', { n: i + 1 })}
+              </AppText>
+              {v.duration_min ? (
+                <AppText variant="small" tone="muted">
+                  {durationWords(v.duration_min, t)}
+                </AppText>
+              ) : null}
+            </View>
+            {v.price_fils !== null && (
+              <AppText tone="body">
+                {v.price_unit
+                  ? t('pages.versions.price', {
+                      amount: formatJod(v.price_fils),
+                      unit: unitWords(labels, v.price_unit, t).toLowerCase(),
+                    })
+                  : t('pages.amount', { amount: formatJod(v.price_fils) })}
+              </AppText>
+            )}
+            {extra && (
+              <AppText variant="small" tone="muted">
+                {extra}
+              </AppText>
+            )}
+            {!anyTime && v.start_times.length > 0 && (
+              <AppText variant="small" tone="muted">
+                {t('pages.versions.startsAt', { times: timesWords(v.start_times, t) })}
+              </AppText>
+            )}
+          </Card>
+        );
+      })}
+    </View>
+  );
 }
 
 export function PriceLine({ record, inWords = false }: { record: Values; inWords?: boolean }) {
@@ -307,21 +416,24 @@ export function cannotJoin(record: Values, t: TFunction): FactLine[] {
 }
 
 /** The cancellation rule on the page: the exact date and time come with the chosen day (the booking screens). */
-export function CancellationCard() {
+/** The listing's cancellation rule (Stage F5, Q156): free until 24 hours before, or non-refundable. */
+export function CancellationCard({ record }: { record: Values }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const free = cancellationOf(record) === 'free_24h';
+  const Icon = free ? CalendarCheck : Ban;
   return (
     <View style={styles.section}>
       <SectionTitle>{t('pages.cancellation')}</SectionTitle>
       <Card>
         <View style={styles.line}>
-          <CalendarCheck color={colors.highlight} size={22} strokeWidth={2} />
+          <Icon color={colors.highlight} size={22} strokeWidth={2} />
           <View style={styles.grow}>
             <AppText variant="strong" tone="text">
-              {t('pages.freeCancellation', { count: FULL_REFUND_HOURS })}
+              {free ? t('pages.freeCancellation', { count: FULL_REFUND_HOURS }) : t('pages.nonRefundable')}
             </AppText>
             <AppText variant="small" tone="muted">
-              {t('pages.cancellationHint')}
+              {free ? t('pages.cancellationHint') : t('pages.nonRefundableHint')}
             </AppText>
           </View>
         </View>
@@ -365,6 +477,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.85 },
+  version: { marginTop: space['3'], gap: space['1'] },
+  versionHead: { flexDirection: 'row', alignItems: 'baseline', gap: space['3'] },
   artBox: { paddingTop: space['16'] + space['4'], paddingHorizontal: space['5'] },
   iconBox: { height: space['24'] * 2, alignItems: 'center', justifyContent: 'center' },
   title: { gap: space['2'] },
