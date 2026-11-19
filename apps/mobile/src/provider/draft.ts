@@ -1,8 +1,9 @@
 // The provider's listing form as typed (B1, 2026-11-09), shared by Add a listing (5 steps) and Change a listing: the
 // boxes' values, filled from a saved listing, and the listing as the API takes it. A bookable listing's booking rules
-// (C1, 2026-11-10) are asked with its price, in step 4. Pure, so it is tested without a phone.
-import { LISTING_RULES, formatJod, parseJod, sortTimes } from '@petra-city/shared';
-import type { BookingTiming, ListingInput, Position, ProviderCategory } from '@petra-city/shared';
+// (C1, 2026-11-10) are asked with its price, in step 4. A tour guide's tour also answers the tour's own questions in a
+// step of its own, The tour (Stage F3): 6 steps. Pure, so it is tested without a phone.
+import { LISTING_RULES, NO_TOUR_INPUT, formatJod, parseJod, sortTimes } from '@petra-city/shared';
+import type { BookingTiming, ListingInput, Position, ProviderCategory, TourInput } from '@petra-city/shared';
 import { emptyWeek, hoursFromWeek, weekFromHours } from '../content/week';
 import type { WeekDraft } from '../content/week';
 
@@ -40,6 +41,8 @@ export interface ListingDraft {
   readonly meetingPoint: string;
   /** Places at each start time (or per day, for any time in opening hours), C2.1. */
   readonly places: string;
+  /** A tour guide's answers to the tour's questions (Stage F3, Q182: every one optional). */
+  readonly tour: TourInput;
 }
 
 /** Sets one box of the form. */
@@ -78,6 +81,7 @@ export function emptyDraft(contact: { phone?: string | null; whatsapp?: string |
     instantConfirm: false,
     meetingPoint: '',
     places: '',
+    tour: NO_TOUR_INPUT,
   };
 }
 
@@ -112,6 +116,7 @@ export function draftFromListing(l: ListingInput): ListingDraft {
     instantConfirm: l.instant_confirm,
     meetingPoint: l.meeting_point ?? '',
     places: l.places !== null ? String(l.places) : '',
+    tour: l.tour ?? NO_TOUR_INPUT,
   };
 }
 
@@ -167,6 +172,18 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
     instant_confirm: rule.bookable && d.instantConfirm,
     meeting_point: rule.bookable ? d.meetingPoint.trim() || null : null,
     places: rule.bookable ? wholeNumber(d.places) : null,
+    tour: rule.questions === 'tour' ? tourFromDraft(d.tour) : null,
+  };
+}
+
+/** A tour's answers as sent: words trimmed, empty words not said. */
+function tourFromDraft(tour: TourInput): TourInput {
+  const words = (value: string | null) => value?.trim() || null;
+  return {
+    ...tour,
+    pickup_info: words(tour.pickup_info),
+    end_info: words(tour.end_info),
+    stops: tour.stops.map((stop) => ({ ...stop, name: stop.name.trim() })),
   };
 }
 
@@ -175,7 +192,13 @@ export const priceTyped = (d: ListingDraft): boolean => d.price.trim() === '' ||
 
 /** The steps of Add a listing (Q94: photos second, as on Viator), and the boxes each one asks. */
 export const ADD_STEPS = ['basics', 'photos', 'details', 'price', 'check'] as const;
-export type AddStep = (typeof ADD_STEPS)[number];
+/** A tour guide's tour (Stage F3, canvas screen 1): The tour after Details, 6 steps. */
+export const TOUR_ADD_STEPS = ['basics', 'photos', 'details', 'tour', 'price', 'check'] as const;
+export type AddStep = (typeof TOUR_ADD_STEPS)[number];
+
+/** The steps of Add a listing for the provider's category. */
+export const addStepsOf = (category?: ProviderCategory): readonly AddStep[] =>
+  category && LISTING_RULES[category].questions === 'tour' ? TOUR_ADD_STEPS : ADD_STEPS;
 
 const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   name: 'basics',
@@ -205,17 +228,20 @@ const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   instant_confirm: 'price',
   meeting_point: 'price',
   places: 'price',
+  tour: 'tour',
 };
 
 /**
- * The step (1 to 5) that asks a field; a nested field (`hours.periods.0…`) goes by its first part. A bookable listing's
- * pin is its meeting point, asked with the booking rules in step 4 (C1).
+ * The step (from 1) that asks a field; a nested field (`hours.periods.0…`, `tour.stops.2.location`) goes by its first
+ * part. A bookable listing's pin is its meeting point, asked with the booking rules in Price and booking (C1).
  */
 export function stepOfField(field: string, category?: ProviderCategory): number | null {
+  const steps = addStepsOf(category);
   const first = field.split('.')[0] ?? '';
   if (category && LISTING_RULES[category].bookable && (first === 'lng' || first === 'lat')) {
-    return ADD_STEPS.indexOf('price') + 1;
+    return steps.indexOf('price') + 1;
   }
   const step = STEP_OF_FIELD[field] ?? STEP_OF_FIELD[first];
-  return step ? ADD_STEPS.indexOf(step) + 1 : null;
+  const at = step ? steps.indexOf(step) : -1;
+  return at >= 0 ? at + 1 : null;
 }

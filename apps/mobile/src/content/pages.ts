@@ -1,17 +1,30 @@
 // The five provider pages (Stage F1; Mohamad, 2026-11-18, Q175–Q177): their listings, filters, Sort and the Petra City
 // order, worked out on the phone from the content, so they work without signal. Plain data, so it is tested without a
-// phone. The order itself is the shared one (packages/shared/src/ranking.ts), the same as the server's.
+// phone. The order itself is the shared one (packages/shared/src/ranking.ts), the same as the server's. Tour Guides
+// also filters on a tour's answers (Stage F3, canvas screen 5): a tour that has not answered is left out while that
+// filter is on (Q182).
 import {
+  FITNESS_LEVELS,
   LISTING_RULES,
   PRICE_UNITS,
   RANKED_PROVIDER_CATEGORY,
+  TOUR_GUIDE_KIND,
   availabilityId,
   distanceM,
   openNow,
   petraCityOrder,
   ratingShown,
+  tourOf,
 } from '@petra-city/shared';
-import type { PackRanking, PackReviews, Position, RankFacts, RankedCategory, Rankable } from '@petra-city/shared';
+import type {
+  PackRanking,
+  PackReviews,
+  Position,
+  RankFacts,
+  RankedCategory,
+  Rankable,
+  TourAnswers,
+} from '@petra-city/shared';
 import { inCategory } from './categories';
 import type { ContentKind, ContentRecord } from './db';
 
@@ -25,6 +38,8 @@ export interface PageListing extends Rankable {
   readonly stars: { readonly count: number; readonly average: number } | null;
   /** One of its offers is on today. */
   readonly offerToday: boolean;
+  /** A tour guide's tour: its answers to the tour's questions (Stage F3); none for other listings. */
+  readonly tour?: TourAnswers | null;
 }
 
 const words = (value: unknown): string =>
@@ -69,6 +84,7 @@ export function pageListings(
         facts: rankFacts,
         stars: summary && summary.count > 0 ? { count: summary.count, average: summary.average } : null,
         offerToday: offersToday.has(key),
+        tour: kind === 'activities' && record.kind === TOUR_GUIDE_KIND ? tourOf(record) : null,
       };
     });
 }
@@ -83,12 +99,29 @@ export const durationOf = (minutes: number): Duration => (minutes <= 120 ? 'shor
 /** Guest rating thresholds, from a listing's 3rd review (Q124). */
 export const RATING_STEPS = [4, 4.5] as const;
 
-/** Filters that are on or off. */
-export const TOGGLES = ['wheelchair', 'stroller', 'instant', 'offer', 'openNow'] as const;
+/** Filters that are on or off; a tour's (Stage F3): hotel pickup, the Petra entry ticket included, after dark. */
+export const TOGGLES = [
+  'wheelchair',
+  'stroller',
+  'instant',
+  'offer',
+  'openNow',
+  'pickup',
+  'ticket',
+  'afterDark',
+] as const;
 export type Toggle = (typeof TOGGLES)[number];
+
+/** A tour for the visitor's own group only, or shared with other visitors (Stage F3). */
+export const PRIVACY = ['private', 'shared'] as const;
+export type Privacy = (typeof PRIVACY)[number];
+export type Fitness = (typeof FITNESS_LEVELS)[number];
 
 export interface PageFilters {
   readonly kinds: readonly string[];
+  /** A tour's answers (Stage F3): private or shared, and how fit visitors need to be. */
+  readonly privacy: readonly Privacy[];
+  readonly fitness: readonly Fitness[];
   /** Prices in one unit at a time (Q177), in fils. */
   readonly price: { readonly unit: string; readonly min: number; readonly max: number } | null;
   readonly durations: readonly Duration[];
@@ -99,10 +132,15 @@ export interface PageFilters {
   readonly instant: boolean;
   readonly offer: boolean;
   readonly openNow: boolean;
+  readonly pickup: boolean;
+  readonly ticket: boolean;
+  readonly afterDark: boolean;
 }
 
 export const NO_FILTERS: PageFilters = {
   kinds: [],
+  privacy: [],
+  fitness: [],
   price: null,
   durations: [],
   rating: null,
@@ -112,13 +150,30 @@ export const NO_FILTERS: PageFilters = {
   instant: false,
   offer: false,
   openNow: false,
+  pickup: false,
+  ticket: false,
+  afterDark: false,
 };
 
-export type FilterGroup = 'kinds' | 'price' | 'durations' | 'rating' | 'languages' | Toggle;
+export type FilterGroup = 'kinds' | 'privacy' | 'price' | 'durations' | 'fitness' | 'rating' | 'languages' | Toggle;
 
-/** The filters each page offers, in the order of its Filters sheet (canvas screen 7). */
+/** The filters each page offers, in the order of its Filters sheet (canvas screen 7; Tour Guides: F3 screen 5). */
 export const PAGE_FILTERS: Readonly<Record<RankedCategory, readonly FilterGroup[]>> = {
-  tour_guides: ['price', 'durations', 'rating', 'languages', 'wheelchair', 'stroller', 'instant', 'offer'],
+  tour_guides: [
+    'privacy',
+    'price',
+    'durations',
+    'fitness',
+    'rating',
+    'languages',
+    'pickup',
+    'ticket',
+    'afterDark',
+    'wheelchair',
+    'stroller',
+    'instant',
+    'offer',
+  ],
   things_to_do: ['kinds', 'price', 'durations', 'rating', 'languages', 'wheelchair', 'stroller', 'instant', 'offer'],
   transportation: ['kinds', 'price', 'rating', 'languages', 'wheelchair'],
   accommodation: ['kinds', 'price', 'rating', 'wheelchair', 'stroller', 'offer'],
@@ -191,6 +246,11 @@ export interface PageOptions {
   readonly instant: boolean;
   readonly offer: boolean;
   readonly openNow: boolean;
+  readonly privacy: readonly Privacy[];
+  readonly fitness: readonly Fitness[];
+  readonly pickup: boolean;
+  readonly ticket: boolean;
+  readonly afterDark: boolean;
 }
 
 const unique = (values: readonly string[]) => [...new Set(values)];
@@ -221,6 +281,7 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
       .filter((m): m is number => typeof m === 'number')
       .map(durationOf),
   );
+  const tours = listings.map((l) => l.tour).filter((tour): tour is TourAnswers => Boolean(tour));
   return {
     kinds: offered.has('kinds') ? unique(listings.flatMap(kindsOf)) : [],
     units: [...units.values()].sort(
@@ -236,6 +297,15 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
     instant: offered.has('instant') && listings.some((l) => l.record.instant_confirm === true),
     offer: offered.has('offer') && listings.some((l) => l.offerToday),
     openNow: offered.has('openNow') && listings.some((l) => l.record.hours !== null && l.record.hours !== undefined),
+    privacy: offered.has('privacy')
+      ? PRIVACY.filter((p) => tours.some((tour) => tour.private === (p === 'private')))
+      : [],
+    fitness: offered.has('fitness')
+      ? FITNESS_LEVELS.filter((level) => tours.some((tour) => tour.fitness === level))
+      : [],
+    pickup: offered.has('pickup') && tours.some((tour) => tour.pickup === true),
+    ticket: offered.has('ticket') && tours.some((tour) => tour.entry_ticket === true),
+    afterDark: offered.has('afterDark') && tours.some((tour) => tour.after_dark === true),
   };
 }
 
@@ -251,6 +321,8 @@ export function fitChoice(category: RankedCategory, choice: PageChoice, options:
     sort: PAGE_SORTS[category].includes(choice.sort) ? choice.sort : 'order',
     filters: {
       kinds: f.kinds.filter((k) => options.kinds.includes(k)),
+      privacy: f.privacy.filter((p) => options.privacy.includes(p)),
+      fitness: f.fitness.filter((level) => options.fitness.includes(level)),
       price:
         f.price && unit
           ? {
@@ -268,6 +340,9 @@ export function fitChoice(category: RankedCategory, choice: PageChoice, options:
       instant: f.instant && options.instant,
       offer: f.offer && options.offer,
       openNow: f.openNow && options.openNow,
+      pickup: f.pickup && options.pickup,
+      ticket: f.ticket && options.ticket,
+      afterDark: f.afterDark && options.afterDark,
     },
   };
 }
@@ -284,6 +359,8 @@ export function readChoice(text: string | null): PageChoice {
       sort: (['order', 'price', 'rating', 'nearest'] as const).find((s) => s === value?.sort) ?? 'order',
       filters: {
         kinds: strings(f.kinds),
+        privacy: strings(f.privacy).filter((p): p is Privacy => (PRIVACY as readonly string[]).includes(p)),
+        fitness: strings(f.fitness).filter((l): l is Fitness => (FITNESS_LEVELS as readonly string[]).includes(l)),
         price:
           price && typeof price.unit === 'string' && typeof price.min === 'number' && typeof price.max === 'number'
             ? { unit: price.unit, min: price.min, max: price.max }
@@ -296,6 +373,9 @@ export function readChoice(text: string | null): PageChoice {
         instant: f.instant === true,
         offer: f.offer === true,
         openNow: f.openNow === true,
+        pickup: f.pickup === true,
+        ticket: f.ticket === true,
+        afterDark: f.afterDark === true,
       },
     };
   } catch {
@@ -307,6 +387,8 @@ export function readChoice(text: string | null): PageChoice {
 export function activeFilters(f: PageFilters): number {
   return (
     f.kinds.length +
+    f.privacy.length +
+    f.fitness.length +
     (f.price ? 1 : 0) +
     f.durations.length +
     (f.rating !== null ? 1 : 0) +
@@ -336,6 +418,15 @@ export function passes(listing: PageListing, f: PageFilters, at: Date, ignorePri
   if (f.instant && record.instant_confirm !== true) return false;
   if (f.offer && !listing.offerToday) return false;
   if (f.openNow && openNow(record.hours as never, at).state !== 'open') return false;
+  // A tour's answers (Stage F3): one that has not answered is left out while the filter is on.
+  const tour = listing.tour ?? null;
+  if (f.privacy.length > 0 && (tour?.private == null || !f.privacy.includes(tour.private ? 'private' : 'shared'))) {
+    return false;
+  }
+  if (f.fitness.length > 0 && (!tour?.fitness || !f.fitness.includes(tour.fitness))) return false;
+  if (f.pickup && tour?.pickup !== true) return false;
+  if (f.ticket && tour?.entry_ticket !== true) return false;
+  if (f.afterDark && tour?.after_dark !== true) return false;
   return true;
 }
 

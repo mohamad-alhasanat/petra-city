@@ -13,7 +13,9 @@ import {
   NO_FILTERS,
   PAGE_FILTERS,
   PAGE_SORTS,
+  PRIVACY,
   RATING_STEPS,
+  TOGGLES,
   filterListings,
   hiddenByUnit,
 } from '../content/pages';
@@ -142,12 +144,13 @@ export function FilterSheet({
     if (group === 'price') return options.units.length > 0;
     if (group === 'durations') return options.durations.length > 0;
     if (group === 'languages') return options.languages.length > 0;
+    if (group === 'privacy') return options.privacy.length > 0;
+    if (group === 'fitness') return options.fitness.length > 0;
     return options[group];
   };
   const groups = PAGE_FILTERS[category].filter(shown);
-  const toggles = groups.filter((g): g is Toggle =>
-    (['openNow', 'wheelchair', 'stroller', 'instant', 'offer'] as const).includes(g as Toggle),
-  );
+  const toggles = groups.filter((g): g is Toggle => (TOGGLES as readonly string[]).includes(g));
+  const tourFilters = groups.some((g) => ['privacy', 'fitness', 'pickup', 'ticket', 'afterDark'].includes(g));
   const list = kindListOfPage(category);
   const unitWords = (value: string) =>
     optionLabel(labels, 'price_unit', value, t(`record.priceUnits.${value}`, { defaultValue: value }));
@@ -196,6 +199,20 @@ export function FilterSheet({
                   onPress={() => set({ kinds: toggle(draft.kinds, k) })}
                 />
               ))}
+          </View>
+        </Section>
+      )}
+      {groups.includes('privacy') && (
+        <Section title={t('pages.tour.privacy')}>
+          <View style={styles.chips}>
+            {PRIVACY.filter((p) => options.privacy.includes(p)).map((p) => (
+              <ToggleChip
+                key={p}
+                label={t(`pages.tour.${p}`)}
+                on={draft.privacy.includes(p)}
+                onPress={() => set({ privacy: toggle(draft.privacy, p) as typeof draft.privacy })}
+              />
+            ))}
           </View>
         </Section>
       )}
@@ -260,6 +277,20 @@ export function FilterSheet({
           </View>
         </Section>
       )}
+      {groups.includes('fitness') && (
+        <Section title={t('pages.tour.fitnessTitle')}>
+          <View style={styles.chips}>
+            {options.fitness.map((level) => (
+              <ToggleChip
+                key={level}
+                label={optionLabel(labels, 'fitness', level, t(`pages.tour.level.${level}`))}
+                on={draft.fitness.includes(level)}
+                onPress={() => set({ fitness: toggle(draft.fitness, level) as typeof draft.fitness })}
+              />
+            ))}
+          </View>
+        </Section>
+      )}
       {groups.includes('rating') && (
         <Section title={t('pages.rating')} hint={t('pages.ratingHint')}>
           <View style={styles.chips} accessibilityRole="radiogroup">
@@ -298,12 +329,23 @@ export function FilterSheet({
               <SwitchRow
                 key={g}
                 label={t(`pages.filters.${g}`)}
-                hint={g === 'instant' ? t('pages.instantHint') : undefined}
+                hint={
+                  g === 'instant'
+                    ? t('pages.instantHint')
+                    : g === 'afterDark'
+                      ? t('pages.tour.afterDarkHint')
+                      : undefined
+                }
                 on={draft[g]}
                 onChange={(on) => set({ [g]: on })}
               />
             ))}
         </View>
+      )}
+      {tourFilters && (
+        <AppText variant="small" tone="muted" style={styles.section}>
+          {t('pages.tour.unanswered')}
+        </AppText>
       )}
     </Sheet>
   );

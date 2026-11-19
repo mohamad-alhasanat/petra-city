@@ -74,6 +74,24 @@ function things(
   );
 }
 const ids = (listings: readonly { key: string }[]) => listings.map((l) => l.key.split(':')[1]);
+/** A tour's answers with nothing said (Stage F3). */
+const NO_ANSWERS = {
+  private: null,
+  transport: null,
+  pickup: null,
+  pickup_info: null,
+  end: null,
+  end_info: null,
+  end_location: null,
+  entry_ticket: null,
+  fitness: null,
+  uneven: null,
+  after_dark: null,
+  bring: null,
+  not_suitable: null,
+  stops: null,
+  trail_id: null,
+};
 
 describe('the five provider pages (Stage F1)', () => {
   it('list the page’s listings, not its events, with their ranking, reviews and offers', () => {
@@ -114,7 +132,52 @@ describe('the five provider pages (Stage F1)', () => {
       instant: false,
       offer: false,
       openNow: false,
+      privacy: [],
+      fitness: [],
+      pickup: false,
+      ticket: false,
+      afterDark: false,
     });
+  });
+
+  it("filter Tour Guides on a tour's answers, leaving out a tour that has not answered (Stage F3, Q182)", () => {
+    const answers = (tour: Record<string, unknown>) => ({
+      kind: 'guided_tour',
+      details: { tour: { ...NO_ANSWERS, ...tour } },
+    });
+    const listings = pageListings(
+      'tour_guides',
+      {
+        activities: [
+          experience('a', answers({ private: true, fitness: 'easy', pickup: true })),
+          experience('b', answers({ private: false, fitness: 'challenging', after_dark: true, entry_ticket: true })),
+          experience('c', { kind: 'guided_tour' }),
+        ],
+      },
+      [],
+      [],
+      new Set(),
+    );
+    expect(pageOptions('tour_guides', listings)).toMatchObject({
+      privacy: ['private', 'shared'],
+      fitness: ['easy', 'challenging'],
+      pickup: true,
+      ticket: true,
+      afterDark: true,
+    });
+    const only = (f: Partial<PageFilters>) => ids(filterListings(listings, { ...NO_FILTERS, ...f }, at));
+    expect(only({ privacy: ['private'] })).toEqual(['a']);
+    expect(only({ privacy: ['private', 'shared'] })).toEqual(['a', 'b']);
+    expect(only({ fitness: ['challenging'] })).toEqual(['b']);
+    expect(only({ pickup: true })).toEqual(['a']);
+    expect(only({ ticket: true, afterDark: true })).toEqual(['b']);
+    expect(only({})).toEqual(['a', 'b', 'c']);
+    expect(activeFilters({ ...NO_FILTERS, privacy: ['shared'], fitness: ['easy'], ticket: true })).toBe(3);
+    // A saved choice keeps the tour filters this page still has.
+    const kept = readChoice(
+      JSON.stringify({ filters: { privacy: ['shared', 'x'], fitness: ['easy'], afterDark: true } }),
+    );
+    expect(kept.filters).toMatchObject({ privacy: ['shared'], fitness: ['easy'], afterDark: true });
   });
 
   it('filter: any of a filter’s values, every filter that is on', () => {

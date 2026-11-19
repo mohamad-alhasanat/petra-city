@@ -1,7 +1,7 @@
 // An experience or a tour (task 2.3; Stage F1's listing page, canvas screen 9): photos, its kind, name, rating and
 // Recommended label, the facts as chips, the price and today's offers, Hosted by, the overview, what's included, the
 // meeting point with Go, "Know before you go" (how booking works), its next two weeks, the cancellation rule, reviews and
-// "Report an error". While booking is switched on (C2.1, Q109) the bottom bar has its price and Book: a guest signs in
+// "Report an error". A tour guide's tour also shows its answers (Stage F3): chips, The tour, lines in Know before you go. While booking is switched on (C2.1, Q109) the bottom bar has its price and Book: a guest signs in
 // first. Petra City's own records may open a booking page of their own.
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +18,7 @@ import { offersFrom } from '../../src/content/offers';
 import { optionLabel, useOptionLabels } from '../../src/content/options';
 import { en } from '../../src/content/text';
 import { AppText, Button, Card, Screen } from '../../src/ui';
-import { BookingFacts } from '../../src/ui/booking';
+import { BookingFacts, FactCard } from '../../src/ui/booking';
 import { HoursTable, NextDays, ReportLink, TextLink, TodayLine, detailStyles } from '../../src/ui/detail';
 import { HostedBy } from '../../src/ui/host';
 import {
@@ -36,6 +36,7 @@ import {
   factChips,
 } from '../../src/ui/listing-page';
 import { ProviderOffers } from '../../src/ui/offers';
+import { TourSection, tourChips, tourKnow, tourOfRecord } from '../../src/ui/tour';
 import { ListingReviews } from '../../src/reviews/parts';
 
 export default function Page() {
@@ -69,6 +70,14 @@ export default function Page() {
   const bookable = bookingsOpen === true && rules !== null && rules.places !== null;
   const book = () =>
     state.status === 'signed_in' ? router.push({ pathname: '/book/[id]', params: { id } }) : router.push('/sign-in');
+  const tour = tourOfRecord(record);
+  const [duration, ...facts] = factChips(record, labels, t);
+  // A tour's chips come after how long it takes (canvas screen 4).
+  const chips =
+    duration && typeof record.duration_min === 'number'
+      ? [duration, ...tourChips(tour, t), ...facts]
+      : [...tourChips(tour, t), ...(duration ? [duration] : []), ...facts];
+  const know = tourKnow(tour, labels, t);
   return (
     <Screen
       padded={false}
@@ -108,11 +117,12 @@ export default function Page() {
             onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.id } })}
           />
         )}
-        <FactChips chips={factChips(record, labels, t)} />
+        <FactChips chips={chips} />
         <PriceLine record={record} />
         <ProviderOffers offers={offersFrom(offers, 'activities', id, new Date())} />
         <HostedBy providerId={record.provider_id} />
         <Overview text={en(record.description)} />
+        {tour && <TourSection record={record} id={id} tour={tour} />}
         <IncludedList record={record} />
         <MeetingPoint record={record} id={id} />
         {rules ? (
@@ -121,8 +131,11 @@ export default function Page() {
             title={t('pages.knowBefore')}
             refund={false}
             meeting={false}
+            lead={know}
             extra={cannotJoin(record, t)}
           />
+        ) : know.length > 0 ? (
+          <FactCard title={t('pages.knowBefore')} lines={[...know, ...cannotJoin(record, t)]} />
         ) : null}
         {Boolean(record.hours) && (
           <Card style={detailStyles.gap}>

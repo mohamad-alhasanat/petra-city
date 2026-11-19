@@ -8,7 +8,7 @@ import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PETRA_DISTRICT, containsPosition, districtMapBounds, readPlace, space } from '@petra-city/shared';
 import type { Position } from '@petra-city/shared';
-import { pickPin } from '../../src/account/pin';
+import { isPinFor, pickPin } from '../../src/account/pin';
 import { PinPicker, locateOnce } from '../../src/map';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Notice, Screen } from '../../src/ui';
@@ -25,7 +25,10 @@ export default function ChoosePin() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { lng, lat } = useLocalSearchParams<{ lng?: string; lat?: string }>();
+  const { lng, lat, for: purpose } = useLocalSearchParams<{ lng?: string; lat?: string; for?: string }>();
+  // A tour's end or one of its stops (Stage F3), else the listing's own pin.
+  const pinFor = isPinFor(purpose) ? purpose : 'listing';
+  const title = pinFor === 'listing' ? t('provider.pin.title') : t('provider.tour.pinTitle');
   const start: Position | null = lng && lat ? [Number(lng), Number(lat)] : null;
   const [centre, setCentre] = useState<Position>(start ?? districtCentre());
   const [where, setWhere] = useState<string | null>(null);
@@ -38,7 +41,7 @@ export default function ChoosePin() {
   if (!PinPicker) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: t('provider.pin.title') }} />
+        <Stack.Screen options={{ title }} />
         <Notice>
           <AppText>{t('map.needsBuild')}</AppText>
         </Notice>
@@ -82,14 +85,14 @@ export default function ChoosePin() {
 
   return (
     <SafeAreaView edges={['bottom']} style={[styles.fill, { backgroundColor: colors.bg }]}>
-      <Stack.Screen options={{ title: t('provider.pin.title') }} />
+      <Stack.Screen options={{ title }} />
       {/* The bar moves up above the keyboard while the paste box is open (Android too: the window keeps its size). */}
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
         <View style={styles.fill}>
           <PinPicker key={opened.key} start={opened.start} onChange={setCentre} />
         </View>
         <View style={[styles.bar, { borderTopColor: colors.border, backgroundColor: colors.bg }]}>
-          <AppText tone="muted">{t('provider.pin.hint')}</AppText>
+          <AppText tone="muted">{pinFor === 'listing' ? t('provider.pin.hint') : t('provider.tour.pinHint')}</AppText>
           <View style={styles.links}>
             <TextLink label={t('provider.pin.here')} onPress={() => void showWhereIAm()} />
             {!pasting && (
@@ -132,7 +135,7 @@ export default function ChoosePin() {
             label={t('provider.pin.use')}
             disabled={!inside}
             onPress={() => {
-              pickPin(centre);
+              pickPin(centre, pinFor);
               router.back();
             }}
           />

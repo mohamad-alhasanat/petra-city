@@ -28,13 +28,14 @@ export function checkAbove(t: TFunction, error: unknown, labels: Readonly<Record
 
 /**
  * The words for a refusal that is not about one of `fields` (shown above the button), or null when every problem has
- * a box of its own.
+ * a box of its own. A field ending in a dot stands for everything under it ("tour." for a tour's answers).
  */
 export function formText(t: TFunction, error: unknown, fields: readonly string[] = []): string | null {
   if (error === null || error === undefined) return null;
   if (!(error instanceof AccountApiError)) return t('accountErrors.unknown');
   if (error.code === 'invalid_request' && error.fields.length > 0) {
-    const other = error.fields.find((f) => !fields.includes(f.field));
+    const boxed = (field: string) => fields.some((f) => (f.endsWith('.') ? field.startsWith(f) : f === field));
+    const other = error.fields.find((f) => !boxed(f.field));
     return other
       ? t(`accountErrors.fields.${other.message}`, { defaultValue: t('accountErrors.fields.value_invalid') })
       : null;

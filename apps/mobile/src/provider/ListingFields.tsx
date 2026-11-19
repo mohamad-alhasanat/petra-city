@@ -89,7 +89,15 @@ export function fieldLabels(t: TFunction, category: ProviderCategory): Record<st
     places: t('provider.form.booking.places'),
     instant_confirm: t('provider.form.booking.confirming'),
     meeting_point: t('provider.form.booking.meetingWords'),
+    tour: t('provider.tour.title'),
   };
+}
+
+/** A field's name for the checklist before sending: a tour's stop by its number (Stage F3), else its box's name. */
+export function fieldName(t: TFunction, labels: Readonly<Record<string, string>>, field: string): string {
+  const stop = /^tour\.stops\.(\d+)/.exec(field);
+  if (stop) return t('provider.tour.stopTitle', { n: Number(stop[1]) + 1 });
+  return labels[field] ?? labels[field.split('.')[0] ?? ''] ?? field;
 }
 
 /** The fields that have a box of their own (anything else is named above the button). */
@@ -119,6 +127,8 @@ export const BOXED_FIELDS = [
   'places',
   'instant_confirm',
   'meeting_point',
+  // A tour's answers (Stage F3): each in its own box of the tour's step.
+  'tour.',
 ];
 
 /** Step 1: the name, and the kind or type when the category has a list. */

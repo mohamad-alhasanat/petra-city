@@ -27,7 +27,7 @@ function timesInWords(times: readonly string[], or: string): string {
 /**
  * `title`: the card's heading (the listing page's "Know before you go", Stage F1). `refund` and `meeting`: false where
  * the page shows them in their own sections (the cancellation card, the meeting point with Go). `extra`: more lines at the
- * end (who cannot join).
+ * end (who cannot join). `lead`: lines before how booking works (a tour's answers, Stage F3).
  */
 export function BookingFacts({
   record,
@@ -35,18 +35,21 @@ export function BookingFacts({
   refund = true,
   meeting: withMeeting = true,
   extra = [],
+  lead = [],
 }: {
   record: Readonly<Record<string, unknown>>;
   title?: string;
   refund?: boolean;
   meeting?: boolean;
   extra?: readonly FactLine[];
+  lead?: readonly FactLine[];
 }) {
   const { t } = useTranslation();
   const rules = bookingRulesOf(record);
   if (!rules) return null;
   const meeting = withMeeting ? en(rules.meeting_point) : '';
   const lines: FactLine[] = [
+    ...lead,
     rules.timing === 'start_times' && rules.start_times.length > 0
       ? {
           icon: Clock,
