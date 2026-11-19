@@ -16214,9 +16214,9 @@ var require_parser_combinator = __commonJS({
         }
       };
     }
-    function o(optional4, post = (v) => v) {
+    function o(optional5, post = (v) => v) {
       return function({ index = 0, input: input2 }) {
-        const result = optional4({ index, input: input2 });
+        const result = optional5({ index, input: input2 });
         if (result.success) {
           return {
             success: true,
@@ -62617,8 +62617,8 @@ var tupleProcessor = (schema, ctx, _json, params) => {
   let minItems = def.items.length;
   while (minItems > 0) {
     const item = def.items[minItems - 1];
-    const optional4 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
-    if (!optional4)
+    const optional5 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
+    if (!optional5)
       break;
     minItems--;
   }
@@ -65917,7 +65917,47 @@ var listingRecord = (shape) => external_exports.strictObject({
   /** Why Mohamad sent the provider's listing or change back; shown to the provider, cleared when sent again. */
   review_note: external_exports.string().max(1e3).nullable()
 });
+var FITNESS_LEVELS = ["easy", "moderate", "challenging"];
+var TOUR_ENDS = ["meeting_point", "elsewhere"];
+var MAX_TOUR_STOPS = 20;
+var MAX_STOP_MINUTES = 600;
+var SpotSchema = external_exports.tuple([LngSchema, LatSchema]);
+var TourStopSchema = external_exports.object({
+  name: LocalizedTextSchema,
+  location: SpotSchema,
+  minutes: external_exports.int().min(1).max(MAX_STOP_MINUTES).nullable()
+});
+var TourAnswersSchema = external_exports.object({
+  /** Private: only the visitor's own group joins; shared: other visitors may join too. */
+  private: external_exports.boolean().nullable(),
+  /** How visitors get around: values of the open `tour_transport` list. */
+  transport: external_exports.array(external_exports.string().max(64)).nullable(),
+  pickup: external_exports.boolean().nullable(),
+  /** Where visitors are picked up, in the provider's words (Q184). */
+  pickup_info: LocalizedTextSchema.nullable(),
+  end: external_exports.enum(TOUR_ENDS).nullable(),
+  /** When it ends somewhere else: where, in words, and its pin, so Go works there too (Q184). */
+  end_info: LocalizedTextSchema.nullable(),
+  end_location: SpotSchema.nullable(),
+  /** The price includes each visitor's Petra entry ticket (Q161). */
+  entry_ticket: external_exports.boolean().nullable(),
+  fitness: external_exports.enum(FITNESS_LEVELS).nullable(),
+  /** Steps, rocks or loose sand on the way. */
+  uneven: external_exports.boolean().nullable(),
+  /** It runs after sunset, at least in part. */
+  after_dark: external_exports.boolean().nullable(),
+  /** What to bring and who it is not suitable for: values of the open `bring_item` and `not_suitable` lists. */
+  bring: external_exports.array(external_exports.string().max(64)).nullable(),
+  not_suitable: external_exports.array(external_exports.string().max(64)).nullable(),
+  /** In the order visitors go (Q183). */
+  stops: external_exports.array(TourStopSchema).max(MAX_TOUR_STOPS).nullable(),
+  /** One of Petra City's published trails it follows: the app shows its length and climb from the field recording. */
+  trail_id: IdSchema.nullable()
+});
+var ListingDetailsSchema = external_exports.object({ tour: TourAnswersSchema.nullable().optional() });
 var listingDetails = {
+  /** The answers to its category's own questions (Stage F3 onwards); null when none were given. */
+  details: ListingDetailsSchema.nullable(),
   /**
    * The provider is still writing it (B1, 2026-11-09): saved, not sent for review yet, and not in Mohamad's queue.
    * False once sent, and for Petra City's own records.
@@ -66695,6 +66735,51 @@ var PETRA_DISTRICT = {
   ]
 };
 
+// ../../packages/shared/src/questions/tour.ts
+var STOP_NAME_MAX = 120;
+var TOUR_WORDS_MAX = 200;
+var trimmedOrNull = (value) => {
+  if (value === void 0) return null;
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+};
+var optional2 = (schema) => external_exports.preprocess(trimmedOrNull, schema.nullable());
+var yesNo = external_exports.boolean({ error: "choice_required" }).nullable().default(null);
+var OptionValues = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
+var SpotInput = external_exports.tuple(
+  [
+    external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid"),
+    external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")
+  ],
+  { error: "spot_needed" }
+);
+var TourStopInputSchema = external_exports.strictObject({
+  name: external_exports.string().trim().min(1, "text_required").max(STOP_NAME_MAX, "text_too_long"),
+  location: SpotInput,
+  minutes: optional2(
+    external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_STOP_MINUTES, "number_too_big")
+  )
+});
+var TourInputSchema = external_exports.strictObject({
+  private: yesNo,
+  transport: OptionValues,
+  pickup: yesNo,
+  pickup_info: optional2(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  end: optional2(external_exports.enum(TOUR_ENDS, { error: "choice_required" })),
+  end_info: optional2(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  end_location: SpotInput.nullable().default(null),
+  entry_ticket: yesNo,
+  fitness: optional2(external_exports.enum(FITNESS_LEVELS, { error: "choice_required" })),
+  uneven: yesNo,
+  after_dark: yesNo,
+  bring: OptionValues,
+  not_suitable: OptionValues,
+  stops: external_exports.array(TourStopInputSchema).max(MAX_TOUR_STOPS, "too_many_stops").default([]),
+  trail_id: optional2(IdSchema)
+});
+var NO_TOUR_INPUT = TourInputSchema.parse({});
+
 // ../../packages/shared/src/content.ts
 function emptyToNull(value) {
   if (value === void 0) return null;
@@ -66702,7 +66787,7 @@ function emptyToNull(value) {
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 }
-var optional2 = (schema) => external_exports.preprocess(emptyToNull, schema.nullable());
+var optional3 = (schema) => external_exports.preprocess(emptyToNull, schema.nullable());
 var isBlankText = (value) => value === void 0 || value === null || typeof value === "object" && !Array.isArray(value) && Object.values(value).every((v) => typeof v !== "string" || v.trim() === "");
 var textObject = (max, required2) => external_exports.strictObject({
   en: required2 ? external_exports.string().trim().min(1, "text_required").max(max, "text_too_long") : external_exports.string().trim().max(max, "text_too_long"),
@@ -66717,18 +66802,18 @@ var LngInput = external_exports.number({ error: "number_invalid" }).min(-180, "l
 var LatInput = external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid");
 var choice = (values) => external_exports.enum(values, { error: "choice_required" });
 var provenanceInput = {
-  source_id: optional2(IdSchema),
-  source_url: optional2(UrlInput),
-  verified_by: optional2(external_exports.string().max(120, "text_too_long")),
-  last_verified: optional2(DateInput),
+  source_id: optional3(IdSchema),
+  source_url: optional3(UrlInput),
+  verified_by: optional3(external_exports.string().max(120, "text_too_long")),
+  last_verified: optional3(DateInput),
   confidence: external_exports.preprocess((value) => value ?? "needs_check", choice(CONFIDENCE_VALUES))
 };
-var location = { lng: optional2(LngInput), lat: optional2(LatInput) };
+var location = { lng: optional3(LngInput), lat: optional3(LatInput) };
 var contactAndPrice2 = {
-  phone: optional2(PhoneSchema),
-  whatsapp: optional2(PhoneSchema),
-  price_fils: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
-  price_unit: optional2(external_exports.string().max(32, "choice_required"))
+  phone: optional3(PhoneSchema),
+  whatsapp: optional3(PhoneSchema),
+  price_fils: optional3(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
+  price_unit: optional3(external_exports.string().max(32, "choice_required"))
 };
 var OptionValueInput = external_exports.string({ error: "choice_required" }).trim().min(1, "choice_required").max(64, "choice_required");
 var OptionKindsInput = external_exports.preprocess(
@@ -66743,23 +66828,55 @@ var listingDetailsInput = {
   included: OptionValuesInput,
   not_included: OptionValuesInput,
   languages: OptionValuesInput,
-  wheelchair: optional2(external_exports.boolean()),
-  stroller: optional2(external_exports.boolean())
+  wheelchair: optional3(external_exports.boolean()),
+  stroller: optional3(external_exports.boolean())
 };
 var bookingInput = {
-  booking_timing: optional2(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
+  booking_timing: optional3(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.preprocess(
     (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
     external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").nullable()
   ),
-  book_until_hours: optional2(
+  book_until_hours: optional3(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_BOOK_UNTIL_HOURS, "number_invalid")
   ),
-  max_guests: optional2(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  max_guests: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
   meeting_point: optionalText(MEETING_POINT_MAX),
-  places: optional2(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid"))
+  places: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid"))
 };
+var SpotInput2 = external_exports.tuple([LngInput, LatInput]);
+var TourStopInput = external_exports.strictObject({
+  name: requiredText(120),
+  location: external_exports.tuple([LngInput, LatInput], { error: "spot_needed" }),
+  minutes: optional3(
+    external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_STOP_MINUTES, "number_too_big")
+  )
+});
+var TourAnswersInput = external_exports.strictObject({
+  private: optional3(external_exports.boolean()),
+  transport: OptionValuesInput,
+  pickup: optional3(external_exports.boolean()),
+  pickup_info: optionalText(200),
+  end: optional3(choice(TOUR_ENDS)),
+  end_info: optionalText(200),
+  end_location: optional3(SpotInput2),
+  entry_ticket: optional3(external_exports.boolean()),
+  fitness: optional3(choice(FITNESS_LEVELS)),
+  uneven: optional3(external_exports.boolean()),
+  after_dark: optional3(external_exports.boolean()),
+  bring: OptionValuesInput,
+  not_suitable: OptionValuesInput,
+  stops: external_exports.preprocess(
+    (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
+    external_exports.array(TourStopInput).max(MAX_TOUR_STOPS, "too_many_stops").nullable()
+  ),
+  trail_id: optional3(IdSchema)
+});
+var DetailsInput = external_exports.preprocess(
+  (value) => value === void 0 || value === "" ? null : value,
+  external_exports.strictObject({ tour: optional3(TourAnswersInput) }).nullable()
+);
 function startTimesGiven(value, ctx) {
   if (value.booking_timing === "start_times" && (value.start_times ?? []).length === 0) {
     ctx.addIssue({ code: "custom", path: ["start_times"], message: "times_needed" });
@@ -66775,8 +66892,8 @@ var HoursInputSchema = external_exports.strictObject({
   periods: external_exports.array(
     external_exports.strictObject({
       label: optionalText(80),
-      from: optional2(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
-      to: optional2(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      from: optional3(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      to: optional3(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
       days: external_exports.strictObject(
         Object.fromEntries(WEEK_DAYS.map((d) => [d, DayHoursInput]))
       )
@@ -66787,10 +66904,10 @@ var HoursInputSchema = external_exports.strictObject({
 var RecurrenceInputSchema = external_exports.strictObject({
   freq: choice(["daily", "weekly"]),
   days: external_exports.array(choice(WEEK_DAYS)).max(7),
-  from: optional2(DateInput),
-  until: optional2(DateInput),
+  from: optional3(DateInput),
+  until: optional3(DateInput),
   start_time: TimeInput,
-  end_time: optional2(TimeInput)
+  end_time: optional3(TimeInput)
 }).superRefine((value, ctx) => {
   if (value.freq === "weekly" && value.days.length === 0) {
     ctx.addIssue({ code: "custom", path: ["days"], message: "days_required" });
@@ -66828,15 +66945,15 @@ var PlaceInputSchema = external_exports.strictObject({
   description: optionalText(2e4),
   category: choice(PLACE_CATEGORIES),
   ...location,
-  official_url: optional2(UrlInput),
-  hours: optional2(HoursInputSchema),
+  official_url: optional3(UrlInput),
+  hours: optional3(HoursInputSchema),
   ticket_info: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
   /** A restaurant's price range in words (Q83). */
   price_info: optionalText(200),
   /** Restaurants and places to stay: their type, from an open list (Q88); the first of `kinds` (Part 5). */
-  kind: optional2(OptionValueInput),
+  kind: optional3(OptionValueInput),
   /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
   kinds: OptionKindsInput,
   ...listingDetailsInput,
@@ -66848,12 +66965,12 @@ var PlaceInputSchema = external_exports.strictObject({
 var EventInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
-  starts_at: optional2(DateTimeInput),
-  ends_at: optional2(DateTimeInput),
-  recurrence: optional2(RecurrenceInputSchema),
-  place_id: optional2(IdSchema),
+  starts_at: optional3(DateTimeInput),
+  ends_at: optional3(DateTimeInput),
+  recurrence: optional3(RecurrenceInputSchema),
+  place_id: optional3(IdSchema),
   ...location,
-  booking_url: optional2(UrlInput),
+  booking_url: optional3(UrlInput),
   price_info: optionalText(2e3),
   recommended: recommended2,
   ...provenanceInput
@@ -66865,18 +66982,19 @@ var ActivityInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
   kind: OptionValueInput,
-  provider: optional2(external_exports.string().max(200, "text_too_long")),
-  duration_min: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
-  place_id: optional2(IdSchema),
+  provider: optional3(external_exports.string().max(200, "text_too_long")),
+  duration_min: optional3(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  place_id: optional3(IdSchema),
   ...location,
-  booking_url: optional2(UrlInput),
+  booking_url: optional3(UrlInput),
   price_info: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
-  website: optional2(UrlInput),
-  hours: optional2(HoursInputSchema),
+  website: optional3(UrlInput),
+  hours: optional3(HoursInputSchema),
   ...listingDetailsInput,
   ...bookingInput,
+  details: DetailsInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
@@ -66887,13 +67005,13 @@ var AmenityInputSchema = external_exports.strictObject({
   type: choice(AMENITY_TYPES),
   name: requiredText(200),
   ...location,
-  hours: optional2(HoursInputSchema),
+  hours: optional3(HoursInputSchema),
   notes: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
-  website: optional2(UrlInput),
+  website: optional3(UrlInput),
   /** Transport services: their type, from an open list (Q88); the first of `kinds` (Part 5). */
-  kind: optional2(OptionValueInput),
+  kind: optional3(OptionValueInput),
   /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
   kinds: OptionKindsInput,
   ...listingDetailsInput,
@@ -66908,8 +67026,8 @@ var AlertInputSchema = external_exports.strictObject({
   title: requiredText(200),
   message: requiredText(5e3),
   scope: AlertScopeInput.default({ district: true }),
-  starts_at: optional2(DateTimeInput),
-  ends_at: optional2(DateTimeInput),
+  starts_at: optional3(DateTimeInput),
+  ends_at: optional3(DateTimeInput),
   ...provenanceInput
 }).superRefine(endsAfterStart);
 var RequiredDateInput = external_exports.preprocess(
@@ -66919,9 +67037,9 @@ var RequiredDateInput = external_exports.preprocess(
 var OfferInputSchema = external_exports.strictObject({
   title: requiredText(120),
   details: optionalText(2e3),
-  place_id: optional2(IdSchema),
-  activity_id: optional2(IdSchema),
-  starts_on: optional2(DateInput),
+  place_id: optional3(IdSchema),
+  activity_id: optional3(IdSchema),
+  starts_on: optional3(DateInput),
   ends_on: RequiredDateInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
@@ -66938,9 +67056,9 @@ var OfferInputSchema = external_exports.strictObject({
 var TrailInputSchema = external_exports.strictObject({
   name: requiredText(200),
   summary: optionalText(600),
-  difficulty: optional2(choice(DIFFICULTIES)),
-  needs_guide: optional2(external_exports.boolean()),
-  needs_extra_ticket: optional2(external_exports.boolean()),
+  difficulty: optional3(choice(DIFFICULTIES)),
+  needs_guide: optional3(external_exports.boolean()),
+  needs_extra_ticket: optional3(external_exports.boolean()),
   ...provenanceInput
 });
 var SafePointInputSchema = external_exports.strictObject({
@@ -66948,7 +67066,7 @@ var SafePointInputSchema = external_exports.strictObject({
   notes: optionalText(2e3),
   lng: external_exports.number({ error: "location_missing" }).min(-180, "lng_invalid").max(180, "lng_invalid"),
   lat: external_exports.number({ error: "location_missing" }).min(-90, "lat_invalid").max(90, "lat_invalid"),
-  photo_media_id: optional2(IdSchema),
+  photo_media_id: optional3(IdSchema),
   ...provenanceInput
 });
 var CONTENT_TYPES = {
@@ -66969,14 +67087,14 @@ var SaveContentRequestSchema = external_exports.strictObject({
 });
 var ContentActionRequestSchema = external_exports.strictObject({
   revision: external_exports.int().min(1),
-  note: optional2(external_exports.string().max(1e3, "text_too_long"))
+  note: optional3(external_exports.string().max(1e3, "text_too_long"))
 });
 var SourceInputSchema = external_exports.strictObject({
   name: external_exports.string().trim().min(1, "text_required").max(200, "text_too_long"),
   type: choice(SOURCE_TYPES),
-  url: optional2(UrlInput),
-  terms_reviewed_at: optional2(DateInput),
-  notes: optional2(external_exports.string().max(5e3, "text_too_long"))
+  url: optional3(UrlInput),
+  terms_reviewed_at: optional3(DateInput),
+  notes: optional3(external_exports.string().max(5e3, "text_too_long"))
 });
 var CreateSourceRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
 var SaveSourceRequestSchema = external_exports.strictObject({
@@ -66988,16 +67106,16 @@ var NodeInputSchema = external_exports.strictObject({
   name: optionalText(200),
   notes: optionalText(2e3),
   /** A real field photo (task 1.6). */
-  photo_media_id: optional2(IdSchema),
+  photo_media_id: optional3(IdSchema),
   ...provenanceInput
 });
 var EdgeInputSchema = external_exports.strictObject({
-  steps_count: optional2(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
-  difficulty: optional2(choice(DIFFICULTIES)),
-  shade: optional2(choice(SHADE_LEVELS)),
-  stroller_ok: optional2(external_exports.boolean()),
-  ascent_m: optional2(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
-  descent_m: optional2(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  steps_count: optional3(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  difficulty: optional3(choice(DIFFICULTIES)),
+  shade: optional3(choice(SHADE_LEVELS)),
+  stroller_ok: optional3(external_exports.boolean()),
+  ascent_m: optional3(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  descent_m: optional3(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
   notes: optionalText(2e3),
   ...provenanceInput
 });
@@ -67010,7 +67128,7 @@ var SplitEdgeRequestSchema = external_exports.strictObject({
 });
 var CloseSegmentRequestSchema = external_exports.strictObject({
   reason: requiredText(500),
-  ends_at: optional2(DateTimeInput)
+  ends_at: optional3(DateTimeInput)
 });
 var TrailPlaceRequestSchema = external_exports.strictObject({
   place_id: IdSchema,
@@ -67020,7 +67138,7 @@ var MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 var MAX_AUDIO_BYTES = 40 * 1024 * 1024;
 var MediaInputSchema = external_exports.strictObject({
   alt: optionalText(300),
-  credit: optional2(external_exports.string().max(200, "text_too_long")),
+  credit: optional3(external_exports.string().max(200, "text_too_long")),
   ...provenanceInput
 });
 var PlaceMediaLinkSchema = external_exports.strictObject({
@@ -67117,48 +67235,48 @@ var DAY_MS = 24 * 60 * 60 * 1e3;
 var LISTING_TYPES = ["places", "activities", "amenities"];
 var OWNED_CONTENT_TYPES = [...LISTING_TYPES, "offers"];
 var MAX_PRICE_FILS = 1e7;
-var trimmedOrNull = (value) => {
+var trimmedOrNull2 = (value) => {
   if (value === void 0) return null;
   if (typeof value !== "string") return value;
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 };
-var optional3 = (schema) => external_exports.preprocess(trimmedOrNull, schema.nullable());
+var optional4 = (schema) => external_exports.preprocess(trimmedOrNull2, schema.nullable());
 var requiredText2 = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
 var UrlInput2 = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
-var OptionValues = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
+var OptionValues2 = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
 var whole = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
 var ListingInputSchema = external_exports.strictObject({
   name: requiredText2(200),
   description: requiredText2(4e3),
   /** Its kind or type, from the category's choice list (LISTING_RULES.kindList; checked by the API, Q88). */
-  kind: optional3(external_exports.string().max(64, "choice_required")),
+  kind: optional4(external_exports.string().max(64, "choice_required")),
   /**
    * Its types where it may have several (LISTING_RULES.manyKinds; Part 5, Q144 B): up to MAX_KINDS, `kind` being the
    * first. Null from an app made before, which sends its first type as `kind`.
    */
   kinds: external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(MAX_KINDS, "too_many_kinds").nullable().default(null),
-  lng: optional3(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
-  lat: optional3(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
+  lng: optional4(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
+  lat: optional4(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
   phone: PhoneSchema,
-  whatsapp: optional3(PhoneSchema),
-  website: optional3(UrlInput2),
+  whatsapp: optional4(PhoneSchema),
+  website: optional4(UrlInput2),
   /** A simple week plus a note (Q85). */
-  hours: optional3(HoursInputSchema),
-  price_fils: optional3(whole(MAX_PRICE_FILS)),
+  hours: optional4(HoursInputSchema),
+  price_fils: optional4(whole(MAX_PRICE_FILS)),
   /** A value of the `price_unit` choice list (checked by the API, Q88). */
-  price_unit: optional3(external_exports.string().max(32, "choice_required")),
+  price_unit: optional4(external_exports.string().max(32, "choice_required")),
   /** Restaurants: the price range in words (Q83). */
-  price_info: optional3(external_exports.string().max(200, "text_too_long")),
+  price_info: optional4(external_exports.string().max(200, "text_too_long")),
   /** Experiences and tours, in minutes. */
-  duration_min: optional3(whole(10080)),
+  duration_min: optional4(whole(10080)),
   /**
    * What is included and not included (values of the `included_item` list), the languages it is offered in
    * (`language`), and who can join (B1, Q96, 2026-11-09). An app made before sends none of them.
    */
-  included: OptionValues,
-  not_included: OptionValues,
-  languages: OptionValues,
+  included: OptionValues2,
+  not_included: OptionValues2,
+  languages: OptionValues2,
   wheelchair: external_exports.boolean({ error: "choice_required" }).nullable().default(null),
   stroller: external_exports.boolean({ error: "choice_required" }).nullable().default(null),
   /**
@@ -67166,14 +67284,19 @@ var ListingInputSchema = external_exports.strictObject({
    * closing some hours before the start, the most guests in one booking, confirmed by the provider or at once, and the
    * meeting point in words (its pin is lng/lat). Asked of bookable listings only; an app made before sends none.
    */
-  booking_timing: optional3(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
+  booking_timing: optional4(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").default([]),
-  book_until_hours: optional3(whole(MAX_BOOK_UNTIL_HOURS)),
-  max_guests: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  book_until_hours: optional4(whole(MAX_BOOK_UNTIL_HOURS)),
+  max_guests: optional4(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.boolean({ error: "choice_required" }).default(false),
-  meeting_point: optional3(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
+  meeting_point: optional4(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
   /** Places at each start time; for "any time in opening hours", places per day (C2.1, Q112). */
-  places: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid"))
+  places: optional4(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
+  /**
+   * A tour guide's answers to the tour's questions (Stage F3, Q182–Q184), every one optional. Null when not sent (an app
+   * made before, or a category without them): the listing keeps the answers it has.
+   */
+  tour: TourInputSchema.nullable().default(null)
 });
 var ListingDraftSchema = ListingInputSchema.extend({
   description: external_exports.string().trim().max(4e3, "text_too_long").default(""),
@@ -67183,15 +67306,15 @@ var ListingDraftSchema = ListingInputSchema.extend({
   )
 });
 var RequiredDate = external_exports.preprocess(
-  trimmedOrNull,
+  trimmedOrNull2,
   external_exports.iso.date({ error: (issue2) => issue2.input === null ? "date_required" : "date_invalid" })
 );
 var ProviderOfferInputSchema = external_exports.strictObject({
   /** The provider's own listing the offer comes from. */
   listing_id: IdSchema,
   title: requiredText2(120),
-  details: optional3(external_exports.string().max(2e3, "text_too_long")),
-  starts_on: optional3(external_exports.iso.date({ error: "date_invalid" })),
+  details: optional4(external_exports.string().max(2e3, "text_too_long")),
+  starts_on: optional4(external_exports.iso.date({ error: "date_invalid" })),
   ends_on: RequiredDate
 }).superRefine((value, ctx) => {
   if (value.starts_on && value.ends_on < value.starts_on) {
@@ -67311,6 +67434,12 @@ var OPTION_LISTS = {
   // A listing's details (B1, Q96, 2026-11-09): empty until Mohamad adds his options (CLAUDE.md: invent nothing).
   included_item: { open: true, builtIn: [] },
   language: { open: true, builtIn: [] },
+  // A tour's answers (Stage F3, 2026-11-19): how visitors get around, what to bring and who it is not suitable for
+  // start empty, as What's included did (CLAUDE.md: invent nothing); the fitness levels are built in.
+  tour_transport: { open: true, builtIn: [] },
+  bring_item: { open: true, builtIn: [] },
+  not_suitable: { open: true, builtIn: [] },
+  fitness: { open: false, builtIn: FITNESS_LEVELS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
