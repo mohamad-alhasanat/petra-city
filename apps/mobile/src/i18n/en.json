@@ -378,7 +378,8 @@
       "version_unavailable": "This version cannot be booked now. Choose again.",
       "group_size_missing": "This version cannot be booked yet.",
       "unit_not_bookable": "Per night cannot be booked yet: choose another.",
-      "ages_order": "The first age must be lower than the last."
+      "ages_order": "The first age must be lower than the last.",
+      "too_many_versions": "At most 3 versions."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
