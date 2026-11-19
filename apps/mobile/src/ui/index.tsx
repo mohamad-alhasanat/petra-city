@@ -24,6 +24,8 @@ export const typeScale = {
   body: { fontFamily: fontFamily.ui, fontSize: 16, lineHeight: 24 },
   strong: { fontFamily: fontFamily.uiSemiBold, fontSize: 16, lineHeight: 24 },
   small: { fontFamily: fontFamily.ui, fontSize: 13, lineHeight: 18 },
+  /** A switch of four or more choices (Fitness; how visitors take part): one size for every label, as on the canvas. */
+  segment: { fontFamily: fontFamily.uiSemiBold, fontSize: 14, lineHeight: 20 },
   button: { fontFamily: fontFamily.uiSemiBold, fontSize: 17, lineHeight: 22 },
 } as const satisfies Record<string, TextStyle>;
 
