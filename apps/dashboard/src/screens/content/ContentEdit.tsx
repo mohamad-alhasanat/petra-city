@@ -40,6 +40,7 @@ import { LocationSection } from './LocationSection.tsx';
 import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
 import { ExperienceSelect, HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
+import { TourEditor } from './TourEditor.tsx';
 import { TrailPlaces } from './TrailPlaces.tsx';
 import { PlaceCard, PreviewColumn, RecommendedCard, StepFooter, StepList, pageWords } from './ListingSteps.tsx';
 import { calendarStep, stepFrom, stepOfField, stepPageOf, stepWords, stepsOf } from './steps.ts';
@@ -164,7 +165,7 @@ export function ContentEdit({
   const stepPage = stepPageOf(type, record ?? (preset ? { [preset.field]: preset.value } : {}));
   const stepType = stepPage ? (type as StepType) : null;
   const [newStep, setNewStep] = useState<StepId | null>(null);
-  const currentStep: StepId | null = stepType ? stepFrom(stepType, isNew ? newStep : step) : null;
+  const currentStep: StepId | null = stepType && stepPage ? stepFrom(stepType, stepPage, isNew ? newStep : step) : null;
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const chose = useRef(false);
   // After Back, Next or the step list, the new step's heading takes the focus (and comes into view).
@@ -281,22 +282,28 @@ export function ContentEdit({
   );
 
   if (stepType && stepPage && currentStep) {
-    const steps = stepsOf(stepType);
+    const steps = stepsOf(stepType, stepPage);
     const index = Math.max(
       0,
       steps.findIndex((s) => s.id === currentStep),
     );
     const fields = steps[index]?.fields.filter((key) => key !== 'recommended') ?? [];
+    const specs = fields
+      .map((key) => FIELDS[type].find((spec) => spec.key === key))
+      .filter((spec) => spec !== undefined);
+    // A tour's answers (Stage F3) have cards of their own; the step's other fields share one card.
+    const stepSpecs = specs.filter((spec) => spec.kind !== 'tour');
+    const tourSpec = specs.find((spec) => spec.kind === 'tour');
     const stepName = (s: StepId) => t(`steps.${stepWords(stepType, s)}`);
     // What is left to fix, per step: the saved version's publish checks and the last save's refusal.
     const toFix = new Set<StepId>();
     const refused = error instanceof ApiError ? [...error.fields, ...error.problems] : [];
     for (const problem of [...(detail?.problems ?? []), ...refused]) {
-      const at = stepOfField(stepType, problem.field);
+      const at = stepOfField(stepType, stepPage, problem.field);
       if (at) toFix.add(at);
     }
     const fixLink = (field: string): ReactNode => {
-      const at = stepOfField(stepType, field);
+      const at = stepOfField(stepType, stepPage, field);
       return at && at !== 'publish' ? (
         <button type="button" className="text-button" onClick={() => chooseStep(at)}>
           {t('steps.goTo', { name: stepName(at) })}
@@ -362,24 +369,32 @@ export function ContentEdit({
               </header>
 
               <form id="listing-form" onSubmit={save} noValidate>
-                {fields.length > 0 && (
+                {stepSpecs.length > 0 && (
                   <fieldset className="card step-fields" disabled={!editable || busy}>
                     <legend className="visually-hidden">{stepName(currentStep)}</legend>
-                    {fields
-                      .map((key) => FIELDS[type].find((spec) => spec.key === key))
-                      .filter((spec) => spec !== undefined)
-                      .map((spec) => (
-                        <FormField
-                          key={spec.key}
-                          spec={spec}
-                          value={values[spec.key] ?? ''}
-                          values={values}
-                          lists={lists}
-                          onChange={set(spec.key)}
-                          error={error}
-                        />
-                      ))}
+                    {stepSpecs.map((spec) => (
+                      <FormField
+                        key={spec.key}
+                        spec={spec}
+                        value={values[spec.key] ?? ''}
+                        values={values}
+                        lists={lists}
+                        onChange={set(spec.key)}
+                        error={error}
+                      />
+                    ))}
                   </fieldset>
+                )}
+                {/* A tour's answers (Stage F3): their own cards, each box with its own problem. */}
+                {tourSpec && (
+                  <TourEditor
+                    id={tourSpec.key}
+                    value={values[tourSpec.key] ?? ''}
+                    onChange={set(tourSpec.key)}
+                    error={error}
+                    lists={lists}
+                    disabled={!editable || busy}
+                  />
                 )}
                 {currentStep === 'location' && CONTENT_TYPES[type].location && (
                   <LocationSection
@@ -793,6 +808,9 @@ function FormField({
       return <RecurrenceEditor {...common} />;
     case 'scope':
       return <ScopeEditor {...common} />;
+    case 'tour':
+      // A tour's answers (Stage F3) have their own cards in their own step, The tour (see the step's form).
+      return null;
     case 'choice': {
       // A built-in list: its values are fixed, its words and order come from the choice lists (Q88).
       const choices =

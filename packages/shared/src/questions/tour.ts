@@ -27,17 +27,20 @@ const OptionValues = z
   .array(z.string().trim().min(1, 'choice_required').max(64, 'choice_required'))
   .max(40, 'choice_required')
   .default([]);
-const SpotInput = z.tuple([
-  z.number({ error: 'number_invalid' }).min(-180, 'lng_invalid').max(180, 'lng_invalid'),
-  z.number({ error: 'number_invalid' }).min(-90, 'lat_invalid').max(90, 'lat_invalid'),
-]);
+const SpotInput = z.tuple(
+  [
+    z.number({ error: 'number_invalid' }).min(-180, 'lng_invalid').max(180, 'lng_invalid'),
+    z.number({ error: 'number_invalid' }).min(-90, 'lat_invalid').max(90, 'lat_invalid'),
+  ],
+  { error: 'spot_needed' },
+);
 
 /** One stop as the provider gives it: its name and its spot are needed, the minutes are not. */
 export const TourStopInputSchema = z.strictObject({
   name: z.string().trim().min(1, 'text_required').max(STOP_NAME_MAX, 'text_too_long'),
   location: SpotInput,
   minutes: optional(
-    z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_STOP_MINUTES, 'number_invalid'),
+    z.int({ error: 'number_invalid' }).min(1, 'number_too_small').max(MAX_STOP_MINUTES, 'number_too_big'),
   ),
 });
 

@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { FIELDS } from './fields.ts';
-import { STEPS, stepFrom, stepOfField, stepPageOf } from './steps.ts';
+import { STEPS, TOUR_STEPS, stepFrom, stepOfField, stepPageOf, stepsOf } from './steps.ts';
 import type { StepType } from './steps.ts';
 
 const TYPES: readonly StepType[] = ['activities', 'places', 'amenities'];
+const keysOf = (steps: readonly { fields: readonly string[] }[]) => steps.flatMap((step) => step.fields);
 
 describe("a listing's steps (Stage F2, Q178, Q179)", () => {
   it("holds every field of today's form in exactly one step: nothing added, nothing removed", () => {
     for (const type of TYPES) {
-      const inSteps = STEPS[type].flatMap((step) => step.fields);
+      const inSteps = keysOf(STEPS[type]);
       expect(new Set(inSteps).size, type).toBe(inSteps.length);
-      expect([...inSteps].sort(), type).toEqual(FIELDS[type].map((f) => f.key).sort());
+      // A tour's answers (Stage F3) have their own step, on Tour Guides only.
+      const form = FIELDS[type].map((f) => f.key).filter((key) => key !== 'details');
+      expect([...inSteps].sort(), type).toEqual(form.sort());
     }
+    const tour = keysOf(TOUR_STEPS);
+    expect(new Set(tour).size).toBe(tour.length);
+    expect([...tour].sort()).toEqual(FIELDS.activities.map((f) => f.key).sort());
   });
 
   it('starts with Basics and ends with Publish, with Booking only for experiences', () => {
@@ -21,6 +27,20 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
       expect(ids.at(-1)).toBe('publish');
       expect(ids.includes('booking')).toBe(type === 'activities');
     }
+  });
+
+  it("gives a tour guide's tour its own step after Details: 8 steps (Stage F3)", () => {
+    expect(stepsOf('activities', 'tour_guides').map((s) => s.id)).toEqual([
+      'basics',
+      'details',
+      'tour',
+      'price',
+      'booking',
+      'location',
+      'photos',
+      'publish',
+    ]);
+    expect(stepsOf('activities', 'things_to_do').some((s) => s.id === 'tour')).toBe(false);
   });
 
   it('is for the listings of the five provider pages only', () => {
@@ -37,17 +57,20 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
   });
 
   it('finds the step where a problem is fixed', () => {
-    expect(stepOfField('activities', 'start_times')).toBe('booking');
-    expect(stepOfField('activities', 'title.en')).toBe('basics');
-    expect(stepOfField('places', 'lng')).toBe('location');
-    expect(stepOfField('amenities', 'gallery')).toBe('photos');
-    expect(stepOfField('places', 'recommended')).toBe('publish');
-    expect(stepOfField('places', 'no_such_field')).toBeNull();
+    expect(stepOfField('activities', 'things_to_do', 'start_times')).toBe('booking');
+    expect(stepOfField('activities', 'things_to_do', 'title.en')).toBe('basics');
+    expect(stepOfField('activities', 'tour_guides', 'details.tour.stops.0.location')).toBe('tour');
+    expect(stepOfField('places', 'restaurants', 'lng')).toBe('location');
+    expect(stepOfField('amenities', 'transportation', 'gallery')).toBe('photos');
+    expect(stepOfField('places', 'restaurants', 'recommended')).toBe('publish');
+    expect(stepOfField('places', 'restaurants', 'no_such_field')).toBeNull();
   });
 
   it('opens the step in the address, else Basics', () => {
-    expect(stepFrom('activities', 'booking')).toBe('booking');
-    expect(stepFrom('places', 'booking')).toBe('basics');
-    expect(stepFrom('places', null)).toBe('basics');
+    expect(stepFrom('activities', 'things_to_do', 'booking')).toBe('booking');
+    expect(stepFrom('activities', 'tour_guides', 'tour')).toBe('tour');
+    expect(stepFrom('activities', 'things_to_do', 'tour')).toBe('basics');
+    expect(stepFrom('places', 'restaurants', 'booking')).toBe('basics');
+    expect(stepFrom('places', 'restaurants', null)).toBe('basics');
   });
 });

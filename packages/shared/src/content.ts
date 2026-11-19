@@ -178,9 +178,9 @@ const SpotInput = z.tuple([LngInput, LatInput]);
 /** One stop of a tour (Stage F3, Q183): its name and its spot are needed, the minutes are not. */
 const TourStopInput = z.strictObject({
   name: requiredText(120),
-  location: SpotInput,
+  location: z.tuple([LngInput, LatInput], { error: 'spot_needed' }),
   minutes: optional(
-    z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_STOP_MINUTES, 'number_invalid'),
+    z.int({ error: 'number_invalid' }).min(1, 'number_too_small').max(MAX_STOP_MINUTES, 'number_too_big'),
   ),
 });
 
