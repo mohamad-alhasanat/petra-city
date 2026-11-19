@@ -68,8 +68,9 @@ describe('every refusal has words', () => {
   it('each field a form sends has a label', () => {
     // Kept by the form itself, never typed by a person.
     const internal = new Set(['revision', 'data', 'id', 'updated_at', 'submitted_at', 'replied_at']);
-    // Used inside another field: their problems show under that field's label (hours → Opening hours).
-    const nested = new Set(['HoursInputSchema', 'RecurrenceInputSchema']);
+    // Used inside another field: their problems show under that field's label (hours → Opening hours; a tour's
+    // answers and stops → The tour, Stage F3).
+    const nested = new Set(['HoursInputSchema', 'RecurrenceInputSchema', 'TourInputSchema', 'TourStopInputSchema']);
     const missing = new Set<string>();
     for (const [name, value] of Object.entries(shared)) {
       if (!/(Input|Request)Schema$/.test(name) || nested.has(name)) continue;

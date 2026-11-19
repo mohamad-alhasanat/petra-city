@@ -9,6 +9,7 @@ import { AccountApiError } from '../account/api';
 import { takePickedPin } from '../account/pin';
 import { draftFromListing, emptyDraft, inputFromDraft } from './draft';
 import type { ListingDraft, SetDraft } from './draft';
+import { roundSpot, takePickedTrail, takeStopResult, withStop } from './tour';
 
 export function useListingEditor(id: string | undefined) {
   const { authed, state } = useAccount();
@@ -55,11 +56,26 @@ export function useListingEditor(id: string | undefined) {
     void loadLists();
   }, [loadLists]);
 
-  // Back from the map: the spot chosen there.
+  // Back from the map: the spot chosen there. A tour (Stage F3): its end's spot, a stop written on its screen, the
+  // trail chosen from Petra City's trails.
   useFocusEffect(
     useCallback(() => {
       const picked = takePickedPin();
       if (picked) set('pin', picked);
+      const end = takePickedPin('tour_end');
+      const stop = takeStopResult();
+      const trail = takePickedTrail();
+      if (end || stop || trail) {
+        setForm((f) => ({
+          ...f,
+          tour: {
+            ...f.tour,
+            ...(end ? { end_location: roundSpot(end) } : {}),
+            ...(stop ? { stops: withStop(f.tour.stops, stop.index, stop.stop) } : {}),
+            ...(trail ? { trail_id: trail.id } : {}),
+          },
+        }));
+      }
     }, [set]),
   );
 

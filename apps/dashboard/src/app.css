@@ -1533,6 +1533,7 @@ fieldset.card:disabled {
 .save-bar {
   position: sticky;
   bottom: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4248,4 +4249,235 @@ dl.facts dd a {
   .place-chevron {
     transition: none;
   }
+}
+
+/* A tour's answers (Stage F3, canvas screen 6): the questions in cards, the stops as a table (a card per stop in a
+   narrow window), and a map that places the stop being written. */
+.tour-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  align-items: start;
+  gap: 0 var(--space-5);
+}
+.tour-card > .option-checks {
+  margin-top: 0;
+}
+.tour-stops-room {
+  container: tour-stops / inline-size;
+  margin: var(--space-4) 0 var(--space-2);
+}
+.tour-stops {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tour-stops th,
+.tour-stops td {
+  padding: var(--space-2);
+  text-align: start;
+  vertical-align: top;
+}
+.tour-stops thead th {
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tour-stops tbody tr + tr {
+  border-top: 1px solid var(--color-border);
+}
+.tour-stops input {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 16px var(--font-ui);
+}
+.tour-stops input[aria-invalid='true'] {
+  border-color: var(--color-attention);
+}
+.tour-stops input:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.tour-stops .hint,
+.tour-stops .field-error {
+  margin-top: var(--space-1);
+  font-size: 13px;
+}
+.tour-stop-number span {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  font: 700 13px var(--font-ui);
+}
+.tour-stops tr[data-target='true'] .tour-stop-number span {
+  border-color: var(--color-highlight-fill);
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+}
+.tour-stop-minutes {
+  width: 96px;
+}
+.tour-stop-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+.tour-stop-actions .icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.tour-add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tour-map {
+  margin-top: var(--space-4);
+}
+.tour-map > .hint {
+  margin-bottom: var(--space-2);
+}
+@container tour-stops (max-width: 600px) {
+  .tour-stops thead {
+    display: none;
+  }
+  .tour-stops tr {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding: var(--space-3) 0;
+  }
+  .tour-stops th,
+  .tour-stops td {
+    display: block;
+    grid-column: 2;
+    padding: var(--space-1) 0;
+  }
+  .tour-stops th.tour-stop-number {
+    grid-row: 1 / span 4;
+    grid-column: 1;
+  }
+  .tour-stops td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tour-stop-minutes,
+  .tour-stop-actions {
+    width: auto;
+  }
+  .tour-stop-minutes input {
+    max-width: 120px;
+  }
+}
+/* The district map's numbered marks: a tour's other stops, and where it ends. */
+.map-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--color-highlight-fill);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 700 12px var(--font-ui);
+}
+.district-map .maplibregl-marker.map-mark {
+  cursor: default;
+}
+
+/* The preview's tour (Stage F3, canvas screen 4): a sketch of the numbered stops, the stops in order, the trail. */
+.app-tour-sketch {
+  position: relative;
+  display: block;
+  height: 180px;
+  overflow: hidden;
+}
+.app-tour-sketch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app-tour-sketch polyline {
+  fill: none;
+  stroke: var(--color-highlight);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.7;
+}
+.app-sketch-mark,
+.app-stop-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+  font: 700 12px var(--font-ui);
+}
+.app-sketch-mark {
+  position: absolute;
+  margin-top: -12px;
+  margin-inline-start: -12px;
+}
+.app-sketch-meeting,
+.app-stop-meeting {
+  border: 2px solid var(--color-highlight-fill);
+  background: var(--color-primary);
+}
+.app-sketch-end,
+.app-stop-end {
+  border: 1px solid var(--color-highlight);
+  background: var(--color-surface);
+  color: var(--color-highlight);
+}
+.app-tour-stops {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.app-tour-stops li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.app-stop-mark {
+  flex: none;
+}
+.app-tour-stops li .app-strong {
+  flex: 1;
+}
+.app-tour-stops li .app-muted {
+  font-size: 13px;
+}
+.app-outline {
+  gap: var(--space-2);
+}
+.app-outline svg {
+  color: var(--color-highlight);
+}
+.app-trail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.app-trail > span {
+  display: grid;
+  flex: 1;
+  gap: 2px;
 }

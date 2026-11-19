@@ -22,6 +22,8 @@ import { sectionByType, recordPath } from '../../router.ts';
 import type { FormValues } from './fields.ts';
 import type { Step, StepId, StepType } from './steps.ts';
 import { stepWords } from './steps.ts';
+import { usePublishedTrails } from './trails.ts';
+import { previewTourOf } from '../../preview/tour.ts';
 
 /** The page's name in the menu's words ("Things To Do"). */
 export const pageWords = (page: RankedCategory): string => `pages.${page.replaceAll('_', '-')}.title`;
@@ -304,6 +306,10 @@ export function PreviewColumn({
     (saved?.record ?? null) as Record<string, unknown> | null,
   );
   const state = dirty || !detail ? 'notSaved' : detail.record.status === 'published' ? 'inApp' : 'savedOnly';
+  // A tour's trail by name, and its stops still waiting for their name or spot (Stage F3).
+  const trails = usePublishedTrails(page === 'tour_guides');
+  const tour = page === 'tour_guides' ? previewTourOf(record) : null;
+  const trailName = tour?.trailId ? (trails?.find((trail) => trail.id === tour.trailId)?.title ?? null) : null;
 
   return (
     <aside className="step-preview" data-open={open} aria-labelledby="preview-heading">
@@ -340,7 +346,13 @@ export function PreviewColumn({
           lists={lists}
           theme={theme}
           step={step}
+          trailName={trailName}
         />
+        {tour && tour.waiting.length > 0 && (
+          <p className="hint">
+            {t('steps.stopsWaiting', { count: tour.waiting.length, list: tour.waiting.join(', ') })}
+          </p>
+        )}
         <p className="hint">{t('steps.previewHint')}</p>
       </div>
     </aside>

@@ -1,10 +1,11 @@
 // A listing on one of the five provider pages, one step at a time (Stage F2; Mohamad, 2026-11-18, Q178, Q179): which of
 // today's fields each step holds. Every field of the form is in exactly one step (steps.test.ts checks it), so nothing
-// is added or removed and every field keeps its words. The steps of later parts (F3 to F10) are added here.
+// is added or removed and every field keeps its words. Each category's own questions get a step of their own (Stage
+// F3: a tour's, The tour, on Tour Guides).
 import type { ContentType, RankedCategory } from '@petra-city/shared';
 import { categoryOf, isRankedCategory } from '@petra-city/shared';
 
-export type StepId = 'basics' | 'details' | 'price' | 'booking' | 'location' | 'photos' | 'publish';
+export type StepId = 'basics' | 'details' | 'tour' | 'price' | 'booking' | 'location' | 'photos' | 'publish';
 
 /** The tables whose records can be listings on the five pages: experiences, places, services. */
 export type StepType = 'activities' | 'places' | 'amenities';
@@ -15,29 +16,37 @@ export interface Step {
   readonly fields: readonly string[];
 }
 
+const ACTIVITY_BASICS: Step = {
+  id: 'basics',
+  fields: ['title', 'kind', 'provider', 'description', 'website', 'phone', 'whatsapp'],
+};
+const ACTIVITY_DETAILS: Step = {
+  id: 'details',
+  fields: ['duration_min', 'included', 'not_included', 'languages', 'wheelchair', 'stroller'],
+};
+const ACTIVITY_REST: readonly Step[] = [
+  { id: 'price', fields: ['price_fils', 'price_unit', 'price_info', 'hours'] },
+  {
+    id: 'booking',
+    fields: [
+      'booking_timing',
+      'start_times',
+      'book_until_hours',
+      'max_guests',
+      'places',
+      'instant_confirm',
+      'meeting_point',
+      'booking_url',
+    ],
+  },
+  { id: 'location', fields: ['place_id'] },
+  { id: 'photos', fields: [] },
+  { id: 'publish', fields: ['recommended'] },
+];
+
 /** Where today's fields go (canvas screen 6, approved 2026-11-18). Contact stays for Petra City only (Q89). */
 export const STEPS: Readonly<Record<StepType, readonly Step[]>> = {
-  activities: [
-    { id: 'basics', fields: ['title', 'kind', 'provider', 'description', 'website', 'phone', 'whatsapp'] },
-    { id: 'details', fields: ['duration_min', 'included', 'not_included', 'languages', 'wheelchair', 'stroller'] },
-    { id: 'price', fields: ['price_fils', 'price_unit', 'price_info', 'hours'] },
-    {
-      id: 'booking',
-      fields: [
-        'booking_timing',
-        'start_times',
-        'book_until_hours',
-        'max_guests',
-        'places',
-        'instant_confirm',
-        'meeting_point',
-        'booking_url',
-      ],
-    },
-    { id: 'location', fields: ['place_id'] },
-    { id: 'photos', fields: [] },
-    { id: 'publish', fields: ['recommended'] },
-  ],
+  activities: [ACTIVITY_BASICS, ACTIVITY_DETAILS, ...ACTIVITY_REST],
   places: [
     {
       id: 'basics',
@@ -59,6 +68,14 @@ export const STEPS: Readonly<Record<StepType, readonly Step[]>> = {
   ],
 };
 
+/** A tour guide's tour (Stage F3, canvas approved 2026-11-19): its own questions after Details, 8 steps. */
+export const TOUR_STEPS: readonly Step[] = [
+  ACTIVITY_BASICS,
+  ACTIVITY_DETAILS,
+  { id: 'tour', fields: ['details'] },
+  ...ACTIVITY_REST,
+];
+
 const isStepType = (type: ContentType): type is StepType => Object.hasOwn(STEPS, type);
 
 /**
@@ -72,7 +89,9 @@ export function stepPageOf(type: ContentType, record: Readonly<Record<string, un
   return isRankedCategory(page) ? page : null;
 }
 
-export const stepsOf = (type: StepType): readonly Step[] => STEPS[type];
+/** A listing's steps: its table's, with its category's own questions (a tour's on Tour Guides). */
+export const stepsOf = (type: StepType, page: RankedCategory): readonly Step[] =>
+  type === 'activities' && page === 'tour_guides' ? TOUR_STEPS : STEPS[type];
 
 /** The step's name in the words: experiences have times, places and services opening hours. */
 export const stepWords = (type: StepType, id: StepId): string =>
@@ -82,14 +101,14 @@ export const stepWords = (type: StepType, id: StepId): string =>
 export const calendarStep = (type: StepType): StepId => (type === 'activities' ? 'booking' : 'price');
 
 /** The step that holds a field, or where a problem with it is fixed ("name.en" → name; location; photos). */
-export function stepOfField(type: StepType, field: string): StepId | null {
+export function stepOfField(type: StepType, page: RankedCategory, field: string): StepId | null {
   const key = field.split('.')[0] ?? field;
   if (key === 'lng' || key === 'lat') return 'location';
   if (key === 'gallery') return 'photos';
-  return STEPS[type].find((step) => step.fields.includes(key))?.id ?? null;
+  return stepsOf(type, page).find((step) => step.fields.includes(key))?.id ?? null;
 }
 
 /** A step from the address, or the first one. */
-export function stepFrom(type: StepType, value: string | null): StepId {
-  return STEPS[type].find((step) => step.id === value)?.id ?? 'basics';
+export function stepFrom(type: StepType, page: RankedCategory, value: string | null): StepId {
+  return stepsOf(type, page).find((step) => step.id === value)?.id ?? 'basics';
 }

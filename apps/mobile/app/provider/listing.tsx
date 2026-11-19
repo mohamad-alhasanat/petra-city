@@ -23,8 +23,10 @@ import {
   LocationCard,
   PriceFields,
   fieldLabels,
+  fieldName,
 } from '../../src/provider/ListingFields';
 import { QualityCard } from '../../src/provider/QualityCard';
+import { TourFields } from '../../src/provider/TourFields';
 import { bookingTyped, inputFromDraft, priceTyped } from '../../src/provider/draft';
 import { useListingEditor } from '../../src/provider/useListingEditor';
 import { useTheme } from '../../src/theme';
@@ -110,7 +112,7 @@ export default function ListingForm() {
     if (hoursChecked && hoursIssue) return t('provider.form.hoursProblem', { day: t(`days.${hoursIssue}`) });
     return null;
   })();
-  const stillNeeded = [...new Set(missing.map((p) => labels[p.field] ?? p.field))];
+  const stillNeeded = [...new Set(missing.map((p) => fieldName(t, labels, p.field)))];
   const fieldsProps = { form, set, category, lists, error, addOption };
 
   return (
@@ -182,6 +184,14 @@ export default function ListingForm() {
 
       <FormHeading>{t('provider.form.sections.details')}</FormHeading>
       <DetailsFields {...fieldsProps} />
+
+      {/* A tour guide's tour: its own questions (Stage F3). */}
+      {LISTING_RULES[category].questions === 'tour' && (
+        <>
+          <FormHeading>{t('provider.tour.title')}</FormHeading>
+          <TourFields {...fieldsProps} />
+        </>
+      )}
 
       <FormHeading>{t('provider.form.sections.price')}</FormHeading>
       <PriceFields {...fieldsProps} />

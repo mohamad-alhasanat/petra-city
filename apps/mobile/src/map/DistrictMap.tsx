@@ -548,6 +548,190 @@ export function PinMap({ position }: { position: Position }) {
   );
 }
 
+/**
+ * A tour's stops on the real map, fixed in place (Stage F3, canvas screen 4): the meeting point, the numbered stops and
+ * where it ends (a flag), joined in their order by a dashed line. The line only shows the order, never a path: Go finds
+ * the way on the recorded paths.
+ */
+export function TourMap({
+  meeting,
+  stops,
+  end,
+  label,
+}: {
+  meeting: Position | null;
+  stops: readonly Position[];
+  end: Position | null;
+  label: string;
+}) {
+  const { colors } = useTheme();
+  const { style, failed } = useDistrictStyle();
+  const spots = useMemo(() => [...(meeting ? [meeting] : []), ...stops, ...(end ? [end] : [])], [meeting, stops, end]);
+  const order = useMemo(
+    () => ({
+      type: 'Feature' as const,
+      geometry: { type: 'LineString' as const, coordinates: spots.map((p) => [...p]) },
+      properties: {},
+    }),
+    [spots],
+  );
+  // The meeting point and the numbered stops, drawn above the end so a stop close to it stays visible.
+  const points = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: [
+        ...(meeting
+          ? [
+              {
+                type: 'Feature' as const,
+                geometry: { type: 'Point' as const, coordinates: [...meeting] },
+                properties: { kind: 'meeting', n: '' },
+              },
+            ]
+          : []),
+        ...stops.map((p, i) => ({
+          type: 'Feature' as const,
+          geometry: { type: 'Point' as const, coordinates: [...p] },
+          properties: { kind: 'stop', n: String(i + 1) },
+        })),
+      ],
+    }),
+    [meeting, stops],
+  );
+  const endPoint = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: end
+        ? [{ type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [...end] }, properties: {} }]
+        : [],
+    }),
+    [end],
+  );
+  const bounds = boundsOf(spots);
+  if (!bounds) return null;
+  const [west, south, east, north] = bounds;
+  const one = west === east && south === north;
+  return (
+    <View
+      style={[styles.tourMap, { backgroundColor: colors.surface }]}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={label}
+    >
+      {style ? (
+        <>
+          <MapView
+            style={styles.fill}
+            mapStyle={style}
+            androidView="texture"
+            attribution={false}
+            logo={false}
+            compass={false}
+            dragPan={false}
+            touchZoom={false}
+            doubleTapZoom={false}
+            doubleTapHoldZoom={false}
+            touchRotate={false}
+            touchPitch={false}
+          >
+            <Camera
+              initialViewState={
+                one
+                  ? { center: [west, south], zoom: 16 }
+                  : {
+                      bounds,
+                      // The bottom keeps clear of OpenStreetMap's line over the map.
+                      padding: {
+                        top: space['8'],
+                        right: space['8'],
+                        bottom: space['8'] + space['6'],
+                        left: space['8'],
+                      },
+                    }
+              }
+              maxZoom={17}
+            />
+            {spots.length > 1 && (
+              <GeoJSONSource id="tour-order" data={order}>
+                <Layer
+                  id="tour-order-line"
+                  type="line"
+                  layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+                  paint={{ 'line-color': colors.highlight, 'line-width': 2.5, 'line-dasharray': [2, 2] }}
+                />
+              </GeoJSONSource>
+            )}
+            <GeoJSONSource id="tour-end" data={endPoint}>
+              <Layer
+                id="tour-end-dot"
+                type="circle"
+                paint={{
+                  'circle-radius': 12,
+                  'circle-color': colors.surface,
+                  'circle-stroke-width': 2.5,
+                  'circle-stroke-color': colors.highlight,
+                }}
+              />
+              <Layer
+                id="tour-end-flag"
+                type="symbol"
+                layout={{
+                  'icon-image': 'guide',
+                  'icon-size': 0.8,
+                  'icon-allow-overlap': true,
+                  'icon-ignore-placement': true,
+                }}
+                paint={{ 'icon-color': colors.highlight }}
+              />
+            </GeoJSONSource>
+            <GeoJSONSource id="tour-spots" data={points}>
+              <Layer
+                id="tour-spot-dots"
+                type="circle"
+                paint={{
+                  'circle-radius': ['match', ['get', 'kind'], 'stop', 11, 9] as unknown as number,
+                  'circle-color': [
+                    'match',
+                    ['get', 'kind'],
+                    'stop',
+                    colors.highlightFill,
+                    colors.primary,
+                  ] as unknown as string,
+                  'circle-stroke-width': ['match', ['get', 'kind'], 'stop', 1.5, 2.5] as unknown as number,
+                  'circle-stroke-color': [
+                    'match',
+                    ['get', 'kind'],
+                    'stop',
+                    colors.bg,
+                    colors.highlight,
+                  ] as unknown as string,
+                }}
+              />
+              <Layer
+                id="tour-spot-numbers"
+                type="symbol"
+                filter={['==', ['get', 'kind'], 'stop'] as FilterSpecification}
+                layout={{
+                  'text-field': ['get', 'n'],
+                  'text-font': [LABEL_FONT],
+                  'text-size': 12,
+                  'text-allow-overlap': true,
+                  'text-ignore-placement': true,
+                }}
+                paint={{ 'text-color': colors.onHighlightFill }}
+              />
+            </GeoJSONSource>
+            <Images images={{ guide: PIN_IMAGES.guide }} />
+          </MapView>
+          <Credits />
+        </>
+      ) : (
+        <Waiting failed={failed} />
+      )}
+    </View>
+  );
+}
+
 /** A trail's route on the real map (trail page): fixed in place, closed parts dashed in ember, its points marked. */
 export function TrailMap({ walk, closed }: { walk: Walk; closed: ReadonlySet<string> }) {
   const { colors } = useTheme();
@@ -706,6 +890,7 @@ const styles = StyleSheet.create({
   },
   trail: { alignSelf: 'center', borderRadius: radius.xl, overflow: 'hidden' },
   pinMap: { height: space['16'] * 2 + space['8'], borderRadius: radius.xl, overflow: 'hidden' },
+  tourMap: { height: space['16'] * 3, borderRadius: radius.xl, overflow: 'hidden' },
   gpsSpot: { position: 'absolute', top: space['3'], start: space['3'] },
   gps: {
     paddingHorizontal: space['3'],

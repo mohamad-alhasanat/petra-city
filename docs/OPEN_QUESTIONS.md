@@ -216,6 +216,21 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F); the recomme
 - A. **A Place column** (recommended): each listing's place (1st, 2nd…) and score, a click shows the four parts; "Petra City order" is a sort choice and "Last changed first" stays the default. B. The same column, with the lists opening in the Petra City order.
 - Answer (2026-11-18): **A**. Canvas approved the same day: a 4th Recommended pick on a page is greyed out and refused by the server.
 
+#### Q182 · Which tour questions must be answered before a tour is sent or published
+- Phase: 6 (Stage F3) · Asked and answered 2026-11-19
+- A. The key facts required (private or shared, hotel pickup, where it ends, entry ticket, fitness, steps or uneven ground, after dark), the rest optional (recommended). **B. All optional:** the app shows only what is answered, and a filter leaves out the tours that did not answer it. C. All required.
+- Answer (2026-11-19): **B**. Tours already live stay live.
+
+#### Q183 · Where a tour's stops come from
+- Phase: 6 (Stage F3) · Asked and answered 2026-11-19
+- A. Our places, else typed words without a pin (recommended). B. Our places only. C. Words only.
+- Answer (2026-11-19), in Mohamad's words: **"they can put location for every stop, the can copy location from google map and paste it"**. Each stop has its name and its own spot: pasted from Google Maps (a Plus Code, coordinates or a link with the numbers in it) or chosen on the map, inside Petra District only; the minutes are optional.
+
+#### Q184 · Hotel pickup and where a tour ends
+- Phase: 6 (Stage F3) · Asked and answered 2026-11-19
+- A. **Pickup yes or no and where in words; the end back at the meeting point, or somewhere else with its own pin and words, so Go works there too** (recommended). B. Both in words only. C. Pickup picked from our places to stay.
+- Answer (2026-11-19): **A**. Canvas approved the same day.
+
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
 #### Q152 · How long places are kept while the visitor pays

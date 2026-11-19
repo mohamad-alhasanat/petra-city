@@ -1,6 +1,6 @@
 // Provider Mode → Add a listing in 5 steps (B1, Mohamad 2026-11-09; Viator's "Create a product" as the model): the
 // basics, photos (3 to send, Q94), details (what is included, languages, who can join, Q96), price and hours, then
-// check and send. It is saved as a draft at every Continue, so "Finish later" keeps it; only the provider sees it until
+// check and send. A tour guide's tour has 6: its own questions, The tour, come after the details (Stage F3). It is saved as a draft at every Continue, so "Finish later" keeps it; only the provider sees it until
 // it is sent. Opened again from Listings ("Not sent yet"), it continues at the first step that still needs something.
 // A bookable listing (C1: Things To Do and Tour Guides) asks its booking rules and meeting point in step 4, "Price and
 // booking".
@@ -36,9 +36,12 @@ import {
   LocationCard,
   PriceFields,
   fieldLabels,
+  fieldName,
 } from '../../src/provider/ListingFields';
 import { QualityCard } from '../../src/provider/QualityCard';
-import { ADD_STEPS, bookingTyped, inputFromDraft, priceTyped, stepOfField } from '../../src/provider/draft';
+import { TourFields } from '../../src/provider/TourFields';
+import { addStepsOf, bookingTyped, inputFromDraft, priceTyped, stepOfField } from '../../src/provider/draft';
+import type { AddStep } from '../../src/provider/draft';
 import { useListingEditor } from '../../src/provider/useListingEditor';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../../src/ui';
@@ -47,8 +50,6 @@ import { Problem } from '../../src/ui/form';
 import { ListingPhotos } from '../../src/ui/photos';
 import { Row, RowGroup } from '../../src/ui/rows';
 import { StepHeader } from '../../src/ui/steps';
-
-const TOTAL = ADD_STEPS.length;
 
 export default function AddListing() {
   const { t } = useTranslation();
@@ -71,7 +72,7 @@ export default function AddListing() {
     const steps = sendProblems(provider.category, existing.listing, existing.photos.length)
       .map((p) => stepOfField(p.field, provider.category))
       .filter((s): s is number => s !== null);
-    setStep(steps.length > 0 ? Math.max(2, Math.min(...steps)) : TOTAL);
+    setStep(steps.length > 0 ? Math.max(2, Math.min(...steps)) : addStepsOf(provider.category).length);
   }, [existing, id, provider]);
 
   // Android's back button goes one step back.
@@ -97,6 +98,10 @@ export default function AddListing() {
     );
   }
   const category = provider.category;
+  const steps = addStepsOf(category);
+  const total = steps.length;
+  const stepId: AddStep = steps[step - 1] ?? 'basics';
+  const stepNumber = (id: AddStep) => steps.indexOf(id) + 1;
 
   if (loadError !== null) {
     return (
@@ -187,12 +192,12 @@ export default function AddListing() {
   }
 
   function next() {
-    if (step === 4 && hoursIssue) {
+    if (stepId === 'price' && hoursIssue) {
       setHoursChecked(true);
       return;
     }
     // The photos are saved as they are added: nothing more to save on that step.
-    if (step === 2) setStep(3);
+    if (stepId === 'photos') setStep(step + 1);
     else void saveAndGo(step + 1);
   }
 
@@ -203,16 +208,23 @@ export default function AddListing() {
   }
 
   const problems = sendProblems(category, input, photos);
-  const ready = [nameReady, true, true, priceTyped(form) && bookingTyped(form), problems.length === 0 && !hoursIssue];
+  const ready: Readonly<Record<AddStep, boolean>> = {
+    basics: nameReady,
+    photos: true,
+    details: true,
+    tour: true,
+    price: priceTyped(form) && bookingTyped(form),
+    check: problems.length === 0 && !hoursIssue,
+  };
   const bookable = LISTING_RULES[category].bookable;
-  /** The step's name and line: a bookable listing's step 4 is "Price and booking". */
-  const stepKey = bookable && ADD_STEPS[step - 1] === 'price' ? 'priceBooking' : ADD_STEPS[step - 1];
+  /** The step's name and line: a bookable listing's price step is "Price and booking". */
+  const stepKey = bookable && stepId === 'price' ? 'priceBooking' : stepId;
   const hoursError =
     hoursChecked && hoursIssue ? t('provider.form.hoursProblem', { day: t(`days.${hoursIssue}`) }) : null;
 
   const footer = (
     <View style={styles.footer}>
-      {step === TOTAL && <Problem text={checkAbove(t, error, labels)} />}
+      {stepId === 'check' && <Problem text={checkAbove(t, error, labels)} />}
       <Problem text={formText(t, error, [...BOXED_FIELDS, 'hours'])} />
       <View style={styles.buttons}>
         {step > 1 && (
@@ -221,17 +233,17 @@ export default function AddListing() {
           </View>
         )}
         <View style={styles.next}>
-          {step < TOTAL ? (
+          {stepId !== 'check' ? (
             <Button
               label={busy ? t('common.wait') : t('apply.continue')}
               onPress={next}
-              disabled={busy || !ready[step - 1]}
+              disabled={busy || !ready[stepId]}
             />
           ) : (
             <Button
               label={busy ? t('common.wait') : t('provider.form.send')}
               onPress={() => void send()}
-              disabled={busy || !ready[TOTAL - 1]}
+              disabled={busy || !ready.check}
             />
           )}
         </View>
@@ -247,14 +259,14 @@ export default function AddListing() {
     // A new step starts at its top.
     <Screen key={step} footer={footer}>
       <Stack.Screen options={{ title: t('provider.add') }} />
-      <StepHeader step={step} total={TOTAL} name={t(`provider.addFlow.steps.${stepKey}`)} />
+      <StepHeader step={step} total={total} name={t(`provider.addFlow.steps.${stepKey}`)} />
       <AppText tone="muted" style={layout.gapBelow}>
         {t(`provider.addFlow.intro.${stepKey}`)}
       </AppText>
 
-      {step === 1 && <BasicsFields {...fieldsProps} />}
+      {stepId === 'basics' && <BasicsFields {...fieldsProps} />}
 
-      {step === 2 && existing && (
+      {stepId === 'photos' && existing && (
         <>
           <ListingPhotos listing={existing} onChanged={setExisting} />
           <AppText variant="strong" tone={photos >= PHOTOS_TO_SEND ? 'highlight' : 'text'}>
@@ -265,7 +277,7 @@ export default function AddListing() {
         </>
       )}
 
-      {step === 3 && (
+      {stepId === 'details' && (
         <>
           <DescriptionField {...fieldsProps} />
           <DetailsFields {...fieldsProps} />
@@ -279,7 +291,9 @@ export default function AddListing() {
         </>
       )}
 
-      {step === 4 && (
+      {stepId === 'tour' && <TourFields {...fieldsProps} />}
+
+      {stepId === 'price' && (
         <>
           <PriceFields {...fieldsProps} />
           <View style={styles.part}>
@@ -296,7 +310,7 @@ export default function AddListing() {
         </>
       )}
 
-      {step === 5 && existing && (
+      {stepId === 'check' && existing && (
         <>
           <ListingPreview item={existing} input={input} category={category} lists={lists} />
           <View style={styles.part}>
@@ -309,7 +323,7 @@ export default function AddListing() {
                 return (
                   <Row
                     key={`${p.field}:${p.message}`}
-                    title={labels[p.field] ?? p.field}
+                    title={fieldName(t, labels, p.field)}
                     hint={
                       p.field === 'photos'
                         ? t('provider.addFlow.photosMore', { count: PHOTOS_TO_SEND - photos })
@@ -327,7 +341,7 @@ export default function AddListing() {
                   title={labels.hours ?? ''}
                   hint={t('provider.form.hoursProblem', { day: t(`days.${hoursIssue}`) })}
                   value={t('apply.change')}
-                  onPress={() => setStep(4)}
+                  onPress={() => setStep(stepNumber('price'))}
                 />
               )}
             </RowGroup>

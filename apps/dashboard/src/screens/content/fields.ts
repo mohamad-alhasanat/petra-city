@@ -54,6 +54,8 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'hours' }
   | { readonly key: string; readonly kind: 'recurrence' }
   | { readonly key: string; readonly kind: 'scope' }
+  /** A tour's answers (Stage F3), kept in the form as the JSON text of the listing's `details`: their own editor. */
+  | { readonly key: string; readonly kind: 'tour' }
   /**
    * A value of an editable choice list (Q88), in the list's order and words. `list` may depend on the form (a place's
    * type list follows its category); no list: the field is not shown.
@@ -181,6 +183,8 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'hours', kind: 'hours' },
     ...DETAILS,
     ...BOOKING,
+    // A tour guide's tour only (Stage F3): its own step, The tour.
+    { key: 'details', kind: 'tour' },
     { key: 'recommended', kind: 'check' },
   ],
   amenities: [
@@ -227,7 +231,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   ],
 };
 
-const JSON_KINDS = new Set(['hours', 'recurrence', 'scope', 'options']);
+const JSON_KINDS = new Set(['hours', 'recurrence', 'scope', 'options', 'tour']);
 
 export const PROVENANCE_KEYS = ['source_id', 'source_url', 'verified_by', 'last_verified', 'confidence'] as const;
 export const LOCATION_KEYS = ['lng', 'lat'] as const;

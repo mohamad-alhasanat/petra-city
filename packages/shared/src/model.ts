@@ -184,11 +184,72 @@ const listingRecord = <T extends z.ZodRawShape>(shape: T) =>
     review_note: z.string().max(1000).nullable(),
   });
 
+// ── A listing's own questions (Stage F3 onwards) ───────────────────────────────────────────────
+
+/** A tour's fitness levels (Stage F3): a built-in choice list (Q88), its words editable. */
+export const FITNESS_LEVELS = ['easy', 'moderate', 'challenging'] as const;
+/** Where a tour ends (Q184): back at its meeting point, or somewhere else with its own pin and words. */
+export const TOUR_ENDS = ['meeting_point', 'elsewhere'] as const;
+/** The most stops a tour lists (Stage F3). */
+export const MAX_TOUR_STOPS = 20;
+/** The most minutes at one stop (10 hours). */
+export const MAX_STOP_MINUTES = 600;
+
+/** A spot on the map: [longitude, latitude] (WGS84). */
+export const SpotSchema = z.tuple([LngSchema, LatSchema]);
+
+/** One stop of a tour (Q183): its name, its own spot inside Petra District, and the minutes there when given. */
+export const TourStopSchema = z.object({
+  name: LocalizedTextSchema,
+  location: SpotSchema,
+  minutes: z.int().min(1).max(MAX_STOP_MINUTES).nullable(),
+});
+export type TourStop = z.infer<typeof TourStopSchema>;
+
+/**
+ * A tour's own answers (Stage F3; Mohamad, 2026-11-19, Q182–Q184), after Viator's Tour questions, in our own words.
+ * Every one is optional (Q182 B): null is "not said", and the app shows only what is answered.
+ */
+export const TourAnswersSchema = z.object({
+  /** Private: only the visitor's own group joins; shared: other visitors may join too. */
+  private: z.boolean().nullable(),
+  /** How visitors get around: values of the open `tour_transport` list. */
+  transport: z.array(z.string().max(64)).nullable(),
+  pickup: z.boolean().nullable(),
+  /** Where visitors are picked up, in the provider's words (Q184). */
+  pickup_info: LocalizedTextSchema.nullable(),
+  end: z.enum(TOUR_ENDS).nullable(),
+  /** When it ends somewhere else: where, in words, and its pin, so Go works there too (Q184). */
+  end_info: LocalizedTextSchema.nullable(),
+  end_location: SpotSchema.nullable(),
+  /** The price includes each visitor's Petra entry ticket (Q161). */
+  entry_ticket: z.boolean().nullable(),
+  fitness: z.enum(FITNESS_LEVELS).nullable(),
+  /** Steps, rocks or loose sand on the way. */
+  uneven: z.boolean().nullable(),
+  /** It runs after sunset, at least in part. */
+  after_dark: z.boolean().nullable(),
+  /** What to bring and who it is not suitable for: values of the open `bring_item` and `not_suitable` lists. */
+  bring: z.array(z.string().max(64)).nullable(),
+  not_suitable: z.array(z.string().max(64)).nullable(),
+  /** In the order visitors go (Q183). */
+  stops: z.array(TourStopSchema).max(MAX_TOUR_STOPS).nullable(),
+  /** One of Petra City's published trails it follows: the app shows its length and climb from the field recording. */
+  trail_id: IdSchema.nullable(),
+});
+export type TourAnswers = z.infer<typeof TourAnswersSchema>;
+
+/** A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's for now. */
+export const ListingDetailsSchema = z.object({ tour: TourAnswersSchema.nullable().optional() });
+export type ListingDetails = z.infer<typeof ListingDetailsSchema>;
+
 /**
  * Whether the provider is still writing it, what a listing includes and leaves out and the languages it is offered in (values of the open `included_item` and
  * `language` lists, Q88), and who can join (B1, Q96, 2026-11-09). Null when nothing is said.
  */
 const listingDetails = {
+  /** The answers to its category's own questions (Stage F3 onwards); null when none were given. */
+  details: ListingDetailsSchema.nullable(),
   /**
    * The provider is still writing it (B1, 2026-11-09): saved, not sent for review yet, and not in Mohamad's queue.
    * False once sent, and for Petra City's own records.

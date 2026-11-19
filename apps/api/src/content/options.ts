@@ -28,6 +28,7 @@ import {
   OPTION_LIST_NAMES,
   OrderOptionsRequestSchema,
   SUGGESTION_LISTS,
+  TOUR_OPTION_LISTS,
   SaveOptionRequestSchema,
   SuggestOptionRequestSchema,
   SwapOptionRequestSchema,
@@ -86,7 +87,10 @@ const view = (row: OptionRow): OptionView => ({
   updated_at: fromDbTime(row.updated_at) as string,
 });
 
-/** The lists of the providers' forms (Provider Mode): the types, the price units, what is included, the languages. */
+/**
+ * The lists of the providers' forms (Provider Mode): the types, the price units, what is included, the languages, and
+ * a tour's lists and fitness levels (Stage F3).
+ */
 const PROVIDER_LISTS: readonly OptionList[] = [
   'activity_kind',
   'accommodation_type',
@@ -95,7 +99,28 @@ const PROVIDER_LISTS: readonly OptionList[] = [
   'price_unit',
   'included_item',
   'language',
+  'tour_transport',
+  'bring_item',
+  'not_suitable',
+  'fitness',
 ];
+
+/** A tour's answers kept as values of a list (Stage F3), by list. */
+const TOUR_LIST_KEYS: Partial<Record<OptionList, 'transport' | 'bring' | 'not_suitable'>> = {
+  tour_transport: 'transport',
+  bring_item: 'bring',
+  not_suitable: 'not_suitable',
+};
+
+/** A record's or published copy's `details` (JSON text in SQLite, JSON in MySQL), or null. */
+function detailsOf(raw: unknown): Values | null {
+  const value = typeof raw === 'string' ? (JSON.parse(raw) as unknown) : raw;
+  return value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Values) : null;
+}
+
+/** The values a tour's answer holds (none for a record without a tour). */
+const tourValuesOf = (details: Values | null, key: string): string[] =>
+  listOf(((details?.tour ?? null) as Values | null)?.[key]);
 
 /**
  * Which options a reader may choose: every one (undefined: the dashboard, which also shows the waiting ones, marked),
@@ -160,6 +185,19 @@ async function listingsUsing(
       for (const type of ['places', 'activities', 'amenities'] as const)
         add(type, (await db(type).where({ price_unit: value })) as Values[]);
       break;
+    case 'tour_transport':
+    case 'bring_item':
+    case 'not_suitable': {
+      // A tour's answers (Stage F3): in its `details`.
+      const key = TOUR_LIST_KEYS[list] as string;
+      add(
+        'activities',
+        ((await db('activities').whereNotNull('details')) as Values[]).filter((row) =>
+          tourValuesOf(detailsOf(row.details), key).includes(value),
+        ),
+      );
+      break;
+    }
     case 'included_item':
     case 'language': {
       const columns = list === 'language' ? ['languages'] : ['included', 'not_included'];
@@ -249,7 +287,8 @@ async function replaceValue(
   to: string,
   at: Date,
 ): Promise<{ type: ListingTable; id: string; live: boolean }[]> {
-  const kindList = list !== 'included_item' && list !== 'language' && list !== 'price_unit';
+  const tourKey = TOUR_LIST_KEYS[list];
+  const kindList = !tourKey && list !== 'included_item' && list !== 'language' && list !== 'price_unit';
   const columns = list === 'language' ? ['languages'] : list === 'included_item' ? ['included', 'not_included'] : [];
   const swapIn = (values: string[]) => [...new Set(values.map((v) => (v === from ? to : v)))];
   const changed: { type: ListingTable; id: string; live: boolean }[] = [];
@@ -267,6 +306,15 @@ async function replaceValue(
     for (const column of columns) {
       const values = listOf(row[column]);
       if (values.includes(from)) update[column] = JSON.stringify(swapIn(values));
+    }
+    // A tour's answers (Stage F3): swapped in its `details`.
+    const details = tourKey ? detailsOf(row.details) : null;
+    if (tourKey && details && tourValuesOf(details, tourKey).includes(from)) {
+      const tour = details.tour as Values;
+      update.details = JSON.stringify({
+        ...details,
+        tour: { ...tour, [tourKey]: swapIn(tourValuesOf(details, tourKey)) },
+      });
     }
     const rawCopy = row.published_data;
     const copy = typeof rawCopy === 'string' ? (JSON.parse(rawCopy) as Values) : ((rawCopy ?? null) as Values | null);
@@ -289,6 +337,12 @@ async function replaceValue(
           copy[column] = swapIn(values);
           copyChanged = true;
         }
+      }
+      const copyDetails = tourKey ? detailsOf(copy.details) : null;
+      if (tourKey && copyDetails && tourValuesOf(copyDetails, tourKey).includes(from)) {
+        const tour = copyDetails.tour as Values;
+        copy.details = { ...copyDetails, tour: { ...tour, [tourKey]: swapIn(tourValuesOf(copyDetails, tourKey)) } };
+        copyChanged = true;
       }
       if (copyChanged) update.published_data = JSON.stringify(copy);
     }
@@ -352,9 +406,14 @@ export function optionRoutes({
     const body = readBody(SuggestOptionRequestSchema, req, res);
     if (!body) return;
     const list = body.list as OptionList;
-    // Their category's types, what is included, the languages (Q143): never price units, which bookings count with.
+    // Their category's types, what is included, the languages (Q143), and a tour guide's tour lists (Stage F3): never
+    // price units, which bookings count with.
     const kindList = LISTING_RULES[provider.category].kindList;
-    if (!SUGGESTION_LISTS.includes(list) || (list !== kindList && list !== 'included_item' && list !== 'language')) {
+    const tourList = LISTING_RULES[provider.category].questions === 'tour' && TOUR_OPTION_LISTS.includes(list);
+    if (
+      !SUGGESTION_LISTS.includes(list) ||
+      (list !== kindList && list !== 'included_item' && list !== 'language' && !tourList)
+    ) {
       return sendError(res, 409, 'not_allowed_now');
     }
     const words = body.label.trim().replace(/\s+/g, ' ');

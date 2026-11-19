@@ -1,4 +1,5 @@
-// The district map with one pin, for a record's location: placed by clicking, moved by dragging.
+// The district map with one pin, for a record's location: placed by clicking, moved by dragging. Numbered marks may
+// show other spots around it (Stage F3: a tour's other stops and its end).
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Marker } from 'maplibre-gl';
@@ -16,9 +17,20 @@ export interface Pin {
   readonly outside: boolean;
 }
 
+/** A spot shown for reference, with its number or sign. */
+export interface Mark {
+  readonly lng: number;
+  readonly lat: number;
+  readonly label: string;
+  /** Its name for screen readers. */
+  readonly name: string;
+}
+
 interface Props {
   readonly theme: ThemeName;
   readonly pin: Pin | null;
+  /** Other spots, not draggable. */
+  readonly marks?: readonly Mark[];
   /** Click or drag on the map: the new position. Without it the map is view-only. */
   readonly onPick?: (lng: number, lat: number) => void;
   readonly label: string;
@@ -26,11 +38,12 @@ interface Props {
 
 const pinColor = (theme: ThemeName, outside: boolean) => (outside ? themes[theme].attention : themes[theme].primary);
 
-export function DistrictMap({ theme, pin, onPick, label }: Props) {
+export function DistrictMap({ theme, pin, marks, onPick, label }: Props) {
   const { t } = useTranslation();
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const marker = useRef<Marker | null>(null);
+  const markers = useRef<Marker[]>([]);
   const pick = useRef(onPick);
   pick.current = onPick;
   /** The theme the map's style was made for. */
@@ -47,6 +60,7 @@ export function DistrictMap({ theme, pin, onPick, label }: Props) {
     map.current = m;
     return () => {
       marker.current = null;
+      markers.current = [];
       m.remove();
       map.current = null;
     };
@@ -84,6 +98,21 @@ export function DistrictMap({ theme, pin, onPick, label }: Props) {
     // A point typed in the boxes may lie off screen: bring it into view.
     if (!m.getBounds().contains([pin.lng, pin.lat])) m.easeTo({ center: [pin.lng, pin.lat], duration: 400 });
   }, [pin, theme, t]);
+
+  // The marks follow the spots they show.
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    for (const old of markers.current) old.remove();
+    markers.current = (marks ?? []).map((mark) => {
+      const element = document.createElement('span');
+      element.className = 'map-mark';
+      element.textContent = mark.label;
+      element.setAttribute('role', 'img');
+      element.setAttribute('aria-label', mark.name);
+      return new Marker({ element }).setLngLat([mark.lng, mark.lat]).addTo(m);
+    });
+  }, [marks]);
 
   return <div ref={container} className="district-map" role="region" aria-label={label} />;
 }

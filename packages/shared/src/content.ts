@@ -42,14 +42,19 @@ import {
   ALERT_TYPES,
   AMENITY_TYPES,
   DIFFICULTIES,
+  FITNESS_LEVELS,
   IdSchema,
   MAX_KINDS,
+  MAX_STOP_MINUTES,
+  MAX_TOUR_STOPS,
   NODE_TYPES,
   PLACE_CATEGORIES,
   SHADE_LEVELS,
   SOURCE_TYPES,
+  TOUR_ENDS,
   TRAIL_PLACE_ROLES,
 } from './model.ts';
+import { tourOf, tourProblems } from './questions/tour.ts';
 
 // ── Building blocks ─────────────────────────────────────────────────────────────────────────────
 
@@ -166,6 +171,46 @@ const bookingInput = {
   meeting_point: optionalText(MEETING_POINT_MAX),
   places: optional(z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_PLACES, 'number_invalid')),
 };
+
+/** A spot on the map, [longitude, latitude]. */
+const SpotInput = z.tuple([LngInput, LatInput]);
+
+/** One stop of a tour (Stage F3, Q183): its name and its spot are needed, the minutes are not. */
+const TourStopInput = z.strictObject({
+  name: requiredText(120),
+  location: z.tuple([LngInput, LatInput], { error: 'spot_needed' }),
+  minutes: optional(
+    z.int({ error: 'number_invalid' }).min(1, 'number_too_small').max(MAX_STOP_MINUTES, 'number_too_big'),
+  ),
+});
+
+/** A tour's answers (Stage F3, Q182–Q184), every one optional: filled by the tour guide in the app, or here. */
+const TourAnswersInput = z.strictObject({
+  private: optional(z.boolean()),
+  transport: OptionValuesInput,
+  pickup: optional(z.boolean()),
+  pickup_info: optionalText(200),
+  end: optional(choice(TOUR_ENDS)),
+  end_info: optionalText(200),
+  end_location: optional(SpotInput),
+  entry_ticket: optional(z.boolean()),
+  fitness: optional(choice(FITNESS_LEVELS)),
+  uneven: optional(z.boolean()),
+  after_dark: optional(z.boolean()),
+  bring: OptionValuesInput,
+  not_suitable: OptionValuesInput,
+  stops: z.preprocess(
+    (value) => (value === undefined || (Array.isArray(value) && value.length === 0) ? null : value),
+    z.array(TourStopInput).max(MAX_TOUR_STOPS, 'too_many_stops').nullable(),
+  ),
+  trail_id: optional(IdSchema),
+});
+
+/** A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's for now. */
+const DetailsInput = z.preprocess(
+  (value) => (value === undefined || value === '' ? null : value),
+  z.strictObject({ tour: optional(TourAnswersInput) }).nullable(),
+);
 
 /** At set start times: at least one time. */
 function startTimesGiven(value: { booking_timing: string | null; start_times: string[] | null }, ctx: Refinement) {
@@ -331,6 +376,7 @@ export const ActivityInputSchema = z
     hours: optional(HoursInputSchema),
     ...listingDetailsInput,
     ...bookingInput,
+    details: DetailsInput,
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {
@@ -597,8 +643,12 @@ export function publishProblems(
   if (locationNeeded && isBlank(record.lng)) {
     problems.push({ field: 'lng', message: 'location_missing' });
   }
-  // Everything in the app lies inside Petra District.
+  // Everything in the app lies inside Petra District: a tour's stops and end too (Stage F3), and a provider's words
+  // there carry no contact (Q89).
   if (!locationInDistrict(record)) problems.push({ field: 'lng', message: 'outside_boundary' });
+  if (type === 'activities') {
+    problems.push(...tourProblems(tourOf(record), 'details.tour', { contact: typeof record.provider_id === 'string' }));
+  }
   if (type === 'events' && isBlank(record.starts_at) && isBlank(record.recurrence)) {
     problems.push({ field: 'starts_at', message: 'starts_at_missing' });
   }

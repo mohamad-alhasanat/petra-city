@@ -1,21 +1,34 @@
 // The live preview beside a listing's steps (Stage F2; Mohamad, 2026-11-18, Q180): the app's listing page (Stage F1)
 // in a phone frame, from what is typed, with the saved photos, in the app's dark or light theme. It copies the app's
 // three listing pages (experiences, restaurants and places to stay, transport) in the app's own words: when a later
-// part changes one of them, it changes this copy too. It opens at the part the current step changes.
+// part changes one of them, it changes this copy too. It opens at the part the current step changes. A tour's answers
+// (Stage F3) add chips, The tour and lines in Know before you go, as the app's tour page does.
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Accessibility,
   Baby,
+  Backpack,
   BadgeCheck,
+  Ban,
   CalendarCheck,
+  Car,
   Check,
+  ChevronRight,
   Clock,
+  Flag,
+  Gauge,
   Hourglass,
   Languages,
   MapPin,
+  Moon,
+  Mountain,
+  Navigation,
+  PersonStanding,
+  Route,
   ShieldCheck,
   Star,
+  Ticket,
   Users,
   X,
 } from 'lucide-react';
@@ -33,15 +46,18 @@ import {
   ratingShown,
 } from '@petra-city/shared';
 import type { StepId, StepType } from '../screens/content/steps.ts';
+import type { PreviewTour } from './tour.ts';
+import { previewTourOf, sketchPositions } from './tour.ts';
 
 type Values = Record<string, unknown>;
 const en = (value: unknown): string => (value as LocalizedText | null | undefined)?.en ?? '';
 
 /** The parts of the app's page a step changes; the preview opens there. */
-type Part = 'top' | 'title' | 'facts' | 'price' | 'meeting' | 'know';
+type Part = 'top' | 'title' | 'facts' | 'tour' | 'price' | 'meeting' | 'know';
 const PART_OF_STEP: Readonly<Record<StepId, Part>> = {
   basics: 'title',
   details: 'facts',
+  tour: 'tour',
   price: 'price',
   booking: 'know',
   location: 'meeting',
@@ -121,6 +137,138 @@ function HoursTable({ hours }: { hours: HoursInput }) {
   );
 }
 
+/** Whether the tour's own part has anything to show, as the app decides it (Q182: only what is answered). */
+const tourShown = (tour: PreviewTour): boolean =>
+  tour.stops.length > 0 ||
+  tour.end !== null ||
+  tour.trailId !== null ||
+  (tour.pickup === true && tour.pickupInfo !== '') ||
+  tour.pickup === false ||
+  tour.transport.length > 0;
+
+/** A spot of the tour's sketch, placed by its shares of the sketch's width and height. */
+const placed = (p: { x: number; y: number }) => ({ insetInlineStart: `${p.x}%`, top: `${p.y}%` });
+
+/**
+ * A tour's own part (Stage F3, canvas screen 4): a sketch of its numbered stops (the app shows them on the district
+ * map), the stops in order from the meeting point to the end, Go to where it ends, the trail it follows, its pickup
+ * and how visitors get around.
+ */
+function TourBlock({
+  tour,
+  meeting,
+  trailName,
+  lists,
+}: {
+  tour: PreviewTour;
+  /** The listing has a meeting point (its words or its spot): the stops start there. */
+  meeting: { readonly spot: readonly [number, number] | null } | null;
+  trailName: string | null;
+  lists: OptionLists | null;
+}) {
+  const { t } = useTranslation();
+  const end = tour.end === 'elsewhere' ? tour.endLocation : null;
+  const spots = [...(meeting?.spot ? [meeting.spot] : []), ...tour.stops.map((s) => s.location), ...(end ? [end] : [])];
+  const at = sketchPositions(spots);
+  const first = meeting?.spot ? 1 : 0;
+  const endAt = end ? at[at.length - 1] : undefined;
+  const transport = wordsOf(lists, 'tour_transport', tour.transport);
+  const lines: Line[] = [
+    tour.pickup === true && tour.pickupInfo
+      ? { icon: Car, title: t('listingPreview.pickupAt', { words: tour.pickupInfo }) }
+      : null,
+    tour.pickup === false ? { icon: Car, title: t('listingPreview.noPickup') } : null,
+    transport.length > 0
+      ? { icon: PersonStanding, title: t('listingPreview.gettingAround', { list: transport.join(', ') }) }
+      : null,
+  ].filter((l): l is Line => l !== null);
+  const listed = tour.stops.length > 0 || tour.end !== null;
+  return (
+    <>
+      <h4 className="app-section-title">{t('listingPreview.tour')}</h4>
+      {spots.length > 0 && (
+        <div
+          className="app-map app-tour-sketch"
+          role="img"
+          aria-label={t('listingPreview.tourMap', { count: tour.stops.length })}
+        >
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points={at.map((p) => `${p.x},${p.y}`).join(' ')} />
+          </svg>
+          {/* The end first, so a stop close to it stays visible above it. */}
+          {endAt && (
+            <span className="app-sketch-mark app-sketch-end" style={placed(endAt)}>
+              <Flag size={12} strokeWidth={2} />
+            </span>
+          )}
+          {meeting?.spot && at[0] && <span className="app-sketch-mark app-sketch-meeting" style={placed(at[0])} />}
+          {tour.stops.map((_, i) => {
+            const p = at[first + i];
+            return p ? (
+              <span key={i} className="app-sketch-mark" style={placed(p)}>
+                {i + 1}
+              </span>
+            ) : null;
+          })}
+        </div>
+      )}
+      {listed && (
+        <ol className="app-tour-stops">
+          {meeting && (
+            <li>
+              <span className="app-stop-mark app-stop-meeting" aria-hidden="true" />
+              <span className="app-strong">{t('listingPreview.meetingPoint')}</span>
+            </li>
+          )}
+          {tour.stops.map((stop, i) => (
+            <li key={i}>
+              <span className="app-stop-mark" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="app-strong">{stop.name}</span>
+              {stop.minutes !== null && (
+                <span className="app-muted">{t('listingPreview.stopMinutes', { count: stop.minutes })}</span>
+              )}
+            </li>
+          ))}
+          {tour.end && (
+            <li>
+              <span className="app-stop-mark app-stop-end" aria-hidden="true">
+                <Flag size={12} strokeWidth={2} />
+              </span>
+              <span className="app-strong">
+                {tour.end === 'meeting_point'
+                  ? t('listingPreview.endsMeeting')
+                  : tour.endInfo
+                    ? t('listingPreview.endsAt', { words: tour.endInfo })
+                    : t('listingPreview.endsElsewhere')}
+              </span>
+            </li>
+          )}
+        </ol>
+      )}
+      {end && (
+        <span className="app-outline">
+          <Navigation size={18} strokeWidth={2} aria-hidden="true" />
+          {t('listingPreview.goEnd')}
+        </span>
+      )}
+      {tour.trailId && (
+        <div className="app-card app-trail">
+          <Route size={22} strokeWidth={2} aria-hidden="true" className="app-yes" />
+          <span>
+            <span className="app-line-hint">{t('listingPreview.followsTrail')}</span>
+            <span className="app-line-title">{trailName ?? t('listingPreview.aTrail')}</span>
+            <span className="app-line-hint">{t('listingPreview.trailFacts')}</span>
+          </span>
+          <ChevronRight size={20} strokeWidth={2} aria-hidden="true" className="app-muted" />
+        </div>
+      )}
+      {lines.length > 0 && <Lines lines={lines} />}
+    </>
+  );
+}
+
 export function ListingPreview({
   type,
   page,
@@ -131,6 +279,7 @@ export function ListingPreview({
   lists,
   theme,
   step,
+  trailName = null,
 }: {
   type: StepType;
   page: RankedCategory;
@@ -142,6 +291,8 @@ export function ListingPreview({
   lists: OptionLists | null;
   theme: ThemeName;
   step: StepId;
+  /** The name of the trail a tour follows (Stage F3), once known. */
+  trailName?: string | null;
 }) {
   const { t } = useTranslation();
   const screen = useRef<HTMLDivElement>(null);
@@ -151,7 +302,10 @@ export function ListingPreview({
   useEffect(() => {
     const box = screen.current;
     if (!box) return;
-    const target = box.querySelector<HTMLElement>(`[data-part="${part}"]`);
+    // A tour's part shows once something in it is answered; until then the preview opens at the chips.
+    const target =
+      box.querySelector<HTMLElement>(`[data-part="${part}"]`) ??
+      (part === 'tour' ? box.querySelector<HTMLElement>('[data-part="facts"]') : null);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     box.scrollTo({ top: target ? Math.max(0, target.offsetTop - 12) : 0, behavior: still ? 'auto' : 'smooth' });
   }, [part]);
@@ -175,6 +329,48 @@ export function ListingPreview({
       }${kindList ? types.map((k) => ` · ${labelOf(lists, kindList, k)}`).join('') : ''}`;
   const title = en(experience ? record.title : record.name);
 
+  // A tour's answers (Stage F3): only on a tour guide's tour.
+  const tour = experience && record.kind === TOUR_GUIDE_KIND ? previewTourOf(record) : null;
+  const tourChips: Line[] = tour
+    ? [
+        tour.private !== null
+          ? { icon: Users, title: tour.private ? t('listingPreview.private') : t('listingPreview.shared') }
+          : null,
+        tour.pickup === true ? { icon: Car, title: t('listingPreview.pickup') } : null,
+        tour.ticket === true ? { icon: Ticket, title: t('listingPreview.ticket') } : null,
+      ].filter((c): c is Line => c !== null)
+    : [];
+  const tourKnow: Line[] = tour
+    ? [
+        tour.fitness
+          ? {
+              icon: Gauge,
+              title: t('listingPreview.fitness', {
+                level: labelOf(lists, 'fitness', tour.fitness, t(`listingPreview.level.${tour.fitness}`)),
+              }),
+            }
+          : null,
+        tour.uneven === true ? { icon: Mountain, title: t('listingPreview.uneven') } : null,
+        tour.uneven === false ? { icon: Mountain, title: t('listingPreview.even') } : null,
+        tour.afterDark === true ? { icon: Moon, title: t('listingPreview.afterDark') } : null,
+        tour.ticket === false ? { icon: Ticket, title: t('listingPreview.noTicket') } : null,
+        tour.bring.length > 0
+          ? {
+              icon: Backpack,
+              title: t('listingPreview.bring', { list: wordsOf(lists, 'bring_item', tour.bring).join(', ') }),
+            }
+          : null,
+        tour.notSuitable.length > 0
+          ? {
+              icon: Ban,
+              title: t('listingPreview.notSuitable', {
+                list: wordsOf(lists, 'not_suitable', tour.notSuitable).join(', '),
+              }),
+            }
+          : null,
+      ].filter((l): l is Line => l !== null)
+    : [];
+
   const languages = wordsOf(lists, 'language', record.languages);
   const chips: Line[] = [
     experience && typeof record.duration_min === 'number'
@@ -188,6 +384,7 @@ export function ListingPreview({
           })(),
         }
       : null,
+    ...tourChips,
     record.instant_confirm === true ? { icon: ShieldCheck, title: t('listingPreview.instant') } : null,
     languages.length > 0 ? { icon: Languages, title: languages.join(', ') } : null,
     record.wheelchair === true ? { icon: Accessibility, title: t('listingPreview.wheelchair') } : null,
@@ -223,6 +420,7 @@ export function ListingPreview({
   ].filter((l): l is Line => l !== null);
   const know: Line[] = rules
     ? [
+        ...tourKnow,
         rules.timing === 'start_times' && rules.start_times.length > 0
           ? {
               icon: Clock,
@@ -241,7 +439,10 @@ export function ListingPreview({
           : { icon: ShieldCheck, title: t('listingPreview.provider'), hint: t('listingPreview.providerHint') },
         ...cannotJoin,
       ]
-    : [];
+    : // A tour without booking rules still shows its answers there (Stage F3), as the app does.
+      tourKnow.length > 0
+      ? [...tourKnow, ...cannotJoin]
+      : [];
   const bookable = rules !== null && rules.places !== null;
   const photo = ((record.gallery as string[] | undefined) ?? [])
     .map((id) => photos.find((p) => p.id === id))
@@ -317,6 +518,21 @@ export function ListingPreview({
                 </p>
               ))}
               {long && <span className="app-link">{t('listingPreview.readMore')}</span>}
+            </section>
+          )}
+
+          {tour && tourShown(tour) && (
+            <section className="app-section" data-part="tour" {...current('tour')}>
+              <TourBlock
+                tour={tour}
+                meeting={
+                  location || en(record.meeting_point)
+                    ? { spot: location ? [Number(location[0]), Number(location[1])] : null }
+                    : null
+                }
+                trailName={trailName}
+                lists={lists}
+              />
             </section>
           )}
 
