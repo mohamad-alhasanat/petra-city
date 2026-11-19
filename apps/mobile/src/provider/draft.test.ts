@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ListingInputSchema } from '@petra-city/shared';
+import { ListingInputSchema, NO_EXPERIENCE_INPUT } from '@petra-city/shared';
 import {
   addStepsOf,
   bookingTyped,
@@ -45,7 +45,12 @@ describe("the provider's listing form (B1)", () => {
   });
 
   it('gives back the listing it was filled from', () => {
-    expect(inputFromDraft('experience', draftFromListing(LISTING))).toEqual(LISTING);
+    // A Things To Do listing sends its answers, empty when nothing is said (Stage F4): kept as none.
+    expect(inputFromDraft('experience', draftFromListing(LISTING))).toEqual({
+      ...LISTING,
+      experience: NO_EXPERIENCE_INPUT,
+    });
+    expect(inputFromDraft('restaurant', draftFromListing(LISTING)).experience).toBeNull();
   });
 
   it('leaves out what does not apply to the category', () => {
@@ -89,16 +94,16 @@ describe("the provider's listing form (B1)", () => {
     expect(stepOfField('languages')).toBe(3);
     expect(stepOfField('hours.periods.0.days.mon')).toBe(4);
     expect(stepOfField('unknown')).toBeNull();
-    // A bookable listing's pin is its meeting point, asked in step 4 (C1).
+    // A bookable listing's pin is its meeting point, asked in Price and booking (C1): step 5 after The experience.
     expect(stepOfField('lng')).toBe(3);
-    expect(stepOfField('lng', 'experience')).toBe(4);
+    expect(stepOfField('lng', 'experience')).toBe(5);
     expect(stepOfField('lng', 'restaurant')).toBe(3);
     expect(stepOfField('start_times.0')).toBe(4);
   });
 
   it("asks a tour guide's tour its own questions in The tour, after Details: 6 steps (Stage F3)", () => {
     expect(addStepsOf('tour_guide')).toEqual(['basics', 'photos', 'details', 'tour', 'price', 'check']);
-    expect(addStepsOf('experience')).toHaveLength(5);
+    expect(addStepsOf('restaurant')).toHaveLength(5);
     expect(stepOfField('tour.stops.1.location', 'tour_guide')).toBe(4);
     expect(stepOfField('hours', 'tour_guide')).toBe(5);
     expect(stepOfField('lng', 'tour_guide')).toBe(5);
@@ -123,6 +128,45 @@ describe("the provider's listing form (B1)", () => {
     });
     expect(inputFromDraft('experience', d).tour).toBeNull();
     expect(inputFromDraft('tour_guide', emptyDraft(null)).tour).toMatchObject({ private: null, stops: [] });
+  });
+
+  it('asks a Things To Do listing its own questions in The experience, after Details: 6 steps (Stage F4)', () => {
+    expect(addStepsOf('experience')).toEqual(['basics', 'photos', 'details', 'experience', 'price', 'check']);
+    expect(stepOfField('experience.venue_location', 'experience')).toBe(4);
+    expect(stepOfField('experience.stops.0.name', 'experience')).toBe(4);
+    expect(stepOfField('start_times', 'experience')).toBe(5);
+    expect(stepOfField('experience.food', 'tour_guide')).toBeNull();
+  });
+
+  it("sends a Things To Do listing's answers for its category only, its words trimmed (Q185–Q191)", () => {
+    const experience = {
+      ...emptyDraft(null).experience,
+      food: true,
+      menu: '  Test menu ',
+      dietary: ['test_vegan'],
+      participation: 'hands_on' as const,
+      led_by: 'test_chef',
+      venue: 'elsewhere' as const,
+      venue_info: ' Test farm  ',
+      venue_location: [35.44, 30.32] as [number, number],
+      end_info: '  ',
+    };
+    const d = { ...draftFromListing(LISTING), experience };
+    expect(inputFromDraft('experience', d).experience).toMatchObject({
+      food: true,
+      menu: 'Test menu',
+      dietary: ['test_vegan'],
+      participation: 'hands_on',
+      led_by: 'test_chef',
+      venue_info: 'Test farm',
+      venue_location: [35.44, 30.32],
+      end_info: null,
+    });
+    expect(inputFromDraft('experience', d).tour).toBeNull();
+    expect(inputFromDraft('tour_guide', d).experience).toBeNull();
+    // A tour's food answers (Q193) go with its other answers.
+    const tour = { ...d.tour, food: true, menu: ' Test lunch ' };
+    expect(inputFromDraft('tour_guide', { ...d, tour }).tour).toMatchObject({ food: true, menu: 'Test lunch' });
   });
 
   it('adds, changes, moves and removes stops, and reads their minutes', () => {

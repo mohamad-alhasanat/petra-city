@@ -137,6 +137,8 @@ describe('the five provider pages (Stage F1)', () => {
       pickup: false,
       ticket: false,
       afterDark: false,
+      dietary: [],
+      handsOn: false,
     });
   });
 
@@ -178,6 +180,57 @@ describe('the five provider pages (Stage F1)', () => {
       JSON.stringify({ filters: { privacy: ['shared', 'x'], fitness: ['easy'], afterDark: true } }),
     );
     expect(kept.filters).toMatchObject({ privacy: ['shared'], fitness: ['easy'], afterDark: true });
+  });
+
+  it("filter Things To Do on a listing's answers, and both pages on dietary options (Stage F4, Q192, Q193)", () => {
+    // Answers as the server writes them: every question, said or not.
+    const own = (answers: Record<string, unknown>) => ({ details: { experience: { ...NO_ANSWERS, ...answers } } });
+    const listings = things([
+      experience('a', own({ food: true, dietary: ['vegan', 'halal'], participation: 'hands_on', private: true })),
+      experience('b', own({ food: true, dietary: ['halal'], participation: 'watch', fitness: 'easy' })),
+      // Dietary options without food served count for nothing (Q185).
+      experience('c', own({ food: false, dietary: ['vegan'], participation: 'both', pickup: true })),
+      experience('d'),
+      // A tour's answers never count on Things To Do.
+      experience('e', { details: { tour: { ...NO_ANSWERS, food: true, dietary: ['vegan'] } } }),
+    ]);
+    expect(pageOptions('things_to_do', listings)).toMatchObject({
+      privacy: ['private'],
+      fitness: ['easy'],
+      dietary: ['vegan', 'halal'],
+      handsOn: true,
+      pickup: true,
+    });
+    const only = (f: Partial<PageFilters>) => ids(filterListings(listings, { ...NO_FILTERS, ...f }, at));
+    expect(only({ dietary: ['vegan'] })).toEqual(['a']);
+    expect(only({ dietary: ['vegan', 'halal'] })).toEqual(['a', 'b']);
+    expect(only({ handsOn: true })).toEqual(['a', 'c']);
+    expect(only({ handsOn: true, privacy: ['private'] })).toEqual(['a']);
+    expect(only({})).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(activeFilters({ ...NO_FILTERS, dietary: ['vegan', 'halal'], handsOn: true })).toBe(3);
+    expect(readChoice(JSON.stringify({ filters: { dietary: ['vegan', 1], handsOn: true } })).filters).toMatchObject({
+      dietary: ['vegan'],
+      handsOn: true,
+    });
+
+    // Tour Guides: a dietary filter on a tour's food (Q193).
+    const tours = pageListings(
+      'tour_guides',
+      {
+        activities: [
+          experience('t', {
+            kind: 'guided_tour',
+            details: { tour: { ...NO_ANSWERS, food: true, dietary: ['vegan'] } },
+          }),
+          experience('u', { kind: 'guided_tour' }),
+        ],
+      },
+      [],
+      [],
+      new Set(),
+    );
+    expect(pageOptions('tour_guides', tours)).toMatchObject({ dietary: ['vegan'], handsOn: false });
+    expect(ids(filterListings(tours, { ...NO_FILTERS, dietary: ['vegan'] }, at))).toEqual(['t']);
   });
 
   it('filter: any of a filter’s values, every filter that is on', () => {

@@ -247,6 +247,7 @@ const QUICK_LABEL: Record<'rating' | Toggle, string> = {
   pickup: 'pages.filters.pickup',
   ticket: 'pages.filters.ticket',
   afterDark: 'pages.filters.afterDark',
+  handsOn: 'pages.filters.handsOn',
 };
 
 /**

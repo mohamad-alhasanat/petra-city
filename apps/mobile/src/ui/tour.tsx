@@ -1,63 +1,81 @@
 // A tour's answers on its page (Stage F3; Mohamad, 2026-11-19, Q182–Q184; canvas screen 4): chips at the top (private
 // or shared, hotel pickup, the Petra entry ticket), The tour after the overview (a map of the numbered stops, the stops
 // in order from the meeting point to the end, Go to where it ends, the trail it follows, the pickup and how visitors get
-// around) and lines in Know before you go. Only what the guide answered is shown (Q182). Offline, from the published
-// copy on the phone.
+// around) and lines in Know before you go. A Things To Do listing (Stage F4, Q185–Q191; canvas screen 4) shows the same
+// under The experience, after who leads it and where it takes place (with Go when it is somewhere else), and a Hands-on
+// chip; both show Food (the sample menu and dietary options). Only what the provider answered is shown (Q182). Offline,
+// from the published copy on the phone.
 import { useRouter } from 'expo-router';
 import {
   Backpack,
   Ban,
   Car,
   ChevronRight,
+  Eye,
   Flag,
   Gauge,
+  Hand,
+  Leaf,
+  MapPin,
   Moon,
   Mountain,
   PersonStanding,
   Route,
   Ticket,
+  UserRound,
   Users,
+  Utensils,
 } from 'lucide-react-native';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { TOUR_GUIDE_KIND, radius, space, touchTargetMin, tourOf } from '@petra-city/shared';
-import type { Position, TourAnswers } from '@petra-city/shared';
+import { TOUR_GUIDE_KIND, activityAnswersOf, leaderWords, radius, space, touchTargetMin } from '@petra-city/shared';
+import type { ExperienceAnswers, Position } from '@petra-city/shared';
 import { useQuery } from '../content/ContentProvider';
 import { getRecord } from '../content/db';
 import { optionLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { en, formatDistance } from '../content/text';
-import { TourMap } from '../map/DistrictMap';
+import { PinMap, TourMap } from '../map/DistrictMap';
 import { useTheme } from '../theme';
 import type { FactLine } from './booking';
-import { AppText, Button } from './index';
+import { AppText, Button, Card } from './index';
 import type { FactChip } from './listing-page';
 import { SectionTitle } from './listing-page';
 
 type Values = Readonly<Record<string, unknown>>;
 
-/** A tour guide's answers to the tour's questions, or null for any other listing (or one without answers). */
-export const tourOfRecord = (record: Values): TourAnswers | null =>
-  record.kind === TOUR_GUIDE_KIND ? tourOf(record) : null;
+/**
+ * An activity's answers, or null without any: a tour guide's tour's (Stage F3, with nothing said of a Things To Do
+ * listing's own questions) or a Things To Do listing's (Stage F4).
+ */
+export const answersOfRecord = (record: Values): ExperienceAnswers | null => activityAnswersOf(record);
+
+/** Whether the listing is a Things To Do listing, with The experience rather than The tour. */
+export const isExperience = (record: Values): boolean => record.kind !== TOUR_GUIDE_KIND;
 
 const words = (labels: OptionLabels, list: string, values: readonly string[] | null): string[] =>
   (values ?? []).map((v) => optionLabel(labels, list, v, v.replaceAll('_', ' ')));
 
-/** The tour's facts at a glance, after how long it takes. */
-export function tourChips(tour: TourAnswers | null, t: TFunction): FactChip[] {
+/** The answers' facts at a glance, after how long it takes. */
+export function tourChips(tour: ExperienceAnswers | null, t: TFunction): FactChip[] {
   if (!tour) return [];
   return [
     tour.private !== null
       ? { icon: Users, label: tour.private ? t('pages.tour.private') : t('pages.tour.shared') }
       : null,
+    // How visitors take part (Q190): "Hands-on" when they do it themselves, at least in part.
+    tour.participation === 'hands_on' || tour.participation === 'both'
+      ? { icon: Hand, label: t('pages.experience.handsOn') }
+      : null,
+    tour.participation === 'watch' ? { icon: Eye, label: t('pages.experience.demonstration') } : null,
     tour.pickup === true ? { icon: Car, label: t('pages.tour.pickup') } : null,
     tour.entry_ticket === true ? { icon: Ticket, label: t('pages.tour.ticket') } : null,
   ].filter((c): c is FactChip => c !== null);
 }
 
-/** The tour's lines in Know before you go, before how booking works. */
-export function tourKnow(tour: TourAnswers | null, labels: OptionLabels, t: TFunction): FactLine[] {
+/** The answers' lines in Know before you go, before how booking works. */
+export function tourKnow(tour: ExperienceAnswers | null, labels: OptionLabels, t: TFunction): FactLine[] {
   if (!tour) return [];
   const bring = words(labels, 'bring_item', tour.bring);
   const notSuitable = words(labels, 'not_suitable', tour.not_suitable);
@@ -123,8 +141,38 @@ function StopLine({
   );
 }
 
-/** The tour's own part of its page: nothing when the guide has not answered any of it. */
-export function TourSection({ record, id, tour }: { record: Values; id: string; tour: TourAnswers }) {
+/** Lines with an icon each, in the section's own words. */
+function Lines({ lines }: { lines: readonly FactLine[] }) {
+  const { colors } = useTheme();
+  return (
+    <>
+      {lines.map(({ icon: Icon, title }) => (
+        <View key={title} style={styles.line}>
+          <Icon color={colors.highlight} size={18} strokeWidth={2} />
+          <AppText tone="text" style={styles.grow}>
+            {title}
+          </AppText>
+        </View>
+      ))}
+    </>
+  );
+}
+
+/**
+ * The tour's own part of its page, or a Things To Do listing's The experience (`own`): nothing when the provider has
+ * not answered any of it.
+ */
+export function TourSection({
+  record,
+  id,
+  tour,
+  own = false,
+}: {
+  record: Values;
+  id: string;
+  tour: ExperienceAnswers;
+  own?: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -139,18 +187,48 @@ export function TourSection({ record, id, tour }: { record: Values; id: string; 
   const stops = tour.stops ?? [];
   const end = tour.end === 'elsewhere' ? tour.end_location : null;
   const transport = words(labels, 'tour_transport', tour.transport);
+  // A Things To Do listing without stops says where it ends in one line (canvas screen 4).
+  const listed = stops.length > 0 || (tour.end !== null && !own);
+  const endWords = en(tour.end_info);
+  const endLine =
+    tour.end === 'meeting_point'
+      ? t('pages.tour.endsMeeting')
+      : endWords
+        ? t('pages.tour.endsAt', { words: endWords })
+        : t('pages.tour.endsElsewhere');
   const lines: FactLine[] = [
     tour.pickup === true && tour.pickup_info && en(tour.pickup_info) !== ''
       ? { icon: Car, title: t('pages.tour.pickupAt', { words: en(tour.pickup_info) }) }
       : null,
     tour.pickup === false ? { icon: Car, title: t('pages.tour.noPickup') } : null,
+    tour.end !== null && !listed ? { icon: Flag, title: endLine } : null,
     transport.length > 0
       ? { icon: PersonStanding, title: t('pages.tour.gettingAround', { list: transport.join(', ') }) }
       : null,
   ].filter((l): l is FactLine => l !== null);
-  const listed = stops.length > 0 || tour.end !== null;
+
+  // A Things To Do listing's own answers (Q189, Q191): who leads it, and where it takes place.
+  const venueSpot = own && tour.venue === 'elsewhere' ? tour.venue_location : null;
+  const venueWords = en(tour.venue_info);
+  const ownLines: FactLine[] = own
+    ? [
+        tour.led_by
+          ? {
+              icon: UserRound,
+              title: t('pages.experience.ledBy', {
+                who: leaderWords(optionLabel(labels, 'led_by', tour.led_by, tour.led_by.replaceAll('_', ' '))),
+              }),
+            }
+          : null,
+        tour.venue === 'meeting_point' ? { icon: MapPin, title: t('pages.experience.atMeeting') } : null,
+        tour.venue === 'elsewhere' && !venueSpot
+          ? { icon: MapPin, title: venueWords || t('pages.experience.venueElsewhere') }
+          : null,
+      ].filter((l): l is FactLine => l !== null)
+    : [];
+
   const showTrail = tour.trail_id !== null && trail;
-  if (!listed && !showTrail && lines.length === 0) return null;
+  if (!listed && !showTrail && lines.length === 0 && ownLines.length === 0 && !venueSpot) return null;
   const trailFacts = trail
     ? [
         typeof trail.length_m === 'number' ? formatDistance(trail.length_m) : null,
@@ -159,10 +237,24 @@ export function TourSection({ record, id, tour }: { record: Values; id: string; 
         .filter(Boolean)
         .join(' · ')
     : '';
-  const endWords = en(tour.end_info);
   return (
     <View style={styles.section}>
-      <SectionTitle>{t('pages.tour.title')}</SectionTitle>
+      <SectionTitle>{own ? t('pages.experience.title') : t('pages.tour.title')}</SectionTitle>
+      <Lines lines={ownLines} />
+      {venueSpot && (
+        <View style={styles.venue}>
+          <AppText variant="strong" tone="text">
+            {t('pages.experience.venue')}
+          </AppText>
+          <PinMap position={venueSpot} />
+          {venueWords !== '' && <AppText tone="text">{venueWords}</AppText>}
+          <Button
+            kind="outline"
+            label={t('pages.experience.goVenue')}
+            onPress={() => router.push({ pathname: '/go', params: { kind: 'venue', id } })}
+          />
+        </View>
+      )}
       {(stops.length > 0 || end) && (
         <TourMap
           meeting={meeting}
@@ -177,18 +269,7 @@ export function TourSection({ record, id, tour }: { record: Values; id: string; 
           {stops.map((stop, i) => (
             <StopLine key={i} mark={i + 1} title={en(stop.name)} minutes={stop.minutes} />
           ))}
-          {tour.end && (
-            <StopLine
-              mark="end"
-              title={
-                tour.end === 'meeting_point'
-                  ? t('pages.tour.endsMeeting')
-                  : endWords
-                    ? t('pages.tour.endsAt', { words: endWords })
-                    : t('pages.tour.endsElsewhere')
-              }
-            />
-          )}
+          {tour.end && <StopLine mark="end" title={endLine} />}
         </View>
       )}
       {end && (
@@ -225,14 +306,39 @@ export function TourSection({ record, id, tour }: { record: Values; id: string; 
           <ChevronRight color={colors.textMuted} size={20} strokeWidth={2} />
         </Pressable>
       )}
-      {lines.map(({ icon: Icon, title }) => (
-        <View key={title} style={styles.line}>
-          <Icon color={colors.highlight} size={18} strokeWidth={2} />
-          <AppText tone="text" style={styles.grow}>
-            {title}
+      <Lines lines={lines} />
+    </View>
+  );
+}
+
+/**
+ * Food (Stage F4, Q185–Q187, Q193; canvas screen 4): the sample menu in the provider's words and the dietary options,
+ * or "No food served"; nothing when the provider did not say.
+ */
+export function FoodSection({ answers }: { answers: ExperienceAnswers }) {
+  const { t } = useTranslation();
+  const labels = useOptionLabels();
+  if (answers.food === null) return null;
+  const menu = answers.food ? en(answers.menu) : '';
+  const dietary = answers.food ? words(labels, 'dietary', answers.dietary) : [];
+  return (
+    <View style={styles.section}>
+      <SectionTitle>{t('pages.food.title')}</SectionTitle>
+      {!answers.food && <Lines lines={[{ icon: Utensils, title: t('pages.food.none') }]} />}
+      {answers.food && menu === '' && dietary.length === 0 && (
+        <Lines lines={[{ icon: Utensils, title: t('pages.food.served') }]} />
+      )}
+      {menu !== '' && (
+        <Card style={styles.menu}>
+          <AppText variant="strong" tone="text">
+            {t('pages.food.menu')}
           </AppText>
-        </View>
-      ))}
+          <AppText tone="text">{menu}</AppText>
+        </Card>
+      )}
+      {dietary.length > 0 && (
+        <Lines lines={[{ icon: Leaf, title: t('pages.food.dietary', { list: dietary.join(', ') }) }]} />
+      )}
     </View>
   );
 }
@@ -244,6 +350,8 @@ const styles = StyleSheet.create({
   mark: { width: 24, height: 24, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space['3'] },
+  venue: { gap: space['3'] },
+  menu: { gap: space['2'] },
   trail: {
     minHeight: touchTargetMin + space['4'],
     flexDirection: 'row',

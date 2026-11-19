@@ -658,7 +658,8 @@
     "unchecked": "{{distance}} of the way is on OpenStreetMap paths, not checked in the field.",
     "uncheckedAll": "The whole way is on OpenStreetMap paths, not checked in the field.",
     "firstBit": "The start place is {{distance}} from the path.",
-    "tourEnd": "where {{name}} ends"
+    "tourEnd": "where {{name}} ends",
+    "venue": "where {{name}} takes place"
   },
   "offline": {
     "ready": "Everything is on your phone: photos and audio guides work without internet.",
@@ -820,6 +821,7 @@
         "photos": "Photos",
         "details": "Details",
         "tour": "The tour",
+        "experience": "The experience",
         "price": "Price and hours",
         "priceBooking": "Price and booking",
         "check": "Check and send"
@@ -829,6 +831,7 @@
         "photos": "At least 3 photos to send it; 5 or more make it Excellent.",
         "details": "Tell visitors what they get. Leave anything you are not sure of.",
         "tour": "How the tour goes. Answer what you know: visitors see only what you answer.",
+        "experience": "What visitors do and eat, and where. Answer what you know: visitors see only what you answer.",
         "price": "The price visitors see, your opening hours, and how Petra City reaches you.",
         "priceBooking": "The price visitors see, your hours, how visitors book and where you meet them, and how Petra City reaches you.",
         "check": "This is how your listing starts in the app. Petra City checks it before it appears."
@@ -1002,6 +1005,41 @@
       "removeStop": "Remove this stop",
       "stopNameNeeded": "A stop needs its name.",
       "stopSpotNeeded": "A stop needs its spot."
+    },
+    "food": {
+      "served": "Food served?",
+      "servedHint": "A meal, a tasting, or food visitors cook. Yes opens the sample menu and dietary options.",
+      "servedHintTour": "A meal or a tasting on the way.",
+      "menu": "Sample menu",
+      "menuHint": "In your own words: what visitors eat or cook. No phone numbers or links.",
+      "menuHintTour": "In your own words: what visitors eat. No phone numbers or links.",
+      "dietary": "Dietary options",
+      "dietaryHint": "Tick the needs your food can meet."
+    },
+    "experience": {
+      "title": "The experience",
+      "participation": "How visitors take part",
+      "ways": {
+        "hands_on": "Hands-on",
+        "watch": "They watch",
+        "both": "Both"
+      },
+      "participationHint": "Hands-on: visitors do it themselves, like cooking or painting henna.",
+      "ledBy": "Led by",
+      "ledByHint": "Who leads it on the day. Visitors see \"Led by a chef\".",
+      "ledByOwn": "Your own: who leads it",
+      "venue": "Where it takes place",
+      "venueMeeting": "At the meeting point",
+      "venueElsewhere": "Somewhere else",
+      "venuePinSet": "The place's pin is set.",
+      "venuePinNone": "No pin for the place yet.",
+      "venueInfo": "Where it takes place, in words",
+      "venueInfoHint": "Visitors can press Go to reach it. No phone numbers or links.",
+      "pinTitle": "Where it takes place",
+      "end": "Where it ends",
+      "fitnessHint": "How fit visitors need to be for all of it.",
+      "stopsHint": "In the order visitors go: for an experience that moves, like a tasting walk. Each stop needs its name and its spot; the minutes are optional.",
+      "full": "{{max}} stops: the most it can have"
     }
   },
   "providerTabs": {
@@ -1724,7 +1762,8 @@
       "openNow": "Open now",
       "pickup": "Hotel pickup",
       "ticket": "Petra entry ticket included",
-      "afterDark": "After dark"
+      "afterDark": "After dark",
+      "handsOn": "Hands-on"
     },
     "instantHint": "No wait for the provider's answer",
     "kind": "Kind",
@@ -1746,6 +1785,7 @@
     "ratingAny": "Any",
     "ratingAtLeast": "{{rating}} or more",
     "language": "Language",
+    "dietary": "Dietary options",
     "clearAll": "Clear all",
     "show_one": "Show {{count}} result",
     "show_other": "Show {{count}} results",
@@ -1817,6 +1857,25 @@
       "fitnessTitle": "Fitness",
       "afterDarkHint": "Runs after sunset, at least in part",
       "unanswered": "A tour that has not answered a question is left out while that filter is on."
+    },
+    "experience": {
+      "title": "The experience",
+      "handsOn": "Hands-on",
+      "demonstration": "Demonstration",
+      "ledBy": "Led by {{who}}",
+      "atMeeting": "At the meeting point",
+      "venueElsewhere": "Somewhere other than the meeting point",
+      "venue": "Where it takes place",
+      "goVenue": "Go to where it takes place",
+      "handsOnHint": "Visitors do it themselves",
+      "unanswered": "A listing that has not answered a question is left out while that filter is on."
+    },
+    "food": {
+      "title": "Food",
+      "none": "No food served",
+      "served": "Food is served",
+      "menu": "Sample menu",
+      "dietary": "Dietary options: {{list}}"
     }
   },
   "order": {

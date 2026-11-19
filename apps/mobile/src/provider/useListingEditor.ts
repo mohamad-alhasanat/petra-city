@@ -7,7 +7,7 @@ import type { OptionList, OptionLists, OptionView, ProviderListing, ProviderList
 import { useAccount } from '../account/AccountProvider';
 import { AccountApiError } from '../account/api';
 import { takePickedPin } from '../account/pin';
-import { draftFromListing, emptyDraft, inputFromDraft } from './draft';
+import { answersOf, draftFromListing, emptyDraft, inputFromDraft } from './draft';
 import type { ListingDraft, SetDraft } from './draft';
 import { roundSpot, takePickedTrail, takeStopResult, withStop } from './tour';
 
@@ -56,27 +56,33 @@ export function useListingEditor(id: string | undefined) {
     void loadLists();
   }, [loadLists]);
 
-  // Back from the map: the spot chosen there. A tour (Stage F3): its end's spot, a stop written on its screen, the
-  // trail chosen from Petra City's trails.
+  // Back from the map: the spot chosen there. A tour (Stage F3) or a Things To Do listing (Stage F4): its end's spot,
+  // a stop written on its screen, the trail chosen from Petra City's trails, and where a Things To Do listing takes
+  // place.
+  const answers = answersOf(provider?.category);
   useFocusEffect(
     useCallback(() => {
       const picked = takePickedPin();
       if (picked) set('pin', picked);
       const end = takePickedPin('tour_end');
+      const venue = takePickedPin('venue');
       const stop = takeStopResult();
       const trail = takePickedTrail();
-      if (end || stop || trail) {
-        setForm((f) => ({
-          ...f,
-          tour: {
-            ...f.tour,
-            ...(end ? { end_location: roundSpot(end) } : {}),
-            ...(stop ? { stops: withStop(f.tour.stops, stop.index, stop.stop) } : {}),
-            ...(trail ? { trail_id: trail.id } : {}),
-          },
-        }));
-      }
-    }, [set]),
+      if (!answers || !(end || venue || stop || trail)) return;
+      setForm((f) => {
+        const patch = {
+          ...(end ? { end_location: roundSpot(end) } : {}),
+          ...(stop ? { stops: withStop(f[answers].stops, stop.index, stop.stop) } : {}),
+          ...(trail ? { trail_id: trail.id } : {}),
+        };
+        return answers === 'tour'
+          ? { ...f, tour: { ...f.tour, ...patch } }
+          : {
+              ...f,
+              experience: { ...f.experience, ...patch, ...(venue ? { venue_location: roundSpot(venue) } : {}) },
+            };
+      });
+    }, [answers, set]),
   );
 
   /** Saves the form as a draft, or sends it for review; the listing as saved comes back. A new one is made first. */

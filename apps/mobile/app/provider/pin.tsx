@@ -28,7 +28,12 @@ export default function ChoosePin() {
   const { lng, lat, for: purpose } = useLocalSearchParams<{ lng?: string; lat?: string; for?: string }>();
   // A tour's end or one of its stops (Stage F3), else the listing's own pin.
   const pinFor = isPinFor(purpose) ? purpose : 'listing';
-  const title = pinFor === 'listing' ? t('provider.pin.title') : t('provider.tour.pinTitle');
+  const title =
+    pinFor === 'listing'
+      ? t('provider.pin.title')
+      : pinFor === 'venue'
+        ? t('provider.experience.pinTitle')
+        : t('provider.tour.pinTitle');
   const start: Position | null = lng && lat ? [Number(lng), Number(lat)] : null;
   const [centre, setCentre] = useState<Position>(start ?? districtCentre());
   const [where, setWhere] = useState<string | null>(null);
