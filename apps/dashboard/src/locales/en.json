@@ -1579,6 +1579,24 @@
         ]
       },
       {
+        "id": "tour",
+        "title": "A tour's questions",
+        "paragraphs": [
+          "A tour on Tour Guides has one more step, The tour, after Details: private or shared, fitness, hotel pickup and where, the Petra entry ticket (only when the tour’s price includes it), steps or uneven ground, after dark, how visitors get around, what to bring and who it is not suitable for. Every answer is optional: the app shows only what is answered, and while a Tour Guides filter is on, a tour that has not answered it is left out.",
+          "Where the tour ends: back at the meeting point, or somewhere else, with its words and its own spot, so visitors can press Go to reach it.",
+          "Stops, in the order visitors go: each needs its name and its spot. Paste a Plus Code, coordinates or a Google Maps link with the numbers in it, or click the map: the map places the stop being written (or the end) and shows the others numbered. Minutes are optional; the arrows move a stop. Every spot must lie inside Petra District.",
+          "A trail it follows: one of your published trails; the app shows its length and climb from your recording.",
+          "How visitors get around, What to bring and Not suitable for start empty: add their options under Settings → Choice lists. Providers can add their own, which wait under Suggested by providers. Fitness’s three levels are built in: rename or reorder them.",
+          "The answers count in the tour’s listing quality (The Petra City order). The preview shows them as the app does: chips, The tour with its numbered stops, and lines in Know before you go."
+        ],
+        "images": [
+          {
+            "src": "tour-step",
+            "alt": "A tour on its step The tour: the questions, and the preview beside them with the numbered stops, where it ends and Go to where it ends."
+          }
+        ]
+      },
+      {
         "id": "order",
         "title": "The Petra City order and Recommended",
         "paragraphs": [
