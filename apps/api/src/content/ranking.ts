@@ -169,23 +169,25 @@ const rankable = (r: RankedListing): Rankable & { readonly ranked: RankedListing
 });
 
 /**
- * A provider's live listings in the Petra City order, by `type:id`: their place in the visitor's list (Recommended picks
- * included) and their own numbers only. A listing the app does not carry has no place.
+ * Live listings in the Petra City order, by `type:id`: their place in the visitor's list (Recommended picks included)
+ * and their own numbers. Every listing on the five pages (the dashboard's Place column, Stage F2), or with `providerId`
+ * only that provider's (their place in the list in Provider Mode). A listing the app does not carry has no place.
  */
-export async function providerRanks(
+export async function listingRanks(
   db: Knex,
   listings: readonly LiveListing[],
-  providerId: string,
   at: Date,
+  providerId: string | null = null,
 ): Promise<Map<string, ListingRank>> {
   const all = await rankedListings(db, listings, at);
   const ranks = new Map<string, ListingRank>();
-  const pages = new Set(all.filter((r) => r.listing.providerId === providerId).map((r) => r.category));
+  const wanted = (r: RankedListing) => providerId === null || r.listing.providerId === providerId;
+  const pages = new Set(all.filter(wanted).map((r) => r.category));
   for (const category of pages) {
     const order = petraCityOrder(category, all.filter((r) => r.category === category).map(rankable), at);
     order.forEach((entry, index) => {
       const r = entry.item.ranked;
-      if (r.listing.providerId !== providerId) return;
+      if (!wanted(r)) return;
       ranks.set(entry.item.key, {
         category,
         position: index + 1,

@@ -2,11 +2,22 @@
 // Villages. Its icon, how many are published and waiting, and Add at the top; tabs when it lists two tables (Things To
 // Do: experiences and events); the search, the status filters with counts and the sorting; the records as a list or as
 // cards with their first photo (the choice is kept in this browser). A provider's listing shows who it belongs to and
-// its quality (Q94).
-import { useEffect, useMemo, useState } from 'react';
+// its quality (Q94). On the five provider pages a live listing shows its place in the Petra City order, and the list
+// can be sorted in that order (Stage F2, Q181); a click on the place shows its four parts.
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownUpIcon, LayoutGridIcon, ListIcon, PlusIcon, SearchIcon } from 'lucide-react';
+import {
+  ArrowDownUpIcon,
+  ChevronDownIcon,
+  InfoIcon,
+  LayoutGridIcon,
+  ListIcon,
+  PinIcon,
+  PlusIcon,
+  SearchIcon,
+} from 'lucide-react';
 import type { ContentListItem, ContentStatus, QualityLevel } from '@petra-city/shared';
+import { isListingType, isRankedCategory } from '@petra-city/shared';
 import { api } from '../../api.ts';
 import type { Page, PageTab } from '../../router.ts';
 import { go, listPath, newPath, recordPath, tabHolds } from '../../router.ts';
@@ -14,12 +25,14 @@ import { Glyph } from '../../shell/icons.tsx';
 import type { IconName } from '../../shell/menu.ts';
 import { PAGE_ICONS } from '../../shell/menu.ts';
 import { ErrorNotice, StatusBadge, formatDate, formatDateOnly } from '../../ui.tsx';
+import { PartBars } from './ListingSteps.tsx';
 
 /** "active" shows every record (there is no archive, Q90). Published first, as in the design. */
 type Filter = 'active' | ContentStatus;
 const FILTERS: readonly Filter[] = ['active', 'published', 'in_review', 'draft'];
 
-type Sort = 'changed' | 'name' | 'quality';
+/** "order": the Petra City order, on the five provider pages only (Q181); "changed" stays the first. */
+type Sort = 'changed' | 'name' | 'quality' | 'order';
 
 type View = 'list' | 'cards';
 const VIEW_KEY = 'petra-dashboard-list-view';
@@ -46,13 +59,19 @@ const rankOf = (item: ContentListItem) => (item.quality ? QUALITY_RANK[item.qual
 
 const newestFirst = (a: ContentListItem, b: ContentListItem) => b.updated_at.localeCompare(a.updated_at);
 
+/** Live listings in their place on the page, then the ones not in the app yet, last changed first. */
+const byPlace = (a: ContentListItem, b: ContentListItem) =>
+  (a.rank?.position ?? Number.POSITIVE_INFINITY) - (b.rank?.position ?? Number.POSITIVE_INFINITY) || newestFirst(a, b);
+
 const sorted = (items: readonly ContentListItem[], sort: Sort): ContentListItem[] =>
   [...items].sort((a, b) =>
     sort === 'name'
       ? a.title.localeCompare(b.title, 'en', { sensitivity: 'base' })
       : sort === 'quality'
         ? rankOf(a) - rankOf(b) || newestFirst(a, b)
-        : newestFirst(a, b),
+        : sort === 'order'
+          ? byPlace(a, b)
+          : newestFirst(a, b),
   );
 
 /** A record's first photo, or the page's icon when it has none. */
@@ -83,6 +102,8 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<Sort>('changed');
   const [shape, setShape] = useState<View>(readView);
+  /** The listing whose four parts are open under its row. */
+  const [opened, setOpened] = useState<string | null>(null);
   const filter: Filter = status ?? 'active';
   const icon = PAGE_ICONS[view.slug] ?? 'compass';
   const words = `pages.${view.slug}.tabs.${tab.slug}`;
@@ -105,7 +126,14 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
 
   // Providers' listings have a quality (Q94): its column and its sorting appear only where there are some.
   const rated = useMemo(() => (items ?? []).some((item) => item.quality !== null), [items]);
-  const sortBy: Sort = sort === 'quality' && !rated ? 'changed' : sort;
+  // The five provider pages' listings have a place in the Petra City order (Stage F2): events do not.
+  const ranked = isRankedCategory(view.slug.replaceAll('-', '_')) && isListingType(section.type);
+  const sortBy: Sort = (sort === 'quality' && !rated) || (sort === 'order' && !ranked) ? 'changed' : sort;
+  const ordinal = (n: number) => t('place.position', { count: n, ordinal: true });
+  const placeWords = (item: ContentListItem) =>
+    item.rank
+      ? `${ordinal(item.rank.position)} · ${item.rank.parts.total.toFixed(1)}${item.rank.pinned ? ` · ${t('place.recommended')}` : ''}`
+      : t('list.notInApp');
 
   const shown = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -207,6 +235,7 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
             <option value="changed">{t('list.sort.changed')}</option>
             <option value="name">{t('list.sort.name')}</option>
             {rated && <option value="quality">{t('list.sort.quality')}</option>}
+            {ranked && <option value="order">{t('list.sort.order')}</option>}
           </select>
         </label>
         <div className="view-toggle" role="group" aria-label={t('list.view.label')}>
@@ -244,6 +273,13 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
           {t(`${words}.count`, { count: shown.length })}
         </p>
       )}
+      {items && items.length > 0 && sortBy === 'order' && (
+        <p className="list-order-note">
+          <InfoIcon size={16} aria-hidden="true" />
+          <span>{t('list.orderNote')}</span>
+          <a href="#/guide">{t('list.orderGuide')}</a>
+        </p>
+      )}
 
       {items?.length === 0 && (
         <section className="list-empty">
@@ -272,41 +308,110 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
 
       {shown.length > 0 && shape === 'list' && (
         <div
-          className={`records content-list${rated ? ' rated' : ''}`}
+          className={`records content-list${rated ? ' rated' : ''}${ranked ? ' ranked' : ''}`}
           role="table"
           aria-label={t(`pages.${view.slug}.title`)}
         >
           <div className="records-head" role="row">
             <span role="columnheader">{t('list.name')}</span>
+            {ranked && <span role="columnheader">{t('list.place')}</span>}
             <span role="columnheader">{t('list.status')}</span>
             {rated && <span role="columnheader">{t('list.quality')}</span>}
             <span role="columnheader">{t('list.lastChange')}</span>
           </div>
-          {shown.map((item) => (
-            <a key={item.id} className="records-row" role="row" href={`#${recordPath(section, item.id)}`}>
-              <span role="cell" className="record-name">
-                <span className="thumb" aria-hidden="true">
-                  <Picture item={item} icon={icon} size={22} />
+          {ranked &&
+            shown.map((item) => (
+              <Fragment key={item.id}>
+                <div className="records-row linked" role="row">
+                  <span role="cell" className="record-name">
+                    <span className="thumb" aria-hidden="true">
+                      <Picture item={item} icon={icon} size={22} />
+                    </span>
+                    <span className="records-title">
+                      <a className="row-link" href={`#${recordPath(section, item.id)}`}>
+                        {item.title || t('list.untitled')}
+                      </a>
+                      <span className="records-sub">{byLine(item)}</span>
+                    </span>
+                  </span>
+                  <span role="cell" className="record-place">
+                    {item.rank ? (
+                      <>
+                        <button
+                          type="button"
+                          className="place-button"
+                          aria-expanded={opened === item.id}
+                          aria-controls={`parts-${item.id}`}
+                          aria-label={t('list.placeButton', {
+                            position: ordinal(item.rank.position),
+                            total: item.rank.total,
+                            score: item.rank.parts.total.toFixed(1),
+                          })}
+                          onClick={() => setOpened(opened === item.id ? null : item.id)}
+                        >
+                          <span className="place-ordinal">{ordinal(item.rank.position)}</span>
+                          <span className="muted">{item.rank.parts.total.toFixed(1)}</span>
+                          <ChevronDownIcon size={16} aria-hidden="true" className="place-chevron" />
+                        </button>
+                        {item.rank.pinned && (
+                          <span className="pick-mark">
+                            <PinIcon size={13} aria-hidden="true" />
+                            {t('place.recommended')}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="muted">{t('list.notInApp')}</span>
+                    )}
+                  </span>
+                  <span role="cell">
+                    <StatusBadge status={item.status} />
+                    {item.live && item.status !== 'published' && <span className="live-mark">{t('list.live')}</span>}
+                  </span>
+                  {rated && (
+                    <span role="cell">
+                      <Quality level={item.quality} />
+                    </span>
+                  )}
+                  <span role="cell" className="muted record-when">
+                    {changed(item)}
+                  </span>
+                </div>
+                {opened === item.id && item.rank && (
+                  <div className="records-parts" role="row" id={`parts-${item.id}`}>
+                    <div role="cell">
+                      <PartBars rank={item.rank} />
+                    </div>
+                  </div>
+                )}
+              </Fragment>
+            ))}
+          {!ranked &&
+            shown.map((item) => (
+              <a key={item.id} className="records-row" role="row" href={`#${recordPath(section, item.id)}`}>
+                <span role="cell" className="record-name">
+                  <span className="thumb" aria-hidden="true">
+                    <Picture item={item} icon={icon} size={22} />
+                  </span>
+                  <span className="records-title">
+                    {item.title || t('list.untitled')}
+                    <span className="records-sub">{byLine(item)}</span>
+                  </span>
                 </span>
-                <span className="records-title">
-                  {item.title || t('list.untitled')}
-                  <span className="records-sub">{byLine(item)}</span>
-                </span>
-              </span>
-              <span role="cell">
-                <StatusBadge status={item.status} />
-                {item.live && item.status !== 'published' && <span className="live-mark">{t('list.live')}</span>}
-              </span>
-              {rated && (
                 <span role="cell">
-                  <Quality level={item.quality} />
+                  <StatusBadge status={item.status} />
+                  {item.live && item.status !== 'published' && <span className="live-mark">{t('list.live')}</span>}
                 </span>
-              )}
-              <span role="cell" className="muted record-when">
-                {changed(item)}
-              </span>
-            </a>
-          ))}
+                {rated && (
+                  <span role="cell">
+                    <Quality level={item.quality} />
+                  </span>
+                )}
+                <span role="cell" className="muted record-when">
+                  {changed(item)}
+                </span>
+              </a>
+            ))}
         </div>
       )}
 
@@ -325,6 +430,7 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
                   <span className="record-card-name">{item.title || t('list.untitled')}</span>
                   <span className="records-sub">{byLine(item)}</span>
                   {item.live && item.status !== 'published' && <span className="live-mark">{t('list.live')}</span>}
+                  {ranked && <span className="record-card-place">{placeWords(item)}</span>}
                   <span className="record-card-foot">
                     {rated ? <Quality level={item.quality} /> : <span />}
                     <span className="muted">{formatDateOnly(item.updated_at)}</span>

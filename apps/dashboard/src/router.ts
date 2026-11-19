@@ -127,7 +127,8 @@ export interface Preset {
 export type Route =
   | { page: 'home' }
   | { page: 'list'; view: Page; tab: PageTab; status: ContentStatus | null }
-  | { page: 'record'; section: Section; id: string; preset: Preset | null }
+  /** `step`: a listing's step (Stage F2), kept in the address so a reload stays on it. */
+  | { page: 'record'; section: Section; id: string; preset: Preset | null; step: string | null }
   | { page: 'changes' }
   | { page: 'storage' }
   | { page: 'guide' }
@@ -302,7 +303,13 @@ export function parseRoute(hash: string): Route {
   if (second) {
     const section = sectionBySlug(first);
     if (section)
-      return { page: 'record', section, id: second, preset: second === 'new' ? presetOf(section, params) : null };
+      return {
+        page: 'record',
+        section,
+        id: second,
+        preset: second === 'new' ? presetOf(section, params) : null,
+        step: params.get('step'),
+      };
     return { page: 'notFound' };
   }
   const view = pageBySlug(first);
@@ -345,7 +352,9 @@ export function go(path: string, { replace = false } = {}) {
   }
 }
 
-export const recordPath = (section: Section, id: string) => `/${section.slug}/${id}`;
+/** A record's address; a listing's step (Stage F2) in the query. */
+export const recordPath = (section: Section, id: string, step?: string) =>
+  `/${section.slug}/${id}${step ? `?step=${encodeURIComponent(step)}` : ''}`;
 
 /** The search screen's address for some words (E1, Q135). */
 export function searchPath(q: string): string {

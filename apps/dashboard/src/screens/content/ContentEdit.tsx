@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
   AvailabilityDay,
@@ -41,6 +41,9 @@ import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
 import { ExperienceSelect, HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
 import { TrailPlaces } from './TrailPlaces.tsx';
+import { PlaceCard, PreviewColumn, RecommendedCard, StepFooter, StepList, pageWords } from './ListingSteps.tsx';
+import { calendarStep, stepFrom, stepOfField, stepPageOf, stepWords, stepsOf } from './steps.ts';
+import type { StepId, StepType } from './steps.ts';
 
 type Detail = ContentDetail;
 
@@ -56,19 +59,22 @@ function blankForm(type: Section['type'], preset: Preset | null): FormValues {
 
 /**
  * Create or edit one record: its fields and the status workflow (sources and verification were removed, Q84). `onPage` tells the menu
- * which page lists the record (a place's category decides it).
+ * which page lists the record (a place's category decides it). A listing on one of the five provider pages is shown one
+ * step at a time with its live preview (Stage F2, Q178–Q181); `step` is the step in the address.
  */
 export function ContentEdit({
   section,
   id,
   me,
   preset,
+  step = null,
   onPage,
 }: {
   section: Section;
   id: string;
   me: User;
   preset: Preset | null;
+  step?: string | null;
   onPage: (page: Page | null) => void;
 }) {
   const { t } = useTranslation();
@@ -153,6 +159,26 @@ export function ContentEdit({
     setValues((v) => ({ ...v, [key]: e.target.value }));
   };
 
+  // A listing on one of the five provider pages: one step at a time, with the live preview (Stage F2, Q178–Q180).
+  // The saved record decides (for a new one, the page it is added on), so typing never changes the layout.
+  const stepPage = stepPageOf(type, record ?? (preset ? { [preset.field]: preset.value } : {}));
+  const stepType = stepPage ? (type as StepType) : null;
+  const [newStep, setNewStep] = useState<StepId | null>(null);
+  const currentStep: StepId | null = stepType ? stepFrom(stepType, isNew ? newStep : step) : null;
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const chose = useRef(false);
+  // After Back, Next or the step list, the new step's heading takes the focus (and comes into view).
+  useEffect(() => {
+    if (!chose.current) return;
+    chose.current = false;
+    stepHeading.current?.focus();
+  }, [currentStep]);
+  const chooseStep = (next: StepId) => {
+    chose.current = true;
+    if (isNew) setNewStep(next);
+    else go(recordPath(section, id, next), { replace: true });
+  };
+
   async function save(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -164,7 +190,7 @@ export function ContentEdit({
         const made = await post<Detail>(`/content/${type}`, { data });
         show(made);
         created.current = made.record.id;
-        go(recordPath(section, made.record.id), { replace: true });
+        go(recordPath(section, made.record.id, currentStep ?? undefined), { replace: true });
       } else if (detail) {
         show(await post<Detail>(`/content/${type}/${id}`, { revision: detail.record.revision, data }));
       }
@@ -231,6 +257,220 @@ export function ContentEdit({
       : t(`sections.${section.slug}.new`)
     : String(initial[CONTENT_TYPES[type].title] || t('list.untitled'));
   const conflict = error instanceof ApiError && error.code === 'revision_conflict';
+  const errorNotice = error !== null && (
+    <ErrorNotice error={error}>
+      {conflict && (
+        <button type="button" className="ghost on-notice" onClick={() => window.location.reload()}>
+          {t('edit.reload')}
+        </button>
+      )}
+    </ErrorNotice>
+  );
+  const metaLine = detail && (
+    <p className="meta muted">
+      {t('edit.meta', {
+        created: detail.created_by_name ?? (detail.provider ? t('edit.theProvider') : '—'),
+        createdAt: formatDate(detail.record.created_at),
+        updated: detail.updated_by_name ?? (detail.provider ? t('edit.theProvider') : '—'),
+        updatedAt: formatDate(detail.record.updated_at),
+        revision: detail.record.revision,
+      })}
+      {detail.record.published_at && ` ${t('edit.publishedAt', { date: formatDate(detail.record.published_at) })}`}
+      {me.role === 'editor' && detail.actions.length === 0 && ` ${t('edit.editorNoActions')}`}
+    </p>
+  );
+
+  if (stepType && stepPage && currentStep) {
+    const steps = stepsOf(stepType);
+    const index = Math.max(
+      0,
+      steps.findIndex((s) => s.id === currentStep),
+    );
+    const fields = steps[index]?.fields.filter((key) => key !== 'recommended') ?? [];
+    const stepName = (s: StepId) => t(`steps.${stepWords(stepType, s)}`);
+    // What is left to fix, per step: the saved version's publish checks and the last save's refusal.
+    const toFix = new Set<StepId>();
+    const refused = error instanceof ApiError ? [...error.fields, ...error.problems] : [];
+    for (const problem of [...(detail?.problems ?? []), ...refused]) {
+      const at = stepOfField(stepType, problem.field);
+      if (at) toFix.add(at);
+    }
+    const fixLink = (field: string): ReactNode => {
+      const at = stepOfField(stepType, field);
+      return at && at !== 'publish' ? (
+        <button type="button" className="text-button" onClick={() => chooseStep(at)}>
+          {t('steps.goTo', { name: stepName(at) })}
+        </button>
+      ) : null;
+    };
+    const rank = detail?.rank ?? null;
+    const headLine = [
+      t(pageWords(stepPage)),
+      detail || isNew
+        ? detail?.provider
+          ? t('list.byProvider', { name: detail.provider.business_name })
+          : t('list.byPetraCity')
+        : null,
+      rank
+        ? t('steps.placeLine', {
+            position: t('place.position', { count: rank.position, ordinal: true }),
+            total: rank.total,
+          })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
+    return (
+      <>
+        <BackLink where={where} />
+        <div className="listing-head">
+          {detail && (
+            <p className="listing-badges">
+              <StatusBadge status={detail.record.status} />
+              {detail.live && detail.record.status !== 'published' && (
+                <span className="live-mark">{t('list.live')}</span>
+              )}
+            </p>
+          )}
+          <h1>{title}</h1>
+          <p className="lede">{headLine}</p>
+        </div>
+
+        {saved && <Notice kind="success">{saved}</Notice>}
+        <PackResultNotice result={packResult} />
+        {errorNotice}
+
+        <div className="steps-room">
+          <div className="steps-layout">
+            <StepList
+              type={stepType}
+              steps={steps}
+              current={currentStep}
+              toFix={toFix}
+              marked={detail !== null}
+              onChoose={chooseStep}
+            />
+
+            <div className="step-main">
+              <header className="step-head">
+                <p className="eyebrow">{t('steps.count', { n: index + 1, total: steps.length })}</p>
+                <h2 id="step-title" ref={stepHeading} tabIndex={-1}>
+                  {stepName(currentStep)}
+                </h2>
+                <p className="lede">{t(`steps.intro.${stepWords(stepType, currentStep)}`)}</p>
+              </header>
+
+              <form id="listing-form" onSubmit={save} noValidate>
+                {fields.length > 0 && (
+                  <fieldset className="card step-fields" disabled={!editable || busy}>
+                    <legend className="visually-hidden">{stepName(currentStep)}</legend>
+                    {fields
+                      .map((key) => FIELDS[type].find((spec) => spec.key === key))
+                      .filter((spec) => spec !== undefined)
+                      .map((spec) => (
+                        <FormField
+                          key={spec.key}
+                          spec={spec}
+                          value={values[spec.key] ?? ''}
+                          values={values}
+                          lists={lists}
+                          onChange={set(spec.key)}
+                          error={error}
+                        />
+                      ))}
+                  </fieldset>
+                )}
+                {currentStep === 'location' && CONTENT_TYPES[type].location && (
+                  <LocationSection
+                    lng={values.lng ?? ''}
+                    lat={values.lat ?? ''}
+                    editable={editable}
+                    busy={busy}
+                    error={error}
+                    onChange={(lng, lat) => {
+                      setSaved(null);
+                      setValues((v) => ({ ...v, lng, lat }));
+                    }}
+                  />
+                )}
+              </form>
+
+              {currentStep === calendarStep(stepType) && detail?.availability && detail.availability.length > 0 && (
+                <CalendarCard days={detail.availability} />
+              )}
+              {currentStep === 'photos' &&
+                (detail ? (
+                  <MediaSection
+                    type={stepType}
+                    recordId={detail.record.id}
+                    editable={detail.editable}
+                    onChanged={refresh}
+                  />
+                ) : (
+                  <p className="card hint">{t('steps.createFirst')}</p>
+                ))}
+              {currentStep === 'publish' && (
+                <>
+                  {detail ? (
+                    <StatusPanel
+                      detail={detail}
+                      dirty={dirty}
+                      busy={busy}
+                      asking={asking}
+                      note={note}
+                      onNote={setNote}
+                      onAsk={setAsking}
+                      onAct={act}
+                      fixLink={fixLink}
+                    />
+                  ) : (
+                    <p className="card hint">{t('steps.createFirst')}</p>
+                  )}
+                  <RecommendedCard
+                    page={stepPage}
+                    picks={detail?.picks ?? null}
+                    checked={values.recommended === 'yes'}
+                    editable={editable && !busy}
+                    error={fieldError(error, 'recommended')}
+                    onChange={(on) => set('recommended')({ target: { value: on ? 'yes' : 'no' } })}
+                  />
+                  {detail?.provider && <ProviderCard owner={detail.provider} />}
+                  {detail?.can_delete && <DeleteCard title={title} busy={busy} onDelete={remove} />}
+                  {metaLine}
+                </>
+              )}
+
+              <StepFooter type={stepType} steps={steps} current={currentStep} onChoose={chooseStep} />
+            </div>
+
+            <div className="step-side">
+              {currentStep === 'publish' && detail && <PlaceCard page={stepPage} rank={rank} />}
+              <PreviewColumn
+                type={type}
+                stepType={stepType}
+                page={stepPage}
+                detail={detail}
+                values={values}
+                dirty={dirty}
+                lists={lists}
+                step={currentStep}
+              />
+            </div>
+          </div>
+        </div>
+
+        {editable && (
+          <div className="save-bar steps-save">
+            {dirty && !isNew && <span className="muted">{t('edit.unsaved')}</span>}
+            <button type="submit" form="listing-form" className="primary" disabled={busy || (!isNew && !dirty)}>
+              {busy ? t('edit.saving') : isNew ? t('edit.create') : t('edit.save')}
+            </button>
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
     <>
@@ -259,15 +499,7 @@ export function ContentEdit({
       {(type === 'places' || type === 'trails') && detail && (
         <PreviewSection type={type} id={detail.record.id} revision={detail.record.revision} />
       )}
-      {error !== null && (
-        <ErrorNotice error={error}>
-          {conflict && (
-            <button type="button" className="ghost on-notice" onClick={() => window.location.reload()}>
-              {t('edit.reload')}
-            </button>
-          )}
-        </ErrorNotice>
-      )}
+      {errorNotice}
 
       <form onSubmit={save} noValidate>
         <fieldset className="card" disabled={!editable || busy}>
@@ -344,19 +576,7 @@ export function ContentEdit({
         />
       )}
 
-      {detail && (
-        <p className="meta muted">
-          {t('edit.meta', {
-            created: detail.created_by_name ?? (detail.provider ? t('edit.theProvider') : '—'),
-            createdAt: formatDate(detail.record.created_at),
-            updated: detail.updated_by_name ?? (detail.provider ? t('edit.theProvider') : '—'),
-            updatedAt: formatDate(detail.record.updated_at),
-            revision: detail.record.revision,
-          })}
-          {detail.record.published_at && ` ${t('edit.publishedAt', { date: formatDate(detail.record.published_at) })}`}
-          {me.role === 'editor' && detail.actions.length === 0 && ` ${t('edit.editorNoActions')}`}
-        </p>
-      )}
+      {metaLine}
     </>
   );
 }
@@ -703,8 +923,17 @@ function OptionChecks({
   );
 }
 
-/** What stops publishing, as "Field: what to do". A missing location is reported on longitude. */
-function ProblemList({ problems }: { problems: readonly FieldProblem[] }) {
+/**
+ * What stops publishing, as "Field: what to do". A missing location is reported on longitude. `fixLink`: a listing's
+ * way to the step where it is fixed (Stage F2).
+ */
+function ProblemList({
+  problems,
+  fixLink,
+}: {
+  problems: readonly FieldProblem[];
+  fixLink?: (field: string) => ReactNode;
+}) {
   return (
     <ul className="problems">
       {problems.map((p) => {
@@ -713,6 +942,7 @@ function ProblemList({ problems }: { problems: readonly FieldProblem[] }) {
           <li key={`${p.field}:${p.message}`}>
             {label && <strong>{label}: </strong>}
             {fieldMessage(p.message)}
+            {fixLink && <> {fixLink(p.field)}</>}
           </li>
         );
       })}
@@ -730,6 +960,7 @@ function StatusPanel({
   onNote,
   onAsk,
   onAct,
+  fixLink,
 }: {
   detail: Detail;
   dirty: boolean;
@@ -739,6 +970,7 @@ function StatusPanel({
   onNote: (note: string) => void;
   onAsk: (action: ContentAction | null) => void;
   onAct: (action: ContentAction) => void;
+  fixLink?: (field: string) => ReactNode;
 }) {
   const { t } = useTranslation();
   const { status } = detail.record;
@@ -757,7 +989,7 @@ function StatusPanel({
       {showChecklist && (
         <div className="checklist">
           <p className="hint">{t('edit.beforePublishing')}</p>
-          <ProblemList problems={detail.problems} />
+          <ProblemList problems={detail.problems} fixLink={fixLink} />
         </div>
       )}
 

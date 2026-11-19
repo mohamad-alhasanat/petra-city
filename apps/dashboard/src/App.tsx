@@ -293,6 +293,7 @@ function Screen({
           id={route.id}
           me={user}
           preset={route.preset}
+          step={route.step}
           onPage={onRecordPage}
         />
       );

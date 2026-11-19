@@ -58,7 +58,7 @@ import type {
 import { requireAccount } from '../accounts/sessions.ts';
 import { writeAudit } from '../audit.ts';
 import { liveListings } from '../content/pack.ts';
-import { providerRanks } from '../content/ranking.ts';
+import { listingRanks } from '../content/ranking.ts';
 import { canonical, fromRow, toRow } from '../content/rows.ts';
 import { readBody, sendError, validate } from '../http.ts';
 import { deleteFiles, dropUnusedMedia } from '../content/delete.ts';
@@ -103,7 +103,7 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
 
   /** A provider's live listings in the Petra City order (Stage F1): their place in the list and their own numbers. */
   async function ranksOf(providerId: string): Promise<ReadonlyMap<string, ListingRank>> {
-    return providerRanks(db, await liveListings(db), providerId, now());
+    return listingRanks(db, await liveListings(db), now(), providerId);
   }
 
   async function listingView(
