@@ -86,6 +86,7 @@ import type {
   SourceType,
   TourAnswers,
   Trail,
+  ExperienceAnswers,
 } from '@petra-city/shared';
 import type { z } from 'zod';
 import { listingPublished, listingSentBack } from '../accounts/emails.ts';
@@ -94,7 +95,7 @@ import type { Storage } from '../storage/types.ts';
 import { emailCancelledBookings } from '../bookings/routes.ts';
 import { deleteFiles, deleteRecord, logDeleted } from './delete.ts';
 import { optionValues } from './options.ts';
-import { tourKnownProblems } from './tour.ts';
+import { answersKnownProblems } from './tour.ts';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
@@ -489,11 +490,28 @@ export function contentRoutes({
     };
     if (type === 'places') await checkKinds(kindListOf('places', data.category as string));
     if (type === 'amenities') await checkKinds(kindListOf('amenities', data.type as string));
-    // A tour's answers (Stage F3): only on a tour guide's tour; their choices in their lists, their trail published.
+    // An activity's answers (Stages F3, F4): a tour guide's tour keeps a tour's, every other experience a Things To Do
+    // listing's; their choices in their lists, a trail published.
     if (type === 'activities') {
-      const details = (data.details ?? null) as { tour?: TourAnswers | null } | null;
-      if (details?.tour && data.kind !== TOUR_GUIDE_KIND) data.details = null;
-      else if (details?.tour) problems.push(...(await tourKnownProblems(db, details.tour, 'details.tour')));
+      const details = (data.details ?? null) as {
+        tour?: TourAnswers | null;
+        experience?: ExperienceAnswers | null;
+      } | null;
+      if (details) {
+        const kept =
+          data.kind === TOUR_GUIDE_KIND
+            ? details.tour
+              ? { tour: details.tour }
+              : null
+            : details.experience
+              ? { experience: details.experience }
+              : null;
+        data.details = kept;
+        if (kept?.tour) problems.push(...(await answersKnownProblems(db, kept.tour, 'details.tour')));
+        if (kept?.experience) {
+          problems.push(...(await answersKnownProblems(db, kept.experience, 'details.experience')));
+        }
+      }
     }
     if (type === 'places' || type === 'activities' || type === 'amenities') {
       await check('price_unit', 'price_unit');

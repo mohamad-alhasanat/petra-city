@@ -67,6 +67,7 @@ export function TextField({
 /** One choice among a few (a provider's category); `footer` ends the list ("Not in the list? Add it", Part 4). */
 export function ChoiceList<T extends string>({
   label,
+  hint,
   options,
   value,
   onChange,
@@ -74,6 +75,7 @@ export function ChoiceList<T extends string>({
   footer,
 }: {
   label: string;
+  hint?: string;
   options: readonly { readonly value: T; readonly label: string }[];
   value: T | null;
   onChange: (value: T) => void;
@@ -86,6 +88,11 @@ export function ChoiceList<T extends string>({
       <AppText variant="strong" tone="text">
         {label}
       </AppText>
+      {hint ? (
+        <AppText variant="small" tone="muted">
+          {hint}
+        </AppText>
+      ) : null}
       <View accessibilityRole="radiogroup" style={styles.choices}>
         {options.map((option) => {
           const on = option.value === value;

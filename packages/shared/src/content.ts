@@ -47,14 +47,18 @@ import {
   MAX_KINDS,
   MAX_STOP_MINUTES,
   MAX_TOUR_STOPS,
+  MENU_MAX,
   NODE_TYPES,
+  PARTICIPATION,
   PLACE_CATEGORIES,
   SHADE_LEVELS,
   SOURCE_TYPES,
   TOUR_ENDS,
+  TOUR_GUIDE_KIND,
   TRAIL_PLACE_ROLES,
+  VENUES,
 } from './model.ts';
-import { tourOf, tourProblems } from './questions/tour.ts';
+import { experienceOf, experienceProblems, tourOf, tourProblems } from './questions/tour.ts';
 
 // ── Building blocks ─────────────────────────────────────────────────────────────────────────────
 
@@ -204,12 +208,25 @@ const TourAnswersInput = z.strictObject({
     z.array(TourStopInput).max(MAX_TOUR_STOPS, 'too_many_stops').nullable(),
   ),
   trail_id: optional(IdSchema),
+  // Food served, its sample menu in words and its dietary options (Stage F4, Q185–Q187, Q193).
+  food: optional(z.boolean()),
+  menu: optionalText(MENU_MAX),
+  dietary: OptionValuesInput,
 });
 
-/** A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's for now. */
+/** A Things To Do listing's answers (Stage F4, Q185–Q192): a tour's and its own. */
+const ExperienceAnswersInput = TourAnswersInput.extend({
+  venue: optional(choice(VENUES)),
+  venue_info: optionalText(200),
+  venue_location: optional(SpotInput),
+  participation: optional(choice(PARTICIPATION)),
+  led_by: optional(z.string().trim().min(1, 'choice_required').max(64, 'choice_required')),
+});
+
+/** A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's, a Things To Do's. */
 const DetailsInput = z.preprocess(
   (value) => (value === undefined || value === '' ? null : value),
-  z.strictObject({ tour: optional(TourAnswersInput) }).nullable(),
+  z.strictObject({ tour: optional(TourAnswersInput), experience: optional(ExperienceAnswersInput) }).nullable(),
 );
 
 /** At set start times: at least one time. */
@@ -647,7 +664,9 @@ export function publishProblems(
   // there carry no contact (Q89).
   if (!locationInDistrict(record)) problems.push({ field: 'lng', message: 'outside_boundary' });
   if (type === 'activities') {
-    problems.push(...tourProblems(tourOf(record), 'details.tour', { contact: typeof record.provider_id === 'string' }));
+    const contact = typeof record.provider_id === 'string';
+    if (record.kind === TOUR_GUIDE_KIND) problems.push(...tourProblems(tourOf(record), 'details.tour', { contact }));
+    else problems.push(...experienceProblems(experienceOf(record), 'details.experience', { contact }));
   }
   if (type === 'events' && isBlank(record.starts_at) && isBlank(record.recurrence)) {
     problems.push({ field: 'starts_at', message: 'starts_at_missing' });

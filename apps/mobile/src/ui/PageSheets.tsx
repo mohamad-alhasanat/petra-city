@@ -146,11 +146,14 @@ export function FilterSheet({
     if (group === 'languages') return options.languages.length > 0;
     if (group === 'privacy') return options.privacy.length > 0;
     if (group === 'fitness') return options.fitness.length > 0;
+    if (group === 'dietary') return options.dietary.length > 0;
     return options[group];
   };
   const groups = PAGE_FILTERS[category].filter(shown);
   const toggles = groups.filter((g): g is Toggle => (TOGGLES as readonly string[]).includes(g));
-  const tourFilters = groups.some((g) => ['privacy', 'fitness', 'pickup', 'ticket', 'afterDark'].includes(g));
+  const tourFilters = groups.some((g) =>
+    ['privacy', 'fitness', 'pickup', 'ticket', 'afterDark', 'dietary', 'handsOn'].includes(g),
+  );
   const list = kindListOfPage(category);
   const unitWords = (value: string) =>
     optionLabel(labels, 'price_unit', value, t(`record.priceUnits.${value}`, { defaultValue: value }));
@@ -321,6 +324,22 @@ export function FilterSheet({
           </View>
         </Section>
       )}
+      {groups.includes('dietary') && (
+        <Section title={t('pages.dietary')}>
+          <View style={styles.chips}>
+            {orderedValues(labels, 'dietary', options.dietary, [])
+              .filter((d) => options.dietary.includes(d))
+              .map((d) => (
+                <ToggleChip
+                  key={d}
+                  label={optionLabel(labels, 'dietary', d, d.replaceAll('_', ' '))}
+                  on={draft.dietary.includes(d)}
+                  onPress={() => set({ dietary: toggle(draft.dietary, d) })}
+                />
+              ))}
+          </View>
+        </Section>
+      )}
       {toggles.filter((g) => g !== 'openNow').length > 0 && (
         <View style={styles.section}>
           {toggles
@@ -334,7 +353,9 @@ export function FilterSheet({
                     ? t('pages.instantHint')
                     : g === 'afterDark'
                       ? t('pages.tour.afterDarkHint')
-                      : undefined
+                      : g === 'handsOn'
+                        ? t('pages.experience.handsOnHint')
+                        : undefined
                 }
                 on={draft[g]}
                 onChange={(on) => set({ [g]: on })}
@@ -344,7 +365,7 @@ export function FilterSheet({
       )}
       {tourFilters && (
         <AppText variant="small" tone="muted" style={styles.section}>
-          {t('pages.tour.unanswered')}
+          {category === 'tour_guides' ? t('pages.tour.unanswered') : t('pages.experience.unanswered')}
         </AppText>
       )}
     </Sheet>

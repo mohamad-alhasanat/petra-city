@@ -23,7 +23,18 @@ import type { FieldProblem } from './content.ts';
 import { IdSchema, MAX_KINDS, TOUR_GUIDE_KIND } from './model.ts';
 import type { OptionList } from './options.ts';
 import type { ListingRank } from './ranking.ts';
-import { TourInputSchema, tourColumns, tourInputOf, tourOf, tourProblems } from './questions/tour.ts';
+import {
+  ExperienceInputSchema,
+  TourInputSchema,
+  experienceColumns,
+  experienceInputOf,
+  experienceOf,
+  experienceProblems,
+  tourColumns,
+  tourInputOf,
+  tourOf,
+  tourProblems,
+} from './questions/tour.ts';
 import type { ContentStatus, LocalizedText, ProviderCategory } from './model.ts';
 
 /** The tables a provider's listings live in. Offers are in `offers`. */
@@ -64,10 +75,10 @@ export interface ListingRule {
    */
   readonly bookable: boolean;
   /**
-   * The category's own questions (Stage F3 onwards), kept in the listing's `details`: a tour's (questions/tour.ts);
-   * null while the category has none yet.
+   * The category's own questions (Stage F3 onwards), kept in the listing's `details` under the same name: a tour's, a
+   * Things To Do listing's (Stage F4; questions/tour.ts); null while the category has none yet.
    */
-  readonly questions: 'tour' | null;
+  readonly questions: 'tour' | 'experience' | null;
 }
 
 /** What each kind of provider lists (their category from the application), and where it shows in the app. */
@@ -106,7 +117,7 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     priceInWords: false,
     duration: true,
     bookable: true,
-    questions: null,
+    questions: 'experience',
   },
   tour_guide: {
     type: 'activities',
@@ -249,6 +260,8 @@ export const ListingInputSchema = z.strictObject({
    * made before, or a category without them): the listing keeps the answers it has.
    */
   tour: TourInputSchema.nullable().default(null),
+  /** A Things To Do provider's answers to its own questions (Stage F4, Q185–Q192), the same way. */
+  experience: ExperienceInputSchema.nullable().default(null),
 });
 export type ListingInput = z.infer<typeof ListingInputSchema>;
 
@@ -304,8 +317,12 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
     if (input.price_unit === null) problems.push({ field: 'price_unit', message: 'choice_required' });
   }
   if (rule.bookable) problems.push(...bookingProblems(input));
-  // A tour's answers (Stage F3): its spots inside Petra District, no contact details in its words.
+  // A tour's or a Things To Do listing's answers (Stages F3, F4): spots inside Petra District, no contact details in
+  // the words.
   if (rule.questions === 'tour' && input.tour) problems.push(...tourProblems(tourColumns(input.tour), 'tour'));
+  if (rule.questions === 'experience' && input.experience) {
+    problems.push(...experienceProblems(experienceColumns(input.experience), 'experience'));
+  }
   return problems;
 }
 
@@ -381,11 +398,17 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
     };
   }
   if (rule.type === 'activities') {
-    // A tour's answers (Stage F3): written only when sent, so an app made before keeps the ones the listing has.
-    const answers = rule.questions === 'tour' && input.tour ? tourColumns(input.tour) : undefined;
+    // A tour's or a Things To Do listing's answers (Stages F3, F4): written only when sent, so an app made before
+    // keeps the ones the listing has.
+    const answers =
+      rule.questions === 'tour' && input.tour
+        ? { tour: tourColumns(input.tour) }
+        : rule.questions === 'experience' && input.experience
+          ? { experience: experienceColumns(input.experience) }
+          : undefined;
     return {
       ...shared,
-      ...(answers === undefined ? {} : { details: answers ? { tour: answers } : null }),
+      ...(answers === undefined ? {} : { details: Object.values(answers)[0] ? answers : null }),
       title: text(input.name),
       description: text(input.description),
       kind: rule.fixed?.value ?? input.kind,
@@ -447,6 +470,8 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
     meeting_point: type === 'activities' ? english(record.meeting_point) : null,
     places: type === 'activities' ? value<number>('places') : null,
     tour: type === 'activities' && record.kind === TOUR_GUIDE_KIND ? tourInputOf(tourOf(record)) : null,
+    experience:
+      type === 'activities' && record.kind !== TOUR_GUIDE_KIND ? experienceInputOf(experienceOf(record)) : null,
   };
 }
 

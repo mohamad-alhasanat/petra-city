@@ -28,6 +28,7 @@ import {
   MAX_LISTING_PHOTOS,
   ListingInputSchema,
   PHOTOS_TO_SEND,
+  experienceColumns,
   tourColumns,
   ProviderOfferInputSchema,
   SaveListingRequestSchema,
@@ -67,7 +68,7 @@ import { GALLERIES, addToGallery, checkPhoto, intParam, recordMedia, storeMedia 
 import { currentLevel } from '../monitoring/storage.ts';
 import type { Storage } from '../storage/types.ts';
 import { dropUnusedSuggestions, optionValues } from '../content/options.ts';
-import { tourKnownProblems } from '../content/tour.ts';
+import { answersKnownProblems } from '../content/tour.ts';
 import { toDbTime } from '../time.ts';
 import { ownership, providerNote } from './own.ts';
 import { profileMediaIds, providerRecord } from './profile.ts';
@@ -211,9 +212,14 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     if (input.price_unit !== null && !(await optionValues(db, 'price_unit', provider.id)).has(input.price_unit)) {
       problems.push({ field: 'price_unit', message: 'choice_required' });
     }
-    // A tour's answers (Stage F3): its choices in their lists, its trail published.
+    // A tour's or a Things To Do listing's answers (Stages F3, F4): their choices in their lists, a trail published.
     if (rule.questions === 'tour' && input.tour) {
-      problems.push(...(await tourKnownProblems(db, tourColumns(input.tour), 'tour', provider.id)));
+      problems.push(...(await answersKnownProblems(db, tourColumns(input.tour), 'tour', provider.id)));
+    }
+    if (rule.questions === 'experience' && input.experience) {
+      problems.push(
+        ...(await answersKnownProblems(db, experienceColumns(input.experience), 'experience', provider.id)),
+      );
     }
     if (problems.length > 0) {
       invalid(res, problems);

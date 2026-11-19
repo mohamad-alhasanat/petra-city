@@ -1,8 +1,8 @@
-// A tour's answers as the live preview reads them (Stage F3; canvas screens 4 and 6): the form as typed, read the way
-// the app shows a published tour. A stop without its name or a readable spot is left out until it is complete (the
+// A tour's or a Things To Do listing's answers as the live preview reads them (Stages F3, F4; canvas screens 4 and 6):
+// the form as typed, read the way the app shows a published listing. A stop without its name or a readable spot is left out until it is complete (the
 // app could never get it), and its number is kept so the dashboard can say why it is missing.
 import type { LocalizedText } from '@petra-city/shared';
-import { FITNESS_LEVELS, TOUR_ENDS } from '@petra-city/shared';
+import { FITNESS_LEVELS, PARTICIPATION, TOUR_ENDS, VENUES } from '@petra-city/shared';
 
 export type Spot = readonly [number, number];
 
@@ -30,7 +30,20 @@ export interface PreviewTour {
   /** The numbers (from 1) of the stops left out until their name and spot are complete. */
   readonly waiting: readonly number[];
   readonly trailId: string | null;
+  /** Food served (Q185, Q193), and with it only, the sample menu in words and the dietary options. */
+  readonly food: boolean | null;
+  readonly menu: string;
+  readonly dietary: readonly string[];
+  /** A Things To Do listing's own answers (Q189–Q191): nothing on a tour. */
+  readonly participation: (typeof PARTICIPATION)[number] | null;
+  readonly ledBy: string | null;
+  readonly venue: (typeof VENUES)[number] | null;
+  readonly venueInfo: string;
+  readonly venueLocation: Spot | null;
 }
+
+/** Which answers a listing keeps: a tour's (`details.tour`) or a Things To Do listing's (`details.experience`). */
+export type AnswerSet = 'tour' | 'experience';
 
 const yesNo = (value: unknown) => (typeof value === 'boolean' ? value : null);
 const words = (value: unknown) => ((value as LocalizedText | null | undefined)?.en ?? '').trim();
@@ -47,9 +60,9 @@ function spotOf(value: unknown): Spot | null {
     : null;
 }
 
-/** A tour's answers in the record (its `details.tour`), or null when it has none. */
-export function previewTourOf(record: Readonly<Record<string, unknown>>): PreviewTour | null {
-  const tour = (record.details as { tour?: unknown } | null | undefined)?.tour;
+/** A listing's answers in the record (its `details.tour` or `details.experience`), or null when it has none. */
+export function previewTourOf(record: Readonly<Record<string, unknown>>, set: AnswerSet = 'tour'): PreviewTour | null {
+  const tour = (record.details as Partial<Record<AnswerSet, unknown>> | null | undefined)?.[set];
   if (!tour || typeof tour !== 'object') return null;
   const answers = tour as Record<string, unknown>;
   const stops: PreviewStop[] = [];
@@ -65,6 +78,9 @@ export function previewTourOf(record: Readonly<Record<string, unknown>>): Previe
   });
   const pickup = yesNo(answers.pickup);
   const end = oneOf(TOUR_ENDS, answers.end);
+  const food = yesNo(answers.food);
+  const own = set === 'experience';
+  const venue = own ? oneOf(VENUES, answers.venue) : null;
   return {
     private: yesNo(answers.private),
     transport: valuesOf(answers.transport),
@@ -82,6 +98,14 @@ export function previewTourOf(record: Readonly<Record<string, unknown>>): Previe
     stops,
     waiting,
     trailId: typeof answers.trail_id === 'string' && answers.trail_id !== '' ? answers.trail_id : null,
+    food,
+    menu: food === true ? words(answers.menu) : '',
+    dietary: food === true ? valuesOf(answers.dietary) : [],
+    participation: own ? oneOf(PARTICIPATION, answers.participation) : null,
+    ledBy: own && typeof answers.led_by === 'string' && answers.led_by !== '' ? answers.led_by : null,
+    venue,
+    venueInfo: venue === 'elsewhere' ? words(answers.venue_info) : '',
+    venueLocation: venue === 'elsewhere' ? spotOf(answers.venue_location) : null,
   };
 }
 

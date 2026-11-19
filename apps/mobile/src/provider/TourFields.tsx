@@ -1,7 +1,9 @@
 // A tour's own questions in Provider Mode (Stage F3; Mohamad, 2026-11-19, Q182–Q184; canvas screens 1 and 2): asked in
-// Add a listing's step The tour and in Change a listing. Every answer is optional: visitors see only what is answered.
-// Each stop is written on its own screen with its spot pasted from Google Maps or chosen on the map (Q183); the end has
-// its own pin and words when it is somewhere else (Q184); a trail it follows is one of Petra City's published trails.
+// Add a listing's step The tour and in Change a listing, then food (Stage F4, Q193). A Things To Do listing asks them
+// too, after its own (Stage F4, Q188 B: `answers` "experience"). Every answer is optional: visitors see only what is
+// answered. Each stop is written on its own screen with its spot pasted from Google Maps or chosen on the map (Q183);
+// the end has its own pin and words when it is somewhere else (Q184); a trail it follows is one of Petra City's
+// published trails.
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronRight, ChevronUp, Flag, Route } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +20,7 @@ import { Segmented } from '../ui/choices';
 import { TextLink } from '../ui/detail';
 import { ChoiceList, MultiChoiceList, Problem, TextField } from '../ui/form';
 import { AddOwnOption, WaitingNote } from './AddOwnOption';
+import { FoodFields } from './FoodFields';
 import type { FieldsProps } from './ListingFields';
 import { movedStop } from './tour';
 
@@ -30,13 +33,16 @@ const choices = (lists: OptionLists, list: OptionList) =>
 const waitingLabels = (lists: OptionLists, list: OptionList, chosen: readonly string[]) =>
   (lists[list] ?? []).filter((o) => o.waiting && chosen.includes(o.value)).map((o) => o.label);
 
-export function TourFields({ form, set, lists, error, addOption }: Omit<FieldsProps, 'category'>) {
+export function TourFields(props: Omit<FieldsProps, 'category'> & { answers?: 'tour' | 'experience' }) {
+  const { form, set, lists, error, addOption, answers = 'tour' } = props;
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const tour = form.tour;
-  const setTour = (patch: Partial<TourInput>) => set('tour', { ...tour, ...patch });
-  const problem = (key: string) => fieldText(t, error, `tour.${key}`);
+  const own = answers === 'experience';
+  const tour: TourInput = own ? form.experience : form.tour;
+  const setTour = (patch: Partial<TourInput>) =>
+    own ? set('experience', { ...form.experience, ...patch }) : set('tour', { ...form.tour, ...patch });
+  const problem = (key: string) => fieldText(t, error, `${answers}.${key}`);
   const trail = useQuery(
     (db) => (tour.trail_id ? getRecord(db, 'trails', tour.trail_id) : Promise.resolve(null)),
     [tour.trail_id],
@@ -152,7 +158,7 @@ export function TourFields({ form, set, lists, error, addOption }: Omit<FieldsPr
       )}
 
       <ChoiceList
-        label={t('provider.tour.end')}
+        label={own ? t('provider.experience.end') : t('provider.tour.end')}
         options={[
           { value: 'meeting_point', label: t('provider.tour.endMeeting') },
           { value: 'elsewhere', label: t('provider.tour.endElsewhere') },
@@ -218,7 +224,7 @@ export function TourFields({ form, set, lists, error, addOption }: Omit<FieldsPr
           onSelect={(value) => setTour({ fitness: value === 'unsaid' ? null : value })}
         />
         <AppText variant="small" tone="muted">
-          {t('provider.tour.fitnessHint')}
+          {own ? t('provider.experience.fitnessHint') : t('provider.tour.fitnessHint')}
         </AppText>
         <Problem text={problem('fitness')} />
       </View>
@@ -232,7 +238,7 @@ export function TourFields({ form, set, lists, error, addOption }: Omit<FieldsPr
           {t('provider.tour.stops')}
         </AppText>
         <AppText variant="small" tone="muted">
-          {t('provider.tour.stopsHint')}
+          {own ? t('provider.experience.stopsHint') : t('provider.tour.stopsHint')}
         </AppText>
       </View>
       {tour.stops.length > 0 && (
@@ -311,7 +317,9 @@ export function TourFields({ form, set, lists, error, addOption }: Omit<FieldsPr
           kind="outline"
           label={
             tour.stops.length >= MAX_TOUR_STOPS
-              ? t('provider.tour.full', { max: MAX_TOUR_STOPS })
+              ? own
+                ? t('provider.experience.full', { max: MAX_TOUR_STOPS })
+                : t('provider.tour.full', { max: MAX_TOUR_STOPS })
               : t('provider.tour.addStop')
           }
           disabled={tour.stops.length >= MAX_TOUR_STOPS}
@@ -351,6 +359,9 @@ export function TourFields({ form, set, lists, error, addOption }: Omit<FieldsPr
         </AppText>
         <Problem text={problem('trail_id')} />
       </View>
+
+      {/* A tour's food questions come after its trail (Q193); a Things To Do listing asks them first. */}
+      {!own && <FoodFields {...props} answers="tour" />}
     </>
   );
 }

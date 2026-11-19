@@ -1,10 +1,11 @@
 // Choices as cards, one chosen (Walking preferences, Theme; 2026-11-08): each card is the whole tap target, at least
 // 44 pt tall; the chosen one has a highlight border and a filled check. Choosing applies at once.
 import { Check } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { radius, space, touchTargetMin } from '@petra-city/shared';
 import { useTheme } from '../theme';
-import { AppText, layout } from './index';
+import { AppText, layout, typeScale } from './index';
 
 export interface Choice<K extends string> {
   readonly key: K;
@@ -70,7 +71,11 @@ export function Choices<K extends string>({
   );
 }
 
-/** Two or three options side by side in one pill (Tourist Mode | Provider Mode, Listings | Offers). */
+/**
+ * Two to four options side by side in one pill (Tourist Mode | Provider Mode, Listings | Offers; Fitness, how visitors
+ * take part). Four or more share one smaller label size, shrunk together when the widest does not fit (a 360 dp
+ * phone), so no label looks smaller than the others.
+ */
 export function Segmented<K extends string>({
   label,
   items,
@@ -83,13 +88,46 @@ export function Segmented<K extends string>({
   onSelect: (key: K) => void;
 }) {
   const { colors } = useTheme();
+  const many = items.length > 3;
+  // Four or more: each label's width at the full size, and the room one segment leaves for its label.
+  const [widths, setWidths] = useState<Readonly<Record<string, number>>>({});
+  const [room, setRoom] = useState<number | null>(null);
+  const widest = Math.max(0, ...items.map((item) => widths[item.key] ?? 0));
+  const measured = many && room !== null && items.every((item) => widths[item.key] !== undefined);
+  // A little room kept spare: text drawn smaller is not exactly in proportion, and a pixel over cuts the label.
+  const fits = (room ?? 0) * FIT_SHARE;
+  const scale = measured && widest > fits ? Math.max(MIN_SCALE, fits / widest) : 1;
+  const size = typeScale.segment;
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
       style={[styles.segmented, { backgroundColor: colors.surface, borderColor: colors.border }]}
     >
-      {items.map((item) => {
+      {many && (
+        // Measured once, out of sight: the labels at their full size.
+        <View
+          style={styles.measure}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          {items.map((item) => (
+            <Text
+              key={item.key}
+              style={typeScale.segment}
+              numberOfLines={1}
+              onLayout={(e) => {
+                const width = e.nativeEvent.layout.width;
+                setWidths((all) => (all[item.key] === width ? all : { ...all, [item.key]: width }));
+              }}
+            >
+              {item.label}
+            </Text>
+          ))}
+        </View>
+      )}
+      {items.map((item, i) => {
         const on = item.key === selected;
         return (
           <Pressable
@@ -97,19 +135,32 @@ export function Segmented<K extends string>({
             onPress={() => {
               if (!on) onSelect(item.key);
             }}
+            onLayout={
+              many && i === 0
+                ? (e) => {
+                    const free = e.nativeEvent.layout.width - 2 * styles.segmentMany.paddingHorizontal;
+                    setRoom((was) => (was === free ? was : free));
+                  }
+                : undefined
+            }
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             style={({ pressed }) => [
               styles.segment,
+              many && styles.segmentMany,
               on && { backgroundColor: colors.highlightFill },
               pressed && !on && styles.pressed,
             ]}
           >
             <AppText
-              variant="strong"
+              variant={many ? 'segment' : 'strong'}
               numberOfLines={1}
-              fit
-              style={{ color: on ? colors.onHighlightFill : colors.textBody }}
+              // Until the labels are measured (and with fewer options), each fits on its own.
+              fit={!measured}
+              style={[
+                { color: on ? colors.onHighlightFill : colors.textBody },
+                scale < 1 && { fontSize: size.fontSize * scale, lineHeight: size.lineHeight * scale },
+              ]}
             >
               {item.label}
             </AppText>
@@ -119,6 +170,11 @@ export function Segmented<K extends string>({
     </View>
   );
 }
+
+/** The smallest a four-way switch's labels shrink to, as `fit` does. */
+const MIN_SCALE = 0.7;
+/** The share of a segment's room its widest label may take. */
+const FIT_SHARE = 0.94;
 
 const styles = StyleSheet.create({
   segmented: {
@@ -136,6 +192,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: space['3'],
   },
+  segmentMany: { paddingHorizontal: space['1'] },
+  measure: { position: 'absolute', opacity: 0, alignItems: 'flex-start' },
   option: {
     minHeight: touchTargetMin + space['5'],
     flexDirection: 'row',

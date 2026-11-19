@@ -10,7 +10,17 @@ export const CONFIDENCE_VALUES = ['confirmed', 'needs_check'] as const;
 
 /** Keys whose values hold coordinates. Other numeric pairs (price ranges, sizes…) are ignored. */
 // A tour's end pin is under end_location (Stage F3); its stops' spots are under location.
-const GEO_KEYS = new Set(['location', 'end_location', 'position', 'coordinates', 'geometry', 'path', 'points', 'line']);
+const GEO_KEYS = new Set([
+  'location',
+  'end_location',
+  'venue_location',
+  'position',
+  'coordinates',
+  'geometry',
+  'path',
+  'points',
+  'line',
+]);
 
 export type CheckRule = 'tbd' | 'provenance' | 'outside_boundary' | 'invalid_coordinates' | 'open_safety_question';
 

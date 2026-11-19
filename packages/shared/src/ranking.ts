@@ -12,8 +12,15 @@ import { petraDate } from './events.ts';
 import { LISTING_RULES } from './listings.ts';
 import type { ListingType } from './listings.ts';
 import type { ProviderCategory } from './model.ts';
-import { TOUR_QUALITY_KEYS, tourAnswered, tourOf } from './questions/tour.ts';
-import type { TourQualityKey } from './questions/tour.ts';
+import {
+  EXPERIENCE_QUALITY_KEYS,
+  TOUR_QUALITY_KEYS,
+  experienceAnswered,
+  experienceOf,
+  tourAnswered,
+  tourOf,
+} from './questions/tour.ts';
+import type { ExperienceQualityKey, TourQualityKey } from './questions/tour.ts';
 
 /** The five pages with filters, Sort and the Petra City order (Q175); the other categories keep their own order. */
 export const RANKED_CATEGORIES = [
@@ -103,10 +110,11 @@ export const QUALITY_SHARES = { photos: 0.3, description: 0.2, price: 0.1, times
 /**
  * The details counted for every listing: what is included, the languages, whether wheelchair users and strollers can
  * join, and how long it takes where the category asks it. "Not included" is not counted: it can rightly be empty. A
- * category with its own questions adds them (Stage F3: a tour's, TOUR_QUALITY_KEYS).
+ * category with its own questions adds them (Stage F3: a tour's, TOUR_QUALITY_KEYS; Stage F4: a Things To Do
+ * listing's, EXPERIENCE_QUALITY_KEYS).
  */
 export const DETAIL_KEYS = ['included', 'languages', 'wheelchair', 'stroller', 'duration_min'] as const;
-export type DetailKey = (typeof DETAIL_KEYS)[number] | TourQualityKey;
+export type DetailKey = (typeof DETAIL_KEYS)[number] | TourQualityKey | ExperienceQualityKey;
 
 export interface QualityFacts {
   readonly photos: number;
@@ -140,10 +148,14 @@ export function qualityFacts(
   const timed = type === 'activities' ? hours || filled(record.start_times) : hours;
   const keys: DetailKey[] = [
     ...DETAIL_KEYS.filter((key) => key !== 'duration_min' || rule.duration),
-    ...(rule.questions === 'tour' ? TOUR_QUALITY_KEYS : []),
+    ...(rule.questions === 'tour' ? TOUR_QUALITY_KEYS : rule.questions === 'experience' ? EXPERIENCE_QUALITY_KEYS : []),
   ];
   const tour = rule.questions === 'tour' ? tourOf(record) : null;
+  const experience = rule.questions === 'experience' ? experienceOf(record) : null;
   const answered = (key: DetailKey): boolean => {
+    if (rule.questions === 'experience' && (EXPERIENCE_QUALITY_KEYS as readonly string[]).includes(key)) {
+      return experienceAnswered(experience, key as ExperienceQualityKey);
+    }
     if ((TOUR_QUALITY_KEYS as readonly string[]).includes(key)) return tourAnswered(tour, key as TourQualityKey);
     if (key === 'included' || key === 'languages') return filled(record[key]);
     if (key === 'duration_min') return typeof record.duration_min === 'number';

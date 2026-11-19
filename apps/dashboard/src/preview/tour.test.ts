@@ -55,3 +55,38 @@ describe("the preview's tour (Stage F3)", () => {
     expect(east).toEqual({ x: 88, y: 12 });
   });
 });
+
+describe("the preview's food and Things To Do answers (Stage F4)", () => {
+  it('keeps the sample menu and dietary options with food served only (Q185)', () => {
+    const answers = { food: false, menu: { en: 'Test menu' }, dietary: ['vegan'] };
+    expect(previewTourOf({ details: { tour: answers } })).toMatchObject({ food: false, menu: '', dietary: [] });
+    expect(previewTourOf({ details: { tour: { ...answers, food: true } } })).toMatchObject({
+      food: true,
+      menu: 'Test menu',
+      dietary: ['vegan'],
+    });
+  });
+
+  it("reads a Things To Do listing's own answers from its own set, never a tour's (Q189–Q191)", () => {
+    const own = {
+      participation: 'hands_on',
+      led_by: 'chef',
+      venue: 'meeting_point',
+      venue_info: { en: 'Test farm' },
+      venue_location: A,
+    };
+    expect(previewTourOf({ details: { experience: own } }, 'experience')).toMatchObject({
+      participation: 'hands_on',
+      ledBy: 'chef',
+      venue: 'meeting_point',
+      venueInfo: '',
+      venueLocation: null,
+    });
+    expect(previewTourOf({ details: { experience: { ...own, venue: 'elsewhere' } } }, 'experience')).toMatchObject({
+      venueInfo: 'Test farm',
+      venueLocation: A,
+    });
+    expect(previewTourOf({ details: { experience: own } })).toBeNull();
+    expect(previewTourOf({ details: { tour: own } })).toMatchObject({ participation: null, ledBy: null, venue: null });
+  });
+});

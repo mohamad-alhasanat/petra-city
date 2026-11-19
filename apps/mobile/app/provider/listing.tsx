@@ -26,6 +26,7 @@ import {
   fieldName,
 } from '../../src/provider/ListingFields';
 import { QualityCard } from '../../src/provider/QualityCard';
+import { ExperienceFields } from '../../src/provider/ExperienceFields';
 import { TourFields } from '../../src/provider/TourFields';
 import { bookingTyped, inputFromDraft, priceTyped } from '../../src/provider/draft';
 import { useListingEditor } from '../../src/provider/useListingEditor';
@@ -185,11 +186,17 @@ export default function ListingForm() {
       <FormHeading>{t('provider.form.sections.details')}</FormHeading>
       <DetailsFields {...fieldsProps} />
 
-      {/* A tour guide's tour: its own questions (Stage F3). */}
+      {/* A tour guide's tour: its own questions (Stage F3); a Things To Do listing: its own and a tour's (Stage F4). */}
       {LISTING_RULES[category].questions === 'tour' && (
         <>
           <FormHeading>{t('provider.tour.title')}</FormHeading>
           <TourFields {...fieldsProps} />
+        </>
+      )}
+      {LISTING_RULES[category].questions === 'experience' && (
+        <>
+          <FormHeading>{t('provider.experience.title')}</FormHeading>
+          <ExperienceFields {...fieldsProps} />
         </>
       )}
 

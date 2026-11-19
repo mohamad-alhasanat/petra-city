@@ -6,7 +6,8 @@
 // Start (task 3.3) follows the route live: the visitor shown on it, the next instruction, a warning off the route with a
 // new route from there, and arrival. With kind "exit" it routes to the nearest point marked "Exit" (task 3.4, Q62);
 // with kind "point", to one point of the path network (a trail's safe high ground, Q151 B, 2026-11-17); with kind
-// "tour_end", to where a tour ends (its own pin, Stage F3, Q184).
+// "tour_end", to where a tour or a Things To Do listing ends (its own pin, Stage F3, Q184); with kind "venue", to where
+// a Things To Do listing takes place when it is not at the meeting point (its own pin, Stage F4, Q189).
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +26,7 @@ import {
   nodesNear,
   snapToNetwork,
   space,
-  tourOf,
+  activityAnswersOf,
   walkOf,
 } from '@petra-city/shared';
 import type { FollowState, Instruction, PackEdge, PackNode, Position, RouteEnd, RouteMode } from '@petra-city/shared';
@@ -43,10 +44,16 @@ import { readWalkingMode } from '../src/walking';
 /** How far a place, or the visitor, may be from the paths and still be routed (to be tuned in the field test). */
 const NEAR_M = 150;
 
-/** Where a tour ends, when it ends somewhere else with its own pin (Stage F3, Q184). */
+/** Where a tour or a Things To Do listing ends, when it ends somewhere else with its own pin (Stage F3, Q184). */
 const tourEndOf = (record: Readonly<Record<string, unknown>>): Position | null => {
-  const tour = tourOf(record);
-  return tour?.end === 'elsewhere' ? tour.end_location : null;
+  const answers = activityAnswersOf(record);
+  return answers?.end === 'elsewhere' ? answers.end_location : null;
+};
+
+/** Where a Things To Do listing takes place, when it is somewhere else with its own pin (Stage F4, Q189). */
+const venueOf = (record: Readonly<Record<string, unknown>>): Position | null => {
+  const answers = activityAnswersOf(record);
+  return answers?.venue === 'elsewhere' ? answers.venue_location : null;
 };
 
 /** The live position while following; never anything in Expo Go (the module is not there). */
@@ -74,15 +81,16 @@ function useHere(wanted: boolean): Here {
 export default function Go() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const params = useLocalSearchParams<{ kind: ContentKind | 'exit' | 'point' | 'tour_end'; id: string }>();
+  const params = useLocalSearchParams<{ kind: ContentKind | 'exit' | 'point' | 'tour_end' | 'venue'; id: string }>();
   const toExit = params.kind === 'exit';
   const toPoint = params.kind === 'point';
   const toEnd = params.kind === 'tour_end';
+  const toVenue = params.kind === 'venue';
   const kind = params.kind as ContentKind;
   const id = params.id;
   const target = useQuery(
-    (db) => (toExit || toPoint ? Promise.resolve(null) : getRecord(db, toEnd ? 'activities' : kind, id)),
-    [kind, id, toExit, toPoint, toEnd],
+    (db) => (toExit || toPoint ? Promise.resolve(null) : getRecord(db, toEnd || toVenue ? 'activities' : kind, id)),
+    [kind, id, toExit, toPoint, toEnd, toVenue],
   );
   const network = useQuery((db) => getRecord(db, 'network' as never, 'network'), []);
   const closures = useQuery((db) => listRecords(db, 'closures'), []) ?? [];
@@ -127,10 +135,14 @@ export default function Go() {
       const first = walkOf({ segments, edges, nodes }).points[0]?.node;
       return first ? [{ node: first.id, gapM: 0 }] : null;
     }
-    const location = toEnd ? tourEndOf(target) : (target.location as Position | null | undefined);
+    const location = toEnd
+      ? tourEndOf(target)
+      : toVenue
+        ? venueOf(target)
+        : (target.location as Position | null | undefined);
     const near = location ? nodesNear(graph, location, NEAR_M) : [];
     return near.length > 0 ? near : null;
-  }, [toExit, toPoint, toEnd, id, target, kind, graph, edges, nodes]);
+  }, [toExit, toPoint, toEnd, toVenue, id, target, kind, graph, edges, nodes]);
 
   /** Start choices: where the visitor is (test app), or a place near the paths. */
   const starts = useMemo(
@@ -195,10 +207,12 @@ export default function Go() {
     : toPoint
       ? pointName(nodes.find((n) => n.id === id) ?? null)
       : toEnd && target
-        ? en(tourOf(target)?.end_info) || t('go.tourEnd', { name: en(target.title) })
-        : target
-          ? en(target.name) || en(target.title)
-          : '';
+        ? en(activityAnswersOf(target)?.end_info) || t('go.tourEnd', { name: en(target.title) })
+        : toVenue && target
+          ? en(activityAnswersOf(target)?.venue_info) || t('go.venue', { name: en(target.title) })
+          : target
+            ? en(target.name) || en(target.title)
+            : '';
   const say = (step: Instruction): string => {
     switch (step.kind) {
       case 'start':

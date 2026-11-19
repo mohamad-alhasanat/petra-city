@@ -1,6 +1,8 @@
 // Provider Mode → Add a listing in 5 steps (B1, Mohamad 2026-11-09; Viator's "Create a product" as the model): the
 // basics, photos (3 to send, Q94), details (what is included, languages, who can join, Q96), price and hours, then
-// check and send. A tour guide's tour has 6: its own questions, The tour, come after the details (Stage F3). It is saved as a draft at every Continue, so "Finish later" keeps it; only the provider sees it until
+// check and send. A tour guide's tour has 6: its own questions, The tour, come after the details (Stage F3); so do a
+// Things To Do listing's, The experience (Stage F4). It is saved as a draft at every Continue, so "Finish later" keeps
+// it; only the provider sees it until
 // it is sent. Opened again from Listings ("Not sent yet"), it continues at the first step that still needs something.
 // A bookable listing (C1: Things To Do and Tour Guides) asks its booking rules and meeting point in step 4, "Price and
 // booking".
@@ -38,6 +40,7 @@ import {
   fieldLabels,
   fieldName,
 } from '../../src/provider/ListingFields';
+import { ExperienceFields } from '../../src/provider/ExperienceFields';
 import { QualityCard } from '../../src/provider/QualityCard';
 import { TourFields } from '../../src/provider/TourFields';
 import { addStepsOf, bookingTyped, inputFromDraft, priceTyped, stepOfField } from '../../src/provider/draft';
@@ -213,6 +216,7 @@ export default function AddListing() {
     photos: true,
     details: true,
     tour: true,
+    experience: true,
     price: priceTyped(form) && bookingTyped(form),
     check: problems.length === 0 && !hoursIssue,
   };
@@ -292,6 +296,7 @@ export default function AddListing() {
       )}
 
       {stepId === 'tour' && <TourFields {...fieldsProps} />}
+      {stepId === 'experience' && <ExperienceFields {...fieldsProps} />}
 
       {stepId === 'price' && (
         <>

@@ -18,8 +18,23 @@ import {
   weightsOf,
 } from './ranking.ts';
 import type { RankFacts, Rankable } from './ranking.ts';
+import { EXPERIENCE_QUALITY_KEYS, ExperienceInputSchema, experienceColumns } from './questions/tour.ts';
 
 const text = (n: number) => 'x'.repeat(n);
+/** A Things To Do listing that answered every question its quality counts (Stage F4). */
+const ANSWERED = experienceColumns(
+  ExperienceInputSchema.parse({
+    private: true,
+    pickup: false,
+    fitness: 'easy',
+    uneven: false,
+    after_dark: false,
+    food: false,
+    participation: 'hands_on',
+    led_by: 'test_chef',
+    venue: 'meeting_point',
+  }),
+);
 const week = { periods: [{ label: null, from: null, to: null, days: {} }], note: null };
 /** Noon in Petra (UTC+3) on a day. */
 const noon = (day: string) => new Date(`${day}T09:00:00Z`);
@@ -89,10 +104,12 @@ describe('the listing quality part', () => {
         { key: 'wheelchair', answered: true },
         { key: 'stroller', answered: false },
         { key: 'duration_min', answered: true },
+        // A Things To Do listing's own questions (Stage F4), not answered here.
+        ...EXPERIENCE_QUALITY_KEYS.map((key) => ({ key, answered: false })),
       ],
     });
-    // 0.3 × 5/8 + 0.2 × 420/600 + 0.1 + 0.1 + 0.3 × 3/5
-    expect(qualityPart(facts)).toBeCloseTo(0.7075, 2);
+    // 0.3 × 5/8 + 0.2 × 420/600 + 0.1 + 0.1 + 0.3 × 3/14
+    expect(qualityPart(facts)).toBeCloseTo(0.5918, 3);
   });
 
   it('caps photos and characters, so padding does not pay', () => {
@@ -102,6 +119,7 @@ describe('the listing quality part', () => {
       description: { en: text(4000) },
       languages: ['en'],
       stroller: false,
+      details: { experience: ANSWERED },
     });
     expect(qualityPart(full)).toBe(1);
   });
@@ -124,12 +142,22 @@ describe('the listing quality part', () => {
 
   it('gives tips with the points each would add, biggest first', () => {
     const tips = rankTips('things_to_do', qualityFacts('activities', 'things_to_do', tour));
-    // Quality weighs 30: 3 photos = 30 × 0.3 × 3/8; 2 of 5 details = 30 × 0.3 × 2/5; 180 characters = 30 × 0.2 × 180/600.
+    // Quality weighs 30: 11 of 14 details = 30 × 0.3 × 11/14; 3 photos = 30 × 0.3 × 3/8; 180 characters = 30 × 0.2 × 180/600.
     expect(tips).toEqual([
-      { kind: 'details', keys: ['languages', 'stroller'], points: 3.6 },
+      { kind: 'details', keys: ['languages', 'stroller', ...EXPERIENCE_QUALITY_KEYS], points: 7.1 },
       { kind: 'photos', count: 3, points: 3.4 },
       { kind: 'characters', count: 180, points: 1.8 },
     ]);
+    // With its own questions answered, only the two details are left.
+    const answered = rankTips(
+      'things_to_do',
+      qualityFacts('activities', 'things_to_do', { ...tour, details: { experience: ANSWERED } }),
+    );
+    expect(answered.find((tip) => tip.kind === 'details')).toEqual({
+      kind: 'details',
+      keys: ['languages', 'stroller'],
+      points: 1.3,
+    });
   });
 });
 

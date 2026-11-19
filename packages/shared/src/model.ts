@@ -195,6 +195,16 @@ export const MAX_TOUR_STOPS = 20;
 /** The most minutes at one stop (10 hours). */
 export const MAX_STOP_MINUTES = 600;
 
+/** How visitors take part in an experience (Stage F4, Q190): they do it themselves, watch it done, or both. */
+export const PARTICIPATION = ['hands_on', 'watch', 'both'] as const;
+/** Where an experience takes place (Q189): at its meeting point, or somewhere else with its own pin and words. */
+export const VENUES = ['meeting_point', 'elsewhere'] as const;
+/** The longest sample menu, in characters (Q186: one box of the provider's words). */
+export const MENU_MAX = 1000;
+/** The dietary options and who leads an experience: the approved plan's four each (Q187, Q191), open lists. */
+export const DIETARY_OPTIONS = ['vegetarian', 'vegan', 'halal', 'gluten_free'] as const;
+export const LED_BY_OPTIONS = ['guide', 'instructor', 'chef', 'host'] as const;
+
 /** A spot on the map: [longitude, latitude] (WGS84). */
 export const SpotSchema = z.tuple([LngSchema, LatSchema]);
 
@@ -236,11 +246,40 @@ export const TourAnswersSchema = z.object({
   stops: z.array(TourStopSchema).max(MAX_TOUR_STOPS).nullable(),
   /** One of Petra City's published trails it follows: the app shows its length and climb from the field recording. */
   trail_id: IdSchema.nullable(),
+  /**
+   * Food is served (Stage F4, Q185, Q193): a meal, a tasting, or food visitors cook. With it only: the sample menu in
+   * the provider's words (Q186) and the dietary needs it can meet, values of the open `dietary` list (Q187). Missing
+   * from answers saved before F4: read as not said.
+   */
+  food: z.boolean().nullable().default(null),
+  menu: LocalizedTextSchema.nullable().default(null),
+  dietary: z.array(z.string().max(64)).nullable().default(null),
 });
 export type TourAnswers = z.infer<typeof TourAnswersSchema>;
 
-/** A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's for now. */
-export const ListingDetailsSchema = z.object({ tour: TourAnswersSchema.nullable().optional() });
+/**
+ * A Things To Do listing's answers (Stage F4; Mohamad, 2026-11-19, Q185–Q192): every tour question (Q188 B), food
+ * included, and its own: where it takes place, how visitors take part and who leads it. All optional.
+ */
+export const ExperienceAnswersSchema = TourAnswersSchema.extend({
+  /** At its meeting point, or somewhere else with its own words and pin, so Go works there too (Q189). */
+  venue: z.enum(VENUES).nullable().default(null),
+  venue_info: LocalizedTextSchema.nullable().default(null),
+  venue_location: SpotSchema.nullable().default(null),
+  participation: z.enum(PARTICIPATION).nullable().default(null),
+  /** Who leads it on the day: a value of the open `led_by` list (Q191). */
+  led_by: z.string().max(64).nullable().default(null),
+});
+export type ExperienceAnswers = z.infer<typeof ExperienceAnswersSchema>;
+
+/**
+ * A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's (`tour`), a Things To
+ * Do listing's (`experience`, Stage F4).
+ */
+export const ListingDetailsSchema = z.object({
+  tour: TourAnswersSchema.nullable().optional(),
+  experience: ExperienceAnswersSchema.nullable().optional(),
+});
 export type ListingDetails = z.infer<typeof ListingDetailsSchema>;
 
 /**

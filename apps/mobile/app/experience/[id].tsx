@@ -1,8 +1,10 @@
 // An experience or a tour (task 2.3; Stage F1's listing page, canvas screen 9): photos, its kind, name, rating and
 // Recommended label, the facts as chips, the price and today's offers, Hosted by, the overview, what's included, the
 // meeting point with Go, "Know before you go" (how booking works), its next two weeks, the cancellation rule, reviews and
-// "Report an error". A tour guide's tour also shows its answers (Stage F3): chips, The tour, lines in Know before you go. While booking is switched on (C2.1, Q109) the bottom bar has its price and Book: a guest signs in
-// first. Petra City's own records may open a booking page of their own.
+// "Report an error". A tour guide's tour also shows its answers (Stage F3): chips, The tour, lines in Know before you
+// go; a Things To Do listing its own (Stage F4): chips, The experience, the same lines; both show Food. While booking is
+// switched on (C2.1, Q109) the bottom bar has its price and Book: a guest signs in first. Petra City's own records may
+// open a booking page of their own.
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
@@ -36,7 +38,7 @@ import {
   factChips,
 } from '../../src/ui/listing-page';
 import { ProviderOffers } from '../../src/ui/offers';
-import { TourSection, tourChips, tourKnow, tourOfRecord } from '../../src/ui/tour';
+import { FoodSection, TourSection, answersOfRecord, isExperience, tourChips, tourKnow } from '../../src/ui/tour';
 import { ListingReviews } from '../../src/reviews/parts';
 
 export default function Page() {
@@ -70,7 +72,7 @@ export default function Page() {
   const bookable = bookingsOpen === true && rules !== null && rules.places !== null;
   const book = () =>
     state.status === 'signed_in' ? router.push({ pathname: '/book/[id]', params: { id } }) : router.push('/sign-in');
-  const tour = tourOfRecord(record);
+  const tour = answersOfRecord(record);
   const [duration, ...facts] = factChips(record, labels, t);
   // A tour's chips come after how long it takes (canvas screen 4).
   const chips =
@@ -122,7 +124,8 @@ export default function Page() {
         <ProviderOffers offers={offersFrom(offers, 'activities', id, new Date())} />
         <HostedBy providerId={record.provider_id} />
         <Overview text={en(record.description)} />
-        {tour && <TourSection record={record} id={id} tour={tour} />}
+        {tour && <TourSection record={record} id={id} tour={tour} own={isExperience(record)} />}
+        {tour && <FoodSection answers={tour} />}
         <IncludedList record={record} />
         <MeetingPoint record={record} id={id} />
         {rules ? (

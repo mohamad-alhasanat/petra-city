@@ -1,15 +1,19 @@
-// A tour's answers in the dashboard (Stage F3; Mohamad, 2026-11-19, Q182–Q184; canvas screen 6): every answer is
-// optional; each stop has its name, its spot (pasted from Google Maps or clicked on the map) and its minutes; the end
-// has its own spot when it ends somewhere else; a trail it follows. Kept in the form as the JSON text of the listing's
-// `details`; the API checks the choices, the trail, and that every spot lies inside Petra District.
+// An activity's answers in the dashboard: a tour's (Stage F3; Mohamad, 2026-11-19, Q182–Q184) and a Things To Do
+// listing's (Stage F4, Q185–Q193; canvas screen 6 of each). Every answer is optional. Each stop has its name, its spot
+// (pasted from Google Maps or clicked on the map) and its minutes; the end has its own spot when it ends somewhere else,
+// as does a Things To Do listing's place; a trail it follows. Food served opens the sample menu and dietary options.
+// Kept in the form as the JSON text of the listing's `details` (`tour` or `experience`); the API checks the choices,
+// the trail, and that every spot lies inside Petra District.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon, XIcon } from 'lucide-react';
-import type { OptionList, OptionLists, PlaceProblem, TourAnswers } from '@petra-city/shared';
+import type { ExperienceAnswers, OptionList, OptionLists, PlaceProblem } from '@petra-city/shared';
 import {
   FITNESS_LEVELS,
   MAX_TOUR_STOPS,
+  MENU_MAX,
+  PARTICIPATION,
   PETRA_DISTRICT,
   STOP_NAME_MAX,
   TOUR_WORDS_MAX,
@@ -19,13 +23,13 @@ import {
 import type { Mark, Pin } from '../../map/DistrictMap.tsx';
 import { MapFallback } from '../../map/MapFallback.tsx';
 import { choicesOf } from '../../options.ts';
-import { Field, SelectField, fieldError, useCurrentTheme } from '../../ui.tsx';
+import { Field, SelectField, TextAreaField, fieldError, useCurrentTheme } from '../../ui.tsx';
 import { usePublishedTrails } from './trails.ts';
 
 const DistrictMap = lazy(() => import('../../map/DistrictMap.tsx').then((m) => ({ default: m.DistrictMap })));
 
-/** Where the API names the answers' problems. */
-const AT = 'details.tour';
+/** Which answers: a tour's (`details.tour`) or a Things To Do listing's (`details.experience`, Stage F4). */
+export type AnswersMode = 'tour' | 'experience';
 
 type Spot = [number, number];
 /** A stop being written: its spot may be missing for now (Save then asks for it). */
@@ -34,7 +38,10 @@ export interface EditStop {
   location: Spot | null;
   minutes: number | null;
 }
-export type EditAnswers = Omit<TourAnswers, 'stops'> & { stops: EditStop[] | null };
+export type EditAnswers = Omit<ExperienceAnswers, 'stops'> & { stops: EditStop[] | null };
+
+/** A Things To Do listing's own questions: never kept on a tour. */
+const OWN_KEYS = ['venue', 'venue_info', 'venue_location', 'participation', 'led_by'] as const;
 
 const NOTHING: EditAnswers = {
   private: null,
@@ -52,6 +59,14 @@ const NOTHING: EditAnswers = {
   not_suitable: null,
   stops: null,
   trail_id: null,
+  food: null,
+  menu: null,
+  dietary: null,
+  venue: null,
+  venue_info: null,
+  venue_location: null,
+  participation: null,
+  led_by: null,
 };
 
 /** Map points are kept to 6 decimals (about 10 cm), as the Location card's boxes are. */
@@ -63,27 +78,36 @@ const without = <T,>(all: Readonly<Record<string, T>>, key: string): Record<stri
   Object.fromEntries(Object.entries(all).filter(([k]) => k !== key));
 
 /** The answers in the form's text; anything that cannot be read is "nothing said". */
-export function editAnswersOf(value: string): EditAnswers {
+export function editAnswersOf(value: string, mode: AnswersMode = 'tour'): EditAnswers {
   try {
-    const details = JSON.parse(value || 'null') as { tour?: Partial<EditAnswers> | null } | null;
-    return { ...NOTHING, ...(details?.tour ?? {}) };
+    const details = JSON.parse(value || 'null') as Record<string, Partial<EditAnswers> | null> | null;
+    return { ...NOTHING, ...(details?.[mode] ?? {}) };
   } catch {
     return NOTHING;
   }
 }
 
-/** The form's text: empty when nothing at all is said (kept as none), else the details with the tour's answers. */
-const textOf = (answers: EditAnswers): string =>
-  Object.values(answers).some((v) => v !== null) ? JSON.stringify({ tour: answers }) : '';
+/**
+ * The form's text: empty when nothing at all is said (kept as none), else the details with this mode's answers (a
+ * tour never carries a Things To Do listing's own questions).
+ */
+function textOf(answers: EditAnswers, mode: AnswersMode): string {
+  const kept =
+    mode === 'tour'
+      ? Object.fromEntries(Object.entries(answers).filter(([k]) => !(OWN_KEYS as readonly string[]).includes(k)))
+      : answers;
+  return Object.values(kept).some((v) => v !== null) ? JSON.stringify({ [mode]: kept }) : '';
+}
 
 const yesNoValue = (value: boolean | null) => (value === null ? '' : value ? 'yes' : 'no');
 const yesNoOf = (value: string) => (value === '' ? null : value === 'yes');
 
 type YesNoKey = 'pickup' | 'entry_ticket' | 'uneven' | 'after_dark';
-type ListKey = 'transport' | 'bring' | 'not_suitable';
+type ListKey = 'transport' | 'bring' | 'not_suitable' | 'dietary';
 
 export function TourEditor({
   id,
+  mode = 'tour',
   value,
   onChange,
   error,
@@ -91,6 +115,7 @@ export function TourEditor({
   disabled = false,
 }: {
   id: string;
+  mode?: AnswersMode;
   value: string;
   onChange: (e: { target: { value: string } }) => void;
   error: unknown;
@@ -100,12 +125,12 @@ export function TourEditor({
   const { t } = useTranslation();
   const theme = useCurrentTheme();
   const trails = usePublishedTrails();
-  const answers = useMemo(() => editAnswersOf(value), [value]);
+  const answers = useMemo(() => editAnswersOf(value, mode), [value, mode]);
   const stops = useMemo(() => answers.stops ?? [], [answers.stops]);
-  // A spot box's words while they are typed, and why they could not be read: "end", or a stop's number from 0.
+  // A spot box's words while they are typed, and why they could not be read: "end", "venue", or a stop's number from 0.
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [problems, setProblems] = useState<Record<string, PlaceProblem>>({});
-  // What a click on the map places: the stop being written, or the end.
+  // What a click on the stops map places: the stop being written, or the end.
   const [target, setTarget] = useState<number | 'end'>(0);
   // A stop just added: its name box takes the focus.
   const focusStop = useRef<number | null>(null);
@@ -115,7 +140,9 @@ export function TourEditor({
     focusStop.current = null;
   });
 
-  const set = (patch: Partial<EditAnswers>) => onChange({ target: { value: textOf({ ...answers, ...patch }) } });
+  const at = `details.${mode}`;
+  const experience = mode === 'experience';
+  const set = (patch: Partial<EditAnswers>) => onChange({ target: { value: textOf({ ...answers, ...patch }, mode) } });
   const setStops = (next: EditStop[]) => set({ stops: next.length > 0 ? next : null });
   const setStop = (i: number, patch: Partial<EditStop>) =>
     setStops(stops.map((stop, n) => (n === i ? { ...stop, ...patch } : stop)));
@@ -126,7 +153,7 @@ export function TourEditor({
     setStops(next);
     setTarget(nextTarget);
   };
-  const errorOf = (path: string) => fieldError(error, `${AT}.${path}`);
+  const errorOf = (path: string) => fieldError(error, `${at}.${path}`);
 
   /** Pasted or typed words: a Plus Code, coordinates or a map link, read here without the internet (Part 3). */
   function readSpot(key: string, text: string, current: Spot | null, place: (spot: Spot) => void) {
@@ -148,6 +175,7 @@ export function TourEditor({
   }
 
   const placeEnd = (spot: Spot) => set({ end_location: spot });
+  const placeVenue = (spot: Spot) => set({ venue_location: spot });
   const placeStop = (i: number) => (spot: Spot) => setStop(i, { location: spot });
   const onMap = (lng: number, lat: number) => {
     const spot: Spot = [round(lng), round(lat)];
@@ -157,14 +185,25 @@ export function TourEditor({
     if (target === 'end') placeEnd(spot);
     else if (stops[target]) placeStop(target)(spot);
   };
+  const onVenueMap = (lng: number, lat: number) => {
+    setTyped((all) => without(all, 'venue'));
+    setProblems((all) => without(all, 'venue'));
+    placeVenue([round(lng), round(lat)]);
+  };
 
   const elsewhere = answers.end === 'elsewhere';
+  const venueElsewhere = answers.venue === 'elsewhere';
   const targetSpot = target === 'end' ? (elsewhere ? answers.end_location : null) : (stops[target]?.location ?? null);
   const pin = useMemo<Pin | null>(
     () => (targetSpot ? { lng: targetSpot[0], lat: targetSpot[1], outside: !inDistrict(targetSpot) } : null),
     [targetSpot],
   );
-  const endName = t('tour.endMark');
+  const venueSpot = venueElsewhere ? answers.venue_location : null;
+  const venuePin = useMemo<Pin | null>(
+    () => (venueSpot ? { lng: venueSpot[0], lat: venueSpot[1], outside: !inDistrict(venueSpot) } : null),
+    [venueSpot],
+  );
+  const endName = experience ? t('experience.endMark') : t('tour.endMark');
   const marks = useMemo<Mark[]>(
     () => [
       ...stops.flatMap((stop, i) =>
@@ -186,6 +225,11 @@ export function TourEditor({
     [stops, elsewhere, answers.end_location, target, endName],
   );
 
+  const yesNoOptions = [
+    { value: '', label: t('edit.unknown') },
+    { value: 'yes', label: t('edit.yes') },
+    { value: 'no', label: t('edit.no') },
+  ];
   const yesNo = (key: YesNoKey, label: string, hint?: string) => (
     <SelectField
       id={`${id}-${key}`}
@@ -198,24 +242,24 @@ export function TourEditor({
         // Pickup words go with a pickup only (Q184).
         set(key === 'pickup' && answer !== true ? { pickup: answer, pickup_info: null } : { [key]: answer });
       }}
-      options={[
-        { value: '', label: t('edit.unknown') },
-        { value: 'yes', label: t('edit.yes') },
-        { value: 'no', label: t('edit.no') },
-      ]}
+      options={yesNoOptions}
     />
   );
+
+  /** The options of a list (Mohamad's, Q88), a provider's own marked, a value no longer there kept visible. */
+  const choicesFor = (list: OptionList, chosen: readonly string[]) => {
+    const choices = (choicesOf(lists, list, undefined, chosen) ?? []).map((c) =>
+      c.waiting ? { ...c, label: t('choiceLists.suggestedChoice', { label: c.label }) } : c,
+    );
+    for (const v of chosen)
+      if (!choices.some((c) => c.value === v)) choices.push({ value: v, label: v, waiting: false });
+    return choices;
+  };
 
   /** Several values of a choice list as tick boxes, in the list's order (as What's included). */
   const ticks = (key: ListKey, list: OptionList, label: string): ReactNode => {
     const chosen = answers[key] ?? [];
-    // A provider's own option waiting for review shows only on the listing that holds it, marked (Part 4).
-    const choices = (choicesOf(lists, list, undefined, chosen) ?? []).map((c) =>
-      c.waiting ? { ...c, label: t('choiceLists.suggestedChoice', { label: c.label }) } : c,
-    );
-    // A value no longer in the list stays visible, so saving does not drop it silently.
-    for (const v of chosen)
-      if (!choices.some((c) => c.value === v)) choices.push({ value: v, label: v, waiting: false });
+    const choices = choicesFor(list, chosen);
     const problem = errorOf(key);
     const listName = t(`choiceLists.lists.${list}`);
     return (
@@ -321,10 +365,144 @@ export function TourEditor({
     reorder(next, i + by);
   };
 
+  // Food served (Q185, Q193): the sample menu in words (Q186) and dietary options (Q187) go with Yes only.
+  const foodCard = (
+    <fieldset className="card tour-card" disabled={disabled}>
+      <legend className="card-title">{t('tour.foodCard')}</legend>
+      <div className="tour-grid">
+        <SelectField
+          id={`${id}-food`}
+          label={t('tour.food')}
+          hint={t('tour.foodHint')}
+          error={errorOf('food')}
+          value={yesNoValue(answers.food)}
+          onChange={(e) => {
+            const food = yesNoOf(e.target.value);
+            set(food === true ? { food } : { food, menu: null, dietary: null });
+          }}
+          options={yesNoOptions}
+        />
+      </div>
+      {answers.food === true && (
+        <>
+          <TextAreaField
+            id={`${id}-menu`}
+            label={t('tour.menu')}
+            hint={t('tour.menuHint')}
+            error={errorOf('menu')}
+            rows={3}
+            maxLength={MENU_MAX}
+            value={answers.menu?.en ?? ''}
+            onChange={(e) => set({ menu: e.target.value === '' ? null : { en: e.target.value } })}
+          />
+          {ticks('dietary', 'dietary', t('tour.dietary'))}
+        </>
+      )}
+    </fieldset>
+  );
+
+  // A Things To Do listing's own questions (Q189–Q191).
+  const ledByChoices = choicesFor('led_by', answers.led_by ? [answers.led_by] : []);
+  const takingPartCard = experience && (
+    <fieldset className="card tour-card" disabled={disabled}>
+      <legend className="card-title">{t('experience.takingPart')}</legend>
+      <div className="tour-grid">
+        <SelectField
+          id={`${id}-participation`}
+          label={t('experience.participation')}
+          error={errorOf('participation')}
+          value={answers.participation ?? ''}
+          onChange={(e) => set({ participation: (e.target.value || null) as EditAnswers['participation'] })}
+          options={[
+            { value: '', label: t('edit.notSet') },
+            ...PARTICIPATION.map((way) => ({ value: way, label: t(`experience.ways.${way}`) })),
+          ]}
+        />
+        <SelectField
+          id={`${id}-led-by`}
+          label={t('experience.ledBy')}
+          hint={ledByChoices.length === 0 ? t('tour.emptyList', { list: t('choiceLists.lists.led_by') }) : undefined}
+          error={errorOf('led_by')}
+          value={answers.led_by ?? ''}
+          onChange={(e) => set({ led_by: e.target.value || null })}
+          options={[{ value: '', label: t('edit.notSet') }, ...ledByChoices]}
+        />
+      </div>
+    </fieldset>
+  );
+
+  const venueCard = experience && (
+    <fieldset className="card tour-card" disabled={disabled}>
+      <legend className="card-title">{t('experience.venue')}</legend>
+      <div className="tour-grid">
+        <SelectField
+          id={`${id}-venue`}
+          label={t('experience.venueKind')}
+          error={errorOf('venue')}
+          value={answers.venue ?? ''}
+          onChange={(e) => {
+            const venue = (e.target.value || null) as EditAnswers['venue'];
+            // The place's words and spot go with "somewhere else" only (Q189).
+            set(venue === 'elsewhere' ? { venue } : { venue, venue_info: null, venue_location: null });
+            setTyped((all) => without(all, 'venue'));
+            setProblems((all) => without(all, 'venue'));
+          }}
+          options={[
+            { value: '', label: t('edit.notSet') },
+            { value: 'meeting_point', label: t('experience.venueMeeting') },
+            { value: 'elsewhere', label: t('experience.venueElsewhere') },
+          ]}
+        />
+        {venueElsewhere && (
+          <Field
+            id={`${id}-venue-info`}
+            label={t('experience.venueInfo')}
+            error={errorOf('venue_info')}
+            maxLength={TOUR_WORDS_MAX}
+            value={answers.venue_info?.en ?? ''}
+            onChange={(e) => set({ venue_info: e.target.value === '' ? null : { en: e.target.value } })}
+          />
+        )}
+      </div>
+      {venueElsewhere && (
+        <div className="field tour-end-spot">
+          <label htmlFor={`${id}-venue-spot`}>{t('experience.venueSpot')}</label>
+          {spotInput('venue', `${id}-venue-spot`, answers.venue_location, placeVenue, () => {})}
+          {spotNote(
+            'venue',
+            answers.venue_location,
+            'venue_location',
+            `${id}-venue-spot-note`,
+            t('experience.venueInDistrict'),
+          )}
+          <div className="tour-map">
+            <p className="hint block">{t('experience.venueMapHint')}</p>
+            <MapFallback>
+              <Suspense fallback={<div className="district-map" aria-busy="true" />}>
+                <DistrictMap
+                  theme={theme}
+                  pin={venuePin}
+                  label={t('experience.venueMap')}
+                  onPick={disabled ? undefined : onVenueMap}
+                />
+              </Suspense>
+            </MapFallback>
+          </div>
+        </div>
+      )}
+    </fieldset>
+  );
+
   return (
     <div className="tour-editor" id={id}>
+      {experience && foodCard}
+      {takingPartCard}
+      {venueCard}
+
       <fieldset className="card tour-card" disabled={disabled}>
-        <legend className="visually-hidden">{t('tour.questions')}</legend>
+        <legend className={experience ? 'card-title' : 'visually-hidden'}>
+          {experience ? t('experience.tourQuestions') : t('tour.questions')}
+        </legend>
         <div className="tour-grid">
           <SelectField
             id={`${id}-private`}
@@ -373,7 +551,7 @@ export function TourEditor({
       </fieldset>
 
       <fieldset className="card tour-card" disabled={disabled}>
-        <legend className="card-title">{t('tour.end')}</legend>
+        <legend className="card-title">{experience ? t('experience.end') : t('tour.end')}</legend>
         <div className="tour-grid">
           <SelectField
             id={`${id}-end`}
@@ -417,7 +595,7 @@ export function TourEditor({
 
       <fieldset className="card tour-card" disabled={disabled}>
         <legend className="card-title">{t('tour.stops')}</legend>
-        <p className="hint block">{t('tour.stopsHint')}</p>
+        <p className="hint block">{experience ? t('experience.stopsHint') : t('tour.stopsHint')}</p>
         {stops.length > 0 && (
           <div className="tour-stops-room">
             <table className="tour-stops">
@@ -575,7 +753,7 @@ export function TourEditor({
                   theme={theme}
                   pin={pin}
                   marks={marks}
-                  label={t('tour.map')}
+                  label={experience ? t('experience.map') : t('tour.map')}
                   onPick={
                     !disabled && ((target === 'end' && elsewhere) || (typeof target === 'number' && stops[target]))
                       ? onMap
@@ -606,6 +784,8 @@ export function TourEditor({
           ]}
         />
       </fieldset>
+
+      {!experience && foodCard}
     </div>
   );
 }
