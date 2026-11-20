@@ -66375,6 +66375,32 @@ var AccountAttemptSchema = external_exports.strictObject({
 });
 var PROVIDER_CATEGORIES = ["transport", "tour_guide", "restaurant", "accommodation", "experience"];
 var PROVIDER_STATUSES = ["pending", "approved", "rejected"];
+var DOCUMENT_STATUSES = ["waiting", "checked", "refused"];
+var DOCUMENT_SOURCES = ["provider", "petra_city"];
+var DOCUMENT_CONTENT_TYPES = ["image/webp", "image/jpeg", "image/png", "application/pdf"];
+var DOCUMENT_LISTING_TYPES = ["places", "activities", "amenities"];
+var ProviderDocumentSchema = external_exports.strictObject({
+  id: IdSchema,
+  provider_id: IdSchema,
+  /** A value of the Document types list (Q202); empty while the list has none. */
+  type: external_exports.string().max(64).nullable(),
+  listing_type: external_exports.enum(DOCUMENT_LISTING_TYPES).nullable(),
+  listing_id: IdSchema.nullable(),
+  /** Its file's key in the private uploads folder. */
+  file_key: external_exports.string().max(200),
+  /** The name of a file uploaded in the dashboard; empty for a photo from the phone. */
+  file_name: external_exports.string().max(200).nullable(),
+  content_type: external_exports.enum(DOCUMENT_CONTENT_TYPES),
+  bytes: external_exports.int().min(1),
+  status: external_exports.enum(DOCUMENT_STATUSES),
+  /** Why it was not accepted; the provider reads it (no phone numbers or links). */
+  note: external_exports.string().max(300).nullable(),
+  added_by: external_exports.enum(DOCUMENT_SOURCES),
+  checked_by: IdSchema.nullable(),
+  checked_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
 var PROFILE_STATUSES = ["draft", "in_review", "published"];
 var PublishedProfileSchema = external_exports.strictObject({
   display_name: external_exports.string().max(200),
@@ -66423,7 +66449,15 @@ var ProviderSchema = external_exports.strictObject({
   profile_review_note: external_exports.string().max(1e3).nullable(),
   profile_revision: external_exports.int().min(0),
   /** When the profile was last sent for review (the queue's order). */
-  profile_sent_at: DateTimeSchema.nullable()
+  profile_sent_at: DateTimeSchema.nullable(),
+  /**
+   * Stage F6 (Q173, Q208): the end of the 30 days a business on Tour Guides, Transportation or Places to stay with
+   * listings live when F6 started has to get a document checked; past it, those listings are out of the app until one
+   * is. Cleared when a document is checked, never set again (Q211).
+   */
+  documents_due_at: DateTimeSchema.nullable(),
+  /** The reminders sent about it (Q208): 0 none, 1 the first notice, 2 seven days left, 3 the listings left the app. */
+  documents_reminders: external_exports.int().min(0).max(3)
 });
 var NOTIFICATION_KINDS = [
   "application_approved",
@@ -66465,7 +66499,15 @@ var NOTIFICATION_KINDS = [
   // put one of its own options on the listing in its place.
   "option_approved",
   "option_renamed",
-  "option_swapped"
+  "option_swapped",
+  // Licence documents (Stage F6, Q206, Q208; migration 035): add your documents (the first notice, or to an applicant),
+  // 7 days left, the listings left the app, they are back; a document checked, or not accepted with the reason.
+  "documents_needed",
+  "documents_reminder",
+  "listings_paused",
+  "listings_back",
+  "document_checked",
+  "document_refused"
 ];
 var NOTIFICATION_TARGETS = [
   "places",
@@ -66477,7 +66519,9 @@ var NOTIFICATION_TARGETS = [
   "update",
   "booking",
   // A review (D2, migration 024): the provider's Reviews, or the visitor's My reviews.
-  "review"
+  "review",
+  // The provider's licence documents (Stage F6, migration 035).
+  "documents"
 ];
 var BookingSchema = external_exports.strictObject({
   id: IdSchema,
@@ -67604,6 +67648,19 @@ var ProviderUpdateInputSchema = external_exports.strictObject({
 // ../../packages/shared/src/ranking.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 
+// ../../packages/shared/src/documents.ts
+var DOCUMENT_NOTE_MAX = 300;
+var DAY_MS3 = 24 * 60 * 60 * 1e3;
+var DocumentPlaceSchema = external_exports.strictObject({
+  type: external_exports.string().trim().max(64).nullable().default(null),
+  listing_type: external_exports.enum(DOCUMENT_LISTING_TYPES).nullable().default(null),
+  listing_id: IdSchema.nullable().default(null)
+});
+var RefuseDocumentRequestSchema = external_exports.strictObject({
+  note: external_exports.string().trim().min(1, "text_required").max(DOCUMENT_NOTE_MAX, "text_too_long").refine((text) => !contactInText(text), "contact_in_text")
+});
+var AcceptAgreementRequestSchema = external_exports.strictObject({ version: external_exports.string().min(1).max(20) });
+
 // ../../packages/shared/src/options.ts
 var OPTION_LISTS = {
   // Things To Do's types. Tour Guides does not depend on them (Q149): its mark is TOUR_GUIDE_KIND, never an option.
@@ -67625,6 +67682,8 @@ var OPTION_LISTS = {
   // each, which Mohamad renames, adds to or deletes.
   dietary: { open: true, builtIn: DIETARY_OPTIONS },
   led_by: { open: true, builtIn: LED_BY_OPTIONS },
+  // A licence document's type (Stage F6, Q202): starts empty; Mohamad adds each as he confirms Q174 (invent nothing).
+  document_type: { open: true, builtIn: [] },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
