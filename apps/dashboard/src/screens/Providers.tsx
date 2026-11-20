@@ -141,10 +141,12 @@ function ProviderBookings({ providerId, stats }: { providerId: string; stats: Pr
 }
 
 /** Their listings and offers (A4): where each stands and a listing's quality; each opens its record. */
-function ProviderItems({ items }: { items: ProviderDetail['items'] }) {
+function ProviderItems({ items, paused }: { items: ProviderDetail['items']; paused: boolean }) {
   const { t } = useTranslation();
   const row = (item: ProviderItem) => {
     const section = sectionByType(item.type);
+    // A business whose 30 days are over (Stage F6): its live listings and offers are out of the app, not live.
+    const out = paused && (item.state === 'live' || item.state === 'change_waiting');
     const content = (
       <>
         <span role="cell" className="records-title">
@@ -157,7 +159,13 @@ function ProviderItems({ items }: { items: ProviderDetail['items'] }) {
           )}
         </span>
         <span role="cell">
-          <span className={`badge status-${STATE_LOOK[item.state]}`}>{t(`providers.items.state.${item.state}`)}</span>
+          {out ? (
+            <span className="badge status-out">
+              {t(item.state === 'live' ? 'providers.items.state.outOfApp' : 'providers.items.state.outOfAppChange')}
+            </span>
+          ) : (
+            <span className={`badge status-${STATE_LOOK[item.state]}`}>{t(`providers.items.state.${item.state}`)}</span>
+          )}
         </span>
         <span role="cell">
           {item.quality ? (
@@ -206,20 +214,23 @@ function DocumentsCell({ summary }: { summary: DocumentsSummary }) {
   const { t } = useTranslation();
   const days = summary.due_at ? documentDaysLeft(new Date(summary.due_at), new Date()) : null;
   if (summary.checked > 0) return <span className="badge status-published">{t('documents.cell.checked')}</span>;
-  if (summary.waiting > 0) {
-    return <span className="badge status-in_review">{t('documents.cell.waiting', { count: summary.waiting })}</span>;
-  }
-  if (!summary.required && summary.refused === 0) return <span className="muted">—</span>;
+  if (summary.waiting === 0 && !summary.required && summary.refused === 0) return <span className="muted">—</span>;
+  // With a document waiting too, the listings out of the app or the days left still show.
+  const sub = summary.paused
+    ? t('documents.cell.paused')
+    : days !== null
+      ? t('documents.cell.days', { count: days })
+      : null;
   return (
     <span className="documents-cell">
-      <span className={summary.paused || days !== null ? 'badge status-out' : 'badge status-draft'}>
-        {summary.refused > 0 ? t('documents.cell.refused') : t('documents.cell.none')}
-      </span>
-      {summary.paused ? (
-        <span className="records-sub">{t('documents.cell.paused')}</span>
+      {summary.waiting > 0 ? (
+        <span className="badge status-in_review">{t('documents.cell.waiting', { count: summary.waiting })}</span>
       ) : (
-        days !== null && <span className="records-sub">{t('documents.cell.days', { count: days })}</span>
+        <span className={summary.paused || days !== null ? 'badge status-out' : 'badge status-draft'}>
+          {summary.refused > 0 ? t('documents.cell.refused') : t('documents.cell.none')}
+        </span>
       )}
+      {sub && <span className="records-sub">{sub}</span>}
     </span>
   );
 }
@@ -369,7 +380,10 @@ function Overview({ provider, onChanged }: { provider: ProviderDetail; onChanged
   const { t } = useTranslation();
   const approved = provider.status === 'approved';
   const all = [...provider.items.listings, ...provider.items.offers];
-  const live = all.filter((i) => i.state === 'live' || i.state === 'change_waiting').length;
+  const published = all.filter((i) => i.state === 'live' || i.state === 'change_waiting').length;
+  // A business whose 30 days are over (Stage F6) has nothing in the app until a document is checked.
+  const paused = provider.documents.paused;
+  const live = paused ? 0 : published;
   const inReview = all.filter((i) => i.state === 'waiting' || i.state === 'change_waiting').length;
   const profileWaiting = provider.profile?.state === 'waiting' || provider.profile?.state === 'change_waiting';
   const next = provider.closed_days.slice(0, OVERVIEW_DAYS);
@@ -446,7 +460,9 @@ function Overview({ provider, onChanged }: { provider: ProviderDetail; onChanged
                 {t('providers.figures.live')}
               </p>
               <p className="figure-value">{live}</p>
-              <p className="figure-sub">{t('providers.figures.liveSub')}</p>
+              <p className="figure-sub">
+                {paused ? t('providers.figures.livePaused', { count: published }) : t('providers.figures.liveSub')}
+              </p>
             </div>
             <div className="figure">
               <p className="figure-label">
@@ -731,7 +747,7 @@ export function ProviderPage({ id, tab }: { id: string; tab: ProviderTab }) {
 
       <div className="provider-panel">
         {shown === 'overview' && <Overview provider={provider} onChanged={setProvider} />}
-        {shown === 'listings' && <ProviderItems items={provider.items} />}
+        {shown === 'listings' && <ProviderItems items={provider.items} paused={provider.documents.paused} />}
         {shown === 'profile' &&
           (provider.profile ? (
             <ProfileCard providerId={provider.id} profile={provider.profile} onChanged={setProvider} />

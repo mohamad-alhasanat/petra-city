@@ -201,7 +201,16 @@ export function RecommendedCard({
 }
 
 /** The listing's place on its page as visitors see it now, and its four parts (canvas screen 2). */
-export function PlaceCard({ page, rank }: { page: RankedCategory; rank: ListingRank | null }) {
+export function PlaceCard({
+  page,
+  rank,
+  outOfApp,
+}: {
+  page: RankedCategory;
+  rank: ListingRank | null;
+  /** Published, but out of the app for its business's licence documents (Stage F6). */
+  outOfApp: boolean;
+}) {
   const { t } = useTranslation();
   const ordinal = useOrdinal();
   const pageName = t(pageWords(page));
@@ -226,7 +235,7 @@ export function PlaceCard({ page, rank }: { page: RankedCategory; rank: ListingR
           <p className="hint">{t('place.note')}</p>
         </>
       ) : (
-        <p className="hint">{t('place.notLive')}</p>
+        <p className="hint">{t(outOfApp ? 'place.outOfApp' : 'place.notLive')}</p>
       )}
     </section>
   );

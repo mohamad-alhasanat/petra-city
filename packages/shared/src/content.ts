@@ -757,6 +757,11 @@ export interface ContentListItem {
   readonly status: ContentStatus;
   /** A published version is in the app (or will be, at the next content pack). */
   readonly live: boolean;
+  /**
+   * A provider's published listing or offer that is out of the app because its business's 30 days for licence
+   * documents are over (Stage F6, Q173): back, as it was, once one of its documents is checked.
+   */
+  readonly out_of_app: boolean;
   readonly confidence: (typeof CONFIDENCE_VALUES)[number];
   readonly last_verified: string | null;
   readonly updated_at: string;
@@ -824,6 +829,8 @@ export interface ListingsToReviewView {
 export interface ContentDetail<T extends ContentType = ContentType> {
   readonly record: ContentRecords[T];
   readonly live: boolean;
+  /** Published, but out of the app for its business's licence documents (Stage F6, Q173), as in the list. */
+  readonly out_of_app: boolean;
   /** The provider who owns it (their listing or offer); null for Petra City's own records. */
   readonly provider: ListingOwner | null;
   readonly created_by_name: string | null;

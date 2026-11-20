@@ -340,6 +340,7 @@
     },
     "place": "Place",
     "notInApp": "Not in the app yet",
+    "outOfApp": "Out of the app · licence documents",
     "placeButton": "{{position}} of {{total}}, score {{score}}: its four parts",
     "orderNote": "The order visitors see: your Recommended picks first (at most 3), then the score. Click a place to see its four parts.",
     "orderGuide": "How the order works"
@@ -373,7 +374,10 @@
       "providerDraft": "The provider is still writing this and has not sent it yet. It comes to Listings to review when they send it.",
       "in_review": "Waiting for the owner's review.",
       "in_reviewLive": "Changes waiting for the owner's review. The published version stays in the app meanwhile.",
-      "published": "Published: in the app. Phones get it the next time they are online."
+      "published": "Published: in the app. Phones get it the next time they are online.",
+      "publishedOut": "Published, but out of the app until one of its business’s licence documents is checked: its 30 days are over.",
+      "draftOut": "Changes in draft. The published version is out of the app until one of its business’s licence documents is checked.",
+      "in_reviewOut": "Changes waiting for the owner's review. The published version is out of the app until one of its business’s licence documents is checked."
     },
     "action": {
       "submit": "Send for review",
@@ -773,7 +777,8 @@
     "adults": "Adults",
     "children": "Children",
     "infants": "Infants",
-    "provider_id": "Licence documents"
+    "provider_id": "Licence documents",
+    "version": "Provider Agreement version"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -1566,8 +1571,8 @@
           "Open shows the photo, with zoom and rotate, or a PDF, over the page. Then: Checked; Un-check; Not accepted…, with what to fix (no phone numbers or links: the provider reads it in the app and by email); or Delete, asked once more, which deletes the file too. A provider replacing a photo makes it wait to be checked again.",
           "A provider emailed you a PDF? Upload a file for them: a PDF, JPEG or PNG up to 10 MB, with its type, what it is for (the whole business or one listing) and Mark it checked now. It shows in their app as added by Petra City.",
           "On those three pages, Approve waits for one checked document, and a new listing waits for one before Publish: the Publish step and Listings to review say so, with a link to the business’s documents. A change to a listing already live publishes as usual. One checked document covers the whole business; un-checking or deleting it later changes nothing for live listings.",
-          "A business with listings live when F6 started has 30 days. Its page says how many days are left; the provider is told when the 30 days start, with 7 days left and on the day. After that its listings are out of the app, nothing deleted, until you check one of its documents: they come back at once.",
-          "Service Providers has a Documents column (Checked, Waiting, None with the days left), and Home counts the documents waiting for you. Settings → Choice lists → Document types starts empty: add each type once you know which licence each category needs; providers pick from it and cannot add their own."
+          "A business with listings live when F6 started has 30 days. Its page says how many days are left; the provider is told when the 30 days start, with 7 days left and on the day. After that its listings are out of the app, nothing deleted, until you check one of its documents: they come back at once. Meanwhile its page, its Listings tab and the page lists in App content say “Out of the app”, and they are not counted as live.",
+          "Service Providers has a Documents column (Checked, Waiting, None, with the days left or “Listings out of the app”), and Home counts the documents waiting for you. Settings → Choice lists → Document types starts empty: add each type once you know which licence each category needs; providers pick from it and cannot add their own."
         ],
         "images": [
           {
@@ -2255,7 +2260,9 @@
         "waiting": "Waiting for review",
         "change_waiting": "Live · change waiting",
         "live": "Live",
-        "sent_back": "Sent back"
+        "sent_back": "Sent back",
+        "outOfApp": "Out of the app · licence documents",
+        "outOfAppChange": "Out of the app · change waiting"
       }
     },
     "bookings": {
@@ -2311,6 +2318,7 @@
     "figures": {
       "live": "Listings live",
       "liveSub": "Listings and offers in the app",
+      "livePaused": "{{count}} out of the app until you check a licence document",
       "review": "In review",
       "reviewSub": "Sent, waiting for you",
       "rating": "Rating",
@@ -2708,7 +2716,8 @@
       "fresh": "New on Petra City"
     },
     "note": "The Recommended picks come first, then the score. The same numbers the provider sees in Provider Mode; changes count once published.",
-    "notLive": "Not in the app yet: it gets its place once it is published."
+    "notLive": "Not in the app yet: it gets its place once it is published.",
+    "outOfApp": "Out of the app: its business’s 30 days for licence documents are over. It comes back, as it was, with its place, once one of its documents is checked."
   },
   "listingPreview": {
     "noPhoto": "No photo yet: the app shows its page picture here.",
@@ -3036,6 +3045,13 @@
       "private": "It opens here, only for you: it never leaves the server’s private folder and is never in the app’s content."
     },
     "approveWaits": "Approve opens once you check one of their licence documents (Tour Guides, Transportation and Accommodation).",
+    "page": {
+      "transport": "Transportation",
+      "tour_guide": "Tour Guides",
+      "restaurant": "Restaurants",
+      "accommodation": "Accommodation",
+      "experience": "Things To Do"
+    },
     "due": {
       "title_one": "No checked document yet · 1 day left.",
       "title_other": "No checked document yet · {{count}} days left.",
@@ -3043,7 +3059,8 @@
       "text_other": "Its {{count}} live listings on {{page}} leave the app on {{date}} unless you check one of its documents.",
       "told": "They were told in the app and by email; reminders follow with 7 days left and on the day.",
       "waiting": "A document waits for you below.",
-      "pausedTitle": "Its listings are out of the app.",
+      "pausedTitle_one": "Its listing is out of the app.",
+      "pausedTitle_other": "Its listings are out of the app.",
       "paused_one": "No document was checked in its 30 days: its listing on {{page}} comes back, as it was, once you check one. Nothing was deleted.",
       "paused_other": "No document was checked in its 30 days: its {{count}} listings on {{page}} come back, as they were, once you check one. Nothing was deleted."
     },

@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type {
   AccountView,
   AdminDocumentView,
+  ContentDetail,
+  ContentListItem,
+  ListingsToReviewView,
   NotificationsView,
   PackManifest,
   ProviderCategory,
@@ -447,6 +450,12 @@ describe('licence documents (Stage F6)', () => {
     const out = (await send(driver, 'GET', `/account/listings`)).body as unknown as { listings: ProviderListing[] };
     expect(out.listings.find((l) => l.id === listing.id)).toMatchObject({ live: true, paused: true });
     expect((await detailOf(owner, provider.id)).documents).toMatchObject({ paused: true, checked: 0 });
+    // The dashboard says so in the list and on the listing, and Home no longer counts it as live.
+    const listed = (await owner.get('/content/amenities')).body as unknown as { items: ContentListItem[] };
+    expect(listed.items.find((i) => i.id === listing.id)).toMatchObject({ live: true, out_of_app: true });
+    const outDetail = (await owner.get(`/content/amenities/${listing.id}`)).body as unknown as ContentDetail;
+    expect(outDetail).toMatchObject({ live: true, out_of_app: true });
+    expect(((await owner.get('/marketplace/listings')).body as unknown as ListingsToReviewView).live).toBe(0);
     await anHourLater(api, owner);
     expect(
       (await inbox(driver)).filter((n) => n.kind.startsWith('documents') || n.kind === 'listings_paused'),
@@ -459,6 +468,9 @@ describe('licence documents (Stage F6)', () => {
     expect(api.mails.at(-1)?.subject).toBe('Your Petra City listings are back');
     expect(packIds(api, 'amenities')).toContain(listing.id);
     expect((await mine(driver)).summary).toMatchObject({ due_at: null, paused: false, checked: 1 });
+    const backDetail = (await owner.get(`/content/amenities/${listing.id}`)).body as unknown as ContentDetail;
+    expect(backDetail.out_of_app).toBe(false);
+    expect(((await owner.get('/marketplace/listings')).body as unknown as ListingsToReviewView).live).toBe(1);
   });
 
   it('are deleted with the account, a withdrawn approval, and an application rejected 14 days ago (Privacy Policy)', async () => {

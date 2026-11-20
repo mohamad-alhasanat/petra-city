@@ -4667,6 +4667,12 @@ dl.facts dd a {
 .document-upload input[type='file'] {
   min-height: 48px;
 }
+/* Upload: its icon beside the word, as on the other buttons with an icon. */
+.document-upload .actions .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
 .document-viewer {
   width: min(960px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);

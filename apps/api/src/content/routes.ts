@@ -101,6 +101,7 @@ import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
 import type { Mailer } from '../mail.ts';
 import { documentsBlockPublish } from '../providers/documents.ts';
+import { pausedProviderIds, providerPaused } from '../providers/paused.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 import { isGalleryType, recordMedia } from './media.ts';
 import { liveListings, snapshotFor } from './pack.ts';
@@ -389,6 +390,7 @@ export function contentRoutes({
     return {
       record,
       live,
+      out_of_app: live && providerId !== null && (await providerPaused(db, providerId, now())),
       provider: providerId ? await ownerOf(providerId, role) : null,
       created_by_name: record.created_by ? (names.get(record.created_by) ?? null) : null,
       updated_by_name: record.updated_by ? (names.get(record.updated_by) ?? null) : null,
@@ -607,14 +609,14 @@ export function contentRoutes({
         items[i] = { ...item, documents_needed: true };
       }
     }
-    // How many providers' listings and offers are live in the app (Home, E2, Q134 A): those with a published copy.
+    // How many providers' listings and offers are live in the app (Home, E2, Q134 A): those with a published copy, but
+    // not a business's whose 30 days for licence documents are over (Stage F6).
+    const paused = [...(await pausedProviderIds(db, t))];
     let live = 0;
     for (const type of OWNED_CONTENT_TYPES) {
-      const counted = (await db(type)
-        .whereNotNull('provider_id')
-        .whereNotNull('published_data')
-        .count({ n: '*' })
-        .first()) as { n: number | string } | undefined;
+      const query = db(type).whereNotNull('provider_id').whereNotNull('published_data');
+      if (paused.length > 0) query.whereNotIn('provider_id', paused);
+      const counted = (await query.count({ n: '*' }).first()) as { n: number | string } | undefined;
       live += Number(counted?.n ?? 0);
     }
     const view: ListingsToReviewView = { items, live };
@@ -739,6 +741,8 @@ export function contentRoutes({
       rows.map((row) => String(row.id)),
     );
     const quality = await qualityOf(type, rows, providers, photos);
+    // Listings and offers out of the app for their business's licence documents (Stage F6).
+    const paused = isOwnedType(type) ? await pausedProviderIds(db, now()) : new Set<string>();
     // A live listing's place on its page, as visitors see it now (Stage F2, Q181).
     const ranks = isListingType(type) ? await ranksNow() : null;
     const rankOf = (row: Values): ListingRank | null =>
@@ -748,6 +752,7 @@ export function contentRoutes({
       title: titleOf(row.title),
       status: row.status as ContentStatus,
       live: Boolean(row.live),
+      out_of_app: Boolean(row.live) && row.provider_id !== null && paused.has(row.provider_id),
       confidence: row.confidence as ContentListItem['confidence'],
       last_verified: (row.last_verified as string | null) ?? null,
       updated_at: fromDbTime(String(row.updated_at)),

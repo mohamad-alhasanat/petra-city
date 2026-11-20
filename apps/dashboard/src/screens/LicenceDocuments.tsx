@@ -50,12 +50,14 @@ export function DocumentsDue({ provider }: { provider: ProviderDetail }) {
   const { t } = useTranslation();
   const { documents } = provider;
   if (!documents.due_at || provider.status !== 'approved') return null;
-  const page = t(`options.provider_category.${provider.category}`);
+  // The app's page, as the provider's app and emails name it ("Transportation").
+  const page = t(`documents.page.${provider.category}`);
   const live = provider.items.listings.filter((l) => l.state === 'live' || l.state === 'change_waiting').length;
   if (documents.paused) {
     return (
       <Notice kind="error">
-        <strong>{t('documents.due.pausedTitle')}</strong> {t('documents.due.paused', { count: live, page })}
+        <strong>{t('documents.due.pausedTitle', { count: live })}</strong>{' '}
+        {t('documents.due.paused', { count: live, page })}
       </Notice>
     );
   }

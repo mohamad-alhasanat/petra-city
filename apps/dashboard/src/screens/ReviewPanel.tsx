@@ -29,7 +29,7 @@ import type {
 import { api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
 import { useOptions } from '../options.ts';
-import { recordPath, sectionByType } from '../router.ts';
+import { providerPath, recordPath, sectionByType } from '../router.ts';
 import { ErrorNotice, TextAreaField, fieldError, fieldLabel, fieldMessage, formatDate } from '../ui.tsx';
 
 type Values = Record<string, unknown>;
@@ -251,10 +251,20 @@ export function ReviewPanel({ item, onDone }: { item: ListingToReview; onDone: (
             <ul className="problems">
               {detail.problems.map((p) => {
                 const label = fieldLabel(p.field);
+                // Licence documents (Stage F6): checked on the provider's page, which only the owner opens.
+                const owner = p.field === 'provider_id' && detail.provider?.contact ? detail.provider : null;
                 return (
                   <li key={`${p.field}:${p.message}`}>
                     {label && <strong>{label}: </strong>}
                     {fieldMessage(p.message)}
+                    {owner && (
+                      <>
+                        {' '}
+                        <a className="text-button" href={`#${providerPath(owner.id)}`}>
+                          {t('documents.openFor', { name: owner.business_name })}
+                        </a>
+                      </>
+                    )}
                   </li>
                 );
               })}
