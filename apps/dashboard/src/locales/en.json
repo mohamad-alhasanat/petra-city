@@ -1559,6 +1559,24 @@
         ]
       },
       {
+        "id": "documents",
+        "title": "Licence documents",
+        "paragraphs": [
+          "Providers on Tour Guides, Transportation and Accommodation send photos of their licence documents with their application; Restaurants and Things To Do may send them too. They show on the provider’s page, Overview, under Licence documents. Only you see them: editors don’t, visitors never do, and they are never in the app’s content.",
+          "Open shows the photo, with zoom and rotate, or a PDF, over the page. Then: Checked; Un-check; Not accepted…, with what to fix (no phone numbers or links: the provider reads it in the app and by email); or Delete, asked once more, which deletes the file too. A provider replacing a photo makes it wait to be checked again.",
+          "A provider emailed you a PDF? Upload a file for them: a PDF, JPEG or PNG up to 10 MB, with its type, what it is for (the whole business or one listing) and Mark it checked now. It shows in their app as added by Petra City.",
+          "On those three pages, Approve waits for one checked document, and a new listing waits for one before Publish: the Publish step and Listings to review say so, with a link to the business’s documents. A change to a listing already live publishes as usual. One checked document covers the whole business; un-checking or deleting it later changes nothing for live listings.",
+          "A business with listings live when F6 started has 30 days. Its page says how many days are left; the provider is told when the 30 days start, with 7 days left and on the day. After that its listings are out of the app, nothing deleted, until you check one of its documents: they come back at once.",
+          "Service Providers has a Documents column (Checked, Waiting, None with the days left), and Home counts the documents waiting for you. Settings → Choice lists → Document types starts empty: add each type once you know which licence each category needs; providers pick from it and cannot add their own."
+        ],
+        "images": [
+          {
+            "src": "documents-card",
+            "alt": "A transport provider’s page in the dashboard: the Licence documents card with a document waiting to be checked, its Open, Checked, Not accepted and Delete buttons, and Upload a file for them below."
+          }
+        ]
+      },
+      {
         "id": "reviews",
         "title": "Reviews",
         "owner": true,

@@ -37,7 +37,7 @@
 | Draft media | `~/petra-uploads/` (private, served to editors by the API) | WebP images, audio |
 | Content packs | `petracity.siqexperiance.com/content/` | JSON + WebP images (approved only) + optional audio download |
 | CDN | Cloudflare (free plan) in front of the domain | — |
-| Scheduled jobs | cPanel Cron Jobs (daily; never more often than every 20 minutes) | MySQL backup, storage report, error counts, weekly deletion of old rejected provider applications |
+| Scheduled jobs | cPanel Cron Jobs (daily; never more often than every 20 minutes) | MySQL backup, storage report, error counts, weekly deletion of old rejected provider applications, daily licence documents check (Stage F6) |
 | Push | Expo Push service, called by the API | Android needs an FCM key from a free Firebase project (FCM only, no database or storage) |
 | Base map | Bundled inside the app, never served from the hosting | PMTiles clipped to the district |
 
@@ -229,13 +229,17 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 
 ### Draft photos and audio (task 1.6)
 - `~/petra-uploads/media/` (`UPLOADS_DIR` in `.env` to change it): photos (WebP, converted in the editor's browser) and audio, each stored once under its SHA-256 fingerprint. Private: the API serves them only to signed-in editors.
+- `~/petra-uploads/documents/<provider>/` (Stage F6): providers' licence documents (WebP or JPEG photos from the app, PDF, JPEG or PNG files Petra City uploads), opened only by the owner in the dashboard and by the provider in the app, never cached and never in the content pack. Deleted with the provider's account, a withdrawn approval and an application rejected 14 days earlier.
 - Sizes: photos up to 3 MB (usually a few hundred KB), audio up to 40 MB. The folder is created on the first upload.
 - Never deleted by the API: removing a photo from a place keeps the file. Cleanup comes with storage monitoring (1.10), and always needs Mohamad's confirmation.
 
 ### Weekly server job (task 1.9; since 2026-11-07 only the deletion of old rejected applications)
 - `~/petra-api/stale-check.cjs` (deployed with the API) runs every Monday at 04:00 by cPanel cron:
   `/home/siqexper/nodevenv/petra-api/20/bin/node /home/siqexper/petra-api/stale-check.cjs >> /home/siqexper/petra-api/logs/stale-check.log 2>&1`
-- It reads the database settings from `~/petra-api/.env` and deletes service-provider applications rejected more than 14 days ago (Privacy Policy; the API does the same hourly while in use), each deletion in the change log; it changes no content record. Until 2026-11-07 it also listed records to check again by their verification date; that check went with sources (Q84). The file name and the cron line stay the same. Run it by hand the same way to check it.
+- It reads the database settings from `~/petra-api/.env` and deletes service-provider applications rejected more than 14 days ago, with their licence documents and files (Privacy Policy; the API does the same hourly while in use), each deletion in the change log; it changes no content record. Until 2026-11-07 it also listed records to check again by their verification date; that check went with sources (Q84). The file name and the cron line stay the same. Run it by hand the same way to check it.
+- `~/petra-api/documents-check.cjs` (Stage F6, deployed with the API) runs every day at 06:00 by cPanel cron (added at F6's deploy, with Mohamad's OK):
+  `/home/siqexper/nodevenv/petra-api/20/bin/node /home/siqexper/petra-api/documents-check.cjs >> /home/siqexper/petra-api/logs/documents-check.log 2>&1`
+- It sends the licence documents reminders that are due (the first notice, 7 days left, the day the listings leave; each once) and, when a business's 30 days end without a checked document, builds the content pack again without its listings (Q173, Q208). The API does the same hourly while in use. It needs `MAIL_FROM` in `.env` for the emails; without it the notices still reach the app.
 
 ### Elevation file (task 1.5a)
 - `~/petra-api/elevation/` (1.6 MB, from `data/elevation`): read by the API for trail ascent and descent. Deployed with the API; refresh with `pnpm elevation:build`, then deploy.
