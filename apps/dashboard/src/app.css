@@ -4383,6 +4383,13 @@ dl.facts dd a {
   outline: 2px solid var(--color-highlight);
   outline-offset: 2px;
 }
+.cancel-choice strong,
+.cancel-choice .block {
+  display: block;
+}
+.cancel-choice .hint {
+  margin: var(--space-1) 0 0;
+}
 .cancel-choice input {
   width: 20px;
   height: 20px;

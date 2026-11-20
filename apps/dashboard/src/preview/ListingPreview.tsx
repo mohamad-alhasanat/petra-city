@@ -825,8 +825,9 @@ function VersionCard({
       </p>
       {version.price_fils !== null && (
         <p className="app-version-price">
-          <span className="app-strong">{t('listingPreview.amount', { amount: formatJod(version.price_fils) })}</span>
-          {unit && <span className="app-muted"> {unit}</span>}
+          {unit
+            ? t('listingPreview.versionPrice', { amount: formatJod(version.price_fils), unit: unit.toLowerCase() })
+            : t('listingPreview.amount', { amount: formatJod(version.price_fils) })}
         </p>
       )}
       {extra && <p className="app-muted">{extra}</p>}

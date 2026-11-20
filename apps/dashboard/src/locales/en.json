@@ -1647,7 +1647,7 @@
         "images": [
           {
             "src": "versions-step",
-            "alt": "A Things To Do listing on its step Price and times: the Versions table with a per-person and a group version, the second open below it, the children’s ages and the cancellation choice, with the preview showing From 25 JOD and the Versions part."
+            "alt": "A Things To Do listing on its step Price and times: the Versions list with its first version, and the preview beside it with Free cancellation, From 12.5 JOD and the Versions part."
           }
         ]
       },
@@ -2781,7 +2781,8 @@
     "versionGroup_other": "Only your group, up to {{count}} people",
     "timesOr": "{{list}} or {{last}}",
     "nonRefundable": "Non-refundable",
-    "nonRefundableHint": "No refund if you cancel. If the provider or Petra City cancels, you get everything back."
+    "nonRefundableHint": "No refund if you cancel. If the provider or Petra City cancels, you get everything back.",
+    "versionPrice": "{{amount}} JOD {{unit}}"
   },
   "tour": {
     "questions": "The tour's questions",
