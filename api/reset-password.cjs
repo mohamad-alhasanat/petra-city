@@ -13825,7 +13825,7 @@ var require_tablecompiler = __commonJS({
       }
       //Default implementation of setNullable. Overwrite on dialect-specific tablecompiler when needed
       //(See postgres/mssql for reference)
-      _setNullableState(column, nullable2) {
+      _setNullableState(column, nullable3) {
         const tableName = this.tableName();
         const columnName = this.formatter.columnize(column);
         const alterColumnPrefix = this.alterColumnsPrefix;
@@ -13838,7 +13838,7 @@ var require_tablecompiler = __commonJS({
                   `.setNullable: Column ${columnName} does not exist in table ${tableName}.`
                 );
               }
-              const nullableType = nullable2 ? "null" : "not null";
+              const nullableType = nullable3 ? "null" : "not null";
               const columnType = columnInfo.type + (columnInfo.maxLength ? `(${columnInfo.maxLength})` : "");
               const defaultValue = columnInfo.defaultValue !== null && columnInfo.defaultValue !== void 0 ? `default '${columnInfo.defaultValue}'` : "";
               const sql = `alter table ${tableName} ${alterColumnPrefix} ${columnName} ${columnType} ${nullableType} ${defaultValue}`;
@@ -14153,8 +14153,8 @@ var require_columncompiler = __commonJS({
       }
       // Modifiers
       // -------
-      nullable(nullable2) {
-        return nullable2 === false ? "not null" : "null";
+      nullable(nullable3) {
+        return nullable3 === false ? "not null" : "null";
       }
       notNullable() {
         return this.nullable(false);
@@ -18331,8 +18331,8 @@ var require_pg_tablecompiler = __commonJS({
           });
         }
         if (alterNullable) {
-          const nullable2 = col.modified["nullable"];
-          if (nullable2 && nullable2[0] === false) {
+          const nullable3 = col.modified["nullable"];
+          if (nullable3 && nullable3[0] === false) {
             this.pushQuery({
               sql: `alter table ${quotedTableName} alter column ${colName} set not null`,
               bindings: []
@@ -45621,8 +45621,8 @@ var require_redshift_tablecompiler = __commonJS({
             if (exists) {
               exists = exists.builder;
             }
-            const nullable2 = !(exists && exists._modifiers && exists._modifiers["nullable"] && exists._modifiers["nullable"][0] === false);
-            if (nullable2) {
+            const nullable3 = !(exists && exists._modifiers && exists._modifiers["nullable"] && exists._modifiers["nullable"][0] === false);
+            if (nullable3) {
               if (exists) {
                 return this.client.logger.warn(
                   "Redshift does not allow primary keys to contain nullable columns."
@@ -65780,6 +65780,7 @@ var MAX_START_TIMES = 12;
 var MEETING_POINT_MAX = 160;
 var MAX_PLACES = 999;
 var START_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+var sortTimes = (times) => [...new Set(times)].sort();
 var BOOKING_STATUSES = [
   "waiting",
   "confirmed",
@@ -65793,6 +65794,13 @@ var BOOKING_STATUSES = [
 var CANCELLED_BY = ["visitor", "provider", "petra_city"];
 var REFUNDS = ["full", "none"];
 var BOOKING_CODE_PATTERN = /^PC-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;
+var MAX_PRICE_FILS = 1e7;
+var MAX_VERSIONS = 3;
+var VERSION_NAME_MAX = 60;
+var VERSION_ID_PATTERN = /^[a-z0-9]{4,16}$/;
+var MAX_CHILD_AGE = 17;
+var CANCELLATIONS = ["free_24h", "non_refundable"];
+var PRICE_LINE_KINDS = ["adult", "child", "infant", "person", "group", "hours"];
 
 // ../../packages/shared/src/payments.ts
 var PAYMENT_KINDS = ["charge", "refund"];
@@ -66129,6 +66137,18 @@ var EventSchema = contentRecord({
   price_info: LocalizedTextSchema.nullable(),
   recommended
 });
+var VersionRecordSchema = external_exports.object({
+  id: external_exports.string().regex(VERSION_ID_PATTERN),
+  name: LocalizedTextSchema.nullable(),
+  duration_min: external_exports.int().min(0).nullable(),
+  price_fils: external_exports.int().min(0).nullable(),
+  price_unit: external_exports.string().max(32).nullable(),
+  child_price_fils: external_exports.int().min(0).nullable(),
+  group_size: external_exports.int().min(1).max(MAX_GUESTS).nullable(),
+  start_times: external_exports.array(external_exports.string().regex(START_TIME_PATTERN)).max(MAX_START_TIMES).nullable(),
+  places: external_exports.int().min(1).max(MAX_PLACES).nullable(),
+  max_guests: external_exports.int().min(1).max(MAX_GUESTS).nullable()
+});
 var ActivitySchema = listingRecord({
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.nullable(),
@@ -66161,7 +66181,19 @@ var ActivitySchema = listingRecord({
   instant_confirm: external_exports.boolean(),
   meeting_point: LocalizedTextSchema.nullable(),
   /** Places at each start time; for "any time in opening hours", places per day (C2.1, migration 021, Q112). */
-  places: external_exports.int().min(1).max(MAX_PLACES).nullable()
+  places: external_exports.int().min(1).max(MAX_PLACES).nullable(),
+  /**
+   * Versions and children (Stage F5, migration 034; versions.ts): the listing's own columns are its first version, with
+   * its name, its child price (per person) or group size (one price for the party, Q160, Q195); the children's ages for
+   * a child price (Q157); its second and third versions (Q163); its cancellation rule (Q156).
+   */
+  version_name: LocalizedTextSchema.nullable(),
+  child_price_fils: external_exports.int().min(0).nullable(),
+  group_size: external_exports.int().min(1).max(MAX_GUESTS).nullable(),
+  child_age_from: external_exports.int().min(0).max(MAX_CHILD_AGE).nullable(),
+  child_age_to: external_exports.int().min(0).max(MAX_CHILD_AGE).nullable(),
+  versions: external_exports.array(VersionRecordSchema).max(MAX_VERSIONS - 1).nullable(),
+  cancellation: external_exports.enum(CANCELLATIONS)
 });
 var OfferSchema = listingRecord({
   title: LocalizedTextSchema,
@@ -66469,6 +66501,25 @@ var BookingSchema = external_exports.strictObject({
   lat: LatSchema.nullable(),
   /** Confirmed at once (the listing said "Confirm instantly", Q106). */
   instant: external_exports.boolean(),
+  /**
+   * As booked (Stage F5, migration 034; versions.ts): the version (null: the listing's first) and its name; who's coming
+   * (null before F5); the price lines; the places it holds (a group, one, Q196); the cancellation rule (Q156).
+   */
+  version_id: external_exports.string().regex(VERSION_ID_PATTERN).nullable(),
+  version_name: external_exports.string().max(VERSION_NAME_MAX).nullable(),
+  adults: external_exports.int().min(0).max(MAX_GUESTS).nullable(),
+  children: external_exports.int().min(0).max(MAX_GUESTS).nullable(),
+  infants: external_exports.int().min(0).max(MAX_GUESTS).nullable(),
+  lines: external_exports.array(
+    external_exports.object({
+      kind: external_exports.enum(PRICE_LINE_KINDS),
+      count: external_exports.int().min(0),
+      price_fils: external_exports.int().min(0),
+      amount_fils: external_exports.int().min(0)
+    })
+  ).nullable(),
+  places_used: external_exports.int().min(0).max(MAX_GUESTS),
+  cancellation: external_exports.enum(CANCELLATIONS),
   status: external_exports.enum(BOOKING_STATUSES),
   /** Waiting: the provider answers by then (24 hours, or the start if sooner), or it expires (Q107). */
   reply_by: DateTimeSchema.nullable(),
@@ -66692,6 +66743,54 @@ var RejectProviderRequestSchema = external_exports.strictObject({
   note: requiredLine(1e3)
 });
 
+// ../../packages/shared/src/versions.ts
+function priceCountOf(unit) {
+  if (!unit || unit === "person") return "person";
+  if (unit === "hour" || unit === "night") return unit;
+  return "group";
+}
+var nullable2 = (value) => value === void 0 || value === "" ? null : value;
+var whole = (min, max) => external_exports.preprocess(
+  nullable2,
+  external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid").nullable()
+);
+var VersionInputSchema = external_exports.strictObject({
+  id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
+  name: external_exports.string().trim().max(VERSION_NAME_MAX, "text_too_long").default(""),
+  duration_min: whole(0, 10080),
+  price_fils: whole(0, MAX_PRICE_FILS),
+  price_unit: external_exports.preprocess(
+    (value) => typeof value === "string" ? value.trim() || null : value ?? null,
+    external_exports.string().max(32, "choice_required").nullable()
+  ),
+  child_price_fils: whole(0, MAX_PRICE_FILS),
+  group_size: whole(1, MAX_GUESTS),
+  start_times: external_exports.preprocess(
+    (value) => value ?? [],
+    external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many")
+  ),
+  places: whole(1, MAX_PLACES),
+  max_guests: whole(1, MAX_GUESTS)
+});
+var VersionsInputSchema = external_exports.array(VersionInputSchema).max(MAX_VERSIONS - 1, "too_many_versions").refine((list) => new Set(list.map((v) => v.id)).size === list.length, "value_invalid");
+var CancellationSchema = external_exports.enum(CANCELLATIONS, { error: "choice_required" });
+var ChildAgeSchema = whole(0, MAX_CHILD_AGE);
+function versionColumns(input2, timing) {
+  const count = priceCountOf(input2.price_unit);
+  return {
+    id: input2.id,
+    name: input2.name.trim() === "" ? null : { en: input2.name.trim() },
+    duration_min: input2.duration_min,
+    price_fils: input2.price_fils,
+    price_unit: input2.price_unit,
+    child_price_fils: count === "person" ? input2.child_price_fils : null,
+    group_size: count === "group" ? input2.group_size : null,
+    start_times: timing === "start_times" && input2.start_times.length > 0 ? sortTimes(input2.start_times) : null,
+    places: input2.places,
+    max_guests: count === "group" ? null : input2.max_guests
+  };
+}
+
 // ../../packages/shared/src/contact.ts
 var DIGIT_RUN = /\+?\d[\d\s\-().]{7,}\d/g;
 var PHONE_DIGITS = 9;
@@ -66879,7 +66978,32 @@ var bookingInput = {
   max_guests: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
   meeting_point: optionalText(MEETING_POINT_MAX),
-  places: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid"))
+  places: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
+  // Versions, children and cancellation (Stage F5; versions.ts): the first version's name, child price and group size,
+  // the children's ages, the second and third versions, the cancellation rule (free until 24 hours before when none).
+  version_name: optionalText(VERSION_NAME_MAX),
+  child_price_fils: optional3(
+    external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_PRICE_FILS, "number_invalid")
+  ),
+  group_size: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  child_age_from: optional3(
+    external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_AGE, "number_invalid")
+  ),
+  child_age_to: optional3(
+    external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_AGE, "number_invalid")
+  ),
+  versions: external_exports.preprocess(
+    (value) => value === void 0 || value === "" || Array.isArray(value) && value.length === 0 ? null : value,
+    // Stored as the provider's are: each version's name in its words object. Fields that do not fit how a version's
+    // price counts are kept, and read as empty (versions.ts).
+    VersionsInputSchema.nullable().transform(
+      (list) => list ? list.map((v) => versionColumns(v, "start_times")) : null
+    )
+  ),
+  cancellation: external_exports.preprocess(
+    (value) => value === void 0 || value === null || value === "" ? "free_24h" : value,
+    CancellationSchema
+  )
 };
 var SpotInput2 = external_exports.tuple([LngInput, LatInput]);
 var TourStopInput = external_exports.strictObject({
@@ -67281,7 +67405,6 @@ var DAY_MS = 24 * 60 * 60 * 1e3;
 // ../../packages/shared/src/listings.ts
 var LISTING_TYPES = ["places", "activities", "amenities"];
 var OWNED_CONTENT_TYPES = [...LISTING_TYPES, "offers"];
-var MAX_PRICE_FILS = 1e7;
 var trimmedOrNull2 = (value) => {
   if (value === void 0) return null;
   if (typeof value !== "string") return value;
@@ -67292,7 +67415,7 @@ var optional4 = (schema) => external_exports.preprocess(trimmedOrNull2, schema.n
 var requiredText2 = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
 var UrlInput2 = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
 var OptionValues2 = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
-var whole = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
+var whole2 = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
 var ListingInputSchema = external_exports.strictObject({
   name: requiredText2(200),
   description: requiredText2(4e3),
@@ -67310,13 +67433,13 @@ var ListingInputSchema = external_exports.strictObject({
   website: optional4(UrlInput2),
   /** A simple week plus a note (Q85). */
   hours: optional4(HoursInputSchema),
-  price_fils: optional4(whole(MAX_PRICE_FILS)),
+  price_fils: optional4(whole2(MAX_PRICE_FILS)),
   /** A value of the `price_unit` choice list (checked by the API, Q88). */
   price_unit: optional4(external_exports.string().max(32, "choice_required")),
   /** Restaurants: the price range in words (Q83). */
   price_info: optional4(external_exports.string().max(200, "text_too_long")),
   /** Experiences and tours, in minutes. */
-  duration_min: optional4(whole(10080)),
+  duration_min: optional4(whole2(10080)),
   /**
    * What is included and not included (values of the `included_item` list), the languages it is offered in
    * (`language`), and who can join (B1, Q96, 2026-11-09). An app made before sends none of them.
@@ -67333,7 +67456,7 @@ var ListingInputSchema = external_exports.strictObject({
    */
   booking_timing: optional4(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").default([]),
-  book_until_hours: optional4(whole(MAX_BOOK_UNTIL_HOURS)),
+  book_until_hours: optional4(whole2(MAX_BOOK_UNTIL_HOURS)),
   max_guests: optional4(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.boolean({ error: "choice_required" }).default(false),
   meeting_point: optional4(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
@@ -67345,7 +67468,24 @@ var ListingInputSchema = external_exports.strictObject({
    */
   tour: TourInputSchema.nullable().default(null),
   /** A Things To Do provider's answers to its own questions (Stage F4, Q185–Q192), the same way. */
-  experience: ExperienceInputSchema.nullable().default(null)
+  experience: ExperienceInputSchema.nullable().default(null),
+  /**
+   * Versions, children and cancellation (Stage F5, Q156, Q157, Q160, Q163, Q194–Q198; versions.ts): the first version's
+   * name, child price (per person) and group size (one price for the party, Q195); the children's ages; the second and
+   * third versions; the cancellation rule. Undefined when not sent (an app made before F5): the listing keeps its own.
+   */
+  version_name: external_exports.preprocess(
+    (value) => typeof value === "string" ? value.trim() || null : value,
+    external_exports.string().max(VERSION_NAME_MAX, "text_too_long").nullable()
+  ).optional(),
+  child_price_fils: optional4(whole2(MAX_PRICE_FILS)).optional(),
+  group_size: optional4(
+    external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")
+  ).optional(),
+  child_age_from: ChildAgeSchema.optional(),
+  child_age_to: ChildAgeSchema.optional(),
+  versions: VersionsInputSchema.nullable().optional(),
+  cancellation: CancellationSchema.nullable().optional()
 });
 var ListingDraftSchema = ListingInputSchema.extend({
   description: external_exports.string().trim().max(4e3, "text_too_long").default(""),
@@ -67393,12 +67533,17 @@ var SetAvailabilityRequestSchema = external_exports.strictObject({
 var HOUR_MS = 60 * 60 * 1e3;
 var BOOKING_REASON_MAX = 300;
 var MAX_CHECK_INS = 50;
+var partyCount = (min) => external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(MAX_GUESTS, "number_invalid");
 var BookingRequestSchema = external_exports.strictObject({
   listing_id: IdSchema,
+  version_id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid").nullable().optional(),
   day: external_exports.iso.date({ error: "date_invalid" }),
   start_time: external_exports.string().regex(START_TIME_PATTERN, "time_invalid"),
-  guests: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")
-});
+  guests: partyCount(1).optional(),
+  adults: partyCount(1).optional(),
+  children: partyCount(0).optional(),
+  infants: partyCount(0).optional()
+}).refine((b) => b.adults !== void 0 || b.guests !== void 0, { path: ["adults"], message: "adult_needed" });
 var BookingReasonRequestSchema = external_exports.strictObject({
   reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text) => !contactInText(text), "contact_in_text")
 });
