@@ -320,6 +320,56 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F); the recomme
 - A. **"From" the lowest version price, with its unit** (recommended); the price filter and Sort by price look at every version: a listing matches when one of its versions fits. B. The first version's price only.
 - Answer (2026-11-19): **A**.
 
+#### Q202 · Which document types providers upload
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-20
+- Q174's licence facts are still to be confirmed, so nothing is assumed. A. **A Document types list in Settings → Choice lists**, starting empty, that Mohamad fills in as he confirms Q174 (e.g. the guide licence); providers pick a type when uploading (recommended). B. No list: providers describe each file in a few words. C. Build F6 only after Q174 is answered.
+- Answer (2026-11-20): **A**.
+
+#### Q203 · Who a licence document belongs to
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-20
+- Example: a business runs Hotel A and Hotel B. A. **The business**, and a document may name one of its listings (e.g. Hotel A's certificate); one checked document covers the business (recommended). B. The business only. C. Each listing needs its own checked document.
+- Answer (2026-11-20): **A**.
+
+#### Q204 · A new listing before any document is checked
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-20
+- On Tour Guides, Transportation or Places to stay. A. **The provider can write and send it; Mohamad cannot publish it until one of the business's documents is checked**; Publish names "Licence documents: none checked yet" (recommended). B. Send stays off until a document is uploaded.
+- Answer (2026-11-20): **A**.
+
+#### Q205 · Expiry dates of documents
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-20
+- A. **No date**: a document stays checked until Mohamad un-checks it or the provider replaces it, as with the hotel certificates (Q167) (recommended). B. An expiry date with a reminder 30 days before; after it, the listings get 30 days, then leave the app.
+- Answer (2026-11-20): **A**.
+
+#### Q206 · When providers upload their documents
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-20
+- A. After approval, in Provider Mode → Account → Documents (recommended). B. **With the application**: applicants for Tour Guides, Transportation and Places to stay upload before Mohamad approves them.
+- Answer (2026-11-20): **B**.
+
+#### Q207 · A sign for visitors that documents were checked
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-20
+- A. **Nothing is shown**: documents stay between the provider and Petra City, so Petra City never seems to vouch for a licence (recommended). B. The listing page says "Licence checked by Petra City".
+- Answer (2026-11-20): **A**.
+
+#### Q208 · Telling providers about the 30 days (Q173)
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-20
+- For listings already live on the three pages when F6 goes live. A. **Three times, in the app and by email**: when F6 goes live, when 7 days are left, and the day a listing leaves the app (back to draft, nothing deleted) (recommended). B. Once, when F6 goes live.
+- Answer (2026-11-20): **A**.
+
+#### Q209 · People who accepted the old legal texts
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-20
+- The Provider Agreement, Terms of Use and Privacy Policy change (licence documents, how listings are ordered, no paid placement). A. **Providers accept the new Provider Agreement once in the app before their next send or change; visitors see a one-time notice with links** (recommended). B. A notice for everyone, no one accepts again. C. Everyone accepts again before going on.
+- Answer (2026-11-20): **A**.
+
+#### Q210 · Which files providers upload from the phone
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-20
+- A. **Photos only** (camera or gallery, made smaller on the phone); a PDF a provider emails is uploaded by Mohamad in the dashboard (recommended). B. Photos and PDFs in the app (a file picker: a new development build first).
+- Answer (2026-11-20): **A**.
+
+#### Q211 · A business that loses its last checked document
+- Phase: 6 (Stage F6) · Asked and answered 2026-11-20
+- Mohamad un-checks it, or the provider deletes it. A. Its live listings on the three pages get 30 days again, then leave the app (recommended). B. They leave the app at once. C. **Nothing happens to live listings; only new ones wait for a checked document**.
+- Answer (2026-11-20): **C**.
+
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
 #### Q152 · How long places are kept while the visitor pays

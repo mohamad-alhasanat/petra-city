@@ -272,6 +272,7 @@
       "offer": "What you offer",
       "business": "Your business",
       "contact": "Where you work and your phone",
+      "documents": "Licence documents",
       "agreement": "The Provider Agreement"
     },
     "categoryHint": "Choose one. It decides what you can list in the app.",
@@ -379,13 +380,18 @@
       "group_size_missing": "This version cannot be booked yet.",
       "unit_not_bookable": "Per night cannot be booked yet: choose another.",
       "ages_order": "The first age must be lower than the last.",
-      "too_many_versions": "At most 3 versions."
+      "too_many_versions": "At most 3 versions.",
+      "file_invalid": "This photo could not be read. Take it again, or choose another one.",
+      "file_too_large": "This photo is too big. Take it again a little further away.",
+      "too_many_documents": "You have 10 documents, the most you can have: delete one first."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
     "not_found": "Not found. Go back and try again.",
     "bookings_closed": "Booking is not open yet.",
-    "forbidden": "This is not possible for your account."
+    "forbidden": "This is not possible for your account.",
+    "agreement_outdated": "Update Petra City from your app store to read and accept the new Provider Agreement.",
+    "storage_full": "Petra City cannot take new files right now. Try again later."
   },
   "experiences": {
     "empty": "No experiences or events yet.",
@@ -1673,6 +1679,34 @@
         "title": "Petra City changed a choice on your listing",
         "text": "“{{subject}}” was replaced with one of Petra City’s choices.",
         "textWithNote": "“{{subject}}” on your listing is now “{{note}}”, from Petra City’s list."
+      },
+      "documents_needed": {
+        "title": "Add your licence documents",
+        "text": "Petra City needs to check one of your licence documents to approve {{subject}}.",
+        "textWithNote": "Your listings leave the app on {{note}} unless Petra City has checked one of your licence documents."
+      },
+      "documents_reminder": {
+        "title": "7 days left to add your licence documents",
+        "text": "Your listings leave the app in 7 days unless Petra City has checked one of your licence documents.",
+        "textWithNote": "Your listings leave the app on {{note}} unless Petra City has checked one of your licence documents."
+      },
+      "listings_paused": {
+        "title": "Your listings left the app",
+        "text": "None of your licence documents was checked in time. Nothing is deleted: they come back once one is.",
+        "textWithNote": "None of your licence documents was checked in time. Nothing is deleted: they come back once one is."
+      },
+      "listings_back": {
+        "title": "Your listings are back",
+        "text": "Petra City checked one of your licence documents: your listings are in the app again."
+      },
+      "document_checked": {
+        "title": "Your licence document was checked",
+        "text": "Petra City checked a licence document of {{subject}}. One checked document covers your business."
+      },
+      "document_refused": {
+        "title": "Your licence document needs a change",
+        "text": "Petra City could not accept a licence document of {{subject}}.",
+        "textWithNote": "What to fix: {{note}}"
       }
     }
   },
@@ -2122,5 +2156,142 @@
     "how": "How Petra City orders results",
     "notLive": "Its place in the list shows once it is live.",
     "missing": "This listing is not in your list any more."
+  },
+  "documents": {
+    "title": "Licence documents",
+    "lede": "Only Petra City sees these. Your new listings on {{page}} go live once one of them is checked.",
+    "ledeApplicant": "Only Petra City sees these. Petra City checks one before approving you.",
+    "ledeOptional": "Only Petra City sees these. Your page doesn’t need them; you may add them anyway.",
+    "applyFirst": "Apply as a provider first: your licence documents go with your application.",
+    "applicationNeeded": "Add a photo of your licence documents: Petra City checks one before approving you.",
+    "untyped": "Licence document",
+    "untitledListing": "Untitled listing",
+    "business": "The whole business",
+    "forListing": "For: {{name}}",
+    "addedByUs": "Added by Petra City",
+    "addedByYou": "Added by you",
+    "fromPetraCity": "Petra City: “{{note}}”",
+    "status": {
+      "waiting": "Waiting to be checked",
+      "checked": "Checked",
+      "checkedOn": "Checked · {{date}}",
+      "refused": "Not accepted"
+    },
+    "summary": {
+      "covered_one": "1 checked · your business is covered",
+      "covered_other": "{{count}} checked · your business is covered",
+      "checking_one": "Petra City is checking your document",
+      "checking_other": "Petra City is checking your {{count}} documents",
+      "none": "None checked yet",
+      "optional": "Not needed on your page"
+    },
+    "due": {
+      "text_one": "Your listings on {{page}} leave the app on {{date}} (1 day left) unless Petra City has checked one of your documents.",
+      "text_other": "Your listings on {{page}} leave the app on {{date}} ({{count}} days left) unless Petra City has checked one of your documents.",
+      "paused": "Your listings on {{page}} are out of the app until Petra City checks one of your documents. Nothing is deleted."
+    },
+    "emptyTitle": "No documents yet",
+    "emptyText": "Add a photo of each licence document Petra City asks for. One checked document covers your business.",
+    "emptyOptional": "Nothing is needed on your page. You may add a licence document anyway.",
+    "add": "Add a document",
+    "hint": "Up to 10. A checked document stays checked until Petra City un-checks it or you replace it. A PDF? Email it to Petra City and we add it for you.",
+    "full": "You have 10 documents, the most you can have. Delete one to add another.",
+    "gone": "This document is no longer here.",
+    "pdf": "A PDF added by Petra City",
+    "replace": "Replace the photo",
+    "replaceHint": "A new photo waits to be checked again.",
+    "checkedHint": "Checked. A new photo would wait to be checked again.",
+    "delete": "Delete",
+    "deleteQuestion": "Delete this document permanently? Its photo is deleted too.",
+    "deleteConfirm": "Delete permanently",
+    "keep": "Keep it",
+    "pausedChip": "Not in the app · licence documents",
+    "pausedLine": "Back as it was once Petra City checks one of your documents.",
+    "addScreen": {
+      "title": "Add a document",
+      "replaceTitle": "Replace the photo",
+      "photo": "The photo",
+      "photoEmpty": "The photo appears here",
+      "photoLabel": "The photo of your document",
+      "camera": "Take a photo",
+      "library": "Your photos",
+      "photoHint": "The whole document, flat, in good light, every word readable. It is made smaller on your phone before it is sent.",
+      "cameraDenied": "Petra City may not use the camera. Allow it in your phone’s settings, or choose one of your photos.",
+      "tooBig": "This photo is too big, even made smaller. Take it again a little further away.",
+      "unreadable": "This photo could not be read. Take it again, or choose another one.",
+      "type": "Type",
+      "typeHint": "From Petra City’s list.",
+      "for": "What it is for",
+      "forHint": "For example one hotel’s certificate, or one vehicle’s licence. Either way, one checked document covers your business.",
+      "send": "Send to Petra City"
+    },
+    "apply": {
+      "intro": "Tour guides, drivers and places to stay: add a photo of each licence document Petra City asks for. We check one before approving you.",
+      "optional": "Optional for Restaurants and Things To Do: you may add a photo of a licence document, or skip this step.",
+      "private": "Only Petra City sees your documents. Visitors never do.",
+      "earlier_one": "Your earlier document is kept: add new ones only if Petra City asked.",
+      "earlier_other": "Your {{count}} earlier documents are kept: add new ones only if Petra City asked.",
+      "yours": "Your documents",
+      "none": "No photo yet.",
+      "photo": "Photo {{n}}",
+      "remove": "Remove",
+      "typeOf": "Its type",
+      "hint": "Take a photo or choose one; it is made smaller on your phone before it is sent. A PDF? Email it to Petra City and we add it for you.",
+      "whichTitle": "Which documents?",
+      "which": "You choose each photo’s type from Petra City’s list when you add it. One checked document is enough to be approved.",
+      "count_one": "1 photo",
+      "count_other": "{{count}} photos",
+      "skipped": "None",
+      "sentTitle": "Your application was sent",
+      "unsent_one": "Your photo could not be sent. Try again now, or later from Your application, Licence documents.",
+      "unsent_other": "{{count}} photos could not be sent. Try again now, or later from Your application, Licence documents.",
+      "again": "Try again",
+      "later": "Later"
+    },
+    "today": {
+      "title": "Add your licence documents",
+      "pausedTitle_one": "Your listing left the app",
+      "pausedTitle_other": "Your listings left the app",
+      "text_zero": "Your listings on {{page}} leave the app on {{date}} unless Petra City has checked one of your documents.",
+      "text_one": "Your listing on {{page}} leaves the app on {{date}} unless Petra City has checked one of your documents.",
+      "text_other": "Your {{count}} listings on {{page}} leave the app on {{date}} unless Petra City has checked one of your documents.",
+      "paused_zero": "Your listings on {{page}} are out of the app until Petra City checks one of your documents.",
+      "paused_one": "Your listing on {{page}} is out of the app until Petra City checks one of your documents.",
+      "paused_other": "Your {{count}} listings on {{page}} are out of the app until Petra City checks one of your documents.",
+      "days_one": "1 day left. {{kept}}",
+      "days_other": "{{count}} days left. {{kept}}",
+      "kept_one": "Nothing is deleted: it comes back once a document is checked.",
+      "kept_other": "Nothing is deleted: they come back once a document is checked.",
+      "checking": "Petra City is checking your document.",
+      "nothingDeleted_one": "Nothing is deleted: it comes back, as it was, once a document is checked.",
+      "nothingDeleted_other": "Nothing is deleted: they come back, as they were, once a document is checked."
+    },
+    "outOfApp": "Out of the app"
+  },
+  "agreement": {
+    "title": "The Provider Agreement changed",
+    "lede": "Please read it and accept it before you send or change a listing. Everything else works as usual.",
+    "whatChanged": "What changed",
+    "changes": {
+      "documents": "Tour Guides, Transportation and Places to stay: licence documents, checked by Petra City before your listings go live. Only Petra City sees them.",
+      "order": "How listings are ordered on each page, and that no one can pay to appear higher.",
+      "cancellation": "Each listing’s own cancellation rule: free until 24 hours before, or non-refundable.",
+      "ticket": "A tour or a Things To Do listing may include the Petra entry ticket in its price."
+    },
+    "read": "Read the Provider Agreement",
+    "agree": "I have read and accept the Provider Agreement",
+    "accept": "Accept and continue",
+    "sendOff": "Accept the new Provider Agreement to send.",
+    "open": "Read and accept it",
+    "updateApp": "Update Petra City from your app store to read and accept the new Provider Agreement."
+  },
+  "legalNotice": {
+    "title": "Our Terms of Use and Privacy Policy changed",
+    "changes": {
+      "order": "How listings are ordered, and that no one can pay to appear higher.",
+      "cancellation": "Each listing’s own cancellation rule, shown before you pay.",
+      "ticket": "A tour may include the Petra entry ticket in its price."
+    },
+    "ok": "OK"
   }
 }

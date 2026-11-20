@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { LEGAL_VERSION } from '@petra-city/shared';
-import { addEditor, setUpOwner, startApi, stopApis, verifiedVisitor } from '../testing/api.ts';
+import { addEditor, checkDocumentFor, setUpOwner, startApi, stopApis, verifiedVisitor } from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -97,6 +97,10 @@ describe('service-provider applications (step M1.2)', () => {
     );
     expect(again.body?.provider).toMatchObject({ status: 'pending', review_note: null });
     const fresh = (await owner.get('/providers')).body?.items as { id: string; submitted_at: string }[];
+    // Transportation: Approve waits for a checked licence document (Stage F6, Q206).
+    const early = await owner.post(`/providers/${fresh[0]!.id}/approve`, { submitted_at: fresh[0]!.submitted_at });
+    expect(early).toMatchObject({ status: 409, body: { error: 'documents_needed' } });
+    await checkDocumentFor(api.db, fresh[0]!.id);
     const approved = await owner.post(`/providers/${fresh[0]!.id}/approve`, { submitted_at: fresh[0]!.submitted_at });
     expect(approved.body?.provider).toMatchObject({ status: 'approved', business_name: 'Test Transfers 2' });
     expect(api.mails.at(-1)?.subject).toBe('Your Petra City provider application was approved');

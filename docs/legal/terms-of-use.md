@@ -1,7 +1,7 @@
-<!-- Petra City legal text, version 2026-11-07.2 (Q79; listings Q89, deletion Q90). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
+<!-- Petra City legal text, version 2026-11-20 (Q79; listings Q89, deletion Q90; licence documents, the Petra City order and cancellation per listing, Stage F6, Q162, Q170–Q173, Q156, Q161, Q209). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
 # Terms of Use
 
-By using the Petra City app or website, you agree to these terms. Last updated: 7 November 2026.
+By using the Petra City app or website, you agree to these terms. Last updated: 20 November 2026.
 
 ### 1. Who we are
 
@@ -35,8 +35,9 @@ Petra City lists independent local businesses and people (drivers, tour guides, 
 - **The contract for a service is directly between you and the provider.** SIQ, through Petra City, acts only as the booking and payment platform: it takes your booking and your payment and passes them on to the provider.
 - **When bookings start,** you book and pay in Petra City. Prices are in Jordanian dinars (JOD), and the total is shown before you pay.
 - **Payments** are handled by a licensed payment provider. We never see or keep your full card number.
-- **Cancellations:** you get a full refund if you cancel at least 24 hours before the booking time, or if the provider cancels. A later cancellation or a no-show is not refunded, unless the listing says otherwise.
-- Petra City does not sell entry tickets to the Petra Archaeological Park. Buy them from the official ticket office or website.
+- **Cancellations:** each listing shows its rule before you pay: free cancellation until 24 hours before the booking time, or non-refundable. If the provider or Petra City cancels, you always get a full refund. A cancellation its rule does not refund, or a no-show, is not refunded.
+- Petra City does not sell entry tickets to the Petra Archaeological Park on their own. A tour may include one in its price, as its listing says; otherwise buy them from the official ticket office or website.
+- **How listings are ordered:** each page shows first up to 3 listings Petra City recommends, labelled "Recommended by Petra City"; then every other listing by a score from its guest rating, its quality, its provider's reliability (on pages booked in the app) and whether it is new. No one can pay to appear higher. Most pages can also be sorted by price, guest rating or distance.
 
 ### 5. Reviews (when reviews start)
 

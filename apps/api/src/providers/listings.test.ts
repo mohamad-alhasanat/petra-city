@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ProviderCategory, ProviderListing, ProviderListings, ProviderOfferView } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
-import { TEST_BOOKING, addEditor, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
+import {
+  TEST_BOOKING,
+  addEditor,
+  checkDocumentFor,
+  setUpOwner,
+  startApi,
+  stopApis,
+  testWebp,
+  verifiedVisitor,
+} from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -73,6 +82,7 @@ async function approvedProvider(
   const item = (list.body?.items as { id: string; submitted_at: string; account_email: string }[]).find(
     (i) => i.account_email === email,
   );
+  await checkDocumentFor(api.db, item!.id);
   expect((await owner.post(`/providers/${item!.id}/approve`, { submitted_at: item!.submitted_at })).status).toBe(200);
   return { app, auth };
 }

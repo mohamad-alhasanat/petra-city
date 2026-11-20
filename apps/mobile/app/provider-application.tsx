@@ -2,15 +2,16 @@
 // opens after sending and from Account while the application waits; checked again with the API each time it opens.
 // The decision comes by email (in Notifications too once they arrive, stage B).
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
-import { ScrollText } from 'lucide-react-native';
+import { ScrollText, ShieldCheck } from 'lucide-react-native';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { PETRA_TIME_ZONE, radius, space } from '@petra-city/shared';
 import { useAccount } from '../src/account/AccountProvider';
 import { BusinessCard } from '../src/provider/cards';
+import { summaryLine, summaryOf } from '../src/provider/documents';
 import { useTheme } from '../src/theme';
-import { AppText, Button, Card, Screen, layout } from '../src/ui';
+import { AppText, Button, Card, Notice, Screen, layout } from '../src/ui';
 import { Row, RowGroup } from '../src/ui/rows';
 
 type Stage = 'done' | 'now' | 'later';
@@ -74,6 +75,9 @@ export default function ProviderApplication() {
     timeZone: PETRA_TIME_ZONE,
   });
   const status = t(`account.provider.status.${provider.status}`);
+  const documents = summaryOf(provider);
+  const noDocuments =
+    provider.status === 'pending' && documents.required && documents.checked + documents.waiting === 0;
   return (
     <Screen>
       <Stack.Screen options={{ title: t('apply.statusTitle') }} />
@@ -81,6 +85,13 @@ export default function ProviderApplication() {
 
       {provider.status === 'pending' && (
         <>
+          {noDocuments && (
+            <View style={styles.lede}>
+              <Notice kind="attention">
+                <AppText tone="onAttention">{t('documents.applicationNeeded')}</AppText>
+              </Notice>
+            </View>
+          )}
           <AppText tone="muted" style={styles.lede}>
             {t('account.provider.pending')}
           </AppText>
@@ -128,6 +139,14 @@ export default function ProviderApplication() {
         />
       </RowGroup>
       <RowGroup style={styles.gap}>
+        {provider.status !== 'rejected' && (
+          <Row
+            icon={ShieldCheck}
+            title={t('documents.title')}
+            hint={summaryLine(t, documents)}
+            onPress={() => router.push('/licence-documents')}
+          />
+        )}
         <Row
           icon={ScrollText}
           title={t('legal.provider')}

@@ -40,6 +40,7 @@ export function toAccount(row: AccountRow): Account {
     name: row.name,
     email_verified: row.email_verified_at !== null,
     created_at: fromDbTime(row.created_at) as string,
+    terms_version: row.terms_version,
   };
 }
 

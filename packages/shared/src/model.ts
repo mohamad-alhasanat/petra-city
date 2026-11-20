@@ -784,9 +784,52 @@ export const PROVIDER_CATEGORIES = ['transport', 'tour_guide', 'restaurant', 'ac
 export const PROVIDER_STATUSES = ['pending', 'approved', 'rejected'] as const;
 
 /**
- * A service provider's application, one per account (step M1.2). Text only: Mohamad asked for no documents
- * (2026-11-07) and reviews each one himself. Payout details come with bookings (Q78, step M3).
+ * A service provider's application, one per account (step M1.2). Since Stage F6 (Q162, Q206) applicants on Tour Guides,
+ * Transportation and Places to stay send photos of their licence documents with it (`provider_documents`). Payout
+ * details come with bookings (Q78, step M3).
  */
+
+/** A licence document's status (Stage F6, Q162, Q173): waiting for Mohamad, checked, or not accepted (with a reason). */
+export const DOCUMENT_STATUSES = ['waiting', 'checked', 'refused'] as const;
+export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
+/** Who added it: the provider in the app, or Petra City in the dashboard (a PDF a provider emailed, Q210). */
+export const DOCUMENT_SOURCES = ['provider', 'petra_city'] as const;
+export type DocumentSource = (typeof DOCUMENT_SOURCES)[number];
+/** A document's file: a photo made smaller on the phone (Q210), or a PDF or photo uploaded in the dashboard. */
+export const DOCUMENT_CONTENT_TYPES = ['image/webp', 'image/jpeg', 'image/png', 'application/pdf'] as const;
+export type DocumentContentType = (typeof DOCUMENT_CONTENT_TYPES)[number];
+/** The tables of a provider's listings, which a document may name (Q203). */
+export const DOCUMENT_LISTING_TYPES = ['places', 'activities', 'amenities'] as const;
+
+/**
+ * A provider's licence document (Stage F6; Mohamad 2026-11-20, Q162, Q202–Q211; migration 035). It belongs to the
+ * business and may name one of its listings (Q203); one checked document covers the business. The file is in the
+ * server's private uploads folder, opened only by Mohamad (and by its provider), never in the content pack (Q207).
+ * No expiry date (Q205).
+ */
+export const ProviderDocumentSchema = z.strictObject({
+  id: IdSchema,
+  provider_id: IdSchema,
+  /** A value of the Document types list (Q202); empty while the list has none. */
+  type: z.string().max(64).nullable(),
+  listing_type: z.enum(DOCUMENT_LISTING_TYPES).nullable(),
+  listing_id: IdSchema.nullable(),
+  /** Its file's key in the private uploads folder. */
+  file_key: z.string().max(200),
+  /** The name of a file uploaded in the dashboard; empty for a photo from the phone. */
+  file_name: z.string().max(200).nullable(),
+  content_type: z.enum(DOCUMENT_CONTENT_TYPES),
+  bytes: z.int().min(1),
+  status: z.enum(DOCUMENT_STATUSES),
+  /** Why it was not accepted; the provider reads it (no phone numbers or links). */
+  note: z.string().max(300).nullable(),
+  added_by: z.enum(DOCUMENT_SOURCES),
+  checked_by: IdSchema.nullable(),
+  checked_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
+export type ProviderDocument = z.infer<typeof ProviderDocumentSchema>;
 /** Where a business profile stands (B3): being written, waiting for review, or approved. */
 export const PROFILE_STATUSES = ['draft', 'in_review', 'published'] as const;
 export type ProfileStatus = (typeof PROFILE_STATUSES)[number];
@@ -842,6 +885,14 @@ export const ProviderSchema = z.strictObject({
   profile_revision: z.int().min(0),
   /** When the profile was last sent for review (the queue's order). */
   profile_sent_at: DateTimeSchema.nullable(),
+  /**
+   * Stage F6 (Q173, Q208): the end of the 30 days a business on Tour Guides, Transportation or Places to stay with
+   * listings live when F6 started has to get a document checked; past it, those listings are out of the app until one
+   * is. Cleared when a document is checked, never set again (Q211).
+   */
+  documents_due_at: DateTimeSchema.nullable(),
+  /** The reminders sent about it (Q208): 0 none, 1 the first notice, 2 seven days left, 3 the listings left the app. */
+  documents_reminders: z.int().min(0).max(3),
 });
 
 /**
@@ -889,6 +940,14 @@ export const NOTIFICATION_KINDS = [
   'option_approved',
   'option_renamed',
   'option_swapped',
+  // Licence documents (Stage F6, Q206, Q208; migration 035): add your documents (the first notice, or to an applicant),
+  // 7 days left, the listings left the app, they are back; a document checked, or not accepted with the reason.
+  'documents_needed',
+  'documents_reminder',
+  'listings_paused',
+  'listings_back',
+  'document_checked',
+  'document_refused',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -904,6 +963,8 @@ export const NOTIFICATION_TARGETS = [
   'booking',
   // A review (D2, migration 024): the provider's Reviews, or the visitor's My reviews.
   'review',
+  // The provider's licence documents (Stage F6, migration 035).
+  'documents',
 ] as const;
 export type NotificationTarget = (typeof NOTIFICATION_TARGETS)[number];
 
@@ -1160,6 +1221,7 @@ export const TABLES = {
   account_codes: { schema: AccountCodeSchema, extraColumns: [] },
   account_attempts: { schema: AccountAttemptSchema, extraColumns: [] },
   providers: { schema: ProviderSchema, extraColumns: [] },
+  provider_documents: { schema: ProviderDocumentSchema, extraColumns: [] },
   options: { schema: OptionSchema, extraColumns: [] },
   storage_usage: { schema: StorageUsageSchema, extraColumns: [] },
   server_error_counts: { schema: ServerErrorCountSchema, extraColumns: [] },

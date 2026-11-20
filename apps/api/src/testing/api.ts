@@ -2,7 +2,8 @@
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import type { Knex } from 'knex';
-import type { ElevationGrid } from '@petra-city/shared';
+import type { ElevationGrid, ProviderCategory } from '@petra-city/shared';
+import { needsDocuments, newId } from '@petra-city/shared';
 import { expect } from 'vitest';
 import { createApp } from '../app.ts';
 import { SESSION_COOKIE } from '../auth/sessions.ts';
@@ -183,6 +184,35 @@ export async function startApi({
       clock = new Date(clock.getTime() + ms);
     },
   };
+}
+
+/**
+ * Licence documents (Stage F6, Q206): a business on Tour Guides, Transportation or Accommodation is approved once one
+ * of its documents is checked. For tests about something else: a checked document, written straight into the database.
+ */
+export async function checkDocumentFor(db: Knex, providerId: string): Promise<void> {
+  const row = (await db('providers').where({ id: providerId }).first('category')) as
+    { category: ProviderCategory } | undefined;
+  if (!row || !needsDocuments(row.category)) return;
+  const at = '2026-11-03 10:00:00.000';
+  await db('provider_documents').insert({
+    id: newId(Date.parse('2026-11-03T10:00:00Z')),
+    provider_id: providerId,
+    type: null,
+    listing_type: null,
+    listing_id: null,
+    file_key: `documents/${providerId}/test.webp`,
+    file_name: null,
+    content_type: 'image/webp',
+    bytes: 32,
+    status: 'checked',
+    note: null,
+    added_by: 'petra_city',
+    checked_by: null,
+    checked_at: at,
+    created_at: at,
+    updated_at: at,
+  });
 }
 
 /** A tiny made-up WebP file (its first bytes say WebP; enough for the upload checks). `seed` makes it unique. */

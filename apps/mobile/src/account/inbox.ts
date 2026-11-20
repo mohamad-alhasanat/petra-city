@@ -24,7 +24,12 @@ export const needsChange = (kind: NotificationKind): boolean =>
   kind === 'booking_petra_city_cancelled' ||
   // Petra City removed a review, or a provider's reply, with its reason (D3).
   kind === 'review_removed' ||
-  kind === 'review_reply_removed';
+  kind === 'review_reply_removed' ||
+  // Licence documents (Stage F6): asked for, the 7 days left, the listings out of the app, one not accepted.
+  kind === 'documents_needed' ||
+  kind === 'documents_reminder' ||
+  kind === 'listings_paused' ||
+  kind === 'document_refused';
 
 /**
  * A decision whose reason is read nowhere else in the app, because the review or the reply it is about is gone (D3):
@@ -52,6 +57,18 @@ const PROVIDER_REVIEW_KINDS: readonly NotificationKind[] = [
   'review_reply_removed',
 ];
 
+/** Licence documents' notices (Stage F6, Q208): their note is the day the listings leave the app. */
+const DATED_KINDS: readonly NotificationKind[] = ['documents_needed', 'documents_reminder'];
+
+/** "Thursday 3 December", in Petra. */
+const dayWords = (iso: string): string =>
+  new Date(iso).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: PETRA_TIME_ZONE,
+  });
+
 /**
  * The notification's title and line, in the app's words (Arabic later). An update shows its own title and the opening
  * of its message; a decision says what happened to which listing, offer or application, with Petra City's reason.
@@ -60,7 +77,8 @@ export function notificationWords(t: TFunction, n: AccountNotificationView): { t
   if (n.kind === 'update') {
     return { title: n.subject ?? t('notifications.kinds.update.title'), text: n.note ?? '' };
   }
-  const values = { subject: n.subject ?? '', note: n.note ?? '' };
+  const note = n.note && DATED_KINDS.includes(n.kind) ? dayWords(n.note) : (n.note ?? '');
+  const values = { subject: n.subject ?? '', note };
   const text = n.note
     ? t(`notifications.kinds.${n.kind}.textWithNote`, values)
     : t(`notifications.kinds.${n.kind}.text`, values);
@@ -90,6 +108,9 @@ export function notificationHref(n: AccountNotificationView): Href | null {
     case 'review':
       // The provider's open their Reviews; the visitor's (the provider replied, Petra City removed it) My reviews.
       return PROVIDER_REVIEW_KINDS.includes(n.kind) ? '/provider/reviews' : '/my-reviews';
+    case 'documents':
+      // Their licence documents (Stage F6): an applicant's and an approved provider's.
+      return '/licence-documents';
     default:
       return null;
   }

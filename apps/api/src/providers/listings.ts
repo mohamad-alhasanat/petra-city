@@ -20,6 +20,7 @@ import type { Response, Router } from 'express';
 import type { Knex } from 'knex';
 import {
   CreateListingRequestSchema,
+  LEGAL_VERSION,
   LISTING_RULES,
   LISTING_TYPES,
   ListingDraftSchema,
@@ -71,6 +72,7 @@ import { dropUnusedSuggestions, optionValues } from '../content/options.ts';
 import { answersKnownProblems } from '../content/tour.ts';
 import { toDbTime } from '../time.ts';
 import { ownership, providerNote } from './own.ts';
+import { providerPaused } from './paused.ts';
 import { profileMediaIds, providerRecord } from './profile.ts';
 import type { ProviderRow } from './rows.ts';
 
@@ -95,6 +97,16 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
 
   const { approvedProvider, ownListing } = ownership(db);
 
+  /**
+   * A provider who accepted an earlier Provider Agreement accepts the one in force before sending a listing or an offer
+   * (Q209, Stage F6); drafts are kept meanwhile. Answers 409 and returns true when they have not yet.
+   */
+  function agreementOutdated(provider: ProviderRow, res: Response): boolean {
+    if (provider.agreement_version === LEGAL_VERSION) return false;
+    sendError(res, 409, 'agreement_outdated');
+    return true;
+  }
+
   async function photosOf(type: ListingType, id: string): Promise<ListingPhoto[]> {
     return (await recordMedia(db, type, id)).gallery.map((m) => ({
       id: m.id,
@@ -106,7 +118,7 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
 
   /** A provider's live listings in the Petra City order (Stage F1): their place in the list and their own numbers. */
   async function ranksOf(providerId: string): Promise<ReadonlyMap<string, ListingRank>> {
-    return listingRanks(db, await liveListings(db), now(), providerId);
+    return listingRanks(db, await liveListings(db, now()), now(), providerId);
   }
 
   async function listingView(
@@ -118,7 +130,10 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     const live = record.published_data !== null;
     const providerId = typeof record.provider_id === 'string' ? record.provider_id : null;
     const places = ranks ?? (live && providerId ? await ranksOf(providerId) : new Map<string, ListingRank>());
+    // Out of the app until a licence document is checked (Stage F6, Q173).
+    const paused = live && providerId !== null && (await providerPaused(db, providerId, now()));
     return {
+      paused,
       photos: await photosOf(type, String(record.id)),
       id: String(record.id),
       type,
@@ -307,6 +322,7 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     // A listing made for another category (the provider's category changed since) is changed in the dashboard.
     if (LISTING_RULES[provider.category].type !== type) return sendError(res, 409, 'not_allowed_now');
     const send = body.send === true;
+    if (send && agreementOutdated(provider, res)) return;
     const input = await readListing(provider, body.data, res, !send);
     if (!input) return;
     // Sent for review with its photos (Q94: 3, as on Viator).
@@ -533,6 +549,7 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
   router.post('/account/offers', requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
     if (!provider) return;
+    if (agreementOutdated(provider, res)) return;
     const body = readBody(CreateListingRequestSchema, req, res);
     if (!body) return;
     const columns = await readOffer(provider, body.data, res);
@@ -572,6 +589,7 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
   router.post('/account/offers/:id', requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
     if (!provider) return;
+    if (agreementOutdated(provider, res)) return;
     const id = String(req.params.id);
     if (!isUlid(id)) return sendError(res, 404, 'not_found');
     const body = readBody(SaveListingRequestSchema, req, res);

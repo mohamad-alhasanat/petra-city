@@ -130,10 +130,12 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
   const ranked = isRankedCategory(view.slug.replaceAll('-', '_')) && isListingType(section.type);
   const sortBy: Sort = (sort === 'quality' && !rated) || (sort === 'order' && !ranked) ? 'changed' : sort;
   const ordinal = (n: number) => t('place.position', { count: n, ordinal: true });
+  // Not in the app: not published yet, or out of the app for its business's licence documents (Stage F6).
+  const notInApp = (item: ContentListItem) => t(item.out_of_app ? 'list.outOfApp' : 'list.notInApp');
   const placeWords = (item: ContentListItem) =>
     item.rank
       ? `${ordinal(item.rank.position)} · ${item.rank.parts.total.toFixed(1)}${item.rank.pinned ? ` · ${t('place.recommended')}` : ''}`
-      : t('list.notInApp');
+      : notInApp(item);
 
   const shown = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -361,7 +363,7 @@ export function ContentList({ view, tab, status }: { view: Page; tab: PageTab; s
                         )}
                       </>
                     ) : (
-                      <span className="muted">{t('list.notInApp')}</span>
+                      <span className="muted">{notInApp(item)}</span>
                     )}
                   </span>
                   <span role="cell">

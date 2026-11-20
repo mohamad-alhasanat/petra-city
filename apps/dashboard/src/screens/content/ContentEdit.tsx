@@ -17,7 +17,7 @@ import { CONTENT_TYPES, can } from '@petra-city/shared';
 import { ApiError, api, post } from '../../api.ts';
 import { marketplaceChanged } from '../../marketplace.ts';
 import type { Page, PageTab, Preset, Section } from '../../router.ts';
-import { go, listPath, pageOf, recordPath } from '../../router.ts';
+import { go, listPath, pageOf, providerPath, recordPath } from '../../router.ts';
 import {
   CheckField,
   ErrorNotice,
@@ -306,6 +306,15 @@ export function ContentEdit({
       if (at) toFix.add(at);
     }
     const fixLink = (field: string): ReactNode => {
+      // Licence documents (Stage F6): checked on the provider's page, which only the owner opens.
+      const owner = detail?.provider;
+      if (field === 'provider_id' && owner?.contact) {
+        return (
+          <a className="text-button" href={`#${providerPath(owner.id)}`}>
+            {t('documents.openFor', { name: owner.business_name })}
+          </a>
+        );
+      }
       const at = stepOfField(stepType, stepPage, field);
       return at && at !== 'publish' ? (
         <button type="button" className="text-button" onClick={() => chooseStep(at)}>
@@ -475,7 +484,9 @@ export function ContentEdit({
             </div>
 
             <div className="step-side">
-              {currentStep === 'publish' && detail && <PlaceCard page={stepPage} rank={rank} />}
+              {currentStep === 'publish' && detail && (
+                <PlaceCard page={stepPage} rank={rank} outOfApp={detail.out_of_app} />
+              )}
               <PreviewColumn
                 type={type}
                 stepType={stepType}
@@ -1012,7 +1023,14 @@ function StatusPanel({
   const { status } = detail.record;
   // A provider still writing it (B1): it reaches Listings to review when they send it.
   const writing = (detail.record as { provider_draft?: unknown }).provider_draft === true;
-  const explain = writing ? 'providerDraft' : detail.live && status !== 'published' ? `${status}Live` : status;
+  // Out of the app for its business's licence documents (Stage F6): its published version is not in the app now.
+  const explain = writing
+    ? 'providerDraft'
+    : detail.out_of_app
+      ? `${status}Out`
+      : detail.live && status !== 'published'
+        ? `${status}Live`
+        : status;
   const showChecklist = !writing && (status === 'draft' || status === 'in_review') && detail.problems.length > 0;
 
   return (

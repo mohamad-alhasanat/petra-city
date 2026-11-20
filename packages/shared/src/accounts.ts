@@ -1,6 +1,7 @@
 // Visitor accounts (Mohamad, 2026-11-07; step M1.1): request shapes and answers shared by the API and the apps.
 // Browsing stays offline and needs no account; an account is needed to book, pay, review, or apply as a service
 // provider. Accounts are separate from the dashboard's users (auth.ts): different table, sessions and rules.
+import type { AdminDocumentView, DocumentsSummary } from './documents.ts';
 import { z } from 'zod';
 import { EmailSchema, PASSWORD_MAX_BYTES, PersonNameSchema, utf8Length } from './auth.ts';
 import { DateTimeSchema, PROVIDER_CATEGORIES } from './model.ts';
@@ -107,6 +108,10 @@ export interface ProviderApplication {
   readonly review_note: string | null;
   readonly submitted_at: string;
   readonly reviewed_at: string | null;
+  /** The Provider Agreement version they accepted: the app asks again when a newer one is in force (Q209). */
+  readonly agreement_version: string | null;
+  /** Their licence documents in numbers (Stage F6): the app's Today, Account and application screens. */
+  readonly documents: DocumentsSummary;
 }
 
 /** GET /account/me: the account, and its provider application if it has one. */
@@ -128,6 +133,8 @@ export interface ProviderListItem {
   readonly account_email: string;
   /** Their business profile waits for review (B3). */
   readonly profile_waiting: boolean;
+  /** Their licence documents in numbers (Stage F6): the list's Documents column. */
+  readonly documents: DocumentsSummary;
 }
 
 /** GET /providers/:id */
@@ -159,6 +166,8 @@ export interface ProviderDetail extends ProviderListItem {
   readonly reviews: ProviderReviewStats;
   /** The days they marked in their listings' calendars (B2), from today, in order (E4: Overview and Calendar). */
   readonly closed_days: readonly ProviderClosedDay[];
+  /** Their licence documents (Stage F6), newest first: only the owner sees this page's documents card. */
+  readonly licence_documents: readonly AdminDocumentView[];
 }
 
 /** One marked day of one of a provider's listings (B2), on their page in the dashboard (E4). */
@@ -223,6 +232,8 @@ export interface Account {
   readonly name: string;
   readonly email_verified: boolean;
   readonly created_at: string;
+  /** The Terms of Use version they accepted: the app shows a one-time notice when a newer one is in force (Q209). */
+  readonly terms_version: string | null;
 }
 
 /**

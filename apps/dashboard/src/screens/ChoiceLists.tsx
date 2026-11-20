@@ -218,7 +218,7 @@ export function ChoiceLists({ list }: { list: OptionList | 'suggested' }) {
               {t(`choiceLists.lists.${list}`)}
             </h2>
             <p className="hint block">{open ? t('choiceLists.openHint') : t('choiceLists.builtInHint')}</p>
-            {(list === 'activity_kind' || list === 'price_unit') && (
+            {(list === 'activity_kind' || list === 'price_unit' || list === 'document_type') && (
               <p className="hint block">{t(`choiceLists.listHint.${list}`)}</p>
             )}
             {waitingIn(list) > 0 && (

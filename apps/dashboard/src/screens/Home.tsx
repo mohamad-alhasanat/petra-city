@@ -17,6 +17,7 @@ import {
   ListChecksIcon,
   MessageSquareWarningIcon,
   ServerIcon,
+  ShieldCheckIcon,
   StoreIcon,
   UserCheckIcon,
   UsersIcon,
@@ -28,6 +29,7 @@ import type {
   ChangeLogEntry,
   ContentStatus,
   ContentSummary,
+  DocumentsWaiting,
   ListingsToReviewView,
   OptionSuggestionView,
   ProviderListItem,
@@ -82,6 +84,8 @@ interface Marketplace {
   /** One waiting: its business, whose page opens on the profile (E4). */
   readonly profiles: { readonly count: number; readonly name: string | null; readonly id: string | null };
   readonly reviews: { readonly count: number; readonly oldest: string | null };
+  /** Licence documents waiting to be checked (Stage F6), and the business whose waits longest. */
+  readonly documents: DocumentsWaiting;
   /** Providers' own options waiting in Choice lists (Part 4). */
   readonly options: { readonly count: number; readonly oldest: string | null };
   /** Bookings a provider has not answered after 20 hours. */
@@ -97,9 +101,12 @@ const earliest = (times: readonly (string | null)[]): string | null =>
 async function loadMarketplace(): Promise<Marketplace> {
   const [queue, pending, bookings, reviews, suggested] = await Promise.all([
     api<ListingsToReviewView>('/marketplace/listings'),
-    api<{ items: ProviderListItem[]; counts: Record<ProviderStatus, number>; profiles?: number }>(
-      '/providers?status=pending',
-    ),
+    api<{
+      items: ProviderListItem[];
+      counts: Record<ProviderStatus, number>;
+      profiles?: number;
+      documents_waiting?: DocumentsWaiting;
+    }>('/providers?status=pending'),
     api<BookingsSummary>('/marketplace/bookings/summary'),
     api<ReviewsSummary>('/marketplace/reviews/summary'),
     // Providers' own options (Part 4): without them (an older server), the rest still shows.
@@ -116,6 +123,8 @@ async function loadMarketplace(): Promise<Marketplace> {
     listings: { count: queue.items.length, oldest: earliest(queue.items.map((i) => i.sent_at)) },
     applications: { count: pending.items.length, oldest: earliest(pending.items.map((i) => i.submitted_at)) },
     profiles: { count: profiles, name: waiting?.business_name ?? null, id: waiting?.id ?? null },
+    // Licence documents waiting to be checked (Stage F6): an older server sends none.
+    documents: pending.documents_waiting ?? { count: 0, provider_id: null, business_name: null, oldest: null },
     reviews: { count: reviews.reported, oldest: earliest(reported?.reviews.map((r) => r.reported_at) ?? []) },
     options: {
       count: suggested.suggestions.length,
@@ -161,8 +170,20 @@ export function Home({ user }: { user: User }) {
   if (owner && market.data) {
     const m = market.data;
     const total =
-      m.listings.count + m.applications.count + m.profiles.count + m.reviews.count + m.options.count + m.slow;
-    const oldest = earliest([m.listings.oldest, m.applications.oldest, m.reviews.oldest, m.options.oldest]);
+      m.listings.count +
+      m.applications.count +
+      m.profiles.count +
+      m.documents.count +
+      m.reviews.count +
+      m.options.count +
+      m.slow;
+    const oldest = earliest([
+      m.listings.oldest,
+      m.applications.oldest,
+      m.documents.oldest,
+      m.reviews.oldest,
+      m.options.oldest,
+    ]);
     const days = oldest ? daysSince(oldest) : 0;
     lede =
       total === 0
@@ -273,6 +294,18 @@ function NeedsYou({ market, when }: { market: Load<Marketplace>; when: (at: stri
           action: t('home.cards.open'),
         },
         {
+          icon: ShieldCheckIcon,
+          count: m.documents.count,
+          title: t('home.cards.documents'),
+          meta: m.documents.business_name
+            ? m.documents.count > 1
+              ? t('home.documentsFrom', { name: m.documents.business_name })
+              : m.documents.business_name
+            : null,
+          href: m.documents.provider_id ? `#${providerPath(m.documents.provider_id)}` : '#/providers?status=pending',
+          action: t('home.cards.open'),
+        },
+        {
           icon: MessageSquareWarningIcon,
           attention: true,
           count: m.reviews.count,
@@ -309,7 +342,7 @@ function NeedsYou({ market, when }: { market: Load<Marketplace>; when: (at: stri
       {market.error !== null && <ErrorNotice error={market.error} />}
       {!m && market.error === null && (
         <div className="need-grid" aria-busy="true">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
             <div key={i} className="need-card skeleton" />
           ))}
         </div>

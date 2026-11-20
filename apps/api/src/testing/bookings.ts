@@ -5,7 +5,7 @@
 import { expect } from 'vitest';
 import type { NotificationsView, ProviderCategory, ProviderListing } from '@petra-city/shared';
 import type { Browser, TestApi } from './api.ts';
-import { TEST_BOOKING, testWebp, verifiedVisitor } from './api.ts';
+import { TEST_BOOKING, checkDocumentFor, testWebp, verifiedVisitor } from './api.ts';
 
 export const HOUR = 60 * 60 * 1000;
 
@@ -43,6 +43,7 @@ export async function approvedProvider(
     account_email: string;
   }[];
   const item = items.find((i) => i.account_email === email)!;
+  await checkDocumentFor(api.db, item.id);
   await owner.post(`/providers/${item.id}/approve`, { submitted_at: item.submitted_at });
   return { app, auth, email };
 }

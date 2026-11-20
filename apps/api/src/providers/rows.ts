@@ -1,6 +1,12 @@
 // Service-provider rows ⇄ what the API sends (step M1.2).
 import type { Knex } from 'knex';
-import type { ProfileStatus, ProviderApplication, ProviderCategory, ProviderStatus } from '@petra-city/shared';
+import type {
+  DocumentsSummary,
+  ProfileStatus,
+  ProviderApplication,
+  ProviderCategory,
+  ProviderStatus,
+} from '@petra-city/shared';
 import { fromDbTime } from '../time.ts';
 
 export interface ProviderRow {
@@ -23,10 +29,13 @@ export interface ProviderRow {
   updated_at: string;
   /** Where the business profile stands (B3); its other columns are read with providerRecord (profile.ts). */
   profile_status: ProfileStatus | null;
+  /** Licence documents (Stage F6, Q173, Q208): the end of its 30 days, and the reminders sent. */
+  documents_due_at: string | null;
+  documents_reminders: number | string;
 }
 
-/** The application as its applicant sees it (who reviewed it stays in the dashboard). */
-export function toApplication(row: ProviderRow): ProviderApplication {
+/** The application as its applicant sees it (who reviewed it stays in the dashboard), with its licence documents. */
+export function toApplication(row: ProviderRow, documents: DocumentsSummary): ProviderApplication {
   return {
     category: row.category,
     business_name: row.business_name,
@@ -38,6 +47,8 @@ export function toApplication(row: ProviderRow): ProviderApplication {
     review_note: row.review_note,
     submitted_at: fromDbTime(row.submitted_at) as string,
     reviewed_at: fromDbTime(row.reviewed_at),
+    agreement_version: row.agreement_version,
+    documents,
   };
 }
 

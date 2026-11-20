@@ -646,6 +646,11 @@ export interface PublishContext {
   readonly providerLive?: boolean;
   /** Offers only: today's date in Petra (YYYY-MM-DD). */
   readonly today?: string;
+  /**
+   * A provider's listing whose business needs a checked licence document first (Stage F6, Q204, Q211): a new listing on
+   * Tour Guides, Transportation or Accommodation, or any of a business whose listings are out of the app.
+   */
+  readonly documentsMissing?: boolean;
 }
 
 function findTbd(value: unknown, path: string, found: FieldProblem[]) {
@@ -720,6 +725,7 @@ export function publishProblems(
   if (type === 'offers' && context.today && typeof record.ends_on === 'string' && record.ends_on < context.today) {
     problems.push({ field: 'ends_on', message: 'offer_ended' });
   }
+  if (context.documentsMissing) problems.push({ field: 'provider_id', message: 'documents_not_checked' });
   // Every place opens with a real photo (CLAUDE.md: images). Experiences and services may have none (M2.4), but every
   // photo, wherever it is, has a description for screen readers (Mohamad, 2026-11-07).
   if (context.gallery) {
@@ -751,6 +757,11 @@ export interface ContentListItem {
   readonly status: ContentStatus;
   /** A published version is in the app (or will be, at the next content pack). */
   readonly live: boolean;
+  /**
+   * A provider's published listing or offer that is out of the app because its business's 30 days for licence
+   * documents are over (Stage F6, Q173): back, as it was, once one of its documents is checked.
+   */
+  readonly out_of_app: boolean;
   readonly confidence: (typeof CONFIDENCE_VALUES)[number];
   readonly last_verified: string | null;
   readonly updated_at: string;
@@ -804,6 +815,8 @@ export interface ListingToReview {
   readonly provider_category: ProviderCategory;
   /** When the provider sent it (its last change). */
   readonly sent_at: string;
+  /** Publishing waits for a checked licence document of its business (Stage F6, Q204). */
+  readonly documents_needed: boolean;
 }
 
 /** GET /marketplace/listings: what waits for review (oldest first), and how many providers' listings and offers are live. */
@@ -816,6 +829,8 @@ export interface ListingsToReviewView {
 export interface ContentDetail<T extends ContentType = ContentType> {
   readonly record: ContentRecords[T];
   readonly live: boolean;
+  /** Published, but out of the app for its business's licence documents (Stage F6, Q173), as in the list. */
+  readonly out_of_app: boolean;
   /** The provider who owns it (their listing or offer); null for Petra City's own records. */
   readonly provider: ListingOwner | null;
   readonly created_by_name: string | null;
