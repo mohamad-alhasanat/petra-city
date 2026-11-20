@@ -15,6 +15,7 @@ import {
   MAX_KINDS,
   kindListOf,
 } from '@petra-city/shared';
+import { versionsData, versionsFormText } from './versionForm.ts';
 
 export type FieldSpec =
   | { readonly key: string; readonly kind: 'text'; readonly required?: boolean; readonly lines?: number }
@@ -56,6 +57,8 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'scope' }
   /** A tour's answers (Stage F3), kept in the form as the JSON text of the listing's `details`: their own editor. */
   | { readonly key: string; readonly kind: 'tour' }
+  /** A listing's second and third versions (Stage F5), kept as their typed boxes (versionForm.ts): their own editor. */
+  | { readonly key: string; readonly kind: 'versions' }
   /**
    * A value of an editable choice list (Q88), in the list's order and words. `list` may depend on the form (a place's
    * type list follows its category); no list: the field is not shown.
@@ -113,6 +116,19 @@ const BOOKING: readonly FieldSpec[] = [
   { key: 'places', kind: 'number' },
   { key: 'instant_confirm', kind: 'check' },
   { key: 'meeting_point', kind: 'text', lines: 2 },
+];
+/**
+ * A bookable listing's versions, children's ages and cancellation (Stage F5, Q156, Q157, Q194): with the first version's
+ * length, price, start times, places and most per booking above, edited together in the Versions editor.
+ */
+const VERSIONS: readonly FieldSpec[] = [
+  { key: 'version_name', kind: 'text' },
+  { key: 'child_price_fils', kind: 'price' },
+  { key: 'group_size', kind: 'number' },
+  { key: 'versions', kind: 'versions' },
+  { key: 'child_age_from', kind: 'number' },
+  { key: 'child_age_to', kind: 'number' },
+  { key: 'cancellation', kind: 'plain' },
 ];
 
 /** The type-specific fields, in form order. Location is added by the form. */
@@ -183,6 +199,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'hours', kind: 'hours' },
     ...DETAILS,
     ...BOOKING,
+    ...VERSIONS,
     // A tour guide's tour only (Stage F3): its own step, The tour.
     { key: 'details', kind: 'tour' },
     { key: 'recommended', kind: 'check' },
@@ -275,6 +292,7 @@ export function formFromRecord(type: ContentType, record: Readonly<Record<string
     else if (kind === 'datetime') values[key] = toLocalInput(String(value));
     else if (kind === 'price') values[key] = String(Number(value) / 1000);
     else if (kind === 'times') values[key] = (value as string[]).join(', ');
+    else if (kind === 'versions') values[key] = versionsFormText(record);
     else if (JSON_KINDS.has(kind)) values[key] = JSON.stringify(value);
     else values[key] = String(value);
   }
@@ -312,6 +330,8 @@ export function dataFromForm(
     } else if (kind === 'datetime') {
       const time = new Date(value);
       data[key] = blank ? null : Number.isNaN(time.getTime()) ? value : time.toISOString();
+    } else if (kind === 'versions') {
+      data[key] = versionsData(value);
     } else if (JSON_KINDS.has(kind)) {
       data[key] = blank ? null : JSON.parse(value);
     } else {

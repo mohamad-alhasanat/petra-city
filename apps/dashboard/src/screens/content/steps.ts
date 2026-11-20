@@ -23,22 +23,34 @@ const ACTIVITY_BASICS: Step = {
 };
 const ACTIVITY_DETAILS: Step = {
   id: 'details',
-  fields: ['duration_min', 'included', 'not_included', 'languages', 'wheelchair', 'stroller'],
+  fields: ['included', 'not_included', 'languages', 'wheelchair', 'stroller'],
 };
 const ACTIVITY_REST: readonly Step[] = [
-  { id: 'price', fields: ['price_fils', 'price_unit', 'price_info', 'hours'] },
+  // Stage F5 (canvas screen 9, approved 2026-11-19): up to 3 versions, each with its own length, price, start times,
+  // places and most per booking, then the children's ages and the cancellation rule; the opening hours stay here.
+  {
+    id: 'price',
+    fields: [
+      'version_name',
+      'duration_min',
+      'price_fils',
+      'price_unit',
+      'child_price_fils',
+      'group_size',
+      'start_times',
+      'places',
+      'max_guests',
+      'versions',
+      'child_age_from',
+      'child_age_to',
+      'cancellation',
+      'price_info',
+      'hours',
+    ],
+  },
   {
     id: 'booking',
-    fields: [
-      'booking_timing',
-      'start_times',
-      'book_until_hours',
-      'max_guests',
-      'places',
-      'instant_confirm',
-      'meeting_point',
-      'booking_url',
-    ],
+    fields: ['booking_timing', 'book_until_hours', 'instant_confirm', 'meeting_point', 'booking_url'],
   },
   { id: 'location', fields: ['place_id'] },
   { id: 'photos', fields: [] },

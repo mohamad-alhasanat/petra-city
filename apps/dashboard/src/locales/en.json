@@ -759,7 +759,18 @@
     "place_kinds": "Types",
     "service_kinds": "Types",
     "tour": "The tour",
-    "experience": "The experience"
+    "experience": "The experience",
+    "version_name": "Version name",
+    "child_price_fils": "Child price (JOD)",
+    "group_size": "Group size",
+    "versions": "Versions",
+    "child_age_from": "Children's ages, from",
+    "child_age_to": "Children's ages, to",
+    "cancellation": "Cancellation",
+    "version_id": "Version",
+    "adults": "Adults",
+    "children": "Children",
+    "infants": "Infants"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -1275,7 +1286,14 @@
     "day_out_of_range": "Choose a day from today to a year ahead.",
     "no_recipients": "No approved provider in these categories yet: choose others.",
     "too_many_kinds": "Choose up to 3 types.",
-    "recommended_full": "3 listings on this page are already Recommended. Untick one of them first."
+    "recommended_full": "3 listings on this page are already Recommended. Untick one of them first.",
+    "ages_order": "The first age must be lower than the last.",
+    "unit_not_bookable": "Per night cannot be booked yet: choose another.",
+    "adult_needed": "At least one adult is needed.",
+    "group_too_big": "Too many people for this group price.",
+    "version_unavailable": "This version cannot be booked now.",
+    "group_size_missing": "This version needs its Up to, people.",
+    "too_many_versions": "At most 3 versions."
   },
   "pack": {
     "title": "App content",
@@ -1612,6 +1630,24 @@
           {
             "src": "experience-step",
             "alt": "A Things To Do listing on its step The experience: food served, the sample menu and dietary options, and the preview beside them with who leads it, where it takes place and Go."
+          }
+        ]
+      },
+      {
+        "id": "versions",
+        "title": "Versions, children and cancellation",
+        "paragraphs": [
+          "A Things To Do or Tour Guides listing can have up to 3 versions, such as a morning class and a private class. On the step Price and times, the Versions table lists them; Change opens one below it. Each version has its own name, length, how its price counts, price, start times, places at each time, and most people in one booking. The words, photos, meeting point, answers and cancellation rule are the listing’s, for every version. A listing with one version looks as it did before: visitors see no versions.",
+          "How the price counts: per person and per hour count each person. Every other choice (per group, per family, per trip…) is one price for the whole party, up to the number of people you set under Up to; a group booking uses one place, whatever its size. A group version without its Up to waits: visitors cannot book it until it is set.",
+          "A per-person version can have a child price. The children’s ages are set once for the listing (for example 3 to 11): younger children are infants and free, older ones pay the adult price. Booking then asks for adults, children and infants; everyone, infants too, uses a place, and every booking has at least one adult. A per-person version without a child price, in a listing where another has one, charges children the adult price and lets infants come free.",
+          "Cancellation: free until 24 hours before, or non-refundable. Every listing made before keeps free cancellation. Visitors see the rule on the listing’s page and as a date before they pay, and each booking keeps the rule it was booked with: a change applies to new bookings only. If the provider or Petra City cancels, the visitor always gets everything back.",
+          "Visitors see “From” the lowest price, the lengths from shortest to longest, a Versions part on the page, and a card for each version when they book, with its price for their party and its times. On Things To Do and Tour Guides the price and length filters look at every version, and there is a new Free cancellation filter.",
+          "Marketplace → Bookings shows each booking’s version, who’s coming, its price lines (adults, children, free infants, or one price for the group) and its cancellation rule."
+        ],
+        "images": [
+          {
+            "src": "versions-step",
+            "alt": "A Things To Do listing on its step Price and times: the Versions list with its first version, and the preview beside it with Free cancellation, From 12.5 JOD and the Versions part."
           }
         ]
       },
@@ -2004,7 +2040,26 @@
     "payBy": "Kept for the payment until",
     "payFailed": "Payment did not go through",
     "paidOn": "Paid",
-    "refundedOn": "Refunded"
+    "refundedOn": "Refunded",
+    "version": "Version",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "adults_one": "{{count}} adult",
+    "adults_other": "{{count}} adults",
+    "children_one": "{{count}} child",
+    "children_other": "{{count}} children",
+    "infants_one": "{{count}} infant",
+    "infants_other": "{{count}} infants",
+    "line": {
+      "group": "One price for the group",
+      "hours": "{{minutes}} minutes at {{price}} an hour",
+      "each": "{{who}} × {{price}}"
+    },
+    "free": "Free",
+    "cancellation": "Cancellation",
+    "nonRefundable": "Non-refundable",
+    "freeUntil": "Free until {{date}}",
+    "free24h": "Free until 24 hours before"
   },
   "reviewsAdmin": {
     "title": "Reviews",
@@ -2578,7 +2633,7 @@
       "details": "What is included, its languages, and who can join.",
       "tour": "How the tour goes. Every answer is optional: the app shows only what is answered.",
       "experience": "What visitors do and eat, and where. Every answer is optional: the app shows only what is answered.",
-      "priceTimes": "What it costs, and when it is open.",
+      "priceTimes": "What it costs, and when it is open. Up to 3 versions, each with its own price, times and places.",
       "priceHours": "What it costs, and its opening hours.",
       "booking": "How visitors book it in the app.",
       "location": "Where it is on the map.",
@@ -2714,7 +2769,20 @@
     "noFood": "No food served",
     "foodServed": "Food is served",
     "sampleMenu": "Sample menu",
-    "dietary": "Dietary options: {{list}}"
+    "dietary": "Dietary options: {{list}}",
+    "lengthRange": "{{from}} to {{to}}",
+    "freeCancel": "Free cancellation",
+    "fromAmount": "From {{amount}} JOD",
+    "versions": "Versions",
+    "versionsHint": "You choose one when you book.",
+    "versionNumber": "Version {{n}}",
+    "versionChildren": "Children {{from}} to {{to}}: {{price}} JOD · infants under {{from}} free",
+    "versionGroup_one": "Only your group, up to {{count}} person",
+    "versionGroup_other": "Only your group, up to {{count}} people",
+    "timesOr": "{{list}} or {{last}}",
+    "nonRefundable": "Non-refundable",
+    "nonRefundableHint": "No refund if you cancel. If the provider or Petra City cancels, you get everything back.",
+    "versionPrice": "{{amount}} JOD {{unit}}"
   },
   "tour": {
     "questions": "The tour's questions",
@@ -2807,5 +2875,74 @@
     "endMark": "Where it ends",
     "map": "The district map: the stops and where it ends",
     "stopsHint": "Only when it moves between places, in the order visitors go. Each stop needs its name and its spot: paste a Plus Code, coordinates or a map link with the numbers in it, or click the map. Minutes are optional."
+  },
+  "versions": {
+    "title": "Versions",
+    "hint": "Up to {{max}} versions, such as a morning class and a private class: each with its own name, length, price, start times and places. Words, photos, the meeting point and the cancellation rule are the listing’s.",
+    "name": "Name",
+    "length": "Length",
+    "priceColumn": "Price",
+    "times": "Start times",
+    "places": "Places",
+    "change": "Change",
+    "changing": "Changing",
+    "only": "The listing (one version)",
+    "unnamed": "Name needed",
+    "toFix": "Something to fix",
+    "minutes": "{{m}} min",
+    "hours": "{{h}} h",
+    "hm": "{{h}} h {{m}} min",
+    "priceIn": "{{price}} JOD {{unit}}",
+    "priceOnly": "{{price}} JOD",
+    "childLine": "children {{price}} JOD",
+    "groupLine": "up to {{n}} people",
+    "groupsAt_one": "{{count}} group",
+    "groupsAt_other": "{{count}} groups",
+    "peopleAt_one": "{{count}} person",
+    "peopleAt_other": "{{count}} people",
+    "mostAt": "{{n}} in one booking",
+    "anyTime": "Any time in the opening hours",
+    "number": "Version {{n}}",
+    "nameLabel": "Name",
+    "nameHint": "Optional with one version. Visitors see it when there are several.",
+    "nameNeeded": "Visitors choose by this name, such as Morning class.",
+    "lengthLabel": "Length, minutes",
+    "lengthHint": "180 for 3 hours.",
+    "count": "How the price counts",
+    "countHint": "Per person and per hour count each person. Every other choice is one price for the whole party.",
+    "price": "Price, JOD",
+    "adultPrice": "Price per person, JOD",
+    "hourPrice": "Price per hour, JOD",
+    "groupPrice": "Price for the party, JOD",
+    "childPrice": "Child price, JOD",
+    "childHint": "Optional. For the children’s ages below; younger children are infants and free.",
+    "groupSize": "Up to, people",
+    "groupHint": "The most people one booking can bring for this price. Bookings wait until it is set.",
+    "timesLabel": "Start times",
+    "timesHint": "Petra time, separated by commas, such as 09:00, 17:00.",
+    "placesLabel": "Places at each time",
+    "placesHint": "People at each start time (any time in the opening hours: the whole day). Infants use a place too.",
+    "groupsLabel": "Groups at each time",
+    "groupsHint": "Each booking uses one place, whatever its size.",
+    "mostLabel": "Most people per booking",
+    "mostHint": "1 to 99.",
+    "remove": "Remove version {{n}}",
+    "add": "Add a version",
+    "full": "{{max}} versions is the most.",
+    "ages": "Children’s ages",
+    "agesHint": "Only needed for a child price. Set once for the whole listing.",
+    "ageFrom": "From, years",
+    "ageTo": "To, years",
+    "agesLine": "Infants under {{from}} are free; adults are {{adult}} and over.",
+    "cancellation": "Cancellation",
+    "cancellationHint": "Shown to visitors before they pay and kept with each booking: a change applies to new bookings only.",
+    "rule": {
+      "free_24h": "Free until 24 hours before",
+      "non_refundable": "Non-refundable"
+    },
+    "ruleHint": {
+      "free_24h": "Visitors get everything back if they cancel 24 hours or more before it starts.",
+      "non_refundable": "Visitors get nothing back if they cancel. If the provider or Petra City cancels, they get everything back."
+    }
   }
 }

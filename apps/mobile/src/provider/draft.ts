@@ -1,22 +1,50 @@
 // The provider's listing form as typed (B1, 2026-11-09), shared by Add a listing (5 steps) and Change a listing: the
 // boxes' values, filled from a saved listing, and the listing as the API takes it. A bookable listing's booking rules
 // (C1, 2026-11-10) are asked with its price, in step 4. A tour guide's tour also answers the tour's own questions in a
-// step of its own, The tour (Stage F3), and a Things To Do listing its own in The experience (Stage F4): 6 steps. Pure,
-// so it is tested without a phone.
-import { LISTING_RULES, NO_EXPERIENCE_INPUT, NO_TOUR_INPUT, formatJod, parseJod, sortTimes } from '@petra-city/shared';
+// step of its own, The tour (Stage F3), and a Things To Do listing its own in The experience (Stage F4): 6 steps. A
+// bookable listing has up to 3 versions, its children's ages and its cancellation rule (Stage F5): the first version is
+// the listing's own boxes, the others are written on their own screen. Pure, so it is tested without a phone.
+import {
+  LISTING_RULES,
+  NO_EXPERIENCE_INPUT,
+  NO_TOUR_INPUT,
+  formatJod,
+  newVersionId,
+  parseJod,
+  sortTimes,
+} from '@petra-city/shared';
 import type {
   BookingTiming,
+  Cancellation,
   ExperienceInput,
   ListingInput,
   Position,
   ProviderCategory,
   TourInput,
+  VersionInput,
 } from '@petra-city/shared';
 import { emptyWeek, hoursFromWeek, weekFromHours } from '../content/week';
 import type { WeekDraft } from '../content/week';
 
 /** Who can join: yes, no, or not said (stored as null). */
 export type YesNo = 'yes' | 'no' | 'unsaid';
+
+/**
+ * A version as typed (Stage F5, Q194): its name, length, price and how it counts, child price (per person) or group size
+ * (one price for the party), start times, places, and most in one booking. The first is the listing's own boxes (id '').
+ */
+export interface VersionDraft {
+  readonly id: string;
+  readonly name: string;
+  readonly duration: string;
+  readonly unit: string | null;
+  readonly price: string;
+  readonly childPrice: string;
+  readonly groupSize: string;
+  readonly startTimes: readonly string[];
+  readonly places: string;
+  readonly maxGuests: string;
+}
 
 export interface ListingDraft {
   readonly name: string;
@@ -53,6 +81,17 @@ export interface ListingDraft {
   readonly tour: TourInput;
   /** A Things To Do listing's answers: its own questions and the tour's (Stage F4, Q185–Q191: every one optional). */
   readonly experience: ExperienceInput;
+  /** The first version's name, child price and group size (Stage F5); its other boxes are the listing's above. */
+  readonly versionName: string;
+  readonly childPrice: string;
+  readonly groupSize: string;
+  /** The second and third versions. */
+  readonly versions: readonly VersionDraft[];
+  /** The children's ages a child price is for (Q157), set once for the listing. */
+  readonly childAgeFrom: string;
+  readonly childAgeTo: string;
+  /** Free cancellation until 24 hours before, or non-refundable (Q156). */
+  readonly cancellation: Cancellation;
 }
 
 /** Which answers a category's listings keep: a tour's, a Things To Do listing's, or none. */
@@ -97,8 +136,18 @@ export function emptyDraft(contact: { phone?: string | null; whatsapp?: string |
     places: '',
     tour: NO_TOUR_INPUT,
     experience: NO_EXPERIENCE_INPUT,
+    versionName: '',
+    childPrice: '',
+    groupSize: '',
+    versions: [],
+    childAgeFrom: '',
+    childAgeTo: '',
+    cancellation: 'free_24h',
   };
 }
+
+const numberText = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n));
+const priceText = (n: number | null | undefined) => (n === null || n === undefined ? '' : formatJod(n));
 
 /** The form filled from a saved listing. */
 export function draftFromListing(l: ListingInput): ListingDraft {
@@ -133,8 +182,86 @@ export function draftFromListing(l: ListingInput): ListingDraft {
     places: l.places !== null ? String(l.places) : '',
     tour: l.tour ?? NO_TOUR_INPUT,
     experience: l.experience ?? NO_EXPERIENCE_INPUT,
+    versionName: l.version_name ?? '',
+    childPrice: priceText(l.child_price_fils),
+    groupSize: numberText(l.group_size),
+    versions: (l.versions ?? []).map((v) => ({
+      id: v.id,
+      name: v.name,
+      duration: numberText(v.duration_min),
+      unit: v.price_unit,
+      price: priceText(v.price_fils),
+      childPrice: priceText(v.child_price_fils),
+      groupSize: numberText(v.group_size),
+      startTimes: v.start_times,
+      places: numberText(v.places),
+      maxGuests: numberText(v.max_guests),
+    })),
+    childAgeFrom: numberText(l.child_age_from),
+    childAgeTo: numberText(l.child_age_to),
+    cancellation: l.cancellation ?? 'free_24h',
   };
 }
+
+/** The version at `index` as typed: the first from the listing's own boxes. */
+export function versionAt(d: ListingDraft, index: number): VersionDraft | null {
+  if (index === 0) {
+    return {
+      id: '',
+      name: d.versionName,
+      duration: d.duration,
+      unit: d.unit,
+      price: d.price,
+      childPrice: d.childPrice,
+      groupSize: d.groupSize,
+      startTimes: d.startTimes,
+      places: d.places,
+      maxGuests: d.maxGuests,
+    };
+  }
+  return d.versions[index - 1] ?? null;
+}
+
+/** Every version as typed, the first first. */
+export const versionsAt = (d: ListingDraft): VersionDraft[] => [versionAt(d, 0) as VersionDraft, ...d.versions];
+
+/** The form with the version at `index` written (added at the end when new), or removed (`version` null). */
+export function withVersion(d: ListingDraft, index: number, version: VersionDraft | null): ListingDraft {
+  if (index === 0) {
+    if (!version) return d;
+    return {
+      ...d,
+      versionName: version.name,
+      duration: version.duration,
+      unit: version.unit,
+      price: version.price,
+      childPrice: version.childPrice,
+      groupSize: version.groupSize,
+      startTimes: version.startTimes,
+      places: version.places,
+      maxGuests: version.maxGuests,
+    };
+  }
+  const versions = [...d.versions];
+  if (!version) versions.splice(index - 1, 1);
+  else if (index - 1 >= versions.length) versions.push(version);
+  else versions[index - 1] = version;
+  return { ...d, versions };
+}
+
+/** A new version: it starts with the first one's length and how its price counts. */
+export const newVersion = (d: ListingDraft): VersionDraft => ({
+  id: newVersionId(),
+  name: '',
+  duration: d.duration,
+  unit: d.unit,
+  price: '',
+  childPrice: '',
+  groupSize: '',
+  startTimes: [],
+  places: '',
+  maxGuests: '',
+});
 
 /** A whole number typed in a box, or null when none or not a whole number. */
 export function wholeNumber(text: string): number | null {
@@ -145,9 +272,14 @@ export function wholeNumber(text: string): number | null {
 /** The minutes typed, or null when none or not a whole number. */
 export const durationOf = (d: ListingDraft): number | null => wholeNumber(d.duration);
 
-/** The booking rules' numbers are typed as whole numbers, or not at all. */
+/** The booking rules' and the versions' numbers are typed as whole numbers, or not at all. */
 export const bookingTyped = (d: ListingDraft): boolean =>
-  [d.bookUntil, d.maxGuests, d.places].every((text) => text.trim() === '' || wholeNumber(text) !== null);
+  [
+    d.bookUntil,
+    d.childAgeFrom,
+    d.childAgeTo,
+    ...versionsAt(d).flatMap((v) => [v.duration, v.places, v.maxGuests, v.groupSize]),
+  ].every((text) => text.trim() === '' || wholeNumber(text) !== null);
 
 /** A start time added to the list (typed as 18:30; 9:30 becomes 09:30), in the order of the day. */
 export function withTime(times: readonly string[], typed: string): string[] | null {
@@ -193,6 +325,34 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
       rule.questions === 'experience'
         ? { ...answersFromDraft(d.experience), venue_info: words(d.experience.venue_info) }
         : null,
+    // Versions, children and cancellation (Stage F5): a bookable listing only.
+    ...(rule.bookable
+      ? {
+          version_name: d.versionName.trim() || null,
+          child_price_fils: parseJod(d.childPrice),
+          group_size: wholeNumber(d.groupSize),
+          child_age_from: wholeNumber(d.childAgeFrom),
+          child_age_to: wholeNumber(d.childAgeTo),
+          versions: d.versions.length > 0 ? d.versions.map(versionInput) : null,
+          cancellation: d.cancellation,
+        }
+      : {}),
+  };
+}
+
+/** A further version as the API takes it. */
+function versionInput(v: VersionDraft): VersionInput {
+  return {
+    id: v.id,
+    name: v.name.trim(),
+    duration_min: wholeNumber(v.duration),
+    price_fils: parseJod(v.price),
+    price_unit: v.unit,
+    child_price_fils: parseJod(v.childPrice),
+    group_size: wholeNumber(v.groupSize),
+    start_times: sortTimes(v.startTimes),
+    places: wholeNumber(v.places),
+    max_guests: wholeNumber(v.maxGuests),
   };
 }
 
@@ -209,8 +369,11 @@ function answersFromDraft<T extends TourInput>(answers: T): T {
   };
 }
 
-/** A price is typed as a number, or not at all. */
-export const priceTyped = (d: ListingDraft): boolean => d.price.trim() === '' || parseJod(d.price) !== null;
+/** A price (and each version's and child price, Stage F5) is typed as a number, or not at all. */
+export const priceTyped = (d: ListingDraft): boolean =>
+  [d.price, ...versionsAt(d).flatMap((v) => [v.price, v.childPrice])].every(
+    (text) => text.trim() === '' || parseJod(text) !== null,
+  );
 
 /** The steps of Add a listing (Q94: photos second, as on Viator), and the boxes each one asks. */
 export const ADD_STEPS = ['basics', 'photos', 'details', 'price', 'check'] as const;
@@ -237,7 +400,8 @@ const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   languages: 'details',
   wheelchair: 'details',
   stroller: 'details',
-  duration_min: 'details',
+  // A bookable listing's length is its first version's (Stage F5), asked in Price and booking.
+  duration_min: 'price',
   lng: 'details',
   lat: 'details',
   price_fils: 'price',
@@ -254,6 +418,13 @@ const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   instant_confirm: 'price',
   meeting_point: 'price',
   places: 'price',
+  version_name: 'price',
+  child_price_fils: 'price',
+  group_size: 'price',
+  versions: 'price',
+  child_age_from: 'price',
+  child_age_to: 'price',
+  cancellation: 'price',
   tour: 'tour',
   experience: 'experience',
 };

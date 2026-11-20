@@ -41,6 +41,7 @@ import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
 import { ExperienceSelect, HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
 import { TourEditor } from './TourEditor.tsx';
+import { VERSION_KEYS, VersionsEditor } from './VersionsEditor.tsx';
 import { TrailPlaces } from './TrailPlaces.tsx';
 import { PlaceCard, PreviewColumn, RecommendedCard, StepFooter, StepList, pageWords } from './ListingSteps.tsx';
 import { calendarStep, stepFrom, stepOfField, stepPageOf, stepWords, stepsOf } from './steps.ts';
@@ -291,8 +292,10 @@ export function ContentEdit({
     const specs = fields
       .map((key) => FIELDS[type].find((spec) => spec.key === key))
       .filter((spec) => spec !== undefined);
-    // A tour's answers (Stage F3) have cards of their own; the step's other fields share one card.
-    const stepSpecs = specs.filter((spec) => spec.kind !== 'tour');
+    // A tour's answers (Stage F3) and the versions (Stage F5) have cards of their own; the step's other fields share
+    // one card.
+    const withVersions = specs.some((spec) => spec.kind === 'versions');
+    const stepSpecs = specs.filter((spec) => spec.kind !== 'tour' && !(withVersions && VERSION_KEYS.has(spec.key)));
     const tourSpec = specs.find((spec) => spec.kind === 'tour');
     const stepName = (s: StepId) => t(`steps.${stepWords(stepType, s)}`);
     // What is left to fix, per step: the saved version's publish checks and the last save's refusal.
@@ -369,6 +372,16 @@ export function ContentEdit({
               </header>
 
               <form id="listing-form" onSubmit={save} noValidate>
+                {withVersions && (
+                  <VersionsEditor
+                    id="versions"
+                    values={values}
+                    setValue={(key, value) => set(key)({ target: { value } })}
+                    error={error}
+                    lists={lists}
+                    disabled={!editable || busy}
+                  />
+                )}
                 {stepSpecs.length > 0 && (
                   <fieldset className="card step-fields" disabled={!editable || busy}>
                     <legend className="visually-hidden">{stepName(currentStep)}</legend>
@@ -812,6 +825,9 @@ function FormField({
       return <ScopeEditor {...common} />;
     case 'tour':
       // A tour's answers (Stage F3) have their own cards in their own step, The tour (see the step's form).
+      return null;
+    case 'versions':
+      // A listing's versions (Stage F5) have their own cards on Price and times (see the step's form).
       return null;
     case 'choice': {
       // A built-in list: its values are fixed, its words and order come from the choice lists (Q88).

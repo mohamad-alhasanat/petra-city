@@ -351,11 +351,13 @@ export function FilterSheet({
                 hint={
                   g === 'instant'
                     ? t('pages.instantHint')
-                    : g === 'afterDark'
-                      ? t('pages.tour.afterDarkHint')
-                      : g === 'handsOn'
-                        ? t('pages.experience.handsOnHint')
-                        : undefined
+                    : g === 'freeCancel'
+                      ? t('pages.freeCancelHint')
+                      : g === 'afterDark'
+                        ? t('pages.tour.afterDarkHint')
+                        : g === 'handsOn'
+                          ? t('pages.experience.handsOnHint')
+                          : undefined
                 }
                 on={draft[g]}
                 onChange={(on) => set({ [g]: on })}

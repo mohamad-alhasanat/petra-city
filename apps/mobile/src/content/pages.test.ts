@@ -10,6 +10,7 @@ import {
   hiddenByUnit,
   pageListings,
   pageOptions,
+  priceOf,
   readChoice,
   sortListings,
 } from './pages';
@@ -129,6 +130,7 @@ describe('the five provider pages (Stage F1)', () => {
       languages: ['en'],
       wheelchair: true,
       stroller: false,
+      freeCancel: false,
       instant: false,
       offer: false,
       openNow: false,
@@ -343,5 +345,43 @@ describe('the five provider pages (Stage F1)', () => {
     ]);
     // Nearest without a position: the Petra City order, without the label.
     expect(sortListings('things_to_do', listings, 'nearest', at).map((s) => s.pinned)).toEqual([false, false, false]);
+  });
+
+  it('look at every version for the price and the length, and filter on free cancellation (Stage F5, Q201)', () => {
+    const at = new Date('2026-11-10T09:00:00Z');
+    const bookable = { booking_timing: 'start_times', start_times: ['09:00'], places: 4, max_guests: 4 };
+    const listings = things([
+      // A morning class per person, and a private one-price version for up to 6 that lasts 7 hours.
+      experience('a', {
+        ...bookable,
+        versions: [
+          {
+            id: 'vtestgrp',
+            name: { en: 'Test private' },
+            price_fils: 120000,
+            price_unit: 'group',
+            group_size: 6,
+            duration_min: 420,
+          },
+        ],
+      }),
+      experience('b', { ...bookable, price_fils: 30000, cancellation: 'non_refundable' }),
+      experience('c', { price_fils: 10000 }),
+    ]);
+    const options = pageOptions('things_to_do', listings);
+    expect(options.units).toEqual([
+      { unit: 'person', count: 3, min: 10000, max: 30000 },
+      { unit: 'group', count: 1, min: 120000, max: 120000 },
+    ]);
+    expect(options.durations).toEqual(['mid', 'long']);
+    expect(options.freeCancel).toBe(true);
+    const only = (f: Partial<PageFilters>) => ids(filterListings(listings, { ...NO_FILTERS, ...f }, at));
+    expect(only({ price: { unit: 'group', min: 100000, max: 130000 } })).toEqual(['a']);
+    expect(only({ price: { unit: 'person', min: 15000, max: 25000 } })).toEqual(['a']);
+    expect(only({ durations: ['long'] })).toEqual(['a']);
+    // Free cancellation: booked in the app, and not non-refundable.
+    expect(only({ freeCancel: true })).toEqual(['a']);
+    // From the lowest price: sorted by it.
+    expect(priceOf(listings[0]!)).toEqual({ fils: 20000, unit: 'person' });
   });
 });

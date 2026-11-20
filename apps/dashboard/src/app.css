@@ -4339,6 +4339,63 @@ dl.facts dd a {
   align-items: center;
   gap: var(--space-2);
 }
+/* A listing's versions, children's ages and cancellation (Stage F5). */
+.versions-editor {
+  display: grid;
+  gap: var(--space-5);
+}
+.versions-editor > .card {
+  margin: 0;
+}
+.version-box {
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.version-box-title {
+  margin: 0 0 var(--space-3);
+  color: var(--color-highlight);
+  font-weight: 600;
+}
+.versions-table td .block {
+  display: block;
+}
+.cancel-choices {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.cancel-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+.cancel-choice:has(input:checked) {
+  border-color: var(--color-highlight);
+}
+.cancel-choice:has(input:focus-visible) {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.cancel-choice strong,
+.cancel-choice .block {
+  display: block;
+}
+.cancel-choice .hint {
+  margin: var(--space-1) 0 0;
+}
+.cancel-choice input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--color-highlight);
+}
 .tour-map {
   margin-top: var(--space-4);
 }
@@ -4497,4 +4554,19 @@ dl.facts dd a {
 }
 .app-card + .app-lines {
   margin-top: var(--space-3);
+}
+
+/* A version on the app's page (Stage F5). */
+.app-version {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+}
+.app-version p {
+  margin: 0;
+}
+.app-version-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
 }

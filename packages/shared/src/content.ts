@@ -8,12 +8,16 @@ import type { AvailabilityDay } from './availability.ts';
 import {
   BOOKING_TIMINGS,
   MAX_BOOK_UNTIL_HOURS,
+  MAX_CHILD_AGE,
   MAX_GUESTS,
   MAX_PLACES,
+  MAX_PRICE_FILS,
   MAX_START_TIMES,
   MEETING_POINT_MAX,
   START_TIME_PATTERN,
+  VERSION_NAME_MAX,
 } from './booking.ts';
+import { CancellationSchema, VersionsInputSchema, versionColumns, versionProblems } from './versions.ts';
 import type { Permission } from './auth.ts';
 import type { QualityLevel } from './quality.ts';
 import type { ListingRank } from './ranking.ts';
@@ -174,6 +178,31 @@ const bookingInput = {
   instant_confirm: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
   meeting_point: optionalText(MEETING_POINT_MAX),
   places: optional(z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_PLACES, 'number_invalid')),
+  // Versions, children and cancellation (Stage F5; versions.ts): the first version's name, child price and group size,
+  // the children's ages, the second and third versions, the cancellation rule (free until 24 hours before when none).
+  version_name: optionalText(VERSION_NAME_MAX),
+  child_price_fils: optional(
+    z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_PRICE_FILS, 'number_invalid'),
+  ),
+  group_size: optional(z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_GUESTS, 'number_invalid')),
+  child_age_from: optional(
+    z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_CHILD_AGE, 'number_invalid'),
+  ),
+  child_age_to: optional(
+    z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_CHILD_AGE, 'number_invalid'),
+  ),
+  versions: z.preprocess(
+    (value) => (value === undefined || value === '' || (Array.isArray(value) && value.length === 0) ? null : value),
+    // Stored as the provider's are: each version's name in its words object. Fields that do not fit how a version's
+    // price counts are kept, and read as empty (versions.ts).
+    VersionsInputSchema.nullable().transform((list) =>
+      list ? list.map((v) => versionColumns(v, 'start_times')) : null,
+    ),
+  ),
+  cancellation: z.preprocess(
+    (value) => (value === undefined || value === null || value === '' ? 'free_24h' : value),
+    CancellationSchema,
+  ),
 };
 
 /** A spot on the map, [longitude, latitude]. */
@@ -646,6 +675,9 @@ export function locationInDistrict(record: Readonly<Record<string, unknown>>): b
  *
  * Alerts are safety: they are never blocked by these content rules (docs/DATA_MODEL.md → alerts).
  */
+/** The first version's own limits, which publishing left to the booking rules before F5. */
+const FIRST_VERSION_LIMITS = new Set(['max_guests', 'places', 'start_times', 'group_size', 'duration_min']);
+
 export function publishProblems(
   type: ContentType,
   record: Readonly<Record<string, unknown>>,
@@ -667,6 +699,12 @@ export function publishProblems(
     const contact = typeof record.provider_id === 'string';
     if (record.kind === TOUR_GUIDE_KIND) problems.push(...tourProblems(tourOf(record), 'details.tour', { contact }));
     else problems.push(...experienceProblems(experienceOf(record), 'details.experience', { contact }));
+    // A bookable listing's versions (Stage F5): names once there are several, each further version whole, the
+    // children's ages for a child price. The first version's own limits stay as they were: a group price without its
+    // group size can be published, and booking it waits until it is set (Q195).
+    if (record.booking_timing) {
+      problems.push(...versionProblems(record).filter((p) => !FIRST_VERSION_LIMITS.has(p.field)));
+    }
   }
   if (type === 'events' && isBlank(record.starts_at) && isBlank(record.recurrence)) {
     problems.push({ field: 'starts_at', message: 'starts_at_missing' });

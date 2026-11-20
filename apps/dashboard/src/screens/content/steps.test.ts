@@ -75,7 +75,10 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
   });
 
   it('finds the step where a problem is fixed', () => {
-    expect(stepOfField('activities', 'things_to_do', 'start_times')).toBe('booking');
+    // A version's start times, places and limits are on Price and times (Stage F5); the timing stays on Booking.
+    expect(stepOfField('activities', 'things_to_do', 'start_times')).toBe('price');
+    expect(stepOfField('activities', 'things_to_do', 'versions.1.places')).toBe('price');
+    expect(stepOfField('activities', 'things_to_do', 'booking_timing')).toBe('booking');
     expect(stepOfField('activities', 'things_to_do', 'title.en')).toBe('basics');
     expect(stepOfField('activities', 'tour_guides', 'details.tour.stops.0.location')).toBe('tour');
     expect(stepOfField('places', 'restaurants', 'lng')).toBe('location');

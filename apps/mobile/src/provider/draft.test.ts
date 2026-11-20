@@ -6,11 +6,15 @@ import {
   draftFromListing,
   emptyDraft,
   inputFromDraft,
+  newVersion,
   priceTyped,
   stepOfField,
+  versionsAt,
   withTime,
+  withVersion,
 } from './draft';
 import { movedStop, stopMinutes, withStop } from './tour';
+import { hoursAndMinutes, minutesOf, versionField } from './versions';
 
 // Test values only: no real business, place, price or phone number.
 const LISTING = ListingInputSchema.parse({
@@ -46,10 +50,19 @@ describe("the provider's listing form (B1)", () => {
 
   it('gives back the listing it was filled from', () => {
     // A Things To Do listing sends its answers, empty when nothing is said (Stage F4): kept as none.
+    // A bookable listing sends its versions, children's ages and cancellation (Stage F5): none, and free cancellation.
     expect(inputFromDraft('experience', draftFromListing(LISTING))).toEqual({
       ...LISTING,
       experience: NO_EXPERIENCE_INPUT,
+      version_name: null,
+      child_price_fils: null,
+      group_size: null,
+      child_age_from: null,
+      child_age_to: null,
+      versions: null,
+      cancellation: 'free_24h',
     });
+    expect(inputFromDraft('restaurant', draftFromListing(LISTING))).not.toHaveProperty('versions');
     expect(inputFromDraft('restaurant', draftFromListing(LISTING)).experience).toBeNull();
   });
 
@@ -180,5 +193,47 @@ describe("the provider's listing form (B1)", () => {
     expect(stopMinutes('')).toBeNull();
     expect(stopMinutes(' 45 ')).toBe(45);
     expect(stopMinutes('4.5')).toBeNaN();
+  });
+
+  it("writes, adds and removes versions, the first being the listing's own boxes (Stage F5)", () => {
+    const d = draftFromListing(LISTING);
+    const added = newVersion(d);
+    expect(added).toMatchObject({ name: '', duration: '90', unit: 'person', startTimes: [] });
+    expect(added.id).toMatch(/^[a-z0-9]{4,16}$/);
+    const group = { ...added, name: 'Test private', unit: 'group', price: '120', groupSize: '6', places: '2' };
+    const two = withVersion(d, 1, group);
+    expect(versionsAt(two).map((v) => v.name)).toEqual(['', 'Test private']);
+    // The first version's boxes are the listing's own.
+    const renamed = withVersion(two, 0, { ...versionsAt(two)[0]!, name: 'Test morning', childPrice: '7.5' });
+    expect(renamed).toMatchObject({ versionName: 'Test morning', childPrice: '7.5', price: '12.5' });
+    const sent = inputFromDraft('experience', { ...renamed, childAgeFrom: '3', childAgeTo: '11' });
+    expect(sent).toMatchObject({
+      version_name: 'Test morning',
+      child_price_fils: 7500,
+      child_age_from: 3,
+      child_age_to: 11,
+      versions: [{ name: 'Test private', price_fils: 120000, price_unit: 'group', group_size: 6, places: 2 }],
+    });
+    // Read back from the saved listing, then removed.
+    expect(draftFromListing(ListingInputSchema.parse({ ...LISTING, ...sent })).versions).toHaveLength(1);
+    expect(withVersion(two, 1, null).versions).toEqual([]);
+    // Typed wrong in a version: the step waits.
+    expect(bookingTyped(withVersion(d, 1, { ...group, places: 'two' }))).toBe(false);
+    expect(priceTyped(withVersion(d, 1, { ...group, price: '12,5x' }))).toBe(false);
+  });
+
+  it("names where a version's problem is fixed, and reads its length in hours and minutes", () => {
+    expect(versionField(0, 'price')).toBe('price_fils');
+    expect(versionField(0, 'name')).toBe('version_name');
+    expect(versionField(2, 'name')).toBe('versions.1.name');
+    expect(stepOfField('versions.0.price_fils', 'experience')).toBe(stepOfField('price_fils', 'experience'));
+    expect(stepOfField('duration_min', 'tour_guide')).toBe(stepOfField('places', 'tour_guide'));
+    expect(minutesOf('3', '')).toBe('180');
+    expect(minutesOf('1', '30')).toBe('90');
+    expect(minutesOf('', '')).toBe('');
+    expect(minutesOf('1.5', '')).toBeNull();
+    expect(hoursAndMinutes('90')).toEqual({ hours: '1', minutes: '30' });
+    expect(hoursAndMinutes('180')).toEqual({ hours: '3', minutes: '' });
+    expect(hoursAndMinutes('45')).toEqual({ hours: '', minutes: '45' });
   });
 });

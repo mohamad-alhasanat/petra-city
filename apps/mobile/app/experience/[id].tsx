@@ -8,7 +8,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
-import { EXPERIENCE_ART, bookingRulesOf, isRankedCategory } from '@petra-city/shared';
+import { EXPERIENCE_ART, bookingRulesOf, isRankedCategory, versionReady, versionsOf } from '@petra-city/shared';
 import type { HoursInput } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { useBookingsOpen } from '../../src/bookings/store';
@@ -27,6 +27,7 @@ import {
   BookBar,
   CancellationCard,
   FactChips,
+  VersionsSection,
   IncludedList,
   ListingHeader,
   ListingPicture,
@@ -36,6 +37,7 @@ import {
   TitleBlock,
   cannotJoin,
   factChips,
+  lengthWords,
 } from '../../src/ui/listing-page';
 import { ProviderOffers } from '../../src/ui/offers';
 import { FoodSection, TourSection, answersOfRecord, isExperience, tourChips, tourKnow } from '../../src/ui/tour';
@@ -69,14 +71,15 @@ export default function Page() {
   const booking = typeof record.booking_url === 'string' ? record.booking_url : null;
   const photos = (record.gallery as string[] | undefined) ?? [];
   const rules = bookingRulesOf(record);
-  const bookable = bookingsOpen === true && rules !== null && rules.places !== null;
+  // A version that can be booked (Stage F5): a group price waits for its group size (Q195).
+  const bookable = bookingsOpen === true && rules !== null && versionsOf(record).some(versionReady);
   const book = () =>
     state.status === 'signed_in' ? router.push({ pathname: '/book/[id]', params: { id } }) : router.push('/sign-in');
   const tour = answersOfRecord(record);
   const [duration, ...facts] = factChips(record, labels, t);
-  // A tour's chips come after how long it takes (canvas screen 4).
+  // A tour's chips come after how long it takes (canvas screen 4; with versions, their lengths, Stage F5).
   const chips =
-    duration && typeof record.duration_min === 'number'
+    duration && lengthWords(record, t) !== null
       ? [duration, ...tourChips(tour, t), ...facts]
       : [...tourChips(tour, t), ...(duration ? [duration] : []), ...facts];
   const know = tourKnow(tour, labels, t);
@@ -123,6 +126,7 @@ export default function Page() {
         <PriceLine record={record} />
         <ProviderOffers offers={offersFrom(offers, 'activities', id, new Date())} />
         <HostedBy providerId={record.provider_id} />
+        <VersionsSection record={record} />
         <Overview text={en(record.description)} />
         {tour && <TourSection record={record} id={id} tour={tour} own={isExperience(record)} />}
         {tour && <FoodSection answers={tour} />}
@@ -146,7 +150,7 @@ export default function Page() {
           </Card>
         )}
         <NextDays type="activities" id={id} />
-        {rules && <CancellationCard />}
+        {rules && <CancellationCard record={record} />}
         <ListingReviews
           type="activities"
           id={id}

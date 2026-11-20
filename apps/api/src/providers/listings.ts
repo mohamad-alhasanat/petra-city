@@ -212,6 +212,15 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     if (input.price_unit !== null && !(await optionValues(db, 'price_unit', provider.id)).has(input.price_unit)) {
       problems.push({ field: 'price_unit', message: 'choice_required' });
     }
+    // Each further version's price unit, from the same list (Stage F5).
+    if (input.versions && input.versions.length > 0) {
+      const units = await optionValues(db, 'price_unit', provider.id);
+      input.versions.forEach((v, i) => {
+        if (v.price_unit !== null && !units.has(v.price_unit)) {
+          problems.push({ field: `versions.${i}.price_unit`, message: 'choice_required' });
+        }
+      });
+    }
     // A tour's or a Things To Do listing's answers (Stages F3, F4): their choices in their lists, a trail published.
     if (rule.questions === 'tour' && input.tour) {
       problems.push(...(await answersKnownProblems(db, tourColumns(input.tour), 'tour', provider.id)));

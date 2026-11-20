@@ -30,6 +30,8 @@ import {
   BOXED_FIELDS,
   BasicsFields,
   BookingFields,
+  CancellationFields,
+  ChildAgesFields,
   ContactFields,
   DescriptionField,
   DetailsFields,
@@ -37,6 +39,7 @@ import {
   HoursFields,
   LocationCard,
   PriceFields,
+  VersionsFields,
   fieldLabels,
   fieldName,
 } from '../../src/provider/ListingFields';
@@ -300,16 +303,24 @@ export default function AddListing() {
 
       {stepId === 'price' && (
         <>
-          <PriceFields {...fieldsProps} />
+          {/* A bookable listing (Stage F5, canvas screen 1): its versions, children's ages, how visitors book and its
+              cancellation rule, then its hours. */}
+          {bookable ? (
+            <>
+              <FormHeading>{t('provider.versions.title')}</FormHeading>
+              <VersionsFields {...fieldsProps} />
+              <FormHeading>{t('provider.versions.ages')}</FormHeading>
+              <ChildAgesFields form={form} set={set} error={error} />
+              <FormHeading>{t('provider.form.sections.booking')}</FormHeading>
+              <BookingFields form={form} set={set} category={category} error={error} />
+              <CancellationFields form={form} set={set} error={error} />
+            </>
+          ) : (
+            <PriceFields {...fieldsProps} />
+          )}
           <View style={styles.part}>
             <HoursFields form={form} set={set} problem={hoursError} />
           </View>
-          {bookable && (
-            <>
-              <FormHeading>{t('provider.form.sections.booking')}</FormHeading>
-              <BookingFields form={form} set={set} category={category} error={error} />
-            </>
-          )}
           <FormHeading>{t('provider.form.sections.contact')}</FormHeading>
           <ContactFields {...fieldsProps} />
         </>
@@ -384,10 +395,17 @@ function ListingPreview({
   const photo = item.photos[0];
   const rule = LISTING_RULES[category];
   const kind = rule.kindList && input.kind ? lists[rule.kindList]?.find((o) => o.value === input.kind)?.label : null;
-  const unit = input.price_unit ? lists.price_unit?.find((o) => o.value === input.price_unit)?.label : null;
+  // With several versions (Stage F5), the lowest price: "From 25 JOD Per person" (Q201).
+  const prices = [input, ...(input.versions ?? [])].flatMap((v) =>
+    v.price_fils !== null && v.price_unit ? [{ fils: v.price_fils, unit: v.price_unit }] : [],
+  );
+  const lowest = prices.reduce<(typeof prices)[number] | null>((low, p) => (!low || p.fils < low.fils ? p : low), null);
+  const several = (input.versions ?? []).length > 0;
+  const shown = several ? lowest : prices[0] && input.price_fils !== null ? prices[0] : null;
+  const unit = shown ? lists.price_unit?.find((o) => o.value === shown.unit)?.label : null;
   const price =
-    input.price_fils !== null && unit
-      ? t('record.priceAmount', { amount: formatJod(input.price_fils), unit })
+    shown && unit
+      ? t(several ? 'provider.versions.fromPrice' : 'record.priceAmount', { amount: formatJod(shown.fils), unit })
       : input.price_info;
   return (
     <Card style={styles.preview}>

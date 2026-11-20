@@ -1,11 +1,12 @@
 // The parts of the booking screens (C2.1; the canvas's My bookings and A booking): how a day and time read, how many
 // reads (in the listing's price unit, Q147 A: "2 × Per Family", or "2 guests"), a booking's status as a chip, and its
-// card in My bookings (at most four things: status, listing, when and how many, code).
+// card in My bookings (at most four things: status, listing, when and how many, code). Since Stage F5 a booking has its
+// version, who's coming (adults, children, infants), its price lines and its own cancellation rule.
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { PETRA_TIME_ZONE, countsGuests, formatJod, fullRefundUntil, radius, space } from '@petra-city/shared';
-import type { BookingStatus, BookingView } from '@petra-city/shared';
+import type { BookedParty, BookingStatus, BookingView, PriceLine } from '@petra-city/shared';
 import { optionLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { fontFamily, useTheme } from '../theme';
@@ -79,11 +80,59 @@ export function unitNoun(label: string, count: number): string | null {
 }
 
 /** How many, in words (Q147 A): "2 guests" per person or per hour, "2 × Per Family" in another unit. */
-export function countWords(
-  t: TFunction,
-  labels: OptionLabels,
-  b: { readonly guests: number; readonly price_unit?: string | null },
-): string {
+/** What a count reads from: a booking, made before F5 (its guests in its unit) or since (who's coming). */
+type Counted = { readonly guests: number; readonly price_unit?: string | null } & Partial<
+  Pick<BookedParty, 'adults' | 'children' | 'infants' | 'lines'>
+>;
+
+/**
+ * Who's coming (Stage F5): "2 adults, 1 child, 1 infant", or "3 people" where ages were not asked; null for a booking
+ * made before.
+ */
+export function partyWords(t: TFunction, b: Counted): string | null {
+  if (b.adults === null || b.adults === undefined) return null;
+  if (!(b.lines ?? []).some((l) => l.kind === 'adult')) return t('bookings.party.people', { count: b.guests });
+  return [
+    t('bookings.party.adults', { count: b.adults }),
+    ...(b.children ? [t('bookings.party.children', { count: b.children })] : []),
+    ...(b.infants ? [t('bookings.party.infants', { count: b.infants })] : []),
+  ].join(', ');
+}
+
+/** "1 h 30 min", "3 h", "45 min". */
+const minutesWords = (t: TFunction, minutes: number) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return t('pages.minutes', { m });
+  return m === 0 ? t('pages.hours', { h }) : t('pages.hoursMinutes', { h, m });
+};
+
+/** One line of a price (Stage F5): "2 adults × 25 JOD", "1 infant", "Your group", "1 h 30 min × 10 JOD an hour". */
+export function lineWords(t: TFunction, line: PriceLine, groupOf?: number): string {
+  switch (line.kind) {
+    case 'group':
+      return groupOf ? t('bookings.line.groupOf', { count: groupOf }) : t('bookings.line.group');
+    case 'hours':
+      return t('bookings.line.hours', { length: minutesWords(t, line.count), price: jod(line.price_fils) });
+    case 'infant':
+      return t('bookings.party.infants', { count: line.count });
+    default:
+      return t('bookings.line.each', {
+        who: t(`bookings.party.${line.kind === 'adult' ? 'adults' : line.kind === 'child' ? 'children' : 'people'}`, {
+          count: line.count,
+        }),
+        price: jod(line.price_fils),
+      });
+  }
+}
+
+/** A price line's amount: "50 JOD", or "Free" for infants. */
+export const lineAmount = (t: TFunction, line: PriceLine): string =>
+  line.amount_fils === 0 ? t('bookings.line.free') : jod(line.amount_fils);
+
+export function countWords(t: TFunction, labels: OptionLabels, b: Counted): string {
+  const party = partyWords(t, b);
+  if (party) return party;
   const unit = b.price_unit ?? null;
   return unit === null || countsGuests(unit)
     ? t('bookings.guests', { count: b.guests })
@@ -91,7 +140,7 @@ export function countWords(
 }
 
 /** countWords, with the choice lists' words from the content pack. */
-export function useCountWords(): (b: { readonly guests: number; readonly price_unit?: string | null }) => string {
+export function useCountWords(): (b: Counted) => string {
   const { t } = useTranslation();
   const labels = useOptionLabels();
   return (b) => countWords(t, labels, b);
@@ -156,6 +205,8 @@ export function StatusChip({ booking }: { booking: BookingView }) {
  */
 export function cancellationWords(t: TFunction, b: BookingView, now: Date): string | null {
   if (!isActive(b, now)) return null;
+  // Its own rule, as booked (Stage F5, Q156).
+  if (b.cancellation === 'non_refundable') return t('bookings.nonRefundable');
   const until = fullRefundUntil(new Date(b.starts_at));
   const date = momentWords(until.toISOString());
   return until.getTime() > now.getTime() ? t('bookings.freeUntil', { date }) : t('bookings.freeEnded', { date });

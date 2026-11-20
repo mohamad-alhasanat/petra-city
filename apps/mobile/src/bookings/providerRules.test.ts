@@ -43,6 +43,14 @@ function booking(id: string, values: Partial<ProviderBookingView> = {}): Provide
     refund: null,
     confirmed_at: null,
     checked_in_at: null,
+    // Stage F5: a booking made before, with its version and party unknown.
+    version_name: null,
+    adults: null,
+    children: null,
+    infants: null,
+    lines: null,
+    cancellation: 'free_24h',
+    free_until: null,
     created_at: '2026-11-09T09:00:00.000Z',
     ...values,
   };

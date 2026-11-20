@@ -11,7 +11,17 @@ type Values = Record<string, unknown>;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Number fields: a value the API would refuse arrives as the typed text. */
-const NUMBERS = ['price_fils', 'duration_min', 'book_until_hours', 'max_guests', 'places'] as const;
+const NUMBERS = [
+  'price_fils',
+  'duration_min',
+  'book_until_hours',
+  'max_guests',
+  'places',
+  'child_price_fils',
+  'group_size',
+  'child_age_from',
+  'child_age_to',
+] as const;
 
 /** The longitude and latitude boxes as the app's position, when both are numbers. */
 function positionOf(values: FormValues): [number, number] | null {

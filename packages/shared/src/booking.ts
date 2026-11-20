@@ -96,3 +96,25 @@ export const HOLDS_PLACES: readonly BookingStatus[] = ['paying', 'waiting', 'con
  */
 export const BOOKING_CODE_LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const BOOKING_CODE_PATTERN = /^PC-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;
+
+// ── Versions, who's coming and cancellation (Stage F5; versions.ts) ──────────────────────────────────────────────
+
+/** The most a listing may cost, in fils (10,000 JOD): far above anything in Petra, so a typo is caught. */
+export const MAX_PRICE_FILS = 10_000_000;
+/** The most versions a listing has (Q163): its own first one, and two more in `versions`. */
+export const MAX_VERSIONS = 3;
+/** A version's name, a few words ("Morning class"). */
+export const VERSION_NAME_MAX = 60;
+/** A second or third version's id, made when it is added and never changed: bookings name it. */
+export const VERSION_ID_PATTERN = /^[a-z0-9]{4,16}$/;
+/** The oldest a child can be (the listing's children's ages, Q157); adults are older. */
+export const MAX_CHILD_AGE = 17;
+/**
+ * A listing's cancellation rule (Q156): free until 24 hours before the start, or non-refundable. Listings and bookings
+ * made before F5 have free cancellation (Q198).
+ */
+export const CANCELLATIONS = ['free_24h', 'non_refundable'] as const;
+export type Cancellation = (typeof CANCELLATIONS)[number];
+/** A line of a booking's price, as booked (versions.ts → quoteOf). */
+export const PRICE_LINE_KINDS = ['adult', 'child', 'infant', 'person', 'group', 'hours'] as const;
+export type PriceLineKind = (typeof PRICE_LINE_KINDS)[number];

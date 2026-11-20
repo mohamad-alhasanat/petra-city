@@ -15,12 +15,14 @@ import type { BookingView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { formText } from '../../src/account/errors';
 import {
-  StatusChip,
   clockWords,
   dayMonth,
   isActive,
   jod,
+  lineAmount,
+  lineWords,
   momentWords,
+  StatusChip,
   useCountWords,
   whenWords,
 } from '../../src/bookings/parts';
@@ -90,7 +92,10 @@ export default function Booking() {
         ? { type: 'activities', listing: review.listing_id, review: review.id }
         : { type: 'activities', listing: booking.listing_id ?? '', booking: booking.id },
     });
-  const refundFull = Date.now() <= fullRefundUntil(new Date(booking.starts_at)).getTime();
+  // Its own rule, as booked (Stage F5, Q156): a non-refundable booking never refunds the visitor's cancelling.
+  const refundFull =
+    booking.cancellation !== 'non_refundable' && Date.now() <= fullRefundUntil(new Date(booking.starts_at)).getTime();
+  const lines = booking.lines ?? [];
   // Its payment and refunds (Part 6); none for bookings made before payments.
   const payments = booking.payments ?? [];
   const paid = paidCharge(payments);
@@ -109,7 +114,8 @@ export default function Booking() {
   }
 
   function confirmCancel(b: BookingView) {
-    Alert.alert(t('bookings.cancelTitle'), refundFull ? t('bookings.cancelFull') : t('bookings.cancelNone'), [
+    const none = b.cancellation === 'non_refundable' ? t('bookings.cancelNonRefundable') : t('bookings.cancelNone');
+    Alert.alert(t('bookings.cancelTitle'), refundFull ? t('bookings.cancelFull') : none, [
       { text: t('bookings.cancelNo'), style: 'cancel' },
       { text: t('bookings.cancelYes'), style: 'destructive', onPress: () => void cancel(b) },
     ]);
@@ -197,10 +203,19 @@ export default function Booking() {
         {t('bookings.details')}
       </AppText>
       <Card style={styles.details}>
-        <Line label={t('bookings.when')} value={whenWords(booking)} first />
+        {booking.version_name && <Line label={t('bookings.version')} value={booking.version_name} first />}
+        <Line label={t('bookings.when')} value={whenWords(booking)} first={!booking.version_name} />
         <Line label={t('bookings.howMany')} value={count(booking)} />
         {booking.meeting_point && <Line label={t('bookings.meetingPoint')} value={booking.meeting_point} />}
         {booking.provider_name && <Line label={t('bookings.hostedBy')} value={booking.provider_name} />}
+        {/* Its price lines as booked (Stage F5): adults, children, free infants, or one price for the group. */}
+        {lines.map((l) => (
+          <Line
+            key={l.kind}
+            label={lineWords(t, l, l.kind === 'group' ? booking.guests : undefined)}
+            value={lineAmount(t, l)}
+          />
+        ))}
         <Line label={t('bookings.totalLabel')} value={jod(booking.total_fils)} />
         {booking.checked_in_at && <Line label={t('bookings.checkedInAt')} value={clockWords(booking.checked_in_at)} />}
       </Card>
@@ -277,11 +292,13 @@ export default function Booking() {
             icon={CircleX}
             title={busy ? t('common.wait') : t('bookings.cancel')}
             hint={
-              refundFull
-                ? t('bookings.cancelFullHint', {
-                    date: momentWords(fullRefundUntil(new Date(booking.starts_at)).toISOString()),
-                  })
-                : t('bookings.cancelNoneHint')
+              booking.cancellation === 'non_refundable'
+                ? t('bookings.cancelNonRefundableHint')
+                : refundFull
+                  ? t('bookings.cancelFullHint', {
+                      date: momentWords(fullRefundUntil(new Date(booking.starts_at)).toISOString()),
+                    })
+                  : t('bookings.cancelNoneHint')
             }
             onPress={() => confirmCancel(booking)}
             disabled={busy}

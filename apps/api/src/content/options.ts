@@ -121,6 +121,18 @@ const ANSWER_LIST_KEYS: Partial<Record<OptionList, 'transport' | 'bring' | 'not_
 /** The answer sets a listing's `details` may hold. */
 const ANSWER_SETS = ['tour', 'experience'] as const;
 
+/** The price units of a listing's further versions (Stage F5; JSON text in SQLite, JSON in MySQL). */
+function versionUnits(raw: unknown): string[] {
+  const list = typeof raw === 'string' ? (JSON.parse(raw) as unknown) : raw;
+  return Array.isArray(list)
+    ? list.flatMap((v) =>
+        v && typeof v === 'object' && typeof (v as Values).price_unit === 'string'
+          ? [(v as Values).price_unit as string]
+          : [],
+      )
+    : [];
+}
+
 /** A record's or published copy's `details` (JSON text in SQLite, JSON in MySQL), or null. */
 function detailsOf(raw: unknown): Values | null {
   const value = typeof raw === 'string' ? (JSON.parse(raw) as unknown) : raw;
@@ -218,6 +230,13 @@ async function listingsUsing(
     case 'price_unit':
       for (const type of ['places', 'activities', 'amenities'] as const)
         add(type, (await db(type).where({ price_unit: value })) as Values[]);
+      // A further version's unit (Stage F5).
+      add(
+        'activities',
+        ((await db('activities').whereNotNull('versions')) as Values[]).filter(
+          (row) => row.price_unit !== value && versionUnits(row.versions).includes(value),
+        ),
+      );
       break;
     case 'tour_transport':
     case 'bring_item':

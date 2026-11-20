@@ -101,7 +101,7 @@ describe('paying for a booking in the sandbox (Part 6)', () => {
   });
 
   it('is paid on the test page: the booking is made, everyone is told, and the visitor gets the receipt (Q103)', async () => {
-    const { api, host, live, guest } = await setUp({ price_unit: 'group' });
+    const { api, host, live, guest } = await setUp({ price_unit: 'group', group_size: 4 });
     const booking = (await bookOnly(guest, live, '2026-11-04', '18:30', 2)).body as unknown as BookingView;
     const page = await payPage(guest, booking.id);
     expect(page).toMatch(/\/api\/pay\/sandbox\/[A-Za-z0-9_-]{43}$/);
@@ -110,8 +110,8 @@ describe('paying for a booking in the sandbox (Part 6)', () => {
     const html = await shown.text();
     expect(html).toContain('Sandbox · no real money');
     expect(html).toContain(`booking ${booking.code}`);
-    // 2 groups × 12.5 JOD (Q147 A).
-    expect(html).toContain('25 JOD');
+    // One price for the party of 2, up to 4 people (Stage F5, Q195).
+    expect(html).toContain('12.5 JOD');
     expect(html).toContain('Pay (test)');
 
     // A failed payment charges nothing, and the places stay kept: the visitor can try again.
@@ -123,7 +123,8 @@ describe('paying for a booking in the sandbox (Part 6)', () => {
       status: 'paying',
       payments: [expect.objectContaining({ status: 'failed', receipt: null })],
     });
-    expect(await times(guest, live.id, '2026-11-04')).toEqual([{ time: '18:30', left: 2, closed: null }]);
+    // A group holds one place (Q196).
+    expect(await times(guest, live.id, '2026-11-04')).toEqual([{ time: '18:30', left: 3, closed: null }]);
 
     // Trying again opens a new page; only the newest one can pay.
     const again = await payPage(guest, booking.id);
@@ -145,7 +146,7 @@ describe('paying for a booking in the sandbox (Part 6)', () => {
       expect.objectContaining({
         kind: 'charge',
         status: 'done',
-        amount_fils: 25000,
+        amount_fils: 12500,
         method: 'Card (test)',
         receipt: 'R-000001',
         sandbox: true,
@@ -161,8 +162,8 @@ describe('paying for a booking in the sandbox (Part 6)', () => {
     const receipt = api.mails.find((m) => m.subject === `Your Petra City receipt R-000001: booking ${booking.code}`);
     expect(receipt?.to).toBe(guest.email);
     expect(receipt?.text).toContain('SIQ (Siq for Creative Technical Solutions)');
-    expect(receipt?.text).toContain('2 × 12.5 JOD (Per group): 25 JOD');
-    expect(receipt?.text).toContain('Total paid: 25 JOD');
+    expect(receipt?.text).toContain('One price for the group (Per group): 12.5 JOD');
+    expect(receipt?.text).toContain('Total paid: 12.5 JOD');
     expect(receipt?.text).toContain('The service is provided by Test Experiences.');
     expect(receipt?.text).toContain('Sandbox: a test payment. No real money moved.');
     expect(api.mails.map((m) => m.subject)).toEqual(

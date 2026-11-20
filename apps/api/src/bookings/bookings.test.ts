@@ -36,6 +36,8 @@ describe('bookings (C2.1)', () => {
       day_closed: false,
       times: [{ time: '18:30', left: 4, closed: null }],
       max_guests: 10,
+      // Each version's (Stage F5): this listing has one.
+      versions: [{ id: null, times: [{ time: '18:30', left: 4, closed: null }] }],
     });
 
     // The provider confirms within 24 hours, or until the start if sooner (Q106).
@@ -173,12 +175,19 @@ describe('bookings (C2.1)', () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     const host = await approvedProvider(api, owner, 'experience', 'host@example.test');
-    const listing = await liveListing(host, owner, { instant_confirm: true, price_unit: 'group' });
+    const listing = await liveListing(host, owner, { instant_confirm: true, price_unit: 'group', group_size: 4 });
     const guest = await visitor(api);
     const later = (await book(guest, listing, '2026-11-10', '18:30', 3)).body as unknown as BookingView;
     const sooner = (await book(guest, listing, '2026-11-04', '18:30', 3)).body as unknown as BookingView;
-    // Per group: the price times the groups (Q146, Q147 A).
-    expect(sooner).toMatchObject({ status: 'confirmed', instant: true, reply_by: null, total_fils: 37500 });
+    // Per group: one price for the party, up to its size (Stage F5, Q160, Q195), and one place (Q196).
+    expect(sooner).toMatchObject({
+      status: 'confirmed',
+      instant: true,
+      reply_by: null,
+      total_fils: 12500,
+      guests: 3,
+      lines: [{ kind: 'group', count: 1, price_fils: 12500, amount_fils: 12500 }],
+    });
     expect((await inbox(guest))[0]).toMatchObject({ kind: 'booking_confirmed', target_id: sooner.id });
     expect((await inbox(host))[0]).toMatchObject({ kind: 'booking_new', target_id: sooner.id });
     expect(api.mails.map((m) => m.subject)).toEqual(

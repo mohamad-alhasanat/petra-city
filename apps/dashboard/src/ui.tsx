@@ -62,6 +62,9 @@ export function fieldLabel(path: string): string | null {
       ? i18n.t(`${set}.label`)
       : i18n.t(`${set}.stopLabel`, { n: Number(answers[2]) + 1 });
   }
+  // A listing's second or third version (Stage F5): "Version 2".
+  const version = /^versions\.(\d+)/.exec(path);
+  if (version) return i18n.t('versions.number', { n: Number(version[1]) + 2 });
   const key = path.split('.')[0] ?? path;
   if (key === 'lng' || key === 'lat') return i18n.t('edit.location');
   return i18n.exists(`field.${key}`) ? i18n.t(`field.${key}`) : null;

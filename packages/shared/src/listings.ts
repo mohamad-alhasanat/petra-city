@@ -12,9 +12,11 @@ import {
   MAX_BOOK_UNTIL_HOURS,
   MAX_GUESTS,
   MAX_PLACES,
+  MAX_PRICE_FILS,
   MAX_START_TIMES,
   MEETING_POINT_MAX,
   START_TIME_PATTERN,
+  VERSION_NAME_MAX,
   sortTimes,
 } from './booking.ts';
 import { contactInText } from './contact.ts';
@@ -35,6 +37,17 @@ import {
   tourOf,
   tourProblems,
 } from './questions/tour.ts';
+import {
+  CancellationSchema,
+  ChildAgeSchema,
+  VersionsInputSchema,
+  cancellationOf,
+  priceCountOf,
+  versionColumns,
+  versionInputOf,
+  versionProblems,
+  versionsOf,
+} from './versions.ts';
 import type { ContentStatus, LocalizedText, ProviderCategory } from './model.ts';
 
 /** The tables a provider's listings live in. Offers are in `offers`. */
@@ -170,9 +183,6 @@ export function parseJod(text: string): number | null {
 /** The most photos a provider adds to one listing (M2.4). */
 export const MAX_LISTING_PHOTOS = 12;
 
-/** The most a listing may cost, in fils (10,000 JOD): far above anything in Petra, so a typo is caught. */
-export const MAX_PRICE_FILS = 10_000_000;
-
 /** Petra City's commission on a completed booking, in percent of the listed price (Provider Agreement §4, Q79). */
 export const COMMISSION_PERCENT = 20;
 
@@ -262,6 +272,25 @@ export const ListingInputSchema = z.strictObject({
   tour: TourInputSchema.nullable().default(null),
   /** A Things To Do provider's answers to its own questions (Stage F4, Q185–Q192), the same way. */
   experience: ExperienceInputSchema.nullable().default(null),
+  /**
+   * Versions, children and cancellation (Stage F5, Q156, Q157, Q160, Q163, Q194–Q198; versions.ts): the first version's
+   * name, child price (per person) and group size (one price for the party, Q195); the children's ages; the second and
+   * third versions; the cancellation rule. Undefined when not sent (an app made before F5): the listing keeps its own.
+   */
+  version_name: z
+    .preprocess(
+      (value) => (typeof value === 'string' ? value.trim() || null : value),
+      z.string().max(VERSION_NAME_MAX, 'text_too_long').nullable(),
+    )
+    .optional(),
+  child_price_fils: optional(whole(MAX_PRICE_FILS)).optional(),
+  group_size: optional(
+    z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_GUESTS, 'number_invalid'),
+  ).optional(),
+  child_age_from: ChildAgeSchema.optional(),
+  child_age_to: ChildAgeSchema.optional(),
+  versions: VersionsInputSchema.nullable().optional(),
+  cancellation: CancellationSchema.nullable().optional(),
 });
 export type ListingInput = z.infer<typeof ListingInputSchema>;
 
@@ -298,10 +327,14 @@ export function sendProblems(category: ProviderCategory, input: ListingInput, ph
 export function listingProblems(category: ProviderCategory, input: ListingInput): FieldProblem[] {
   const rule = LISTING_RULES[category];
   const problems: FieldProblem[] = [];
-  // Visitors book in the app: no phone number, link or email in the listing's own words (Q89).
-  for (const field of ['name', 'description', 'price_info', 'meeting_point'] as const) {
+  // Visitors book in the app: no phone number, link or email in the listing's own words (Q89), nor in its versions'
+  // names (Stage F5).
+  for (const field of ['name', 'description', 'price_info', 'meeting_point', 'version_name'] as const) {
     if (contactInText(input[field])) problems.push({ field, message: 'contact_in_text' });
   }
+  (input.versions ?? []).forEach((v, i) => {
+    if (contactInText(v.name)) problems.push({ field: `versions.${i}.name`, message: 'contact_in_text' });
+  });
   if (category === 'experience' && input.kind === null) problems.push({ field: 'kind', message: 'choice_required' });
   if ((input.lng === null) !== (input.lat === null)) {
     problems.push({ field: input.lng === null ? 'lng' : 'lat', message: 'location_incomplete' });
@@ -316,7 +349,11 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
     if (input.price_fils === null) problems.push({ field: 'price_fils', message: 'price_missing' });
     if (input.price_unit === null) problems.push({ field: 'price_unit', message: 'choice_required' });
   }
-  if (rule.bookable) problems.push(...bookingProblems(input));
+  if (rule.bookable) {
+    problems.push(...bookingProblems(input));
+    // Each version's price, places, start times and limits, and the children's ages (Stage F5).
+    problems.push(...versionProblems(listingColumns(category, input)));
+  }
   // A tour's or a Things To Do listing's answers (Stages F3, F4): spots inside Petra District, no contact details in
   // the words.
   if (rule.questions === 'tour' && input.tour) problems.push(...tourProblems(tourColumns(input.tour), 'tour'));
@@ -326,18 +363,17 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
   return problems;
 }
 
-/** What a bookable listing's booking rules still need (C1, Q108). */
+/**
+ * What a bookable listing's own booking rules still need (C1, Q108): when visitors can come, book until, the meeting
+ * point. Each version's start times, places and most in one booking are versionProblems' (Stage F5).
+ */
 export function bookingProblems(input: ListingInput): FieldProblem[] {
   const problems: FieldProblem[] = [];
   if (input.booking_timing === null) problems.push({ field: 'booking_timing', message: 'choice_required' });
-  else if (input.booking_timing === 'start_times' && input.start_times.length === 0) {
-    problems.push({ field: 'start_times', message: 'times_needed' });
-  } else if (input.booking_timing === 'opening_hours' && input.hours === null) {
+  else if (input.booking_timing === 'opening_hours' && input.hours === null) {
     problems.push({ field: 'hours', message: 'hours_needed' });
   }
   if (input.book_until_hours === null) problems.push({ field: 'book_until_hours', message: 'number_required' });
-  if (input.max_guests === null) problems.push({ field: 'max_guests', message: 'number_required' });
-  if (input.places === null) problems.push({ field: 'places', message: 'number_required' });
   if (input.meeting_point === null) problems.push({ field: 'meeting_point', message: 'text_required' });
   return problems;
 }
@@ -406,9 +442,23 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
         : rule.questions === 'experience' && input.experience
           ? { experience: experienceColumns(input.experience) }
           : undefined;
+    // Versions, children and cancellation (Stage F5): written only when sent; a field that does not apply to how the
+    // first version's price counts is left empty (a child price per person only, a group size for one price per party).
+    const count = priceCountOf(input.price_unit);
+    const sent = <T>(value: T | undefined, column: string, keep: (v: T) => unknown = (v) => v) =>
+      value === undefined ? {} : { [column]: keep(value) };
     return {
       ...shared,
       ...(answers === undefined ? {} : { details: Object.values(answers)[0] ? answers : null }),
+      ...sent(input.version_name, 'version_name', (v) => text(v)),
+      ...sent(input.child_price_fils, 'child_price_fils', (v) => (count === 'person' ? v : null)),
+      ...sent(input.group_size, 'group_size', (v) => (count === 'group' ? v : null)),
+      ...sent(input.child_age_from, 'child_age_from'),
+      ...sent(input.child_age_to, 'child_age_to'),
+      ...sent(input.versions, 'versions', (list) =>
+        list && list.length > 0 ? list.map((v) => versionColumns(v, input.booking_timing)) : null,
+      ),
+      ...(input.cancellation ? { cancellation: input.cancellation } : {}),
       title: text(input.name),
       description: text(input.description),
       kind: rule.fixed?.value ?? input.kind,
@@ -418,7 +468,8 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
       booking_timing: input.booking_timing,
       start_times: input.booking_timing === 'start_times' ? list(sortTimes(input.start_times)) : null,
       book_until_hours: input.book_until_hours,
-      max_guests: input.max_guests,
+      // One price for the party counts its people against the group size instead (Q195).
+      max_guests: count === 'group' ? null : input.max_guests,
       instant_confirm: input.instant_confirm,
       meeting_point: text(input.meeting_point),
       places: input.places,
@@ -472,6 +523,17 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
     tour: type === 'activities' && record.kind === TOUR_GUIDE_KIND ? tourInputOf(tourOf(record)) : null,
     experience:
       type === 'activities' && record.kind !== TOUR_GUIDE_KIND ? experienceInputOf(experienceOf(record)) : null,
+    ...(type === 'activities'
+      ? {
+          version_name: english(record.version_name),
+          child_price_fils: value<number>('child_price_fils'),
+          group_size: value<number>('group_size'),
+          child_age_from: value<number>('child_age_from'),
+          child_age_to: value<number>('child_age_to'),
+          versions: versionsOf(record).slice(1).map(versionInputOf),
+          cancellation: cancellationOf(record),
+        }
+      : {}),
   };
 }
 

@@ -38,14 +38,47 @@ function unitWords(t: TFunction, lists: OptionLists | null, unit: string): strin
   return named ?? t(`options.price_unit.${unit}`, { defaultValue: unit.replaceAll('_', ' ') });
 }
 
-/** How many (Q147 A): "2 guests" per person or per hour, "2 × Per Family" in another unit. */
+/**
+ * How many: people since Stage F5 ("4 guests"). Before (Q147 A): "2 guests" per person or per hour, "2 × Per Family" in
+ * another unit.
+ */
 function useCountWords() {
   const { t } = useTranslation();
   const lists = useOptions();
-  return (b: Pick<AdminBookingRow, 'guests' | 'price_unit'>): string =>
-    b.price_unit === null || countsGuests(b.price_unit)
+  return (b: Pick<AdminBookingRow, 'guests' | 'price_unit' | 'adults'>): string =>
+    b.adults !== null || b.price_unit === null || countsGuests(b.price_unit)
       ? t('bookingsAdmin.guestsCount', { count: b.guests })
       : t('bookingsAdmin.countUnit', { count: b.guests, unit: unitWords(t, lists, b.price_unit) });
+}
+
+/** Who's coming as booked (Stage F5): "2 adults, 1 child, 1 infant", or "3 people" where ages were not asked. */
+function partyWords(t: TFunction, b: AdminBookingView): string | null {
+  if (b.adults === null) return null;
+  if (!(b.lines ?? []).some((l) => l.kind === 'adult')) return t('bookingsAdmin.people', { count: b.guests });
+  return [
+    t('bookingsAdmin.adults', { count: b.adults }),
+    ...(b.children ? [t('bookingsAdmin.children', { count: b.children })] : []),
+    ...(b.infants ? [t('bookingsAdmin.infants', { count: b.infants })] : []),
+  ].join(', ');
+}
+
+/** One line of the price as booked (Stage F5): "2 adults × 25 JOD", "One price for the group", "1 infant". */
+function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[number]): string {
+  switch (line.kind) {
+    case 'group':
+      return t('bookingsAdmin.line.group');
+    case 'hours':
+      return t('bookingsAdmin.line.hours', { minutes: line.count, price: jod(line.price_fils) });
+    case 'infant':
+      return t('bookingsAdmin.infants', { count: line.count });
+    default:
+      return t('bookingsAdmin.line.each', {
+        who: t(`bookingsAdmin.${line.kind === 'adult' ? 'adults' : line.kind === 'child' ? 'children' : 'people'}`, {
+          count: line.count,
+        }),
+        price: jod(line.price_fils),
+      });
+  }
 }
 
 /** Where a booking stands, in words: who cancelled it and what comes back; a waiting one with the hours left. */
@@ -428,8 +461,14 @@ export function BookingPage({ id }: { id: string }) {
           <dd>
             {formatDay(b.day)} · {b.start_time}
           </dd>
+          {b.version_name && (
+            <>
+              <dt>{t('bookingsAdmin.version')}</dt>
+              <dd>{b.version_name}</dd>
+            </>
+          )}
           <dt>{t('bookingsAdmin.howMany')}</dt>
-          <dd>{count(b)}</dd>
+          <dd>{partyWords(t, b) ?? count(b)}</dd>
           {b.meeting_point && (
             <>
               <dt>{t('bookingsAdmin.meetingPoint')}</dt>
@@ -438,6 +477,15 @@ export function BookingPage({ id }: { id: string }) {
           )}
           <dt>{t('bookingsAdmin.confirms')}</dt>
           <dd>{b.instant ? t('bookingsAdmin.instant') : t('bookingsAdmin.providerConfirms')}</dd>
+          {/* Its own rule, as booked (Stage F5, Q156). */}
+          <dt>{t('bookingsAdmin.cancellation')}</dt>
+          <dd>
+            {b.cancellation === 'non_refundable'
+              ? t('bookingsAdmin.nonRefundable')
+              : b.free_until
+                ? t('bookingsAdmin.freeUntil', { date: formatDate(b.free_until) })
+                : t('bookingsAdmin.free24h')}
+          </dd>
         </dl>
       </section>
 
@@ -446,12 +494,27 @@ export function BookingPage({ id }: { id: string }) {
         <dl className="facts">
           <dt>{t('bookingsAdmin.price')}</dt>
           <dd>{priceFor}</dd>
-          {/* The price times how many; per hour, the price for the listing's length (Q147 A). */}
-          <dt>
-            {b.price_unit && b.price_unit !== 'hour'
-              ? t('bookingsAdmin.times', { count: b.guests, price: jod(b.price_fils) })
-              : t('bookingsAdmin.total')}
-          </dt>
+          {b.lines && b.lines.length > 0 ? (
+            <>
+              {/* Its price lines as booked (Stage F5): adults, children, free infants, or one price for the group. */}
+              {b.lines.map((line) => (
+                <Fragment key={line.kind}>
+                  <dt>{lineWords(t, line)}</dt>
+                  <dd>{line.amount_fils === 0 ? t('bookingsAdmin.free') : jod(line.amount_fils)}</dd>
+                </Fragment>
+              ))}
+              <dt>{t('bookingsAdmin.total')}</dt>
+            </>
+          ) : (
+            <>
+              {/* The price times how many; per hour, the price for the listing's length (Q147 A). */}
+              <dt>
+                {b.price_unit && b.price_unit !== 'hour'
+                  ? t('bookingsAdmin.times', { count: b.guests, price: jod(b.price_fils) })
+                  : t('bookingsAdmin.total')}
+              </dt>
+            </>
+          )}
           <dd>{jod(b.total_fils)}</dd>
           <dt>{t('bookingsAdmin.ours')}</dt>
           <dd>{jod(b.commission_fils)}</dd>
