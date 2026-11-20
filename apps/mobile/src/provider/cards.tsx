@@ -191,6 +191,7 @@ export function ListingCard({
             ) : null}
             <View style={styles.chips}>
               <StateChip state={item.state} live={item.live} />
+              {item.paused ? <Chip label={t('documents.pausedChip')} look="ember" /> : null}
               <QualityChip level={quality.level} />
             </View>
           </View>
@@ -198,6 +199,7 @@ export function ListingCard({
         {item.state === 'sent_back' && item.review_note ? (
           <AppText style={styles.reason}>{t('provider.reason', { note: item.review_note })}</AppText>
         ) : null}
+        {item.paused ? <AppText style={styles.reason}>{t('documents.pausedLine')}</AppText> : null}
       </Card>
       {rank && onRank ? (
         <Pressable

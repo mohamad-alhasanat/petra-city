@@ -48,6 +48,7 @@ import { QualityCard } from '../../src/provider/QualityCard';
 import { TourFields } from '../../src/provider/TourFields';
 import { addStepsOf, bookingTyped, inputFromDraft, priceTyped, stepOfField } from '../../src/provider/draft';
 import type { AddStep } from '../../src/provider/draft';
+import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
 import { useListingEditor } from '../../src/provider/useListingEditor';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../../src/ui';
@@ -64,6 +65,8 @@ export default function AddListing() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { provider, existing, setExisting, form, set, lists, addOption, loading, loadError, retry, save } =
     useListingEditor(id);
+  // The new Provider Agreement first (Q209): Send stays off until it is accepted.
+  const agreement = useAgreementGate();
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -232,6 +235,7 @@ export default function AddListing() {
   const footer = (
     <View style={styles.footer}>
       {stepId === 'check' && <Problem text={checkAbove(t, error, labels)} />}
+      {stepId === 'check' && <AgreementLine gate={agreement} />}
       <Problem text={formText(t, error, [...BOXED_FIELDS, 'hours'])} />
       <View style={styles.buttons}>
         {step > 1 && (
@@ -250,7 +254,7 @@ export default function AddListing() {
             <Button
               label={busy ? t('common.wait') : t('provider.form.send')}
               onPress={() => void send()}
-              disabled={busy || !ready.check}
+              disabled={busy || !ready.check || agreement.outdated}
             />
           )}
         </View>

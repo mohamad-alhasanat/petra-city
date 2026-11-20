@@ -9,6 +9,7 @@ import type { ProviderListings, ProviderOfferInput, ProviderOfferView } from '@p
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
 import { checkAbove, fieldText, formText } from '../../src/account/errors';
+import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Notice, Screen, layout } from '../../src/ui';
 import { ChoiceList, Problem, TextField } from '../../src/ui/form';
@@ -21,6 +22,8 @@ export default function OfferForm() {
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { authed } = useAccount();
+  // The new Provider Agreement first (Q209): sending an offer stays off until it is accepted.
+  const agreement = useAgreementGate();
   const [data, setData] = useState<ProviderListings | null>(null);
   const [existing, setExisting] = useState<ProviderOfferView | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -130,10 +133,11 @@ export default function OfferForm() {
       footer={
         <View style={styles.footer}>
           <Problem text={above} />
+          <AgreementLine gate={agreement} />
           <Button
             label={busy ? t('common.wait') : t('provider.form.send')}
             onPress={() => void send()}
-            disabled={busy || !ready}
+            disabled={busy || !ready || agreement.outdated}
           />
         </View>
       }

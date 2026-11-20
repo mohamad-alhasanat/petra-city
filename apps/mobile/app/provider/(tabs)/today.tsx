@@ -25,6 +25,7 @@ import { toConfirm } from '../../../src/bookings/providerRules';
 import { useProviderBookings } from '../../../src/bookings/providerStore';
 import { useNotifications } from '../../../src/account/useNotifications';
 import { BusinessCard, LoadError, Loading, listingHref, stateText } from '../../../src/provider/cards';
+import { DocumentsCard } from '../../../src/provider/DocumentsCard';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
 import { useProviderProfile } from '../../../src/provider/useProviderProfile';
 import { useProviderReviews } from '../../../src/reviews/providerStore';
@@ -170,6 +171,9 @@ export default function Today() {
         note={data ? (live > 0 ? t('provider.today.live', { count: live }) : t('provider.today.noneLive')) : null}
         noteLook={live > 0 ? 'gold' : 'line'}
       />
+
+      {/* Licence documents (Stage F6): the 30 days of a business with listings live when F6 started. */}
+      <DocumentsCard provider={provider} live={live} />
 
       {loading && !data && <Loading />}
       {error !== null && (

@@ -4,7 +4,7 @@
 // updates, with how many are new. Reviews (D2): the visitors' reviews of the provider's listings, with how many wait for
 // a reply. Earnings and payouts join in their own stage.
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Bell, IdCard, LifeBuoy, ScrollText, Settings, Star } from 'lucide-react-native';
+import { Bell, IdCard, LifeBuoy, ScrollText, Settings, ShieldCheck, Star } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -16,6 +16,7 @@ import { ModeSwitch } from '../../../src/account/ProviderCards';
 import { ThemeRow } from '../../../src/account/SettingsRows';
 import { useNotifications } from '../../../src/account/useNotifications';
 import { BusinessCard, stateText } from '../../../src/provider/cards';
+import { summaryLine, summaryOf } from '../../../src/provider/documents';
 import { useProviderProfile } from '../../../src/provider/useProviderProfile';
 import { reviewsRowHint } from '../../../src/reviews/providerParts';
 import { useProviderReviews } from '../../../src/reviews/providerStore';
@@ -77,6 +78,12 @@ export default function ProviderAccount() {
               : null
           }
           onPress={() => router.push('/provider/profile')}
+        />
+        <Row
+          icon={ShieldCheck}
+          title={t('documents.title')}
+          hint={summaryLine(t, summaryOf(provider))}
+          onPress={() => router.push('/licence-documents')}
         />
         <Row icon={Settings} title={t('settings.title')} onPress={() => router.push('/account-settings')} />
         <Row icon={LifeBuoy} title={t('account.help.title')} onPress={() => router.push('/help')} />

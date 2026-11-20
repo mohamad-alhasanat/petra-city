@@ -32,6 +32,7 @@ import { QualityCard } from '../../src/provider/QualityCard';
 import { ExperienceFields } from '../../src/provider/ExperienceFields';
 import { TourFields } from '../../src/provider/TourFields';
 import { bookingTyped, inputFromDraft, priceTyped } from '../../src/provider/draft';
+import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
 import { useListingEditor } from '../../src/provider/useListingEditor';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Notice, Screen, layout } from '../../src/ui';
@@ -46,6 +47,8 @@ export default function ListingForm() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { provider, existing, setExisting, form, set, lists, addOption, loading, loadError, retry, save } =
     useListingEditor(id);
+  // The new Provider Agreement first (Q209): Send stays off until it is accepted; saving a draft still works.
+  const agreement = useAgreementGate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [hoursChecked, setHoursChecked] = useState(false);
@@ -130,10 +133,11 @@ export default function ListingForm() {
               {t('provider.form.stillNeeded', { fields: stillNeeded.join(', ') })}
             </AppText>
           )}
+          <AgreementLine gate={agreement} />
           <Button
             label={busy ? t('common.wait') : t('provider.form.send')}
             onPress={() => void act(true)}
-            disabled={busy || missing.length > 0 || !priceTyped(form) || !bookingTyped(form)}
+            disabled={busy || missing.length > 0 || !priceTyped(form) || !bookingTyped(form) || agreement.outdated}
           />
           {canSaveOnly && (
             <View style={styles.saveOnly}>
