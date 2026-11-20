@@ -1,5 +1,6 @@
 // MARKETPLACE → Service Providers (Mohamad, 2026-11-07; step M1.2): the applications sent from the app, and Approve or
-// Reject with a reason. Text only (no documents): Mohamad reviews each one himself. Owner only. A provider's page (E4,
+// Reject with a reason; on Tour Guides, Transportation and Accommodation, Approve waits for a checked licence document
+// (Stage F6, Q206; LicenceDocuments.tsx). Owner only. A provider's page (E4,
 // the redesign approved 2026-11-13): who they are and the decision at the top, then tabs: Overview (what waits, the
 // application, their figures with Their 80% this month, Q137 B, and their next closed days), Listings (A4), Business
 // profile (B3), Calendar (B2), Bookings (C2.3), Reviews (D3) and Activity (the change log about them).
@@ -15,9 +16,10 @@ import {
   StarIcon,
   StoreIcon,
 } from 'lucide-react';
-import { PROVIDER_STATUSES, formatJod } from '@petra-city/shared';
+import { PROVIDER_STATUSES, documentDaysLeft, formatJod } from '@petra-city/shared';
 import type {
   ChangeLogEntry,
+  DocumentsSummary,
   ProviderBookingStats,
   ProviderClosedDay,
   ProviderDetail,
@@ -32,6 +34,7 @@ import { marketplaceChanged } from '../marketplace.ts';
 import type { ProviderTab } from '../router.ts';
 import { PROVIDER_TABS, bookingsPath, providerPath, recordPath, reviewsPath, sectionByType } from '../router.ts';
 import { ActivityList } from './Activity.tsx';
+import { DocumentsDue, LicenceDocuments } from './LicenceDocuments.tsx';
 import { ProfileCard } from './ProfileReview.tsx';
 import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate } from '../ui.tsx';
 
@@ -195,6 +198,32 @@ function ProviderItems({ items }: { items: ProviderDetail['items'] }) {
   );
 }
 
+/**
+ * The list's Documents column (Stage F6): checked, waiting, not accepted or none, with the days left of a business's
+ * 30 days, so the ones to look at stand out.
+ */
+function DocumentsCell({ summary }: { summary: DocumentsSummary }) {
+  const { t } = useTranslation();
+  const days = summary.due_at ? documentDaysLeft(new Date(summary.due_at), new Date()) : null;
+  if (summary.checked > 0) return <span className="badge status-published">{t('documents.cell.checked')}</span>;
+  if (summary.waiting > 0) {
+    return <span className="badge status-in_review">{t('documents.cell.waiting', { count: summary.waiting })}</span>;
+  }
+  if (!summary.required && summary.refused === 0) return <span className="muted">—</span>;
+  return (
+    <span className="documents-cell">
+      <span className={summary.paused || days !== null ? 'badge status-out' : 'badge status-draft'}>
+        {summary.refused > 0 ? t('documents.cell.refused') : t('documents.cell.none')}
+      </span>
+      {summary.paused ? (
+        <span className="records-sub">{t('documents.cell.paused')}</span>
+      ) : (
+        days !== null && <span className="records-sub">{t('documents.cell.days', { count: days })}</span>
+      )}
+    </span>
+  );
+}
+
 export function ProviderList({ status }: { status: ProviderStatus }) {
   const { t } = useTranslation();
   const [data, setData] = useState<{ items: ProviderListItem[]; counts: Record<ProviderStatus, number> } | null>(null);
@@ -252,6 +281,7 @@ export function ProviderList({ status }: { status: ProviderStatus }) {
             <span role="columnheader">{t('providers.applicant')}</span>
             <span role="columnheader">{t('field.location')}</span>
             <span role="columnheader">{t('providers.submitted')}</span>
+            <span role="columnheader">{t('documents.column')}</span>
           </div>
           {data.items.map((item) => (
             <a key={item.id} className="records-row" role="row" href={`#/providers/${item.id}`}>
@@ -272,6 +302,9 @@ export function ProviderList({ status }: { status: ProviderStatus }) {
               </span>
               <span role="cell" className="muted">
                 {formatDate(item.submitted_at)}
+              </span>
+              <span role="cell">
+                <DocumentsCell summary={item.documents} />
               </span>
             </a>
           ))}
@@ -328,8 +361,11 @@ function ClosedDays({ days }: { days: readonly ProviderClosedDay[] }) {
   );
 }
 
-/** Overview: what waits, the application, their figures this month and their next closed days. */
-function Overview({ provider }: { provider: ProviderDetail }) {
+/**
+ * Overview: what waits, their licence documents (Stage F6), the application, their figures this month and their next
+ * closed days.
+ */
+function Overview({ provider, onChanged }: { provider: ProviderDetail; onChanged: (p: ProviderDetail) => void }) {
   const { t } = useTranslation();
   const approved = provider.status === 'approved';
   const all = [...provider.items.listings, ...provider.items.offers];
@@ -356,6 +392,8 @@ function Overview({ provider }: { provider: ProviderDetail }) {
             </a>
           </section>
         )}
+
+        <LicenceDocuments provider={provider} onChanged={onChanged} />
 
         <section className="card" aria-labelledby="application-title">
           <h2 id="application-title">{t('providers.overview.application')}</h2>
@@ -560,6 +598,8 @@ export function ProviderPage({ id, tab }: { id: string; tab: ProviderTab }) {
   }
 
   const approved = provider.status === 'approved';
+  // Tour Guides, Transportation and Accommodation: Approve waits for one checked licence document (Q206).
+  const documentsMissing = provider.documents.required && provider.documents.checked === 0;
   const conflict = error instanceof ApiError && error.code === 'revision_conflict';
   // What withdrawing the approval would delete with it (Q90): said before the button, never after only.
   const toDelete = approved ? whatOf(provider.owned) : null;
@@ -607,7 +647,13 @@ export function ProviderPage({ id, tab }: { id: string; tab: ProviderTab }) {
             {t('providers.head.email')}
           </a>
           {!approved && (
-            <button type="button" className="primary" disabled={busy} onClick={() => void decide('approve')}>
+            <button
+              type="button"
+              className="primary"
+              disabled={busy || documentsMissing}
+              aria-describedby={documentsMissing ? 'approve-waits' : undefined}
+              onClick={() => void decide('approve')}
+            >
               {t('providers.approve')}
             </button>
           )}
@@ -619,6 +665,12 @@ export function ProviderPage({ id, tab }: { id: string; tab: ProviderTab }) {
         </div>
       </section>
 
+      {!approved && documentsMissing && (
+        <p id="approve-waits" className="provider-reason">
+          {t('documents.approveWaits')}
+        </p>
+      )}
+      <DocumentsDue provider={provider} />
       {provider.status === 'rejected' && provider.review_note && (
         <p className="provider-reason">{t('providers.reason', { note: provider.review_note })}</p>
       )}
@@ -678,7 +730,7 @@ export function ProviderPage({ id, tab }: { id: string; tab: ProviderTab }) {
       </nav>
 
       <div className="provider-panel">
-        {shown === 'overview' && <Overview provider={provider} />}
+        {shown === 'overview' && <Overview provider={provider} onChanged={setProvider} />}
         {shown === 'listings' && <ProviderItems items={provider.items} />}
         {shown === 'profile' &&
           (provider.profile ? (

@@ -144,6 +144,14 @@ export interface ProviderDocumentsView {
   readonly summary: DocumentsSummary;
 }
 
+/** GET /providers: the licence documents waiting to be checked (Home's Needs you), and whose waits longest. */
+export interface DocumentsWaiting {
+  readonly count: number;
+  readonly provider_id: string | null;
+  readonly business_name: string | null;
+  readonly oldest: string | null;
+}
+
 /** A document as Mohamad sees it in the dashboard. */
 export interface AdminDocumentView extends ProviderDocumentView {
   readonly file_name: string | null;

@@ -69,7 +69,8 @@
       "open": "Open",
       "decide": "Decide",
       "nothingWaiting": "Nothing waiting",
-      "options": "Options suggested by providers"
+      "options": "Options suggested by providers",
+      "documents": "Licence documents to check"
     },
     "month": {
       "title": "Marketplace this month",
@@ -102,7 +103,8 @@
       "inReview_other": "{{count}} in review"
     },
     "suggested_one": "Suggested {{when}}",
-    "suggested_other": "Oldest suggested {{when}}"
+    "suggested_other": "Oldest suggested {{when}}",
+    "documentsFrom": "{{name}} and others"
   },
   "sections": {
     "trails": {
@@ -770,7 +772,8 @@
     "version_id": "Version",
     "adults": "Adults",
     "children": "Children",
-    "infants": "Infants"
+    "infants": "Infants",
+    "provider_id": "Licence documents"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -1187,7 +1190,9 @@
     "option_built_in": "A built-in option cannot be deleted: the app relies on it. Rename it instead.",
     "option_needed": "Bookings count with this price unit, so it cannot be deleted. You can rename it.",
     "option_in_use": "Records still use this option. Change them to another option first, then delete it.",
-    "bookings_closed": "Booking is switched off."
+    "bookings_closed": "Booking is switched off.",
+    "documents_needed": "Check one of their licence documents first: Tour Guides, Transportation and Accommodation need one to be approved.",
+    "agreement_outdated": "The provider has to accept the new Provider Agreement in the app first."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",
@@ -1293,7 +1298,11 @@
     "group_too_big": "Too many people for this group price.",
     "version_unavailable": "This version cannot be booked now.",
     "group_size_missing": "This version needs its Up to, people.",
-    "too_many_versions": "At most 3 versions."
+    "too_many_versions": "At most 3 versions.",
+    "file_invalid": "This file is not a PDF, JPEG, PNG or WebP. Choose another file.",
+    "file_too_large": "This file is too big: at most 10 MB.",
+    "too_many_documents": "This business has 10 documents, the most it can have: delete one first.",
+    "documents_not_checked": "none checked yet. A new listing on Tour Guides, Transportation or Accommodation goes live once one of its business’s documents is checked."
   },
   "pack": {
     "title": "App content",
@@ -2401,7 +2410,8 @@
     "builtInHint": "The app relies on these values (categories, map pins, routing, safety): rename and reorder them; their meaning stays.",
     "listHint": {
       "activity_kind": "Things To Do’s types. Tour Guides doesn’t use them: a tour guide’s tours go on the Tour Guides page by themselves.",
-      "price_unit": "Per person, per hour and per night can’t be deleted: bookings count with them. You can rename them."
+      "price_unit": "Per person, per hour and per night can’t be deleted: bookings count with them. You can rename them.",
+      "document_type": "The licence documents providers send. Add each type once you know which licence each category needs. Providers pick from this list when they add a document, and cannot add their own. Until you add one, their photos have the type “Licence document”. A type a document uses can’t be deleted."
     },
     "empty": "No options yet. Add the first one below.",
     "newLabel": "New option",
@@ -2441,7 +2451,8 @@
       "node_type": "Trail point types",
       "difficulty": "Difficulty",
       "shade": "Shade",
-      "provider_category": "Provider categories"
+      "provider_category": "Provider categories",
+      "document_type": "Document types"
     },
     "toReview": "To review",
     "countWithNew": "{{count}} · {{waiting}} new",
@@ -2944,5 +2955,92 @@
       "free_24h": "Visitors get everything back if they cancel 24 hours or more before it starts.",
       "non_refundable": "Visitors get nothing back if they cancel. If the provider or Petra City cancels, they get everything back."
     }
+  },
+  "documents": {
+    "title": "Licence documents",
+    "lede": "Only you can open these; editors don’t see them. Approve needs one checked document on Tour Guides, Transportation and Accommodation, and a new listing there goes live once one is checked.",
+    "ledeOptional": "Only you can open these; editors don’t see them. Restaurants and Things To Do may send them; nothing waits for them.",
+    "covered": "Covered",
+    "notCovered": "None checked yet",
+    "none": "No documents yet. Ask the provider to add a photo in the app, or upload a file they emailed you below.",
+    "noneOptional": "No documents. Nothing is needed on this page.",
+    "untyped": "Licence document",
+    "business": "The whole business",
+    "forListing": "For: {{name}}",
+    "addedFromApp": "from the app, {{date}}",
+    "addedByUs": "added by Petra City, {{date}}",
+    "someone": "Petra City",
+    "status": {
+      "waiting": "Waiting to be checked",
+      "checked": "Checked",
+      "checkedOn": "Checked by {{name}} · {{date}}",
+      "refused": "Not accepted"
+    },
+    "reason": "What to fix: “{{note}}”",
+    "open": "Open",
+    "check": "Checked",
+    "uncheck": "Un-check",
+    "refuse": "Not accepted…",
+    "refuseLabel": "Not accepted: tell them what to fix",
+    "refuseHint": "They read it in the app and by email. No phone numbers or links.",
+    "refuseSend": "Send",
+    "delete": "Delete",
+    "deleteWarning": "Delete this document permanently? Its file is deleted too, and it can’t be undone.",
+    "deleteConfirm": "Delete permanently",
+    "done": {
+      "check": "Checked. The provider is told in the app and by email.",
+      "uncheck": "Un-checked. Their live listings stay in the app.",
+      "refuse": "Sent: the provider reads what to fix in the app and by email.",
+      "delete": "Deleted, with its file.",
+      "upload": "Uploaded. It shows in their app as added by Petra City.",
+      "uploadChecked": "Uploaded and checked. It shows in their app as added by Petra City."
+    },
+    "upload": {
+      "title": "Upload a file for them",
+      "hint": "For example a PDF they emailed you. PDF, JPEG or PNG, up to 10 MB. It shows in their app as “Added by Petra City”.",
+      "file": "File",
+      "type": "Type",
+      "choose": "Choose a type",
+      "noTypes": "No document types yet: add them in Settings › Choice lists › Document types.",
+      "for": "What it is for",
+      "checked": "Mark it checked now",
+      "submit": "Upload",
+      "busy": "Uploading…",
+      "tooBig": "This file is too big: at most 10 MB.",
+      "wrongType": "Choose a PDF, JPEG, PNG or WebP file."
+    },
+    "viewer": {
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "rotate": "Rotate",
+      "close": "Close",
+      "failed": "This document could not be opened. Try again, or reload the page.",
+      "private": "It opens here, only for you: it never leaves the server’s private folder and is never in the app’s content."
+    },
+    "approveWaits": "Approve opens once you check one of their licence documents (Tour Guides, Transportation and Accommodation).",
+    "due": {
+      "title_one": "No checked document yet · 1 day left.",
+      "title_other": "No checked document yet · {{count}} days left.",
+      "text_one": "Its live listing on {{page}} leaves the app on {{date}} unless you check one of its documents.",
+      "text_other": "Its {{count}} live listings on {{page}} leave the app on {{date}} unless you check one of its documents.",
+      "told": "They were told in the app and by email; reminders follow with 7 days left and on the day.",
+      "waiting": "A document waits for you below.",
+      "pausedTitle": "Its listings are out of the app.",
+      "paused_one": "No document was checked in its 30 days: its listing on {{page}} comes back, as it was, once you check one. Nothing was deleted.",
+      "paused_other": "No document was checked in its 30 days: its {{count}} listings on {{page}} come back, as they were, once you check one. Nothing was deleted."
+    },
+    "column": "Documents",
+    "cell": {
+      "checked": "Checked",
+      "waiting_one": "1 waiting",
+      "waiting_other": "{{count}} waiting",
+      "refused": "Not accepted",
+      "none": "None",
+      "days_one": "1 day left",
+      "days_other": "{{count}} days left",
+      "paused": "Listings out of the app"
+    },
+    "queue": "No checked document",
+    "openFor": "Open {{name}}’s documents"
   }
 }

@@ -87,6 +87,7 @@ export function ListingsToReview() {
                     <span className={`badge ${item.live ? 'status-draft' : 'status-in_review'}`}>
                       {item.live ? t('listingsReview.change') : t('listingsReview.new')}
                     </span>
+                    {item.documents_needed && <span className="badge status-out">{t('documents.queue')}</span>}
                     <span className="muted">
                       {t(`listingsReview.types.${item.type === 'offers' ? 'offer' : 'listing'}`)} ·{' '}
                       {formatDate(item.sent_at)}

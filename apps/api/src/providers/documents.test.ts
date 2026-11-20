@@ -204,7 +204,7 @@ describe('licence documents (Stage F6)', () => {
 
     // The owner sees it in the list (its column, Home's count) and on the application's page.
     const pending = await owner.get('/providers?status=pending');
-    expect(pending.body?.documents_waiting).toBe(1);
+    expect(pending.body?.documents_waiting).toMatchObject({ count: 1, business_name: 'Test Transfers' });
     expect((pending.body?.items as ProviderListItem[])[0]?.documents).toMatchObject({ required: true, waiting: 1 });
     const shown = (await detailOf(owner, provider.id)).licence_documents;
     expect(shown).toEqual([expect.objectContaining({ id: doc.id, bytes: 32, file_name: null, checked_by_name: null })]);

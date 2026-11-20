@@ -4570,3 +4570,153 @@ dl.facts dd a {
   justify-content: space-between;
   gap: 8px;
 }
+
+/* Licence documents (Stage F6): the provider list's Documents column, the documents card on a provider's page, and the
+   document opened over the page. */
+.records.providers .records-head,
+.records.providers .records-row {
+  grid-template-columns:
+    minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1.1fr) minmax(0, 1fr)
+    minmax(0, 1.1fr);
+}
+@media (max-width: 700px) {
+  .records.providers .records-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}
+.documents-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.documents {
+  display: grid;
+  gap: 0;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.document {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+.document:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+.document-text p {
+  margin: 0;
+}
+.document-title {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.document-meta {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.document-status {
+  margin-top: var(--space-1);
+  font-size: 13px;
+}
+.document-status.status-waiting {
+  color: var(--color-highlight);
+}
+.document-status.status-refused {
+  color: var(--color-attention);
+}
+.document-note {
+  margin-top: var(--space-1);
+  color: var(--color-text-body);
+}
+.document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: var(--space-2);
+}
+.document-actions button {
+  min-height: 48px;
+}
+.document-refuse {
+  grid-column: 1 / -1;
+}
+.documents-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+}
+.documents-empty p {
+  margin: 0;
+}
+.document-upload {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+.document-upload h3 {
+  margin: 0 0 var(--space-1);
+}
+.document-upload input[type='file'] {
+  min-height: 48px;
+}
+.document-viewer {
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.document-viewer::backdrop {
+  background: var(--color-overlay);
+}
+.document-viewer-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.document-viewer-head h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+}
+.document-viewer-tools {
+  display: flex;
+  gap: var(--space-1);
+}
+.document-viewer-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  max-height: calc(100vh - 200px);
+  overflow: auto;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg);
+}
+.document-photo {
+  max-width: 100%;
+  max-height: calc(100vh - 220px);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.document-pdf {
+  width: 100%;
+  height: calc(100vh - 220px);
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .document-photo {
+    transition: none;
+  }
+}

@@ -40,6 +40,7 @@ import type {
   BookingStatus,
   ContentStatus,
   DocumentsSummary,
+  DocumentsWaiting,
   ProviderBookingStats,
   ProviderClosedDay,
   Refund,
@@ -361,11 +362,24 @@ export function providerReviewRoutes({
         }
       ).n,
     );
+    // The business whose document waits longest, for Home's card to open.
+    const oldest = (await db('provider_documents')
+      .join('providers', 'providers.id', 'provider_documents.provider_id')
+      .where('provider_documents.status', 'waiting')
+      .orderBy('provider_documents.created_at', 'asc')
+      .first('providers.id', 'providers.business_name', 'provider_documents.created_at')) as
+      { id: string; business_name: string; created_at: string } | undefined;
+    const documentsWaiting: DocumentsWaiting = {
+      count: waiting,
+      provider_id: oldest?.id ?? null,
+      business_name: oldest?.business_name ?? null,
+      oldest: oldest ? fromDbTime(oldest.created_at) : null,
+    };
     res.json({
       items: rows.map((row) => listItem(row, documents.get(row.id) as DocumentsSummary)),
       counts,
       profiles,
-      documents_waiting: waiting,
+      documents_waiting: documentsWaiting,
     });
   });
 

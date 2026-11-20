@@ -17,7 +17,7 @@ import { CONTENT_TYPES, can } from '@petra-city/shared';
 import { ApiError, api, post } from '../../api.ts';
 import { marketplaceChanged } from '../../marketplace.ts';
 import type { Page, PageTab, Preset, Section } from '../../router.ts';
-import { go, listPath, pageOf, recordPath } from '../../router.ts';
+import { go, listPath, pageOf, providerPath, recordPath } from '../../router.ts';
 import {
   CheckField,
   ErrorNotice,
@@ -306,6 +306,15 @@ export function ContentEdit({
       if (at) toFix.add(at);
     }
     const fixLink = (field: string): ReactNode => {
+      // Licence documents (Stage F6): checked on the provider's page, which only the owner opens.
+      const owner = detail?.provider;
+      if (field === 'provider_id' && owner?.contact) {
+        return (
+          <a className="text-button" href={`#${providerPath(owner.id)}`}>
+            {t('documents.openFor', { name: owner.business_name })}
+          </a>
+        );
+      }
       const at = stepOfField(stepType, stepPage, field);
       return at && at !== 'publish' ? (
         <button type="button" className="text-button" onClick={() => chooseStep(at)}>
