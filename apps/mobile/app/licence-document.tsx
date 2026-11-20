@@ -74,7 +74,12 @@ export default function LicenceDocument() {
             </View>
           ) : (
             <Image
-              source={authedSource(`/account/provider/documents/${doc.id}/file`)}
+              // Its last change in the address, and never kept on the phone: a new photo shows at once, and a
+              // private document leaves no copy behind.
+              source={authedSource(
+                `/account/provider/documents/${doc.id}/file?v=${encodeURIComponent(doc.updated_at ?? doc.created_at)}`,
+              )}
+              cachePolicy="none"
               style={[styles.photo, { backgroundColor: colors.surface, borderColor: colors.border }]}
               contentFit="contain"
               accessibilityLabel={documentTitle(t, doc)}

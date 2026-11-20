@@ -220,6 +220,7 @@ const providerView = (
   content_type: row.content_type,
   created_at: fromDbTime(row.created_at) as string,
   checked_at: fromDbTime(row.checked_at),
+  updated_at: fromDbTime(row.updated_at) as string,
 });
 
 /** A provider's documents as the dashboard shows them, with who checked each. */

@@ -23,7 +23,8 @@ type Filter = (typeof FILTERS)[number];
 
 const SHOWN: Record<Filter, (item: ProviderListing) => boolean> = {
   all: () => true,
-  live: (item) => item.live,
+  // A listing out of the app for its licence documents (Stage F6) is not live.
+  live: (item) => item.live && !item.paused,
   review: (item) => item.state === 'waiting' || item.state === 'change_waiting',
   change: (item) => item.state === 'sent_back',
   draft: (item) => item.state === 'draft',

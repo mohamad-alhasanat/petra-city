@@ -136,6 +136,8 @@ export interface ProviderDocumentView {
   readonly content_type: DocumentContentType;
   readonly created_at: string;
   readonly checked_at: string | null;
+  /** Its last change: a new photo changes it, so the app never shows the old one. */
+  readonly updated_at: string;
 }
 
 /** GET /account/provider/documents */

@@ -272,6 +272,7 @@
       "offer": "What you offer",
       "business": "Your business",
       "contact": "Where you work and your phone",
+      "documents": "Licence documents",
       "agreement": "The Provider Agreement"
     },
     "categoryHint": "Choose one. It decides what you can list in the app.",
@@ -2260,7 +2261,8 @@
       "days_other": "{{count}} days left. Nothing is deleted: they come back once a document is checked.",
       "checking": "Petra City is checking your document.",
       "nothingDeleted": "Nothing is deleted: they come back, as they were, once a document is checked."
-    }
+    },
+    "outOfApp": "Out of the app"
   },
   "agreement": {
     "title": "The Provider Agreement changed",

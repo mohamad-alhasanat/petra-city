@@ -190,8 +190,11 @@ export function ListingCard({
               </AppText>
             ) : null}
             <View style={styles.chips}>
-              <StateChip state={item.state} live={item.live} />
-              {item.paused ? <Chip label={t('documents.pausedChip')} look="ember" /> : null}
+              {item.paused ? (
+                <Chip label={t('documents.pausedChip')} look="ember" />
+              ) : (
+                <StateChip state={item.state} live={item.live} />
+              )}
               <QualityChip level={quality.level} />
             </View>
           </View>

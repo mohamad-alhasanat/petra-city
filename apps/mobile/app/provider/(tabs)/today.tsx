@@ -26,6 +26,7 @@ import { useProviderBookings } from '../../../src/bookings/providerStore';
 import { useNotifications } from '../../../src/account/useNotifications';
 import { BusinessCard, LoadError, Loading, listingHref, stateText } from '../../../src/provider/cards';
 import { DocumentsCard } from '../../../src/provider/DocumentsCard';
+import { summaryOf } from '../../../src/provider/documents';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
 import { useProviderProfile } from '../../../src/provider/useProviderProfile';
 import { useProviderReviews } from '../../../src/reviews/providerStore';
@@ -100,7 +101,11 @@ export default function Today() {
     month: 'long',
     timeZone: PETRA_TIME_ZONE,
   });
-  const live = data?.listings.filter((l) => l.live).length ?? 0;
+  // In the app now; a listing out of the app for its licence documents (Stage F6) is not.
+  const live = data?.listings.filter((l) => l.live && !l.paused).length ?? 0;
+  const published = data?.listings.filter((l) => l.live).length ?? 0;
+  const documents = summaryOf(provider);
+  const documentsDue = documents.due_at !== null && documents.checked === 0;
   const offersAllowed = canMakeOffers(provider.category);
   const openListing = (item?: ProviderListing) => router.push(listingHref(item));
   const openOffer = (id?: string) => router.push({ pathname: '/provider/offer', params: id ? { id } : {} });
@@ -124,6 +129,7 @@ export default function Today() {
       sorted.ending.length +
       (profileRow ? 1 : 0) +
       (answer > 0 ? 1 : 0) +
+      (documentsDue ? 1 : 0) +
       (toReply > 0 ? 1 : 0)
     : 0;
 
@@ -168,12 +174,20 @@ export default function Today() {
 
       <BusinessCard
         provider={provider}
-        note={data ? (live > 0 ? t('provider.today.live', { count: live }) : t('provider.today.noneLive')) : null}
+        note={
+          data
+            ? live > 0
+              ? t('provider.today.live', { count: live })
+              : published > 0
+                ? t('documents.outOfApp')
+                : t('provider.today.noneLive')
+            : null
+        }
         noteLook={live > 0 ? 'gold' : 'line'}
       />
 
       {/* Licence documents (Stage F6): the 30 days of a business with listings live when F6 started. */}
-      <DocumentsCard provider={provider} live={live} />
+      <DocumentsCard provider={provider} live={published} />
 
       {loading && !data && <Loading />}
       {error !== null && (
