@@ -478,12 +478,15 @@ export default function Book() {
                                 pressed && styles.pressed,
                               ]}
                             >
-                              <AppText variant="strong" style={{ color: on ? colors.onHighlightFill : colors.text }}>
+                              <AppText
+                                variant="strong"
+                                style={[styles.pillText, { color: on ? colors.onHighlightFill : colors.text }]}
+                              >
                                 {x.time}
                               </AppText>
                               <AppText
                                 variant="small"
-                                style={{ color: on ? colors.onHighlightFill : colors.textMuted }}
+                                style={[styles.pillText, { color: on ? colors.onHighlightFill : colors.textMuted }]}
                               >
                                 {state}
                               </AppText>
@@ -683,16 +686,18 @@ const styles = StyleSheet.create({
   },
   bordered: { borderWidth: StyleSheet.hairlineWidth },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'], marginTop: space['3'] },
+  // One width for every time chip: a wrapping row of chips sized by their text cut the last word on Android.
   pill: {
+    width: touchTargetMin * 2 + space['6'],
     minHeight: touchTargetMin + space['2'],
-    minWidth: touchTargetMin * 2,
-    paddingHorizontal: space['4'],
+    paddingHorizontal: space['2'],
     paddingVertical: space['2'],
     borderRadius: radius.xl,
     borderWidth: 1,
-    alignItems: 'center',
+    alignItems: 'stretch',
     justifyContent: 'center',
   },
+  pillText: { textAlign: 'center' },
   closed: { opacity: 0.5 },
   pressed: { opacity: 0.85 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space['3'] },
