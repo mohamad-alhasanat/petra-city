@@ -206,7 +206,10 @@ export function VersionsEditor({
               onChange={(e) => setBox(chosen, 'unit', e.target.value)}
               options={[
                 { value: '', label: t('edit.notSet') },
-                ...units.map((u) => ({ value: u.value, label: u.label })),
+                // Per night cannot be booked yet (Q195): not offered, unless the version already has it.
+                ...units
+                  .filter((u) => priceCountOf(u.value) !== 'night' || u.value === version.unit)
+                  .map((u) => ({ value: u.value, label: u.label })),
               ]}
             />
             {box('price', priceLabel, undefined, 'decimal')}

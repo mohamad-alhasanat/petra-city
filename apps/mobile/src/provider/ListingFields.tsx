@@ -745,7 +745,11 @@ export function VersionsFields({ form, category, lists, error }: Omit<FieldsProp
   if (!LISTING_RULES[category].bookable) return null;
   const all = versionsAt(form);
   const anyTime = form.timing === 'opening_hours';
-  const units = (lists.price_unit ?? []).map((o) => ({ value: o.value, label: o.label }));
+  // Per night cannot be booked yet (Q195): not offered for a version, unless it already has it.
+  const unitsFor = (v: VersionDraft) =>
+    (lists.price_unit ?? [])
+      .filter((o) => priceCountOf(o.value) !== 'night' || o.value === v.unit)
+      .map((o) => ({ value: o.value, label: o.label }));
   /** Each box's problem from the last send, for its screen. */
   const problemsOf = (index: number) =>
     Object.fromEntries(
@@ -763,7 +767,7 @@ export function VersionsFields({ form, category, lists, error }: Omit<FieldsProp
         several: all.length + (fresh ? 1 : 0) > 1 ? '1' : '0',
         timing: form.timing ?? '',
         version: JSON.stringify(version),
-        units: JSON.stringify(units),
+        units: JSON.stringify(unitsFor(version)),
         problems: JSON.stringify(problemsOf(index)),
       },
     });

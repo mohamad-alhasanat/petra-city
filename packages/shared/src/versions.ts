@@ -210,6 +210,15 @@ export function quoteOf(version: Version, party: Party, agesAsked: boolean): Quo
 }
 
 /**
+ * A version can be booked: it has its places, a price that gives a total, and its limit (its group size for one price
+ * for the party, Q195; its most in one booking otherwise). A group price without its size waits until it is set.
+ */
+export const versionReady = (v: Version): boolean =>
+  v.places !== null &&
+  quoteOf(v, { adults: 1, children: 0, infants: 0 }, false) !== null &&
+  (priceCountOf(v.price_unit) === 'group' ? v.group_size !== null : v.max_guests !== null);
+
+/**
  * Why a party cannot book a version, places left aside: no adult; children or infants where only people are asked;
  * more than one group or one booking holds; a group price whose group size is not set yet (booking waits, Q195).
  */

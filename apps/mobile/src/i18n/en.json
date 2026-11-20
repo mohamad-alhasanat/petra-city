@@ -1374,13 +1374,18 @@
     "versionGroupMax_other": "Up to {{count}} people for this price",
     "versionNotNow": "Cannot be booked for this party.",
     "versionGroup": "One price for your group of {{count}} (up to {{size}})",
-    "notEnough": "Not enough places",
     "summary": "{{version}} · {{when}}",
     "version": "Version",
     "freeCancelBack": "Cancel by then and get {{amount}} back. After that, no refund.",
     "nonRefundableBack": "No refund if you cancel. If the provider or Petra City cancels, you get {{amount}} back.",
     "cancelNonRefundable": "This booking is non-refundable: you get nothing back.",
-    "cancelNonRefundableHint": "Non-refundable: you get nothing back if you cancel."
+    "cancelNonRefundableHint": "Non-refundable: you get nothing back if you cancel.",
+    "leftShort_one": "{{count}} left",
+    "leftShort_other": "{{count}} left",
+    "groupsLeft_one": "{{count}} group place left",
+    "groupsLeft_other": "{{count}} group places left",
+    "fewerThan_one": "The greyed times are full.",
+    "fewerThan_other": "Fewer than {{count}} places left at the greyed times."
   },
   "providerBookings": {
     "title": "Bookings",

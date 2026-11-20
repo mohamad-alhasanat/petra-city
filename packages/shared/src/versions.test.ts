@@ -13,6 +13,7 @@ import {
   quoteOf,
   versionLengths,
   versionProblems,
+  versionReady,
   versionsOf,
 } from './versions.ts';
 import type { Party, Version } from './versions.ts';
@@ -103,6 +104,15 @@ describe('versions, who is coming and the price (Stage F5, Q157, Q194–Q197)', 
     expect(partyProblem(GROUP, party(4, 2), true)).toBeNull();
     // A group price without its group size waits until the provider sets it.
     expect(partyProblem({ ...GROUP, group_size: null }, party(2), false)).toBe('group_size_missing');
+  });
+
+  it('books a version only with its places, a price that gives a total, and its limit (Q195)', () => {
+    expect([PERSON, GROUP].map(versionReady)).toEqual([true, true]);
+    // A group price without its group size, or a per-person one without its most per booking: not yet.
+    expect(versionReady({ ...GROUP, group_size: null })).toBe(false);
+    expect(versionReady({ ...PERSON, max_guests: null })).toBe(false);
+    expect(versionReady({ ...PERSON, places: null })).toBe(false);
+    expect(versionReady({ ...PERSON, price_unit: 'night' })).toBe(false);
   });
 
   it("reads a listing's versions, its own first, and asks ages only with a child price and the ages", () => {

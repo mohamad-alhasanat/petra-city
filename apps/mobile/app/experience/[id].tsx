@@ -8,7 +8,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
-import { EXPERIENCE_ART, bookingRulesOf, isRankedCategory } from '@petra-city/shared';
+import { EXPERIENCE_ART, bookingRulesOf, isRankedCategory, versionReady, versionsOf } from '@petra-city/shared';
 import type { HoursInput } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { useBookingsOpen } from '../../src/bookings/store';
@@ -71,7 +71,8 @@ export default function Page() {
   const booking = typeof record.booking_url === 'string' ? record.booking_url : null;
   const photos = (record.gallery as string[] | undefined) ?? [];
   const rules = bookingRulesOf(record);
-  const bookable = bookingsOpen === true && rules !== null && rules.places !== null;
+  // A version that can be booked (Stage F5): a group price waits for its group size (Q195).
+  const bookable = bookingsOpen === true && rules !== null && versionsOf(record).some(versionReady);
   const book = () =>
     state.status === 'signed_in' ? router.push({ pathname: '/book/[id]', params: { id } }) : router.push('/sign-in');
   const tour = answersOfRecord(record);

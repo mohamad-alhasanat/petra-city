@@ -44,12 +44,12 @@ import {
   partyProblem,
   payByOf,
   petraDate,
-  priceCountOf,
   quoteOf,
   startTimesOn,
   startsAtOf,
   stillBookable,
   versionById,
+  versionReady,
   versionsOf,
   visitorRefundFor,
 } from '@petra-city/shared';
@@ -124,15 +124,6 @@ type Row = Record<string, unknown>;
 
 const english = (value: unknown): string | null =>
   value && typeof value === 'object' ? ((value as LocalizedText).en ?? null) : typeof value === 'string' ? value : null;
-
-/**
- * A version can be booked: it has its places, a price that gives a total, and its limit (its group size for one price
- * for the party, Q195; its most in one booking otherwise). A group price without its size waits until it is set.
- */
-const versionReady = (v: Version): boolean =>
-  v.places !== null &&
-  quoteOf(v, { adults: 1, children: 0, infants: 0 }, false) !== null &&
-  (priceCountOf(v.price_unit) === 'group' ? v.group_size !== null : v.max_guests !== null);
 
 /** A version's start times on a day: its own, in the listing's timing (or every 30 minutes in the opening hours). */
 const versionTimes = (listing: Bookable, v: Version, day: string): string[] =>

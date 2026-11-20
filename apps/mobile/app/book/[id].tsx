@@ -32,6 +32,7 @@ import {
   space,
   startsAtOf,
   touchTargetMin,
+  versionReady,
   versionsOf,
 } from '@petra-city/shared';
 import type {
@@ -171,7 +172,8 @@ export default function Book() {
 
   const name = en(record.title);
   const marks = (calendar?.days ?? {}) as Readonly<Record<string, AvailabilityStatus>>;
-  const versions = versionsOf(record);
+  // Only versions that can be booked (a group price waits for its group size, Q195).
+  const versions = versionsOf(record).filter(versionReady);
   const several = versions.length > 1;
   const ages = childAgesOf(record);
   const agesAsked = asksAges(versions, ages);
@@ -368,7 +370,7 @@ export default function Book() {
                   t('bookings.who.childrenAges', { from: ages.from, to: ages.to }),
                 )}
                 {counter('infants', infants, setInfants, 0, t('bookings.who.infantsAges', { from: ages.from }))}
-                <AppText variant="small" tone="muted">
+                <AppText variant="small" tone="muted" style={styles.gapTop}>
                   {t('bookings.who.total', { count: people })}
                 </AppText>
               </>
@@ -408,6 +410,10 @@ export default function Book() {
                   const vQuote = quoteOf(v, party, agesAsked);
                   const off = problem !== null || vQuote === null;
                   const chosenHere = pick?.index === i;
+                  // Times with fewer places left than this party needs are greyed; the card says why (canvas screen 5).
+                  const needs = vQuote?.places ?? 0;
+                  const someShort = !off && slots.some((x) => x.closed === null && needs > x.left);
+                  const group = priceCountOf(v.price_unit) === 'group';
                   return (
                     <Card
                       key={v.id ?? 'first'}
@@ -427,6 +433,11 @@ export default function Book() {
                           <AppText variant="small" tone="muted">
                             {off ? partyProblemWords(t, v, problem) : vQuote ? quoteWords(t, v, vQuote) : ''}
                           </AppText>
+                          {someShort && (
+                            <AppText variant="small" tone="muted">
+                              {t('bookings.fewerThan', { count: needs })}
+                            </AppText>
+                          )}
                         </View>
                         {!off && vQuote && (
                           <AppText variant="title" tone="highlight">
@@ -439,12 +450,15 @@ export default function Book() {
                           const on = chosenHere && pick?.time === x.time;
                           const short = !off && vQuote !== null && x.closed === null && vQuote.places > x.left;
                           const closed = off || x.closed !== null || short;
+                          // On the chip, short words (canvas: "09:00 · 8 left"); in full for screen readers.
                           const state =
                             x.closed !== null
                               ? t(`bookings.closed.${x.closed}`)
-                              : short
-                                ? t('bookings.notEnough')
-                                : t('bookings.left', { count: x.left });
+                              : t('bookings.leftShort', { count: x.left });
+                          const spoken =
+                            x.closed !== null
+                              ? state
+                              : t(group ? 'bookings.groupsLeft' : 'bookings.left', { count: x.left });
                           return (
                             <Pressable
                               key={x.time}
@@ -452,7 +466,7 @@ export default function Book() {
                               disabled={closed}
                               accessibilityRole="radio"
                               accessibilityState={{ checked: on, disabled: closed }}
-                              accessibilityLabel={[several ? versionTitle(v, i) : null, x.time, state]
+                              accessibilityLabel={[several ? versionTitle(v, i) : null, x.time, spoken]
                                 .filter(Boolean)
                                 .join(', ')}
                               style={({ pressed }) => [
