@@ -33,7 +33,7 @@ export function DocumentsCard({ provider, live }: { provider: ProviderApplicatio
       <View style={styles.head}>
         <ShieldAlert color={colors.attention} size={22} strokeWidth={2} />
         <AppText variant="title" tone="text" style={styles.grow}>
-          {summary.paused ? t('documents.today.pausedTitle') : t('documents.today.title')}
+          {summary.paused ? t('documents.today.pausedTitle', { count: live }) : t('documents.today.title')}
         </AppText>
       </View>
       <AppText style={styles.gap}>
@@ -45,8 +45,8 @@ export function DocumentsCard({ provider, live }: { provider: ProviderApplicatio
         {summary.waiting > 0
           ? t('documents.today.checking')
           : summary.paused
-            ? t('documents.today.nothingDeleted')
-            : t('documents.today.days', { count: days })}
+            ? t('documents.today.nothingDeleted', { count: live })
+            : t('documents.today.days', { count: days, kept: t('documents.today.kept', { count: live }) })}
       </AppText>
       {summary.waiting === 0 && (
         <View style={styles.action}>

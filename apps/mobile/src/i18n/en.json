@@ -2250,17 +2250,21 @@
     },
     "today": {
       "title": "Add your licence documents",
-      "pausedTitle": "Your listings left the app",
+      "pausedTitle_one": "Your listing left the app",
+      "pausedTitle_other": "Your listings left the app",
       "text_zero": "Your listings on {{page}} leave the app on {{date}} unless Petra City has checked one of your documents.",
       "text_one": "Your listing on {{page}} leaves the app on {{date}} unless Petra City has checked one of your documents.",
       "text_other": "Your {{count}} listings on {{page}} leave the app on {{date}} unless Petra City has checked one of your documents.",
       "paused_zero": "Your listings on {{page}} are out of the app until Petra City checks one of your documents.",
       "paused_one": "Your listing on {{page}} is out of the app until Petra City checks one of your documents.",
       "paused_other": "Your {{count}} listings on {{page}} are out of the app until Petra City checks one of your documents.",
-      "days_one": "1 day left. Nothing is deleted: they come back once a document is checked.",
-      "days_other": "{{count}} days left. Nothing is deleted: they come back once a document is checked.",
+      "days_one": "1 day left. {{kept}}",
+      "days_other": "{{count}} days left. {{kept}}",
+      "kept_one": "Nothing is deleted: it comes back once a document is checked.",
+      "kept_other": "Nothing is deleted: they come back once a document is checked.",
       "checking": "Petra City is checking your document.",
-      "nothingDeleted": "Nothing is deleted: they come back, as they were, once a document is checked."
+      "nothingDeleted_one": "Nothing is deleted: it comes back, as it was, once a document is checked.",
+      "nothingDeleted_other": "Nothing is deleted: they come back, as they were, once a document is checked."
     },
     "outOfApp": "Out of the app"
   },

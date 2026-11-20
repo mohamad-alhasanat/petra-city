@@ -55,7 +55,11 @@ export function LegalNotice() {
       visible={due}
       title={t('legalNotice.title')}
       onClose={close}
-      footer={<Button label={t('legalNotice.ok')} onPress={close} />}
+      footer={
+        <View style={styles.grow}>
+          <Button label={t('legalNotice.ok')} onPress={close} />
+        </View>
+      }
     >
       <View style={styles.list}>
         {CHANGES.map((key) => (
