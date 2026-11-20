@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AppVisualView, PackResult, ProviderListing } from '@petra-city/shared';
-import { setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
+import { checkDocumentFor, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
 import type { Browser, TestApi } from '../testing/api.ts';
 
 afterEach(stopApis);
@@ -75,6 +75,7 @@ describe("a provider's photos (M2.4)", () => {
       auth,
     );
     const pending = (await owner.get('/providers')).body?.items as { id: string; submitted_at: string }[];
+    await checkDocumentFor(api.db, pending[0]!.id);
     await owner.post(`/providers/${pending[0]!.id}/approve`, { submitted_at: pending[0]!.submitted_at });
     const data = {
       name: 'Test transfer',

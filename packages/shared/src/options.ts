@@ -57,6 +57,8 @@ export const OPTION_LISTS = {
   // each, which Mohamad renames, adds to or deletes.
   dietary: { open: true, builtIn: DIETARY_OPTIONS },
   led_by: { open: true, builtIn: LED_BY_OPTIONS },
+  // A licence document's type (Stage F6, Q202): starts empty; Mohamad adds each as he confirms Q174 (invent nothing).
+  document_type: { open: true, builtIn: [] },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },

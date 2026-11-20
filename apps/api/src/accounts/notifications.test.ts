@@ -7,7 +7,16 @@ import type {
   ProviderUpdatesView,
 } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
-import { TEST_BOOKING, addEditor, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
+import {
+  TEST_BOOKING,
+  addEditor,
+  checkDocumentFor,
+  setUpOwner,
+  startApi,
+  stopApis,
+  testWebp,
+  verifiedVisitor,
+} from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -47,6 +56,7 @@ async function approvedProvider(
     account_email: string;
   }[];
   const item = items.find((i) => i.account_email === email)!;
+  await checkDocumentFor(api.db, item.id);
   await owner.post(`/providers/${item.id}/approve`, { submitted_at: item.submitted_at });
   return { app, auth, id: item.id, email };
 }

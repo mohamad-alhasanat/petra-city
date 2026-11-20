@@ -100,6 +100,7 @@ import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
 import type { Mailer } from '../mail.ts';
+import { documentsBlockPublish } from '../providers/documents.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 import { isGalleryType, recordMedia } from './media.ts';
 import { liveListings, snapshotFor } from './pack.ts';
@@ -240,7 +241,7 @@ export function contentRoutes({
 
   /** Every live listing's place in the Petra City order of its page (Stage F2, Q181), by `type:id`. */
   async function ranksNow(): Promise<Map<string, ListingRank>> {
-    return listingRanks(db, await liveListings(db), now());
+    return listingRanks(db, await liveListings(db, now()), now());
   }
 
   /**
@@ -352,11 +353,25 @@ export function contentRoutes({
       : {};
     // Offers: whether the provider is in the app, and today's date in Petra (an ended offer is not published).
     const offer = type === 'offers' ? await offerFacts(record as unknown as Values) : {};
-    return publishProblems(type, record as unknown as Values, {
+    // A provider's listing on Tour Guides, Transportation or Accommodation: a checked licence document first (Stage F6).
+    const values = record as unknown as Values;
+    const documents =
+      isListingType(type) && typeof values.provider_id === 'string'
+        ? {
+            documentsMissing: await documentsBlockPublish(
+              db,
+              values.provider_id,
+              values.published_data !== null,
+              now(),
+            ),
+          }
+        : {};
+    return publishProblems(type, values, {
       sourceType: await sourceType(record.source_id),
       ...route,
       ...gallery,
       ...offer,
+      ...documents,
     });
   }
 
@@ -578,9 +593,20 @@ export function contentRoutes({
           provider_name: owner?.business_name ?? '',
           provider_category: owner?.category ?? 'experience',
           sent_at: fromDbTime(String(row.updated_at)) as string,
+          documents_needed: false,
         };
       })
       .sort((a, b) => (a.sent_at < b.sent_at ? -1 : a.sent_at > b.sent_at ? 1 : 0));
+    // Licence documents (Stage F6, Q204): the same line as on the listing's Publish step, seen before opening it.
+    const t = now();
+    for (const [i, item] of items.entries()) {
+      const providerId = String(
+        waiting.find((row) => row.type === item.type && String(row.id) === item.id)?.provider_id,
+      );
+      if (isListingType(item.type) && (await documentsBlockPublish(db, providerId, item.live, t))) {
+        items[i] = { ...item, documents_needed: true };
+      }
+    }
     // How many providers' listings and offers are live in the app (Home, E2, Q134 A): those with a published copy.
     let live = 0;
     for (const type of OWNED_CONTENT_TYPES) {

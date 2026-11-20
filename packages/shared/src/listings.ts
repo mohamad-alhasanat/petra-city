@@ -640,6 +640,8 @@ export interface ProviderListing extends OwnedView {
   readonly photos: readonly ListingPhoto[];
   /** Its place in the Petra City order (Stage F1) while it is live; null otherwise. */
   readonly rank: ListingRank | null;
+  /** Out of the app until one of the business's licence documents is checked (Stage F6, Q173). */
+  readonly paused: boolean;
 }
 
 export interface ProviderOfferView extends OwnedView {

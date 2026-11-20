@@ -86,6 +86,7 @@ import {
   refundBooking,
   startCharge,
 } from '../payments/payments.ts';
+import { providerPaused } from '../providers/paused.ts';
 import { toDbTime } from '../time.ts';
 import * as emails from './emails.ts';
 import type { MailBooking } from './emails.ts';
@@ -133,7 +134,7 @@ const versionTimes = (listing: Bookable, v: Version, day: string): string[] =>
  * The listing as the app shows it (its published copy), when it can be booked: it has its booking rules, a price that
  * gives a total (Q111), and its provider is approved. Things To Do and Tour Guides only for now (Q104).
  */
-async function bookable(db: Knex, listingId: string): Promise<Bookable | null> {
+async function bookable(db: Knex, listingId: string, now: Date): Promise<Bookable | null> {
   if (!isUlid(listingId)) return null;
   const row = (await db('activities').where({ id: listingId }).first('id', 'provider_id', 'published_data')) as
     { id: string; provider_id: string | null; published_data: unknown } | undefined;
@@ -164,6 +165,8 @@ async function bookable(db: Knex, listingId: string): Promise<Bookable | null> {
       }
     | undefined;
   if (!provider || provider.status !== 'approved') return null;
+  // Its listings are out of the app until a licence document is checked (Stage F6, Q173).
+  if (await providerPaused(db, provider.id, now)) return null;
   const profile = provider.profile_published
     ? (parseJson(provider.profile_published) as { display_name?: string })
     : null;
@@ -550,7 +553,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
       return sendError(res, 400, 'invalid_request', { fields: [{ field: 'day', message: 'date_invalid' }] });
     }
-    const listing = await bookable(db, listingId);
+    const listing = await bookable(db, listingId, now());
     if (!listing) return sendError(res, 404, 'not_found');
     const at = now();
     // Places kept for a payment that did not come go back first (Q152 A).
@@ -577,7 +580,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     const body = readBody(BookingRequestSchema, req, res);
     if (!body) return;
     const { account } = myAccount(res);
-    const listing = await bookable(db, body.listing_id);
+    const listing = await bookable(db, body.listing_id, now());
     if (!listing) return sendError(res, 404, 'not_found');
     const at = now();
     await lapseUnpaid(db, at);

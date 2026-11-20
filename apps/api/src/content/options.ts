@@ -105,6 +105,8 @@ const PROVIDER_LISTS: readonly OptionList[] = [
   'fitness',
   'dietary',
   'led_by',
+  // Licence documents' types (Stage F6, Q202): applicants read it too. Providers cannot add their own to it.
+  'document_type',
 ];
 
 /**
@@ -279,6 +281,12 @@ function listOf(raw: unknown): string[] {
 
 /** How many records use an option (it cannot be deleted while any does). */
 async function uses(db: Knex, list: OptionList, value: string): Promise<number> {
+  // A licence document's type (Stage F6, Q202): documents hold it, not listings.
+  if (list === 'document_type') {
+    const counted = (await db('provider_documents').where({ type: value }).count({ n: '*' }).first()) as
+      { n: number | string } | undefined;
+    return Number(counted?.n ?? 0);
+  }
   return (await listingsUsing(db, list, value)).length;
 }
 

@@ -646,6 +646,11 @@ export interface PublishContext {
   readonly providerLive?: boolean;
   /** Offers only: today's date in Petra (YYYY-MM-DD). */
   readonly today?: string;
+  /**
+   * A provider's listing whose business needs a checked licence document first (Stage F6, Q204, Q211): a new listing on
+   * Tour Guides, Transportation or Accommodation, or any of a business whose listings are out of the app.
+   */
+  readonly documentsMissing?: boolean;
 }
 
 function findTbd(value: unknown, path: string, found: FieldProblem[]) {
@@ -720,6 +725,7 @@ export function publishProblems(
   if (type === 'offers' && context.today && typeof record.ends_on === 'string' && record.ends_on < context.today) {
     problems.push({ field: 'ends_on', message: 'offer_ended' });
   }
+  if (context.documentsMissing) problems.push({ field: 'provider_id', message: 'documents_not_checked' });
   // Every place opens with a real photo (CLAUDE.md: images). Experiences and services may have none (M2.4), but every
   // photo, wherever it is, has a description for screen readers (Mohamad, 2026-11-07).
   if (context.gallery) {
@@ -804,6 +810,8 @@ export interface ListingToReview {
   readonly provider_category: ProviderCategory;
   /** When the provider sent it (its last change). */
   readonly sent_at: string;
+  /** Publishing waits for a checked licence document of its business (Stage F6, Q204). */
+  readonly documents_needed: boolean;
 }
 
 /** GET /marketplace/listings: what waits for review (oldest first), and how many providers' listings and offers are live. */

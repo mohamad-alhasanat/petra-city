@@ -22,6 +22,7 @@ import express from 'express';
 import type { Request, Response, Router } from 'express';
 import type { Knex } from 'knex';
 import {
+  AcceptAgreementRequestSchema,
   ChangeAccountPasswordRequestSchema,
   ProviderApplicationRequestSchema,
   DeleteAccountRequestSchema,
@@ -36,6 +37,7 @@ import {
   newId,
 } from '@petra-city/shared';
 import type { AccountAttemptKind, AccountSession, AccountView, CodeSent } from '@petra-city/shared';
+import { writeAudit } from '../audit.ts';
 import { dummyHash, hashPassword, verifyPassword } from '../auth/secrets.ts';
 import { cancelVisitorBookings, emailCancelledBookings } from '../bookings/routes.ts';
 import { deleteFiles, deleteProviderListings, dropUnusedMedia, logDeleted } from '../content/delete.ts';
@@ -50,6 +52,7 @@ import { accountDeleted, alreadyRegistered, resetPassword, verifyEmail } from '.
 import { accountLimited, recordAccountAttempt, retryAfterSeconds } from './limits.ts';
 import type { AccountRow } from './rows.ts';
 import { profileMediaIds, providerRecord } from '../providers/profile.ts';
+import { deleteProviderDocuments, documentsSummaryOf } from '../providers/documents.ts';
 import { findProviderByAccount, toApplication } from '../providers/rows.ts';
 import { findAccountByEmail, toAccount } from './rows.ts';
 import { endAccountSession, endAccountSessions, myAccount, requireAccount, startAccountSession } from './sessions.ts';
@@ -95,7 +98,10 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
   /** The account and its provider application, as the app shows them. */
   async function view(account: AccountRow): Promise<AccountView> {
     const provider = await findProviderByAccount(db, account.id);
-    return { account: toAccount(account), provider: provider ? toApplication(provider) : null };
+    return {
+      account: toAccount(account),
+      provider: provider ? toApplication(provider, await documentsSummaryOf(db, provider, now())) : null,
+    };
   }
 
   /** Sends a new code unless this email or address had too many; true when it went out (or was not due). */
@@ -349,6 +355,38 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
     res.status(existing ? 200 : 201).json(await view(account));
   });
 
+  /**
+   * A provider accepts the Provider Agreement in force (Q209, Stage F6): the version they read in the app must be the
+   * one in force (an older app shows an older text, so it is refused). Recorded with its date, as when applying.
+   */
+  router.post('/account/provider/agreement', requireAccount, async (req, res) => {
+    const body = readBody(AcceptAgreementRequestSchema, req, res);
+    if (!body) return;
+    const { account } = myAccount(res);
+    const provider = await findProviderByAccount(db, account.id);
+    if (!provider || provider.status === 'rejected') return sendError(res, 403, 'not_a_provider');
+    if (body.version !== LEGAL_VERSION) return sendError(res, 409, 'agreement_outdated');
+    const t = now();
+    if (provider.agreement_version !== LEGAL_VERSION) {
+      await db('providers')
+        .where({ id: provider.id })
+        .update({ agreement_version: LEGAL_VERSION, agreement_accepted_at: toDbTime(t), updated_at: toDbTime(t) });
+      await writeAudit(
+        db,
+        {
+          userId: null,
+          action: 'provider.agreement',
+          entityType: 'providers',
+          entityId: provider.id,
+          after: { agreement_version: LEGAL_VERSION },
+          note: `By the provider ${provider.business_name}`,
+        },
+        t,
+      );
+    }
+    res.json(await view(account));
+  });
+
   router.post('/account/delete', requireAccount, async (req, res) => {
     const body = readBody(DeleteAccountRequestSchema, req, res);
     if (!body) return;
@@ -366,6 +404,8 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
     // Their own upcoming bookings as a visitor are cancelled as if they cancelled them (the refund rule, Q79); the record
     // stays without them (Privacy Policy).
     await cancelVisitorBookings(db, account.id, t, mailer);
+    // Their licence documents and their files (Stage F6, Privacy Policy).
+    if (provider) await deleteProviderDocuments(db, uploads, [provider.id]);
     // Its sessions, codes, provider application and reviews (D1) go with it (ON DELETE CASCADE). Rate-limit lines keep
     // the email for 30 days at most.
     const reviewed = (await db('reviews').where({ account_id: account.id }).first('id')) !== undefined;

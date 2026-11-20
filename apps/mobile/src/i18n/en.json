@@ -1673,6 +1673,34 @@
         "title": "Petra City changed a choice on your listing",
         "text": "“{{subject}}” was replaced with one of Petra City’s choices.",
         "textWithNote": "“{{subject}}” on your listing is now “{{note}}”, from Petra City’s list."
+      },
+      "documents_needed": {
+        "title": "Add your licence documents",
+        "text": "Petra City needs to check one of your licence documents to approve {{subject}}.",
+        "textWithNote": "Your listings leave the app on {{note}} unless Petra City has checked one of your licence documents."
+      },
+      "documents_reminder": {
+        "title": "7 days left to add your licence documents",
+        "text": "Your listings leave the app in 7 days unless Petra City has checked one of your licence documents.",
+        "textWithNote": "Your listings leave the app on {{note}} unless Petra City has checked one of your licence documents."
+      },
+      "listings_paused": {
+        "title": "Your listings left the app",
+        "text": "None of your licence documents was checked in time. Nothing is deleted: they come back once one is.",
+        "textWithNote": "None of your licence documents was checked in time. Nothing is deleted: they come back once one is."
+      },
+      "listings_back": {
+        "title": "Your listings are back",
+        "text": "Petra City checked one of your licence documents: your listings are in the app again."
+      },
+      "document_checked": {
+        "title": "Your licence document was checked",
+        "text": "Petra City checked a licence document of {{subject}}. One checked document covers your business."
+      },
+      "document_refused": {
+        "title": "Your licence document needs a change",
+        "text": "Petra City could not accept a licence document of {{subject}}.",
+        "textWithNote": "What to fix: {{note}}"
       }
     }
   },

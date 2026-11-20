@@ -1,6 +1,7 @@
 // The emails a visitor account gets (step M1.1), in English (the product is English only for now). Plain text: no
 // links to click, so a fake copy of these emails cannot lead anyone to a fake page. The code is in the subject too,
 // so phones can offer to fill it in.
+import { PETRA_TIME_ZONE } from '@petra-city/shared';
 import type { MailMessage } from '../mail.ts';
 import { CODE_TTL_MS } from './codes.ts';
 
@@ -151,6 +152,98 @@ export const listingSentBack = (to: string, title: string, reason: string): Mail
     ...(reason ? [`What to change: ${reason}`, ''] : []),
     'Change it and send it again in Petra City: Account, Provider Mode, My listings.',
     'If an earlier version is live, it stays in the app meanwhile.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** A day as providers read it in an email, in Petra's time: "Sunday 20 December". */
+const petraDayWords = (at: Date): string =>
+  at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: PETRA_TIME_ZONE });
+
+/**
+ * Licence documents (Stage F6, Q173, Q208): the first notice. With a date, a business with listings live has 30 days
+ * to get a document checked; without one, an applicant on Tour Guides, Transportation or Accommodation who sent none.
+ */
+export const documentsNeeded = (to: string, businessName: string, page: string, dueAt: Date | null): MailMessage => ({
+  to,
+  subject: 'Petra City: add your licence documents',
+  text: [
+    dueAt
+      ? `Petra City now asks every business on ${page} for its licence documents. Your listings on ${page} leave the app on ${petraDayWords(dueAt)} unless Petra City has checked one of your documents by then.`
+      : `To approve ${businessName} on ${page}, Petra City needs to check one of your licence documents.`,
+    '',
+    'Add a photo of each one in Petra City: Account, then Licence documents. Only Petra City sees them.',
+    ...(dueAt
+      ? ['Nothing is deleted: if your listings leave the app, they come back once a document is checked.']
+      : []),
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Licence documents (Q208): 7 days left. */
+export const documentsReminder = (to: string, businessName: string, page: string, dueAt: Date): MailMessage => ({
+  to,
+  subject: 'Petra City: 7 days left to add your licence documents',
+  text: [
+    `The listings of ${businessName} on ${page} leave the app on ${petraDayWords(dueAt)} unless Petra City has checked one of your licence documents by then.`,
+    '',
+    'Add a photo of each one in Petra City: Provider Mode, Account, Licence documents.',
+    'If you already sent one, Petra City is checking it: you need do nothing more.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Licence documents (Q173, Q208): the 30 days are over; the listings left the app, nothing deleted. */
+export const listingsPaused = (to: string, businessName: string, page: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City listings left the app',
+  text: [
+    `The listings of ${businessName} on ${page} are no longer shown in Petra City: none of your licence documents was checked in time.`,
+    '',
+    'Nothing is deleted, and bookings already made stay as they are. Your listings come back as they were once Petra City checks one of your documents.',
+    'Add a photo of each one in Petra City: Provider Mode, Account, Licence documents.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Licence documents (Q173): a document was checked and the listings are back in the app. */
+export const listingsBack = (to: string, businessName: string, page: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City listings are back',
+  text: [
+    `The listings of ${businessName} on ${page} are back in Petra City.`,
+    '',
+    'Visitors see them once their app updates its guide (when they are online).',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Licence documents (Q206): Petra City checked one. */
+export const documentChecked = (to: string, businessName: string): MailMessage => ({
+  to,
+  subject: 'Petra City checked your licence document',
+  text: [
+    `Petra City checked a licence document of ${businessName}. One checked document covers your business.`,
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Licence documents: not accepted, with what to fix. */
+export const documentRefused = (to: string, businessName: string, reason: string): MailMessage => ({
+  to,
+  subject: 'Your Petra City licence document needs a change',
+  text: [
+    `Petra City could not accept a licence document of ${businessName}.`,
+    '',
+    `What to fix: ${reason}`,
+    '',
+    'Replace the photo in Petra City: Account, then Licence documents.',
     '',
     SIGNATURE,
   ].join('\n'),

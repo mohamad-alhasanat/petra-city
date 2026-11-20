@@ -161,5 +161,9 @@ export const API_ERRORS = [
   'option_in_use',
   // Bookings (C2.1): booking is switched off (for real visitors until payments, Q109).
   'bookings_closed',
+  // Licence documents (Stage F6): Approve needs a checked document on Tour Guides, Transportation and Accommodation
+  // (Q206); a provider accepts the Provider Agreement in force before sending (Q209).
+  'documents_needed',
+  'agreement_outdated',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

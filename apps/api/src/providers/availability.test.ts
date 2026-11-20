@@ -2,7 +2,15 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { addDays } from '@petra-city/shared';
 import type { PackManifest, ProviderCategory, ProviderDetail, ProviderListing } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
-import { TEST_BOOKING, setUpOwner, startApi, stopApis, testWebp, verifiedVisitor } from '../testing/api.ts';
+import {
+  TEST_BOOKING,
+  checkDocumentFor,
+  setUpOwner,
+  startApi,
+  stopApis,
+  testWebp,
+  verifiedVisitor,
+} from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -46,6 +54,7 @@ async function approvedProvider(api: TestApi, owner: Browser, category: Provider
     account_email: string;
   }[];
   const item = items.find((i) => i.account_email === email)!;
+  await checkDocumentFor(api.db, item.id);
   await owner.post(`/providers/${item.id}/approve`, { submitted_at: item.submitted_at });
   return { app, auth } satisfies Provider;
 }

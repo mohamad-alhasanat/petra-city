@@ -49,6 +49,7 @@ import { writeAudit } from '../audit.ts';
 import type { Storage } from '../storage/index.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 import { packAvailability } from './availability.ts';
+import { pausedProviderIds } from '../providers/paused.ts';
 import { packHosts } from '../providers/profile.ts';
 import { packReviews } from '../reviews/pack.ts';
 import { packRanking } from './ranking.ts';
@@ -275,7 +276,12 @@ export interface LiveListing {
  * pack prepares it, leaving out the ones the pack would leave out. The ranking file and a provider's place in the list
  * use it, so they count exactly the listings phones have.
  */
-export async function liveListings(db: Knex): Promise<LiveListing[]> {
+/**
+ * Every live listing, as the app has it: a business whose listings are out of the app for its licence documents
+ * (Stage F6, Q173) is left out.
+ */
+export async function liveListings(db: Knex, now: Date): Promise<LiveListing[]> {
+  const paused = await pausedProviderIds(db, now);
   const sources = new Map(
     ((await db('sources').select('id', 'name', 'type')) as (Source & { id: string })[]).map((s) => [
       s.id,
@@ -288,6 +294,7 @@ export async function liveListings(db: Knex): Promise<LiveListing[]> {
       .whereNotNull('published_data')
       .select('id', 'provider_id', 'first_published_at', 'published_data')) as Values[];
     for (const row of rows) {
+      if (typeof row.provider_id === 'string' && paused.has(row.provider_id)) continue;
       let pd = parseJson(row.published_data) as Values | null;
       if (!pd) continue;
       // As the build: a place published before task 1.7 takes its photos as they are now.
@@ -422,7 +429,7 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       const entries = [
         await writeAvailability(manifest.version, await packAvailability(db, petraDate(now()))),
         await writeLive(manifest.version, 'reviews', await packReviews(db)),
-        await writeLive(manifest.version, 'ranking', await packRanking(db, await liveListings(db), now())),
+        await writeLive(manifest.version, 'ranking', await packRanking(db, await liveListings(db, now()), now())),
       ];
       const changed = entries.filter(
         (entry) => !manifest.files.some((f) => f.name === entry.name && f.sha256 === entry.sha256),
@@ -468,11 +475,16 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       const edges = new Map<string, { edge: PackEdge; at: string }>();
       const nodes = new Map<string, { node: PackNode; at: string }>();
 
+      // Licence documents (Stage F6, Q173): a business past its 30 days without a checked one has its listings and
+      // offers out of the app until one is checked.
+      const paused = await pausedProviderIds(db, started);
       for (const type of Object.keys(CONTENT_TYPES) as ContentType[]) {
+        const owned = (LISTING_TYPES as readonly string[]).includes(type) || type === 'offers';
         const rows = (await db(type)
           .whereNotNull('published_data')
-          .select('id', 'status', 'published_data')) as Values[];
+          .select('id', 'status', 'published_data', ...(owned ? ['provider_id'] : []))) as Values[];
         for (const row of rows) {
+          if (owned && typeof row.provider_id === 'string' && paused.has(row.provider_id)) continue;
           let pd = parseJson(row.published_data) as Values | null;
           if (!pd) continue;
           // An offer past its last day stays out (the app also hides it on that day, offline). One that starts later
@@ -601,7 +613,7 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       const entries: PackFileEntry[] = [];
       const availability = await packAvailability(db, petraDate(started));
       const reviews = await packReviews(db);
-      const ranking = await packRanking(db, await liveListings(db), started);
+      const ranking = await packRanking(db, await liveListings(db, started), started);
       for (const name of PACK_FILES) {
         if (name === 'availability') {
           entries.push(await writeAvailability(n, availability));

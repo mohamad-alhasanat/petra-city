@@ -50,6 +50,11 @@ describe('notification words', () => {
       title: 'Your listing needs a change',
       text: 'Test Listing. What to change: Test reason.',
     });
+    // Licence documents (Stage F6): the day the listings leave the app, in Petra.
+    const due = item({ kind: 'documents_reminder', note: '2026-12-03T10:00:00.000Z', target_type: 'documents' });
+    expect(notificationWords(t, due).text).toBe(
+      'Your listings leave the app on Thursday 3 December unless Petra City has checked one of your licence documents.',
+    );
   });
 
   it("show an update's own title and the opening of its message", () => {
@@ -71,6 +76,7 @@ describe('where a notification opens', () => {
       pathname: '/update/[id]',
       params: { id: LISTING },
     });
+    expect(notificationHref(item({ target_type: 'documents', target_id: null }))).toBe('/licence-documents');
     expect(notificationHref(item({ target_type: null, target_id: null }))).toBeNull();
   });
 });

@@ -12,6 +12,7 @@ import { adminReviewRoutes } from './reviews/admin.ts';
 import { searchRoutes } from './search/routes.ts';
 import { reviewReplyRoutes } from './reviews/provider.ts';
 import { reviewRoutes } from './reviews/routes.ts';
+import { documentRoutes, hourlyDocumentsCheck } from './providers/documents.ts';
 import { hourlyPurge } from './providers/purge.ts';
 import { availabilityRoutes } from './providers/availability.ts';
 import { profileRoutes } from './providers/profile.ts';
@@ -166,15 +167,19 @@ export function createApp({
   });
   if (db) {
     // Rejected provider applications are deleted 14 days after the rejection (Privacy Policy), checked hourly.
-    const purge = hourlyPurge(db, now);
+    const purge = hourlyPurge(db, now, uploads);
     // Publishing builds the content pack the app downloads (task 1.7).
     const pack = content ? createPackBuilder({ db, now, uploads, content }) : null;
     // Bookings the provider did not answer in time expire (Q107), checked at most once a minute (C2.1); they count in
     // the Petra City order, so the ranking file follows (Stage F1).
     const expiry = minuteExpiry(db, now, mailer, pack ? () => pack.refreshRanking() : undefined);
+    // Licence documents (Stage F6): the reminders and, after 30 days without a checked document, the listings leaving
+    // the app (Q173, Q208), checked hourly; the daily server job does the same (scripts/documents-check.ts).
+    const documentsCheck = hourlyDocumentsCheck({ db, mailer, pack }, now);
     router.use([...withDatabase, ...accountPaths], async (_req: Request, _res: Response, next: NextFunction) => {
       await purge();
       await expiry();
+      await documentsCheck();
       next();
     });
     router.use(withDatabase, loadSession(db, now, { secure: auth.cookieSecure }));
@@ -192,6 +197,7 @@ export function createApp({
     router.use(reviewRoutes({ db, now, pack, mailer }));
     router.use(reviewReplyRoutes({ db, now, pack, mailer }));
     router.use(providerUpdateRoutes({ db, now, mailer }));
+    router.use(documentRoutes({ db, now, uploads, mailer, pack }));
     router.use(providerReviewRoutes({ db, mailer, now, pack, uploads }));
     router.use(adminBookingRoutes({ db, now, mailer }));
     router.use(adminReviewRoutes({ db, now, pack, mailer }));

@@ -23,6 +23,7 @@ import {
   LISTING_TYPES,
   bookingStands,
   monthOf,
+  needsDocuments,
   petraDate,
   PROVIDER_STATUSES,
   RejectProviderRequestSchema,
@@ -38,6 +39,7 @@ import type {
   AvailabilityStatus,
   BookingStatus,
   ContentStatus,
+  DocumentsSummary,
   ProviderBookingStats,
   ProviderClosedDay,
   Refund,
@@ -69,6 +71,13 @@ import {
   profileReview,
   providerRecord,
 } from './profile.ts';
+import {
+  adminDocuments,
+  deleteProviderDocuments,
+  documentsSummaries,
+  documentsSummaryOf,
+  hasCheckedDocument,
+} from './documents.ts';
 import type { ProviderRow } from './rows.ts';
 
 export interface ProviderReviewDependencies {
@@ -105,7 +114,7 @@ const stateOf = (record: Values) =>
     record.provider_draft === true,
   );
 
-const listItem = (row: JoinedRow): ProviderListItem => ({
+const listItem = (row: JoinedRow, documents: DocumentsSummary): ProviderListItem => ({
   id: row.id,
   category: row.category,
   business_name: row.business_name,
@@ -116,12 +125,17 @@ const listItem = (row: JoinedRow): ProviderListItem => ({
   account_name: row.account_name,
   account_email: row.account_email,
   profile_waiting: row.profile_status === 'in_review',
+  documents,
 });
 
 const detail = (
   row: JoinedRow,
-): Omit<ProviderDetail, 'owned' | 'items' | 'profile' | 'bookings' | 'reviews' | 'closed_days'> => ({
-  ...listItem(row),
+  documents: DocumentsSummary,
+): Omit<
+  ProviderDetail,
+  'owned' | 'items' | 'profile' | 'bookings' | 'reviews' | 'closed_days' | 'licence_documents'
+> => ({
+  ...listItem(row, documents),
   phone: row.phone,
   whatsapp: row.whatsapp,
   description: row.description,
@@ -293,7 +307,8 @@ export function providerReviewRoutes({
     const p = await providerRecord(db, row.id);
     const items = await itemsOf(row);
     return {
-      ...detail(row),
+      ...detail(row, await documentsSummaryOf(db, row, now())),
+      licence_documents: await adminDocuments(db, row.id),
       owned: await owned(row.id),
       items,
       profile: p ? profileReview(p) : null,
@@ -337,7 +352,21 @@ export function providerReviewRoutes({
           .first()) as { n: number | string }
       ).n,
     );
-    res.json({ items: rows.map(listItem), counts, profiles });
+    const documents = await documentsSummaries(db, rows, now());
+    // Licence documents waiting to be checked (Stage F6): Home's Needs you counts them.
+    const waiting = Number(
+      (
+        (await db('provider_documents').where({ status: 'waiting' }).count({ n: '*' }).first()) as {
+          n: number | string;
+        }
+      ).n,
+    );
+    res.json({
+      items: rows.map((row) => listItem(row, documents.get(row.id) as DocumentsSummary)),
+      counts,
+      profiles,
+      documents_waiting: waiting,
+    });
   });
 
   router.get('/providers/:id', review, async (req, res) => {
@@ -361,6 +390,10 @@ export function providerReviewRoutes({
     if (found.error === 404) return sendError(res, 404, 'not_found');
     if (found.error === 409) return sendError(res, 409, 'revision_conflict');
     const { row } = found;
+    // Tour Guides, Transportation and Accommodation: one checked licence document first (Q206, Stage F6).
+    if (row.status !== 'approved' && needsDocuments(row.category) && !(await hasCheckedDocument(db, row.id))) {
+      return sendError(res, 409, 'documents_needed');
+    }
     const t = now();
     const reviewer = me(res).user;
     await db('providers')
@@ -535,6 +568,9 @@ export function providerReviewRoutes({
       await logDeleted(db, removed, { userId: reviewer.id, note: "The provider's approval was withdrawn" }, t);
       const profile = await clearProfile(db, row.id);
       await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, profile.media)));
+      // Their licence documents go too, and their 30 days end (Privacy Policy, Stage F6).
+      await deleteProviderDocuments(db, uploads, [row.id]);
+      await db('providers').where({ id: row.id }).update({ documents_due_at: null, documents_reminders: 0 });
       if ((removed.deleted.some((d) => d.live) || profile.wasLive) && pack) {
         await pack.build(reviewer.id, 'provider.withdraw');
       }

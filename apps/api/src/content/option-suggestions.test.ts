@@ -9,7 +9,7 @@ import type {
   ProviderListings,
 } from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
-import { addEditor, setUpOwner, startApi, stopApis, verifiedVisitor } from '../testing/api.ts';
+import { addEditor, checkDocumentFor, setUpOwner, startApi, stopApis, verifiedVisitor } from '../testing/api.ts';
 
 afterEach(stopApis);
 
@@ -48,6 +48,7 @@ async function approvedProvider(
   const item = (list.body?.items as { id: string; submitted_at: string; account_email: string }[]).find(
     (i) => i.account_email === email,
   );
+  await checkDocumentFor(api.db, item!.id);
   expect((await owner.post(`/providers/${item!.id}/approve`, { submitted_at: item!.submitted_at })).status).toBe(200);
   return { app, auth };
 }

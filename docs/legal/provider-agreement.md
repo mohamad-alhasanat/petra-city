@@ -1,13 +1,15 @@
-<!-- Petra City legal text, version 2026-11-07.2 (Q79; listings Q89, deletion Q90). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
+<!-- Petra City legal text, version 2026-11-20 (Q79; listings Q89, deletion Q90; licence documents, the Petra City order and cancellation per listing, Stage F6, Q162, Q170–Q173, Q156, Q161, Q209). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
 # Provider Agreement
 
-For every completed booking, Petra City keeps 20% of the listed booking price as its platform commission and pays the provider 80%. This agreement is between SIQ (Siq for Creative Technical Solutions), Wadi Musa, Petra District, Ma'an Governorate, Hashemite Kingdom of Jordan, which runs Petra City ("SIQ" or "Petra City"), and the person or business approved as a provider ("you"). It applies from the day Petra City approves your application. Last updated: 7 November 2026.
+For every completed booking, Petra City keeps 20% of the listed booking price as its platform commission and pays the provider 80%. This agreement is between SIQ (Siq for Creative Technical Solutions), Wadi Musa, Petra District, Ma'an Governorate, Hashemite Kingdom of Jordan, which runs Petra City ("SIQ" or "Petra City"), and the person or business approved as a provider ("you"). It applies from the day Petra City approves your application. Last updated: 20 November 2026.
 
 ### 1. Applying and approval
 
 - You must be at least 18 years old. You apply in the app with your category (Driver / Transportation, Tour Guide, Restaurant, Accommodation, or Things To Do), your name or business name, phone and WhatsApp numbers, a description and your location in Petra District.
 - Petra City decides whether to approve you, and may refuse an application or withdraw an approval, giving the reason.
-- Petra City does not ask for documents when you apply. You confirm that you hold every licence and permit Jordanian law requires for your service, for example a tour guide licence. Petra City may ask for proof at any time, and may suspend you until it is given.
+- Tour Guides, Transportation and Places to stay: when you apply, you upload photos of the licence documents Petra City asks for, and Petra City checks one before approving you. Restaurants and Things To Do may upload them too.
+- You confirm that you hold every licence and permit Jordanian law requires for your service. When Petra City checks a document, it does not confirm that you hold them. Petra City may ask for proof at any time, and may suspend you until it is given.
+- Only Petra City sees your documents. They are never shown to visitors.
 
 ### 2. Listings and offers
 
@@ -17,7 +19,9 @@ For every completed booking, Petra City keeps 20% of the listed booking price as
 - Do not put phone numbers, links or other ways to reach you outside Petra City in your listing texts or photos. Petra City removes them.
 - When you delete your account, or Petra City withdraws your approval, your listings and offers are deleted permanently.
 - You honour every offer as published, until its last day.
-- You must not sell entry tickets to the Petra Archaeological Park through Petra City.
+- You must not sell entry tickets to the Petra Archaeological Park on their own through Petra City. A tour or a Things To Do listing may include one in its price; the listing then says so.
+- On Tour Guides, Transportation and Places to stay, a new listing goes live only once Petra City has checked one of your documents. A listing already live when Petra City started asking for documents leaves the app 30 days later if none is checked by then, and comes back once one is; nothing is deleted.
+- How listings are ordered: each page shows first up to 3 listings Petra City recommends, labelled; then every other listing by its score. On pages booked in the app the score counts the guest rating 40%, the listing's quality 30%, the provider's reliability 20% and being new 10%; on other pages the guest rating 55%, the quality 35% and being new 10%. No one can pay to appear higher.
 
 ### 3. Bookings (when bookings start)
 
@@ -39,10 +43,10 @@ For every completed booking, Petra City keeps 20% of the listed booking price as
 
 ### 5. Cancellations, no-shows and refunds
 
-- The visitor gets a full refund if they cancel at least 24 hours before the booking time.
+- Each listing has its cancellation rule, shown to visitors before they pay: free cancellation until 24 hours before the booking time, or non-refundable. Each booking keeps the rule it was booked with.
 - If you cancel a booking, at any time, the visitor gets a full refund.
 - A booking refunded in full pays no commission and no payout.
-- A later cancellation by the visitor, or a no-show, is not refunded and is paid out as a completed booking, unless your listing says otherwise.
+- A cancellation by the visitor that its rule does not refund, or a no-show, is not refunded and is paid out as a completed booking.
 
 ### 6. Taxes and invoices
 

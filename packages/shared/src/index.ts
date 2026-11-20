@@ -38,6 +38,7 @@ export * from './quality.ts';
 export * from './ranking.ts';
 export * from './questions/tour.ts';
 export * from './contact.ts';
+export * from './documents.ts';
 export * from './options.ts';
 export * from './visuals.ts';
 export * from './safe-points.ts';

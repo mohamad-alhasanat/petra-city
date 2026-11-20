@@ -39,6 +39,12 @@ const UPLOAD_PATH = /\/media\/upload$/;
 const PROVIDER_PHOTO_PATH =
   /\/account\/(listings\/[a-z]+\/[0-9A-Z]{26}\/photos|provider\/profile\/photos\/(logo|cover))$/;
 export const UPLOAD_TYPES = ['image/webp', 'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg'];
+/** A provider's licence document from the app (Stage F6): a photo made smaller on the phone, WebP or JPEG. */
+const PROVIDER_DOCUMENT_PATH = /\/account\/provider\/documents(\/[0-9A-Z]{26}\/replace)?$/;
+export const PROVIDER_DOCUMENT_TYPES = ['image/webp', 'image/jpeg'];
+/** A licence document Petra City uploads for a provider in the dashboard (Stage F6, Q210): a PDF or a photo. */
+const DOCUMENT_UPLOAD_PATH = /\/providers\/[0-9A-Z]{26}\/documents$/;
+export const DOCUMENT_UPLOAD_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 /**
  * The sandbox's payment page (Part 6), in the phone's browser: its buttons are a form. Its address carries the page's
  * key (43 characters, the only way in), so another site cannot send it.
@@ -59,7 +65,17 @@ export function sameSiteJsonOnly(req: Request, res: Response, next: NextFunction
   if (PROVIDER_PHOTO_PATH.test(req.path) && req.is('image/webp') && /^Bearer /.test(req.get('authorization') ?? '')) {
     return next();
   }
-  if (UPLOAD_PATH.test(req.path) && req.is(UPLOAD_TYPES)) {
+  if (
+    PROVIDER_DOCUMENT_PATH.test(req.path) &&
+    req.is(PROVIDER_DOCUMENT_TYPES) &&
+    /^Bearer /.test(req.get('authorization') ?? '')
+  ) {
+    return next();
+  }
+  if (
+    (UPLOAD_PATH.test(req.path) && req.is(UPLOAD_TYPES)) ||
+    (DOCUMENT_UPLOAD_PATH.test(req.path) && req.is(DOCUMENT_UPLOAD_TYPES))
+  ) {
     const from = req.get('origin');
     if (!from || originHost(from) !== req.get('host')) return sendError(res, 403, 'bad_origin');
     return next();
