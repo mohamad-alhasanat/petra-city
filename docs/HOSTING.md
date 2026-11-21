@@ -237,7 +237,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - `~/petra-api/stale-check.cjs` (deployed with the API) runs every Monday at 04:00 by cPanel cron:
   `/home/siqexper/nodevenv/petra-api/20/bin/node /home/siqexper/petra-api/stale-check.cjs >> /home/siqexper/petra-api/logs/stale-check.log 2>&1`
 - It reads the database settings from `~/petra-api/.env` and deletes service-provider applications rejected more than 14 days ago, with their licence documents and files (Privacy Policy; the API does the same hourly while in use), each deletion in the change log; it changes no content record. Until 2026-11-07 it also listed records to check again by their verification date; that check went with sources (Q84). The file name and the cron line stay the same. Run it by hand the same way to check it.
-- `~/petra-api/documents-check.cjs` (Stage F6, deployed with the API) runs every day at 06:00 by cPanel cron (added at F6's deploy, with Mohamad's OK):
+- `~/petra-api/documents-check.cjs` (Stage F6, deployed with the API on 2026-11-21) is to run every day at 06:00 by cPanel cron, once Mohamad gives his OK (not added yet; the API's hourly check does the same meanwhile):
   `/home/siqexper/nodevenv/petra-api/20/bin/node /home/siqexper/petra-api/documents-check.cjs >> /home/siqexper/petra-api/logs/documents-check.log 2>&1`
 - It sends the licence documents reminders that are due (the first notice, 7 days left, the day the listings leave; each once) and, when a business's 30 days end without a checked document, builds the content pack again without its listings (Q173, Q208). The API does the same hourly while in use. It needs `MAIL_FROM` in `.env` for the emails; without it the notices still reach the app.
 
