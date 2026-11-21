@@ -4571,6 +4571,32 @@ dl.facts dd a {
   gap: 8px;
 }
 
+/* A transport trip (Stage F7): its two ends or area on the app's page, the words where Book would be, and the trip's
+   parts in the dashboard's editor. */
+.app-trip {
+  display: grid;
+  gap: 8px;
+}
+.app-trip p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.app-trip + .app-muted {
+  margin-top: 8px;
+}
+.app-book-bar .app-not-booked {
+  flex: 1;
+  text-align: end;
+  font-size: 13px;
+}
+.trip-services > .field-label {
+  margin: 0;
+}
+.trip-part {
+  margin-top: var(--space-5);
+}
+
 /* Licence documents (Stage F6): the provider list's Documents column, the documents card on a provider's page, and the
    document opened over the page. */
 .records.providers .records-head,

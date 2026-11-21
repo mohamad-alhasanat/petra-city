@@ -6,6 +6,7 @@ import { reviewRuleOf } from '../reviews.ts';
 import {
   NO_TRANSPORT_INPUT,
   TripRequestSchema,
+  aboutDriveMinutes,
   busiestWithin,
   keptMinutes,
   mostSeats,
@@ -314,5 +315,17 @@ describe('reviews of transport (Q122, Q213)', () => {
     expect(reviewRuleOf('amenities', record('one_way'))).toBe('booking');
     expect(reviewRuleOf('amenities', record('not_booked'))).toBe('once');
     expect(reviewRuleOf('amenities', record(null))).toBe('once');
+  });
+});
+
+describe('a drive time as visitors see it (canvas, 2026-11-21)', () => {
+  it('rounds to 5 minutes under an hour, else to the half hour', () => {
+    expect(aboutDriveMinutes(180)).toBe(180);
+    expect(aboutDriveMinutes(170)).toBe(180);
+    expect(aboutDriveMinutes(100)).toBe(90);
+    expect(aboutDriveMinutes(75)).toBe(90);
+    expect(aboutDriveMinutes(59)).toBe(60);
+    expect(aboutDriveMinutes(47)).toBe(45);
+    expect(aboutDriveMinutes(2)).toBe(5);
   });
 });

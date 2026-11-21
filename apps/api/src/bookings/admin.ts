@@ -83,6 +83,8 @@ const rowView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBooki
   refund: b.refund,
   paid: paidState(b.status, payments),
   created_at: b.created_at,
+  version_name: b.version_name,
+  trip_ends: b.trip ? { from: b.trip.from, to: b.trip.to } : null,
 });
 
 const detailView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBookingView => ({

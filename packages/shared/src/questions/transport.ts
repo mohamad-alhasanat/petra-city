@@ -253,6 +253,15 @@ export function transportPrice(
   return { price_fils: Math.min(...prices), price_unit: answers.service === 'by_hour' ? 'hour' : 'trip' };
 }
 
+/**
+ * A drive time as visitors see it ("about 3 h"; canvas approved 2026-11-21): to the nearest 5 minutes under an hour,
+ * else to the nearest half hour. The driver's own minutes still decide how long a booking keeps the vehicle.
+ */
+export function aboutDriveMinutes(minutes: number): number {
+  if (minutes < 60) return Math.max(5, Math.round(minutes / 5) * 5);
+  return Math.round(minutes / 30) * 30;
+}
+
 /** The most passengers one of its vehicles takes: what the Passengers filter and the booking screen check. */
 export const mostSeats = (answers: TransportAnswers | null | undefined): number =>
   Math.max(0, ...(answers?.vehicles ?? []).map((v) => v.seats ?? 0));

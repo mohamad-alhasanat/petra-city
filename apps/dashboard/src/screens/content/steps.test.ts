@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIELDS } from './fields.ts';
-import { EXPERIENCE_STEPS, STEPS, TOUR_STEPS, stepFrom, stepOfField, stepPageOf, stepsOf } from './steps.ts';
+import { EXPERIENCE_STEPS, STEPS, TOUR_STEPS, stepFrom, stepOfField, stepPageOf, stepWords, stepsOf } from './steps.ts';
 import type { StepType } from './steps.ts';
 
 const TYPES: readonly StepType[] = ['activities', 'places', 'amenities'];
@@ -11,8 +11,8 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
     for (const type of TYPES) {
       const inSteps = keysOf(STEPS[type]);
       expect(new Set(inSteps).size, type).toBe(inSteps.length);
-      // A tour's answers (Stage F3) have their own step, on Tour Guides only.
-      const form = FIELDS[type].map((f) => f.key).filter((key) => key !== 'details');
+      // A tour's answers (Stage F3) have their own step, on Tour Guides only; a trip's on Transportation (Stage F7).
+      const form = FIELDS[type].map((f) => f.key).filter((key) => key !== 'details' || type === 'amenities');
       expect([...inSteps].sort(), type).toEqual(form.sort());
     }
     for (const steps of [TOUR_STEPS, EXPERIENCE_STEPS]) {
@@ -22,13 +22,35 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
     }
   });
 
-  it('starts with Basics and ends with Publish, with Booking only for experiences', () => {
+  it('starts with Basics and ends with Publish, with Booking for experiences and transport trips', () => {
     for (const type of TYPES) {
       const ids = STEPS[type].map((step) => step.id);
       expect(ids[0]).toBe('basics');
       expect(ids.at(-1)).toBe('publish');
-      expect(ids.includes('booking')).toBe(type === 'activities');
+      expect(ids.includes('booking')).toBe(type !== 'places');
     }
+  });
+
+  it('gives a transport listing The trip after Details: 8 steps (Stage F7)', () => {
+    expect(stepsOf('amenities', 'transportation').map((s) => s.id)).toEqual([
+      'basics',
+      'details',
+      'trip',
+      'price',
+      'booking',
+      'location',
+      'photos',
+      'publish',
+    ]);
+    expect(stepOfField('amenities', 'transportation', 'details.transport.from')).toBe('trip');
+    // Its vehicles are on Price and times; its cancellation rule and pickup times on Booking.
+    expect(stepOfField('amenities', 'transportation', 'details.transport.vehicles.1.price_fils')).toBe('price');
+    expect(stepOfField('amenities', 'transportation', 'details.transport.vehicles')).toBe('price');
+    expect(stepOfField('amenities', 'transportation', 'cancellation')).toBe('booking');
+    expect(stepOfField('amenities', 'transportation', 'start_times')).toBe('booking');
+    expect(stepWords('amenities', 'price', true)).toBe('priceVehicles');
+    expect(stepWords('amenities', 'price')).toBe('priceHours');
+    expect(stepWords('activities', 'price')).toBe('priceTimes');
   });
 
   it("gives a tour guide's tour its own step after Details: 8 steps (Stage F3)", () => {

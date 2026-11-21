@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlusIcon } from 'lucide-react';
-import type { OptionLists } from '@petra-city/shared';
+import type { Cancellation, OptionLists } from '@petra-city/shared';
 import { CANCELLATIONS, MAX_VERSIONS, priceCountOf } from '@petra-city/shared';
 import { choicesOf } from '../../options.ts';
 import { Field, SelectField, fieldError } from '../../ui.tsx';
@@ -286,28 +286,58 @@ export function VersionsEditor({
         )}
       </fieldset>
 
-      <fieldset className="card tour-card" disabled={disabled}>
-        <legend className="card-title">{t('versions.cancellation')}</legend>
-        <p className="hint block">{t('versions.cancellationHint')}</p>
-        <div className="cancel-choices" role="radiogroup" aria-label={t('versions.cancellation')}>
-          {CANCELLATIONS.map((rule) => (
-            <label key={rule} className="cancel-choice">
-              <input
-                type="radio"
-                name={`${id}-cancellation`}
-                value={rule}
-                checked={(values.cancellation || 'free_24h') === rule}
-                onChange={() => setValue('cancellation', rule)}
-              />
-              <span>
-                <strong>{t(`versions.rule.${rule}`)}</strong>
-                <span className="hint block">{t(`versions.ruleHint.${rule}`)}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-        {fieldError(error, 'cancellation') && <p className="field-error">{fieldError(error, 'cancellation')}</p>}
-      </fieldset>
+      <CancellationCard
+        id={id}
+        value={values.cancellation ?? ''}
+        onChange={(rule) => setValue('cancellation', rule)}
+        error={error}
+        disabled={disabled}
+      />
     </div>
+  );
+}
+
+/**
+ * A listing's cancellation rule (Q156): free until 24 hours before, or non-refundable. Free until 24 hours before when
+ * none is chosen yet. With the versions on Price and times; on Booking for a transport trip (Stage F7).
+ */
+export function CancellationCard({
+  id,
+  value,
+  onChange,
+  error,
+  disabled = false,
+}: {
+  id: string;
+  value: string;
+  onChange: (rule: Cancellation) => void;
+  error: unknown;
+  disabled?: boolean;
+}) {
+  const { t } = useTranslation();
+  const problem = fieldError(error, 'cancellation');
+  return (
+    <fieldset className="card tour-card" disabled={disabled}>
+      <legend className="card-title">{t('versions.cancellation')}</legend>
+      <p className="hint block">{t('versions.cancellationHint')}</p>
+      <div className="cancel-choices" role="radiogroup" aria-label={t('versions.cancellation')}>
+        {CANCELLATIONS.map((rule) => (
+          <label key={rule} className="cancel-choice">
+            <input
+              type="radio"
+              name={`${id}-cancellation`}
+              value={rule}
+              checked={(value || 'free_24h') === rule}
+              onChange={() => onChange(rule)}
+            />
+            <span>
+              <strong>{t(`versions.rule.${rule}`)}</strong>
+              <span className="hint block">{t(`versions.ruleHint.${rule}`)}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      {problem && <p className="field-error">{problem}</p>}
+    </fieldset>
   );
 }

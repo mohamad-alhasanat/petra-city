@@ -453,6 +453,10 @@ export interface AdminBookingRow {
   /** Its payment in a word (Part 6): waiting for it, paid, paid back, or nothing paid. */
   readonly paid: PaidState;
   readonly created_at: string;
+  /** The version booked (Stage F5): a transport booking's vehicle (Stage F7). */
+  readonly version_name: string | null;
+  /** A transport booking's two ends as booked, or its area as `from` (Stage F7); null for the others. */
+  readonly trip_ends: { readonly from: string | null; readonly to: string | null } | null;
 }
 
 /** This month's bookings that stand (Q121), by the booking's day in Petra: how many, and the money as booked. */

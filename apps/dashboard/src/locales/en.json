@@ -799,7 +799,10 @@
     "back_time": "Pickup time back",
     "pickup": "Pickup",
     "dropoff": "Drop-off",
-    "flight": "Flight number"
+    "flight": "Flight number",
+    "pickup_timing": "When visitors can be picked up",
+    "pickup_times": "Pickup times",
+    "book_until_pickup": "Book until (hours before the pickup)"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -831,7 +834,9 @@
     "place_kind": "From Settings → Choice lists.",
     "service_kind": "From Settings → Choice lists.",
     "place_kinds": "Up to 3, shown in the app in the order you tick them.",
-    "service_kinds": "Up to 3, shown in the app in the order you tick them."
+    "service_kinds": "Up to 3, shown in the app in the order you tick them.",
+    "pickup_times": "Petra time, separated by commas, such as 08:00, 16:00. Each vehicle can be booked at each time while it is free.",
+    "book_until_pickup": "Booking closes this many hours before the pickup (0 to 72)."
   },
   "options": {
     "status": {
@@ -2115,13 +2120,44 @@
     "line": {
       "group": "One price for the group",
       "hours": "{{minutes}} minutes at {{price}} an hour",
-      "each": "{{who}} × {{price}}"
+      "each": "{{who}} × {{price}}",
+      "vehicle": "{{name}}, the whole vehicle",
+      "vehicleOnly": "The whole vehicle"
     },
     "free": "Free",
     "cancellation": "Cancellation",
     "nonRefundable": "Non-refundable",
     "freeUntil": "Free until {{date}}",
-    "free24h": "Free until 24 hours before"
+    "free24h": "Free until 24 hours before",
+    "trip": {
+      "title": "The trip",
+      "way": "{{from}} → {{to}}",
+      "service": "Service",
+      "services": {
+        "one_way": "One-way transfer",
+        "return": "Return the same day",
+        "by_hour": "By the hour",
+        "full_day": "Full day"
+      },
+      "pickup": "Pickup",
+      "dropoff": "Drop-off",
+      "back": "Pickup back",
+      "hours": "Hours",
+      "hoursCount_one": "{{count}} hour",
+      "hoursCount_other": "{{count}} hours",
+      "flight": "Flight",
+      "vehicle": "Vehicle",
+      "kept": "kept {{from}}–{{to}}",
+      "who": "Who's travelling",
+      "passengers_one": "{{count}} passenger",
+      "passengers_other": "{{count}} passengers",
+      "bags_one": "{{count}} bag",
+      "bags_other": "{{count}} bags",
+      "childSeats_one": "{{count}} child seat",
+      "childSeats_other": "{{count}} child seats",
+      "perVehicle": "{{price}} per vehicle",
+      "perHour": "{{price}} per hour"
+    }
   },
   "reviewsAdmin": {
     "title": "Reviews",
@@ -2705,7 +2741,9 @@
       "booking": "How visitors book it in the app.",
       "location": "Where it is on the map.",
       "photos": "The first photo is the one visitors see first: it must be a real photo.",
-      "publish": "Check it, recommend it, and put it in the app."
+      "publish": "Check it, recommend it, and put it in the app.",
+      "trip": "What it offers, where it goes and how long it takes. The same answers as the driver's step in the app.",
+      "priceVehicles": "Its vehicles, up to 3: each with its passengers, bags, child seats, price for the whole vehicle and how many the driver has. Then its hours."
     },
     "preview": "Preview in the app",
     "previewState": {
@@ -2717,7 +2755,9 @@
     "previewHide": "Hide the preview",
     "previewHint": "It follows what you type and opens at the part this step changes.",
     "stopsWaiting_one": "Stop {{list}} shows once its name and spot are filled in.",
-    "stopsWaiting_other": "Stops {{list}} show once their names and spots are filled in."
+    "stopsWaiting_other": "Stops {{list}} show once their names and spots are filled in.",
+    "trip": "The trip",
+    "priceVehicles": "Price and times"
   },
   "picks": {
     "title": "Recommended by Petra City",
@@ -2850,7 +2890,53 @@
     "timesOr": "{{list}} or {{last}}",
     "nonRefundable": "Non-refundable",
     "nonRefundableHint": "No refund if you cancel. If the provider or Petra City cancels, you get everything back.",
-    "versionPrice": "{{amount}} JOD {{unit}}"
+    "versionPrice": "{{amount}} JOD {{unit}}",
+    "about": "About {{time}}",
+    "service": {
+      "one_way": "One-way transfer",
+      "return": "Return the same day",
+      "by_hour": "By the hour",
+      "full_day": "Full day",
+      "not_booked": "Not booked in the app"
+    },
+    "bothWays": "Both ways",
+    "hoursRange": "{{from}} to {{to}} hours",
+    "dayOf_one": "{{count}} hour",
+    "dayOf_other": "{{count}} hours",
+    "perVehicle": "per vehicle",
+    "perHour": "per hour",
+    "theTrip": "The trip",
+    "vehicles": "Vehicles",
+    "from": "From",
+    "to": "To",
+    "pickupArea": "Pickup area",
+    "tripBothWays": "Both ways: you choose the direction, and type your exact pickup and drop-off when you book.",
+    "tripOneWay": "You type your exact pickup and drop-off when you book.",
+    "tripReturn": "There and back the same day: you choose when to be picked up for the way back, and type your exact pickup and drop-off when you book.",
+    "tripByHour": "Book from {{from}} to {{to}} hours, and type your exact pickup when you book.",
+    "tripFullDay_one": "A full day of {{count}} hour: you type your exact pickup when you book.",
+    "tripFullDay_other": "A full day of {{count}} hours: you type your exact pickup when you book.",
+    "tripFullDayOnly": "A full day: you type your exact pickup when you book.",
+    "eachWay": "{{time}} each way.",
+    "driveIs": "{{time}}.",
+    "upTo_one": "Up to {{count}} passenger",
+    "upTo_other": "Up to {{count}} passengers",
+    "vehicleBags_one": "{{count}} bag",
+    "vehicleBags_other": "{{count}} bags",
+    "childSeats_zero": "No child seats",
+    "childSeats_one": "{{count}} child seat, free",
+    "childSeats_other": "{{count}} child seats, free",
+    "airCon": "air conditioning",
+    "wheelchairVehicle": "wheelchair accessible",
+    "vehicleUnit": {
+      "one_way": "per vehicle",
+      "return": "per vehicle, there and back",
+      "by_hour": "per vehicle, per hour",
+      "full_day": "per vehicle, for the day",
+      "not_booked": "per vehicle"
+    },
+    "vehicleNumber": "Vehicle {{n}}",
+    "notBooked": "Not booked in the app"
   },
   "tour": {
     "questions": "The tour's questions",
@@ -3107,5 +3193,83 @@
     },
     "queue": "No checked document",
     "openFor": "Open {{name}}’s documents"
+  },
+  "transport": {
+    "service": "What it offers",
+    "services": {
+      "one_way": "One-way transfer",
+      "return": "Return the same day",
+      "by_hour": "By the hour",
+      "full_day": "Full day",
+      "not_booked": "Something else, not booked in the app"
+    },
+    "serviceHints": {
+      "one_way": "From one place to another. Visitors type their exact pickup and drop-off.",
+      "return": "There and back the same day. Visitors choose when to be picked up for the way back.",
+      "by_hour": "A vehicle and driver for the hours visitors choose.",
+      "full_day": "A vehicle and driver for the whole day.",
+      "not_booked": "A car rental, a bus paid per seat, luggage only…: visitors see the price and hours, with no Book button."
+    },
+    "from": "From",
+    "to": "To",
+    "endsHint": "In words, for example an airport and Wadi Musa. A place outside Petra District stays words, never a pin.",
+    "driveMin": "Drive time one way, minutes",
+    "driveHint": "Visitors see it rounded, for example \"about 3 h\".",
+    "bothWays": "Both ways: visitors choose the direction",
+    "bothWaysHint": "Visitors choose From → To or To → From when they book.",
+    "area": "Where it picks visitors up",
+    "areaHint": "In words, for example \"Hotels in Wadi Musa\".",
+    "minHours": "Fewest hours",
+    "minHoursHint": "Visitors choose from this many hours up to {{max}}.",
+    "dayHours": "Hours in a full day",
+    "dayHoursHint": "How long the full day lasts.",
+    "keptOneWay": "Each booking keeps a vehicle {{time}} (there and back).",
+    "keptTwice": "Each booking keeps a vehicle twice the drive time (there and back).",
+    "keptReturn": "Each booking keeps a vehicle from the pickup until the drive back ends.",
+    "keptByHour": "Each booking keeps a vehicle for the hours booked.",
+    "keptFullDay": "Each booking keeps a vehicle {{time}}.",
+    "keptDay": "Each booking keeps a vehicle for the day's hours.",
+    "notBooked": "Not booked in the app: visitors see its price and hours, with no Book button. Set them on Price and hours.",
+    "vehicles": "Vehicles",
+    "vehiclesHint": "Up to {{max}}, each with its passengers, bags, child seats, price and how many the driver has. Visitors book a whole vehicle.",
+    "none": "No vehicle yet. Add the first one: visitors book a whole vehicle.",
+    "name": "Name",
+    "seats": "Passengers",
+    "bags": "Bags",
+    "childSeats": "Child seats",
+    "features": "Vehicle",
+    "count": "How many",
+    "price": "Price",
+    "airCon": "Air conditioning",
+    "wheelchair": "Wheelchair accessible",
+    "wheelchairHint": "A ramp or lift, and room for a wheelchair.",
+    "unnamed": "Not named yet",
+    "vehicleNumber": "Vehicle {{n}}",
+    "nameLabel": "Name visitors see",
+    "nameHint": "For example Sedan, Minivan or 4x4.",
+    "seatsHint": "Everyone counts, babies too.",
+    "bagsHint": "Large bags it takes.",
+    "childSeatsHint": "Free for visitors: they ask for the number they need, up to this.",
+    "countLabel": "How many of this vehicle the driver has",
+    "countHint": "Each one can be booked for the same time.",
+    "priceLabel": {
+      "one_way": "Price per trip, JOD",
+      "return": "Price there and back, JOD",
+      "by_hour": "Price per hour, JOD",
+      "full_day": "Price for the day, JOD",
+      "none": "Price, JOD"
+    },
+    "priceHint": "For the whole vehicle, whoever travels.",
+    "priceIn": {
+      "one_way": "{{price}} JOD per trip",
+      "return": "{{price}} JOD there and back",
+      "by_hour": "{{price}} JOD per hour",
+      "full_day": "{{price}} JOD for the day",
+      "none": "{{price}} JOD"
+    },
+    "remove": "Remove vehicle {{n}}",
+    "add": "Add a vehicle",
+    "full": "{{max}} vehicles, the most a listing has.",
+    "notBookedBooking": "Not booked in the app: visitors see its price and hours, with no Book button. To take bookings, choose a booked service on The trip."
   }
 }

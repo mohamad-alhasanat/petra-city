@@ -10,7 +10,15 @@ import type { FormEvent } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { TriangleAlertIcon } from 'lucide-react';
-import { BOOKING_DAYS, BOOKING_REASON_MAX, countsGuests, doneRefunds, formatJod, paidCharge } from '@petra-city/shared';
+import {
+  BOOKING_DAYS,
+  BOOKING_REASON_MAX,
+  countsGuests,
+  doneRefunds,
+  formatJod,
+  paidCharge,
+  petraTime,
+} from '@petra-city/shared';
 import type {
   AdminBookingRow,
   AdminBookingView,
@@ -62,11 +70,16 @@ function partyWords(t: TFunction, b: AdminBookingView): string | null {
   ].join(', ');
 }
 
-/** One line of the price as booked (Stage F5): "2 adults × 25 JOD", "One price for the group", "1 infant". */
-function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[number]): string {
+/**
+ * One line of the price as booked (Stage F5): "2 adults × 25 JOD", "One price for the group", "1 infant"; a transport
+ * trip's vehicle (Stage F7): "Minivan, the whole vehicle".
+ */
+function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[number], vehicle: string | null): string {
   switch (line.kind) {
     case 'group':
       return t('bookingsAdmin.line.group');
+    case 'vehicle':
+      return vehicle ? t('bookingsAdmin.line.vehicle', { name: vehicle }) : t('bookingsAdmin.line.vehicleOnly');
     case 'hours':
       return t('bookingsAdmin.line.hours', { minutes: line.count, price: jod(line.price_fils) });
     case 'infant':
@@ -79,6 +92,74 @@ function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[nu
         price: jod(line.price_fils),
       });
   }
+}
+
+/** A transport booking's way and vehicle in a line (Stage F7): "Queen Alia Airport → Wadi Musa · Minivan". */
+function tripLine(t: TFunction, ends: NonNullable<AdminBookingRow['trip_ends']>, vehicle: string | null): string {
+  const way = ends.from && ends.to ? t('bookingsAdmin.trip.way', { from: ends.from, to: ends.to }) : ends.from;
+  return [way, vehicle].filter(Boolean).join(' · ');
+}
+
+/**
+ * A transport booking's trip (Stage F7, canvas board 10): its service and way, the pickup and drop-off the visitor
+ * typed, the time back, the flight, the vehicle and until when it is kept, and who is travelling. Mohamad's own page
+ * (`bookings.manage`): only he and the driver see what the visitor typed.
+ */
+function TripCard({ b }: { b: AdminBookingView }) {
+  const { t } = useTranslation();
+  const trip = b.trip;
+  if (!trip) return null;
+  const transfer = trip.service === 'one_way' || trip.service === 'return';
+  const way = trip.from && trip.to ? t('bookingsAdmin.trip.way', { from: trip.from, to: trip.to }) : trip.from;
+  const kept = trip.kept_until ? petraTime(new Date(trip.kept_until)) : null;
+  const who = [
+    t('bookingsAdmin.trip.passengers', { count: b.guests }),
+    ...(trip.bags ? [t('bookingsAdmin.trip.bags', { count: trip.bags })] : []),
+    ...(trip.child_seats ? [t('bookingsAdmin.trip.childSeats', { count: trip.child_seats })] : []),
+  ].join(' · ');
+  return (
+    <section className="card">
+      <h2>{t('bookingsAdmin.trip.title')}</h2>
+      <dl className="facts">
+        <dt>{t('bookingsAdmin.trip.service')}</dt>
+        <dd>{[t(`bookingsAdmin.trip.services.${trip.service}`), way].filter(Boolean).join(', ')}</dd>
+        <dt>{t('bookingsAdmin.trip.pickup')}</dt>
+        <dd>{[`${formatDay(b.day)}, ${b.start_time}`, trip.pickup].filter(Boolean).join(' · ')}</dd>
+        {transfer && trip.dropoff && (
+          <>
+            <dt>{t('bookingsAdmin.trip.dropoff')}</dt>
+            <dd>{trip.dropoff}</dd>
+          </>
+        )}
+        {trip.back_time && (
+          <>
+            <dt>{t('bookingsAdmin.trip.back')}</dt>
+            <dd>{trip.back_time}</dd>
+          </>
+        )}
+        {trip.hours !== null && trip.service === 'by_hour' && (
+          <>
+            <dt>{t('bookingsAdmin.trip.hours')}</dt>
+            <dd>{t('bookingsAdmin.trip.hoursCount', { count: trip.hours })}</dd>
+          </>
+        )}
+        {trip.flight && (
+          <>
+            <dt>{t('bookingsAdmin.trip.flight')}</dt>
+            <dd>{trip.flight}</dd>
+          </>
+        )}
+        <dt>{t('bookingsAdmin.trip.vehicle')}</dt>
+        <dd>
+          {[b.version_name, kept ? t('bookingsAdmin.trip.kept', { from: b.start_time, to: kept }) : null]
+            .filter(Boolean)
+            .join(' · ') || '—'}
+        </dd>
+        <dt>{t('bookingsAdmin.trip.who')}</dt>
+        <dd>{who}</dd>
+      </dl>
+    </section>
+  );
 }
 
 /** Where a booking stands, in words: who cancelled it and what comes back; a waiting one with the hours left. */
@@ -290,6 +371,8 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
                   <span role="cell">
                     <span className="records-title">{b.listing_name}</span>
                     <span className="records-sub">{b.provider_name ?? t('bookingsAdmin.providerGone')}</span>
+                    {/* A transport booking (Stage F7): "Queen Alia Airport → Wadi Musa · Minivan". */}
+                    {b.trip_ends && <span className="records-sub">{tripLine(t, b.trip_ends, b.version_name)}</span>}
                   </span>
                   <span role="cell">
                     {formatDay(b.day)} · {b.start_time}
@@ -390,9 +473,14 @@ export function BookingPage({ id }: { id: string }) {
   const failed = payments.filter((p) => p.kind === 'charge' && p.status === 'failed');
   // Only the sandbox for now (Q102): every payment is pretend.
   const sandbox = payments.some((p) => p.sandbox) || b.status === 'paying';
-  const priceFor = b.price_unit
-    ? t('bookingsAdmin.pricePer', { price: jod(b.price_fils), unit: unitWords(t, lists, b.price_unit) })
-    : jod(b.price_fils);
+  // A transport trip's price is for the whole vehicle, or for each hour (Stage F7).
+  const priceFor = b.trip
+    ? t(b.price_unit === 'hour' ? 'bookingsAdmin.trip.perHour' : 'bookingsAdmin.trip.perVehicle', {
+        price: jod(b.price_fils),
+      })
+    : b.price_unit
+      ? t('bookingsAdmin.pricePer', { price: jod(b.price_fils), unit: unitWords(t, lists, b.price_unit) })
+      : jod(b.price_fils);
 
   return (
     <>
@@ -461,14 +549,19 @@ export function BookingPage({ id }: { id: string }) {
           <dd>
             {formatDay(b.day)} · {b.start_time}
           </dd>
-          {b.version_name && (
+          {/* A transport trip's vehicle and passengers are in The trip (Stage F7). */}
+          {b.version_name && !b.trip && (
             <>
               <dt>{t('bookingsAdmin.version')}</dt>
               <dd>{b.version_name}</dd>
             </>
           )}
-          <dt>{t('bookingsAdmin.howMany')}</dt>
-          <dd>{partyWords(t, b) ?? count(b)}</dd>
+          {!b.trip && (
+            <>
+              <dt>{t('bookingsAdmin.howMany')}</dt>
+              <dd>{partyWords(t, b) ?? count(b)}</dd>
+            </>
+          )}
           {b.meeting_point && (
             <>
               <dt>{t('bookingsAdmin.meetingPoint')}</dt>
@@ -489,6 +582,8 @@ export function BookingPage({ id }: { id: string }) {
         </dl>
       </section>
 
+      <TripCard b={b} />
+
       <section className="card">
         <h2>{t('bookingsAdmin.money')}</h2>
         <dl className="facts">
@@ -499,7 +594,7 @@ export function BookingPage({ id }: { id: string }) {
               {/* Its price lines as booked (Stage F5): adults, children, free infants, or one price for the group. */}
               {b.lines.map((line) => (
                 <Fragment key={line.kind}>
-                  <dt>{lineWords(t, line)}</dt>
+                  <dt>{lineWords(t, line, b.version_name)}</dt>
                   <dd>{line.amount_fils === 0 ? t('bookingsAdmin.free') : jod(line.amount_fils)}</dd>
                 </Fragment>
               ))}

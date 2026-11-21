@@ -21,7 +21,6 @@ import { liveRecord } from '../../preview/live.ts';
 import { sectionByType, recordPath } from '../../router.ts';
 import type { FormValues } from './fields.ts';
 import type { Step, StepId, StepType } from './steps.ts';
-import { stepWords } from './steps.ts';
 import { usePublishedTrails } from './trails.ts';
 import { previewTourOf } from '../../preview/tour.ts';
 
@@ -36,14 +35,15 @@ export function useOrdinal(): (n: number) => string {
 
 /** The steps, each with a tick when nothing is left to fix there or a dot when something is (canvas screen 1). */
 export function StepList({
-  type,
+  nameOf,
   steps,
   current,
   toFix,
   marked,
   onChoose,
 }: {
-  type: StepType;
+  /** A step's name (a transport trip booked in the app names Price and times its own way, Stage F7). */
+  nameOf: (id: StepId) => string;
   steps: readonly Step[];
   current: StepId;
   toFix: ReadonlySet<StepId>;
@@ -56,7 +56,7 @@ export function StepList({
     <nav className="step-list" aria-label={t('steps.label')}>
       <ol>
         {steps.map((step, i) => {
-          const name = t(`steps.${stepWords(type, step.id)}`);
+          const name = nameOf(step.id);
           const fix = marked && toFix.has(step.id);
           const done = marked && !fix && step.id !== 'publish';
           return (
@@ -86,17 +86,16 @@ export function StepList({
 
 /** Back and Next, naming the step they lead to. */
 export function StepFooter({
-  type,
+  nameOf,
   steps,
   current,
   onChoose,
 }: {
-  type: StepType;
+  nameOf: (id: StepId) => string;
   steps: readonly Step[];
   current: StepId;
   onChoose: (id: StepId) => void;
 }) {
-  const { t } = useTranslation();
   const index = steps.findIndex((s) => s.id === current);
   const before = steps[index - 1];
   const after = steps[index + 1];
@@ -105,14 +104,14 @@ export function StepFooter({
       {before ? (
         <button type="button" className="ghost" onClick={() => onChoose(before.id)}>
           <ChevronLeftIcon size={16} aria-hidden="true" />
-          {t(`steps.${stepWords(type, before.id)}`)}
+          {nameOf(before.id)}
         </button>
       ) : (
         <span />
       )}
       {after && (
         <button type="button" className="ghost" onClick={() => onChoose(after.id)}>
-          {t(`steps.${stepWords(type, after.id)}`)}
+          {nameOf(after.id)}
           <ChevronRightIcon size={16} aria-hidden="true" />
         </button>
       )}
