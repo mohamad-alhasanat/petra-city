@@ -16,9 +16,11 @@ import {
   PRIVACY,
   RATING_STEPS,
   TOGGLES,
+  TRIP_TOGGLES,
   filterListings,
   hiddenByUnit,
 } from '../content/pages';
+import { StepButton } from '../bookings/bookParts';
 import type { FilterGroup, PageFilters, PageListing, PageOptions, SortKey, Toggle } from '../content/pages';
 import { useTheme } from '../theme';
 import { Segmented } from './choices';
@@ -103,6 +105,44 @@ function SwitchRow({
   );
 }
 
+/** A count with minus and plus (who's travelling, Stage F7): nothing chosen reads "Any". */
+function CountRow({
+  label,
+  value,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  onChange: (value: number) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.switchRow}>
+      <AppText tone="text" style={styles.grow}>
+        {label}
+      </AppText>
+      <View style={styles.counter}>
+        <StepButton
+          label={t('bookings.who.fewer', { who: label })}
+          disabled={value <= 0}
+          onPress={() => onChange(value - 1)}
+          minus
+        />
+        <AppText variant="title" tone="text" style={styles.count}>
+          {value === 0 ? t('pages.trip.any') : String(value)}
+        </AppText>
+        <StepButton
+          label={t('bookings.who.more', { who: label })}
+          disabled={value >= max}
+          onPress={() => onChange(value + 1)}
+        />
+      </View>
+    </View>
+  );
+}
+
 /** The Filters sheet: the page's filters that find something, the price in one unit at a time (Q177). */
 export function FilterSheet({
   visible,
@@ -140,6 +180,8 @@ export function FilterSheet({
   const toggle = (values: readonly string[], value: string) =>
     values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
   const shown = (group: FilterGroup) => {
+    if (group === 'services') return options.services.length > 0;
+    if (group === 'party') return options.maxPassengers > 0;
     if (group === 'kinds') return options.kinds.length > 0;
     if (group === 'price') return options.units.length > 0;
     if (group === 'durations') return options.durations.length > 0;
@@ -150,13 +192,32 @@ export function FilterSheet({
     return options[group];
   };
   const groups = PAGE_FILTERS[category].filter(shown);
-  const toggles = groups.filter((g): g is Toggle => (TOGGLES as readonly string[]).includes(g));
+  // A trip's toggles sit with who's travelling (Stage F7, canvas board 8); every other toggle at the end.
+  const tripPage = groups.includes('services') || groups.includes('party');
+  const allToggles = groups.filter((g): g is Toggle => (TOGGLES as readonly string[]).includes(g));
+  const tripToggles = tripPage ? allToggles.filter((g) => TRIP_TOGGLES.includes(g)) : [];
+  const toggles = allToggles.filter((g) => !tripToggles.includes(g));
   const tourFilters = groups.some((g) =>
     ['privacy', 'fitness', 'pickup', 'ticket', 'afterDark', 'dietary', 'handsOn'].includes(g),
   );
   const list = kindListOfPage(category);
+  // A trip's price is for the whole vehicle, or per hour (Stage F7).
   const unitWords = (value: string) =>
-    optionLabel(labels, 'price_unit', value, t(`record.priceUnits.${value}`, { defaultValue: value }));
+    tripPage && value === 'trip'
+      ? t('pages.trip.unitVehicle')
+      : optionLabel(labels, 'price_unit', value, t(`record.priceUnits.${value}`, { defaultValue: value }));
+  const toggleHint = (g: Toggle) =>
+    g === 'instant'
+      ? t('pages.instantHint')
+      : g === 'freeCancel'
+        ? t('pages.freeCancelHint')
+        : g === 'afterDark'
+          ? t('pages.tour.afterDarkHint')
+          : g === 'handsOn'
+            ? t('pages.experience.handsOnHint')
+            : g === 'wheelchairVehicle'
+              ? t('pages.trip.wheelchairHint')
+              : undefined;
   const range = options.units.find((u) => u.unit === unit) ?? null;
   const low = draft.price && draft.price.unit === unit ? draft.price.min : (range?.min ?? 0);
   const high = draft.price && draft.price.unit === unit ? draft.price.max : (range?.max ?? 0);
@@ -187,6 +248,52 @@ export function FilterSheet({
       {groups.includes('openNow') && (
         <View style={styles.section}>
           <SwitchRow label={t('pages.filters.openNow')} on={draft.openNow} onChange={(on) => set({ openNow: on })} />
+        </View>
+      )}
+      {/* A trip's (Stage F7, canvas board 8): its service, who's travelling, then its toggles. */}
+      {groups.includes('services') && (
+        <Section title={t('pages.trip.service')}>
+          <View style={styles.chips}>
+            {options.services.map((s) => (
+              <ToggleChip
+                key={s}
+                label={t(`pages.trip.services.${s}`)}
+                on={draft.services.includes(s)}
+                onPress={() => set({ services: toggle(draft.services, s) as typeof draft.services })}
+              />
+            ))}
+          </View>
+        </Section>
+      )}
+      {groups.includes('party') && (
+        <Section title={t('pages.trip.who')} hint={t('pages.trip.whoHint')}>
+          <CountRow
+            label={t('pages.trip.passengers')}
+            value={draft.passengers}
+            max={options.maxPassengers}
+            onChange={(passengers) => set({ passengers })}
+          />
+          {options.maxBags > 0 && (
+            <CountRow
+              label={t('pages.trip.bagsLabel')}
+              value={draft.bags}
+              max={options.maxBags}
+              onChange={(bags) => set({ bags })}
+            />
+          )}
+        </Section>
+      )}
+      {tripToggles.length > 0 && (
+        <View style={styles.section}>
+          {tripToggles.map((g) => (
+            <SwitchRow
+              key={g}
+              label={t(`pages.filters.${g}`)}
+              hint={toggleHint(g)}
+              on={draft[g]}
+              onChange={(on) => set({ [g]: on })}
+            />
+          ))}
         </View>
       )}
       {groups.includes('kinds') && (
@@ -348,17 +455,7 @@ export function FilterSheet({
               <SwitchRow
                 key={g}
                 label={t(`pages.filters.${g}`)}
-                hint={
-                  g === 'instant'
-                    ? t('pages.instantHint')
-                    : g === 'freeCancel'
-                      ? t('pages.freeCancelHint')
-                      : g === 'afterDark'
-                        ? t('pages.tour.afterDarkHint')
-                        : g === 'handsOn'
-                          ? t('pages.experience.handsOnHint')
-                          : undefined
-                }
+                hint={toggleHint(g)}
                 on={draft[g]}
                 onChange={(on) => set({ [g]: on })}
               />
@@ -368,6 +465,11 @@ export function FilterSheet({
       {tourFilters && (
         <AppText variant="small" tone="muted" style={styles.section}>
           {category === 'tour_guides' ? t('pages.tour.unanswered') : t('pages.experience.unanswered')}
+        </AppText>
+      )}
+      {tripPage && (
+        <AppText variant="small" tone="muted" style={styles.section}>
+          {t('pages.trip.notBookedFiltered')}
         </AppText>
       )}
     </Sheet>
@@ -444,6 +546,8 @@ export function SortSheet({
 }
 
 const styles = StyleSheet.create({
+  counter: { flexDirection: 'row', alignItems: 'center', gap: space['3'] },
+  count: { minWidth: space['8'] + space['4'], textAlign: 'center' },
   section: { paddingVertical: space['4'], gap: space['3'], borderBottomWidth: StyleSheet.hairlineWidth },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] },
   chip: {

@@ -1,11 +1,16 @@
 // A service (task 2.3). Transport takes the listing page (Stage F1, canvas screen 9): photos, types, name, rating and
 // Recommended label, facts as chips, the price, Hosted by, the overview, what's included, "Know before you go" (hours),
 // next days, reviews, and Go when it has a pin. Toilets, water, first aid and the rest keep their page (Q175): what,
-// today's hours, notes, Go.
-import { Stack, useLocalSearchParams } from 'expo-router';
+// today's hours, notes, Go. A trip booked in the app (Stage F7, canvas board 4) adds its chips, The trip, its Vehicles
+// and its cancellation rule, with "From" its cheapest vehicle and Book; its places are words, so no map and no Go. One
+// not booked in the app shows its price and those words where Book would be, and Go when it has a pin.
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { bookingRulesOf, transportBookable } from '@petra-city/shared';
 import type { HoursInput } from '@petra-city/shared';
+import { useAccount } from '../../src/account/AccountProvider';
+import { useBookingsOpen } from '../../src/bookings/store';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord } from '../../src/content/db';
 import type { ContentRecord } from '../../src/content/db';
@@ -28,6 +33,8 @@ import {
 } from '../../src/ui/detail';
 import { HostedBy } from '../../src/ui/host';
 import {
+  BookBar,
+  CancellationCard,
   FactChips,
   IncludedList,
   ListingHeader,
@@ -39,6 +46,7 @@ import {
   cannotJoin,
   factChips,
 } from '../../src/ui/listing-page';
+import { NotBookedBar, TripSection, VehiclesSection, isBookedTrip, tripChips, tripOf } from '../../src/ui/trip';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ListingReviews, RatingLine } from '../../src/reviews/parts';
 
@@ -75,16 +83,36 @@ function useEyebrow(service: ContentRecord): string {
   );
 }
 
-/** A driver or a transfer: the listing page (Stage F1). */
+/** A driver or a transfer: the listing page (Stage F1), with its trip (Stage F7). */
 function TransportListing({ id, service }: { id: string; service: ContentRecord }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const labels = useOptionLabels();
   const host = useHost(service.provider_id);
   const eyebrow = useEyebrow(service);
+  const bookingsOpen = useBookingsOpen();
+  const { state } = useAccount();
   const hours = service.hours as HoursInput | null;
   const notJoin = cannotJoin(service, t);
+  const trip = tripOf(service);
+  const booked = isBookedTrip(trip);
+  // Booked in the app when every answer it needs is there (transportBookable) and booking is open (Q153 A).
+  const bookable = bookingsOpen === true && booked && bookingRulesOf(service) !== null && transportBookable(trip);
+  const book = () =>
+    state.status === 'signed_in'
+      ? router.push({ pathname: '/book-trip/[id]', params: { id } })
+      : router.push('/sign-in');
+  const footer = booked ? (
+    bookable ? (
+      <BookBar record={service} label={t('bookings.book')} onBook={book} />
+    ) : undefined
+  ) : trip?.service === 'not_booked' ? (
+    <NotBookedBar record={service} goTo={service.location ? id : null} />
+  ) : service.location ? (
+    <GoBar kind="amenities" id={id} />
+  ) : undefined;
   return (
-    <Screen padded={false} footer={service.location ? <GoBar kind="amenities" id={id} /> : undefined}>
+    <Screen padded={false} footer={footer}>
       <ListingHeader kind="amenities" id={id} />
       <ListingPicture photos={(service.gallery as string[] | undefined) ?? []} category="transportation" />
       <View style={detailStyles.body}>
@@ -96,9 +124,11 @@ function TransportListing({ id, service }: { id: string; service: ContentRecord 
           recommended={service.recommended === true}
         />
         <TodayLine hours={hours} />
-        <FactChips chips={factChips(service, labels, t)} />
+        <FactChips chips={[...tripChips(trip, t), ...factChips(service, labels, t)]} />
         <PriceLine record={service} />
         <HostedBy providerId={service.provider_id} />
+        <TripSection trip={trip} />
+        <VehiclesSection trip={trip} />
         <Overview text={en(service.notes)} />
         <IncludedList record={service} />
         {(Boolean(hours) || notJoin.length > 0) && (
@@ -113,6 +143,7 @@ function TransportListing({ id, service }: { id: string; service: ContentRecord 
           </View>
         )}
         <NextDays type="amenities" id={id} />
+        {booked && <CancellationCard record={service} />}
         <ListingReviews type="amenities" id={id} record={service} hostName={host?.name ?? null} />
         <ReportLink name={en(service.name)} />
       </View>

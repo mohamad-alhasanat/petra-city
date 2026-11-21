@@ -3,15 +3,19 @@
 // (C1, 2026-11-10) are asked with its price, in step 4. A tour guide's tour also answers the tour's own questions in a
 // step of its own, The tour (Stage F3), and a Things To Do listing its own in The experience (Stage F4): 6 steps. A
 // bookable listing has up to 3 versions, its children's ages and its cancellation rule (Stage F5): the first version is
-// the listing's own boxes, the others are written on their own screen. Pure, so it is tested without a phone.
+// the listing's own boxes, the others are written on their own screen. A transport listing answers The trip (Stage F7):
+// its service, its two ends and drive time or its area and hours; booked in the app, its vehicles (each written on its
+// own screen) and how visitors book it, in Price and booking. Pure, so it is tested without a phone.
 import {
   LISTING_RULES,
   NO_EXPERIENCE_INPUT,
   NO_TOUR_INPUT,
+  activityBooking,
   formatJod,
   newVersionId,
   parseJod,
   sortTimes,
+  tripBooking,
 } from '@petra-city/shared';
 import type {
   BookingTiming,
@@ -21,10 +25,14 @@ import type {
   Position,
   ProviderCategory,
   TourInput,
+  TransportInput,
+  TransportService,
+  VehicleInput,
   VersionInput,
 } from '@petra-city/shared';
 import { emptyWeek, hoursFromWeek, weekFromHours } from '../content/week';
 import type { WeekDraft } from '../content/week';
+import { hoursAndMinutes, minutesOf } from './versions';
 
 /** Who can join: yes, no, or not said (stored as null). */
 export type YesNo = 'yes' | 'no' | 'unsaid';
@@ -45,6 +53,54 @@ export interface VersionDraft {
   readonly places: string;
   readonly maxGuests: string;
 }
+
+/**
+ * A vehicle as typed (Stage F7, Q212, Q218; canvas board 3): the name visitors see, passengers (babies too), bags, free
+ * child seats, air conditioning, wheelchair access, how many of it the driver has, and its price for the whole vehicle.
+ */
+export interface VehicleDraft {
+  readonly id: string;
+  readonly name: string;
+  readonly seats: string;
+  readonly bags: string;
+  readonly childSeats: string;
+  readonly airCon: boolean;
+  readonly wheelchair: boolean;
+  readonly count: string;
+  readonly price: string;
+}
+
+/**
+ * A transport listing's trip as typed (Stage F7, Q212–Q216; canvas board 1): the service, a transfer's two ends (and
+ * both ways for a one-way) with its drive time in hours and minutes, an area with the fewest hours (by the hour) or
+ * the day's hours (full day), and its vehicles. Everything typed is kept while the service changes; only what the
+ * service uses is sent (transportFromDraft) and kept (transportColumns).
+ */
+export interface TripDraft {
+  readonly service: TransportService | null;
+  readonly from: string;
+  readonly to: string;
+  readonly bothWays: boolean;
+  readonly area: string;
+  readonly driveHours: string;
+  readonly driveMinutes: string;
+  readonly minHours: string;
+  readonly dayHours: string;
+  readonly vehicles: readonly VehicleDraft[];
+}
+
+export const NO_TRIP_DRAFT: TripDraft = {
+  service: null,
+  from: '',
+  to: '',
+  bothWays: false,
+  area: '',
+  driveHours: '',
+  driveMinutes: '',
+  minHours: '',
+  dayHours: '',
+  vehicles: [],
+};
 
 export interface ListingDraft {
   readonly name: string;
@@ -92,6 +148,8 @@ export interface ListingDraft {
   readonly childAgeTo: string;
   /** Free cancellation until 24 hours before, or non-refundable (Q156). */
   readonly cancellation: Cancellation;
+  /** A transport listing's trip and vehicles (Stage F7). */
+  readonly trip: TripDraft;
 }
 
 /**
@@ -148,6 +206,7 @@ export function emptyDraft(contact: { phone?: string | null; whatsapp?: string |
     childAgeFrom: '',
     childAgeTo: '',
     cancellation: 'free_24h',
+    trip: NO_TRIP_DRAFT,
   };
 }
 
@@ -205,8 +264,105 @@ export function draftFromListing(l: ListingInput): ListingDraft {
     childAgeFrom: numberText(l.child_age_from),
     childAgeTo: numberText(l.child_age_to),
     cancellation: l.cancellation ?? 'free_24h',
+    trip: tripDraftOf(l.transport),
   };
 }
+
+/** A transport listing's saved trip as its boxes (Stage F7). */
+export function tripDraftOf(input: TransportInput | null | undefined): TripDraft {
+  if (!input) return NO_TRIP_DRAFT;
+  const drive = hoursAndMinutes(numberText(input.drive_min));
+  return {
+    service: input.service,
+    from: input.from ?? '',
+    to: input.to ?? '',
+    bothWays: input.both_ways === true,
+    area: input.area ?? '',
+    driveHours: drive.hours,
+    driveMinutes: drive.minutes,
+    minHours: numberText(input.min_hours),
+    dayHours: numberText(input.day_hours),
+    vehicles: input.vehicles.map((v) => ({
+      id: v.id,
+      name: v.name,
+      seats: numberText(v.seats),
+      bags: numberText(v.bags),
+      childSeats: numberText(v.child_seats),
+      airCon: v.air_con,
+      wheelchair: v.wheelchair,
+      count: numberText(v.count),
+      price: priceText(v.price_fils),
+    })),
+  };
+}
+
+/** The drive time one way in minutes; null when none is typed or it is not whole hours and minutes. */
+export function driveOf(trip: TripDraft): number | null {
+  const minutes = minutesOf(trip.driveHours, trip.driveMinutes);
+  return minutes === null || minutes === '' || Number(minutes) <= 0 ? null : Number(minutes);
+}
+
+/** The trip as the API takes it: words trimmed, numbers as typed (Stage F7). */
+export function transportFromDraft(trip: TripDraft): TransportInput {
+  return {
+    service: trip.service,
+    from: words(trip.from),
+    to: words(trip.to),
+    both_ways: trip.service === 'one_way' ? trip.bothWays : null,
+    area: words(trip.area),
+    drive_min: driveOf(trip),
+    min_hours: wholeNumber(trip.minHours),
+    day_hours: wholeNumber(trip.dayHours),
+    vehicles: trip.vehicles.map(vehicleInput),
+  };
+}
+
+/** A vehicle as the API takes it. */
+function vehicleInput(v: VehicleDraft): VehicleInput {
+  return {
+    id: v.id,
+    name: v.name.trim(),
+    seats: wholeNumber(v.seats),
+    bags: wholeNumber(v.bags),
+    child_seats: wholeNumber(v.childSeats),
+    air_con: v.airCon,
+    wheelchair: v.wheelchair,
+    count: wholeNumber(v.count),
+    price_fils: parseJod(v.price),
+  };
+}
+
+/** A new vehicle: one of it, every other box empty for the driver to fill in. */
+export const newVehicle = (): VehicleDraft => ({
+  id: newVersionId(),
+  name: '',
+  seats: '',
+  bags: '',
+  childSeats: '',
+  airCon: false,
+  wheelchair: false,
+  count: '1',
+  price: '',
+});
+
+/** The trip with the vehicle at `index` written (added at the end when new), or removed (`vehicle` null). */
+export function withVehicle(d: ListingDraft, index: number, vehicle: VehicleDraft | null): ListingDraft {
+  const vehicles = [...d.trip.vehicles];
+  if (!vehicle) vehicles.splice(index, 1);
+  else if (index >= vehicles.length) vehicles.push(vehicle);
+  else vehicles[index] = vehicle;
+  return { ...d, trip: { ...d.trip, vehicles } };
+}
+
+/** A trip's numbers are typed as whole numbers, or not at all (Stage F7). */
+export const tripTyped = (trip: TripDraft): boolean =>
+  [trip.driveHours, trip.driveMinutes, trip.minHours, trip.dayHours].every(
+    (text) => text.trim() === '' || wholeNumber(text) !== null,
+  );
+
+/** Whether a transport listing is booked in the app as typed: one of the four booked services (Q213). */
+export const tripBooked = (category: ProviderCategory, d: ListingDraft): boolean =>
+  tripBooking(category, { service: d.trip.service });
 
 /** The version at `index` as typed: the first from the listing's own boxes. */
 export function versionAt(d: ListingDraft, index: number): VersionDraft | null {
@@ -294,9 +450,17 @@ export function withTime(times: readonly string[], typed: string): string[] | nu
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? sortTimes([...times, time]) : null;
 }
 
-/** The listing as the API takes it; boxes that do not apply to the category are left empty. */
+/**
+ * The listing as the API takes it; boxes that do not apply to the category are left empty. A Things To Do listing or a
+ * tour sends its booking rules, meeting point, places and versions (activityBooking); a transport trip booked in the
+ * app its pickup times and rules, its cancellation rule and its trip, and no price of its own: its cheapest vehicle's
+ * is its price (Stage F7).
+ */
 export function inputFromDraft(category: ProviderCategory, d: ListingDraft): ListingInput {
   const rule = LISTING_RULES[category];
+  const activity = activityBooking(rule);
+  const trips = tripBooked(category, d);
+  const booked = activity || trips;
   return {
     name: d.name.trim(),
     description: d.description.trim(),
@@ -309,8 +473,8 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
     whatsapp: d.whatsapp.trim() || null,
     website: d.website.trim() || null,
     hours: hoursFromWeek(d.hoursOn, d.week, d.hoursNote),
-    price_fils: rule.priceInWords ? null : parseJod(d.price),
-    price_unit: rule.priceInWords ? null : d.unit,
+    price_fils: rule.priceInWords || trips ? null : parseJod(d.price),
+    price_unit: rule.priceInWords || trips ? null : d.unit,
     price_info: rule.priceInWords ? d.priceInfo.trim() || null : null,
     duration_min: rule.duration ? durationOf(d) : null,
     included: [...d.included],
@@ -318,21 +482,23 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
     languages: [...d.languages],
     wheelchair: fromYesNo(d.wheelchair),
     stroller: fromYesNo(d.stroller),
-    booking_timing: rule.bookable ? d.timing : null,
-    start_times: rule.bookable && d.timing === 'start_times' ? sortTimes(d.startTimes) : [],
-    book_until_hours: rule.bookable ? wholeNumber(d.bookUntil) : null,
-    max_guests: rule.bookable ? wholeNumber(d.maxGuests) : null,
-    instant_confirm: rule.bookable && d.instantConfirm,
-    meeting_point: rule.bookable ? d.meetingPoint.trim() || null : null,
-    places: rule.bookable ? wholeNumber(d.places) : null,
+    booking_timing: booked ? d.timing : null,
+    start_times: booked && d.timing === 'start_times' ? sortTimes(d.startTimes) : [],
+    book_until_hours: booked ? wholeNumber(d.bookUntil) : null,
+    max_guests: activity ? wholeNumber(d.maxGuests) : null,
+    instant_confirm: booked && d.instantConfirm,
+    meeting_point: activity ? d.meetingPoint.trim() || null : null,
+    places: activity ? wholeNumber(d.places) : null,
     tour: rule.questions === 'tour' ? answersFromDraft(d.tour) : null,
     experience:
       rule.questions === 'experience'
         ? { ...answersFromDraft(d.experience), venue_info: words(d.experience.venue_info) }
         : null,
-    transport: null,
-    // Versions, children and cancellation (Stage F5): a bookable listing only.
-    ...(rule.bookable
+    transport: rule.questions === 'transport' ? transportFromDraft(d.trip) : null,
+    // A transport trip booked in the app: its cancellation rule (Stage F7, Q156).
+    ...(trips ? { cancellation: d.cancellation } : {}),
+    // Versions, children and cancellation (Stage F5): a Things To Do listing or a tour only.
+    ...(activity
       ? {
           version_name: d.versionName.trim() || null,
           child_price_fils: parseJod(d.childPrice),
@@ -387,10 +553,14 @@ export const ADD_STEPS = ['basics', 'photos', 'details', 'price', 'check'] as co
 export const TOUR_ADD_STEPS = ['basics', 'photos', 'details', 'tour', 'price', 'check'] as const;
 /** A Things To Do listing (Stage F4, canvas screen 1): The experience after Details, 6 steps. */
 export const EXPERIENCE_ADD_STEPS = ['basics', 'photos', 'details', 'experience', 'price', 'check'] as const;
-export type AddStep = (typeof TOUR_ADD_STEPS)[number] | (typeof EXPERIENCE_ADD_STEPS)[number];
+/** A transport listing (Stage F7, canvas board 1): The trip after Details, 6 steps. */
+export const TRIP_ADD_STEPS = ['basics', 'photos', 'details', 'trip', 'price', 'check'] as const;
+export type AddStep =
+  (typeof TOUR_ADD_STEPS)[number] | (typeof EXPERIENCE_ADD_STEPS)[number] | (typeof TRIP_ADD_STEPS)[number];
 
 /** The steps of Add a listing for the provider's category. */
 export function addStepsOf(category?: ProviderCategory): readonly AddStep[] {
+  if (category && LISTING_RULES[category].questions === 'transport') return TRIP_ADD_STEPS;
   const answers = answersOf(category);
   return answers === 'tour' ? TOUR_ADD_STEPS : answers === 'experience' ? EXPERIENCE_ADD_STEPS : ADD_STEPS;
 }
@@ -433,18 +603,21 @@ const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   cancellation: 'price',
   tour: 'tour',
   experience: 'experience',
+  transport: 'trip',
 };
 
 /**
  * The step (from 1) that asks a field; a nested field (`hours.periods.0…`, `tour.stops.2.location`) goes by its first
- * part. A bookable listing's pin is its meeting point, asked with the booking rules in Price and booking (C1).
+ * part. A Things To Do listing's or a tour's pin is its meeting point, asked with the booking rules in Price and booking
+ * (C1); a transport listing's vehicles are asked there too (Stage F7).
  */
 export function stepOfField(field: string, category?: ProviderCategory): number | null {
   const steps = addStepsOf(category);
   const first = field.split('.')[0] ?? '';
-  if (category && LISTING_RULES[category].bookable && (first === 'lng' || first === 'lat')) {
+  if (category && activityBooking(LISTING_RULES[category]) && (first === 'lng' || first === 'lat')) {
     return steps.indexOf('price') + 1;
   }
+  if (field.startsWith('transport.vehicles') && steps.includes('trip')) return steps.indexOf('price') + 1;
   const step = STEP_OF_FIELD[field] ?? STEP_OF_FIELD[first];
   const at = step ? steps.indexOf(step) : -1;
   return at >= 0 ? at + 1 : null;

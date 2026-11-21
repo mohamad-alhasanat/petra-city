@@ -29,11 +29,14 @@ import {
   cancellationOf,
   childAgesOf,
   formatJod,
+  isBookedService,
   lowestPrice,
   priceCountOf,
   radius,
   space,
   touchTargetMin,
+  transportOf,
+  transportPrice,
   versionLengths,
   versionsOf,
 } from '@petra-city/shared';
@@ -212,6 +215,17 @@ export function priceOfRecord(
   if (inWords) {
     const range = en(record.price_info);
     return range === '' ? null : { amount: t('record.priceRange', { range }), unit: null };
+  }
+  // A transport trip booked in the app (Stage F7, Q201): "From 45 JOD per vehicle", its cheapest vehicle.
+  const trip = transportOf(record);
+  if (trip && isBookedService(trip.service)) {
+    const cheapest = transportPrice(trip);
+    return cheapest
+      ? {
+          amount: t('pages.fromAmount', { amount: formatJod(cheapest.price_fils) }),
+          unit: t(cheapest.price_unit === 'hour' ? 'pages.trip.perHour' : 'pages.trip.perVehicle'),
+        }
+      : null;
   }
   // With several versions, the lowest price (Stage F5, Q201): "From 25 JOD".
   const versions = versionsOf(record);

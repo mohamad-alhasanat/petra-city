@@ -19,6 +19,7 @@ import {
   useCountWords,
   whenWords,
 } from '../../../src/bookings/parts';
+import { durationWords } from '../../../src/ui/pages';
 import { DetailLine, ProviderStatusChip, bookingErrorText } from '../../../src/bookings/providerParts';
 import { hoursLeft, providerStatus } from '../../../src/bookings/providerRules';
 import { useBookingAction, useCheckIn, useProviderBooking } from '../../../src/bookings/providerStore';
@@ -199,14 +200,51 @@ export default function ProviderBooking() {
           value={b.visitor ?? t('providerBookings.visitorGone')}
           first
         />
-        {b.version_name && <DetailLine label={t('bookings.version')} value={b.version_name} />}
-        <DetailLine label={t('providerBookings.howMany')} value={count(b)} />
+        {b.version_name && (
+          <DetailLine label={b.trip ? t('bookings.trip.vehicle') : t('bookings.version')} value={b.version_name} />
+        )}
+        <DetailLine label={b.trip ? t('bookings.trip.who.title') : t('providerBookings.howMany')} value={count(b)} />
         {b.meeting_point && <DetailLine label={t('providerBookings.meetingPoint')} value={b.meeting_point} />}
+        {/* A transport trip (Stage F7, canvas board 9): where the visitor is picked up and dropped off, in their
+            words; the time back, the hours and their flight. Only the driver and Petra City see them. */}
+        {b.trip && (
+          <>
+            <DetailLine
+              label={t('bookings.trip.pickupLabel')}
+              value={[b.trip.from, b.trip.pickup].filter(Boolean).join(' · ')}
+            />
+            {b.trip.dropoff && (
+              <DetailLine
+                label={t('bookings.trip.dropoffLabel')}
+                value={[b.trip.to, b.trip.dropoff].filter(Boolean).join(' · ')}
+              />
+            )}
+            {b.trip.back_time && <DetailLine label={t('bookings.trip.backTime')} value={b.trip.back_time} />}
+            {b.trip.service === 'by_hour' && b.trip.hours !== null && (
+              <DetailLine
+                label={t('bookings.trip.hours')}
+                value={t('bookings.trip.hoursCount', { count: b.trip.hours })}
+              />
+            )}
+            {b.trip.flight && <DetailLine label={t('bookings.trip.flightShort')} value={b.trip.flight} />}
+          </>
+        )}
         <DetailLine label={t('providerBookings.bookedOn')} value={momentWords(b.created_at)} />
         {b.checked_in_at && (
           <DetailLine label={t('providerBookings.checkedInAt')} value={clockWords(b.checked_in_at)} />
         )}
       </Card>
+      {/* How long the vehicle is kept for this trip (Q216): nobody else can book it then. */}
+      {b.trip?.kept_until && (
+        <AppText tone="muted" style={styles.kept}>
+          {t('providerBookings.kept', {
+            vehicle: b.version_name ?? t('providerBookings.yourVehicle'),
+            from: b.start_time,
+            to: clockWords(b.trip.kept_until),
+            length: durationWords(Math.round((Date.parse(b.trip.kept_until) - Date.parse(b.starts_at)) / 60_000), t),
+          })}
+        </AppText>
+      )}
 
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
         {t('providerBookings.money')}
@@ -216,7 +254,7 @@ export default function ProviderBooking() {
         {(b.lines ?? []).map((l, i) => (
           <DetailLine
             key={l.kind}
-            label={lineWords(t, l, l.kind === 'group' ? b.guests : undefined)}
+            label={lineWords(t, l, l.kind === 'group' ? b.guests : undefined, b.version_name)}
             value={lineAmount(t, l)}
             first={i === 0}
           />
@@ -263,6 +301,7 @@ export default function ProviderBooking() {
 
 const styles = StyleSheet.create({
   loading: { marginTop: space['8'] },
+  kept: { marginTop: space['3'] },
   gapBelow: { marginBottom: space['3'] },
   statusRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space['3'] },
   statusText: { flexShrink: 1 },

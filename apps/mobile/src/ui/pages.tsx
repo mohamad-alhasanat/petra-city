@@ -21,6 +21,7 @@ import type { ContentRecord } from '../content/db';
 import { optionLabel, orderedValues, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { NO_FILTERS, PAGE_FILTERS, QUICK_CHIPS, activeFilters, kindsOf, priceOf } from '../content/pages';
+import { bookedTripOf, tripCardFacts, tripWay } from '../content/trips';
 import type { PageChoice, PageFilters, PageListing, PageOptions, SortKey, Toggle } from '../content/pages';
 import { en } from '../content/text';
 import { describeWhen, nextEventDay } from '../content/when';
@@ -58,7 +59,10 @@ export const kindWords = (labels: OptionLabels, list: string, value: string, t: 
       : value.replaceAll('_', ' '),
   );
 
-/** A price with its unit, in the choice list's words: "25 JOD", "Per person". */
+/**
+ * A price with its unit, in the choice list's words: "25 JOD", "Per person"; a trip booked in the app, "From" its
+ * cheapest vehicle, per vehicle or per hour (Stage F7).
+ */
 export function priceWords(
   listing: Pick<PageListing, 'record'>,
   labels: OptionLabels,
@@ -66,6 +70,12 @@ export function priceWords(
 ): { readonly amount: string; readonly unit: string } | null {
   const price = priceOf(listing);
   if (!price) return null;
+  if (bookedTripOf(listing.record)) {
+    return {
+      amount: t('pages.fromAmount', { amount: formatJod(price.fils) }),
+      unit: t(price.unit === 'hour' ? 'pages.trip.perHour' : 'pages.trip.perVehicle'),
+    };
+  }
   return {
     amount: t('pages.amount', { amount: formatJod(price.fils) }),
     unit: optionLabel(
@@ -100,6 +110,11 @@ export function PageCard({
   const eyebrow = kinds.length > 0 ? kinds.join(' · ') : t(`categories.names.${category}`);
   const duration = typeof record.duration_min === 'number' ? durationWords(record.duration_min, t) : null;
   const price = category === 'restaurants' ? null : priceWords(listing, labels, t);
+  // A transport listing (Stage F7, canvas board 8): its way and facts, or "Not booked in the app".
+  const trip = kind === 'amenities' ? bookedTripOf(record) : null;
+  const way = trip ? tripWay(trip, t) : null;
+  const tripFacts = tripCardFacts(trip, t).join(' · ');
+  const notBooked = kind === 'amenities' && !trip && listing.trip?.service === 'not_booked';
   const rating =
     listing.stars && ratingShown(listing.stars.count)
       ? t('reviews.ratingA11y', { average: listing.stars.average.toFixed(1), count: listing.stars.count })
@@ -109,6 +124,9 @@ export function PageCard({
     pinned ? t('pages.recommended') : null,
     eyebrow,
     listing.name,
+    way,
+    tripFacts || null,
+    notBooked ? t('pages.trip.notBooked') : null,
     rating,
     duration,
     price ? `${price.amount} ${price.unit}` : null,
@@ -163,6 +181,16 @@ export function PageCard({
           <AppText variant="title" tone="text" numberOfLines={2}>
             {listing.name}
           </AppText>
+          {way && (
+            <AppText tone="body" numberOfLines={2}>
+              {way}
+            </AppText>
+          )}
+          {(tripFacts !== '' || notBooked) && (
+            <AppText variant="small" tone="muted">
+              {notBooked ? t('pages.trip.notBooked') : tripFacts}
+            </AppText>
+          )}
           {(rating || duration) && (
             <View style={layout.row}>
               <RatingLine type={kind} id={record.id} short />
@@ -249,6 +277,8 @@ const QUICK_LABEL: Record<'rating' | Toggle, string> = {
   ticket: 'pages.filters.ticket',
   afterDark: 'pages.filters.afterDark',
   handsOn: 'pages.filters.handsOn',
+  childSeat: 'pages.filters.childSeat',
+  wheelchairVehicle: 'pages.filters.wheelchairVehicle',
 };
 
 /**
@@ -324,6 +354,18 @@ export function FilterBar({
           onPress={onSort}
           leading={<ArrowUpDown color={colors.highlight} size={18} strokeWidth={2} />}
         />
+        {/* A trip's services (Stage F7, canvas board 8): "One-way", "By the hour". */}
+        {options.services.map((s) => {
+          const on = f.services.includes(s);
+          return (
+            <BarChip
+              key={`service:${s}`}
+              label={t(`pages.trip.quick.${s}`)}
+              selected={on}
+              onPress={() => onChange({ ...f, services: on ? f.services.filter((x) => x !== s) : [...f.services, s] })}
+            />
+          );
+        })}
         {QUICK_CHIPS[category].before.map(quick)}
         {kinds.map((k) => {
           const on = f.kinds.includes(k);
@@ -475,6 +517,20 @@ export function activeChips(
 ): { readonly key: string; readonly label: string; readonly without: PageFilters }[] {
   const list = kindListOfPage(category);
   const chips: { key: string; label: string; without: PageFilters }[] = [];
+  for (const s of f.services)
+    chips.push({
+      key: `service:${s}`,
+      label: t(`pages.trip.quick.${s}`),
+      without: { ...f, services: f.services.filter((x) => x !== s) },
+    });
+  if (f.passengers > 0)
+    chips.push({
+      key: 'passengers',
+      label: t('pages.trip.forPassengers', { count: f.passengers }),
+      without: { ...f, passengers: 0 },
+    });
+  if (f.bags > 0)
+    chips.push({ key: 'bags', label: t('pages.trip.forBags', { count: f.bags }), without: { ...f, bags: 0 } });
   for (const k of f.kinds)
     chips.push({
       key: `kind:${k}`,
@@ -506,7 +562,16 @@ export function activeChips(
       label: optionLabel(labels, 'language', l, l),
       without: { ...f, languages: f.languages.filter((x) => x !== l) },
     });
-  for (const toggle of ['openNow', 'wheelchair', 'stroller', 'instant', 'offer'] as const) {
+  for (const toggle of [
+    'openNow',
+    'wheelchair',
+    'stroller',
+    'childSeat',
+    'wheelchairVehicle',
+    'freeCancel',
+    'instant',
+    'offer',
+  ] as const) {
     if (f[toggle]) chips.push({ key: toggle, label: t(`pages.filters.${toggle}`), without: { ...f, [toggle]: false } });
   }
   return chips;

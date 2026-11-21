@@ -1,12 +1,13 @@
 // The parts of the booking screens (C2.1; the canvas's My bookings and A booking): how a day and time read, how many
 // reads (in the listing's price unit, Q147 A: "2 × Per Family", or "2 guests"), a booking's status as a chip, and its
 // card in My bookings (at most four things: status, listing, when and how many, code). Since Stage F5 a booking has its
-// version, who's coming (adults, children, infants), its price lines and its own cancellation rule.
+// version, who's coming (adults, children, infants), its price lines and its own cancellation rule. A transport
+// booking (Stage F7) has its vehicle, passengers, bags and child seats, and its trip.
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { PETRA_TIME_ZONE, countsGuests, formatJod, fullRefundUntil, radius, space } from '@petra-city/shared';
-import type { BookedParty, BookingStatus, BookingView, PriceLine } from '@petra-city/shared';
+import type { BookedParty, BookedTrip, BookingStatus, BookingView, PriceLine } from '@petra-city/shared';
 import { optionLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { fontFamily, useTheme } from '../theme';
@@ -83,7 +84,20 @@ export function unitNoun(label: string, count: number): string | null {
 /** What a count reads from: a booking, made before F5 (its guests in its unit) or since (who's coming). */
 type Counted = { readonly guests: number; readonly price_unit?: string | null } & Partial<
   Pick<BookedParty, 'adults' | 'children' | 'infants' | 'lines'>
->;
+> & { readonly trip?: Pick<BookedTrip, 'bags' | 'child_seats'> | null };
+
+/** Who's travelling on a trip (Stage F7, Q218): "5 passengers · 4 bags · 1 child seat". */
+export function travellersWords(
+  t: TFunction,
+  passengers: number,
+  trip: Pick<BookedTrip, 'bags' | 'child_seats'>,
+): string {
+  return [
+    t('bookings.trip.passengers', { count: passengers }),
+    ...(trip.bags ? [t('bookings.trip.bags', { count: trip.bags })] : []),
+    ...(trip.child_seats ? [t('bookings.trip.childSeats', { count: trip.child_seats })] : []),
+  ].join(' · ');
+}
 
 /**
  * Who's coming (Stage F5): "2 adults, 1 child, 1 infant", or "3 people" where ages were not asked; null for a booking
@@ -107,11 +121,16 @@ const minutesWords = (t: TFunction, minutes: number) => {
   return m === 0 ? t('pages.hours', { h }) : t('pages.hoursMinutes', { h, m });
 };
 
-/** One line of a price (Stage F5): "2 adults × 25 JOD", "1 infant", "Your group", "1 h 30 min × 10 JOD an hour". */
-export function lineWords(t: TFunction, line: PriceLine, groupOf?: number): string {
+/**
+ * One line of a price (Stage F5): "2 adults × 25 JOD", "1 infant", "Your group", "1 h 30 min × 10 JOD an hour"; a
+ * transport trip's (Stage F7): "Minivan, the whole vehicle".
+ */
+export function lineWords(t: TFunction, line: PriceLine, groupOf?: number, vehicle?: string | null): string {
   switch (line.kind) {
     case 'group':
       return groupOf ? t('bookings.line.groupOf', { count: groupOf }) : t('bookings.line.group');
+    case 'vehicle':
+      return vehicle ? t('bookings.line.vehicle', { name: vehicle }) : t('bookings.line.vehicleOnly');
     case 'hours':
       return t('bookings.line.hours', { length: minutesWords(t, line.count), price: jod(line.price_fils) });
     case 'infant':
@@ -131,6 +150,7 @@ export const lineAmount = (t: TFunction, line: PriceLine): string =>
   line.amount_fils === 0 ? t('bookings.line.free') : jod(line.amount_fils);
 
 export function countWords(t: TFunction, labels: OptionLabels, b: Counted): string {
+  if (b.trip) return travellersWords(t, b.guests, b.trip);
   const party = partyWords(t, b);
   if (party) return party;
   const unit = b.price_unit ?? null;

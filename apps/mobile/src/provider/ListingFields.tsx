@@ -3,7 +3,8 @@
 // gives its price range in words, others one price in JOD with its unit; a restaurant or a place to stay needs its pin;
 // an experience chooses its kind. The lists (kinds, units, what is included, languages) are Mohamad's (Q88). A bookable
 // listing (C1: Things To Do and Tour Guides) also has its booking rules, with its pin as the meeting point, and up to 3
-// versions, its children's ages and its cancellation rule (Stage F5): each version is written on its own screen.
+// versions, its children's ages and its cancellation rule (Stage F5): each version is written on its own screen. A
+// transport listing's trip and vehicles have boxes of their own (TripFields.tsx, Stage F7); its pin stays optional.
 import { useRouter } from 'expo-router';
 import { ChevronRight, MapPin, Minus, Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
@@ -13,6 +14,7 @@ import {
   CANCELLATIONS,
   COMMISSION_PERCENT,
   LISTING_RULES,
+  activityBooking,
   MAX_KINDS,
   MAX_VERSIONS,
   MAX_BOOK_UNTIL_HOURS,
@@ -61,7 +63,7 @@ const waitingLabels = (lists: OptionLists, list: OptionList, chosen: readonly (s
 /** The name of each box, for "Check above" and the checklist before sending. */
 export function fieldLabels(t: TFunction, category: ProviderCategory): Record<string, string> {
   const rule = LISTING_RULES[category];
-  const pin = rule.bookable
+  const pin = activityBooking(rule)
     ? t('provider.form.meetingPin')
     : rule.locationRequired
       ? t('provider.form.pin')
@@ -102,6 +104,17 @@ export function fieldLabels(t: TFunction, category: ProviderCategory): Record<st
     child_age_from: t('provider.versions.ages'),
     child_age_to: t('provider.versions.ages'),
     cancellation: t('provider.versions.cancellation'),
+    // A transport listing's trip (Stage F7).
+    transport: t('provider.trip.title'),
+    'transport.service': t('provider.trip.service'),
+    'transport.from': t('provider.trip.from'),
+    'transport.to': t('provider.trip.to'),
+    'transport.both_ways': t('provider.trip.bothWays'),
+    'transport.area': t('provider.trip.area'),
+    'transport.drive_min': t('provider.trip.drive'),
+    'transport.min_hours': t('provider.trip.minHours'),
+    'transport.day_hours': t('provider.trip.dayHours'),
+    'transport.vehicles': t('provider.trip.vehicles'),
   };
 }
 
@@ -115,6 +128,9 @@ export function fieldName(t: TFunction, labels: Readonly<Record<string, string>>
   // A second or third version (Stage F5): "Version 2".
   const version = /^versions\.(\d+)/.exec(field);
   if (version) return t('provider.versions.number', { n: Number(version[1]) + 2 });
+  // A transport listing's vehicle (Stage F7): "Vehicle 2".
+  const vehicle = /^transport\.vehicles\.(\d+)/.exec(field);
+  if (vehicle) return t('provider.trip.vehicleNumber', { n: Number(vehicle[1]) + 1 });
   return labels[field] ?? labels[field.split('.')[0] ?? ''] ?? field;
 }
 
@@ -156,6 +172,8 @@ export const BOXED_FIELDS = [
   'child_age_from',
   'child_age_to',
   'cancellation',
+  // A transport listing's trip and vehicles (Stage F7): each in its own box, a vehicle's on its card.
+  'transport.',
 ];
 
 /** Step 1: the name, and the kind or type when the category has a list. */
@@ -346,17 +364,14 @@ export function LocationCard({ form, set, category, error }: Omit<FieldsProps, '
   const { colors } = useTheme();
   const router = useRouter();
   const rule = LISTING_RULES[category];
-  const required = rule.locationRequired || rule.bookable;
+  const meeting = activityBooking(rule);
+  const required = rule.locationRequired || meeting;
   return (
     <Card style={styles.block}>
       <View style={styles.row}>
         <MapPin color={colors.highlight} size={22} strokeWidth={2} />
         <AppText variant="strong" tone="text" style={styles.grow}>
-          {rule.bookable
-            ? t('provider.form.meetingPin')
-            : required
-              ? t('provider.form.pin')
-              : t('provider.form.pinOptional')}
+          {meeting ? t('provider.form.meetingPin') : required ? t('provider.form.pin') : t('provider.form.pinOptional')}
         </AppText>
       </View>
       <AppText tone="muted" style={styles.small}>
@@ -527,15 +542,22 @@ export function NumberStepper({
   );
 }
 
-/** The start times: each one removable, and a box to add another (typed like 18:30). A version's (Stage F5). */
+/**
+ * The start times: each one removable, and a box to add another (typed like 18:30). A version's (Stage F5), or a
+ * transport listing's pickup times (Stage F7, its own words).
+ */
 export function StartTimes({
   times: startTimes,
   onChange,
   error,
+  label,
+  hint,
 }: {
   times: readonly string[];
   onChange: (times: string[]) => void;
   error?: string | null;
+  label?: string;
+  hint?: string;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -552,10 +574,10 @@ export function StartTimes({
   return (
     <View style={styles.field}>
       <AppText variant="strong" tone="text">
-        {t('provider.form.booking.startTimes')}
+        {label ?? t('provider.form.booking.startTimes')}
       </AppText>
       <AppText variant="small" tone="muted">
-        {t('provider.form.booking.startTimesHint')}
+        {hint ?? t('provider.form.booking.startTimesHint')}
       </AppText>
       {startTimes.length > 0 && (
         <View style={styles.chips}>
@@ -742,7 +764,7 @@ export function VersionsFields({ form, category, lists, error }: Omit<FieldsProp
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  if (!LISTING_RULES[category].bookable) return null;
+  if (!activityBooking(LISTING_RULES[category])) return null;
   const all = versionsAt(form);
   const anyTime = form.timing === 'opening_hours';
   // Per night cannot be booked yet (Q195): not offered for a version, unless it already has it.

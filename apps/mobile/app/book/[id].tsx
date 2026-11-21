@@ -8,7 +8,6 @@
 // shows its times without a version name, as before. Booking stays off for real visitors until the real payment company
 // (Q109), except the accounts Mohamad names (Q153 A). Needs a connection and a signed-in account.
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
@@ -22,7 +21,6 @@ import {
   bookingRulesOf,
   cancellationOf,
   childAgesOf,
-  freeUntilOf,
   partyProblem,
   peopleOf,
   petraDate,
@@ -47,7 +45,8 @@ import type {
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
 import { fieldText, formText } from '../../src/account/errors';
-import { jod, lineAmount, lineWords, momentWords, partyWords, shortDay } from '../../src/bookings/parts';
+import { CancellationLines, Line, MonthButton, StepButton } from '../../src/bookings/bookParts';
+import { jod, lineAmount, lineWords, partyWords, shortDay } from '../../src/bookings/parts';
 import { saveBooking, useAccountId } from '../../src/bookings/store';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord } from '../../src/content/db';
@@ -558,133 +557,10 @@ export default function Book() {
   );
 }
 
-/** The listing's cancellation rule for this booking (Q156): a date and what comes back. */
-function CancellationLines({
-  cancellation,
-  startsAt,
-  total,
-}: {
-  cancellation: 'free_24h' | 'non_refundable';
-  startsAt: Date;
-  total: number;
-}) {
-  const { t } = useTranslation();
-  const until = freeUntilOf(cancellation, startsAt);
-  const [title, hint] =
-    cancellation === 'non_refundable'
-      ? [t('bookings.nonRefundable'), t('bookings.nonRefundableBack', { amount: jod(total) })]
-      : until && until.getTime() > Date.now()
-        ? [
-            t('bookings.refundUntil', { date: momentWords(until.toISOString()) }),
-            t('bookings.freeCancelBack', { amount: jod(total) }),
-          ]
-        : [t('bookings.noFreeCancellation'), t('bookings.noFreeCancellationHint')];
-  return (
-    <>
-      <AppText variant="strong" tone="text" style={styles.gapTop}>
-        {title}
-      </AppText>
-      <AppText variant="small" tone="muted">
-        {hint}
-      </AppText>
-    </>
-  );
-}
-
-function Line({
-  label,
-  value,
-  first = false,
-  strong = false,
-}: {
-  label: string;
-  value: string;
-  first?: boolean;
-  strong?: boolean;
-}) {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.line, !first && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
-      <AppText tone={strong ? 'text' : 'muted'} variant={strong ? 'strong' : undefined} style={styles.shrink}>
-        {label}
-      </AppText>
-      <AppText tone={strong ? 'highlight' : 'text'} variant={strong ? 'title' : undefined} style={styles.lineValue}>
-        {value}
-      </AppText>
-    </View>
-  );
-}
-
-function MonthButton({
-  label,
-  disabled,
-  onPress,
-  back = false,
-}: {
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-  back?: boolean;
-}) {
-  const { colors } = useTheme();
-  const Icon = back ? ChevronLeft : ChevronRight;
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      style={({ pressed }) => [styles.round, { opacity: disabled ? 0.35 : pressed ? 0.7 : 1 }]}
-    >
-      <Icon color={colors.text} size={22} strokeWidth={2} />
-    </Pressable>
-  );
-}
-
-function StepButton({
-  label,
-  disabled,
-  onPress,
-  minus = false,
-}: {
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-  minus?: boolean;
-}) {
-  const { colors } = useTheme();
-  const Icon = minus ? Minus : Plus;
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.round,
-        styles.bordered,
-        { borderColor: colors.border, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
-      ]}
-    >
-      <Icon color={colors.text} size={18} strokeWidth={2} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   title: { marginTop: space['4'], marginBottom: space['4'] },
   gapTop: { marginTop: space['3'] },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space['2'] },
-  round: {
-    width: touchTargetMin,
-    height: touchTargetMin,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bordered: { borderWidth: StyleSheet.hairlineWidth },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'], marginTop: space['3'] },
   // One width for every time chip: a wrapping row of chips sized by their text cut the last word on Android.
   pill: {
@@ -714,15 +590,6 @@ const styles = StyleSheet.create({
   versionHead: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space['3'] },
   summary: { flexDirection: 'row', alignItems: 'baseline', gap: space['3'] },
   details: { paddingVertical: 0 },
-  line: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: space['3'],
-    minHeight: touchTargetMin + space['1'],
-    paddingVertical: space['2'],
-  },
-  lineValue: { flexShrink: 1, textAlign: 'right' },
   terms: { marginTop: space['4'], gap: space['1'] },
   footer: { gap: space['2'] },
   buttons: { flexDirection: 'row', gap: space['3'] },

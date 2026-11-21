@@ -141,7 +141,129 @@ describe('the five provider pages (Stage F1)', () => {
       afterDark: false,
       dietary: [],
       handsOn: false,
+      services: [],
+      maxPassengers: 0,
+      maxBags: 0,
+      childSeat: false,
+      wheelchairVehicle: false,
     });
+  });
+
+  it('filter Transportation on its trips: a vehicle that fits, and nothing not booked under a booking filter (Stage F7)', () => {
+    const vehicle = (id: string, extra: Record<string, unknown> = {}) => ({
+      id,
+      name: { en: id },
+      seats: 3,
+      bags: 2,
+      child_seats: 0,
+      air_con: true,
+      wheelchair: false,
+      count: 1,
+      price_fils: 45000,
+      ...extra,
+    });
+    const trip = (
+      id: string,
+      transport: Record<string, unknown>,
+      extra: Record<string, unknown> = {},
+    ): ContentRecord => ({
+      id,
+      type: 'transport',
+      name: { en: id },
+      booking_timing: 'opening_hours',
+      cancellation: 'free_24h',
+      details: {
+        transport: {
+          from: { en: 'Test From' },
+          to: { en: 'Test To' },
+          both_ways: true,
+          area: null,
+          drive_min: 180,
+          min_hours: null,
+          day_hours: null,
+          ...transport,
+        },
+      },
+      ...extra,
+    });
+    const listings = pageListings(
+      'transportation',
+      {
+        amenities: [
+          trip('small', { service: 'one_way', vehicles: [vehicle('sedan')] }),
+          trip('big', {
+            service: 'return',
+            both_ways: null,
+            vehicles: [
+              vehicle('sedan'),
+              vehicle('minivan', { seats: 7, bags: 6, child_seats: 2, wheelchair: true, price_fils: 60000 }),
+            ],
+          }),
+          trip('hourly', {
+            service: 'by_hour',
+            from: null,
+            to: null,
+            both_ways: null,
+            drive_min: null,
+            area: { en: 'Test Area' },
+            min_hours: 2,
+            vehicles: [vehicle('auto1', { price_fils: 15000 })],
+          }),
+          {
+            id: 'bikes',
+            type: 'transport',
+            name: { en: 'bikes' },
+            price_fils: 10000,
+            price_unit: 'day',
+            wheelchair: true,
+            details: {
+              transport: {
+                service: 'not_booked',
+                from: null,
+                to: null,
+                both_ways: null,
+                area: null,
+                drive_min: null,
+                min_hours: null,
+                day_hours: null,
+                vehicles: null,
+              },
+            },
+          },
+        ],
+      },
+      [],
+      [],
+      new Set(),
+    );
+    const options = pageOptions('transportation', listings);
+    expect(options.services).toEqual(['one_way', 'return', 'by_hour']);
+    expect(options.maxPassengers).toBe(7);
+    expect(options.maxBags).toBe(6);
+    expect(options.childSeat).toBe(true);
+    expect(options.wheelchairVehicle).toBe(true);
+    // Each vehicle's price, per vehicle ("trip") or per hour; the rental keeps its own.
+    expect(options.units.map((u) => u.unit).sort()).toEqual(['day', 'hour', 'trip']);
+    expect(options.units.find((u) => u.unit === 'trip')).toMatchObject({ count: 2, min: 45000, max: 60000 });
+    expect(priceOf(listings[1]!)).toEqual({ unit: 'trip', fils: 45000 });
+
+    const names = (f: Partial<PageFilters>) =>
+      filterListings(listings, { ...NO_FILTERS, ...f }, at).map((l) => l.record.id);
+    expect(names({})).toEqual(['small', 'big', 'hourly', 'bikes']);
+    // A booking filter leaves out what is not booked in the app.
+    expect(names({ services: ['one_way', 'return'] })).toEqual(['small', 'big']);
+    expect(names({ passengers: 5 })).toEqual(['big']);
+    expect(names({ bags: 3 })).toEqual(['big']);
+    expect(names({ childSeat: true })).toEqual(['big']);
+    // A wheelchair-accessible vehicle; a listing not booked in the app: wheelchair users can join.
+    expect(names({ wheelchairVehicle: true })).toEqual(['big', 'bikes']);
+    expect(names({ passengers: 5, wheelchairVehicle: true })).toEqual(['big']);
+    expect(names({ price: { unit: 'trip', min: 50000, max: 70000 } })).toEqual(['big']);
+    expect(activeFilters({ ...NO_FILTERS, services: ['one_way'], passengers: 2, bags: 1, childSeat: true })).toBe(4);
+    // Kept on the phone and read back; a count no vehicle takes any more is dropped.
+    const kept = readChoice(JSON.stringify({ filters: { services: ['one_way', 'flying'], passengers: 9, bags: 2 } }));
+    expect(kept.filters.services).toEqual(['one_way']);
+    expect(fitChoice('transportation', kept, options).filters).toMatchObject({ passengers: 0, bags: 2 });
   });
 
   it("filter Tour Guides on a tour's answers, leaving out a tour that has not answered (Stage F3, Q182)", () => {
