@@ -38,6 +38,15 @@ import {
   tourProblems,
 } from './questions/tour.ts';
 import {
+  TransportInputSchema,
+  isBookedService,
+  transportColumns,
+  transportInputOf,
+  transportOf,
+  transportPrice,
+  transportProblems,
+} from './questions/transport.ts';
+import {
   CancellationSchema,
   ChildAgeSchema,
   VersionsInputSchema,
@@ -48,7 +57,7 @@ import {
   versionProblems,
   versionsOf,
 } from './versions.ts';
-import type { ContentStatus, LocalizedText, ProviderCategory } from './model.ts';
+import type { ContentStatus, LocalizedText, ProviderCategory, TransportService } from './model.ts';
 
 /** The tables a provider's listings live in. Offers are in `offers`. */
 export const LISTING_TYPES = ['places', 'activities', 'amenities'] as const;
@@ -83,15 +92,18 @@ export interface ListingRule {
   /** How long it takes (experiences and tours). */
   readonly duration: boolean;
   /**
-   * Visitors book it in the app (C1, Q104: Things To Do and Tour Guides first): it needs its booking rules to be sent,
-   * and its pin is where visitors meet the provider (booking.ts).
+   * Visitors book it in the app (C1, Q104: Things To Do and Tour Guides first; Transportation from Stage F7, Q213): it
+   * needs its booking rules to be sent. An activity's pin is where visitors meet the provider (booking.ts,
+   * activityBooking); a transport listing's trip says where it picks them up (questions/transport.ts), and one "not
+   * booked in the app" (rentals, buses sold per seat) is not booked.
    */
   readonly bookable: boolean;
   /**
    * The category's own questions (Stage F3 onwards), kept in the listing's `details` under the same name: a tour's, a
-   * Things To Do listing's (Stage F4; questions/tour.ts); null while the category has none yet.
+   * Things To Do listing's (Stage F4; questions/tour.ts), a transport listing's (Stage F7; questions/transport.ts); null
+   * while the category has none yet.
    */
-  readonly questions: 'tour' | 'experience' | null;
+  readonly questions: 'tour' | 'experience' | 'transport' | null;
 }
 
 /** What each kind of provider lists (their category from the application), and where it shows in the app. */
@@ -153,13 +165,29 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     priceRequired: true,
     priceInWords: false,
     duration: false,
-    bookable: false,
-    questions: null,
+    // Stage F7 (Q213): trips with a driver; a listing "not booked in the app" keeps today's price and hours.
+    bookable: true,
+    questions: 'transport',
   },
 };
 
-/** Visitors book this category's listings in the app (C1, Q104). */
+/** Visitors book this category's listings in the app (C1, Q104; Transportation from Stage F7, Q213). */
 export const isBookableCategory = (category: ProviderCategory): boolean => LISTING_RULES[category].bookable;
+
+/**
+ * Booked like a Things To Do listing or a tour (C1, Stage F5): a meeting point with its pin, places at each start time,
+ * versions and children's ages. A transport listing is booked by its trip and vehicles instead (Stage F7).
+ */
+export const activityBooking = (rule: ListingRule): boolean => rule.bookable && rule.type === 'activities';
+
+/**
+ * A transport listing visitors book in the app (Stage F7): its service is one of the booked ones. One whose provider
+ * has not answered yet (an app made before F7) or "not booked in the app" keeps today's price, unit and hours.
+ */
+export const tripBooking = (
+  category: ProviderCategory,
+  transport: { readonly service: TransportService | null } | null | undefined,
+): boolean => LISTING_RULES[category].questions === 'transport' && isBookedService(transport?.service);
 
 /** Offers come from restaurants, places to stay and experiences (Q66, Q75): not from transport services. */
 export const OFFER_PROVIDER_CATEGORIES = [
@@ -273,6 +301,11 @@ export const ListingInputSchema = z.strictObject({
   /** A Things To Do provider's answers to its own questions (Stage F4, Q185–Q192), the same way. */
   experience: ExperienceInputSchema.nullable().default(null),
   /**
+   * A driver's trip and vehicles (Stage F7, Q212–Q218; questions/transport.ts). Null when not sent (an app made before
+   * F7): the listing keeps its answers and is not booked in the app.
+   */
+  transport: TransportInputSchema.nullable().default(null),
+  /**
    * Versions, children and cancellation (Stage F5, Q156, Q157, Q160, Q163, Q194–Q198; versions.ts): the first version's
    * name, child price (per person) and group size (one price for the party, Q195); the children's ages; the second and
    * third versions; the cancellation rule. Undefined when not sent (an app made before F5): the listing keeps its own.
@@ -336,23 +369,32 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
     if (contactInText(v.name)) problems.push({ field: `versions.${i}.name`, message: 'contact_in_text' });
   });
   if (category === 'experience' && input.kind === null) problems.push({ field: 'kind', message: 'choice_required' });
+  // A transport listing visitors book (Stage F7): priced by its vehicles, picked up where visitors say.
+  const trips = tripBooking(category, input.transport);
   if ((input.lng === null) !== (input.lat === null)) {
     problems.push({ field: input.lng === null ? 'lng' : 'lat', message: 'location_incomplete' });
   } else if (input.lng === null) {
-    // A bookable listing's pin is its meeting point (C1).
-    if (rule.locationRequired || rule.bookable) problems.push({ field: 'lng', message: 'location_missing' });
+    // An activity's pin is its meeting point (C1).
+    if (rule.locationRequired || activityBooking(rule)) problems.push({ field: 'lng', message: 'location_missing' });
   } else if (!locationInDistrict(input)) {
     // Petra City shows only Petra District (CLAUDE.md: scope).
     problems.push({ field: 'lng', message: 'outside_boundary' });
   }
-  if (rule.priceRequired) {
+  if (rule.priceRequired && !trips) {
     if (input.price_fils === null) problems.push({ field: 'price_fils', message: 'price_missing' });
     if (input.price_unit === null) problems.push({ field: 'price_unit', message: 'choice_required' });
   }
-  if (rule.bookable) {
+  if (activityBooking(rule)) {
     problems.push(...bookingProblems(input));
     // Each version's price, places, start times and limits, and the children's ages (Stage F5).
     problems.push(...versionProblems(listingColumns(category, input)));
+  }
+  // A trip's pickup times, book until and the hours they need (Stage F7, Q215); no meeting point.
+  if (trips) problems.push(...bookingProblems(input, { meetingPoint: false }));
+  // A transport listing's service, trip and vehicles (Stage F7): what its service needs, no contact details in the
+  // words. An app made before F7 sends none: the listing is not booked in the app, as before.
+  if (rule.questions === 'transport' && input.transport) {
+    problems.push(...transportProblems(transportColumns(input.transport), 'transport'));
   }
   // A tour's or a Things To Do listing's answers (Stages F3, F4): spots inside Petra District, no contact details in
   // the words.
@@ -365,16 +407,24 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
 
 /**
  * What a bookable listing's own booking rules still need (C1, Q108): when visitors can come, book until, the meeting
- * point. Each version's start times, places and most in one booking are versionProblems' (Stage F5).
+ * point (an activity's; a trip has none, Stage F7). Each version's start times, places and most in one booking are
+ * versionProblems' (Stage F5); a trip's set pickup times need at least one.
  */
-export function bookingProblems(input: ListingInput): FieldProblem[] {
+export function bookingProblems(
+  input: ListingInput,
+  { meetingPoint = true }: { meetingPoint?: boolean } = {},
+): FieldProblem[] {
   const problems: FieldProblem[] = [];
   if (input.booking_timing === null) problems.push({ field: 'booking_timing', message: 'choice_required' });
   else if (input.booking_timing === 'opening_hours' && input.hours === null) {
     problems.push({ field: 'hours', message: 'hours_needed' });
+  } else if (!meetingPoint && input.booking_timing === 'start_times' && input.start_times.length === 0) {
+    problems.push({ field: 'start_times', message: 'times_needed' });
   }
   if (input.book_until_hours === null) problems.push({ field: 'book_until_hours', message: 'number_required' });
-  if (input.meeting_point === null) problems.push({ field: 'meeting_point', message: 'text_required' });
+  if (meetingPoint && input.meeting_point === null) {
+    problems.push({ field: 'meeting_point', message: 'text_required' });
+  }
   return problems;
 }
 
@@ -475,8 +525,25 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
       places: input.places,
     };
   }
+  // A transport listing's trip and vehicles (Stage F7): written only when sent, so an app made before keeps the ones the
+  // listing has. One booked in the app is priced from its cheapest vehicle and has its booking rules (Q215, Q156); one
+  // not booked in the app has none, and keeps its own price and unit.
+  const transport = rule.questions === 'transport' && input.transport ? transportColumns(input.transport) : undefined;
+  const booked = transport !== undefined && isBookedService(transport?.service);
+  const tripPrice = booked ? transportPrice(transport) : null;
   return {
     ...shared,
+    ...(booked ? { price_fils: tripPrice?.price_fils ?? null, price_unit: tripPrice?.price_unit ?? null } : {}),
+    ...(transport === undefined
+      ? {}
+      : {
+          details: transport ? { transport } : null,
+          booking_timing: booked ? input.booking_timing : null,
+          start_times: booked && input.booking_timing === 'start_times' ? list(sortTimes(input.start_times)) : null,
+          book_until_hours: booked ? input.book_until_hours : null,
+          instant_confirm: booked && input.instant_confirm,
+          ...(input.cancellation ? { cancellation: input.cancellation } : {}),
+        }),
     name: text(input.name),
     notes: text(input.description),
     type: rule.fixed?.value,
@@ -513,16 +580,19 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
     languages: value<string[]>('languages') ?? [],
     wheelchair: value<boolean>('wheelchair'),
     stroller: value<boolean>('stroller'),
-    booking_timing: type === 'activities' ? value<ListingInput['booking_timing']>('booking_timing') : null,
-    start_times: type === 'activities' ? (value<string[]>('start_times') ?? []) : [],
-    book_until_hours: type === 'activities' ? value<number>('book_until_hours') : null,
+    // A transport listing has booking rules too (Stage F7), without a meeting point, places or most guests.
+    booking_timing: type !== 'places' ? value<ListingInput['booking_timing']>('booking_timing') : null,
+    start_times: type !== 'places' ? (value<string[]>('start_times') ?? []) : [],
+    book_until_hours: type !== 'places' ? value<number>('book_until_hours') : null,
     max_guests: type === 'activities' ? value<number>('max_guests') : null,
-    instant_confirm: type === 'activities' && record.instant_confirm === true,
+    instant_confirm: type !== 'places' && record.instant_confirm === true,
     meeting_point: type === 'activities' ? english(record.meeting_point) : null,
     places: type === 'activities' ? value<number>('places') : null,
     tour: type === 'activities' && record.kind === TOUR_GUIDE_KIND ? tourInputOf(tourOf(record)) : null,
     experience:
       type === 'activities' && record.kind !== TOUR_GUIDE_KIND ? experienceInputOf(experienceOf(record)) : null,
+    transport: type === 'amenities' ? transportInputOf(transportOf(record)) : null,
+    ...(type === 'amenities' ? { cancellation: cancellationOf(record) } : {}),
     ...(type === 'activities'
       ? {
           version_name: english(record.version_name),

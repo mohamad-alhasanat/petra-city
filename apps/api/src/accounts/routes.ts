@@ -39,7 +39,7 @@ import {
 import type { AccountAttemptKind, AccountSession, AccountView, CodeSent } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
 import { dummyHash, hashPassword, verifyPassword } from '../auth/secrets.ts';
-import { cancelVisitorBookings, emailCancelledBookings } from '../bookings/routes.ts';
+import { cancelVisitorBookings, emailCancelledBookings, forgetVisitorTrips } from '../bookings/routes.ts';
 import { deleteFiles, deleteProviderListings, dropUnusedMedia, logDeleted } from '../content/delete.ts';
 import type { Storage } from '../storage/types.ts';
 import type { AuthConfig } from '../config.ts';
@@ -404,6 +404,8 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
     // Their own upcoming bookings as a visitor are cancelled as if they cancelled them (the refund rule, Q79); the record
     // stays without them (Privacy Policy).
     await cancelVisitorBookings(db, account.id, t, mailer);
+    // Their trips forget the places and flight they typed (Stage F7, Privacy Policy).
+    await forgetVisitorTrips(db, account.id);
     // Their licence documents and their files (Stage F6, Privacy Policy).
     if (provider) await deleteProviderDocuments(db, uploads, [provider.id]);
     // Its sessions, codes, provider application and reviews (D1) go with it (ON DELETE CASCADE). Rate-limit lines keep

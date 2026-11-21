@@ -94,9 +94,14 @@ export interface ListingDraft {
   readonly cancellation: Cancellation;
 }
 
-/** Which answers a category's listings keep: a tour's, a Things To Do listing's, or none. */
-export const answersOf = (category?: ProviderCategory): 'tour' | 'experience' | null =>
-  category ? LISTING_RULES[category].questions : null;
+/**
+ * Which experience answers a category's listings keep: a tour's, a Things To Do listing's, or none (a transport trip's
+ * answers have boxes of their own, Stage F7).
+ */
+export const answersOf = (category?: ProviderCategory): 'tour' | 'experience' | null => {
+  const questions = category ? LISTING_RULES[category].questions : null;
+  return questions === 'tour' || questions === 'experience' ? questions : null;
+};
 
 /** Sets one box of the form. */
 export type SetDraft = <K extends keyof ListingDraft>(key: K, value: ListingDraft[K]) => void;
@@ -325,6 +330,7 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
       rule.questions === 'experience'
         ? { ...answersFromDraft(d.experience), venue_info: words(d.experience.venue_info) }
         : null,
+    transport: null,
     // Versions, children and cancellation (Stage F5): a bookable listing only.
     ...(rule.bookable
       ? {

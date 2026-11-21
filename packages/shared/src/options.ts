@@ -125,10 +125,14 @@ export const SUGGESTION_LISTS: readonly OptionList[] = [
   'led_by',
 ];
 
-/** The lists of a category's own questions (Stages F3, F4), by the questions it asks: a tour's, a Things To Do's. */
-export const ANSWER_OPTION_LISTS: Readonly<Record<'tour' | 'experience', readonly OptionList[]>> = {
+/**
+ * The lists of a category's own questions (Stages F3, F4, F7), by the questions it asks: a tour's, a Things To Do's; a
+ * transport trip's use none (its services are built in, its words are the driver's).
+ */
+export const ANSWER_OPTION_LISTS: Readonly<Record<'tour' | 'experience' | 'transport', readonly OptionList[]>> = {
   tour: ['tour_transport', 'bring_item', 'not_suitable', 'dietary'],
   experience: ['tour_transport', 'bring_item', 'not_suitable', 'dietary', 'led_by'],
+  transport: [],
 };
 
 /** The same words, whatever the letter case and spacing ("vegan  kitchen" is "Vegan Kitchen"). */

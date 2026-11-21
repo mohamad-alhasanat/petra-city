@@ -1,0 +1,462 @@
+// A transport listing's own questions and its trips (Stage F7; Mohamad, 2026-11-21, Q212–Q219, canvas and plan
+// approved the same day). One service per listing, chosen first (Q212): a one-way transfer, a return the same day, by
+// the hour or a full day, which visitors book in the app, or "not booked in the app" for rentals, buses sold per seat
+// and luggage-only transfers (Q213), which keep today's price, unit and hours. A transfer names its two ends in words,
+// any place, never a pin (Q158, Q214), and whether it runs both ways; by the hour or for a day, the area it serves. The
+// drive time one way decides how long a booking keeps its vehicle (Q216). Up to 3 vehicles (Q163), each with its
+// passengers, bags, free child seats (Q218), air conditioning, wheelchair access, how many of it the driver has and its
+// price for the whole vehicle (Q159). Kept in the listing's `details.transport` (model.ts). The words carry no phone
+// numbers, links or emails (Q89), the driver's nor the visitor's.
+import { z } from 'zod';
+import { MAX_PRICE_FILS, START_TIME_PATTERN, VERSION_ID_PATTERN, VERSION_NAME_MAX } from '../booking.ts';
+import { contactInText } from '../contact.ts';
+import type { FieldProblem } from '../content.ts';
+import {
+  BOOKED_SERVICES,
+  FLIGHT_PATTERN,
+  MAX_CHILD_SEATS,
+  MAX_DAY_HOURS,
+  MAX_DRIVE_MIN,
+  MAX_TRIP_HOURS,
+  MAX_VEHICLE_BAGS,
+  MAX_VEHICLE_COUNT,
+  MAX_VEHICLE_SEATS,
+  MAX_VEHICLES,
+  TRANSPORT_SERVICES,
+  TRIP_DIRECTIONS,
+  TRIP_WORDS_MAX,
+  TransportAnswersSchema,
+} from '../model.ts';
+import type {
+  BookedService,
+  LocalizedText,
+  TransportAnswers,
+  TransportService,
+  TripDirection,
+  Vehicle,
+} from '../model.ts';
+import type { PriceLine } from '../versions.ts';
+
+const trimmedOrNull = (value: unknown) => {
+  if (value === undefined) return null;
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  return trimmed === '' ? null : trimmed;
+};
+const optional = <T extends z.ZodType>(schema: T) => z.preprocess(trimmedOrNull, schema.nullable());
+const whole = (min: number, max: number) =>
+  optional(z.int({ error: 'number_invalid' }).min(min, 'number_invalid').max(max, 'number_invalid'));
+
+// ── What the driver sends ───────────────────────────────────────────────────────────────────────
+
+/** One vehicle as the driver gives it (canvas board 3): a draft may leave numbers out; sending needs them. */
+export const VehicleInputSchema = z.strictObject({
+  id: z.string().regex(VERSION_ID_PATTERN, 'value_invalid'),
+  name: z.string().trim().max(VERSION_NAME_MAX, 'text_too_long').default(''),
+  seats: whole(1, MAX_VEHICLE_SEATS),
+  bags: whole(0, MAX_VEHICLE_BAGS),
+  child_seats: whole(0, MAX_CHILD_SEATS),
+  air_con: z.boolean({ error: 'choice_required' }).default(false),
+  wheelchair: z.boolean({ error: 'choice_required' }).default(false),
+  count: whole(1, MAX_VEHICLE_COUNT),
+  price_fils: whole(0, MAX_PRICE_FILS),
+});
+export type VehicleInput = z.infer<typeof VehicleInputSchema>;
+
+/** A transport listing's answers as Provider Mode sends them (canvas boards 1 and 2), in plain words. */
+export const TransportInputSchema = z.strictObject({
+  service: optional(z.enum(TRANSPORT_SERVICES, { error: 'choice_required' })),
+  from: optional(z.string().max(TRIP_WORDS_MAX, 'text_too_long')),
+  to: optional(z.string().max(TRIP_WORDS_MAX, 'text_too_long')),
+  both_ways: z.boolean({ error: 'choice_required' }).nullable().default(null),
+  area: optional(z.string().max(TRIP_WORDS_MAX, 'text_too_long')),
+  drive_min: whole(1, MAX_DRIVE_MIN),
+  min_hours: whole(1, MAX_TRIP_HOURS),
+  day_hours: whole(1, MAX_DAY_HOURS),
+  vehicles: z
+    .array(VehicleInputSchema)
+    .max(MAX_VEHICLES, 'too_many_vehicles')
+    .default([])
+    .refine((list) => new Set(list.map((v) => v.id)).size === list.length, 'value_invalid'),
+});
+export type TransportInput = z.infer<typeof TransportInputSchema>;
+
+/** Nothing said yet. */
+export const NO_TRANSPORT_INPUT: TransportInput = TransportInputSchema.parse({});
+
+const text = (value: string | null | undefined): LocalizedText | null =>
+  value === null || value === undefined || value.trim() === '' ? null : { en: value.trim() };
+const english = (value: LocalizedText | null | undefined): string | null => value?.en ?? null;
+
+/** Visitors book it in the app (Q213): every service but "not booked in the app". */
+export const isBookedService = (service: TransportService | null | undefined): service is BookedService =>
+  typeof service === 'string' && (BOOKED_SERVICES as readonly string[]).includes(service);
+
+/** A transfer between two ends (one-way, or a return the same day), not a driver for hours in an area. */
+export const isTransfer = (service: TransportService | null | undefined): boolean =>
+  service === 'one_way' || service === 'return';
+
+const vehicleColumns = (v: VehicleInput): Vehicle => ({
+  id: v.id,
+  name: text(v.name),
+  seats: v.seats,
+  bags: v.bags,
+  child_seats: v.child_seats,
+  air_con: v.air_con,
+  wheelchair: v.wheelchair,
+  count: v.count,
+  price_fils: v.price_fils,
+});
+
+/**
+ * A transport listing's answers as the listing keeps them; null when nothing at all is said. Only what the service uses
+ * is kept: a transfer's ends and drive time, an area's hours, and vehicles for a service visitors book. With no service
+ * chosen yet (a draft), everything is kept as typed.
+ */
+export function transportColumns(input: TransportInput): TransportAnswers | null {
+  const service = input.service;
+  const draft = service === null;
+  const transfer = draft || isTransfer(service);
+  const hired = draft || service === 'by_hour' || service === 'full_day';
+  const answers: TransportAnswers = {
+    service,
+    from: transfer ? text(input.from) : null,
+    to: transfer ? text(input.to) : null,
+    // A return the same day always comes back: it has no direction to choose.
+    both_ways: service === 'one_way' ? (input.both_ways ?? false) : draft ? input.both_ways : null,
+    area: hired ? text(input.area) : null,
+    drive_min: transfer ? input.drive_min : null,
+    min_hours: draft || service === 'by_hour' ? input.min_hours : null,
+    day_hours: draft || service === 'full_day' ? input.day_hours : null,
+    vehicles:
+      (draft || isBookedService(service)) && input.vehicles.length > 0 ? input.vehicles.map(vehicleColumns) : null,
+  };
+  return Object.values(answers).every((v) => v === null) ? null : answers;
+}
+
+/** A listing's kept answers as the driver's form shows them. */
+export function transportInputOf(answers: TransportAnswers | null | undefined): TransportInput {
+  if (!answers) return { ...NO_TRANSPORT_INPUT, vehicles: [] };
+  return {
+    service: answers.service,
+    from: english(answers.from),
+    to: english(answers.to),
+    both_ways: answers.both_ways,
+    area: english(answers.area),
+    drive_min: answers.drive_min,
+    min_hours: answers.min_hours,
+    day_hours: answers.day_hours,
+    vehicles: (answers.vehicles ?? []).map((v) => ({
+      id: v.id,
+      name: english(v.name) ?? '',
+      seats: v.seats,
+      bags: v.bags,
+      child_seats: v.child_seats,
+      air_con: v.air_con,
+      wheelchair: v.wheelchair,
+      count: v.count,
+      price_fils: v.price_fils,
+    })),
+  };
+}
+
+/** A record's transport answers, read safely (an older or a damaged copy reads as none). */
+export function transportOf(record: Readonly<Record<string, unknown>> | null | undefined): TransportAnswers | null {
+  const details = record?.details as { transport?: unknown } | null | undefined;
+  const parsed = TransportAnswersSchema.safeParse(details?.transport);
+  return parsed.success ? parsed.data : null;
+}
+
+/** The record's service, for its review rule, its page and its Book button: none said reads as null. */
+export const transportServiceOf = (record: Readonly<Record<string, unknown>> | null | undefined) =>
+  transportOf(record)?.service ?? null;
+
+// ── What sending and publishing need ────────────────────────────────────────────────────────────
+
+/**
+ * What stops a transport listing's answers from being sent or published, beyond their shape: what its service needs
+ * (a transfer's two ends and drive time; an area and its fewest hours or its day's hours; at least one vehicle with every
+ * number), and (`contact`: a provider's words, Q89) a phone number, link or email in the words. `at` is the answers'
+ * path in the form ("transport" in Provider Mode, "details.transport" in the dashboard), so each problem names its box.
+ */
+export function transportProblems(
+  answers: TransportAnswers | null | undefined,
+  at: string,
+  { contact = true }: { contact?: boolean } = {},
+): FieldProblem[] {
+  const problems: FieldProblem[] = [];
+  const service = answers?.service ?? null;
+  if (!answers || service === null) return [{ field: `${at}.service`, message: 'choice_required' }];
+  if (contact) {
+    for (const key of ['from', 'to', 'area'] as const) {
+      if (contactInText(answers[key]?.en)) problems.push({ field: `${at}.${key}`, message: 'contact_in_text' });
+    }
+  }
+  if (service === 'not_booked') return problems;
+  if (isTransfer(service)) {
+    if (!answers.from) problems.push({ field: `${at}.from`, message: 'text_required' });
+    if (!answers.to) problems.push({ field: `${at}.to`, message: 'text_required' });
+    if (answers.drive_min === null) problems.push({ field: `${at}.drive_min`, message: 'number_required' });
+  } else {
+    if (!answers.area) problems.push({ field: `${at}.area`, message: 'text_required' });
+    if (service === 'by_hour' && answers.min_hours === null) {
+      problems.push({ field: `${at}.min_hours`, message: 'number_required' });
+    }
+    if (service === 'full_day' && answers.day_hours === null) {
+      problems.push({ field: `${at}.day_hours`, message: 'number_required' });
+    }
+  }
+  const vehicles = answers.vehicles ?? [];
+  if (vehicles.length === 0) problems.push({ field: `${at}.vehicles`, message: 'vehicle_needed' });
+  vehicles.forEach((v, i) => {
+    const field = (key: string) => `${at}.vehicles.${i}.${key}`;
+    if (!v.name) problems.push({ field: field('name'), message: 'text_required' });
+    else if (contact && contactInText(v.name.en)) problems.push({ field: field('name'), message: 'contact_in_text' });
+    for (const key of ['seats', 'bags', 'child_seats', 'count'] as const) {
+      if (v[key] === null) problems.push({ field: field(key), message: 'number_required' });
+    }
+    if (v.price_fils === null) problems.push({ field: field('price_fils'), message: 'price_missing' });
+    // A child seat is a seat.
+    if (v.seats !== null && v.child_seats !== null && v.child_seats > v.seats) {
+      problems.push({ field: field('child_seats'), message: 'number_too_big' });
+    }
+  });
+  return problems;
+}
+
+/** A vehicle visitors can book: its name and every number. */
+export const vehicleReady = (v: Vehicle): boolean =>
+  v.name !== null &&
+  v.seats !== null &&
+  v.bags !== null &&
+  v.child_seats !== null &&
+  v.count !== null &&
+  v.price_fils !== null;
+
+/** A transport listing visitors can book: a service booked in the app, with all it needs (transportProblems). */
+export const transportBookable = (answers: TransportAnswers | null | undefined): answers is TransportAnswers =>
+  !!answers &&
+  isBookedService(answers.service) &&
+  transportProblems(answers, 'transport', { contact: false }).length === 0;
+
+/**
+ * The listing's price on cards, in the price filter and in the Petra City order (as Q201: "From" its cheapest
+ * vehicle), with its unit: per hour for a driver by the hour, per vehicle ("trip") otherwise. Null for a listing not
+ * booked in the app, which keeps its own price and unit, and for one without a priced vehicle yet.
+ */
+export function transportPrice(
+  answers: TransportAnswers | null | undefined,
+): { readonly price_fils: number; readonly price_unit: 'hour' | 'trip' } | null {
+  if (!answers || !isBookedService(answers.service)) return null;
+  const prices = (answers.vehicles ?? []).map((v) => v.price_fils).filter((p): p is number => p !== null);
+  if (prices.length === 0) return null;
+  return { price_fils: Math.min(...prices), price_unit: answers.service === 'by_hour' ? 'hour' : 'trip' };
+}
+
+/** The most passengers one of its vehicles takes: what the Passengers filter and the booking screen check. */
+export const mostSeats = (answers: TransportAnswers | null | undefined): number =>
+  Math.max(0, ...(answers?.vehicles ?? []).map((v) => v.seats ?? 0));
+
+/** The trip's two ends in the direction booked (out: From → To; back: To → From), or the area and nothing. */
+export function tripEnds(
+  answers: TransportAnswers,
+  direction: TripDirection,
+): { readonly from: string | null; readonly to: string | null } {
+  if (!isTransfer(answers.service)) return { from: english(answers.area), to: null };
+  const from = english(answers.from);
+  const to = english(answers.to);
+  return direction === 'back' ? { from: to, to: from } : { from, to };
+}
+
+// ── A trip as visitors book it ──────────────────────────────────────────────────────────────────
+
+const minutesOf = (time: string): number => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+
+/**
+ * How long a booking keeps its vehicle from its pickup, in minutes (Q216; canvas approved 2026-11-21): a one-way trip
+ * twice the drive time, there and back; a return the same day from the pickup until the drive back ends; by the hour
+ * the hours booked; a full day its hours. Null when it cannot be told: a missing answer, a missing time back or hours,
+ * or a time back before the visitor can have arrived.
+ */
+export function keptMinutes(
+  answers: TransportAnswers,
+  start: string,
+  trip: { readonly hours?: number | null; readonly back_time?: string | null },
+): number | null {
+  switch (answers.service) {
+    case 'one_way':
+      return answers.drive_min === null ? null : 2 * answers.drive_min;
+    case 'return': {
+      if (answers.drive_min === null || !trip.back_time) return null;
+      const back = minutesOf(trip.back_time) - minutesOf(start);
+      return back < answers.drive_min ? null : back + answers.drive_min;
+    }
+    case 'by_hour':
+      return trip.hours ? trip.hours * 60 : null;
+    case 'full_day':
+      return answers.day_hours === null ? null : answers.day_hours * 60;
+    default:
+      return null;
+  }
+}
+
+/** The earliest pickup time back for a return the same day: once the visitor has arrived (pickup + drive time). */
+export const earliestBack = (answers: TransportAnswers, start: string): number | null =>
+  answers.service === 'return' && answers.drive_min !== null ? minutesOf(start) + answers.drive_min : null;
+
+/** The hours a driver by the hour can be booked for (Q217): from their fewest to 12. */
+export const hoursRange = (answers: TransportAnswers): { readonly min: number; readonly max: number } => ({
+  min: Math.min(answers.min_hours ?? 1, MAX_TRIP_HOURS),
+  max: MAX_TRIP_HOURS,
+});
+
+/** What a trip with this vehicle costs (Q159, Q217): the whole vehicle, or its hours × the price per hour. */
+export function tripQuote(
+  answers: TransportAnswers,
+  vehicle: Vehicle,
+  hours: number | null,
+): { readonly lines: readonly PriceLine[]; readonly total_fils: number } | null {
+  const price = vehicle.price_fils;
+  if (price === null || !isBookedService(answers.service)) return null;
+  if (answers.service === 'by_hour') {
+    if (!hours || hours < 1) return null;
+    const amount = price * hours;
+    return {
+      lines: [{ kind: 'hours', count: hours * 60, price_fils: price, amount_fils: amount }],
+      total_fils: amount,
+    };
+  }
+  return { lines: [{ kind: 'vehicle', count: 1, price_fils: price, amount_fils: price }], total_fils: price };
+}
+
+/** A booking keeping a vehicle: from its pickup until the vehicle is free again, in milliseconds since 1970. */
+export interface KeptWindow {
+  readonly start: number;
+  readonly end: number;
+}
+
+/** The most windows overlapping at any one moment of [start, end): how many vehicles they need at the busiest. */
+export function busiestWithin(windows: readonly KeptWindow[], start: number, end: number): number {
+  const events = windows
+    .filter((w) => w.start < end && w.end > start)
+    .flatMap((w) => [
+      { at: Math.max(w.start, start), step: 1 },
+      { at: Math.min(w.end, end), step: -1 },
+    ])
+    // A vehicle back at the moment another trip starts is free for it: ends first.
+    .sort((a, b) => a.at - b.at || a.step - b.step);
+  let busy = 0;
+  let most = 0;
+  for (const event of events) {
+    busy += event.step;
+    most = Math.max(most, busy);
+  }
+  return most;
+}
+
+/**
+ * Whether one more booking can have a vehicle for [start, end): the bookings keeping one at the busiest moment of that
+ * window, and this one, are no more than the driver has (exact for any number of the same vehicle).
+ */
+export const vehicleFree = (count: number, windows: readonly KeptWindow[], start: number, end: number): boolean =>
+  busiestWithin(windows, start, end) + 1 <= count;
+
+/** A flight number as kept and shown: capitals, one space at most. */
+export const normalFlight = (value: string): string => value.trim().toUpperCase().replace(/\s+/g, ' ');
+
+/**
+ * What a visitor's trip sends with a booking (Stage F7; canvas boards 6 and 7): the direction (a transfer both ways),
+ * passengers (everyone, babies too, Q218), bags, the child seats they need, the hours (by the hour, Q217), the pickup
+ * time back (a return the same day), where they are picked up and dropped off in their words (Q214), and their flight
+ * when they fly (optional, Q219 B).
+ */
+export const TripRequestSchema = z.strictObject({
+  direction: z.enum(TRIP_DIRECTIONS, { error: 'choice_required' }).default('out'),
+  passengers: z
+    .int({ error: 'number_invalid' })
+    .min(1, 'number_too_small')
+    .max(MAX_VEHICLE_SEATS, 'too_many_passengers'),
+  bags: z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_VEHICLE_BAGS, 'too_many_bags').default(0),
+  child_seats: z
+    .int({ error: 'number_invalid' })
+    .min(0, 'number_invalid')
+    .max(MAX_CHILD_SEATS, 'too_many_child_seats')
+    .default(0),
+  hours: optional(z.int({ error: 'number_invalid' }).min(1, 'number_too_small').max(MAX_TRIP_HOURS, 'number_too_big')),
+  back_time: optional(z.string().regex(START_TIME_PATTERN, 'time_invalid')),
+  pickup: z.string().trim().min(1, 'text_required').max(TRIP_WORDS_MAX, 'text_too_long'),
+  dropoff: optional(z.string().max(TRIP_WORDS_MAX, 'text_too_long')),
+  flight: z.preprocess(
+    (value) => (typeof value === 'string' ? (value.trim() === '' ? null : normalFlight(value)) : (value ?? null)),
+    z.string().regex(FLIGHT_PATTERN, 'flight_invalid').nullable(),
+  ),
+});
+export type TripRequest = z.infer<typeof TripRequestSchema>;
+
+/**
+ * What a visitor's trip asks of this listing and vehicle that it cannot give, beyond the day and the time: a direction
+ * the listing does not run, more passengers, bags or child seats than the vehicle takes (Q218), child seats for more
+ * people than travel, hours outside the driver's range (Q217), no drop-off on a transfer, no time back on a return, or
+ * a phone number, link or email in the visitor's words (Q89). Fields are the request's (`trip.…`).
+ */
+export function tripProblems(answers: TransportAnswers, vehicle: Vehicle, trip: TripRequest): FieldProblem[] {
+  const problems: FieldProblem[] = [];
+  const at = (key: string) => `trip.${key}`;
+  if (trip.direction === 'back' && !(answers.service === 'one_way' && answers.both_ways === true)) {
+    problems.push({ field: at('direction'), message: 'value_invalid' });
+  }
+  if (vehicle.seats !== null && trip.passengers > vehicle.seats) {
+    problems.push({ field: at('passengers'), message: 'too_many_passengers' });
+  }
+  if (vehicle.bags !== null && trip.bags > vehicle.bags) problems.push({ field: at('bags'), message: 'too_many_bags' });
+  if (vehicle.child_seats !== null && trip.child_seats > vehicle.child_seats) {
+    problems.push({ field: at('child_seats'), message: 'too_many_child_seats' });
+  } else if (trip.child_seats > trip.passengers) {
+    problems.push({ field: at('child_seats'), message: 'number_too_big' });
+  }
+  if (answers.service === 'by_hour') {
+    const range = hoursRange(answers);
+    if (trip.hours === null || trip.hours < range.min || trip.hours > range.max) {
+      problems.push({ field: at('hours'), message: 'hours_out_of_range' });
+    }
+  }
+  if (answers.service === 'return' && trip.back_time === null) {
+    problems.push({ field: at('back_time'), message: 'time_required' });
+  }
+  if (isTransfer(answers.service) && trip.dropoff === null) {
+    problems.push({ field: at('dropoff'), message: 'text_required' });
+  }
+  for (const key of ['pickup', 'dropoff'] as const) {
+    if (contactInText(trip[key])) problems.push({ field: at(key), message: 'contact_in_text' });
+  }
+  return problems;
+}
+
+// ── The listing quality's part for the category's own questions ─────────────────────────────────
+
+/** The answers the listing quality counts (Stage F7: the plan's 30% part), each answered or not. */
+export const TRANSPORT_QUALITY_KEYS = [
+  'transport_service',
+  'transport_route',
+  'transport_time',
+  'transport_vehicles',
+] as const;
+export type TransportQualityKey = (typeof TRANSPORT_QUALITY_KEYS)[number];
+
+export function transportAnswered(answers: TransportAnswers | null, key: TransportQualityKey): boolean {
+  if (!answers) return false;
+  switch (key) {
+    case 'transport_service':
+      return answers.service !== null;
+    case 'transport_route':
+      return isTransfer(answers.service) ? answers.from !== null && answers.to !== null : answers.area !== null;
+    case 'transport_time':
+      return answers.service === 'by_hour'
+        ? answers.min_hours !== null
+        : answers.service === 'full_day'
+          ? answers.day_hours !== null
+          : answers.drive_min !== null;
+    case 'transport_vehicles':
+      return (answers.vehicles ?? []).some(vehicleReady);
+  }
+}
