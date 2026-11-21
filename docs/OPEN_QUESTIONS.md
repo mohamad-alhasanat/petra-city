@@ -77,7 +77,7 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ## Answered
 
 ### Stage F: the five provider categories, like Viator and Booking.com (asked and answered 2026-11-18)
-Asked in five rounds while planning Stage F (PHASES.md → Stage F); the recommended choice was always A. Research: `docs/research/booking-benchmark.md`.
+Asked in five rounds while planning Stage F (PHASES.md → Stage F), where the recommended choice was always A, then in rounds before each part (F1 onwards, up to Q219 for F7), each with its recommended choice marked and the answer in bold. Research: `docs/research/booking-benchmark.md`.
 
 #### Q154 · How a guest pays for a place to stay
 - Phase: 6 (Stage F9) · Asked and answered 2026-11-18
@@ -369,6 +369,46 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F); the recomme
 - Phase: 6 (Stage F6) · Asked and answered 2026-11-20
 - Mohamad un-checks it, or the provider deletes it. A. Its live listings on the three pages get 30 days again, then leave the app (recommended). B. They leave the app at once. C. **Nothing happens to live listings; only new ones wait for a checked document**.
 - Answer (2026-11-20): **C**.
+
+#### Q212 · What one transport listing sells
+- Phase: 6 (Stage F7) · Asked and answered 2026-11-21
+- A. **One service per listing, chosen first: a one-way transfer, a return the same day, by the hour, or a full day; its versions (up to 3, Q163) are vehicles**, each with its seats, bags, air conditioning, child seats, wheelchair access, its price per vehicle and how many of it the driver has; a return on another day is two bookings (recommended). B. Services as versions, the vehicle described once for the listing. C. No fixed services: the driver describes the service in words.
+- Answer (2026-11-21): **A**.
+
+#### Q213 · Which transport types visitors book in the app
+- Phase: 6 (Stage F7) · Asked and answered 2026-11-21
+- The Transport types list mixes trips with a driver, rentals (self-drive car, bicycle), shuttle and public buses (JETT) and luggage transfer. A. **Trips with a driver for people, priced per vehicle** (private car, taxi, airport and border transfers, 4x4, minivan, minibus, coach, golf cart, VIP, full-day chauffeur); self-drive and bicycle rentals, shuttle and public buses sold per seat, and luggage-only transfers stay listings without a Book button for now (recommended). B. Also shuttles per seat (widens Q159). C. Every type, rentals and luggage transfers too.
+- Answer (2026-11-21): **A**.
+
+#### Q214 · Where the visitor is picked up and dropped off
+- Phase: 6 (Stage F7) · Asked and answered 2026-11-21
+- With Q158 (any place, typed in words, never a pin). A. **The driver names the trip's two ends (e.g. Queen Alia Airport and hotels in Wadi Musa) and whether it runs both ways; the visitor picks the direction and types the exact pickup and drop-off (hotel, terminal)**; by the hour and full day the driver names the area and the visitor types the pickup; phone numbers, links and emails are refused in these boxes (recommended). B. One direction per listing. C. The visitor picks from places the driver lists; nothing typed.
+- Answer (2026-11-21): **A**.
+
+#### Q215 · When a visitor can be picked up
+- Phase: 6 (Stage F7) · Asked and answered 2026-11-21
+- A. **The driver chooses for each listing, as tours do: set departure times, or any time in their hours every 30 minutes**, booked at least the hours ahead they set (recommended). B. Any time in their hours only. C. Set times only.
+- Answer (2026-11-21): **A**.
+
+#### Q216 · How long a vehicle is taken by a booking
+- Phase: 6 (Stage F7) · Asked and answered 2026-11-21
+- A. **For the trip's length**: the driver sets how long each trip takes the vehicle, there and back (e.g. 4 h 30 to the airport and back); by the hour and full day, the hours booked; visitors see only times when one of those vehicles is free, so a vehicle is never booked twice (recommended). B. The whole day: one booking per vehicle per day. C. Never blocked: no instant confirmation, the driver declines clashes.
+- Answer (2026-11-21): **A**.
+
+#### Q217 · Paying for a driver by the hour
+- Phase: 6 (Stage F7) · Asked and answered 2026-11-21
+- A. **The visitor picks the hours (from the driver's minimum, e.g. 2, up to 12) and pays them in the app; nothing is paid to the driver on the day; more time is a new booking in the app if a vehicle is free** (recommended). B. Also an extra-hour price paid to the driver in cash on the day. C. Fixed lengths only (e.g. 4 hours, 8 hours).
+- Answer (2026-11-21): **A**.
+
+#### Q218 · Passengers, bags and child seats
+- Phase: 6 (Stage F7) · Asked and answered 2026-11-21
+- With Q157 (children count toward the seats; the price per vehicle stays the same). A. **The visitor gives passengers (everyone, babies too, counts toward the seats) and bags (up to the vehicle's); the driver says how many child seats they carry, free, and the visitor asks for the number needed; a party bigger than one vehicle picks a bigger one or books twice** (recommended). B. Child seats at a price the driver sets. C. Passengers only.
+- Answer (2026-11-21): **A**.
+
+#### Q219 · Flights on airport trips
+- Phase: 6 (Stage F7) · Asked and answered 2026-11-21
+- A. The driver marks a listing as an airport trip; the visitor then must give the flight number and the time it lands or takes off; for an arrival the pickup time is the landing time, and the driver waits up to the free waiting time they set (recommended). B. **An optional flight box on every transport booking; nothing more.** C. No flight details.
+- Answer (2026-11-21): **B**.
 
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
