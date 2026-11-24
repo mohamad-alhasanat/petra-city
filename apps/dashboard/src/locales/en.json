@@ -1727,6 +1727,12 @@
           "On Price and times, the Vehicles table lists up to 3 vehicles; Change opens one below it: its name, passengers (babies too), bags, free child seats, air conditioning, wheelchair access, how many of it the driver has, and its price for the whole vehicle (per trip, there and back, per hour or for the day). The listing's price on its card is its cheapest vehicle's. On Booking: any time in its hours (every 30 minutes) or set pickup times, book until, confirm at once, and the cancellation rule.",
           "Visitors see The trip and the Vehicles on the page, “From” the cheapest vehicle, and Book. Booking asks the way (when it runs both ways), the day, who’s travelling, the hours (by the hour), then a vehicle and a free pickup time, and for a return the time back; then their exact pickup and drop-off in words, without phone numbers or links, and their flight number if they fly. Only the driver and Petra City see these words. Transportation’s page filters on the service, passengers, bags, child seats and a wheelchair-accessible vehicle.",
           "Marketplace → Bookings shows a trip's way and vehicle in the list, and on the booking The trip: the service and way, the pickup and drop-off as typed, the time back, the flight, the vehicle and until when it is kept, and who's travelling. A visitor who deletes their account takes their typed words with them."
+        ],
+        "images": [
+          {
+            "src": "transport-step",
+            "alt": "A Transportation listing on its step The trip: the services, with One-way transfer chosen, and the preview beside it with The trip, its two ends, both ways, and the first vehicle."
+          }
         ]
       },
       {
