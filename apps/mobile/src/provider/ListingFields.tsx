@@ -104,7 +104,10 @@ export function fieldLabels(t: TFunction, category: ProviderCategory): Record<st
     child_age_from: t('provider.versions.ages'),
     child_age_to: t('provider.versions.ages'),
     cancellation: t('provider.versions.cancellation'),
-    // A transport listing's trip (Stage F7).
+    // A transport listing's trip and pickup times (Stage F7).
+    ...(rule.questions === 'transport'
+      ? { booking_timing: t('provider.trip.pickupTiming'), start_times: t('provider.trip.pickupTimes') }
+      : {}),
     transport: t('provider.trip.title'),
     'transport.service': t('provider.trip.service'),
     'transport.from': t('provider.trip.from'),
@@ -535,7 +538,11 @@ export function NumberStepper({
           ]}
         />
         {button(1)}
-        {suffix ? <AppText tone="body">{suffix}</AppText> : null}
+        {suffix ? (
+          <AppText tone="body" style={styles.suffix}>
+            {suffix}
+          </AppText>
+        ) : null}
       </View>
       <Problem text={error} />
     </View>
@@ -552,12 +559,14 @@ export function StartTimes({
   error,
   label,
   hint,
+  addLabel,
 }: {
   times: readonly string[];
   onChange: (times: string[]) => void;
   error?: string | null;
   label?: string;
   hint?: string;
+  addLabel?: string;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -604,7 +613,7 @@ export function StartTimes({
       <View style={styles.addRow}>
         <View style={styles.grow}>
           <TextField
-            label={t('provider.form.booking.addTime')}
+            label={addLabel ?? t('provider.form.booking.addTime')}
             hint={t('provider.form.booking.timeHint')}
             value={typed}
             onChangeText={(v) => {
@@ -622,7 +631,7 @@ export function StartTimes({
           onPress={add}
           disabled={typed.trim() === ''}
           accessibilityRole="button"
-          accessibilityLabel={t('provider.form.booking.addTime')}
+          accessibilityLabel={addLabel ?? t('provider.form.booking.addTime')}
           style={({ pressed }) => [
             styles.addButton,
             { borderColor: colors.highlight, opacity: typed.trim() === '' ? 0.5 : pressed ? 0.7 : 1 },
@@ -894,14 +903,22 @@ export function ChildAgesFields({ form, set, error }: Pick<FieldsProps, 'form' |
   );
 }
 
-/** Free cancellation until 24 hours before, or non-refundable (Stage F5, Q156): for every version of the listing. */
-export function CancellationFields({ form, set, error }: Pick<FieldsProps, 'form' | 'set' | 'error'>) {
+/**
+ * Free cancellation until 24 hours before, or non-refundable (Stage F5, Q156): for every version of the listing, or
+ * every vehicle of a trip (Stage F7, its own words).
+ */
+export function CancellationFields({
+  form,
+  set,
+  error,
+  hint,
+}: Pick<FieldsProps, 'form' | 'set' | 'error'> & { hint?: string }) {
   const { t } = useTranslation();
   return (
     <>
       <ChoiceList
         label={t('provider.versions.cancellation')}
-        hint={t('provider.versions.cancellationHint')}
+        hint={hint ?? t('provider.versions.cancellationHint')}
         options={CANCELLATIONS.map((value) => ({ value, label: t(`provider.versions.rule.${value}`) }))}
         value={form.cancellation}
         onChange={(v) => set('cancellation', v)}
@@ -1024,5 +1041,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ages: { flexDirection: 'row', gap: space['3'] },
+  suffix: { flexShrink: 1 },
   pressed: { opacity: 0.85 },
 });

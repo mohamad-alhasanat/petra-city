@@ -29,6 +29,7 @@ import { formText } from '../account/errors';
 import { fontFamily, useTheme } from '../theme';
 import { AppText, Button, Card, Notice, layout } from '../ui';
 import { Monogram } from '../ui/rows';
+import { positionWords } from '../content/ordinal';
 
 /** Where each kind of provider shows in the app (categories.ts), for the short name on their card. */
 export const PROVIDER_APP_CATEGORY: Record<ProviderCategory, AppCategory> = {
@@ -136,7 +137,7 @@ export function BusinessCard({
 export function rankWords(t: TFunction, item: ProviderListing): string | null {
   if (!item.rank) return null;
   return t('rank.line', {
-    position: t('rank.position', { count: item.rank.position, ordinal: true }),
+    position: positionWords(t, item.rank.position),
     total: item.rank.total,
     page: t(`categories.names.${item.rank.category}`),
   });

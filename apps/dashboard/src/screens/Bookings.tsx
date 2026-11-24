@@ -53,10 +53,13 @@ function unitWords(t: TFunction, lists: OptionLists | null, unit: string): strin
 function useCountWords() {
   const { t } = useTranslation();
   const lists = useOptions();
-  return (b: Pick<AdminBookingRow, 'guests' | 'price_unit' | 'adults'>): string =>
-    b.adults !== null || b.price_unit === null || countsGuests(b.price_unit)
-      ? t('bookingsAdmin.guestsCount', { count: b.guests })
-      : t('bookingsAdmin.countUnit', { count: b.guests, unit: unitWords(t, lists, b.price_unit) });
+  // A transport trip (Stage F7): its passengers.
+  return (b: Pick<AdminBookingRow, 'guests' | 'price_unit' | 'adults' | 'trip_ends'>): string =>
+    b.trip_ends
+      ? t('bookingsAdmin.trip.passengers', { count: b.guests })
+      : b.adults !== null || b.price_unit === null || countsGuests(b.price_unit)
+        ? t('bookingsAdmin.guestsCount', { count: b.guests })
+        : t('bookingsAdmin.countUnit', { count: b.guests, unit: unitWords(t, lists, b.price_unit) });
 }
 
 /** Who's coming as booked (Stage F5): "2 adults, 1 child, 1 infant", or "3 people" where ages were not asked. */

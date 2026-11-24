@@ -1239,7 +1239,9 @@
         "hour": "Price per hour, JOD",
         "day": "Price for the day, JOD"
       },
-      "priceHint": "For the whole vehicle, whoever travels."
+      "priceHint": "For the whole vehicle, whoever travels.",
+      "addPickupTime": "Add a pickup time",
+      "cancellationHint": "For every vehicle of this listing. Visitors see it before they pay."
     }
   },
   "providerTabs": {

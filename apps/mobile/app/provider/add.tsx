@@ -355,7 +355,7 @@ export default function AddListing() {
             <>
               <FormHeading>{t('provider.trip.howBook')}</FormHeading>
               <TripRulesFields form={form} set={set} error={error} />
-              <CancellationFields form={form} set={set} error={error} />
+              <CancellationFields form={form} set={set} error={error} hint={t('provider.trip.cancellationHint')} />
             </>
           )}
           <FormHeading>{t('provider.form.sections.contact')}</FormHeading>

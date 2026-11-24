@@ -141,15 +141,18 @@ export function TripFields({ form, set, error }: TripProps) {
               />
             </View>
           </View>
-          <Problem text={!driveTyped ? t('accountErrors.fields.number_invalid') : problem('drive_min')} />
-          <AppText variant="small" tone="muted" style={styles.note}>
-            {[
-              drive ? t('provider.trip.seenAs', { time: durationWords(aboutDriveMinutes(drive), t) }) : null,
-              keptWords(t, trip, drive),
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          </AppText>
+          {/* Its problem, then the note: stacked, so they never overlap. */}
+          <View style={styles.driveNote}>
+            <Problem text={!driveTyped ? t('accountErrors.fields.number_invalid') : problem('drive_min')} />
+            <AppText variant="small" tone="muted">
+              {[
+                drive ? t('provider.trip.seenAs', { time: durationWords(aboutDriveMinutes(drive), t) }) : null,
+                keptWords(t, trip, drive),
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            </AppText>
+          </View>
         </>
       )}
 
@@ -343,6 +346,7 @@ export function TripPickupFields({ form, set, error }: TripProps) {
         <StartTimes
           label={t('provider.trip.pickupTimes')}
           hint={t('provider.trip.pickupTimesHint')}
+          addLabel={t('provider.trip.addPickupTime')}
           times={form.startTimes}
           onChange={(v) => set('startTimes', v)}
           error={fieldText(t, error, 'start_times')}
@@ -385,6 +389,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space['3'] },
   grow: { flex: 1 },
   note: { marginTop: -space['2'], marginBottom: space['5'] },
+  driveNote: { marginTop: -space['3'], marginBottom: space['5'], gap: space['2'] },
   field: { gap: space['2'], marginBottom: space['5'] },
   vehicle: {
     minHeight: touchTargetMin,

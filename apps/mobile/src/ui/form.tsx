@@ -130,7 +130,10 @@ export function ChoiceList<T extends string>({
   );
 }
 
-/** A yes or no as a switch, its words beside it (a transport listing's both ways and vehicle comfort, Stage F7). */
+/**
+ * A yes or no as a switch, its words beside it (a transport listing's both ways and vehicle comfort, Stage F7): the whole
+ * row toggles it, and screen readers hear one switch.
+ */
 export function SwitchField({
   label,
   hint,
@@ -147,7 +150,14 @@ export function SwitchField({
   const { colors } = useTheme();
   return (
     <View style={styles.field}>
-      <View style={styles.switchRow}>
+      <Pressable
+        onPress={() => onChange(!value)}
+        accessibilityRole="switch"
+        accessibilityLabel={label}
+        accessibilityHint={hint}
+        accessibilityState={{ checked: value }}
+        style={({ pressed }) => [styles.switchRow, pressed && styles.pressed]}
+      >
         <View style={styles.problemText}>
           <AppText variant="strong" tone="text">
             {label}
@@ -161,12 +171,13 @@ export function SwitchField({
         <Switch
           value={value}
           onValueChange={onChange}
-          accessibilityLabel={label}
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
           trackColor={{ false: colors.border, true: colors.highlightFill }}
           thumbColor={value ? colors.onHighlightFill : colors.text}
           ios_backgroundColor={colors.border}
         />
-      </View>
+      </Pressable>
       <Problem text={error} />
     </View>
   );
