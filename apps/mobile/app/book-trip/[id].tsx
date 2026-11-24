@@ -635,11 +635,7 @@ export default function BookTrip() {
             {t('bookings.checkTitle')}
           </AppText>
           <Card style={styles.details}>
-            <Line
-              label={t('bookings.trip.vehicle')}
-              value={vehicleName(vehicle, vehicles.indexOf(vehicle))}
-              first
-            />
+            <Line label={t('bookings.trip.vehicle')} value={vehicleName(vehicle, vehicles.indexOf(vehicle))} first />
             <Line
               label={t('bookings.when')}
               value={[
@@ -652,7 +648,9 @@ export default function BookTrip() {
             {(ends.from || ends.to) && (
               <Line
                 label={transfer ? t('bookings.trip.wayLabel') : t('bookings.trip.areaLabel')}
-                value={transfer ? t('bookings.trip.way', { from: ends.from ?? '', to: ends.to ?? '' }) : (ends.from ?? '')}
+                value={
+                  transfer ? t('bookings.trip.way', { from: ends.from ?? '', to: ends.to ?? '' }) : (ends.from ?? '')
+                }
               />
             )}
             <Line

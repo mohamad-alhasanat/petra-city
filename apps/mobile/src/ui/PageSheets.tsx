@@ -130,9 +130,15 @@ function CountRow({
           onPress={() => onChange(value - 1)}
           minus
         />
-        <AppText variant="title" tone="text" style={styles.count}>
-          {value === 0 ? t('pages.trip.any') : String(value)}
-        </AppText>
+        {value === 0 ? (
+          <AppText variant="strong" tone="muted" style={styles.count}>
+            {t('pages.trip.any')}
+          </AppText>
+        ) : (
+          <AppText variant="title" tone="text" style={styles.count}>
+            {String(value)}
+          </AppText>
+        )}
         <StepButton
           label={t('bookings.who.more', { who: label })}
           disabled={value >= max}

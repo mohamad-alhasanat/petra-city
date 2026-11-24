@@ -2315,7 +2315,8 @@
       "forPassengers_one": "{{count}} passenger",
       "forPassengers_other": "{{count}} passengers",
       "forBags_one": "{{count}} bag",
-      "forBags_other": "{{count}} bags"
+      "forBags_other": "{{count}} bags",
+      "aboutInLine": "about {{time}}"
     }
   },
   "order": {

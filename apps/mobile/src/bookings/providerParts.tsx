@@ -120,7 +120,9 @@ export function DetailLine({ label, value, first = false }: { label: string; val
   const { colors } = useTheme();
   return (
     <View style={[styles.line, !first && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
-      <AppText tone="muted">{label}</AppText>
+      <AppText tone="muted" style={styles.lineLabel}>
+        {label}
+      </AppText>
       <AppText tone="text" style={styles.lineValue}>
         {value}
       </AppText>
@@ -145,5 +147,7 @@ const styles = StyleSheet.create({
     minHeight: touchTargetMin + space['1'],
     paddingVertical: space['2'],
   },
-  lineValue: { flexShrink: 1, textAlign: 'right' },
+  // A long label wraps; a short value ("60 JOD") stays on one line, a long one wraps in its share.
+  lineLabel: { flex: 1 },
+  lineValue: { flexShrink: 0, maxWidth: '65%', textAlign: 'right' },
 });

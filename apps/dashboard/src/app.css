@@ -4391,6 +4391,7 @@ dl.facts dd a {
   margin: var(--space-1) 0 0;
 }
 .cancel-choice input {
+  flex-shrink: 0;
   width: 20px;
   height: 20px;
   margin-top: 2px;

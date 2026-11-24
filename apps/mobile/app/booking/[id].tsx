@@ -228,7 +228,7 @@ export default function Booking() {
               label={t('bookings.when')}
               value={[
                 `${shortDay(booking.day)} · ${t('bookings.trip.pickupAt', { time: booking.start_time })}`,
-                drive && (trip.service === 'one_way' || trip.service === 'return') ? aboutWords(drive, t) : null,
+                drive && (trip.service === 'one_way' || trip.service === 'return') ? aboutWords(drive, t, true) : null,
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -368,7 +368,9 @@ function Line({ label, value, first = false }: { label: string; value: string; f
   const { colors } = useTheme();
   return (
     <View style={[styles.line, !first && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
-      <AppText tone="muted">{label}</AppText>
+      <AppText tone="muted" style={styles.lineLabel}>
+        {label}
+      </AppText>
       <AppText tone="text" style={styles.lineValue}>
         {value}
       </AppText>
@@ -393,7 +395,9 @@ const styles = StyleSheet.create({
     minHeight: touchTargetMin + space['1'],
     paddingVertical: space['2'],
   },
-  lineValue: { flexShrink: 1, textAlign: 'right' },
+  // A long label wraps; a short value ("60 JOD") stays on one line, a long one wraps in its share.
+  lineLabel: { flex: 1 },
+  lineValue: { flexShrink: 0, maxWidth: '65%', textAlign: 'right' },
   section: { marginTop: space['5'] },
   receipts: { marginTop: space['3'] },
   note: { marginTop: space['2'] },

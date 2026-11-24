@@ -57,7 +57,7 @@ export function Line({
   const { colors } = useTheme();
   return (
     <View style={[styles.line, !first && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
-      <AppText tone={strong ? 'text' : 'muted'} variant={strong ? 'strong' : undefined} style={styles.shrink}>
+      <AppText tone={strong ? 'text' : 'muted'} variant={strong ? 'strong' : undefined} style={styles.lineLabel}>
         {label}
       </AppText>
       <AppText tone={strong ? 'highlight' : 'text'} variant={strong ? 'title' : undefined} style={styles.lineValue}>
@@ -135,7 +135,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bordered: { borderWidth: StyleSheet.hairlineWidth },
-  shrink: { flexShrink: 1 },
+  // A long label wraps; a short value ("60 JOD") stays on one line, a long one wraps in its share.
+  lineLabel: { flex: 1 },
   line: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -144,5 +145,5 @@ const styles = StyleSheet.create({
     minHeight: touchTargetMin + space['1'],
     paddingVertical: space['2'],
   },
-  lineValue: { flexShrink: 1, textAlign: 'right' },
+  lineValue: { flexShrink: 0, maxWidth: '65%', textAlign: 'right' },
 });

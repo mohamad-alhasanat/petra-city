@@ -22,9 +22,12 @@ const minutesWords = (minutes: number, t: TFunction): string => {
   return m === 0 ? t('pages.hours', { h }) : t('pages.hoursMinutes', { h, m });
 };
 
-/** "About 3 h" (canvas: the drive time rounded; Q216 keeps the driver's own minutes). */
-export const aboutWords = (minutes: number, t: TFunction): string =>
-  t('pages.trip.about', { time: minutesWords(aboutDriveMinutes(minutes), t) });
+/**
+ * "About 3 h" (canvas: the drive time rounded; Q216 keeps the driver's own minutes); "about 3 h" inside a line (a
+ * booking's when).
+ */
+export const aboutWords = (minutes: number, t: TFunction, inLine = false): string =>
+  t(inLine ? 'pages.trip.aboutInLine' : 'pages.trip.about', { time: minutesWords(aboutDriveMinutes(minutes), t) });
 
 /** The way in a line, for a card or a booking (canvas board 8): "A ⇄ B", "A → B and back", "A → B", or the area. */
 export function tripWay(trip: TransportAnswers | null, t: TFunction): string | null {
