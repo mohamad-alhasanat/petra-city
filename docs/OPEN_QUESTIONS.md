@@ -39,6 +39,11 @@ Plan: PHASES.md → Stage F. Decisions Q154–Q173 and F1's Q175–Q177 are unde
   - Cooking experiences: food permits for the host? [TBD]
 - Answer: —
 
+#### Q228 · What's near a stay
+- Phase: 6 (Stage F8) · Asked 2026-11-24 (not answered; the F8 canvas shows A, for approval with it)
+- Worked out from our own map pins, never typed. A. "1.2 km from the Petra Visitor Centre" (in a straight line) on the stay's card and page; Mohamad sets once which pin is the Visitor Centre (recommended). B. A Nearby part on the stay's page: our 3 nearest places, each with its straight-line distance. C. Both. D. Not now.
+- Answer: —
+
 ### Account pages, provider workspace and dashboard (asked 2026-11-08)
 On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10, all answered on 2026-11-08; Q101 came from Mohamad's note on the canvas, answered 2026-11-09 (all under Answered). Plan: PHASES.md → Account pages, provider workspace and dashboard.
 
@@ -409,6 +414,46 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F), where the r
 - Phase: 6 (Stage F7) · Asked and answered 2026-11-21
 - A. The driver marks a listing as an airport trip; the visitor then must give the flight number and the time it lands or takes off; for an arrival the pickup time is the landing time, and the driver waits up to the free waiting time they set (recommended). B. **An optional flight box on every transport booking; nothing more.** C. No flight details.
 - Answer (2026-11-21): **B**.
+
+#### Q220 · How many room types a stay can list
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-24
+- Versions elsewhere are capped at 3 (Q163). A. **Up to 10 room types, each with its name, beds, who fits, how many rooms of it and a price per night**; guesthouses and camps usually need 1 to 4 (recommended). B. Up to 3, as versions. C. Up to 20.
+- Answer (2026-11-24): **A**.
+
+#### Q221 · Who fits in a room
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-24
+- With Q157 (children count toward a room's capacity). A. **"Sleeps N" and "at most A adults": children fill the other places** (e.g. "Sleeps 4 · up to 2 adults"), and F9's search can still match 2 adults and 2 children (recommended). B. Adults and children apart ("2 adults · 2 children"). C. "Sleeps N" only, everyone the same.
+- Answer (2026-11-24): **A**.
+
+#### Q222 · Extra beds and babies
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-24
+- With Q155 (an optional extra bed). A. **Each room type may offer extra beds (how many, a price per bed per night, paid in the app with the stay) and say whether cribs are available, free; babies under 2 in a crib do not count toward who fits** (recommended). B. Extra beds and cribs only in words in the house rules, paid at the place; babies count like everyone. C. No extra beds; babies count like everyone.
+- Answer (2026-11-24): **A**.
+
+#### Q223 · Breakfast
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-24
+- A. **For each room type: included in the price, not served, or available and paid at the place; a Breakfast included filter on Accommodation** (recommended). B. Included or not only. C. Included, or a price per person per night that the guest adds and pays in the app when booking (F9).
+- Answer (2026-11-24): **A**.
+
+#### Q224 · The new Choice lists for stays
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-24
+- Facilities (the place: pool, parking, Wi-Fi…), Room features (private bathroom, air conditioning, balcony…) and Bed types (single, double, sofa bed…). A. **They start with short starter options proposed on the F8 canvas, which Mohamad approves, renames or deletes, and adds to in Settings → Choice lists; providers can pick from day one** (recommended). B. They start empty, as What's included did.
+- Answer (2026-11-24): **A**.
+
+#### Q225 · A room type's price per night
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-24
+- A. **One usual price per night now; prices for chosen dates (seasons, holidays) come with F9's booking calendar** (recommended). B. One price, always; the provider changes it, and each change waits for review. C. A weekday and a weekend price.
+- Answer (2026-11-24): **A**.
+
+#### Q226 · Room photos
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-24
+- A listing has at most 12 photos. A. **Each room type picks up to 3 of the listing's own photos, and a stay may have up to 20 photos instead of 12**: nothing extra to upload or review, more hosting disk (recommended). B. The same, at most 12 photos. C. No room photos.
+- Answer (2026-11-24): **A**.
+
+#### Q227 · Opening hours on a stay
+- Phase: 6 (Stage F8) · Asked and answered 2026-11-24
+- Today a stay has opening hours, so the app can show "Open now" on a hotel. A. **Check-in (from–until) and check-out (until) replace the opening hours; no "Open now" on stays; hours already entered are kept, not shown** (recommended). B. Keep the opening hours as reception hours, and add check-in and check-out.
+- Answer (2026-11-24): **A**.
 
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
