@@ -6,11 +6,15 @@ import {
   draftFromListing,
   emptyDraft,
   inputFromDraft,
+  newVehicle,
   newVersion,
   priceTyped,
   stepOfField,
+  tripBooked,
+  tripTyped,
   versionsAt,
   withTime,
+  withVehicle,
   withVersion,
 } from './draft';
 import { movedStop, stopMinutes, withStop } from './tour';
@@ -235,5 +239,125 @@ describe("the provider's listing form (B1)", () => {
     expect(hoursAndMinutes('90')).toEqual({ hours: '1', minutes: '30' });
     expect(hoursAndMinutes('180')).toEqual({ hours: '3', minutes: '' });
     expect(hoursAndMinutes('45')).toEqual({ hours: '', minutes: '45' });
+  });
+});
+
+describe("a transport listing's trip in Provider Mode (Stage F7)", () => {
+  const vehicle = {
+    id: 'vtest1',
+    name: 'Test Minivan',
+    seats: '7',
+    bags: '6',
+    childSeats: '2',
+    airCon: true,
+    wheelchair: false,
+    count: '1',
+    price: '60',
+  };
+
+  it('asks The trip after the details, and its vehicles in Price and booking', () => {
+    expect(addStepsOf('transport')).toEqual(['basics', 'photos', 'details', 'trip', 'price', 'check']);
+    expect(stepOfField('transport.from', 'transport')).toBe(4);
+    expect(stepOfField('transport.vehicles.0.seats', 'transport')).toBe(5);
+    expect(stepOfField('start_times', 'transport')).toBe(5);
+    // Its pin is no meeting point: asked with the details.
+    expect(stepOfField('lng', 'transport')).toBe(3);
+  });
+
+  it('sends its trip, booking rules and cancellation, and no price of its own, when booked in the app', () => {
+    const typed = withVehicle(
+      {
+        ...emptyDraft(null),
+        name: 'Test Transfer',
+        description: 'Test description.',
+        phone: '+000 00 000 0000',
+        timing: 'opening_hours',
+        bookUntil: '12',
+        instantConfirm: true,
+        cancellation: 'non_refundable',
+        price: '99',
+        unit: 'trip',
+        maxGuests: '9',
+        meetingPoint: 'Not for a trip',
+        trip: {
+          service: 'one_way',
+          from: ' Test Airport ',
+          to: 'Test Town',
+          bothWays: true,
+          area: 'Typed before',
+          driveHours: '3',
+          driveMinutes: '',
+          minHours: '',
+          dayHours: '',
+          vehicles: [],
+        },
+      },
+      0,
+      vehicle,
+    );
+    expect(tripBooked('transport', typed)).toBe(true);
+    const input = inputFromDraft('transport', typed);
+    expect(input).toMatchObject({
+      price_fils: null,
+      price_unit: null,
+      booking_timing: 'opening_hours',
+      book_until_hours: 12,
+      instant_confirm: true,
+      max_guests: null,
+      meeting_point: null,
+      places: null,
+      cancellation: 'non_refundable',
+      transport: {
+        service: 'one_way',
+        from: 'Test Airport',
+        to: 'Test Town',
+        both_ways: true,
+        drive_min: 180,
+        vehicles: [
+          {
+            id: 'vtest1',
+            name: 'Test Minivan',
+            seats: 7,
+            bags: 6,
+            child_seats: 2,
+            air_con: true,
+            wheelchair: false,
+            count: 1,
+            price_fils: 60000,
+          },
+        ],
+      },
+    });
+    expect(input.versions).toBeUndefined();
+    // Saved and opened again: the same boxes (only what the service uses comes back from the API).
+    const again = draftFromListing(ListingInputSchema.parse(input));
+    expect(again.trip).toMatchObject({ service: 'one_way', from: 'Test Airport', driveHours: '3', driveMinutes: '' });
+    expect(again.trip.vehicles).toEqual([vehicle]);
+  });
+
+  it("keeps today's price and unit when not booked in the app", () => {
+    const typed = {
+      ...emptyDraft(null),
+      price: '10',
+      unit: 'day',
+      trip: { ...emptyDraft(null).trip, service: 'not_booked' as const },
+    };
+    expect(tripBooked('transport', typed)).toBe(false);
+    expect(inputFromDraft('transport', typed)).toMatchObject({
+      price_fils: 10000,
+      price_unit: 'day',
+      booking_timing: null,
+      transport: { service: 'not_booked' },
+    });
+  });
+
+  it('writes, adds and removes a vehicle, and checks what is typed', () => {
+    const one = withVehicle(emptyDraft(null), 0, vehicle);
+    const two = withVehicle(one, 1, newVehicle());
+    expect(two.trip.vehicles).toHaveLength(2);
+    expect(two.trip.vehicles[1]?.count).toBe('1');
+    expect(withVehicle(two, 0, null).trip.vehicles.map((v) => v.id)).toEqual([two.trip.vehicles[1]?.id]);
+    expect(tripTyped({ ...one.trip, driveHours: '2', driveMinutes: '30', minHours: '' })).toBe(true);
+    expect(tripTyped({ ...one.trip, driveMinutes: 'half' })).toBe(false);
   });
 });

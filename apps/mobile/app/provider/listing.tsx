@@ -8,7 +8,14 @@ import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { LISTING_RULES, PHOTOS_TO_SEND, listingQuality, sendProblems, space } from '@petra-city/shared';
+import {
+  LISTING_RULES,
+  PHOTOS_TO_SEND,
+  activityBooking,
+  listingQuality,
+  sendProblems,
+  space,
+} from '@petra-city/shared';
 import { checkAbove, formText } from '../../src/account/errors';
 import { weekProblem } from '../../src/content/week';
 import {
@@ -31,6 +38,8 @@ import {
 import { QualityCard } from '../../src/provider/QualityCard';
 import { ExperienceFields } from '../../src/provider/ExperienceFields';
 import { TourFields } from '../../src/provider/TourFields';
+import { TripFields, TripPickupFields, TripRulesFields, TripVehiclesFields } from '../../src/provider/TripFields';
+import { tripBooked } from '../../src/provider/draft';
 import { bookingTyped, inputFromDraft, priceTyped } from '../../src/provider/draft';
 import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
 import { useListingEditor } from '../../src/provider/useListingEditor';
@@ -207,9 +216,33 @@ export default function ListingForm() {
         </>
       )}
 
+      {/* A transport listing: its trip (Stage F7). */}
+      {LISTING_RULES[category].questions === 'transport' && (
+        <>
+          <FormHeading>{t('provider.trip.title')}</FormHeading>
+          <TripFields form={form} set={set} error={error} />
+        </>
+      )}
+
       {/* A bookable listing: its versions and children's ages (Stage F5), its booking rules with its pin as the
-          meeting point (C1), and its cancellation rule. */}
-      {LISTING_RULES[category].bookable ? (
+          meeting point (C1), and its cancellation rule. A transport trip booked in the app: its vehicles, pickup times,
+          hours, rules and cancellation (Stage F7). */}
+      {tripBooked(category, form) ? (
+        <>
+          <FormHeading>{t('provider.trip.vehicles')}</FormHeading>
+          <TripVehiclesFields form={form} error={error} />
+          <FormHeading>{t('provider.trip.pickupTitle')}</FormHeading>
+          <TripPickupFields form={form} set={set} error={error} />
+          <View style={styles.part}>
+            <HoursFields form={form} set={set} problem={hoursError} />
+          </View>
+          <FormHeading>{t('provider.trip.howBook')}</FormHeading>
+          <TripRulesFields form={form} set={set} error={error} />
+          <CancellationFields form={form} set={set} error={error} hint={t('provider.trip.cancellationHint')} />
+          <FormHeading>{t('provider.form.sections.location')}</FormHeading>
+          <LocationCard form={form} set={set} category={category} error={error} />
+        </>
+      ) : activityBooking(LISTING_RULES[category]) ? (
         <>
           <FormHeading>{t('provider.versions.title')}</FormHeading>
           <VersionsFields {...fieldsProps} />

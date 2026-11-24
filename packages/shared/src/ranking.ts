@@ -21,6 +21,8 @@ import {
   tourOf,
 } from './questions/tour.ts';
 import type { ExperienceQualityKey, TourQualityKey } from './questions/tour.ts';
+import { TRANSPORT_QUALITY_KEYS, isBookedService, transportAnswered, transportOf } from './questions/transport.ts';
+import type { TransportQualityKey } from './questions/transport.ts';
 
 /** The five pages with filters, Sort and the Petra City order (Q175); the other categories keep their own order. */
 export const RANKED_CATEGORIES = [
@@ -111,10 +113,11 @@ export const QUALITY_SHARES = { photos: 0.3, description: 0.2, price: 0.1, times
  * The details counted for every listing: what is included, the languages, whether wheelchair users and strollers can
  * join, and how long it takes where the category asks it. "Not included" is not counted: it can rightly be empty. A
  * category with its own questions adds them (Stage F3: a tour's, TOUR_QUALITY_KEYS; Stage F4: a Things To Do
- * listing's, EXPERIENCE_QUALITY_KEYS).
+ * listing's, EXPERIENCE_QUALITY_KEYS; Stage F7: a transport trip's, TRANSPORT_QUALITY_KEYS, when it is booked in the
+ * app: one not booked keeps the details every listing has).
  */
 export const DETAIL_KEYS = ['included', 'languages', 'wheelchair', 'stroller', 'duration_min'] as const;
-export type DetailKey = (typeof DETAIL_KEYS)[number] | TourQualityKey | ExperienceQualityKey;
+export type DetailKey = (typeof DETAIL_KEYS)[number] | TourQualityKey | ExperienceQualityKey | TransportQualityKey;
 
 export interface QualityFacts {
   readonly photos: number;
@@ -145,14 +148,21 @@ export function qualityFacts(
     ? words(record.price_info).trim() !== ''
     : typeof record.price_fils === 'number' && typeof record.price_unit === 'string' && record.price_unit !== '';
   const hours = record.hours !== null && record.hours !== undefined;
-  const timed = type === 'activities' ? hours || filled(record.start_times) : hours;
+  // Set start times count as an activity's or a trip's times (a trip's from Stage F7).
+  const timed = type === 'places' ? hours : hours || filled(record.start_times);
+  const transport = rule.questions === 'transport' ? transportOf(record) : null;
+  const trips = isBookedService(transport?.service);
   const keys: DetailKey[] = [
     ...DETAIL_KEYS.filter((key) => key !== 'duration_min' || rule.duration),
     ...(rule.questions === 'tour' ? TOUR_QUALITY_KEYS : rule.questions === 'experience' ? EXPERIENCE_QUALITY_KEYS : []),
+    ...(trips ? TRANSPORT_QUALITY_KEYS : []),
   ];
   const tour = rule.questions === 'tour' ? tourOf(record) : null;
   const experience = rule.questions === 'experience' ? experienceOf(record) : null;
   const answered = (key: DetailKey): boolean => {
+    if ((TRANSPORT_QUALITY_KEYS as readonly string[]).includes(key)) {
+      return transportAnswered(transport, key as TransportQualityKey);
+    }
     if (rule.questions === 'experience' && (EXPERIENCE_QUALITY_KEYS as readonly string[]).includes(key)) {
       return experienceAnswered(experience, key as ExperienceQualityKey);
     }

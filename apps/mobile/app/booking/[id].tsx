@@ -10,7 +10,15 @@ import { CircleX, Mail, ReceiptText, Star } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
-import { doneRefunds, fullRefundUntil, paidCharge, reviewRuleOf, space, touchTargetMin } from '@petra-city/shared';
+import {
+  doneRefunds,
+  fullRefundUntil,
+  paidCharge,
+  reviewRuleOf,
+  space,
+  touchTargetMin,
+  transportOf,
+} from '@petra-city/shared';
 import type { BookingView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { formText } from '../../src/account/errors';
@@ -22,6 +30,7 @@ import {
   lineAmount,
   lineWords,
   momentWords,
+  shortDay,
   StatusChip,
   useCountWords,
   whenWords,
@@ -36,6 +45,7 @@ import { AppText, Button, Card, Notice, Screen, layout } from '../../src/ui';
 import { Problem } from '../../src/ui/form';
 import { QrCode } from '../../src/ui/qr';
 import { Row, RowGroup } from '../../src/ui/rows';
+import { aboutWords } from '../../src/content/trips';
 
 export default function Booking() {
   const { t } = useTranslation();
@@ -46,10 +56,12 @@ export default function Booking() {
   const accountId = useAccountId();
   const count = useCountWords();
   const { data: booking, setData, offline, error, reload } = useBooking(id);
+  // A transport trip's listing is a service (Stage F7); every other booking's an experience.
+  const type = booking?.trip ? 'amenities' : 'activities';
   // Go walks to the listing's pin: only while the listing is in the guide on this phone.
   const listing = useQuery(
-    (db) => (booking?.listing_id ? getRecord(db, 'activities', booking.listing_id) : Promise.resolve(null)),
-    [booking?.listing_id],
+    (db) => (booking?.listing_id ? getRecord(db, type, booking.listing_id) : Promise.resolve(null)),
+    [booking?.listing_id, type],
   );
   const [busy, setBusy] = useState(false);
   const [cancelError, setCancelError] = useState<unknown>(null);
@@ -84,14 +96,18 @@ export default function Booking() {
     review === null &&
     listing !== null &&
     listing !== undefined &&
-    reviewRuleOf('activities', listing) === 'booking';
+    reviewRuleOf(type, listing) === 'booking';
   const writeReview = () =>
     router.push({
       pathname: '/write-review',
       params: review
-        ? { type: 'activities', listing: review.listing_id, review: review.id }
-        : { type: 'activities', listing: booking.listing_id ?? '', booking: booking.id },
+        ? { type, listing: review.listing_id, review: review.id }
+        : { type, listing: booking.listing_id ?? '', booking: booking.id },
     });
+  // A transport trip (Stage F7, canvas board 9): its pickup and drop-off are words, so no Go; about how long it drives.
+  const trip = booking.trip;
+  const answers = trip && listing ? transportOf(listing) : null;
+  const drive = answers?.drive_min ?? null;
   // Its own rule, as booked (Stage F5, Q156): a non-refundable booking never refunds the visitor's cancelling.
   const refundFull =
     booking.cancellation !== 'non_refundable' && Date.now() <= fullRefundUntil(new Date(booking.starts_at)).getTime();
@@ -143,7 +159,7 @@ export default function Booking() {
             label={t('payment.finish')}
             onPress={() => router.push({ pathname: '/pay/[id]', params: { id: booking.id } })}
           />
-        ) : active && listing ? (
+        ) : active && listing && !trip ? (
           <View style={styles.footer}>
             <Button
               label={t('bookings.goMeeting')}
@@ -194,7 +210,7 @@ export default function Booking() {
           </AppText>
           <QrCode value={booking.code} size={150} label={t('bookings.qr', { code: booking.code })} />
           <AppText tone="muted" style={styles.center}>
-            {t('bookings.codeHint')}
+            {trip ? t('bookings.trip.codeHint') : t('bookings.codeHint')}
           </AppText>
         </Card>
       )}
@@ -203,16 +219,49 @@ export default function Booking() {
         {t('bookings.details')}
       </AppText>
       <Card style={styles.details}>
-        {booking.version_name && <Line label={t('bookings.version')} value={booking.version_name} first />}
-        <Line label={t('bookings.when')} value={whenWords(booking)} first={!booking.version_name} />
-        <Line label={t('bookings.howMany')} value={count(booking)} />
+        {trip ? (
+          // A transport trip (Stage F7, canvas board 9): its vehicle, pickup time, who's travelling, where the driver
+          // picks them up and drops them off, the time back, the hours and the flight.
+          <>
+            {booking.version_name && <Line label={t('bookings.trip.vehicle')} value={booking.version_name} first />}
+            <Line
+              label={t('bookings.when')}
+              value={[
+                `${shortDay(booking.day)} · ${t('bookings.trip.pickupAt', { time: booking.start_time })}`,
+                drive && (trip.service === 'one_way' || trip.service === 'return') ? aboutWords(drive, t, true) : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              first={!booking.version_name}
+            />
+            <Line label={t('bookings.trip.who.title')} value={count(booking)} />
+            <Line label={t('bookings.trip.pickupLabel')} value={[trip.from, trip.pickup].filter(Boolean).join(' · ')} />
+            {trip.dropoff && (
+              <Line
+                label={t('bookings.trip.dropoffLabel')}
+                value={[trip.to, trip.dropoff].filter(Boolean).join(' · ')}
+              />
+            )}
+            {trip.back_time && <Line label={t('bookings.trip.backTime')} value={trip.back_time} />}
+            {trip.service === 'by_hour' && trip.hours !== null && (
+              <Line label={t('bookings.trip.hours')} value={t('bookings.trip.hoursCount', { count: trip.hours })} />
+            )}
+            {trip.flight && <Line label={t('bookings.trip.flightShort')} value={trip.flight} />}
+          </>
+        ) : (
+          <>
+            {booking.version_name && <Line label={t('bookings.version')} value={booking.version_name} first />}
+            <Line label={t('bookings.when')} value={whenWords(booking)} first={!booking.version_name} />
+            <Line label={t('bookings.howMany')} value={count(booking)} />
+          </>
+        )}
         {booking.meeting_point && <Line label={t('bookings.meetingPoint')} value={booking.meeting_point} />}
         {booking.provider_name && <Line label={t('bookings.hostedBy')} value={booking.provider_name} />}
         {/* Its price lines as booked (Stage F5): adults, children, free infants, or one price for the group. */}
         {lines.map((l) => (
           <Line
             key={l.kind}
-            label={lineWords(t, l, l.kind === 'group' ? booking.guests : undefined)}
+            label={lineWords(t, l, l.kind === 'group' ? booking.guests : undefined, booking.version_name)}
             value={lineAmount(t, l)}
           />
         ))}
@@ -306,7 +355,7 @@ export default function Booking() {
         )}
       </RowGroup>
       <Problem text={cancelError !== null ? formText(t, cancelError) : null} />
-      {active && !listing && booking.listing_id === null && (
+      {active && !trip && !listing && booking.listing_id === null && (
         <AppText variant="small" tone="muted" style={styles.offline}>
           {t('bookings.noGo')}
         </AppText>
@@ -319,7 +368,9 @@ function Line({ label, value, first = false }: { label: string; value: string; f
   const { colors } = useTheme();
   return (
     <View style={[styles.line, !first && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
-      <AppText tone="muted">{label}</AppText>
+      <AppText tone="muted" style={styles.lineLabel}>
+        {label}
+      </AppText>
       <AppText tone="text" style={styles.lineValue}>
         {value}
       </AppText>
@@ -344,7 +395,9 @@ const styles = StyleSheet.create({
     minHeight: touchTargetMin + space['1'],
     paddingVertical: space['2'],
   },
-  lineValue: { flexShrink: 1, textAlign: 'right' },
+  // A long label wraps; a short value ("60 JOD") stays on one line, a long one wraps in its share.
+  lineLabel: { flex: 1 },
+  lineValue: { flexShrink: 0, maxWidth: '65%', textAlign: 'right' },
   section: { marginTop: space['5'] },
   receipts: { marginTop: space['3'] },
   note: { marginTop: space['2'] },

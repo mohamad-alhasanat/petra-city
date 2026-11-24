@@ -19,7 +19,9 @@ import { petraDate } from './events.ts';
 import { todayHours } from './hours.ts';
 import { providerShareFils } from './listings.ts';
 import { IdSchema } from './model.ts';
+import type { BookedTrip } from './model.ts';
 import type { PaidState, PaymentView } from './payments.ts';
+import { TripRequestSchema } from './questions/transport.ts';
 import type { PriceLine } from './versions.ts';
 
 /** Petra's offset from UTC, all year. */
@@ -233,8 +235,16 @@ export const BookingRequestSchema = z
     adults: partyCount(1).optional(),
     children: partyCount(0).optional(),
     infants: partyCount(0).optional(),
+    /**
+     * A transport trip (Stage F7; questions/transport.ts): the direction, passengers, bags, child seats, hours, the time
+     * back, the visitor's pickup and drop-off, their flight. Its vehicle is `version_id`; adults are not sent.
+     */
+    trip: TripRequestSchema.optional(),
   })
-  .refine((b) => b.adults !== undefined || b.guests !== undefined, { path: ['adults'], message: 'adult_needed' });
+  .refine((b) => b.adults !== undefined || b.guests !== undefined || b.trip !== undefined, {
+    path: ['adults'],
+    message: 'adult_needed',
+  });
 export type BookingRequest = z.infer<typeof BookingRequestSchema>;
 
 /**
@@ -323,6 +333,16 @@ export interface BookedParty {
   readonly lines: readonly PriceLine[] | null;
   readonly cancellation: Cancellation;
   readonly free_until: string | null;
+  /** A transport booking's trip as booked (Stage F7), with when its vehicle is free again; null for the others. */
+  readonly trip: BookedTripView | null;
+}
+
+/**
+ * A transport booking's trip, as the visitor, the driver and Petra City see it (Stage F7): the trip as booked, and when
+ * its vehicle is free again (the driver's and the dashboard's; Q216). The passengers are the booking's `guests`.
+ */
+export interface BookedTripView extends BookedTrip {
+  readonly kept_until: string | null;
 }
 
 /** A booking as its visitor sees it (My bookings, A booking): everything needed offline at the meeting point. */
@@ -433,6 +453,10 @@ export interface AdminBookingRow {
   /** Its payment in a word (Part 6): waiting for it, paid, paid back, or nothing paid. */
   readonly paid: PaidState;
   readonly created_at: string;
+  /** The version booked (Stage F5): a transport booking's vehicle (Stage F7). */
+  readonly version_name: string | null;
+  /** A transport booking's two ends as booked, or its area as `from` (Stage F7); null for the others. */
+  readonly trip_ends: { readonly from: string | null; readonly to: string | null } | null;
 }
 
 /** This month's bookings that stand (Q121), by the booking's day in Petra: how many, and the money as booked. */

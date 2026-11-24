@@ -6,7 +6,7 @@ import type { ContentType, RankedCategory } from '@petra-city/shared';
 import { categoryOf, isRankedCategory } from '@petra-city/shared';
 
 export type StepId =
-  'basics' | 'details' | 'tour' | 'experience' | 'price' | 'booking' | 'location' | 'photos' | 'publish';
+  'basics' | 'details' | 'tour' | 'experience' | 'trip' | 'price' | 'booking' | 'location' | 'photos' | 'publish';
 
 /** The tables whose records can be listings on the five pages: experiences, places, services. */
 export type StepType = 'activities' | 'places' | 'amenities';
@@ -71,10 +71,15 @@ export const STEPS: Readonly<Record<StepType, readonly Step[]>> = {
     { id: 'photos', fields: [] },
     { id: 'publish', fields: ['recommended'] },
   ],
+  // Transportation, the one service page (Stage F7, canvas board 9, approved 2026-11-21): The trip after Details; its
+  // vehicles (in The trip's answers) and hours on Price and times; how visitors book it, with its cancellation rule. A
+  // service not booked in the app keeps today's price, unit and hours there.
   amenities: [
     { id: 'basics', fields: ['type', 'kinds', 'name', 'notes', 'website', 'phone', 'whatsapp'] },
     { id: 'details', fields: ['included', 'not_included', 'languages', 'wheelchair', 'stroller'] },
+    { id: 'trip', fields: ['details'] },
     { id: 'price', fields: ['price_fils', 'price_unit', 'hours'] },
+    { id: 'booking', fields: ['booking_timing', 'start_times', 'book_until_hours', 'instant_confirm', 'cancellation'] },
     { id: 'location', fields: [] },
     { id: 'photos', fields: [] },
     { id: 'publish', fields: ['recommended'] },
@@ -116,18 +121,25 @@ export function stepsOf(type: StepType, page: RankedCategory): readonly Step[] {
   return page === 'tour_guides' ? TOUR_STEPS : page === 'things_to_do' ? EXPERIENCE_STEPS : STEPS.activities;
 }
 
-/** The step's name in the words: experiences have times, places and services opening hours. */
-export const stepWords = (type: StepType, id: StepId): string =>
-  id === 'price' ? (type === 'activities' ? 'priceTimes' : 'priceHours') : id;
+/**
+ * The step's name in the words: experiences have times, places and services opening hours, a transport trip booked in
+ * the app its vehicles and hours (`trip`, Stage F7).
+ */
+export const stepWords = (type: StepType, id: StepId, trip = false): string =>
+  id !== 'price' ? id : type === 'activities' ? 'priceTimes' : trip ? 'priceVehicles' : 'priceHours';
 
-/** The provider's calendar (read only) sits with the times: Booking for experiences, else Price and hours. */
-export const calendarStep = (type: StepType): StepId => (type === 'activities' ? 'booking' : 'price');
+/** The provider's calendar (read only) sits with the times: Booking for experiences and trips, else Price and hours. */
+export const calendarStep = (type: StepType): StepId => (type === 'places' ? 'price' : 'booking');
 
-/** The step that holds a field, or where a problem with it is fixed ("name.en" → name; location; photos). */
+/**
+ * The step that holds a field, or where a problem with it is fixed ("name.en" → name; location; photos). A transport
+ * trip's vehicles are its answers', shown on Price and times (Stage F7).
+ */
 export function stepOfField(type: StepType, page: RankedCategory, field: string): StepId | null {
   const key = field.split('.')[0] ?? field;
   if (key === 'lng' || key === 'lat') return 'location';
   if (key === 'gallery') return 'photos';
+  if (type === 'amenities' && field.startsWith('details.transport.vehicles')) return 'price';
   return stepsOf(type, page).find((step) => step.fields.includes(key))?.id ?? null;
 }
 

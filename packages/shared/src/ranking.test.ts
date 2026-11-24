@@ -43,8 +43,9 @@ describe('the weights', () => {
   it('count reliability on the pages booked in the app only', () => {
     expect(weightsOf('tour_guides')).toEqual(BOOKED_WEIGHTS);
     expect(weightsOf('things_to_do')).toEqual(BOOKED_WEIGHTS);
-    // Not booked in the app yet: transport (F7), places to stay (F9); restaurants never.
-    expect(weightsOf('transportation')).toEqual(NOT_BOOKED_WEIGHTS);
+    // Transport trips are booked from Stage F7 (Q213).
+    expect(weightsOf('transportation')).toEqual(BOOKED_WEIGHTS);
+    // Not booked in the app yet: places to stay (F9); restaurants never.
     expect(weightsOf('accommodation')).toEqual(NOT_BOOKED_WEIGHTS);
     expect(weightsOf('restaurants')).toEqual(NOT_BOOKED_WEIGHTS);
   });

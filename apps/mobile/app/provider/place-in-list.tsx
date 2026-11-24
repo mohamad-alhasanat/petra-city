@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { QUALITY_CHARACTERS, QUALITY_PHOTOS, radius, rankTips, space, touchTargetMin } from '@petra-city/shared';
 import type { ListingRank, RankTip } from '@petra-city/shared';
+import { positionWords } from '../../src/content/ordinal';
 import { LoadError, Loading, listingHref } from '../../src/provider/cards';
 import { useProviderListings } from '../../src/provider/useProviderListings';
 import { useTheme } from '../../src/theme';
@@ -87,7 +88,7 @@ function Details({ rank }: { rank: ListingRank }) {
       <Card style={styles.head}>
         <View style={styles.position}>
           <AppText variant="display" tone="highlight">
-            {t('rank.position', { count: rank.position, ordinal: true })}
+            {positionWords(t, rank.position)}
           </AppText>
           <AppText tone="text" style={styles.grow}>
             {t('rank.of', { total: rank.total, page: t(`categories.names.${rank.category}`) })}

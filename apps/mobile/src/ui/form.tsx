@@ -4,7 +4,7 @@
 import { Check, CircleAlert, Clock } from 'lucide-react-native';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 import { radius, space, touchTargetMin } from '@petra-city/shared';
 import { fontFamily, useTheme } from '../theme';
@@ -64,7 +64,10 @@ export function TextField({
   );
 }
 
-/** One choice among a few (a provider's category); `footer` ends the list ("Not in the list? Add it", Part 4). */
+/**
+ * One choice among a few (a provider's category); `footer` ends the list ("Not in the list? Add it", Part 4). An option
+ * may say more under its name (a transport listing's services, Stage F7).
+ */
 export function ChoiceList<T extends string>({
   label,
   hint,
@@ -76,7 +79,7 @@ export function ChoiceList<T extends string>({
 }: {
   label: string;
   hint?: string;
-  options: readonly { readonly value: T; readonly label: string }[];
+  options: readonly { readonly value: T; readonly label: string; readonly hint?: string }[];
   value: T | null;
   onChange: (value: T) => void;
   error?: string | null;
@@ -112,11 +115,69 @@ export function ChoiceList<T extends string>({
               <AppText variant="strong" style={{ color: on ? colors.onHighlightFill : colors.text }}>
                 {option.label}
               </AppText>
+              {option.hint ? (
+                <AppText variant="small" style={{ color: on ? colors.onHighlightFill : colors.textMuted }}>
+                  {option.hint}
+                </AppText>
+              ) : null}
             </Pressable>
           );
         })}
       </View>
       {footer}
+      <Problem text={error} />
+    </View>
+  );
+}
+
+/**
+ * A yes or no as a switch, its words beside it (a transport listing's both ways and vehicle comfort, Stage F7): the whole
+ * row toggles it, and screen readers hear one switch.
+ */
+export function SwitchField({
+  label,
+  hint,
+  value,
+  onChange,
+  error,
+}: {
+  label: string;
+  hint?: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  error?: string | null;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.field}>
+      <Pressable
+        onPress={() => onChange(!value)}
+        accessibilityRole="switch"
+        accessibilityLabel={label}
+        accessibilityHint={hint}
+        accessibilityState={{ checked: value }}
+        style={({ pressed }) => [styles.switchRow, pressed && styles.pressed]}
+      >
+        <View style={styles.problemText}>
+          <AppText variant="strong" tone="text">
+            {label}
+          </AppText>
+          {hint ? (
+            <AppText variant="small" tone="muted">
+              {hint}
+            </AppText>
+          ) : null}
+        </View>
+        <Switch
+          value={value}
+          onValueChange={onChange}
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          trackColor={{ false: colors.border, true: colors.highlightFill }}
+          thumbColor={value ? colors.onHighlightFill : colors.text}
+          ios_backgroundColor={colors.border}
+        />
+      </Pressable>
       <Problem text={error} />
     </View>
   );
@@ -251,6 +312,7 @@ const styles = StyleSheet.create({
   choice: {
     minHeight: touchTargetMin,
     justifyContent: 'center',
+    paddingVertical: space['2'],
     paddingHorizontal: space['4'],
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
@@ -269,6 +331,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   chipText: { flexShrink: 1 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space['3'], minHeight: touchTargetMin },
   faded: { opacity: 0.45 },
   pressed: { opacity: 0.85 },
 });

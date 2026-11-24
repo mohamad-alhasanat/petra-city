@@ -37,6 +37,7 @@ export * from './notifications.ts';
 export * from './quality.ts';
 export * from './ranking.ts';
 export * from './questions/tour.ts';
+export * from './questions/transport.ts';
 export * from './contact.ts';
 export * from './documents.ts';
 export * from './options.ts';

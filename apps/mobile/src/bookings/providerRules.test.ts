@@ -51,6 +51,7 @@ function booking(id: string, values: Partial<ProviderBookingView> = {}): Provide
     lines: null,
     cancellation: 'free_24h',
     free_until: null,
+    trip: null,
     created_at: '2026-11-09T09:00:00.000Z',
     ...values,
   };

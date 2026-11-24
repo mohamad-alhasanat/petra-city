@@ -279,12 +279,80 @@ export const ExperienceAnswersSchema = TourAnswersSchema.extend({
 export type ExperienceAnswers = z.infer<typeof ExperienceAnswersSchema>;
 
 /**
+ * What a transport listing offers (Stage F7; Mohamad, 2026-11-21, Q212, Q213): one service, chosen first. Visitors book
+ * the first four in the app; rentals, buses sold per seat and luggage-only transfers are "not booked in the app" and
+ * keep a price, a unit and hours, without Book. Built-in values the booking relies on, never a choice list.
+ */
+export const TRANSPORT_SERVICES = ['one_way', 'return', 'by_hour', 'full_day', 'not_booked'] as const;
+export type TransportService = (typeof TRANSPORT_SERVICES)[number];
+/** The services visitors book in the app (Q213). */
+export const BOOKED_SERVICES = ['one_way', 'return', 'by_hour', 'full_day'] as const;
+export type BookedService = (typeof BOOKED_SERVICES)[number];
+/** A transport listing's vehicles, its versions (Q163, Q212): at most 3. */
+export const MAX_VEHICLES = 3;
+export const MAX_VEHICLE_SEATS = 60;
+export const MAX_VEHICLE_BAGS = 60;
+export const MAX_CHILD_SEATS = 10;
+/** How many of one vehicle a driver has (canvas approved 2026-11-21: 1 to 20). */
+export const MAX_VEHICLE_COUNT = 20;
+/** The longest drive one way, in minutes (12 hours). */
+export const MAX_DRIVE_MIN = 720;
+/** By the hour: the most hours visitors book (Q217). A full day lasts at most MAX_DAY_HOURS. */
+export const MAX_TRIP_HOURS = 12;
+export const MAX_DAY_HOURS = 16;
+/** The longest From, To or area, and the longest pickup or drop-off a visitor types (canvas: 200 characters). */
+export const TRIP_WORDS_MAX = 200;
+/** A flight number as visitors type it (Q219 B): letters and digits, e.g. "RJ 183". */
+export const FLIGHT_MAX = 8;
+export const FLIGHT_PATTERN = /^[A-Z0-9]{2,3} ?[0-9]{1,4}[A-Z]?$/;
+
+/**
+ * One of a transport listing's vehicles (Stage F7, Q212, Q218): its name, the passengers it takes (babies too), its
+ * bags, the child seats the driver carries (free), air conditioning, wheelchair access, how many of it the driver has,
+ * and its price for the whole vehicle (per trip, for there and back, per hour or for the day: the service says which,
+ * Q159). Null is "not said yet" in a draft; sending needs every number.
+ */
+export const VehicleSchema = z.object({
+  id: z.string().regex(VERSION_ID_PATTERN),
+  name: LocalizedTextSchema.nullable(),
+  seats: z.int().min(1).max(MAX_VEHICLE_SEATS).nullable(),
+  bags: z.int().min(0).max(MAX_VEHICLE_BAGS).nullable(),
+  child_seats: z.int().min(0).max(MAX_CHILD_SEATS).nullable(),
+  air_con: z.boolean(),
+  wheelchair: z.boolean(),
+  count: z.int().min(1).max(MAX_VEHICLE_COUNT).nullable(),
+  price_fils: z.int().min(0).nullable(),
+});
+export type Vehicle = z.infer<typeof VehicleSchema>;
+
+/**
+ * A transport listing's own answers (Stage F7; Mohamad, 2026-11-21, Q212–Q218, canvas approved the same day), after
+ * Viator's Transport questions, in our own words: the service; a transfer's two ends in words, any place, never a pin
+ * (Q158, Q214), and whether it runs both ways; by the hour or for a full day, the area served; the drive time one way
+ * (a one-way trip keeps the vehicle twice that, Q216); the fewest hours (by the hour, Q217) or the day's hours (full
+ * day); and the vehicles.
+ */
+export const TransportAnswersSchema = z.object({
+  service: z.enum(TRANSPORT_SERVICES).nullable(),
+  from: LocalizedTextSchema.nullable(),
+  to: LocalizedTextSchema.nullable(),
+  both_ways: z.boolean().nullable(),
+  area: LocalizedTextSchema.nullable(),
+  drive_min: z.int().min(1).max(MAX_DRIVE_MIN).nullable(),
+  min_hours: z.int().min(1).max(MAX_TRIP_HOURS).nullable(),
+  day_hours: z.int().min(1).max(MAX_DAY_HOURS).nullable(),
+  vehicles: z.array(VehicleSchema).max(MAX_VEHICLES).nullable(),
+});
+export type TransportAnswers = z.infer<typeof TransportAnswersSchema>;
+
+/**
  * A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's (`tour`), a Things To
- * Do listing's (`experience`, Stage F4).
+ * Do listing's (`experience`, Stage F4), a transport listing's (`transport`, Stage F7).
  */
 export const ListingDetailsSchema = z.object({
   tour: TourAnswersSchema.nullable().optional(),
   experience: ExperienceAnswersSchema.nullable().optional(),
+  transport: TransportAnswersSchema.nullable().optional(),
 });
 export type ListingDetails = z.infer<typeof ListingDetailsSchema>;
 
@@ -464,6 +532,16 @@ export const AmenitySchema = listingRecord({
   /** Up to 3 types of that list (Part 5, Q144 B; migration 029). */
   kinds: subTypes,
   ...listingDetails,
+  /**
+   * A transport listing visitors book (Stage F7, migration 036), as a Things To Do listing: at set pickup times or any
+   * time in its hours (Q215), booking closing some hours before, confirmed at once or by the driver, and its
+   * cancellation rule (Q156). Empty for the other services and for Petra City's own records.
+   */
+  booking_timing: z.enum(BOOKING_TIMINGS).nullable(),
+  start_times: z.array(z.string().regex(START_TIME_PATTERN)).max(MAX_START_TIMES).nullable(),
+  book_until_hours: z.int().min(0).max(MAX_BOOK_UNTIL_HOURS).nullable(),
+  instant_confirm: z.boolean(),
+  cancellation: z.enum(CANCELLATIONS),
 });
 
 export const EventSchema = contentRecord({
@@ -968,6 +1046,32 @@ export const NOTIFICATION_TARGETS = [
 ] as const;
 export type NotificationTarget = (typeof NOTIFICATION_TARGETS)[number];
 
+/** A transfer that runs both ways (Q214): out is From → To, back is To → From. Other trips are always out. */
+export const TRIP_DIRECTIONS = ['out', 'back'] as const;
+export type TripDirection = (typeof TRIP_DIRECTIONS)[number];
+
+/**
+ * A transport booking's trip as booked (Stage F7; Q212–Q219): the service and the direction; the trip's ends (or the
+ * area served) as the listing named them then; where the visitor is picked up and dropped off, in their words (Q214),
+ * and their flight (optional, Q219 B), cleared when they delete their account (Privacy Policy); their bags and the
+ * child seats they asked for (Q218); the hours booked (by the hour, Q217); the pickup time back (a return the same day).
+ * The passengers are the booking's `guests`, the vehicle its version.
+ */
+export const BookedTripSchema = z.object({
+  service: z.enum(BOOKED_SERVICES),
+  direction: z.enum(TRIP_DIRECTIONS),
+  from: z.string().max(TRIP_WORDS_MAX).nullable(),
+  to: z.string().max(TRIP_WORDS_MAX).nullable(),
+  pickup: z.string().max(TRIP_WORDS_MAX).nullable(),
+  dropoff: z.string().max(TRIP_WORDS_MAX).nullable(),
+  flight: z.string().max(FLIGHT_MAX).nullable(),
+  bags: z.int().min(0).max(MAX_VEHICLE_BAGS),
+  child_seats: z.int().min(0).max(MAX_CHILD_SEATS),
+  hours: z.int().min(1).max(MAX_DAY_HOURS).nullable(),
+  back_time: z.string().regex(START_TIME_PATTERN).nullable(),
+});
+export type BookedTrip = z.infer<typeof BookedTripSchema>;
+
 /**
  * A booking (C2.1, migration 021): who booked which listing of which provider, for which day and start time (Petra),
  * how many guests, and the money as booked: the price and its unit, the total, Petra City's 20% and the provider's 80%
@@ -1023,6 +1127,10 @@ export const BookingSchema = z.strictObject({
     .nullable(),
   places_used: z.int().min(0).max(MAX_GUESTS),
   cancellation: z.enum(CANCELLATIONS),
+  /** A transport booking (Stage F7, migration 036): when its vehicle is free again (Q216); null for the others. */
+  ends_at: DateTimeSchema.nullable(),
+  /** A transport booking's trip as booked (Stage F7, Q212–Q219); null for the others. */
+  trip: BookedTripSchema.nullable(),
   status: z.enum(BOOKING_STATUSES),
   /** Waiting: the provider answers by then (24 hours, or the start if sooner), or it expires (Q107). */
   reply_by: DateTimeSchema.nullable(),

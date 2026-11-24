@@ -47,6 +47,9 @@ import {
   groupFieldOf,
   isContentType,
   isOwnedType,
+  isBookedService,
+  transportOf,
+  transportPrice,
   kindListOf,
   TOUR_GUIDE_KIND,
   OWNED_CONTENT_TYPES,
@@ -412,6 +415,23 @@ export function contentRoutes({
     if (!input) return null;
     for (const [key, value] of Object.entries(input)) {
       if (typeof value === 'string' && isTimeColumn(type, key)) input[key] = new Date(value).toISOString();
+    }
+    // A transport trip visitors book (Stage F7) is priced from its cheapest vehicle, as the app sends it (listings.ts).
+    if (type === 'amenities' && input.type === 'transport') {
+      const answers = transportOf(input);
+      const price = transportPrice(answers);
+      if (isBookedService(answers?.service)) {
+        input.price_fils = price?.price_fils ?? null;
+        input.price_unit = price?.price_unit ?? null;
+      } else {
+        // Not booked in the app: no booking rules.
+        Object.assign(input, {
+          booking_timing: null,
+          start_times: null,
+          book_until_hours: null,
+          instant_confirm: false,
+        });
+      }
     }
     return input;
   }

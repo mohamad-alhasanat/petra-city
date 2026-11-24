@@ -5,7 +5,8 @@
 // it; only the provider sees it until
 // it is sent. Opened again from Listings ("Not sent yet"), it continues at the first step that still needs something.
 // A bookable listing (C1: Things To Do and Tour Guides) asks its booking rules and meeting point in step 4, "Price and
-// booking".
+// booking". A transport listing answers The trip after the details (Stage F7); booked in the app, its Price and booking
+// step asks its vehicles, when visitors can be picked up and how they book; not booked, today's price and hours.
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { CircleCheck, ImageOff } from 'lucide-react-native';
@@ -16,10 +17,13 @@ import {
   COMMISSION_PERCENT,
   LISTING_RULES,
   PHOTOS_TO_SEND,
+  activityBooking,
   formatJod,
   listingQuality,
   sendProblems,
   space,
+  transportPrice,
+  transportColumns,
 } from '@petra-city/shared';
 import type { ListingInput, OptionLists, ProviderCategory, ProviderListing } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
@@ -46,7 +50,16 @@ import {
 import { ExperienceFields } from '../../src/provider/ExperienceFields';
 import { QualityCard } from '../../src/provider/QualityCard';
 import { TourFields } from '../../src/provider/TourFields';
-import { addStepsOf, bookingTyped, inputFromDraft, priceTyped, stepOfField } from '../../src/provider/draft';
+import { TripFields, TripPickupFields, TripRulesFields, TripVehiclesFields } from '../../src/provider/TripFields';
+import {
+  addStepsOf,
+  bookingTyped,
+  inputFromDraft,
+  priceTyped,
+  stepOfField,
+  tripBooked,
+  tripTyped,
+} from '../../src/provider/draft';
 import type { AddStep } from '../../src/provider/draft';
 import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
 import { useListingEditor } from '../../src/provider/useListingEditor';
@@ -217,18 +230,21 @@ export default function AddListing() {
   }
 
   const problems = sendProblems(category, input, photos);
+  // A Things To Do listing or a tour (C1); a transport listing booked in the app (Stage F7).
+  const activity = activityBooking(LISTING_RULES[category]);
+  const trips = tripBooked(category, form);
   const ready: Readonly<Record<AddStep, boolean>> = {
     basics: nameReady,
     photos: true,
     details: true,
     tour: true,
     experience: true,
+    trip: tripTyped(form.trip),
     price: priceTyped(form) && bookingTyped(form),
     check: problems.length === 0 && !hoursIssue,
   };
-  const bookable = LISTING_RULES[category].bookable;
-  /** The step's name and line: a bookable listing's price step is "Price and booking". */
-  const stepKey = bookable && stepId === 'price' ? 'priceBooking' : stepId;
+  /** The step's name and line: a bookable listing's price step is "Price and booking"; a trip's asks its vehicles. */
+  const stepKey = stepId === 'price' && trips ? 'tripPrice' : activity && stepId === 'price' ? 'priceBooking' : stepId;
   const hoursError =
     hoursChecked && hoursIssue ? t('provider.form.hoursProblem', { day: t(`days.${hoursIssue}`) }) : null;
 
@@ -293,7 +309,7 @@ export default function AddListing() {
           <DescriptionField {...fieldsProps} />
           <DetailsFields {...fieldsProps} />
           {/* A bookable listing's pin is its meeting point, asked with the booking rules in step 4 (C1). */}
-          {!bookable && (
+          {!activity && (
             <>
               <FormHeading>{t('provider.form.sections.location')}</FormHeading>
               <LocationCard form={form} set={set} category={category} error={error} />
@@ -304,12 +320,13 @@ export default function AddListing() {
 
       {stepId === 'tour' && <TourFields {...fieldsProps} />}
       {stepId === 'experience' && <ExperienceFields {...fieldsProps} />}
+      {stepId === 'trip' && <TripFields form={form} set={set} error={error} />}
 
       {stepId === 'price' && (
         <>
           {/* A bookable listing (Stage F5, canvas screen 1): its versions, children's ages, how visitors book and its
               cancellation rule, then its hours. */}
-          {bookable ? (
+          {activity ? (
             <>
               <FormHeading>{t('provider.versions.title')}</FormHeading>
               <VersionsFields {...fieldsProps} />
@@ -319,12 +336,28 @@ export default function AddListing() {
               <BookingFields form={form} set={set} category={category} error={error} />
               <CancellationFields form={form} set={set} error={error} />
             </>
+          ) : trips ? (
+            // A transport trip booked in the app (Stage F7, canvas board 2): its vehicles, when visitors can be picked
+            // up, its hours, how visitors book and its cancellation rule.
+            <>
+              <FormHeading>{t('provider.trip.vehicles')}</FormHeading>
+              <TripVehiclesFields form={form} error={error} />
+              <FormHeading>{t('provider.trip.pickupTitle')}</FormHeading>
+              <TripPickupFields form={form} set={set} error={error} />
+            </>
           ) : (
             <PriceFields {...fieldsProps} />
           )}
           <View style={styles.part}>
             <HoursFields form={form} set={set} problem={hoursError} />
           </View>
+          {trips && (
+            <>
+              <FormHeading>{t('provider.trip.howBook')}</FormHeading>
+              <TripRulesFields form={form} set={set} error={error} />
+              <CancellationFields form={form} set={set} error={error} hint={t('provider.trip.cancellationHint')} />
+            </>
+          )}
           <FormHeading>{t('provider.form.sections.contact')}</FormHeading>
           <ContactFields {...fieldsProps} />
         </>
@@ -407,8 +440,13 @@ function ListingPreview({
   const several = (input.versions ?? []).length > 0;
   const shown = several ? lowest : prices[0] && input.price_fils !== null ? prices[0] : null;
   const unit = shown ? lists.price_unit?.find((o) => o.value === shown.unit)?.label : null;
-  const price =
-    shown && unit
+  // A transport trip booked in the app (Stage F7): "From" its cheapest vehicle, per vehicle or per hour.
+  const trip = input.transport ? transportPrice(transportColumns(input.transport)) : null;
+  const price = trip
+    ? t(trip.price_unit === 'hour' ? 'provider.trip.fromPerHour' : 'provider.trip.fromPerVehicle', {
+        amount: formatJod(trip.price_fils),
+      })
+    : shown && unit
       ? t(several ? 'provider.versions.fromPrice' : 'record.priceAmount', { amount: formatJod(shown.fils), unit })
       : input.price_info;
   return (

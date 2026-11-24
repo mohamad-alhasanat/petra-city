@@ -15,6 +15,7 @@ import {
   MAX_START_TIMES,
   MEETING_POINT_MAX,
   START_TIME_PATTERN,
+  VERSION_ID_PATTERN,
   VERSION_NAME_MAX,
 } from './booking.ts';
 import { CancellationSchema, VersionsInputSchema, versionColumns, versionProblems } from './versions.ts';
@@ -48,9 +49,17 @@ import {
   DIFFICULTIES,
   FITNESS_LEVELS,
   IdSchema,
+  MAX_CHILD_SEATS,
+  MAX_DAY_HOURS,
+  MAX_DRIVE_MIN,
   MAX_KINDS,
   MAX_STOP_MINUTES,
   MAX_TOUR_STOPS,
+  MAX_TRIP_HOURS,
+  MAX_VEHICLE_BAGS,
+  MAX_VEHICLE_COUNT,
+  MAX_VEHICLE_SEATS,
+  MAX_VEHICLES,
   MENU_MAX,
   NODE_TYPES,
   PARTICIPATION,
@@ -60,9 +69,18 @@ import {
   TOUR_ENDS,
   TOUR_GUIDE_KIND,
   TRAIL_PLACE_ROLES,
+  TRANSPORT_SERVICES,
+  TRIP_WORDS_MAX,
   VENUES,
 } from './model.ts';
 import { experienceOf, experienceProblems, tourOf, tourProblems } from './questions/tour.ts';
+import {
+  isBookedService,
+  transportColumns,
+  transportInputOf,
+  transportOf,
+  transportProblems,
+} from './questions/transport.ts';
 
 // ── Building blocks ─────────────────────────────────────────────────────────────────────────────
 
@@ -252,11 +270,73 @@ const ExperienceAnswersInput = TourAnswersInput.extend({
   led_by: optional(z.string().trim().min(1, 'choice_required').max(64, 'choice_required')),
 });
 
-/** A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's, a Things To Do's. */
+const wholeInput = (min: number, max: number) =>
+  optional(z.int({ error: 'number_invalid' }).min(min, 'number_invalid').max(max, 'number_invalid'));
+
+/** One vehicle of a transport trip (Stage F7, Q212, Q218): its name in words and its numbers. */
+const VehicleAnswersInput = z.strictObject({
+  id: z.string().regex(VERSION_ID_PATTERN, 'value_invalid'),
+  name: optionalText(VERSION_NAME_MAX),
+  seats: wholeInput(1, MAX_VEHICLE_SEATS),
+  bags: wholeInput(0, MAX_VEHICLE_BAGS),
+  child_seats: wholeInput(0, MAX_CHILD_SEATS),
+  air_con: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
+  wheelchair: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
+  count: wholeInput(1, MAX_VEHICLE_COUNT),
+  price_fils: wholeInput(0, MAX_PRICE_FILS),
+});
+
+/**
+ * A transport trip's answers (Stage F7, Q212–Q218): filled by the driver in the app, or here. Kept as the app keeps
+ * them: only what the service uses (questions/transport.ts, transportColumns).
+ */
+const TransportAnswersInput = z
+  .strictObject({
+    service: optional(choice(TRANSPORT_SERVICES)),
+    from: optionalText(TRIP_WORDS_MAX),
+    to: optionalText(TRIP_WORDS_MAX),
+    both_ways: optional(z.boolean()),
+    area: optionalText(TRIP_WORDS_MAX),
+    drive_min: wholeInput(1, MAX_DRIVE_MIN),
+    min_hours: wholeInput(1, MAX_TRIP_HOURS),
+    day_hours: wholeInput(1, MAX_DAY_HOURS),
+    vehicles: z.preprocess(
+      (value) => (value === undefined || (Array.isArray(value) && value.length === 0) ? null : value),
+      z
+        .array(VehicleAnswersInput)
+        .max(MAX_VEHICLES, 'too_many_vehicles')
+        .refine((list) => new Set(list.map((v) => v.id)).size === list.length, 'value_invalid')
+        .nullable(),
+    ),
+  })
+  .transform((answers) => transportColumns(transportInputOf(answers)));
+
+/**
+ * A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's, a Things To Do's, a
+ * transport trip's (Stage F7).
+ */
 const DetailsInput = z.preprocess(
   (value) => (value === undefined || value === '' ? null : value),
-  z.strictObject({ tour: optional(TourAnswersInput), experience: optional(ExperienceAnswersInput) }).nullable(),
+  z
+    .strictObject({
+      tour: optional(TourAnswersInput),
+      experience: optional(ExperienceAnswersInput),
+      transport: optional(TransportAnswersInput),
+    })
+    .nullable(),
 );
+
+/**
+ * A transport trip's booking rules (Stage F7, Q215, Q156): as an activity's, without a meeting point, places or most
+ * guests: set pickup times or any time in its hours, book until, confirmed at once, its cancellation rule.
+ */
+const tripBookingInput = {
+  booking_timing: bookingInput.booking_timing,
+  start_times: bookingInput.start_times,
+  book_until_hours: bookingInput.book_until_hours,
+  instant_confirm: bookingInput.instant_confirm,
+  cancellation: bookingInput.cancellation,
+};
 
 /** At set start times: at least one time. */
 function startTimesGiven(value: { booking_timing: string | null; start_times: string[] | null }, ctx: Refinement) {
@@ -446,11 +526,15 @@ export const AmenityInputSchema = z
     /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
     kinds: OptionKindsInput,
     ...listingDetailsInput,
+    /** A transport trip's answers and booking rules (Stage F7): empty for the other services. */
+    details: DetailsInput,
+    ...tripBookingInput,
     ...provenanceInput,
   })
   .superRefine((value, ctx) => {
     locationComplete(value, ctx);
     priceComplete(value, ctx);
+    startTimesGiven(value, ctx);
   });
 
 export const AlertInputSchema = z
@@ -709,6 +793,28 @@ export function publishProblems(
     // group size can be published, and booking it waits until it is set (Q195).
     if (record.booking_timing) {
       problems.push(...versionProblems(record).filter((p) => !FIRST_VERSION_LIMITS.has(p.field)));
+    }
+  }
+  // A transport trip (Stage F7): what its service needs, no contact details in a provider's words, and, when visitors
+  // book it, its booking rules (Q215). A record without answers (made before F7, or Petra City's own) is not booked in
+  // the app, as before.
+  const transport = type === 'amenities' && record.type === 'transport' ? transportOf(record) : null;
+  if (transport) {
+    const contact = typeof record.provider_id === 'string';
+    problems.push(...transportProblems(transport, 'details.transport', { contact }));
+    if (isBookedService(transport.service)) {
+      if (isBlank(record.booking_timing)) problems.push({ field: 'booking_timing', message: 'choice_required' });
+      else if (record.booking_timing === 'opening_hours' && isBlank(record.hours)) {
+        problems.push({ field: 'hours', message: 'hours_needed' });
+      } else if (
+        record.booking_timing === 'start_times' &&
+        !(Array.isArray(record.start_times) && record.start_times.length > 0)
+      ) {
+        problems.push({ field: 'start_times', message: 'times_needed' });
+      }
+      if (typeof record.book_until_hours !== 'number') {
+        problems.push({ field: 'book_until_hours', message: 'number_required' });
+      }
     }
   }
   if (type === 'events' && isBlank(record.starts_at) && isBlank(record.recurrence)) {

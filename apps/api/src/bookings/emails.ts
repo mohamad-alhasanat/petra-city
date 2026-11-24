@@ -46,6 +46,15 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  * F5: "2 × Per Family" (Q147 A), or "2 guests".
  */
 const count = (b: MailBooking) => {
+  // A transport trip (Stage F7, Q218): passengers, bags and child seats, and the hours of a driver by the hour.
+  if (b.trip) {
+    return [
+      plural(b.guests, 'passenger', 'passengers'),
+      ...(b.trip.bags ? [plural(b.trip.bags, 'bag', 'bags')] : []),
+      ...(b.trip.child_seats ? [plural(b.trip.child_seats, 'child seat', 'child seats')] : []),
+      ...(b.trip.service === 'by_hour' && b.trip.hours ? [plural(b.trip.hours, 'hour', 'hours')] : []),
+    ].join(', ');
+  }
   if (b.adults !== null) {
     if (!(b.lines ?? []).some((l) => l.kind === 'adult')) return plural(b.guests, 'person', 'people');
     return [
@@ -59,7 +68,24 @@ const count = (b: MailBooking) => {
 /** The listing, and its version when it has several (Stage F5). */
 const listingWords = (b: MailBooking) => (b.version_name ? `${b.listing_name} (${b.version_name})` : b.listing_name);
 const what = (b: MailBooking) => `${listingWords(b)}, ${when(b)}, ${count(b)}.`;
-const meeting = (b: Booking) => (b.meeting_point ? [`Meeting point: ${b.meeting_point}`, ''] : []);
+/**
+ * Where the visitor meets the provider: the meeting point, or a transport trip's way, pickup and drop-off in the
+ * visitor's words, time back and flight (Stage F7, Q214, Q219 B).
+ */
+const meeting = (b: Booking) => {
+  const trip = b.trip;
+  if (!trip) return b.meeting_point ? [`Meeting point: ${b.meeting_point}`, ''] : [];
+  return [
+    ...(trip.from && trip.to ? [`Trip: ${trip.from} to ${trip.to}`] : trip.from ? [`Area: ${trip.from}`] : []),
+    ...(trip.pickup ? [`Pickup: ${trip.pickup}`] : []),
+    ...(trip.dropoff ? [`Drop-off: ${trip.dropoff}`] : []),
+    ...(trip.back_time ? [`Pickup back: ${trip.back_time}`] : []),
+    ...(trip.flight ? [`Flight: ${trip.flight}`] : []),
+    '',
+  ];
+};
+/** Where the visitor shows the code: at the meeting point, or to the driver at pickup (Stage F7). */
+const showCodeAt = (b: Booking) => (b.trip ? 'to you at pickup' : 'at the meeting point');
 const refundRule = (b: Booking) => {
   // The booking's own rule (Stage F5, Q156).
   if (b.cancellation === 'non_refundable') {
@@ -195,8 +221,11 @@ export const providerNew = (to: string, b: MailBooking): MailMessage => ({
   text: [
     what(b),
     '',
+    ...(b.trip ? meeting(b) : []),
     'It is confirmed: your listing says "Confirm instantly".',
-    `The visitor shows you this code at the meeting point: ${b.code}.`,
+    b.trip
+      ? `The visitor shows this code ${showCodeAt(b)}: ${b.code}.`
+      : `The visitor shows you this code at the meeting point: ${b.code}.`,
     earn(b),
     '',
     SIGNATURE,
@@ -209,6 +238,7 @@ export const providerRequest = (to: string, b: MailBooking): MailMessage => ({
   text: [
     what(b),
     '',
+    ...(b.trip ? meeting(b) : []),
     `Confirm or decline it in the Petra City app (Provider Mode, Bookings) by ${longDate(new Date(b.reply_by ?? b.starts_at))}, ${new Date(b.reply_by ?? b.starts_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: PETRA_TIME_ZONE })}. If you do not answer by then, it is cancelled and the visitor refunded.`,
     earn(b),
     '',

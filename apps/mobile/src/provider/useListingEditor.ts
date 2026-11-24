@@ -7,9 +7,10 @@ import type { OptionList, OptionLists, OptionView, ProviderListing, ProviderList
 import { useAccount } from '../account/AccountProvider';
 import { AccountApiError } from '../account/api';
 import { takePickedPin } from '../account/pin';
-import { answersOf, draftFromListing, emptyDraft, inputFromDraft, withVersion } from './draft';
+import { answersOf, draftFromListing, emptyDraft, inputFromDraft, withVehicle, withVersion } from './draft';
 import type { ListingDraft, SetDraft } from './draft';
 import { roundSpot, takePickedTrail, takeStopResult, withStop } from './tour';
+import { takeVehicleResult } from './vehicles';
 import { takeVersionResult } from './versions';
 
 export function useListingEditor(id: string | undefined) {
@@ -68,6 +69,9 @@ export function useListingEditor(id: string | undefined) {
       // A version written or removed on its own screen (Stage F5).
       const version = takeVersionResult();
       if (version) setForm((f) => withVersion(f, version.index, version.version));
+      // A transport listing's vehicle written or removed on its own screen (Stage F7).
+      const vehicle = takeVehicleResult();
+      if (vehicle) setForm((f) => withVehicle(f, vehicle.index, vehicle.vehicle));
       const end = takePickedPin('tour_end');
       const venue = takePickedPin('venue');
       const stop = takeStopResult();

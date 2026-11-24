@@ -33,7 +33,7 @@ import {
 } from '../../ui.tsx';
 import type { FieldSpec, FormValues } from './fields.ts';
 import { choicesOf, useOptions } from '../../options.ts';
-import { FIELDS, dataFromForm, formFromRecord } from './fields.ts';
+import { FIELDS, TRANSPORT_KEYS, dataFromForm, formFromRecord } from './fields.ts';
 import { PackResultNotice } from '../PackNotices.tsx';
 import { PreviewSection } from '../../preview/PreviewSection.tsx';
 import { LocationSection } from './LocationSection.tsx';
@@ -41,7 +41,9 @@ import { MediaSection } from './MediaSection.tsx';
 import { RouteSection } from './RouteSection.tsx';
 import { ExperienceSelect, HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
 import { TourEditor } from './TourEditor.tsx';
-import { VERSION_KEYS, VersionsEditor } from './VersionsEditor.tsx';
+import { TripEditor, VehiclesEditor } from './TransportEditor.tsx';
+import { tripBooked, tripEditOf } from './transportForm.ts';
+import { CancellationCard, VERSION_KEYS, VersionsEditor } from './VersionsEditor.tsx';
 import { TrailPlaces } from './TrailPlaces.tsx';
 import { PlaceCard, PreviewColumn, RecommendedCard, StepFooter, StepList, pageWords } from './ListingSteps.tsx';
 import { calendarStep, stepFrom, stepOfField, stepPageOf, stepWords, stepsOf } from './steps.ts';
@@ -292,12 +294,28 @@ export function ContentEdit({
     const specs = fields
       .map((key) => FIELDS[type].find((spec) => spec.key === key))
       .filter((spec) => spec !== undefined);
-    // A tour's answers (Stage F3) and the versions (Stage F5) have cards of their own; the step's other fields share
-    // one card.
+    // A transport trip (Stage F7, canvas board 9): booked in the app, its vehicles on Price and times and its booking
+    // rules on Booking; not booked, today's price, unit and hours, and nothing to set on Booking.
+    const trip = stepType === 'amenities' ? tripEditOf(values.details ?? '') : null;
+    const booked = trip !== null && tripBooked(trip);
+    const vehiclesHere = booked && currentStep === 'price';
+    const tripRulesHere = trip !== null && currentStep === 'booking';
+    const anyTime = values.booking_timing !== 'start_times';
+    // A tour's answers (Stage F3), the versions (Stage F5) and a trip's answers, vehicles and cancellation (Stage F7)
+    // have cards of their own; the step's other fields share one card.
     const withVersions = specs.some((spec) => spec.kind === 'versions');
-    const stepSpecs = specs.filter((spec) => spec.kind !== 'tour' && !(withVersions && VERSION_KEYS.has(spec.key)));
+    const stepSpecs = specs.filter(
+      (spec) =>
+        spec.kind !== 'tour' &&
+        spec.kind !== 'transport' &&
+        !(withVersions && VERSION_KEYS.has(spec.key)) &&
+        !(vehiclesHere && (spec.key === 'price_fils' || spec.key === 'price_unit')) &&
+        !(tripRulesHere && (!booked || spec.key === 'cancellation' || (spec.key === 'start_times' && anyTime))),
+    );
     const tourSpec = specs.find((spec) => spec.kind === 'tour');
-    const stepName = (s: StepId) => t(`steps.${stepWords(stepType, s)}`);
+    const tripSpec = specs.find((spec) => spec.kind === 'transport');
+    const setText = (key: string) => (text: string) => set(key)({ target: { value: text } });
+    const stepName = (s: StepId) => t(`steps.${stepWords(stepType, s, booked)}`);
     // What is left to fix, per step: the saved version's publish checks and the last save's refusal.
     const toFix = new Set<StepId>();
     const refused = error instanceof ApiError ? [...error.fields, ...error.problems] : [];
@@ -363,7 +381,7 @@ export function ContentEdit({
         <div className="steps-room">
           <div className="steps-layout">
             <StepList
-              type={stepType}
+              nameOf={stepName}
               steps={steps}
               current={currentStep}
               toFix={toFix}
@@ -377,7 +395,7 @@ export function ContentEdit({
                 <h2 id="step-title" ref={stepHeading} tabIndex={-1}>
                   {stepName(currentStep)}
                 </h2>
-                <p className="lede">{t(`steps.intro.${stepWords(stepType, currentStep)}`)}</p>
+                <p className="lede">{t(`steps.intro.${stepWords(stepType, currentStep, booked)}`)}</p>
               </header>
 
               <form id="listing-form" onSubmit={save} noValidate>
@@ -388,6 +406,15 @@ export function ContentEdit({
                     setValue={(key, value) => set(key)({ target: { value } })}
                     error={error}
                     lists={lists}
+                    disabled={!editable || busy}
+                  />
+                )}
+                {vehiclesHere && (
+                  <VehiclesEditor
+                    id="vehicles"
+                    value={values.details ?? ''}
+                    onChange={setText('details')}
+                    error={error}
                     disabled={!editable || busy}
                   />
                 )}
@@ -406,6 +433,25 @@ export function ContentEdit({
                       />
                     ))}
                   </fieldset>
+                )}
+                {tripRulesHere && booked && (
+                  <CancellationCard
+                    id="trip"
+                    value={values.cancellation ?? ''}
+                    onChange={setText('cancellation')}
+                    error={error}
+                    disabled={!editable || busy}
+                  />
+                )}
+                {tripRulesHere && !booked && <p className="card hint">{t('transport.notBookedBooking')}</p>}
+                {tripSpec && (
+                  <TripEditor
+                    id="trip"
+                    value={values[tripSpec.key] ?? ''}
+                    onChange={setText(tripSpec.key)}
+                    error={error}
+                    disabled={!editable || busy}
+                  />
                 )}
                 {/* A tour's or a Things To Do listing's answers (Stages F3, F4): their own cards, each box with its own
                     problem. */}
@@ -480,7 +526,7 @@ export function ContentEdit({
                 </>
               )}
 
-              <StepFooter type={stepType} steps={steps} current={currentStep} onChoose={chooseStep} />
+              <StepFooter nameOf={stepName} steps={steps} current={currentStep} onChoose={chooseStep} />
             </div>
 
             <div className="step-side">
@@ -548,17 +594,20 @@ export function ContentEdit({
           {type === 'trails' && <p className="hint block">{t('edit.trailNote')}</p>}
           {type === 'alerts' && <p className="hint block">{t('edit.alertNote')}</p>}
           {type === 'offers' && <p className="hint block">{t('edit.offerNote')}</p>}
-          {FIELDS[type].map((spec) => (
-            <FormField
-              key={spec.key}
-              spec={spec}
-              value={values[spec.key] ?? ''}
-              values={values}
-              lists={lists}
-              onChange={set(spec.key)}
-              error={error}
-            />
-          ))}
+          {/* A service's trip and booking rules (Stage F7) are set on Transportation's steps. */}
+          {FIELDS[type]
+            .filter((spec) => type !== 'amenities' || !TRANSPORT_KEYS.has(spec.key))
+            .map((spec) => (
+              <FormField
+                key={spec.key}
+                spec={spec}
+                value={values[spec.key] ?? ''}
+                values={values}
+                lists={lists}
+                onChange={set(spec.key)}
+                error={error}
+              />
+            ))}
         </fieldset>
 
         {CONTENT_TYPES[type].location && (
@@ -783,8 +832,7 @@ function FormField({
   const required =
     ((spec.kind === 'text' || spec.kind === 'date') && spec.required) ||
     ((spec.kind === 'choice' || spec.kind === 'option') && !spec.optional);
-  const words =
-    ((spec.kind === 'place' || spec.kind === 'option' || spec.kind === 'options') && spec.label) || spec.key;
+  const words = ('label' in spec && spec.label) || spec.key;
   const label = t(`field.${words}`) + (required ? ` ${t('edit.required')}` : '');
   const hint = t(`fieldHint.${words}`, { defaultValue: '' }) || undefined;
   const common = { id: spec.key, label, hint, value, onChange, error: fieldError(error, spec.key) };
@@ -839,6 +887,9 @@ function FormField({
       return null;
     case 'versions':
       // A listing's versions (Stage F5) have their own cards on Price and times (see the step's form).
+      return null;
+    case 'transport':
+      // A transport trip's answers (Stage F7) have their own cards on The trip and Price and times.
       return null;
     case 'choice': {
       // A built-in list: its values are fixed, its words and order come from the choice lists (Q88).

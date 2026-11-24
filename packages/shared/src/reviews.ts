@@ -1,8 +1,10 @@
 // Reviews (stage D, Mohamad 2026-11-11; Q122–Q125; M4; Terms of Use §5). A signed-in visitor rates a provider's listing
 // 1 to 5 stars, with words if they like (up to 1,000 characters, without phone numbers, links or emails, Q89):
-// - a listing that can be booked (Things To Do and Tour Guides now; the others once they can be booked) only after a
-//   checked-in booking of it, one review per booking, marked "Booked through Petra City";
-// - a restaurant, place to stay or transport, which cannot be booked yet: any signed-in visitor, once per listing;
+// - a listing that can be booked (Things To Do and Tour Guides; transport trips from Stage F7; places to stay once
+//   they can be booked) only after a checked-in booking of it, one review per booking, marked "Booked through Petra
+//   City";
+// - a restaurant, a place to stay, or transport not booked in the app (Stage F7, Q213): any signed-in visitor, once
+//   per listing;
 // - archaeological sites, viewpoints, services and Mohamad's own records: no reviews (Q122).
 // A review shows at once (Q123), with the visitor's first name only (Q125). Its listing's average shows from the third
 // review (Q124). The visitor changes or deletes it at any time; deleting the account deletes their reviews (Q90).
@@ -11,6 +13,7 @@ import { contactInText } from './contact.ts';
 import { LISTING_RULES, LISTING_TYPES } from './listings.ts';
 import type { ListingRule, ListingType } from './listings.ts';
 import { DateTimeSchema, IdSchema } from './model.ts';
+import { isBookedService, transportServiceOf } from './questions/transport.ts';
 import { MAX_STARS, RATING_FROM_REVIEWS, REVIEW_REASON_MAX, REVIEW_TEXT_MAX } from './review.ts';
 
 /** How a listing is reviewed (Q122): after a checked-in booking of it, once per visitor, or not at all. */
@@ -18,7 +21,9 @@ export type ReviewRule = 'booking' | 'once' | null;
 
 /**
  * A listing's review rule, from its table and its published fields: only a provider's listings are reviewed, and one
- * of a kind visitors can book (LISTING_RULES.bookable) only after a checked-in booking.
+ * of a kind visitors can book (LISTING_RULES.bookable) only after a checked-in booking. A transport listing is booked
+ * only with a service booked in the app (Stage F7, Q213): one not booked in the app, or not answered yet, is reviewed
+ * once per visitor, as before.
  */
 export function reviewRuleOf(type: ListingType, record: Readonly<Record<string, unknown>>): ReviewRule {
   if (typeof record.provider_id !== 'string' || record.provider_id === '') return null;
@@ -26,7 +31,9 @@ export function reviewRuleOf(type: ListingType, record: Readonly<Record<string, 
     (rule) => rule.type === type && (rule.fixed === null || record[rule.fixed.field] === rule.fixed.value),
   );
   if (kinds.length === 0) return null;
-  return kinds.some((rule) => rule.bookable) ? 'booking' : 'once';
+  const booked = (rule: ListingRule) =>
+    rule.bookable && (rule.questions !== 'transport' || isBookedService(transportServiceOf(record)));
+  return kinds.some(booked) ? 'booking' : 'once';
 }
 
 /** The name a review shows: the visitor's first name only (Q125). */

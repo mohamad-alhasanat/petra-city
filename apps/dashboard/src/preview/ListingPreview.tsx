@@ -4,11 +4,14 @@
 // part changes one of them, it changes this copy too. It opens at the part the current step changes. A tour's answers
 // (Stage F3) add chips, The tour and lines in Know before you go, as the app's tour page does; a Things To Do
 // listing's (Stage F4) add The experience, and both add Food. Several versions (Stage F5) show a "From" price, the
-// lengths from shortest to longest and a Versions part; the cancellation part follows the listing's rule.
+// lengths from shortest to longest and a Versions part; the cancellation part follows the listing's rule. A transport
+// trip (Stage F7, canvas board 4) adds its chips, The trip and its Vehicles, "From" its cheapest vehicle and Book; one
+// not booked in the app says so where Book would be.
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Accessibility,
+  ArrowLeftRight,
   Baby,
   Backpack,
   BadgeCheck,
@@ -44,7 +47,9 @@ import type { HoursInput, LocalizedText, OptionList, OptionLists, RankedCategory
 import {
   FULL_REFUND_HOURS,
   TOUR_GUIDE_KIND,
+  MAX_TRIP_HOURS,
   WEEK_DAYS,
+  aboutDriveMinutes,
   bookingRulesOf,
   cancellationOf,
   childAgesOf,
@@ -63,18 +68,22 @@ import type { Version } from '@petra-city/shared';
 import type { StepId, StepType } from '../screens/content/steps.ts';
 import type { PreviewTour } from './tour.ts';
 import { previewTourOf, sketchPositions } from './tour.ts';
+import type { PreviewTrip, PreviewVehicle } from './trip.ts';
+import { lowestVehiclePrice, previewTripOf } from './trip.ts';
 
 type Values = Record<string, unknown>;
 const en = (value: unknown): string => (value as LocalizedText | null | undefined)?.en ?? '';
 
 /** The parts of the app's page a step changes; the preview opens there. */
-type Part = 'top' | 'title' | 'facts' | 'tour' | 'price' | 'meeting' | 'know';
+type Part = 'top' | 'title' | 'facts' | 'tour' | 'price' | 'vehicles' | 'meeting' | 'know';
 const PART_OF_STEP: Readonly<Record<StepId, Part>> = {
   basics: 'title',
   details: 'facts',
   tour: 'tour',
   // A Things To Do listing's answers (Stage F4): its The experience part, where a tour has The tour.
   experience: 'tour',
+  // A transport trip's answers (Stage F7): its The trip part; its vehicles open on Price and times.
+  trip: 'tour',
   price: 'price',
   booking: 'know',
   location: 'meeting',
@@ -384,7 +393,10 @@ export function ListingPreview({
 }) {
   const { t } = useTranslation();
   const screen = useRef<HTMLDivElement>(null);
-  const part = PART_OF_STEP[step];
+  // A transport trip (Stage F7): its answers as typed.
+  const trip = type === 'amenities' ? previewTripOf(record) : null;
+  const tripBooked = trip?.booked ?? false;
+  const part: Part = step === 'price' && tripBooked ? 'vehicles' : PART_OF_STEP[step];
 
   // Open at the part this step changes (the top when the page has no such part).
   useEffect(() => {
@@ -393,13 +405,19 @@ export function ListingPreview({
     // A tour's part shows once something in it is answered; until then the preview opens at the chips.
     const target =
       box.querySelector<HTMLElement>(`[data-part="${part}"]`) ??
-      (part === 'tour' ? box.querySelector<HTMLElement>('[data-part="facts"]') : null);
+      (part === 'tour' || part === 'vehicles' ? box.querySelector<HTMLElement>('[data-part="facts"]') : null);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     box.scrollTo({ top: target ? Math.max(0, target.offsetTop - 12) : 0, behavior: still ? 'auto' : 'smooth' });
   }, [part]);
 
   const experience = type === 'activities';
   const restaurant = page === 'restaurants';
+  const lengthOf = (minutes: number) => {
+    const h = Math.floor(minutes / 60);
+    const m = Math.round(minutes % 60);
+    if (h === 0) return t('listingPreview.minutes', { m });
+    return m === 0 ? t('listingPreview.hours', { h }) : t('listingPreview.hoursMinutes', { h, m });
+  };
   const current = (name: Part) => (name === part && part !== 'top' ? { 'data-current': 'true' } : {});
 
   // The kind (eyebrow): an experience's kind; a place's category and types; a service's type and types.
@@ -465,17 +483,38 @@ export function ListingPreview({
       ].filter((l): l is Line => l !== null)
     : [];
 
+  // A trip's chips (canvas board 4): its service, both ways, how long it drives or how many hours.
+  const about = (minutes: number) => t('listingPreview.about', { time: lengthOf(aboutDriveMinutes(minutes)) });
+  const tripChips: Line[] = trip
+    ? [
+        trip.service ? { icon: Car, title: t(`listingPreview.service.${trip.service}`) } : null,
+        trip.service === 'one_way' && trip.bothWays
+          ? { icon: ArrowLeftRight, title: t('listingPreview.bothWays') }
+          : null,
+        (trip.service === 'one_way' || trip.service === 'return') && trip.driveMin !== null
+          ? { icon: Clock, title: about(trip.driveMin) }
+          : null,
+        trip.service === 'by_hour'
+          ? {
+              icon: Clock,
+              title: t('listingPreview.hoursRange', {
+                from: Math.min(trip.minHours ?? 1, MAX_TRIP_HOURS),
+                to: MAX_TRIP_HOURS,
+              }),
+            }
+          : null,
+        trip.service === 'full_day' && trip.dayHours !== null
+          ? { icon: Clock, title: t('listingPreview.dayOf', { count: trip.dayHours }) }
+          : null,
+      ].filter((c): c is Line => c !== null)
+    : [];
+
   const languages = wordsOf(lists, 'language', record.languages);
   // Its versions (Stage F5): one looks as before; several show "From", a length range and their own part.
   const versions = experience ? versionsOf(record) : [];
   const several = versions.length > 1;
   const lengths = versionLengths(versions);
-  const lengthWords = (minutes: number) => {
-    const h = Math.floor(minutes / 60);
-    const m = Math.round(minutes % 60);
-    if (h === 0) return t('listingPreview.minutes', { m });
-    return m === 0 ? t('listingPreview.hours', { h }) : t('listingPreview.hoursMinutes', { h, m });
-  };
+  const lengthWords = lengthOf;
   const shortest = lengths.length > 0 ? Math.min(...lengths) : null;
   const longest = lengths.length > 0 ? Math.max(...lengths) : null;
   const unitWords = (u: string) => labelOf(lists, 'price_unit', u, t(`options.price_unit.${u}`, { defaultValue: u }));
@@ -491,10 +530,13 @@ export function ListingPreview({
         }
       : null,
     ...tourChips,
-    experience && bookingRulesOf(record)?.places != null && cancellation === 'free_24h'
+    ...tripChips,
+    record.instant_confirm === true && (!trip || tripBooked)
+      ? { icon: ShieldCheck, title: t('listingPreview.instant') }
+      : null,
+    ((experience && bookingRulesOf(record)?.places != null) || tripBooked) && cancellation === 'free_24h'
       ? { icon: CalendarCheck, title: t('listingPreview.freeCancel') }
       : null,
-    record.instant_confirm === true ? { icon: ShieldCheck, title: t('listingPreview.instant') } : null,
     languages.length > 0 ? { icon: Languages, title: languages.join(', ') } : null,
     record.wheelchair === true ? { icon: Accessibility, title: t('listingPreview.wheelchair') } : null,
     record.stroller === true ? { icon: Baby, title: t('listingPreview.stroller') } : null,
@@ -509,16 +551,25 @@ export function ListingPreview({
     : typeof record.price_unit === 'string' && record.price_unit !== ''
       ? record.price_unit
       : null;
-  const price = restaurant
-    ? en(record.price_info)
-      ? { amount: t('listingPreview.priceRange', { range: en(record.price_info) }), unit: null }
-      : null
-    : fils !== null && unit
+  // A trip booked in the app: "From" its cheapest vehicle, per vehicle or per hour (Q201).
+  const tripFils = trip && tripBooked ? lowestVehiclePrice(trip) : null;
+  const price = tripBooked
+    ? tripFils !== null
       ? {
-          amount: t(lowest ? 'listingPreview.fromAmount' : 'listingPreview.amount', { amount: formatJod(fils) }),
-          unit: unitWords(unit),
+          amount: t('listingPreview.fromAmount', { amount: formatJod(tripFils) }),
+          unit: trip?.service === 'by_hour' ? t('listingPreview.perHour') : t('listingPreview.perVehicle'),
         }
-      : null;
+      : null
+    : restaurant
+      ? en(record.price_info)
+        ? { amount: t('listingPreview.priceRange', { range: en(record.price_info) }), unit: null }
+        : null
+      : fils !== null && unit
+        ? {
+            amount: t(lowest ? 'listingPreview.fromAmount' : 'listingPreview.amount', { amount: formatJod(fils) }),
+            unit: unitWords(unit),
+          }
+        : null;
   const ages = childAgesOf(record);
   const anyTime = record.booking_timing === 'opening_hours';
 
@@ -643,6 +694,22 @@ export function ListingPreview({
             </section>
           )}
 
+          {trip && trip.service !== null && trip.service !== 'not_booked' && (
+            <section className="app-section" data-part="tour" {...current('tour')}>
+              <h4 className="app-section-title">{t('listingPreview.theTrip')}</h4>
+              <TripBlock trip={trip} about={about} />
+            </section>
+          )}
+
+          {trip && tripBooked && trip.vehicles.length > 0 && (
+            <section className="app-section" data-part="vehicles" {...current('vehicles')}>
+              <h4 className="app-section-title">{t('listingPreview.vehicles')}</h4>
+              {trip.vehicles.map((v, i) => (
+                <VehicleCard key={v.id} vehicle={v} index={i} trip={trip} />
+              ))}
+            </section>
+          )}
+
           {(lead || paragraphs.length > 0) && (
             <section className="app-section">
               <h4 className="app-section-title">{t('listingPreview.overview')}</h4>
@@ -748,7 +815,7 @@ export function ListingPreview({
             </section>
           )}
 
-          {rules && (
+          {(rules || tripBooked) && (
             <section className="app-section">
               <h4 className="app-section-title">{t('listingPreview.cancellation')}</h4>
               <div className="app-card">
@@ -772,18 +839,123 @@ export function ListingPreview({
           )}
         </div>
 
-        {(experience ? bookable || typeof record.booking_url === 'string' : location !== null) && (
+        {trip ? (
+          // A transport listing (canvas board 4): its price and Book; not booked in the app, its price, those words and
+          // Go when it has a pin, as its page has today. A trip's places are words: no Go.
           <div className="app-action-bar app-book-bar">
-            {experience && bookable && price && (
+            {price && (
               <span className="app-book-price">
                 <span className="app-strong">{price.amount}</span>
                 {price.unit && <span className="app-muted">{price.unit}</span>}
               </span>
             )}
-            <span className="app-go">{experience ? t('listingPreview.book') : t('listingPreview.go')}</span>
+            {tripBooked ? (
+              <span className="app-go">{t('listingPreview.book')}</span>
+            ) : (
+              <>
+                <span className="app-muted app-not-booked">{t('listingPreview.notBooked')}</span>
+                {location !== null && <span className="app-go">{t('listingPreview.go')}</span>}
+              </>
+            )}
           </div>
+        ) : (
+          (experience ? bookable || typeof record.booking_url === 'string' : location !== null) && (
+            <div className="app-action-bar app-book-bar">
+              {experience && bookable && price && (
+                <span className="app-book-price">
+                  <span className="app-strong">{price.amount}</span>
+                  {price.unit && <span className="app-muted">{price.unit}</span>}
+                </span>
+              )}
+              <span className="app-go">{experience ? t('listingPreview.book') : t('listingPreview.go')}</span>
+            </div>
+          )
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A trip's own part (Stage F7, canvas board 4): its two ends or its area, then how it goes in words (both ways, the way
+ * back, the hours) with the drive time rounded ("about 3 h").
+ */
+function TripBlock({ trip, about }: { trip: PreviewTrip; about: (minutes: number) => string }) {
+  const { t } = useTranslation();
+  const transfer = trip.service === 'one_way' || trip.service === 'return';
+  const drive = trip.driveMin !== null ? about(trip.driveMin) : null;
+  // How it goes, then the drive time rounded: "About 3 h each way." (both ways and a return), "About 3 h." (one way).
+  const how =
+    trip.service === 'one_way'
+      ? t(trip.bothWays ? 'listingPreview.tripBothWays' : 'listingPreview.tripOneWay')
+      : trip.service === 'return'
+        ? t('listingPreview.tripReturn')
+        : trip.service === 'by_hour'
+          ? t('listingPreview.tripByHour', { from: Math.min(trip.minHours ?? 1, MAX_TRIP_HOURS), to: MAX_TRIP_HOURS })
+          : trip.dayHours !== null
+            ? t('listingPreview.tripFullDay', { count: trip.dayHours })
+            : t('listingPreview.tripFullDayOnly');
+  const eachWay = trip.service === 'return' || (trip.service === 'one_way' && trip.bothWays);
+  const line = [
+    how,
+    transfer && drive ? t(eachWay ? 'listingPreview.eachWay' : 'listingPreview.driveIs', { time: drive }) : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <>
+      {transfer && (trip.from || trip.to) && (
+        <div className="app-card app-trip">
+          {trip.from && (
+            <p>
+              <span className="app-muted">{t('listingPreview.from')}</span>
+              <span className="app-strong">{trip.from}</span>
+            </p>
+          )}
+          {trip.to && (
+            <p>
+              <span className="app-muted">{t('listingPreview.to')}</span>
+              <span className="app-strong">{trip.to}</span>
+            </p>
+          )}
+        </div>
+      )}
+      {!transfer && trip.area && (
+        <div className="app-card app-trip">
+          <p>
+            <span className="app-muted">{t('listingPreview.pickupArea')}</span>
+            <span className="app-strong">{trip.area}</span>
+          </p>
+        </div>
+      )}
+      <p className="app-muted">{line}</p>
+    </>
+  );
+}
+
+/** One vehicle (Stage F7, canvas board 4): its name and price, then its passengers and bags, child seats and comfort. */
+function VehicleCard({ vehicle, index, trip }: { vehicle: PreviewVehicle; index: number; trip: PreviewTrip }) {
+  const { t } = useTranslation();
+  const room = [
+    vehicle.seats !== null ? t('listingPreview.upTo', { count: vehicle.seats }) : null,
+    vehicle.bags !== null ? t('listingPreview.vehicleBags', { count: vehicle.bags }) : null,
+  ].filter(Boolean);
+  const more = [
+    vehicle.childSeats !== null ? t('listingPreview.childSeats', { count: vehicle.childSeats }) : null,
+    vehicle.airCon ? t('listingPreview.airCon') : null,
+    vehicle.wheelchair ? t('listingPreview.wheelchairVehicle') : null,
+    trip.service ? t(`listingPreview.vehicleUnit.${trip.service}`) : null,
+  ].filter(Boolean);
+  return (
+    <div className="app-card app-version">
+      <p className="app-version-head">
+        <span className="app-strong">{vehicle.name || t('listingPreview.vehicleNumber', { n: index + 1 })}</span>
+        {vehicle.price !== null && (
+          <span className="app-strong">{t('listingPreview.amount', { amount: formatJod(vehicle.price) })}</span>
+        )}
+      </p>
+      {room.length > 0 && <p className="app-muted">{room.join(' · ')}</p>}
+      {more.length > 0 && <p className="app-muted">{more.join(' · ')}</p>}
     </div>
   );
 }

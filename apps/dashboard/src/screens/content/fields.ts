@@ -21,7 +21,8 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'text'; readonly required?: boolean; readonly lines?: number }
   | { readonly key: string; readonly kind: 'plain' }
   | { readonly key: string; readonly kind: 'url' }
-  | { readonly key: string; readonly kind: 'number' }
+  /** `label` names the field's words when they differ from the key's (a transport trip's, Stage F7). */
+  | { readonly key: string; readonly kind: 'number'; readonly label?: string }
   /** An amount in JOD, typed as 12.5 and stored in fils (12500; Q83). */
   | { readonly key: string; readonly kind: 'price' }
   | { readonly key: string; readonly kind: 'datetime' }
@@ -41,7 +42,7 @@ export type FieldSpec =
       readonly label?: string;
     }
   /** Start times, typed as "10:00, 18:30" (a listing's booking rules, C1). */
-  | { readonly key: string; readonly kind: 'times' }
+  | { readonly key: string; readonly kind: 'times'; readonly label?: string }
   /** A tick box: yes or no, never "not known" (Recommended, Q67). */
   | { readonly key: string; readonly kind: 'check' }
   /**
@@ -57,6 +58,8 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'scope' }
   /** A tour's answers (Stage F3), kept in the form as the JSON text of the listing's `details`: their own editor. */
   | { readonly key: string; readonly kind: 'tour' }
+  /** A transport trip's answers and vehicles (Stage F7), the JSON text of its `details`: their own editor. */
+  | { readonly key: string; readonly kind: 'transport' }
   /** A listing's second and third versions (Stage F5), kept as their typed boxes (versionForm.ts): their own editor. */
   | { readonly key: string; readonly kind: 'versions' }
   /**
@@ -85,6 +88,8 @@ export type FieldSpec =
       readonly options: readonly string[];
       /** May stay empty ("Not set"). */
       readonly optional?: boolean;
+      /** Names the field's words when they differ from the key's (a transport trip's, Stage F7). */
+      readonly label?: string;
     };
 
 /** How a provider is reached, and one price with its unit (M2: filled by the provider for their listing, or here). */
@@ -221,6 +226,21 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     ...PRICE,
     { key: 'hours', kind: 'hours' },
     ...DETAILS,
+    // A transport trip (Stage F7): its trip and vehicles, its cancellation rule and how visitors book it. Shown for
+    // transport only (TRANSPORT_KEYS).
+    { key: 'details', kind: 'transport' },
+    {
+      key: 'booking_timing',
+      kind: 'choice',
+      group: 'booking_timing',
+      options: BOOKING_TIMINGS,
+      optional: true,
+      label: 'pickup_timing',
+    },
+    { key: 'start_times', kind: 'times', label: 'pickup_times' },
+    { key: 'book_until_hours', kind: 'number', label: 'book_until_pickup' },
+    { key: 'instant_confirm', kind: 'check' },
+    { key: 'cancellation', kind: 'plain' },
     { key: 'recommended', kind: 'check' },
   ],
   alerts: [
@@ -248,7 +268,17 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   ],
 };
 
-const JSON_KINDS = new Set(['hours', 'recurrence', 'scope', 'options', 'tour']);
+const JSON_KINDS = new Set(['hours', 'recurrence', 'scope', 'options', 'tour', 'transport']);
+
+/** A service's fields that only a transport trip has (Stage F7): left out of the other services' form. */
+export const TRANSPORT_KEYS: ReadonlySet<string> = new Set([
+  'details',
+  'cancellation',
+  'booking_timing',
+  'start_times',
+  'book_until_hours',
+  'instant_confirm',
+]);
 
 export const PROVENANCE_KEYS = ['source_id', 'source_url', 'verified_by', 'last_verified', 'confidence'] as const;
 export const LOCATION_KEYS = ['lng', 'lat'] as const;

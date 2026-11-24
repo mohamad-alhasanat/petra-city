@@ -1,18 +1,23 @@
 // The review panel beside MARKETPLACE → Listings to review (A4, Mohamad 2026-11-08): who sent it, what changed against
 // the version in the app (the record's published copy, Q55) and the photos before and now, what stops publishing, the
 // listing's quality (Q94, the rules the provider sees), and Publish or Send back with a reason the provider sees on
-// Today and by email. The full record page stays one link away, for corrections before publishing.
+// Today and by email. The full record page stays one link away, for corrections before publishing. A transport
+// listing also shows its trip, its vehicles and its cancellation rule, and its price as "From" its cheapest vehicle
+// (Stage F7).
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   TOUR_GUIDE_KIND,
   formatJod,
+  isBookedService,
   isListingType,
   kindListOf,
   listingFromRecord,
   listingQuality,
   offerFromRecord,
+  transportColumns,
+  transportPrice,
 } from '@petra-city/shared';
 import type { TFunction } from 'i18next';
 import type {
@@ -25,6 +30,7 @@ import type {
   PlaceMediaView,
   ProviderOfferInput,
   QualityTip,
+  TransportInput,
 } from '@petra-city/shared';
 import { api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
@@ -68,14 +74,81 @@ function kindWords(t: TFunction, lists: OptionLists | null, list: OptionList | n
   return list ? optionWords(t, lists, list, kind) : words(kind);
 }
 
+/** "3 h", "2 h 30 min", "45 min" (the versions' words). */
+function minutesWords(t: TFunction, minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h === 0 ? t('versions.minutes', { m }) : m === 0 ? t('versions.hours', { h }) : t('versions.hm', { h, m });
+}
+
+/**
+ * A transport listing's trip, vehicles and cancellation (Stage F7): "One-way transfer · Test Airport ⇄ Test Town ·
+ * 3 h one way"; each vehicle with its room, how many and its price; the rule. Nothing for any other listing.
+ */
+function tripLines(t: TFunction, trip: TransportInput | null, cancellation: string | null): Line[] {
+  if (!trip) return [];
+  const value = (key: string, now: string): Line => ({ key, before: '', now });
+  const service = trip.service ? t(`transport.services.${trip.service}`) : '';
+  const way =
+    trip.service === 'one_way' || trip.service === 'return'
+      ? trip.from && trip.to
+        ? t(trip.both_ways ? 'listingsReview.panel.wayBoth' : 'bookingsAdmin.trip.way', {
+            from: trip.from,
+            to: trip.to,
+          })
+        : ''
+      : (trip.area ?? '');
+  const length =
+    (trip.service === 'one_way' || trip.service === 'return') && trip.drive_min
+      ? t('listingsReview.panel.drive', { time: minutesWords(t, trip.drive_min) })
+      : trip.service === 'by_hour' && trip.min_hours
+        ? t('listingsReview.panel.fewestHours', { count: trip.min_hours })
+        : trip.service === 'full_day' && trip.day_hours
+          ? t('listingsReview.panel.dayHours', { count: trip.day_hours })
+          : '';
+  const booked = isBookedService(trip.service);
+  const vehicles = booked
+    ? trip.vehicles
+        .map((v) =>
+          [
+            v.name || '—',
+            [
+              v.seats !== null ? t('transport.seats') + ' ' + v.seats : null,
+              v.bags !== null ? t('transport.bags') + ' ' + v.bags : null,
+              v.child_seats !== null ? t('transport.childSeats') + ' ' + v.child_seats : null,
+              v.air_con ? t('transport.airCon') : null,
+              v.wheelchair ? t('transport.wheelchair') : null,
+              v.count !== null ? '×' + v.count : null,
+            ]
+              .filter(Boolean)
+              .join(', '),
+            v.price_fils !== null ? `${formatJod(v.price_fils)} JOD` : null,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        )
+        .join('\n')
+    : '';
+  return [
+    value('trip', [service, way, length].filter(Boolean).join(' · ')),
+    value('vehicles', vehicles),
+    value('cancellation', booked && cancellation ? t(`versions.rule.${cancellation}`) : ''),
+  ];
+}
+
 function listingLines(
   t: TFunction,
   lists: OptionLists | null,
   listing: ListingInput,
   kindList: OptionList | null,
 ): Line[] {
-  const price =
-    listing.price_fils !== null
+  // A transport trip booked in the app: "From" its cheapest vehicle, per vehicle or per hour (Stage F7).
+  const trip = listing.transport ? transportPrice(transportColumns(listing.transport)) : null;
+  const price = trip
+    ? t(trip.price_unit === 'hour' ? 'listingsReview.panel.fromPerHour' : 'listingsReview.panel.fromPerVehicle', {
+        amount: formatJod(trip.price_fils),
+      })
+    : listing.price_fils !== null
       ? `${formatJod(listing.price_fils)} JOD${listing.price_unit ? ` · ${t(`options.price_unit.${listing.price_unit}`, { defaultValue: words(listing.price_unit) })}` : ''}`
       : (listing.price_info ?? '');
   const contact = [listing.phone, listing.whatsapp && `WhatsApp ${listing.whatsapp}`, listing.website]
@@ -129,6 +202,7 @@ function listingLines(
     value('who_can_join', whoCanJoin),
     value('booking', booking),
     value('meeting_point', listing.meeting_point ?? ''),
+    ...tripLines(t, listing.transport ?? null, listing.cancellation ?? null),
     value('contact', contact),
   ];
 }

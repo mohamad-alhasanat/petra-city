@@ -4,7 +4,15 @@ import { Image } from 'expo-image';
 import { BadgePercent, ChevronRight, ImageOff, TrendingUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { formatJod, listingQuality, radius, space } from '@petra-city/shared';
+import {
+  formatJod,
+  listingQuality,
+  radius,
+  space,
+  transportColumns,
+  transportPrice,
+  tripBooking,
+} from '@petra-city/shared';
 import type {
   AppCategory,
   ListingState,
@@ -21,6 +29,7 @@ import { formText } from '../account/errors';
 import { fontFamily, useTheme } from '../theme';
 import { AppText, Button, Card, Notice, layout } from '../ui';
 import { Monogram } from '../ui/rows';
+import { positionWords } from '../content/ordinal';
 
 /** Where each kind of provider shows in the app (categories.ts), for the short name on their card. */
 export const PROVIDER_APP_CATEGORY: Record<ProviderCategory, AppCategory> = {
@@ -128,7 +137,7 @@ export function BusinessCard({
 export function rankWords(t: TFunction, item: ProviderListing): string | null {
   if (!item.rank) return null;
   return t('rank.line', {
-    position: t('rank.position', { count: item.rank.position, ordinal: true }),
+    position: positionWords(t, item.rank.position),
     total: item.rank.total,
     page: t(`categories.names.${item.rank.category}`),
   });
@@ -155,8 +164,16 @@ export function ListingCard({
   const { listing } = item;
   const photo = item.photos[0];
   const quality = listingQuality(category, listing, item.photos.length);
-  const price =
-    listing.price_fils !== null && listing.price_unit
+  // A transport trip booked in the app (Stage F7): "From" its cheapest vehicle.
+  const trip =
+    listing.transport && tripBooking(category, listing.transport)
+      ? transportPrice(transportColumns(listing.transport))
+      : null;
+  const price = trip
+    ? t(trip.price_unit === 'hour' ? 'provider.trip.fromPerHour' : 'provider.trip.fromPerVehicle', {
+        amount: formatJod(trip.price_fils),
+      })
+    : listing.price_fils !== null && listing.price_unit
       ? t('record.priceAmount', {
           amount: formatJod(listing.price_fils),
           unit: t(`record.priceUnits.${listing.price_unit}`, { defaultValue: listing.price_unit }),

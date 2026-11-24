@@ -5,8 +5,9 @@
 // - Excellent: 5 photos, 300 characters, a price, and the hours where visitors need them: a restaurant's opening hours
 //   and when a Things To Do experience runs.
 import type { ListingInput } from './listings.ts';
-import { LISTING_RULES } from './listings.ts';
+import { LISTING_RULES, tripBooking } from './listings.ts';
 import type { ProviderCategory } from './model.ts';
+import { transportColumns, transportPrice } from './questions/transport.ts';
 
 export const QUALITY_LEVELS = ['needs_work', 'good', 'excellent'] as const;
 export type QualityLevel = (typeof QUALITY_LEVELS)[number];
@@ -35,17 +36,25 @@ export interface ListingQuality {
   readonly tips: readonly QualityTip[];
 }
 
-/** A listing's quality from what the provider filled in and how many photos it has. */
+/**
+ * A listing's quality from what the provider filled in and how many photos it has. A transport trip booked in the app
+ * (Stage F7) is priced by its vehicles.
+ */
 export function listingQuality(
   category: ProviderCategory,
-  listing: Pick<ListingInput, 'description' | 'price_fils' | 'price_unit' | 'price_info' | 'hours'>,
+  listing: Pick<ListingInput, 'description' | 'price_fils' | 'price_unit' | 'price_info' | 'hours'> & {
+    readonly transport?: ListingInput['transport'];
+  },
   photos: number,
 ): ListingQuality {
   const inWords = LISTING_RULES[category].priceInWords;
   const characters = listing.description.trim().length;
+  const trip = listing.transport && tripBooking(category, listing.transport) ? listing.transport : null;
   const priced = inWords
     ? (listing.price_info ?? '').trim() !== ''
-    : listing.price_fils !== null && listing.price_unit !== null;
+    : trip
+      ? transportPrice(transportColumns(trip)) !== null
+      : listing.price_fils !== null && listing.price_unit !== null;
   const hours = !HOURS_FOR_EXCELLENT.includes(category) || listing.hours !== null;
   const reaches = (rule: { photos: number; characters: number }) =>
     photos >= rule.photos && characters >= rule.characters && priced;

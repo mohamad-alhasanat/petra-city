@@ -3,7 +3,11 @@
 // phone. The order itself is the shared one (packages/shared/src/ranking.ts), the same as the server's. Tour Guides
 // also filters on a tour's answers (Stage F3, canvas screen 5), and Things To Do on a Things To Do listing's (Stage F4,
 // Q192): a listing that has not answered is left out while that filter is on (Q182). Both filter on dietary options.
+// Transportation filters on its trips (Stage F7, canvas board 8): the service, who's travelling, child seats and a
+// wheelchair-accessible vehicle; a listing matches when one of its vehicles fits, and one not booked in the app is left
+// out while a booking filter is on.
 import {
+  BOOKED_SERVICES,
   FITNESS_LEVELS,
   LISTING_RULES,
   PRICE_UNITS,
@@ -17,11 +21,14 @@ import {
   openNow,
   petraCityOrder,
   ratingShown,
+  transportOf,
+  vehicleReady,
   versionLengths,
   versionPrices,
   versionsOf,
 } from '@petra-city/shared';
 import type {
+  BookedService,
   ExperienceAnswers,
   PackRanking,
   PackReviews,
@@ -29,9 +36,11 @@ import type {
   RankFacts,
   RankedCategory,
   Rankable,
+  TransportAnswers,
 } from '@petra-city/shared';
 import { inCategory } from './categories';
 import type { ContentKind, ContentRecord } from './db';
+import { tripPrices } from './trips';
 
 export type ListingKind = 'places' | 'activities' | 'amenities';
 
@@ -48,6 +57,8 @@ export interface PageListing extends Rankable {
    * a Things To Do listing's (Stage F4); none for other listings.
    */
   readonly tour?: ExperienceAnswers | null;
+  /** A transport listing's trip and vehicles (Stage F7); none for other listings. */
+  readonly trip?: TransportAnswers | null;
 }
 
 const words = (value: unknown): string =>
@@ -93,6 +104,7 @@ export function pageListings(
         stars: summary && summary.count > 0 ? { count: summary.count, average: summary.average } : null,
         offerToday: offersToday.has(key),
         tour: kind === 'activities' ? activityAnswersOf(record) : null,
+        trip: kind === 'amenities' ? transportOf(record) : null,
       };
     });
 }
@@ -122,8 +134,13 @@ export const TOGGLES = [
   'ticket',
   'afterDark',
   'handsOn',
+  'childSeat',
+  'wheelchairVehicle',
 ] as const;
 export type Toggle = (typeof TOGGLES)[number];
+
+/** A trip's toggles (Stage F7): a vehicle with a child seat, or with wheelchair access. */
+export const TRIP_TOGGLES: readonly Toggle[] = ['childSeat', 'wheelchairVehicle', 'freeCancel', 'instant'];
 
 /** A tour for the visitor's own group only, or shared with other visitors (Stage F3). */
 export const PRIVACY = ['private', 'shared'] as const;
@@ -153,6 +170,14 @@ export interface PageFilters {
   readonly ticket: boolean;
   readonly afterDark: boolean;
   readonly handsOn: boolean;
+  /** A trip's (Stage F7): its service, and the passengers and bags one of its vehicles must take (0: any). */
+  readonly services: readonly BookedService[];
+  readonly passengers: number;
+  readonly bags: number;
+  /** A vehicle with at least one child seat. */
+  readonly childSeat: boolean;
+  /** A wheelchair-accessible vehicle; a listing not booked in the app: wheelchair users can join. */
+  readonly wheelchairVehicle: boolean;
 }
 
 export const NO_FILTERS: PageFilters = {
@@ -174,10 +199,25 @@ export const NO_FILTERS: PageFilters = {
   ticket: false,
   afterDark: false,
   handsOn: false,
+  services: [],
+  passengers: 0,
+  bags: 0,
+  childSeat: false,
+  wheelchairVehicle: false,
 };
 
 export type FilterGroup =
-  'kinds' | 'privacy' | 'price' | 'durations' | 'fitness' | 'rating' | 'languages' | 'dietary' | Toggle;
+  | 'kinds'
+  | 'privacy'
+  | 'price'
+  | 'durations'
+  | 'fitness'
+  | 'rating'
+  | 'languages'
+  | 'dietary'
+  | 'services'
+  | 'party'
+  | Toggle;
 
 /**
  * The filters each page offers, in the order of its Filters sheet (canvas screen 7; Tour Guides: F3 screen 5; Things To
@@ -220,7 +260,20 @@ export const PAGE_FILTERS: Readonly<Record<RankedCategory, readonly FilterGroup[
     'instant',
     'offer',
   ],
-  transportation: ['kinds', 'price', 'rating', 'languages', 'wheelchair'],
+  // Stage F7 (canvas board 8): the service, who's travelling, a child seat, a wheelchair-accessible vehicle, free
+  // cancellation and confirmed at once, then the price, guest rating, languages and types as before.
+  transportation: [
+    'services',
+    'party',
+    'childSeat',
+    'wheelchairVehicle',
+    'freeCancel',
+    'instant',
+    'kinds',
+    'price',
+    'rating',
+    'languages',
+  ],
   accommodation: ['kinds', 'price', 'rating', 'wheelchair', 'stroller', 'offer'],
   // Restaurants give a price range in words until F10's price level: no price filter.
   restaurants: ['openNow', 'kinds', 'rating', 'wheelchair', 'stroller', 'offer'],
@@ -264,15 +317,35 @@ export function kindsOf(listing: Pick<PageListing, 'kind' | 'record'>): string[]
   return typeof record.kind === 'string' && record.kind !== '' ? [record.kind] : [];
 }
 
-/** Every price a listing has, in fils with its unit: each version's (Stage F5, Q201), or its one price. */
+/**
+ * Every price a listing has, in fils with its unit: each version's (Stage F5, Q201), or its one price; a trip booked in
+ * the app, each vehicle's (Stage F7).
+ */
 export function pricesOf(listing: Pick<PageListing, 'record'>): { readonly unit: string; readonly fils: number }[] {
-  return versionPrices(versionsOf(listing.record));
+  return tripPrices(listing.record) ?? versionPrices(versionsOf(listing.record));
 }
 
-/** Its price in one unit, in fils, or null: the lowest of its versions' (Q201: "From"). */
+/** Its price in one unit, in fils, or null: the lowest of its versions' or vehicles' (Q201: "From"). */
 export function priceOf(listing: Pick<PageListing, 'record'>): { readonly unit: string; readonly fils: number } | null {
+  const trip = tripPrices(listing.record);
+  if (trip) return trip.reduce<(typeof trip)[number] | null>((low, p) => (!low || p.fils < low.fils ? p : low), null);
   return lowestPrice(versionsOf(listing.record));
 }
+
+/** A trip visitors book in the app (Stage F7). */
+const bookedTrip = (listing: Pick<PageListing, 'trip'>): TransportAnswers | null =>
+  listing.trip && (BOOKED_SERVICES as readonly string[]).includes(listing.trip.service ?? '') ? listing.trip : null;
+
+/** One of the trip's vehicles takes them all (canvas board 8: a listing matches when one of its vehicles fits). */
+const vehicleFits = (trip: TransportAnswers, f: PageFilters): boolean =>
+  (trip.vehicles ?? []).some(
+    (v) =>
+      vehicleReady(v) &&
+      (v.seats ?? 0) >= f.passengers &&
+      (v.bags ?? 0) >= f.bags &&
+      (!f.childSeat || (v.child_seats ?? 0) >= 1) &&
+      (!f.wheelchairVehicle || v.wheelchair),
+  );
 
 /** Every length a listing has, in minutes: each version's (Q201). */
 const lengthsOf = (listing: Pick<PageListing, 'record'>): number[] => versionLengths(versionsOf(listing.record));
@@ -310,6 +383,12 @@ export interface PageOptions {
   readonly afterDark: boolean;
   readonly dietary: readonly string[];
   readonly handsOn: boolean;
+  /** A trip's (Stage F7): the services in use, the most passengers and bags a vehicle takes (0: no trip filter). */
+  readonly services: readonly BookedService[];
+  readonly maxPassengers: number;
+  readonly maxBags: number;
+  readonly childSeat: boolean;
+  readonly wheelchairVehicle: boolean;
 }
 
 const unique = (values: readonly string[]) => [...new Set(values)];
@@ -346,6 +425,8 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
   };
   const durations = new Set(listings.flatMap(lengthsOf).map(durationOf));
   const tours = listings.map((l) => l.tour).filter((tour): tour is ExperienceAnswers => Boolean(tour));
+  const trips = listings.map(bookedTrip).filter((trip): trip is TransportAnswers => trip !== null);
+  const vehicles = trips.flatMap((trip) => (trip.vehicles ?? []).filter(vehicleReady));
   return {
     kinds: offered.has('kinds') ? unique(listings.flatMap(kindsOf)) : [],
     units: [...units.values()].sort(
@@ -373,6 +454,13 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
     afterDark: offered.has('afterDark') && tours.some((tour) => tour.after_dark === true),
     dietary: offered.has('dietary') ? unique(tours.flatMap(dietaryOf)) : [],
     handsOn: offered.has('handsOn') && tours.some(handsOn),
+    services: offered.has('services') ? BOOKED_SERVICES.filter((s) => trips.some((trip) => trip.service === s)) : [],
+    maxPassengers: offered.has('party') ? Math.max(0, ...vehicles.map((v) => v.seats ?? 0)) : 0,
+    maxBags: offered.has('party') ? Math.max(0, ...vehicles.map((v) => v.bags ?? 0)) : 0,
+    childSeat: offered.has('childSeat') && vehicles.some((v) => (v.child_seats ?? 0) >= 1),
+    wheelchairVehicle:
+      offered.has('wheelchairVehicle') &&
+      (vehicles.some((v) => v.wheelchair) || listings.some((l) => !bookedTrip(l) && l.record.wheelchair === true)),
   };
 }
 
@@ -413,6 +501,11 @@ export function fitChoice(category: RankedCategory, choice: PageChoice, options:
       ticket: f.ticket && options.ticket,
       afterDark: f.afterDark && options.afterDark,
       handsOn: f.handsOn && options.handsOn,
+      services: f.services.filter((s) => options.services.includes(s)),
+      passengers: f.passengers <= options.maxPassengers ? f.passengers : 0,
+      bags: f.bags <= options.maxBags ? f.bags : 0,
+      childSeat: f.childSeat && options.childSeat,
+      wheelchairVehicle: f.wheelchairVehicle && options.wheelchairVehicle,
     },
   };
 }
@@ -449,6 +542,14 @@ export function readChoice(text: string | null): PageChoice {
         ticket: f.ticket === true,
         afterDark: f.afterDark === true,
         handsOn: f.handsOn === true,
+        services: strings(f.services).filter((s): s is BookedService =>
+          (BOOKED_SERVICES as readonly string[]).includes(s),
+        ),
+        passengers:
+          typeof f.passengers === 'number' && Number.isInteger(f.passengers) && f.passengers > 0 ? f.passengers : 0,
+        bags: typeof f.bags === 'number' && Number.isInteger(f.bags) && f.bags > 0 ? f.bags : 0,
+        childSeat: f.childSeat === true,
+        wheelchairVehicle: f.wheelchairVehicle === true,
       },
     };
   } catch {
@@ -467,6 +568,9 @@ export function activeFilters(f: PageFilters): number {
     (f.rating !== null ? 1 : 0) +
     f.languages.length +
     f.dietary.length +
+    f.services.length +
+    (f.passengers > 0 ? 1 : 0) +
+    (f.bags > 0 ? 1 : 0) +
     TOGGLES.filter((t) => f[t]).length
   );
 }
@@ -505,6 +609,14 @@ export function passes(listing: PageListing, f: PageFilters, at: Date, ignorePri
   if (f.afterDark && tour?.after_dark !== true) return false;
   if (f.dietary.length > 0 && !dietaryOf(tour).some((d) => f.dietary.includes(d))) return false;
   if (f.handsOn && !handsOn(tour)) return false;
+  // A trip's (Stage F7, canvas board 8): one not booked in the app is left out while a booking filter is on; a
+  // wheelchair-accessible vehicle, or for a listing not booked in the app, wheelchair users can join.
+  const trip = bookedTrip(listing);
+  const bookingFilter = f.services.length > 0 || f.passengers > 0 || f.bags > 0 || f.childSeat;
+  if (bookingFilter && !trip) return false;
+  if (trip && f.services.length > 0 && !(f.services as readonly string[]).includes(trip.service ?? '')) return false;
+  if (trip && (bookingFilter || f.wheelchairVehicle) && !vehicleFits(trip, f)) return false;
+  if (f.wheelchairVehicle && !trip && record.wheelchair !== true) return false;
   return true;
 }
 

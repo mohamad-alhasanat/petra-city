@@ -115,6 +115,9 @@ export const MAX_CHILD_AGE = 17;
  */
 export const CANCELLATIONS = ['free_24h', 'non_refundable'] as const;
 export type Cancellation = (typeof CANCELLATIONS)[number];
-/** A line of a booking's price, as booked (versions.ts → quoteOf). */
-export const PRICE_LINE_KINDS = ['adult', 'child', 'infant', 'person', 'group', 'hours'] as const;
+/**
+ * A line of a booking's price, as booked (versions.ts → quoteOf; a transport trip's, questions/transport.ts → tripQuote:
+ * the whole vehicle, or its hours).
+ */
+export const PRICE_LINE_KINDS = ['adult', 'child', 'infant', 'person', 'group', 'hours', 'vehicle'] as const;
 export type PriceLineKind = (typeof PRICE_LINE_KINDS)[number];
