@@ -21,6 +21,8 @@ import {
   checkRecord,
   newId,
   petraDate,
+  roomPhotosIn,
+  stayOf,
   CONTACT_FIELDS,
 } from '@petra-city/shared';
 import type {
@@ -53,6 +55,7 @@ import { pausedProviderIds } from '../providers/paused.ts';
 import { packHosts } from '../providers/profile.ts';
 import { packReviews } from '../reviews/pack.ts';
 import { packRanking } from './ranking.ts';
+import { packSettings } from './stays.ts';
 import { fromRow, parseJson } from './rows.ts';
 
 type Values = Record<string, unknown>;
@@ -252,6 +255,13 @@ export function prepareRecord(type: ContentType, id: string, pd: Values, source:
     const m = pd.media as { gallery?: string[]; audio?: string[] } | undefined;
     record.gallery = m?.gallery ?? [];
     if (type === 'places') record.audio = m?.audio ?? [];
+    // A place to stay's room types show only photos of its own gallery as published (Stage F8, Q226).
+    const stay = type === 'places' ? stayOf(record) : null;
+    if (stay?.rooms) {
+      const gallery = record.gallery as string[];
+      const rooms = stay.rooms.map((r) => ({ ...r, photos: roomPhotosIn(r, gallery) }));
+      record.details = { ...(record.details as Values), stay: { ...stay, rooms } };
+    }
   }
   if (type === 'trails') {
     record.segments = route?.segments ?? [];
@@ -560,6 +570,9 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
         hosts.flatMap((h) => [h.logo, h.cover]).filter((id): id is string => id !== null),
       ))
         media.set(copy.id, copy);
+
+      // Petra City's settings the app reads (Stage F8): the pin stays' distances are measured from (Q228).
+      files.settings = await packSettings(db);
 
       // The app's visuals set in the dashboard, and their photos.
       const visuals = (await db('app_visuals').select('slot', 'media_id')) as { slot: string; media_id: string }[];

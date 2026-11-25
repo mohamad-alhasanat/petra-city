@@ -26,7 +26,10 @@ import {
   ListingDraftSchema,
   MAX_IMAGE_BYTES,
   MAX_IMAGE_EDGE,
-  MAX_LISTING_PHOTOS,
+  maxListingPhotos,
+  stayColumns,
+  stayOf,
+  withoutRoomPhoto,
   ListingInputSchema,
   PHOTOS_TO_SEND,
   experienceColumns,
@@ -69,6 +72,7 @@ import { GALLERIES, addToGallery, checkPhoto, intParam, recordMedia, storeMedia 
 import { currentLevel } from '../monitoring/storage.ts';
 import type { Storage } from '../storage/types.ts';
 import { dropUnusedSuggestions, optionValues } from '../content/options.ts';
+import { stayKnownProblems } from '../content/stays.ts';
 import { answersKnownProblems } from '../content/tour.ts';
 import { toDbTime } from '../time.ts';
 import { ownership, providerNote } from './own.ts';
@@ -149,6 +153,8 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       updated_at: String(record.updated_at),
       listing: listingFromRecord(type, record),
       rank: places.get(availabilityId(type, String(record.id))) ?? null,
+      // A place to stay's official rating, set only by Petra City (Stage F8, Q165): shown, never sent back.
+      official_rating: type === 'places' ? ((record.official_rating as string | null | undefined) ?? null) : null,
     };
   }
 
@@ -245,6 +251,10 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
         ...(await answersKnownProblems(db, experienceColumns(input.experience), 'experience', provider.id)),
       );
     }
+    // A place to stay's answers (Stage F8): their choices in their lists; its room photos are checked with its gallery.
+    if (rule.questions === 'stay' && input.stay) {
+      problems.push(...(await stayKnownProblems(db, stayColumns(input.stay), 'stay', null, provider.id)));
+    }
     if (problems.length > 0) {
       invalid(res, problems);
       return null;
@@ -265,6 +275,9 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     if (!body) return;
     const input = await readListing(provider, body.data, res, true);
     if (!input) return;
+    if (input.stay && input.stay.rooms.some((r) => r.photos.length > 0)) {
+      return invalid(res, [{ field: 'stay.rooms', message: 'photo_not_found' }]);
+    }
     const type = LISTING_RULES[provider.category].type;
     const columns = listingColumns(provider.category, input);
     const t = now();
@@ -326,8 +339,14 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     const input = await readListing(provider, body.data, res, !send);
     if (!input) return;
     // Sent for review with its photos (Q94: 3, as on Viator).
-    if (send && (await recordMedia(db, type, id)).gallery.length < PHOTOS_TO_SEND) {
+    const gallery = (await recordMedia(db, type, id)).gallery.map((m) => m.id);
+    if (send && gallery.length < PHOTOS_TO_SEND) {
       return invalid(res, [{ field: 'photos', message: 'photos_needed' }]);
+    }
+    // A room type's photos are the listing's own (Stage F8, Q226).
+    if (input.stay) {
+      const stray = await stayKnownProblems(db, stayColumns(input.stay), 'stay', gallery, provider.id);
+      if (stray.length > 0) return invalid(res, stray);
     }
 
     // An app made before sends its first type only (Part 5): the listing keeps its other types while that one stays.
@@ -431,7 +450,8 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       const height = intParam(req.query.height, 1, MAX_IMAGE_EDGE);
       const problem = checkPhoto(bytes, mime, width, height);
       if (problem) return sendError(res, 400, 'invalid_request', { fields: [{ field: 'file', message: problem }] });
-      if ((await recordMedia(db, own.type, own.id)).gallery.length >= MAX_LISTING_PHOTOS) {
+      // A place to stay may have more (Stage F8, Q226): its room types pick from them.
+      if ((await recordMedia(db, own.type, own.id)).gallery.length >= maxListingPhotos(provider.category)) {
         return sendError(res, 400, 'invalid_request', { fields: [{ field: 'file', message: 'too_many_photos' }] });
       }
       if ((await currentLevel(db)) === 'full') return sendError(res, 507, 'storage_full');
@@ -472,6 +492,13 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       .delete();
     if (removed === 0) return sendError(res, 404, 'not_found');
     const t = now();
+    // A place to stay's room types no longer show it (Stage F8, Q226).
+    const pruned = own.type === 'places' ? withoutRoomPhoto(stayOf(fromRow<Values>(own.type, own.row)), mediaId) : null;
+    if (pruned) {
+      await db(own.type)
+        .where({ id: own.id })
+        .update({ details: JSON.stringify({ stay: pruned }) });
+    }
     await photosChanged(own, provider, 'listing.photo_remove', t);
     await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, [mediaId])));
     res.json(await listingView(own.type, (await db(own.type).where({ id: own.id }).first()) as Values));

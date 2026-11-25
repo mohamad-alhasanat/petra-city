@@ -49,6 +49,13 @@ const LISTING = {
   duration_min: 90,
 };
 
+/** A place to stay's answers (Stage F8): check-in, check-out and one room type, priced as LISTING. */
+const STAY = {
+  check_in_from: '14:00',
+  check_out_until: '11:00',
+  rooms: [{ id: 'doubleroom', name: 'Test room', count: 1, sleeps: 2, max_adults: 2, price_fils: 12500 }],
+};
+
 interface Provider {
   auth: Record<string, string>;
   app: Browser;
@@ -458,7 +465,7 @@ describe('provider offers (step M2.1)', () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     const p = await approvedProvider(api, owner, 'accommodation');
-    const stay = await create(p, { ...LISTING, ...INSIDE, price_unit: 'night' });
+    const stay = await create(p, { ...LISTING, ...INSIDE, price_unit: 'night', stay: STAY });
     // The test clock is 2026-11-03 (startApi).
     const offer = { listing_id: stay.id, title: 'Test offer', details: '', starts_on: '', ends_on: '2026-11-30' };
 
@@ -496,7 +503,7 @@ describe('deleting a provider account, or withdrawing the approval (Q90)', () =>
     const api = await startApi();
     const owner = await setUpOwner(api);
     const p = await approvedProvider(api, owner, 'accommodation');
-    const stay = await create(p, { ...LISTING, ...INSIDE, price_unit: 'night' });
+    const stay = await create(p, { ...LISTING, ...INSIDE, price_unit: 'night', stay: STAY });
     await send(p, 'POST', '/account/offers', {
       data: { listing_id: stay.id, title: 'Test offer', details: '', starts_on: '', ends_on: '2026-11-30' },
     });
@@ -532,7 +539,7 @@ describe("a provider's page in the dashboard (A4, 2026-11-08)", () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     const p = await approvedProvider(api, owner, 'accommodation');
-    const stay = await create(p, { ...LISTING, ...INSIDE, price_unit: 'night' });
+    const stay = await create(p, { ...LISTING, ...INSIDE, price_unit: 'night', stay: STAY });
     const unsent = await draft(p, { name: 'Test draft' });
     await send(p, 'POST', '/account/offers', {
       data: { listing_id: stay.id, title: 'Test offer', details: '', starts_on: '', ends_on: '2026-11-30' },

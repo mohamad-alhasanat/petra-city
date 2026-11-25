@@ -27,6 +27,8 @@ import {
   PlaceMediaOrderSchema,
   isUlid,
   newId,
+  stayOf,
+  withoutRoomPhoto,
 } from '@petra-city/shared';
 import type { Media, MediaView, PlaceMediaView } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
@@ -36,7 +38,7 @@ import { readBody, sendError, validate } from '../http.ts';
 import { currentLevel } from '../monitoring/storage.ts';
 import type { Storage } from '../storage/index.ts';
 import { toDbTime } from '../time.ts';
-import { canonical, fromRow, toRow } from './rows.ts';
+import { canonical, fromRow, parseJson, toRow } from './rows.ts';
 
 type Values = Record<string, unknown>;
 
@@ -443,6 +445,16 @@ export function mediaRoutes({ db, now, uploads }: MediaDependencies): Router {
         .where({ [g.key]: found.id, media_id: mediaId })
         .delete();
       if (removed === 0) return sendError(res, 404, 'not_found');
+      // A place to stay's room types no longer show it (Stage F8, Q226).
+      if (type === 'places') {
+        const row = (await db('places').where({ id: found.id }).first('details')) as { details: unknown } | undefined;
+        const pruned = withoutRoomPhoto(stayOf({ details: parseJson(row?.details ?? null) }), mediaId);
+        if (pruned) {
+          await db('places')
+            .where({ id: found.id })
+            .update({ details: JSON.stringify({ stay: pruned }) });
+        }
+      }
       await recordChanged(type, found.id, user.id, toDbTime(t));
       await deleteFiles(uploads, await db.transaction((trx) => dropUnusedMedia(trx, [mediaId])));
       await writeAudit(

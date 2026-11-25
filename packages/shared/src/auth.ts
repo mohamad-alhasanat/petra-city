@@ -112,6 +112,10 @@ export const PERMISSIONS = {
   'bookings.manage': ['owner'],
   /** See every review, decide the reported ones, and remove a review or a provider's reply (D3, Q129–Q132). */
   'reviews.manage': ['owner'],
+  /** Set a place to stay's official rating, from its certificate (Stage F8, Q165): only the owner. */
+  'ratings.manage': ['owner'],
+  /** Petra City's own settings: the pin stays' distances are measured from (Stage F8, Q228). */
+  'settings.manage': ['owner'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
