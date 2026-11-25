@@ -6,7 +6,9 @@
 // listing's (Stage F4) add The experience, and both add Food. Several versions (Stage F5) show a "From" price, the
 // lengths from shortest to longest and a Versions part; the cancellation part follows the listing's rule. A transport
 // trip (Stage F7, canvas board 4) adds its chips, The trip and its Vehicles, "From" its cheapest vehicle and Book; one
-// not booked in the app says so where Book would be.
+// not booked in the app says so where Book would be. A place to stay (Stage F8, canvas boards 5 and 7) adds its official
+// rating, check-in and check-out chips in place of opening hours, "From" its cheapest room per night, its Rooms, what it
+// offers and its house rules.
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,6 +18,7 @@ import {
   Backpack,
   BadgeCheck,
   Ban,
+  BedDouble,
   CalendarCheck,
   Car,
   Check,
@@ -28,6 +31,8 @@ import {
   Hourglass,
   Languages,
   Leaf,
+  LogIn,
+  LogOut,
   MapPin,
   Moon,
   Mountain,
@@ -59,6 +64,7 @@ import {
   periodCovers,
   petraDay,
   priceCountOf,
+  starsOf,
   ratingShown,
   lowestPrice,
   versionLengths,
@@ -70,12 +76,14 @@ import type { PreviewTour } from './tour.ts';
 import { previewTourOf, sketchPositions } from './tour.ts';
 import type { PreviewTrip, PreviewVehicle } from './trip.ts';
 import { lowestVehiclePrice, previewTripOf } from './trip.ts';
+import type { PreviewRoom, PreviewStay } from './stay.ts';
+import { lowestRoomPrice, previewStayOf } from './stay.ts';
 
 type Values = Record<string, unknown>;
 const en = (value: unknown): string => (value as LocalizedText | null | undefined)?.en ?? '';
 
 /** The parts of the app's page a step changes; the preview opens there. */
-type Part = 'top' | 'title' | 'facts' | 'tour' | 'price' | 'vehicles' | 'meeting' | 'know';
+type Part = 'top' | 'title' | 'facts' | 'tour' | 'price' | 'vehicles' | 'rooms' | 'meeting' | 'know';
 const PART_OF_STEP: Readonly<Record<StepId, Part>> = {
   basics: 'title',
   details: 'facts',
@@ -84,6 +92,9 @@ const PART_OF_STEP: Readonly<Record<StepId, Part>> = {
   experience: 'tour',
   // A transport trip's answers (Stage F7): its The trip part; its vehicles open on Price and times.
   trip: 'tour',
+  // A place to stay's answers and room types (Stage F8): its house rules and what it offers; its Rooms.
+  stay: 'tour',
+  rooms: 'rooms',
   price: 'price',
   booking: 'know',
   location: 'meeting',
@@ -396,6 +407,8 @@ export function ListingPreview({
   // A transport trip (Stage F7): its answers as typed.
   const trip = type === 'amenities' ? previewTripOf(record) : null;
   const tripBooked = trip?.booked ?? false;
+  // A place to stay (Stage F8): its answers as typed.
+  const stay = page === 'accommodation' ? previewStayOf(record) : null;
   const part: Part = step === 'price' && tripBooked ? 'vehicles' : PART_OF_STEP[step];
 
   // Open at the part this step changes (the top when the page has no such part).
@@ -405,7 +418,9 @@ export function ListingPreview({
     // A tour's part shows once something in it is answered; until then the preview opens at the chips.
     const target =
       box.querySelector<HTMLElement>(`[data-part="${part}"]`) ??
-      (part === 'tour' || part === 'vehicles' ? box.querySelector<HTMLElement>('[data-part="facts"]') : null);
+      (part === 'tour' || part === 'vehicles' || part === 'rooms'
+        ? box.querySelector<HTMLElement>('[data-part="facts"]')
+        : null);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     box.scrollTo({ top: target ? Math.max(0, target.offsetTop - 12) : 0, behavior: still ? 'auto' : 'smooth' });
   }, [part]);
@@ -531,6 +546,15 @@ export function ListingPreview({
       : null,
     ...tourChips,
     ...tripChips,
+    stay?.checkInFrom
+      ? {
+          icon: LogIn,
+          title: stay.checkInUntil
+            ? t('listingPreview.checkInRange', { from: stay.checkInFrom, until: stay.checkInUntil })
+            : t('listingPreview.checkInFrom', { from: stay.checkInFrom }),
+        }
+      : null,
+    stay?.checkOutUntil ? { icon: LogOut, title: t('listingPreview.checkOut', { until: stay.checkOutUntil }) } : null,
     record.instant_confirm === true && (!trip || tripBooked)
       ? { icon: ShieldCheck, title: t('listingPreview.instant') }
       : null,
@@ -553,23 +577,28 @@ export function ListingPreview({
       : null;
   // A trip booked in the app: "From" its cheapest vehicle, per vehicle or per hour (Q201).
   const tripFils = trip && tripBooked ? lowestVehiclePrice(trip) : null;
-  const price = tripBooked
-    ? tripFils !== null
-      ? {
-          amount: t('listingPreview.fromAmount', { amount: formatJod(tripFils) }),
-          unit: trip?.service === 'by_hour' ? t('listingPreview.perHour') : t('listingPreview.perVehicle'),
-        }
-      : null
-    : restaurant
-      ? en(record.price_info)
-        ? { amount: t('listingPreview.priceRange', { range: en(record.price_info) }), unit: null }
-        : null
-      : fils !== null && unit
-        ? {
-            amount: t(lowest ? 'listingPreview.fromAmount' : 'listingPreview.amount', { amount: formatJod(fils) }),
-            unit: unitWords(unit),
-          }
-        : null;
+  // A place to stay with its room types: "From" the cheapest per night (Q225); without them, its old price.
+  const roomFils = stay ? lowestRoomPrice(stay) : null;
+  const price =
+    roomFils !== null
+      ? { amount: t('listingPreview.fromAmount', { amount: formatJod(roomFils) }), unit: t('listingPreview.perNight') }
+      : tripBooked
+        ? tripFils !== null
+          ? {
+              amount: t('listingPreview.fromAmount', { amount: formatJod(tripFils) }),
+              unit: trip?.service === 'by_hour' ? t('listingPreview.perHour') : t('listingPreview.perVehicle'),
+            }
+          : null
+        : restaurant
+          ? en(record.price_info)
+            ? { amount: t('listingPreview.priceRange', { range: en(record.price_info) }), unit: null }
+            : null
+          : fils !== null && unit
+            ? {
+                amount: t(lowest ? 'listingPreview.fromAmount' : 'listingPreview.amount', { amount: formatJod(fils) }),
+                unit: unitWords(unit),
+              }
+            : null;
   const ages = childAgesOf(record);
   const anyTime = record.booking_timing === 'opening_hours';
 
@@ -580,7 +609,8 @@ export function ListingPreview({
   const included = wordsOf(lists, 'included_item', record.included);
   const notIncluded = wordsOf(lists, 'included_item', record.not_included);
   const location = Array.isArray(record.location) ? record.location : null;
-  const hours = (record.hours as HoursInput | null | undefined) ?? null;
+  // A place to stay shows check-in and check-out instead of its opening hours (Q227).
+  const hours = page === 'accommodation' ? null : ((record.hours as HoursInput | null | undefined) ?? null);
   const rules = experience ? bookingRulesOf(record) : null;
   const cannotJoin: Line[] = [
     record.wheelchair === false ? { icon: Accessibility, title: t('listingPreview.noWheelchair') } : null,
@@ -630,6 +660,22 @@ export function ListingPreview({
           <div className="app-block" data-part="title" {...current('title')}>
             <p className="app-eyebrow">{eyebrow}</p>
             <h3 className="app-title">{title || t('list.untitled')}</h3>
+            {page === 'accommodation' && typeof record.official_rating === 'string' && (
+              <p className="app-rating">
+                {t('listingPreview.officialRating')}{' '}
+                {starsOf(record.official_rating) !== null ? (
+                  <span
+                    className="app-stars"
+                    role="img"
+                    aria-label={t('listingPreview.stars', { count: starsOf(record.official_rating) ?? 0 })}
+                  >
+                    {'★'.repeat(starsOf(record.official_rating) ?? 0)}
+                  </span>
+                ) : (
+                  <span className="app-strong">{labelOf(lists, 'official_rating', record.official_rating)}</span>
+                )}
+              </p>
+            )}
             {rating && rating.average !== null && ratingShown(rating.count) && (
               <p className="app-rating">
                 <Star size={16} strokeWidth={2} aria-hidden="true" />
@@ -710,6 +756,16 @@ export function ListingPreview({
             </section>
           )}
 
+          {stay && stay.rooms.length > 0 && (
+            <section className="app-section" data-part="rooms" {...current('rooms')}>
+              <h4 className="app-section-title">{t('listingPreview.rooms')}</h4>
+              <p className="app-muted">{t('listingPreview.roomsHint')}</p>
+              {stay.rooms.map((r, i) => (
+                <RoomCard key={r.id} room={r} index={i} lists={lists} />
+              ))}
+            </section>
+          )}
+
           {(lead || paragraphs.length > 0) && (
             <section className="app-section">
               <h4 className="app-section-title">{t('listingPreview.overview')}</h4>
@@ -741,6 +797,37 @@ export function ListingPreview({
                   lists={lists}
                   endAsLine={own}
                 />
+              )}
+            </section>
+          )}
+
+          {stay && (stay.facilities.length > 0 || stayRules(stay).length > 0) && (
+            <section className="app-section" data-part="tour" {...current('tour')}>
+              {stay.facilities.length > 0 && (
+                <>
+                  <h4 className="app-section-title">{t('listingPreview.offers')}</h4>
+                  <ul className="app-included">
+                    {wordsOf(lists, 'facility', stay.facilities).map((item) => (
+                      <li key={item}>
+                        <Check size={18} strokeWidth={2} aria-hidden="true" className="app-yes" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {stayRules(stay).length > 0 && (
+                <div className="app-card">
+                  <p className="app-card-title">{t('listingPreview.houseRules')}</p>
+                  <dl className="app-rules">
+                    {stayRules(stay).map(([key, value]) => (
+                      <div key={key}>
+                        <dt className="app-muted">{t(`listingPreview.rule.${key}`)}</dt>
+                        <dd>{value(t)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
               )}
             </section>
           )}
@@ -934,6 +1021,70 @@ function TripBlock({ trip, about }: { trip: PreviewTrip; about: (minutes: number
 }
 
 /** One vehicle (Stage F7, canvas board 4): its name and price, then its passengers and bags, child seats and comfort. */
+type T = ReturnType<typeof useTranslation>['t'];
+
+/** A place to stay's house rules as the app lists them (canvas board 5), each with its words. */
+function stayRules(stay: PreviewStay): [string, (t: T) => string][] {
+  const rules: [string, (t: T) => string][] = [];
+  const checkIn = stay.checkInFrom;
+  if (checkIn) {
+    rules.push([
+      'checkIn',
+      (t) => (stay.checkInUntil ? `${checkIn}–${stay.checkInUntil}` : t('listingPreview.fromTime', { time: checkIn })),
+    ]);
+  }
+  if (stay.checkOutUntil) rules.push(['checkOut', (t) => t('listingPreview.untilTime', { time: stay.checkOutUntil })]);
+  if (stay.children) {
+    rules.push([
+      'children',
+      (t) => t(`listingPreview.children.${stay.children}`, { age: stay.childrenFromAge ?? '—' }),
+    ]);
+  }
+  if (stay.pets) rules.push(['pets', (t) => t(`listingPreview.pets.${stay.pets}`)]);
+  if (stay.smoking) rules.push(['smoking', (t) => t(`listingPreview.smoking.${stay.smoking}`)]);
+  if (stay.parties) rules.push(['parties', (t) => t(`listingPreview.parties.${stay.parties}`)]);
+  if (stay.quietFrom && stay.quietUntil) rules.push(['quiet', () => `${stay.quietFrom}–${stay.quietUntil}`]);
+  return rules;
+}
+
+/** One room type on the page (Stage F8, canvas board 5): its name, who fits, beds, breakfast and price per night. */
+function RoomCard({ room, index, lists }: { room: PreviewRoom; index: number; lists: OptionLists | null }) {
+  const { t } = useTranslation();
+  const fits = [
+    room.wholePlace ? t('listingPreview.wholePlace', { count: room.bedrooms ?? 0 }) : null,
+    room.sleeps !== null ? t('listingPreview.sleeps', { count: room.sleeps }) : null,
+    room.maxAdults !== null ? t('listingPreview.maxAdults', { count: room.maxAdults }) : null,
+  ].filter(Boolean);
+  const beds = room.beds.map((b) =>
+    t('listingPreview.bed', { count: b.count, bed: labelOf(lists, 'bed_type', b.type) }),
+  );
+  const more = [
+    room.size !== null ? t('listingPreview.size', { size: room.size }) : null,
+    ...wordsOf(lists, 'room_feature', room.features).slice(0, 2),
+    room.extraBeds > 0 && room.extraBedPrice !== null
+      ? t('listingPreview.extraBed', { amount: formatJod(room.extraBedPrice) })
+      : null,
+    room.cribs ? t('listingPreview.cribs') : null,
+  ].filter(Boolean);
+  return (
+    <div className="app-card app-version">
+      <p className="app-version-head">
+        <span className="app-strong">{room.name || t('listingPreview.roomNumber', { n: index + 1 })}</span>
+        {room.price !== null && (
+          <span className="app-strong">{t('listingPreview.perNightAmount', { amount: formatJod(room.price) })}</span>
+        )}
+      </p>
+      {fits.length + beds.length > 0 && (
+        <p className="app-muted">
+          <BedDouble size={14} strokeWidth={2} aria-hidden="true" /> {[...fits, ...beds].join(' · ')}
+        </p>
+      )}
+      {more.length > 0 && <p className="app-muted">{more.join(' · ')}</p>}
+      {room.breakfast && <p className="app-muted">{t(`listingPreview.breakfast.${room.breakfast}`)}</p>}
+    </div>
+  );
+}
+
 function VehicleCard({ vehicle, index, trip }: { vehicle: PreviewVehicle; index: number; trip: PreviewTrip }) {
   const { t } = useTranslation();
   const room = [

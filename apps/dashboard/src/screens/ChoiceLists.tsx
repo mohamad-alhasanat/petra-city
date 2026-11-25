@@ -18,6 +18,7 @@ import { reloadOptions, setOptions } from '../options.ts';
 import { providerPath, recordPath, sectionByType } from '../router.ts';
 import { ErrorNotice, Field, Notice, formatDate } from '../ui.tsx';
 import { PackResultNotice } from './PackNotices.tsx';
+import { StayDistanceCard } from './StayDistanceCard.tsx';
 
 const OPEN = OPTION_LIST_NAMES.filter((l) => OPTION_LISTS[l].open);
 const BUILT_IN = OPTION_LIST_NAMES.filter((l) => !OPTION_LISTS[l].open);
@@ -28,6 +29,17 @@ interface Answer {
   readonly suggestions?: readonly OptionSuggestionView[];
   readonly pack?: PackResult | null;
 }
+
+/** The lists with a word of their own under their name. */
+const HINTED: ReadonlySet<string> = new Set([
+  'activity_kind',
+  'price_unit',
+  'document_type',
+  'facility',
+  'room_feature',
+  'bed_type',
+  'official_rating',
+]);
 
 export function ChoiceLists({ list }: { list: OptionList | 'suggested' }) {
   const { t } = useTranslation();
@@ -218,9 +230,7 @@ export function ChoiceLists({ list }: { list: OptionList | 'suggested' }) {
               {t(`choiceLists.lists.${list}`)}
             </h2>
             <p className="hint block">{open ? t('choiceLists.openHint') : t('choiceLists.builtInHint')}</p>
-            {(list === 'activity_kind' || list === 'price_unit' || list === 'document_type') && (
-              <p className="hint block">{t(`choiceLists.listHint.${list}`)}</p>
-            )}
+            {HINTED.has(list) && <p className="hint block">{t(`choiceLists.listHint.${list}`)}</p>}
             {waitingIn(list) > 0 && (
               <p className="hint block">
                 <a href="#/options?list=suggested">{t('choiceLists.waitingHere', { count: waitingIn(list) })}</a>
@@ -278,6 +288,8 @@ export function ChoiceLists({ list }: { list: OptionList | 'suggested' }) {
             )}
           </section>
         )}
+        {/* A place to stay's distance (Stage F8, canvas board 8): the pin it is measured from. */}
+        <StayDistanceCard />
       </div>
     </>
   );
@@ -560,7 +572,9 @@ function OptionRow({
           </button>
         )}
         {isNeededOption(list, option.value) && (
-          <span className="muted small needed-note">{t('choiceLists.needed')}</span>
+          <span className="muted small needed-note">
+            {t(list === 'official_rating' ? 'choiceLists.neededRating' : 'choiceLists.needed')}
+          </span>
         )}
       </div>
       {/* The question and any error get a line of their own below the row, so the name box keeps its width. */}

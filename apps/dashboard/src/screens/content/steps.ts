@@ -6,7 +6,18 @@ import type { ContentType, RankedCategory } from '@petra-city/shared';
 import { categoryOf, isRankedCategory } from '@petra-city/shared';
 
 export type StepId =
-  'basics' | 'details' | 'tour' | 'experience' | 'trip' | 'price' | 'booking' | 'location' | 'photos' | 'publish';
+  | 'basics'
+  | 'details'
+  | 'tour'
+  | 'experience'
+  | 'trip'
+  | 'stay'
+  | 'price'
+  | 'rooms'
+  | 'booking'
+  | 'location'
+  | 'photos'
+  | 'publish';
 
 /** The tables whose records can be listings on the five pages: experiences, places, services. */
 export type StepType = 'activities' | 'places' | 'amenities';
@@ -57,20 +68,25 @@ const ACTIVITY_REST: readonly Step[] = [
   { id: 'publish', fields: ['recommended'] },
 ];
 
+const PLACE_BASICS: Step = {
+  id: 'basics',
+  fields: ['name', 'category', 'kinds', 'summary', 'description', 'official_url', 'phone', 'whatsapp'],
+};
+const PLACE_DETAILS: Step = {
+  id: 'details',
+  fields: ['included', 'not_included', 'languages', 'wheelchair', 'stroller'],
+};
+const PLACE_PRICE_FIELDS = ['price_fils', 'price_unit', 'price_info', 'ticket_info', 'hours'] as const;
+const PLACE_REST: readonly Step[] = [
+  { id: 'location', fields: [] },
+  { id: 'photos', fields: [] },
+  { id: 'publish', fields: ['recommended'] },
+];
+
 /** Where today's fields go (canvas screen 6, approved 2026-11-18). Contact stays for Petra City only (Q89). */
 export const STEPS: Readonly<Record<StepType, readonly Step[]>> = {
   activities: [ACTIVITY_BASICS, ACTIVITY_DETAILS, ...ACTIVITY_REST],
-  places: [
-    {
-      id: 'basics',
-      fields: ['name', 'category', 'kinds', 'summary', 'description', 'official_url', 'phone', 'whatsapp'],
-    },
-    { id: 'details', fields: ['included', 'not_included', 'languages', 'wheelchair', 'stroller'] },
-    { id: 'price', fields: ['price_fils', 'price_unit', 'price_info', 'ticket_info', 'hours'] },
-    { id: 'location', fields: [] },
-    { id: 'photos', fields: [] },
-    { id: 'publish', fields: ['recommended'] },
-  ],
+  places: [PLACE_BASICS, PLACE_DETAILS, { id: 'price', fields: PLACE_PRICE_FIELDS }, ...PLACE_REST],
   // Transportation, the one service page (Stage F7, canvas board 9, approved 2026-11-21): The trip after Details; its
   // vehicles (in The trip's answers) and hours on Price and times; how visitors book it, with its cancellation rule. A
   // service not booked in the app keeps today's price, unit and hours there.
@@ -85,6 +101,22 @@ export const STEPS: Readonly<Record<StepType, readonly Step[]>> = {
     { id: 'publish', fields: ['recommended'] },
   ],
 };
+
+/**
+ * A place to stay (Stage F8, canvas board 7, approved 2026-11-25): The stay after Details, with check-in and check-out
+ * in place of opening hours (Q227); Rooms and prices in place of Price and hours: its room types, and its old price and
+ * unit only while it has none. Its hours, price range and ticket words are kept, not shown.
+ */
+export const STAY_STEPS: readonly Step[] = [
+  PLACE_BASICS,
+  PLACE_DETAILS,
+  { id: 'stay', fields: ['details'] },
+  { id: 'rooms', fields: PLACE_PRICE_FIELDS },
+  ...PLACE_REST,
+];
+
+/** A place to stay's fields that its steps keep but do not show (Q227): opening hours, a price range, ticket words. */
+export const STAY_HIDDEN: ReadonlySet<string> = new Set(['hours', 'price_info', 'ticket_info']);
 
 /** A tour guide's tour (Stage F3, canvas approved 2026-11-19): its own questions after Details, 8 steps. */
 export const TOUR_STEPS: readonly Step[] = [
@@ -117,19 +149,24 @@ export const EXPERIENCE_STEPS: readonly Step[] = [
 
 /** A listing's steps: its table's, with its category's own questions (a tour's, a Things To Do listing's). */
 export function stepsOf(type: StepType, page: RankedCategory): readonly Step[] {
+  if (type === 'places') return page === 'accommodation' ? STAY_STEPS : STEPS.places;
   if (type !== 'activities') return STEPS[type];
   return page === 'tour_guides' ? TOUR_STEPS : page === 'things_to_do' ? EXPERIENCE_STEPS : STEPS.activities;
 }
 
 /**
  * The step's name in the words: experiences have times, places and services opening hours, a transport trip booked in
- * the app its vehicles and hours (`trip`, Stage F7).
+ * the app its vehicles and hours (`trip`, Stage F7). A place to stay's are The stay and Rooms and prices (Stage F8).
  */
 export const stepWords = (type: StepType, id: StepId, trip = false): string =>
   id !== 'price' ? id : type === 'activities' ? 'priceTimes' : trip ? 'priceVehicles' : 'priceHours';
 
-/** The provider's calendar (read only) sits with the times: Booking for experiences and trips, else Price and hours. */
-export const calendarStep = (type: StepType): StepId => (type === 'places' ? 'price' : 'booking');
+/**
+ * The provider's calendar (read only) sits with the times: Booking for experiences and trips, Rooms and prices for a
+ * place to stay, else Price and hours.
+ */
+export const calendarStep = (type: StepType, page: RankedCategory | null = null): StepId =>
+  type !== 'places' ? 'booking' : page === 'accommodation' ? 'rooms' : 'price';
 
 /**
  * The step that holds a field, or where a problem with it is fixed ("name.en" → name; location; photos). A transport
@@ -140,6 +177,8 @@ export function stepOfField(type: StepType, page: RankedCategory, field: string)
   if (key === 'lng' || key === 'lat') return 'location';
   if (key === 'gallery') return 'photos';
   if (type === 'amenities' && field.startsWith('details.transport.vehicles')) return 'price';
+  // A place to stay's room types are on Rooms and prices (Stage F8), its other answers on The stay.
+  if (type === 'places' && field.startsWith('details.stay.rooms')) return 'rooms';
   return stepsOf(type, page).find((step) => step.fields.includes(key))?.id ?? null;
 }
 

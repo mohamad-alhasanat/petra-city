@@ -18,6 +18,8 @@ import {
   offerFromRecord,
   transportColumns,
   transportPrice,
+  stayColumns,
+  stayPrice,
 } from '@petra-city/shared';
 import type { TFunction } from 'i18next';
 import type {
@@ -31,6 +33,7 @@ import type {
   ProviderOfferInput,
   QualityTip,
   TransportInput,
+  StayInput,
 } from '@petra-city/shared';
 import { api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
@@ -136,6 +139,69 @@ function tripLines(t: TFunction, trip: TransportInput | null, cancellation: stri
   ];
 }
 
+/**
+ * A place to stay's answers (Stage F8): check-in and check-out, what it offers and its house rules on one line each;
+ * each room type with who fits, its beds, breakfast, extra beds, how many and its price per night. Nothing for any
+ * other listing.
+ */
+function stayLines(t: TFunction, lists: OptionLists | null, stay: StayInput | null): Line[] {
+  if (!stay) return [];
+  const value = (key: string, now: string): Line => ({ key, before: '', now });
+  const times = [
+    stay.check_in_from
+      ? t('listingsReview.panel.checkIn', {
+          from: stay.check_in_from,
+          until: stay.check_in_until ?? '—',
+        })
+      : null,
+    stay.check_out_until ? t('listingsReview.panel.checkOut', { until: stay.check_out_until }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const rules = [
+    stay.children ? t(`listingPreview.children.${stay.children}`, { age: stay.children_from_age ?? '—' }) : null,
+    stay.pets ? t(`listingPreview.pets.${stay.pets}`) : null,
+    stay.smoking ? t(`listingPreview.smoking.${stay.smoking}`) : null,
+    stay.parties ? t(`listingPreview.parties.${stay.parties}`) : null,
+    stay.quiet_from && stay.quiet_until
+      ? t('listingsReview.panel.quiet', { from: stay.quiet_from, until: stay.quiet_until })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const rooms = stay.rooms
+    .map((r) =>
+      [
+        r.name || '—',
+        [
+          r.whole_place ? t('listingPreview.wholePlace', { count: r.bedrooms ?? 0 }) : null,
+          r.sleeps !== null ? t('listingPreview.sleeps', { count: r.sleeps }) : null,
+          r.max_adults !== null ? t('listingPreview.maxAdults', { count: r.max_adults }) : null,
+          ...r.beds.map((b) =>
+            t('listingPreview.bed', { count: b.count, bed: optionWords(t, lists, 'bed_type', b.type) }),
+          ),
+          r.breakfast ? t(`listingPreview.breakfast.${r.breakfast}`) : null,
+          r.extra_beds && r.extra_bed_fils !== null
+            ? t('listingPreview.extraBed', { amount: formatJod(r.extra_bed_fils) })
+            : null,
+          r.count !== null ? '×' + r.count : null,
+        ]
+          .filter(Boolean)
+          .join(', '),
+        r.price_fils !== null ? t('listingPreview.perNightAmount', { amount: formatJod(r.price_fils) }) : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    )
+    .join('\n');
+  return [
+    value('stay_times', times),
+    value('facilities', stay.facilities.map((f) => optionWords(t, lists, 'facility', f)).join(', ')),
+    value('house_rules', rules),
+    value('rooms', rooms),
+  ];
+}
+
 function listingLines(
   t: TFunction,
   lists: OptionLists | null,
@@ -144,13 +210,17 @@ function listingLines(
 ): Line[] {
   // A transport trip booked in the app: "From" its cheapest vehicle, per vehicle or per hour (Stage F7).
   const trip = listing.transport ? transportPrice(transportColumns(listing.transport)) : null;
-  const price = trip
-    ? t(trip.price_unit === 'hour' ? 'listingsReview.panel.fromPerHour' : 'listingsReview.panel.fromPerVehicle', {
-        amount: formatJod(trip.price_fils),
-      })
-    : listing.price_fils !== null
-      ? `${formatJod(listing.price_fils)} JOD${listing.price_unit ? ` · ${t(`options.price_unit.${listing.price_unit}`, { defaultValue: words(listing.price_unit) })}` : ''}`
-      : (listing.price_info ?? '');
+  // A place to stay with its room types: "From" its cheapest per night (Stage F8).
+  const rooms = listing.stay ? stayPrice(stayColumns(listing.stay)) : null;
+  const price = rooms
+    ? t('listingsReview.panel.fromPerNight', { amount: formatJod(rooms.price_fils) })
+    : trip
+      ? t(trip.price_unit === 'hour' ? 'listingsReview.panel.fromPerHour' : 'listingsReview.panel.fromPerVehicle', {
+          amount: formatJod(trip.price_fils),
+        })
+      : listing.price_fils !== null
+        ? `${formatJod(listing.price_fils)} JOD${listing.price_unit ? ` · ${t(`options.price_unit.${listing.price_unit}`, { defaultValue: words(listing.price_unit) })}` : ''}`
+        : (listing.price_info ?? '');
   const contact = [listing.phone, listing.whatsapp && `WhatsApp ${listing.whatsapp}`, listing.website]
     .filter(Boolean)
     .join(' · ');
@@ -203,6 +273,7 @@ function listingLines(
     value('booking', booking),
     value('meeting_point', listing.meeting_point ?? ''),
     ...tripLines(t, listing.transport ?? null, listing.cancellation ?? null),
+    ...stayLines(t, lists, listing.stay ?? null),
     value('contact', contact),
   ];
 }

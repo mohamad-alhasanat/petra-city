@@ -60,6 +60,8 @@ export type FieldSpec =
   | { readonly key: string; readonly kind: 'tour' }
   /** A transport trip's answers and vehicles (Stage F7), the JSON text of its `details`: their own editor. */
   | { readonly key: string; readonly kind: 'transport' }
+  /** A place to stay's answers (Stage F8): edited on its steps The stay and Rooms and prices (StayEditor.tsx). */
+  | { readonly key: string; readonly kind: 'stay' }
   /** A listing's second and third versions (Stage F5), kept as their typed boxes (versionForm.ts): their own editor. */
   | { readonly key: string; readonly kind: 'versions' }
   /**
@@ -165,6 +167,8 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'price_info', kind: 'text', lines: 2 },
     { key: 'hours', kind: 'hours' },
     ...DETAILS,
+    // A place to stay's answers and room types (Stage F8): on its own steps only.
+    { key: 'details', kind: 'stay' },
     { key: 'recommended', kind: 'check' },
   ],
   events: [
@@ -268,7 +272,7 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
   ],
 };
 
-const JSON_KINDS = new Set(['hours', 'recurrence', 'scope', 'options', 'tour', 'transport']);
+const JSON_KINDS = new Set(['hours', 'recurrence', 'scope', 'options', 'tour', 'transport', 'stay']);
 
 /** A service's fields that only a transport trip has (Stage F7): left out of the other services' form. */
 export const TRANSPORT_KEYS: ReadonlySet<string> = new Set([

@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { FIELDS } from './fields.ts';
-import { EXPERIENCE_STEPS, STEPS, TOUR_STEPS, stepFrom, stepOfField, stepPageOf, stepWords, stepsOf } from './steps.ts';
+import {
+  EXPERIENCE_STEPS,
+  STAY_STEPS,
+  STEPS,
+  TOUR_STEPS,
+  calendarStep,
+  stepFrom,
+  stepOfField,
+  stepPageOf,
+  stepWords,
+  stepsOf,
+} from './steps.ts';
 import type { StepType } from './steps.ts';
 
 const TYPES: readonly StepType[] = ['activities', 'places', 'amenities'];
@@ -29,6 +40,36 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
       expect(ids.at(-1)).toBe('publish');
       expect(ids.includes('booking')).toBe(type !== 'places');
     }
+  });
+
+  it('gives a place to stay The stay after Details, and Rooms and prices: 7 steps (Stage F8)', () => {
+    expect(stepsOf('places', 'accommodation').map((s) => s.id)).toEqual([
+      'basics',
+      'details',
+      'stay',
+      'rooms',
+      'location',
+      'photos',
+      'publish',
+    ]);
+    expect(stepsOf('places', 'restaurants').map((s) => s.id)).toEqual([
+      'basics',
+      'details',
+      'price',
+      'location',
+      'photos',
+      'publish',
+    ]);
+    const keys = keysOf(STAY_STEPS);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect([...keys].sort()).toEqual(FIELDS.places.map((f) => f.key).sort());
+    expect(stepOfField('places', 'accommodation', 'details.stay.check_in_from')).toBe('stay');
+    expect(stepOfField('places', 'accommodation', 'details.stay.rooms.0.price_fils')).toBe('rooms');
+    expect(stepOfField('places', 'accommodation', 'details.stay.rooms')).toBe('rooms');
+    expect(stepWords('places', 'rooms')).toBe('rooms');
+    expect(calendarStep('places', 'accommodation')).toBe('rooms');
+    expect(calendarStep('places', 'restaurants')).toBe('price');
+    expect(calendarStep('activities')).toBe('booking');
   });
 
   it('gives a transport listing The trip after Details: 8 steps (Stage F7)', () => {
