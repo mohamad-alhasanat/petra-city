@@ -39,11 +39,6 @@ Plan: PHASES.md → Stage F. Decisions Q154–Q173 and F1's Q175–Q177 are unde
   - Cooking experiences: food permits for the host? [TBD]
 - Answer: —
 
-#### Q228 · What's near a stay
-- Phase: 6 (Stage F8) · Asked 2026-11-24 (not answered; the F8 canvas shows A, for approval with it)
-- Worked out from our own map pins, never typed. A. "1.2 km from the Petra Visitor Centre" (in a straight line) on the stay's card and page; Mohamad sets once which pin is the Visitor Centre (recommended). B. A Nearby part on the stay's page: our 3 nearest places, each with its straight-line distance. C. Both. D. Not now.
-- Answer: —
-
 ### Account pages, provider workspace and dashboard (asked 2026-11-08)
 On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10, all answered on 2026-11-08; Q101 came from Mohamad's note on the canvas, answered 2026-11-09 (all under Answered). Plan: PHASES.md → Account pages, provider workspace and dashboard.
 
@@ -454,6 +449,11 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F), where the r
 - Phase: 6 (Stage F8) · Asked and answered 2026-11-24
 - Today a stay has opening hours, so the app can show "Open now" on a hotel. A. **Check-in (from–until) and check-out (until) replace the opening hours; no "Open now" on stays; hours already entered are kept, not shown** (recommended). B. Keep the opening hours as reception hours, and add check-in and check-out.
 - Answer (2026-11-24): **A**.
+
+#### Q228 · What's near a stay
+- Phase: 6 (Stage F8) · Asked 2026-11-24, answered 2026-11-25 with the F8 canvas and plan ("approved")
+- Worked out from our own map pins, never typed. A. **"1.2 km from the Petra Visitor Centre" (in a straight line) on the stay's card and page; Mohamad sets once which pin is the Visitor Centre** (recommended). B. A Nearby part on the stay's page: our 3 nearest places, each with its straight-line distance. C. Both. D. Not now.
+- Answer (2026-11-25): **A**.
 
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
