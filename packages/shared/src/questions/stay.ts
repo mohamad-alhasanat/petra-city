@@ -287,6 +287,12 @@ export const wholePlaceBedrooms = (answers: StayAnswers | null | undefined): num
 export const breakfastIncluded = (answers: StayAnswers | null | undefined): boolean =>
   readyRooms(answers).some((r) => r.breakfast === 'included');
 
+/** Every ready room type includes breakfast: the card says "Breakfast included", else "Breakfast in some rooms". */
+export const breakfastInAll = (answers: StayAnswers | null | undefined): boolean => {
+  const rooms = readyRooms(answers);
+  return rooms.length > 0 && rooms.every((r) => r.breakfast === 'included');
+};
+
 /** The most people a room type sleeps with its extra beds (Q222). */
 export const sleepsWithExtraBeds = (r: Room): number => (r.sleeps ?? 0) + (r.extra_beds ?? 0);
 

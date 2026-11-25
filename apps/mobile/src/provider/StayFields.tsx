@@ -19,7 +19,7 @@ import {
   starsOf,
   touchTargetMin,
 } from '@petra-city/shared';
-import type { ListingPhoto, OptionList, OptionLists } from '@petra-city/shared';
+import type { FieldProblem, ListingPhoto, OptionList, OptionLists } from '@petra-city/shared';
 import type { TFunction } from 'i18next';
 import { fieldText } from '../account/errors';
 import { useTheme } from '../theme';
@@ -43,6 +43,14 @@ const TIME_FIELDS: Readonly<Record<TimeKey, string>> = {
   quietFrom: 'quiet_from',
   quietUntil: 'quiet_until',
 };
+/** Each time box's example, as the opening hours' boxes show 09:00 and 17:00 (F8 try-out: not 14:00 in every one). */
+const TIME_EXAMPLES: Readonly<Record<TimeKey, string>> = {
+  checkInFrom: '14:00',
+  checkInUntil: '22:00',
+  checkOutUntil: '11:00',
+  quietFrom: '22:00',
+  quietUntil: '07:00',
+};
 
 /** The stay step (canvas board 1): check-in and check-out, what the place offers, house rules, the official rating. */
 export function StayFields({
@@ -62,6 +70,7 @@ export function StayFields({
   const { t } = useTranslation();
   const stay = form.stay;
   const setStay = (patch: Partial<StayDraft>) => set('stay', { ...stay, ...patch });
+  const rating = ratingParts(t, lists, officialRating);
   const problem = (key: string) => fieldText(t, error, `stay.${key}`);
   const timeBox = (key: TimeKey) => (
     <View style={styles.grow}>
@@ -70,7 +79,7 @@ export function StayFields({
         value={stay[key]}
         onChangeText={(v) => setStay({ [key]: v } as Partial<StayDraft>)}
         keyboardType="numbers-and-punctuation"
-        placeholder="14:00"
+        placeholder={TIME_EXAMPLES[key]}
         maxLength={5}
         error={timeOk(stay[key]) ? problem(TIME_FIELDS[key]) : t('accountErrors.fields.time_invalid')}
       />
@@ -142,7 +151,10 @@ export function StayFields({
         <AppText variant="strong" tone="text">
           {t('provider.stay.rating')}
         </AppText>
-        <AppText tone="text">{ratingWords(t, lists, officialRating)}</AppText>
+        <AppText tone="text">
+          {rating.stars ? <AppText tone="highlight">{`${rating.stars} `}</AppText> : null}
+          {rating.label}
+        </AppText>
         <AppText variant="small" tone="muted">
           {t('provider.stay.ratingHint')}
         </AppText>
@@ -151,25 +163,30 @@ export function StayFields({
   );
 }
 
-/** An official rating as words: "★★★★ 4 stars", a class's own words, or "Not set yet". */
-export function ratingWords(t: TFunction, lists: OptionLists | null, value: string | null): string {
-  if (!value) return t('provider.stay.ratingNone');
+/** An official rating's stars (gold on screen) and words: "★★★★" and "4 stars", a class's own words, or "Not set yet". */
+export function ratingParts(
+  t: TFunction,
+  lists: OptionLists | null,
+  value: string | null,
+): { stars: string | null; label: string } {
+  if (!value) return { stars: null, label: t('provider.stay.ratingNone') };
   const stars = starsOf(value);
   const label = lists?.official_rating?.find((o) => o.value === value)?.label ?? value;
-  return stars !== null ? `${'★'.repeat(stars)} ${label}` : label;
+  return { stars: stars !== null ? '★'.repeat(stars) : null, label };
 }
 
 /** A room type's card lines (canvas board 2): who fits, and its price per night with how many rooms. */
 function roomLines(t: TFunction, r: RoomDraft) {
   const n = roomNumbers(r);
+  // At most 3 facts on the line (Mohamad, 2026-11-07): a whole place's bedrooms and how many it sleeps, or a room's
+  // sleeps and adults; the rest is on its screen.
   const fits = [
     r.wholePlace ? t('provider.stay.wholePlaceLine', { count: n.bedrooms ?? 0 }) : null,
-    n.sleeps !== null
-      ? n.maxAdults !== null
+    n.sleeps === null
+      ? null
+      : n.maxAdults !== null && !r.wholePlace
         ? t('provider.stay.fits', { sleeps: n.sleeps, adults: n.maxAdults })
-        : t('provider.stay.sleepsLine', { count: n.sleeps })
-      : null,
-    n.extraBeds ? t('provider.stay.extraBedsLine', { count: n.extraBeds }) : null,
+        : t('provider.stay.sleepsLine', { count: n.sleeps }),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -188,22 +205,34 @@ export function RoomsFields({
   lists,
   error,
   photos,
+  problems = [],
 }: {
   readonly form: ListingDraft;
   readonly lists: OptionLists;
   readonly error: unknown;
   /** The listing's photos, which a room type picks from (Q226). */
   readonly photos: readonly ListingPhoto[];
+  /**
+   * What the listing still needs before it is sent (listed on Check), so the room type it is about is marked here too
+   * and its box says it (F8 try-out: a phone number in a room's name showed only on Check).
+   */
+  readonly problems?: readonly FieldProblem[];
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
   const rooms = form.stay.rooms;
-  /** Each box's problem from the last send, for its screen. */
+  /** Each box's problem, from the last send or from what is still needed to send it, for its screen. */
   const problemsOf = (index: number) =>
     Object.fromEntries(
       (Object.keys(ROOM_FIELDS) as RoomBox[]).flatMap((box) => {
-        const text = fieldText(t, error, roomField(index, box));
+        const field = roomField(index, box);
+        const needed = problems.find((p) => p.field === field);
+        const text =
+          fieldText(t, error, field) ??
+          (needed
+            ? t(`accountErrors.fields.${needed.message}`, { defaultValue: t('accountErrors.fields.value_invalid') })
+            : undefined);
         return text ? [[box, text]] : [];
       }),
     );
@@ -222,9 +251,11 @@ export function RoomsFields({
     });
   return (
     <View style={styles.field}>
-      <AppText variant="small" tone="muted">
-        {t('provider.stay.roomsHint', { max: MAX_ROOM_TYPES })}
-      </AppText>
+      {rooms.length > 0 && (
+        <AppText variant="small" tone="muted">
+          {t('provider.stay.roomsHint')}
+        </AppText>
+      )}
       {rooms.map((r, i) => {
         const lines = roomLines(t, r);
         const problem = Object.keys(problemsOf(i)).length > 0;

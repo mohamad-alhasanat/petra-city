@@ -240,7 +240,7 @@ export default function ListingForm() {
           <FormHeading>{t('provider.stay.title')}</FormHeading>
           <StayFields form={form} set={set} lists={lists} error={error} officialRating={existing.official_rating} />
           <FormHeading>{t('provider.stay.rooms')}</FormHeading>
-          <RoomsFields form={form} lists={lists} error={error} photos={existing.photos} />
+          <RoomsFields form={form} lists={lists} error={error} photos={existing.photos} problems={missing} />
           <FormHeading>{t('provider.form.sections.location')}</FormHeading>
           <LocationCard form={form} set={set} category={category} error={error} />
         </>

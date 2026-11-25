@@ -346,7 +346,7 @@ export function DetailsFields({ form, set, category, lists, error, addOption }: 
       />
       <WaitingNote labels={waitingLabels(lists, 'language', form.languages)} />
       <AppText variant="strong" tone="text">
-        {t('provider.form.whoCanJoin')}
+        {t(category === 'accommodation' ? 'provider.form.accessStay' : 'provider.form.whoCanJoin')}
       </AppText>
       {(['wheelchair', 'stroller'] as const).map((key) => (
         <View key={key} style={styles.yesNo}>

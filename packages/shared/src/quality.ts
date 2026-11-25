@@ -28,6 +28,8 @@ export type QualityTip =
   | { readonly kind: 'characters'; readonly count: number }
   | { readonly kind: 'price' }
   | { readonly kind: 'price_range' }
+  /** A place to stay is priced by its room types (Stage F8). */
+  | { readonly kind: 'rooms' }
   | { readonly kind: 'hours' };
 
 export interface ListingQuality {
@@ -73,7 +75,9 @@ export function listingQuality(
   const tips: QualityTip[] = [];
   if (photos < rule.photos) tips.push({ kind: 'photos', count: rule.photos - photos });
   if (characters < rule.characters) tips.push({ kind: 'characters', count: rule.characters - characters });
-  if (!priced) tips.push({ kind: inWords ? 'price_range' : 'price' });
+  if (!priced) {
+    tips.push({ kind: inWords ? 'price_range' : LISTING_RULES[category].questions === 'stay' ? 'rooms' : 'price' });
+  }
   if (next === 'excellent' && !hours) tips.push({ kind: 'hours' });
   return { level, next, tips };
 }

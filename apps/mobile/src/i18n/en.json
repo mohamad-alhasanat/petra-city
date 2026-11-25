@@ -709,7 +709,8 @@
     "add": "Add a listing",
     "empty": {
       "title": "No listings yet",
-      "text": "Add your business, with its price, contact and opening hours. We review it and tell you by email."
+      "text": "Add your business, with its price, contact and opening hours. We review it and tell you by email.",
+      "textStay": "Add your place to stay, with its rooms, prices and contact. We review it and tell you by email."
     },
     "state": {
       "draft": "Not sent yet",
@@ -841,7 +842,10 @@
       },
       "types": "Types",
       "typesHint": "Up to {{count}}, shown in the app in the order you tap them.",
-      "typesMax": "Up to {{count}} types: untick one to choose another."
+      "typesMax": "Up to {{count}} types: untick one to choose another.",
+      "accessStay": "Access",
+      "removeYes": "Remove",
+      "removeNo": "Keep it"
     },
     "addFlow": {
       "steps": {
@@ -1141,7 +1145,8 @@
       "save": "Save the version",
       "remove": "Remove this version",
       "checkAbove": "Check the boxes above.",
-      "fromPrice": "From {{amount}} JOD · {{unit}}"
+      "fromPrice": "From {{amount}} JOD · {{unit}}",
+      "removeAsk": "Remove this version from your listing?"
     },
     "trip": {
       "title": "The trip",
@@ -1249,7 +1254,8 @@
       },
       "priceHint": "For the whole vehicle, whoever travels.",
       "addPickupTime": "Add a pickup time",
-      "cancellationHint": "For every vehicle of this listing. Visitors see it before they pay."
+      "cancellationHint": "For every vehicle of this listing. Visitors see it before they pay.",
+      "removeVehicleAsk": "Remove this vehicle from your listing?"
     },
     "stay": {
       "title": "The stay",
@@ -1292,7 +1298,7 @@
       "ratingNone": "Not set yet",
       "ratingHint": "Set by Petra City from your classification certificate. To get or change it, add the certificate in Licence documents.",
       "rooms": "Room types",
-      "roomsHint": "Each kind of room you rent, up to {{max}}. Tap one to change it.",
+      "roomsHint": "Tap a room type to change or remove it.",
       "roomNumber": "Room type {{n}}",
       "openHint": "Opens this room type",
       "addRoom": "Add a room type",
@@ -1304,8 +1310,6 @@
       "wholePlaceLine_other": "Whole place · {{count}} bedrooms",
       "fits": "Sleeps {{sleeps}} · up to {{adults}} adults",
       "sleepsLine": "Sleeps {{count}}",
-      "extraBedsLine_one": "{{count}} extra bed",
-      "extraBedsLine_other": "{{count}} extra beds",
       "noPrice": "No price yet",
       "perNight": "{{price}} JOD per night",
       "roomsCount_one": "{{count}} room",
@@ -1348,7 +1352,9 @@
       "price": "Price per night, JOD",
       "priceHint": "For the whole room, whoever stays.",
       "saveRoom": "Save room type",
-      "removeRoom": "Remove this room type"
+      "removeRoom": "Remove this room type",
+      "priceHintPlace": "For the whole place, whoever stays.",
+      "removeRoomAsk": "Remove this room type from your listing?"
     }
   },
   "providerTabs": {
@@ -1456,7 +1462,8 @@
       "characters_other": "Write {{count}} more characters in the description",
       "price": "Add the price and what it is for",
       "price_range": "Add the price range",
-      "hours": "Add the opening hours"
+      "hours": "Add the opening hours",
+      "rooms": "Add your room types with their prices"
     }
   },
   "bookings": {
@@ -2431,7 +2438,7 @@
     "stay": {
       "metres": "{{amount}} m",
       "kilometres": "{{amount}} km",
-      "distanceTo": "{{distance}} to {{place}}",
+      "distanceTo": "{{distance}} from {{place}}",
       "distanceFrom": "{{distance}} from {{place}}, in a straight line",
       "perNight": "per night",
       "perNightAmount": "{{amount}} JOD per night",
@@ -2456,7 +2463,7 @@
       "checkInFrom": "Check-in from {{from}}",
       "checkOut": "Check-out until {{until}}",
       "rooms": "Rooms",
-      "roomsHint": "Prices per night, for the whole room.",
+      "roomsHint": "Prices per night, not per person.",
       "seeRoom": "See the room",
       "wholePlace_one": "Whole place · {{count}} bedroom",
       "wholePlace_other": "Whole place · {{count}} bedrooms",
@@ -2512,8 +2519,11 @@
       "parties": {
         "not_allowed": "Not allowed",
         "allowed": "Allowed"
-      }
-    }
+      },
+      "breakfastSome": "Breakfast in some rooms",
+      "perNightPlace": "per night, for the whole place"
+    },
+    "access": "Access"
   },
   "order": {
     "title": "How we order results",

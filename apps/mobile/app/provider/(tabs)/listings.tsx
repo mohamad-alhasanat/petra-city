@@ -101,7 +101,7 @@ export default function Listings() {
                   {t('provider.empty.title')}
                 </AppText>
                 <AppText tone="muted" style={styles.centerText}>
-                  {t('provider.empty.text')}
+                  {t(provider.category === 'accommodation' ? 'provider.empty.textStay' : 'provider.empty.text')}
                 </AppText>
               </View>
             </Card>

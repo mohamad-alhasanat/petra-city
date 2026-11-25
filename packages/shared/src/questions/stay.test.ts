@@ -6,6 +6,7 @@ import type { StayAnswers } from '../model.ts';
 import { listingQuality } from '../quality.ts';
 import {
   NO_STAY_INPUT,
+  breakfastInAll,
   breakfastIncluded,
   distanceParts,
   readyRooms,
@@ -180,6 +181,14 @@ describe('a place to stay’s price and filters (Q201, Q223, Q225, Q168)', () =>
     expect(wholePlaceBedrooms(answers)).toEqual([2]);
     expect(breakfastIncluded(answers)).toBe(true);
     expect(breakfastIncluded(answersOf(stay({ rooms: [room({ breakfast: 'not_served' })] })))).toBe(false);
+    // The card says "Breakfast included" only when every ready room type includes it, else "in some rooms".
+    const mixed = answersOf(
+      stay({ rooms: [room({ breakfast: 'included' }), room({ id: 'familyroom', breakfast: 'paid_there' })] }),
+    );
+    expect(breakfastIncluded(mixed)).toBe(true);
+    expect(breakfastInAll(mixed)).toBe(false);
+    expect(breakfastInAll(answersOf(stay({ rooms: [room({ breakfast: 'included' })] })))).toBe(true);
+    expect(breakfastInAll(answersOf(stay({ rooms: [] })))).toBe(false);
   });
 });
 
@@ -233,8 +242,9 @@ describe('a place to stay as a listing', () => {
   it('is priced, for its quality, by a ready room type', () => {
     const base = { description: 'x'.repeat(300), price_fils: null, price_unit: null, price_info: null, hours: null };
     expect(listingQuality('accommodation', { ...base, stay: stay() }, 5).level).toBe('excellent');
+    // Its tip points to the room types, not to a price of its own.
     expect(listingQuality('accommodation', { ...base, stay: stay({ rooms: [] }) }, 5).tips).toContainEqual({
-      kind: 'price',
+      kind: 'rooms',
     });
   });
 

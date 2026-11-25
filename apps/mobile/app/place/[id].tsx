@@ -143,7 +143,7 @@ function PlaceListing({ id, place }: { id: string; place: ContentRecord }) {
                 <HoursTable hours={hours} />
               </Card>
             )}
-            <FactCard title={t('pages.whoCanJoin')} lines={notJoin} />
+            <FactCard title={t(stays ? 'pages.access' : 'pages.whoCanJoin')} lines={notJoin} />
             {typeof place.official_url === 'string' && (
               <TextLink
                 label={t('record.officialSite')}

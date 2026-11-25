@@ -173,7 +173,13 @@ function RoomSheet({ room, gallery, onClose }: { room: Room | null; gallery: rea
   const facts: [string, string][] = room
     ? (
         [
-          [t('pages.stay.whoFits'), `${fitsWords(room, t)}. ${t('pages.stay.childrenFill')}`],
+          [
+            t('pages.stay.whoFits'),
+            // Children fill the other places only when it sleeps more than its adults (Q221).
+            room.sleeps !== null && room.max_adults !== null && room.max_adults < room.sleeps
+              ? `${fitsWords(room, t)}. ${t('pages.stay.childrenFill')}`
+              : fitsWords(room, t),
+          ],
           room.cribs ? [t('pages.stay.babies'), t('pages.stay.cribs')] : null,
           bedsWords(room, labels, t) ? [t('pages.stay.beds'), bedsWords(room, labels, t)] : null,
           room.extra_beds && room.extra_bed_fils !== null
@@ -202,7 +208,9 @@ function RoomSheet({ room, gallery, onClose }: { room: Room | null; gallery: rea
             <AppText variant="title" tone="text">
               {t('pages.amount', { amount: formatJod(room.price_fils ?? 0) })}
             </AppText>
-            <AppText tone="body">{t('pages.stay.perNightRoom')}</AppText>
+            <AppText tone="body">
+              {t(room.whole_place ? 'pages.stay.perNightPlace' : 'pages.stay.perNightRoom')}
+            </AppText>
           </View>
           <Card style={styles.facts}>
             {facts.map(([label, value], i) => (

@@ -342,7 +342,7 @@ export default function AddListing() {
       {stepId === 'rooms' && (
         <>
           <FormHeading>{t('provider.stay.rooms')}</FormHeading>
-          <RoomsFields form={form} lists={lists} error={error} photos={existing?.photos ?? []} />
+          <RoomsFields form={form} lists={lists} error={error} photos={existing?.photos ?? []} problems={problems} />
           <FormHeading>{t('provider.form.sections.contact')}</FormHeading>
           <ContactFields {...fieldsProps} />
         </>

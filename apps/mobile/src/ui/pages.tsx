@@ -12,6 +12,7 @@ import {
   formatJod,
   kindListOf,
   radius,
+  breakfastInAll,
   breakfastIncluded,
   ratingShown,
   space,
@@ -147,7 +148,9 @@ export function PageCard({
   const metres = stays ? stayDistance(record, origin) : null;
   const stayFacts = [
     metres !== null && origin ? distanceLine(metres, origin, t) : null,
-    stays && breakfastIncluded(listing.stay) ? t('pages.stay.breakfastIncluded') : null,
+    stays && breakfastIncluded(listing.stay)
+      ? t(breakfastInAll(listing.stay) ? 'pages.stay.breakfastIncluded' : 'pages.stay.breakfastSome')
+      : null,
   ]
     .filter(Boolean)
     .join(' · ');

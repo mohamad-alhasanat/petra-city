@@ -83,8 +83,10 @@ function SwitchRow({
   onChange: (on: boolean) => void;
 }) {
   const { colors } = useTheme();
+  // The whole row turns it on or off (F8 try-out: the switch alone is under 44 pt tall); the switch stays the one
+  // element screen readers find.
   return (
-    <View style={styles.switchRow}>
+    <Pressable onPress={() => onChange(!on)} accessible={false} style={styles.switchRow}>
       <View style={styles.grow}>
         <AppText tone="text">{label}</AppText>
         {hint ? (
@@ -101,7 +103,7 @@ function SwitchRow({
         thumbColor={on ? colors.onHighlightFill : colors.text}
         ios_backgroundColor={colors.border}
       />
-    </View>
+    </Pressable>
   );
 }
 
@@ -609,6 +611,8 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] },
   chip: {
     minHeight: touchTargetMin,
+    minWidth: touchTargetMin,
+    alignItems: 'center',
     paddingHorizontal: space['4'],
     borderRadius: radius.full,
     justifyContent: 'center',

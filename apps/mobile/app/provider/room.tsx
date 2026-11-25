@@ -33,8 +33,8 @@ import { FormHeading, NumberStepper } from '../../src/provider/ListingFields';
 import { saveRoom } from '../../src/provider/rooms';
 import type { RoomBox, RoomChoice, RoomPhoto } from '../../src/provider/rooms';
 import { useTheme } from '../../src/theme';
+import { RemoveAsk } from '../../src/provider/RemoveAsk';
 import { AppText, Button, Card, Screen } from '../../src/ui';
-import { TextLink } from '../../src/ui/detail';
 import { ChoiceList, MultiChoiceList, Problem, SwitchField, TextField } from '../../src/ui/form';
 
 /** A route parameter's JSON, or the fallback when it is missing or unreadable. */
@@ -114,6 +114,21 @@ export default function ListingRoom() {
   };
   const shown = (box: keyof typeof problems) => (checked ? problems[box] : null) ?? sent[box] ?? null;
   const blocked = Object.values(problems).some((p) => p !== null);
+  const boxLabels: Record<keyof typeof problems, string> = {
+    count: t('provider.stay.count'),
+    bedrooms: t('provider.stay.bedrooms'),
+    sleeps: t('provider.stay.sleeps'),
+    maxAdults: t('provider.stay.maxAdults'),
+    size: t('provider.stay.size'),
+    extraBeds: t('provider.stay.extraBeds'),
+    extraBedPrice: t('provider.stay.extraBedPrice'),
+    beds: t('provider.stay.beds'),
+    price: t('provider.stay.price'),
+  };
+  const wrongBoxes = (Object.keys(problems) as (keyof typeof problems)[])
+    .filter((box) => problems[box] !== null)
+    .map((box) => boxLabels[box])
+    .join(', ');
 
   function save() {
     setChecked(true);
@@ -145,18 +160,17 @@ export default function ListingRoom() {
     <Screen
       footer={
         <View style={styles.footer}>
-          {checked && blocked && <Problem text={t('provider.versions.checkAbove')} />}
+          {checked && blocked && <Problem text={t('accountErrors.checkAbove', { fields: wrongBoxes })} />}
           <Button label={t('provider.stay.saveRoom')} onPress={save} />
           {!fresh && (
-            <View style={styles.center}>
-              <TextLink
-                label={t('provider.stay.removeRoom')}
-                onPress={() => {
-                  saveRoom(index, null);
-                  router.back();
-                }}
-              />
-            </View>
+            <RemoveAsk
+              label={t('provider.stay.removeRoom')}
+              question={t('provider.stay.removeRoomAsk')}
+              onRemove={() => {
+                saveRoom(index, null);
+                router.back();
+              }}
+            />
           )}
         </View>
       }
@@ -376,7 +390,7 @@ export default function ListingRoom() {
 
       <TextField
         label={t('provider.stay.price')}
-        hint={t('provider.stay.priceHint')}
+        hint={t(wholePlace ? 'provider.stay.priceHintPlace' : 'provider.stay.priceHint')}
         value={price}
         onChangeText={(v) => {
           setPrice(v);
@@ -407,7 +421,6 @@ const styles = StyleSheet.create({
   note: { marginTop: -space['3'], marginBottom: space['5'] },
   block: { marginBottom: space['5'], gap: space['1'] },
   footer: { gap: space['3'] },
-  center: { alignItems: 'center' },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: space['3'], marginBottom: space['3'] },
   photo: {
     width: 96,
