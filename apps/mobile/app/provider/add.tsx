@@ -6,7 +6,8 @@
 // it is sent. Opened again from Listings ("Not sent yet"), it continues at the first step that still needs something.
 // A bookable listing (C1: Things To Do and Tour Guides) asks its booking rules and meeting point in step 4, "Price and
 // booking". A transport listing answers The trip after the details (Stage F7); booked in the app, its Price and booking
-// step asks its vehicles, when visitors can be picked up and how they book; not booked, today's price and hours.
+// step asks its vehicles, when visitors can be picked up and how they book; not booked, today's price and hours. A
+// place to stay answers The stay after the details, then Rooms and prices: its room types (Stage F8).
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { CircleCheck, ImageOff } from 'lucide-react-native';
@@ -22,6 +23,8 @@ import {
   listingQuality,
   sendProblems,
   space,
+  stayColumns,
+  stayPrice,
   transportPrice,
   transportColumns,
 } from '@petra-city/shared';
@@ -51,11 +54,13 @@ import { ExperienceFields } from '../../src/provider/ExperienceFields';
 import { QualityCard } from '../../src/provider/QualityCard';
 import { TourFields } from '../../src/provider/TourFields';
 import { TripFields, TripPickupFields, TripRulesFields, TripVehiclesFields } from '../../src/provider/TripFields';
+import { RoomsFields, StayFields } from '../../src/provider/StayFields';
 import {
   addStepsOf,
   bookingTyped,
   inputFromDraft,
   priceTyped,
+  stayTyped,
   stepOfField,
   tripBooked,
   tripTyped,
@@ -173,7 +178,9 @@ export default function AddListing() {
 
   const input = inputFromDraft(category, form);
   const photos = existing?.photos.length ?? 0;
-  const hoursIssue = weekProblem(form.hoursOn, form.week);
+  // A place to stay shows check-in and check-out instead of opening hours (Stage F8, Q227): no hours to check.
+  const stays = LISTING_RULES[category].questions === 'stay';
+  const hoursIssue = stays ? null : weekProblem(form.hoursOn, form.week);
   const labels = fieldLabels(t, category);
   const nameReady = form.name.trim() !== '' && (category !== 'experience' || form.kind !== null);
 
@@ -240,6 +247,8 @@ export default function AddListing() {
     tour: true,
     experience: true,
     trip: tripTyped(form.trip),
+    stay: stayTyped(form.stay),
+    rooms: true,
     price: priceTyped(form) && bookingTyped(form),
     check: problems.length === 0 && !hoursIssue,
   };
@@ -321,6 +330,23 @@ export default function AddListing() {
       {stepId === 'tour' && <TourFields {...fieldsProps} />}
       {stepId === 'experience' && <ExperienceFields {...fieldsProps} />}
       {stepId === 'trip' && <TripFields form={form} set={set} error={error} />}
+      {stepId === 'stay' && (
+        <StayFields
+          form={form}
+          set={set}
+          lists={lists}
+          error={error}
+          officialRating={existing?.official_rating ?? null}
+        />
+      )}
+      {stepId === 'rooms' && (
+        <>
+          <FormHeading>{t('provider.stay.rooms')}</FormHeading>
+          <RoomsFields form={form} lists={lists} error={error} photos={existing?.photos ?? []} />
+          <FormHeading>{t('provider.form.sections.contact')}</FormHeading>
+          <ContactFields {...fieldsProps} />
+        </>
+      )}
 
       {stepId === 'price' && (
         <>
@@ -442,13 +468,17 @@ function ListingPreview({
   const unit = shown ? lists.price_unit?.find((o) => o.value === shown.unit)?.label : null;
   // A transport trip booked in the app (Stage F7): "From" its cheapest vehicle, per vehicle or per hour.
   const trip = input.transport ? transportPrice(transportColumns(input.transport)) : null;
-  const price = trip
-    ? t(trip.price_unit === 'hour' ? 'provider.trip.fromPerHour' : 'provider.trip.fromPerVehicle', {
-        amount: formatJod(trip.price_fils),
-      })
-    : shown && unit
-      ? t(several ? 'provider.versions.fromPrice' : 'record.priceAmount', { amount: formatJod(shown.fils), unit })
-      : input.price_info;
+  // A place to stay (Stage F8): "From" its cheapest room type per night.
+  const rooms = input.stay ? stayPrice(stayColumns(input.stay)) : null;
+  const price = rooms
+    ? t('provider.stay.fromPerNight', { amount: formatJod(rooms.price_fils) })
+    : trip
+      ? t(trip.price_unit === 'hour' ? 'provider.trip.fromPerHour' : 'provider.trip.fromPerVehicle', {
+          amount: formatJod(trip.price_fils),
+        })
+      : shown && unit
+        ? t(several ? 'provider.versions.fromPrice' : 'record.priceAmount', { amount: formatJod(shown.fils), unit })
+        : input.price_info;
   return (
     <Card style={styles.preview}>
       {photo ? (

@@ -36,6 +36,8 @@ import {
   space,
   touchTargetMin,
   transportOf,
+  stayOf,
+  stayPrice,
   transportPrice,
   versionLengths,
   versionsOf,
@@ -226,6 +228,14 @@ export function priceOfRecord(
           unit: t(cheapest.price_unit === 'hour' ? 'pages.trip.perHour' : 'pages.trip.perVehicle'),
         }
       : null;
+  }
+  // A place to stay with its room types (Stage F8, Q225): "From 45 JOD per night", its cheapest.
+  const night = stayPrice(stayOf(record));
+  if (night) {
+    return {
+      amount: t('pages.fromAmount', { amount: formatJod(night.price_fils) }),
+      unit: t('pages.stay.perNight'),
+    };
   }
   // With several versions, the lowest price (Stage F5, Q201): "From 25 JOD".
   const versions = versionsOf(record);

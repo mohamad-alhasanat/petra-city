@@ -16,6 +16,7 @@ import { FIRST_CHOICE, filterListings, fitChoice, pageListings, pageOptions, sor
 import type { PageFilters, SortKey } from '../content/pages';
 import { usePageChoice } from '../content/usePageChoice';
 import { nextEventDay } from '../content/when';
+import { stayOriginOf } from '../content/stays';
 import { locateOnce } from '../map/DistrictMap';
 import { useTheme } from '../theme';
 import { categoryCover } from './categories';
@@ -36,6 +37,12 @@ export function RankedPage({ category }: { category: RankedCategory }) {
   const offers = useQuery((db) => listRecords(db, 'offers'), []);
   const ranking = useQuery((db) => listRecords(db, 'ranking'), []);
   const reviews = useQuery((db) => listRecords(db, 'reviews'), []);
+  // The pin a place to stay's distance is measured from (Stage F8, Q228).
+  const settings = useQuery((db) => listRecords(db, 'settings'), []);
+  const origin = useMemo(
+    () => (category === 'accommodation' ? stayOriginOf(settings ?? []) : null),
+    [category, settings],
+  );
   const [choice, setChoice] = usePageChoice(category);
   const [sheet, setSheet] = useState<'filters' | 'sort' | null>(null);
   const [here, setHere] = useState<Position | null>(null);
@@ -134,7 +141,13 @@ export function RankedPage({ category }: { category: RankedCategory }) {
               ) : (
                 <View style={styles.cards}>
                   {shown.map((s) => (
-                    <PageCard key={s.listing.key} category={category} listing={s.listing} pinned={s.pinned} />
+                    <PageCard
+                      key={s.listing.key}
+                      category={category}
+                      listing={s.listing}
+                      pinned={s.pinned}
+                      origin={origin}
+                    />
                   ))}
                 </View>
               )}

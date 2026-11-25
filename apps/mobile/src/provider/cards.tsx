@@ -9,6 +9,8 @@ import {
   listingQuality,
   radius,
   space,
+  stayColumns,
+  stayPrice,
   transportColumns,
   transportPrice,
   tripBooking,
@@ -169,16 +171,20 @@ export function ListingCard({
     listing.transport && tripBooking(category, listing.transport)
       ? transportPrice(transportColumns(listing.transport))
       : null;
-  const price = trip
-    ? t(trip.price_unit === 'hour' ? 'provider.trip.fromPerHour' : 'provider.trip.fromPerVehicle', {
-        amount: formatJod(trip.price_fils),
-      })
-    : listing.price_fils !== null && listing.price_unit
-      ? t('record.priceAmount', {
-          amount: formatJod(listing.price_fils),
-          unit: t(`record.priceUnits.${listing.price_unit}`, { defaultValue: listing.price_unit }),
+  // A place to stay with its room types (Stage F8): "From" its cheapest per night.
+  const rooms = listing.stay ? stayPrice(stayColumns(listing.stay)) : null;
+  const price = rooms
+    ? t('provider.stay.fromPerNight', { amount: formatJod(rooms.price_fils) })
+    : trip
+      ? t(trip.price_unit === 'hour' ? 'provider.trip.fromPerHour' : 'provider.trip.fromPerVehicle', {
+          amount: formatJod(trip.price_fils),
         })
-      : listing.price_info;
+      : listing.price_fils !== null && listing.price_unit
+        ? t('record.priceAmount', {
+            amount: formatJod(listing.price_fils),
+            unit: t(`record.priceUnits.${listing.price_unit}`, { defaultValue: listing.price_unit }),
+          })
+        : listing.price_info;
   const rank = rankWords(t, item);
   return (
     <View>

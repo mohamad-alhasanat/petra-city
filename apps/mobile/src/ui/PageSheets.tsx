@@ -25,7 +25,7 @@ import type { FilterGroup, PageFilters, PageListing, PageOptions, SortKey, Toggl
 import { useTheme } from '../theme';
 import { Segmented } from './choices';
 import { AppText, Button } from './index';
-import { kindListOfPage, kindWords } from './pages';
+import { kindListOfPage, kindWords, officialRatingWords } from './pages';
 import { RangeSlider } from './RangeSlider';
 import { Sheet } from './Sheet';
 
@@ -195,6 +195,10 @@ export function FilterSheet({
     if (group === 'privacy') return options.privacy.length > 0;
     if (group === 'fitness') return options.fitness.length > 0;
     if (group === 'dietary') return options.dietary.length > 0;
+    // A place to stay's (Stage F8).
+    if (group === 'officialRating') return options.officialRatings.length > 0;
+    if (group === 'bedrooms') return options.bedrooms.length > 0;
+    if (group === 'facilities') return options.facilities.length > 0;
     return options[group];
   };
   const groups = PAGE_FILTERS[category].filter(shown);
@@ -302,6 +306,23 @@ export function FilterSheet({
           ))}
         </View>
       )}
+      {/* A place to stay's official rating (Stage F8, canvas board 4): never mixed with the guests' rating. */}
+      {groups.includes('officialRating') && (
+        <Section title={t('pages.stay.officialRating')} hint={t('pages.stay.officialRatingHint')}>
+          <View style={styles.chips}>
+            {orderedValues(labels, 'official_rating', options.officialRatings, [])
+              .filter((r) => options.officialRatings.includes(r))
+              .map((r) => (
+                <ToggleChip
+                  key={r}
+                  label={officialRatingWords(labels, r, t)}
+                  on={draft.officialRatings.includes(r)}
+                  onPress={() => set({ officialRatings: toggle(draft.officialRatings, r) })}
+                />
+              ))}
+          </View>
+        </Section>
+      )}
       {groups.includes('kinds') && (
         <Section title={t(category === 'things_to_do' ? 'pages.kind' : 'pages.type')}>
           <View style={styles.chips}>
@@ -313,6 +334,36 @@ export function FilterSheet({
                   label={kindWords(labels, list, k, t)}
                   on={draft.kinds.includes(k)}
                   onPress={() => set({ kinds: toggle(draft.kinds, k) })}
+                />
+              ))}
+          </View>
+        </Section>
+      )}
+      {groups.includes('bedrooms') && (
+        <Section title={t('pages.stay.bedroomsTitle')} hint={t('pages.stay.bedroomsHint')}>
+          <View style={styles.chips}>
+            {options.bedrooms.map((b) => (
+              <ToggleChip
+                key={b}
+                label={b >= 3 ? t('pages.stay.bedroomsMoreShort', { count: b }) : String(b)}
+                on={draft.bedrooms === b}
+                onPress={() => set({ bedrooms: draft.bedrooms === b ? 0 : b })}
+              />
+            ))}
+          </View>
+        </Section>
+      )}
+      {groups.includes('facilities') && (
+        <Section title={t('pages.stay.facilities')} hint={t('pages.stay.facilitiesHint')}>
+          <View style={styles.chips}>
+            {orderedValues(labels, 'facility', options.facilities, [])
+              .filter((x) => options.facilities.includes(x))
+              .map((x) => (
+                <ToggleChip
+                  key={x}
+                  label={optionLabel(labels, 'facility', x, x)}
+                  on={draft.facilities.includes(x)}
+                  onPress={() => set({ facilities: toggle(draft.facilities, x) })}
                 />
               ))}
           </View>

@@ -392,7 +392,11 @@
       "hours_out_of_range": "Outside the hours this driver can be booked for.",
       "time_required": "Choose a time.",
       "flight_invalid": "Letters and digits only, for example RJ 183.",
-      "vehicle_taken": "That vehicle was just booked at that time. Choose another time."
+      "vehicle_taken": "That vehicle was just booked at that time. Choose another time.",
+      "room_needed": "Add at least one room type.",
+      "too_many_rooms": "At most 10 room types.",
+      "too_many_beds": "At most 6 bed types.",
+      "photo_not_found": "Pick one of your listing's photos."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
@@ -850,7 +854,9 @@
         "priceBooking": "Price and booking",
         "check": "Check and send",
         "trip": "The trip",
-        "tripPrice": "Price and booking"
+        "tripPrice": "Price and booking",
+        "stay": "The stay",
+        "rooms": "Rooms and prices"
       },
       "intro": {
         "basics": "Start with its name. It is saved at every step, and only you see it until you send it.",
@@ -862,7 +868,9 @@
         "priceBooking": "The price visitors see, your hours, how visitors book and where you meet them, and how Petra City reaches you.",
         "check": "This is how your listing starts in the app. Petra City checks it before it appears.",
         "trip": "What you offer, where it goes and how long it takes. Your vehicles and prices come in the next step.",
-        "tripPrice": "Your vehicles and their prices, when visitors can be picked up, and how they book."
+        "tripPrice": "Your vehicles and their prices, when visitors can be picked up, and how they book.",
+        "stay": "When guests arrive and leave, what your place offers and your house rules. Your rooms and prices come in the next step.",
+        "rooms": "Each kind of room you rent: who fits, its beds and its price per night. Up to 10 room types."
       },
       "photosMore_one": "Add {{count}} more photo to send it.",
       "photosMore_other": "Add {{count}} more photos to send it.",
@@ -1242,6 +1250,105 @@
       "priceHint": "For the whole vehicle, whoever travels.",
       "addPickupTime": "Add a pickup time",
       "cancellationHint": "For every vehicle of this listing. Visitors see it before they pay."
+    },
+    "stay": {
+      "title": "The stay",
+      "times": "Check-in and check-out",
+      "checkInFrom": "Check-in from",
+      "checkInUntil": "Until",
+      "checkOutUntil": "Check-out until",
+      "quietFrom": "From",
+      "quietUntil": "Until",
+      "timesNote": "Guests see these on your page instead of opening hours. Type times like 14:00.",
+      "offers": "What your place offers",
+      "facilities": "Facilities",
+      "facilitiesHint": "For the whole place. What each room has comes with its room type.",
+      "rules": "House rules",
+      "children": "Children",
+      "childrenValues": {
+        "any_age": "Welcome at any age",
+        "from_age": "From a set age",
+        "adults_only": "Adults only"
+      },
+      "childrenFromAge": "Children from age",
+      "pets": "Pets",
+      "petsValues": {
+        "allowed": "Allowed",
+        "on_request": "On request",
+        "not_allowed": "Not allowed"
+      },
+      "smoking": "Smoking",
+      "smokingValues": {
+        "not_allowed": "Not allowed",
+        "some_areas": "In some areas"
+      },
+      "parties": "Parties and events",
+      "partiesValues": {
+        "not_allowed": "Not allowed",
+        "allowed": "Allowed"
+      },
+      "quiet": "Quiet hours (optional)",
+      "rating": "Official rating",
+      "ratingNone": "Not set yet",
+      "ratingHint": "Set by Petra City from your classification certificate. To get or change it, add the certificate in Licence documents.",
+      "rooms": "Room types",
+      "roomsHint": "Each kind of room you rent, up to {{max}}. Tap one to change it.",
+      "roomNumber": "Room type {{n}}",
+      "openHint": "Opens this room type",
+      "addRoom": "Add a room type",
+      "morePossible_one": "You can add 1 more.",
+      "morePossible_other": "You can add {{count}} more.",
+      "full": "That is the most: {{max}} room types.",
+      "fromNote": "Your listing shows “From” your cheapest room type per night.",
+      "wholePlaceLine_one": "Whole place · {{count}} bedroom",
+      "wholePlaceLine_other": "Whole place · {{count}} bedrooms",
+      "fits": "Sleeps {{sleeps}} · up to {{adults}} adults",
+      "sleepsLine": "Sleeps {{count}}",
+      "extraBedsLine_one": "{{count}} extra bed",
+      "extraBedsLine_other": "{{count}} extra beds",
+      "noPrice": "No price yet",
+      "perNight": "{{price}} JOD per night",
+      "roomsCount_one": "{{count}} room",
+      "roomsCount_other": "{{count}} rooms",
+      "fromPerNight": "From {{amount}} JOD per night",
+      "roomName": "Name guests see",
+      "roomNameHint": "For example Double room, Family room or Bedouin tent.",
+      "count": "How many rooms of this type",
+      "countHint": "Rooms just like this one.",
+      "wholePlace": "A whole place",
+      "wholePlaceHint": "An apartment or a house rented whole. Then say how many bedrooms.",
+      "bedrooms": "Bedrooms",
+      "whoFits": "Who fits",
+      "sleeps": "Sleeps",
+      "maxAdults": "At most adults",
+      "fitsNote": "Children fill the other places. Babies under 2 sleeping in a crib don't count.",
+      "adultsTooMany": "No more adults than the room sleeps.",
+      "beds": "Beds",
+      "bedTypes": "Bed types",
+      "bedsFull": "At most {{max}} bed types.",
+      "howMany": "How many: {{bed}}",
+      "size": "Size, m² (optional)",
+      "features": "In the room",
+      "breakfast": "Breakfast",
+      "breakfastValues": {
+        "included": "Included in the price",
+        "not_served": "Not served",
+        "paid_there": "Available, paid at your place"
+      },
+      "extras": "Extra beds and cribs",
+      "extraBeds": "Extra beds",
+      "extraBedPrice": "Price per extra bed per night, JOD",
+      "extraBedPriceHint": "With them this room sleeps {{sleeps}}. Guests pay it in the app with their stay.",
+      "cribs": "Cribs available, free",
+      "cribsHint": "For babies under 2.",
+      "photos": "Photos of this room",
+      "photosHint": "Pick up to {{max}} of your listing's photos.",
+      "photosNone": "Add photos to your listing first (step 2).",
+      "photoLabel": "Photo {{n}}",
+      "price": "Price per night, JOD",
+      "priceHint": "For the whole room, whoever stays.",
+      "saveRoom": "Save room type",
+      "removeRoom": "Remove this room type"
     }
   },
   "providerTabs": {
@@ -2081,14 +2188,16 @@
       "order": "Petra City order",
       "price": "Price: low to high",
       "rating": "Guest rating",
-      "nearest": "Nearest"
+      "nearest": "Nearest",
+      "stars": "Official rating"
     },
     "sortHints": {
       "order": "Petra City's picks first, then by each listing's score. The same for everyone.",
       "price": "Cheapest first, the page's most used price unit first",
       "rating": "Highest first; listings with fewer than 3 reviews at the end",
       "nearest": "From where you are",
-      "locationOff": "Turn on location for Petra City in your phone's settings to use this"
+      "locationOff": "Turn on location for Petra City in your phone's settings to use this",
+      "stars": "Places to stay with the most stars first. Those without an official rating come after them, in the Petra City order."
     },
     "recommended": "Recommended by Petra City",
     "offerToday": "Offer today",
@@ -2116,7 +2225,8 @@
       "handsOn": "Hands-on",
       "freeCancel": "Free cancellation",
       "childSeat": "Child seats",
-      "wheelchairVehicle": "Wheelchair-accessible vehicle"
+      "wheelchairVehicle": "Wheelchair-accessible vehicle",
+      "breakfast": "Breakfast included"
     },
     "instantHint": "No wait for the provider's answer",
     "kind": "Kind",
@@ -2317,6 +2427,92 @@
       "forBags_one": "{{count}} bag",
       "forBags_other": "{{count}} bags",
       "aboutInLine": "about {{time}}"
+    },
+    "stay": {
+      "metres": "{{amount}} m",
+      "kilometres": "{{amount}} km",
+      "distanceTo": "{{distance}} to {{place}}",
+      "distanceFrom": "{{distance}} from {{place}}, in a straight line",
+      "perNight": "per night",
+      "perNightAmount": "{{amount}} JOD per night",
+      "perNightRoom": "per night, for the whole room",
+      "officialRating": "Official rating",
+      "officialRatingHint": "Set by Petra City from each place's official certificate.",
+      "officialA11y_one": "Official rating: {{count}} star",
+      "officialA11y_other": "Official rating: {{count}} stars",
+      "starsA11y_one": "Official rating {{count}} star",
+      "starsA11y_other": "Official rating {{count}} stars",
+      "starsWords": "{{stars}} {{words}}",
+      "breakfastIncluded": "Breakfast included",
+      "bedroomsTitle": "Bedrooms, whole places",
+      "bedroomsHint": "Apartments and houses rented whole.",
+      "bedrooms_one": "{{count}} bedroom",
+      "bedrooms_other": "{{count}} bedrooms",
+      "bedroomsMore": "3 or more bedrooms",
+      "bedroomsMoreShort": "3+",
+      "facilities": "Facilities",
+      "facilitiesHint": "Places with every one you pick.",
+      "checkInRange": "Check-in {{from}}–{{until}}",
+      "checkInFrom": "Check-in from {{from}}",
+      "checkOut": "Check-out until {{until}}",
+      "rooms": "Rooms",
+      "roomsHint": "Prices per night, for the whole room.",
+      "seeRoom": "See the room",
+      "wholePlace_one": "Whole place · {{count}} bedroom",
+      "wholePlace_other": "Whole place · {{count}} bedrooms",
+      "sleeps": "Sleeps {{count}}",
+      "upToAdults_one": "up to {{count}} adult",
+      "upToAdults_other": "up to {{count}} adults",
+      "bed_one": "{{bed}}",
+      "bed_other": "{{bed}} × {{count}}",
+      "breakfast": {
+        "included": "Breakfast included",
+        "not_served": "Breakfast not served",
+        "paid_there": "Breakfast available, paid at the place"
+      },
+      "whoFits": "Who fits",
+      "childrenFill": "Children fill the other places.",
+      "babies": "Babies",
+      "cribs": "Free cribs. Babies under 2 in a crib don't count.",
+      "beds": "Beds",
+      "extraBed": "Extra bed",
+      "extraBedWords_one": "1 more, {{amount}} JOD per night, paid with your stay",
+      "extraBedWords_other": "Up to {{count}} more, {{amount}} JOD each per night, paid with your stay",
+      "size": "Size",
+      "sizeWords": "{{size}} m²",
+      "breakfastTitle": "Breakfast",
+      "inTheRoom": "In the room",
+      "offers": "What this place offers",
+      "houseRules": "House rules",
+      "rule": {
+        "checkIn": "Check-in",
+        "checkOut": "Check-out",
+        "children": "Children",
+        "pets": "Pets",
+        "smoking": "Smoking",
+        "parties": "Parties and events",
+        "quiet": "Quiet hours"
+      },
+      "fromTime": "From {{time}}",
+      "untilTime": "Until {{time}}",
+      "children": {
+        "any_age": "Welcome at any age",
+        "from_age": "From age {{age}}",
+        "adults_only": "Adults only"
+      },
+      "pets": {
+        "allowed": "Allowed",
+        "on_request": "On request",
+        "not_allowed": "Not allowed"
+      },
+      "smoking": {
+        "not_allowed": "Not allowed",
+        "some_areas": "In some areas"
+      },
+      "parties": {
+        "not_allowed": "Not allowed",
+        "allowed": "Allowed"
+      }
     }
   },
   "order": {

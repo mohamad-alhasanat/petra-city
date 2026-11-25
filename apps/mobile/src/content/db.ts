@@ -71,7 +71,9 @@ export type ContentKind =
   /** Visitors' reviews of providers' listings (D1): each listing's numbers and newest reviews. */
   | 'reviews'
   /** The Petra City order's parts of each listing on the five provider pages (Stage F1, Q170). */
-  | 'ranking';
+  | 'ranking'
+  /** Petra City's settings the app reads (Stage F8): the pin stays' distances are measured from (Q228). */
+  | 'settings';
 export type ContentRecord = Readonly<Record<string, unknown>> & { readonly id: string };
 
 export async function listRecords(db: ContentDb, kind: ContentKind): Promise<ContentRecord[]> {

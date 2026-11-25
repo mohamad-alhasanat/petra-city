@@ -146,7 +146,115 @@ describe('the five provider pages (Stage F1)', () => {
       maxBags: 0,
       childSeat: false,
       wheelchairVehicle: false,
+      officialRatings: [],
+      bedrooms: [],
+      facilities: [],
+      breakfast: false,
     });
+  });
+
+  it('filter Accommodation on its stays and sort it by official rating (Stage F8)', () => {
+    const room = (id: string, extra: Record<string, unknown> = {}) => ({
+      id,
+      name: { en: id },
+      count: 2,
+      whole_place: false,
+      bedrooms: null,
+      beds: null,
+      sleeps: 2,
+      max_adults: 2,
+      size_m2: null,
+      features: null,
+      breakfast: 'not_served',
+      extra_beds: 0,
+      extra_bed_fils: null,
+      cribs: false,
+      photos: null,
+      price_fils: 40000,
+      ...extra,
+    });
+    const stay = (id: string, rooms: unknown[], facilities: string[], extra: Record<string, unknown> = {}) => ({
+      id,
+      name: { en: id },
+      category: 'accommodation',
+      price_fils: 99000,
+      price_unit: 'night',
+      details: {
+        stay: {
+          check_in_from: '14:00',
+          check_in_until: null,
+          check_out_until: '11:00',
+          facilities,
+          children: null,
+          children_from_age: null,
+          pets: null,
+          smoking: null,
+          parties: null,
+          quiet_from: null,
+          quiet_until: null,
+          rooms,
+        },
+      },
+      ...extra,
+    });
+    const listings = pageListings(
+      'accommodation',
+      {
+        places: [
+          stay('flat', [room('apartment', { whole_place: true, bedrooms: 2, price_fils: 95000 })], ['wifi', 'parking']),
+          stay(
+            'hotel',
+            [
+              room('doubleroom', { breakfast: 'included', price_fils: 45000 }),
+              room('suiteroom', { price_fils: 90000 }),
+            ],
+            ['wifi'],
+            { official_rating: 'stars_4' },
+          ),
+          // A stay without answers keeps its own price (it was live before F8).
+          {
+            id: 'camp',
+            name: { en: 'camp' },
+            category: 'accommodation',
+            price_fils: 30000,
+            price_unit: 'night',
+            official_rating: 'not_rated',
+          },
+        ],
+      },
+      [],
+      [],
+      new Set(),
+    );
+    const byId = (id: string) => listings.find((l) => l.record.id === id)!;
+    expect(priceOf(byId('hotel'))).toEqual({ unit: 'night', fils: 45000 });
+    expect(priceOf(byId('camp'))).toEqual({ unit: 'night', fils: 30000 });
+    const options = pageOptions('accommodation', listings);
+    expect(options).toMatchObject({
+      officialRatings: ['stars_4', 'not_rated'],
+      bedrooms: [2],
+      facilities: ['wifi', 'parking'],
+      breakfast: true,
+    });
+    const names = (f: Partial<PageFilters>) => ids(filterListings(listings, { ...NO_FILTERS, ...f }, at)).sort();
+    expect(names({ officialRatings: ['stars_4'] })).toEqual(['hotel']);
+    expect(names({ bedrooms: 2 })).toEqual(['flat']);
+    // Every facility chosen.
+    expect(names({ facilities: ['wifi', 'parking'] })).toEqual(['flat']);
+    expect(names({ facilities: ['wifi'] })).toEqual(['flat', 'hotel']);
+    expect(names({ breakfast: true })).toEqual(['hotel']);
+    expect(names({ price: { unit: 'night', min: 90000, max: 96000 } })).toEqual(['flat', 'hotel']);
+    expect(activeFilters({ ...NO_FILTERS, officialRatings: ['stars_4'], bedrooms: 2, breakfast: true })).toBe(3);
+    // The most stars first; the others after, in the Petra City order.
+    expect(sortListings('accommodation', listings, 'stars', at)[0]?.listing.record.id).toBe('hotel');
+    // Kept on the phone and read back.
+    const kept = readChoice(
+      JSON.stringify({ sort: 'stars', filters: { bedrooms: 3, facilities: ['wifi'], breakfast: true } }),
+    );
+    expect(kept.sort).toBe('stars');
+    expect(kept.filters).toMatchObject({ bedrooms: 3, facilities: ['wifi'], breakfast: true, officialRatings: [] });
+    expect(readChoice(JSON.stringify({ filters: { bedrooms: 7 } })).filters.bedrooms).toBe(0);
+    expect(fitChoice('accommodation', kept, options).filters).toMatchObject({ bedrooms: 0, facilities: ['wifi'] });
   });
 
   it('filter Transportation on its trips: a vehicle that fits, and nothing not booked under a booking filter (Stage F7)', () => {
