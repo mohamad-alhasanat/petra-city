@@ -265,7 +265,7 @@ export function RoomsFields({
             key={r.id}
             onPress={() => open(i, r)}
             accessibilityRole="button"
-            accessibilityLabel={`${t('provider.stay.roomNumber', { n: i + 1 })}: ${name}. ${lines.price}`}
+            accessibilityLabel={`${t('provider.stay.roomNumber', { n: i + 1 })}: ${name}. ${lines.price}${problem ? `. ${t('provider.versions.toFix')}` : ''}`}
             accessibilityHint={t('provider.stay.openHint')}
             style={({ pressed }) => [
               styles.room,

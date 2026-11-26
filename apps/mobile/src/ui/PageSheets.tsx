@@ -172,8 +172,11 @@ export function FilterSheet({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const labels = useOptionLabels();
   const [draft, setDraft] = useState<PageFilters>(filters);
+  /** A section's divider, as `Section` draws it. */
+  const divided = [styles.section, { borderBottomColor: colors.border }];
   // The unit the price section shows: the chosen one, else the page's most used.
   const [unit, setUnit] = useState<string | null>(filters.price?.unit ?? options.units[0]?.unit ?? null);
   useEffect(() => {
@@ -507,7 +510,7 @@ export function FilterSheet({
         </Section>
       )}
       {toggles.filter((g) => g !== 'openNow').length > 0 && (
-        <View style={styles.section}>
+        <View style={divided}>
           {toggles
             .filter((g) => g !== 'openNow')
             .map((g) => (
@@ -522,12 +525,12 @@ export function FilterSheet({
         </View>
       )}
       {tourFilters && (
-        <AppText variant="small" tone="muted" style={styles.section}>
+        <AppText variant="small" tone="muted" style={divided}>
           {category === 'tour_guides' ? t('pages.tour.unanswered') : t('pages.experience.unanswered')}
         </AppText>
       )}
       {tripPage && (
-        <AppText variant="small" tone="muted" style={styles.section}>
+        <AppText variant="small" tone="muted" style={divided}>
           {t('pages.trip.notBookedFiltered')}
         </AppText>
       )}
