@@ -133,6 +133,10 @@ describe('the listing quality part', () => {
       hours: week,
     });
     expect(restaurant.details.map((d) => d.key)).toEqual(['included', 'languages', 'wheelchair', 'stroller']);
+    // A place to stay isn't asked what is included (Q229).
+    const stay = qualityFacts('places', 'accommodation', { gallery: [], description: { en: 'Test stay' } });
+    expect(stay.details.map((d) => d.key)).not.toContain('included');
+    expect(stay.details.map((d) => d.key)).toContain('stay_rooms');
     expect(restaurant.priced).toBe(true);
     expect(restaurant.characters).toBe(9);
     const driver = qualityFacts('amenities', 'transportation', { notes: { en: text(30) }, price_fils: null });

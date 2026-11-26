@@ -39,11 +39,6 @@ Plan: PHASES.md → Stage F. Decisions Q154–Q173 and F1's Q175–Q177 are unde
   - Cooking experiences: food permits for the host? [TBD]
 - Answer: —
 
-#### Q229 · What's included on a place to stay
-- Phase: 6 (Stage F8) · Asked 2026-11-25 (from the F8 try-out)
-- A place to stay's Details step still offers the one shared What's included / Not included list, which also holds tour and transport items, and now overlaps the stay's Facilities and each room type's breakfast. A. **Places to stay no longer ask What's included / Not included: Facilities, room features and breakfast say it; items saved before stay in the database but are not shown** (recommended). B. Keep it on stays as it is; you tidy the list in Settings → Choice lists. C. Keep it, and give each item the categories it belongs to, so a stay sees only stay items.
-- Answer: —
-
 ### Account pages, provider workspace and dashboard (asked 2026-11-08)
 On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4HJnZ1gP7ENUNFf) Q91–Q100 are questions 1–10, all answered on 2026-11-08; Q101 came from Mohamad's note on the canvas, answered 2026-11-09 (all under Answered). Plan: PHASES.md → Account pages, provider workspace and dashboard.
 
@@ -459,6 +454,11 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F), where the r
 - Phase: 6 (Stage F8) · Asked 2026-11-24, answered 2026-11-25 with the F8 canvas and plan ("approved")
 - Worked out from our own map pins, never typed. A. **"1.2 km from the Petra Visitor Centre" (in a straight line) on the stay's card and page; Mohamad sets once which pin is the Visitor Centre** (recommended). B. A Nearby part on the stay's page: our 3 nearest places, each with its straight-line distance. C. Both. D. Not now.
 - Answer (2026-11-25): **A**.
+
+#### Q229 · What's included on a place to stay
+- Phase: 6 (Stage F8) · Asked 2026-11-25 (from the F8 try-out), answered 2026-11-26
+- A place to stay's Details step still offers the one shared What's included / Not included list, which also holds tour and transport items, and now overlaps the stay's Facilities and each room type's breakfast. A. **Places to stay no longer ask What's included / Not included: Facilities, room features and breakfast say it; items saved before stay in the database but are not shown** (recommended). B. Keep it on stays as it is; you tidy the list in Settings → Choice lists. C. Keep it, and give each item the categories it belongs to, so a stay sees only stay items.
+- Answer (2026-11-26): **A**.
 
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 

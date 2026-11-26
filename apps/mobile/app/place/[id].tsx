@@ -133,7 +133,7 @@ function PlaceListing({ id, place }: { id: string; place: ContentRecord }) {
         <Overview lead={en(place.summary) || undefined} text={en(place.description)} />
         <AudioGuide ids={(place.audio as string[] | undefined) ?? []} />
         {stays && <OffersSection stay={stay} />}
-        <IncludedList record={place} />
+        {!stays && <IncludedList record={place} />}
         {stays && <HouseRules stay={stay} />}
         {(Boolean(hours) || notJoin.length > 0 || typeof place.official_url === 'string') && (
           <View style={detailStyles.gap}>

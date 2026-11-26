@@ -606,8 +606,9 @@ export function ListingPreview({
   const text = en(experience || type === 'places' ? record.description : record.notes);
   const paragraphs = text.split(/\n{2,}/).filter((p) => p.trim());
   const long = text.length > 320;
-  const included = wordsOf(lists, 'included_item', record.included);
-  const notIncluded = wordsOf(lists, 'included_item', record.not_included);
+  // A place to stay doesn't show what is included (Q229): its facilities, room features and breakfast say it.
+  const included = page === 'accommodation' ? [] : wordsOf(lists, 'included_item', record.included);
+  const notIncluded = page === 'accommodation' ? [] : wordsOf(lists, 'included_item', record.not_included);
   const location = Array.isArray(record.location) ? record.location : null;
   // A place to stay shows check-in and check-out instead of its opening hours (Q227).
   const hours = page === 'accommodation' ? null : ((record.hours as HoursInput | null | undefined) ?? null);

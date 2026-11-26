@@ -310,30 +310,38 @@ export function DetailsFields({ form, set, category, lists, error, addOption }: 
     { key: 'unsaid', label: t('provider.form.unsaid') },
   ];
   const minutes = durationOf(form);
+  // A place to stay doesn't ask what is included (Q229): its facilities, room features and breakfast say it.
+  const asksIncluded = category !== 'accommodation';
   return (
     <>
-      <MultiChoiceList
-        label={t('provider.form.included')}
-        hint={t('provider.form.includedHint')}
-        options={items}
-        values={form.included}
-        onChange={(v) => set('included', v)}
-        empty={t('provider.form.listEmpty')}
-        error={fieldText(t, error, 'included')}
-        footer={addOwn('included_item', t('provider.form.addOwn.item'), form.included, (v) => set('included', v))}
-      />
-      <WaitingNote labels={waitingLabels(lists, 'included_item', form.included)} />
-      <MultiChoiceList
-        label={t('provider.form.notIncluded')}
-        hint={t('provider.form.notIncludedHint')}
-        options={items.filter((o) => !form.included.includes(o.value))}
-        values={form.notIncluded}
-        onChange={(v) => set('notIncluded', v)}
-        empty={items.length === 0 ? t('provider.form.listEmpty') : t('provider.form.allIncluded')}
-        error={fieldText(t, error, 'not_included')}
-        footer={addOwn('included_item', t('provider.form.addOwn.item'), form.notIncluded, (v) => set('notIncluded', v))}
-      />
-      <WaitingNote labels={waitingLabels(lists, 'included_item', form.notIncluded)} />
+      {asksIncluded && (
+        <>
+          <MultiChoiceList
+            label={t('provider.form.included')}
+            hint={t('provider.form.includedHint')}
+            options={items}
+            values={form.included}
+            onChange={(v) => set('included', v)}
+            empty={t('provider.form.listEmpty')}
+            error={fieldText(t, error, 'included')}
+            footer={addOwn('included_item', t('provider.form.addOwn.item'), form.included, (v) => set('included', v))}
+          />
+          <WaitingNote labels={waitingLabels(lists, 'included_item', form.included)} />
+          <MultiChoiceList
+            label={t('provider.form.notIncluded')}
+            hint={t('provider.form.notIncludedHint')}
+            options={items.filter((o) => !form.included.includes(o.value))}
+            values={form.notIncluded}
+            onChange={(v) => set('notIncluded', v)}
+            empty={items.length === 0 ? t('provider.form.listEmpty') : t('provider.form.allIncluded')}
+            error={fieldText(t, error, 'not_included')}
+            footer={addOwn('included_item', t('provider.form.addOwn.item'), form.notIncluded, (v) =>
+              set('notIncluded', v),
+            )}
+          />
+          <WaitingNote labels={waitingLabels(lists, 'included_item', form.notIncluded)} />
+        </>
+      )}
       <MultiChoiceList
         label={t('provider.form.languages')}
         hint={t('provider.form.languagesHint')}

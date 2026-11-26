@@ -115,8 +115,17 @@ export const STAY_STEPS: readonly Step[] = [
   ...PLACE_REST,
 ];
 
-/** A place to stay's fields that its steps keep but do not show (Q227): opening hours, a price range, ticket words. */
-export const STAY_HIDDEN: ReadonlySet<string> = new Set(['hours', 'price_info', 'ticket_info']);
+/**
+ * A place to stay's fields that its steps keep but do not show: opening hours, a price range, ticket words (Q227), and
+ * what is included and not (Q229).
+ */
+export const STAY_HIDDEN: ReadonlySet<string> = new Set([
+  'hours',
+  'price_info',
+  'ticket_info',
+  'included',
+  'not_included',
+]);
 
 /** A tour guide's tour (Stage F3, canvas approved 2026-11-19): its own questions after Details, 8 steps. */
 export const TOUR_STEPS: readonly Step[] = [

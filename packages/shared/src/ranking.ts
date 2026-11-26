@@ -163,7 +163,10 @@ export function qualityFacts(
   const transport = rule.questions === 'transport' ? transportOf(record) : null;
   const trips = isBookedService(transport?.service);
   const keys: DetailKey[] = [
-    ...DETAIL_KEYS.filter((key) => key !== 'duration_min' || rule.duration),
+    // A place to stay isn't asked what is included (Q229): its facilities, room features and breakfast say it.
+    ...DETAIL_KEYS.filter(
+      (key) => (key !== 'duration_min' || rule.duration) && (key !== 'included' || rule.questions !== 'stay'),
+    ),
     ...(rule.questions === 'tour' ? TOUR_QUALITY_KEYS : rule.questions === 'experience' ? EXPERIENCE_QUALITY_KEYS : []),
     ...(trips ? TRANSPORT_QUALITY_KEYS : []),
     ...(rule.questions === 'stay' ? STAY_QUALITY_KEYS : []),
