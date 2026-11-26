@@ -21,7 +21,7 @@ import {
 } from '@petra-city/shared';
 import type { RankedCategory } from '@petra-city/shared';
 import type { ContentRecord } from '../content/db';
-import { optionLabel, orderedValues, useOptionLabels } from '../content/options';
+import { optionLabel, orderedValues, unitLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { NO_FILTERS, PAGE_FILTERS, QUICK_CHIPS, activeFilters, kindsOf, priceOf } from '../content/pages';
 import { bookedTripOf, tripCardFacts, tripWay } from '../content/trips';
@@ -94,12 +94,7 @@ export function priceWords(
   }
   return {
     amount: t('pages.amount', { amount: formatJod(price.fils) }),
-    unit: optionLabel(
-      labels,
-      'price_unit',
-      price.unit,
-      t(`record.priceUnits.${price.unit}`, { defaultValue: price.unit }),
-    ),
+    unit: unitLabel(t, labels, price.unit),
   };
 }
 

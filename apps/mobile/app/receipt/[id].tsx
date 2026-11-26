@@ -8,9 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { RECEIPT_ISSUER, RECEIPT_ISSUER_EMAIL, space, touchTargetMin } from '@petra-city/shared';
 import { formText } from '../../src/account/errors';
-import { dayWords, jod, unitLabel, useCountWords, whenWords } from '../../src/bookings/parts';
+import { dayWords, jod, useCountWords, whenWords } from '../../src/bookings/parts';
 import { useBooking } from '../../src/bookings/store';
-import { useOptionLabels } from '../../src/content/options';
+import { unitLabel, useOptionLabels } from '../../src/content/options';
 import { useTheme } from '../../src/theme';
 import { AppText, Card, Notice, Screen } from '../../src/ui';
 

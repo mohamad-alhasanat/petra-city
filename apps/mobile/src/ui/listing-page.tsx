@@ -44,7 +44,7 @@ import {
 } from '@petra-city/shared';
 import type { ListingType, Position, RankedCategory } from '@petra-city/shared';
 import type { ContentKind } from '../content/db';
-import { optionLabel, useOptionLabels } from '../content/options';
+import { optionLabel, unitLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { en } from '../content/text';
 import { PinMap } from '../map/DistrictMap';
@@ -254,8 +254,7 @@ export function priceOfRecord(
 }
 
 /** A price unit's words, as named in Choice lists ("Per Family"). */
-const unitWords = (labels: OptionLabels, unit: string, t: TFunction) =>
-  optionLabel(labels, 'price_unit', unit, t(`record.priceUnits.${unit}`, { defaultValue: unit }));
+const unitWords = (labels: OptionLabels, unit: string, t: TFunction) => unitLabel(t, labels, unit);
 
 /** "10:00", "10:00 or 18:30", "10:00, 14:00 or 18:30". */
 const timesWords = (times: readonly string[], t: TFunction) =>

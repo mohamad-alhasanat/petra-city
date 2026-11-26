@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { formatJod, radius, space, touchTargetMin } from '@petra-city/shared';
 import type { RankedCategory } from '@petra-city/shared';
-import { optionLabel, orderedValues, useOptionLabels } from '../content/options';
+import { optionLabel, orderedValues, unitLabel, useOptionLabels } from '../content/options';
 import {
   DURATIONS,
   NO_FILTERS,
@@ -218,9 +218,7 @@ export function FilterSheet({
   const list = kindListOfPage(category);
   // A trip's price is for the whole vehicle, or per hour (Stage F7).
   const unitWords = (value: string) =>
-    tripPage && value === 'trip'
-      ? t('pages.trip.unitVehicle')
-      : optionLabel(labels, 'price_unit', value, t(`record.priceUnits.${value}`, { defaultValue: value }));
+    tripPage && value === 'trip' ? t('pages.trip.unitVehicle') : unitLabel(t, labels, value);
   const toggleHint = (g: Toggle) =>
     g === 'instant'
       ? t('pages.instantHint')

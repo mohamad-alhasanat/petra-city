@@ -714,9 +714,9 @@
     },
     "state": {
       "draft": "Not sent yet",
-      "draftLive": "Live · change not sent yet",
+      "draftLive": "Live · change not sent",
       "waiting": "Waiting for review",
-      "change_waiting": "Live · change waiting for review",
+      "change_waiting": "Live · change in review",
       "live": "Live in the app",
       "sent_back": "Needs a change"
     },

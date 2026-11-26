@@ -1,5 +1,6 @@
 // The choice lists (Q88), as Mohamad named and ordered them in the dashboard: they come with the content pack
 // (options.json). Until a pack has them, the app's own words and order are used.
+import type { TFunction } from 'i18next';
 import { useQuery } from './ContentProvider';
 import { listRecords } from './db';
 import { en } from './text';
@@ -34,6 +35,15 @@ export function useOptionLabels(): OptionLabels {
 /** The words of an option, or the fallback (the app's own words) when the pack has none for it. */
 export const optionLabel = (labels: OptionLabels, list: string, value: unknown, fallback: string): string =>
   labels.words.get(`${list}:${String(value)}`) ?? fallback;
+
+/**
+ * A price unit's words, as Mohamad named it in Choice lists ("Per Family"), else the app's own, else the value made
+ * readable ("per_family" → "Per family"): never the raw value (a provider's card showed "per_family", 2026-11-26).
+ */
+export function unitLabel(t: TFunction, labels: OptionLabels, unit: string): string {
+  const readable = unit.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+  return optionLabel(labels, 'price_unit', unit, t(`record.priceUnits.${unit}`, { defaultValue: readable }));
+}
 
 /**
  * Values in Mohamad's order for a list (Q88), then any value the records use that the list does not hold yet, then

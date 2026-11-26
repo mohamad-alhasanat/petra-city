@@ -119,6 +119,15 @@ import type { PackBuilder } from './pack.ts';
 import { RouteError, networkView, routeFacts, saveRoute, trailRoute } from './network-store.ts';
 import { canonical, fromRow, isTimeColumn, parseJson, toRow } from './rows.ts';
 
+/** A provider's own changes to a listing or offer that count as sending it (providers/listings.ts). */
+const PROVIDER_CHANGES = [
+  'listing.send',
+  'listing.create',
+  'listing.update',
+  'listing.photo_add',
+  'listing.photo_remove',
+] as const;
+
 export interface ContentDependencies {
   readonly db: Knex;
   readonly now: () => Date;
@@ -619,6 +628,32 @@ export function contentRoutes({
   // ── Content ─────────────────────────────────────────────────────────────────────────────────
 
   /**
+   * When each provider listing or offer was sent: the provider's own last change to it in the change log (sent, sent
+   * again, an offer made or changed, a photo added or removed while waiting). An owner's Save moves `updated_at`, not
+   * this (2026-11-26: a save rewrote "Sent by … · 9:59" to the save's time).
+   */
+  async function providerSentTimes(rows: readonly { type: string; id: string }[]): Promise<Map<string, string>> {
+    const times = new Map<string, string>();
+    if (rows.length === 0) return times;
+    const found = (await db('audit_log')
+      .whereIn(
+        'entity_id',
+        rows.map((r) => r.id),
+      )
+      .whereIn('action', [...PROVIDER_CHANGES])
+      .whereNull('user_id')
+      .groupBy('entity_type', 'entity_id')
+      .select('entity_type', 'entity_id')
+      .max({ at: 'at' })) as unknown as { entity_type: string; entity_id: string; at: unknown }[];
+    for (const row of found) {
+      if (row.at !== null && row.at !== undefined) {
+        times.set(`${row.entity_type}:${row.entity_id}`, fromDbTime(String(row.at)) as string);
+      }
+    }
+    return times;
+  }
+
+  /**
    * MARKETPLACE → Listings to review (M2.2, owner only): every provider listing, offer or change waiting for review,
    * oldest first (a queue). Each opens on its normal record page.
    */
@@ -639,6 +674,7 @@ export function contentRoutes({
       waiting.push(...rows.map((row) => ({ ...row, type })));
     }
     const providers = await owners(waiting.map((row) => row.provider_id as string));
+    const sentTimes = await providerSentTimes(waiting.map((row) => ({ type: row.type, id: String(row.id) })));
     const items: ListingToReview[] = waiting
       .map((row) => {
         const owner = providers.get(String(row.provider_id));
@@ -649,7 +685,7 @@ export function contentRoutes({
           live: Boolean(row.live),
           provider_name: owner?.business_name ?? '',
           provider_category: owner?.category ?? 'experience',
-          sent_at: fromDbTime(String(row.updated_at)) as string,
+          sent_at: sentTimes.get(`${row.type}:${String(row.id)}`) ?? (fromDbTime(String(row.updated_at)) as string),
           documents_needed: false,
         };
       })

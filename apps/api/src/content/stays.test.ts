@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { OptionView, PackResult, ProviderListing, StayDistanceView } from '@petra-city/shared';
+import type {
+  ListingsToReviewView,
+  OptionView,
+  PackResult,
+  ProviderListing,
+  StayDistanceView,
+} from '@petra-city/shared';
 import type { Browser, TestApi } from '../testing/api.ts';
 import {
   addEditor,
@@ -49,6 +55,25 @@ const LISTING = {
   whatsapp: '',
   kinds: [] as string[],
   ...INSIDE,
+};
+
+// A place to stay as the dashboard sends it: each room type's name in words of each language.
+const DASHBOARD_ROOMS = STAY.rooms.map((r) => ({ ...r, name: { en: r.name } }));
+const DASHBOARD_PLACE = {
+  name: { en: 'Test dashboard stay' },
+  summary: null,
+  description: null,
+  category: 'accommodation',
+  ...INSIDE,
+  official_url: null,
+  ticket_info: null,
+  recommended: false,
+  source_id: null,
+  source_url: null,
+  verified_by: null,
+  last_verified: null,
+  confidence: 'needs_check',
+  details: { stay: { ...STAY, rooms: DASHBOARD_ROOMS } },
 };
 
 interface Provider {
@@ -177,24 +202,8 @@ describe('a place to stay (Stage F8)', () => {
   it('is written on the dashboard too: its answers and room types kept, priced by its rooms (F8 check)', async () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
-    // As the dashboard sends it: each room type's name in words of each language.
-    const rooms = STAY.rooms.map((r) => ({ ...r, name: { en: r.name } }));
-    const place = {
-      name: { en: 'Test dashboard stay' },
-      summary: null,
-      description: null,
-      category: 'accommodation',
-      ...INSIDE,
-      official_url: null,
-      ticket_info: null,
-      recommended: false,
-      source_id: null,
-      source_url: null,
-      verified_by: null,
-      last_verified: null,
-      confidence: 'needs_check',
-      details: { stay: { ...STAY, rooms } },
-    };
+    const rooms = DASHBOARD_ROOMS;
+    const place = DASHBOARD_PLACE;
     const created = await owner.post('/content/places', { data: place });
     expect(created.status).toBe(201);
     const record = (created.body?.record ?? {}) as Record<string, unknown>;
@@ -215,6 +224,29 @@ describe('a place to stay (Stage F8)', () => {
     });
     expect(landmark.status).toBe(201);
     expect((landmark.body?.record as Record<string, unknown>).details).toBeNull();
+  });
+
+  it('keeps the time its provider sent it in Listings to review, whatever the owner saves meanwhile', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    const p = await stayProvider(api, owner);
+    const listing = await stayWithPhotos(p);
+    expect((await sendStay(p, listing, { ...LISTING, stay: STAY })).status).toBe(200);
+    const queue = async () =>
+      ((await owner.get('/marketplace/listings')).body as unknown as ListingsToReviewView).items;
+    const sentAt = (await queue())[0]?.sent_at;
+    expect(sentAt).toBeTruthy();
+
+    // An hour later the owner corrects it on the dashboard: still sent when the provider sent it.
+    api.advance(60 * 60 * 1000);
+    const record = (await owner.get(`/content/places/${listing.id}`)).body?.record as Record<string, unknown>;
+    const saved = await owner.post(`/content/places/${listing.id}`, {
+      revision: record.revision,
+      data: { ...DASHBOARD_PLACE, name: { en: 'Test Guesthouse' } },
+    });
+    expect(saved.status).toBe(200);
+    expect((saved.body?.record as Record<string, unknown>).updated_at).not.toBe(sentAt);
+    expect((await queue())[0]?.sent_at).toBe(sentAt);
   });
 
   it('may have 20 photos', async () => {
