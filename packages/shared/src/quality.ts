@@ -7,6 +7,7 @@
 import type { ListingInput } from './listings.ts';
 import { LISTING_RULES, tripBooking } from './listings.ts';
 import type { ProviderCategory } from './model.ts';
+import { stayColumns, stayPrice } from './questions/stay.ts';
 import { transportColumns, transportPrice } from './questions/transport.ts';
 
 export const QUALITY_LEVELS = ['needs_work', 'good', 'excellent'] as const;
@@ -27,6 +28,8 @@ export type QualityTip =
   | { readonly kind: 'characters'; readonly count: number }
   | { readonly kind: 'price' }
   | { readonly kind: 'price_range' }
+  /** A place to stay is priced by its room types (Stage F8). */
+  | { readonly kind: 'rooms' }
   | { readonly kind: 'hours' };
 
 export interface ListingQuality {
@@ -38,23 +41,27 @@ export interface ListingQuality {
 
 /**
  * A listing's quality from what the provider filled in and how many photos it has. A transport trip booked in the app
- * (Stage F7) is priced by its vehicles.
+ * (Stage F7) is priced by its vehicles, a place to stay (Stage F8) by its room types.
  */
 export function listingQuality(
   category: ProviderCategory,
   listing: Pick<ListingInput, 'description' | 'price_fils' | 'price_unit' | 'price_info' | 'hours'> & {
     readonly transport?: ListingInput['transport'];
+    readonly stay?: ListingInput['stay'];
   },
   photos: number,
 ): ListingQuality {
   const inWords = LISTING_RULES[category].priceInWords;
   const characters = listing.description.trim().length;
   const trip = listing.transport && tripBooking(category, listing.transport) ? listing.transport : null;
+  const stay = LISTING_RULES[category].questions === 'stay' && listing.stay ? listing.stay : null;
   const priced = inWords
     ? (listing.price_info ?? '').trim() !== ''
     : trip
       ? transportPrice(transportColumns(trip)) !== null
-      : listing.price_fils !== null && listing.price_unit !== null;
+      : stay
+        ? stayPrice(stayColumns(stay)) !== null
+        : listing.price_fils !== null && listing.price_unit !== null;
   const hours = !HOURS_FOR_EXCELLENT.includes(category) || listing.hours !== null;
   const reaches = (rule: { photos: number; characters: number }) =>
     photos >= rule.photos && characters >= rule.characters && priced;
@@ -68,7 +75,9 @@ export function listingQuality(
   const tips: QualityTip[] = [];
   if (photos < rule.photos) tips.push({ kind: 'photos', count: rule.photos - photos });
   if (characters < rule.characters) tips.push({ kind: 'characters', count: rule.characters - characters });
-  if (!priced) tips.push({ kind: inWords ? 'price_range' : 'price' });
+  if (!priced) {
+    tips.push({ kind: inWords ? 'price_range' : LISTING_RULES[category].questions === 'stay' ? 'rooms' : 'price' });
+  }
   if (next === 'excellent' && !hours) tips.push({ kind: 'hours' });
   return { level, next, tips };
 }

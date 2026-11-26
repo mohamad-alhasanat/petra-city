@@ -5,7 +5,9 @@
 // bookable listing has up to 3 versions, its children's ages and its cancellation rule (Stage F5): the first version is
 // the listing's own boxes, the others are written on their own screen. A transport listing answers The trip (Stage F7):
 // its service, its two ends and drive time or its area and hours; booked in the app, its vehicles (each written on its
-// own screen) and how visitors book it, in Price and booking. Pure, so it is tested without a phone.
+// own screen) and how visitors book it, in Price and booking. A place to stay answers The stay (Stage F8): check-in and
+// check-out, what it offers and its house rules; then Rooms and prices, its room types (each written on its own
+// screen). Pure, so it is tested without a phone.
 import {
   LISTING_RULES,
   NO_EXPERIENCE_INPUT,
@@ -19,11 +21,18 @@ import {
 } from '@petra-city/shared';
 import type {
   BookingTiming,
+  BreakfastChoice,
   Cancellation,
+  ChildrenRule,
   ExperienceInput,
   ListingInput,
+  PartiesRule,
+  PetsRule,
   Position,
   ProviderCategory,
+  RoomInput,
+  SmokingRule,
+  StayInput,
   TourInput,
   TransportInput,
   TransportService,
@@ -89,6 +98,71 @@ export interface TripDraft {
   readonly vehicles: readonly VehicleDraft[];
 }
 
+/** One bed type of a room type as typed, and how many. */
+export interface RoomBedDraft {
+  readonly type: string;
+  readonly count: string;
+}
+
+/**
+ * A room type as typed (Stage F8, Q220–Q226; canvas board 3): the name guests see, how many rooms of it, a whole place
+ * with its bedrooms (Q168), its beds, who fits ("sleeps" and "at most adults": children fill the rest, Q221), its size,
+ * what is in the room, breakfast (Q223), extra beds with their price per night and free cribs (Q222), up to 3 of the
+ * listing's own photos (Q226), and its price per night for the whole room (Q225).
+ */
+export interface RoomDraft {
+  readonly id: string;
+  readonly name: string;
+  readonly count: string;
+  readonly wholePlace: boolean;
+  readonly bedrooms: string;
+  readonly beds: readonly RoomBedDraft[];
+  readonly sleeps: string;
+  readonly maxAdults: string;
+  readonly size: string;
+  readonly features: readonly string[];
+  readonly breakfast: BreakfastChoice | null;
+  readonly extraBeds: string;
+  readonly extraBedPrice: string;
+  readonly cribs: boolean;
+  readonly photos: readonly string[];
+  readonly price: string;
+}
+
+/**
+ * A place to stay's answers as typed (Stage F8, Q227; canvas boards 1 and 2): check-in from and until and check-out
+ * until, in place of opening hours; what the place offers; its house rules; and its room types.
+ */
+export interface StayDraft {
+  readonly checkInFrom: string;
+  readonly checkInUntil: string;
+  readonly checkOutUntil: string;
+  readonly facilities: readonly string[];
+  readonly children: ChildrenRule | null;
+  readonly childrenFromAge: string;
+  readonly pets: PetsRule | null;
+  readonly smoking: SmokingRule | null;
+  readonly parties: PartiesRule | null;
+  readonly quietFrom: string;
+  readonly quietUntil: string;
+  readonly rooms: readonly RoomDraft[];
+}
+
+export const NO_STAY_DRAFT: StayDraft = {
+  checkInFrom: '',
+  checkInUntil: '',
+  checkOutUntil: '',
+  facilities: [],
+  children: null,
+  childrenFromAge: '',
+  pets: null,
+  smoking: null,
+  parties: null,
+  quietFrom: '',
+  quietUntil: '',
+  rooms: [],
+};
+
 export const NO_TRIP_DRAFT: TripDraft = {
   service: null,
   from: '',
@@ -150,6 +224,8 @@ export interface ListingDraft {
   readonly cancellation: Cancellation;
   /** A transport listing's trip and vehicles (Stage F7). */
   readonly trip: TripDraft;
+  /** A place to stay's answers and room types (Stage F8). */
+  readonly stay: StayDraft;
 }
 
 /**
@@ -207,6 +283,7 @@ export function emptyDraft(contact: { phone?: string | null; whatsapp?: string |
     childAgeTo: '',
     cancellation: 'free_24h',
     trip: NO_TRIP_DRAFT,
+    stay: NO_STAY_DRAFT,
   };
 }
 
@@ -265,6 +342,7 @@ export function draftFromListing(l: ListingInput): ListingDraft {
     childAgeTo: numberText(l.child_age_to),
     cancellation: l.cancellation ?? 'free_24h',
     trip: tripDraftOf(l.transport),
+    stay: stayDraftOf(l.stay),
   };
 }
 
@@ -364,6 +442,133 @@ export const tripTyped = (trip: TripDraft): boolean =>
 export const tripBooked = (category: ProviderCategory, d: ListingDraft): boolean =>
   tripBooking(category, { service: d.trip.service });
 
+/** A place to stay's saved answers as its boxes (Stage F8). */
+export function stayDraftOf(input: StayInput | null | undefined): StayDraft {
+  if (!input) return NO_STAY_DRAFT;
+  return {
+    checkInFrom: input.check_in_from ?? '',
+    checkInUntil: input.check_in_until ?? '',
+    checkOutUntil: input.check_out_until ?? '',
+    facilities: input.facilities,
+    children: input.children,
+    childrenFromAge: numberText(input.children_from_age),
+    pets: input.pets,
+    smoking: input.smoking,
+    parties: input.parties,
+    quietFrom: input.quiet_from ?? '',
+    quietUntil: input.quiet_until ?? '',
+    rooms: input.rooms.map((r) => ({
+      id: r.id,
+      name: r.name,
+      count: numberText(r.count),
+      wholePlace: r.whole_place,
+      bedrooms: numberText(r.bedrooms),
+      beds: r.beds.map((b) => ({ type: b.type, count: String(b.count) })),
+      sleeps: numberText(r.sleeps),
+      maxAdults: numberText(r.max_adults),
+      size: numberText(r.size_m2),
+      features: r.features,
+      breakfast: r.breakfast,
+      extraBeds: numberText(r.extra_beds),
+      extraBedPrice: priceText(r.extra_bed_fils),
+      cribs: r.cribs,
+      photos: r.photos,
+      price: priceText(r.price_fils),
+    })),
+  };
+}
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** A time as typed (14:00, 9:30 or 14.00) as kept, "09:30"; null when none is typed; the words when it is not a time. */
+export function timeTyped(text: string): string | null {
+  const trimmed = text.trim();
+  if (trimmed === '') return null;
+  const match = /^(\d{1,2})[:.](\d{2})$/.exec(trimmed);
+  return match ? `${match[1]!.padStart(2, '0')}:${match[2]}` : trimmed;
+}
+
+/** A time box is empty, or holds a time of the day. */
+export const timeOk = (text: string): boolean => text.trim() === '' || TIME.test(timeTyped(text) ?? '');
+
+/** The stay as the API takes it: times as 14:00, numbers and prices as typed (Stage F8). */
+export function stayFromDraft(stay: StayDraft): StayInput {
+  return {
+    check_in_from: timeTyped(stay.checkInFrom),
+    check_in_until: timeTyped(stay.checkInUntil),
+    check_out_until: timeTyped(stay.checkOutUntil),
+    facilities: [...stay.facilities],
+    children: stay.children,
+    children_from_age: stay.children === 'from_age' ? wholeNumber(stay.childrenFromAge) : null,
+    pets: stay.pets,
+    smoking: stay.smoking,
+    parties: stay.parties,
+    quiet_from: timeTyped(stay.quietFrom),
+    quiet_until: timeTyped(stay.quietUntil),
+    rooms: stay.rooms.map(roomInput),
+  };
+}
+
+/** A room type as the API takes it: a whole place's bedrooms, beds with a count, an extra bed's price with extra beds. */
+function roomInput(r: RoomDraft): RoomInput {
+  const extra = wholeNumber(r.extraBeds);
+  return {
+    id: r.id,
+    name: r.name.trim(),
+    count: wholeNumber(r.count),
+    whole_place: r.wholePlace,
+    bedrooms: r.wholePlace ? wholeNumber(r.bedrooms) : null,
+    beds: r.beds.flatMap((b) => {
+      const count = wholeNumber(b.count);
+      return count === null || count < 1 ? [] : [{ type: b.type, count }];
+    }),
+    sleeps: wholeNumber(r.sleeps),
+    max_adults: wholeNumber(r.maxAdults),
+    size_m2: wholeNumber(r.size),
+    features: [...r.features],
+    breakfast: r.breakfast,
+    extra_beds: extra,
+    extra_bed_fils: extra !== null && extra > 0 ? parseJod(r.extraBedPrice) : null,
+    cribs: r.cribs,
+    photos: [...r.photos],
+    price_fils: parseJod(r.price),
+  };
+}
+
+/** A new room type: one room of it, no extra beds, every other box empty for the provider to fill in. */
+export const newRoom = (): RoomDraft => ({
+  id: newVersionId(),
+  name: '',
+  count: '1',
+  wholePlace: false,
+  bedrooms: '',
+  beds: [],
+  sleeps: '',
+  maxAdults: '',
+  size: '',
+  features: [],
+  breakfast: null,
+  extraBeds: '0',
+  extraBedPrice: '',
+  cribs: false,
+  photos: [],
+  price: '',
+});
+
+/** The stay with the room type at `index` written (added at the end when new), or removed (`room` null). */
+export function withRoom(d: ListingDraft, index: number, room: RoomDraft | null): ListingDraft {
+  const rooms = [...d.stay.rooms];
+  if (!room) rooms.splice(index, 1);
+  else if (index >= rooms.length) rooms.push(room);
+  else rooms[index] = room;
+  return { ...d, stay: { ...d.stay, rooms } };
+}
+
+/** A stay's times are typed as times of the day, and its age as a whole number, or not at all (Stage F8). */
+export const stayTyped = (stay: StayDraft): boolean =>
+  [stay.checkInFrom, stay.checkInUntil, stay.checkOutUntil, stay.quietFrom, stay.quietUntil].every(timeOk) &&
+  (stay.childrenFromAge.trim() === '' || wholeNumber(stay.childrenFromAge) !== null);
+
 /** The version at `index` as typed: the first from the listing's own boxes. */
 export function versionAt(d: ListingDraft, index: number): VersionDraft | null {
   if (index === 0) {
@@ -461,6 +666,8 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
   const activity = activityBooking(rule);
   const trips = tripBooked(category, d);
   const booked = activity || trips;
+  // A place to stay is priced by its room types, and shows check-in and check-out instead of hours (Stage F8).
+  const stays = rule.questions === 'stay';
   return {
     name: d.name.trim(),
     description: d.description.trim(),
@@ -472,9 +679,9 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
     phone: d.phone.trim(),
     whatsapp: d.whatsapp.trim() || null,
     website: d.website.trim() || null,
-    hours: hoursFromWeek(d.hoursOn, d.week, d.hoursNote),
-    price_fils: rule.priceInWords || trips ? null : parseJod(d.price),
-    price_unit: rule.priceInWords || trips ? null : d.unit,
+    hours: stays ? null : hoursFromWeek(d.hoursOn, d.week, d.hoursNote),
+    price_fils: rule.priceInWords || trips || stays ? null : parseJod(d.price),
+    price_unit: rule.priceInWords || trips || stays ? null : d.unit,
     price_info: rule.priceInWords ? d.priceInfo.trim() || null : null,
     duration_min: rule.duration ? durationOf(d) : null,
     included: [...d.included],
@@ -495,6 +702,7 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
         ? { ...answersFromDraft(d.experience), venue_info: words(d.experience.venue_info) }
         : null,
     transport: rule.questions === 'transport' ? transportFromDraft(d.trip) : null,
+    stay: stays ? stayFromDraft(d.stay) : null,
     // A transport trip booked in the app: its cancellation rule (Stage F7, Q156).
     ...(trips ? { cancellation: d.cancellation } : {}),
     // Versions, children and cancellation (Stage F5): a Things To Do listing or a tour only.
@@ -555,12 +763,18 @@ export const TOUR_ADD_STEPS = ['basics', 'photos', 'details', 'tour', 'price', '
 export const EXPERIENCE_ADD_STEPS = ['basics', 'photos', 'details', 'experience', 'price', 'check'] as const;
 /** A transport listing (Stage F7, canvas board 1): The trip after Details, 6 steps. */
 export const TRIP_ADD_STEPS = ['basics', 'photos', 'details', 'trip', 'price', 'check'] as const;
+/** A place to stay (Stage F8, canvas boards 1 and 2): The stay after Details, then Rooms and prices, 6 steps. */
+export const STAY_ADD_STEPS = ['basics', 'photos', 'details', 'stay', 'rooms', 'check'] as const;
 export type AddStep =
-  (typeof TOUR_ADD_STEPS)[number] | (typeof EXPERIENCE_ADD_STEPS)[number] | (typeof TRIP_ADD_STEPS)[number];
+  | (typeof TOUR_ADD_STEPS)[number]
+  | (typeof EXPERIENCE_ADD_STEPS)[number]
+  | (typeof TRIP_ADD_STEPS)[number]
+  | (typeof STAY_ADD_STEPS)[number];
 
 /** The steps of Add a listing for the provider's category. */
 export function addStepsOf(category?: ProviderCategory): readonly AddStep[] {
   if (category && LISTING_RULES[category].questions === 'transport') return TRIP_ADD_STEPS;
+  if (category && LISTING_RULES[category].questions === 'stay') return STAY_ADD_STEPS;
   const answers = answersOf(category);
   return answers === 'tour' ? TOUR_ADD_STEPS : answers === 'experience' ? EXPERIENCE_ADD_STEPS : ADD_STEPS;
 }
@@ -604,6 +818,7 @@ const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   tour: 'tour',
   experience: 'experience',
   transport: 'trip',
+  stay: 'stay',
 };
 
 /**
@@ -618,7 +833,10 @@ export function stepOfField(field: string, category?: ProviderCategory): number 
     return steps.indexOf('price') + 1;
   }
   if (field.startsWith('transport.vehicles') && steps.includes('trip')) return steps.indexOf('price') + 1;
-  const step = STEP_OF_FIELD[field] ?? STEP_OF_FIELD[first];
+  // A place to stay's room types, and its contact boxes, are on Rooms and prices (Stage F8).
+  if (field.startsWith('stay.rooms') && steps.includes('rooms')) return steps.indexOf('rooms') + 1;
+  const found = STEP_OF_FIELD[field] ?? STEP_OF_FIELD[first];
+  const step = found === 'price' && !steps.includes('price') && steps.includes('rooms') ? 'rooms' : found;
   const at = step ? steps.indexOf(step) : -1;
   return at >= 0 ? at + 1 : null;
 }

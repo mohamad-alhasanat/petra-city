@@ -25,8 +25,8 @@ import { NumberStepper } from '../../src/provider/ListingFields';
 import { keptWords } from '../../src/provider/TripFields';
 import { priceForOf, saveVehicle } from '../../src/provider/vehicles';
 import type { VehicleBox } from '../../src/provider/vehicles';
+import { RemoveAsk } from '../../src/provider/RemoveAsk';
 import { AppText, Button, Card, Screen } from '../../src/ui';
-import { TextLink } from '../../src/ui/detail';
 import { Problem, SwitchField, TextField } from '../../src/ui/form';
 
 /** A route parameter's JSON, or the fallback when it is missing or unreadable. */
@@ -109,15 +109,14 @@ export default function ListingVehicle() {
           {checked && blocked && <Problem text={t('provider.versions.checkAbove')} />}
           <Button label={t('provider.trip.saveVehicle')} onPress={save} />
           {!fresh && (
-            <View style={styles.center}>
-              <TextLink
-                label={t('provider.trip.removeVehicle')}
-                onPress={() => {
-                  saveVehicle(index, null);
-                  router.back();
-                }}
-              />
-            </View>
+            <RemoveAsk
+              label={t('provider.trip.removeVehicle')}
+              question={t('provider.trip.removeVehicleAsk')}
+              onRemove={() => {
+                saveVehicle(index, null);
+                router.back();
+              }}
+            />
           )}
         </View>
       }
@@ -238,5 +237,4 @@ const styles = StyleSheet.create({
   note: { marginTop: -space['3'], marginBottom: space['5'] },
   block: { marginBottom: space['5'], gap: space['1'] },
   footer: { gap: space['3'] },
-  center: { alignItems: 'center' },
 });

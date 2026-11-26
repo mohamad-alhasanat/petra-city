@@ -36,13 +36,15 @@ import {
   space,
   touchTargetMin,
   transportOf,
+  stayOf,
+  stayPrice,
   transportPrice,
   versionLengths,
   versionsOf,
 } from '@petra-city/shared';
 import type { ListingType, Position, RankedCategory } from '@petra-city/shared';
 import type { ContentKind } from '../content/db';
-import { optionLabel, useOptionLabels } from '../content/options';
+import { optionLabel, unitLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { en } from '../content/text';
 import { PinMap } from '../map/DistrictMap';
@@ -227,6 +229,14 @@ export function priceOfRecord(
         }
       : null;
   }
+  // A place to stay with its room types (Stage F8, Q225): "From 45 JOD per night", its cheapest.
+  const night = stayPrice(stayOf(record));
+  if (night) {
+    return {
+      amount: t('pages.fromAmount', { amount: formatJod(night.price_fils) }),
+      unit: t('pages.stay.perNight'),
+    };
+  }
   // With several versions, the lowest price (Stage F5, Q201): "From 25 JOD".
   const versions = versionsOf(record);
   const lowest = versions.length > 1 ? lowestPrice(versions) : null;
@@ -244,8 +254,7 @@ export function priceOfRecord(
 }
 
 /** A price unit's words, as named in Choice lists ("Per Family"). */
-const unitWords = (labels: OptionLabels, unit: string, t: TFunction) =>
-  optionLabel(labels, 'price_unit', unit, t(`record.priceUnits.${unit}`, { defaultValue: unit }));
+const unitWords = (labels: OptionLabels, unit: string, t: TFunction) => unitLabel(t, labels, unit);
 
 /** "10:00", "10:00 or 18:30", "10:00, 14:00 or 18:30". */
 const timesWords = (times: readonly string[], t: TFunction) =>

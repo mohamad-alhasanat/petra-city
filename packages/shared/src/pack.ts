@@ -46,6 +46,11 @@ export const PACK_FILES = [
    * before keep it unread and stay A to Z.
    */
   'ranking',
+  /**
+   * Petra City's settings the app reads (Stage F8): the pin stays' distances are measured from (Q228), when set. App
+   * builds made before keep it unread.
+   */
+  'settings',
   'media',
 ] as const;
 export type PackFileName = (typeof PACK_FILES)[number];

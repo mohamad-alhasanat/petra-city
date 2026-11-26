@@ -6,14 +6,21 @@ import {
   draftFromListing,
   emptyDraft,
   inputFromDraft,
+  newRoom,
   newVehicle,
   newVersion,
   priceTyped,
+  stayDraftOf,
+  stayFromDraft,
+  stayTyped,
   stepOfField,
+  timeOk,
+  timeTyped,
   tripBooked,
   tripTyped,
   versionsAt,
   withTime,
+  withRoom,
   withVehicle,
   withVersion,
 } from './draft';
@@ -359,5 +366,77 @@ describe("a transport listing's trip in Provider Mode (Stage F7)", () => {
     expect(withVehicle(two, 0, null).trip.vehicles.map((v) => v.id)).toEqual([two.trip.vehicles[1]?.id]);
     expect(tripTyped({ ...one.trip, driveHours: '2', driveMinutes: '30', minHours: '' })).toBe(true);
     expect(tripTyped({ ...one.trip, driveMinutes: 'half' })).toBe(false);
+  });
+});
+
+describe('a place to stay in Provider Mode (Stage F8)', () => {
+  it('asks The stay, then Rooms and prices, with its contact boxes there', () => {
+    expect(addStepsOf('accommodation')).toEqual(['basics', 'photos', 'details', 'stay', 'rooms', 'check']);
+    expect(stepOfField('stay.check_in_from', 'accommodation')).toBe(4);
+    expect(stepOfField('stay.rooms.1.price_fils', 'accommodation')).toBe(5);
+    expect(stepOfField('stay.rooms', 'accommodation')).toBe(5);
+    expect(stepOfField('phone', 'accommodation')).toBe(5);
+    expect(stepOfField('photos', 'accommodation')).toBe(2);
+  });
+
+  it('reads times as typed, and keeps whole numbers and prices', () => {
+    expect(timeTyped(' 9:30 ')).toBe('09:30');
+    expect(timeTyped('14.00')).toBe('14:00');
+    expect(timeTyped('')).toBeNull();
+    expect(timeTyped('noon')).toBe('noon');
+    expect(timeOk('23:59')).toBe(true);
+    expect(timeOk('24:00')).toBe(false);
+    expect(timeOk('')).toBe(true);
+    const d = emptyDraft(null);
+    const room = {
+      ...newRoom(),
+      name: ' Test room ',
+      sleeps: '4',
+      maxAdults: '2',
+      price: '70',
+      extraBeds: '1',
+      extraBedPrice: '10',
+    };
+    const stay = {
+      ...d.stay,
+      checkInFrom: '14:00',
+      checkOutUntil: '11:00',
+      children: 'from_age' as const,
+      childrenFromAge: '6',
+      rooms: [room],
+    };
+    const sent = stayFromDraft(stay);
+    expect(sent).toMatchObject({ check_in_from: '14:00', children_from_age: 6 });
+    expect(sent.rooms[0]).toMatchObject({
+      name: 'Test room',
+      count: 1,
+      sleeps: 4,
+      max_adults: 2,
+      price_fils: 70000,
+      extra_beds: 1,
+      extra_bed_fils: 10000,
+      bedrooms: null,
+    });
+    expect(stayDraftOf(sent).rooms[0]).toMatchObject({ name: 'Test room', price: '70', extraBedPrice: '10' });
+    expect(stayTyped(stay)).toBe(true);
+    expect(stayTyped({ ...stay, checkInFrom: '25:00' })).toBe(false);
+  });
+
+  it('is sent priced by its room types, without its own price or hours', () => {
+    const d = { ...emptyDraft(null), price: '30', unit: 'night' };
+    const input = inputFromDraft('accommodation', d);
+    expect(input).toMatchObject({ price_fils: null, price_unit: null, hours: null });
+    expect(input.stay).not.toBeNull();
+    expect(inputFromDraft('restaurant', d).stay).toBeNull();
+  });
+
+  it('adds, changes and removes a room type', () => {
+    const d = emptyDraft(null);
+    const one = withRoom(d, 0, newRoom());
+    const two = withRoom(one, 1, newRoom());
+    expect(two.stay.rooms).toHaveLength(2);
+    const renamed = withRoom(two, 0, { ...two.stay.rooms[0]!, name: 'Test' });
+    expect(renamed.stay.rooms[0]?.name).toBe('Test');
+    expect(withRoom(two, 0, null).stay.rooms.map((r) => r.id)).toEqual([two.stay.rooms[1]?.id]);
   });
 });

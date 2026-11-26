@@ -98,6 +98,7 @@ const listing = (transport: TransportInput | null, extra: Partial<ListingInput> 
   tour: null,
   experience: null,
   transport,
+  stay: null,
   cancellation: 'free_24h',
   ...extra,
 });

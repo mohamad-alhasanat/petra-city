@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { PETRA_TIME_ZONE, countsGuests, formatJod, fullRefundUntil, radius, space } from '@petra-city/shared';
 import type { BookedParty, BookedTrip, BookingStatus, BookingView, PriceLine } from '@petra-city/shared';
-import { optionLabel, useOptionLabels } from '../content/options';
+import { unitLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { fontFamily, useTheme } from '../theme';
 import { AppText, Card } from '../ui';
@@ -58,12 +58,6 @@ export const dayWords = (iso: string): string =>
 /** "17 Nov" for a moment, in Petra (when a booking was paid, or paid back). */
 export const dayMonth = (iso: string): string =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: PETRA_TIME_ZONE });
-
-/** A price unit's words, as Mohamad named it ("Per Family"), or the app's own, or the value made readable. */
-export function unitLabel(t: TFunction, labels: OptionLabels, unit: string): string {
-  const readable = unit.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
-  return optionLabel(labels, 'price_unit', unit, t(`record.priceUnits.${unit}`, { defaultValue: readable }));
-}
 
 /**
  * The thing a price unit counts, as a word for the booking screen (the canvas: "How many families", "2 families"):

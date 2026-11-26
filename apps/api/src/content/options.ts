@@ -107,6 +107,12 @@ const PROVIDER_LISTS: readonly OptionList[] = [
   'led_by',
   // Licence documents' types (Stage F6, Q202): applicants read it too. Providers cannot add their own to it.
   'document_type',
+  // A place to stay's lists (Stage F8, Q224), and its official rating's words (Q165: shown to the provider, set by
+  // Mohamad). Providers pick from them; they cannot add their own.
+  'facility',
+  'room_feature',
+  'bed_type',
+  'official_rating',
 ];
 
 /**
@@ -148,6 +154,19 @@ function answerValuesOf(details: Values | null, set: string, key: string): strin
 }
 const answersHold = (details: Values | null, key: string, value: string): boolean =>
   ANSWER_SETS.some((set) => answerValuesOf(details, set, key).includes(value));
+
+/** Whether a place to stay's answers hold a facility, a room feature or a bed type (Stage F8). */
+function stayHolds(details: Values | null, list: 'facility' | 'room_feature' | 'bed_type', value: string): boolean {
+  const stay = (details?.stay ?? null) as Values | null;
+  if (!stay) return false;
+  if (list === 'facility') return listOf(stay.facilities).includes(value);
+  const rooms = Array.isArray(stay.rooms) ? (stay.rooms as Values[]) : [];
+  return rooms.some((r) =>
+    list === 'room_feature'
+      ? listOf(r.features).includes(value)
+      : Array.isArray(r.beds) && (r.beds as Values[]).some((b) => b.type === value),
+  );
+}
 
 /** The details with `from` swapped for `to` in every answer set; null when nothing changed. */
 function swapInDetails(details: Values | null, key: string, from: string, to: string): Values | null {
@@ -255,6 +274,21 @@ async function listingsUsing(
       );
       break;
     }
+    case 'facility':
+    case 'room_feature':
+    case 'bed_type':
+      // A place to stay's answers (Stage F8): in its `details`.
+      add(
+        'places',
+        ((await db('places').where({ category: 'accommodation' }).whereNotNull('details')) as Values[]).filter((row) =>
+          stayHolds(detailsOf(row.details), list, value),
+        ),
+      );
+      break;
+    case 'official_rating':
+      // A place to stay's official rating (Stage F8, Q165).
+      add('places', (await db('places').where({ official_rating: value })) as Values[]);
+      break;
     case 'included_item':
     case 'language': {
       const columns = list === 'language' ? ['languages'] : ['included', 'not_included'];

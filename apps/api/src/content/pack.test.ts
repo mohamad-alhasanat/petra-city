@@ -96,6 +96,7 @@ describe('the content pack', () => {
       // Visitors' reviews (D1), under a name that changes with each review.
       'reviews',
       'ranking',
+      'settings',
       'media',
     ]);
     expect(manifest.files.find((f) => f.name === 'availability')?.url).toMatch(

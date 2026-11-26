@@ -22,8 +22,8 @@ import { wholeNumber } from '../../src/provider/draft';
 import { NumberStepper, StartTimes } from '../../src/provider/ListingFields';
 import { hoursAndMinutes, minutesOf, saveVersion } from '../../src/provider/versions';
 import type { VersionBox } from '../../src/provider/versions';
+import { RemoveAsk } from '../../src/provider/RemoveAsk';
 import { AppText, Button, Card, Screen } from '../../src/ui';
-import { TextLink } from '../../src/ui/detail';
 import { ChoiceList, Problem, TextField } from '../../src/ui/form';
 
 /** A route parameter's JSON, or the fallback when it is missing or unreadable. */
@@ -123,15 +123,14 @@ export default function ListingVersion() {
           {checked && blocked && <Problem text={t('provider.versions.checkAbove')} />}
           <Button label={t('provider.versions.save')} onPress={save} />
           {!fresh && index > 0 && (
-            <View style={styles.center}>
-              <TextLink
-                label={t('provider.versions.remove')}
-                onPress={() => {
-                  saveVersion(index, null);
-                  router.back();
-                }}
-              />
-            </View>
+            <RemoveAsk
+              label={t('provider.versions.remove')}
+              question={t('provider.versions.removeAsk')}
+              onRemove={() => {
+                saveVersion(index, null);
+                router.back();
+              }}
+            />
           )}
         </View>
       }
@@ -297,5 +296,4 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   block: { marginBottom: space['5'], gap: space['1'] },
   footer: { gap: space['3'] },
-  center: { alignItems: 'center' },
 });

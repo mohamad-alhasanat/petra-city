@@ -7,7 +7,8 @@ import type { OptionList, OptionLists, OptionView, ProviderListing, ProviderList
 import { useAccount } from '../account/AccountProvider';
 import { AccountApiError } from '../account/api';
 import { takePickedPin } from '../account/pin';
-import { answersOf, draftFromListing, emptyDraft, inputFromDraft, withVehicle, withVersion } from './draft';
+import { answersOf, draftFromListing, emptyDraft, inputFromDraft, withRoom, withVehicle, withVersion } from './draft';
+import { takeRoomResult } from './rooms';
 import type { ListingDraft, SetDraft } from './draft';
 import { roundSpot, takePickedTrail, takeStopResult, withStop } from './tour';
 import { takeVehicleResult } from './vehicles';
@@ -72,6 +73,9 @@ export function useListingEditor(id: string | undefined) {
       // A transport listing's vehicle written or removed on its own screen (Stage F7).
       const vehicle = takeVehicleResult();
       if (vehicle) setForm((f) => withVehicle(f, vehicle.index, vehicle.vehicle));
+      // A place to stay's room type written or removed on its own screen (Stage F8).
+      const room = takeRoomResult();
+      if (room) setForm((f) => withRoom(f, room.index, room.room));
       const end = takePickedPin('tour_end');
       const venue = takePickedPin('venue');
       const stop = takeStopResult();

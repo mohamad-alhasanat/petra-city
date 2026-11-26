@@ -42,11 +42,13 @@ import { RouteSection } from './RouteSection.tsx';
 import { ExperienceSelect, HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
 import { TourEditor } from './TourEditor.tsx';
 import { TripEditor, VehiclesEditor } from './TransportEditor.tsx';
+import { OfficialRatingCard, RoomsEditor, StayEditor } from './StayEditor.tsx';
+import { stayEditOf, stayHasRooms } from './stayForm.ts';
 import { tripBooked, tripEditOf } from './transportForm.ts';
 import { CancellationCard, VERSION_KEYS, VersionsEditor } from './VersionsEditor.tsx';
 import { TrailPlaces } from './TrailPlaces.tsx';
 import { PlaceCard, PreviewColumn, RecommendedCard, StepFooter, StepList, pageWords } from './ListingSteps.tsx';
-import { calendarStep, stepFrom, stepOfField, stepPageOf, stepWords, stepsOf } from './steps.ts';
+import { STAY_HIDDEN, calendarStep, stepFrom, stepOfField, stepPageOf, stepWords, stepsOf } from './steps.ts';
 import type { StepId, StepType } from './steps.ts';
 
 type Detail = ContentDetail;
@@ -144,6 +146,11 @@ export function ContentEdit({
   }, [type, id, isNew, show, preset]);
 
   const dirty = JSON.stringify(values) !== JSON.stringify(initial);
+  // A refused Save's reasons are about what was typed then: once the form is back to what is saved, they go (F8
+  // re-check: a box set right again kept "This number is too big." while Save was off, with nothing to save).
+  useEffect(() => {
+    if (!dirty) setError(null);
+  }, [dirty]);
   // Closing or reloading the tab with unsaved changes asks first (the browser's own question).
   useEffect(() => {
     if (!dirty) return;
@@ -301,19 +308,29 @@ export function ContentEdit({
     const vehiclesHere = booked && currentStep === 'price';
     const tripRulesHere = trip !== null && currentStep === 'booking';
     const anyTime = values.booking_timing !== 'start_times';
-    // A tour's answers (Stage F3), the versions (Stage F5) and a trip's answers, vehicles and cancellation (Stage F7)
-    // have cards of their own; the step's other fields share one card.
+    // A place to stay (Stage F8, canvas board 7): its answers and official rating on The stay, its room types on Rooms
+    // and prices, with its old price and unit only while it has none; its hours, price range and ticket words are kept,
+    // not shown (Q227).
+    const stay = stepPage === 'accommodation' ? stayEditOf(values.details ?? '') : null;
+    const roomsHere = stay !== null && currentStep === 'rooms';
+    const withRooms = stay !== null && stayHasRooms(stay);
+    // A tour's answers (Stage F3), the versions (Stage F5), a trip's answers, vehicles and cancellation (Stage F7) and a
+    // stay's answers and room types (Stage F8) have cards of their own; the step's other fields share one card.
     const withVersions = specs.some((spec) => spec.kind === 'versions');
     const stepSpecs = specs.filter(
       (spec) =>
         spec.kind !== 'tour' &&
         spec.kind !== 'transport' &&
+        spec.kind !== 'stay' &&
+        !(stay !== null && STAY_HIDDEN.has(spec.key)) &&
+        !(roomsHere && withRooms && (spec.key === 'price_fils' || spec.key === 'price_unit')) &&
         !(withVersions && VERSION_KEYS.has(spec.key)) &&
         !(vehiclesHere && (spec.key === 'price_fils' || spec.key === 'price_unit')) &&
         !(tripRulesHere && (!booked || spec.key === 'cancellation' || (spec.key === 'start_times' && anyTime))),
     );
     const tourSpec = specs.find((spec) => spec.kind === 'tour');
     const tripSpec = specs.find((spec) => spec.kind === 'transport');
+    const staySpec = specs.find((spec) => spec.kind === 'stay');
     const setText = (key: string) => (text: string) => set(key)({ target: { value: text } });
     const stepName = (s: StepId) => t(`steps.${stepWords(stepType, s, booked)}`);
     // What is left to fix, per step: the saved version's publish checks and the last save's refusal.
@@ -409,6 +426,39 @@ export function ContentEdit({
                     disabled={!editable || busy}
                   />
                 )}
+                {staySpec && (
+                  <>
+                    <OfficialRatingCard
+                      recordId={detail?.record.id ?? null}
+                      value={
+                        (detail?.record as { official_rating?: string | null } | undefined)?.official_rating ?? null
+                      }
+                      canSet={can(me.role, 'ratings.manage')}
+                      lists={lists}
+                      onSaved={refresh}
+                    />
+                    <StayEditor
+                      id="stay"
+                      value={values[staySpec.key] ?? ''}
+                      onChange={setText(staySpec.key)}
+                      error={error}
+                      lists={lists}
+                      disabled={!editable || busy}
+                    />
+                  </>
+                )}
+                {roomsHere && (
+                  <RoomsEditor
+                    id="rooms"
+                    value={values.details ?? ''}
+                    onChange={setText('details')}
+                    error={error}
+                    lists={lists}
+                    recordId={detail?.record.id ?? null}
+                    disabled={!editable || busy}
+                  />
+                )}
+                {roomsHere && !withRooms && stepSpecs.length > 0 && <p className="card hint">{t('stay.oldPrice')}</p>}
                 {vehiclesHere && (
                   <VehiclesEditor
                     id="vehicles"
@@ -481,9 +531,9 @@ export function ContentEdit({
                 )}
               </form>
 
-              {currentStep === calendarStep(stepType) && detail?.availability && detail.availability.length > 0 && (
-                <CalendarCard days={detail.availability} />
-              )}
+              {currentStep === calendarStep(stepType, stepPage) &&
+                detail?.availability &&
+                detail.availability.length > 0 && <CalendarCard days={detail.availability} />}
               {currentStep === 'photos' &&
                 (detail ? (
                   <MediaSection
@@ -890,6 +940,9 @@ function FormField({
       return null;
     case 'transport':
       // A transport trip's answers (Stage F7) have their own cards on The trip and Price and times.
+      return null;
+    case 'stay':
+      // A place to stay's answers (Stage F8) have their own cards on The stay and Rooms and prices.
       return null;
     case 'choice': {
       // A built-in list: its values are fixed, its words and order come from the choice lists (Q88).

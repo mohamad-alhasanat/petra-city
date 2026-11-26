@@ -37,6 +37,7 @@ import {
   tourOf,
   tourProblems,
 } from './questions/tour.ts';
+import { StayInputSchema, stayColumns, stayInputOf, stayOf, stayPrice, stayProblems } from './questions/stay.ts';
 import {
   TransportInputSchema,
   isBookedService,
@@ -100,10 +101,10 @@ export interface ListingRule {
   readonly bookable: boolean;
   /**
    * The category's own questions (Stage F3 onwards), kept in the listing's `details` under the same name: a tour's, a
-   * Things To Do listing's (Stage F4; questions/tour.ts), a transport listing's (Stage F7; questions/transport.ts); null
-   * while the category has none yet.
+   * Things To Do listing's (Stage F4; questions/tour.ts), a transport listing's (Stage F7; questions/transport.ts), a
+   * place to stay's (Stage F8; questions/stay.ts); null while the category has none yet.
    */
-  readonly questions: 'tour' | 'experience' | 'transport' | null;
+  readonly questions: 'tour' | 'experience' | 'transport' | 'stay' | null;
 }
 
 /** What each kind of provider lists (their category from the application), and where it shows in the app. */
@@ -129,8 +130,9 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     priceRequired: true,
     priceInWords: false,
     duration: false,
+    // Booked in the app from Stage F9 (Q154); Stage F8 asks its rooms and house rules.
     bookable: false,
-    questions: null,
+    questions: 'stay',
   },
   experience: {
     type: 'activities',
@@ -210,6 +212,11 @@ export function parseJod(text: string): number | null {
 
 /** The most photos a provider adds to one listing (M2.4). */
 export const MAX_LISTING_PHOTOS = 12;
+/** A place to stay's, whose room types pick from them (Stage F8, Q226). */
+export const MAX_STAY_PHOTOS = 20;
+/** The most photos one listing of this category has. */
+export const maxListingPhotos = (category: ProviderCategory | null | undefined): number =>
+  category === 'accommodation' ? MAX_STAY_PHOTOS : MAX_LISTING_PHOTOS;
 
 /** Petra City's commission on a completed booking, in percent of the listed price (Provider Agreement §4, Q79). */
 export const COMMISSION_PERCENT = 20;
@@ -306,6 +313,11 @@ export const ListingInputSchema = z.strictObject({
    */
   transport: TransportInputSchema.nullable().default(null),
   /**
+   * A place to stay's check-in and check-out, facilities, house rules and room types (Stage F8, Q220–Q227;
+   * questions/stay.ts). Null when not sent (a category without them): the listing keeps its answers.
+   */
+  stay: StayInputSchema.nullable().default(null),
+  /**
    * Versions, children and cancellation (Stage F5, Q156, Q157, Q160, Q163, Q194–Q198; versions.ts): the first version's
    * name, child price (per person) and group size (one price for the party, Q195); the children's ages; the second and
    * third versions; the cancellation rule. Undefined when not sent (an app made before F5): the listing keeps its own.
@@ -380,7 +392,9 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
     // Petra City shows only Petra District (CLAUDE.md: scope).
     problems.push({ field: 'lng', message: 'outside_boundary' });
   }
-  if (rule.priceRequired && !trips) {
+  // A place to stay is priced by its room types (Stage F8, Q225).
+  const stays = rule.questions === 'stay';
+  if (rule.priceRequired && !trips && !stays) {
     if (input.price_fils === null) problems.push({ field: 'price_fils', message: 'price_missing' });
     if (input.price_unit === null) problems.push({ field: 'price_unit', message: 'choice_required' });
   }
@@ -396,6 +410,9 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
   if (rule.questions === 'transport' && input.transport) {
     problems.push(...transportProblems(transportColumns(input.transport), 'transport'));
   }
+  // A place to stay's check-in and check-out and at least one room type (Stage F8, plan approved 2026-11-25): sending
+  // needs them, so a stay already live has them with its next change.
+  if (stays) problems.push(...stayProblems(input.stay ? stayColumns(input.stay) : null, 'stay'));
   // A tour's or a Things To Do listing's answers (Stages F3, F4): spots inside Petra District, no contact details in
   // the words.
   if (rule.questions === 'tour' && input.tour) problems.push(...tourProblems(tourColumns(input.tour), 'tour'));
@@ -472,8 +489,21 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
   // Several types (Part 5): `kind` is the first, for app builds made before.
   const kinds = rule.manyKinds ? kindsOf(input) : input.kind ? [input.kind] : [];
   if (rule.type === 'places') {
+    // A place to stay's answers (Stage F8): written only when sent. Its price is its cheapest room type per night
+    // (Q225), and check-in and check-out take the place of opening hours (Q227): hours saved before are kept.
+    const stay = rule.questions === 'stay' && input.stay ? stayColumns(input.stay) : undefined;
+    const columns: Record<string, unknown> = { ...shared };
+    if (stay !== undefined) {
+      const roomPrice = stayPrice(stay);
+      delete columns.hours;
+      Object.assign(columns, {
+        details: stay ? { stay } : null,
+        price_fils: roomPrice?.price_fils ?? null,
+        price_unit: roomPrice?.price_unit ?? null,
+      });
+    }
     return {
-      ...shared,
+      ...columns,
       name: text(input.name),
       description: text(input.description),
       category: rule.fixed?.value,
@@ -592,6 +622,7 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
     experience:
       type === 'activities' && record.kind !== TOUR_GUIDE_KIND ? experienceInputOf(experienceOf(record)) : null,
     transport: type === 'amenities' ? transportInputOf(transportOf(record)) : null,
+    stay: type === 'places' && record.category === 'accommodation' ? stayInputOf(stayOf(record)) : null,
     ...(type === 'amenities' ? { cancellation: cancellationOf(record) } : {}),
     ...(type === 'activities'
       ? {
@@ -712,6 +743,8 @@ export interface ProviderListing extends OwnedView {
   readonly rank: ListingRank | null;
   /** Out of the app until one of the business's licence documents is checked (Stage F6, Q173). */
   readonly paused: boolean;
+  /** A place to stay's official rating, set only by Petra City (Stage F8, Q165); null otherwise. */
+  readonly official_rating: string | null;
 }
 
 export interface ProviderOfferView extends OwnedView {

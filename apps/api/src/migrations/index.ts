@@ -37,6 +37,7 @@ import { migration as m033 } from './033_activity_options.ts';
 import { migration as m034 } from './034_booking_versions.ts';
 import { migration as m035 } from './035_licence_documents.ts';
 import { migration as m036 } from './036_transport_booking.ts';
+import { migration as m037 } from './037_stay_details.ts';
 
 export type { Migration } from './helpers.ts';
 export const MIGRATIONS: readonly Migration[] = [
@@ -76,4 +77,5 @@ export const MIGRATIONS: readonly Migration[] = [
   m034,
   m035,
   m036,
+  m037,
 ];

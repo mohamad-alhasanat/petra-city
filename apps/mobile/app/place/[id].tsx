@@ -4,9 +4,9 @@
 // approved (Q58; Q175): photos, today's hours, summary, audio, good to know, description, "Report an error", and Go.
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Linking, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import type { HoursInput } from '@petra-city/shared';
-import { kindListOf } from '@petra-city/shared';
+import { kindListOf, space, stayOf } from '@petra-city/shared';
 import { kindsOf } from '../../src/content/kinds';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
@@ -45,6 +45,14 @@ import {
 } from '../../src/ui/listing-page';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ProviderOffers } from '../../src/ui/offers';
+import {
+  DistanceLine,
+  HouseRules,
+  OffersSection,
+  OfficialRatingLine,
+  RoomsSection,
+  stayChips,
+} from '../../src/ui/stay';
 import { ListingReviews, RatingLine } from '../../src/reviews/parts';
 
 export default function Place() {
@@ -88,8 +96,12 @@ function PlaceListing({ id, place }: { id: string; place: ContentRecord }) {
   const offers = useQuery((db) => listRecords(db, 'offers'), []) ?? [];
   const host = useHost(place.provider_id);
   const eyebrow = useEyebrow(place);
-  const hours = place.hours as HoursInput | null;
   const restaurant = place.category === 'food';
+  // A place to stay (Stage F8): check-in and check-out in place of opening hours (Q227), its rooms, what it offers and
+  // its house rules; its official rating and its distance under its name.
+  const stays = place.category === 'accommodation';
+  const stay = stays ? stayOf(place) : null;
+  const hours = stays ? null : (place.hours as HoursInput | null);
   const notJoin = cannotJoin(place, t);
   return (
     <Screen padded={false} footer={place.location ? <GoBar kind="places" id={id} /> : undefined}>
@@ -106,14 +118,23 @@ function PlaceListing({ id, place }: { id: string; place: ContentRecord }) {
           id={id}
           recommended={place.recommended === true}
         />
+        {stays && (
+          <View style={styles.stayLines}>
+            <OfficialRatingLine record={place} />
+            <DistanceLine record={place} />
+          </View>
+        )}
         <TodayLine hours={hours} />
-        <FactChips chips={factChips(place, labels, t)} />
+        <FactChips chips={[...stayChips(stay, t), ...factChips(place, labels, t)]} />
         <PriceLine record={place} inWords={restaurant} />
         <ProviderOffers offers={offersFrom(offers, 'places', id, new Date())} />
         <HostedBy providerId={place.provider_id} />
+        {stays && <RoomsSection record={place} />}
         <Overview lead={en(place.summary) || undefined} text={en(place.description)} />
         <AudioGuide ids={(place.audio as string[] | undefined) ?? []} />
-        <IncludedList record={place} />
+        {stays && <OffersSection stay={stay} />}
+        {!stays && <IncludedList record={place} />}
+        {stays && <HouseRules stay={stay} />}
         {(Boolean(hours) || notJoin.length > 0 || typeof place.official_url === 'string') && (
           <View style={detailStyles.gap}>
             <SectionTitle>{t('pages.knowBefore')}</SectionTitle>
@@ -122,7 +143,7 @@ function PlaceListing({ id, place }: { id: string; place: ContentRecord }) {
                 <HoursTable hours={hours} />
               </Card>
             )}
-            <FactCard title={t('pages.whoCanJoin')} lines={notJoin} />
+            <FactCard title={t(stays ? 'pages.access' : 'pages.whoCanJoin')} lines={notJoin} />
             {typeof place.official_url === 'string' && (
               <TextLink
                 label={t('record.officialSite')}
@@ -207,3 +228,7 @@ function PlaceClassic({ id, place }: { id: string; place: ContentRecord }) {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  stayLines: { gap: space['2'], marginTop: space['2'] },
+});

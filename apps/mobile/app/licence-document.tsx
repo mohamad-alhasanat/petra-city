@@ -108,18 +108,18 @@ export default function LicenceDocument() {
 
           <View style={styles.section}>
             {asking ? (
-              <Notice kind="attention">
-                <AppText tone="onAttention">{t('documents.deleteQuestion')}</AppText>
-                <View style={[layout.gap, styles.gap]}>
-                  <Button
-                    kind="secondary"
-                    label={t('documents.deleteConfirm')}
-                    onPress={() => void remove()}
-                    disabled={busy}
-                  />
-                  <Button kind="outline" label={t('documents.keep')} onPress={() => setAsking(false)} disabled={busy} />
-                </View>
-              </Notice>
+              <View style={layout.gap}>
+                <Notice kind="attention">
+                  <AppText tone="onAttention">{t('documents.deleteQuestion')}</AppText>
+                </Notice>
+                <Button
+                  kind="secondary"
+                  label={t('documents.deleteConfirm')}
+                  onPress={() => void remove()}
+                  disabled={busy}
+                />
+                <Button kind="outline" label={t('documents.keep')} onPress={() => setAsking(false)} disabled={busy} />
+              </View>
             ) : (
               <Button kind="outline" label={t('documents.delete')} onPress={() => setAsking(true)} />
             )}

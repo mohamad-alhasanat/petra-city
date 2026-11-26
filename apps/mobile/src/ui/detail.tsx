@@ -24,7 +24,7 @@ import { useContent, useQuery } from '../content/ContentProvider';
 import { getRecord, mediaFile } from '../content/db';
 import { downloadMediaFile } from '../content/sync';
 import { en } from '../content/text';
-import { optionLabel, useOptionLabels } from '../content/options';
+import { optionLabel, unitLabel, useOptionLabels } from '../content/options';
 import { daysFrom } from './calendar';
 import { DayCell, DayLegend, WeekNames } from './days';
 import { useTheme } from '../theme';
@@ -255,7 +255,7 @@ export function PriceCard({ record, priceInWords = false }: { record: Values; pr
         <AppText variant="title" tone="text">
           {t('record.priceAmount', {
             amount: formatJod(fils),
-            unit: optionLabel(labels, 'price_unit', unit, t(`record.priceUnits.${unit}`, { defaultValue: unit })),
+            unit: unitLabel(t, labels, unit),
           })}
         </AppText>
       )}

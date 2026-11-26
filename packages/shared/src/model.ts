@@ -346,13 +346,150 @@ export const TransportAnswersSchema = z.object({
 export type TransportAnswers = z.infer<typeof TransportAnswersSchema>;
 
 /**
+ * Breakfast with a room type (Stage F8; Mohamad, 2026-11-24, Q223): included in the price, not served, or available
+ * and paid at the place. Built-in values the Breakfast included filter relies on, never a choice list.
+ */
+export const BREAKFAST_CHOICES = ['included', 'not_served', 'paid_there'] as const;
+export type BreakfastChoice = (typeof BREAKFAST_CHOICES)[number];
+/** A place to stay's house rules (Stage F8, canvas board 1, approved 2026-11-25): built-in values, never choice lists. */
+export const CHILDREN_RULES = ['any_age', 'from_age', 'adults_only'] as const;
+export type ChildrenRule = (typeof CHILDREN_RULES)[number];
+export const PETS_RULES = ['allowed', 'on_request', 'not_allowed'] as const;
+export type PetsRule = (typeof PETS_RULES)[number];
+export const SMOKING_RULES = ['not_allowed', 'some_areas'] as const;
+export type SmokingRule = (typeof SMOKING_RULES)[number];
+export const PARTIES_RULES = ['not_allowed', 'allowed'] as const;
+export type PartiesRule = (typeof PARTIES_RULES)[number];
+/** A place to stay's room types (Q220): at most 10. */
+export const MAX_ROOM_TYPES = 10;
+/** The plan's limits (approved 2026-11-25): rooms of one type, people a room sleeps, extra beds, bedrooms. */
+export const MAX_ROOMS_OF_TYPE = 200;
+export const MAX_ROOM_SLEEPS = 20;
+export const MAX_EXTRA_BEDS = 4;
+export const MAX_BEDROOMS = 10;
+export const MAX_ROOM_SIZE_M2 = 1000;
+/** The bed types one room type lists, and how many of one. */
+export const MAX_BED_KINDS = 6;
+export const MAX_BEDS_OF_TYPE = 20;
+/** A room type's photos, picked from the listing's own (Q226). */
+export const MAX_ROOM_PHOTOS = 3;
+/** The most options one answer of a place to stay holds (its facilities, a room type's features). */
+export const MAX_STAY_OPTIONS = 40;
+/** "Children from a set age": the age, 1 to 17. */
+export const MAX_CHILD_FROM_AGE = 17;
+/**
+ * The first options of a place to stay's lists (Stage F8, Q224 A, canvas board 8, approved 2026-11-25): its facilities,
+ * a room type's features and its bed types. Open lists: Mohamad renames, adds to or deletes them (migration 037).
+ */
+export const FACILITY_OPTIONS = [
+  'wifi',
+  'parking',
+  'restaurant',
+  'swimming_pool',
+  'garden_or_terrace',
+  'front_desk_24h',
+  'luggage_storage',
+  'laundry',
+  'lift',
+  'visitor_centre_shuttle',
+] as const;
+export const ROOM_FEATURE_OPTIONS = [
+  'private_bathroom',
+  'shared_bathroom',
+  'air_conditioning',
+  'heating',
+  'balcony_or_terrace',
+  'kitchen',
+  'fridge',
+  'kettle',
+  'tv',
+  'wheelchair_room',
+] as const;
+export const BED_TYPE_OPTIONS = [
+  'single_bed',
+  'double_bed',
+  'large_double_bed',
+  'bunk_bed',
+  'sofa_bed',
+  'floor_mattress',
+] as const;
+
+/** One bed type of a room type and how many of it (a value of the `bed_type` list, Q224). */
+export const RoomBedSchema = z.object({
+  type: z.string().min(1).max(64),
+  count: z.int().min(1).max(MAX_BEDS_OF_TYPE),
+});
+export type RoomBed = z.infer<typeof RoomBedSchema>;
+
+/**
+ * One of a place to stay's room types (Stage F8; Mohamad, 2026-11-24, Q220–Q226, canvas board 3): its name, how many
+ * rooms of it, a whole place with its bedrooms (Q168), its beds, who fits ("sleeps" and "at most adults": children fill
+ * the other places, Q221; babies under 2 in a crib don't count, Q222), its size, its features (`room_feature` list),
+ * breakfast (Q223), extra beds and their price per bed per night, free cribs (Q222), up to 3 of the listing's own photos
+ * (media ids, Q226) and its price per night for the whole room (Q155, Q225). Null is "not said yet" in a draft.
+ */
+export const RoomSchema = z.object({
+  id: z.string().regex(VERSION_ID_PATTERN),
+  name: LocalizedTextSchema.nullable(),
+  count: z.int().min(1).max(MAX_ROOMS_OF_TYPE).nullable(),
+  whole_place: z.boolean(),
+  bedrooms: z.int().min(1).max(MAX_BEDROOMS).nullable(),
+  beds: z.array(RoomBedSchema).max(MAX_BED_KINDS).nullable(),
+  sleeps: z.int().min(1).max(MAX_ROOM_SLEEPS).nullable(),
+  max_adults: z.int().min(1).max(MAX_ROOM_SLEEPS).nullable(),
+  size_m2: z.int().min(1).max(MAX_ROOM_SIZE_M2).nullable(),
+  features: z.array(z.string().max(64)).max(MAX_STAY_OPTIONS).nullable(),
+  breakfast: z.enum(BREAKFAST_CHOICES).nullable(),
+  extra_beds: z.int().min(0).max(MAX_EXTRA_BEDS).nullable(),
+  extra_bed_fils: z.int().min(0).nullable(),
+  cribs: z.boolean(),
+  photos: z.array(z.string().regex(ULID_PATTERN)).max(MAX_ROOM_PHOTOS).nullable(),
+  price_fils: z.int().min(0).nullable(),
+});
+export type Room = z.infer<typeof RoomSchema>;
+
+/**
+ * A place to stay's own answers (Stage F8; Mohamad, 2026-11-24/25, Q220–Q227, canvas and plan approved 2026-11-25),
+ * after Booking.com's property questions, in our own words: check-in from and until, and check-out until, in place of
+ * opening hours (Q227); the place's facilities (`facility` list, Q224); the house rules; and its room types.
+ */
+export const StayAnswersSchema = z.object({
+  check_in_from: z.string().regex(START_TIME_PATTERN).nullable(),
+  check_in_until: z.string().regex(START_TIME_PATTERN).nullable(),
+  check_out_until: z.string().regex(START_TIME_PATTERN).nullable(),
+  facilities: z.array(z.string().max(64)).max(MAX_STAY_OPTIONS).nullable(),
+  children: z.enum(CHILDREN_RULES).nullable(),
+  children_from_age: z.int().min(1).max(MAX_CHILD_FROM_AGE).nullable(),
+  pets: z.enum(PETS_RULES).nullable(),
+  smoking: z.enum(SMOKING_RULES).nullable(),
+  parties: z.enum(PARTIES_RULES).nullable(),
+  quiet_from: z.string().regex(START_TIME_PATTERN).nullable(),
+  quiet_until: z.string().regex(START_TIME_PATTERN).nullable(),
+  rooms: z.array(RoomSchema).max(MAX_ROOM_TYPES).nullable(),
+});
+export type StayAnswers = z.infer<typeof StayAnswersSchema>;
+
+/**
+ * A place to stay's official rating (Stage F8; Mohamad, 2026-11-18, Q164–Q167): 5 to 1 stars, or not rated, built in;
+ * his own classes are further options of the `official_rating` list. Set only by Mohamad, from the place's certificate.
+ */
+export const OFFICIAL_RATINGS = ['stars_5', 'stars_4', 'stars_3', 'stars_2', 'stars_1', 'not_rated'] as const;
+/** The stars of an official rating (stars_4 → 4); null for "not rated" and for Mohamad's own classes. */
+export function starsOf(value: string | null | undefined): number | null {
+  const match = /^stars_([1-5])$/.exec(value ?? '');
+  return match ? Number(match[1]) : null;
+}
+
+/**
  * A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's (`tour`), a Things To
- * Do listing's (`experience`, Stage F4), a transport listing's (`transport`, Stage F7).
+ * Do listing's (`experience`, Stage F4), a transport listing's (`transport`, Stage F7), a place to stay's (`stay`, Stage
+ * F8).
  */
 export const ListingDetailsSchema = z.object({
   tour: TourAnswersSchema.nullable().optional(),
   experience: ExperienceAnswersSchema.nullable().optional(),
   transport: TransportAnswersSchema.nullable().optional(),
+  stay: StayAnswersSchema.nullable().optional(),
 });
 export type ListingDetails = z.infer<typeof ListingDetailsSchema>;
 
@@ -428,6 +565,12 @@ export const PlaceSchema = listingRecord({
   kind: subType,
   /** Up to 3 types of that list (Part 5, Q144 B; migration 029). */
   kinds: subTypes,
+  /**
+   * A place to stay's official rating (Stage F8, Q164–Q167, migration 037): a value of the `official_rating` list, set
+   * only by Mohamad from the place's certificate; a provider's save never writes it, and his change goes to the live
+   * copy without review. Null: none set (the app shows nothing, Q166).
+   */
+  official_rating: z.string().max(64).nullable(),
   ...listingDetails,
 });
 
@@ -715,6 +858,14 @@ export const ListingAvailabilitySchema = z.strictObject({
 export const AppVisualSchema = z.strictObject({
   slot: z.string().max(64),
   media_id: IdSchema,
+  updated_by: IdSchema.nullable(),
+  updated_at: DateTimeSchema,
+});
+
+/** Petra City's own settings, one row each (Stage F8, migration 037): key → JSON value (settings.ts). */
+export const SettingSchema = z.strictObject({
+  key: z.string().max(64),
+  value: z.string(),
   updated_by: IdSchema.nullable(),
   updated_at: DateTimeSchema,
 });
@@ -1305,6 +1456,7 @@ export const TABLES = {
   activity_media: { schema: ActivityMediaSchema, extraColumns: [] },
   amenity_media: { schema: AmenityMediaSchema, extraColumns: [] },
   app_visuals: { schema: AppVisualSchema, extraColumns: [] },
+  settings: { schema: SettingSchema, extraColumns: [] },
   listing_availability: { schema: ListingAvailabilitySchema, extraColumns: [] },
   account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
   bookings: { schema: BookingSchema, extraColumns: [] },

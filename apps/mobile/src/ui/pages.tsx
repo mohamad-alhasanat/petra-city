@@ -12,16 +12,21 @@ import {
   formatJod,
   kindListOf,
   radius,
+  breakfastInAll,
+  breakfastIncluded,
   ratingShown,
   space,
+  starsOf,
   touchTargetMin,
 } from '@petra-city/shared';
 import type { RankedCategory } from '@petra-city/shared';
 import type { ContentRecord } from '../content/db';
-import { optionLabel, orderedValues, useOptionLabels } from '../content/options';
+import { optionLabel, orderedValues, unitLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { NO_FILTERS, PAGE_FILTERS, QUICK_CHIPS, activeFilters, kindsOf, priceOf } from '../content/pages';
 import { bookedTripOf, tripCardFacts, tripWay } from '../content/trips';
+import { distanceLine, stayDistance, stayWithRooms } from '../content/stays';
+import type { StayOrigin } from '../content/stays';
 import type { PageChoice, PageFilters, PageListing, PageOptions, SortKey, Toggle } from '../content/pages';
 import { en } from '../content/text';
 import { describeWhen, nextEventDay } from '../content/when';
@@ -38,6 +43,13 @@ export function durationWords(minutes: number, t: TFunction): string {
   const m = Math.round(minutes % 60);
   if (h === 0) return t('pages.minutes', { m });
   return m === 0 ? t('pages.hours', { h }) : t('pages.hoursMinutes', { h, m });
+}
+
+/** An official rating in words (Stage F8, Q164): "★★★★ 4 stars", or Mohamad's own class. */
+export function officialRatingWords(labels: OptionLabels, value: string, t: TFunction): string {
+  const stars = starsOf(value);
+  const words = optionLabel(labels, 'official_rating', value, value.replaceAll('_', ' '));
+  return stars === null ? words : t('pages.stay.starsWords', { stars: '★'.repeat(stars), words });
 }
 
 /** The choice list of a page's kinds: an experience's kind, a place's or a service's type. */
@@ -76,14 +88,13 @@ export function priceWords(
       unit: t(price.unit === 'hour' ? 'pages.trip.perHour' : 'pages.trip.perVehicle'),
     };
   }
+  // A place to stay with its room types (Stage F8): "From" its cheapest per night (Q225).
+  if (stayWithRooms(listing.record)) {
+    return { amount: t('pages.fromAmount', { amount: formatJod(price.fils) }), unit: t('pages.stay.perNight') };
+  }
   return {
     amount: t('pages.amount', { amount: formatJod(price.fils) }),
-    unit: optionLabel(
-      labels,
-      'price_unit',
-      price.unit,
-      t(`record.priceUnits.${price.unit}`, { defaultValue: price.unit }),
-    ),
+    unit: unitLabel(t, labels, price.unit),
   };
 }
 
@@ -93,10 +104,13 @@ export function PageCard({
   category,
   listing,
   pinned,
+  origin = null,
 }: {
   category: RankedCategory;
   listing: PageListing;
   pinned: boolean;
+  /** The pin a place to stay's distance is measured from (Stage F8, Q228). */
+  origin?: StayOrigin | null;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -115,6 +129,26 @@ export function PageCard({
   const way = trip ? tripWay(trip, t) : null;
   const tripFacts = tripCardFacts(trip, t).join(' · ');
   const notBooked = kind === 'amenities' && !trip && listing.trip?.service === 'not_booked';
+  // A place to stay (Stage F8, canvas board 4): its official rating beside its type (only once set, Q166), its distance
+  // from the pin, and breakfast when a room type includes it.
+  const stays = category === 'accommodation';
+  const officialStars = stays && typeof record.official_rating === 'string' ? starsOf(record.official_rating) : null;
+  const officialClass =
+    stays &&
+    typeof record.official_rating === 'string' &&
+    officialStars === null &&
+    record.official_rating !== 'not_rated'
+      ? optionLabel(labels, 'official_rating', record.official_rating, record.official_rating)
+      : null;
+  const metres = stays ? stayDistance(record, origin) : null;
+  const stayFacts = [
+    metres !== null && origin ? distanceLine(metres, origin, t) : null,
+    stays && breakfastIncluded(listing.stay)
+      ? t(breakfastInAll(listing.stay) ? 'pages.stay.breakfastIncluded' : 'pages.stay.breakfastSome')
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const rating =
     listing.stars && ratingShown(listing.stars.count)
       ? t('reviews.ratingA11y', { average: listing.stars.average.toFixed(1), count: listing.stars.count })
@@ -123,7 +157,9 @@ export function PageCard({
   const label = [
     pinned ? t('pages.recommended') : null,
     eyebrow,
+    officialStars !== null ? t('pages.stay.starsA11y', { count: officialStars }) : officialClass,
     listing.name,
+    stayFacts || null,
     way,
     tripFacts || null,
     notBooked ? t('pages.trip.notBooked') : null,
@@ -176,7 +212,11 @@ export function PageCard({
         </View>
         <View style={styles.body}>
           <AppText variant="eyebrow" tone="highlight" numberOfLines={1}>
-            {eyebrow}
+            {officialStars !== null
+              ? `${eyebrow} · ${'★'.repeat(officialStars)}`
+              : officialClass
+                ? `${eyebrow} · ${officialClass}`
+                : eyebrow}
           </AppText>
           <AppText variant="title" tone="text" numberOfLines={2}>
             {listing.name}
@@ -184,6 +224,11 @@ export function PageCard({
           {way && (
             <AppText tone="body" numberOfLines={2}>
               {way}
+            </AppText>
+          )}
+          {stayFacts !== '' && (
+            <AppText variant="small" tone="muted">
+              {stayFacts}
             </AppText>
           )}
           {(tripFacts !== '' || notBooked) && (
@@ -279,6 +324,7 @@ const QUICK_LABEL: Record<'rating' | Toggle, string> = {
   handsOn: 'pages.filters.handsOn',
   childSeat: 'pages.filters.childSeat',
   wheelchairVehicle: 'pages.filters.wheelchairVehicle',
+  breakfast: 'pages.filters.breakfast',
 };
 
 /**
@@ -562,6 +608,25 @@ export function activeChips(
       label: optionLabel(labels, 'language', l, l),
       without: { ...f, languages: f.languages.filter((x) => x !== l) },
     });
+  // A place to stay's (Stage F8): its official rating, bedrooms and facilities.
+  for (const r of f.officialRatings)
+    chips.push({
+      key: `r:${r}`,
+      label: officialRatingWords(labels, r, t),
+      without: { ...f, officialRatings: f.officialRatings.filter((x) => x !== r) },
+    });
+  if (f.bedrooms > 0)
+    chips.push({
+      key: 'bedrooms',
+      label: t(f.bedrooms >= 3 ? 'pages.stay.bedroomsMore' : 'pages.stay.bedrooms', { count: f.bedrooms }),
+      without: { ...f, bedrooms: 0 },
+    });
+  for (const x of f.facilities)
+    chips.push({
+      key: `f:${x}`,
+      label: optionLabel(labels, 'facility', x, x),
+      without: { ...f, facilities: f.facilities.filter((y) => y !== x) },
+    });
   for (const toggle of [
     'openNow',
     'wheelchair',
@@ -570,6 +635,7 @@ export function activeChips(
     'wheelchairVehicle',
     'freeCancel',
     'instant',
+    'breakfast',
     'offer',
   ] as const) {
     if (f[toggle]) chips.push({ key: toggle, label: t(`pages.filters.${toggle}`), without: { ...f, [toggle]: false } });

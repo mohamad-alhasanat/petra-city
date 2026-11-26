@@ -16,17 +16,21 @@ import {
   ALERT_SEVERITIES,
   ALERT_TYPES,
   AMENITY_TYPES,
+  BED_TYPE_OPTIONS,
   DIFFICULTIES,
   DateTimeSchema,
   DIETARY_OPTIONS,
+  FACILITY_OPTIONS,
   FITNESS_LEVELS,
   IdSchema,
   LED_BY_OPTIONS,
   NODE_TYPES,
+  OFFICIAL_RATINGS,
   OptionSchema,
   PLACE_CATEGORIES,
   PRICE_UNITS,
   PROVIDER_CATEGORIES,
+  ROOM_FEATURE_OPTIONS,
   SHADE_LEVELS,
 } from './model.ts';
 
@@ -59,6 +63,13 @@ export const OPTION_LISTS = {
   led_by: { open: true, builtIn: LED_BY_OPTIONS },
   // A licence document's type (Stage F6, Q202): starts empty; Mohamad adds each as he confirms Q174 (invent nothing).
   document_type: { open: true, builtIn: [] },
+  // A place to stay's facilities, a room type's features and its bed types (Stage F8, Q224 A): the starter options on
+  // the F8 canvas (approved 2026-11-25), which Mohamad renames, adds to or deletes.
+  facility: { open: true, builtIn: FACILITY_OPTIONS },
+  room_feature: { open: true, builtIn: ROOM_FEATURE_OPTIONS },
+  bed_type: { open: true, builtIn: BED_TYPE_OPTIONS },
+  // A place to stay's official rating (Q164–Q167): 5 to 1 stars and "not rated" built in, and Mohamad's own classes.
+  official_rating: { open: true, builtIn: OFFICIAL_RATINGS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -79,6 +90,8 @@ export const isOptionList = (value: string): value is OptionList => Object.hasOw
  */
 export const NEEDED_OPTIONS: Partial<Record<OptionList, readonly string[]>> = {
   price_unit: ['person', 'hour', 'night'],
+  // The stars and "not rated" (Q164): cards, filters and sort read them; Mohamad's own classes can go.
+  official_rating: OFFICIAL_RATINGS,
 };
 export const isNeededOption = (list: OptionList, value: string): boolean =>
   NEEDED_OPTIONS[list]?.includes(value) ?? false;
@@ -129,10 +142,14 @@ export const SUGGESTION_LISTS: readonly OptionList[] = [
  * The lists of a category's own questions (Stages F3, F4, F7), by the questions it asks: a tour's, a Things To Do's; a
  * transport trip's use none (its services are built in, its words are the driver's).
  */
-export const ANSWER_OPTION_LISTS: Readonly<Record<'tour' | 'experience' | 'transport', readonly OptionList[]>> = {
+export const ANSWER_OPTION_LISTS: Readonly<
+  Record<'tour' | 'experience' | 'transport' | 'stay', readonly OptionList[]>
+> = {
   tour: ['tour_transport', 'bring_item', 'not_suitable', 'dietary'],
   experience: ['tour_transport', 'bring_item', 'not_suitable', 'dietary', 'led_by'],
   transport: [],
+  // A place to stay's facilities, room features and bed types (Stage F8): providers pick from Mohamad's lists only.
+  stay: [],
 };
 
 /** The same words, whatever the letter case and spacing ("vegan  kitchen" is "Vegan Kitchen"). */

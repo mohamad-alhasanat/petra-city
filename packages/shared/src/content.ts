@@ -46,13 +46,26 @@ import {
   ALERT_SEVERITIES,
   ALERT_TYPES,
   AMENITY_TYPES,
+  BREAKFAST_CHOICES,
+  CHILDREN_RULES,
   DIFFICULTIES,
   FITNESS_LEVELS,
   IdSchema,
+  MAX_BED_KINDS,
+  MAX_BEDROOMS,
+  MAX_BEDS_OF_TYPE,
+  MAX_CHILD_FROM_AGE,
   MAX_CHILD_SEATS,
   MAX_DAY_HOURS,
   MAX_DRIVE_MIN,
+  MAX_EXTRA_BEDS,
   MAX_KINDS,
+  MAX_ROOM_PHOTOS,
+  MAX_ROOM_SIZE_M2,
+  MAX_ROOM_SLEEPS,
+  MAX_ROOM_TYPES,
+  MAX_ROOMS_OF_TYPE,
+  MAX_STAY_OPTIONS,
   MAX_STOP_MINUTES,
   MAX_TOUR_STOPS,
   MAX_TRIP_HOURS,
@@ -63,8 +76,11 @@ import {
   MENU_MAX,
   NODE_TYPES,
   PARTICIPATION,
+  PARTIES_RULES,
+  PETS_RULES,
   PLACE_CATEGORIES,
   SHADE_LEVELS,
+  SMOKING_RULES,
   SOURCE_TYPES,
   TOUR_ENDS,
   TOUR_GUIDE_KIND,
@@ -73,6 +89,7 @@ import {
   TRIP_WORDS_MAX,
   VENUES,
 } from './model.ts';
+import { stayColumns, stayInputOf, stayOf, stayProblems } from './questions/stay.ts';
 import { experienceOf, experienceProblems, tourOf, tourProblems } from './questions/tour.ts';
 import {
   isBookedService,
@@ -311,9 +328,76 @@ const TransportAnswersInput = z
   })
   .transform((answers) => transportColumns(transportInputOf(answers)));
 
+const listOf = <T extends z.ZodType>(item: T, max: number, error: string) =>
+  z.preprocess((value) => value ?? [], z.array(item).max(max, error));
+const OptionWord = z.string().trim().min(1, 'choice_required').max(64, 'choice_required');
+const StayTimeInput = optional(z.string().regex(START_TIME_PATTERN, 'time_invalid'));
+
+/** One room type of a place to stay (Stage F8, Q220–Q226): its name in words, its numbers and its choices. */
+const RoomAnswersInput = z
+  .strictObject({
+    id: z.string().regex(VERSION_ID_PATTERN, 'value_invalid'),
+    name: optionalText(VERSION_NAME_MAX),
+    count: wholeInput(1, MAX_ROOMS_OF_TYPE),
+    whole_place: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
+    bedrooms: wholeInput(1, MAX_BEDROOMS),
+    beds: listOf(
+      z.strictObject({
+        type: OptionWord,
+        count: z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_BEDS_OF_TYPE, 'number_invalid'),
+      }),
+      MAX_BED_KINDS,
+      'too_many_beds',
+    ),
+    sleeps: wholeInput(1, MAX_ROOM_SLEEPS),
+    max_adults: wholeInput(1, MAX_ROOM_SLEEPS),
+    size_m2: wholeInput(1, MAX_ROOM_SIZE_M2),
+    features: listOf(OptionWord, MAX_STAY_OPTIONS, 'choice_required'),
+    breakfast: optional(choice(BREAKFAST_CHOICES)),
+    extra_beds: wholeInput(0, MAX_EXTRA_BEDS),
+    extra_bed_fils: wholeInput(0, MAX_PRICE_FILS),
+    cribs: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
+    photos: listOf(IdSchema, MAX_ROOM_PHOTOS, 'too_many_photos'),
+    price_fils: wholeInput(0, MAX_PRICE_FILS),
+  })
+  .superRefine((room, ctx) => {
+    // No more adults than the room type sleeps (Q221): typed wrong, so refused on Save (F8 try-out, 2026-11-26).
+    if (typeof room.sleeps === 'number' && typeof room.max_adults === 'number' && room.max_adults > room.sleeps) {
+      ctx.addIssue({ code: 'custom', path: ['max_adults'], message: 'number_too_big' });
+    }
+  });
+
+/**
+ * A place to stay's answers (Stage F8, Q220–Q227): filled by the provider in the app, or here. Kept as the app keeps
+ * them (questions/stay.ts, stayColumns).
+ */
+const StayAnswersInput = z
+  .strictObject({
+    check_in_from: StayTimeInput,
+    check_in_until: StayTimeInput,
+    check_out_until: StayTimeInput,
+    facilities: listOf(OptionWord, MAX_STAY_OPTIONS, 'choice_required'),
+    children: optional(choice(CHILDREN_RULES)),
+    children_from_age: wholeInput(1, MAX_CHILD_FROM_AGE),
+    pets: optional(choice(PETS_RULES)),
+    smoking: optional(choice(SMOKING_RULES)),
+    parties: optional(choice(PARTIES_RULES)),
+    quiet_from: StayTimeInput,
+    quiet_until: StayTimeInput,
+    rooms: z.preprocess(
+      (value) => (value === undefined || (Array.isArray(value) && value.length === 0) ? null : value),
+      z
+        .array(RoomAnswersInput)
+        .max(MAX_ROOM_TYPES, 'too_many_rooms')
+        .refine((list) => new Set(list.map((r) => r.id)).size === list.length, 'value_invalid')
+        .nullable(),
+    ),
+  })
+  .transform((answers) => stayColumns(stayInputOf(answers)));
+
 /**
  * A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's, a Things To Do's, a
- * transport trip's (Stage F7).
+ * transport trip's (Stage F7), a place to stay's (Stage F8).
  */
 const DetailsInput = z.preprocess(
   (value) => (value === undefined || value === '' ? null : value),
@@ -322,6 +406,7 @@ const DetailsInput = z.preprocess(
       tour: optional(TourAnswersInput),
       experience: optional(ExperienceAnswersInput),
       transport: optional(TransportAnswersInput),
+      stay: optional(StayAnswersInput),
     })
     .nullable(),
 );
@@ -458,6 +543,8 @@ export const PlaceInputSchema = z
     kind: optional(OptionValueInput),
     /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
     kinds: OptionKindsInput,
+    /** A place to stay's answers and room types (Stage F8): the API keeps them for places to stay only. */
+    details: DetailsInput,
     ...listingDetailsInput,
     ...provenanceInput,
   })
@@ -817,6 +904,10 @@ export function publishProblems(
       }
     }
   }
+  // A place to stay's answers (Stage F8): check-in and check-out and its room types, no contact details in a provider's
+  // words. A record without answers (live before F8, or Petra City's own) keeps its price and hours, as before.
+  const stay = type === 'places' && record.category === 'accommodation' ? stayOf(record) : null;
+  if (stay) problems.push(...stayProblems(stay, 'details.stay', { contact: typeof record.provider_id === 'string' }));
   if (type === 'events' && isBlank(record.starts_at) && isBlank(record.recurrence)) {
     problems.push({ field: 'starts_at', message: 'starts_at_missing' });
   }

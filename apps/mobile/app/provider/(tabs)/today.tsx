@@ -202,7 +202,7 @@ export default function Today() {
             {t('provider.empty.title')}
           </AppText>
           <AppText tone="muted" style={styles.lede}>
-            {t('provider.empty.text')}
+            {t(provider.category === 'accommodation' ? 'provider.empty.textStay' : 'provider.empty.text')}
           </AppText>
           <View style={styles.lede}>
             <Button label={t('provider.add')} onPress={() => openListing()} />

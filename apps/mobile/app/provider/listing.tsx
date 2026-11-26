@@ -39,7 +39,8 @@ import { QualityCard } from '../../src/provider/QualityCard';
 import { ExperienceFields } from '../../src/provider/ExperienceFields';
 import { TourFields } from '../../src/provider/TourFields';
 import { TripFields, TripPickupFields, TripRulesFields, TripVehiclesFields } from '../../src/provider/TripFields';
-import { tripBooked } from '../../src/provider/draft';
+import { RoomsFields, StayFields } from '../../src/provider/StayFields';
+import { stayTyped, tripBooked } from '../../src/provider/draft';
 import { bookingTyped, inputFromDraft, priceTyped } from '../../src/provider/draft';
 import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
 import { useListingEditor } from '../../src/provider/useListingEditor';
@@ -101,7 +102,9 @@ export default function ListingForm() {
   const category = provider.category;
   const input = inputFromDraft(category, form);
   const photos = existing.photos.length;
-  const hoursIssue = weekProblem(form.hoursOn, form.week);
+  // A place to stay shows check-in and check-out instead of opening hours (Stage F8, Q227): no hours to check.
+  const stays = LISTING_RULES[category].questions === 'stay';
+  const hoursIssue = stays ? null : weekProblem(form.hoursOn, form.week);
   const labels = fieldLabels(t, category);
   const missing = sendProblems(category, input, photos);
   // What is waiting for review stays there: it is changed by sending again, never pulled back to a draft.
@@ -146,7 +149,14 @@ export default function ListingForm() {
           <Button
             label={busy ? t('common.wait') : t('provider.form.send')}
             onPress={() => void act(true)}
-            disabled={busy || missing.length > 0 || !priceTyped(form) || !bookingTyped(form) || agreement.outdated}
+            disabled={
+              busy ||
+              missing.length > 0 ||
+              !priceTyped(form) ||
+              !bookingTyped(form) ||
+              !stayTyped(form.stay) ||
+              agreement.outdated
+            }
           />
           {canSaveOnly && (
             <View style={styles.saveOnly}>
@@ -224,6 +234,18 @@ export default function ListingForm() {
         </>
       )}
 
+      {/* A place to stay: The stay, then its room types (Stage F8), and its pin. */}
+      {stays && (
+        <>
+          <FormHeading>{t('provider.stay.title')}</FormHeading>
+          <StayFields form={form} set={set} lists={lists} error={error} officialRating={existing.official_rating} />
+          <FormHeading>{t('provider.stay.rooms')}</FormHeading>
+          <RoomsFields form={form} lists={lists} error={error} photos={existing.photos} problems={missing} />
+          <FormHeading>{t('provider.form.sections.location')}</FormHeading>
+          <LocationCard form={form} set={set} category={category} error={error} />
+        </>
+      )}
+
       {/* A bookable listing: its versions and children's ages (Stage F5), its booking rules with its pin as the
           meeting point (C1), and its cancellation rule. A transport trip booked in the app: its vehicles, pickup times,
           hours, rules and cancellation (Stage F7). */}
@@ -255,7 +277,7 @@ export default function ListingForm() {
           <BookingFields form={form} set={set} category={category} error={error} />
           <CancellationFields form={form} set={set} error={error} />
         </>
-      ) : (
+      ) : stays ? null : (
         <>
           <FormHeading>{t('provider.form.sections.price')}</FormHeading>
           <PriceFields {...fieldsProps} />

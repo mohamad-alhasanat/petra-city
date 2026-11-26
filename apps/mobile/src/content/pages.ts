@@ -5,7 +5,9 @@
 // Q192): a listing that has not answered is left out while that filter is on (Q182). Both filter on dietary options.
 // Transportation filters on its trips (Stage F7, canvas board 8): the service, who's travelling, child seats and a
 // wheelchair-accessible vehicle; a listing matches when one of its vehicles fits, and one not booked in the app is left
-// out while a booking filter is on.
+// out while a booking filter is on. Accommodation filters on its stays (Stage F8, canvas board 4): the official rating,
+// bedrooms of whole places, facilities (each one chosen) and breakfast included; a stay matches when one of its room
+// types fits, and Sort gets Official rating.
 import {
   BOOKED_SERVICES,
   FITNESS_LEVELS,
@@ -14,6 +16,7 @@ import {
   RANKED_PROVIDER_CATEGORY,
   activityAnswersOf,
   availabilityId,
+  breakfastIncluded,
   bookingRulesOf,
   cancellationOf,
   distanceM,
@@ -21,11 +24,14 @@ import {
   openNow,
   petraCityOrder,
   ratingShown,
+  starsOf,
+  stayOf,
   transportOf,
   vehicleReady,
   versionLengths,
   versionPrices,
   versionsOf,
+  wholePlaceBedrooms,
 } from '@petra-city/shared';
 import type {
   BookedService,
@@ -36,10 +42,12 @@ import type {
   RankFacts,
   RankedCategory,
   Rankable,
+  StayAnswers,
   TransportAnswers,
 } from '@petra-city/shared';
 import { inCategory } from './categories';
 import type { ContentKind, ContentRecord } from './db';
+import { stayPrices } from './stays';
 import { tripPrices } from './trips';
 
 export type ListingKind = 'places' | 'activities' | 'amenities';
@@ -59,6 +67,8 @@ export interface PageListing extends Rankable {
   readonly tour?: ExperienceAnswers | null;
   /** A transport listing's trip and vehicles (Stage F7); none for other listings. */
   readonly trip?: TransportAnswers | null;
+  /** A place to stay's answers and room types (Stage F8); none for other listings. */
+  readonly stay?: StayAnswers | null;
 }
 
 const words = (value: unknown): string =>
@@ -105,6 +115,7 @@ export function pageListings(
         offerToday: offersToday.has(key),
         tour: kind === 'activities' ? activityAnswersOf(record) : null,
         trip: kind === 'amenities' ? transportOf(record) : null,
+        stay: kind === 'places' ? stayOf(record) : null,
       };
     });
 }
@@ -136,8 +147,12 @@ export const TOGGLES = [
   'handsOn',
   'childSeat',
   'wheelchairVehicle',
+  'breakfast',
 ] as const;
 export type Toggle = (typeof TOGGLES)[number];
+
+/** Bedrooms of a whole place (Q168): 1, 2, or 3 and more (0: any). */
+export const BEDROOMS = [1, 2, 3] as const;
 
 /** A trip's toggles (Stage F7): a vehicle with a child seat, or with wheelchair access. */
 export const TRIP_TOGGLES: readonly Toggle[] = ['childSeat', 'wheelchairVehicle', 'freeCancel', 'instant'];
@@ -178,6 +193,14 @@ export interface PageFilters {
   readonly childSeat: boolean;
   /** A wheelchair-accessible vehicle; a listing not booked in the app: wheelchair users can join. */
   readonly wheelchairVehicle: boolean;
+  /** A place to stay's (Stage F8): its official rating (values of the official_rating list, any of them, Q164). */
+  readonly officialRatings: readonly string[];
+  /** A whole place with this many bedrooms (Q168; 3: three or more; 0: any). */
+  readonly bedrooms: number;
+  /** Facilities, each one chosen (values of the facility list, Q224). */
+  readonly facilities: readonly string[];
+  /** A room type with breakfast in the price (Q223). */
+  readonly breakfast: boolean;
 }
 
 export const NO_FILTERS: PageFilters = {
@@ -204,6 +227,10 @@ export const NO_FILTERS: PageFilters = {
   bags: 0,
   childSeat: false,
   wheelchairVehicle: false,
+  officialRatings: [],
+  bedrooms: 0,
+  facilities: [],
+  breakfast: false,
 };
 
 export type FilterGroup =
@@ -217,6 +244,9 @@ export type FilterGroup =
   | 'dietary'
   | 'services'
   | 'party'
+  | 'officialRating'
+  | 'bedrooms'
+  | 'facilities'
   | Toggle;
 
 /**
@@ -274,7 +304,20 @@ export const PAGE_FILTERS: Readonly<Record<RankedCategory, readonly FilterGroup[
     'rating',
     'languages',
   ],
-  accommodation: ['kinds', 'price', 'rating', 'wheelchair', 'stroller', 'offer'],
+  // Stage F8 (canvas board 4): the official rating, the types, bedrooms of whole places, facilities, breakfast included,
+  // then the price per night, guest rating and the rest as before.
+  accommodation: [
+    'officialRating',
+    'kinds',
+    'bedrooms',
+    'facilities',
+    'breakfast',
+    'price',
+    'rating',
+    'wheelchair',
+    'stroller',
+    'offer',
+  ],
   // Restaurants give a price range in words until F10's price level: no price filter.
   restaurants: ['openNow', 'kinds', 'rating', 'wheelchair', 'stroller', 'offer'],
 };
@@ -286,18 +329,20 @@ export const QUICK_CHIPS: Readonly<
   tour_guides: { before: ['rating', 'instant', 'offer'], after: [] },
   things_to_do: { before: [], after: [] },
   transportation: { before: ['rating'], after: [] },
-  accommodation: { before: ['rating'], after: ['offer'] },
+  accommodation: { before: ['rating', 'breakfast'], after: ['offer'] },
   restaurants: { before: ['openNow'], after: ['offer'] },
 };
 
-export type SortKey = 'order' | 'price' | 'rating' | 'nearest';
+/** Official rating (Stage F8): places to stay, the most stars first. */
+export type SortKey = 'order' | 'price' | 'rating' | 'stars' | 'nearest';
+const SORT_KEYS: readonly SortKey[] = ['order', 'price', 'rating', 'stars', 'nearest'];
 
 /** The sorts each page offers: the Petra City order first (canvas screen 5). */
 export const PAGE_SORTS: Readonly<Record<RankedCategory, readonly SortKey[]>> = {
   tour_guides: ['order', 'price', 'rating', 'nearest'],
   things_to_do: ['order', 'price', 'rating', 'nearest'],
   transportation: ['order', 'price', 'rating'],
-  accommodation: ['order', 'price', 'rating', 'nearest'],
+  accommodation: ['order', 'price', 'rating', 'stars', 'nearest'],
   restaurants: ['order', 'rating', 'nearest'],
 };
 
@@ -322,13 +367,15 @@ export function kindsOf(listing: Pick<PageListing, 'kind' | 'record'>): string[]
  * the app, each vehicle's (Stage F7).
  */
 export function pricesOf(listing: Pick<PageListing, 'record'>): { readonly unit: string; readonly fils: number }[] {
-  return tripPrices(listing.record) ?? versionPrices(versionsOf(listing.record));
+  return tripPrices(listing.record) ?? stayPrices(listing.record) ?? versionPrices(versionsOf(listing.record));
 }
 
 /** Its price in one unit, in fils, or null: the lowest of its versions' or vehicles' (Q201: "From"). */
 export function priceOf(listing: Pick<PageListing, 'record'>): { readonly unit: string; readonly fils: number } | null {
-  const trip = tripPrices(listing.record);
-  if (trip) return trip.reduce<(typeof trip)[number] | null>((low, p) => (!low || p.fils < low.fils ? p : low), null);
+  const priced = tripPrices(listing.record) ?? stayPrices(listing.record);
+  if (priced) {
+    return priced.reduce<(typeof priced)[number] | null>((low, p) => (!low || p.fils < low.fils ? p : low), null);
+  }
   return lowestPrice(versionsOf(listing.record));
 }
 
@@ -389,9 +436,17 @@ export interface PageOptions {
   readonly maxBags: number;
   readonly childSeat: boolean;
   readonly wheelchairVehicle: boolean;
+  /** A place to stay's (Stage F8): the official ratings, bedrooms and facilities in use, and breakfast included. */
+  readonly officialRatings: readonly string[];
+  readonly bedrooms: readonly number[];
+  readonly facilities: readonly string[];
+  readonly breakfast: boolean;
 }
 
 const unique = (values: readonly string[]) => [...new Set(values)];
+
+/** A whole place's bedrooms as the filter counts them: 1, 2, or 3 for three and more. */
+const bedroomStep = (n: number): number => Math.min(n, 3);
 
 /** The dietary options a listing's food meets: none unless food is served (Q185). */
 const dietaryOf = (tour: ExperienceAnswers | null | undefined): readonly string[] =>
@@ -461,6 +516,16 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
     wheelchairVehicle:
       offered.has('wheelchairVehicle') &&
       (vehicles.some((v) => v.wheelchair) || listings.some((l) => !bookedTrip(l) && l.record.wheelchair === true)),
+    officialRatings: offered.has('officialRating')
+      ? unique(
+          listings.flatMap((l) => (typeof l.record.official_rating === 'string' ? [l.record.official_rating] : [])),
+        )
+      : [],
+    bedrooms: offered.has('bedrooms')
+      ? BEDROOMS.filter((b) => listings.some((l) => wholePlaceBedrooms(l.stay).some((n) => bedroomStep(n) === b)))
+      : [],
+    facilities: offered.has('facilities') ? unique(listings.flatMap((l) => l.stay?.facilities ?? [])) : [],
+    breakfast: offered.has('breakfast') && listings.some((l) => breakfastIncluded(l.stay)),
   };
 }
 
@@ -506,6 +571,10 @@ export function fitChoice(category: RankedCategory, choice: PageChoice, options:
       bags: f.bags <= options.maxBags ? f.bags : 0,
       childSeat: f.childSeat && options.childSeat,
       wheelchairVehicle: f.wheelchairVehicle && options.wheelchairVehicle,
+      officialRatings: f.officialRatings.filter((r) => options.officialRatings.includes(r)),
+      bedrooms: options.bedrooms.includes(f.bedrooms) ? f.bedrooms : 0,
+      facilities: f.facilities.filter((x) => options.facilities.includes(x)),
+      breakfast: f.breakfast && options.breakfast,
     },
   };
 }
@@ -519,7 +588,7 @@ export function readChoice(text: string | null): PageChoice {
     const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
     const price = f.price as PageFilters['price'] | undefined;
     return {
-      sort: (['order', 'price', 'rating', 'nearest'] as const).find((s) => s === value?.sort) ?? 'order',
+      sort: SORT_KEYS.find((s) => s === value?.sort) ?? 'order',
       filters: {
         kinds: strings(f.kinds),
         privacy: strings(f.privacy).filter((p): p is Privacy => (PRIVACY as readonly string[]).includes(p)),
@@ -550,6 +619,11 @@ export function readChoice(text: string | null): PageChoice {
         bags: typeof f.bags === 'number' && Number.isInteger(f.bags) && f.bags > 0 ? f.bags : 0,
         childSeat: f.childSeat === true,
         wheelchairVehicle: f.wheelchairVehicle === true,
+        officialRatings: strings(f.officialRatings),
+        bedrooms:
+          typeof f.bedrooms === 'number' && (BEDROOMS as readonly number[]).includes(f.bedrooms) ? f.bedrooms : 0,
+        facilities: strings(f.facilities),
+        breakfast: f.breakfast === true,
       },
     };
   } catch {
@@ -571,6 +645,9 @@ export function activeFilters(f: PageFilters): number {
     f.services.length +
     (f.passengers > 0 ? 1 : 0) +
     (f.bags > 0 ? 1 : 0) +
+    f.officialRatings.length +
+    (f.bedrooms > 0 ? 1 : 0) +
+    f.facilities.length +
     TOGGLES.filter((t) => f[t]).length
   );
 }
@@ -617,6 +694,16 @@ export function passes(listing: PageListing, f: PageFilters, at: Date, ignorePri
   if (trip && f.services.length > 0 && !(f.services as readonly string[]).includes(trip.service ?? '')) return false;
   if (trip && (bookingFilter || f.wheelchairVehicle) && !vehicleFits(trip, f)) return false;
   if (f.wheelchairVehicle && !trip && record.wheelchair !== true) return false;
+  // A place to stay's (Stage F8): no official rating is left out while that filter is on (Q166); a stay matches when
+  // one of its room types fits (bedrooms, breakfast); every facility chosen.
+  const stay = listing.stay ?? null;
+  if (f.officialRatings.length > 0) {
+    const rating = typeof record.official_rating === 'string' ? record.official_rating : null;
+    if (!rating || !f.officialRatings.includes(rating)) return false;
+  }
+  if (f.bedrooms > 0 && !wholePlaceBedrooms(stay).some((n) => bedroomStep(n) === f.bedrooms)) return false;
+  if (f.facilities.length > 0 && !f.facilities.every((x) => (stay?.facilities ?? []).includes(x))) return false;
+  if (f.breakfast && !breakfastIncluded(stay)) return false;
   return true;
 }
 
@@ -672,6 +759,11 @@ export function sortListings(
     if (sort === 'rating') {
       const rating = shownRating(l);
       return rating === null ? [1, 0, 0] : [0, -rating, -(l.stars?.count ?? 0)];
+    }
+    if (sort === 'stars') {
+      // The most stars first; "not rated", Petra City's own classes and none after them (Stage F8).
+      const stars = typeof l.record.official_rating === 'string' ? starsOf(l.record.official_rating) : null;
+      return stars === null ? [1, 0] : [0, -stars];
     }
     const pin = locationOf(l.record);
     return pin && here ? [0, distanceM(here, pin)] : [1, 0];

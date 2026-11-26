@@ -48,6 +48,9 @@ import {
   isContentType,
   isOwnedType,
   isBookedService,
+  roomPhotosIn,
+  stayOf,
+  stayPrice,
   transportOf,
   transportPrice,
   kindListOf,
@@ -90,6 +93,7 @@ import type {
   TourAnswers,
   Trail,
   ExperienceAnswers,
+  StayAnswers,
 } from '@petra-city/shared';
 import type { z } from 'zod';
 import { listingPublished, listingSentBack } from '../accounts/emails.ts';
@@ -99,6 +103,7 @@ import { emailCancelledBookings } from '../bookings/routes.ts';
 import { deleteFiles, deleteRecord, logDeleted } from './delete.ts';
 import { optionValues } from './options.ts';
 import { answersKnownProblems } from './tour.ts';
+import { stayKnownProblems } from './stays.ts';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
 import { readBody, sendError, validate } from '../http.ts';
@@ -113,6 +118,15 @@ import { markedDays } from './availability.ts';
 import type { PackBuilder } from './pack.ts';
 import { RouteError, networkView, routeFacts, saveRoute, trailRoute } from './network-store.ts';
 import { canonical, fromRow, isTimeColumn, parseJson, toRow } from './rows.ts';
+
+/** A provider's own changes to a listing or offer that count as sending it (providers/listings.ts). */
+const PROVIDER_CHANGES = [
+  'listing.send',
+  'listing.create',
+  'listing.update',
+  'listing.photo_add',
+  'listing.photo_remove',
+] as const;
 
 export interface ContentDependencies {
   readonly db: Knex;
@@ -416,6 +430,15 @@ export function contentRoutes({
     for (const [key, value] of Object.entries(input)) {
       if (typeof value === 'string' && isTimeColumn(type, key)) input[key] = new Date(value).toISOString();
     }
+    // A place to stay with its room types (Stage F8) is priced from its cheapest one per night (Q225), as the app sends it.
+    if (type === 'places' && input.category === 'accommodation') {
+      const answers = stayOf(input);
+      if (answers) {
+        const price = stayPrice(answers);
+        input.price_fils = price?.price_fils ?? null;
+        input.price_unit = price?.price_unit ?? null;
+      }
+    }
     // A transport trip visitors book (Stage F7) is priced from its cheapest vehicle, as the app sends it (listings.ts).
     if (type === 'amenities' && input.type === 'transport') {
       const answers = transportOf(input);
@@ -440,8 +463,8 @@ export function contentRoutes({
    * Links to other records (a place, an experience, alert trails and segments) must point at records that exist (task
    * 1.6). An offer comes from a restaurant or a place to stay, or from an experience (Q75).
    */
-  async function linksKnown(type: ContentType, data: Values, res: Response): Promise<boolean> {
-    if (!(await optionsKnown(type, data, res))) return false;
+  async function linksKnown(type: ContentType, data: Values, res: Response, id?: string): Promise<boolean> {
+    if (!(await optionsKnown(type, data, res, id))) return false;
     if (!(await sourceKnown(data.source_id, res))) return false;
     if (typeof data.place_id === 'string') {
       const found = (await db('places').where({ id: data.place_id }).first('category')) as
@@ -494,7 +517,7 @@ export function contentRoutes({
    * Values of open choice lists exist in their list (Q88): an experience's kind, a price unit, and a place's or
    * service's type (cleared when its category has no such list).
    */
-  async function optionsKnown(type: ContentType, data: Values, res: Response): Promise<boolean> {
+  async function optionsKnown(type: ContentType, data: Values, res: Response, id?: string): Promise<boolean> {
     const problems: FieldProblem[] = [];
     const check = async (field: string, list: OptionList | null) => {
       const value = data[field];
@@ -550,6 +573,27 @@ export function contentRoutes({
         }
       }
     }
+    // A place to stay's answers (Stage F8): only a stay keeps them; their choices in their lists, its room types' photos
+    // its own (a new record has none yet).
+    if (type === 'places' && data.details !== undefined) {
+      const details = (data.details ?? null) as { stay?: StayAnswers | null } | null;
+      const kept = data.category === 'accommodation' && details?.stay ? { stay: details.stay } : null;
+      data.details = kept;
+      if (kept) {
+        // Its room types' photos are those its gallery holds: one deleted meanwhile drops out (Q226).
+        const gallery = id ? (await recordMedia(db, 'places', id)).gallery.map((m) => m.id) : [];
+        if (kept.stay.rooms) {
+          kept.stay = {
+            ...kept.stay,
+            rooms: kept.stay.rooms.map((r) => {
+              const photos = roomPhotosIn(r, gallery);
+              return { ...r, photos: photos.length > 0 ? photos : null };
+            }),
+          };
+        }
+        problems.push(...(await stayKnownProblems(db, kept.stay, 'details.stay', null)));
+      }
+    }
     if (type === 'places' || type === 'activities' || type === 'amenities') {
       await check('price_unit', 'price_unit');
       // Each further version's price unit, from the same list (Stage F5).
@@ -584,6 +628,32 @@ export function contentRoutes({
   // ── Content ─────────────────────────────────────────────────────────────────────────────────
 
   /**
+   * When each provider listing or offer was sent: the provider's own last change to it in the change log (sent, sent
+   * again, an offer made or changed, a photo added or removed while waiting). An owner's Save moves `updated_at`, not
+   * this (2026-11-26: a save rewrote "Sent by … · 9:59" to the save's time).
+   */
+  async function providerSentTimes(rows: readonly { type: string; id: string }[]): Promise<Map<string, string>> {
+    const times = new Map<string, string>();
+    if (rows.length === 0) return times;
+    const found = (await db('audit_log')
+      .whereIn(
+        'entity_id',
+        rows.map((r) => r.id),
+      )
+      .whereIn('action', [...PROVIDER_CHANGES])
+      .whereNull('user_id')
+      .groupBy('entity_type', 'entity_id')
+      .select('entity_type', 'entity_id')
+      .max({ at: 'at' })) as unknown as { entity_type: string; entity_id: string; at: unknown }[];
+    for (const row of found) {
+      if (row.at !== null && row.at !== undefined) {
+        times.set(`${row.entity_type}:${row.entity_id}`, fromDbTime(String(row.at)) as string);
+      }
+    }
+    return times;
+  }
+
+  /**
    * MARKETPLACE → Listings to review (M2.2, owner only): every provider listing, offer or change waiting for review,
    * oldest first (a queue). Each opens on its normal record page.
    */
@@ -604,6 +674,7 @@ export function contentRoutes({
       waiting.push(...rows.map((row) => ({ ...row, type })));
     }
     const providers = await owners(waiting.map((row) => row.provider_id as string));
+    const sentTimes = await providerSentTimes(waiting.map((row) => ({ type: row.type, id: String(row.id) })));
     const items: ListingToReview[] = waiting
       .map((row) => {
         const owner = providers.get(String(row.provider_id));
@@ -614,7 +685,7 @@ export function contentRoutes({
           live: Boolean(row.live),
           provider_name: owner?.business_name ?? '',
           provider_category: owner?.category ?? 'experience',
-          sent_at: fromDbTime(String(row.updated_at)) as string,
+          sent_at: sentTimes.get(`${row.type}:${String(row.id)}`) ?? (fromDbTime(String(row.updated_at)) as string),
           documents_needed: false,
         };
       })
@@ -826,9 +897,9 @@ export function contentRoutes({
     if (!type) return;
     const body = readBody(SaveContentRequestSchema, req, res);
     if (!body) return;
-    const data = readInput(type, body.data, res);
-    if (!data || !(await linksKnown(type, data, res))) return;
     const id = String(req.params.id);
+    const data = readInput(type, body.data, res);
+    if (!data || !(await linksKnown(type, data, res, id))) return;
     const current = await load(type, id);
     if (!current) return sendError(res, 404, 'not_found');
     if (current.revision !== body.revision) return sendError(res, 409, 'revision_conflict');

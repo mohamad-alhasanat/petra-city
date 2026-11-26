@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { formatJod, radius, space, touchTargetMin } from '@petra-city/shared';
 import type { RankedCategory } from '@petra-city/shared';
-import { optionLabel, orderedValues, useOptionLabels } from '../content/options';
+import { optionLabel, orderedValues, unitLabel, useOptionLabels } from '../content/options';
 import {
   DURATIONS,
   NO_FILTERS,
@@ -25,7 +25,7 @@ import type { FilterGroup, PageFilters, PageListing, PageOptions, SortKey, Toggl
 import { useTheme } from '../theme';
 import { Segmented } from './choices';
 import { AppText, Button } from './index';
-import { kindListOfPage, kindWords } from './pages';
+import { kindListOfPage, kindWords, officialRatingWords } from './pages';
 import { RangeSlider } from './RangeSlider';
 import { Sheet } from './Sheet';
 
@@ -83,8 +83,10 @@ function SwitchRow({
   onChange: (on: boolean) => void;
 }) {
   const { colors } = useTheme();
+  // The whole row turns it on or off (F8 try-out: the switch alone is under 44 pt tall); the switch stays the one
+  // element screen readers find.
   return (
-    <View style={styles.switchRow}>
+    <Pressable onPress={() => onChange(!on)} accessible={false} style={styles.switchRow}>
       <View style={styles.grow}>
         <AppText tone="text">{label}</AppText>
         {hint ? (
@@ -101,7 +103,7 @@ function SwitchRow({
         thumbColor={on ? colors.onHighlightFill : colors.text}
         ios_backgroundColor={colors.border}
       />
-    </View>
+    </Pressable>
   );
 }
 
@@ -170,8 +172,11 @@ export function FilterSheet({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const labels = useOptionLabels();
   const [draft, setDraft] = useState<PageFilters>(filters);
+  /** A section's divider, as `Section` draws it. */
+  const divided = [styles.section, { borderBottomColor: colors.border }];
   // The unit the price section shows: the chosen one, else the page's most used.
   const [unit, setUnit] = useState<string | null>(filters.price?.unit ?? options.units[0]?.unit ?? null);
   useEffect(() => {
@@ -195,6 +200,10 @@ export function FilterSheet({
     if (group === 'privacy') return options.privacy.length > 0;
     if (group === 'fitness') return options.fitness.length > 0;
     if (group === 'dietary') return options.dietary.length > 0;
+    // A place to stay's (Stage F8).
+    if (group === 'officialRating') return options.officialRatings.length > 0;
+    if (group === 'bedrooms') return options.bedrooms.length > 0;
+    if (group === 'facilities') return options.facilities.length > 0;
     return options[group];
   };
   const groups = PAGE_FILTERS[category].filter(shown);
@@ -209,9 +218,7 @@ export function FilterSheet({
   const list = kindListOfPage(category);
   // A trip's price is for the whole vehicle, or per hour (Stage F7).
   const unitWords = (value: string) =>
-    tripPage && value === 'trip'
-      ? t('pages.trip.unitVehicle')
-      : optionLabel(labels, 'price_unit', value, t(`record.priceUnits.${value}`, { defaultValue: value }));
+    tripPage && value === 'trip' ? t('pages.trip.unitVehicle') : unitLabel(t, labels, value);
   const toggleHint = (g: Toggle) =>
     g === 'instant'
       ? t('pages.instantHint')
@@ -302,6 +309,23 @@ export function FilterSheet({
           ))}
         </View>
       )}
+      {/* A place to stay's official rating (Stage F8, canvas board 4): never mixed with the guests' rating. */}
+      {groups.includes('officialRating') && (
+        <Section title={t('pages.stay.officialRating')} hint={t('pages.stay.officialRatingHint')}>
+          <View style={styles.chips}>
+            {orderedValues(labels, 'official_rating', options.officialRatings, [])
+              .filter((r) => options.officialRatings.includes(r))
+              .map((r) => (
+                <ToggleChip
+                  key={r}
+                  label={officialRatingWords(labels, r, t)}
+                  on={draft.officialRatings.includes(r)}
+                  onPress={() => set({ officialRatings: toggle(draft.officialRatings, r) })}
+                />
+              ))}
+          </View>
+        </Section>
+      )}
       {groups.includes('kinds') && (
         <Section title={t(category === 'things_to_do' ? 'pages.kind' : 'pages.type')}>
           <View style={styles.chips}>
@@ -313,6 +337,36 @@ export function FilterSheet({
                   label={kindWords(labels, list, k, t)}
                   on={draft.kinds.includes(k)}
                   onPress={() => set({ kinds: toggle(draft.kinds, k) })}
+                />
+              ))}
+          </View>
+        </Section>
+      )}
+      {groups.includes('bedrooms') && (
+        <Section title={t('pages.stay.bedroomsTitle')} hint={t('pages.stay.bedroomsHint')}>
+          <View style={styles.chips}>
+            {options.bedrooms.map((b) => (
+              <ToggleChip
+                key={b}
+                label={b >= 3 ? t('pages.stay.bedroomsMoreShort', { count: b }) : String(b)}
+                on={draft.bedrooms === b}
+                onPress={() => set({ bedrooms: draft.bedrooms === b ? 0 : b })}
+              />
+            ))}
+          </View>
+        </Section>
+      )}
+      {groups.includes('facilities') && (
+        <Section title={t('pages.stay.facilities')} hint={t('pages.stay.facilitiesHint')}>
+          <View style={styles.chips}>
+            {orderedValues(labels, 'facility', options.facilities, [])
+              .filter((x) => options.facilities.includes(x))
+              .map((x) => (
+                <ToggleChip
+                  key={x}
+                  label={optionLabel(labels, 'facility', x, x)}
+                  on={draft.facilities.includes(x)}
+                  onPress={() => set({ facilities: toggle(draft.facilities, x) })}
                 />
               ))}
           </View>
@@ -454,7 +508,7 @@ export function FilterSheet({
         </Section>
       )}
       {toggles.filter((g) => g !== 'openNow').length > 0 && (
-        <View style={styles.section}>
+        <View style={divided}>
           {toggles
             .filter((g) => g !== 'openNow')
             .map((g) => (
@@ -469,12 +523,12 @@ export function FilterSheet({
         </View>
       )}
       {tourFilters && (
-        <AppText variant="small" tone="muted" style={styles.section}>
+        <AppText variant="small" tone="muted" style={divided}>
           {category === 'tour_guides' ? t('pages.tour.unanswered') : t('pages.experience.unanswered')}
         </AppText>
       )}
       {tripPage && (
-        <AppText variant="small" tone="muted" style={styles.section}>
+        <AppText variant="small" tone="muted" style={divided}>
           {t('pages.trip.notBookedFiltered')}
         </AppText>
       )}
@@ -558,6 +612,8 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] },
   chip: {
     minHeight: touchTargetMin,
+    minWidth: touchTargetMin,
+    alignItems: 'center',
     paddingHorizontal: space['4'],
     borderRadius: radius.full,
     justifyContent: 'center',

@@ -1,5 +1,5 @@
 // Small building blocks shared by the dashboard's screens.
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from './i18n.ts';
@@ -61,6 +61,11 @@ export function fieldLabel(path: string): string | null {
     return answers[2] === undefined
       ? i18n.t(`${set}.label`)
       : i18n.t(`${set}.stopLabel`, { n: Number(answers[2]) + 1 });
+  }
+  // A place to stay's answers (Stage F8): "The stay", or its room type ("Room type 2").
+  const stay = /^details\.stay(?:\.rooms\.(\d+))?/.exec(path);
+  if (stay) {
+    return stay[1] === undefined ? i18n.t('stay.label') : i18n.t('stay.roomNumber', { n: Number(stay[1]) + 1 });
   }
   // A listing's second or third version (Stage F5): "Version 2".
   const version = /^versions\.(\d+)/.exec(path);
@@ -267,4 +272,54 @@ export function Notice({ kind, children }: { kind: 'error' | 'warning' | 'succes
 export function StatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
   return <span className={`badge status-${status}`}>{t(`options.status.${status}`)}</span>;
+}
+
+/**
+ * A room type's, a vehicle's or a version's Remove (Stages F5, F7, F8) asks once more before the row leaves the form,
+ * as the app does (F8 try-out, 2026-11-26): nothing is lost until Save, but one click no longer drops a filled-in row.
+ * Focus moves to "Keep it", the safe answer.
+ */
+export function RemoveAsk({ label, question, onRemove }: { label: string; question: string; onRemove: () => void }) {
+  const { t } = useTranslation();
+  const [asking, setAsking] = useState(false);
+  const keep = useRef<HTMLButtonElement>(null);
+  const remove = useRef<HTMLButtonElement>(null);
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asking) {
+      asked.current = true;
+      keep.current?.focus();
+    } else if (asked.current) {
+      // Back from "Keep it": focus returns to the Remove it came from.
+      remove.current?.focus();
+    }
+  }, [asking]);
+  return (
+    <div className="actions wrap remove-ask">
+      {asking ? (
+        <>
+          <p className="remove-question" role="status">
+            {question}
+          </p>
+          <button
+            type="button"
+            className="danger"
+            onClick={() => {
+              setAsking(false);
+              onRemove();
+            }}
+          >
+            {t('edit.removeYes')}
+          </button>
+          <button ref={keep} type="button" className="ghost" onClick={() => setAsking(false)}>
+            {t('edit.removeNo')}
+          </button>
+        </>
+      ) : (
+        <button ref={remove} type="button" className="ghost" onClick={() => setAsking(true)}>
+          {label}
+        </button>
+      )}
+    </div>
+  );
 }

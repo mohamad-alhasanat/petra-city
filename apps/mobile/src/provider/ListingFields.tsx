@@ -118,6 +118,20 @@ export function fieldLabels(t: TFunction, category: ProviderCategory): Record<st
     'transport.min_hours': t('provider.trip.minHours'),
     'transport.day_hours': t('provider.trip.dayHours'),
     'transport.vehicles': t('provider.trip.vehicles'),
+    // A place to stay's answers and room types (Stage F8).
+    stay: t('provider.stay.title'),
+    'stay.check_in_from': t('provider.stay.checkInFrom'),
+    'stay.check_in_until': t('provider.stay.checkInUntil'),
+    'stay.check_out_until': t('provider.stay.checkOutUntil'),
+    'stay.facilities': t('provider.stay.facilities'),
+    'stay.children': t('provider.stay.children'),
+    'stay.children_from_age': t('provider.stay.childrenFromAge'),
+    'stay.pets': t('provider.stay.pets'),
+    'stay.smoking': t('provider.stay.smoking'),
+    'stay.parties': t('provider.stay.parties'),
+    'stay.quiet_from': t('provider.stay.quiet'),
+    'stay.quiet_until': t('provider.stay.quiet'),
+    'stay.rooms': t('provider.stay.rooms'),
   };
 }
 
@@ -134,6 +148,9 @@ export function fieldName(t: TFunction, labels: Readonly<Record<string, string>>
   // A transport listing's vehicle (Stage F7): "Vehicle 2".
   const vehicle = /^transport\.vehicles\.(\d+)/.exec(field);
   if (vehicle) return t('provider.trip.vehicleNumber', { n: Number(vehicle[1]) + 1 });
+  // A place to stay's room type (Stage F8): "Room type 2".
+  const room = /^stay\.rooms\.(\d+)/.exec(field);
+  if (room) return t('provider.stay.roomNumber', { n: Number(room[1]) + 1 });
   return labels[field] ?? labels[field.split('.')[0] ?? ''] ?? field;
 }
 
@@ -177,6 +194,8 @@ export const BOXED_FIELDS = [
   'cancellation',
   // A transport listing's trip and vehicles (Stage F7): each in its own box, a vehicle's on its card.
   'transport.',
+  // A place to stay's answers and room types (Stage F8): each in its own box, a room type's on its card.
+  'stay.',
 ];
 
 /** Step 1: the name, and the kind or type when the category has a list. */
@@ -291,30 +310,38 @@ export function DetailsFields({ form, set, category, lists, error, addOption }: 
     { key: 'unsaid', label: t('provider.form.unsaid') },
   ];
   const minutes = durationOf(form);
+  // A place to stay doesn't ask what is included (Q229): its facilities, room features and breakfast say it.
+  const asksIncluded = category !== 'accommodation';
   return (
     <>
-      <MultiChoiceList
-        label={t('provider.form.included')}
-        hint={t('provider.form.includedHint')}
-        options={items}
-        values={form.included}
-        onChange={(v) => set('included', v)}
-        empty={t('provider.form.listEmpty')}
-        error={fieldText(t, error, 'included')}
-        footer={addOwn('included_item', t('provider.form.addOwn.item'), form.included, (v) => set('included', v))}
-      />
-      <WaitingNote labels={waitingLabels(lists, 'included_item', form.included)} />
-      <MultiChoiceList
-        label={t('provider.form.notIncluded')}
-        hint={t('provider.form.notIncludedHint')}
-        options={items.filter((o) => !form.included.includes(o.value))}
-        values={form.notIncluded}
-        onChange={(v) => set('notIncluded', v)}
-        empty={items.length === 0 ? t('provider.form.listEmpty') : t('provider.form.allIncluded')}
-        error={fieldText(t, error, 'not_included')}
-        footer={addOwn('included_item', t('provider.form.addOwn.item'), form.notIncluded, (v) => set('notIncluded', v))}
-      />
-      <WaitingNote labels={waitingLabels(lists, 'included_item', form.notIncluded)} />
+      {asksIncluded && (
+        <>
+          <MultiChoiceList
+            label={t('provider.form.included')}
+            hint={t('provider.form.includedHint')}
+            options={items}
+            values={form.included}
+            onChange={(v) => set('included', v)}
+            empty={t('provider.form.listEmpty')}
+            error={fieldText(t, error, 'included')}
+            footer={addOwn('included_item', t('provider.form.addOwn.item'), form.included, (v) => set('included', v))}
+          />
+          <WaitingNote labels={waitingLabels(lists, 'included_item', form.included)} />
+          <MultiChoiceList
+            label={t('provider.form.notIncluded')}
+            hint={t('provider.form.notIncludedHint')}
+            options={items.filter((o) => !form.included.includes(o.value))}
+            values={form.notIncluded}
+            onChange={(v) => set('notIncluded', v)}
+            empty={items.length === 0 ? t('provider.form.listEmpty') : t('provider.form.allIncluded')}
+            error={fieldText(t, error, 'not_included')}
+            footer={addOwn('included_item', t('provider.form.addOwn.item'), form.notIncluded, (v) =>
+              set('notIncluded', v),
+            )}
+          />
+          <WaitingNote labels={waitingLabels(lists, 'included_item', form.notIncluded)} />
+        </>
+      )}
       <MultiChoiceList
         label={t('provider.form.languages')}
         hint={t('provider.form.languagesHint')}
@@ -327,7 +354,7 @@ export function DetailsFields({ form, set, category, lists, error, addOption }: 
       />
       <WaitingNote labels={waitingLabels(lists, 'language', form.languages)} />
       <AppText variant="strong" tone="text">
-        {t('provider.form.whoCanJoin')}
+        {t(category === 'accommodation' ? 'provider.form.accessStay' : 'provider.form.whoCanJoin')}
       </AppText>
       {(['wheelchair', 'stroller'] as const).map((key) => (
         <View key={key} style={styles.yesNo}>
