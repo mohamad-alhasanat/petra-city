@@ -106,14 +106,14 @@ var require_utils = __commonJS({
     function duration3(t1, t2) {
       return Math.abs(t2 - t1);
     }
-    function checkOptionalTime(time3) {
-      if (typeof time3 === "undefined") {
+    function checkOptionalTime(time4) {
+      if (typeof time4 === "undefined") {
         return true;
       }
-      return checkRequiredTime(time3);
+      return checkRequiredTime(time4);
     }
-    function checkRequiredTime(time3) {
-      return typeof time3 === "number" && time3 === Math.round(time3) && time3 > 0;
+    function checkRequiredTime(time4) {
+      return typeof time4 === "number" && time4 === Math.round(time4) && time4 > 0;
     }
     function delay(millis) {
       return new Promise((resolve) => setTimeout(resolve, millis));
@@ -174,9 +174,9 @@ var require_PendingOperation = __commonJS({
       }
     };
     exports2.PendingOperation = PendingOperation;
-    function timeout(promise2, time3) {
+    function timeout(promise2, time4) {
       return new Promise((resolve, reject) => {
-        const timeoutHandle = setTimeout(() => reject(new TimeoutError_1.TimeoutError()), time3);
+        const timeoutHandle = setTimeout(() => reject(new TimeoutError_1.TimeoutError()), time4);
         promise2.then((result) => {
           clearTimeout(timeoutHandle);
           resolve(result);
@@ -16128,27 +16128,27 @@ var require_sqlite_viewcompiler = __commonJS({
 // ../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/tokenizer.js
 var require_tokenizer = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/tokenizer.js"(exports2, module2) {
-    function tokenize(text, tokens) {
+    function tokenize(text3, tokens) {
       const compiledRegex = new RegExp(
         Object.entries(tokens).map(([type, regex]) => `(?<${type}>${regex.source})`).join("|"),
         "yi"
       );
       let index = 0;
       const ast = [];
-      while (index < text.length) {
+      while (index < text3.length) {
         compiledRegex.lastIndex = index;
-        const result = text.match(compiledRegex);
+        const result = text3.match(compiledRegex);
         if (result !== null) {
-          const [type, text2] = Object.entries(result.groups).find(
+          const [type, text4] = Object.entries(result.groups).find(
             ([name2, group]) => group !== void 0
           );
-          index += text2.length;
+          index += text4.length;
           if (!type.startsWith("_")) {
-            ast.push({ type, text: text2 });
+            ast.push({ type, text: text4 });
           }
         } else {
           throw new Error(
-            `No matching tokenizer rule found at: [${text.substring(index)}]`
+            `No matching tokenizer rule found at: [${text3.substring(index)}]`
           );
         }
       }
@@ -16214,9 +16214,9 @@ var require_parser_combinator = __commonJS({
         }
       };
     }
-    function o(optional5, post = (v) => v) {
+    function o(optional7, post = (v) => v) {
       return function({ index = 0, input: input2 }) {
-        const result = optional5({ index, input: input2 });
+        const result = optional7({ index, input: input2 });
         if (result.success) {
           return {
             success: true,
@@ -16691,7 +16691,7 @@ var require_parser = __commonJS({
       return s(
         [
           t({ text: "CREATE" }, (v) => null),
-          unique,
+          unique2,
           t({ text: "INDEX" }, (v) => null),
           exists,
           schema,
@@ -16707,7 +16707,7 @@ var require_parser = __commonJS({
         (v) => Object.assign({}, ...v.filter((x) => x !== null))
       )(ctx);
     }
-    function unique(ctx) {
+    function unique2(ctx) {
       return o(t({ text: "UNIQUE" }), (v) => ({ unique: v !== null }))(ctx);
     }
     function exists(ctx) {
@@ -17042,7 +17042,7 @@ var require_compiler2 = __commonJS({
       return ast.name !== null ? `CONSTRAINT ${identifier(ast.name, wrap)} ` : "";
     }
     function createIndex(ast, wrap) {
-      return `CREATE${unique(ast, wrap)} INDEX${exists(ast, wrap)} ${schema(
+      return `CREATE${unique2(ast, wrap)} INDEX${exists(ast, wrap)} ${schema(
         ast,
         wrap
       )}${index(ast, wrap)} on ${table(ast, wrap)} (${indexedColumnList(
@@ -17050,7 +17050,7 @@ var require_compiler2 = __commonJS({
         wrap
       )})${where(ast, wrap)}`;
     }
-    function unique(ast, wrap) {
+    function unique2(ast, wrap) {
       return ast.unique ? " UNIQUE" : "";
     }
     function exists(ast, wrap) {
@@ -22538,10 +22538,10 @@ var require_lib = __commonJS({
         millisecond = date5.getMilliseconds();
       } else {
         const timezoneOffsetMinutes = convertTimezone(timezone);
-        let time3 = date5.getTime();
+        let time4 = date5.getTime();
         if (timezoneOffsetMinutes !== false && timezoneOffsetMinutes !== 0)
-          time3 += timezoneOffsetMinutes * 6e4;
-        const adjustedDate = new Date(time3);
+          time4 += timezoneOffsetMinutes * 6e4;
+        const adjustedDate = new Date(time4);
         year = adjustedDate.getUTCFullYear();
         month = adjustedDate.getUTCMonth() + 1;
         day = adjustedDate.getUTCDate();
@@ -33387,12 +33387,12 @@ var require_helpers3 = __commonJS({
       const REQUIRE_TERMINATOR = "";
       highlightFn = require(`cardinal${REQUIRE_TERMINATOR}`).highlight;
     } catch {
-      highlightFn = (text) => {
+      highlightFn = (text3) => {
         if (!cardinalRecommended) {
           console.log("For nicer debug output consider install cardinal@^2.0.0");
           cardinalRecommended = true;
         }
-        return text;
+        return text3;
       };
     }
     function printDebugWithCode(msg, code) {
@@ -55405,8 +55405,8 @@ function ko_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text) => {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+var capitalizeFirstCharacter = (text3) => {
+  return text3.charAt(0).toUpperCase() + text3.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -62617,8 +62617,8 @@ var tupleProcessor = (schema, ctx, _json, params) => {
   let minItems = def.items.length;
   while (minItems > 0) {
     const item = def.items[minItems - 1];
-    const optional5 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
-    if (!optional5)
+    const optional7 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
+    if (!optional7)
       break;
     minItems--;
   }
@@ -65800,7 +65800,7 @@ var VERSION_NAME_MAX = 60;
 var VERSION_ID_PATTERN = /^[a-z0-9]{4,16}$/;
 var MAX_CHILD_AGE = 17;
 var CANCELLATIONS = ["free_24h", "non_refundable"];
-var PRICE_LINE_KINDS = ["adult", "child", "infant", "person", "group", "hours"];
+var PRICE_LINE_KINDS = ["adult", "child", "infant", "person", "group", "hours", "vehicle"];
 
 // ../../packages/shared/src/payments.ts
 var PAYMENT_KINDS = ["charge", "refund"];
@@ -65984,9 +65984,131 @@ var ExperienceAnswersSchema = TourAnswersSchema.extend({
   /** Who leads it on the day: a value of the open `led_by` list (Q191). */
   led_by: external_exports.string().max(64).nullable().default(null)
 });
+var TRANSPORT_SERVICES = ["one_way", "return", "by_hour", "full_day", "not_booked"];
+var BOOKED_SERVICES = ["one_way", "return", "by_hour", "full_day"];
+var MAX_VEHICLES = 3;
+var MAX_VEHICLE_SEATS = 60;
+var MAX_VEHICLE_BAGS = 60;
+var MAX_CHILD_SEATS = 10;
+var MAX_VEHICLE_COUNT = 20;
+var MAX_DRIVE_MIN = 720;
+var MAX_TRIP_HOURS = 12;
+var MAX_DAY_HOURS = 16;
+var TRIP_WORDS_MAX = 200;
+var FLIGHT_MAX = 8;
+var FLIGHT_PATTERN = /^[A-Z0-9]{2,3} ?[0-9]{1,4}[A-Z]?$/;
+var VehicleSchema = external_exports.object({
+  id: external_exports.string().regex(VERSION_ID_PATTERN),
+  name: LocalizedTextSchema.nullable(),
+  seats: external_exports.int().min(1).max(MAX_VEHICLE_SEATS).nullable(),
+  bags: external_exports.int().min(0).max(MAX_VEHICLE_BAGS).nullable(),
+  child_seats: external_exports.int().min(0).max(MAX_CHILD_SEATS).nullable(),
+  air_con: external_exports.boolean(),
+  wheelchair: external_exports.boolean(),
+  count: external_exports.int().min(1).max(MAX_VEHICLE_COUNT).nullable(),
+  price_fils: external_exports.int().min(0).nullable()
+});
+var TransportAnswersSchema = external_exports.object({
+  service: external_exports.enum(TRANSPORT_SERVICES).nullable(),
+  from: LocalizedTextSchema.nullable(),
+  to: LocalizedTextSchema.nullable(),
+  both_ways: external_exports.boolean().nullable(),
+  area: LocalizedTextSchema.nullable(),
+  drive_min: external_exports.int().min(1).max(MAX_DRIVE_MIN).nullable(),
+  min_hours: external_exports.int().min(1).max(MAX_TRIP_HOURS).nullable(),
+  day_hours: external_exports.int().min(1).max(MAX_DAY_HOURS).nullable(),
+  vehicles: external_exports.array(VehicleSchema).max(MAX_VEHICLES).nullable()
+});
+var BREAKFAST_CHOICES = ["included", "not_served", "paid_there"];
+var CHILDREN_RULES = ["any_age", "from_age", "adults_only"];
+var PETS_RULES = ["allowed", "on_request", "not_allowed"];
+var SMOKING_RULES = ["not_allowed", "some_areas"];
+var PARTIES_RULES = ["not_allowed", "allowed"];
+var MAX_ROOM_TYPES = 10;
+var MAX_ROOMS_OF_TYPE = 200;
+var MAX_ROOM_SLEEPS = 20;
+var MAX_EXTRA_BEDS = 4;
+var MAX_BEDROOMS = 10;
+var MAX_ROOM_SIZE_M2 = 1e3;
+var MAX_BED_KINDS = 6;
+var MAX_BEDS_OF_TYPE = 20;
+var MAX_ROOM_PHOTOS = 3;
+var MAX_STAY_OPTIONS = 40;
+var MAX_CHILD_FROM_AGE = 17;
+var FACILITY_OPTIONS = [
+  "wifi",
+  "parking",
+  "restaurant",
+  "swimming_pool",
+  "garden_or_terrace",
+  "front_desk_24h",
+  "luggage_storage",
+  "laundry",
+  "lift",
+  "visitor_centre_shuttle"
+];
+var ROOM_FEATURE_OPTIONS = [
+  "private_bathroom",
+  "shared_bathroom",
+  "air_conditioning",
+  "heating",
+  "balcony_or_terrace",
+  "kitchen",
+  "fridge",
+  "kettle",
+  "tv",
+  "wheelchair_room"
+];
+var BED_TYPE_OPTIONS = [
+  "single_bed",
+  "double_bed",
+  "large_double_bed",
+  "bunk_bed",
+  "sofa_bed",
+  "floor_mattress"
+];
+var RoomBedSchema = external_exports.object({
+  type: external_exports.string().min(1).max(64),
+  count: external_exports.int().min(1).max(MAX_BEDS_OF_TYPE)
+});
+var RoomSchema = external_exports.object({
+  id: external_exports.string().regex(VERSION_ID_PATTERN),
+  name: LocalizedTextSchema.nullable(),
+  count: external_exports.int().min(1).max(MAX_ROOMS_OF_TYPE).nullable(),
+  whole_place: external_exports.boolean(),
+  bedrooms: external_exports.int().min(1).max(MAX_BEDROOMS).nullable(),
+  beds: external_exports.array(RoomBedSchema).max(MAX_BED_KINDS).nullable(),
+  sleeps: external_exports.int().min(1).max(MAX_ROOM_SLEEPS).nullable(),
+  max_adults: external_exports.int().min(1).max(MAX_ROOM_SLEEPS).nullable(),
+  size_m2: external_exports.int().min(1).max(MAX_ROOM_SIZE_M2).nullable(),
+  features: external_exports.array(external_exports.string().max(64)).max(MAX_STAY_OPTIONS).nullable(),
+  breakfast: external_exports.enum(BREAKFAST_CHOICES).nullable(),
+  extra_beds: external_exports.int().min(0).max(MAX_EXTRA_BEDS).nullable(),
+  extra_bed_fils: external_exports.int().min(0).nullable(),
+  cribs: external_exports.boolean(),
+  photos: external_exports.array(external_exports.string().regex(ULID_PATTERN)).max(MAX_ROOM_PHOTOS).nullable(),
+  price_fils: external_exports.int().min(0).nullable()
+});
+var StayAnswersSchema = external_exports.object({
+  check_in_from: external_exports.string().regex(START_TIME_PATTERN).nullable(),
+  check_in_until: external_exports.string().regex(START_TIME_PATTERN).nullable(),
+  check_out_until: external_exports.string().regex(START_TIME_PATTERN).nullable(),
+  facilities: external_exports.array(external_exports.string().max(64)).max(MAX_STAY_OPTIONS).nullable(),
+  children: external_exports.enum(CHILDREN_RULES).nullable(),
+  children_from_age: external_exports.int().min(1).max(MAX_CHILD_FROM_AGE).nullable(),
+  pets: external_exports.enum(PETS_RULES).nullable(),
+  smoking: external_exports.enum(SMOKING_RULES).nullable(),
+  parties: external_exports.enum(PARTIES_RULES).nullable(),
+  quiet_from: external_exports.string().regex(START_TIME_PATTERN).nullable(),
+  quiet_until: external_exports.string().regex(START_TIME_PATTERN).nullable(),
+  rooms: external_exports.array(RoomSchema).max(MAX_ROOM_TYPES).nullable()
+});
+var OFFICIAL_RATINGS = ["stars_5", "stars_4", "stars_3", "stars_2", "stars_1", "not_rated"];
 var ListingDetailsSchema = external_exports.object({
   tour: TourAnswersSchema.nullable().optional(),
-  experience: ExperienceAnswersSchema.nullable().optional()
+  experience: ExperienceAnswersSchema.nullable().optional(),
+  transport: TransportAnswersSchema.nullable().optional(),
+  stay: StayAnswersSchema.nullable().optional()
 });
 var listingDetails = {
   /** The answers to its category's own questions (Stage F3 onwards); null when none were given. */
@@ -66035,6 +66157,12 @@ var PlaceSchema = listingRecord({
   kind: subType,
   /** Up to 3 types of that list (Part 5, Q144 B; migration 029). */
   kinds: subTypes,
+  /**
+   * A place to stay's official rating (Stage F8, Q164–Q167, migration 037): a value of the `official_rating` list, set
+   * only by Mohamad from the place's certificate; a provider's save never writes it, and his change goes to the live
+   * copy without review. Null: none set (the app shows nothing, Q166).
+   */
+  official_rating: external_exports.string().max(64).nullable(),
   ...listingDetails
 });
 var TrailSchema = contentRecord({
@@ -66122,7 +66250,17 @@ var AmenitySchema = listingRecord({
   kind: subType,
   /** Up to 3 types of that list (Part 5, Q144 B; migration 029). */
   kinds: subTypes,
-  ...listingDetails
+  ...listingDetails,
+  /**
+   * A transport listing visitors book (Stage F7, migration 036), as a Things To Do listing: at set pickup times or any
+   * time in its hours (Q215), booking closing some hours before, confirmed at once or by the driver, and its
+   * cancellation rule (Q156). Empty for the other services and for Petra City's own records.
+   */
+  booking_timing: external_exports.enum(BOOKING_TIMINGS).nullable(),
+  start_times: external_exports.array(external_exports.string().regex(START_TIME_PATTERN)).max(MAX_START_TIMES).nullable(),
+  book_until_hours: external_exports.int().min(0).max(MAX_BOOK_UNTIL_HOURS).nullable(),
+  instant_confirm: external_exports.boolean(),
+  cancellation: external_exports.enum(CANCELLATIONS)
 });
 var EventSchema = contentRecord({
   title: LocalizedTextSchema,
@@ -66259,6 +66397,12 @@ var ListingAvailabilitySchema = external_exports.strictObject({
 var AppVisualSchema = external_exports.strictObject({
   slot: external_exports.string().max(64),
   media_id: IdSchema,
+  updated_by: IdSchema.nullable(),
+  updated_at: DateTimeSchema
+});
+var SettingSchema = external_exports.strictObject({
+  key: external_exports.string().max(64),
+  value: external_exports.string(),
   updated_by: IdSchema.nullable(),
   updated_at: DateTimeSchema
 });
@@ -66518,6 +66662,20 @@ var NOTIFICATION_TARGETS = [
   // The provider's licence documents (Stage F6, migration 035).
   "documents"
 ];
+var TRIP_DIRECTIONS = ["out", "back"];
+var BookedTripSchema = external_exports.object({
+  service: external_exports.enum(BOOKED_SERVICES),
+  direction: external_exports.enum(TRIP_DIRECTIONS),
+  from: external_exports.string().max(TRIP_WORDS_MAX).nullable(),
+  to: external_exports.string().max(TRIP_WORDS_MAX).nullable(),
+  pickup: external_exports.string().max(TRIP_WORDS_MAX).nullable(),
+  dropoff: external_exports.string().max(TRIP_WORDS_MAX).nullable(),
+  flight: external_exports.string().max(FLIGHT_MAX).nullable(),
+  bags: external_exports.int().min(0).max(MAX_VEHICLE_BAGS),
+  child_seats: external_exports.int().min(0).max(MAX_CHILD_SEATS),
+  hours: external_exports.int().min(1).max(MAX_DAY_HOURS).nullable(),
+  back_time: external_exports.string().regex(START_TIME_PATTERN).nullable()
+});
 var BookingSchema = external_exports.strictObject({
   id: IdSchema,
   code: external_exports.string().regex(BOOKING_CODE_PATTERN),
@@ -66564,6 +66722,10 @@ var BookingSchema = external_exports.strictObject({
   ).nullable(),
   places_used: external_exports.int().min(0).max(MAX_GUESTS),
   cancellation: external_exports.enum(CANCELLATIONS),
+  /** A transport booking (Stage F7, migration 036): when its vehicle is free again (Q216); null for the others. */
+  ends_at: DateTimeSchema.nullable(),
+  /** A transport booking's trip as booked (Stage F7, Q212–Q219); null for the others. */
+  trip: BookedTripSchema.nullable(),
   status: external_exports.enum(BOOKING_STATUSES),
   /** Waiting: the provider answers by then (24 hours, or the start if sooner), or it expires (Q107). */
   reply_by: DateTimeSchema.nullable(),
@@ -66839,10 +67001,10 @@ function versionColumns(input2, timing) {
 var DIGIT_RUN = /\+?\d[\d\s\-().]{7,}\d/g;
 var PHONE_DIGITS = 9;
 var LINK = /(https?:\/\/|www\.|wa\.me|\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|\b[\w-]+\.(com|net|org|jo|io|me|co)\b)/i;
-function contactInText(text) {
-  if (!text) return false;
-  if (LINK.test(text)) return true;
-  for (const match of text.matchAll(DIGIT_RUN)) {
+function contactInText(text3) {
+  if (!text3) return false;
+  if (LINK.test(text3)) return true;
+  for (const match of text3.matchAll(DIGIT_RUN)) {
     if (match[0].replace(/\D/g, "").length >= PHONE_DIGITS) return true;
   }
   return false;
@@ -66903,9 +67065,7 @@ var PETRA_DISTRICT = {
   ]
 };
 
-// ../../packages/shared/src/questions/tour.ts
-var STOP_NAME_MAX = 120;
-var TOUR_WORDS_MAX = 200;
+// ../../packages/shared/src/questions/stay.ts
 var trimmedOrNull = (value) => {
   if (value === void 0) return null;
   if (typeof value !== "string") return value;
@@ -66913,6 +67073,136 @@ var trimmedOrNull = (value) => {
   return trimmed === "" ? null : trimmed;
 };
 var optional2 = (schema) => external_exports.preprocess(trimmedOrNull, schema.nullable());
+var whole2 = (min, max) => optional2(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
+var time3 = optional2(external_exports.string().regex(START_TIME_PATTERN, "time_invalid"));
+var optionValues = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(MAX_STAY_OPTIONS, "choice_required").default([]);
+var unique = (values) => new Set(values).size === values.length;
+var RoomBedInputSchema = external_exports.strictObject({
+  type: external_exports.string().trim().min(1, "choice_required").max(64, "choice_required"),
+  count: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_BEDS_OF_TYPE, "number_invalid")
+});
+var RoomInputSchema = external_exports.strictObject({
+  id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
+  name: external_exports.string().trim().max(VERSION_NAME_MAX, "text_too_long").default(""),
+  count: whole2(1, MAX_ROOMS_OF_TYPE),
+  whole_place: external_exports.boolean({ error: "choice_required" }).default(false),
+  bedrooms: whole2(1, MAX_BEDROOMS),
+  beds: external_exports.array(RoomBedInputSchema).max(MAX_BED_KINDS, "too_many_beds").default([]).refine((beds) => unique(beds.map((b) => b.type)), "value_invalid"),
+  sleeps: whole2(1, MAX_ROOM_SLEEPS),
+  max_adults: whole2(1, MAX_ROOM_SLEEPS),
+  size_m2: whole2(1, MAX_ROOM_SIZE_M2),
+  features: optionValues,
+  breakfast: optional2(external_exports.enum(BREAKFAST_CHOICES, { error: "choice_required" })),
+  extra_beds: whole2(0, MAX_EXTRA_BEDS),
+  extra_bed_fils: whole2(0, MAX_PRICE_FILS),
+  cribs: external_exports.boolean({ error: "choice_required" }).default(false),
+  photos: external_exports.array(external_exports.string().regex(ULID_PATTERN, "value_invalid")).max(MAX_ROOM_PHOTOS, "too_many_photos").default([]).refine(unique, "value_invalid"),
+  price_fils: whole2(0, MAX_PRICE_FILS)
+});
+var StayInputSchema = external_exports.strictObject({
+  check_in_from: time3,
+  check_in_until: time3,
+  check_out_until: time3,
+  facilities: optionValues,
+  children: optional2(external_exports.enum(CHILDREN_RULES, { error: "choice_required" })),
+  children_from_age: whole2(1, MAX_CHILD_FROM_AGE),
+  pets: optional2(external_exports.enum(PETS_RULES, { error: "choice_required" })),
+  smoking: optional2(external_exports.enum(SMOKING_RULES, { error: "choice_required" })),
+  parties: optional2(external_exports.enum(PARTIES_RULES, { error: "choice_required" })),
+  quiet_from: time3,
+  quiet_until: time3,
+  rooms: external_exports.array(RoomInputSchema).max(MAX_ROOM_TYPES, "too_many_rooms").default([]).refine((rooms) => unique(rooms.map((r) => r.id)), "value_invalid")
+});
+var NO_STAY_INPUT = StayInputSchema.parse({});
+var text = (value) => value === null || value === void 0 || value.trim() === "" ? null : { en: value.trim() };
+var english = (value) => value?.en ?? null;
+var listOrNull = (values) => values.length === 0 ? null : [...new Set(values)];
+var roomColumns = (r) => {
+  const extra = r.extra_beds !== null && r.extra_beds > 0;
+  return {
+    id: r.id,
+    name: text(r.name),
+    count: r.count,
+    whole_place: r.whole_place,
+    // Bedrooms belong to a whole place (Q168).
+    bedrooms: r.whole_place ? r.bedrooms : null,
+    beds: r.beds.length === 0 ? null : r.beds.map((b) => ({ type: b.type, count: b.count })),
+    sleeps: r.sleeps,
+    max_adults: r.max_adults,
+    size_m2: r.size_m2,
+    features: listOrNull(r.features),
+    breakfast: r.breakfast,
+    extra_beds: r.extra_beds,
+    // A price per extra bed only where there are extra beds.
+    extra_bed_fils: extra ? r.extra_bed_fils : null,
+    cribs: r.cribs,
+    photos: listOrNull(r.photos),
+    price_fils: r.price_fils
+  };
+};
+function stayColumns(input2) {
+  const answers = {
+    check_in_from: input2.check_in_from,
+    check_in_until: input2.check_in_until,
+    check_out_until: input2.check_out_until,
+    facilities: listOrNull(input2.facilities),
+    children: input2.children,
+    // The age belongs to "children from a set age".
+    children_from_age: input2.children === "from_age" ? input2.children_from_age : null,
+    pets: input2.pets,
+    smoking: input2.smoking,
+    parties: input2.parties,
+    quiet_from: input2.quiet_from,
+    quiet_until: input2.quiet_until,
+    rooms: input2.rooms.length === 0 ? null : input2.rooms.map(roomColumns)
+  };
+  return Object.values(answers).every((v) => v === null) ? null : answers;
+}
+function stayInputOf(answers) {
+  if (!answers) return { ...NO_STAY_INPUT, facilities: [], rooms: [] };
+  return {
+    check_in_from: answers.check_in_from,
+    check_in_until: answers.check_in_until,
+    check_out_until: answers.check_out_until,
+    facilities: [...answers.facilities ?? []],
+    children: answers.children,
+    children_from_age: answers.children_from_age,
+    pets: answers.pets,
+    smoking: answers.smoking,
+    parties: answers.parties,
+    quiet_from: answers.quiet_from,
+    quiet_until: answers.quiet_until,
+    rooms: (answers.rooms ?? []).map((r) => ({
+      id: r.id,
+      name: english(r.name) ?? "",
+      count: r.count,
+      whole_place: r.whole_place,
+      bedrooms: r.bedrooms,
+      beds: (r.beds ?? []).map((b) => ({ type: b.type, count: b.count })),
+      sleeps: r.sleeps,
+      max_adults: r.max_adults,
+      size_m2: r.size_m2,
+      features: [...r.features ?? []],
+      breakfast: r.breakfast,
+      extra_beds: r.extra_beds,
+      extra_bed_fils: r.extra_bed_fils,
+      cribs: r.cribs,
+      photos: [...r.photos ?? []],
+      price_fils: r.price_fils
+    }))
+  };
+}
+
+// ../../packages/shared/src/questions/tour.ts
+var STOP_NAME_MAX = 120;
+var TOUR_WORDS_MAX = 200;
+var trimmedOrNull2 = (value) => {
+  if (value === void 0) return null;
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+};
+var optional3 = (schema) => external_exports.preprocess(trimmedOrNull2, schema.nullable());
 var yesNo = external_exports.boolean({ error: "choice_required" }).nullable().default(null);
 var OptionValues = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
 var SpotInput = external_exports.tuple(
@@ -66925,7 +67215,7 @@ var SpotInput = external_exports.tuple(
 var TourStopInputSchema = external_exports.strictObject({
   name: external_exports.string().trim().min(1, "text_required").max(STOP_NAME_MAX, "text_too_long"),
   location: SpotInput,
-  minutes: optional2(
+  minutes: optional3(
     external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_STOP_MINUTES, "number_too_big")
   )
 });
@@ -66933,31 +67223,137 @@ var TourInputSchema = external_exports.strictObject({
   private: yesNo,
   transport: OptionValues,
   pickup: yesNo,
-  pickup_info: optional2(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
-  end: optional2(external_exports.enum(TOUR_ENDS, { error: "choice_required" })),
-  end_info: optional2(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  pickup_info: optional3(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  end: optional3(external_exports.enum(TOUR_ENDS, { error: "choice_required" })),
+  end_info: optional3(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
   end_location: SpotInput.nullable().default(null),
   entry_ticket: yesNo,
-  fitness: optional2(external_exports.enum(FITNESS_LEVELS, { error: "choice_required" })),
+  fitness: optional3(external_exports.enum(FITNESS_LEVELS, { error: "choice_required" })),
   uneven: yesNo,
   after_dark: yesNo,
   bring: OptionValues,
   not_suitable: OptionValues,
   stops: external_exports.array(TourStopInputSchema).max(MAX_TOUR_STOPS, "too_many_stops").default([]),
-  trail_id: optional2(IdSchema),
+  trail_id: optional3(IdSchema),
   food: yesNo,
-  menu: optional2(external_exports.string().max(MENU_MAX, "text_too_long")),
+  menu: optional3(external_exports.string().max(MENU_MAX, "text_too_long")),
   dietary: OptionValues
 });
 var ExperienceInputSchema = TourInputSchema.extend({
-  venue: optional2(external_exports.enum(VENUES, { error: "choice_required" })),
-  venue_info: optional2(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  venue: optional3(external_exports.enum(VENUES, { error: "choice_required" })),
+  venue_info: optional3(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
   venue_location: SpotInput.nullable().default(null),
-  participation: optional2(external_exports.enum(PARTICIPATION, { error: "choice_required" })),
-  led_by: optional2(external_exports.string().max(64, "choice_required"))
+  participation: optional3(external_exports.enum(PARTICIPATION, { error: "choice_required" })),
+  led_by: optional3(external_exports.string().max(64, "choice_required"))
 });
 var NO_TOUR_INPUT = TourInputSchema.parse({});
 var NO_EXPERIENCE_INPUT = ExperienceInputSchema.parse({});
+
+// ../../packages/shared/src/questions/transport.ts
+var trimmedOrNull3 = (value) => {
+  if (value === void 0) return null;
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+};
+var optional4 = (schema) => external_exports.preprocess(trimmedOrNull3, schema.nullable());
+var whole3 = (min, max) => optional4(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
+var VehicleInputSchema = external_exports.strictObject({
+  id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
+  name: external_exports.string().trim().max(VERSION_NAME_MAX, "text_too_long").default(""),
+  seats: whole3(1, MAX_VEHICLE_SEATS),
+  bags: whole3(0, MAX_VEHICLE_BAGS),
+  child_seats: whole3(0, MAX_CHILD_SEATS),
+  air_con: external_exports.boolean({ error: "choice_required" }).default(false),
+  wheelchair: external_exports.boolean({ error: "choice_required" }).default(false),
+  count: whole3(1, MAX_VEHICLE_COUNT),
+  price_fils: whole3(0, MAX_PRICE_FILS)
+});
+var TransportInputSchema = external_exports.strictObject({
+  service: optional4(external_exports.enum(TRANSPORT_SERVICES, { error: "choice_required" })),
+  from: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  to: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  both_ways: external_exports.boolean({ error: "choice_required" }).nullable().default(null),
+  area: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  drive_min: whole3(1, MAX_DRIVE_MIN),
+  min_hours: whole3(1, MAX_TRIP_HOURS),
+  day_hours: whole3(1, MAX_DAY_HOURS),
+  vehicles: external_exports.array(VehicleInputSchema).max(MAX_VEHICLES, "too_many_vehicles").default([]).refine((list) => new Set(list.map((v) => v.id)).size === list.length, "value_invalid")
+});
+var NO_TRANSPORT_INPUT = TransportInputSchema.parse({});
+var text2 = (value) => value === null || value === void 0 || value.trim() === "" ? null : { en: value.trim() };
+var english2 = (value) => value?.en ?? null;
+var isBookedService = (service) => typeof service === "string" && BOOKED_SERVICES.includes(service);
+var isTransfer = (service) => service === "one_way" || service === "return";
+var vehicleColumns = (v) => ({
+  id: v.id,
+  name: text2(v.name),
+  seats: v.seats,
+  bags: v.bags,
+  child_seats: v.child_seats,
+  air_con: v.air_con,
+  wheelchair: v.wheelchair,
+  count: v.count,
+  price_fils: v.price_fils
+});
+function transportColumns(input2) {
+  const service = input2.service;
+  const draft = service === null;
+  const transfer = draft || isTransfer(service);
+  const hired = draft || service === "by_hour" || service === "full_day";
+  const answers = {
+    service,
+    from: transfer ? text2(input2.from) : null,
+    to: transfer ? text2(input2.to) : null,
+    // A return the same day always comes back: it has no direction to choose.
+    both_ways: service === "one_way" ? input2.both_ways ?? false : draft ? input2.both_ways : null,
+    area: hired ? text2(input2.area) : null,
+    drive_min: transfer ? input2.drive_min : null,
+    min_hours: draft || service === "by_hour" ? input2.min_hours : null,
+    day_hours: draft || service === "full_day" ? input2.day_hours : null,
+    vehicles: (draft || isBookedService(service)) && input2.vehicles.length > 0 ? input2.vehicles.map(vehicleColumns) : null
+  };
+  return Object.values(answers).every((v) => v === null) ? null : answers;
+}
+function transportInputOf(answers) {
+  if (!answers) return { ...NO_TRANSPORT_INPUT, vehicles: [] };
+  return {
+    service: answers.service,
+    from: english2(answers.from),
+    to: english2(answers.to),
+    both_ways: answers.both_ways,
+    area: english2(answers.area),
+    drive_min: answers.drive_min,
+    min_hours: answers.min_hours,
+    day_hours: answers.day_hours,
+    vehicles: (answers.vehicles ?? []).map((v) => ({
+      id: v.id,
+      name: english2(v.name) ?? "",
+      seats: v.seats,
+      bags: v.bags,
+      child_seats: v.child_seats,
+      air_con: v.air_con,
+      wheelchair: v.wheelchair,
+      count: v.count,
+      price_fils: v.price_fils
+    }))
+  };
+}
+var normalFlight = (value) => value.trim().toUpperCase().replace(/\s+/g, " ");
+var TripRequestSchema = external_exports.strictObject({
+  direction: external_exports.enum(TRIP_DIRECTIONS, { error: "choice_required" }).default("out"),
+  passengers: external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_VEHICLE_SEATS, "too_many_passengers"),
+  bags: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_VEHICLE_BAGS, "too_many_bags").default(0),
+  child_seats: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_SEATS, "too_many_child_seats").default(0),
+  hours: optional4(external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_TRIP_HOURS, "number_too_big")),
+  back_time: optional4(external_exports.string().regex(START_TIME_PATTERN, "time_invalid")),
+  pickup: external_exports.string().trim().min(1, "text_required").max(TRIP_WORDS_MAX, "text_too_long"),
+  dropoff: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  flight: external_exports.preprocess(
+    (value) => typeof value === "string" ? value.trim() === "" ? null : normalFlight(value) : value ?? null,
+    external_exports.string().regex(FLIGHT_PATTERN, "flight_invalid").nullable()
+  )
+});
 
 // ../../packages/shared/src/content.ts
 function emptyToNull(value) {
@@ -66966,7 +67362,7 @@ function emptyToNull(value) {
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 }
-var optional3 = (schema) => external_exports.preprocess(emptyToNull, schema.nullable());
+var optional5 = (schema) => external_exports.preprocess(emptyToNull, schema.nullable());
 var isBlankText = (value) => value === void 0 || value === null || typeof value === "object" && !Array.isArray(value) && Object.values(value).every((v) => typeof v !== "string" || v.trim() === "");
 var textObject = (max, required2) => external_exports.strictObject({
   en: required2 ? external_exports.string().trim().min(1, "text_required").max(max, "text_too_long") : external_exports.string().trim().max(max, "text_too_long"),
@@ -66981,18 +67377,18 @@ var LngInput = external_exports.number({ error: "number_invalid" }).min(-180, "l
 var LatInput = external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid");
 var choice = (values) => external_exports.enum(values, { error: "choice_required" });
 var provenanceInput = {
-  source_id: optional3(IdSchema),
-  source_url: optional3(UrlInput),
-  verified_by: optional3(external_exports.string().max(120, "text_too_long")),
-  last_verified: optional3(DateInput),
+  source_id: optional5(IdSchema),
+  source_url: optional5(UrlInput),
+  verified_by: optional5(external_exports.string().max(120, "text_too_long")),
+  last_verified: optional5(DateInput),
   confidence: external_exports.preprocess((value) => value ?? "needs_check", choice(CONFIDENCE_VALUES))
 };
-var location = { lng: optional3(LngInput), lat: optional3(LatInput) };
+var location = { lng: optional5(LngInput), lat: optional5(LatInput) };
 var contactAndPrice2 = {
-  phone: optional3(PhoneSchema),
-  whatsapp: optional3(PhoneSchema),
-  price_fils: optional3(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
-  price_unit: optional3(external_exports.string().max(32, "choice_required"))
+  phone: optional5(PhoneSchema),
+  whatsapp: optional5(PhoneSchema),
+  price_fils: optional5(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
+  price_unit: optional5(external_exports.string().max(32, "choice_required"))
 };
 var OptionValueInput = external_exports.string({ error: "choice_required" }).trim().min(1, "choice_required").max(64, "choice_required");
 var OptionKindsInput = external_exports.preprocess(
@@ -67007,33 +67403,33 @@ var listingDetailsInput = {
   included: OptionValuesInput,
   not_included: OptionValuesInput,
   languages: OptionValuesInput,
-  wheelchair: optional3(external_exports.boolean()),
-  stroller: optional3(external_exports.boolean())
+  wheelchair: optional5(external_exports.boolean()),
+  stroller: optional5(external_exports.boolean())
 };
 var bookingInput = {
-  booking_timing: optional3(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
+  booking_timing: optional5(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.preprocess(
     (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
     external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").nullable()
   ),
-  book_until_hours: optional3(
+  book_until_hours: optional5(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_BOOK_UNTIL_HOURS, "number_invalid")
   ),
-  max_guests: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  max_guests: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
   meeting_point: optionalText(MEETING_POINT_MAX),
-  places: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
+  places: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
   // Versions, children and cancellation (Stage F5; versions.ts): the first version's name, child price and group size,
   // the children's ages, the second and third versions, the cancellation rule (free until 24 hours before when none).
   version_name: optionalText(VERSION_NAME_MAX),
-  child_price_fils: optional3(
+  child_price_fils: optional5(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_PRICE_FILS, "number_invalid")
   ),
-  group_size: optional3(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
-  child_age_from: optional3(
+  group_size: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  child_age_from: optional5(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_AGE, "number_invalid")
   ),
-  child_age_to: optional3(
+  child_age_to: optional5(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_AGE, "number_invalid")
   ),
   versions: external_exports.preprocess(
@@ -67053,45 +67449,132 @@ var SpotInput2 = external_exports.tuple([LngInput, LatInput]);
 var TourStopInput = external_exports.strictObject({
   name: requiredText(120),
   location: external_exports.tuple([LngInput, LatInput], { error: "spot_needed" }),
-  minutes: optional3(
+  minutes: optional5(
     external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_STOP_MINUTES, "number_too_big")
   )
 });
 var TourAnswersInput = external_exports.strictObject({
-  private: optional3(external_exports.boolean()),
+  private: optional5(external_exports.boolean()),
   transport: OptionValuesInput,
-  pickup: optional3(external_exports.boolean()),
+  pickup: optional5(external_exports.boolean()),
   pickup_info: optionalText(200),
-  end: optional3(choice(TOUR_ENDS)),
+  end: optional5(choice(TOUR_ENDS)),
   end_info: optionalText(200),
-  end_location: optional3(SpotInput2),
-  entry_ticket: optional3(external_exports.boolean()),
-  fitness: optional3(choice(FITNESS_LEVELS)),
-  uneven: optional3(external_exports.boolean()),
-  after_dark: optional3(external_exports.boolean()),
+  end_location: optional5(SpotInput2),
+  entry_ticket: optional5(external_exports.boolean()),
+  fitness: optional5(choice(FITNESS_LEVELS)),
+  uneven: optional5(external_exports.boolean()),
+  after_dark: optional5(external_exports.boolean()),
   bring: OptionValuesInput,
   not_suitable: OptionValuesInput,
   stops: external_exports.preprocess(
     (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
     external_exports.array(TourStopInput).max(MAX_TOUR_STOPS, "too_many_stops").nullable()
   ),
-  trail_id: optional3(IdSchema),
+  trail_id: optional5(IdSchema),
   // Food served, its sample menu in words and its dietary options (Stage F4, Q185–Q187, Q193).
-  food: optional3(external_exports.boolean()),
+  food: optional5(external_exports.boolean()),
   menu: optionalText(MENU_MAX),
   dietary: OptionValuesInput
 });
 var ExperienceAnswersInput = TourAnswersInput.extend({
-  venue: optional3(choice(VENUES)),
+  venue: optional5(choice(VENUES)),
   venue_info: optionalText(200),
-  venue_location: optional3(SpotInput2),
-  participation: optional3(choice(PARTICIPATION)),
-  led_by: optional3(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required"))
+  venue_location: optional5(SpotInput2),
+  participation: optional5(choice(PARTICIPATION)),
+  led_by: optional5(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required"))
 });
+var wholeInput = (min, max) => optional5(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
+var VehicleAnswersInput = external_exports.strictObject({
+  id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
+  name: optionalText(VERSION_NAME_MAX),
+  seats: wholeInput(1, MAX_VEHICLE_SEATS),
+  bags: wholeInput(0, MAX_VEHICLE_BAGS),
+  child_seats: wholeInput(0, MAX_CHILD_SEATS),
+  air_con: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
+  wheelchair: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
+  count: wholeInput(1, MAX_VEHICLE_COUNT),
+  price_fils: wholeInput(0, MAX_PRICE_FILS)
+});
+var TransportAnswersInput = external_exports.strictObject({
+  service: optional5(choice(TRANSPORT_SERVICES)),
+  from: optionalText(TRIP_WORDS_MAX),
+  to: optionalText(TRIP_WORDS_MAX),
+  both_ways: optional5(external_exports.boolean()),
+  area: optionalText(TRIP_WORDS_MAX),
+  drive_min: wholeInput(1, MAX_DRIVE_MIN),
+  min_hours: wholeInput(1, MAX_TRIP_HOURS),
+  day_hours: wholeInput(1, MAX_DAY_HOURS),
+  vehicles: external_exports.preprocess(
+    (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
+    external_exports.array(VehicleAnswersInput).max(MAX_VEHICLES, "too_many_vehicles").refine((list) => new Set(list.map((v) => v.id)).size === list.length, "value_invalid").nullable()
+  )
+}).transform((answers) => transportColumns(transportInputOf(answers)));
+var listOf = (item, max, error62) => external_exports.preprocess((value) => value ?? [], external_exports.array(item).max(max, error62));
+var OptionWord = external_exports.string().trim().min(1, "choice_required").max(64, "choice_required");
+var StayTimeInput = optional5(external_exports.string().regex(START_TIME_PATTERN, "time_invalid"));
+var RoomAnswersInput = external_exports.strictObject({
+  id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
+  name: optionalText(VERSION_NAME_MAX),
+  count: wholeInput(1, MAX_ROOMS_OF_TYPE),
+  whole_place: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
+  bedrooms: wholeInput(1, MAX_BEDROOMS),
+  beds: listOf(
+    external_exports.strictObject({
+      type: OptionWord,
+      count: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_BEDS_OF_TYPE, "number_invalid")
+    }),
+    MAX_BED_KINDS,
+    "too_many_beds"
+  ),
+  sleeps: wholeInput(1, MAX_ROOM_SLEEPS),
+  max_adults: wholeInput(1, MAX_ROOM_SLEEPS),
+  size_m2: wholeInput(1, MAX_ROOM_SIZE_M2),
+  features: listOf(OptionWord, MAX_STAY_OPTIONS, "choice_required"),
+  breakfast: optional5(choice(BREAKFAST_CHOICES)),
+  extra_beds: wholeInput(0, MAX_EXTRA_BEDS),
+  extra_bed_fils: wholeInput(0, MAX_PRICE_FILS),
+  cribs: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
+  photos: listOf(IdSchema, MAX_ROOM_PHOTOS, "too_many_photos"),
+  price_fils: wholeInput(0, MAX_PRICE_FILS)
+}).superRefine((room, ctx) => {
+  if (typeof room.sleeps === "number" && typeof room.max_adults === "number" && room.max_adults > room.sleeps) {
+    ctx.addIssue({ code: "custom", path: ["max_adults"], message: "number_too_big" });
+  }
+});
+var StayAnswersInput = external_exports.strictObject({
+  check_in_from: StayTimeInput,
+  check_in_until: StayTimeInput,
+  check_out_until: StayTimeInput,
+  facilities: listOf(OptionWord, MAX_STAY_OPTIONS, "choice_required"),
+  children: optional5(choice(CHILDREN_RULES)),
+  children_from_age: wholeInput(1, MAX_CHILD_FROM_AGE),
+  pets: optional5(choice(PETS_RULES)),
+  smoking: optional5(choice(SMOKING_RULES)),
+  parties: optional5(choice(PARTIES_RULES)),
+  quiet_from: StayTimeInput,
+  quiet_until: StayTimeInput,
+  rooms: external_exports.preprocess(
+    (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
+    external_exports.array(RoomAnswersInput).max(MAX_ROOM_TYPES, "too_many_rooms").refine((list) => new Set(list.map((r) => r.id)).size === list.length, "value_invalid").nullable()
+  )
+}).transform((answers) => stayColumns(stayInputOf(answers)));
 var DetailsInput = external_exports.preprocess(
   (value) => value === void 0 || value === "" ? null : value,
-  external_exports.strictObject({ tour: optional3(TourAnswersInput), experience: optional3(ExperienceAnswersInput) }).nullable()
+  external_exports.strictObject({
+    tour: optional5(TourAnswersInput),
+    experience: optional5(ExperienceAnswersInput),
+    transport: optional5(TransportAnswersInput),
+    stay: optional5(StayAnswersInput)
+  }).nullable()
 );
+var tripBookingInput = {
+  booking_timing: bookingInput.booking_timing,
+  start_times: bookingInput.start_times,
+  book_until_hours: bookingInput.book_until_hours,
+  instant_confirm: bookingInput.instant_confirm,
+  cancellation: bookingInput.cancellation
+};
 function startTimesGiven(value, ctx) {
   if (value.booking_timing === "start_times" && (value.start_times ?? []).length === 0) {
     ctx.addIssue({ code: "custom", path: ["start_times"], message: "times_needed" });
@@ -67107,8 +67590,8 @@ var HoursInputSchema = external_exports.strictObject({
   periods: external_exports.array(
     external_exports.strictObject({
       label: optionalText(80),
-      from: optional3(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
-      to: optional3(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      from: optional5(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      to: optional5(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
       days: external_exports.strictObject(
         Object.fromEntries(WEEK_DAYS.map((d) => [d, DayHoursInput]))
       )
@@ -67119,10 +67602,10 @@ var HoursInputSchema = external_exports.strictObject({
 var RecurrenceInputSchema = external_exports.strictObject({
   freq: choice(["daily", "weekly"]),
   days: external_exports.array(choice(WEEK_DAYS)).max(7),
-  from: optional3(DateInput),
-  until: optional3(DateInput),
+  from: optional5(DateInput),
+  until: optional5(DateInput),
   start_time: TimeInput,
-  end_time: optional3(TimeInput)
+  end_time: optional5(TimeInput)
 }).superRefine((value, ctx) => {
   if (value.freq === "weekly" && value.days.length === 0) {
     ctx.addIssue({ code: "custom", path: ["days"], message: "days_required" });
@@ -67160,17 +67643,19 @@ var PlaceInputSchema = external_exports.strictObject({
   description: optionalText(2e4),
   category: choice(PLACE_CATEGORIES),
   ...location,
-  official_url: optional3(UrlInput),
-  hours: optional3(HoursInputSchema),
+  official_url: optional5(UrlInput),
+  hours: optional5(HoursInputSchema),
   ticket_info: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
   /** A restaurant's price range in words (Q83). */
   price_info: optionalText(200),
   /** Restaurants and places to stay: their type, from an open list (Q88); the first of `kinds` (Part 5). */
-  kind: optional3(OptionValueInput),
+  kind: optional5(OptionValueInput),
   /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
   kinds: OptionKindsInput,
+  /** A place to stay's answers and room types (Stage F8): the API keeps them for places to stay only. */
+  details: DetailsInput,
   ...listingDetailsInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
@@ -67180,12 +67665,12 @@ var PlaceInputSchema = external_exports.strictObject({
 var EventInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
-  starts_at: optional3(DateTimeInput),
-  ends_at: optional3(DateTimeInput),
-  recurrence: optional3(RecurrenceInputSchema),
-  place_id: optional3(IdSchema),
+  starts_at: optional5(DateTimeInput),
+  ends_at: optional5(DateTimeInput),
+  recurrence: optional5(RecurrenceInputSchema),
+  place_id: optional5(IdSchema),
   ...location,
-  booking_url: optional3(UrlInput),
+  booking_url: optional5(UrlInput),
   price_info: optionalText(2e3),
   recommended: recommended2,
   ...provenanceInput
@@ -67197,16 +67682,16 @@ var ActivityInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
   kind: OptionValueInput,
-  provider: optional3(external_exports.string().max(200, "text_too_long")),
-  duration_min: optional3(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
-  place_id: optional3(IdSchema),
+  provider: optional5(external_exports.string().max(200, "text_too_long")),
+  duration_min: optional5(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  place_id: optional5(IdSchema),
   ...location,
-  booking_url: optional3(UrlInput),
+  booking_url: optional5(UrlInput),
   price_info: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
-  website: optional3(UrlInput),
-  hours: optional3(HoursInputSchema),
+  website: optional5(UrlInput),
+  hours: optional5(HoursInputSchema),
   ...listingDetailsInput,
   ...bookingInput,
   details: DetailsInput,
@@ -67220,20 +67705,24 @@ var AmenityInputSchema = external_exports.strictObject({
   type: choice(AMENITY_TYPES),
   name: requiredText(200),
   ...location,
-  hours: optional3(HoursInputSchema),
+  hours: optional5(HoursInputSchema),
   notes: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
-  website: optional3(UrlInput),
+  website: optional5(UrlInput),
   /** Transport services: their type, from an open list (Q88); the first of `kinds` (Part 5). */
-  kind: optional3(OptionValueInput),
+  kind: optional5(OptionValueInput),
   /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
   kinds: OptionKindsInput,
   ...listingDetailsInput,
+  /** A transport trip's answers and booking rules (Stage F7): empty for the other services. */
+  details: DetailsInput,
+  ...tripBookingInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
   locationComplete(value, ctx);
   priceComplete(value, ctx);
+  startTimesGiven(value, ctx);
 });
 var AlertInputSchema = external_exports.strictObject({
   type: choice(ALERT_TYPES),
@@ -67241,8 +67730,8 @@ var AlertInputSchema = external_exports.strictObject({
   title: requiredText(200),
   message: requiredText(5e3),
   scope: AlertScopeInput.default({ district: true }),
-  starts_at: optional3(DateTimeInput),
-  ends_at: optional3(DateTimeInput),
+  starts_at: optional5(DateTimeInput),
+  ends_at: optional5(DateTimeInput),
   ...provenanceInput
 }).superRefine(endsAfterStart);
 var RequiredDateInput = external_exports.preprocess(
@@ -67252,9 +67741,9 @@ var RequiredDateInput = external_exports.preprocess(
 var OfferInputSchema = external_exports.strictObject({
   title: requiredText(120),
   details: optionalText(2e3),
-  place_id: optional3(IdSchema),
-  activity_id: optional3(IdSchema),
-  starts_on: optional3(DateInput),
+  place_id: optional5(IdSchema),
+  activity_id: optional5(IdSchema),
+  starts_on: optional5(DateInput),
   ends_on: RequiredDateInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
@@ -67271,9 +67760,9 @@ var OfferInputSchema = external_exports.strictObject({
 var TrailInputSchema = external_exports.strictObject({
   name: requiredText(200),
   summary: optionalText(600),
-  difficulty: optional3(choice(DIFFICULTIES)),
-  needs_guide: optional3(external_exports.boolean()),
-  needs_extra_ticket: optional3(external_exports.boolean()),
+  difficulty: optional5(choice(DIFFICULTIES)),
+  needs_guide: optional5(external_exports.boolean()),
+  needs_extra_ticket: optional5(external_exports.boolean()),
   ...provenanceInput
 });
 var SafePointInputSchema = external_exports.strictObject({
@@ -67281,7 +67770,7 @@ var SafePointInputSchema = external_exports.strictObject({
   notes: optionalText(2e3),
   lng: external_exports.number({ error: "location_missing" }).min(-180, "lng_invalid").max(180, "lng_invalid"),
   lat: external_exports.number({ error: "location_missing" }).min(-90, "lat_invalid").max(90, "lat_invalid"),
-  photo_media_id: optional3(IdSchema),
+  photo_media_id: optional5(IdSchema),
   ...provenanceInput
 });
 var CONTENT_TYPES = {
@@ -67302,14 +67791,14 @@ var SaveContentRequestSchema = external_exports.strictObject({
 });
 var ContentActionRequestSchema = external_exports.strictObject({
   revision: external_exports.int().min(1),
-  note: optional3(external_exports.string().max(1e3, "text_too_long"))
+  note: optional5(external_exports.string().max(1e3, "text_too_long"))
 });
 var SourceInputSchema = external_exports.strictObject({
   name: external_exports.string().trim().min(1, "text_required").max(200, "text_too_long"),
   type: choice(SOURCE_TYPES),
-  url: optional3(UrlInput),
-  terms_reviewed_at: optional3(DateInput),
-  notes: optional3(external_exports.string().max(5e3, "text_too_long"))
+  url: optional5(UrlInput),
+  terms_reviewed_at: optional5(DateInput),
+  notes: optional5(external_exports.string().max(5e3, "text_too_long"))
 });
 var CreateSourceRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
 var SaveSourceRequestSchema = external_exports.strictObject({
@@ -67321,16 +67810,16 @@ var NodeInputSchema = external_exports.strictObject({
   name: optionalText(200),
   notes: optionalText(2e3),
   /** A real field photo (task 1.6). */
-  photo_media_id: optional3(IdSchema),
+  photo_media_id: optional5(IdSchema),
   ...provenanceInput
 });
 var EdgeInputSchema = external_exports.strictObject({
-  steps_count: optional3(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
-  difficulty: optional3(choice(DIFFICULTIES)),
-  shade: optional3(choice(SHADE_LEVELS)),
-  stroller_ok: optional3(external_exports.boolean()),
-  ascent_m: optional3(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
-  descent_m: optional3(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  steps_count: optional5(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  difficulty: optional5(choice(DIFFICULTIES)),
+  shade: optional5(choice(SHADE_LEVELS)),
+  stroller_ok: optional5(external_exports.boolean()),
+  ascent_m: optional5(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  descent_m: optional5(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
   notes: optionalText(2e3),
   ...provenanceInput
 });
@@ -67343,7 +67832,7 @@ var SplitEdgeRequestSchema = external_exports.strictObject({
 });
 var CloseSegmentRequestSchema = external_exports.strictObject({
   reason: requiredText(500),
-  ends_at: optional3(DateTimeInput)
+  ends_at: optional5(DateTimeInput)
 });
 var TrailPlaceRequestSchema = external_exports.strictObject({
   place_id: IdSchema,
@@ -67353,7 +67842,7 @@ var MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 var MAX_AUDIO_BYTES = 40 * 1024 * 1024;
 var MediaInputSchema = external_exports.strictObject({
   alt: optionalText(300),
-  credit: optional3(external_exports.string().max(200, "text_too_long")),
+  credit: optional5(external_exports.string().max(200, "text_too_long")),
   ...provenanceInput
 });
 var PlaceMediaLinkSchema = external_exports.strictObject({
@@ -67436,6 +67925,16 @@ function useMessageCodes() {
   external_exports.config({ customError: (issue2) => builtInMessage(issue2) });
 }
 
+// ../../packages/shared/src/settings.ts
+var StayDistanceFromSchema = external_exports.strictObject({
+  type: external_exports.enum(["places", "amenities"], { error: "choice_required" }),
+  id: IdSchema
+});
+var StayDistanceRequestSchema = external_exports.strictObject({ from: StayDistanceFromSchema.nullable() });
+var OfficialRatingRequestSchema = external_exports.strictObject({
+  official_rating: external_exports.string().trim().min(1, "choice_required").max(64, "choice_required").nullable()
+});
+
 // ../../packages/shared/src/monitoring.ts
 var CLEANUP_KINDS = ["versions", "logs"];
 var CleanupRequestSchema = external_exports.strictObject({
@@ -67449,41 +67948,41 @@ var DAY_MS = 24 * 60 * 60 * 1e3;
 // ../../packages/shared/src/listings.ts
 var LISTING_TYPES = ["places", "activities", "amenities"];
 var OWNED_CONTENT_TYPES = [...LISTING_TYPES, "offers"];
-var trimmedOrNull2 = (value) => {
+var trimmedOrNull4 = (value) => {
   if (value === void 0) return null;
   if (typeof value !== "string") return value;
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 };
-var optional4 = (schema) => external_exports.preprocess(trimmedOrNull2, schema.nullable());
+var optional6 = (schema) => external_exports.preprocess(trimmedOrNull4, schema.nullable());
 var requiredText2 = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
 var UrlInput2 = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
 var OptionValues2 = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
-var whole2 = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
+var whole4 = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
 var ListingInputSchema = external_exports.strictObject({
   name: requiredText2(200),
   description: requiredText2(4e3),
   /** Its kind or type, from the category's choice list (LISTING_RULES.kindList; checked by the API, Q88). */
-  kind: optional4(external_exports.string().max(64, "choice_required")),
+  kind: optional6(external_exports.string().max(64, "choice_required")),
   /**
    * Its types where it may have several (LISTING_RULES.manyKinds; Part 5, Q144 B): up to MAX_KINDS, `kind` being the
    * first. Null from an app made before, which sends its first type as `kind`.
    */
   kinds: external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(MAX_KINDS, "too_many_kinds").nullable().default(null),
-  lng: optional4(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
-  lat: optional4(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
+  lng: optional6(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
+  lat: optional6(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
   phone: PhoneSchema,
-  whatsapp: optional4(PhoneSchema),
-  website: optional4(UrlInput2),
+  whatsapp: optional6(PhoneSchema),
+  website: optional6(UrlInput2),
   /** A simple week plus a note (Q85). */
-  hours: optional4(HoursInputSchema),
-  price_fils: optional4(whole2(MAX_PRICE_FILS)),
+  hours: optional6(HoursInputSchema),
+  price_fils: optional6(whole4(MAX_PRICE_FILS)),
   /** A value of the `price_unit` choice list (checked by the API, Q88). */
-  price_unit: optional4(external_exports.string().max(32, "choice_required")),
+  price_unit: optional6(external_exports.string().max(32, "choice_required")),
   /** Restaurants: the price range in words (Q83). */
-  price_info: optional4(external_exports.string().max(200, "text_too_long")),
+  price_info: optional6(external_exports.string().max(200, "text_too_long")),
   /** Experiences and tours, in minutes. */
-  duration_min: optional4(whole2(10080)),
+  duration_min: optional6(whole4(10080)),
   /**
    * What is included and not included (values of the `included_item` list), the languages it is offered in
    * (`language`), and who can join (B1, Q96, 2026-11-09). An app made before sends none of them.
@@ -67498,14 +67997,14 @@ var ListingInputSchema = external_exports.strictObject({
    * closing some hours before the start, the most guests in one booking, confirmed by the provider or at once, and the
    * meeting point in words (its pin is lng/lat). Asked of bookable listings only; an app made before sends none.
    */
-  booking_timing: optional4(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
+  booking_timing: optional6(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").default([]),
-  book_until_hours: optional4(whole2(MAX_BOOK_UNTIL_HOURS)),
-  max_guests: optional4(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  book_until_hours: optional6(whole4(MAX_BOOK_UNTIL_HOURS)),
+  max_guests: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.boolean({ error: "choice_required" }).default(false),
-  meeting_point: optional4(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
+  meeting_point: optional6(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
   /** Places at each start time; for "any time in opening hours", places per day (C2.1, Q112). */
-  places: optional4(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
+  places: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
   /**
    * A tour guide's answers to the tour's questions (Stage F3, Q182–Q184), every one optional. Null when not sent (an app
    * made before, or a category without them): the listing keeps the answers it has.
@@ -67513,6 +68012,16 @@ var ListingInputSchema = external_exports.strictObject({
   tour: TourInputSchema.nullable().default(null),
   /** A Things To Do provider's answers to its own questions (Stage F4, Q185–Q192), the same way. */
   experience: ExperienceInputSchema.nullable().default(null),
+  /**
+   * A driver's trip and vehicles (Stage F7, Q212–Q218; questions/transport.ts). Null when not sent (an app made before
+   * F7): the listing keeps its answers and is not booked in the app.
+   */
+  transport: TransportInputSchema.nullable().default(null),
+  /**
+   * A place to stay's check-in and check-out, facilities, house rules and room types (Stage F8, Q220–Q227;
+   * questions/stay.ts). Null when not sent (a category without them): the listing keeps its answers.
+   */
+  stay: StayInputSchema.nullable().default(null),
   /**
    * Versions, children and cancellation (Stage F5, Q156, Q157, Q160, Q163, Q194–Q198; versions.ts): the first version's
    * name, child price (per person) and group size (one price for the party, Q195); the children's ages; the second and
@@ -67522,8 +68031,8 @@ var ListingInputSchema = external_exports.strictObject({
     (value) => typeof value === "string" ? value.trim() || null : value,
     external_exports.string().max(VERSION_NAME_MAX, "text_too_long").nullable()
   ).optional(),
-  child_price_fils: optional4(whole2(MAX_PRICE_FILS)).optional(),
-  group_size: optional4(
+  child_price_fils: optional6(whole4(MAX_PRICE_FILS)).optional(),
+  group_size: optional6(
     external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")
   ).optional(),
   child_age_from: ChildAgeSchema.optional(),
@@ -67539,15 +68048,15 @@ var ListingDraftSchema = ListingInputSchema.extend({
   )
 });
 var RequiredDate = external_exports.preprocess(
-  trimmedOrNull2,
+  trimmedOrNull4,
   external_exports.iso.date({ error: (issue2) => issue2.input === null ? "date_required" : "date_invalid" })
 );
 var ProviderOfferInputSchema = external_exports.strictObject({
   /** The provider's own listing the offer comes from. */
   listing_id: IdSchema,
   title: requiredText2(120),
-  details: optional4(external_exports.string().max(2e3, "text_too_long")),
-  starts_on: optional4(external_exports.iso.date({ error: "date_invalid" })),
+  details: optional6(external_exports.string().max(2e3, "text_too_long")),
+  starts_on: optional6(external_exports.iso.date({ error: "date_invalid" })),
   ends_on: RequiredDate
 }).superRefine((value, ctx) => {
   if (value.starts_on && value.ends_on < value.starts_on) {
@@ -67586,10 +68095,18 @@ var BookingRequestSchema = external_exports.strictObject({
   guests: partyCount(1).optional(),
   adults: partyCount(1).optional(),
   children: partyCount(0).optional(),
-  infants: partyCount(0).optional()
-}).refine((b) => b.adults !== void 0 || b.guests !== void 0, { path: ["adults"], message: "adult_needed" });
+  infants: partyCount(0).optional(),
+  /**
+   * A transport trip (Stage F7; questions/transport.ts): the direction, passengers, bags, child seats, hours, the time
+   * back, the visitor's pickup and drop-off, their flight. Its vehicle is `version_id`; adults are not sent.
+   */
+  trip: TripRequestSchema.optional()
+}).refine((b) => b.adults !== void 0 || b.guests !== void 0 || b.trip !== void 0, {
+  path: ["adults"],
+  message: "adult_needed"
+});
 var BookingReasonRequestSchema = external_exports.strictObject({
-  reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text) => !contactInText(text), "contact_in_text")
+  reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text")
 });
 var PetraCityReasonRequestSchema = external_exports.strictObject({
   reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long")
@@ -67604,7 +68121,7 @@ var CheckInRequestSchema = external_exports.strictObject({
 });
 
 // ../../packages/shared/src/reviews.ts
-var ReviewWords = external_exports.string().trim().max(REVIEW_TEXT_MAX, "text_too_long").refine((text) => !contactInText(text), "contact_in_text").transform((text) => text === "" ? null : text);
+var ReviewWords = external_exports.string().trim().max(REVIEW_TEXT_MAX, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text").transform((text3) => text3 === "" ? null : text3);
 var Stars = external_exports.int({ error: "stars_required" }).min(1, "stars_required").max(MAX_STARS, "stars_required");
 var ReviewRequestSchema = external_exports.strictObject({
   listing_type: external_exports.enum(LISTING_TYPES),
@@ -67617,7 +68134,7 @@ var ReviewChangeRequestSchema = external_exports.strictObject({
   stars: Stars,
   text: ReviewWords.nullable().default(null)
 });
-var providerWords = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long").refine((text) => !contactInText(text), "contact_in_text");
+var providerWords = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text");
 var ReviewReplyRequestSchema = external_exports.strictObject({ text: providerWords(REVIEW_TEXT_MAX) });
 var ReviewReportRequestSchema = external_exports.strictObject({ reason: providerWords(REVIEW_REASON_MAX) });
 var ourWords = external_exports.string().trim().min(1, "text_required").max(REVIEW_REASON_MAX, "text_too_long");
@@ -67670,7 +68187,7 @@ var DocumentPlaceSchema = external_exports.strictObject({
   listing_id: IdSchema.nullable().default(null)
 });
 var RefuseDocumentRequestSchema = external_exports.strictObject({
-  note: external_exports.string().trim().min(1, "text_required").max(DOCUMENT_NOTE_MAX, "text_too_long").refine((text) => !contactInText(text), "contact_in_text")
+  note: external_exports.string().trim().min(1, "text_required").max(DOCUMENT_NOTE_MAX, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text")
 });
 var AcceptAgreementRequestSchema = external_exports.strictObject({ version: external_exports.string().min(1).max(20) });
 
@@ -67697,6 +68214,13 @@ var OPTION_LISTS = {
   led_by: { open: true, builtIn: LED_BY_OPTIONS },
   // A licence document's type (Stage F6, Q202): starts empty; Mohamad adds each as he confirms Q174 (invent nothing).
   document_type: { open: true, builtIn: [] },
+  // A place to stay's facilities, a room type's features and its bed types (Stage F8, Q224 A): the starter options on
+  // the F8 canvas (approved 2026-11-25), which Mohamad renames, adds to or deletes.
+  facility: { open: true, builtIn: FACILITY_OPTIONS },
+  room_feature: { open: true, builtIn: ROOM_FEATURE_OPTIONS },
+  bed_type: { open: true, builtIn: BED_TYPE_OPTIONS },
+  // A place to stay's official rating (Q164–Q167): 5 to 1 stars and "not rated" built in, and Mohamad's own classes.
+  official_rating: { open: true, builtIn: OFFICIAL_RATINGS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -69485,23 +70009,23 @@ function askHidden(question) {
     const input2 = process.stdin;
     process.stdout.write(question);
     if (!input2.isTTY) {
-      let text2 = "";
+      let text4 = "";
       input2.setEncoding("utf8");
       const onData = (chunk) => {
-        text2 += chunk;
-        const end = text2.indexOf("\n");
+        text4 += chunk;
+        const end = text4.indexOf("\n");
         if (end >= 0) {
           input2.off("data", onData);
           input2.pause();
           process.stdout.write("\n");
-          resolve(text2.slice(0, end).replace(/\r$/, ""));
+          resolve(text4.slice(0, end).replace(/\r$/, ""));
         }
       };
       input2.on("data", onData);
       input2.resume();
       return;
     }
-    let text = "";
+    let text3 = "";
     input2.setRawMode(true);
     input2.setEncoding("utf8");
     const done = (error62) => {
@@ -69510,14 +70034,14 @@ function askHidden(question) {
       input2.pause();
       process.stdout.write("\n");
       if (error62) reject(error62);
-      else resolve(text);
+      else resolve(text3);
     };
     const onKey = (chunk) => {
       for (const char of chunk) {
         if (char === "\r" || char === "\n") return done();
         if (char === "") return done(new ResetError("Stopped. Nothing was changed."));
-        if (char === "\x7F" || char === "\b") text = [...text].slice(0, -1).join("");
-        else if (char >= " ") text += char;
+        if (char === "\x7F" || char === "\b") text3 = [...text3].slice(0, -1).join("");
+        else if (char >= " ") text3 += char;
       }
     };
     input2.on("data", onKey);
