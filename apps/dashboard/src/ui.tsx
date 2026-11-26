@@ -1,5 +1,5 @@
 // Small building blocks shared by the dashboard's screens.
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from './i18n.ts';
@@ -272,4 +272,46 @@ export function Notice({ kind, children }: { kind: 'error' | 'warning' | 'succes
 export function StatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
   return <span className={`badge status-${status}`}>{t(`options.status.${status}`)}</span>;
+}
+
+/**
+ * A room type's, a vehicle's or a version's Remove (Stages F5, F7, F8) asks once more before the row leaves the form,
+ * as the app does (F8 try-out, 2026-11-26): nothing is lost until Save, but one click no longer drops a filled-in row.
+ * Focus moves to "Keep it", the safe answer.
+ */
+export function RemoveAsk({ label, question, onRemove }: { label: string; question: string; onRemove: () => void }) {
+  const { t } = useTranslation();
+  const [asking, setAsking] = useState(false);
+  const keep = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (asking) keep.current?.focus();
+  }, [asking]);
+  return (
+    <div className="actions wrap remove-ask">
+      {asking ? (
+        <>
+          <p className="remove-question" role="status">
+            {question}
+          </p>
+          <button
+            type="button"
+            className="danger"
+            onClick={() => {
+              setAsking(false);
+              onRemove();
+            }}
+          >
+            {t('edit.removeYes')}
+          </button>
+          <button ref={keep} type="button" className="ghost" onClick={() => setAsking(false)}>
+            {t('edit.removeNo')}
+          </button>
+        </>
+      ) : (
+        <button type="button" className="ghost" onClick={() => setAsking(true)}>
+          {label}
+        </button>
+      )}
+    </div>
+  );
 }

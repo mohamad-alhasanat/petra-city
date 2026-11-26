@@ -3752,9 +3752,12 @@ dl.facts dd a {
   margin: var(--space-3) var(--space-3) 0;
 }
 @container (max-width: 719px) {
+  /* 7 or 8 steps do not fit one row on a phone (F8 try-out): they wrap. */
   .step-list ol {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    row-gap: var(--space-2);
   }
   .step-link {
     position: relative;
@@ -4818,6 +4821,8 @@ dl.facts dd a {
   color: var(--color-on-highlight-fill);
   font-size: 13px;
   font-weight: 700;
+  /* Still seen on a gold photo. */
+  box-shadow: 0 0 0 2px var(--color-bg);
 }
 .stay-photo:disabled {
   opacity: 0.45;
@@ -4830,6 +4835,7 @@ dl.facts dd a {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 .rating-head .card-title {
   margin: 0;
@@ -4855,6 +4861,27 @@ dl.facts dd a {
 }
 .stay-distance button {
   min-height: 48px;
+}
+/* F8 try-out (2026-11-26): the stay step's parts start under their titles without extra space; tick boxes and room
+   photos show the gold focus ring; a room's price per night stays on one line in the preview; a row's Remove asks. */
+.stay-card > .trip-part:first-of-type {
+  margin-top: 0;
+}
+.stay-card .trip-part > .card-title,
+.stay-card .trip-part > .stay-checks > .card-title {
+  margin-top: 0;
+}
+.day-check input:focus-visible,
+.stay-photo:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.app-nowrap {
+  white-space: nowrap;
+}
+.remove-question {
+  flex-basis: 100%;
+  margin: 0;
 }
 .phone-screen .app-stars {
   color: var(--color-highlight);

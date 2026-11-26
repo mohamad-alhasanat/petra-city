@@ -16,7 +16,7 @@ import {
   isTransfer,
 } from '@petra-city/shared';
 import { ApiError } from '../../api.ts';
-import { CheckField, Field, fieldError, fieldMessage } from '../../ui.tsx';
+import { CheckField, Field, RemoveAsk, fieldError, fieldMessage } from '../../ui.tsx';
 import type { TripEdit, VehicleEdit } from './transportForm.ts';
 import { newVehicle, numberText, priceText, tripEditOf, tripText, typedNumber, typedPrice } from './transportForm.ts';
 
@@ -332,18 +332,15 @@ export function VehiclesEditor({ id, value, onChange, error, disabled = false }:
               onChange={(on) => setVehicle(chosen, { wheelchair: on })}
             />
           </div>
-          <div className="actions">
-            <button
-              type="button"
-              className="ghost"
-              onClick={() => {
-                setVehicles(vehicles.filter((_, i) => i !== chosen));
-                setOpen(Math.max(0, chosen - 1));
-              }}
-            >
-              {t('transport.remove', { n: chosen + 1 })}
-            </button>
-          </div>
+          <RemoveAsk
+            key={chosen}
+            label={t('transport.remove', { n: chosen + 1 })}
+            question={t('transport.removeAsk', { n: chosen + 1 })}
+            onRemove={() => {
+              setVehicles(vehicles.filter((_, i) => i !== chosen));
+              setOpen(Math.max(0, chosen - 1));
+            }}
+          />
         </div>
       )}
 

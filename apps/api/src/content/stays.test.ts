@@ -174,6 +174,49 @@ describe('a place to stay (Stage F8)', () => {
     expect(stay.rooms[0]?.photos).toEqual([second!.id]);
   });
 
+  it('is written on the dashboard too: its answers and room types kept, priced by its rooms (F8 check)', async () => {
+    const api = await startApi();
+    const owner = await setUpOwner(api);
+    // As the dashboard sends it: each room type's name in words of each language.
+    const rooms = STAY.rooms.map((r) => ({ ...r, name: { en: r.name } }));
+    const place = {
+      name: { en: 'Test dashboard stay' },
+      summary: null,
+      description: null,
+      category: 'accommodation',
+      ...INSIDE,
+      official_url: null,
+      ticket_info: null,
+      recommended: false,
+      source_id: null,
+      source_url: null,
+      verified_by: null,
+      last_verified: null,
+      confidence: 'needs_check',
+      details: { stay: { ...STAY, rooms } },
+    };
+    const created = await owner.post('/content/places', { data: place });
+    expect(created.status).toBe(201);
+    const record = (created.body?.record ?? {}) as Record<string, unknown>;
+    expect(record).toMatchObject({ price_fils: 45000, price_unit: 'night' });
+    expect((record.details as { stay: { rooms: unknown[] } }).stay.rooms).toHaveLength(2);
+
+    // More adults than the room type sleeps is typed wrong: refused on Save, under its box (Q221).
+    const wrong = await owner.post(`/content/places/${String(record.id)}`, {
+      revision: record.revision,
+      data: { ...place, details: { stay: { ...STAY, rooms: [{ ...rooms[0], max_adults: 3 }] } } },
+    });
+    expect(wrong.status).toBe(400);
+    expect(wrong.body?.fields).toContainEqual({ field: 'details.stay.rooms.0.max_adults', message: 'number_too_big' });
+
+    // Any other place keeps no stay answers.
+    const landmark = await owner.post('/content/places', {
+      data: { ...place, name: { en: 'Test spot' }, category: 'landmark' },
+    });
+    expect(landmark.status).toBe(201);
+    expect((landmark.body?.record as Record<string, unknown>).details).toBeNull();
+  });
+
   it('may have 20 photos', async () => {
     const api = await startApi();
     const owner = await setUpOwner(api);

@@ -8,7 +8,7 @@ import { PlusIcon } from 'lucide-react';
 import type { Cancellation, OptionLists } from '@petra-city/shared';
 import { CANCELLATIONS, MAX_VERSIONS, priceCountOf } from '@petra-city/shared';
 import { choicesOf } from '../../options.ts';
-import { Field, SelectField, fieldError } from '../../ui.tsx';
+import { Field, RemoveAsk, SelectField, fieldError } from '../../ui.tsx';
 import type { FormValues } from './fields.ts';
 import { newVersionBoxes, versionBoxesOf, versionBoxesText } from './versionForm.ts';
 import type { VersionBoxes } from './versionForm.ts';
@@ -225,18 +225,15 @@ export function VersionsEditor({
             {count !== 'group' && box('most', t('versions.mostLabel'), t('versions.mostHint'), 'numeric')}
           </div>
           {chosen > 0 && (
-            <div className="actions">
-              <button
-                type="button"
-                className="ghost"
-                onClick={() => {
-                  setValue('versions', versionBoxesText(extras.filter((_, i) => i !== chosen - 1)));
-                  setOpen(0);
-                }}
-              >
-                {t('versions.remove', { n: chosen + 1 })}
-              </button>
-            </div>
+            <RemoveAsk
+              key={chosen}
+              label={t('versions.remove', { n: chosen + 1 })}
+              question={t('versions.removeAsk', { n: chosen + 1 })}
+              onRemove={() => {
+                setValue('versions', versionBoxesText(extras.filter((_, i) => i !== chosen - 1)));
+                setOpen(0);
+              }}
+            />
           )}
         </div>
 

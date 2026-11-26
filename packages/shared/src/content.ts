@@ -334,31 +334,38 @@ const OptionWord = z.string().trim().min(1, 'choice_required').max(64, 'choice_r
 const StayTimeInput = optional(z.string().regex(START_TIME_PATTERN, 'time_invalid'));
 
 /** One room type of a place to stay (Stage F8, Q220–Q226): its name in words, its numbers and its choices. */
-const RoomAnswersInput = z.strictObject({
-  id: z.string().regex(VERSION_ID_PATTERN, 'value_invalid'),
-  name: optionalText(VERSION_NAME_MAX),
-  count: wholeInput(1, MAX_ROOMS_OF_TYPE),
-  whole_place: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
-  bedrooms: wholeInput(1, MAX_BEDROOMS),
-  beds: listOf(
-    z.strictObject({
-      type: OptionWord,
-      count: z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_BEDS_OF_TYPE, 'number_invalid'),
-    }),
-    MAX_BED_KINDS,
-    'too_many_beds',
-  ),
-  sleeps: wholeInput(1, MAX_ROOM_SLEEPS),
-  max_adults: wholeInput(1, MAX_ROOM_SLEEPS),
-  size_m2: wholeInput(1, MAX_ROOM_SIZE_M2),
-  features: listOf(OptionWord, MAX_STAY_OPTIONS, 'choice_required'),
-  breakfast: optional(choice(BREAKFAST_CHOICES)),
-  extra_beds: wholeInput(0, MAX_EXTRA_BEDS),
-  extra_bed_fils: wholeInput(0, MAX_PRICE_FILS),
-  cribs: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
-  photos: listOf(IdSchema, MAX_ROOM_PHOTOS, 'too_many_photos'),
-  price_fils: wholeInput(0, MAX_PRICE_FILS),
-});
+const RoomAnswersInput = z
+  .strictObject({
+    id: z.string().regex(VERSION_ID_PATTERN, 'value_invalid'),
+    name: optionalText(VERSION_NAME_MAX),
+    count: wholeInput(1, MAX_ROOMS_OF_TYPE),
+    whole_place: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
+    bedrooms: wholeInput(1, MAX_BEDROOMS),
+    beds: listOf(
+      z.strictObject({
+        type: OptionWord,
+        count: z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_BEDS_OF_TYPE, 'number_invalid'),
+      }),
+      MAX_BED_KINDS,
+      'too_many_beds',
+    ),
+    sleeps: wholeInput(1, MAX_ROOM_SLEEPS),
+    max_adults: wholeInput(1, MAX_ROOM_SLEEPS),
+    size_m2: wholeInput(1, MAX_ROOM_SIZE_M2),
+    features: listOf(OptionWord, MAX_STAY_OPTIONS, 'choice_required'),
+    breakfast: optional(choice(BREAKFAST_CHOICES)),
+    extra_beds: wholeInput(0, MAX_EXTRA_BEDS),
+    extra_bed_fils: wholeInput(0, MAX_PRICE_FILS),
+    cribs: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
+    photos: listOf(IdSchema, MAX_ROOM_PHOTOS, 'too_many_photos'),
+    price_fils: wholeInput(0, MAX_PRICE_FILS),
+  })
+  .superRefine((room, ctx) => {
+    // No more adults than the room type sleeps (Q221): typed wrong, so refused on Save (F8 try-out, 2026-11-26).
+    if (typeof room.sleeps === 'number' && typeof room.max_adults === 'number' && room.max_adults > room.sleeps) {
+      ctx.addIssue({ code: 'custom', path: ['max_adults'], message: 'number_too_big' });
+    }
+  });
 
 /**
  * A place to stay's answers (Stage F8, Q220–Q227): filled by the provider in the app, or here. Kept as the app keeps
@@ -536,6 +543,8 @@ export const PlaceInputSchema = z
     kind: optional(OptionValueInput),
     /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
     kinds: OptionKindsInput,
+    /** A place to stay's answers and room types (Stage F8): the API keeps them for places to stay only. */
+    details: DetailsInput,
     ...listingDetailsInput,
     ...provenanceInput,
   })

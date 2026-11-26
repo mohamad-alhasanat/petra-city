@@ -1071,7 +1071,9 @@ function RoomCard({ room, index, lists }: { room: PreviewRoom; index: number; li
       <p className="app-version-head">
         <span className="app-strong">{room.name || t('listingPreview.roomNumber', { n: index + 1 })}</span>
         {room.price !== null && (
-          <span className="app-strong">{t('listingPreview.perNightAmount', { amount: formatJod(room.price) })}</span>
+          <span className="app-strong app-nowrap">
+            {t('listingPreview.perNightAmount', { amount: formatJod(room.price) })}
+          </span>
         )}
       </p>
       {fits.length + beds.length > 0 && (

@@ -428,7 +428,9 @@
     },
     "tourGuideKind": "A tour guide’s tour (Tour Guides)",
     "tourGuideKindHint": "Set by the Tour Guides page. Experience types are for Things To Do.",
-    "tourGuideKindLabel": "Type"
+    "tourGuideKindLabel": "Type",
+    "removeYes": "Remove",
+    "removeNo": "Keep it"
   },
   "paste": {
     "label": "Paste a place",
@@ -1750,10 +1752,16 @@
         "title": "Places to stay: rooms, house rules and the official rating",
         "paragraphs": [
           "A listing on Accommodation has two steps of its own after Details. The stay: check-in from and until and check-out until, which take the place of opening hours (a place to stay no longer shows them; hours saved before are kept), what the place offers (from your Facilities list), and its house rules: children, pets, smoking, parties and events, and quiet hours. Every rule is optional.",
-          "Rooms and prices: up to 10 room types in a table; Change opens one below it. Each has its name, how many rooms of it, whether it is a whole place (then its bedrooms), its beds (from Bed types), who fits (Sleeps and At most adults: children fill the other places, and babies under 2 in a crib don't count), its size, what is in the room (Room features), breakfast (included, not served, or available and paid at the place), extra beds with a price per bed per night, free cribs, up to 3 of the listing's own photos, and its price per night for the whole room. The card shows “From” the cheapest. A stay without room types keeps its old price and unit until they are added.",
-          "Official rating, on The stay: only you set it, from the place's own classification certificate: 5 to 1 stars, Not rated, or one of your own classes (Settings → Choice lists → Official ratings). Providers see it and can't change it. It goes to the live listing at once, without review, and reaches phones with the content update it starts. Cards and pages call it “Official rating”, apart from the guests' rating.",
+          "Rooms and prices: up to 10 room types in a table; Change opens one below it. Each has its name, how many rooms of it, whether it is a whole place (then its bedrooms), its beds (from Bed types), who fits (Sleeps and At most adults: children fill the other places, and babies under 2 in a crib don’t count), its size, what is in the room (Room features), breakfast (included, not served, or available and paid at the place), extra beds with a price per bed per night, free cribs, up to 3 of the listing’s own photos, and its price per night for the whole room. The card shows “From” the cheapest. A stay without room types keeps its old price and unit until they are added.",
+          "Official rating, on The stay: only you set it, from the place’s own classification certificate: 5 to 1 stars, Not rated, or one of your own classes (Settings → Choice lists → Official ratings). Providers see it and can’t change it. It goes to the live listing at once, without review, and reaches phones with the content update it starts. Cards and pages call it “Official rating”, apart from the guests' rating.",
           "To be sent, a stay needs check-in from, check-out until and at least one room type with its name, how many, who fits and its price per night. Deleting one of its photos takes it out of its room types.",
           "Visitors see the official rating and the guests’ rating, the distance in a straight line from the pin set under Settings → Choice lists → Distances on Accommodation, check-in and check-out, “From” the cheapest room per night, its Rooms (each opens with its photos), what it offers and its house rules. Accommodation’s page filters on the official rating, type, bedrooms of whole places, facilities, breakfast included and price per night, and can be sorted by official rating. Booking a stay in the app comes later."
+        ],
+        "images": [
+          {
+            "src": "stay-step",
+            "alt": "A place to stay on its step The stay: the Official rating card with 4 stars, check-in and check-out, and what the place offers, with the preview beside it showing the official rating, check-in and check-out and “From” per night."
+          }
         ]
       },
       {
@@ -2546,7 +2554,11 @@
       "checkIn": "Check-in {{from}}–{{until}}",
       "checkOut": "check-out until {{until}}",
       "quiet": "Quiet hours {{from}}–{{until}}",
-      "fromPerNight": "From {{amount}} JOD per night"
+      "fromPerNight": "From {{amount}} JOD per night",
+      "roomsCount_one": "{{count}} room",
+      "roomsCount_other": "{{count}} rooms",
+      "extraBeds_one": "{{count}} extra bed, {{amount}} JOD per night",
+      "extraBeds_other": "Up to {{count}} extra beds, {{amount}} JOD each per night"
     }
   },
   "choiceLists": {
@@ -2639,7 +2651,8 @@
       "swappedDone": "“{{label}}” is now “{{to}}” on the listing, and the provider is told.",
       "unnamed": "a listing without a name yet"
     },
-    "neededRating": "Built in: the app reads its stars"
+    "neededRating": "Built in: the app reads its stars",
+    "placesGroup": "Places to stay"
   },
   "visuals": {
     "title": "App visuals",
@@ -3225,7 +3238,8 @@
     "ruleHint": {
       "free_24h": "Visitors get everything back if they cancel 24 hours or more before it starts.",
       "non_refundable": "Visitors get nothing back if they cancel. If the provider or Petra City cancels, they get everything back."
-    }
+    },
+    "removeAsk": "Remove version {{n}}? It leaves the listing when you save."
   },
   "documents": {
     "title": "Licence documents",
@@ -3398,7 +3412,8 @@
     "remove": "Remove vehicle {{n}}",
     "add": "Add a vehicle",
     "full": "{{max}} vehicles, the most a listing has.",
-    "notBookedBooking": "Not booked in the app: visitors see its price and hours, with no Book button. To take bookings, choose a booked service on The trip."
+    "notBookedBooking": "Not booked in the app: visitors see its price and hours, with no Book button. To take bookings, choose a booked service on The trip.",
+    "removeAsk": "Remove vehicle {{n}}? It leaves the listing when you save."
   },
   "stay": {
     "label": "The stay",
@@ -3443,7 +3458,7 @@
     "ratingNone": "None",
     "ratingHint": "From the place's own classification certificate (see the provider's licence documents). Providers see it and can't change it. It goes to the live listing at once, without review, and phones get it with the next app content update. Your own classes, added in Settings → Choice lists → Official ratings, show in this list too.",
     "rooms": "Room types",
-    "roomsHint": "Up to {{max}} room types, each with who fits, its beds, breakfast, extra beds, photos and its price per night for the whole room. Change opens one below the table.",
+    "roomsHint": "Prices are per night for the whole room or place, not per person. Change opens a room type below the table.",
     "noRooms": "No room types yet.",
     "roomName": "Name",
     "whoFits": "Who fits",
@@ -3458,7 +3473,7 @@
     "perNight": "{{price}} JOD",
     "bedCount_one": "{{bed}}",
     "bedCount_other": "{{bed}} × {{count}}",
-    "fits": "Sleeps {{sleeps}} · {{adults}} adults",
+    "fits": "Sleeps {{sleeps}} · up to {{adults}} adults",
     "extraBedsLine_one": "{{count}} · {{price}}",
     "extraBedsLine_other": "{{count}} · {{price}} each",
     "roomNumber": "Room type {{n}}",
@@ -3496,7 +3511,11 @@
     "removeRoom": "Remove room type {{n}}",
     "addRoom": "Add a room type",
     "full": "At most {{max}} room types.",
-    "oldPrice": "Until its room types are added, the price and unit below stay on its card, as before."
+    "oldPrice": "Until its room types are added, the price and unit below stay on its card, as before.",
+    "adultsTooMany": "No more adults than the room sleeps.",
+    "photoLabel": "Listing photo {{n}}: {{alt}}",
+    "ratingSaved": "Saved: live in the app now.",
+    "removeRoomAsk": "Remove room type {{n}}? It leaves the listing when you save."
   },
   "stayDistance": {
     "title": "Distances on Accommodation",

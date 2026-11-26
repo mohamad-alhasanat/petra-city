@@ -40,8 +40,10 @@ const HINTED: ReadonlySet<string> = new Set([
   'bed_type',
   'official_rating',
 ]);
+/** The lists whose own word replaces the general one (official ratings: only Mohamad sets a stay's). */
+const OWN_HINT: ReadonlySet<string> = new Set(['official_rating']);
 
-export function ChoiceLists({ list }: { list: OptionList | 'suggested' }) {
+export function ChoiceLists({ list }: { list: OptionList | 'suggested' | 'distances' }) {
   const { t } = useTranslation();
   const [lists, setLists] = useState<OptionLists | null>(null);
   const [suggestions, setSuggestions] = useState<readonly OptionSuggestionView[] | null>(null);
@@ -99,27 +101,37 @@ export function ChoiceLists({ list }: { list: OptionList | 'suggested' }) {
 
   async function add(event: FormEvent) {
     event.preventDefault();
-    if (list === 'suggested') return;
+    if (!optionList) return;
     const words = label.trim();
     if (!words) return;
-    const ok = await change(() => post('/options', { list, label: words }), t('choiceLists.added', { label: words }));
+    const ok = await change(
+      () => post('/options', { list: optionList, label: words }),
+      t('choiceLists.added', { label: words }),
+    );
     if (ok) setLabel('');
   }
 
   const suggestedView = list === 'suggested';
-  const all = !suggestedView ? (lists?.[list] ?? []) : [];
+  // Distances on Accommodation (Stage F8): a setting of its own, shown where a list would be.
+  const distancesView = list === 'distances';
+  const optionList: OptionList | null = list === 'suggested' || list === 'distances' ? null : list;
+  const all = optionList ? (lists?.[optionList] ?? []) : [];
   // A provider's option waiting for review shows under "Suggested by providers", not in its list (Part 4).
   const options = all.filter((o) => !o.waiting);
   const move = (from: number, to: number) => {
-    if (suggestedView) return;
+    if (!optionList) return;
     const ids = options.map((o) => o.id);
     const [moved] = ids.splice(from, 1);
     ids.splice(to, 0, moved as string);
     // The waiting options keep their places after the list's own.
     const order = [...ids, ...all.filter((o) => o.waiting).map((o) => o.id)];
-    void change(() => post('/options/order', { list, ids: order }), t('choiceLists.reordered'), moved ?? null);
+    void change(
+      () => post('/options/order', { list: optionList, ids: order }),
+      t('choiceLists.reordered'),
+      moved ?? null,
+    );
   };
-  const open = !suggestedView && OPTION_LISTS[list].open;
+  const open = optionList !== null && OPTION_LISTS[optionList].open;
   const waitingIn = (l: OptionList) => suggestions?.filter((s) => s.list === l).length ?? 0;
 
   return (
@@ -161,9 +173,13 @@ export function ChoiceLists({ list }: { list: OptionList | 'suggested' }) {
               {t(`choiceLists.lists.${l}`)}
             </a>
           ))}
+          <p className="nav-group">{t('choiceLists.placesGroup')}</p>
+          <a href="#/options?list=distances" aria-current={distancesView ? 'page' : undefined}>
+            {t('stayDistance.title')}
+          </a>
         </nav>
 
-        {suggestedView ? (
+        {list === 'suggested' ? (
           <section className="card" aria-labelledby="list-title">
             <h2 className="card-title" id="list-title">
               {t('choiceLists.suggested.title')}
@@ -224,12 +240,16 @@ export function ChoiceLists({ list }: { list: OptionList | 'suggested' }) {
             )}
             <p className="hint block">{t('choiceLists.suggested.notUnits')}</p>
           </section>
+        ) : list === 'distances' ? (
+          <StayDistanceCard />
         ) : (
           <section className="card" aria-labelledby="list-title">
             <h2 className="card-title" id="list-title">
               {t(`choiceLists.lists.${list}`)}
             </h2>
-            <p className="hint block">{open ? t('choiceLists.openHint') : t('choiceLists.builtInHint')}</p>
+            {!OWN_HINT.has(list) && (
+              <p className="hint block">{open ? t('choiceLists.openHint') : t('choiceLists.builtInHint')}</p>
+            )}
             {HINTED.has(list) && <p className="hint block">{t(`choiceLists.listHint.${list}`)}</p>}
             {waitingIn(list) > 0 && (
               <p className="hint block">
@@ -288,8 +308,6 @@ export function ChoiceLists({ list }: { list: OptionList | 'suggested' }) {
             )}
           </section>
         )}
-        {/* A place to stay's distance (Stage F8, canvas board 8): the pin it is measured from. */}
-        <StayDistanceCard />
       </div>
     </>
   );
@@ -517,7 +535,7 @@ function OptionRow({
     <li className="option-row">
       <div className="option-name">
         <label htmlFor={id} className="visually-hidden">
-          {t('choiceLists.nameOf', { value: option.value })}
+          {t('choiceLists.nameOf', { value: option.label })}
         </label>
         <input
           id={id}

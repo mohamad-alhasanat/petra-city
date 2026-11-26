@@ -21,7 +21,7 @@ import {
 } from '@petra-city/shared';
 import { ApiError, api, post } from '../../api.ts';
 import { choicesOf } from '../../options.ts';
-import { CheckField, ErrorNotice, Field, SelectField, fieldError, fieldMessage } from '../../ui.tsx';
+import { CheckField, ErrorNotice, Field, Notice, RemoveAsk, SelectField, fieldError, fieldMessage } from '../../ui.tsx';
 import { PackResultNotice } from '../PackNotices.tsx';
 import type { RoomEdit, StayEdit } from './stayForm.ts';
 import { newRoom, stayEditOf, stayText, typedTime } from './stayForm.ts';
@@ -56,6 +56,7 @@ function labelsOf(lists: OptionLists | null) {
 function OptionChecks({
   id,
   legend,
+  legendClass = 'field-label',
   options,
   chosen,
   onChange,
@@ -63,6 +64,8 @@ function OptionChecks({
 }: {
   readonly id: string;
   readonly legend: string;
+  /** What the place offers is a part of the stay's card: titled like the others. */
+  readonly legendClass?: string;
   readonly options: readonly { value: string; label: string }[];
   readonly chosen: readonly string[];
   readonly onChange: (values: string[]) => void;
@@ -71,7 +74,7 @@ function OptionChecks({
   const { t } = useTranslation();
   return (
     <fieldset className="stay-checks" id={id} aria-describedby={error ? `${id}-error` : undefined}>
-      <legend className="field-label">{legend}</legend>
+      <legend className={legendClass}>{legend}</legend>
       {options.length === 0 ? (
         <p className="hint">{t('stay.emptyList')}</p>
       ) : (
@@ -131,7 +134,7 @@ export function StayEditor({ id, value, onChange, error, lists, disabled = false
   const facilities = stay.facilities ?? [];
 
   return (
-    <fieldset className="card tour-card" id={id} disabled={disabled}>
+    <fieldset className="card tour-card stay-card" id={id} disabled={disabled}>
       <legend className="visually-hidden">{t('steps.stay')}</legend>
       <div className="trip-part">
         <h3 className="card-title">{t('stay.times')}</h3>
@@ -146,6 +149,7 @@ export function StayEditor({ id, value, onChange, error, lists, disabled = false
         <OptionChecks
           id={`${id}-facilities`}
           legend={t('stay.facilities')}
+          legendClass="card-title"
           options={choicesOf(lists, 'facility', undefined, facilities) ?? []}
           chosen={facilities}
           onChange={(values) => set({ facilities: values })}
@@ -197,6 +201,7 @@ export function OfficialRatingCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [pack, setPack] = useState<PackResult | null>(null);
+  const [saved, setSaved] = useState(false);
   const options = choicesOf(lists, 'official_rating', undefined, value ? [value] : []) ?? [];
 
   async function change(next: string) {
@@ -204,12 +209,14 @@ export function OfficialRatingCard({
     setBusy(true);
     setError(null);
     setPack(null);
+    setSaved(false);
     try {
       const res = await post<{ official_rating: string | null; pack: PackResult | null }>(
         `/content/places/${recordId}/official-rating`,
         { official_rating: next === '' ? null : next },
       );
       setPack(res.pack);
+      setSaved(true);
       onSaved();
     } catch (e) {
       setError(e);
@@ -242,6 +249,7 @@ export function OfficialRatingCard({
       )}
       <p className="hint block">{t('stay.ratingHint')}</p>
       {error !== null && <ErrorNotice error={error} />}
+      {saved && <Notice kind="success">{t('stay.ratingSaved')}</Notice>}
       <PackResultNotice result={pack} />
     </section>
   );
@@ -303,7 +311,10 @@ export function RoomsEditor({
   const setRoom = (i: number, patch: Partial<RoomEdit>) =>
     setRooms(rooms.map((r, n) => (n === i ? { ...r, ...patch } : r)));
   const errorOf = (i: number, key: string) => fieldError(error, `${AT}.rooms.${i}.${key}`);
-  const rowHasError = (i: number) => ROOM_KEYS.some((key) => errorOf(i, key));
+  // No more adults than the room type sleeps (Q221): said at once, and refused on Save.
+  const adultsTooMany = (r: RoomEdit | undefined) =>
+    r !== undefined && typeof r.sleeps === 'number' && typeof r.max_adults === 'number' && r.max_adults > r.sleeps;
+  const rowHasError = (i: number) => ROOM_KEYS.some((key) => errorOf(i, key)) || adultsTooMany(rooms[i]);
   const listError = exactError(error, `${AT}.rooms`);
   const price = (fils: RoomEdit['price_fils']) =>
     typeof fils === 'number' ? t('stay.perNight', { price: formatJod(fils) }) : fils === null ? '—' : fils;
@@ -320,7 +331,7 @@ export function RoomsEditor({
         id={`${id}-${chosen}-${key}`}
         label={label}
         hint={hint}
-        error={errorOf(chosen, key)}
+        error={key === 'max_adults' && adultsTooMany(room) ? t('stay.adultsTooMany') : errorOf(chosen, key)}
         inputMode="numeric"
         value={numberText(room[key])}
         onChange={(e) => setRoom(chosen, { [key]: typedNumber(e.target.value) })}
@@ -556,7 +567,7 @@ export function RoomsEditor({
               <p className="hint">{t('stay.photosNone')}</p>
             ) : (
               <div className="stay-photos">
-                {gallery.map((m) => {
+                {gallery.map((m, g) => {
                   const picked = photos.indexOf(m.id);
                   const full = picked < 0 && photos.length >= MAX_ROOM_PHOTOS;
                   return (
@@ -565,7 +576,11 @@ export function RoomsEditor({
                       type="button"
                       className={picked >= 0 ? 'stay-photo picked' : 'stay-photo'}
                       aria-pressed={picked >= 0}
-                      aria-label={picked >= 0 ? t('stay.photoPicked', { n: picked + 1, alt: m.alt }) : m.alt}
+                      aria-label={
+                        picked >= 0
+                          ? t('stay.photoPicked', { n: picked + 1, alt: m.alt })
+                          : t('stay.photoLabel', { n: g + 1, alt: m.alt })
+                      }
                       disabled={full}
                       onClick={() => {
                         const next = picked >= 0 ? photos.filter((p) => p !== m.id) : [...photos, m.id];
@@ -582,18 +597,15 @@ export function RoomsEditor({
             {errorOf(chosen, 'photos') && <p className="field-error">{errorOf(chosen, 'photos')}</p>}
           </fieldset>
 
-          <div className="actions">
-            <button
-              type="button"
-              className="ghost"
-              onClick={() => {
-                setRooms(rooms.filter((_, i) => i !== chosen));
-                setOpen(Math.max(0, chosen - 1));
-              }}
-            >
-              {t('stay.removeRoom', { n: chosen + 1 })}
-            </button>
-          </div>
+          <RemoveAsk
+            key={room.id}
+            label={t('stay.removeRoom', { n: chosen + 1 })}
+            question={t('stay.removeRoomAsk', { n: chosen + 1 })}
+            onRemove={() => {
+              setRooms(rooms.filter((_, i) => i !== chosen));
+              setOpen(Math.max(0, chosen - 1));
+            }}
+          />
         </div>
       )}
 

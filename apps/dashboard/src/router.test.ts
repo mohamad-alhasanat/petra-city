@@ -110,6 +110,8 @@ describe('Choice lists (Q88; Part 4)', () => {
   it('opens one list, or the providers’ own options waiting for review', () => {
     expect(parseRoute('#/options?list=language')).toEqual({ page: 'options', list: 'language' });
     expect(parseRoute('#/options?list=suggested')).toEqual({ page: 'options', list: 'suggested' });
+    // Distances on Accommodation (Stage F8): a setting shown where a list would be.
+    expect(parseRoute('#/options?list=distances')).toEqual({ page: 'options', list: 'distances' });
     expect(parseRoute('#/options?list=nonsense')).toEqual({ page: 'options', list: 'activity_kind' });
   });
 });

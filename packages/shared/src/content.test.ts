@@ -74,6 +74,39 @@ describe('form fields', () => {
   });
 });
 
+describe("a place to stay's room types (Stage F8)", () => {
+  // As the dashboard sends a place (the test above): only the stay's answers matter here.
+  const place = (room: Record<string, unknown>) =>
+    PlaceInputSchema.safeParse({
+      name: { en: 'Test stay' },
+      summary: { en: '' },
+      category: 'accommodation',
+      lng: '',
+      lat: null,
+      official_url: ' ',
+      ticket_info: null,
+      source_id: '',
+      source_url: '',
+      verified_by: '',
+      last_verified: '',
+      confidence: 'needs_check',
+      details: { stay: { rooms: [{ id: 'roomone', sleeps: 2, ...room }] } },
+    });
+
+  it('refuse more adults than a room type sleeps on Save (Q221)', () => {
+    const wrong = place({ max_adults: 3 });
+    expect(wrong.success).toBe(false);
+    expect(
+      wrong.error?.issues.some(
+        (i) => i.path.join('.') === 'details.stay.rooms.0.max_adults' && i.message === 'number_too_big',
+      ),
+    ).toBe(true);
+    expect(place({ max_adults: 2 }).success).toBe(true);
+    // Not said yet: nothing to compare.
+    expect(place({ max_adults: null }).success).toBe(true);
+  });
+});
+
 describe('publish checks', () => {
   const complete = {
     source_id: '01JB0000000000000000000000',

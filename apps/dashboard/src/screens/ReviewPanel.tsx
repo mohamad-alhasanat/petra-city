@@ -182,9 +182,9 @@ function stayLines(t: TFunction, lists: OptionLists | null, stay: StayInput | nu
           ),
           r.breakfast ? t(`listingPreview.breakfast.${r.breakfast}`) : null,
           r.extra_beds && r.extra_bed_fils !== null
-            ? t('listingPreview.extraBed', { amount: formatJod(r.extra_bed_fils) })
+            ? t('listingsReview.panel.extraBeds', { count: r.extra_beds, amount: formatJod(r.extra_bed_fils) })
             : null,
-          r.count !== null ? '×' + r.count : null,
+          r.count !== null ? t('listingsReview.panel.roomsCount', { count: r.count }) : null,
         ]
           .filter(Boolean)
           .join(', '),
@@ -498,7 +498,7 @@ function Changes({ item, record, photos }: { item: ListingToReview; record: Valu
                 <tr key={line.key}>
                   <th scope="row">{label(line.key)}</th>
                   {item.live && (
-                    <td className="before" data-label={t('listingsReview.panel.inApp')}>
+                    <td className="before pre-line" data-label={t('listingsReview.panel.inApp')}>
                       {shown(t, line.key, line.before)}
                     </td>
                   )}
