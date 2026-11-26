@@ -460,6 +460,46 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F), where the r
 - A place to stay's Details step still offers the one shared What's included / Not included list, which also holds tour and transport items, and now overlaps the stay's Facilities and each room type's breakfast. A. **Places to stay no longer ask What's included / Not included: Facilities, room features and breakfast say it; items saved before stay in the database but are not shown** (recommended). B. Keep it on stays as it is; you tidy the list in Settings → Choice lists. C. Keep it, and give each item the categories it belongs to, so a stay sees only stay items.
 - Answer (2026-11-26): **A**.
 
+#### Q230 · Rooms a place also sells elsewhere
+- Phase: 6 (Stage F9) · Asked and answered 2026-11-26
+- Many places also sell rooms on other sites or to walk-in guests. A. **Provider Mode shows each night's rooms left per room type; the provider can lower it or close a room type on chosen nights. A booking is confirmed at once only when the provider ticks Confirm instantly (Q106); otherwise they accept it within 24 hours, and decline it if full** (recommended). B. Close whole days only, as today's calendar; Petra City counts only its own bookings. C. Every stay booking waits up to 24 hours for the provider (no instant confirmation).
+- Answer (2026-11-26): **A**.
+
+#### Q231 · Several room types in one booking
+- Phase: 6 (Stage F9) · Asked and answered 2026-11-26
+- A. **Like Booking.com: the stay's page lists its room types with how many of each to take; the app suggests a mix that fits the party; one booking, one payment, one cancellation rule** (recommended). B. One room type per booking; a second type is a second booking and payment.
+- Answer (2026-11-26): **A**.
+
+#### Q232 · Children's ages
+- Phase: 6 (Stage F9) · Asked and answered 2026-11-26
+- A. **The search asks each child's age (0 to 17), as Booking.com does: babies under 2 may sleep in a free crib (Q222), and a place's "children from age N" or "adults only" rule is checked before booking** (recommended). B. How many children and how many babies under 2 only; the age rule shown in words, not checked.
+- Answer (2026-11-26): **A**.
+
+#### Q233 · Prices for chosen dates
+- Phase: 6 (Stage F9) · Asked and answered 2026-11-26
+- With Q225 (dated prices come with F9). A. **Per room type, up to 10 date ranges with their own price per night (e.g. 20 Dec to 5 Jan: 60 JOD); every other night uses its usual price** (recommended). B. A price for any single night, set in the calendar. C. Not now.
+- Answer (2026-11-26): **A**.
+
+#### Q234 · Taxes and service charges
+- Phase: 6 (Stage F9) · Asked and answered 2026-11-26
+- A. **A room's price per night is all-in: every tax and service charge included, exactly what the guest pays; the provider's form says so** (recommended). B. The price before taxes, plus a tax and service percentage the place sets; guests see the total with them added.
+- Answer (2026-11-26): **A**.
+
+#### Q235 · A minimum number of nights
+- Phase: 6 (Stage F9) · Asked and answered 2026-11-26
+- A. **Each room type may require 1 to 14 nights at least; 1 by default** (recommended). B. One minimum for the whole place. C. No minimum.
+- Answer (2026-11-26): **A**.
+
+#### Q236 · Changing a booked stay
+- Phase: 6 (Stage F9) · Asked and answered 2026-11-26
+- A. **No changes in the app for now: to change dates or rooms, the guest cancels under the place's rule and books again** (recommended). B. The guest asks for new dates; the place accepts or declines; the price difference is paid or refunded in the app.
+- Answer (2026-11-26): **A**.
+
+#### Q237 · The longest stay and the largest booking
+- Phase: 6 (Stage F9) · Asked and answered 2026-11-26
+- A. **Up to 30 nights and 5 rooms in one booking; bigger groups write to Petra City** (recommended). B. 14 nights, 3 rooms. C. 60 nights, 10 rooms.
+- Answer (2026-11-26): **A**.
+
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
 #### Q152 · How long places are kept while the visitor pays
