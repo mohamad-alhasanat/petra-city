@@ -146,6 +146,11 @@ export function ContentEdit({
   }, [type, id, isNew, show, preset]);
 
   const dirty = JSON.stringify(values) !== JSON.stringify(initial);
+  // A refused Save's reasons are about what was typed then: once the form is back to what is saved, they go (F8
+  // re-check: a box set right again kept "This number is too big." while Save was off, with nothing to save).
+  useEffect(() => {
+    if (!dirty) setError(null);
+  }, [dirty]);
   // Closing or reloading the tab with unsaved changes asks first (the browser's own question).
   useEffect(() => {
     if (!dirty) return;

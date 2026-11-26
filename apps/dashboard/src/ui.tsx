@@ -283,8 +283,16 @@ export function RemoveAsk({ label, question, onRemove }: { label: string; questi
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
   const keep = useRef<HTMLButtonElement>(null);
+  const remove = useRef<HTMLButtonElement>(null);
+  const asked = useRef(false);
   useEffect(() => {
-    if (asking) keep.current?.focus();
+    if (asking) {
+      asked.current = true;
+      keep.current?.focus();
+    } else if (asked.current) {
+      // Back from "Keep it": focus returns to the Remove it came from.
+      remove.current?.focus();
+    }
   }, [asking]);
   return (
     <div className="actions wrap remove-ask">
@@ -308,7 +316,7 @@ export function RemoveAsk({ label, question, onRemove }: { label: string; questi
           </button>
         </>
       ) : (
-        <button type="button" className="ghost" onClick={() => setAsking(true)}>
+        <button ref={remove} type="button" className="ghost" onClick={() => setAsking(true)}>
           {label}
         </button>
       )}
