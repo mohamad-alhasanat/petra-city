@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIELDS } from './fields.ts';
+import { FIELDS, STAY_BOOKING_KEYS } from './fields.ts';
 import {
   EXPERIENCE_STEPS,
   STAY_STEPS,
@@ -22,8 +22,12 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
     for (const type of TYPES) {
       const inSteps = keysOf(STEPS[type]);
       expect(new Set(inSteps).size, type).toBe(inSteps.length);
-      // A tour's answers (Stage F3) have their own step, on Tour Guides only; a trip's on Transportation (Stage F7).
-      const form = FIELDS[type].map((f) => f.key).filter((key) => key !== 'details' || type === 'amenities');
+      // A tour's answers (Stage F3) have their own step, on Tour Guides only; a trip's on Transportation (Stage F7); a
+      // stay's booking on Accommodation (Stage F9).
+      const form = FIELDS[type]
+        .map((f) => f.key)
+        .filter((key) => key !== 'details' || type === 'amenities')
+        .filter((key) => type !== 'places' || !STAY_BOOKING_KEYS.has(key));
       expect([...inSteps].sort(), type).toEqual(form.sort());
     }
     for (const steps of [TOUR_STEPS, EXPERIENCE_STEPS]) {
@@ -42,12 +46,13 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
     }
   });
 
-  it('gives a place to stay The stay after Details, and Rooms and prices: 7 steps (Stage F8)', () => {
+  it('gives a place to stay The stay after Details, Rooms and prices, and Booking: 8 steps (Stages F8, F9)', () => {
     expect(stepsOf('places', 'accommodation').map((s) => s.id)).toEqual([
       'basics',
       'details',
       'stay',
       'rooms',
+      'booking',
       'location',
       'photos',
       'publish',
@@ -67,6 +72,10 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
     expect(stepOfField('places', 'accommodation', 'details.stay.rooms.0.price_fils')).toBe('rooms');
     expect(stepOfField('places', 'accommodation', 'details.stay.rooms')).toBe('rooms');
     expect(stepWords('places', 'rooms')).toBe('rooms');
+    expect(stepWords('places', 'booking')).toBe('stayBooking');
+    expect(stepWords('activities', 'booking')).toBe('booking');
+    expect(stepOfField('places', 'accommodation', 'cancellation')).toBe('booking');
+    expect(stepOfField('places', 'accommodation', 'details.stay.rooms.0.seasons.1.from')).toBe('rooms');
     expect(calendarStep('places', 'accommodation')).toBe('rooms');
     expect(calendarStep('places', 'restaurants')).toBe('price');
     expect(calendarStep('activities')).toBe('booking');

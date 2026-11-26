@@ -67,6 +67,8 @@ import {
   starsOf,
   ratingShown,
   lowestPrice,
+  FREE_CANCELLATION_HOURS,
+  stayCancellationOf,
   versionLengths,
   versionsOf,
 } from '@petra-city/shared';
@@ -534,6 +536,15 @@ export function ListingPreview({
   const longest = lengths.length > 0 ? Math.max(...lengths) : null;
   const unitWords = (u: string) => labelOf(lists, 'price_unit', u, t(`options.price_unit.${u}`, { defaultValue: u }));
   const cancellation = cancellationOf(record);
+  // A place to stay booked in the app (Stage F9): once it has check-in and check-out and a priced room type; its own
+  // rule, up to 14 days before check-in (Q156).
+  const stayBooked =
+    stay !== null &&
+    stay.checkInFrom !== null &&
+    stay.checkOutUntil !== null &&
+    stay.rooms.some((r) => r.price !== null);
+  const stayRule = stayBooked ? stayCancellationOf(record) : null;
+  const stayFreeHours = stayRule ? FREE_CANCELLATION_HOURS[stayRule] : null;
   const chips: Line[] = [
     experience && shortest !== null && longest !== null
       ? {
@@ -558,7 +569,8 @@ export function ListingPreview({
     record.instant_confirm === true && (!trip || tripBooked)
       ? { icon: ShieldCheck, title: t('listingPreview.instant') }
       : null,
-    ((experience && bookingRulesOf(record)?.places != null) || tripBooked) && cancellation === 'free_24h'
+    (((experience && bookingRulesOf(record)?.places != null) || tripBooked) && cancellation === 'free_24h') ||
+    stayFreeHours != null
       ? { icon: CalendarCheck, title: t('listingPreview.freeCancel') }
       : null,
     languages.length > 0 ? { icon: Languages, title: languages.join(', ') } : null,
@@ -903,23 +915,29 @@ export function ListingPreview({
             </section>
           )}
 
-          {(rules || tripBooked) && (
+          {(rules || tripBooked || stayBooked) && (
             <section className="app-section">
               <h4 className="app-section-title">{t('listingPreview.cancellation')}</h4>
               <div className="app-card">
                 <Lines
                   lines={[
-                    cancellation === 'non_refundable'
+                    stayRule && stayFreeHours != null
                       ? {
-                          icon: Ban,
-                          title: t('listingPreview.nonRefundable'),
-                          hint: t('listingPreview.nonRefundableHint'),
-                        }
-                      : {
                           icon: CalendarCheck,
-                          title: t('listingPreview.freeCancellation', { count: FULL_REFUND_HOURS }),
-                          hint: t('listingPreview.cancellationHint'),
-                        },
+                          title: t('listingPreview.stayFreeCancellation', { count: stayFreeHours / 24 }),
+                          hint: t('listingPreview.stayCancellationHint'),
+                        }
+                      : (stayRule ? stayRule : cancellation) === 'non_refundable'
+                        ? {
+                            icon: Ban,
+                            title: t('listingPreview.nonRefundable'),
+                            hint: t('listingPreview.nonRefundableHint'),
+                          }
+                        : {
+                            icon: CalendarCheck,
+                            title: t('listingPreview.freeCancellation', { count: FULL_REFUND_HOURS }),
+                            hint: t('listingPreview.cancellationHint'),
+                          },
                   ]}
                 />
               </div>
@@ -947,15 +965,22 @@ export function ListingPreview({
             )}
           </div>
         ) : (
-          (experience ? bookable || typeof record.booking_url === 'string' : location !== null) && (
+          (experience ? bookable || typeof record.booking_url === 'string' : stayBooked || location !== null) && (
             <div className="app-action-bar app-book-bar">
-              {experience && bookable && price && (
+              {((experience && bookable) || stayBooked) && price && (
                 <span className="app-book-price">
                   <span className="app-strong">{price.amount}</span>
                   {price.unit && <span className="app-muted">{price.unit}</span>}
                 </span>
               )}
-              <span className="app-go">{experience ? t('listingPreview.book') : t('listingPreview.go')}</span>
+              {/* A place to stay booked in the app (Stage F9, canvas board 9): its dates first. */}
+              <span className="app-go">
+                {experience
+                  ? t('listingPreview.book')
+                  : stayBooked
+                    ? t('listingPreview.chooseDates')
+                    : t('listingPreview.go')}
+              </span>
             </div>
           )
         )}
@@ -1084,9 +1109,26 @@ function RoomCard({ room, index, lists }: { room: PreviewRoom; index: number; li
       )}
       {more.length > 0 && <p className="app-muted">{more.join(' · ')}</p>}
       {room.breakfast && <p className="app-muted">{t(`listingPreview.breakfast.${room.breakfast}`)}</p>}
+      {/* Booking (Stage F9, canvas board 9): its prices for chosen dates and its fewest nights. */}
+      {room.seasons.map((s) => (
+        <p key={`${s.from}-${s.to}`} className="app-muted">
+          {t('listingPreview.seasonLine', {
+            from: shortDay(s.from),
+            to: shortDay(s.to),
+            amount: formatJod(s.price),
+          })}
+        </p>
+      ))}
+      {room.minNights !== null && (
+        <p className="app-muted">{t('listingPreview.minNights', { count: room.minNights })}</p>
+      )}
     </div>
   );
 }
+
+/** "20 Dec" for a day (YYYY-MM-DD). */
+const shortDay = (value: string): string =>
+  new Date(`${value}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 function VehicleCard({ vehicle, index, trip }: { vehicle: PreviewVehicle; index: number; trip: PreviewTrip }) {
   const { t } = useTranslation();

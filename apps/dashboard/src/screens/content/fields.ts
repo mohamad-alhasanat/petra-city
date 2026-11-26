@@ -169,6 +169,10 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     ...DETAILS,
     // A place to stay's answers and room types (Stage F8): on its own steps only.
     { key: 'details', kind: 'stay' },
+    // A place to stay's booking (Stage F9): on its Booking step only, in its own card (STAY_BOOKING_KEYS).
+    { key: 'instant_confirm', kind: 'check' },
+    { key: 'book_until_hours', kind: 'number' },
+    { key: 'cancellation', kind: 'plain' },
     { key: 'recommended', kind: 'check' },
   ],
   events: [
@@ -283,6 +287,9 @@ export const TRANSPORT_KEYS: ReadonlySet<string> = new Set([
   'book_until_hours',
   'instant_confirm',
 ]);
+
+/** A place to stay's booking settings (Stage F9): on its Booking step, in their own card; never asked of a restaurant. */
+export const STAY_BOOKING_KEYS: ReadonlySet<string> = new Set(['instant_confirm', 'book_until_hours', 'cancellation']);
 
 export const PROVENANCE_KEYS = ['source_id', 'source_url', 'verified_by', 'last_verified', 'confidence'] as const;
 export const LOCATION_KEYS = ['lng', 'lat'] as const;

@@ -139,12 +139,21 @@ function tripLines(t: TFunction, trip: TransportInput | null, cancellation: stri
   ];
 }
 
+/** "20 Dec 2026" for a day (YYYY-MM-DD). */
+const dayWords = (day: string): string =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
 /**
  * A place to stay's answers (Stage F8): check-in and check-out, what it offers and its house rules on one line each;
- * each room type with who fits, its beds, breakfast, extra beds, how many and its price per night. Nothing for any
- * other listing.
+ * each room type with who fits, its beds, breakfast, extra beds, how many and its price per night, with its fewest
+ * nights and prices for chosen dates (Stage F9); then how guests book it (Stage F9). Nothing for any other listing.
  */
-function stayLines(t: TFunction, lists: OptionLists | null, stay: StayInput | null): Line[] {
+function stayLines(t: TFunction, lists: OptionLists | null, stay: StayInput | null, listing: ListingInput): Line[] {
   if (!stay) return [];
   const value = (key: string, now: string): Line => ({ key, before: '', now });
   const times = [
@@ -189,16 +198,34 @@ function stayLines(t: TFunction, lists: OptionLists | null, stay: StayInput | nu
           .filter(Boolean)
           .join(', '),
         r.price_fils !== null ? t('listingPreview.perNightAmount', { amount: formatJod(r.price_fils) }) : null,
+        r.min_nights !== null && r.min_nights > 1 ? t('listingPreview.minNights', { count: r.min_nights }) : null,
+        ...r.seasons.map((s) =>
+          t('listingsReview.panel.season', {
+            from: dayWords(s.from),
+            to: dayWords(s.to),
+            amount: formatJod(s.price_fils),
+          }),
+        ),
       ]
         .filter(Boolean)
         .join(' · '),
     )
     .join('\n');
+  // How guests book it (Stage F9; Q230, Q156): who confirms, the last booking for a night, the cancellation rule.
+  const hours = listing.book_until_hours ?? 0;
+  const booking = [
+    listing.instant_confirm ? t('listingsReview.panel.instant') : t('listingsReview.panel.placeConfirms'),
+    t(`stayBooking.untilValues.${hours}`, { defaultValue: '' }),
+    listing.cancellation ? t(`stayBooking.rule.${listing.cancellation}`) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return [
     value('stay_times', times),
     value('facilities', stay.facilities.map((f) => optionWords(t, lists, 'facility', f)).join(', ')),
     value('house_rules', rules),
     value('rooms', rooms),
+    value('stay_booking', booking),
   ];
 }
 
@@ -273,7 +300,7 @@ function listingLines(
     value('booking', booking),
     value('meeting_point', listing.meeting_point ?? ''),
     ...tripLines(t, listing.transport ?? null, listing.cancellation ?? null),
-    ...stayLines(t, lists, listing.stay ?? null),
+    ...stayLines(t, lists, listing.stay ?? null, listing),
     value('contact', contact),
   ];
 }

@@ -33,7 +33,7 @@ import {
 } from '../../ui.tsx';
 import type { FieldSpec, FormValues } from './fields.ts';
 import { choicesOf, useOptions } from '../../options.ts';
-import { FIELDS, TRANSPORT_KEYS, dataFromForm, formFromRecord } from './fields.ts';
+import { FIELDS, STAY_BOOKING_KEYS, TRANSPORT_KEYS, dataFromForm, formFromRecord } from './fields.ts';
 import { PackResultNotice } from '../PackNotices.tsx';
 import { PreviewSection } from '../../preview/PreviewSection.tsx';
 import { LocationSection } from './LocationSection.tsx';
@@ -42,7 +42,7 @@ import { RouteSection } from './RouteSection.tsx';
 import { ExperienceSelect, HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
 import { TourEditor } from './TourEditor.tsx';
 import { TripEditor, VehiclesEditor } from './TransportEditor.tsx';
-import { OfficialRatingCard, RoomsEditor, StayEditor } from './StayEditor.tsx';
+import { OfficialRatingCard, RoomsEditor, StayBookingCard, StayEditor } from './StayEditor.tsx';
 import { stayEditOf, stayHasRooms } from './stayForm.ts';
 import { tripBooked, tripEditOf } from './transportForm.ts';
 import { CancellationCard, VERSION_KEYS, VersionsEditor } from './VersionsEditor.tsx';
@@ -313,6 +313,8 @@ export function ContentEdit({
     // not shown (Q227).
     const stay = stepPage === 'accommodation' ? stayEditOf(values.details ?? '') : null;
     const roomsHere = stay !== null && currentStep === 'rooms';
+    // Booking (Stage F9, canvas board 9): how guests book the stay, in its own card.
+    const stayBookingHere = stay !== null && currentStep === 'booking';
     const withRooms = stay !== null && stayHasRooms(stay);
     // A tour's answers (Stage F3), the versions (Stage F5), a trip's answers, vehicles and cancellation (Stage F7) and a
     // stay's answers and room types (Stage F8) have cards of their own; the step's other fields share one card.
@@ -323,6 +325,7 @@ export function ContentEdit({
         spec.kind !== 'transport' &&
         spec.kind !== 'stay' &&
         !(stay !== null && STAY_HIDDEN.has(spec.key)) &&
+        !(stayBookingHere && STAY_BOOKING_KEYS.has(spec.key)) &&
         !(roomsHere && withRooms && (spec.key === 'price_fils' || spec.key === 'price_unit')) &&
         !(withVersions && VERSION_KEYS.has(spec.key)) &&
         !(vehiclesHere && (spec.key === 'price_fils' || spec.key === 'price_unit')) &&
@@ -459,6 +462,15 @@ export function ContentEdit({
                   />
                 )}
                 {roomsHere && !withRooms && stepSpecs.length > 0 && <p className="card hint">{t('stay.oldPrice')}</p>}
+                {stayBookingHere && (
+                  <StayBookingCard
+                    id="stay-booking"
+                    values={values}
+                    onChange={(key, value) => setText(key)(value)}
+                    error={error}
+                    disabled={!editable || busy}
+                  />
+                )}
                 {vehiclesHere && (
                   <VehiclesEditor
                     id="vehicles"
@@ -644,9 +656,11 @@ export function ContentEdit({
           {type === 'trails' && <p className="hint block">{t('edit.trailNote')}</p>}
           {type === 'alerts' && <p className="hint block">{t('edit.alertNote')}</p>}
           {type === 'offers' && <p className="hint block">{t('edit.offerNote')}</p>}
-          {/* A service's trip and booking rules (Stage F7) are set on Transportation's steps. */}
+          {/* A service's trip and booking rules (Stage F7) are set on Transportation's steps, a stay's booking (Stage F9)
+              on Accommodation's. */}
           {FIELDS[type]
             .filter((spec) => type !== 'amenities' || !TRANSPORT_KEYS.has(spec.key))
+            .filter((spec) => type !== 'places' || !STAY_BOOKING_KEYS.has(spec.key))
             .map((spec) => (
               <FormField
                 key={spec.key}

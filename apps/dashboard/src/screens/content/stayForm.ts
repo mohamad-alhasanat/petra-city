@@ -20,6 +20,13 @@ export interface RoomBedEdit {
   count: Typed;
 }
 
+/** A room type's price for chosen dates (Stage F9, Q233): its first and last night, and its price per night. */
+export interface SeasonEdit {
+  from: string | null;
+  to: string | null;
+  price_fils: Typed;
+}
+
 export interface RoomEdit {
   id: string;
   name: Words;
@@ -37,6 +44,9 @@ export interface RoomEdit {
   cribs: boolean;
   photos: string[] | null;
   price_fils: Typed;
+  /** Booking (Stage F9): the fewest nights a stay takes (Q235), and prices for chosen dates (Q233). */
+  min_nights: Typed;
+  seasons: SeasonEdit[] | null;
 }
 
 export interface StayEdit {
@@ -129,5 +139,10 @@ export function newRoom(): RoomEdit {
     cribs: false,
     photos: null,
     price_fils: null,
+    min_nights: null,
+    seasons: null,
   };
 }
+
+/** A new price for chosen dates: every box empty for Mohamad to fill in. */
+export const newSeason = (): SeasonEdit => ({ from: null, to: null, price_fils: null });
