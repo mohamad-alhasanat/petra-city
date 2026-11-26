@@ -25,7 +25,9 @@ import {
   petraCityOrder,
   ratingShown,
   starsOf,
+  stayCancellationOf,
   stayOf,
+  stayTakesBookings,
   transportOf,
   vehicleReady,
   versionLengths,
@@ -305,13 +307,16 @@ export const PAGE_FILTERS: Readonly<Record<RankedCategory, readonly FilterGroup[
     'languages',
   ],
   // Stage F8 (canvas board 4): the official rating, the types, bedrooms of whole places, facilities, breakfast included,
-  // then the price per night, guest rating and the rest as before.
+  // then the price per night, guest rating and the rest as before; booked in the app from Stage F9 (canvas board 1):
+  // free cancellation and confirmed at once.
   accommodation: [
     'officialRating',
     'kinds',
     'bedrooms',
     'facilities',
     'breakfast',
+    'freeCancel',
+    'instant',
     'price',
     'rating',
     'wheelchair',
@@ -329,7 +334,7 @@ export const QUICK_CHIPS: Readonly<
   tour_guides: { before: ['rating', 'instant', 'offer'], after: [] },
   things_to_do: { before: [], after: [] },
   transportation: { before: ['rating'], after: [] },
-  accommodation: { before: ['rating', 'breakfast'], after: ['offer'] },
+  accommodation: { before: ['rating', 'freeCancel', 'breakfast'], after: ['offer'] },
   restaurants: { before: ['openNow'], after: ['offer'] },
 };
 
@@ -397,9 +402,16 @@ const vehicleFits = (trip: TransportAnswers, f: PageFilters): boolean =>
 /** Every length a listing has, in minutes: each version's (Q201). */
 const lengthsOf = (listing: Pick<PageListing, 'record'>): number[] => versionLengths(versionsOf(listing.record));
 
-/** Booked in the app with free cancellation until 24 hours before (Q156). */
-const freeCancel = (listing: Pick<PageListing, 'record'>): boolean =>
-  bookingRulesOf(listing.record) !== null && cancellationOf(listing.record) === 'free_24h';
+/**
+ * Booked in the app with free cancellation until 24 hours before (Q156); a place to stay booked in the app (Stage F9)
+ * with free cancellation until 1, 3, 7 or 14 days before check-in.
+ */
+const freeCancel = (listing: Pick<PageListing, 'record'>): boolean => {
+  if (listing.record.category === 'accommodation') {
+    return stayTakesBookings(stayOf(listing.record)) && stayCancellationOf(listing.record) !== 'non_refundable';
+  }
+  return bookingRulesOf(listing.record) !== null && cancellationOf(listing.record) === 'free_24h';
+};
 
 const shownRating = (l: Pick<PageListing, 'stars'>): number | null =>
   l.stars && ratingShown(l.stars.count) ? l.stars.average : null;

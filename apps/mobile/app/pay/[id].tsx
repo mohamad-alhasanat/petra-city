@@ -13,7 +13,7 @@ import { lastCharge, paidCharge, radius, space, touchTargetMin } from '@petra-ci
 import type { BookingView, PayStartView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { formText } from '../../src/account/errors';
-import { StatusChip, dayMonth, jod, momentWords, useCountWords, whenWords } from '../../src/bookings/parts';
+import { StatusChip, dayMonth, jod, momentWords, useCountWords, bookingWhen } from '../../src/bookings/parts';
 import { saveBooking, useAccountId, useBooking } from '../../src/bookings/store';
 import { apiUrl } from '../../src/config';
 import { fontFamily, useTheme } from '../../src/theme';
@@ -129,7 +129,7 @@ export default function Pay() {
       <AppText variant="title" tone="text">
         {booking.listing_name}
       </AppText>
-      <AppText tone="muted">{`${whenWords(booking)} · ${count(booking)}`}</AppText>
+      <AppText tone="muted">{`${bookingWhen(t, booking)} · ${count(booking)}`}</AppText>
       <View style={styles.totalRow}>
         <AppText tone="muted">{t('bookings.totalLabel')}</AppText>
         <AppText variant="title" tone="highlight">

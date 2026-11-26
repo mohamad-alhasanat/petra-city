@@ -17,6 +17,7 @@ export function DayCell({
   status,
   today,
   selected = false,
+  inRange = false,
   disabled = false,
   onPress,
 }: {
@@ -24,6 +25,8 @@ export function DayCell({
   status: AvailabilityStatus | undefined;
   today: boolean;
   selected?: boolean;
+  /** A night between the chosen arrival and departure (a stay's dates, Stage F9). */
+  inRange?: boolean;
   disabled?: boolean;
   /** None: the day is only shown (the visitor's two weeks). */
   onPress?: () => void;
@@ -36,6 +39,7 @@ export function DayCell({
     .join(', ');
   const box = [
     styles.cell,
+    inRange && !soldOut && { backgroundColor: colors.fill },
     soldOut && { backgroundColor: colors.highlightFill },
     status === 'not_operating' && { borderColor: colors.attention, borderWidth: 1.5 },
   ];
@@ -93,6 +97,7 @@ export function MonthGrid({
   selected,
   onSelect,
   blockMarked = false,
+  range = null,
 }: {
   month: string;
   today: string;
@@ -103,6 +108,8 @@ export function MonthGrid({
   onSelect: (day: string) => void;
   /** A visitor booking (C2.1): a day marked sold out or not operating cannot be chosen. */
   blockMarked?: boolean;
+  /** A stay's dates (Stage F9): the day guests arrive and the day they leave, both chosen, and the nights between. */
+  range?: { readonly from: string; readonly to: string | null } | null;
 }) {
   return (
     <View style={styles.grid}>
@@ -116,7 +123,8 @@ export function MonthGrid({
                 day={day}
                 status={marks[day]}
                 today={day === today}
-                selected={day === selected}
+                selected={day === selected || (range !== null && (day === range.from || day === range.to))}
+                inRange={range !== null && range.to !== null && day > range.from && day < range.to}
                 disabled={day < first || day > last || (blockMarked && marks[day] !== undefined)}
                 onPress={() => onSelect(day)}
               />

@@ -32,8 +32,11 @@ import {
   momentWords,
   shortDay,
   StatusChip,
+  bookingWhen,
+  stayDatesWords,
+  stayGuestsWords,
+  stayRoomsWords,
   useCountWords,
-  whenWords,
 } from '../../src/bookings/parts';
 import { saveBooking, useAccountId, useBooking } from '../../src/bookings/store';
 import { reportEmail } from '../../src/config';
@@ -56,8 +59,8 @@ export default function Booking() {
   const accountId = useAccountId();
   const count = useCountWords();
   const { data: booking, setData, offline, error, reload } = useBooking(id);
-  // A transport trip's listing is a service (Stage F7); every other booking's an experience.
-  const type = booking?.trip ? 'amenities' : 'activities';
+  // A transport trip's listing is a service (Stage F7), a stay's a place (Stage F9); every other booking's an experience.
+  const type = booking?.trip ? 'amenities' : booking?.stay ? 'places' : 'activities';
   // Go walks to the listing's pin: only while the listing is in the guide on this phone.
   const listing = useQuery(
     (db) => (booking?.listing_id ? getRecord(db, type, booking.listing_id) : Promise.resolve(null)),
@@ -109,8 +112,11 @@ export default function Booking() {
   const answers = trip && listing ? transportOf(listing) : null;
   const drive = answers?.drive_min ?? null;
   // Its own rule, as booked (Stage F5, Q156): a non-refundable booking never refunds the visitor's cancelling.
-  const refundFull =
-    booking.cancellation !== 'non_refundable' && Date.now() <= fullRefundUntil(new Date(booking.starts_at)).getTime();
+  // Until when it is free to cancel, as booked (a place to stay's up to 14 days before check-in, Stage F9).
+  const freeUntil = booking.free_until ? new Date(booking.free_until) : fullRefundUntil(new Date(booking.starts_at));
+  const refundFull = booking.cancellation !== 'non_refundable' && Date.now() <= freeUntil.getTime();
+  // A place to stay (Stage F9, canvas board 5): its dates, times, rooms and guests.
+  const stay = booking.stay;
   const lines = booking.lines ?? [];
   // Its payment and refunds (Part 6); none for bookings made before payments.
   const payments = booking.payments ?? [];
@@ -124,7 +130,7 @@ export default function Booking() {
     if (!reportEmail) return;
     const subject = encodeURIComponent(t('bookings.emailSubject', { code: b.code }));
     const body = encodeURIComponent(
-      t('bookings.emailBody', { code: b.code, name: b.listing_name, when: whenWords(b), count: count(b) }),
+      t('bookings.emailBody', { code: b.code, name: b.listing_name, when: bookingWhen(t, b), count: count(b) }),
     );
     void Linking.openURL(`mailto:${reportEmail}?subject=${subject}&body=${body}`);
   }
@@ -162,9 +168,12 @@ export default function Booking() {
         ) : active && listing && !trip ? (
           <View style={styles.footer}>
             <Button
-              label={t('bookings.goMeeting')}
+              label={stay ? t('stays.goToPlace') : t('bookings.goMeeting')}
               onPress={() =>
-                router.push({ pathname: '/go', params: { kind: 'activities', id: booking.listing_id ?? '' } })
+                router.push({
+                  pathname: '/go',
+                  params: { kind: stay ? 'places' : 'activities', id: booking.listing_id ?? '' },
+                })
               }
             />
             <AppText variant="small" tone="muted" style={styles.center}>
@@ -210,7 +219,11 @@ export default function Booking() {
           </AppText>
           <QrCode value={booking.code} size={150} label={t('bookings.qr', { code: booking.code })} />
           <AppText tone="muted" style={styles.center}>
-            {trip ? t('bookings.trip.codeHint') : t('bookings.codeHint')}
+            {trip
+              ? t('bookings.trip.codeHint')
+              : stay
+                ? t('stays.codeHint', { date: shortDay(booking.day) })
+                : t('bookings.codeHint')}
           </AppText>
         </Card>
       )}
@@ -248,19 +261,42 @@ export default function Booking() {
             )}
             {trip.flight && <Line label={t('bookings.trip.flightShort')} value={trip.flight} />}
           </>
+        ) : stay ? (
+          // A place to stay (Stage F9, canvas board 5): its dates, check-in and check-out with the arrival given, its
+          // rooms and guests.
+          <>
+            <Line label={t('stays.dates')} value={stayDatesWords(t, booking.day, stay)} first />
+            <Line
+              label={t('stays.times')}
+              value={[
+                stay.check_in_until
+                  ? t('stays.checkInRange', { from: booking.start_time, until: stay.check_in_until })
+                  : t('stays.checkInFrom', { from: booking.start_time }),
+                t('stays.checkOut', { until: stay.check_out_until }),
+                stay.arrival ? t('stays.youArrive', { time: stay.arrival }) : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
+            <Line label={t('stays.roomsLabel')} value={stayRoomsWords(t, stay)} />
+            <Line
+              label={t('stays.guests')}
+              value={stayGuestsWords(t, booking.adults ?? booking.guests, stay.children_ages)}
+            />
+          </>
         ) : (
           <>
             {booking.version_name && <Line label={t('bookings.version')} value={booking.version_name} first />}
-            <Line label={t('bookings.when')} value={whenWords(booking)} first={!booking.version_name} />
+            <Line label={t('bookings.when')} value={bookingWhen(t, booking)} first={!booking.version_name} />
             <Line label={t('bookings.howMany')} value={count(booking)} />
           </>
         )}
         {booking.meeting_point && <Line label={t('bookings.meetingPoint')} value={booking.meeting_point} />}
         {booking.provider_name && <Line label={t('bookings.hostedBy')} value={booking.provider_name} />}
         {/* Its price lines as booked (Stage F5): adults, children, free infants, or one price for the group. */}
-        {lines.map((l) => (
+        {lines.map((l, i) => (
           <Line
-            key={l.kind}
+            key={`${l.kind}-${i}`}
             label={lineWords(t, l, l.kind === 'group' ? booking.guests : undefined, booking.version_name)}
             value={lineAmount(t, l)}
           />
@@ -344,9 +380,7 @@ export default function Booking() {
               booking.cancellation === 'non_refundable'
                 ? t('bookings.cancelNonRefundableHint')
                 : refundFull
-                  ? t('bookings.cancelFullHint', {
-                      date: momentWords(fullRefundUntil(new Date(booking.starts_at)).toISOString()),
-                    })
+                  ? t('bookings.cancelFullHint', { date: momentWords(freeUntil.toISOString()) })
                   : t('bookings.cancelNoneHint')
             }
             onPress={() => confirmCancel(booking)}
@@ -355,6 +389,11 @@ export default function Booking() {
         )}
       </RowGroup>
       <Problem text={cancelError !== null ? formText(t, cancelError) : null} />
+      {active && stay && (
+        <AppText variant="small" tone="muted" style={styles.offline}>
+          {t('stays.changeLater')}
+        </AppText>
+      )}
       {active && !trip && !listing && booking.listing_id === null && (
         <AppText variant="small" tone="muted" style={styles.offline}>
           {t('bookings.noGo')}

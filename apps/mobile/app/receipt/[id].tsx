@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { RECEIPT_ISSUER, RECEIPT_ISSUER_EMAIL, space, touchTargetMin } from '@petra-city/shared';
 import { formText } from '../../src/account/errors';
-import { dayWords, jod, useCountWords, whenWords } from '../../src/bookings/parts';
+import { dayWords, jod, useCountWords, bookingWhen } from '../../src/bookings/parts';
 import { useBooking } from '../../src/bookings/store';
 import { unitLabel, useOptionLabels } from '../../src/content/options';
 import { useTheme } from '../../src/theme';
@@ -90,7 +90,7 @@ export default function Receipt() {
           <Line label={t('receipt.booking')} value={booking.code} first />
           <Line label={t('receipt.listing')} value={booking.listing_name} />
           {booking.provider_name && <Line label={t('receipt.provider')} value={booking.provider_name} />}
-          <Line label={t('receipt.when')} value={whenWords(booking)} />
+          <Line label={t('receipt.when')} value={bookingWhen(t, booking)} />
           {!refund && <Line label={priceLine} value={jod(booking.total_fils)} />}
         </View>
 

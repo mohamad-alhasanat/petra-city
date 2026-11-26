@@ -54,7 +54,7 @@ export default function BookingReason() {
           <AppText variant="strong" tone="text">
             {t('providerBookings.listingGuests', { name: booking.listing_name, count: booking.guests })}
           </AppText>
-          <AppText tone="muted">{`${whenWho(booking)} · ${booking.code}`}</AppText>
+          <AppText tone="muted">{`${whenWho(t, booking)} · ${booking.code}`}</AppText>
         </Card>
       )}
       <AppText tone="body" style={styles.text}>

@@ -1,13 +1,18 @@
 // The five provider pages (Stage F1; Mohamad, 2026-11-18, Q175–Q177; canvas screens 1–8): the cover, Things To Do's
 // events row (Q176), the filter bar that stays at the top while the page scrolls, "9 experiences · Petra City order ⓘ",
 // the photo cards (card A) with up to 3 Recommended picks first, and every state. All from the content on the phone.
+// Accommodation has its search bar (Stage F9, Q169, canvas board 1): with dates, only the places to stay that can take
+// the party, each with its stay's total, asked of the API (online only).
 import { Stack, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { availabilityId, space } from '@petra-city/shared';
 import type { Position, RankedCategory } from '@petra-city/shared';
+import { formText } from '../account/errors';
+import { useBookingsOpen } from '../bookings/store';
+import { setStaySearch, useStayAvailability, useStayParty, useStaySearch } from '../bookings/staySearch';
 import { useContent, useQuery } from '../content/ContentProvider';
 import { ContentStatus } from '../content/ContentStatus';
 import { listRecords } from '../content/db';
@@ -23,6 +28,8 @@ import { categoryCover } from './categories';
 import { VisualImage, useHasVisual } from './Cover';
 import { EventsRow, FilterBar, ListSkeleton, NoMatch, PageCard, PageEmpty, ResultLine } from './pages';
 import { FilterSheet, SortSheet } from './PageSheets';
+import { AppText, Button, Notice } from './index';
+import { HiddenStays, StaySearchBar, hiddenWords } from './staySearch';
 
 export function RankedPage({ category }: { category: RankedCategory }) {
   const { t } = useTranslation();
@@ -63,7 +70,25 @@ export function RankedPage({ category }: { category: RankedCategory }) {
   }, [loaded, category, places, activities, amenities, offers, ranking, reviews]);
   const options = useMemo(() => pageOptions(category, listings), [category, listings]);
   const fitted = fitChoice(category, choice ?? FIRST_CHOICE, options);
-  const shown = sortListings(category, filterListings(listings, fitted.filters, now), fitted.sort, now, here);
+  const sorted = sortListings(category, filterListings(listings, fitted.filters, now), fitted.sort, now, here);
+
+  // Accommodation's search bar (Stage F9): with dates, the places that can take the party, from the API.
+  const stays = category === 'accommodation';
+  const bookingsOpen = useBookingsOpen();
+  const search = useStaySearch();
+  const party = useStayParty();
+  const dated = stays && bookingsOpen === true && search !== null ? search : null;
+  const found = useStayAvailability(dated);
+  const stayOffers = useMemo(() => new Map((found.data?.stays ?? []).map((s) => [s.listing_id, s])), [found.data]);
+  const shown = dated && found.data ? sorted.filter((s) => stayOffers.get(s.listing.record.id)?.fits === true) : sorted;
+  const left = dated && found.data ? sorted.filter((s) => stayOffers.get(s.listing.record.id)?.fits !== true) : [];
+  const notBookedCount = left.filter((s) => {
+    const o = stayOffers.get(s.listing.record.id);
+    return !o || o.reason === 'not_bookable';
+  }).length;
+  const hidden = dated && found.data ? hiddenWords(t, left.length - notBookedCount, notBookedCount) : null;
+  const openDates = () => router.push('/stay-dates');
+  const clearDates = () => setStaySearch(null);
 
   async function locate(): Promise<boolean> {
     const fix = await locateOnce();
@@ -114,6 +139,9 @@ export function RankedPage({ category }: { category: RankedCategory }) {
             <ContentStatus />
           </View>
           {category === 'things_to_do' && events && <EventsRow events={events} at={now} />}
+          {stays && withBar && (
+            <StaySearchBar search={dated} party={party} open={bookingsOpen} onOpen={openDates} onClear={clearDates} />
+          )}
           {withBar && (hasCover || hasEvents) && <View style={styles.beforeBar} />}
         </View>
         {withBar ? (
@@ -133,11 +161,38 @@ export function RankedPage({ category }: { category: RankedCategory }) {
             <ListSkeleton />
           ) : listings.length === 0 ? (
             version !== null && <PageEmpty category={category} />
+          ) : dated && found.data === undefined ? (
+            // The stays that can take the party on the dates, asked of the API.
+            <View style={styles.searching} accessibilityLiveRegion="polite">
+              <ActivityIndicator color={colors.highlight} />
+              <AppText variant="small" tone="muted">
+                {t('stays.search.searching')}
+              </AppText>
+              <ListSkeleton />
+            </View>
+          ) : dated && found.error !== null ? (
+            <View style={styles.searchError}>
+              <Notice kind="attention">
+                <AppText tone="onAttention">{formText(t, found.error)}</AppText>
+              </Notice>
+              <Button kind="secondary" label={t('provider.retry')} onPress={() => void found.reload()} />
+              <Button kind="outline" label={t('stays.search.clearDates')} onPress={clearDates} />
+            </View>
           ) : (
             <>
-              <ResultLine category={category} count={shown.length} sort={fitted.sort} onInfo={howWeOrder} />
+              <ResultLine
+                category={category}
+                count={shown.length}
+                sort={fitted.sort}
+                onInfo={howWeOrder}
+                dated={dated !== null}
+              />
               {shown.length === 0 ? (
-                <NoMatch category={category} filters={fitted.filters} onChange={setFilters} />
+                dated ? (
+                  <HiddenStays words={hidden ?? t('stays.search.none')} onClear={clearDates} />
+                ) : (
+                  <NoMatch category={category} filters={fitted.filters} onChange={setFilters} />
+                )
               ) : (
                 <View style={styles.cards}>
                   {shown.map((s) => (
@@ -147,10 +202,13 @@ export function RankedPage({ category }: { category: RankedCategory }) {
                       listing={s.listing}
                       pinned={s.pinned}
                       origin={origin}
+                      offer={dated ? (stayOffers.get(s.listing.record.id) ?? null) : null}
+                      nights={dated?.nights ?? null}
                     />
                   ))}
                 </View>
               )}
+              {dated && shown.length > 0 && <HiddenStays words={hidden} onClear={clearDates} />}
             </>
           )}
         </View>
@@ -187,4 +245,6 @@ const styles = StyleSheet.create({
   status: { paddingHorizontal: space['5'] },
   beforeBar: { height: space['6'] },
   cards: { paddingHorizontal: space['5'], paddingTop: space['1'], gap: space['4'] },
+  searching: { paddingTop: space['4'], gap: space['3'], alignItems: 'stretch' },
+  searchError: { paddingHorizontal: space['5'], paddingTop: space['4'], gap: space['3'] },
 });

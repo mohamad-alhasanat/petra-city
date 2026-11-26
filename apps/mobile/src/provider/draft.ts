@@ -22,7 +22,7 @@ import {
 import type {
   BookingTiming,
   BreakfastChoice,
-  Cancellation,
+  BookingCancellation,
   ChildrenRule,
   ExperienceInput,
   ListingInput,
@@ -98,6 +98,13 @@ export interface TripDraft {
   readonly vehicles: readonly VehicleDraft[];
 }
 
+/** A room type's price for chosen dates as typed (Stage F9, Q233): its first and last night, and its price per night. */
+export interface SeasonDraft {
+  readonly from: string;
+  readonly to: string;
+  readonly price: string;
+}
+
 /** One bed type of a room type as typed, and how many. */
 export interface RoomBedDraft {
   readonly type: string;
@@ -127,6 +134,9 @@ export interface RoomDraft {
   readonly cribs: boolean;
   readonly photos: readonly string[];
   readonly price: string;
+  /** Booking (Stage F9): the fewest nights a stay takes (Q235), and prices for chosen dates (Q233). */
+  readonly minNights: string;
+  readonly seasons: readonly SeasonDraft[];
 }
 
 /**
@@ -220,8 +230,11 @@ export interface ListingDraft {
   /** The children's ages a child price is for (Q157), set once for the listing. */
   readonly childAgeFrom: string;
   readonly childAgeTo: string;
-  /** Free cancellation until 24 hours before, or non-refundable (Q156). */
-  readonly cancellation: Cancellation;
+  /**
+   * Free cancellation until 24 hours before, or non-refundable (Q156); a place to stay's until 1, 3, 7 or 14 days before
+   * check-in (Stage F9).
+   */
+  readonly cancellation: BookingCancellation;
   /** A transport listing's trip and vehicles (Stage F7). */
   readonly trip: TripDraft;
   /** A place to stay's answers and room types (Stage F8). */
@@ -474,6 +487,8 @@ export function stayDraftOf(input: StayInput | null | undefined): StayDraft {
       cribs: r.cribs,
       photos: r.photos,
       price: priceText(r.price_fils),
+      minNights: numberText(r.min_nights ?? 1),
+      seasons: (r.seasons ?? []).map((s) => ({ from: s.from, to: s.to, price: priceText(s.price_fils) })),
     })),
   };
 }
@@ -532,6 +547,9 @@ function roomInput(r: RoomDraft): RoomInput {
     cribs: r.cribs,
     photos: [...r.photos],
     price_fils: parseJod(r.price),
+    min_nights: wholeNumber(r.minNights),
+    // A price that is not one is sent as -1, so the API names the problem under its box.
+    seasons: r.seasons.map((s) => ({ from: s.from, to: s.to, price_fils: parseJod(s.price) ?? -1 })),
   };
 }
 
@@ -553,6 +571,8 @@ export const newRoom = (): RoomDraft => ({
   cribs: false,
   photos: [],
   price: '',
+  minNights: '1',
+  seasons: [],
 });
 
 /** The stay with the room type at `index` written (added at the end when new), or removed (`room` null). */
@@ -691,9 +711,10 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
     stroller: fromYesNo(d.stroller),
     booking_timing: booked ? d.timing : null,
     start_times: booked && d.timing === 'start_times' ? sortTimes(d.startTimes) : [],
-    book_until_hours: booked ? wholeNumber(d.bookUntil) : null,
+    // A place to stay's last booking for a night (Stage F9): 0 (until check-in closes), 6, 24 or 48 hours.
+    book_until_hours: booked ? wholeNumber(d.bookUntil) : stays ? (wholeNumber(d.bookUntil) ?? 0) : null,
     max_guests: activity ? wholeNumber(d.maxGuests) : null,
-    instant_confirm: booked && d.instantConfirm,
+    instant_confirm: (booked || stays) && d.instantConfirm,
     meeting_point: activity ? d.meetingPoint.trim() || null : null,
     places: activity ? wholeNumber(d.places) : null,
     tour: rule.questions === 'tour' ? answersFromDraft(d.tour) : null,
@@ -703,8 +724,8 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
         : null,
     transport: rule.questions === 'transport' ? transportFromDraft(d.trip) : null,
     stay: stays ? stayFromDraft(d.stay) : null,
-    // A transport trip booked in the app: its cancellation rule (Stage F7, Q156).
-    ...(trips ? { cancellation: d.cancellation } : {}),
+    // A transport trip booked in the app (Stage F7) or a place to stay (Stage F9): its cancellation rule (Q156).
+    ...(trips || stays ? { cancellation: d.cancellation } : {}),
     // Versions, children and cancellation (Stage F5): a Things To Do listing or a tour only.
     ...(activity
       ? {

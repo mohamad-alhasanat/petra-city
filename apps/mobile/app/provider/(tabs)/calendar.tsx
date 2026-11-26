@@ -2,6 +2,7 @@
 // out or not operating. Pick a listing and a day, then its state; "Same for all my listings" sets the day on every
 // listing. It applies at once, without review: visitors see it on the listing at their next content update, and when
 // bookings come (M3) those days cannot be booked. Not for restaurants (the tab is hidden for them). Needs a connection.
+// A place to stay's calendar (Stage F9, canvas board 8) counts each room type's rooms left night by night (StayCalendar).
 import { useRouter } from 'expo-router';
 import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
@@ -20,6 +21,7 @@ import type { AvailabilityStatus, DayState, ListingAvailabilityView, ListingType
 import { useAccount } from '../../../src/account/AccountProvider';
 import { fieldText, formText } from '../../../src/account/errors';
 import { LoadError, Loading, listingHref } from '../../../src/provider/cards';
+import { StayCalendar } from '../../../src/provider/StayCalendar';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
 import { useTheme } from '../../../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../../../src/ui';
@@ -131,7 +133,9 @@ export default function Calendar() {
     }
   }
 
-  const ready = listing !== null && marks !== null;
+  // A place to stay: its rooms left each night, with its own Save (Stage F9).
+  const stays = provider.category === 'accommodation';
+  const ready = listing !== null && marks !== null && !stays;
   const footer = ready ? (
     <View style={styles.footer}>
       <Problem text={saveError ? (fieldText(t, saveError, 'day') ?? formText(t, saveError)) : null} />
@@ -194,87 +198,92 @@ export default function Calendar() {
             </AppText>
           )}
 
-          <View style={styles.monthBar}>
-            <MonthButton
-              label={t('calendar.previous')}
-              disabled={month <= firstMonth}
-              onPress={() => goToMonth(addMonths(month, -1))}
-              icon="previous"
-            />
-            <View style={styles.monthTitle}>
-              <AppText variant="title" tone="text">
-                {monthName(month)}
-              </AppText>
-              {marks === null && daysError === null && <ActivityIndicator color={colors.highlight} />}
-            </View>
-            <MonthButton
-              label={t('calendar.next')}
-              disabled={month >= lastMonth}
-              onPress={() => goToMonth(addMonths(month, 1))}
-              icon="next"
-            />
-          </View>
-
-          {daysError !== null ? (
-            <View style={styles.part}>
-              <Problem text={formText(t, daysError)} />
-              <TextLink label={t('provider.retry')} onPress={() => type && id && void loadDays(type, id)} />
-            </View>
-          ) : (
-            <MonthGrid
-              month={month}
-              today={today}
-              first={today}
-              last={last}
-              marks={marks ?? {}}
-              selected={selected}
-              onSelect={pick}
-            />
-          )}
-          <View style={styles.part}>
-            <DayLegend />
-          </View>
-
-          <Card style={styles.dayCard}>
-            <View>
-              <AppText variant="title" tone="text">
-                {longDay(selected)}
-              </AppText>
-              <AppText variant="small" tone="muted">
-                {all ? t('calendar.allListingsShort') : listing.listing.name}
-              </AppText>
-            </View>
-            <Choices
-              label={t('calendar.thisDay')}
-              options={(['available', 'sold_out', 'not_operating'] as const).map((key) => ({
-                key,
-                title: t(`calendar.${key}`),
-                text: t(`calendar.explain.${key}`),
-              }))}
-              selected={shown}
-              onSelect={(key) => {
-                setChoice(key);
-                setSaved(null);
-              }}
-            />
-            {listings.length > 1 && (
-              <View style={styles.allRow}>
-                <AppText tone="text" style={styles.grow}>
-                  {t('calendar.allListings')}
-                </AppText>
-                <Switch
-                  value={all}
-                  onValueChange={setAll}
-                  accessibilityLabel={t('calendar.allListings')}
-                  trackColor={{ false: colors.border, true: colors.highlightFill }}
-                  thumbColor={all ? colors.onHighlightFill : colors.textMuted}
+          {stays && <StayCalendar key={listing.id} listingId={listing.id} />}
+          {!stays && (
+            <>
+              <View style={styles.monthBar}>
+                <MonthButton
+                  label={t('calendar.previous')}
+                  disabled={month <= firstMonth}
+                  onPress={() => goToMonth(addMonths(month, -1))}
+                  icon="previous"
+                />
+                <View style={styles.monthTitle}>
+                  <AppText variant="title" tone="text">
+                    {monthName(month)}
+                  </AppText>
+                  {marks === null && daysError === null && <ActivityIndicator color={colors.highlight} />}
+                </View>
+                <MonthButton
+                  label={t('calendar.next')}
+                  disabled={month >= lastMonth}
+                  onPress={() => goToMonth(addMonths(month, 1))}
+                  icon="next"
                 />
               </View>
-            )}
-            <AppText variant="small" tone="muted">
-              {t('calendar.hint')}
-            </AppText>
-          </Card>
+
+              {daysError !== null ? (
+                <View style={styles.part}>
+                  <Problem text={formText(t, daysError)} />
+                  <TextLink label={t('provider.retry')} onPress={() => type && id && void loadDays(type, id)} />
+                </View>
+              ) : (
+                <MonthGrid
+                  month={month}
+                  today={today}
+                  first={today}
+                  last={last}
+                  marks={marks ?? {}}
+                  selected={selected}
+                  onSelect={pick}
+                />
+              )}
+              <View style={styles.part}>
+                <DayLegend />
+              </View>
+
+              <Card style={styles.dayCard}>
+                <View>
+                  <AppText variant="title" tone="text">
+                    {longDay(selected)}
+                  </AppText>
+                  <AppText variant="small" tone="muted">
+                    {all ? t('calendar.allListingsShort') : listing.listing.name}
+                  </AppText>
+                </View>
+                <Choices
+                  label={t('calendar.thisDay')}
+                  options={(['available', 'sold_out', 'not_operating'] as const).map((key) => ({
+                    key,
+                    title: t(`calendar.${key}`),
+                    text: t(`calendar.explain.${key}`),
+                  }))}
+                  selected={shown}
+                  onSelect={(key) => {
+                    setChoice(key);
+                    setSaved(null);
+                  }}
+                />
+                {listings.length > 1 && (
+                  <View style={styles.allRow}>
+                    <AppText tone="text" style={styles.grow}>
+                      {t('calendar.allListings')}
+                    </AppText>
+                    <Switch
+                      value={all}
+                      onValueChange={setAll}
+                      accessibilityLabel={t('calendar.allListings')}
+                      trackColor={{ false: colors.border, true: colors.highlightFill }}
+                      thumbColor={all ? colors.onHighlightFill : colors.textMuted}
+                    />
+                  </View>
+                )}
+                <AppText variant="small" tone="muted">
+                  {t('calendar.hint')}
+                </AppText>
+              </Card>
+            </>
+          )}
         </>
       )}
     </Screen>

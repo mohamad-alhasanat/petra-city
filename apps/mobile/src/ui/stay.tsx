@@ -1,14 +1,26 @@
 // A place to stay as visitors see it (Stage F8; Mohamad, 2026-11-24/25; canvas boards 4–6, approved 2026-11-25): its
 // official rating, kept apart from the guests' rating (Q164) and shown only once Petra City set it (Q166); its distance
 // in a straight line from the pin Petra City chose (Q228); check-in and check-out in place of opening hours (Q227); its
-// Rooms, each opening a sheet with its photos and everything about it; what it offers; and its house rules. Booking it
-// in the app comes with F9.
+// Rooms, each opening a sheet with its photos and everything about it; what it offers; and its house rules. Booked in
+// the app from Stage F9: each room's prices for chosen dates and fewest nights (Q233, Q235), and its cancellation rule
+// (Q156).
 import { useMemo, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { Check, LogIn, LogOut, MapPin } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { formatJod, radius, readyRooms, space, starsOf, stayOf, touchTargetMin } from '@petra-city/shared';
+import {
+  FREE_CANCELLATION_HOURS,
+  formatJod,
+  radius,
+  readyRooms,
+  space,
+  starsOf,
+  stayCancellationOf,
+  stayOf,
+  stayTakesBookings,
+  touchTargetMin,
+} from '@petra-city/shared';
 import type { Room, StayAnswers } from '@petra-city/shared';
 import { useQuery } from '../content/ContentProvider';
 import { listRecords } from '../content/db';
@@ -89,7 +101,7 @@ export function DistanceLine({ record }: { record: Values }) {
 }
 
 /** "Sleeps 4 · up to 2 adults", "Whole place · 2 bedrooms · sleeps 5". */
-function fitsWords(r: Room, t: TFunction): string {
+export function fitsWords(r: Room, t: TFunction): string {
   return [
     r.whole_place ? t('pages.stay.wholePlace', { count: r.bedrooms ?? 0 }) : null,
     r.sleeps !== null ? t('pages.stay.sleeps', { count: r.sleeps }) : null,
@@ -100,7 +112,7 @@ function fitsWords(r: Room, t: TFunction): string {
 }
 
 /** "1 double bed, 2 single beds" in Petra City's words for its bed types. */
-function bedsWords(r: Room, labels: OptionLabels, t: TFunction): string {
+export function bedsWords(r: Room, labels: OptionLabels, t: TFunction): string {
   return (r.beds ?? [])
     .map((b) => t('pages.stay.bed', { count: b.count, bed: optionLabel(labels, 'bed_type', b.type, b.type) }))
     .join(', ');
@@ -147,6 +159,21 @@ export function RoomsSection({ record }: { record: Values }) {
                   {t(`pages.stay.breakfast.${r.breakfast}`)}
                 </AppText>
               )}
+              {/* Booked in the app (Stage F9): prices for chosen dates (Q233) and the fewest nights (Q235). */}
+              {(r.seasons ?? []).map((s) => (
+                <AppText key={`${s.from}-${s.to}`} variant="small" tone="muted">
+                  {t('stays.season', {
+                    from: dayMonthOf(s.from),
+                    to: dayMonthOf(s.to),
+                    amount: formatJod(s.price_fils),
+                  })}
+                </AppText>
+              ))}
+              {r.min_nights !== null && r.min_nights > 1 && (
+                <AppText variant="small" tone="text">
+                  {t('stays.minNights', { count: r.min_nights })}
+                </AppText>
+              )}
               <View style={styles.roomFoot}>
                 <AppText variant="strong" tone="highlight" style={styles.grow}>
                   {t('pages.stay.perNightAmount', { amount: formatJod(r.price_fils ?? 0) })}
@@ -160,6 +187,35 @@ export function RoomsSection({ record }: { record: Values }) {
         );
       })}
       <RoomSheet room={open} gallery={gallery} onClose={() => setOpen(null)} />
+    </View>
+  );
+}
+
+/** "20 Dec" for a day (YYYY-MM-DD). */
+const dayMonthOf = (day: string): string =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/**
+ * A place to stay's cancellation rule (Stage F9, Q156): free until 1, 3, 7 or 14 days before check-in, or non-refundable;
+ * shown as a date once guests choose theirs. Only for a stay booked in the app.
+ */
+export function StayCancellation({ record }: { record: Values }) {
+  const { t } = useTranslation();
+  const stay = stayOf(record);
+  if (!stayTakesBookings(stay)) return null;
+  const rule = stayCancellationOf(record);
+  const hours = FREE_CANCELLATION_HOURS[rule];
+  return (
+    <View style={styles.section}>
+      <SectionTitle>{t('pages.cancellation')}</SectionTitle>
+      <Card>
+        <AppText variant="strong" tone="text">
+          {hours === null ? t('pages.nonRefundable') : t('stays.freeRule', { count: hours / 24 })}
+        </AppText>
+        <AppText variant="small" tone="muted">
+          {hours === null ? t('pages.nonRefundableHint') : t('stays.freeRuleHint')}
+        </AppText>
+      </Card>
     </View>
   );
 }

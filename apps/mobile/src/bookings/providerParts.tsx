@@ -12,7 +12,7 @@ import { formText } from '../account/errors';
 import { Chip } from '../provider/cards';
 import { useTheme } from '../theme';
 import { AppText, Button, Card } from '../ui';
-import { jod, momentWords, useCountWords, whenWords } from './parts';
+import { jod, momentWords, useCountWords, bookingWhen } from './parts';
 import type { ProviderStatus } from './providerRules';
 import { providerStatus } from './providerRules';
 
@@ -42,7 +42,8 @@ export function bookingErrorText(t: TFunction, error: unknown): string | null {
 }
 
 /** "Tue 10 Nov · 18:30 · Sara M." (the visitor once their account is deleted: left out). */
-export const whenWho = (b: ProviderBookingView): string => [whenWords(b), b.visitor].filter(Boolean).join(' · ');
+export const whenWho = (t: TFunction, b: ProviderBookingView): string =>
+  [bookingWhen(t, b), b.visitor].filter(Boolean).join(' · ');
 
 /** A booking in the provider's list; Decline and Confirm while it waits for their answer. */
 export function ProviderBookingCard({
@@ -68,7 +69,7 @@ export function ProviderBookingCard({
   return (
     <Card
       onPress={onPress}
-      label={`${booking.listing_name}, ${whenWords(booking)}, ${guestsWho}, ${t(`providerBookings.status.${status}`)}`}
+      label={`${booking.listing_name}, ${bookingWhen(t, booking)}, ${guestsWho}, ${t(`providerBookings.status.${status}`)}`}
       style={styles.card}
     >
       <View style={styles.top}>
@@ -84,7 +85,7 @@ export function ProviderBookingCard({
       </AppText>
       <View style={styles.middle}>
         <View style={styles.grow}>
-          <AppText tone="body">{whenWords(booking)}</AppText>
+          <AppText tone="body">{bookingWhen(t, booking)}</AppText>
           <AppText tone="muted">{guestsWho}</AppText>
         </View>
         <View style={styles.earn}>

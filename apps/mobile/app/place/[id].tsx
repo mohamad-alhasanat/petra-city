@@ -2,11 +2,15 @@
 // name, rating and Recommended label, facts as chips, price and offers, Hosted by, the overview, what's included,
 // "Know before you go" (hours), next days, reviews, and Go within thumb reach. Every other place keeps the page Mohamad
 // approved (Q58; Q175): photos, today's hours, summary, audio, good to know, description, "Report an error", and Go.
-import { Stack, useLocalSearchParams } from 'expo-router';
+// A place to stay booked in the app (Stage F9) has its cancellation rule and Book: its dates and rooms (book-stay).
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 import type { HoursInput } from '@petra-city/shared';
-import { kindListOf, space, stayOf } from '@petra-city/shared';
+import { kindListOf, space, stayOf, stayTakesBookings } from '@petra-city/shared';
+import { useAccount } from '../../src/account/AccountProvider';
+import { useStaySearch } from '../../src/bookings/staySearch';
+import { useBookingsOpen } from '../../src/bookings/store';
 import { kindsOf } from '../../src/content/kinds';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord, listRecords } from '../../src/content/db';
@@ -32,6 +36,7 @@ import {
 } from '../../src/ui/detail';
 import { HostedBy } from '../../src/ui/host';
 import {
+  BookBar,
   FactChips,
   IncludedList,
   ListingHeader,
@@ -51,6 +56,7 @@ import {
   OffersSection,
   OfficialRatingLine,
   RoomsSection,
+  StayCancellation,
   stayChips,
 } from '../../src/ui/stay';
 import { ListingReviews, RatingLine } from '../../src/reviews/parts';
@@ -103,8 +109,23 @@ function PlaceListing({ id, place }: { id: string; place: ContentRecord }) {
   const stay = stays ? stayOf(place) : null;
   const hours = stays ? null : (place.hours as HoursInput | null);
   const notJoin = cannotJoin(place, t);
+  // Booked in the app (Stage F9) once it has its times and a ready room type, and booking is open (Q153 A).
+  const router = useRouter();
+  const { state } = useAccount();
+  const bookingsOpen = useBookingsOpen();
+  const search = useStaySearch();
+  const bookable = stays && bookingsOpen === true && stayTakesBookings(stay);
+  const book = () =>
+    state.status === 'signed_in'
+      ? router.push({ pathname: '/book-stay/[id]', params: { id } })
+      : router.push('/sign-in');
+  const footer = bookable ? (
+    <BookBar record={place} label={search ? t('stays.chooseRooms') : t('stays.chooseDates')} onBook={book} />
+  ) : place.location ? (
+    <GoBar kind="places" id={id} />
+  ) : undefined;
   return (
-    <Screen padded={false} footer={place.location ? <GoBar kind="places" id={id} /> : undefined}>
+    <Screen padded={false} footer={footer}>
       <ListingHeader kind="places" id={id} />
       <ListingPicture
         photos={(place.gallery as string[] | undefined) ?? []}
@@ -135,6 +156,7 @@ function PlaceListing({ id, place }: { id: string; place: ContentRecord }) {
         {stays && <OffersSection stay={stay} />}
         {!stays && <IncludedList record={place} />}
         {stays && <HouseRules stay={stay} />}
+        {stays && <StayCancellation record={place} />}
         {(Boolean(hours) || notJoin.length > 0 || typeof place.official_url === 'string') && (
           <View style={detailStyles.gap}>
             <SectionTitle>{t('pages.knowBefore')}</SectionTitle>
