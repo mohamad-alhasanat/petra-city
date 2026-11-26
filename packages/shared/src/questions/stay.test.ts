@@ -44,6 +44,8 @@ const room = (extra: Partial<RoomInput> = {}): RoomInput => ({
   cribs: false,
   photos: [],
   price_fils: 45000,
+  min_nights: null,
+  seasons: [],
   ...extra,
 });
 

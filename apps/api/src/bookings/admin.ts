@@ -85,6 +85,9 @@ const rowView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBooki
   created_at: b.created_at,
   version_name: b.version_name,
   trip_ends: b.trip ? { from: b.trip.from, to: b.trip.to } : null,
+  stay_dates: b.stay
+    ? { check_out: b.stay.check_out, nights: b.stay.nights, rooms: b.stay.rooms.reduce((n, r) => n + r.count, 0) }
+    : null,
 });
 
 const detailView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBookingView => ({

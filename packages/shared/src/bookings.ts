@@ -11,16 +11,23 @@
 // or scanned (Q117), also without signal (Q118). They see the visitor as "Sara M." and never their contact (Q115).
 import { z } from 'zod';
 import { AVAILABILITY_DAYS_AHEAD, addDays } from './availability.ts';
-import { BOOKING_CODE_PATTERN, MAX_GUESTS, START_TIME_PATTERN, VERSION_ID_PATTERN } from './booking.ts';
-import type { BookingRules, BookingStatus, Cancellation, CancelledBy, Refund } from './booking.ts';
+import {
+  BOOKING_CODE_PATTERN,
+  FREE_CANCELLATION_HOURS,
+  MAX_GUESTS,
+  START_TIME_PATTERN,
+  VERSION_ID_PATTERN,
+} from './booking.ts';
+import type { BookingCancellation, BookingRules, BookingStatus, CancelledBy, Refund } from './booking.ts';
 import { contactInText } from './contact.ts';
 import type { HoursInput } from './content.ts';
 import { petraDate } from './events.ts';
 import { todayHours } from './hours.ts';
 import { providerShareFils } from './listings.ts';
 import { IdSchema } from './model.ts';
-import type { BookedTrip } from './model.ts';
+import type { BookedStay, BookedTrip } from './model.ts';
 import type { PaidState, PaymentView } from './payments.ts';
+import { StayRequestSchema } from './questions/stayBooking.ts';
 import { TripRequestSchema } from './questions/transport.ts';
 import type { PriceLine } from './versions.ts';
 
@@ -118,15 +125,24 @@ export const visitorRefund = (startsAt: Date, at: Date): Refund =>
 export const fullRefundUntil = (startsAt: Date): Date => new Date(startsAt.getTime() - FULL_REFUND_HOURS * HOUR_MS);
 
 /**
- * What a visitor who cancels now gets back under the booking's rule (Stage F5, Q156): free until 24 hours before, as
- * before (Q79); non-refundable, nothing. The provider or Petra City cancelling refunds in full whatever the rule.
+ * The last moment a booking can be cancelled for everything back under its rule: 24 hours before the start for a tour,
+ * a trip or a stay's "1 day", 3, 7 or 14 days before a stay's check-in (Q156, Stage F9); null when it is
+ * non-refundable.
  */
-export const visitorRefundFor = (cancellation: Cancellation, startsAt: Date, at: Date): Refund =>
-  cancellation === 'non_refundable' ? 'none' : visitorRefund(startsAt, at);
+export const freeUntilOf = (cancellation: BookingCancellation, startsAt: Date): Date | null => {
+  const hours = FREE_CANCELLATION_HOURS[cancellation];
+  return hours === null ? null : new Date(startsAt.getTime() - hours * HOUR_MS);
+};
 
-/** The last moment a booking can be cancelled for everything back; null when it is non-refundable. */
-export const freeUntilOf = (cancellation: Cancellation, startsAt: Date): Date | null =>
-  cancellation === 'non_refundable' ? null : fullRefundUntil(startsAt);
+/**
+ * What a visitor who cancels now gets back under the booking's rule (Stage F5, Q156): everything until its free
+ * cancellation ends (24 hours before, as before, Q79), nothing after it or when non-refundable. The provider or Petra
+ * City cancelling refunds in full whatever the rule.
+ */
+export const visitorRefundFor = (cancellation: BookingCancellation, startsAt: Date, at: Date): Refund => {
+  const until = freeUntilOf(cancellation, startsAt);
+  return until !== null && at.getTime() <= until.getTime() ? 'full' : 'none';
+};
 
 // ── Provider Mode (C2.2) ────────────────────────────────────────────────────────────────────────
 
@@ -207,11 +223,21 @@ export const CHECK_IN_OUTCOMES = [
 ] as const;
 export type CheckInOutcome = (typeof CHECK_IN_OUTCOMES)[number];
 
-/** Where a booking stands for a check-in at a moment (the booking is the provider's own, with that code). */
-export function checkInOutcome(b: { status: BookingStatus; day: string }, at: Date): CheckInOutcome {
+/**
+ * Where a booking stands for a check-in at a moment (the booking is the provider's own, with that code). A place to stay
+ * checks its guest in on any day of the stay, from check-in until check-out (Stage F9); the others on their day.
+ */
+export function checkInOutcome(
+  b: { status: BookingStatus; day: string; stay?: { readonly check_out: string } | null },
+  at: Date,
+): CheckInOutcome {
   if (b.status === 'checked_in') return 'already';
   if (b.status === 'waiting') return 'not_confirmed';
   if (b.status !== 'confirmed') return 'not_valid';
+  if (b.stay) {
+    const today = petraDate(at);
+    return b.day <= today && today <= b.stay.check_out ? 'checked_in' : 'not_today';
+  }
   return checkInDay(b.day, at) ? 'checked_in' : 'not_today';
 }
 
@@ -240,6 +266,11 @@ export const BookingRequestSchema = z
      * back, the visitor's pickup and drop-off, their flight. Its vehicle is `version_id`; adults are not sent.
      */
     trip: TripRequestSchema.optional(),
+    /**
+     * A place to stay (Stage F9; questions/stayBooking.ts): check-out (the day is check-in), the room types taken, each
+     * child's age and the expected arrival; the adults are the booking's adults.
+     */
+    stay: StayRequestSchema.optional(),
   })
   .refine((b) => b.adults !== undefined || b.guests !== undefined || b.trip !== undefined, {
     path: ['adults'],
@@ -331,10 +362,12 @@ export interface BookedParty {
   readonly children: number | null;
   readonly infants: number | null;
   readonly lines: readonly PriceLine[] | null;
-  readonly cancellation: Cancellation;
+  readonly cancellation: BookingCancellation;
   readonly free_until: string | null;
   /** A transport booking's trip as booked (Stage F7), with when its vehicle is free again; null for the others. */
   readonly trip: BookedTripView | null;
+  /** A place to stay's booking as booked (Stage F9): check-out, rooms, children's ages, cribs, arrival; null for the others. */
+  readonly stay: BookedStay | null;
 }
 
 /**
@@ -457,6 +490,8 @@ export interface AdminBookingRow {
   readonly version_name: string | null;
   /** A transport booking's two ends as booked, or its area as `from` (Stage F7); null for the others. */
   readonly trip_ends: { readonly from: string | null; readonly to: string | null } | null;
+  /** A place to stay's check-out day, nights and rooms as booked (Stage F9); null for the others. */
+  readonly stay_dates: { readonly check_out: string; readonly nights: number; readonly rooms: number } | null;
 }
 
 /** This month's bookings that stand (Q121), by the booking's day in Petra: how many, and the money as booked. */

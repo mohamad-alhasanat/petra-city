@@ -4,6 +4,9 @@
 //   GET  /bookings/open                       whether booking is switched on for this visitor (off for real visitors
 //                                             until the real payment company, Q109; on for the named accounts, Q153 A)
 //   GET  /bookings/times?listing=&day=        a bookable listing's start times that day, with the places left
+//   GET  /stays/availability?check_in=&nights=&rooms=&adults=&ages=&listing=
+//                                             places to stay on those dates (Stage F9, Q169): each room type's rooms
+//                                             left and price, the rooms suggested for the party and their total
 //   POST /account/bookings                    book: a listing, a day, a start time and how many; it waits for its
 //                                             payment, its places kept for 15 minutes (Q152 A)
 //   POST /account/bookings/:id/pay            the payment page for it (the sandbox's, payments/sandbox.ts); a new page
@@ -30,6 +33,21 @@ import type { Knex } from 'knex';
 import {
   BOOKING_CODE_LETTERS,
   BookingRequestSchema,
+  StaySearchQuerySchema,
+  agesWelcome,
+  checkOutOf,
+  cribsFor,
+  nightsBetween,
+  readyRooms,
+  stayBookableUntil,
+  stayCancellationOf,
+  stayEndsAt,
+  stayFitProblem,
+  stayNights,
+  stayOf,
+  stayQuote,
+  stayStartsAt,
+  stayTakesBookings,
   HOLDS_PLACES,
   PAY_HOLD_MIN,
   bookableDay,
@@ -71,10 +89,10 @@ import {
 import type {
   BookedParty,
   Booking,
+  BookingCancellation,
   BookingRequest,
   BookingRules,
   BookingTime,
-  Cancellation,
   BookingTimesView,
   BookingView,
   BookingsOpenView,
@@ -87,6 +105,10 @@ import type {
   Party,
   PayStartView,
   Payment,
+  RoomPick,
+  StayAnswers,
+  StayAvailabilityView,
+  StayOffer,
   TransportAnswers,
   TripDirection,
   Vehicle,
@@ -110,6 +132,8 @@ import { providerPaused } from '../providers/paused.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 import * as emails from './emails.ts';
 import type { MailBooking } from './emails.ts';
+import { closedPlaces, roomLeft, roomsKept, roomsTaken, stayOffer } from './stays.ts';
+import type { StayListing } from './stays.ts';
 
 export interface BookingDependencies {
   readonly db: Knex;
@@ -127,8 +151,8 @@ export interface BookingDependencies {
 /** A listing that can be booked now, with what a booking keeps from its published copy. */
 interface Bookable {
   readonly id: string;
-  /** Its table: a Things To Do listing or a tour, or a transport trip (Stage F7). */
-  readonly type: 'activities' | 'amenities';
+  /** Its table: a Things To Do listing or a tour, a transport trip (Stage F7), or a place to stay (Stage F9). */
+  readonly type: 'activities' | 'amenities' | 'places';
   readonly name: string;
   readonly rules: BookingRules & { readonly book_until_hours: number };
   readonly hours: HoursInput | null;
@@ -136,14 +160,30 @@ interface Bookable {
   readonly versions: readonly Version[];
   /** Booking asks adults, children and infants (Q197). */
   readonly agesAsked: boolean;
-  readonly cancellation: Cancellation;
+  readonly cancellation: BookingCancellation;
   readonly meetingPoint: string | null;
   readonly lng: number | null;
   readonly lat: number | null;
   readonly provider: { readonly id: string; readonly accountId: string; readonly name: string; readonly email: string };
   /** A transport trip's service, ends and vehicles (Stage F7, Q212–Q218); null for an activity. */
   readonly transport: TransportAnswers | null;
+  /** A place to stay's check-in and check-out, house rules and room types (Stages F8, F9); null for the others. */
+  readonly stay: StayAnswers | null;
 }
+
+/**
+ * A place to stay's booking rules (Stage F9; Q230): no start times, places or meeting point; Confirm instantly, and its
+ * last booking for a night (0: until check-in closes; or 6, 24 or 48 hours before check-in).
+ */
+const stayRulesOf = (pd: Record<string, unknown>): BookingRules & { readonly book_until_hours: number } => ({
+  timing: 'start_times',
+  start_times: [],
+  book_until_hours: typeof pd.book_until_hours === 'number' ? pd.book_until_hours : 0,
+  max_guests: null,
+  instant_confirm: pd.instant_confirm === true,
+  meeting_point: null,
+  places: null,
+});
 
 type Row = Record<string, unknown>;
 
@@ -167,15 +207,23 @@ async function bookable(db: Knex, listingId: string, now: Date): Promise<Bookabl
   const service = activity
     ? undefined
     : ((await db('amenities').where({ id: listingId, type: 'transport' }).first(columns)) as Row | undefined);
-  const row = activity ?? service;
-  const type = activity ? 'activities' : 'amenities';
+  // A place to stay (Stage F9).
+  const place =
+    activity || service
+      ? undefined
+      : ((await db('places').where({ id: listingId, category: 'accommodation' }).first(columns)) as Row | undefined);
+  const row = activity ?? service ?? place;
+  const type = activity ? 'activities' : service ? 'amenities' : 'places';
   if (!row?.published_data || !row.provider_id) return null;
   const pd = parseJson(row.published_data) as Record<string, unknown>;
-  const rules = bookingRulesOf(pd);
+  // A place to stay is booked once it has check-in, check-out and a ready room type, with its own booking settings.
+  const stay = type === 'places' ? stayOf(pd) : null;
+  const rules = type === 'places' ? (stayTakesBookings(stay) ? stayRulesOf(pd) : null) : bookingRulesOf(pd);
   if (!rules || rules.book_until_hours === null) return null;
   const versions = type === 'activities' ? versionsOf(pd) : [];
   const transport = type === 'amenities' ? transportOf(pd) : null;
-  if (type === 'activities' ? !versions.some(versionReady) : !transportBookable(transport)) return null;
+  if (type === 'activities' && !versions.some(versionReady)) return null;
+  if (type === 'amenities' && !transportBookable(transport)) return null;
   const provider = (await db('providers')
     .join('accounts', 'accounts.id', 'providers.account_id')
     .where('providers.id', row.provider_id)
@@ -202,8 +250,9 @@ async function bookable(db: Knex, listingId: string, now: Date): Promise<Bookabl
   const profile = provider.profile_published
     ? (parseJson(provider.profile_published) as { display_name?: string })
     : null;
-  // A trip has no meeting point nor pin: the visitor says where they are picked up (Q214).
+  // A trip has no meeting point nor pin: the visitor says where they are picked up (Q214). A place to stay has its pin.
   const activityPin = type === 'activities';
+  const pinned = type !== 'amenities';
   return {
     id: row.id,
     type,
@@ -212,10 +261,10 @@ async function bookable(db: Knex, listingId: string, now: Date): Promise<Bookabl
     hours: (pd.hours ?? null) as HoursInput | null,
     versions,
     agesAsked: type === 'activities' && asksAges(versions, childAgesOf(pd)),
-    cancellation: cancellationOf(pd),
+    cancellation: type === 'places' ? stayCancellationOf(pd) : cancellationOf(pd),
     meetingPoint: activityPin ? english(rules.meeting_point) : null,
-    lng: activityPin && typeof pd.lng === 'number' ? pd.lng : null,
-    lat: activityPin && typeof pd.lat === 'number' ? pd.lat : null,
+    lng: pinned && typeof pd.lng === 'number' ? pd.lng : null,
+    lat: pinned && typeof pd.lat === 'number' ? pd.lat : null,
     provider: {
       id: provider.id,
       accountId: provider.account_id,
@@ -223,6 +272,7 @@ async function bookable(db: Knex, listingId: string, now: Date): Promise<Bookabl
       email: provider.email,
     },
     transport,
+    stay,
   };
 }
 
@@ -388,6 +438,7 @@ export const partyView = (b: Booking): BookedParty => ({
   cancellation: b.cancellation,
   free_until: freeUntilOf(b.cancellation, new Date(b.starts_at))?.toISOString() ?? null,
   trip: b.trip ? { ...b.trip, kept_until: b.ends_at } : null,
+  stay: b.stay,
 });
 
 export const bookingView = (b: Booking, payments: readonly Payment[] = []): BookingView => ({
@@ -710,7 +761,8 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
       return sendError(res, 400, 'invalid_request', { fields: [{ field: 'day', message: 'date_invalid' }] });
     }
     const listing = await bookable(db, listingId, now());
-    if (!listing) return sendError(res, 404, 'not_found');
+    // A place to stay has no start times: its rooms are found by dates (GET /stays/availability).
+    if (!listing || listing.stay) return sendError(res, 404, 'not_found');
     const at = now();
     // Places kept for a payment that did not come go back first (Q152 A).
     await lapseUnpaid(db, at);
@@ -746,6 +798,213 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     };
     res.json(result);
   });
+
+  /**
+   * Places to stay on the asked dates (Stage F9; Q169, Q230–Q237): every published one, or the one asked for. A stay
+   * that does not take bookings yet says so; the others give each room type's rooms left and price, and the rooms
+   * suggested for the party with their total, or why they can't take it. Online only: phones without signal show every
+   * stay and ask on its page.
+   */
+  router.get('/stays/availability', async (req, res) => {
+    const parsed = StaySearchQuerySchema.safeParse(req.query);
+    if (!parsed.success) return sendError(res, 400, 'invalid_request');
+    const query = parsed.data;
+    const at = now();
+    // Rooms kept for a payment that did not come go back first (Q152 A).
+    await lapseUnpaid(db, at);
+    const rows = (await db('places')
+      .where({ category: 'accommodation' })
+      .whereNotNull('published_data')
+      .whereNotNull('provider_id')
+      .modify((q) => {
+        if (query.listing) q.where({ id: query.listing });
+      })
+      .select('id')) as { id: string }[];
+    const listings: StayListing[] = [];
+    const offers: StayOffer[] = [];
+    for (const { id } of rows) {
+      const listing = await bookable(db, id, at);
+      if (listing?.stay) {
+        listings.push({
+          id,
+          stay: listing.stay,
+          bookUntilHours: listing.rules.book_until_hours,
+          cancellation: listing.cancellation,
+        });
+      } else {
+        offers.push({
+          listing_id: id,
+          fits: false,
+          reason: 'not_bookable',
+          rooms: [],
+          mix: null,
+          total_fils: null,
+          free_until: null,
+        });
+      }
+    }
+    const nights = stayNights(query.check_in, query.nights);
+    const ids = listings.map((l) => l.id);
+    const [taken, kept, closed] = await Promise.all([
+      roomsTaken(db, ids, nights),
+      roomsKept(db, ids, nights),
+      closedPlaces(db, ids, nights),
+    ]);
+    for (const listing of listings) offers.push(stayOffer(listing, query, at, taken, kept, closed));
+    const view: StayAvailabilityView = {
+      check_in: query.check_in,
+      check_out: checkOutOf(query.check_in, query.nights),
+      nights: query.nights,
+      stays: offers,
+    };
+    res.json(view);
+  });
+
+  /**
+   * Books a place to stay (Stage F9; Q230–Q237): its check-in day and check-out, the room types taken with their extra
+   * beds (Q231, Q222), the adults and each child's age (Q232), the expected arrival. Checked again here: the dates (a
+   * year ahead, 1 to 30 nights, before its last booking for a night, no night marked closed), each room type's minimum
+   * of nights (Q235), the place's age rule, that the party fits the rooms; then, in the transaction that books it, that
+   * each room type has the rooms left on every night, so two guests never get the last room.
+   */
+  async function bookStay(
+    res: Response,
+    accountId: string,
+    listing: Bookable,
+    answers: StayAnswers,
+    body: BookingRequest,
+    at: Date,
+  ) {
+    const request = body.stay;
+    if (!request) {
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'stay', message: 'value_invalid' }] });
+    }
+    const adults = body.adults ?? body.guests ?? 0;
+    const ages = request.children_ages;
+    const problems: FieldProblem[] = [];
+    const nights = nightsBetween(body.day, request.check_out);
+    if (nights === null) problems.push({ field: 'stay.check_out', message: 'nights_invalid' });
+    if (!bookableDay(body.day, petraDate(at))) problems.push({ field: 'day', message: 'day_unavailable' });
+    else if (at.getTime() > stayBookableUntil(body.day, answers, listing.rules.book_until_hours).getTime()) {
+      problems.push({ field: 'day', message: 'too_late' });
+    }
+    if (adults < 1) problems.push({ field: 'adults', message: 'adult_needed' });
+    const ready = readyRooms(answers);
+    const picks: RoomPick[] = [];
+    request.rooms.forEach((r, i) => {
+      const room = ready.find((x) => x.id === r.room_id);
+      if (!room) problems.push({ field: `stay.rooms.${i}.room_id`, message: 'version_unavailable' });
+      else if (nights !== null && room.min_nights !== null && nights < room.min_nights) {
+        problems.push({ field: `stay.rooms.${i}.room_id`, message: 'nights_too_few' });
+      } else picks.push({ room, count: r.count, extraBeds: r.extra_beds });
+    });
+    if (!agesWelcome(answers, ages)) problems.push({ field: 'stay.children_ages', message: 'children_not_welcome' });
+    const party = { adults, ages };
+    if (picks.length === request.rooms.length) {
+      const fit = stayFitProblem(picks, party);
+      if (fit) problems.push({ field: 'stay.rooms', message: fit });
+    }
+    const nightList = nights === null ? [] : stayNights(body.day, nights);
+    const quote = problems.length === 0 ? stayQuote(picks, nightList) : null;
+    if (problems.length > 0 || !quote || nights === null) {
+      return sendError(res, 400, 'invalid_request', { fields: problems });
+    }
+    // One calendar for the whole place (B2, Q200): a night marked sold out or not operating closes every room type.
+    if ((await closedPlaces(db, [listing.id], nightList)).size > 0) {
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'day', message: 'day_unavailable' }] });
+    }
+
+    const startsAt = stayStartsAt(body.day, answers);
+    const endsAt = stayEndsAt(request.check_out, answers);
+    const total = quote.total_fils;
+    const rooms = picks.reduce((sum, p) => sum + p.count, 0);
+    const made = await db.transaction(async (trx) => {
+      // One booking of a place at a time (its row is locked on MySQL; SQLite writes one at a time already).
+      if ((trx.client as { dialect?: string }).dialect === 'mysql') {
+        await trx('places').where({ id: listing.id }).forUpdate().first('id');
+      }
+      const taken = await roomsTaken(trx, [listing.id], nightList);
+      const kept = await roomsKept(trx, [listing.id], nightList);
+      if (picks.some((p) => p.count > roomLeft(listing.id, p.room, nightList, taken, kept))) return null;
+      // It waits for its payment, its rooms kept for 15 minutes (Q152 A); the place hears of it once it is paid.
+      const booking: Booking = {
+        id: newId(at.getTime()),
+        code: await newCode(trx),
+        account_id: accountId,
+        provider_id: listing.provider.id,
+        listing_type: 'places',
+        listing_id: listing.id,
+        listing_name: listing.name,
+        provider_name: listing.provider.name,
+        day: body.day,
+        start_time: answers.check_in_from ?? '00:00',
+        starts_at: startsAt.toISOString(),
+        guests: adults + ages.length,
+        // A night on average: the lines say each night's price.
+        price_fils: Math.round(total / nights),
+        price_unit: 'night',
+        total_fils: total,
+        ...bookingSplit(total),
+        meeting_point: null,
+        lng: listing.lng,
+        lat: listing.lat,
+        instant: listing.rules.instant_confirm,
+        version_id: null,
+        version_name: null,
+        adults,
+        children: ages.filter((a) => a >= 2).length,
+        infants: ages.filter((a) => a < 2).length,
+        lines: [...quote.lines],
+        places_used: rooms,
+        cancellation: listing.cancellation,
+        ends_at: endsAt.toISOString(),
+        trip: null,
+        stay: {
+          check_out: request.check_out,
+          nights,
+          rooms: picks.map((p) => ({
+            id: p.room.id,
+            name: english(p.room.name) ?? '',
+            count: p.count,
+            extra_beds: p.extraBeds,
+          })),
+          children_ages: [...ages],
+          cribs: cribsFor(picks, ages),
+          arrival: request.arrival,
+          check_in_until: answers.check_in_until,
+          check_out_until: answers.check_out_until ?? '12:00',
+        },
+        status: 'paying',
+        reply_by: null,
+        cancelled_by: null,
+        cancel_reason: null,
+        refund: null,
+        confirmed_at: null,
+        ended_at: null,
+        checked_in_at: null,
+        created_at: at.toISOString(),
+        updated_at: at.toISOString(),
+      };
+      await trx('bookings').insert(toRow('bookings', booking));
+      // The rooms it takes, night by night (Q230).
+      await trx('stay_nights').insert(
+        picks.flatMap((p) =>
+          nightList.map((night) => ({
+            booking_id: booking.id,
+            listing_id: listing.id,
+            room_id: p.room.id,
+            night,
+            rooms: p.count,
+          })),
+        ),
+      );
+      return booking;
+    });
+    if (!made) {
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'stay.rooms', message: 'rooms_taken' }] });
+    }
+    res.status(201).json(bookingView(made));
+  }
 
   /**
    * Books a transport trip (Stage F7; Q212–Q219): a vehicle (its version), the day and the pickup time, and the trip:
@@ -854,6 +1113,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
           hours: service === 'by_hour' ? trip.hours : service === 'full_day' ? answers.day_hours : null,
           back_time: service === 'return' ? trip.back_time : null,
         },
+        stay: null,
         status: 'paying',
         reply_by: null,
         cancelled_by: null,
@@ -891,8 +1151,11 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
 
     // A transport trip (Stage F7): its own checks, and its vehicle kept for the trip's length.
     if (listing.transport) return bookTrip(res, account.id, listing, listing.transport, body, at);
-    if (body.trip) {
-      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'trip', message: 'value_invalid' }] });
+    // A place to stay (Stage F9): its own checks, and its rooms taken night by night.
+    if (listing.stay) return bookStay(res, account.id, listing, listing.stay, body, at);
+    if (body.trip || body.stay) {
+      const field = body.trip ? 'trip' : 'stay';
+      return sendError(res, 400, 'invalid_request', { fields: [{ field, message: 'value_invalid' }] });
     }
 
     // The version (none named: the first) and who's coming (an app made before F5 sends guests: adults).
@@ -962,6 +1225,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
         cancellation: listing.cancellation,
         ends_at: null,
         trip: null,
+        stay: null,
         status: 'paying',
         reply_by: null,
         cancelled_by: null,

@@ -15,6 +15,7 @@ import {
   MAX_START_TIMES,
   MEETING_POINT_MAX,
   START_TIME_PATTERN,
+  STAY_CANCELLATIONS,
   VERSION_ID_PATTERN,
   VERSION_NAME_MAX,
 } from './booking.ts';
@@ -62,9 +63,11 @@ import {
   MAX_KINDS,
   MAX_ROOM_PHOTOS,
   MAX_ROOM_SIZE_M2,
+  MAX_MIN_NIGHTS,
   MAX_ROOM_SLEEPS,
   MAX_ROOM_TYPES,
   MAX_ROOMS_OF_TYPE,
+  MAX_SEASONS,
   MAX_STAY_OPTIONS,
   MAX_STOP_MINUTES,
   MAX_TOUR_STOPS,
@@ -89,7 +92,8 @@ import {
   TRIP_WORDS_MAX,
   VENUES,
 } from './model.ts';
-import { stayColumns, stayInputOf, stayOf, stayProblems } from './questions/stay.ts';
+import { seasonProblem, stayColumns, stayInputOf, stayOf, stayProblems } from './questions/stay.ts';
+import { STAY_BOOK_UNTIL_HOURS } from './questions/stayBooking.ts';
 import { experienceOf, experienceProblems, tourOf, tourProblems } from './questions/tour.ts';
 import {
   isBookedService,
@@ -333,6 +337,13 @@ const listOf = <T extends z.ZodType>(item: T, max: number, error: string) =>
 const OptionWord = z.string().trim().min(1, 'choice_required').max(64, 'choice_required');
 const StayTimeInput = optional(z.string().regex(START_TIME_PATTERN, 'time_invalid'));
 
+/** A room type's price for chosen dates (Q233, Stage F9): its first and last night, and its price per night. */
+const SeasonAnswersInput = z.strictObject({
+  from: DateInput,
+  to: DateInput,
+  price_fils: z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_PRICE_FILS, 'number_invalid'),
+});
+
 /** One room type of a place to stay (Stage F8, Q220–Q226): its name in words, its numbers and its choices. */
 const RoomAnswersInput = z
   .strictObject({
@@ -359,11 +370,20 @@ const RoomAnswersInput = z
     cribs: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
     photos: listOf(IdSchema, MAX_ROOM_PHOTOS, 'too_many_photos'),
     price_fils: wholeInput(0, MAX_PRICE_FILS),
+    /** Booking (Stage F9): the fewest nights (Q235) and prices for chosen dates (Q233). */
+    min_nights: wholeInput(1, MAX_MIN_NIGHTS),
+    seasons: listOf(SeasonAnswersInput, MAX_SEASONS, 'too_many_seasons'),
   })
   .superRefine((room, ctx) => {
     // No more adults than the room type sleeps (Q221): typed wrong, so refused on Save (F8 try-out, 2026-11-26).
     if (typeof room.sleeps === 'number' && typeof room.max_adults === 'number' && room.max_adults > room.sleeps) {
       ctx.addIssue({ code: 'custom', path: ['max_adults'], message: 'number_too_big' });
+    }
+    // Prices for chosen dates (Q233): each ends on or after it starts, and none overlaps another.
+    const season = seasonProblem(room.seasons);
+    if (season) {
+      const box = season.message === 'ends_before_start' ? 'to' : 'from';
+      ctx.addIssue({ code: 'custom', path: ['seasons', season.index, box], message: season.message });
     }
   });
 
@@ -545,6 +565,21 @@ export const PlaceInputSchema = z
     kinds: OptionKindsInput,
     /** A place to stay's answers and room types (Stage F8): the API keeps them for places to stay only. */
     details: DetailsInput,
+    /**
+     * A place to stay's booking (Stage F9; Q230, Q156): confirmed at once or by the place within 24 hours, the last
+     * booking for a night (0: until check-in closes; or 6, 24 or 48 hours before check-in), and its cancellation rule.
+     */
+    instant_confirm: z.preprocess((value) => value ?? false, z.boolean({ error: 'choice_required' })),
+    book_until_hours: z.preprocess(
+      (value) => value ?? 0,
+      z
+        .int({ error: 'choice_required' })
+        .refine((hours) => (STAY_BOOK_UNTIL_HOURS as readonly number[]).includes(hours), 'choice_required'),
+    ),
+    cancellation: z.preprocess(
+      (value) => value ?? 'free_24h',
+      z.enum(STAY_CANCELLATIONS, { error: 'choice_required' }),
+    ),
     ...listingDetailsInput,
     ...provenanceInput,
   })

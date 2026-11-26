@@ -30,8 +30,8 @@ describe('booking rules (C1)', () => {
     expect(sortTimes(['18:30', '09:00', '18:30'])).toEqual(['09:00', '18:30']);
   });
 
-  it('apply to Things To Do and Tour Guides first (Q104), and to Transportation from Stage F7 (Q213)', () => {
+  it('apply to Things To Do and Tour Guides first (Q104), Transportation from Stage F7 (Q213), stays from F9 (Q154)', () => {
     const bookable = Object.keys(LISTING_RULES).filter((c) => isBookableCategory(c as keyof typeof LISTING_RULES));
-    expect(bookable.sort()).toEqual(['experience', 'tour_guide', 'transport']);
+    expect(bookable.sort()).toEqual(['accommodation', 'experience', 'tour_guide', 'transport']);
   });
 });

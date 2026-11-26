@@ -13,6 +13,8 @@ import { contactInText } from './contact.ts';
 import { LISTING_RULES, LISTING_TYPES } from './listings.ts';
 import type { ListingRule, ListingType } from './listings.ts';
 import { DateTimeSchema, IdSchema } from './model.ts';
+import { stayOf } from './questions/stay.ts';
+import { stayTakesBookings } from './questions/stayBooking.ts';
 import { isBookedService, transportServiceOf } from './questions/transport.ts';
 import { MAX_STARS, RATING_FROM_REVIEWS, REVIEW_REASON_MAX, REVIEW_TEXT_MAX } from './review.ts';
 
@@ -22,8 +24,8 @@ export type ReviewRule = 'booking' | 'once' | null;
 /**
  * A listing's review rule, from its table and its published fields: only a provider's listings are reviewed, and one
  * of a kind visitors can book (LISTING_RULES.bookable) only after a checked-in booking. A transport listing is booked
- * only with a service booked in the app (Stage F7, Q213): one not booked in the app, or not answered yet, is reviewed
- * once per visitor, as before.
+ * only with a service booked in the app (Stage F7, Q213), a place to stay only once it takes bookings (Stage F9: its
+ * check-in and check-out and a ready room type): one not booked in the app is reviewed once per visitor, as before.
  */
 export function reviewRuleOf(type: ListingType, record: Readonly<Record<string, unknown>>): ReviewRule {
   if (typeof record.provider_id !== 'string' || record.provider_id === '') return null;
@@ -32,7 +34,9 @@ export function reviewRuleOf(type: ListingType, record: Readonly<Record<string, 
   );
   if (kinds.length === 0) return null;
   const booked = (rule: ListingRule) =>
-    rule.bookable && (rule.questions !== 'transport' || isBookedService(transportServiceOf(record)));
+    rule.bookable &&
+    (rule.questions !== 'transport' || isBookedService(transportServiceOf(record))) &&
+    (rule.questions !== 'stay' || stayTakesBookings(stayOf(record)));
   return kinds.some(booked) ? 'booking' : 'once';
 }
 

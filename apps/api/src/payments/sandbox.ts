@@ -12,7 +12,7 @@
 import express from 'express';
 import type { Request, Response, Router } from 'express';
 import type { Knex } from 'knex';
-import { SANDBOX_METHOD, formatJod, payByOf, receiptNumber, replyByOf, themes } from '@petra-city/shared';
+import { SANDBOX_METHOD, formatJod, payByOf, receiptNumber, replyByOf, stayReplyBy, themes } from '@petra-city/shared';
 import type { Booking, Payment } from '@petra-city/shared';
 import { readBooking, tellBooked } from '../bookings/routes.ts';
 import type { PackBuilder } from '../content/pack.ts';
@@ -197,8 +197,14 @@ export function sandboxPayRoutes({ db, now, mailer = null, pack = null }: Sandbo
           const b: Booking = {
             ...current,
             status: instant ? 'confirmed' : 'waiting',
-            // The provider's 24 hours start once it is paid (Q106, Q107).
-            reply_by: instant ? null : replyByOf(at, startsAt).toISOString(),
+            // The provider's 24 hours start once it is paid (Q106, Q107); a place to stay answers before check-in
+            // closes (Stage F9).
+            reply_by: instant
+              ? null
+              : (current.stay
+                  ? stayReplyBy(at, current.day, { check_in_until: current.stay.check_in_until })
+                  : replyByOf(at, startsAt)
+                ).toISOString(),
             confirmed_at: instant ? at.toISOString() : null,
             updated_at: at.toISOString(),
           };

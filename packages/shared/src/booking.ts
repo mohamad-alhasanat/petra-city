@@ -116,8 +116,36 @@ export const MAX_CHILD_AGE = 17;
 export const CANCELLATIONS = ['free_24h', 'non_refundable'] as const;
 export type Cancellation = (typeof CANCELLATIONS)[number];
 /**
- * A line of a booking's price, as booked (versions.ts → quoteOf; a transport trip's, questions/transport.ts → tripQuote:
- * the whole vehicle, or its hours).
+ * A place to stay's cancellation rule (Q156, Stage F9): free until 1, 3, 7 or 14 days before check-in, or
+ * non-refundable. A booking keeps the rule it was made with, so a booking's rule is one of these too (a tour's and a
+ * transport trip's two are among them).
  */
-export const PRICE_LINE_KINDS = ['adult', 'child', 'infant', 'person', 'group', 'hours', 'vehicle'] as const;
+export const STAY_CANCELLATIONS = ['free_24h', 'free_3d', 'free_7d', 'free_14d', 'non_refundable'] as const;
+export type StayCancellation = (typeof STAY_CANCELLATIONS)[number];
+/** The rule a booking was made with: a tour's, a trip's or a stay's. */
+export type BookingCancellation = StayCancellation;
+/** How many hours before the start a free cancellation ends; null when it is non-refundable. */
+export const FREE_CANCELLATION_HOURS: Readonly<Record<BookingCancellation, number | null>> = {
+  free_24h: 24,
+  free_3d: 72,
+  free_7d: 168,
+  free_14d: 336,
+  non_refundable: null,
+};
+/**
+ * A line of a booking's price, as booked (versions.ts → quoteOf; a transport trip's, questions/transport.ts → tripQuote:
+ * the whole vehicle, or its hours; a place to stay's, questions/stayBooking.ts: a room type's nights at one price, or
+ * its extra beds).
+ */
+export const PRICE_LINE_KINDS = [
+  'adult',
+  'child',
+  'infant',
+  'person',
+  'group',
+  'hours',
+  'vehicle',
+  'room',
+  'extra_bed',
+] as const;
 export type PriceLineKind = (typeof PRICE_LINE_KINDS)[number];
