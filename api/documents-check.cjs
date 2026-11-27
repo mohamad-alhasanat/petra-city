@@ -86007,7 +86007,18 @@ var VERSION_NAME_MAX = 60;
 var VERSION_ID_PATTERN = /^[a-z0-9]{4,16}$/;
 var MAX_CHILD_AGE = 17;
 var CANCELLATIONS = ["free_24h", "non_refundable"];
-var PRICE_LINE_KINDS = ["adult", "child", "infant", "person", "group", "hours", "vehicle"];
+var STAY_CANCELLATIONS = ["free_24h", "free_3d", "free_7d", "free_14d", "non_refundable"];
+var PRICE_LINE_KINDS = [
+  "adult",
+  "child",
+  "infant",
+  "person",
+  "group",
+  "hours",
+  "vehicle",
+  "room",
+  "extra_bed"
+];
 
 // ../../packages/shared/src/payments.ts
 var PAYMENT_KINDS = ["charge", "refund"];
@@ -86277,6 +86288,10 @@ var MAX_BEDS_OF_TYPE = 20;
 var MAX_ROOM_PHOTOS = 3;
 var MAX_STAY_OPTIONS = 40;
 var MAX_CHILD_FROM_AGE = 17;
+var MAX_STAY_NIGHTS = 30;
+var MAX_STAY_ROOMS = 5;
+var MAX_MIN_NIGHTS = 14;
+var MAX_SEASONS = 10;
 var FACILITY_OPTIONS = [
   "wifi",
   "parking",
@@ -86313,6 +86328,11 @@ var RoomBedSchema = external_exports.object({
   type: external_exports.string().min(1).max(64),
   count: external_exports.int().min(1).max(MAX_BEDS_OF_TYPE)
 });
+var SeasonSchema = external_exports.object({
+  from: DateSchema,
+  to: DateSchema,
+  price_fils: external_exports.int().min(0)
+});
 var RoomSchema = external_exports.object({
   id: external_exports.string().regex(VERSION_ID_PATTERN),
   name: LocalizedTextSchema.nullable(),
@@ -86329,7 +86349,13 @@ var RoomSchema = external_exports.object({
   extra_bed_fils: external_exports.int().min(0).nullable(),
   cribs: external_exports.boolean(),
   photos: external_exports.array(external_exports.string().regex(ULID_PATTERN)).max(MAX_ROOM_PHOTOS).nullable(),
-  price_fils: external_exports.int().min(0).nullable()
+  price_fils: external_exports.int().min(0).nullable(),
+  /**
+   * Booking (Stage F9): the fewest nights a stay takes it for (Q235; null: any), and its prices for chosen dates (Q233;
+   * up to 10 ranges, never overlapping). Kept before F9 without them: read as none.
+   */
+  min_nights: external_exports.int().min(1).max(MAX_MIN_NIGHTS).nullable().default(null),
+  seasons: external_exports.array(SeasonSchema).max(MAX_SEASONS).nullable().default(null)
 });
 var StayAnswersSchema = external_exports.object({
   check_in_from: external_exports.string().regex(START_TIME_PATTERN).nullable(),
@@ -86405,6 +86431,14 @@ var PlaceSchema = listingRecord({
    * copy without review. Null: none set (the app shows nothing, Q166).
    */
   official_rating: external_exports.string().max(64).nullable(),
+  /**
+   * A place to stay guests book (Stage F9, migration 038; Q230, Q156): confirmed at once or by the place within 24 hours;
+   * the last booking for a night (0: until check-in closes; or 6, 24 or 48 hours before check-in); its cancellation rule
+   * (free until 1, 3, 7 or 14 days before check-in, or non-refundable). Unused by the other places.
+   */
+  instant_confirm: external_exports.boolean(),
+  book_until_hours: external_exports.int().min(0).max(MAX_BOOK_UNTIL_HOURS),
+  cancellation: external_exports.enum(STAY_CANCELLATIONS),
   ...listingDetails
 });
 var TrailSchema = contentRecord({
@@ -86634,6 +86668,20 @@ var ListingAvailabilitySchema = external_exports.strictObject({
   listing_id: IdSchema,
   day: DateSchema,
   status: external_exports.enum(AVAILABILITY_STATUSES),
+  updated_at: DateTimeSchema
+});
+var StayNightSchema = external_exports.strictObject({
+  booking_id: IdSchema,
+  listing_id: IdSchema,
+  room_id: external_exports.string().regex(VERSION_ID_PATTERN),
+  night: DateSchema,
+  rooms: external_exports.int().min(1).max(MAX_STAY_ROOMS)
+});
+var RoomNightSchema = external_exports.strictObject({
+  listing_id: IdSchema,
+  room_id: external_exports.string().regex(VERSION_ID_PATTERN),
+  night: DateSchema,
+  kept_back: external_exports.int().min(0).max(MAX_ROOMS_OF_TYPE),
   updated_at: DateTimeSchema
 });
 var AppVisualSchema = external_exports.strictObject({
@@ -86918,6 +86966,23 @@ var BookedTripSchema = external_exports.object({
   hours: external_exports.int().min(1).max(MAX_DAY_HOURS).nullable(),
   back_time: external_exports.string().regex(START_TIME_PATTERN).nullable()
 });
+var BookedStaySchema = external_exports.object({
+  check_out: DateSchema,
+  nights: external_exports.int().min(1).max(MAX_STAY_NIGHTS),
+  rooms: external_exports.array(
+    external_exports.object({
+      id: external_exports.string().regex(VERSION_ID_PATTERN),
+      name: external_exports.string().max(VERSION_NAME_MAX),
+      count: external_exports.int().min(1).max(MAX_STAY_ROOMS),
+      extra_beds: external_exports.int().min(0).max(MAX_EXTRA_BEDS * MAX_STAY_ROOMS)
+    })
+  ).min(1).max(MAX_STAY_ROOMS),
+  children_ages: external_exports.array(external_exports.int().min(0).max(MAX_CHILD_AGE)).max(MAX_GUESTS),
+  cribs: external_exports.int().min(0).max(MAX_GUESTS),
+  arrival: external_exports.string().regex(START_TIME_PATTERN).nullable(),
+  check_in_until: external_exports.string().regex(START_TIME_PATTERN).nullable(),
+  check_out_until: external_exports.string().regex(START_TIME_PATTERN)
+});
 var BookingSchema = external_exports.strictObject({
   id: IdSchema,
   code: external_exports.string().regex(BOOKING_CODE_PATTERN),
@@ -86959,15 +87024,25 @@ var BookingSchema = external_exports.strictObject({
       kind: external_exports.enum(PRICE_LINE_KINDS),
       count: external_exports.int().min(0),
       price_fils: external_exports.int().min(0),
-      amount_fils: external_exports.int().min(0)
+      amount_fils: external_exports.int().min(0),
+      /** A stay's line (Stage F9): its room type, and how many rooms or extra beds for how many nights. */
+      label: external_exports.string().max(VERSION_NAME_MAX).optional(),
+      rooms: external_exports.int().min(1).optional(),
+      nights: external_exports.int().min(1).optional()
     })
   ).nullable(),
   places_used: external_exports.int().min(0).max(MAX_GUESTS),
-  cancellation: external_exports.enum(CANCELLATIONS),
-  /** A transport booking (Stage F7, migration 036): when its vehicle is free again (Q216); null for the others. */
+  /** Its rule as booked: a tour's or a trip's two, or a stay's (Stage F9, migration 038). */
+  cancellation: external_exports.enum(STAY_CANCELLATIONS),
+  /**
+   * A transport booking (Stage F7, migration 036): when its vehicle is free again (Q216); a stay (Stage F9): its
+   * check-out; null for the others.
+   */
   ends_at: DateTimeSchema.nullable(),
   /** A transport booking's trip as booked (Stage F7, Q212–Q219); null for the others. */
   trip: BookedTripSchema.nullable(),
+  /** A place to stay's booking as booked (Stage F9, migration 038); null for the others. */
+  stay: BookedStaySchema.nullable(),
   status: external_exports.enum(BOOKING_STATUSES),
   /** Waiting: the provider answers by then (24 hours, or the start if sooner), or it expires (Q107). */
   reply_by: DateTimeSchema.nullable(),
@@ -87115,6 +87190,8 @@ var TABLES = {
   app_visuals: { schema: AppVisualSchema, extraColumns: [] },
   settings: { schema: SettingSchema, extraColumns: [] },
   listing_availability: { schema: ListingAvailabilitySchema, extraColumns: [] },
+  stay_nights: { schema: StayNightSchema, extraColumns: [] },
+  room_nights: { schema: RoomNightSchema, extraColumns: [] },
   account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
   bookings: { schema: BookingSchema, extraColumns: [] },
   payments: { schema: PaymentSchema, extraColumns: ["token_hash"] },
@@ -87367,6 +87444,11 @@ var RoomBedInputSchema = external_exports.strictObject({
   type: external_exports.string().trim().min(1, "choice_required").max(64, "choice_required"),
   count: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_BEDS_OF_TYPE, "number_invalid")
 });
+var SeasonInputSchema = external_exports.strictObject({
+  from: external_exports.iso.date({ error: "date_invalid" }),
+  to: external_exports.iso.date({ error: "date_invalid" }),
+  price_fils: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_PRICE_FILS, "number_invalid")
+});
 var RoomInputSchema = external_exports.strictObject({
   id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
   name: external_exports.string().trim().max(VERSION_NAME_MAX, "text_too_long").default(""),
@@ -87383,7 +87465,10 @@ var RoomInputSchema = external_exports.strictObject({
   extra_bed_fils: whole2(0, MAX_PRICE_FILS),
   cribs: external_exports.boolean({ error: "choice_required" }).default(false),
   photos: external_exports.array(external_exports.string().regex(ULID_PATTERN, "value_invalid")).max(MAX_ROOM_PHOTOS, "too_many_photos").default([]).refine(unique, "value_invalid"),
-  price_fils: whole2(0, MAX_PRICE_FILS)
+  price_fils: whole2(0, MAX_PRICE_FILS),
+  /** Booking (Stage F9): the fewest nights (Q235) and prices for chosen dates (Q233). */
+  min_nights: whole2(1, MAX_MIN_NIGHTS),
+  seasons: external_exports.array(SeasonInputSchema).max(MAX_SEASONS, "too_many_seasons").default([])
 });
 var StayInputSchema = external_exports.strictObject({
   check_in_from: time3,
@@ -87423,7 +87508,10 @@ var roomColumns = (r) => {
     extra_bed_fils: extra ? r.extra_bed_fils : null,
     cribs: r.cribs,
     photos: listOrNull(r.photos),
-    price_fils: r.price_fils
+    price_fils: r.price_fils,
+    // 1 night, or none said: any stay (Q235).
+    min_nights: r.min_nights !== null && r.min_nights > 1 ? r.min_nights : null,
+    seasons: r.seasons.length === 0 ? null : r.seasons.map((s) => ({ from: s.from, to: s.to, price_fils: s.price_fils }))
   };
 };
 function stayColumns(input2) {
@@ -87474,7 +87562,9 @@ function stayInputOf(answers) {
       extra_bed_fils: r.extra_bed_fils,
       cribs: r.cribs,
       photos: [...r.photos ?? []],
-      price_fils: r.price_fils
+      price_fils: r.price_fils,
+      min_nights: r.min_nights,
+      seasons: (r.seasons ?? []).map((s) => ({ from: s.from, to: s.to, price_fils: s.price_fils }))
     }))
   };
 }
@@ -87482,6 +87572,18 @@ function stayOf(record2) {
   const details = record2?.details;
   const parsed = StayAnswersSchema.safeParse(details?.stay);
   return parsed.success ? parsed.data : null;
+}
+function seasonProblem(seasons) {
+  const list = seasons ?? [];
+  for (let i = 0; i < list.length; i += 1) {
+    const s = list[i];
+    if (s.to < s.from) return { index: i, message: "ends_before_start" };
+    for (let j = 0; j < i; j += 1) {
+      const other = list[j];
+      if (s.from <= other.to && other.from <= s.to) return { index: i, message: "dates_overlap" };
+    }
+  }
+  return null;
 }
 var roomReady = (r) => r.name !== null && r.count !== null && r.sleeps !== null && r.max_adults !== null && r.max_adults <= r.sleeps && (!r.whole_place || r.bedrooms !== null) && r.price_fils !== null;
 var readyRooms = (answers) => (answers?.rooms ?? []).filter(roomReady);
@@ -87500,6 +87602,60 @@ function stayAnswered(answers, key) {
       return readyRooms(answers).length > 0;
   }
 }
+
+// ../../packages/shared/src/availability.ts
+var DAY_STATES = ["available", ...AVAILABILITY_STATUSES];
+var SetAvailabilityRequestSchema = external_exports.strictObject({
+  day: external_exports.iso.date(),
+  status: external_exports.enum(DAY_STATES),
+  /** The same for every listing of the provider ("Same for all my listings"). */
+  all: external_exports.boolean().optional()
+});
+function addDays(day, n) {
+  const date5 = /* @__PURE__ */ new Date(`${day}T00:00:00Z`);
+  date5.setUTCDate(date5.getUTCDate() + n);
+  return date5.toISOString().slice(0, 10);
+}
+var availabilityId = (type, id) => `${type}:${id}`;
+
+// ../../packages/shared/src/questions/stayBooking.ts
+var HOUR_MS = 60 * 60 * 1e3;
+var DAY_MS = 24 * HOUR_MS;
+var STAY_BOOK_UNTIL_HOURS = [0, 6, 24, 48];
+var StayRoomRequestSchema = external_exports.strictObject({
+  room_id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
+  count: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_STAY_ROOMS, "rooms_too_many"),
+  extra_beds: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_EXTRA_BEDS * MAX_STAY_ROOMS, "number_invalid").default(0)
+});
+var StayRequestSchema = external_exports.strictObject({
+  check_out: external_exports.iso.date({ error: "date_invalid" }),
+  rooms: external_exports.array(StayRoomRequestSchema).min(1, "room_needed").max(MAX_STAY_ROOMS, "rooms_too_many").refine((rooms) => new Set(rooms.map((r) => r.room_id)).size === rooms.length, "value_invalid").refine((rooms) => rooms.reduce((sum, r) => sum + r.count, 0) <= MAX_STAY_ROOMS, "rooms_too_many"),
+  children_ages: external_exports.array(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_AGE, "number_invalid")).max(MAX_GUESTS, "number_invalid").default([]),
+  arrival: external_exports.string().regex(START_TIME_PATTERN, "time_invalid").nullable().default(null)
+});
+var agesList = external_exports.preprocess(
+  (value) => typeof value === "string" ? value.trim() === "" ? [] : value.split(",").map((v) => Number(v)) : value,
+  external_exports.array(external_exports.int().min(0).max(MAX_CHILD_AGE)).max(MAX_GUESTS)
+);
+var StaySearchQuerySchema = external_exports.strictObject({
+  check_in: external_exports.iso.date(),
+  nights: external_exports.coerce.number().int().min(1).max(MAX_STAY_NIGHTS),
+  rooms: external_exports.coerce.number().int().min(1).max(MAX_STAY_ROOMS),
+  adults: external_exports.coerce.number().int().min(1).max(MAX_GUESTS),
+  ages: agesList.default([]),
+  listing: IdSchema.optional()
+});
+var ROOM_NIGHTS_MAX_DAYS = 62;
+var RoomNightsQuerySchema = external_exports.object({ from: DateSchema, to: DateSchema }).refine((q) => q.to >= q.from && q.to <= addDays(q.from, ROOM_NIGHTS_MAX_DAYS - 1), {
+  message: "dates_invalid",
+  path: ["to"]
+});
+var KeepRoomsRequestSchema = external_exports.strictObject({
+  room_id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
+  from: DateSchema,
+  to: DateSchema,
+  kept_back: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_ROOMS_OF_TYPE, "number_invalid")
+});
 
 // ../../packages/shared/src/questions/tour.ts
 var STOP_NAME_MAX = 120;
@@ -87914,6 +88070,11 @@ var TransportAnswersInput = external_exports.strictObject({
 var listOf = (item, max, error62) => external_exports.preprocess((value) => value ?? [], external_exports.array(item).max(max, error62));
 var OptionWord = external_exports.string().trim().min(1, "choice_required").max(64, "choice_required");
 var StayTimeInput = optional5(external_exports.string().regex(START_TIME_PATTERN, "time_invalid"));
+var SeasonAnswersInput = external_exports.strictObject({
+  from: DateInput,
+  to: DateInput,
+  price_fils: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_PRICE_FILS, "number_invalid")
+});
 var RoomAnswersInput = external_exports.strictObject({
   id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
   name: optionalText(VERSION_NAME_MAX),
@@ -87937,10 +88098,20 @@ var RoomAnswersInput = external_exports.strictObject({
   extra_bed_fils: wholeInput(0, MAX_PRICE_FILS),
   cribs: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
   photos: listOf(IdSchema, MAX_ROOM_PHOTOS, "too_many_photos"),
-  price_fils: wholeInput(0, MAX_PRICE_FILS)
+  price_fils: wholeInput(0, MAX_PRICE_FILS),
+  /** Booking (Stage F9): the fewest nights (Q235) and prices for chosen dates (Q233). */
+  min_nights: optional5(
+    external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_MIN_NIGHTS, "min_nights_too_many")
+  ),
+  seasons: listOf(SeasonAnswersInput, MAX_SEASONS, "too_many_seasons")
 }).superRefine((room, ctx) => {
   if (typeof room.sleeps === "number" && typeof room.max_adults === "number" && room.max_adults > room.sleeps) {
     ctx.addIssue({ code: "custom", path: ["max_adults"], message: "number_too_big" });
+  }
+  const season = seasonProblem(room.seasons);
+  if (season) {
+    const box = season.message === "ends_before_start" ? "to" : "from";
+    ctx.addIssue({ code: "custom", path: ["seasons", season.index, box], message: season.message });
   }
 });
 var StayAnswersInput = external_exports.strictObject({
@@ -88057,6 +88228,19 @@ var PlaceInputSchema = external_exports.strictObject({
   kinds: OptionKindsInput,
   /** A place to stay's answers and room types (Stage F8): the API keeps them for places to stay only. */
   details: DetailsInput,
+  /**
+   * A place to stay's booking (Stage F9; Q230, Q156): confirmed at once or by the place within 24 hours, the last
+   * booking for a night (0: until check-in closes; or 6, 24 or 48 hours before check-in), and its cancellation rule.
+   */
+  instant_confirm: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
+  book_until_hours: external_exports.preprocess(
+    (value) => value ?? 0,
+    external_exports.int({ error: "choice_required" }).refine((hours) => STAY_BOOK_UNTIL_HOURS.includes(hours), "choice_required")
+  ),
+  cancellation: external_exports.preprocess(
+    (value) => value ?? "free_24h",
+    external_exports.enum(STAY_CANCELLATIONS, { error: "choice_required" })
+  ),
   ...listingDetailsInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
@@ -88394,7 +88578,7 @@ var CleanupRequestSchema = external_exports.strictObject({
 
 // ../../packages/shared/src/hours.ts
 var PETRA_TIME_ZONE = "Asia/Amman";
-var DAY_MS = 24 * 60 * 60 * 1e3;
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
 
 // ../../packages/shared/src/events.ts
 function petraDate(at) {
@@ -88433,8 +88617,8 @@ var LISTING_RULES = {
     priceRequired: true,
     priceInWords: false,
     duration: false,
-    // Booked in the app from Stage F9 (Q154); Stage F8 asks its rooms and house rules.
-    bookable: false,
+    // Booked in the app from Stage F9 (Q154), once it has check-in, check-out and a ready room type (Stage F8).
+    bookable: true,
     questions: "stay"
   },
   experience: {
@@ -88565,7 +88749,11 @@ var ListingInputSchema = external_exports.strictObject({
   child_age_from: ChildAgeSchema.optional(),
   child_age_to: ChildAgeSchema.optional(),
   versions: VersionsInputSchema.nullable().optional(),
-  cancellation: CancellationSchema.nullable().optional()
+  /**
+   * A tour's, an activity's or a trip's two rules, or a place to stay's five (Stage F9, Q156); a stay's settings are
+   * written only when this is sent (an app made before F9 sends none).
+   */
+  cancellation: external_exports.enum(STAY_CANCELLATIONS, { error: "choice_required" }).nullable().optional()
 });
 var ListingDraftSchema = ListingInputSchema.extend({
   description: external_exports.string().trim().max(4e3, "text_too_long").default(""),
@@ -88600,18 +88788,8 @@ var SaveListingRequestSchema = external_exports.strictObject({
   send: external_exports.boolean().optional()
 });
 
-// ../../packages/shared/src/availability.ts
-var DAY_STATES = ["available", ...AVAILABILITY_STATUSES];
-var SetAvailabilityRequestSchema = external_exports.strictObject({
-  day: external_exports.iso.date(),
-  status: external_exports.enum(DAY_STATES),
-  /** The same for every listing of the provider ("Same for all my listings"). */
-  all: external_exports.boolean().optional()
-});
-var availabilityId = (type, id) => `${type}:${id}`;
-
 // ../../packages/shared/src/bookings.ts
-var HOUR_MS = 60 * 60 * 1e3;
+var HOUR_MS2 = 60 * 60 * 1e3;
 var BOOKING_REASON_MAX = 300;
 var MAX_CHECK_INS = 50;
 var partyCount = (min) => external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(MAX_GUESTS, "number_invalid");
@@ -88628,7 +88806,12 @@ var BookingRequestSchema = external_exports.strictObject({
    * A transport trip (Stage F7; questions/transport.ts): the direction, passengers, bags, child seats, hours, the time
    * back, the visitor's pickup and drop-off, their flight. Its vehicle is `version_id`; adults are not sent.
    */
-  trip: TripRequestSchema.optional()
+  trip: TripRequestSchema.optional(),
+  /**
+   * A place to stay (Stage F9; questions/stayBooking.ts): check-out (the day is check-in), the room types taken, each
+   * child's age and the expected arrival; the adults are the booking's adults.
+   */
+  stay: StayRequestSchema.optional()
 }).refine((b) => b.adults !== void 0 || b.guests !== void 0 || b.trip !== void 0, {
   path: ["adults"],
   message: "adult_needed"
@@ -88820,7 +89003,7 @@ function reliabilityPart(provider, prior) {
   const share = (provider.good + RELIABILITY_PRIOR_BOOKINGS * prior) / (provider.total + RELIABILITY_PRIOR_BOOKINGS);
   return Math.round(Math.round(share / RELIABILITY_STEP) * RELIABILITY_STEP * 100) / 100;
 }
-var DAY_MS2 = 24 * 60 * 60 * 1e3;
+var DAY_MS3 = 24 * 60 * 60 * 1e3;
 
 // ../../packages/shared/src/documents.ts
 var DOCUMENT_CATEGORIES = [
@@ -88830,11 +89013,11 @@ var DOCUMENT_CATEGORIES = [
 ];
 var DOCUMENT_NOTE_MAX = 300;
 var DOCUMENT_WARNING_DAYS = 7;
-var DAY_MS3 = 24 * 60 * 60 * 1e3;
+var DAY_MS4 = 24 * 60 * 60 * 1e3;
 function documentReminderDue(dueAt, sent, now) {
   if (!dueAt) return null;
   const left = dueAt.getTime() - now.getTime();
-  const due = left <= 0 ? 3 : left <= DOCUMENT_WARNING_DAYS * DAY_MS3 ? 2 : 1;
+  const due = left <= 0 ? 3 : left <= DOCUMENT_WARNING_DAYS * DAY_MS4 ? 2 : 1;
   return sent < due ? due : null;
 }
 var DocumentPlaceSchema = external_exports.strictObject({
@@ -89196,7 +89379,7 @@ async function packReviews(db) {
 }
 
 // src/content/ranking.ts
-var DAY_MS4 = 24 * 60 * 60 * 1e3;
+var DAY_MS5 = 24 * 60 * 60 * 1e3;
 var keyOf = (l) => availabilityId(l.type, l.id);
 var words2 = (value) => typeof value === "string" ? value : value?.en ?? "";
 var add = (map2, key, stars) => {
@@ -89225,7 +89408,7 @@ async function rankedListings(db, listings, at) {
   );
   const answersOf = /* @__PURE__ */ new Map();
   const pageAnswers = /* @__PURE__ */ new Map();
-  const since = toDbTime(new Date(at.getTime() - RELIABILITY_DAYS * DAY_MS4));
+  const since = toDbTime(new Date(at.getTime() - RELIABILITY_DAYS * DAY_MS5));
   for (const row of await db("bookings").whereNotNull("provider_id").where("created_at", ">=", since).select("provider_id", "status", "cancelled_by")) {
     const answer = bookingAnswer(row);
     if (answer === null) continue;
