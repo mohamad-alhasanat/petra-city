@@ -402,7 +402,7 @@ export default function Booking() {
       </RowGroup>
       <Problem text={cancelError !== null ? formText(t, cancelError) : null} />
       {active && stay && (
-        <AppText variant="small" tone="muted" style={styles.offline}>
+        <AppText variant="small" tone="muted" style={styles.changeNote}>
           {t('stays.changeLater')}
         </AppText>
       )}
@@ -430,6 +430,7 @@ function Line({ label, value, first = false }: { label: string; value: string; f
 }
 
 const styles = StyleSheet.create({
+  changeNote: { marginTop: space['4'] },
   loading: { marginTop: space['8'] },
   offline: { marginBottom: space['3'] },
   name: { marginTop: space['3'], marginBottom: space['1'] },

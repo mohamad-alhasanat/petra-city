@@ -95,16 +95,12 @@ const dayParts = (day: string) => {
   };
 };
 
-/** "Tue 15 – Thu 17 Dec · 2 nights", or "Mon 30 Nov – Wed 2 Dec · 2 nights" across two months (canvas board 1). */
-export function searchDates(t: TFunction, s: Pick<StaySearch, 'check_in' | 'nights'>): string {
+/** "Tue 15 – Thu 17 Dec", or "Mon 30 Nov – Wed 2 Dec" across two months (the search bar's first line, board 1). */
+export function searchDays(s: Pick<StaySearch, 'check_in' | 'nights'>): string {
   const a = dayParts(s.check_in);
   const b = dayParts(checkOutOf(s.check_in, s.nights));
   const from = a.month === b.month ? `${a.weekday} ${a.date}` : `${a.weekday} ${a.date} ${a.month}`;
-  return t('stays.search.dates', {
-    from,
-    to: `${b.weekday} ${b.date} ${b.month}`,
-    nights: t('stays.nights', { count: s.nights }),
-  });
+  return `${from} – ${b.weekday} ${b.date} ${b.month}`;
 }
 
 /** "1 room · 2 adults · 1 child (6)". */
@@ -130,15 +126,17 @@ export function useStayAvailability(search: StaySearch | null, listing?: string)
   const query = search ? searchQuery(search, listing) : null;
 
   // Each search chosen (the same dates again too: a new object) asks again.
-  const load = useCallback(async () => {
-    if (!search) return;
+  const load = useCallback(async (): Promise<StayAvailabilityView | null> => {
+    if (!search) return null;
     const asked = searchQuery(search, listing);
     const n = ++latest.current;
     try {
       const view = await call<StayAvailabilityView>(`/stays/availability?${asked}`);
       if (n === latest.current) setResult({ query: asked, view, error: null });
+      return view;
     } catch (e) {
       if (n === latest.current) setResult({ query: asked, view: null, error: e });
+      return null;
     }
   }, [search, listing]);
 

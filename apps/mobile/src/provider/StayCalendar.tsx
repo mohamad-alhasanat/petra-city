@@ -93,6 +93,12 @@ export function StayCalendar({ listingId, live }: { listingId: string; live: boo
   const booked = night?.booked ?? 0;
   const leftHere = room ? Math.max(0, room.count - booked - keptNow) : 0;
 
+  /** A new count of rooms kept back: what was saved before no longer shows as saved. */
+  function changeKept(n: number) {
+    setKept(n);
+    setSaved(null);
+  }
+
   function pick(next: string) {
     setClosing(false);
     setDay(next);
@@ -307,7 +313,7 @@ export function StayCalendar({ listingId, live }: { listingId: string; live: boo
                   <StepButton
                     label={t('bookings.who.fewer', { who: t('stayCalendar.keptBack') })}
                     disabled={keptNow <= 0}
-                    onPress={() => setKept(keptNow - 1)}
+                    onPress={() => changeKept(keptNow - 1)}
                     minus
                   />
                   <AppText variant="title" tone="text" style={styles.count}>
@@ -316,7 +322,7 @@ export function StayCalendar({ listingId, live }: { listingId: string; live: boo
                   <StepButton
                     label={t('bookings.who.more', { who: t('stayCalendar.keptBack') })}
                     disabled={keptNow >= room.count}
-                    onPress={() => setKept(keptNow + 1)}
+                    onPress={() => changeKept(keptNow + 1)}
                   />
                 </View>
               </View>

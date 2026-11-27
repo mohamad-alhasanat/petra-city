@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { radius, space, touchTargetMin } from '@petra-city/shared';
 import type { StaySearch } from '../bookings/staySearch';
-import { searchDates, searchParty } from '../bookings/staySearch';
+import { searchDays, searchParty } from '../bookings/staySearch';
 import { useTheme } from '../theme';
 import { AppText, Button } from './index';
 
@@ -38,8 +38,10 @@ export function StaySearchBar({
       </View>
     );
   }
-  const line1 = search ? searchDates(t, search) : t('stays.search.add');
-  const line2 = searchParty(t, search ?? party);
+  const line1 = search ? searchDays(search) : t('stays.search.add');
+  const line2 = search
+    ? `${t('stays.nights', { count: search.nights })} · ${searchParty(t, search)}`
+    : searchParty(t, party);
   return (
     <View
       style={[styles.bar, { borderColor: search ? colors.highlight : colors.border, backgroundColor: colors.surface }]}
@@ -135,6 +137,7 @@ const styles = StyleSheet.create({
     gap: space['3'],
     paddingStart: space['4'],
     paddingEnd: space['2'],
+    paddingVertical: space['2'],
   },
   clear: {
     minWidth: touchTargetMin,

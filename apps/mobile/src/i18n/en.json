@@ -1387,9 +1387,9 @@
       "cancellation": "Cancellation",
       "rule": {
         "free_24h": "Free until 1 day before check-in",
-        "free_3d": "Free until 3 days before",
-        "free_7d": "Free until 7 days before",
-        "free_14d": "Free until 14 days before",
+        "free_3d": "Free until 3 days before check-in",
+        "free_7d": "Free until 7 days before check-in",
+        "free_14d": "Free until 14 days before check-in",
         "non_refundable": "Non-refundable"
       },
       "asDate": "Guests see a date: for a stay from Tue 15 Dec, “Free cancellation until Sat 12 Dec, 14:00” (your check-in time).",
@@ -2862,7 +2862,6 @@
     "results_one": "{{count}} place with rooms for you",
     "results_other": "{{count}} places with rooms for you",
     "search": {
-      "dates": "{{from}} – {{to}} · {{nights}}",
       "add": "Add your dates",
       "hint": "Opens the dates, rooms and guests",
       "offline": "Connect to search by dates",
@@ -2940,7 +2939,8 @@
       "beds_too_few": "Not enough beds for your group: add a room or an extra bed.",
       "adults_too_many": "Too many adults for these rooms: add a room.",
       "extra_beds_too_many": "Too many extra beds for these rooms.",
-      "hint": "Up to {{max}} rooms in one booking."
+      "hint": "Up to {{max}} rooms in one booking.",
+      "taken": "A room you chose is no longer free on these dates: choose again."
     },
     "unfit": {
       "too_late": "This place takes no more bookings for these dates. Try later dates.",
@@ -2992,7 +2992,9 @@
     "lapsedText": "Nothing was charged, and the rooms went back to others. You can book again from the place’s page.",
     "waitingText": "Waiting for your payment. Your rooms are kept until {{time}}.",
     "unpaidText": "Not paid: nothing was charged, and the rooms went back to others.",
-    "chooseAgain": "Your rooms are chosen again from what is left: check them before you reserve."
+    "chooseAgain": "Your rooms are chosen again from what is left: check them before you reserve.",
+    "eachRoom_one": "{{count}} room, {{amount}} each",
+    "eachRoom_other": "{{count}} rooms, {{amount}} each"
   },
   "stayCalendar": {
     "roomTab": "{{name}} · {{count}}",

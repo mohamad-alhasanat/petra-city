@@ -106,6 +106,10 @@ export default function BookStay() {
     const mix = JSON.parse(mixKey) as { room_id: string; count: number; extra_beds: number }[];
     setPicks(Object.fromEntries(mix.map((m) => [m.room_id, { count: m.count, beds: m.extra_beds }])));
   }, [mixKey]);
+  // Other dates or another party: an earlier refusal no longer applies.
+  useEffect(() => {
+    setError(null);
+  }, [search]);
 
   const stay = record ? stayOf(record) : null;
   const rooms = useMemo(() => readyRooms(stay), [stay]);
@@ -151,7 +155,12 @@ export default function BookStay() {
   const fit = party && chosen.length > 0 ? stayFitProblem(chosen, party) : null;
   const nights = search ? stayNights(search.check_in, search.nights) : [];
   const quote = chosen.length > 0 && search ? stayQuote(chosen, nights) : null;
-  const ready = search !== null && offer !== null && chosen.length > 0 && fit === null && quote !== null;
+  // A room chosen that is no longer free on these dates (taken meanwhile, or too short now).
+  const taken = chosen.some((p) => {
+    const o = offerOf(p.room.id);
+    return !o || o.too_short || p.count > o.left;
+  });
+  const ready = search !== null && offer !== null && chosen.length > 0 && fit === null && quote !== null && !taken;
   const cancellation = stayCancellationOf(record);
   const roomName = (room: Room) => en(room.name) || t('pages.stay.room');
 
@@ -192,8 +201,13 @@ export default function BookStay() {
     } catch (e) {
       setError(e);
       if (e instanceof AccountApiError && e.fields.some((f) => BACK_TO_ROOMS.has(f.message))) {
+        // Back to the rooms, read again: the rooms suggested from what is left are chosen (or none).
         setStep(1);
-        void found.reload();
+        setPicks({});
+        void found.reload().then((view) => {
+          const mix = view?.stays.find((s) => s.listing_id === id)?.mix ?? [];
+          setPicks(Object.fromEntries(mix.map((m) => [m.room_id, { count: m.count, beds: m.extra_beds }])));
+        });
       }
     } finally {
       setBusy(false);
@@ -204,12 +218,14 @@ export default function BookStay() {
   const fitLine =
     !party || chosen.length === 0
       ? t('stays.fit.choose')
-      : fit === null
-        ? t('stays.fit.ok', {
-            guests: stayGuestsWords(t, party.adults, party.ages),
-            rooms: chosen.map((p) => t('stays.roomCount', { count: p.count, name: roomName(p.room) })).join(', '),
-          })
-        : t(`stays.fit.${fit}`);
+      : taken
+        ? t('stays.fit.taken')
+        : fit === null
+          ? t('stays.fit.ok', {
+              guests: stayGuestsWords(t, party.adults, party.ages),
+              rooms: chosen.map((p) => t('stays.roomCount', { count: p.count, name: roomName(p.room) })).join(', '),
+            })
+          : t(`stays.fit.${fit}`);
 
   const footer =
     step === 1 ? (
@@ -319,7 +335,12 @@ export default function BookStay() {
               <View style={styles.gapTop}>
                 <Notice kind="attention">
                   <AppText tone="onAttention">
-                    {formText(t, error, ['day', 'stay.', 'adults'])} {t('stays.chooseAgain')}
+                    {[
+                      fieldText(t, error, 'stay.rooms') ?? fieldText(t, error, 'day') ?? formText(t, error),
+                      t('stays.chooseAgain'),
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
                   </AppText>
                 </Notice>
               </View>
@@ -428,9 +449,15 @@ export default function BookStay() {
                           ? t('stays.minNights', { count: room.min_nights ?? 1 })
                           : o.left === 0
                             ? t('stays.noneLeft')
-                            : jod(o.stay_fils)}
+                            : jod(o.stay_fils * Math.max(1, pick.count))}
                       </AppText>
                     </View>
+                    {/* Several rooms of the type: the price shown is theirs, each one's beside it. */}
+                    {!off && pick.count > 1 && (
+                      <AppText variant="small" tone="muted">
+                        {t('stays.eachRoom', { count: pick.count, amount: jod(o.stay_fils) })}
+                      </AppText>
+                    )}
                     {facts !== '' && (
                       <AppText variant="small" tone="muted">
                         {facts}
