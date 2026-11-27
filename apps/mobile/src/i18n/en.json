@@ -2830,14 +2830,14 @@
     "ok": "OK"
   },
   "stays": {
-    "nights_one": "{{count}} night",
-    "nights_other": "{{count}} nights",
-    "rooms_one": "{{count}} room",
-    "rooms_other": "{{count}} rooms",
-    "adults_one": "{{count}} adult",
-    "adults_other": "{{count}} adults",
-    "children_one": "{{count}} child ({{ages}})",
-    "children_other": "{{count}} children ({{ages}})",
+    "nights_one": "{{count}} night",
+    "nights_other": "{{count}} nights",
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} rooms",
+    "adults_one": "{{count}} adult",
+    "adults_other": "{{count}} adults",
+    "children_one": "{{count}} child ({{ages}})",
+    "children_other": "{{count}} children ({{ages}})",
     "datesNights": "{{from}} → {{to}} · {{nights}}",
     "roomCount_one": "{{count}} {{name}}",
     "roomCount_other": "{{count}} × {{name}}",
@@ -2995,7 +2995,8 @@
     "chooseAgain": "Your rooms are chosen again from what is left: check them before you reserve.",
     "eachRoom_one": "{{count}} room, {{amount}} each",
     "eachRoom_other": "{{count}} rooms, {{amount}} each",
-    "nothingFits": "Nothing that fits your group is left on these dates: try other dates."
+    "nothingFits": "Nothing for your search is left on these dates: choose other rooms below, or try other dates.",
+    "justBooked": "Those rooms were just booked."
   },
   "stayCalendar": {
     "roomTab": "{{name}} · {{count}}",

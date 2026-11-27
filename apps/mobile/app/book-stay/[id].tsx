@@ -29,7 +29,7 @@ import {
 } from '@petra-city/shared';
 import type { BookingView, Room, RoomPick, StayAnswers, StayOffer, StayRoomOffer } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
-import { AccountApiError } from '../../src/account/api';
+import { AccountApiError, fieldProblem } from '../../src/account/api';
 import { fieldText, formText } from '../../src/account/errors';
 import { CancellationLines, Line, StepButton } from '../../src/bookings/bookParts';
 import { jod, lineAmount, lineWords, momentWords, stayDatesWords, stayGuestsWords } from '../../src/bookings/parts';
@@ -354,7 +354,10 @@ export default function BookStay() {
                 <Notice kind="attention">
                   <AppText tone="onAttention">
                     {[
-                      fieldText(t, error, 'stay.rooms') ?? fieldText(t, error, 'day') ?? formText(t, error),
+                      // Rooms taken meanwhile: said once, the next sentence says what happens now.
+                      fieldProblem(error, 'stay.rooms') === 'rooms_taken'
+                        ? t('stays.justBooked')
+                        : (fieldText(t, error, 'stay.rooms') ?? fieldText(t, error, 'day') ?? formText(t, error)),
                       offer?.fits === false ? t('stays.nothingFits') : t('stays.chooseAgain'),
                     ]
                       .filter(Boolean)
