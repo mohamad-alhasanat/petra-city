@@ -38,6 +38,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - **Active account:** the main account, from 2026-11-11 (before that, the second account from 2026-11-06). Mohamad changes this line when it changes.
 - Approvals ("approved", gates, choices) always come from Mohamad, whichever account he uses.
 - **Never two sessions in one folder.** Each account works only in its own clone.
+- Claude Code's notes are per Windows user: Mohamad's working rules and the testing know-how both sessions need are in `docs/DEV_SETUP.md` → 8 (read it when starting on the other account).
 - **The second account never pushes to `main`:** one branch per task (`feat/…`, `fix/…`, `docs/…`) from the latest `main`, then a pull request (`gh pr create`). It is merged only when Mohamad says so; then the session merges it (`gh pr merge --merge --delete-branch`) and pulls `main`. The main account may keep committing to `main`, after pulling it first.
 - **Numbers that must not clash:** the next question number (`docs/OPEN_QUESTIONS.md`), the next migration number (`apps/api/src/migrations/NNN_*.ts`), and new image slot names (`images/manifest.json`). Read them from the latest `origin/main` just before taking one. If two branches still clash, the branch merged second renumbers. A migration that has been deployed is never renamed or edited.
 - On a merge conflict in `docs/PHASES.md` or `docs/OPEN_QUESTIONS.md`, keep both accounts' lines.
