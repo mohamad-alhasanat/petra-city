@@ -2,7 +2,8 @@
 // name guests see, how many rooms of it, a whole place with its bedrooms (Q168), who fits ("sleeps" and "at most
 // adults": children fill the rest, Q221), its beds, size and what is in the room, breakfast (Q223), extra beds with
 // their price per night and free cribs (Q222), up to 3 of the listing's own photos (Q226) and its price per night for
-// the whole room (Q225). Saved into Rooms and prices, which sends it with the listing; the API checks it.
+// the whole room (Q225). Saved into Rooms and prices, which sends it with the listing; the API checks it. Booked in the
+// app from Stage F9 (canvas board 7): its prices for chosen dates (Q233) and the fewest nights a stay takes (Q235).
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { useState } from 'react';
@@ -15,6 +16,7 @@ import {
   MAX_BEDS_OF_TYPE,
   MAX_BED_KINDS,
   MAX_EXTRA_BEDS,
+  MAX_MIN_NIGHTS,
   MAX_ROOM_PHOTOS,
   MAX_ROOM_SLEEPS,
   MAX_ROOMS_OF_TYPE,
@@ -27,10 +29,11 @@ import {
 } from '@petra-city/shared';
 import type { BreakfastChoice } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
-import type { RoomBedDraft, RoomDraft } from '../../src/provider/draft';
+import type { RoomBedDraft, RoomDraft, SeasonDraft } from '../../src/provider/draft';
 import { wholeNumber } from '../../src/provider/draft';
 import { FormHeading, NumberStepper } from '../../src/provider/ListingFields';
 import { saveRoom } from '../../src/provider/rooms';
+import { SeasonsField } from '../../src/provider/SeasonsField';
 import type { RoomBox, RoomChoice, RoomPhoto } from '../../src/provider/rooms';
 import { useTheme } from '../../src/theme';
 import { RemoveAsk } from '../../src/provider/RemoveAsk';
@@ -86,6 +89,8 @@ export default function ListingRoom() {
     (start?.photos ?? []).filter((id) => gallery.some((p) => p.id === id)),
   );
   const [price, setPrice] = useState(start?.price ?? '');
+  const [minNights, setMinNights] = useState(start?.minNights ?? '1');
+  const [seasons, setSeasons] = useState<readonly SeasonDraft[]>(start?.seasons ?? []);
   const [checked, setChecked] = useState(false);
 
   const changed = (box: RoomBox) => setSent((s) => ({ ...s, [box]: undefined }));
@@ -111,6 +116,7 @@ export default function ListingRoom() {
     extraBedPrice: extraBedPrice.trim() === '' || extraFils !== null ? null : notNumber,
     beds: beds.every((b) => wholeNumber(b.count) !== null) ? null : notNumber,
     price: price.trim() === '' || fils !== null ? null : notNumber,
+    minNights: typedWhole(minNights) ? null : notNumber,
   };
   const shown = (box: keyof typeof problems) => (checked ? problems[box] : null) ?? sent[box] ?? null;
   const blocked = Object.values(problems).some((p) => p !== null);
@@ -124,6 +130,7 @@ export default function ListingRoom() {
     extraBedPrice: t('provider.stay.extraBedPrice'),
     beds: t('provider.stay.beds'),
     price: t('provider.stay.price'),
+    minNights: t('provider.stay.minNights'),
   };
   const wrongBoxes = (Object.keys(problems) as (keyof typeof problems)[])
     .filter((box) => problems[box] !== null)
@@ -150,6 +157,8 @@ export default function ListingRoom() {
       cribs,
       photos,
       price: price.trim(),
+      minNights: minNights.trim() || '1',
+      seasons: [...seasons],
     });
     router.back();
   }
@@ -412,6 +421,35 @@ export default function ListingRoom() {
             })}
           </AppText>
         </Card>
+      )}
+
+      {/* Booking (Stage F9, canvas board 7): prices for chosen dates, then the fewest nights. */}
+      <FormHeading>{t('provider.stay.seasons')}</FormHeading>
+      <SeasonsField
+        seasons={seasons}
+        onChange={(next) => {
+          setSeasons(next);
+          changed('seasons');
+        }}
+        error={sent.seasons ?? null}
+      />
+      <FormHeading>{t('provider.stay.minNightsTitle')}</FormHeading>
+      <NumberStepper
+        label={t('provider.stay.minNights')}
+        hint={t('provider.stay.minNightsHint', { max: MAX_MIN_NIGHTS })}
+        value={minNights}
+        onChange={(v) => {
+          setMinNights(v);
+          changed('minNights');
+        }}
+        min={1}
+        max={MAX_MIN_NIGHTS}
+        error={shown('minNights')}
+      />
+      {(wholeNumber(minNights) ?? 1) > 1 && (
+        <AppText variant="small" tone="muted" style={styles.note}>
+          {t('provider.stay.minNightsNote', { count: wholeNumber(minNights) ?? 1 })}
+        </AppText>
       )}
     </Screen>
   );

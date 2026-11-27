@@ -20,14 +20,16 @@ import {
   MAX_ROOM_SIZE_M2,
   MAX_ROOM_SLEEPS,
   MAX_ROOM_TYPES,
+  MAX_MIN_NIGHTS,
   MAX_ROOMS_OF_TYPE,
+  MAX_SEASONS,
   MAX_STAY_OPTIONS,
   PARTIES_RULES,
   PETS_RULES,
   SMOKING_RULES,
   StayAnswersSchema,
 } from '../model.ts';
-import type { LocalizedText, Room, StayAnswers } from '../model.ts';
+import type { LocalizedText, Room, Season, StayAnswers } from '../model.ts';
 import { ULID_PATTERN } from '../ulid.ts';
 
 const trimmedOrNull = (value: unknown) => {
@@ -53,6 +55,13 @@ const unique = (values: readonly string[]) => new Set(values).size === values.le
 export const RoomBedInputSchema = z.strictObject({
   type: z.string().trim().min(1, 'choice_required').max(64, 'choice_required'),
   count: z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_BEDS_OF_TYPE, 'number_invalid'),
+});
+
+/** A price for chosen dates as the provider gives it (Q233, Stage F9): its first and last night, and its price per night. */
+export const SeasonInputSchema = z.strictObject({
+  from: z.iso.date({ error: 'date_invalid' }),
+  to: z.iso.date({ error: 'date_invalid' }),
+  price_fils: z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_PRICE_FILS, 'number_invalid'),
 });
 
 /** One room type as the provider gives it (canvas board 3): a draft may leave numbers out; sending needs them. */
@@ -81,6 +90,9 @@ export const RoomInputSchema = z.strictObject({
     .default([])
     .refine(unique, 'value_invalid'),
   price_fils: whole(0, MAX_PRICE_FILS),
+  /** Booking (Stage F9): the fewest nights (Q235) and prices for chosen dates (Q233). */
+  min_nights: whole(1, MAX_MIN_NIGHTS),
+  seasons: z.array(SeasonInputSchema).max(MAX_SEASONS, 'too_many_seasons').default([]),
 });
 export type RoomInput = z.infer<typeof RoomInputSchema>;
 
@@ -135,6 +147,10 @@ const roomColumns = (r: RoomInput): Room => {
     cribs: r.cribs,
     photos: listOrNull(r.photos),
     price_fils: r.price_fils,
+    // 1 night, or none said: any stay (Q235).
+    min_nights: r.min_nights !== null && r.min_nights > 1 ? r.min_nights : null,
+    seasons:
+      r.seasons.length === 0 ? null : r.seasons.map((s) => ({ from: s.from, to: s.to, price_fils: s.price_fils })),
   };
 };
 
@@ -190,6 +206,8 @@ export function stayInputOf(answers: StayAnswers | null | undefined): StayInput 
       cribs: r.cribs,
       photos: [...(r.photos ?? [])],
       price_fils: r.price_fils,
+      min_nights: r.min_nights,
+      seasons: (r.seasons ?? []).map((s) => ({ from: s.from, to: s.to, price_fils: s.price_fils })),
     })),
   };
 }
@@ -199,6 +217,25 @@ export function stayOf(record: Readonly<Record<string, unknown>> | null | undefi
   const details = record?.details as { stay?: unknown } | null | undefined;
   const parsed = StayAnswersSchema.safeParse(details?.stay);
   return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Where a room type's date ranges go wrong (the provider's and the dashboard's form): a range ending before it starts,
+ * or one overlapping an earlier one. Null when they are fine.
+ */
+export function seasonProblem(
+  seasons: readonly Season[] | null | undefined,
+): { readonly index: number; readonly message: 'ends_before_start' | 'dates_overlap' } | null {
+  const list = seasons ?? [];
+  for (let i = 0; i < list.length; i += 1) {
+    const s = list[i] as Season;
+    if (s.to < s.from) return { index: i, message: 'ends_before_start' };
+    for (let j = 0; j < i; j += 1) {
+      const other = list[j] as Season;
+      if (s.from <= other.to && other.from <= s.to) return { index: i, message: 'dates_overlap' };
+    }
+  }
+  return null;
 }
 
 // ── What sending and publishing need ────────────────────────────────────────────────────────────
@@ -247,6 +284,12 @@ export function stayProblems(
       problems.push({ field: at('extra_bed_fils'), message: 'price_missing' });
     }
     if (r.price_fils === null) problems.push({ field: at('price_fils'), message: 'price_missing' });
+    // Prices for chosen dates (Q233): each ends on or after it starts, and none overlaps another.
+    const season = seasonProblem(r.seasons);
+    if (season) {
+      const box = season.message === 'ends_before_start' ? 'to' : 'from';
+      problems.push({ field: at(`seasons.${season.index}.${box}`), message: season.message });
+    }
   });
   return problems;
 }

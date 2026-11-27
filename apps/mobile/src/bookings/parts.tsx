@@ -2,12 +2,13 @@
 // reads (in the listing's price unit, Q147 A: "2 × Per Family", or "2 guests"), a booking's status as a chip, and its
 // card in My bookings (at most four things: status, listing, when and how many, code). Since Stage F5 a booking has its
 // version, who's coming (adults, children, infants), its price lines and its own cancellation rule. A transport
-// booking (Stage F7) has its vehicle, passengers, bags and child seats, and its trip.
+// booking (Stage F7) has its vehicle, passengers, bags and child seats, and its trip; a place to stay's (Stage F9) its
+// dates and nights, rooms, and each child's age.
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { PETRA_TIME_ZONE, countsGuests, formatJod, fullRefundUntil, radius, space } from '@petra-city/shared';
-import type { BookedParty, BookedTrip, BookingStatus, BookingView, PriceLine } from '@petra-city/shared';
+import type { BookedParty, BookedStay, BookedTrip, BookingStatus, BookingView, PriceLine } from '@petra-city/shared';
 import { unitLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { fontFamily, useTheme } from '../theme';
@@ -24,6 +25,37 @@ export const shortDay = (day: string): string =>
 
 /** "Tue 10 Nov · 18:30". */
 export const whenWords = (b: Pick<BookingView, 'day' | 'start_time'>): string => `${shortDay(b.day)} · ${b.start_time}`;
+
+/** A stay's dates (Stage F9): "Tue 15 Dec → Thu 17 Dec · 2 nights". */
+export const stayDatesWords = (t: TFunction, day: string, stay: Pick<BookedStay, 'check_out' | 'nights'>): string =>
+  t('stays.datesNights', {
+    from: shortDay(day),
+    to: shortDay(stay.check_out),
+    nights: t('stays.nights', { count: stay.nights }),
+  });
+
+/** When a booking is: a stay's dates and nights, or its day and start time. */
+export const bookingWhen = (
+  t: TFunction,
+  b: Pick<BookingView, 'day' | 'start_time'> & { readonly stay?: Pick<BookedStay, 'check_out' | 'nights'> | null },
+): string => (b.stay ? stayDatesWords(t, b.day, b.stay) : whenWords(b));
+
+/** A stay's guests (Stage F9, canvas boards 4 and 5): "2 adults · 1 child (6)". */
+export const stayGuestsWords = (t: TFunction, adults: number, ages: readonly number[]): string =>
+  [
+    t('stays.adults', { count: adults }),
+    ...(ages.length > 0 ? [t('stays.children', { count: ages.length, ages: ages.join(', ') })] : []),
+  ].join(' · ');
+
+/** A stay's rooms as booked (Stage F9): "1 Family apartment · 1 Double room with 1 extra bed". */
+export const stayRoomsWords = (t: TFunction, stay: Pick<BookedStay, 'rooms'>): string =>
+  stay.rooms
+    .map((r) =>
+      r.extra_beds > 0
+        ? t('stays.roomWithBeds', { count: r.count, name: r.name, beds: t('stays.extraBeds', { count: r.extra_beds }) })
+        : t('stays.roomCount', { count: r.count, name: r.name }),
+    )
+    .join(' · ');
 
 /** "Mon 9 Nov, 18:30" for a moment in Petra (a reply-by or refund-until time). */
 export const momentWords = (iso: string): string => {
@@ -78,7 +110,10 @@ export function unitNoun(label: string, count: number): string | null {
 /** What a count reads from: a booking, made before F5 (its guests in its unit) or since (who's coming). */
 type Counted = { readonly guests: number; readonly price_unit?: string | null } & Partial<
   Pick<BookedParty, 'adults' | 'children' | 'infants' | 'lines'>
-> & { readonly trip?: Pick<BookedTrip, 'bags' | 'child_seats'> | null };
+> & {
+    readonly trip?: Pick<BookedTrip, 'bags' | 'child_seats'> | null;
+    readonly stay?: Pick<BookedStay, 'children_ages'> | null;
+  };
 
 /** Who's travelling on a trip (Stage F7, Q218): "5 passengers · 4 bags · 1 child seat". */
 export function travellersWords(
@@ -121,6 +156,20 @@ const minutesWords = (t: TFunction, minutes: number) => {
  */
 export function lineWords(t: TFunction, line: PriceLine, groupOf?: number, vehicle?: string | null): string {
   switch (line.kind) {
+    // A place to stay's (Stage F9, canvas board 4): "Family apartment · 2 nights × 95 JOD", "Extra bed · 2 nights × 10 JOD".
+    case 'room':
+      return t((line.rooms ?? 1) > 1 ? 'bookings.line.rooms' : 'bookings.line.room', {
+        name: line.label ?? '',
+        rooms: line.rooms ?? 1,
+        nights: t('stays.nights', { count: line.nights ?? 1 }),
+        price: jod(line.price_fils),
+      });
+    case 'extra_bed':
+      return t((line.rooms ?? 1) > 1 ? 'bookings.line.extraBeds' : 'bookings.line.extraBed', {
+        beds: line.rooms ?? 1,
+        nights: t('stays.nights', { count: line.nights ?? 1 }),
+        price: jod(line.price_fils),
+      });
     case 'group':
       return groupOf ? t('bookings.line.groupOf', { count: groupOf }) : t('bookings.line.group');
     case 'vehicle':
@@ -145,6 +194,7 @@ export const lineAmount = (t: TFunction, line: PriceLine): string =>
 
 export function countWords(t: TFunction, labels: OptionLabels, b: Counted): string {
   if (b.trip) return travellersWords(t, b.guests, b.trip);
+  if (b.stay) return stayGuestsWords(t, b.adults ?? b.guests, b.stay.children_ages);
   const party = partyWords(t, b);
   if (party) return party;
   const unit = b.price_unit ?? null;
@@ -221,7 +271,8 @@ export function cancellationWords(t: TFunction, b: BookingView, now: Date): stri
   if (!isActive(b, now)) return null;
   // Its own rule, as booked (Stage F5, Q156).
   if (b.cancellation === 'non_refundable') return t('bookings.nonRefundable');
-  const until = fullRefundUntil(new Date(b.starts_at));
+  // As booked: a place to stay's up to 14 days before check-in (Stage F9).
+  const until = b.free_until ? new Date(b.free_until) : fullRefundUntil(new Date(b.starts_at));
   const date = momentWords(until.toISOString());
   return until.getTime() > now.getTime() ? t('bookings.freeUntil', { date }) : t('bookings.freeEnded', { date });
 }
@@ -232,17 +283,19 @@ export function BookingCard({ booking, onPress }: { booking: BookingView; onPres
   const count = useCountWords();
   const cancellation = cancellationWords(t, booking, new Date());
   return (
-    <Card onPress={onPress} label={`${booking.listing_name}, ${whenWords(booking)}, ${statusWords(t, booking)}`}>
+    <Card onPress={onPress} label={`${booking.listing_name}, ${bookingWhen(t, booking)}, ${statusWords(t, booking)}`}>
       <View style={styles.cardTop}>
-        <StatusChip booking={booking} />
-        <AppText variant="strong" tone="highlight">
+        <View style={styles.shrink}>
+          <StatusChip booking={booking} />
+        </View>
+        <AppText variant="strong" tone="highlight" style={styles.code}>
           {booking.code}
         </AppText>
       </View>
       <AppText variant="title" tone="text" style={styles.name}>
         {booking.listing_name}
       </AppText>
-      <AppText tone="muted">{`${whenWords(booking)} · ${count(booking)}`}</AppText>
+      <AppText tone="muted">{`${bookingWhen(t, booking)} · ${count(booking)}`}</AppText>
       {cancellation && (
         <AppText variant="small" tone="text" style={styles.cancellation}>
           {cancellation}
@@ -262,6 +315,8 @@ const styles = StyleSheet.create({
   },
   chipText: { fontFamily: fontFamily.uiSemiBold },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space['3'] },
+  shrink: { flexShrink: 1 },
+  code: { flexShrink: 0, paddingEnd: space['1'] },
   name: { marginTop: space['3'], marginBottom: space['1'] },
   cancellation: { marginTop: space['1'] },
 });

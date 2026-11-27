@@ -20,6 +20,9 @@ export interface PreviewRoom {
   readonly cribs: boolean;
   readonly photos: readonly string[];
   readonly price: number | null;
+  /** Booking (Stage F9): the fewest nights when more than 1 (Q235), and its prices for chosen dates (Q233). */
+  readonly minNights: number | null;
+  readonly seasons: readonly { readonly from: string; readonly to: string; readonly price: number }[];
 }
 
 export interface PreviewStay {
@@ -45,6 +48,8 @@ const whole = (value: unknown, min: number): number | null =>
 const time = (value: unknown): string | null =>
   typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : null;
 const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
+const day = (value: unknown): string | null =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 
@@ -75,6 +80,13 @@ export function previewStayOf(record: Values): PreviewStay | null {
       cribs: r.cribs === true,
       photos: strings(r.photos),
       price: whole(r.price_fils, 0),
+      minNights: whole(r.min_nights, 2),
+      seasons: (Array.isArray(r.seasons) ? (r.seasons as Values[]) : []).flatMap((s) => {
+        const from = day(s.from);
+        const to = day(s.to);
+        const price = whole(s.price_fils, 0);
+        return from && to && price !== null && from <= to ? [{ from, to, price }] : [];
+      }),
     }))
     .filter((r) => r.name !== '' || r.price !== null);
   return {

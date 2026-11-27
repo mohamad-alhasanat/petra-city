@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import type { AccountSession, AccountView, CodeSent, ProviderApplicationRequest } from '@petra-city/shared';
 import { apiUrl } from '../config';
 import { AccountApiError, call, upload } from './api';
+import { resetStaySearch } from '../bookings/staySearch';
 import { isAccountSession, isAccountView } from './shape';
 import type { AccountMode } from './storage';
 import {
@@ -78,6 +79,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   const signedOut = useCallback(async () => {
     token.current = null;
+    // The search bar's dates and party (Stage F9) are this person's: the next one starts without them.
+    resetStaySearch();
     await forgetSession();
     setModeState('tourist');
     setState({ status: 'guest' });

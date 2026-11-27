@@ -91,6 +91,31 @@ No single Overpass server is reliable from this PC. `scripts/paths/build.ts` sen
 - 2026-11-02: overpass-api.de returned 406 without a User-Agent, then 502 "at capacity"; overpass.private.coffee gave an empty response; maps.mail.ru worked.
 - 2026-11-05: a `poly:` query on the district timed out (504). Query by bounding box and clip to the boundary locally. overpass-api.de answered in 27 s after first being at capacity.
 
+## 8. Claude Code on either account (2026-11-27)
+Claude Code keeps its notes per Windows user, so a session on the other account doesn't know what the last one learned. These are Mohamad's standing instructions and the testing know-how both sessions follow.
+
+**How a part goes** (Stage F): questions → a canvas of the screens (a Design artifact) → a short plan opening with a one-screen "READ THIS FIRST" → Mohamad's "approved" → a branch and a pull request → try-outs on the Android test emulator and in local Chrome → tick `docs/PHASES.md` → wait for "merge" → deploy only on "deploy", from the active account.
+- Questions: numbered (the next number read from `origin/main`), each with lettered choices and the recommended one marked; he answers like "Q230,A Q231,B". Ask every unclear point instead of guessing; a question he skips goes on the canvas with the recommended choice, marked as such.
+- "Do what you see right" (2026-11-24): when he says it, act on your own recommendations. Never put a deploy or cron question in a question dialog: ask those in plain words.
+- Every test run (`pnpm test`, `typecheck`, `lint`, `format:check`) and every try-out (emulator, Chrome) runs in a subagent (2026-11-25); the main session builds and fixes. Give the subagent the rules below in its prompt, and ask it to report failures with exact words and screenshot paths.
+- After a test, stop what was started (API, Metro, Vite, the emulator) and their leftover node children (stopping a background task leaves them). If Windows stops processes for low memory, say so and restart them only when he says "restart".
+- Waiting for his clear yes: the daily cron line `documents-check.cjs` (`docs/HOSTING.md`).
+
+**Local test accounts.** Their logins are only in `apps/api/.data/local-test-login.txt` (git-ignored, one per Windows user; lines `Label: email / password`). Never print that file or any part of it: not masked, not its length or shape. Scripts read it and print nothing secret. Use the logins only on the local API, dashboard and emulator.
+- A fresh local database (the second user's has none of the main user's test data): the API prints a setup code, `POST /api/auth/setup` makes the dashboard owner; a phone account is `POST /api/account/signup`, then `/api/account/verify` with the code printed in the API's terminal; a provider applies with `POST /api/account/provider` and the owner approves with `POST /api/providers/:id/approve` and its `submitted_at` (shapes in `apps/api/src/testing/bookings.ts`). A script makes them and writes the logins file, printing nothing.
+- Owner actions without Chrome: `POST /api/auth/login`, then for example `POST /api/content/places/<id>/publish` with the record's `revision`, both with the header `origin: http://localhost:3000` (the API refuses other origins).
+
+**The Android test emulator** (`D:\Android`, shared by both users; only one can run it at a time):
+- `JAVA_HOME=D:\Android\jdk\jdk-17.0.21.0.2+1`, `ANDROID_HOME=D:\Android\Sdk`, `ANDROID_AVD_HOME=D:\Android\avd`; start `emulator -avd petra-test -no-window -no-audio -no-boot-anim -no-snapshot -gpu host -memory 1536` and wait for `adb shell getprop sys.boot_completed` = 1. Its development build (`D:\Android\downloads\apk-f2a22f0\`) runs new code while no native module changes.
+- Metro, in `apps/mobile`: `CI=1 EXPO_PUBLIC_API_URL=http://localhost:3000/api EXPO_PUBLIC_MANIFEST_URL=http://localhost:3000/content/manifest.json npx expo start --port 8082 --dev-client`; then `adb reverse tcp:8082 tcp:8082`, `adb reverse tcp:3000 tcp:3000`, and open `exp+petra-city://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082`. Metro in CI mode never reloads: restart it after each change. Never point the emulator at the live API.
+- Tap by text: `uiautomator dump` (Git Bash needs `MSYS_NO_PATHCONV=1`), never while a password is on screen. Sign in with a script that types from the logins file (`adb shell input text`). The development build's Tools gear (bottom-left) opens the developer menu: drag it away. New content shows after `adb shell am force-stop com.siqexperiance.petracity` and opening the link again. A Back on Change listing leaves without saving.
+- The emulator's Chrome asks to accept Google's terms: never accept. Pay the sandbox with a script instead (sign in with `POST /api/account/signin`, `POST /api/account/bookings/<id>/pay`, post `outcome=paid` to its page with `origin: http://localhost:3000`), then open `petracity://pay/<id>` on the emulator.
+- Dark theme: `adb shell cmd uimode night yes`; set it back to `no` afterwards (the emulator keeps it). Stop it with `adb emu kill`.
+
+**Local Chrome** (the dashboard at `http://localhost:5173/admin/`): sign in by pasting (a script copies the email, then the password, from the logins file into `clip.exe`; clear the clipboard after). Check 390 px with an injected 390 px iframe of the same page rather than resizing his window. Guide screenshots: a Chrome screenshot turned into WebP with ffmpeg (`-c:v libwebp -quality 82`) in `apps/dashboard/public/guide/<name>.webp`.
+
+**Small things:** new app screens need Expo's typed routes regenerated before `pnpm typecheck` (`regenerateDeclarations` from `@expo/router-server/build/typed-routes`, resolved from `expo-router`'s folder, with `EXPO_ROUTER_APP_ROOT` set to `apps/mobile/app`). In Git Bash, write scripts to files instead of inline commands with quotes or backticks: the shell eats them.
+
 ## Files that exist only in the main user's folder
 These are git-ignored, so a new clone does not have them:
 - `images/drafts/` (about 200 MB): the raw Gemini originals of the 28 approved images. Needed only to re-export an approved image; copy it through `C:\Users\Public` if so.

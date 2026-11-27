@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { PhoneSchema } from './accounts.ts';
 import {
   BOOKING_TIMINGS,
+  CANCELLATIONS,
   MAX_BOOK_UNTIL_HOURS,
   MAX_GUESTS,
   MAX_PLACES,
@@ -16,9 +17,11 @@ import {
   MAX_START_TIMES,
   MEETING_POINT_MAX,
   START_TIME_PATTERN,
+  STAY_CANCELLATIONS,
   VERSION_NAME_MAX,
   sortTimes,
 } from './booking.ts';
+import type { Cancellation } from './booking.ts';
 import { contactInText } from './contact.ts';
 import { HoursInputSchema, locationInDistrict } from './content.ts';
 import type { FieldProblem } from './content.ts';
@@ -38,6 +41,7 @@ import {
   tourProblems,
 } from './questions/tour.ts';
 import { StayInputSchema, stayColumns, stayInputOf, stayOf, stayPrice, stayProblems } from './questions/stay.ts';
+import { STAY_BOOK_UNTIL_HOURS, stayCancellationOf } from './questions/stayBooking.ts';
 import {
   TransportInputSchema,
   isBookedService,
@@ -48,7 +52,6 @@ import {
   transportProblems,
 } from './questions/transport.ts';
 import {
-  CancellationSchema,
   ChildAgeSchema,
   VersionsInputSchema,
   cancellationOf,
@@ -130,8 +133,8 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     priceRequired: true,
     priceInWords: false,
     duration: false,
-    // Booked in the app from Stage F9 (Q154); Stage F8 asks its rooms and house rules.
-    bookable: false,
+    // Booked in the app from Stage F9 (Q154), once it has check-in, check-out and a ready room type (Stage F8).
+    bookable: true,
     questions: 'stay',
   },
   experience: {
@@ -335,7 +338,11 @@ export const ListingInputSchema = z.strictObject({
   child_age_from: ChildAgeSchema.optional(),
   child_age_to: ChildAgeSchema.optional(),
   versions: VersionsInputSchema.nullable().optional(),
-  cancellation: CancellationSchema.nullable().optional(),
+  /**
+   * A tour's, an activity's or a trip's two rules, or a place to stay's five (Stage F9, Q156); a stay's settings are
+   * written only when this is sent (an app made before F9 sends none).
+   */
+  cancellation: z.enum(STAY_CANCELLATIONS, { error: 'choice_required' }).nullable().optional(),
 });
 export type ListingInput = z.infer<typeof ListingInputSchema>;
 
@@ -413,6 +420,16 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
   // A place to stay's check-in and check-out and at least one room type (Stage F8, plan approved 2026-11-25): sending
   // needs them, so a stay already live has them with its next change.
   if (stays) problems.push(...stayProblems(input.stay ? stayColumns(input.stay) : null, 'stay'));
+  // Booking (Stage F9): a stay's last booking for a night is one of its four; a tour's, an activity's or a trip's
+  // cancellation one of its two (a stay's five are its own, Q156).
+  if (stays && input.book_until_hours !== null) {
+    if (!(STAY_BOOK_UNTIL_HOURS as readonly number[]).includes(input.book_until_hours)) {
+      problems.push({ field: 'book_until_hours', message: 'choice_required' });
+    }
+  }
+  if (!stays && input.cancellation && !(CANCELLATIONS as readonly string[]).includes(input.cancellation)) {
+    problems.push({ field: 'cancellation', message: 'choice_required' });
+  }
   // A tour's or a Things To Do listing's answers (Stages F3, F4): spots inside Petra District, no contact details in
   // the words.
   if (rule.questions === 'tour' && input.tour) problems.push(...tourProblems(tourColumns(input.tour), 'tour'));
@@ -493,6 +510,16 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
     // (Q225), and check-in and check-out take the place of opening hours (Q227): hours saved before are kept.
     const stay = rule.questions === 'stay' && input.stay ? stayColumns(input.stay) : undefined;
     const columns: Record<string, unknown> = { ...shared };
+    // How guests book it (Stage F9; Q230, Q156): written when an app that asks it sends its cancellation rule.
+    if (rule.questions === 'stay' && input.cancellation) {
+      Object.assign(columns, {
+        instant_confirm: input.instant_confirm,
+        book_until_hours: (STAY_BOOK_UNTIL_HOURS as readonly number[]).includes(input.book_until_hours ?? 0)
+          ? (input.book_until_hours ?? 0)
+          : 0,
+        cancellation: input.cancellation,
+      });
+    }
     if (stay !== undefined) {
       const roomPrice = stayPrice(stay);
       delete columns.hours;
@@ -538,7 +565,7 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
       ...sent(input.versions, 'versions', (list) =>
         list && list.length > 0 ? list.map((v) => versionColumns(v, input.booking_timing)) : null,
       ),
-      ...(input.cancellation ? { cancellation: input.cancellation } : {}),
+      ...(input.cancellation && tourRule(input.cancellation) ? { cancellation: input.cancellation } : {}),
       title: text(input.name),
       description: text(input.description),
       kind: rule.fixed?.value ?? input.kind,
@@ -572,7 +599,7 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
           start_times: booked && input.booking_timing === 'start_times' ? list(sortTimes(input.start_times)) : null,
           book_until_hours: booked ? input.book_until_hours : null,
           instant_confirm: booked && input.instant_confirm,
-          ...(input.cancellation ? { cancellation: input.cancellation } : {}),
+          ...(input.cancellation && tourRule(input.cancellation) ? { cancellation: input.cancellation } : {}),
         }),
     name: text(input.name),
     notes: text(input.description),
@@ -583,9 +610,13 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
   };
 }
 
+/** A tour's, an activity's or a trip's own cancellation rule (Q156): never a stay's longer ones. */
+const tourRule = (value: string): value is Cancellation => (CANCELLATIONS as readonly string[]).includes(value);
+
 /** A listing's record (or its published copy) as the provider's form shows it. */
 export function listingFromRecord(type: ListingType, record: Readonly<Record<string, unknown>>): ListingInput {
   const value = <T>(key: string): T | null => (record[key] ?? null) as T | null;
+  const stayRecord = type === 'places' && record.category === 'accommodation';
   return {
     name: english(type === 'activities' ? record.title : record.name) ?? '',
     description: english(type === 'amenities' ? record.notes : record.description) ?? '',
@@ -610,12 +641,13 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
     languages: value<string[]>('languages') ?? [],
     wheelchair: value<boolean>('wheelchair'),
     stroller: value<boolean>('stroller'),
-    // A transport listing has booking rules too (Stage F7), without a meeting point, places or most guests.
+    // A transport listing has booking rules too (Stage F7), without a meeting point, places or most guests; a place to
+    // stay (Stage F9) has its last booking for a night and Confirm instantly.
     booking_timing: type !== 'places' ? value<ListingInput['booking_timing']>('booking_timing') : null,
     start_times: type !== 'places' ? (value<string[]>('start_times') ?? []) : [],
-    book_until_hours: type !== 'places' ? value<number>('book_until_hours') : null,
+    book_until_hours: type !== 'places' || stayRecord ? value<number>('book_until_hours') : null,
     max_guests: type === 'activities' ? value<number>('max_guests') : null,
-    instant_confirm: type !== 'places' && record.instant_confirm === true,
+    instant_confirm: (type !== 'places' || stayRecord) && record.instant_confirm === true,
     meeting_point: type === 'activities' ? english(record.meeting_point) : null,
     places: type === 'activities' ? value<number>('places') : null,
     tour: type === 'activities' && record.kind === TOUR_GUIDE_KIND ? tourInputOf(tourOf(record)) : null,
@@ -624,6 +656,7 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
     transport: type === 'amenities' ? transportInputOf(transportOf(record)) : null,
     stay: type === 'places' && record.category === 'accommodation' ? stayInputOf(stayOf(record)) : null,
     ...(type === 'amenities' ? { cancellation: cancellationOf(record) } : {}),
+    ...(stayRecord ? { cancellation: stayCancellationOf(record) } : {}),
     ...(type === 'activities'
       ? {
           version_name: english(record.version_name),

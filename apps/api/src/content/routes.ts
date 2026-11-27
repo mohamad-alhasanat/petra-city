@@ -100,6 +100,7 @@ import { listingPublished, listingSentBack } from '../accounts/emails.ts';
 import { notifyProvider } from '../accounts/notifications.ts';
 import type { Storage } from '../storage/types.ts';
 import { emailCancelledBookings } from '../bookings/routes.ts';
+import { bookedRoomProblems } from '../bookings/stays.ts';
 import { deleteFiles, deleteRecord, logDeleted } from './delete.ts';
 import { optionValues } from './options.ts';
 import { answersKnownProblems } from './tour.ts';
@@ -592,6 +593,11 @@ export function contentRoutes({
           };
         }
         problems.push(...(await stayKnownProblems(db, kept.stay, 'details.stay', null)));
+      }
+      // A room type guests have booked stays until their stays are over (Stage F9).
+      if (id) {
+        const rooms = kept?.stay.rooms ?? null;
+        problems.push(...(await bookedRoomProblems(db, id, rooms, petraDate(now()), 'details.stay.rooms')));
       }
     }
     if (type === 'places' || type === 'activities' || type === 'amenities') {

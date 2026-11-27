@@ -45,8 +45,8 @@ describe('the weights', () => {
     expect(weightsOf('things_to_do')).toEqual(BOOKED_WEIGHTS);
     // Transport trips are booked from Stage F7 (Q213).
     expect(weightsOf('transportation')).toEqual(BOOKED_WEIGHTS);
-    // Not booked in the app yet: places to stay (F9); restaurants never.
-    expect(weightsOf('accommodation')).toEqual(NOT_BOOKED_WEIGHTS);
+    // Places to stay are booked from Stage F9 (Q154); restaurants never.
+    expect(weightsOf('accommodation')).toEqual(BOOKED_WEIGHTS);
     expect(weightsOf('restaurants')).toEqual(NOT_BOOKED_WEIGHTS);
   });
 

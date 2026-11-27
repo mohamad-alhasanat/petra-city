@@ -26,7 +26,7 @@ function activityLook(action: string): {
 } {
   if (action === 'pack.build') return { icon: RefreshCwIcon, tone: 'highlight' };
   if (action === 'booking.cancel') return { icon: CalendarXIcon, tone: 'attention' };
-  if (action === 'listing.calendar') return { icon: CalendarDaysIcon, tone: 'muted' };
+  if (action === 'listing.calendar' || action === 'listing.rooms') return { icon: CalendarDaysIcon, tone: 'muted' };
   if (action === 'provider.approve') return { icon: UserCheckIcon, tone: 'highlight' };
   if (action === 'provider.reject' || action === 'provider.purge') return { icon: UserXIcon, tone: 'attention' };
   if (action.endsWith('.publish')) return { icon: CircleCheckIcon, tone: 'highlight' };

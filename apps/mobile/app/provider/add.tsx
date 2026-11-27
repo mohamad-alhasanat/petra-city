@@ -54,7 +54,7 @@ import { ExperienceFields } from '../../src/provider/ExperienceFields';
 import { QualityCard } from '../../src/provider/QualityCard';
 import { TourFields } from '../../src/provider/TourFields';
 import { TripFields, TripPickupFields, TripRulesFields, TripVehiclesFields } from '../../src/provider/TripFields';
-import { RoomsFields, StayFields } from '../../src/provider/StayFields';
+import { RoomsFields, StayBookingFields, StayFields } from '../../src/provider/StayFields';
 import {
   addStepsOf,
   bookingTyped,
@@ -343,6 +343,9 @@ export default function AddListing() {
         <>
           <FormHeading>{t('provider.stay.rooms')}</FormHeading>
           <RoomsFields form={form} lists={lists} error={error} photos={existing?.photos ?? []} problems={problems} />
+          {/* How guests book it (Stage F9, canvas board 6). */}
+          <FormHeading>{t('provider.stay.howGuestsBook')}</FormHeading>
+          <StayBookingFields form={form} set={set} error={error} />
           <FormHeading>{t('provider.form.sections.contact')}</FormHeading>
           <ContactFields {...fieldsProps} />
         </>

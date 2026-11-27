@@ -8,7 +8,7 @@ import { CircleX, Mail } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
-import { petraDate, radius, space } from '@petra-city/shared';
+import { checkInOutcome, radius, space } from '@petra-city/shared';
 import type { ProviderBookingView } from '@petra-city/shared';
 import {
   clockWords,
@@ -17,7 +17,11 @@ import {
   lineWords,
   momentWords,
   useCountWords,
-  whenWords,
+  bookingWhen,
+  shortDay,
+  stayDatesWords,
+  stayGuestsWords,
+  stayRoomsWords,
 } from '../../../src/bookings/parts';
 import { durationWords } from '../../../src/ui/pages';
 import { DetailLine, ProviderStatusChip, bookingErrorText } from '../../../src/bookings/providerParts';
@@ -42,8 +46,11 @@ export default function ProviderBooking() {
   const checkIn = useCheckIn();
   // The listing's first photo, from the guide on this phone (while the listing is in it).
   const listing = useQuery(
-    (db) => (booking?.listing_id ? getRecord(db, 'activities', booking.listing_id) : Promise.resolve(null)),
-    [booking?.listing_id],
+    (db) =>
+      booking?.listing_id
+        ? getRecord(db, booking.stay ? 'places' : booking.trip ? 'amenities' : 'activities', booking.listing_id)
+        : Promise.resolve(null),
+    [booking?.listing_id, booking?.stay, booking?.trip],
   );
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);
@@ -72,7 +79,9 @@ export default function ProviderBooking() {
   const b = booking;
   const now = new Date();
   const status = providerStatus(b, now);
-  const canCheckIn = b.status === 'confirmed' && b.day === petraDate(now);
+  // Its day, or a place to stay's any day from check-in to check-out (Stage F9).
+  const canCheckIn = checkInOutcome(b, now) === 'checked_in';
+  const stay = b.stay;
   const canCancel = b.status === 'confirmed' && Date.parse(b.starts_at) > now.getTime();
   const photo = (listing?.gallery as string[] | undefined)?.[0] ?? null;
   const reasonShown = (b.status === 'declined' || status === 'cancelled_provider') && b.cancel_reason;
@@ -104,7 +113,7 @@ export default function ProviderBooking() {
               const result = await checkIn(item.code);
               if (result.outcome === 'checked_in') {
                 if (result.offline) setNote(t('checkIn.offlineSaved'));
-              } else setNote(t(`checkIn.outcome.${result.outcome}`, { day: whenWords(item) }));
+              } else setNote(t(`checkIn.outcome.${result.outcome}`, { day: bookingWhen(t, item) }));
             }),
         },
       ],
@@ -118,7 +127,7 @@ export default function ProviderBooking() {
       t('providerBookings.emailBody', {
         code: item.code,
         name: item.listing_name,
-        when: whenWords(item),
+        when: bookingWhen(t, item),
         guests: count(item),
       }),
     );
@@ -140,7 +149,7 @@ export default function ProviderBooking() {
         </View>
         <View style={styles.footerBig}>
           <Button
-            label={busy ? t('common.wait') : t('providerBookings.confirmBooking')}
+            label={busy ? t('common.wait') : stay ? t('stays.provider.accept') : t('providerBookings.confirmBooking')}
             disabled={busy}
             onPress={() => void run(() => act(b.id, 'confirm'))}
           />
@@ -170,6 +179,12 @@ export default function ProviderBooking() {
           </AppText>
         )}
       </View>
+      {/* A place to stay waiting for its answer (Stage F9, canvas board 5): accept if there is a room. */}
+      {status === 'waiting' && stay && (
+        <AppText tone="muted" style={styles.reason}>
+          {t('stays.provider.acceptHint')}
+        </AppText>
+      )}
       {reasonShown && (
         <AppText tone="muted" style={styles.reason}>
           {t('providerBookings.reasonShown', { reason: b.cancel_reason })}
@@ -187,7 +202,7 @@ export default function ProviderBooking() {
           <AppText variant="title" tone="text">
             {b.listing_name}
           </AppText>
-          <AppText tone="body">{whenWords(b)}</AppText>
+          <AppText tone="body">{bookingWhen(t, b)}</AppText>
         </View>
       </Card>
 
@@ -203,7 +218,28 @@ export default function ProviderBooking() {
         {b.version_name && (
           <DetailLine label={b.trip ? t('bookings.trip.vehicle') : t('bookings.version')} value={b.version_name} />
         )}
-        <DetailLine label={b.trip ? t('bookings.trip.who.title') : t('providerBookings.howMany')} value={count(b)} />
+        {stay ? (
+          // A place to stay (Stage F9, canvas board 5): its dates, rooms with their extra beds, guests and arrival.
+          <>
+            <DetailLine label={t('stays.dates')} value={stayDatesWords(t, b.day, stay)} />
+            <DetailLine label={t('stays.roomsLabel')} value={stayRoomsWords(t, stay)} />
+            <DetailLine
+              label={t('stays.guests')}
+              value={[
+                stayGuestsWords(t, b.adults ?? b.guests, stay.children_ages),
+                stay.cribs ? t('stays.cribs', { count: stay.cribs }) : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
+            <DetailLine
+              label={t('stays.arrivalLabel')}
+              value={stay.arrival ? t('stays.around', { time: stay.arrival }) : t('stays.arrivalNotSaid')}
+            />
+          </>
+        ) : (
+          <DetailLine label={b.trip ? t('bookings.trip.who.title') : t('providerBookings.howMany')} value={count(b)} />
+        )}
         {b.meeting_point && <DetailLine label={t('providerBookings.meetingPoint')} value={b.meeting_point} />}
         {/* A transport trip (Stage F7, canvas board 9): where the visitor is picked up and dropped off, in their
             words; the time back, the hours and their flight. Only the driver and Petra City see them. */}
@@ -234,6 +270,21 @@ export default function ProviderBooking() {
           <DetailLine label={t('providerBookings.checkedInAt')} value={clockWords(b.checked_in_at)} />
         )}
       </Card>
+      {/* The calendar counts a place to stay's rooms from the booking on (Stage F9, Q230). */}
+      {stay && (b.status === 'waiting' || b.status === 'confirmed' || b.status === 'checked_in') && (
+        <AppText tone="muted" style={styles.kept}>
+          {t('stays.provider.counted', {
+            rooms: stayRoomsWords(t, stay),
+            from: shortDay(b.day),
+            nights: t('stays.nights', { count: stay.nights }),
+          })}
+        </AppText>
+      )}
+      {stay && b.status === 'confirmed' && (
+        <AppText tone="muted" style={styles.kept}>
+          {t('stays.provider.checkInFrom', { date: shortDay(b.day) })}
+        </AppText>
+      )}
       {/* How long the vehicle is kept for this trip (Q216): nobody else can book it then. */}
       {b.trip?.kept_until && (
         <AppText tone="muted" style={styles.kept}>
@@ -253,7 +304,7 @@ export default function ProviderBooking() {
         {/* Its price lines as booked (Stage F5). */}
         {(b.lines ?? []).map((l, i) => (
           <DetailLine
-            key={l.kind}
+            key={`${l.kind}-${i}`}
             label={lineWords(t, l, l.kind === 'group' ? b.guests : undefined, b.version_name)}
             value={lineAmount(t, l)}
             first={i === 0}

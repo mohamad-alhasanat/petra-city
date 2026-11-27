@@ -62,10 +62,12 @@ export function fieldLabel(path: string): string | null {
       ? i18n.t(`${set}.label`)
       : i18n.t(`${set}.stopLabel`, { n: Number(answers[2]) + 1 });
   }
-  // A place to stay's answers (Stage F8): "The stay", or its room type ("Room type 2").
-  const stay = /^details\.stay(?:\.rooms\.(\d+))?/.exec(path);
+  // A place to stay's answers (Stage F8): "The stay", its room types as a whole ("Room types", a booked one kept,
+  // Stage F9), or one room type ("Room type 2").
+  const stay = /^details\.stay(\.rooms)?(?:\.(\d+))?/.exec(path);
   if (stay) {
-    return stay[1] === undefined ? i18n.t('stay.label') : i18n.t('stay.roomNumber', { n: Number(stay[1]) + 1 });
+    if (stay[2] !== undefined) return i18n.t('stay.roomNumber', { n: Number(stay[2]) + 1 });
+    return stay[1] ? i18n.t('stay.rooms') : i18n.t('stay.label');
   }
   // A listing's second or third version (Stage F5): "Version 2".
   const version = /^versions\.(\d+)/.exec(path);

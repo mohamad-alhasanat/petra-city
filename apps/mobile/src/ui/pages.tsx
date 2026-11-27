@@ -17,9 +17,10 @@ import {
   ratingShown,
   space,
   starsOf,
+  stayTakesBookings,
   touchTargetMin,
 } from '@petra-city/shared';
-import type { RankedCategory } from '@petra-city/shared';
+import type { RankedCategory, StayOffer } from '@petra-city/shared';
 import type { ContentRecord } from '../content/db';
 import { optionLabel, orderedValues, unitLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
@@ -105,12 +106,17 @@ export function PageCard({
   listing,
   pinned,
   origin = null,
+  offer = null,
+  nights = null,
 }: {
   category: RankedCategory;
   listing: PageListing;
   pinned: boolean;
   /** The pin a place to stay's distance is measured from (Stage F8, Q228). */
   origin?: StayOrigin | null;
+  /** A place to stay on the search's dates (Stage F9, canvas board 1): its total, rooms and cancellation. */
+  offer?: StayOffer | null;
+  nights?: number | null;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -149,6 +155,25 @@ export function PageCard({
   ]
     .filter(Boolean)
     .join(' · ');
+  // Not booked in the app yet (Stage F9): without check-in, check-out or a ready room type.
+  const stayNotBooked = stays && !stayTakesBookings(listing.stay ?? null);
+  // With the search's dates (canvas board 1): the stay's total, the rooms suggested, and its cancellation or how few
+  // rooms are left.
+  const dated = offer && offer.fits && offer.total_fils !== null && offer.mix && nights ? offer : null;
+  const roomName = (id: string) => en(listing.stay?.rooms?.find((r) => r.id === id)?.name) || t('pages.stay.room');
+  const datedRooms = dated
+    ? (dated.mix ?? []).map((m) => t('stays.roomCount', { count: m.count, name: roomName(m.room_id) })).join(', ')
+    : null;
+  const fewest = dated
+    ? Math.min(...(dated.mix ?? []).map((m) => dated.rooms.find((r) => r.room_id === m.room_id)?.left ?? 99))
+    : 99;
+  const datedNote = !dated
+    ? null
+    : fewest <= 2
+      ? t('stays.card.onlyLeft', { count: fewest })
+      : dated.free_until && Date.parse(dated.free_until) > Date.now()
+        ? t('stays.card.freeUntil', { date: freeDay(dated.free_until) })
+        : null;
   const rating =
     listing.stars && ratingShown(listing.stars.count)
       ? t('reviews.ratingA11y', { average: listing.stars.average.toFixed(1), count: listing.stars.count })
@@ -163,9 +188,15 @@ export function PageCard({
     way,
     tripFacts || null,
     notBooked ? t('pages.trip.notBooked') : null,
+    stayNotBooked ? t('stays.card.notBooked') : null,
     rating,
     duration,
-    price ? `${price.amount} ${price.unit}` : null,
+    dated && dated.total_fils !== null && nights
+      ? `${t('stays.card.total', { amount: formatJod(dated.total_fils), nights: t('stays.nights', { count: nights }) })}, ${datedRooms}`
+      : price
+        ? `${price.amount} ${price.unit}`
+        : null,
+    datedNote,
     listing.offerToday ? t('pages.offerToday') : null,
   ]
     .filter(Boolean)
@@ -236,6 +267,11 @@ export function PageCard({
               {notBooked ? t('pages.trip.notBooked') : tripFacts}
             </AppText>
           )}
+          {stayNotBooked && (
+            <AppText variant="small" tone="muted">
+              {t('stays.card.notBooked')}
+            </AppText>
+          )}
           {(rating || duration) && (
             <View style={layout.row}>
               <RatingLine type={kind} id={record.id} short />
@@ -246,7 +282,26 @@ export function PageCard({
               )}
             </View>
           )}
-          {price ? (
+          {dated && dated.total_fils !== null && nights ? (
+            <View style={styles.dated}>
+              <View style={styles.price}>
+                <AppText variant="strong" tone="highlight">
+                  {t('stays.card.amount', { amount: formatJod(dated.total_fils) })}
+                </AppText>
+                <AppText variant="small" tone="muted">
+                  {t('stays.card.forNights', { nights: t('stays.nights', { count: nights }) })}
+                </AppText>
+              </View>
+              <AppText variant="small" tone="muted">
+                {t('stays.card.allIn', { rooms: datedRooms })}
+              </AppText>
+              {datedNote && (
+                <AppText variant="small" tone="text">
+                  {datedNote}
+                </AppText>
+              )}
+            </View>
+          ) : price ? (
             <View style={styles.price}>
               <AppText variant="strong" tone="text">
                 {price.amount}
@@ -267,6 +322,15 @@ export function PageCard({
     </View>
   );
 }
+
+/** "Sat 12 Dec" for a moment in Petra (a stay's free cancellation, Stage F9). */
+const freeDay = (iso: string): string =>
+  new Date(iso).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: PETRA_TIME_ZONE,
+  });
 
 // ── The filter bar ────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -436,11 +500,14 @@ export function ResultLine({
   count,
   sort,
   onInfo,
+  dated = false,
 }: {
   category: RankedCategory;
   count: number;
   sort: SortKey;
   onInfo: () => void;
+  /** Places to stay on the search's dates (Stage F9): "2 places with rooms for you". */
+  dated?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -448,7 +515,7 @@ export function ResultLine({
     <View style={styles.result}>
       <AppText variant="small" tone="muted" style={styles.grow}>
         {t('pages.resultLine', {
-          results: t(`pages.results.${category}`, { count }),
+          results: dated ? t('stays.results', { count }) : t(`pages.results.${category}`, { count }),
           order: t(`pages.sorts.${sort}`),
         })}
       </AppText>
@@ -716,6 +783,7 @@ const styles = StyleSheet.create({
   iconBox: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   body: { padding: space['4'], gap: space['1'] },
   price: { flexDirection: 'row', alignItems: 'baseline', gap: space['2'], marginTop: space['1'] },
+  dated: { gap: space['1'] },
   heart: { position: 'absolute', top: space['2'], end: space['2'] },
   badge: {
     position: 'absolute',

@@ -947,7 +947,7 @@ export function CancellationFields({
         label={t('provider.versions.cancellation')}
         hint={hint ?? t('provider.versions.cancellationHint')}
         options={CANCELLATIONS.map((value) => ({ value, label: t(`provider.versions.rule.${value}`) }))}
-        value={form.cancellation}
+        value={(CANCELLATIONS as readonly string[]).includes(form.cancellation) ? form.cancellation : 'free_24h'}
         onChange={(v) => set('cancellation', v)}
         error={fieldText(t, error, 'cancellation')}
       />

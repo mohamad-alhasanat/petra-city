@@ -1,17 +1,19 @@
 // The booking emails (C2.1, Mohamad 2026-11-10; Q98: by email and in Notifications, no push). Plain text, in English,
 // like the account emails: no links to click. Every booking email carries the booking code, the listing, the day and
 // start time in Petra, and how many (in the listing's price unit, Q147 A); the visitor's also the meeting point and the
-// refund rule (Q79). From Part 6, the visitor's receipts (Q103): one for the payment, one for each refund.
+// refund rule (Q79). From Part 6, the visitor's receipts (Q103): one for the payment, one for each refund. A place to
+// stay's (Stage F9): its check-in and check-out days and times, nights, rooms, and the guests with the children's ages.
 import {
   PETRA_TIME_ZONE,
   RECEIPT_ISSUER,
   RECEIPT_ISSUER_EMAIL,
+  FREE_CANCELLATION_HOURS,
   countsGuests,
   formatJod,
-  fullRefundUntil,
+  freeUntilOf,
   receiptNumber,
 } from '@petra-city/shared';
-import type { Booking, Payment } from '@petra-city/shared';
+import type { BookedStay, Booking, Payment } from '@petra-city/shared';
 import type { MailMessage } from '../mail.ts';
 
 /** A booking with its price unit's words ("Per Family"), as the choice list names it now (mailBooking, routes.ts). */
@@ -29,7 +31,15 @@ const longDate = (at: Date) =>
     timeZone: PETRA_TIME_ZONE,
   });
 
-const when = (b: Booking) => `${longDate(new Date(b.starts_at))} at ${b.start_time}`;
+/** A day (YYYY-MM-DD) at noon in Petra, for its long date. */
+const petraDay = (day: string) => new Date(`${day}T12:00:00+03:00`);
+/**
+ * A place to stay's dates (Stage F9): "Tuesday 15 December 2026 to Thursday 17 December 2026 (2 nights)"; the
+ * check-in and check-out times are in their own lines.
+ */
+const stayDates = (b: Booking, stay: BookedStay) =>
+  `${longDate(new Date(b.starts_at))} to ${longDate(petraDay(stay.check_out))} (${plural(stay.nights, 'night', 'nights')})`;
+const when = (b: Booking) => (b.stay ? stayDates(b, b.stay) : `${longDate(new Date(b.starts_at))} at ${b.start_time}`);
 const jod = (fils: number) => `${formatJod(fils)} JOD`;
 /** A unit's words when its list has none: "per_family" as "Per family". */
 const readable = (value: string) => value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
@@ -46,6 +56,21 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  * F5: "2 × Per Family" (Q147 A), or "2 guests".
  */
 const count = (b: MailBooking) => {
+  // A place to stay (Stage F9): its rooms with their extra beds, the adults, each child's age (Q232) and the cribs.
+  if (b.stay) {
+    const ages = b.stay.children_ages;
+    return [
+      ...b.stay.rooms.map(
+        (r) =>
+          `${r.count} × ${r.name}${r.extra_beds ? ` with ${plural(r.extra_beds, 'extra bed', 'extra beds')}` : ''}`,
+      ),
+      plural(b.adults ?? b.guests, 'adult', 'adults'),
+      ...(ages.length > 0
+        ? [`${plural(ages.length, 'child', 'children')} aged ${ages.map((a) => (a === 0 ? 'under 1' : a)).join(', ')}`]
+        : []),
+      ...(b.stay.cribs ? [plural(b.stay.cribs, 'crib', 'cribs')] : []),
+    ].join(', ');
+  }
   // A transport trip (Stage F7, Q218): passengers, bags and child seats, and the hours of a driver by the hour.
   if (b.trip) {
     return [
@@ -73,6 +98,16 @@ const what = (b: MailBooking) => `${listingWords(b)}, ${when(b)}, ${count(b)}.`;
  * visitor's words, time back and flight (Stage F7, Q214, Q219 B).
  */
 const meeting = (b: Booking) => {
+  // A place to stay (Stage F9): its check-in and check-out times, and when the guests expect to arrive.
+  if (b.stay) {
+    const stay = b.stay;
+    return [
+      `Check-in: from ${b.start_time}${stay.check_in_until ? ` until ${stay.check_in_until}` : ''}`,
+      `Check-out: by ${stay.check_out_until}`,
+      ...(stay.arrival ? [`Expected arrival: ${stay.arrival}`] : []),
+      '',
+    ];
+  }
   const trip = b.trip;
   if (!trip) return b.meeting_point ? [`Meeting point: ${b.meeting_point}`, ''] : [];
   return [
@@ -84,15 +119,22 @@ const meeting = (b: Booking) => {
     '',
   ];
 };
-/** Where the visitor shows the code: at the meeting point, or to the driver at pickup (Stage F7). */
-const showCodeAt = (b: Booking) => (b.trip ? 'to you at pickup' : 'at the meeting point');
+/** Where the visitor shows the code: at the meeting point, to the driver at pickup (Stage F7), or at check-in (F9). */
+const showCodeAt = (b: Booking) => (b.trip ? 'to you at pickup' : b.stay ? 'at check-in' : 'at the meeting point');
+/** What a booking starts with: its start, or a place to stay's check-in (Stage F9). */
+const startWords = (b: Booking) => (b.stay ? 'check-in' : 'the start');
+/** How long before it starts a booking is free to cancel (Q156): "24 hours", "3 days"…; null when non-refundable. */
+const freeWords = (b: Booking) => {
+  const hours = FREE_CANCELLATION_HOURS[b.cancellation];
+  return hours === null ? null : hours === 24 ? '24 hours' : `${hours / 24} days`;
+};
 const refundRule = (b: Booking) => {
-  // The booking's own rule (Stage F5, Q156).
-  if (b.cancellation === 'non_refundable') {
+  // The booking's own rule (Stage F5, Q156; a place to stay's up to 14 days, Stage F9).
+  const until = freeUntilOf(b.cancellation, new Date(b.starts_at));
+  if (!until) {
     return 'This booking is non-refundable: no refund if you cancel or do not come. If the provider or Petra City cancels it, you get everything back.';
   }
-  const until = fullRefundUntil(new Date(b.starts_at));
-  return `Full refund if you cancel by ${longDate(until)}, ${b.start_time} (24 hours before). Later, or if you do not come: no refund.`;
+  return `Full refund if you cancel by ${longDate(until)}, ${b.start_time} (${freeWords(b)} before${b.stay ? ' check-in' : ''}). Later, or if you do not come: no refund.`;
 };
 const codeLines = (b: Booking) => [
   `Your booking code: ${b.code}`,
@@ -150,8 +192,10 @@ export const visitorCancelled = (to: string, b: MailBooking): MailMessage => ({
     what(b),
     '',
     b.refund === 'full'
-      ? 'You cancelled it at least 24 hours before the start: you get a full refund.'
-      : 'You cancelled it less than 24 hours before the start: there is no refund.',
+      ? `You cancelled it at least ${freeWords(b) ?? '24 hours'} before ${startWords(b)}: you get a full refund.`
+      : freeWords(b)
+        ? `You cancelled it less than ${freeWords(b)} before ${startWords(b)}: there is no refund.`
+        : 'This booking is non-refundable: there is no refund.',
     '',
     SIGNATURE,
   ].join('\n'),
@@ -221,11 +265,11 @@ export const providerNew = (to: string, b: MailBooking): MailMessage => ({
   text: [
     what(b),
     '',
-    ...(b.trip ? meeting(b) : []),
+    ...(b.trip || b.stay ? meeting(b) : []),
     'It is confirmed: your listing says "Confirm instantly".',
     b.trip
       ? `The visitor shows this code ${showCodeAt(b)}: ${b.code}.`
-      : `The visitor shows you this code at the meeting point: ${b.code}.`,
+      : `The visitor shows you this code ${showCodeAt(b)}: ${b.code}.`,
     earn(b),
     '',
     SIGNATURE,
@@ -238,7 +282,7 @@ export const providerRequest = (to: string, b: MailBooking): MailMessage => ({
   text: [
     what(b),
     '',
-    ...(b.trip ? meeting(b) : []),
+    ...(b.trip || b.stay ? meeting(b) : []),
     `Confirm or decline it in the Petra City app (Provider Mode, Bookings) by ${longDate(new Date(b.reply_by ?? b.starts_at))}, ${new Date(b.reply_by ?? b.starts_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: PETRA_TIME_ZONE })}. If you do not answer by then, it is cancelled and the visitor refunded.`,
     earn(b),
     '',
@@ -253,8 +297,8 @@ export const providerVisitorCancelled = (to: string, b: MailBooking): MailMessag
     what(b),
     '',
     b.refund === 'full'
-      ? 'The visitor cancelled it at least 24 hours before the start.'
-      : 'The visitor cancelled it less than 24 hours before the start: it is paid out as completed (Provider Agreement).',
+      ? `The visitor cancelled it at least ${freeWords(b) ?? '24 hours'} before ${startWords(b)}.`
+      : `The visitor cancelled it ${freeWords(b) ? `less than ${freeWords(b)} before ${startWords(b)}` : 'and it is non-refundable'}: it is paid out as completed (Provider Agreement).`,
     '',
     SIGNATURE,
   ].join('\n'),
@@ -311,6 +355,14 @@ const lineWords = (l: NonNullable<Booking['lines']>[number], b: MailBooking): st
   if (l.kind === 'group') return `One price for the group (${unitWords(b)}): ${jod(l.amount_fils)}`;
   if (l.kind === 'hours') return `${formatLength(l.count)} × ${jod(l.price_fils)} an hour: ${jod(l.amount_fils)}`;
   if (l.kind === 'infant') return `${plural(l.count, 'infant', 'infants')}: free`;
+  // A transport trip's vehicle (Stage F7): one price.
+  if (l.kind === 'vehicle') return `One price for the vehicle: ${jod(l.amount_fils)}`;
+  // A place to stay's rooms and extra beds (Stage F9): "Double room, 2 rooms × 1 night × 48 JOD: 96 JOD".
+  if (l.kind === 'room' || l.kind === 'extra_bed') {
+    const what =
+      l.kind === 'room' ? plural(l.rooms ?? 1, 'room', 'rooms') : plural(l.rooms ?? 1, 'extra bed', 'extra beds');
+    return `${l.label ?? 'Room'}, ${what} × ${plural(l.nights ?? 1, 'night', 'nights')} × ${jod(l.price_fils)}: ${jod(l.amount_fils)}`;
+  }
   const who =
     l.kind === 'adult' ? ['adult', 'adults'] : l.kind === 'child' ? ['child', 'children'] : ['person', 'people'];
   return `${plural(l.count, who[0] as string, who[1] as string)} × ${jod(l.price_fils)}: ${jod(l.amount_fils)}`;
@@ -339,7 +391,7 @@ function refundReason(b: MailBooking): string {
   if (b.status === 'expired') return 'The provider did not confirm the booking in time.';
   if (b.cancelled_by === 'provider') return 'The provider cancelled the booking.';
   if (b.cancelled_by === 'petra_city') return 'Petra City cancelled the booking.';
-  return 'You cancelled the booking at least 24 hours before the start.';
+  return `You cancelled the booking at least ${freeWords(b) ?? '24 hours'} before ${startWords(b)}.`;
 }
 
 /** The visitor's receipt for their payment (Q103): kept with the booking in the app too. */
@@ -359,7 +411,9 @@ export const receipt = (to: string, b: MailBooking, paid: Payment): MailMessage 
     ...(paid.method ? [`Paid by: ${paid.method}`] : []),
     '',
     `The service is provided by ${b.provider_name ?? 'the provider'}. SIQ runs Petra City, the booking and payment platform.`,
-    'Full refund if cancelled 24 hours or more before the start; later, or a no-show: no refund.',
+    freeWords(b)
+      ? `Full refund if cancelled ${freeWords(b)} or more before ${startWords(b)}; later, or a no-show: no refund.`
+      : 'Non-refundable: no refund if cancelled or a no-show; a full refund if the provider or Petra City cancels.',
     ...sandboxLine(paid),
     '',
     'It is also kept with your booking in the Petra City app, under Account, My bookings.',

@@ -9,7 +9,7 @@ import type { ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { BOOKING_CODE_LETTERS, BOOKING_CODE_PATTERN, normalBookingCode, radius, space } from '@petra-city/shared';
-import { clockWords, useCountWords, whenWords } from '../../src/bookings/parts';
+import { clockWords, useCountWords, bookingWhen } from '../../src/bookings/parts';
 import { bookingErrorText } from '../../src/bookings/providerParts';
 import { providerStatus } from '../../src/bookings/providerRules';
 import type { CheckInResult } from '../../src/bookings/providerStore';
@@ -171,7 +171,7 @@ function ResultCard({ result }: { result: CheckInResult }) {
   const { colors } = useTheme();
   const b = result.booking;
   const good = result.outcome === 'checked_in' || result.outcome === 'already';
-  const title = t(`checkIn.outcome.${result.outcome}`, { day: b ? whenWords(b) : '' });
+  const title = t(`checkIn.outcome.${result.outcome}`, { day: b ? bookingWhen(t, b) : '' });
   return (
     <Card style={[styles.result, { borderColor: good ? colors.highlight : colors.attention }]}>
       <View style={styles.resultTop}>
@@ -189,7 +189,7 @@ function ResultCard({ result }: { result: CheckInResult }) {
               <AppText variant="strong" tone="text">
                 {[b.visitor, count(b)].filter(Boolean).join(' · ')}
               </AppText>
-              <AppText tone="body">{`${b.listing_name} · ${whenWords(b)}`}</AppText>
+              <AppText tone="body">{`${b.listing_name} · ${bookingWhen(t, b)}`}</AppText>
               {good && b.checked_in_at && (
                 <AppText variant="small" tone="muted">
                   {t('checkIn.at', { time: clockWords(b.checked_in_at) })}

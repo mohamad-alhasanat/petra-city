@@ -21,6 +21,7 @@ import {
   PRICE_LINE_KINDS,
   REFUNDS,
   START_TIME_PATTERN,
+  STAY_CANCELLATIONS,
   VERSION_ID_PATTERN,
   VERSION_NAME_MAX,
 } from './booking.ts';
@@ -378,6 +379,16 @@ export const MAX_STAY_OPTIONS = 40;
 /** "Children from a set age": the age, 1 to 17. */
 export const MAX_CHILD_FROM_AGE = 17;
 /**
+ * Booking a place to stay (Stage F9; Mohamad, 2026-11-26, Q230–Q237): up to 30 nights and 5 rooms in one booking
+ * (Q237); a room type's minimum of nights, 1 to 14 (Q235); up to 10 date ranges with their own price (Q233); babies are
+ * under 2 (Q222).
+ */
+export const MAX_STAY_NIGHTS = 30;
+export const MAX_STAY_ROOMS = 5;
+export const MAX_MIN_NIGHTS = 14;
+export const MAX_SEASONS = 10;
+export const BABY_AGE_UNDER = 2;
+/**
  * The first options of a place to stay's lists (Stage F8, Q224 A, canvas board 8, approved 2026-11-25): its facilities,
  * a room type's features and its bed types. Open lists: Mohamad renames, adds to or deletes them (migration 037).
  */
@@ -422,6 +433,17 @@ export const RoomBedSchema = z.object({
 export type RoomBed = z.infer<typeof RoomBedSchema>;
 
 /**
+ * A room type's price for chosen dates (Q233, Stage F9): every night from `from` to `to` (both included; a night is the
+ * one starting that evening), at this price instead of the usual one.
+ */
+export const SeasonSchema = z.object({
+  from: DateSchema,
+  to: DateSchema,
+  price_fils: z.int().min(0),
+});
+export type Season = z.infer<typeof SeasonSchema>;
+
+/**
  * One of a place to stay's room types (Stage F8; Mohamad, 2026-11-24, Q220–Q226, canvas board 3): its name, how many
  * rooms of it, a whole place with its bedrooms (Q168), its beds, who fits ("sleeps" and "at most adults": children fill
  * the other places, Q221; babies under 2 in a crib don't count, Q222), its size, its features (`room_feature` list),
@@ -445,6 +467,12 @@ export const RoomSchema = z.object({
   cribs: z.boolean(),
   photos: z.array(z.string().regex(ULID_PATTERN)).max(MAX_ROOM_PHOTOS).nullable(),
   price_fils: z.int().min(0).nullable(),
+  /**
+   * Booking (Stage F9): the fewest nights a stay takes it for (Q235; null: any), and its prices for chosen dates (Q233;
+   * up to 10 ranges, never overlapping). Kept before F9 without them: read as none.
+   */
+  min_nights: z.int().min(1).max(MAX_MIN_NIGHTS).nullable().default(null),
+  seasons: z.array(SeasonSchema).max(MAX_SEASONS).nullable().default(null),
 });
 export type Room = z.infer<typeof RoomSchema>;
 
@@ -571,6 +599,14 @@ export const PlaceSchema = listingRecord({
    * copy without review. Null: none set (the app shows nothing, Q166).
    */
   official_rating: z.string().max(64).nullable(),
+  /**
+   * A place to stay guests book (Stage F9, migration 038; Q230, Q156): confirmed at once or by the place within 24 hours;
+   * the last booking for a night (0: until check-in closes; or 6, 24 or 48 hours before check-in); its cancellation rule
+   * (free until 1, 3, 7 or 14 days before check-in, or non-refundable). Unused by the other places.
+   */
+  instant_confirm: z.boolean(),
+  book_until_hours: z.int().min(0).max(MAX_BOOK_UNTIL_HOURS),
+  cancellation: z.enum(STAY_CANCELLATIONS),
   ...listingDetails,
 });
 
@@ -851,6 +887,31 @@ export const ListingAvailabilitySchema = z.strictObject({
   listing_id: IdSchema,
   day: DateSchema,
   status: z.enum(AVAILABILITY_STATUSES),
+  updated_at: DateTimeSchema,
+});
+
+/**
+ * The rooms a place to stay's booking takes each night (Stage F9, migration 038; Q230): one row per booking, room type
+ * and night. They count while the booking holds its rooms: being paid (15 minutes), waiting for the place, confirmed or
+ * checked in.
+ */
+export const StayNightSchema = z.strictObject({
+  booking_id: IdSchema,
+  listing_id: IdSchema,
+  room_id: z.string().regex(VERSION_ID_PATTERN),
+  night: DateSchema,
+  rooms: z.int().min(1).max(MAX_STAY_ROOMS),
+});
+
+/**
+ * The rooms of a room type a place keeps back on a night (Stage F9, migration 038; Q230): sold on other sites, to walk-in
+ * guests, or under repair. Rooms left to book = how many it has − Petra City's bookings − these.
+ */
+export const RoomNightSchema = z.strictObject({
+  listing_id: IdSchema,
+  room_id: z.string().regex(VERSION_ID_PATTERN),
+  night: DateSchema,
+  kept_back: z.int().min(0).max(MAX_ROOMS_OF_TYPE),
   updated_at: DateTimeSchema,
 });
 
@@ -1224,6 +1285,38 @@ export const BookedTripSchema = z.object({
 export type BookedTrip = z.infer<typeof BookedTripSchema>;
 
 /**
+ * A place to stay's booking as booked (Stage F9; Q230–Q237): the check-out day and the nights; each room type taken,
+ * with its name then, how many rooms and extra beds (Q231, Q222); each child's age on arrival (Q232); how many babies
+ * sleep in a free crib (Q222); the expected arrival time, if given; check-in until and check-out until as the place said
+ * them then. Its adults, children (2 to 17) and babies are the booking's adults, children and infants; its check-in day
+ * is the booking's `day`, at check-in's `start_time`.
+ */
+export const BookedStaySchema = z.object({
+  check_out: DateSchema,
+  nights: z.int().min(1).max(MAX_STAY_NIGHTS),
+  rooms: z
+    .array(
+      z.object({
+        id: z.string().regex(VERSION_ID_PATTERN),
+        name: z.string().max(VERSION_NAME_MAX),
+        count: z.int().min(1).max(MAX_STAY_ROOMS),
+        extra_beds: z
+          .int()
+          .min(0)
+          .max(MAX_EXTRA_BEDS * MAX_STAY_ROOMS),
+      }),
+    )
+    .min(1)
+    .max(MAX_STAY_ROOMS),
+  children_ages: z.array(z.int().min(0).max(MAX_CHILD_AGE)).max(MAX_GUESTS),
+  cribs: z.int().min(0).max(MAX_GUESTS),
+  arrival: z.string().regex(START_TIME_PATTERN).nullable(),
+  check_in_until: z.string().regex(START_TIME_PATTERN).nullable(),
+  check_out_until: z.string().regex(START_TIME_PATTERN),
+});
+export type BookedStay = z.infer<typeof BookedStaySchema>;
+
+/**
  * A booking (C2.1, migration 021): who booked which listing of which provider, for which day and start time (Petra),
  * how many guests, and the money as booked: the price and its unit, the total, Petra City's 20% and the provider's 80%
  * (fils). The listing's and provider's names and the meeting point are kept with it, so the record and the visitor's
@@ -1273,15 +1366,25 @@ export const BookingSchema = z.strictObject({
         count: z.int().min(0),
         price_fils: z.int().min(0),
         amount_fils: z.int().min(0),
+        /** A stay's line (Stage F9): its room type, and how many rooms or extra beds for how many nights. */
+        label: z.string().max(VERSION_NAME_MAX).optional(),
+        rooms: z.int().min(1).optional(),
+        nights: z.int().min(1).optional(),
       }),
     )
     .nullable(),
   places_used: z.int().min(0).max(MAX_GUESTS),
-  cancellation: z.enum(CANCELLATIONS),
-  /** A transport booking (Stage F7, migration 036): when its vehicle is free again (Q216); null for the others. */
+  /** Its rule as booked: a tour's or a trip's two, or a stay's (Stage F9, migration 038). */
+  cancellation: z.enum(STAY_CANCELLATIONS),
+  /**
+   * A transport booking (Stage F7, migration 036): when its vehicle is free again (Q216); a stay (Stage F9): its
+   * check-out; null for the others.
+   */
   ends_at: DateTimeSchema.nullable(),
   /** A transport booking's trip as booked (Stage F7, Q212–Q219); null for the others. */
   trip: BookedTripSchema.nullable(),
+  /** A place to stay's booking as booked (Stage F9, migration 038); null for the others. */
+  stay: BookedStaySchema.nullable(),
   status: z.enum(BOOKING_STATUSES),
   /** Waiting: the provider answers by then (24 hours, or the start if sooner), or it expires (Q107). */
   reply_by: DateTimeSchema.nullable(),
@@ -1458,6 +1561,8 @@ export const TABLES = {
   app_visuals: { schema: AppVisualSchema, extraColumns: [] },
   settings: { schema: SettingSchema, extraColumns: [] },
   listing_availability: { schema: ListingAvailabilitySchema, extraColumns: [] },
+  stay_nights: { schema: StayNightSchema, extraColumns: [] },
+  room_nights: { schema: RoomNightSchema, extraColumns: [] },
   account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
   bookings: { schema: BookingSchema, extraColumns: [] },
   payments: { schema: PaymentSchema, extraColumns: ['token_hash'] },

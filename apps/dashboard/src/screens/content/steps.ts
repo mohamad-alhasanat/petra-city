@@ -105,13 +105,15 @@ export const STEPS: Readonly<Record<StepType, readonly Step[]>> = {
 /**
  * A place to stay (Stage F8, canvas board 7, approved 2026-11-25): The stay after Details, with check-in and check-out
  * in place of opening hours (Q227); Rooms and prices in place of Price and hours: its room types, and its old price and
- * unit only while it has none. Its hours, price range and ticket words are kept, not shown.
+ * unit only while it has none. Its hours, price range and ticket words are kept, not shown. Booking after Rooms and
+ * prices (Stage F9, canvas board 9, approved 2026-11-26): how guests book it.
  */
 export const STAY_STEPS: readonly Step[] = [
   PLACE_BASICS,
   PLACE_DETAILS,
   { id: 'stay', fields: ['details'] },
   { id: 'rooms', fields: PLACE_PRICE_FIELDS },
+  { id: 'booking', fields: ['instant_confirm', 'book_until_hours', 'cancellation'] },
   ...PLACE_REST,
 ];
 
@@ -165,10 +167,19 @@ export function stepsOf(type: StepType, page: RankedCategory): readonly Step[] {
 
 /**
  * The step's name in the words: experiences have times, places and services opening hours, a transport trip booked in
- * the app its vehicles and hours (`trip`, Stage F7). A place to stay's are The stay and Rooms and prices (Stage F8).
+ * the app its vehicles and hours (`trip`, Stage F7). A place to stay's are The stay and Rooms and prices (Stage F8),
+ * and its own Booking (Stage F9).
  */
 export const stepWords = (type: StepType, id: StepId, trip = false): string =>
-  id !== 'price' ? id : type === 'activities' ? 'priceTimes' : trip ? 'priceVehicles' : 'priceHours';
+  id === 'booking' && type === 'places'
+    ? 'stayBooking'
+    : id !== 'price'
+      ? id
+      : type === 'activities'
+        ? 'priceTimes'
+        : trip
+          ? 'priceVehicles'
+          : 'priceHours';
 
 /**
  * The provider's calendar (read only) sits with the times: Booking for experiences and trips, Rooms and prices for a

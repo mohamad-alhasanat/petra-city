@@ -13,6 +13,8 @@ import {
   PARTIES_RULES,
   PETS_RULES,
   SMOKING_RULES,
+  STAY_BOOK_UNTIL_HOURS,
+  STAY_CANCELLATIONS,
   formatJod,
   radius,
   space,
@@ -21,11 +23,12 @@ import {
 } from '@petra-city/shared';
 import type { FieldProblem, ListingPhoto, OptionList, OptionLists } from '@petra-city/shared';
 import type { TFunction } from 'i18next';
+import { AccountApiError } from '../account/api';
 import { fieldText } from '../account/errors';
 import { useTheme } from '../theme';
 import { AppText, Card } from '../ui';
 import { TextLink } from '../ui/detail';
-import { ChoiceList, MultiChoiceList, Problem, TextField } from '../ui/form';
+import { ChoiceList, MultiChoiceList, Problem, SwitchField, TextField } from '../ui/form';
 import { newRoom, timeOk, wholeNumber } from './draft';
 import type { ListingDraft, RoomDraft, SetDraft, StayDraft } from './draft';
 import { FormHeading, NumberStepper } from './ListingFields';
@@ -196,7 +199,77 @@ function roomLines(t: TFunction, r: RoomDraft) {
   ]
     .filter(Boolean)
     .join(' · ');
-  return { fits, price };
+  // Booking (Stage F9, canvas board 6): its prices for chosen dates and its fewest nights.
+  const minNights = wholeNumber(r.minNights);
+  const booking = [
+    r.seasons.length > 0 ? t('provider.stay.seasonsCount', { count: r.seasons.length }) : null,
+    minNights !== null && minNights > 1 ? t('provider.stay.minNightsLine', { count: minNights }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return { fits, price, booking };
+}
+
+/**
+ * How guests book the stay (Stage F9, canvas board 6; Q230, Q156): confirmed at once (only if the calendar's rooms left
+ * are always right) or by the place within 24 hours, the last booking for a night, and the cancellation rule.
+ */
+export function StayBookingFields({
+  form,
+  set,
+  error,
+}: {
+  readonly form: ListingDraft;
+  readonly set: SetDraft;
+  readonly error: unknown;
+}) {
+  const { t } = useTranslation();
+  const until = String(wholeNumber(form.bookUntil) ?? 0);
+  const closes = form.stay.checkInUntil.trim();
+  return (
+    <View style={styles.field}>
+      <SwitchField
+        label={t('provider.stay.instant')}
+        hint={t('provider.stay.instantHint')}
+        value={form.instantConfirm}
+        onChange={(v) => set('instantConfirm', v)}
+        error={fieldText(t, error, 'instant_confirm')}
+      />
+      <ChoiceList
+        label={t('provider.stay.until')}
+        options={STAY_BOOK_UNTIL_HOURS.map((hours) => ({
+          value: String(hours),
+          label:
+            hours === 0
+              ? closes
+                ? t('provider.stay.untilCloses', { time: closes })
+                : t('provider.stay.untilClosesNoTime')
+              : t(`provider.stay.untilValues.${hours}`),
+        }))}
+        value={until}
+        onChange={(v) => set('bookUntil', v)}
+        error={fieldText(t, error, 'book_until_hours')}
+      />
+      <ChoiceList
+        label={t('provider.stay.cancellation')}
+        options={STAY_CANCELLATIONS.map((value) => ({ value, label: t(`provider.stay.rule.${value}`) }))}
+        value={form.cancellation}
+        onChange={(v) => set('cancellation', v)}
+        error={fieldText(t, error, 'cancellation')}
+      />
+      <AppText variant="small" tone="muted">
+        {t('provider.stay.asDate')}
+      </AppText>
+      <Card style={styles.calendarNote}>
+        <AppText variant="strong" tone="text">
+          {t('provider.stay.roomsLeftTitle')}
+        </AppText>
+        <AppText variant="small" tone="muted">
+          {t('provider.stay.roomsLeftText')}
+        </AppText>
+      </Card>
+    </View>
+  );
 }
 
 /** Rooms and prices (canvas board 2): the room types, up to 10, each opening its own screen. */
@@ -233,7 +306,15 @@ export function RoomsFields({
           (needed
             ? t(`accountErrors.fields.${needed.message}`, { defaultValue: t('accountErrors.fields.value_invalid') })
             : undefined);
-        return text ? [[box, text]] : [];
+        // Prices for chosen dates (Stage F9): a problem with any of them marks the room type.
+        const season =
+          box === 'seasons' && !text && error instanceof AccountApiError
+            ? error.fields.find((f) => f.field.startsWith(`${field}.`))
+            : undefined;
+        const seasonText = season
+          ? t(`accountErrors.fields.${season.message}`, { defaultValue: t('accountErrors.fields.value_invalid') })
+          : undefined;
+        return text || seasonText ? [[box, text ?? seasonText]] : [];
       }),
     );
   const open = (index: number, room: RoomDraft, fresh = false) =>
@@ -285,6 +366,11 @@ export function RoomsFields({
               <AppText variant="small" tone="highlight">
                 {lines.price}
               </AppText>
+              {lines.booking ? (
+                <AppText variant="small" tone="muted">
+                  {lines.booking}
+                </AppText>
+              ) : null}
               {problem && <Problem text={t('provider.versions.toFix')} />}
             </View>
             <ChevronRight color={colors.textMuted} size={20} strokeWidth={2} />
@@ -327,4 +413,5 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   pressed: { opacity: 0.85 },
+  calendarNote: { gap: space['1'] },
 });

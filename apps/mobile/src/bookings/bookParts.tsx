@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { freeUntilOf, radius, space, touchTargetMin } from '@petra-city/shared';
-import type { Cancellation } from '@petra-city/shared';
+import type { BookingCancellation } from '@petra-city/shared';
 import { useTheme } from '../theme';
 import { AppText } from '../ui';
 import { jod, momentWords } from './parts';
@@ -15,7 +15,7 @@ export function CancellationLines({
   startsAt,
   total,
 }: {
-  cancellation: Cancellation;
+  cancellation: BookingCancellation;
   startsAt: Date;
   total: number;
 }) {

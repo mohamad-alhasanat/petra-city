@@ -806,7 +806,14 @@
     "flight": "Flight number",
     "pickup_timing": "When visitors can be picked up",
     "pickup_times": "Pickup times",
-    "book_until_pickup": "Book until (hours before the pickup)"
+    "book_until_pickup": "Book until (hours before the pickup)",
+    "room_id": "Room type",
+    "extra_beds": "Extra beds",
+    "check_out": "Check-out",
+    "rooms": "Rooms",
+    "children_ages": "Children’s ages",
+    "arrival": "Arrival time",
+    "kept_back": "Rooms kept back"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -1047,7 +1054,8 @@
         "send": "sent for review",
         "calendar": "marked days in the calendar of",
         "photo_add": "added a photo to",
-        "photo_remove": "removed a photo from"
+        "photo_remove": "removed a photo from",
+        "rooms": "kept back rooms in the calendar of"
       },
       "option": {
         "create": "added",
@@ -1354,7 +1362,20 @@
     "room_needed": "Add at least one room type.",
     "too_many_rooms": "At most 10 room types.",
     "too_many_beds": "At most 6 bed types in one room type.",
-    "photo_not_found": "Pick photos of this listing's own."
+    "photo_not_found": "Pick photos of this listing's own.",
+    "too_many_seasons": "At most 10 prices for chosen dates.",
+    "dates_overlap": "These dates overlap other dates of this room type.",
+    "room_booked": "Guests have this room type booked: keep it until their stays are over.",
+    "dates_invalid": "Choose the dates again: at most 62 nights at a time.",
+    "rooms_too_many": "At most 5 rooms in one booking.",
+    "nights_invalid": "Choose 1 to 30 nights.",
+    "nights_too_few": "This room type needs a longer stay.",
+    "children_not_welcome": "This place doesn’t take children of these ages.",
+    "rooms_taken": "Those rooms were just booked. Choose again.",
+    "adults_too_many": "Too many adults for these rooms: add a room.",
+    "beds_too_few": "Not enough beds for the group: add a room or an extra bed.",
+    "extra_beds_too_many": "Too many extra beds for these rooms.",
+    "min_nights_too_many": "Nights at least is 1 to 14."
   },
   "pack": {
     "title": "App content",
@@ -1755,7 +1776,7 @@
           "Rooms and prices: up to 10 room types in a table; Change opens one below it. Each has its name, how many rooms of it, whether it is a whole place (then its bedrooms), its beds (from Bed types), who fits (Sleeps and At most adults: children fill the other places, and babies under 2 in a crib don’t count), its size, what is in the room (Room features), breakfast (included, not served, or available and paid at the place), extra beds with a price per bed per night, free cribs, up to 3 of the listing’s own photos, and its price per night for the whole room. The card shows “From” the cheapest. A stay without room types keeps its old price and unit until they are added.",
           "Official rating, on The stay: only you set it, from the place’s own classification certificate: 5 to 1 stars, Not rated, or one of your own classes (Settings → Choice lists → Official ratings). Providers see it and can’t change it. It goes to the live listing at once, without review, and reaches phones with the content update it starts. Cards and pages call it “Official rating”, apart from the guests' rating.",
           "To be sent, a stay needs check-in from, check-out until and at least one room type with its name, how many, who fits and its price per night. Deleting one of its photos takes it out of its room types.",
-          "Visitors see the official rating and the guests’ rating, the distance in a straight line from the pin set under Settings → Choice lists → Distances on Accommodation, check-in and check-out, “From” the cheapest room per night, its Rooms (each opens with its photos), what it offers and its house rules. Accommodation’s page filters on the official rating, type, bedrooms of whole places, facilities, breakfast included and price per night, and can be sorted by official rating. Booking a stay in the app comes later."
+          "Visitors see the official rating and the guests’ rating, the distance in a straight line from the pin set under Settings → Choice lists → Distances on Accommodation, check-in and check-out, “From” the cheapest room per night, its Rooms (each opens with its photos), what it offers and its house rules. Accommodation’s page filters on the official rating, type, bedrooms of whole places, facilities, breakfast included and price per night, and can be sorted by official rating. Guests book it in the app: see Places to stay: booking."
         ],
         "images": [
           {
@@ -1765,11 +1786,29 @@
         ]
       },
       {
+        "id": "stayBooking",
+        "title": "Places to stay: booking",
+        "paragraphs": [
+          "A place to stay is booked in the app once it has check-in from, check-out until and at least one room type with its name, how many, who fits and its price per night. Prices are all-in: every tax and service charge included.",
+          "Rooms and prices: each room type also has Nights at least (1 to 14; 1 means any stay: shorter stays don’t see it as free) and Prices for chosen dates: up to 10 date ranges, each from the night of to the night of with its price per night, never overlapping. A night is the one starting that evening; every other night uses the room’s usual price, and cards say “From” the usual price.",
+          "Booking, the stay’s own step: Confirm instantly (off: the place accepts each booking within 24 hours and before check-in closes, or it is cancelled and paid back in full), Last booking for a night (when check-in closes, or 6 hours, 1 day or 2 days before check-in) and Cancellation (free until 1, 3, 7 or 14 days before check-in, or non-refundable). Guests see the rule as a date and time. A change applies to new bookings only.",
+          "Visitors choose dates, rooms (up to 5), adults and each child’s age in Accommodation’s search bar (online), and see only the places with rooms that fit, each with the stay’s total. On a stay they choose their rooms (the cheapest that fit are suggested), each night at its own price, extra beds where the room has them, then their arrival time (optional) and pay. Their rooms are held for 15 minutes while they pay.",
+          "Rooms left on a night are a room type’s rooms, less Petra City’s bookings, less what the place keeps back. The place keeps back rooms in Provider Mode’s calendar (sold on other sites, to walk-in guests, under repair), for a night or up to a date; Bookings never take more than is left. A room type guests have booked can’t be removed until their stays are over. To change dates or rooms, guests cancel under the rule and book again.",
+          "Marketplace → Bookings shows a stay’s dates and nights in the list, and on the booking The stay: dates, check-in and check-out with the arrival given, rooms with extra beds, and guests with each child’s age. Cancelling with a refund works as for any booking."
+        ],
+        "images": [
+          {
+            "src": "stay-booking-step",
+            "alt": "A place to stay on its step Booking: Confirm instantly off, Last booking for a night set to When check-in closes and Cancellation set to Free until 3 days before check-in, with the preview beside it showing the house rules and the cancellation rule above Choose your dates."
+          }
+        ]
+      },
+      {
         "id": "order",
         "title": "The Petra City order and Recommended",
         "paragraphs": [
           "On the five provider pages the app lists your Recommended picks first, labelled \"Recommended by Petra City\", then every other listing by its score out of 100. Nobody can pay to appear higher.",
-          "The score has four parts: guest rating 40, listing quality 30, reliability 20 (bookings answered in time over the last 180 days) and new on Petra City 10 (full for its first 14 days, then less each day until day 60). Restaurants, places to stay and transport, not booked in the app yet, count guest rating 55, listing quality 35 and new 10.",
+          "The score has four parts: guest rating 40, listing quality 30, reliability 20 (bookings answered in time over the last 180 days) and new on Petra City 10 (full for its first 14 days, then less each day until day 60). Restaurants, which are never booked in the app, count guest rating 55, listing quality 35 and new 10.",
           "On those pages’ lists, the Place column shows each live listing’s place and score: click it to see the four parts. Sort → Petra City order lists them as visitors see them. A listing not in the app yet has no place. The provider sees the same numbers in Provider Mode, with tips to raise them.",
           "At most 3 listings per page can be Recommended. With 3 picked, the tick of every other listing on that page is greyed out and names the 3: untick one of them first. Picks also take turns in \"Recommended for You\" on Explore."
         ],
@@ -2148,7 +2187,7 @@
       "waiting": "Waiting for the visitor's payment until {{time}}: its places are kept until then.",
       "unpaid": "Not paid: nothing was charged, and its places went back to others.",
       "none": "Booked before payments: nothing was paid.",
-      "rule": "A refund happens by the rules on its own: the visitor cancels 24 hours or more before, the provider declines or does not answer, or Petra City cancels."
+      "rule": "A refund happens by the rules on its own: the visitor cancels before the booking’s free cancellation ends, the provider declines or does not answer, or Petra City cancels."
     },
     "payBy": "Kept for the payment until",
     "payFailed": "Payment did not go through",
@@ -2168,7 +2207,11 @@
       "hours": "{{minutes}} minutes at {{price}} an hour",
       "each": "{{who}} × {{price}}",
       "vehicle": "{{name}}, the whole vehicle",
-      "vehicleOnly": "The whole vehicle"
+      "vehicleOnly": "The whole vehicle",
+      "room": "{{name}}, {{nights}} × {{price}}",
+      "extraBed": "Extra bed, {{name}}: {{nights}} × {{price}}",
+      "rooms": "{{name}}, {{rooms}} × {{nights}} × {{price}}",
+      "extraBeds": "Extra beds, {{name}}: {{beds}} × {{nights}} × {{price}}"
     },
     "free": "Free",
     "cancellation": "Cancellation",
@@ -2203,6 +2246,32 @@
       "childSeats_other": "{{count}} child seats",
       "perVehicle": "{{price}} per vehicle",
       "perHour": "{{price}} per hour"
+    },
+    "stay": {
+      "title": "The stay",
+      "datesLabel": "Dates",
+      "dates": "{{from}} → {{to}}",
+      "nights_one": "{{count}} night",
+      "nights_other": "{{count}} nights",
+      "rooms_one": "{{count}} room",
+      "rooms_other": "{{count}} rooms",
+      "line": "{{nights}} · {{rooms}}",
+      "times": "Check-in and out",
+      "checkInRange": "Check-in {{from}}–{{until}}",
+      "checkInFrom": "Check-in from {{from}}",
+      "checkOut": "check-out until {{until}}",
+      "arrival": "arriving around {{time}}",
+      "roomsLabel": "Rooms",
+      "extraBeds_one": "{{count}} extra bed",
+      "extraBeds_other": "{{count}} extra beds",
+      "noExtraBed": "no extra bed",
+      "guests": "Guests",
+      "children_one": "{{count}} child ({{ages}})",
+      "children_other": "{{count}} children ({{ages}})",
+      "cribs_one": "{{count}} crib",
+      "cribs_other": "{{count}} cribs",
+      "rule_one": "{{count}} day before check-in: the rule it was booked with.",
+      "rule_other": "{{count}} days before check-in: the rule it was booked with."
     }
   },
   "reviewsAdmin": {
@@ -2540,7 +2609,8 @@
         "stay_times": "Check-in and check-out",
         "facilities": "What it offers",
         "house_rules": "House rules",
-        "rooms": "Room types"
+        "rooms": "Room types",
+        "stay_booking": "How guests book it"
       },
       "suggested": "{{label}} (suggested by the provider: decide in Choice lists)",
       "wayBoth": "{{from}} ⇄ {{to}}",
@@ -2558,7 +2628,9 @@
       "roomsCount_one": "{{count}} room",
       "roomsCount_other": "{{count}} rooms",
       "extraBeds_one": "{{count}} extra bed, {{amount}} JOD per night",
-      "extraBeds_other": "Up to {{count}} extra beds, {{amount}} JOD each per night"
+      "extraBeds_other": "Up to {{count}} extra beds, {{amount}} JOD each per night",
+      "season": "{{from}} – {{to}}: {{amount}} JOD per night",
+      "placeConfirms": "The place confirms within 24 hours"
     }
   },
   "choiceLists": {
@@ -2825,7 +2897,8 @@
       "trip": "What it offers, where it goes and how long it takes. The same answers as the driver's step in the app.",
       "priceVehicles": "Its vehicles, up to 3: each with its passengers, bags, child seats, price for the whole vehicle and how many the driver has. Then its hours.",
       "stay": "When guests arrive and leave, what the place offers and its house rules: the same answers as the provider's step in the app. Its official rating is yours alone.",
-      "rooms": "Its room types, up to 10: who fits, beds, breakfast, extra beds, photos and a price per night. Its card shows “From” the cheapest."
+      "rooms": "Its room types, up to 10: who fits, beds, breakfast, extra beds, photos, a price per night, the fewest nights and prices for chosen dates. Its card shows “From” the cheapest.",
+      "stayBooking": "How guests book this stay: the same answers as the provider’s step in the app."
     },
     "preview": "Preview in the app",
     "previewState": {
@@ -2841,7 +2914,8 @@
     "trip": "The trip",
     "priceVehicles": "Price and times",
     "stay": "The stay",
-    "rooms": "Rooms and prices"
+    "rooms": "Rooms and prices",
+    "stayBooking": "Booking"
   },
   "picks": {
     "title": "Recommended by Petra City",
@@ -3077,7 +3151,14 @@
       "included": "Breakfast included",
       "not_served": "Breakfast not served",
       "paid_there": "Breakfast available, paid there"
-    }
+    },
+    "seasonLine": "{{from}} – {{to}}: {{amount}} JOD per night",
+    "minNights_one": "{{count}} night at least",
+    "minNights_other": "{{count}} nights at least",
+    "stayFreeCancellation_one": "Free cancellation until {{count}} day before check-in",
+    "stayFreeCancellation_other": "Free cancellation until {{count}} days before check-in",
+    "stayCancellationHint": "Guests see it as a date once they choose theirs.",
+    "chooseDates": "Choose your dates"
   },
   "tour": {
     "questions": "The tour's questions",
@@ -3486,7 +3567,7 @@
     "maxAdultsHint": "Children fill the other places. Babies under 2 in a crib don't count.",
     "size": "Size, m² (optional)",
     "priceLabel": "Price per night, JOD",
-    "priceHint": "For the whole room, whoever stays.",
+    "priceHint": "For the whole room, whoever stays. Everything the guest pays: every tax and service charge included.",
     "breakfastValues": {
       "included": "Included in the price",
       "not_served": "Not served",
@@ -3515,7 +3596,22 @@
     "adultsTooMany": "No more adults than the room sleeps.",
     "photoLabel": "Listing photo {{n}}: {{alt}}",
     "ratingSaved": "Saved: live in the app now.",
-    "removeRoomAsk": "Remove room type {{n}}? It leaves the listing when you save."
+    "removeRoomAsk": "Remove room type {{n}}? It leaves the listing when you save.",
+    "minNights": "Nights at least",
+    "minNightsHint": "1 to {{max}}; 1 means any stay. Shorter stays don’t see this room type as free.",
+    "minNightsShort": "Nights at least",
+    "seasons": "Prices for chosen dates",
+    "seasonsShort": "Chosen dates",
+    "seasonsCount_one": "{{count}} price",
+    "seasonsCount_other": "{{count}} prices",
+    "seasonFrom": "From the night of",
+    "seasonTo": "To the night of",
+    "seasonPrice": "Per night, JOD",
+    "removeSeason": "Remove dates {{n}}",
+    "removeSeasonAsk": "Remove dates {{n}}? They leave the room type when you save.",
+    "addSeason": "Add dates",
+    "seasonsHint": "Holidays or seasons at another price, up to {{max}}, never overlapping. A night is the one starting that evening; every other night uses the price above.",
+    "seasonNumber": "Dates {{n}}"
   },
   "stayDistance": {
     "title": "Distances on Accommodation",
@@ -3524,5 +3620,34 @@
     "fromHint": "Any place or service in the app with a location. Phones work each distance out themselves, offline, after the next content update.",
     "none": "Nothing: no distances",
     "saved": "Saved. Phones get it with the next app content update."
+  },
+  "stayBooking": {
+    "instant": "Confirm instantly",
+    "instantOn": "On: each paid booking is confirmed at once. Only if the calendar’s rooms left are always right.",
+    "instantOff": "Off: the place accepts each booking within 24 hours, and declines it if full.",
+    "until": "Last booking for a night",
+    "untilHint": "How late guests can book a stay starting that night.",
+    "untilValues": {
+      "0": "When check-in closes",
+      "6": "6 hours before check-in",
+      "24": "1 day before check-in",
+      "48": "2 days before check-in"
+    },
+    "cancellation": "Cancellation",
+    "rule": {
+      "free_24h": "Free until 1 day before check-in",
+      "free_3d": "Free until 3 days before check-in",
+      "free_7d": "Free until 7 days before check-in",
+      "free_14d": "Free until 14 days before check-in",
+      "non_refundable": "Non-refundable"
+    },
+    "ruleHint": {
+      "free_24h": "Guests who cancel by then get everything back; later, or if they don’t come, nothing.",
+      "free_3d": "Guests who cancel by then get everything back; later, or if they don’t come, nothing.",
+      "free_7d": "Guests who cancel by then get everything back; later, or if they don’t come, nothing.",
+      "free_14d": "Guests who cancel by then get everything back; later, or if they don’t come, nothing.",
+      "non_refundable": "Guests get nothing back if they cancel or don’t come. If the place or Petra City cancels, they get everything back."
+    },
+    "asDate": "Guests see the rule as a date at the check-in time: for a stay from Tue 15 Dec with check-in from 14:00, free until 3 days before reads “Free cancellation until Sat 12 Dec, 14:00”."
   }
 }

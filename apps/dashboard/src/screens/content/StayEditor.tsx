@@ -3,7 +3,9 @@
 // same answers as the provider's step in the app, and its official rating, which only the owner sets (Q164–Q167).
 // Rooms and prices: its room types, a table of up to 10 with the chosen one's boxes below it. Both edit the listing's
 // `details` (stayForm.ts); the API checks every answer and prices the stay from its cheapest room type per night.
-import { useEffect, useState } from 'react';
+// Stage F9 (canvas board 9, approved 2026-11-26): each room type's minimum nights (Q235) and prices for chosen dates
+// (Q233), and Booking: how guests book the stay, the same answers as the provider's step in the app (Q230, Q156).
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlusIcon } from 'lucide-react';
 import type { MediaView, OptionLists, PackResult, PlaceMediaView } from '@petra-city/shared';
@@ -11,11 +13,15 @@ import {
   BREAKFAST_CHOICES,
   CHILDREN_RULES,
   MAX_BED_KINDS,
+  MAX_MIN_NIGHTS,
   MAX_ROOM_PHOTOS,
   MAX_ROOM_TYPES,
+  MAX_SEASONS,
   PARTIES_RULES,
   PETS_RULES,
   SMOKING_RULES,
+  STAY_BOOK_UNTIL_HOURS,
+  STAY_CANCELLATIONS,
   VERSION_NAME_MAX,
   formatJod,
 } from '@petra-city/shared';
@@ -23,11 +29,22 @@ import { ApiError, api, post } from '../../api.ts';
 import { choicesOf } from '../../options.ts';
 import { CheckField, ErrorNotice, Field, Notice, RemoveAsk, SelectField, fieldError, fieldMessage } from '../../ui.tsx';
 import { PackResultNotice } from '../PackNotices.tsx';
-import type { RoomEdit, StayEdit } from './stayForm.ts';
-import { newRoom, stayEditOf, stayText, typedTime } from './stayForm.ts';
+import type { FormValues } from './fields.ts';
+import type { RoomEdit, SeasonEdit, StayEdit } from './stayForm.ts';
+import { newRoom, newSeason, stayEditOf, stayText, typedTime } from './stayForm.ts';
 import { numberText, priceText, typedNumber, typedPrice } from './transportForm.ts';
 
 const AT = 'details.stay';
+
+/** A night in words, whatever order the browser's date box uses: "Mon 7 Dec 2026". */
+const nightWords = (day: string): string =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 interface EditorProps {
   readonly id: string;
@@ -255,7 +272,7 @@ export function OfficialRatingCard({
   );
 }
 
-type RoomNumberKey = 'count' | 'bedrooms' | 'sleeps' | 'max_adults' | 'size_m2' | 'extra_beds';
+type RoomNumberKey = 'count' | 'bedrooms' | 'sleeps' | 'max_adults' | 'size_m2' | 'extra_beds' | 'min_nights';
 const ROOM_KEYS = [
   'name',
   'count',
@@ -272,6 +289,8 @@ const ROOM_KEYS = [
   'cribs',
   'photos',
   'price_fils',
+  'min_nights',
+  'seasons',
 ] as const;
 
 /** Rooms and prices: the stay's room types, up to 10 (canvas board 7). */
@@ -324,13 +343,21 @@ export function RoomsEditor({
       .join(', ') || '—';
   const fits = (r: RoomEdit) =>
     r.sleeps === null ? '—' : t('stay.fits', { sleeps: numberText(r.sleeps), adults: numberText(r.max_adults) || '—' });
+  const seasons = room?.seasons ?? [];
+  const setSeasons = (next: SeasonEdit[]) => setRoom(chosen, { seasons: next.length > 0 ? next : null });
+  const setSeason = (j: number, patch: Partial<SeasonEdit>) =>
+    setSeasons(seasons.map((s, n) => (n === j ? { ...s, ...patch } : s)));
+  const seasonsError = exactError(error, `${AT}.rooms.${chosen}.seasons`);
+  // After a price for chosen dates is removed, the keyboard lands on Add dates (not the page).
+  const addSeason = useRef<HTMLButtonElement>(null);
 
-  const numberBox = (key: RoomNumberKey, label: string, hint?: string) =>
+  const numberBox = (key: RoomNumberKey, label: string, hint?: string, placeholder?: string) =>
     room && (
       <Field
         id={`${id}-${chosen}-${key}`}
         label={label}
         hint={hint}
+        placeholder={placeholder}
         error={key === 'max_adults' && adultsTooMany(room) ? t('stay.adultsTooMany') : errorOf(chosen, key)}
         inputMode="numeric"
         value={numberText(room[key])}
@@ -384,6 +411,8 @@ export function RoomsEditor({
                 <th scope="col">{t('stay.extraBeds')}</th>
                 <th scope="col">{t('stay.count')}</th>
                 <th scope="col">{t('stay.price')}</th>
+                <th scope="col">{t('stay.minNightsShort')}</th>
+                <th scope="col">{t('stay.seasonsShort')}</th>
                 <th scope="col">
                   <span className="visually-hidden">{t('versions.change')}</span>
                 </th>
@@ -414,6 +443,10 @@ export function RoomsEditor({
                   </td>
                   <td data-label={t('stay.count')}>{numberText(r.count) || '—'}</td>
                   <td data-label={t('stay.price')}>{price(r.price_fils)}</td>
+                  <td data-label={t('stay.minNightsShort')}>{numberText(r.min_nights) || '1'}</td>
+                  <td data-label={t('stay.seasonsShort')}>
+                    {(r.seasons ?? []).length > 0 ? t('stay.seasonsCount', { count: (r.seasons ?? []).length }) : '—'}
+                  </td>
                   <td>
                     <button
                       type="button"
@@ -451,6 +484,7 @@ export function RoomsEditor({
             {numberBox('max_adults', t('stay.maxAdults'), t('stay.maxAdultsHint'))}
             {numberBox('size_m2', t('stay.size'))}
             {priceBox('price_fils', t('stay.priceLabel'), t('stay.priceHint'))}
+            {numberBox('min_nights', t('stay.minNights'), t('stay.minNightsHint', { max: MAX_MIN_NIGHTS }), '1')}
             <SelectField
               id={`${id}-${chosen}-breakfast`}
               label={t('stay.breakfast')}
@@ -488,6 +522,84 @@ export function RoomsEditor({
               onChange={(on) => setRoom(chosen, { cribs: on })}
             />
           </div>
+
+          <fieldset className="stay-checks" aria-describedby={seasonsError ? `${id}-seasons-error` : undefined}>
+            <legend className="field-label">{t('stay.seasons')}</legend>
+            <p className="hint block">{t('stay.seasonsHint', { max: MAX_SEASONS })}</p>
+            {seasons.map((s, j) => {
+              const at = (box: string) => errorOf(chosen, `seasons.${j}.${box}`);
+              const typedKey = `${room.id}.seasons.${j}`;
+              return (
+                <fieldset key={j} className="stay-season">
+                  <legend className="stay-season-title">{t('stay.seasonNumber', { n: j + 1 })}</legend>
+                  <div className="tour-grid">
+                    <Field
+                      id={`${id}-${chosen}-season-${j}-from`}
+                      label={t('stay.seasonFrom')}
+                      hint={s.from ? nightWords(s.from) : undefined}
+                      error={at('from')}
+                      type="date"
+                      value={s.from ?? ''}
+                      onChange={(e) => setSeason(j, { from: e.target.value === '' ? null : e.target.value })}
+                    />
+                    <Field
+                      id={`${id}-${chosen}-season-${j}-to`}
+                      label={t('stay.seasonTo')}
+                      hint={s.to ? nightWords(s.to) : undefined}
+                      error={at('to')}
+                      type="date"
+                      value={s.to ?? ''}
+                      onChange={(e) => setSeason(j, { to: e.target.value === '' ? null : e.target.value })}
+                    />
+                    <Field
+                      id={`${id}-${chosen}-season-${j}-price`}
+                      label={t('stay.seasonPrice')}
+                      error={at('price_fils')}
+                      inputMode="decimal"
+                      value={typed[typedKey] ?? priceText(s.price_fils)}
+                      onChange={(e) => {
+                        const text = e.target.value;
+                        setTyped((all) => ({ ...all, [typedKey]: text }));
+                        setSeason(j, { price_fils: typedPrice(text) });
+                      }}
+                      onBlur={() =>
+                        setTyped((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== typedKey)))
+                      }
+                    />
+                  </div>
+                  <RemoveAsk
+                    key={`${room.id}-${j}-${seasons.length}`}
+                    label={t('stay.removeSeason', { n: j + 1 })}
+                    question={t('stay.removeSeasonAsk', { n: j + 1 })}
+                    onRemove={() => {
+                      setTyped((all) =>
+                        Object.fromEntries(Object.entries(all).filter(([k]) => !k.startsWith(`${room.id}.seasons.`))),
+                      );
+                      setSeasons(seasons.filter((_, n) => n !== j));
+                      requestAnimationFrame(() => addSeason.current?.focus());
+                    }}
+                  />
+                </fieldset>
+              );
+            })}
+            <div className="actions wrap">
+              <button
+                type="button"
+                className="ghost strong tour-add"
+                disabled={seasons.length >= MAX_SEASONS}
+                onClick={() => setSeasons([...seasons, newSeason()])}
+                ref={addSeason}
+              >
+                <PlusIcon size={16} aria-hidden="true" />
+                {t('stay.addSeason')}
+              </button>
+            </div>
+            {seasonsError && (
+              <p id={`${id}-seasons-error`} className="field-error">
+                {seasonsError}
+              </p>
+            )}
+          </fieldset>
 
           <fieldset className="stay-checks" aria-describedby={errorOf(chosen, 'beds') ? `${id}-beds-error` : undefined}>
             <legend className="field-label">{t('stay.beds')}</legend>
@@ -625,6 +737,68 @@ export function RoomsEditor({
         {rooms.length >= MAX_ROOM_TYPES && <span className="muted">{t('stay.full', { max: MAX_ROOM_TYPES })}</span>}
       </div>
       {listError && <p className="field-error">{listError}</p>}
+    </fieldset>
+  );
+}
+
+/**
+ * Booking (Stage F9, canvas board 9): how guests book the stay, the same answers as the provider's step in the app:
+ * confirmed at once or by the place within 24 hours (Q230), the last booking for a night, its cancellation rule (Q156).
+ */
+export function StayBookingCard({
+  id,
+  values,
+  onChange,
+  error,
+  disabled = false,
+}: {
+  readonly id: string;
+  readonly values: FormValues;
+  readonly onChange: (key: 'instant_confirm' | 'book_until_hours' | 'cancellation', value: string) => void;
+  readonly error: unknown;
+  readonly disabled?: boolean;
+}) {
+  const { t } = useTranslation();
+  const instant = values.instant_confirm === 'yes';
+  const until = (STAY_BOOK_UNTIL_HOURS as readonly number[]).includes(Number(values.book_until_hours))
+    ? String(Number(values.book_until_hours))
+    : '0';
+  const rule = (STAY_CANCELLATIONS as readonly string[]).includes(values.cancellation ?? '')
+    ? (values.cancellation as string)
+    : 'free_24h';
+  return (
+    <fieldset className="card tour-card" id={id} disabled={disabled}>
+      <legend className="visually-hidden">{t('steps.stayBooking')}</legend>
+      <CheckField
+        id={`${id}-instant`}
+        label={t('stayBooking.instant')}
+        hint={t(instant ? 'stayBooking.instantOn' : 'stayBooking.instantOff')}
+        error={fieldError(error, 'instant_confirm')}
+        checked={instant}
+        onChange={(on) => onChange('instant_confirm', on ? 'yes' : 'no')}
+      />
+      <SelectField
+        id={`${id}-until`}
+        label={t('stayBooking.until')}
+        hint={t('stayBooking.untilHint')}
+        error={fieldError(error, 'book_until_hours')}
+        value={until}
+        options={STAY_BOOK_UNTIL_HOURS.map((hours) => ({
+          value: String(hours),
+          label: t(`stayBooking.untilValues.${hours}`),
+        }))}
+        onChange={(e) => onChange('book_until_hours', e.target.value)}
+      />
+      <SelectField
+        id={`${id}-cancellation`}
+        label={t('stayBooking.cancellation')}
+        hint={t(`stayBooking.ruleHint.${rule}`)}
+        error={fieldError(error, 'cancellation')}
+        value={rule}
+        options={STAY_CANCELLATIONS.map((value) => ({ value, label: t(`stayBooking.rule.${value}`) }))}
+        onChange={(e) => onChange('cancellation', e.target.value)}
+      />
+      <p className="hint block">{t('stayBooking.asDate')}</p>
     </fieldset>
   );
 }

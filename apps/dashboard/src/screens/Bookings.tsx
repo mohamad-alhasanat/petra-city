@@ -13,10 +13,12 @@ import { TriangleAlertIcon } from 'lucide-react';
 import {
   BOOKING_DAYS,
   BOOKING_REASON_MAX,
+  FREE_CANCELLATION_HOURS,
   countsGuests,
   doneRefunds,
   formatJod,
   paidCharge,
+  petraDate,
   petraTime,
 } from '@petra-city/shared';
 import type {
@@ -79,6 +81,21 @@ function partyWords(t: TFunction, b: AdminBookingView): string | null {
  */
 function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[number], vehicle: string | null): string {
   switch (line.kind) {
+    // A place to stay's rooms and extra beds (Stage F9): "Family apartment, 1 room × 2 nights × 95 JOD".
+    case 'room':
+      return t((line.rooms ?? 1) > 1 ? 'bookingsAdmin.line.rooms' : 'bookingsAdmin.line.room', {
+        name: line.label ?? '',
+        rooms: t('bookingsAdmin.stay.rooms', { count: line.rooms ?? 1 }),
+        nights: t('bookingsAdmin.stay.nights', { count: line.nights ?? 1 }),
+        price: jod(line.price_fils),
+      });
+    case 'extra_bed':
+      return t((line.rooms ?? 1) > 1 ? 'bookingsAdmin.line.extraBeds' : 'bookingsAdmin.line.extraBed', {
+        name: line.label ?? '',
+        beds: t('bookingsAdmin.stay.extraBeds', { count: line.rooms ?? 1 }),
+        nights: t('bookingsAdmin.stay.nights', { count: line.nights ?? 1 }),
+        price: jod(line.price_fils),
+      });
     case 'group':
       return t('bookingsAdmin.line.group');
     case 'vehicle':
@@ -95,6 +112,65 @@ function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[nu
         price: jod(line.price_fils),
       });
   }
+}
+
+/** A moment in Petra, as the stay's times read: "Dec 3, 2026, 14:00" (a booking's free cancellation). */
+const petraMoment = (iso: string) => `${formatDay(petraDate(new Date(iso)))}, ${petraTime(new Date(iso))}`;
+
+/** A stay's dates (Stage F9): "Tue 15 Dec → Thu 17 Dec". */
+const stayDays = (t: TFunction, day: string, checkOut: string) =>
+  t('bookingsAdmin.stay.dates', { from: formatDay(day), to: formatDay(checkOut) });
+
+/**
+ * A place to stay's booking (Stage F9, canvas board 10): its dates and nights, check-in and check-out with the arrival
+ * the guest gave, its rooms with their extra beds, and the guests with each child's age and the cribs.
+ */
+function StayCard({ b }: { b: AdminBookingView }) {
+  const { t } = useTranslation();
+  const stay = b.stay;
+  if (!stay) return null;
+  const times = [
+    stay.check_in_until
+      ? t('bookingsAdmin.stay.checkInRange', { from: b.start_time, until: stay.check_in_until })
+      : t('bookingsAdmin.stay.checkInFrom', { from: b.start_time }),
+    t('bookingsAdmin.stay.checkOut', { until: stay.check_out_until }),
+    stay.arrival ? t('bookingsAdmin.stay.arrival', { time: stay.arrival }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const rooms = stay.rooms
+    .map((r) =>
+      [
+        r.count > 1 ? `${r.count} × ${r.name}` : `${r.count} ${r.name}`,
+        r.extra_beds ? t('bookingsAdmin.stay.extraBeds', { count: r.extra_beds }) : t('bookingsAdmin.stay.noExtraBed'),
+      ].join(' · '),
+    )
+    .join('; ');
+  const ages = stay.children_ages;
+  const guests = [
+    t('bookingsAdmin.adults', { count: b.adults ?? b.guests }),
+    ...(ages.length > 0 ? [t('bookingsAdmin.stay.children', { count: ages.length, ages: ages.join(', ') })] : []),
+    stay.cribs ? t('bookingsAdmin.stay.cribs', { count: stay.cribs }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <section className="card">
+      <h2>{t('bookingsAdmin.stay.title')}</h2>
+      <dl className="facts">
+        <dt>{t('bookingsAdmin.stay.datesLabel')}</dt>
+        <dd>
+          {stayDays(t, b.day, stay.check_out)} · {t('bookingsAdmin.stay.nights', { count: stay.nights })}
+        </dd>
+        <dt>{t('bookingsAdmin.stay.times')}</dt>
+        <dd>{times}</dd>
+        <dt>{t('bookingsAdmin.stay.roomsLabel')}</dt>
+        <dd>{rooms}</dd>
+        <dt>{t('bookingsAdmin.stay.guests')}</dt>
+        <dd>{guests}</dd>
+      </dl>
+    </section>
+  );
 }
 
 /** A transport booking's way and vehicle in a line (Stage F7): "Queen Alia Airport → Wadi Musa · Minivan". */
@@ -376,9 +452,24 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
                     <span className="records-sub">{b.provider_name ?? t('bookingsAdmin.providerGone')}</span>
                     {/* A transport booking (Stage F7): "Queen Alia Airport → Wadi Musa · Minivan". */}
                     {b.trip_ends && <span className="records-sub">{tripLine(t, b.trip_ends, b.version_name)}</span>}
+                    {/* A place to stay (Stage F9, canvas board 10): "2 nights · 1 room". */}
+                    {b.stay_dates && (
+                      <span className="records-sub">
+                        {t('bookingsAdmin.stay.line', {
+                          nights: t('bookingsAdmin.stay.nights', { count: b.stay_dates.nights }),
+                          rooms: t('bookingsAdmin.stay.rooms', { count: b.stay_dates.rooms }),
+                        })}
+                      </span>
+                    )}
                   </span>
                   <span role="cell">
-                    {formatDay(b.day)} · {b.start_time}
+                    {b.stay_dates ? (
+                      stayDays(t, b.day, b.stay_dates.check_out)
+                    ) : (
+                      <>
+                        {formatDay(b.day)} · {b.start_time}
+                      </>
+                    )}
                   </span>
                   {/* On a phone the column names are hidden: these cells say what they are. */}
                   <span role="cell">
@@ -476,14 +567,17 @@ export function BookingPage({ id }: { id: string }) {
   const failed = payments.filter((p) => p.kind === 'charge' && p.status === 'failed');
   // Only the sandbox for now (Q102): every payment is pretend.
   const sandbox = payments.some((p) => p.sandbox) || b.status === 'paying';
-  // A transport trip's price is for the whole vehicle, or for each hour (Stage F7).
-  const priceFor = b.trip
-    ? t(b.price_unit === 'hour' ? 'bookingsAdmin.trip.perHour' : 'bookingsAdmin.trip.perVehicle', {
-        price: jod(b.price_fils),
-      })
-    : b.price_unit
-      ? t('bookingsAdmin.pricePer', { price: jod(b.price_fils), unit: unitWords(t, lists, b.price_unit) })
-      : jod(b.price_fils);
+  // A transport trip's price is for the whole vehicle, or for each hour (Stage F7); a stay's lines say each night's
+  // price (Stage F9).
+  const priceFor = b.stay
+    ? null
+    : b.trip
+      ? t(b.price_unit === 'hour' ? 'bookingsAdmin.trip.perHour' : 'bookingsAdmin.trip.perVehicle', {
+          price: jod(b.price_fils),
+        })
+      : b.price_unit
+        ? t('bookingsAdmin.pricePer', { price: jod(b.price_fils), unit: unitWords(t, lists, b.price_unit) })
+        : jod(b.price_fils);
 
   return (
     <>
@@ -550,7 +644,15 @@ export function BookingPage({ id }: { id: string }) {
           </dd>
           <dt>{t('bookingsAdmin.when')}</dt>
           <dd>
-            {formatDay(b.day)} · {b.start_time}
+            {b.stay ? (
+              <>
+                {stayDays(t, b.day, b.stay.check_out)} · {t('bookingsAdmin.stay.nights', { count: b.stay.nights })}
+              </>
+            ) : (
+              <>
+                {formatDay(b.day)} · {b.start_time}
+              </>
+            )}
           </dd>
           {/* A transport trip's vehicle and passengers are in The trip (Stage F7). */}
           {b.version_name && !b.trip && (
@@ -559,7 +661,7 @@ export function BookingPage({ id }: { id: string }) {
               <dd>{b.version_name}</dd>
             </>
           )}
-          {!b.trip && (
+          {!b.trip && !b.stay && (
             <>
               <dt>{t('bookingsAdmin.howMany')}</dt>
               <dd>{partyWords(t, b) ?? count(b)}</dd>
@@ -579,24 +681,35 @@ export function BookingPage({ id }: { id: string }) {
             {b.cancellation === 'non_refundable'
               ? t('bookingsAdmin.nonRefundable')
               : b.free_until
-                ? t('bookingsAdmin.freeUntil', { date: formatDate(b.free_until) })
+                ? t('bookingsAdmin.freeUntil', { date: petraMoment(b.free_until) })
                 : t('bookingsAdmin.free24h')}
+            {/* A stay's rule as booked (Stage F9, Q156): 1, 3, 7 or 14 days before check-in. */}
+            {b.stay && b.cancellation !== 'non_refundable' && (
+              <div className="muted small">
+                {t('bookingsAdmin.stay.rule', { count: (FREE_CANCELLATION_HOURS[b.cancellation] ?? 24) / 24 })}
+              </div>
+            )}
           </dd>
         </dl>
       </section>
 
       <TripCard b={b} />
+      <StayCard b={b} />
 
       <section className="card">
         <h2>{t('bookingsAdmin.money')}</h2>
-        <dl className="facts">
-          <dt>{t('bookingsAdmin.price')}</dt>
-          <dd>{priceFor}</dd>
+        <dl className="facts money">
+          {priceFor && (
+            <>
+              <dt>{t('bookingsAdmin.price')}</dt>
+              <dd>{priceFor}</dd>
+            </>
+          )}
           {b.lines && b.lines.length > 0 ? (
             <>
               {/* Its price lines as booked (Stage F5): adults, children, free infants, or one price for the group. */}
-              {b.lines.map((line) => (
-                <Fragment key={line.kind}>
+              {b.lines.map((line, i) => (
+                <Fragment key={`${line.kind}-${i}`}>
                   <dt>{lineWords(t, line, b.version_name)}</dt>
                   <dd>{line.amount_fils === 0 ? t('bookingsAdmin.free') : jod(line.amount_fils)}</dd>
                 </Fragment>

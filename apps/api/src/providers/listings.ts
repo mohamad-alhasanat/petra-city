@@ -73,6 +73,7 @@ import { currentLevel } from '../monitoring/storage.ts';
 import type { Storage } from '../storage/types.ts';
 import { dropUnusedSuggestions, optionValues } from '../content/options.ts';
 import { stayKnownProblems } from '../content/stays.ts';
+import { bookedRoomProblems } from '../bookings/stays.ts';
 import { answersKnownProblems } from '../content/tour.ts';
 import { toDbTime } from '../time.ts';
 import { ownership, providerNote } from './own.ts';
@@ -343,10 +344,13 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     if (send && gallery.length < PHOTOS_TO_SEND) {
       return invalid(res, [{ field: 'photos', message: 'photos_needed' }]);
     }
-    // A room type's photos are the listing's own (Stage F8, Q226).
+    // A room type's photos are the listing's own (Stage F8, Q226); one guests have booked stays (Stage F9).
     if (input.stay) {
-      const stray = await stayKnownProblems(db, stayColumns(input.stay), 'stay', gallery, provider.id);
+      const answers = stayColumns(input.stay);
+      const stray = await stayKnownProblems(db, answers, 'stay', gallery, provider.id);
       if (stray.length > 0) return invalid(res, stray);
+      const booked = await bookedRoomProblems(db, id, answers?.rooms, petraDate(now()), 'stay.rooms');
+      if (booked.length > 0) return invalid(res, booked);
     }
 
     // An app made before sends its first type only (Part 5): the listing keeps its other types while that one stays.

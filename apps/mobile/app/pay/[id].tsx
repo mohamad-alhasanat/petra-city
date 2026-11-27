@@ -13,7 +13,7 @@ import { lastCharge, paidCharge, radius, space, touchTargetMin } from '@petra-ci
 import type { BookingView, PayStartView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { formText } from '../../src/account/errors';
-import { StatusChip, dayMonth, jod, momentWords, useCountWords, whenWords } from '../../src/bookings/parts';
+import { StatusChip, dayMonth, jod, momentWords, useCountWords, bookingWhen } from '../../src/bookings/parts';
 import { saveBooking, useAccountId, useBooking } from '../../src/bookings/store';
 import { apiUrl } from '../../src/config';
 import { fontFamily, useTheme } from '../../src/theme';
@@ -129,7 +129,7 @@ export default function Pay() {
       <AppText variant="title" tone="text">
         {booking.listing_name}
       </AppText>
-      <AppText tone="muted">{`${whenWords(booking)} · ${count(booking)}`}</AppText>
+      <AppText tone="muted">{`${bookingWhen(t, booking)} · ${count(booking)}`}</AppText>
       <View style={styles.totalRow}>
         <AppText tone="muted">{t('bookings.totalLabel')}</AppText>
         <AppText variant="title" tone="highlight">
@@ -152,6 +152,8 @@ export default function Pay() {
         <AppText tone="muted">
           {booking.status === 'waiting' ? t('pay.paidWaitingText') : t('pay.paidConfirmedText')}
         </AppText>
+        {/* What was booked: its day and time, or a stay's dates (F9), and who's coming. */}
+        <AppText tone="body" style={styles.gapTop}>{`${bookingWhen(t, booking)} · ${count(booking)}`}</AppText>
         {stands && (
           <Card style={[styles.codeCard, { borderColor: colors.highlight }]}>
             <AppText variant="eyebrow" tone="highlight">
@@ -198,7 +200,7 @@ export default function Pay() {
         <AppText variant="display" tone="text" style={styles.name}>
           {t('pay.lapsedTitle')}
         </AppText>
-        <AppText tone="body">{t('pay.lapsedText')}</AppText>
+        <AppText tone="body">{t(booking.stay ? 'stays.lapsedText' : 'pay.lapsedText')}</AppText>
         {summary}
       </Screen>
     );
@@ -262,11 +264,13 @@ export default function Pay() {
             : t('pay.openTitle')}
       </AppText>
       <AppText tone="body">
-        {ended ? `${t('pay.nothingCharged')} ${t('pay.keptUntil', { time: until })}` : t('pay.openText')}
+        {ended
+          ? `${t('pay.nothingCharged')} ${t(booking.stay ? 'stays.keptUntil' : 'pay.keptUntil', { time: until })}`
+          : t('pay.openText')}
       </AppText>
       {!ended && (
         <AppText tone="muted" style={styles.gapTop}>
-          {t('pay.keptUntil', { time: until })}
+          {t(booking.stay ? 'stays.keptUntil' : 'pay.keptUntil', { time: until })}
         </AppText>
       )}
       {summary}

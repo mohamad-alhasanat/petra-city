@@ -140,12 +140,19 @@ export interface Party {
 }
 export const peopleOf = (party: Party): number => party.adults + party.children + party.infants;
 
-/** One line of a price: how many, at what price each, and the amount (an infant's is 0; an hours line counts minutes). */
+/**
+ * One line of a price: how many, at what price each, and the amount (an infant's is 0; an hours line counts minutes).
+ * A place to stay's line (Stage F9) also names its room type, and how many rooms (or extra beds) for how many nights:
+ * `count` is their product.
+ */
 export interface PriceLine {
   readonly kind: PriceLineKind;
   readonly count: number;
   readonly price_fils: number;
   readonly amount_fils: number;
+  readonly label?: string;
+  readonly rooms?: number;
+  readonly nights?: number;
 }
 
 /** What a party pays for a version, and the places it uses at its start time (Q196). */

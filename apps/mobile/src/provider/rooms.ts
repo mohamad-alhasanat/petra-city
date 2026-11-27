@@ -41,6 +41,8 @@ export const ROOM_FIELDS = {
   cribs: 'cribs',
   photos: 'photos',
   price: 'price_fils',
+  minNights: 'min_nights',
+  seasons: 'seasons',
 } as const satisfies Record<Exclude<keyof RoomDraft, 'id'>, string>;
 export type RoomBox = keyof typeof ROOM_FIELDS;
 
