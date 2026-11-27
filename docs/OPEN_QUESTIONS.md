@@ -500,6 +500,46 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F), where the r
 - A. **Up to 30 nights and 5 rooms in one booking; bigger groups write to Petra City** (recommended). B. 14 nights, 3 rooms. C. 60 nights, 10 rooms.
 - Answer (2026-11-26): **A**.
 
+#### Q238 · A restaurant's menu
+- Phase: 6 (Stage F10) · Asked and answered 2026-11-27
+- Written by its owner in Provider Mode, or by Mohamad in the dashboard. A. **Sections (Starters, Mains…) holding dishes: a name, a short description, an optional price and optional dietary tags (vegetarian, vegan, halal, gluten-free), shown as a menu on the restaurant's page, offline too** (recommended). B. One text box, like a Things To Do sample menu (Q186). C. Photos of the paper menu only.
+- Answer (2026-11-27): **A**.
+
+#### Q239 · Dish prices
+- Phase: 6 (Stage F10) · Asked and answered 2026-11-27
+- Restaurants are never paid in the app. A. **An optional price per dish in JOD as on the restaurant's menu, and one answer for the menu: tax and service included, or added to the bill** (recommended). B. All-in prices only, like places to stay (Q234). C. No dish prices; the price level only.
+- Answer (2026-11-27): **A**.
+
+#### Q240 · The price level
+- Phase: 6 (Stage F10) · Asked and answered 2026-11-27
+- Restaurants give a price range in words today (Q83). A. **Three levels chosen by the owner (Mohamad can change it): Budget, Mid-range, Upscale; cards and the filter show it in place of the words, which stay on the page** (recommended). B. Four levels, $ to $$. C. Worked out from the average main-course price, with limits Mohamad sets.
+- Answer (2026-11-27): **A**.
+
+#### Q241 · Meals served
+- Phase: 6 (Stage F10) · Asked and answered 2026-11-27
+- A. **Fixed choices, several allowed: Breakfast, Lunch, Dinner, Coffee and desserts (their words can be renamed in Choice lists), so the Meals filter always works** (recommended). B. An open Choice list.
+- Answer (2026-11-27): **A**.
+
+#### Q242 · Seating and features
+- Phase: 6 (Stage F10) · Asked and answered 2026-11-27
+- A. **A new open Choice list, Restaurant features, with starter options on the canvas (indoor, outdoor terrace, rooftop, view, family area, private room, takeaway, delivery, Wi-Fi, parking); owners tick theirs; Restaurants filters on it** (recommended). B. Fixed yes/no answers: outdoor seating, takeaway, delivery, family area.
+- Answer (2026-11-27): **A**.
+
+#### Q243 · Restaurants' dietary options
+- Phase: 6 (Stage F10) · Asked and answered 2026-11-27
+- A. **The Dietary options list Things To Do already uses (Vegetarian, Vegan, Halal, Gluten-free, and any Mohamad adds): one list for the whole app, and a Dietary filter on Restaurants** (recommended). B. A separate list for restaurants.
+- Answer (2026-11-27): **A**.
+
+#### Q244 · Alcohol
+- Phase: 6 (Stage F10) · Asked and answered 2026-11-27
+- A. **An optional answer, Alcohol served or No alcohol, shown on the restaurant's page; not a filter** (recommended). B. The same answer, also a filter. C. Not asked.
+- Answer (2026-11-27): **A**.
+
+#### Q245 · Reservations
+- Phase: 6 (Stage F10) · Asked and answered 2026-11-27
+- Restaurants are never booked in the app, and their phone is never shown (Q89). A. **One optional answer shown on the page: Walk-ins welcome, Reservations recommended or Reservations needed; visitors reserve at the restaurant** (recommended). B. Not asked.
+- Answer (2026-11-27): **A**.
+
 ### Part 6: payments in a sandbox (asked and answered 2026-11-17)
 
 #### Q152 · How long places are kept while the visitor pays
