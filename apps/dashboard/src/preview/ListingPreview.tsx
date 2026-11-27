@@ -85,7 +85,7 @@ type Values = Record<string, unknown>;
 const en = (value: unknown): string => (value as LocalizedText | null | undefined)?.en ?? '';
 
 /** The parts of the app's page a step changes; the preview opens there. */
-type Part = 'top' | 'title' | 'facts' | 'tour' | 'price' | 'vehicles' | 'rooms' | 'meeting' | 'know';
+type Part = 'top' | 'title' | 'facts' | 'tour' | 'price' | 'vehicles' | 'rooms' | 'meeting' | 'know' | 'cancel';
 const PART_OF_STEP: Readonly<Record<StepId, Part>> = {
   basics: 'title',
   details: 'facts',
@@ -411,7 +411,9 @@ export function ListingPreview({
   const tripBooked = trip?.booked ?? false;
   // A place to stay (Stage F8): its answers as typed.
   const stay = page === 'accommodation' ? previewStayOf(record) : null;
-  const part: Part = step === 'price' && tripBooked ? 'vehicles' : PART_OF_STEP[step];
+  // A place to stay's Booking step (Stage F9): its cancellation rule.
+  const part: Part =
+    step === 'price' && tripBooked ? 'vehicles' : step === 'booking' && stay ? 'cancel' : PART_OF_STEP[step];
 
   // Open at the part this step changes (the top when the page has no such part).
   useEffect(() => {
@@ -916,7 +918,7 @@ export function ListingPreview({
           )}
 
           {(rules || tripBooked || stayBooked) && (
-            <section className="app-section">
+            <section className="app-section" data-part="cancel" {...current('cancel')}>
               <h4 className="app-section-title">{t('listingPreview.cancellation')}</h4>
               <div className="app-card">
                 <Lines

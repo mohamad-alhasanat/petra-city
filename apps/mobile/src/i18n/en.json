@@ -409,7 +409,8 @@
       "nights_too_few": "This room type needs a longer stay.",
       "rooms_taken": "Those rooms were just booked. Choose again.",
       "children_not_welcome": "This place doesn’t take children of these ages.",
-      "room_booked": "Guests have this room type booked: keep it until their stays are over."
+      "room_booked": "Guests have this room type booked: keep it until their stays are over.",
+      "min_nights_too_many": "Nights at least is 1 to 14."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",

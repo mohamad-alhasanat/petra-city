@@ -5,7 +5,7 @@
 // `details` (stayForm.ts); the API checks every answer and prices the stay from its cheapest room type per night.
 // Stage F9 (canvas board 9, approved 2026-11-26): each room type's minimum nights (Q235) and prices for chosen dates
 // (Q233), and Booking: how guests book the stay, the same answers as the provider's step in the app (Q230, Q156).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlusIcon } from 'lucide-react';
 import type { MediaView, OptionLists, PackResult, PlaceMediaView } from '@petra-city/shared';
@@ -35,6 +35,16 @@ import { newRoom, newSeason, stayEditOf, stayText, typedTime } from './stayForm.
 import { numberText, priceText, typedNumber, typedPrice } from './transportForm.ts';
 
 const AT = 'details.stay';
+
+/** A night in words, whatever order the browser's date box uses: "Mon 7 Dec 2026". */
+const nightWords = (day: string): string =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 interface EditorProps {
   readonly id: string;
@@ -338,13 +348,16 @@ export function RoomsEditor({
   const setSeason = (j: number, patch: Partial<SeasonEdit>) =>
     setSeasons(seasons.map((s, n) => (n === j ? { ...s, ...patch } : s)));
   const seasonsError = exactError(error, `${AT}.rooms.${chosen}.seasons`);
+  // After a price for chosen dates is removed, the keyboard lands on Add dates (not the page).
+  const addSeason = useRef<HTMLButtonElement>(null);
 
-  const numberBox = (key: RoomNumberKey, label: string, hint?: string) =>
+  const numberBox = (key: RoomNumberKey, label: string, hint?: string, placeholder?: string) =>
     room && (
       <Field
         id={`${id}-${chosen}-${key}`}
         label={label}
         hint={hint}
+        placeholder={placeholder}
         error={key === 'max_adults' && adultsTooMany(room) ? t('stay.adultsTooMany') : errorOf(chosen, key)}
         inputMode="numeric"
         value={numberText(room[key])}
@@ -471,7 +484,7 @@ export function RoomsEditor({
             {numberBox('max_adults', t('stay.maxAdults'), t('stay.maxAdultsHint'))}
             {numberBox('size_m2', t('stay.size'))}
             {priceBox('price_fils', t('stay.priceLabel'), t('stay.priceHint'))}
-            {numberBox('min_nights', t('stay.minNights'), t('stay.minNightsHint', { max: MAX_MIN_NIGHTS }))}
+            {numberBox('min_nights', t('stay.minNights'), t('stay.minNightsHint', { max: MAX_MIN_NIGHTS }), '1')}
             <SelectField
               id={`${id}-${chosen}-breakfast`}
               label={t('stay.breakfast')}
@@ -512,92 +525,69 @@ export function RoomsEditor({
 
           <fieldset className="stay-checks" aria-describedby={seasonsError ? `${id}-seasons-error` : undefined}>
             <legend className="field-label">{t('stay.seasons')}</legend>
-            {seasons.length > 0 && (
-              <div className="tour-stops-room">
-                <table className="tour-stops versions-table stay-seasons">
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('stay.seasonFrom')}</th>
-                      <th scope="col">{t('stay.seasonTo')}</th>
-                      <th scope="col">{t('stay.seasonPrice')}</th>
-                      <th scope="col">
-                        <span className="visually-hidden">{t('stay.removeSeasonHead')}</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {seasons.map((s, j) => {
-                      const at = (box: string) => errorOf(chosen, `seasons.${j}.${box}`);
-                      const typedKey = `${room.id}.seasons.${j}`;
-                      return (
-                        <tr key={j}>
-                          <td data-label={t('stay.seasonFrom')}>
-                            <Field
-                              id={`${id}-${chosen}-season-${j}-from`}
-                              label={t('stay.seasonFromLabel', { n: j + 1 })}
-                              error={at('from')}
-                              type="date"
-                              value={s.from ?? ''}
-                              onChange={(e) => setSeason(j, { from: e.target.value === '' ? null : e.target.value })}
-                            />
-                          </td>
-                          <td data-label={t('stay.seasonTo')}>
-                            <Field
-                              id={`${id}-${chosen}-season-${j}-to`}
-                              label={t('stay.seasonToLabel', { n: j + 1 })}
-                              error={at('to')}
-                              type="date"
-                              value={s.to ?? ''}
-                              onChange={(e) => setSeason(j, { to: e.target.value === '' ? null : e.target.value })}
-                            />
-                          </td>
-                          <td data-label={t('stay.seasonPrice')}>
-                            <Field
-                              id={`${id}-${chosen}-season-${j}-price`}
-                              label={t('stay.seasonPriceLabel', { n: j + 1 })}
-                              error={at('price_fils')}
-                              inputMode="decimal"
-                              value={typed[typedKey] ?? priceText(s.price_fils)}
-                              onChange={(e) => {
-                                const text = e.target.value;
-                                setTyped((all) => ({ ...all, [typedKey]: text }));
-                                setSeason(j, { price_fils: typedPrice(text) });
-                              }}
-                              onBlur={() =>
-                                setTyped((all) =>
-                                  Object.fromEntries(Object.entries(all).filter(([k]) => k !== typedKey)),
-                                )
-                              }
-                            />
-                          </td>
-                          <td>
-                            <RemoveAsk
-                              key={`${room.id}-${j}-${seasons.length}`}
-                              label={t('stay.removeSeason', { n: j + 1 })}
-                              question={t('stay.removeSeasonAsk', { n: j + 1 })}
-                              onRemove={() => {
-                                setTyped((all) =>
-                                  Object.fromEntries(
-                                    Object.entries(all).filter(([k]) => !k.startsWith(`${room.id}.seasons.`)),
-                                  ),
-                                );
-                                setSeasons(seasons.filter((_, n) => n !== j));
-                              }}
-                            />
-                          </td>
-                        </tr>
+            {seasons.map((s, j) => {
+              const at = (box: string) => errorOf(chosen, `seasons.${j}.${box}`);
+              const typedKey = `${room.id}.seasons.${j}`;
+              return (
+                <fieldset key={j} className="stay-season">
+                  <legend className="stay-season-title">{t('stay.seasonNumber', { n: j + 1 })}</legend>
+                  <div className="tour-grid">
+                    <Field
+                      id={`${id}-${chosen}-season-${j}-from`}
+                      label={t('stay.seasonFrom')}
+                      hint={s.from ? nightWords(s.from) : undefined}
+                      error={at('from')}
+                      type="date"
+                      value={s.from ?? ''}
+                      onChange={(e) => setSeason(j, { from: e.target.value === '' ? null : e.target.value })}
+                    />
+                    <Field
+                      id={`${id}-${chosen}-season-${j}-to`}
+                      label={t('stay.seasonTo')}
+                      hint={s.to ? nightWords(s.to) : undefined}
+                      error={at('to')}
+                      type="date"
+                      value={s.to ?? ''}
+                      onChange={(e) => setSeason(j, { to: e.target.value === '' ? null : e.target.value })}
+                    />
+                    <Field
+                      id={`${id}-${chosen}-season-${j}-price`}
+                      label={t('stay.seasonPrice')}
+                      error={at('price_fils')}
+                      inputMode="decimal"
+                      value={typed[typedKey] ?? priceText(s.price_fils)}
+                      onChange={(e) => {
+                        const text = e.target.value;
+                        setTyped((all) => ({ ...all, [typedKey]: text }));
+                        setSeason(j, { price_fils: typedPrice(text) });
+                      }}
+                      onBlur={() =>
+                        setTyped((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== typedKey)))
+                      }
+                    />
+                  </div>
+                  <RemoveAsk
+                    key={`${room.id}-${j}-${seasons.length}`}
+                    label={t('stay.removeSeason', { n: j + 1 })}
+                    question={t('stay.removeSeasonAsk', { n: j + 1 })}
+                    onRemove={() => {
+                      setTyped((all) =>
+                        Object.fromEntries(Object.entries(all).filter(([k]) => !k.startsWith(`${room.id}.seasons.`))),
                       );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                      setSeasons(seasons.filter((_, n) => n !== j));
+                      requestAnimationFrame(() => addSeason.current?.focus());
+                    }}
+                  />
+                </fieldset>
+              );
+            })}
             <div className="actions wrap">
               <button
                 type="button"
                 className="ghost"
                 disabled={seasons.length >= MAX_SEASONS}
                 onClick={() => setSeasons([...seasons, newSeason()])}
+                ref={addSeason}
               >
                 <PlusIcon size={16} aria-hidden="true" />
                 {t('stay.addSeason')}
@@ -787,29 +777,27 @@ export function StayBookingCard({
         checked={instant}
         onChange={(on) => onChange('instant_confirm', on ? 'yes' : 'no')}
       />
-      <div className="tour-grid">
-        <SelectField
-          id={`${id}-until`}
-          label={t('stayBooking.until')}
-          hint={t('stayBooking.untilHint')}
-          error={fieldError(error, 'book_until_hours')}
-          value={until}
-          options={STAY_BOOK_UNTIL_HOURS.map((hours) => ({
-            value: String(hours),
-            label: t(`stayBooking.untilValues.${hours}`),
-          }))}
-          onChange={(e) => onChange('book_until_hours', e.target.value)}
-        />
-        <SelectField
-          id={`${id}-cancellation`}
-          label={t('stayBooking.cancellation')}
-          hint={t(`stayBooking.ruleHint.${rule}`)}
-          error={fieldError(error, 'cancellation')}
-          value={rule}
-          options={STAY_CANCELLATIONS.map((value) => ({ value, label: t(`stayBooking.rule.${value}`) }))}
-          onChange={(e) => onChange('cancellation', e.target.value)}
-        />
-      </div>
+      <SelectField
+        id={`${id}-until`}
+        label={t('stayBooking.until')}
+        hint={t('stayBooking.untilHint')}
+        error={fieldError(error, 'book_until_hours')}
+        value={until}
+        options={STAY_BOOK_UNTIL_HOURS.map((hours) => ({
+          value: String(hours),
+          label: t(`stayBooking.untilValues.${hours}`),
+        }))}
+        onChange={(e) => onChange('book_until_hours', e.target.value)}
+      />
+      <SelectField
+        id={`${id}-cancellation`}
+        label={t('stayBooking.cancellation')}
+        hint={t(`stayBooking.ruleHint.${rule}`)}
+        error={fieldError(error, 'cancellation')}
+        value={rule}
+        options={STAY_CANCELLATIONS.map((value) => ({ value, label: t(`stayBooking.rule.${value}`) }))}
+        onChange={(e) => onChange('cancellation', e.target.value)}
+      />
       <p className="hint block">{t('stayBooking.asDate')}</p>
     </fieldset>
   );

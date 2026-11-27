@@ -371,7 +371,9 @@ const RoomAnswersInput = z
     photos: listOf(IdSchema, MAX_ROOM_PHOTOS, 'too_many_photos'),
     price_fils: wholeInput(0, MAX_PRICE_FILS),
     /** Booking (Stage F9): the fewest nights (Q235) and prices for chosen dates (Q233). */
-    min_nights: wholeInput(1, MAX_MIN_NIGHTS),
+    min_nights: optional(
+      z.int({ error: 'number_invalid' }).min(1, 'number_invalid').max(MAX_MIN_NIGHTS, 'min_nights_too_many'),
+    ),
     seasons: listOf(SeasonAnswersInput, MAX_SEASONS, 'too_many_seasons'),
   })
   .superRefine((room, ctx) => {

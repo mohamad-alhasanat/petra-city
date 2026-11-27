@@ -18,6 +18,7 @@ import {
   doneRefunds,
   formatJod,
   paidCharge,
+  petraDate,
   petraTime,
 } from '@petra-city/shared';
 import type {
@@ -82,14 +83,14 @@ function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[nu
   switch (line.kind) {
     // A place to stay's rooms and extra beds (Stage F9): "Family apartment, 1 room × 2 nights × 95 JOD".
     case 'room':
-      return t('bookingsAdmin.line.room', {
+      return t((line.rooms ?? 1) > 1 ? 'bookingsAdmin.line.rooms' : 'bookingsAdmin.line.room', {
         name: line.label ?? '',
         rooms: t('bookingsAdmin.stay.rooms', { count: line.rooms ?? 1 }),
         nights: t('bookingsAdmin.stay.nights', { count: line.nights ?? 1 }),
         price: jod(line.price_fils),
       });
     case 'extra_bed':
-      return t('bookingsAdmin.line.extraBed', {
+      return t((line.rooms ?? 1) > 1 ? 'bookingsAdmin.line.extraBeds' : 'bookingsAdmin.line.extraBed', {
         name: line.label ?? '',
         beds: t('bookingsAdmin.stay.extraBeds', { count: line.rooms ?? 1 }),
         nights: t('bookingsAdmin.stay.nights', { count: line.nights ?? 1 }),
@@ -112,6 +113,9 @@ function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[nu
       });
   }
 }
+
+/** A moment in Petra, as the stay's times read: "Dec 3, 2026, 14:00" (a booking's free cancellation). */
+const petraMoment = (iso: string) => `${formatDay(petraDate(new Date(iso)))}, ${petraTime(new Date(iso))}`;
 
 /** A stay's dates (Stage F9): "Tue 15 Dec → Thu 17 Dec". */
 const stayDays = (t: TFunction, day: string, checkOut: string) =>
@@ -677,13 +681,13 @@ export function BookingPage({ id }: { id: string }) {
             {b.cancellation === 'non_refundable'
               ? t('bookingsAdmin.nonRefundable')
               : b.free_until
-                ? t('bookingsAdmin.freeUntil', { date: formatDate(b.free_until) })
+                ? t('bookingsAdmin.freeUntil', { date: petraMoment(b.free_until) })
                 : t('bookingsAdmin.free24h')}
             {/* A stay's rule as booked (Stage F9, Q156): 1, 3, 7 or 14 days before check-in. */}
             {b.stay && b.cancellation !== 'non_refundable' && (
-              <span className="muted block">
+              <div className="muted small">
                 {t('bookingsAdmin.stay.rule', { count: (FREE_CANCELLATION_HOURS[b.cancellation] ?? 24) / 24 })}
-              </span>
+              </div>
             )}
           </dd>
         </dl>

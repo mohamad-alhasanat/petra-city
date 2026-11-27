@@ -1374,7 +1374,8 @@
     "rooms_taken": "Those rooms were just booked. Choose again.",
     "adults_too_many": "Too many adults for these rooms: add a room.",
     "beds_too_few": "Not enough beds for the group: add a room or an extra bed.",
-    "extra_beds_too_many": "Too many extra beds for these rooms."
+    "extra_beds_too_many": "Too many extra beds for these rooms.",
+    "min_nights_too_many": "Nights at least is 1 to 14."
   },
   "pack": {
     "title": "App content",
@@ -2180,7 +2181,7 @@
       "waiting": "Waiting for the visitor's payment until {{time}}: its places are kept until then.",
       "unpaid": "Not paid: nothing was charged, and its places went back to others.",
       "none": "Booked before payments: nothing was paid.",
-      "rule": "A refund happens by the rules on its own: the visitor cancels 24 hours or more before, the provider declines or does not answer, or Petra City cancels."
+      "rule": "A refund happens by the rules on its own: the visitor cancels before the booking’s free cancellation ends, the provider declines or does not answer, or Petra City cancels."
     },
     "payBy": "Kept for the payment until",
     "payFailed": "Payment did not go through",
@@ -2201,8 +2202,10 @@
       "each": "{{who}} × {{price}}",
       "vehicle": "{{name}}, the whole vehicle",
       "vehicleOnly": "The whole vehicle",
-      "room": "{{name}}, {{rooms}} × {{nights}} × {{price}}",
-      "extraBed": "Extra beds, {{name}}: {{beds}} × {{nights}} × {{price}}"
+      "room": "{{name}}, {{nights}} × {{price}}",
+      "extraBed": "Extra bed, {{name}}: {{nights}} × {{price}}",
+      "rooms": "{{name}}, {{rooms}} × {{nights}} × {{price}}",
+      "extraBeds": "Extra beds, {{name}}: {{beds}} × {{nights}} × {{price}}"
     },
     "free": "Free",
     "cancellation": "Cancellation",
@@ -3598,14 +3601,11 @@
     "seasonFrom": "From the night of",
     "seasonTo": "To the night of",
     "seasonPrice": "Per night, JOD",
-    "seasonFromLabel": "Dates {{n}}: from the night of",
-    "seasonToLabel": "Dates {{n}}: to the night of",
-    "seasonPriceLabel": "Dates {{n}}: price per night, JOD",
-    "removeSeasonHead": "Remove",
     "removeSeason": "Remove dates {{n}}",
     "removeSeasonAsk": "Remove dates {{n}}? They leave the room type when you save.",
     "addSeason": "Add dates",
-    "seasonsHint": "Holidays or seasons at another price, up to {{max}}, never overlapping. A night is the one starting that evening; every other night uses the price above."
+    "seasonsHint": "Holidays or seasons at another price, up to {{max}}, never overlapping. A night is the one starting that evening; every other night uses the price above.",
+    "seasonNumber": "Dates {{n}}"
   },
   "stayDistance": {
     "title": "Distances on Accommodation",
