@@ -114,6 +114,24 @@ export default function BookStay() {
   const stay = record ? stayOf(record) : null;
   const rooms = useMemo(() => readyRooms(stay), [stay]);
 
+  // A room chosen that is booked meanwhile (or too short for new dates) leaves the choice by itself: once none is left
+  // it has no stepper to take it out. Its extra beds follow its rooms.
+  useEffect(() => {
+    if (!offer) return;
+    setPicks((all) => {
+      let changed = false;
+      const next: Record<string, { count: number; beds: number }> = {};
+      for (const [roomId, p] of Object.entries(all)) {
+        const o = offer.rooms.find((r) => r.room_id === roomId);
+        const count = Math.min(p.count, !o || o.too_short ? 0 : o.left);
+        const beds = Math.min(p.beds, (rooms.find((r) => r.id === roomId)?.extra_beds ?? 0) * count);
+        if (count !== p.count || beds !== p.beds) changed = true;
+        if (count > 0) next[roomId] = { count, beds };
+      }
+      return changed ? next : all;
+    });
+  }, [offer, rooms]);
+
   if (record === undefined) return null;
   if (!record || !stay || !stayTakesBookings(stay)) {
     return (
@@ -337,7 +355,7 @@ export default function BookStay() {
                   <AppText tone="onAttention">
                     {[
                       fieldText(t, error, 'stay.rooms') ?? fieldText(t, error, 'day') ?? formText(t, error),
-                      t('stays.chooseAgain'),
+                      offer?.fits === false ? t('stays.nothingFits') : t('stays.chooseAgain'),
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -375,7 +393,7 @@ export default function BookStay() {
                 </View>
               </View>
             )}
-            {offer && !offer.fits && (
+            {offer && !offer.fits && !(offer.reason === 'full' && ready) && (
               <Card style={styles.gapTop}>
                 <AppText variant="strong" tone="text">
                   {unfitWords(t, offer)}
@@ -500,9 +518,9 @@ export default function BookStay() {
                 );
               })}
 
-            {offer && offer.fits && (
+            {offer && (offer.fits || offer.reason === 'full') && (
               <View style={styles.gapTop} accessibilityLiveRegion="polite">
-                <AppText variant="strong" tone={fit === null && chosen.length > 0 ? 'highlight' : 'text'}>
+                <AppText variant="strong" tone={fit === null && chosen.length > 0 && !taken ? 'highlight' : 'text'}>
                   {fitLine}
                 </AppText>
                 <AppText variant="small" tone="muted">
@@ -510,7 +528,6 @@ export default function BookStay() {
                 </AppText>
               </View>
             )}
-            <Problem text={fieldText(t, error, 'stay.rooms') ?? fieldText(t, error, 'day')} />
 
             {/* Good to know (canvas board 3): the times, the children's rule, the cancellation as a date. */}
             <View style={layout.section}>

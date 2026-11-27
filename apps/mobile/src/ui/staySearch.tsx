@@ -58,7 +58,7 @@ export function StaySearchBar({
           <AppText variant="strong" tone="text" numberOfLines={2}>
             {line1}
           </AppText>
-          <AppText variant="small" tone="muted" numberOfLines={1}>
+          <AppText variant="small" tone="muted" numberOfLines={2}>
             {line2}
           </AppText>
         </View>

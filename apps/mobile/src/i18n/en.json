@@ -2994,7 +2994,8 @@
     "unpaidText": "Not paid: nothing was charged, and the rooms went back to others.",
     "chooseAgain": "Your rooms are chosen again from what is left: check them before you reserve.",
     "eachRoom_one": "{{count}} room, {{amount}} each",
-    "eachRoom_other": "{{count}} rooms, {{amount}} each"
+    "eachRoom_other": "{{count}} rooms, {{amount}} each",
+    "nothingFits": "Nothing that fits your group is left on these dates: try other dates."
   },
   "stayCalendar": {
     "roomTab": "{{name}} · {{count}}",
