@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
 import {
+  FREE_CANCELLATION_HOURS,
   doneRefunds,
   fullRefundUntil,
   paidCharge,
@@ -199,9 +200,13 @@ export default function Booking() {
         <AppText tone="muted">{t('bookings.replyBy', { date: momentWords(booking.reply_by) })}</AppText>
       )}
       {booking.status === 'paying' && booking.pay_by && (
-        <AppText tone="muted">{t('payment.waitingText', { time: momentWords(booking.pay_by) })}</AppText>
+        <AppText tone="muted">
+          {t(booking.stay ? 'stays.waitingText' : 'payment.waitingText', { time: momentWords(booking.pay_by) })}
+        </AppText>
       )}
-      {booking.status === 'unpaid' && <AppText tone="muted">{t('payment.unpaidText')}</AppText>}
+      {booking.status === 'unpaid' && (
+        <AppText tone="muted">{t(booking.stay ? 'stays.unpaidText' : 'payment.unpaidText')}</AppText>
+      )}
       {(booking.status === 'declined' || booking.cancelled_by === 'provider') && booking.cancel_reason && (
         <AppText tone="muted">{t('bookings.providerReason', { reason: booking.cancel_reason })}</AppText>
       )}
@@ -380,7 +385,14 @@ export default function Booking() {
               booking.cancellation === 'non_refundable'
                 ? t('bookings.cancelNonRefundableHint')
                 : refundFull
-                  ? t('bookings.cancelFullHint', { date: momentWords(freeUntil.toISOString()) })
+                  ? stay
+                    ? t('stays.cancelFullHint', {
+                        date: momentWords(freeUntil.toISOString()),
+                        rule: t('stays.daysBefore', {
+                          count: (FREE_CANCELLATION_HOURS[booking.cancellation] ?? 24) / 24,
+                        }),
+                      })
+                    : t('bookings.cancelFullHint', { date: momentWords(freeUntil.toISOString()) })
                   : t('bookings.cancelNoneHint')
             }
             onPress={() => confirmCancel(booking)}

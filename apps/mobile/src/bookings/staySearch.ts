@@ -3,11 +3,11 @@
 // share it. With dates, the places to stay that can take the party are asked of the API (online only); without signal
 // every place shows as before and the dates are chosen on its page.
 import type { TFunction } from 'i18next';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import { MAX_STAY_NIGHTS, MAX_STAY_ROOMS, addDays, checkOutOf, petraDate } from '@petra-city/shared';
 import type { StayAvailabilityView } from '@petra-city/shared';
 import { call } from '../account/api';
-import { shortDay } from './parts';
 
 export interface StaySearch {
   /** The night guests arrive (YYYY-MM-DD, in Petra). */
@@ -28,6 +28,12 @@ export const MAX_SEARCH_PEOPLE = 20;
 let current: StaySearch | null = null;
 let party: Pick<StaySearch, 'rooms' | 'adults' | 'ages'> = FIRST_PARTY;
 const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
 const emit = () => {
   for (const listener of listeners) listener();
 };
@@ -44,31 +50,27 @@ export const searchValid = (s: StaySearch, today: string): boolean =>
 
 /** The dates and party chosen, or null; one from an earlier day is forgotten. */
 export function useStaySearch(): StaySearch | null {
-  const value = useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => current,
-  );
+  const value = useSyncExternalStore(subscribe, () => current);
   return value && searchValid(value, petraDate(new Date())) ? value : null;
 }
 
 /** The rooms and party last chosen, with or without dates (the dates screen opens with them). */
 export function useStayParty(): Pick<StaySearch, 'rooms' | 'adults' | 'ages'> {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => party,
-  );
+  return useSyncExternalStore(subscribe, () => party);
 }
 
 /** Chooses dates and a party (Show places), or clears the dates (Clear the dates). */
 export function setStaySearch(next: StaySearch | null): void {
-  current = next;
+  // A new object each time: the same dates chosen again ask the API again (useStayAvailability).
+  current = next ? { ...next } : null;
   if (next) party = { rooms: next.rooms, adults: next.adults, ages: next.ages };
+  emit();
+}
+
+/** Signed out: the next person on the phone starts without this one's dates and party. */
+export function resetStaySearch(): void {
+  current = null;
+  party = FIRST_PARTY;
   emit();
 }
 
@@ -83,11 +85,24 @@ export const searchQuery = (s: StaySearch, listing?: string): string =>
     ...(listing ? [`listing=${listing}`] : []),
   ].join('&');
 
-/** "Tue 15 – Thu 17 Dec · 2 nights". */
+/** A day's parts in English (YYYY-MM-DD): "Tue", 15, "Dec". */
+const dayParts = (day: string) => {
+  const at = new Date(`${day}T12:00:00Z`);
+  return {
+    weekday: at.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' }),
+    date: at.getUTCDate(),
+    month: at.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }),
+  };
+};
+
+/** "Tue 15 – Thu 17 Dec · 2 nights", or "Mon 30 Nov – Wed 2 Dec · 2 nights" across two months (canvas board 1). */
 export function searchDates(t: TFunction, s: Pick<StaySearch, 'check_in' | 'nights'>): string {
+  const a = dayParts(s.check_in);
+  const b = dayParts(checkOutOf(s.check_in, s.nights));
+  const from = a.month === b.month ? `${a.weekday} ${a.date}` : `${a.weekday} ${a.date} ${a.month}`;
   return t('stays.search.dates', {
-    from: shortDay(s.check_in),
-    to: shortDay(checkOutOf(s.check_in, s.nights)),
+    from,
+    to: `${b.weekday} ${b.date} ${b.month}`,
     nights: t('stays.nights', { count: s.nights }),
   });
 }
@@ -106,28 +121,34 @@ export function searchParty(t: TFunction, s: Pick<StaySearch, 'rooms' | 'adults'
  * error; null without a search.
  */
 export function useStayAvailability(search: StaySearch | null, listing?: string) {
-  const [data, setData] = useState<StayAvailabilityView | null | undefined>(search ? undefined : null);
-  const [error, setError] = useState<unknown>(null);
+  const [result, setResult] = useState<{
+    readonly query: string;
+    readonly view: StayAvailabilityView | null;
+    readonly error: unknown;
+  } | null>(null);
+  const latest = useRef(0);
   const query = search ? searchQuery(search, listing) : null;
 
+  // Each search chosen (the same dates again too: a new object) asks again.
   const load = useCallback(async () => {
-    if (!query) {
-      setData(null);
-      setError(null);
-      return;
-    }
-    setData(undefined);
-    setError(null);
+    if (!search) return;
+    const asked = searchQuery(search, listing);
+    const n = ++latest.current;
     try {
-      setData(await call<StayAvailabilityView>(`/stays/availability?${query}`));
+      const view = await call<StayAvailabilityView>(`/stays/availability?${asked}`);
+      if (n === latest.current) setResult({ query: asked, view, error: null });
     } catch (e) {
-      setError(e);
-      setData(null);
+      if (n === latest.current) setResult({ query: asked, view: null, error: e });
     }
-  }, [query]);
+  }, [search, listing]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
-  return { data, error, reload: load };
+  // Asked each time the screen shows, so rooms booked meanwhile (by this visitor too) are never offered; the same
+  // search's answer stays on screen while it is asked again.
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+  const fresh = result && query !== null && result.query === query ? result : null;
+  return { data: query === null ? null : fresh ? fresh.view : undefined, error: fresh?.error ?? null, reload: load };
 }

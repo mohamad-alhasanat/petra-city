@@ -314,6 +314,16 @@ export default function BookStay() {
       ) : (
         step === 1 && (
           <>
+            {/* Back from a refused Pay (rooms taken meanwhile): why, where the visitor lands. */}
+            {error !== null && (
+              <View style={styles.gapTop}>
+                <Notice kind="attention">
+                  <AppText tone="onAttention">
+                    {formText(t, error, ['day', 'stay.', 'adults'])} {t('stays.chooseAgain')}
+                  </AppText>
+                </Notice>
+              </View>
+            )}
             <Card style={[styles.gapTop, styles.searchCard]}>
               <View style={styles.shrink}>
                 <AppText variant="strong" tone="text">
@@ -372,7 +382,7 @@ export default function BookStay() {
                   })}
                 </AppText>
                 <AppText variant="small" tone="muted">
-                  {t('stays.suggestedHint')}
+                  {t('stays.suggestedHint', { guests: stayGuestsWords(t, search.adults, search.ages) })}
                 </AppText>
               </Card>
             )}

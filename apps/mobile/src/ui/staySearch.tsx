@@ -2,7 +2,7 @@
 // before any dates; with them, the dates and nights, the party, and a way to clear them. Without signal it reads
 // "Connect to search by dates" and every place shows as before. Under the cards, the places it leaves out and why.
 import type { TFunction } from 'i18next';
-import { CalendarDays, WifiOff, X } from 'lucide-react-native';
+import { BedDouble, CalendarDays, WifiOff, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { radius, space, touchTargetMin } from '@petra-city/shared';
@@ -53,7 +53,7 @@ export function StaySearchBar({
       >
         <CalendarDays color={colors.highlight} size={22} strokeWidth={2} />
         <View style={styles.grow}>
-          <AppText variant="strong" tone="text" numberOfLines={1}>
+          <AppText variant="strong" tone="text" numberOfLines={2}>
             {line1}
           </AppText>
           <AppText variant="small" tone="muted" numberOfLines={1}>
@@ -86,10 +86,26 @@ export function hiddenWords(t: TFunction, noRoom: number, notBooked: number): st
   return t('stays.hidden.line', { count: total, reasons: reasons.join(', ') });
 }
 
-export function HiddenStays({ words, onClear }: { words: string | null; onClear: () => void }) {
+export function HiddenStays({
+  words,
+  onClear,
+  empty = false,
+}: {
+  words: string | null;
+  onClear: () => void;
+  /** No place has rooms for the party: the empty state, with its icon. */
+  empty?: boolean;
+}) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   return (
-    <View style={styles.hidden}>
+    <View style={[styles.hidden, empty && styles.empty]}>
+      {empty && <BedDouble color={colors.highlight} size={40} strokeWidth={2} />}
+      {empty && (
+        <AppText variant="title" tone="text" style={styles.emptyTitle}>
+          {t('stays.search.noneTitle')}
+        </AppText>
+      )}
       {words && (
         <AppText variant="small" tone="muted">
           {words}
@@ -130,4 +146,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   pressed: { opacity: 0.85 },
   hidden: { paddingHorizontal: space['5'], paddingTop: space['4'], gap: space['3'] },
+  empty: { alignItems: 'center', paddingTop: space['8'] },
+  emptyTitle: { textAlign: 'center' },
 });

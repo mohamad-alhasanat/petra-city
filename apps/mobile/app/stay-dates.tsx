@@ -209,11 +209,10 @@ export default function StayDates() {
         <AppText variant="small" tone="muted" style={styles.gapTop}>
           {t('stays.sheet.agesHint')}
         </AppText>
-        {people >= MAX_SEARCH_PEOPLE || rooms >= MAX_STAY_ROOMS ? (
-          <AppText variant="small" tone="muted" style={styles.gapTop}>
-            {t('stays.sheet.more', { rooms: MAX_STAY_ROOMS, nights: MAX_STAY_NIGHTS })}
-          </AppText>
-        ) : null}
+        <AppText variant="small" tone="muted" style={styles.gapTop}>
+          {people >= MAX_SEARCH_PEOPLE ? `${t('stays.sheet.full')} ` : ''}
+          {t('stays.sheet.more', { rooms: MAX_STAY_ROOMS, nights: MAX_STAY_NIGHTS })}
+        </AppText>
       </View>
 
       <Sheet

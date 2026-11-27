@@ -22,7 +22,7 @@ import { fieldText, formText } from '../account/errors';
 import { MonthButton, StepButton } from '../bookings/bookParts';
 import { en } from '../content/text';
 import { fontFamily, useTheme } from '../theme';
-import { AppText, Button, Card } from '../ui';
+import { AppText, Button, Card, Notice } from '../ui';
 import {
   WEEK_FROM_SUNDAY,
   addMonths,
@@ -44,7 +44,7 @@ const lastOfMonth = (month: string): string => {
   return addDays(`${next}-01`, -1);
 };
 
-export function StayCalendar({ listingId }: { listingId: string }) {
+export function StayCalendar({ listingId, live }: { listingId: string; live: boolean }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { authed } = useAccount();
@@ -64,6 +64,8 @@ export function StayCalendar({ listingId }: { listingId: string }) {
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<unknown>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  // Closing the whole place on a night asks once more (nothing can be booked then).
+  const [closing, setClosing] = useState(false);
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -92,6 +94,7 @@ export function StayCalendar({ listingId }: { listingId: string }) {
   const leftHere = room ? Math.max(0, room.count - booked - keptNow) : 0;
 
   function pick(next: string) {
+    setClosing(false);
     setDay(next);
     setKept(null);
     setSpan('night');
@@ -126,6 +129,7 @@ export function StayCalendar({ listingId }: { listingId: string }) {
 
   /** The whole place closed, or open again, on the night (B2): nothing is booked then. */
   async function closePlace(close: boolean) {
+    setClosing(false);
     setBusy(true);
     setSaveError(null);
     setSaved(null);
@@ -152,6 +156,13 @@ export function StayCalendar({ listingId }: { listingId: string }) {
     );
   }
   if (!view) return <ActivityIndicator color={colors.highlight} style={styles.part} />;
+  if (!live) {
+    return (
+      <Card style={styles.part}>
+        <AppText tone="muted">{t('stayCalendar.notLive')}</AppText>
+      </Card>
+    );
+  }
   if (rooms.length === 0) {
     return (
       <Card style={styles.part}>
@@ -351,14 +362,19 @@ export function StayCalendar({ listingId }: { listingId: string }) {
               </AppText>
             </>
           )}
-          <TextLink
-            label={
-              closed.has(day)
-                ? t('stayCalendar.open', { day: longDay(day) })
-                : t('stayCalendar.close', { day: longDay(day) })
-            }
-            onPress={() => void closePlace(!closed.has(day))}
-          />
+          {closed.has(day) ? (
+            <TextLink label={t('stayCalendar.open', { day: longDay(day) })} onPress={() => void closePlace(false)} />
+          ) : closing ? (
+            <View style={styles.ask}>
+              <Notice kind="attention">
+                <AppText tone="onAttention">{t('stayCalendar.closeAsk', { day: longDay(day) })}</AppText>
+              </Notice>
+              <Button kind="secondary" label={t('stayCalendar.closeYes')} onPress={() => void closePlace(true)} />
+              <Button kind="outline" label={t('stayCalendar.closeNo')} onPress={() => setClosing(false)} />
+            </View>
+          ) : (
+            <TextLink label={t('stayCalendar.close', { day: longDay(day) })} onPress={() => setClosing(true)} />
+          )}
         </Card>
       )}
 
@@ -415,4 +431,5 @@ const styles = StyleSheet.create({
   count: { minWidth: space['8'], textAlign: 'center' },
   grow: { flex: 1 },
   savedRow: { flexDirection: 'row', alignItems: 'center', gap: space['2'] },
+  ask: { gap: space['3'] },
 });

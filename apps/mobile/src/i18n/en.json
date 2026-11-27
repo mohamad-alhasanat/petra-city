@@ -873,7 +873,7 @@
         "trip": "The trip",
         "tripPrice": "Price and booking",
         "stay": "The stay",
-        "rooms": "Rooms and prices"
+        "rooms": "Rooms, prices and booking"
       },
       "intro": {
         "basics": "Start with its name. It is saved at every step, and only you see it until you send it.",
@@ -887,7 +887,7 @@
         "trip": "What you offer, where it goes and how long it takes. Your vehicles and prices come in the next step.",
         "tripPrice": "Your vehicles and their prices, when visitors can be picked up, and how they book.",
         "stay": "When guests arrive and leave, what your place offers and your house rules. Your rooms and prices come in the next step.",
-        "rooms": "Each kind of room you rent: who fits, its beds and its price per night. Up to 10 room types."
+        "rooms": "Each kind of room you rent, then how guests book them. Up to 10 room types."
       },
       "photosMore_one": "Add {{count}} more photo to send it.",
       "photosMore_other": "Add {{count}} more photos to send it.",
@@ -2839,9 +2839,9 @@
     "children_other": "{{count}} children ({{ages}})",
     "datesNights": "{{from}} → {{to}} · {{nights}}",
     "roomCount_one": "{{count}} {{name}}",
-    "roomCount_other": "{{count}} {{name}}",
+    "roomCount_other": "{{count}} × {{name}}",
     "roomWithBeds_one": "{{count}} {{name}} with {{beds}}",
-    "roomWithBeds_other": "{{count}} {{name}} with {{beds}}",
+    "roomWithBeds_other": "{{count}} × {{name}} with {{beds}}",
     "extraBeds_one": "{{count}} extra bed",
     "extraBeds_other": "{{count}} extra beds",
     "noExtraBed": "no extra bed",
@@ -2868,7 +2868,8 @@
       "clear": "Clear the dates",
       "clearDates": "Clear the dates",
       "searching": "Finding rooms for your dates…",
-      "none": "No place to stay has rooms for you on these dates."
+      "none": "No place to stay has rooms for you on these dates.",
+      "noneTitle": "No rooms for these dates"
     },
     "hidden": {
       "line_one": "{{count}} place to stay isn’t shown: {{reasons}}.",
@@ -2909,7 +2910,8 @@
       "needDates": "Choose the day you arrive and the day you leave.",
       "needAges": "Choose each child’s age.",
       "showPlaces": "Show places",
-      "showRooms": "Show rooms"
+      "showRooms": "Show rooms",
+      "full": "At most 20 guests in one search."
     },
     "step1": "Rooms",
     "noDatesTitle": "Choose your dates first",
@@ -2920,7 +2922,7 @@
     "pricesFor": "Prices for your {{nights}}, every tax and charge included.",
     "suggested": "Suggested for your group",
     "suggestedLine": "{{rooms}} · {{amount}}",
-    "suggestedHint": "Chosen below; change it as you like.",
+    "suggestedHint": "Fits {{guests}}. Chosen below; change it as you like.",
     "perNight": "{{amount}} JOD a night",
     "nightsAt": "{{nights}} × {{amount}} JOD",
     "leftOn_one": "{{count}} left on these dates",
@@ -2979,7 +2981,17 @@
       "acceptHint": "Accept if you have the room. Decline if you are full: the guest gets everything back.",
       "counted": "Your calendar already counts it: {{rooms}} taken for {{nights}} from {{from}}. Declined or cancelled, it is free again.",
       "checkInFrom": "Check in with the guest’s code from {{date}} until check-out, also without signal."
-    }
+    },
+    "cancelFullHint": "Free cancellation until {{date}}: {{rule}}.",
+    "daysBefore_one": "{{count}} day before check-in",
+    "daysBefore_other": "{{count}} days before check-in",
+    "freeUntilYours": "For your dates: free cancellation until {{date}}. After that, nothing is paid back.",
+    "freeEndedYours": "For your dates, free cancellation has already ended.",
+    "keptUntil": "Your rooms are kept for you until {{time}}; after that they go back to others.",
+    "lapsedText": "Nothing was charged, and the rooms went back to others. You can book again from the place’s page.",
+    "waitingText": "Waiting for your payment. Your rooms are kept until {{time}}.",
+    "unpaidText": "Not paid: nothing was charged, and the rooms went back to others.",
+    "chooseAgain": "Your rooms are chosen again from what is left: check them before you reserve."
   },
   "stayCalendar": {
     "roomTab": "{{name}} · {{count}}",
@@ -3009,6 +3021,12 @@
     "open": "Open the whole place again on {{day}}",
     "closedSaved": "Closed: nothing is booked on {{day}}.",
     "openSaved": "Open again on {{day}}.",
-    "noRooms": "Add your room types first (Rooms, prices and booking). Their rooms left show here once the listing is live."
+    "noRooms": "Add your room types first (Rooms, prices and booking). Their rooms left show here once the listing is live.",
+    "saved_zero": "Saved: no rooms kept back on {{day}}.",
+    "savedUntil_zero": "Saved: no rooms kept back from {{from}} to {{to}}.",
+    "closeAsk": "Close the whole place on {{day}}? Nothing can be booked that night; bookings already made stay.",
+    "closeYes": "Close it",
+    "closeNo": "Keep it open",
+    "notLive": "Rooms left each night show here once this listing is live."
   }
 }

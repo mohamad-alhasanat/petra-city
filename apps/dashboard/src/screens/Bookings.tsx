@@ -137,7 +137,7 @@ function StayCard({ b }: { b: AdminBookingView }) {
   const rooms = stay.rooms
     .map((r) =>
       [
-        `${r.count} ${r.name}`,
+        r.count > 1 ? `${r.count} × ${r.name}` : `${r.count} ${r.name}`,
         r.extra_beds ? t('bookingsAdmin.stay.extraBeds', { count: r.extra_beds }) : t('bookingsAdmin.stay.noExtraBed'),
       ].join(' · '),
     )

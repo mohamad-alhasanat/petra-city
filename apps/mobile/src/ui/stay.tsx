@@ -17,10 +17,13 @@ import {
   space,
   starsOf,
   stayCancellationOf,
+  stayFreeUntil,
   stayOf,
   stayTakesBookings,
   touchTargetMin,
 } from '@petra-city/shared';
+import { momentWords } from '../bookings/parts';
+import { useStaySearch } from '../bookings/staySearch';
 import type { Room, StayAnswers } from '@petra-city/shared';
 import { useQuery } from '../content/ContentProvider';
 import { listRecords } from '../content/db';
@@ -201,10 +204,21 @@ const dayMonthOf = (day: string): string =>
  */
 export function StayCancellation({ record }: { record: Values }) {
   const { t } = useTranslation();
+  const search = useStaySearch();
   const stay = stayOf(record);
-  if (!stayTakesBookings(stay)) return null;
+  if (!stay || !stayTakesBookings(stay)) return null;
   const rule = stayCancellationOf(record);
   const hours = FREE_CANCELLATION_HOURS[rule];
+  // With the search's dates: the date itself (canvas board 3).
+  const until = search && hours !== null ? stayFreeUntil(rule, search.check_in, stay) : null;
+  const hint =
+    hours === null
+      ? t('pages.nonRefundableHint')
+      : until
+        ? until.getTime() > Date.now()
+          ? t('stays.freeUntilYours', { date: momentWords(until.toISOString()) })
+          : t('stays.freeEndedYours')
+        : t('stays.freeRuleHint');
   return (
     <View style={styles.section}>
       <SectionTitle>{t('pages.cancellation')}</SectionTitle>
@@ -212,8 +226,8 @@ export function StayCancellation({ record }: { record: Values }) {
         <AppText variant="strong" tone="text">
           {hours === null ? t('pages.nonRefundable') : t('stays.freeRule', { count: hours / 24 })}
         </AppText>
-        <AppText variant="small" tone="muted">
-          {hours === null ? t('pages.nonRefundableHint') : t('stays.freeRuleHint')}
+        <AppText variant="small" tone={until ? 'text' : 'muted'}>
+          {hint}
         </AppText>
       </Card>
     </View>

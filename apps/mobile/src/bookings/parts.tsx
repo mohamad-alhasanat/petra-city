@@ -285,8 +285,10 @@ export function BookingCard({ booking, onPress }: { booking: BookingView; onPres
   return (
     <Card onPress={onPress} label={`${booking.listing_name}, ${bookingWhen(t, booking)}, ${statusWords(t, booking)}`}>
       <View style={styles.cardTop}>
-        <StatusChip booking={booking} />
-        <AppText variant="strong" tone="highlight">
+        <View style={styles.shrink}>
+          <StatusChip booking={booking} />
+        </View>
+        <AppText variant="strong" tone="highlight" style={styles.code}>
           {booking.code}
         </AppText>
       </View>
@@ -313,6 +315,8 @@ const styles = StyleSheet.create({
   },
   chipText: { fontFamily: fontFamily.uiSemiBold },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space['3'] },
+  shrink: { flexShrink: 1 },
+  code: { flexShrink: 0, paddingEnd: space['1'] },
   name: { marginTop: space['3'], marginBottom: space['1'] },
   cancellation: { marginTop: space['1'] },
 });

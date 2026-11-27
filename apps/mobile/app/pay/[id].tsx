@@ -152,6 +152,8 @@ export default function Pay() {
         <AppText tone="muted">
           {booking.status === 'waiting' ? t('pay.paidWaitingText') : t('pay.paidConfirmedText')}
         </AppText>
+        {/* What was booked: its day and time, or a stay's dates (F9), and who's coming. */}
+        <AppText tone="body" style={styles.gapTop}>{`${bookingWhen(t, booking)} · ${count(booking)}`}</AppText>
         {stands && (
           <Card style={[styles.codeCard, { borderColor: colors.highlight }]}>
             <AppText variant="eyebrow" tone="highlight">
@@ -198,7 +200,7 @@ export default function Pay() {
         <AppText variant="display" tone="text" style={styles.name}>
           {t('pay.lapsedTitle')}
         </AppText>
-        <AppText tone="body">{t('pay.lapsedText')}</AppText>
+        <AppText tone="body">{t(booking.stay ? 'stays.lapsedText' : 'pay.lapsedText')}</AppText>
         {summary}
       </Screen>
     );
@@ -262,11 +264,13 @@ export default function Pay() {
             : t('pay.openTitle')}
       </AppText>
       <AppText tone="body">
-        {ended ? `${t('pay.nothingCharged')} ${t('pay.keptUntil', { time: until })}` : t('pay.openText')}
+        {ended
+          ? `${t('pay.nothingCharged')} ${t(booking.stay ? 'stays.keptUntil' : 'pay.keptUntil', { time: until })}`
+          : t('pay.openText')}
       </AppText>
       {!ended && (
         <AppText tone="muted" style={styles.gapTop}>
-          {t('pay.keptUntil', { time: until })}
+          {t(booking.stay ? 'stays.keptUntil' : 'pay.keptUntil', { time: until })}
         </AppText>
       )}
       {summary}

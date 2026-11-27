@@ -189,7 +189,7 @@ export function RankedPage({ category }: { category: RankedCategory }) {
               />
               {shown.length === 0 ? (
                 dated ? (
-                  <HiddenStays words={hidden ?? t('stays.search.none')} onClear={clearDates} />
+                  <HiddenStays words={hidden ?? t('stays.search.none')} onClear={clearDates} empty />
                 ) : (
                   <NoMatch category={category} filters={fitted.filters} onChange={setFilters} />
                 )

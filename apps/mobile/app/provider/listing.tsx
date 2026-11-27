@@ -39,7 +39,7 @@ import { QualityCard } from '../../src/provider/QualityCard';
 import { ExperienceFields } from '../../src/provider/ExperienceFields';
 import { TourFields } from '../../src/provider/TourFields';
 import { TripFields, TripPickupFields, TripRulesFields, TripVehiclesFields } from '../../src/provider/TripFields';
-import { RoomsFields, StayFields } from '../../src/provider/StayFields';
+import { RoomsFields, StayBookingFields, StayFields } from '../../src/provider/StayFields';
 import { stayTyped, tripBooked } from '../../src/provider/draft';
 import { bookingTyped, inputFromDraft, priceTyped } from '../../src/provider/draft';
 import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
@@ -241,6 +241,9 @@ export default function ListingForm() {
           <StayFields form={form} set={set} lists={lists} error={error} officialRating={existing.official_rating} />
           <FormHeading>{t('provider.stay.rooms')}</FormHeading>
           <RoomsFields form={form} lists={lists} error={error} photos={existing.photos} problems={missing} />
+          {/* How guests book it (Stage F9, canvas board 6). */}
+          <FormHeading>{t('provider.stay.howGuestsBook')}</FormHeading>
+          <StayBookingFields form={form} set={set} error={error} />
           <FormHeading>{t('provider.form.sections.location')}</FormHeading>
           <LocationCard form={form} set={set} category={category} error={error} />
         </>

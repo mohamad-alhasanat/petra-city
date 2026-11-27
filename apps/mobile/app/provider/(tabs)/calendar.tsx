@@ -59,7 +59,8 @@ export default function Calendar() {
   const [saved, setSaved] = useState<string | null>(null);
 
   const listings = data?.listings ?? [];
-  const listing = listings.find((l) => l.id === listingId) ?? listings[0] ?? null;
+  // A live listing first: its calendar is the one visitors book against.
+  const listing = listings.find((l) => l.id === listingId) ?? listings.find((l) => l.live) ?? listings[0] ?? null;
   const type = listing?.type;
   const id = listing?.id;
 
@@ -198,7 +199,7 @@ export default function Calendar() {
             </AppText>
           )}
 
-          {stays && <StayCalendar key={listing.id} listingId={listing.id} />}
+          {stays && <StayCalendar key={listing.id} listingId={listing.id} live={listing.live} />}
           {!stays && (
             <>
               <View style={styles.monthBar}>

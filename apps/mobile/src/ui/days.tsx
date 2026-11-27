@@ -39,11 +39,11 @@ export function DayCell({
     .join(', ');
   const box = [
     styles.cell,
-    inRange && !soldOut && { backgroundColor: colors.fill },
+    inRange && !soldOut && { backgroundColor: colors.surface },
     soldOut && { backgroundColor: colors.highlightFill },
     status === 'not_operating' && { borderColor: colors.attention, borderWidth: 1.5 },
   ];
-  const ink = soldOut ? colors.onHighlightFill : disabled ? colors.textMuted : colors.text;
+  const ink = soldOut ? colors.onHighlightFill : disabled ? colors.textMuted : inRange ? colors.highlight : colors.text;
   const number = (
     <>
       <AppText style={[styles.number, { color: ink }]}>{dayNumber(day)}</AppText>
