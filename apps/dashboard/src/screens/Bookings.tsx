@@ -698,7 +698,7 @@ export function BookingPage({ id }: { id: string }) {
 
       <section className="card">
         <h2>{t('bookingsAdmin.money')}</h2>
-        <dl className="facts">
+        <dl className="facts money">
           {priceFor && (
             <>
               <dt>{t('bookingsAdmin.price')}</dt>

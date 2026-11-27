@@ -2455,6 +2455,13 @@ dl.facts dd a {
   align-items: center;
   min-height: var(--touch-target);
 }
+/* A booking's money (Stage F9): each line's words wide, its amount at the end. */
+dl.facts.money {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+dl.facts.money dd {
+  text-align: end;
+}
 @media (max-width: 640px) {
   dl.facts {
     grid-template-columns: 1fr;

@@ -525,6 +525,7 @@ export function RoomsEditor({
 
           <fieldset className="stay-checks" aria-describedby={seasonsError ? `${id}-seasons-error` : undefined}>
             <legend className="field-label">{t('stay.seasons')}</legend>
+            <p className="hint block">{t('stay.seasonsHint', { max: MAX_SEASONS })}</p>
             {seasons.map((s, j) => {
               const at = (box: string) => errorOf(chosen, `seasons.${j}.${box}`);
               const typedKey = `${room.id}.seasons.${j}`;
@@ -584,7 +585,7 @@ export function RoomsEditor({
             <div className="actions wrap">
               <button
                 type="button"
-                className="ghost"
+                className="ghost strong tour-add"
                 disabled={seasons.length >= MAX_SEASONS}
                 onClick={() => setSeasons([...seasons, newSeason()])}
                 ref={addSeason}
@@ -593,7 +594,6 @@ export function RoomsEditor({
                 {t('stay.addSeason')}
               </button>
             </div>
-            <p className="hint">{t('stay.seasonsHint', { max: MAX_SEASONS })}</p>
             {seasonsError && (
               <p id={`${id}-seasons-error`} className="field-error">
                 {seasonsError}

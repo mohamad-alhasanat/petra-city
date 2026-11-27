@@ -426,7 +426,17 @@ export function ListingPreview({
         ? box.querySelector<HTMLElement>('[data-part="facts"]')
         : null);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    box.scrollTo({ top: target ? Math.max(0, target.offsetTop - 12) : 0, behavior: still ? 'auto' : 'smooth' });
+    const go = (behavior: ScrollBehavior) =>
+      box.scrollTo({ top: target ? Math.max(0, target.offsetTop - 12) : 0, behavior });
+    go(still ? 'auto' : 'smooth');
+    // A page opened at this step (a link or a reload): its photos load after this and push the part down.
+    const again = () => go('auto');
+    box.addEventListener('load', again, true);
+    const stop = window.setTimeout(() => box.removeEventListener('load', again, true), 2000);
+    return () => {
+      window.clearTimeout(stop);
+      box.removeEventListener('load', again, true);
+    };
   }, [part]);
 
   const experience = type === 'activities';

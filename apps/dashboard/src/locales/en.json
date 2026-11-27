@@ -1795,6 +1795,12 @@
           "Visitors choose dates, rooms (up to 5), adults and each child’s age in Accommodation’s search bar (online), and see only the places with rooms that fit, each with the stay’s total. On a stay they choose their rooms (the cheapest that fit are suggested), each night at its own price, extra beds where the room has them, then their arrival time (optional) and pay. Their rooms are held for 15 minutes while they pay.",
           "Rooms left on a night are a room type’s rooms, less Petra City’s bookings, less what the place keeps back. The place keeps back rooms in Provider Mode’s calendar (sold on other sites, to walk-in guests, under repair), for a night or up to a date; Bookings never take more than is left. A room type guests have booked can’t be removed until their stays are over. To change dates or rooms, guests cancel under the rule and book again.",
           "Marketplace → Bookings shows a stay’s dates and nights in the list, and on the booking The stay: dates, check-in and check-out with the arrival given, rooms with extra beds, and guests with each child’s age. Cancelling with a refund works as for any booking."
+        ],
+        "images": [
+          {
+            "src": "stay-booking-step",
+            "alt": "A place to stay on its step Booking: Confirm instantly off, Last booking for a night set to When check-in closes and Cancellation set to Free until 3 days before check-in, with the preview beside it showing the house rules and the cancellation rule above Choose your dates."
+          }
         ]
       },
       {
