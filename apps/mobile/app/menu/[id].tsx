@@ -129,7 +129,17 @@ export default function FullMenu() {
         {shown.length === 0 ? (
           <Card style={styles.empty}>
             <UtensilsCrossed color={colors.highlight} size={28} strokeWidth={2} />
-            <AppText tone="text">{t('pages.restaurant.noneFor', { list: needs.map(tagWords).join(', ') })}</AppText>
+            <AppText tone="text">
+              {t('pages.restaurant.noneFor', {
+                list:
+                  needs.length > 1
+                    ? t('pages.restaurant.andList', {
+                        list: needs.slice(0, -1).map(tagWords).join(', '),
+                        last: tagWords(needs[needs.length - 1] as string),
+                      })
+                    : needs.map(tagWords).join(''),
+              })}
+            </AppText>
             <Button kind="outline" label={t('pages.restaurant.showAll')} onPress={() => setNeeds([])} />
           </Card>
         ) : (

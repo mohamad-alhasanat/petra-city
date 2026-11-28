@@ -2721,7 +2721,8 @@
       "showOnly": "Show only dishes that are",
       "noneFor": "No dish on this menu is tagged {{list}}.",
       "showAll": "Show every dish",
-      "menuNote": "Prices as on the restaurant’s menu. Petra City doesn’t take orders or payments for restaurants."
+      "menuNote": "Prices as on the restaurant’s menu. Petra City doesn’t take orders or payments for restaurants.",
+      "andList": "{{list}} and {{last}}"
     }
   },
   "order": {
