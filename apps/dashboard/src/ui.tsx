@@ -69,6 +69,16 @@ export function fieldLabel(path: string): string | null {
     if (stay[2] !== undefined) return i18n.t('stay.roomNumber', { n: Number(stay[2]) + 1 });
     return stay[1] ? i18n.t('stay.rooms') : i18n.t('stay.label');
   }
+  // A restaurant's answers (Stage F10): "The restaurant", its menu as a whole ("Menu"), a section ("Menu, section 2")
+  // or a dish ("Menu, section 2, dish 3").
+  const restaurant = /^details\.restaurant(\.menu)?(?:\.(\d+))?(?:\.dishes\.(\d+))?/.exec(path);
+  if (restaurant) {
+    if (restaurant[3] !== undefined) {
+      return i18n.t('restaurant.dishLabel', { section: Number(restaurant[2]) + 1, n: Number(restaurant[3]) + 1 });
+    }
+    if (restaurant[2] !== undefined) return i18n.t('restaurant.sectionLabel', { n: Number(restaurant[2]) + 1 });
+    return restaurant[1] ? i18n.t('restaurant.menu') : i18n.t('restaurant.label');
+  }
   // A listing's second or third version (Stage F5): "Version 2".
   const version = /^versions\.(\d+)/.exec(path);
   if (version) return i18n.t('versions.number', { n: Number(version[1]) + 2 });

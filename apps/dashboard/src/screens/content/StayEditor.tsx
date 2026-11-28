@@ -57,7 +57,7 @@ interface EditorProps {
 }
 
 /** A problem with exactly this field (not one of the fields inside it). */
-function exactError(error: unknown, field: string): string | undefined {
+export function exactError(error: unknown, field: string): string | undefined {
   if (!(error instanceof ApiError)) return undefined;
   const problem = error.fields.find((f) => f.field === field);
   return problem ? fieldMessage(problem.message) : undefined;
@@ -70,7 +70,7 @@ function labelsOf(lists: OptionLists | null) {
 }
 
 /** Tick boxes for the values of a list (what the place offers; what is in a room). */
-function OptionChecks({
+export function OptionChecks({
   id,
   legend,
   legendClass = 'field-label',

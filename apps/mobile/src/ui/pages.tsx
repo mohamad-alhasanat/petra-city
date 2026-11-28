@@ -130,6 +130,11 @@ export function PageCard({
   const eyebrow = kinds.length > 0 ? kinds.join(' · ') : t(`categories.names.${category}`);
   const duration = typeof record.duration_min === 'number' ? durationWords(record.duration_min, t) : null;
   const price = category === 'restaurants' ? null : priceWords(listing, labels, t);
+  // A restaurant (Stage F10, canvas board 1): its price level before today's opening line, in place of a price (Q240).
+  const level =
+    category === 'restaurants' && listing.restaurant?.price_level
+      ? t(`pages.restaurant.levels.${listing.restaurant.price_level}`)
+      : null;
   // A transport listing (Stage F7, canvas board 8): its way and facts, or "Not booked in the app".
   const trip = kind === 'amenities' ? bookedTripOf(record) : null;
   const way = trip ? tripWay(trip, t) : null;
@@ -191,6 +196,7 @@ export function PageCard({
     stayNotBooked ? t('stays.card.notBooked') : null,
     rating,
     duration,
+    level,
     dated && dated.total_fils !== null && nights
       ? `${t('stays.card.total', { amount: formatJod(dated.total_fils), nights: t('stays.nights', { count: nights }) })}, ${datedRooms}`
       : price
@@ -311,7 +317,14 @@ export function PageCard({
               </AppText>
             </View>
           ) : (
-            <OpenLine hours={record.hours} />
+            <View style={styles.levelRow}>
+              {level && (
+                <AppText variant="strong" tone="highlight">
+                  {level}
+                </AppText>
+              )}
+              <OpenLine hours={record.hours} />
+            </View>
           )}
         </View>
       </Card>
@@ -782,6 +795,7 @@ const styles = StyleSheet.create({
   fill: { width: '100%', height: '100%' },
   iconBox: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   body: { padding: space['4'], gap: space['1'] },
+  levelRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space['2'] },
   price: { flexDirection: 'row', alignItems: 'baseline', gap: space['2'], marginTop: space['1'] },
   dated: { gap: space['1'] },
   heart: { position: 'absolute', top: space['2'], end: space['2'] },

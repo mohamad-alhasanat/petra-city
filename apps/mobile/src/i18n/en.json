@@ -410,7 +410,10 @@
       "rooms_taken": "Those rooms were just booked. Choose again.",
       "children_not_welcome": "This place doesn’t take children of these ages.",
       "room_booked": "Guests have this room type booked: keep it until their stays are over.",
-      "min_nights_too_many": "Nights at least is 1 to 14."
+      "min_nights_too_many": "Nights at least is 1 to 14.",
+      "dish_needed": "Add at least one dish to this section.",
+      "too_many_sections": "At most 12 sections in a menu.",
+      "too_many_dishes": "At most 150 dishes in a menu."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
@@ -874,7 +877,9 @@
         "trip": "The trip",
         "tripPrice": "Price and booking",
         "stay": "The stay",
-        "rooms": "Rooms, prices and booking"
+        "rooms": "Rooms, prices and booking",
+        "restaurant": "The restaurant",
+        "menu": "Menu and hours"
       },
       "intro": {
         "basics": "Start with its name. It is saved at every step, and only you see it until you send it.",
@@ -888,7 +893,9 @@
         "trip": "What you offer, where it goes and how long it takes. Your vehicles and prices come in the next step.",
         "tripPrice": "Your vehicles and their prices, when visitors can be picked up, and how they book.",
         "stay": "When guests arrive and leave, what your place offers and your house rules. Your rooms and prices come in the next step.",
-        "rooms": "Each kind of room you rent, then how guests book them. Up to 10 room types."
+        "rooms": "Each kind of room you rent, then how guests book them. Up to 10 room types.",
+        "restaurant": "What you serve and what visitors find there. Answer what you know: visitors see only what you answer. Your menu comes in the next step.",
+        "menu": "Your menu as visitors will read it, your opening hours, and how Petra City reaches you."
       },
       "photosMore_one": "Add {{count}} more photo to send it.",
       "photosMore_other": "Add {{count}} more photos to send it.",
@@ -1420,6 +1427,84 @@
       "minNightsHint": "1 to {{max}}; 1 means any stay",
       "minNightsNote_one": "Shorter stays don’t see this room type as free; its card on your page says “{{count}} night at least”.",
       "minNightsNote_other": "Shorter stays don’t see this room type as free; its card on your page says “{{count}} nights at least”."
+    },
+    "restaurant": {
+      "title": "The restaurant",
+      "meals": "Meals served",
+      "mealsHint": "Tick every one you serve.",
+      "priceLevel": "Price level",
+      "priceLevelHint": "How your prices compare with other restaurants in Petra. Visitors see it on your card and in the price filter; Petra City can change it. Tap your answer again to take it back.",
+      "priceLevelValues": {
+        "budget": "Budget",
+        "mid_range": "Mid-range",
+        "upscale": "Upscale"
+      },
+      "priceRangeHint": "Optional, in your words, for example: main dishes from 5 to 12 JOD. Shown on your page.",
+      "features": "Seating and features",
+      "featuresHint": "From Petra City’s list.",
+      "dietary": "Dietary options",
+      "dietaryHint": "The needs your kitchen can meet. You can also tag single dishes on your menu.",
+      "alcohol": "Alcohol",
+      "alcoholValues": {
+        "served": "Alcohol served",
+        "none": "No alcohol"
+      },
+      "optionalHint": "Optional. Tap your answer again to take it back.",
+      "reservations": "Reservations",
+      "reservationsValues": {
+        "walk_ins": "Walk-ins welcome",
+        "recommended": "Reservations recommended",
+        "needed": "Reservations needed"
+      },
+      "reservationsHint": "Visitors reserve with you at the restaurant. Petra City doesn’t take reservations and never shows your phone number. Tap your answer again to take it back."
+    },
+    "menu": {
+      "title": "Your menu",
+      "hint": "Optional, but a menu helps visitors choose. In sections, like your printed menu: up to {{sections}} sections and {{dishes}} dishes.",
+      "sectionNumber": "Section {{n}}",
+      "sectionLabel": "Menu, section {{n}}",
+      "dishCount_zero": "No dishes yet",
+      "dishCount_one": "{{count}} dish",
+      "dishCount_other": "{{count}} dishes",
+      "openHint": "Opens the section and its dishes",
+      "addSection": "Add a section",
+      "full": "Your menu has the most sections or dishes it can hold.",
+      "tax": "Prices on your menu",
+      "taxHint": "Visitors read it above your menu, so they know what the bill will be. Tap your answer again to take it back.",
+      "taxValues": {
+        "included": "Tax and service included",
+        "added": "Tax and service added to the bill"
+      },
+      "keepSection": "Keep this section",
+      "removeSection": "Remove this section",
+      "removeSectionAsk_zero": "Remove this section from your menu?",
+      "removeSectionAsk_one": "Remove this section and its {{count}} dish from your menu?",
+      "removeSectionAsk_other": "Remove this section and its {{count}} dishes from your menu?",
+      "sectionName": "Section name",
+      "sectionNameHint": "Up to {{max}} characters, such as Starters, Mains or Drinks.",
+      "dishes": "Dishes",
+      "dishesHint": "In the order visitors read them. Tap a dish to change it.",
+      "dishNumber": "Dish {{n}}",
+      "openDishHint": "Opens the dish to change it",
+      "dishUp": "Move {{name}} up",
+      "dishDown": "Move {{name}} down",
+      "dishesFull": "Your menu has the most dishes it can hold.",
+      "addDish": "Add a dish",
+      "dish": "Dish",
+      "newDish": "New dish",
+      "dishName": "Name",
+      "dishNameHint": "Up to {{max}} characters.",
+      "dishDescription": "Short description",
+      "dishDescriptionHint": "Optional, up to {{max}} characters. No phone numbers, links or emails.",
+      "dishPrice": "Price, JOD",
+      "dishPriceHint": "Optional. As on your menu.",
+      "dishDietary": "Dietary",
+      "dishDietaryHint": "Optional. The same dietary options as your restaurant’s.",
+      "keepDish": "Keep",
+      "removeDish": "Remove this dish",
+      "removeDishAsk": "Remove this dish from the section?",
+      "noPrice": "No price",
+      "priceJod": "{{price}} JOD"
     }
   },
   "providerTabs": {
@@ -2273,7 +2358,8 @@
       "rating": "Highest first; listings with fewer than 3 reviews at the end",
       "nearest": "From where you are",
       "locationOff": "Turn on location for Petra City in your phone's settings to use this",
-      "stars": "Places to stay with the most stars first. Those without an official rating come after them, in the Petra City order."
+      "stars": "Places to stay with the most stars first. Those without an official rating come after them, in the Petra City order.",
+      "priceLevel": "Budget first, then Mid-range and Upscale; restaurants without a price level at the end"
     },
     "recommended": "Recommended by Petra City",
     "offerToday": "Offer today",
@@ -2593,7 +2679,50 @@
       "perNightPlace": "per night, for the whole place",
       "room": "Room"
     },
-    "access": "Access"
+    "access": "Access",
+    "restaurant": {
+      "levels": {
+        "budget": "Budget",
+        "mid_range": "Mid-range",
+        "upscale": "Upscale"
+      },
+      "priceLevel": "Price level",
+      "priceLevelHint": "Set by each restaurant; Petra City can change it.",
+      "meals": "Meals",
+      "features": "Seating and features",
+      "featuresHint": "Only those in use show. Restaurants with every one you choose.",
+      "dietaryHint": "The restaurant’s own answer, or a dish on its menu.",
+      "unanswered": "While one of these filters is on, restaurants that haven’t answered it are left out.",
+      "menu": "Menu",
+      "tax": {
+        "included": "Prices in JOD, tax and service included",
+        "added": "Prices in JOD; tax and service are added to the bill",
+        "unsaid": "Prices in JOD"
+      },
+      "fullMenu_one": "See the full menu · {{count}} dish",
+      "fullMenu_other": "See the full menu · {{count}} dishes",
+      "title": "At the restaurant",
+      "mealsLabel": "Meals",
+      "dietaryLabel": "Dietary options",
+      "featuresLabel": "Seating and features",
+      "alcoholLabel": "Alcohol",
+      "alcohol": {
+        "served": "Alcohol served",
+        "none": "No alcohol"
+      },
+      "reservationsLabel": "Reservations",
+      "reservations": {
+        "walk_ins": "Walk-ins welcome",
+        "recommended": "Reservations recommended",
+        "needed": "Reservations needed"
+      },
+      "reserveThere": "Reserve at the restaurant: Petra City doesn’t take reservations.",
+      "noMenu": "This restaurant hasn’t added its menu yet.",
+      "showOnly": "Show only dishes that are",
+      "noneFor": "No dish on this menu is tagged {{list}}.",
+      "showAll": "Show every dish",
+      "menuNote": "Prices as on the restaurant’s menu. Petra City doesn’t take orders or payments for restaurants."
+    }
   },
   "order": {
     "title": "How we order results",
@@ -2683,7 +2812,23 @@
       "tour_fitness": "fitness",
       "tour_uneven": "steps or uneven ground",
       "tour_after_dark": "after dark",
-      "tour_stops": "the stops"
+      "tour_stops": "the stops",
+      "tour_food": "food",
+      "experience_participation": "how visitors take part",
+      "experience_led_by": "who leads it",
+      "experience_venue": "where it takes place",
+      "transport_service": "the service",
+      "transport_route": "where it goes",
+      "transport_time": "how long it takes",
+      "transport_vehicles": "the vehicles",
+      "stay_times": "check-in and check-out",
+      "stay_facilities": "what the place offers",
+      "stay_rules": "the house rules",
+      "stay_rooms": "the room types",
+      "restaurant_meals": "the meals served",
+      "restaurant_features": "seating and features",
+      "restaurant_dietary": "dietary options",
+      "restaurant_menu": "the menu"
     },
     "gain": "+{{points}}",
     "allDone": "This listing has everything the score counts.",

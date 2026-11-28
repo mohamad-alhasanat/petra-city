@@ -3,10 +3,13 @@ import { ListingInputSchema, NO_EXPERIENCE_INPUT } from '@petra-city/shared';
 import {
   addStepsOf,
   bookingTyped,
+  dishesOf,
   draftFromListing,
   emptyDraft,
   inputFromDraft,
+  menuHasPrices,
   newRoom,
+  newSection,
   newVehicle,
   newVersion,
   priceTyped,
@@ -21,6 +24,7 @@ import {
   versionsAt,
   withTime,
   withRoom,
+  withSection,
   withVehicle,
   withVersion,
 } from './draft';
@@ -127,7 +131,8 @@ describe("the provider's listing form (B1)", () => {
 
   it("asks a tour guide's tour its own questions in The tour, after Details: 6 steps (Stage F3)", () => {
     expect(addStepsOf('tour_guide')).toEqual(['basics', 'photos', 'details', 'tour', 'price', 'check']);
-    expect(addStepsOf('restaurant')).toHaveLength(5);
+    // A restaurant asks its own questions too (Stage F10): The restaurant and Menu and hours, 6 steps.
+    expect(addStepsOf('restaurant')).toHaveLength(6);
     expect(stepOfField('tour.stops.1.location', 'tour_guide')).toBe(4);
     expect(stepOfField('hours', 'tour_guide')).toBe(5);
     expect(stepOfField('lng', 'tour_guide')).toBe(5);
@@ -438,5 +443,79 @@ describe('a place to stay in Provider Mode (Stage F8)', () => {
     const renamed = withRoom(two, 0, { ...two.stay.rooms[0]!, name: 'Test' });
     expect(renamed.stay.rooms[0]?.name).toBe('Test');
     expect(withRoom(two, 0, null).stay.rooms.map((r) => r.id)).toEqual([two.stay.rooms[1]?.id]);
+  });
+});
+
+describe('a restaurant in Provider Mode (Stage F10)', () => {
+  const RESTAURANT = ListingInputSchema.parse({
+    name: 'Test Kitchen',
+    description: 'Test description.',
+    lng: 35.44,
+    lat: 30.32,
+    phone: '+000 00 000 0000',
+    price_info: 'Test range',
+    restaurant: {
+      meals: ['lunch'],
+      price_level: 'budget',
+      features: ['wifi'],
+      dietary: ['halal'],
+      alcohol: 'none',
+      reservations: 'needed',
+      menu_tax: 'included',
+      menu: [
+        {
+          name: 'Test starters',
+          dishes: [
+            { name: 'Test soup', description: 'Test lentils', price_fils: 2500, dietary: ['vegan'] },
+            { name: 'Test dip', price_fils: null },
+          ],
+        },
+      ],
+    },
+  });
+
+  it('asks The restaurant, then Menu and hours, with its hours and contact boxes there', () => {
+    expect(addStepsOf('restaurant')).toEqual(['basics', 'photos', 'details', 'restaurant', 'menu', 'check']);
+    expect(stepOfField('restaurant.meals', 'restaurant')).toBe(4);
+    expect(stepOfField('price_info', 'restaurant')).toBe(4);
+    expect(stepOfField('restaurant.menu.1.dishes.0.name', 'restaurant')).toBe(5);
+    expect(stepOfField('restaurant.menu_tax', 'restaurant')).toBe(5);
+    expect(stepOfField('hours.periods.0', 'restaurant')).toBe(5);
+    expect(stepOfField('phone', 'restaurant')).toBe(5);
+    expect(stepOfField('lng', 'restaurant')).toBe(3);
+  });
+
+  it('gives back the restaurant it was filled from, each dish price as typed', () => {
+    const draft = draftFromListing(RESTAURANT);
+    expect(draft.restaurant.menu[0]?.dishes[0]?.price).toBe('2.5');
+    expect(draft.restaurant.priceLevel).toBe('budget');
+    expect(inputFromDraft('restaurant', draft).restaurant).toEqual(RESTAURANT.restaurant);
+    // Only a restaurant sends them.
+    expect(inputFromDraft('experience', draft).restaurant).toBeNull();
+    // Words trimmed, a price typed with a comma read as JOD.
+    const typed = {
+      ...draft,
+      restaurant: {
+        ...draft.restaurant,
+        menu: [{ name: ' Test mains ', dishes: [{ name: ' Test lamb ', description: '', price: '9,5', dietary: [] }] }],
+      },
+    };
+    expect(inputFromDraft('restaurant', typed).restaurant?.menu).toEqual([
+      { name: 'Test mains', dishes: [{ name: 'Test lamb', description: '', price_fils: 9500, dietary: [] }] },
+    ]);
+  });
+
+  it('adds, changes and removes a section, and knows when the menu has prices', () => {
+    const d = draftFromListing(RESTAURANT);
+    const added = withSection(d, 1, { ...newSection(), name: 'Test drinks' });
+    expect(added.restaurant.menu.map((s) => s.name)).toEqual(['Test starters', 'Test drinks']);
+    const changed = withSection(added, 1, { name: 'Test teas', dishes: [] });
+    expect(changed.restaurant.menu[1]?.name).toBe('Test teas');
+    expect(withSection(changed, 0, null).restaurant.menu.map((s) => s.name)).toEqual(['Test teas']);
+    expect(dishesOf(d.restaurant.menu)).toBe(2);
+    expect(menuHasPrices(d.restaurant.menu)).toBe(true);
+    expect(
+      menuHasPrices([{ name: 'Test', dishes: [{ name: 'Test', description: '', price: ' ', dietary: [] }] }]),
+    ).toBe(false);
   });
 });

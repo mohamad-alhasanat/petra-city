@@ -40,6 +40,7 @@ import { ExperienceFields } from '../../src/provider/ExperienceFields';
 import { TourFields } from '../../src/provider/TourFields';
 import { TripFields, TripPickupFields, TripRulesFields, TripVehiclesFields } from '../../src/provider/TripFields';
 import { RoomsFields, StayBookingFields, StayFields } from '../../src/provider/StayFields';
+import { MenuFields, RestaurantFields } from '../../src/provider/RestaurantFields';
 import { stayTyped, tripBooked } from '../../src/provider/draft';
 import { bookingTyped, inputFromDraft, priceTyped } from '../../src/provider/draft';
 import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
@@ -280,7 +281,20 @@ export default function ListingForm() {
           <BookingFields form={form} set={set} category={category} error={error} />
           <CancellationFields form={form} set={set} error={error} />
         </>
-      ) : stays ? null : (
+      ) : stays ? null : LISTING_RULES[category].questions === 'restaurant' ? (
+        // A restaurant (Stage F10, canvas boards 4 and 5): The restaurant, its menu, its hours and its pin.
+        <>
+          <FormHeading>{t('provider.restaurant.title')}</FormHeading>
+          <RestaurantFields {...fieldsProps} />
+          <FormHeading>{t('provider.menu.title')}</FormHeading>
+          <MenuFields form={form} set={set} lists={lists} error={error} problems={missing} />
+          <View style={styles.part}>
+            <HoursFields form={form} set={set} problem={hoursError} />
+          </View>
+          <FormHeading>{t('provider.form.sections.location')}</FormHeading>
+          <LocationCard form={form} set={set} category={category} error={error} />
+        </>
+      ) : (
         <>
           <FormHeading>{t('provider.form.sections.price')}</FormHeading>
           <PriceFields {...fieldsProps} />

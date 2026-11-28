@@ -7,7 +7,17 @@ import type { OptionList, OptionLists, OptionView, ProviderListing, ProviderList
 import { useAccount } from '../account/AccountProvider';
 import { AccountApiError } from '../account/api';
 import { takePickedPin } from '../account/pin';
-import { answersOf, draftFromListing, emptyDraft, inputFromDraft, withRoom, withVehicle, withVersion } from './draft';
+import {
+  answersOf,
+  draftFromListing,
+  emptyDraft,
+  inputFromDraft,
+  withRoom,
+  withSection,
+  withVehicle,
+  withVersion,
+} from './draft';
+import { takeSectionResult } from './menu';
 import { takeRoomResult } from './rooms';
 import type { ListingDraft, SetDraft } from './draft';
 import { roundSpot, takePickedTrail, takeStopResult, withStop } from './tour';
@@ -76,6 +86,9 @@ export function useListingEditor(id: string | undefined) {
       // A place to stay's room type written or removed on its own screen (Stage F8).
       const room = takeRoomResult();
       if (room) setForm((f) => withRoom(f, room.index, room.room));
+      // A restaurant's menu section written or removed on its own screen (Stage F10).
+      const section = takeSectionResult();
+      if (section) setForm((f) => withSection(f, section.index, section.section));
       const end = takePickedPin('tour_end');
       const venue = takePickedPin('venue');
       const stop = takeStopResult();

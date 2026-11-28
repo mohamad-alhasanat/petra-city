@@ -7,7 +7,7 @@ import { X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { openNow, radius, space, touchTargetMin } from '@petra-city/shared';
+import { openNow, radius, restaurantOf, space, touchTargetMin } from '@petra-city/shared';
 import type { HoursInput } from '@petra-city/shared';
 import type { ContentKind, ContentRecord } from '../content/db';
 import { formatDistance } from '../content/text';
@@ -92,7 +92,13 @@ export function PreviewCard(props: PreviewCardProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { title, label, picture, distanceM, record, kind, details = [], favourite, onClose, onOpen, onGo } = props;
-  const meta = [label, distanceM === null ? null : t('map.card.away', { distance: formatDistance(distanceM) })]
+  // A restaurant's price level (Stage F10, canvas READ ME), after its kind.
+  const level = kind === 'places' && record?.category === 'food' ? (restaurantOf(record)?.price_level ?? null) : null;
+  const meta = [
+    label,
+    level ? t(`pages.restaurant.levels.${level}`) : null,
+    distanceM === null ? null : t('map.card.away', { distance: formatDistance(distanceM) }),
+  ]
     .filter(Boolean)
     .join(' · ');
   const buttons = (

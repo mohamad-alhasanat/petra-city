@@ -167,7 +167,8 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'price_info', kind: 'text', lines: 2 },
     { key: 'hours', kind: 'hours' },
     ...DETAILS,
-    // A place to stay's answers and room types (Stage F8): on its own steps only.
+    // A place to stay's answers and room types (Stage F8), a restaurant's answers and menu (Stage F10): on their own
+    // steps only.
     { key: 'details', kind: 'stay' },
     // A place to stay's booking (Stage F9): on its Booking step only, in its own card (STAY_BOOKING_KEYS).
     { key: 'instant_confirm', kind: 'check' },

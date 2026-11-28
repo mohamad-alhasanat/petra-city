@@ -2,12 +2,14 @@
 // name, rating and Recommended label, facts as chips, price and offers, Hosted by, the overview, what's included,
 // "Know before you go" (hours), next days, reviews, and Go within thumb reach. Every other place keeps the page Mohamad
 // approved (Q58; Q175): photos, today's hours, summary, audio, good to know, description, "Report an error", and Go.
-// A place to stay booked in the app (Stage F9) has its cancellation rule and Book: its dates and rooms (book-stay).
+// A place to stay booked in the app (Stage F9) has its cancellation rule and Book: its dates and rooms (book-stay). A
+// restaurant (Stage F10, canvas board 2) has its chips, its menu's first dishes with "See the full menu" and At the
+// restaurant; it is no longer asked what is included.
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 import type { HoursInput } from '@petra-city/shared';
-import { kindListOf, space, stayOf, stayTakesBookings } from '@petra-city/shared';
+import { kindListOf, restaurantOf, space, stayOf, stayTakesBookings } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { useStaySearch } from '../../src/bookings/staySearch';
 import { useBookingsOpen } from '../../src/bookings/store';
@@ -60,6 +62,7 @@ import {
   stayChips,
 } from '../../src/ui/stay';
 import { ListingReviews, RatingLine } from '../../src/reviews/parts';
+import { MenuSectionPart, RestaurantFacts, restaurantChips } from '../../src/ui/restaurant';
 
 export default function Place() {
   const { t } = useTranslation();
@@ -107,6 +110,8 @@ function PlaceListing({ id, place }: { id: string; place: ContentRecord }) {
   // its house rules; its official rating and its distance under its name.
   const stays = place.category === 'accommodation';
   const stay = stays ? stayOf(place) : null;
+  // A restaurant (Stage F10): its answers and menu.
+  const food = restaurant ? restaurantOf(place) : null;
   const hours = stays ? null : (place.hours as HoursInput | null);
   const notJoin = cannotJoin(place, t);
   // Booked in the app (Stage F9) once it has its times and a ready room type, and booking is open (Q153 A).
@@ -146,15 +151,19 @@ function PlaceListing({ id, place }: { id: string; place: ContentRecord }) {
           </View>
         )}
         <TodayLine hours={hours} />
-        <FactChips chips={[...stayChips(stay, t), ...factChips(place, labels, t)]} />
+        <FactChips
+          chips={[...stayChips(stay, t), ...restaurantChips(food, labels, t), ...factChips(place, labels, t)]}
+        />
         <PriceLine record={place} inWords={restaurant} />
         <ProviderOffers offers={offersFrom(offers, 'places', id, new Date())} />
         <HostedBy providerId={place.provider_id} />
         {stays && <RoomsSection record={place} />}
+        {restaurant && <MenuSectionPart id={id} restaurant={food} />}
         <Overview lead={en(place.summary) || undefined} text={en(place.description)} />
         <AudioGuide ids={(place.audio as string[] | undefined) ?? []} />
         {stays && <OffersSection stay={stay} />}
-        {!stays && <IncludedList record={place} />}
+        {!stays && !restaurant && <IncludedList record={place} />}
+        {restaurant && <RestaurantFacts restaurant={food} />}
         {stays && <HouseRules stay={stay} />}
         {stays && <StayCancellation record={place} />}
         {(Boolean(hours) || notJoin.length > 0 || typeof place.official_url === 'string') && (

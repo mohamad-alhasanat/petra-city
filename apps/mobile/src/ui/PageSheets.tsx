@@ -204,6 +204,10 @@ export function FilterSheet({
     if (group === 'officialRating') return options.officialRatings.length > 0;
     if (group === 'bedrooms') return options.bedrooms.length > 0;
     if (group === 'facilities') return options.facilities.length > 0;
+    // A restaurant's (Stage F10).
+    if (group === 'priceLevel') return options.priceLevels.length > 0;
+    if (group === 'meals') return options.meals.length > 0;
+    if (group === 'features') return options.features.length > 0;
     return options[group];
   };
   const groups = PAGE_FILTERS[category].filter(shown);
@@ -232,6 +236,24 @@ export function FilterSheet({
               ? t('pages.trip.wheelchairHint')
               : undefined;
   const range = options.units.find((u) => u.unit === unit) ?? null;
+  // Restaurants (Stage F10, canvas board 1): their dietary options sit with what they serve, before the guest rating.
+  const restaurants = category === 'restaurants';
+  const dietarySection = groups.includes('dietary') && (
+    <Section title={t('pages.dietary')} hint={restaurants ? t('pages.restaurant.dietaryHint') : null}>
+      <View style={styles.chips}>
+        {orderedValues(labels, 'dietary', options.dietary, [])
+          .filter((d) => options.dietary.includes(d))
+          .map((d) => (
+            <ToggleChip
+              key={d}
+              label={optionLabel(labels, 'dietary', d, d.replaceAll('_', ' '))}
+              on={draft.dietary.includes(d)}
+              onPress={() => set({ dietary: toggle(draft.dietary, d) })}
+            />
+          ))}
+      </View>
+    </Section>
+  );
   const low = draft.price && draft.price.unit === unit ? draft.price.min : (range?.min ?? 0);
   const high = draft.price && draft.price.unit === unit ? draft.price.max : (range?.max ?? 0);
 
@@ -337,6 +359,54 @@ export function FilterSheet({
                   label={kindWords(labels, list, k, t)}
                   on={draft.kinds.includes(k)}
                   onPress={() => set({ kinds: toggle(draft.kinds, k) })}
+                />
+              ))}
+          </View>
+        </Section>
+      )}
+      {/* A restaurant's (Stage F10, canvas board 1): its price level, meals, dietary options, seating and features. */}
+      {groups.includes('priceLevel') && (
+        <Section title={t('pages.restaurant.priceLevel')} hint={t('pages.restaurant.priceLevelHint')}>
+          <View style={styles.chips}>
+            {options.priceLevels.map((level) => (
+              <ToggleChip
+                key={level}
+                label={t(`pages.restaurant.levels.${level}`)}
+                on={draft.priceLevels.includes(level)}
+                onPress={() => set({ priceLevels: toggle(draft.priceLevels, level) as typeof draft.priceLevels })}
+              />
+            ))}
+          </View>
+        </Section>
+      )}
+      {groups.includes('meals') && (
+        <Section title={t('pages.restaurant.meals')}>
+          <View style={styles.chips}>
+            {orderedValues(labels, 'meal', options.meals, [])
+              .filter((m) => options.meals.includes(m))
+              .map((m) => (
+                <ToggleChip
+                  key={m}
+                  label={optionLabel(labels, 'meal', m, m.replaceAll('_', ' '))}
+                  on={draft.meals.includes(m)}
+                  onPress={() => set({ meals: toggle(draft.meals, m) })}
+                />
+              ))}
+          </View>
+        </Section>
+      )}
+      {restaurants && dietarySection}
+      {groups.includes('features') && (
+        <Section title={t('pages.restaurant.features')} hint={t('pages.restaurant.featuresHint')}>
+          <View style={styles.chips}>
+            {orderedValues(labels, 'restaurant_feature', options.features, [])
+              .filter((x) => options.features.includes(x))
+              .map((x) => (
+                <ToggleChip
+                  key={x}
+                  label={optionLabel(labels, 'restaurant_feature', x, x.replaceAll('_', ' '))}
+                  on={draft.features.includes(x)}
+                  onPress={() => set({ features: toggle(draft.features, x) })}
                 />
               ))}
           </View>
@@ -491,22 +561,7 @@ export function FilterSheet({
           </View>
         </Section>
       )}
-      {groups.includes('dietary') && (
-        <Section title={t('pages.dietary')}>
-          <View style={styles.chips}>
-            {orderedValues(labels, 'dietary', options.dietary, [])
-              .filter((d) => options.dietary.includes(d))
-              .map((d) => (
-                <ToggleChip
-                  key={d}
-                  label={optionLabel(labels, 'dietary', d, d.replaceAll('_', ' '))}
-                  on={draft.dietary.includes(d)}
-                  onPress={() => set({ dietary: toggle(draft.dietary, d) })}
-                />
-              ))}
-          </View>
-        </Section>
-      )}
+      {!restaurants && dietarySection}
       {toggles.filter((g) => g !== 'openNow').length > 0 && (
         <View style={divided}>
           {toggles
@@ -530,6 +585,11 @@ export function FilterSheet({
       {tripPage && (
         <AppText variant="small" tone="muted" style={divided}>
           {t('pages.trip.notBookedFiltered')}
+        </AppText>
+      )}
+      {restaurants && (groups.includes('priceLevel') || groups.includes('meals') || groups.includes('features')) && (
+        <AppText variant="small" tone="muted" style={divided}>
+          {t('pages.restaurant.unanswered')}
         </AppText>
       )}
     </Sheet>
@@ -562,8 +622,13 @@ export function SortSheet({
       <View accessibilityRole="radiogroup">
         {PAGE_SORTS[category].map((key) => {
           const on = key === sort;
+          // A restaurant's price is its level (Stage F10): Budget first.
           const hint =
-            key === 'nearest' && locationOff ? t('pages.sortHints.locationOff') : t(`pages.sortHints.${key}`);
+            key === 'nearest' && locationOff
+              ? t('pages.sortHints.locationOff')
+              : key === 'price' && category === 'restaurants'
+                ? t('pages.sortHints.priceLevel')
+                : t(`pages.sortHints.${key}`);
           return (
             <View key={key}>
               <Pressable

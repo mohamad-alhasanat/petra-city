@@ -4925,3 +4925,94 @@ dl.facts.money dd {
   color: var(--color-text);
   text-align: end;
 }
+
+/* A restaurant's menu (Stage F10, canvas board 8): one section open at a time, the others as rows. */
+.food-menu-sections {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-3);
+}
+.food-menu-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.food-menu-words {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.food-menu-section {
+  margin-top: 0;
+  border-color: var(--color-highlight);
+}
+.food-menu-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+}
+.food-menu-head > .field {
+  flex: 1 1 260px;
+}
+.food-menu-table .food-menu-price {
+  width: 96px;
+}
+.food-menu-tags {
+  min-width: 130px;
+  text-align: start;
+}
+.food-menu-tag-panel {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.food-menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.food-menu-actions .icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.food-menu-actions .remove-ask {
+  margin: 0;
+}
+/* A restaurant's menu in the preview (Stage F10, canvas board 2): sections of dishes, prices to the end. */
+.phone-screen .app-menu {
+  display: grid;
+  gap: var(--space-3);
+}
+.phone-screen .app-menu-title {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.phone-screen .app-menu-dish + .app-menu-dish {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+.phone-screen .app-menu-dish p {
+  margin: 0;
+}
+.phone-screen .app-menu-line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.phone-screen .app-menu-tags {
+  color: var(--color-highlight);
+  font-size: 13px;
+}

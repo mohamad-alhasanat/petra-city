@@ -813,7 +813,8 @@
     "rooms": "Rooms",
     "children_ages": "Children’s ages",
     "arrival": "Arrival time",
-    "kept_back": "Rooms kept back"
+    "kept_back": "Rooms kept back",
+    "restaurant": "The restaurant"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -1375,7 +1376,10 @@
     "adults_too_many": "Too many adults for these rooms: add a room.",
     "beds_too_few": "Not enough beds for the group: add a room or an extra bed.",
     "extra_beds_too_many": "Too many extra beds for these rooms.",
-    "min_nights_too_many": "Nights at least is 1 to 14."
+    "min_nights_too_many": "Nights at least is 1 to 14.",
+    "dish_needed": "Add at least one dish to this section.",
+    "too_many_sections": "At most 12 sections in a menu.",
+    "too_many_dishes": "At most 150 dishes in a menu."
   },
   "pack": {
     "title": "App content",
@@ -1685,7 +1689,7 @@
         "id": "listings",
         "title": "A listing, one step at a time",
         "paragraphs": [
-          "A listing on the five provider pages (Tour Guides, Things To Do, Transportation, Accommodation, Restaurants), yours or a provider's, opens in steps: Basics, Details, Price and times (Price and hours for places and services), Booking (experiences), Location, Photos and Publish. Every other record keeps its one page.",
+          "A listing on the five provider pages (Tour Guides, Things To Do, Transportation, Accommodation, Restaurants), yours or a provider's, opens in steps: Basics, Details, Price and times (Price and hours for places and services), Booking (experiences), Location, Photos and Publish. Each page adds its own questions: The tour, The experience, The trip, The stay with Rooms and prices, or The restaurant with Menu, where a restaurant’s Price and hours becomes Opening hours. Every other record keeps its one page.",
           "The step list shows a tick where nothing is left to fix and an orange dot where something is. Back and Next walk the steps; the list jumps to any of them. One Save keeps the changes of every step, and the step stays in the page’s address, so a reload stays on it.",
           "Beside the steps, the preview shows the listing as the app’s page shows it, from what you type: \"Not saved yet\" until you save, then \"Saved, not published\" or \"As in the app\". It opens at the part the step changes; switch Dark and Light. When the window is narrow it sits under the step: Show the preview.",
           "Publish, the last step, lists what still stops publishing, each with a link to its step; then the Recommended tick, the listing’s place on its page, its provider and Delete."
@@ -1801,6 +1805,17 @@
             "src": "stay-booking-step",
             "alt": "A place to stay on its step Booking: Confirm instantly off, Last booking for a night set to When check-in closes and Cancellation set to Free until 3 days before check-in, with the preview beside it showing the house rules and the cancellation rule above Choose your dates."
           }
+        ]
+      },
+      {
+        "id": "restaurants",
+        "title": "Restaurants: menu, meals and price level",
+        "paragraphs": [
+          "A listing on Restaurants has two steps of its own after Details. The restaurant: the meals it serves (from your Meals list), its price level (Budget, Mid-range or Upscale), its price range in words, its seating and features (from your Restaurant features list), the dietary needs its kitchen meets (Dietary options, the list Things To Do uses), alcohol, and reservations (walk-ins welcome, recommended or needed). Every answer is optional: the app shows only what is answered. A restaurant doesn’t ask What’s included or Not included: its features and menu say it (what was saved before is kept, not shown).",
+          "Menu: the menu’s tax line (tax and service included, or added to the bill), then up to 12 sections and 150 dishes. One section is open at a time; Open shows another. Each section has its name and its dishes in a table: the dish’s name, a short description, its price in JOD as on the restaurant’s menu (optional) and its dietary tags (your own options only). Move sections and dishes up or down; Remove asks once more. Publishing needs each section named and with a dish, and each dish named; a provider’s words carry no phone number, link or email.",
+          "Opening hours takes the place of Price and hours: the same week editor, which the page’s hours and the Open now filter use. Its old price and unit and its ticket words are kept, not shown.",
+          "Visitors see the price level on the restaurant’s card, before today’s opening line, and on the map’s card. Its page shows chips (price level, meals, its first dietary option and feature), the price in words, the menu’s first dishes with “See the full menu” (a menu of 6 dishes or fewer shows in full), and At the restaurant. The full menu jumps between sections and can show only the dishes for a dietary need. Restaurants filter on the price level, meals, dietary options (the restaurant’s own or one of its dishes) and seating and features (every one chosen), and Price sorts Budget first. Restaurants are never booked or paid in the app; visitors reserve at the restaurant.",
+          "Settings → Choice lists has two new lists. Restaurant features: open, with 10 starter options to rename, add to or delete (once no restaurant uses it); providers choose from it only. Meals: built in, renamed and reordered only. A dietary option a restaurant or a dish uses can’t be deleted either."
         ]
       },
       {
@@ -2610,7 +2625,12 @@
         "facilities": "What it offers",
         "house_rules": "House rules",
         "rooms": "Room types",
-        "stay_booking": "How guests book it"
+        "stay_booking": "How guests book it",
+        "restaurant": "The restaurant",
+        "meals": "Meals served",
+        "features": "Seating and features",
+        "dietary": "Dietary options",
+        "menu": "Menu"
       },
       "suggested": "{{label}} (suggested by the provider: decide in Choice lists)",
       "wayBoth": "{{from}} ⇄ {{to}}",
@@ -2693,7 +2713,9 @@
       "facility": "Facilities",
       "room_feature": "Room features",
       "bed_type": "Bed types",
-      "official_rating": "Official ratings"
+      "official_rating": "Official ratings",
+      "restaurant_feature": "Restaurant features",
+      "meal": "Meals"
     },
     "toReview": "To review",
     "countWithNew": "{{count}} · {{waiting}} new",
@@ -2885,7 +2907,7 @@
     "createFirst": "Create the draft first (Save at the bottom): then you can add photos, send it or publish it.",
     "intro": {
       "basics": "Its name, its kind, and its own words.",
-      "details": "What is included, its languages, and who can join.",
+      "details": "Its languages and who can join, and what is included where the page asks it.",
       "tour": "How the tour goes. Every answer is optional: the app shows only what is answered.",
       "experience": "What visitors do and eat, and where. Every answer is optional: the app shows only what is answered.",
       "priceTimes": "What it costs, and when it is open. Up to 3 versions, each with its own price, times and places.",
@@ -2898,7 +2920,10 @@
       "priceVehicles": "Its vehicles, up to 3: each with its passengers, bags, child seats, price for the whole vehicle and how many the driver has. Then its hours.",
       "stay": "When guests arrive and leave, what the place offers and its house rules: the same answers as the provider's step in the app. Its official rating is yours alone.",
       "rooms": "Its room types, up to 10: who fits, beds, breakfast, extra beds, photos, a price per night, the fewest nights and prices for chosen dates. Its card shows “From” the cheapest.",
-      "stayBooking": "How guests book this stay: the same answers as the provider’s step in the app."
+      "stayBooking": "How guests book this stay: the same answers as the provider’s step in the app.",
+      "restaurant": "What it serves and what visitors find there: the same answers as the owner’s step in the app. Every answer is optional: the app shows only what is answered.",
+      "menu": "Its sections and dishes as the restaurant’s own menu has them. Prices and dietary tags are optional; visitors see the first dishes on the page and the whole menu a tap away.",
+      "hours": "Its opening hours: the page’s hours and the Open now filter use them."
     },
     "preview": "Preview in the app",
     "previewState": {
@@ -2915,7 +2940,10 @@
     "priceVehicles": "Price and times",
     "stay": "The stay",
     "rooms": "Rooms and prices",
-    "stayBooking": "Booking"
+    "stayBooking": "Booking",
+    "restaurant": "The restaurant",
+    "menu": "Menu",
+    "hours": "Opening hours"
   },
   "picks": {
     "title": "Recommended by Petra City",
@@ -3158,7 +3186,22 @@
     "stayFreeCancellation_one": "Free cancellation until {{count}} day before check-in",
     "stayFreeCancellation_other": "Free cancellation until {{count}} days before check-in",
     "stayCancellationHint": "Guests see it as a date once they choose theirs.",
-    "chooseDates": "Choose your dates"
+    "chooseDates": "Choose your dates",
+    "menu": "Menu",
+    "menuTax": {
+      "included": "Prices in JOD, tax and service included",
+      "added": "Prices in JOD; tax and service are added to the bill"
+    },
+    "fullMenu_one": "See the full menu · {{count}} dish",
+    "fullMenu_other": "See the full menu · {{count}} dishes",
+    "atRestaurant": "At the restaurant",
+    "restaurantFacts": {
+      "meals": "Meals",
+      "dietary": "Dietary options",
+      "features": "Seating and features",
+      "alcohol": "Alcohol",
+      "reservations": "Reservations"
+    }
   },
   "tour": {
     "questions": "The tour's questions",
@@ -3649,5 +3692,78 @@
       "non_refundable": "Guests get nothing back if they cancel or don’t come. If the place or Petra City cancels, they get everything back."
     },
     "asDate": "Guests see the rule as a date at the check-in time: for a stay from Tue 15 Dec with check-in from 14:00, free until 3 days before reads “Free cancellation until Sat 12 Dec, 14:00”."
+  },
+  "restaurant": {
+    "label": "The restaurant",
+    "notSaid": "Not said",
+    "meals": "Meals served",
+    "priceLevel": "Price level",
+    "priceLevelHint": "On cards, in the Price level filter and in Sort. You can set or change it for any restaurant.",
+    "levels": {
+      "budget": "Budget",
+      "mid_range": "Mid-range",
+      "upscale": "Upscale"
+    },
+    "features": "Seating and features",
+    "featuresHint": "Your list in Settings → Choice lists → Restaurant features.",
+    "dietary": "Dietary options",
+    "dietaryHint": "The needs its kitchen can meet. Single dishes are tagged on Menu.",
+    "alcohol": "Alcohol",
+    "alcoholValues": {
+      "served": "Alcohol served",
+      "none": "No alcohol"
+    },
+    "reservations": "Reservations",
+    "reservationsHint": "Visitors reserve at the restaurant: Petra City doesn’t take reservations.",
+    "reservationsValues": {
+      "walk_ins": "Walk-ins welcome",
+      "recommended": "Reservations recommended",
+      "needed": "Reservations needed"
+    },
+    "menu": "Menu",
+    "menuHint": "Up to {{sections}} sections and {{dishes}} dishes in all.",
+    "tax": "Prices on the menu",
+    "taxHint": "Shown above the menu once a dish has a price.",
+    "taxValues": {
+      "included": "Tax and service included",
+      "added": "Tax and service added to the bill"
+    },
+    "noMenu": "No menu yet: add its first section.",
+    "sectionNumber": "Section {{n}}",
+    "sectionLabel": "Menu, section {{n}}",
+    "dishLabel": "Menu, section {{section}}, dish {{n}}",
+    "unnamed": "No name yet",
+    "dishCount_one": "{{count}} dish",
+    "dishCount_other": "{{count}} dishes",
+    "open": "Open",
+    "sectionName": "Section name",
+    "sectionNameHint": "Up to {{max}} characters, such as Starters, Mains or Drinks.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "dish": "Dish",
+    "dishDescription": "Short description",
+    "dishPrice": "Price, JOD",
+    "dishDietary": "Dietary",
+    "dishActions": "Order and remove",
+    "dishNameLabel": "Dish {{n}}: name",
+    "dishDescriptionLabel": "Dish {{n}}: short description",
+    "dishPriceLabel": "Dish {{n}}: price in JOD",
+    "dishTagsLabel": "Dish {{n}}: dietary tags",
+    "noTags": "None",
+    "tagsChosen_one": "{{count}} chosen",
+    "tagsChosen_other": "{{count}} chosen",
+    "dishUp": "Move dish {{n}} up",
+    "dishDown": "Move dish {{n}} down",
+    "removeDish": "Remove",
+    "removeDishAsk": "Remove dish {{n}}?",
+    "addDish": "Add a dish",
+    "removeSection": "Remove section {{n}}",
+    "removeSectionAsk_zero": "Remove this section?",
+    "removeSectionAsk_one": "Remove this section and its {{count}} dish?",
+    "removeSectionAsk_other": "Remove this section and its {{count}} dishes?",
+    "addSection": "Add a section",
+    "sectionsFull": "{{max}} sections: the most a menu can have.",
+    "dishesFull": "{{max}} dishes: the most a menu can have.",
+    "menuRules": "A section needs its name and at least one dish; a dish needs its name. Remove asks once more. One Save keeps every step’s changes."
   }
 }

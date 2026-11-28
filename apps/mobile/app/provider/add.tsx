@@ -55,6 +55,7 @@ import { QualityCard } from '../../src/provider/QualityCard';
 import { TourFields } from '../../src/provider/TourFields';
 import { TripFields, TripPickupFields, TripRulesFields, TripVehiclesFields } from '../../src/provider/TripFields';
 import { RoomsFields, StayBookingFields, StayFields } from '../../src/provider/StayFields';
+import { MenuFields, RestaurantFields } from '../../src/provider/RestaurantFields';
 import {
   addStepsOf,
   bookingTyped,
@@ -221,7 +222,7 @@ export default function AddListing() {
   }
 
   function next() {
-    if (stepId === 'price' && hoursIssue) {
+    if ((stepId === 'price' || stepId === 'menu') && hoursIssue) {
       setHoursChecked(true);
       return;
     }
@@ -249,6 +250,8 @@ export default function AddListing() {
     trip: tripTyped(form.trip),
     stay: stayTyped(form.stay),
     rooms: true,
+    restaurant: true,
+    menu: !hoursIssue,
     price: priceTyped(form) && bookingTyped(form),
     check: problems.length === 0 && !hoursIssue,
   };
@@ -338,6 +341,19 @@ export default function AddListing() {
           error={error}
           officialRating={existing?.official_rating ?? null}
         />
+      )}
+      {/* A restaurant (Stage F10, canvas boards 4 and 5): The restaurant, then its menu, hours and contact boxes. */}
+      {stepId === 'restaurant' && <RestaurantFields {...fieldsProps} />}
+      {stepId === 'menu' && (
+        <>
+          <FormHeading>{t('provider.menu.title')}</FormHeading>
+          <MenuFields form={form} set={set} lists={lists} error={error} problems={problems} />
+          <View style={styles.part}>
+            <HoursFields form={form} set={set} problem={hoursError} />
+          </View>
+          <FormHeading>{t('provider.form.sections.contact')}</FormHeading>
+          <ContactFields {...fieldsProps} />
+        </>
       )}
       {stepId === 'rooms' && (
         <>
@@ -481,7 +497,10 @@ function ListingPreview({
         })
       : shown && unit
         ? t(several ? 'provider.versions.fromPrice' : 'record.priceAmount', { amount: formatJod(shown.fils), unit })
-        : input.price_info;
+        : // A restaurant's card shows its price level in place of its words (Stage F10, Q240).
+          input.restaurant?.price_level
+          ? t(`pages.restaurant.levels.${input.restaurant.price_level}`)
+          : input.price_info;
   return (
     <Card style={styles.preview}>
       {photo ? (

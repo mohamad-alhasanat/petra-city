@@ -34,6 +34,7 @@ import type {
   QualityTip,
   TransportInput,
   StayInput,
+  RestaurantInput,
 } from '@petra-city/shared';
 import { api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
@@ -229,6 +230,54 @@ function stayLines(t: TFunction, lists: OptionLists | null, stay: StayInput | nu
   ];
 }
 
+/**
+ * A restaurant's answers (Stage F10): its meals, price level, seating and features, dietary options, alcohol and
+ * reservations on one line; its menu with each section and its dishes (price and dietary tags), and the menu's tax line.
+ * Nothing for any other listing.
+ */
+function restaurantLines(t: TFunction, lists: OptionLists | null, restaurant: RestaurantInput | null): Line[] {
+  if (!restaurant) return [];
+  const value = (key: string, now: string): Line => ({ key, before: '', now });
+  const several = (list: OptionList, values: readonly string[]) =>
+    values.map((v) => optionWords(t, lists, list, v)).join(', ');
+  const facts = [
+    restaurant.price_level ? t(`restaurant.levels.${restaurant.price_level}`) : null,
+    restaurant.alcohol ? t(`restaurant.alcoholValues.${restaurant.alcohol}`) : null,
+    restaurant.reservations ? t(`restaurant.reservationsValues.${restaurant.reservations}`) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const menu = [
+    restaurant.menu_tax ? t(`restaurant.taxValues.${restaurant.menu_tax}`) : null,
+    ...restaurant.menu.map((s) =>
+      [
+        `${s.name || '—'}:`,
+        s.dishes
+          .map((d) =>
+            [
+              d.name || '—',
+              d.price_fils !== null ? `${formatJod(d.price_fils)} JOD` : null,
+              d.description || null,
+              d.dietary.length > 0 ? several('dietary', d.dietary) : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          )
+          .join('; '),
+      ].join(' '),
+    ),
+  ]
+    .filter(Boolean)
+    .join('\n');
+  return [
+    value('restaurant', facts),
+    value('meals', several('meal', restaurant.meals)),
+    value('features', several('restaurant_feature', restaurant.features)),
+    value('dietary', several('dietary', restaurant.dietary)),
+    value('menu', menu),
+  ];
+}
+
 function listingLines(
   t: TFunction,
   lists: OptionLists | null,
@@ -301,6 +350,7 @@ function listingLines(
     value('meeting_point', listing.meeting_point ?? ''),
     ...tripLines(t, listing.transport ?? null, listing.cancellation ?? null),
     ...stayLines(t, lists, listing.stay ?? null, listing),
+    ...restaurantLines(t, lists, listing.restaurant ?? null),
     value('contact', contact),
   ];
 }
