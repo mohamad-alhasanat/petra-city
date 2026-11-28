@@ -137,6 +137,7 @@ export default function ListingForm() {
 
   return (
     <Screen
+      keepPosition
       footer={
         <View style={styles.footer}>
           <Problem text={checkAbove(t, error, labels)} />

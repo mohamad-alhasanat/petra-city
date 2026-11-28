@@ -8,7 +8,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { QUALITY_CHARACTERS, QUALITY_PHOTOS, radius, rankTips, space, touchTargetMin } from '@petra-city/shared';
-import type { ListingRank, RankTip } from '@petra-city/shared';
+import type { ListingRank, RankTip, RankedCategory } from '@petra-city/shared';
 import { positionWords } from '../../src/content/ordinal';
 import { LoadError, Loading, listingHref } from '../../src/provider/cards';
 import { useProviderListings } from '../../src/provider/useProviderListings';
@@ -58,7 +58,7 @@ const TIP_ICON: Record<RankTip['kind'], LucideIcon> = {
   times: Clock,
 };
 
-function tipWords(t: TFunction, tip: RankTip): string {
+function tipWords(t: TFunction, tip: RankTip, category: RankedCategory): string {
   switch (tip.kind) {
     case 'photos':
       return t('rank.tips.photos', { count: tip.count });
@@ -70,7 +70,8 @@ function tipWords(t: TFunction, tip: RankTip): string {
         keys: tip.keys.map((k) => t(`rank.detailKeys.${k}`)).join(', '),
       });
     case 'price':
-      return t('rank.tips.price');
+      // A restaurant's price is its level or its range in words (Stage F10).
+      return category === 'restaurants' ? t('rank.tips.priceRestaurant') : t('rank.tips.price');
     default:
       return t('rank.tips.times');
   }
@@ -165,7 +166,7 @@ function Details({ rank }: { rank: ListingRank }) {
             <View key={tip.kind} style={styles.tip}>
               <Icon color={colors.highlight} size={20} strokeWidth={2} />
               <AppText tone="text" style={styles.grow}>
-                {tipWords(t, tip)}
+                {tipWords(t, tip, rank.category)}
               </AppText>
               <AppText variant="strong" tone="highlight">
                 {t('rank.gain', { points: one(tip.points) })}

@@ -2797,7 +2797,8 @@
       "details_other": "Answer {{count}} more details: {{keys}}",
       "price": "Add the price and what it is for",
       "times": "Add the start times or opening hours",
-      "bookings": "Keep answering bookings in time"
+      "bookings": "Keep answering bookings in time",
+      "priceRestaurant": "Choose the price level, or add the price range"
     },
     "detailKeys": {
       "included": "what's included",

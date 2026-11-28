@@ -2668,7 +2668,10 @@
       "facility": "What a place to stay offers. Providers pick from this list on their step The stay, and the Accommodation page filters on it. They can't add their own: add the ones they ask for. An option a stay uses can't be deleted.",
       "room_feature": "What a room type has. Providers pick from this list for each room type. They can't add their own. An option a room type uses can't be deleted.",
       "bed_type": "The beds a room type lists, with how many of each. Providers pick from this list. They can't add their own. A bed type a room type uses can't be deleted.",
-      "official_rating": "Places to stay's official ratings, from each place's certificate. Only you set a stay's rating, on its step The stay. 5 to 1 stars and Not rated are built in (rename them if you like); add your own classes below."
+      "official_rating": "Places to stay's official ratings, from each place's certificate. Only you set a stay's rating, on its step The stay. 5 to 1 stars and Not rated are built in (rename them if you like); add your own classes below.",
+      "dietary": "The dietary needs of Things To Do’s food, of restaurants and of their dishes, and the Dietary filters. Providers may add their own (they wait under Suggested by providers); a dish takes your options only. An option in use can’t be deleted.",
+      "restaurant_feature": "A restaurant’s seating and features. Owners pick from this list on their step The restaurant, and the Restaurants page filters on it. They can’t add their own: add the ones they ask for. An option a restaurant uses can’t be deleted.",
+      "meal": "The meals a restaurant serves. Built in, so the Restaurants page’s Meals filter always works: rename and reorder them."
     },
     "empty": "No options yet. Add the first one below.",
     "newLabel": "New option",

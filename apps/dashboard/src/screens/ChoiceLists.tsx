@@ -39,6 +39,9 @@ const HINTED: ReadonlySet<string> = new Set([
   'room_feature',
   'bed_type',
   'official_rating',
+  'dietary',
+  'restaurant_feature',
+  'meal',
 ]);
 /** The lists whose own word replaces the general one (official ratings: only Mohamad sets a stay's). */
 const OWN_HINT: ReadonlySet<string> = new Set(['official_rating']);

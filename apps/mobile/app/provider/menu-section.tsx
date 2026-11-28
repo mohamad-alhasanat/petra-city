@@ -217,6 +217,30 @@ export default function MenuSectionScreen() {
         title={editing !== null && editing < dishes.length ? t('provider.menu.dish') : t('provider.menu.newDish')}
         subtitle={name.trim() || undefined}
         onClose={() => setEditing(null)}
+        footer={
+          <View style={styles.sheetFooter}>
+            <View style={styles.buttons}>
+              <View style={styles.grow}>
+                <Button kind="outline" label={t('common.cancel')} onPress={() => setEditing(null)} />
+              </View>
+              <View style={styles.grow}>
+                <Button label={t('provider.menu.keepDish')} onPress={keepDish} />
+              </View>
+            </View>
+            {editing !== null && editing < dishes.length && (
+              <RemoveAsk
+                label={t('provider.menu.removeDish')}
+                question={t('provider.menu.removeDishAsk')}
+                onRemove={() => {
+                  const at = editing;
+                  setDishes((list) => list.filter((_, n) => n !== at));
+                  setSent((s) => ({ ...s, dish: {} }));
+                  setEditing(null);
+                }}
+              />
+            )}
+          </View>
+        }
       >
         <TextField
           label={t('provider.menu.dishName')}
@@ -258,26 +282,6 @@ export default function MenuSectionScreen() {
           empty={t('provider.form.listEmpty')}
           error={editing !== null ? (dishProblem(editing).dietary ?? null) : null}
         />
-        <View style={styles.buttons}>
-          <View style={styles.grow}>
-            <Button kind="outline" label={t('common.cancel')} onPress={() => setEditing(null)} />
-          </View>
-          <View style={styles.grow}>
-            <Button label={t('provider.menu.keepDish')} onPress={keepDish} />
-          </View>
-        </View>
-        {editing !== null && editing < dishes.length && (
-          <RemoveAsk
-            label={t('provider.menu.removeDish')}
-            question={t('provider.menu.removeDishAsk')}
-            onRemove={() => {
-              const at = editing;
-              setDishes((list) => list.filter((_, n) => n !== at));
-              setSent((s) => ({ ...s, dish: {} }));
-              setEditing(null);
-            }}
-          />
-        )}
       </Sheet>
     </Screen>
   );
@@ -298,6 +302,7 @@ const styles = StyleSheet.create({
   arrow: { width: touchTargetMin, height: touchTargetMin, alignItems: 'center', justifyContent: 'center' },
   off: { opacity: 0.35 },
   pressed: { opacity: 0.85 },
-  buttons: { flexDirection: 'row', gap: space['3'], marginTop: space['2'] },
+  sheetFooter: { flex: 1, gap: space['2'] },
+  buttons: { flexDirection: 'row', gap: space['3'] },
   grow: { flex: 1 },
 });

@@ -105,6 +105,7 @@ const styles = StyleSheet.create({
     paddingStart: space['5'],
     paddingEnd: space['2'],
     paddingTop: space['2'],
+    paddingBottom: space['2'],
   },
   titles: { flex: 1, gap: space['1'] / 2 },
   close: { minWidth: touchTargetMin, minHeight: touchTargetMin, alignItems: 'center', justifyContent: 'center' },

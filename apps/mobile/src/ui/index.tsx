@@ -74,7 +74,8 @@ export function AppText({
 /**
  * A scrolling screen with its title. `footer` stays at the bottom, within thumb reach (the one primary action).
  * `hero`: a full-width picture across the top that carries the screen's title (Account); the content starts just over
- * its lower edge.
+ * its lower edge. `keepPosition`: what is in view stays where it is when something above it grows or shrinks (a form
+ * whose quality card changes as it is filled in, F10 try-out).
  */
 export function Screen({
   eyebrow,
@@ -83,6 +84,7 @@ export function Screen({
   footer,
   padded = true,
   hero,
+  keepPosition = false,
 }: {
   eyebrow?: string;
   title?: string;
@@ -90,6 +92,7 @@ export function Screen({
   footer?: ReactNode;
   padded?: boolean;
   hero?: ReactNode;
+  keepPosition?: boolean;
 }) {
   const { colors } = useTheme();
   return (
@@ -101,6 +104,7 @@ export function Screen({
           contentContainerStyle={hero ? styles.heroScroll : padded ? styles.padded : undefined}
           // Forms (account screens): a tap on a button works while the keyboard is open, and iOS scrolls the box into view.
           keyboardShouldPersistTaps="handled"
+          maintainVisibleContentPosition={keepPosition ? { minIndexForVisible: 1 } : undefined}
           automaticallyAdjustKeyboardInsets
         >
           {hero}

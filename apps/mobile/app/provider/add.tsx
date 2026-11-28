@@ -525,7 +525,7 @@ function ListingPreview({
           {input.name}
         </AppText>
         {price ? (
-          <AppText variant="strong" tone="text">
+          <AppText variant="strong" tone={input.restaurant?.price_level ? 'highlight' : 'text'}>
             {price}
           </AppText>
         ) : null}

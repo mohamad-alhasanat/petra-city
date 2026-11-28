@@ -6,6 +6,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { UtensilsCrossed } from 'lucide-react-native';
 import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { dishesFor, readyMenu, restaurantOf, radius, space, touchTargetMin } from '@petra-city/shared';
@@ -106,7 +107,7 @@ export default function FullMenu() {
             <AppText variant="small" tone="muted" style={styles.inset}>
               {t('pages.restaurant.showOnly')}
             </AppText>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            <View style={[styles.chips, styles.wrap]}>
               {tags.map((v) => (
                 <Chip
                   key={v}
@@ -116,7 +117,7 @@ export default function FullMenu() {
                   onPress={() => setNeeds((list) => (list.includes(v) ? list.filter((n) => n !== v) : [...list, v]))}
                 />
               ))}
-            </ScrollView>
+            </View>
           </View>
         )}
       </View>
@@ -127,6 +128,7 @@ export default function FullMenu() {
         <TaxLine restaurant={restaurant} sections={menu} />
         {shown.length === 0 ? (
           <Card style={styles.empty}>
+            <UtensilsCrossed color={colors.highlight} size={28} strokeWidth={2} />
             <AppText tone="text">{t('pages.restaurant.noneFor', { list: needs.map(tagWords).join(', ') })}</AppText>
             <Button kind="outline" label={t('pages.restaurant.showAll')} onPress={() => setNeeds([])} />
           </Card>
@@ -160,6 +162,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   bar: { paddingVertical: space['3'], gap: space['2'], borderBottomWidth: StyleSheet.hairlineWidth },
   chips: { flexDirection: 'row', gap: space['2'], paddingHorizontal: space['4'] },
+  wrap: { flexWrap: 'wrap' },
   only: { gap: space['1'] },
   inset: { paddingHorizontal: space['4'] },
   chip: {

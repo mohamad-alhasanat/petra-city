@@ -216,9 +216,9 @@ export function FilterSheet({
   const allToggles = groups.filter((g): g is Toggle => (TOGGLES as readonly string[]).includes(g));
   const tripToggles = tripPage ? allToggles.filter((g) => TRIP_TOGGLES.includes(g)) : [];
   const toggles = allToggles.filter((g) => !tripToggles.includes(g));
-  const tourFilters = groups.some((g) =>
-    ['privacy', 'fitness', 'pickup', 'ticket', 'afterDark', 'dietary', 'handsOn'].includes(g),
-  );
+  const tourFilters =
+    (category === 'tour_guides' || category === 'things_to_do') &&
+    groups.some((g) => ['privacy', 'fitness', 'pickup', 'ticket', 'afterDark', 'dietary', 'handsOn'].includes(g));
   const list = kindListOfPage(category);
   // A trip's price is for the whole vehicle, or per hour (Stage F7).
   const unitWords = (value: string) =>
