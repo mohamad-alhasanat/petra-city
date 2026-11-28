@@ -44,12 +44,15 @@ import type {
   Trail,
 } from './model.ts';
 import {
+  ALCOHOL_CHOICES,
   ALERT_SEVERITIES,
   ALERT_TYPES,
   AMENITY_TYPES,
   BREAKFAST_CHOICES,
   CHILDREN_RULES,
   DIFFICULTIES,
+  DISH_DESCRIPTION_MAX,
+  DISH_NAME_MAX,
   FITNESS_LEVELS,
   IdSchema,
   MAX_BED_KINDS,
@@ -61,6 +64,9 @@ import {
   MAX_DRIVE_MIN,
   MAX_EXTRA_BEDS,
   MAX_KINDS,
+  MAX_MENU_DISHES,
+  MAX_MENU_SECTIONS,
+  MAX_RESTAURANT_OPTIONS,
   MAX_ROOM_PHOTOS,
   MAX_ROOM_SIZE_M2,
   MAX_MIN_NIGHTS,
@@ -77,11 +83,15 @@ import {
   MAX_VEHICLE_SEATS,
   MAX_VEHICLES,
   MENU_MAX,
+  MENU_SECTION_NAME_MAX,
+  MENU_TAX_CHOICES,
   NODE_TYPES,
   PARTICIPATION,
   PARTIES_RULES,
   PETS_RULES,
   PLACE_CATEGORIES,
+  PRICE_LEVELS,
+  RESERVATION_CHOICES,
   SHADE_LEVELS,
   SMOKING_RULES,
   SOURCE_TYPES,
@@ -93,6 +103,13 @@ import {
   VENUES,
 } from './model.ts';
 import { seasonProblem, stayColumns, stayInputOf, stayOf, stayProblems } from './questions/stay.ts';
+import {
+  dishCount,
+  restaurantColumns,
+  restaurantInputOf,
+  restaurantOf,
+  restaurantProblems,
+} from './questions/restaurant.ts';
 import { STAY_BOOK_UNTIL_HOURS } from './questions/stayBooking.ts';
 import { experienceOf, experienceProblems, tourOf, tourProblems } from './questions/tour.ts';
 import {
@@ -417,9 +434,43 @@ const StayAnswersInput = z
   })
   .transform((answers) => stayColumns(stayInputOf(answers)));
 
+/** One dish of a restaurant's menu (Stage F10, Q238): its words, its price as on the menu (optional) and its tags. */
+const DishAnswersInput = z.strictObject({
+  name: optionalText(DISH_NAME_MAX),
+  description: optionalText(DISH_DESCRIPTION_MAX),
+  price_fils: wholeInput(0, MAX_PRICE_FILS),
+  dietary: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, 'choice_required'),
+});
+
+/** A section of a restaurant's menu (Stage F10, Q238): its name and its dishes, in the restaurant's order. */
+const MenuSectionAnswersInput = z.strictObject({
+  name: optionalText(MENU_SECTION_NAME_MAX),
+  dishes: listOf(DishAnswersInput, MAX_MENU_DISHES, 'too_many_dishes'),
+});
+
+/**
+ * A restaurant's answers (Stage F10, Q238–Q245): filled by the owner in the app, or here. Kept as the app keeps them
+ * (questions/restaurant.ts, restaurantColumns).
+ */
+const RestaurantAnswersInput = z
+  .strictObject({
+    meals: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, 'choice_required'),
+    price_level: optional(choice(PRICE_LEVELS)),
+    features: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, 'choice_required'),
+    dietary: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, 'choice_required'),
+    alcohol: optional(choice(ALCOHOL_CHOICES)),
+    reservations: optional(choice(RESERVATION_CHOICES)),
+    menu_tax: optional(choice(MENU_TAX_CHOICES)),
+    menu: listOf(MenuSectionAnswersInput, MAX_MENU_SECTIONS, 'too_many_sections').refine(
+      (sections) => dishCount(sections) <= MAX_MENU_DISHES,
+      'too_many_dishes',
+    ),
+  })
+  .transform((answers) => restaurantColumns(restaurantInputOf(answers)));
+
 /**
  * A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's, a Things To Do's, a
- * transport trip's (Stage F7), a place to stay's (Stage F8).
+ * transport trip's (Stage F7), a place to stay's (Stage F8), a restaurant's (Stage F10).
  */
 const DetailsInput = z.preprocess(
   (value) => (value === undefined || value === '' ? null : value),
@@ -429,6 +480,7 @@ const DetailsInput = z.preprocess(
       experience: optional(ExperienceAnswersInput),
       transport: optional(TransportAnswersInput),
       stay: optional(StayAnswersInput),
+      restaurant: optional(RestaurantAnswersInput),
     })
     .nullable(),
 );
@@ -565,7 +617,7 @@ export const PlaceInputSchema = z
     kind: optional(OptionValueInput),
     /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
     kinds: OptionKindsInput,
-    /** A place to stay's answers and room types (Stage F8): the API keeps them for places to stay only. */
+    /** A place to stay's answers and room types (Stage F8), a restaurant's (Stage F10): the API keeps each for its own. */
     details: DetailsInput,
     /**
      * A place to stay's booking (Stage F9; Q230, Q156): confirmed at once or by the place within 24 hours, the last
@@ -945,6 +997,14 @@ export function publishProblems(
   // words. A record without answers (live before F8, or Petra City's own) keeps its price and hours, as before.
   const stay = type === 'places' && record.category === 'accommodation' ? stayOf(record) : null;
   if (stay) problems.push(...stayProblems(stay, 'details.stay', { contact: typeof record.provider_id === 'string' }));
+  // A restaurant's menu (Stage F10): each section named and with a dish, each dish named, no contact details in a
+  // provider's words (Q89). Every other answer is optional.
+  const restaurant = type === 'places' && record.category === 'food' ? restaurantOf(record) : null;
+  if (restaurant) {
+    problems.push(
+      ...restaurantProblems(restaurant, 'details.restaurant', { contact: typeof record.provider_id === 'string' }),
+    );
+  }
   if (type === 'events' && isBlank(record.starts_at) && isBlank(record.recurrence)) {
     problems.push({ field: 'starts_at', message: 'starts_at_missing' });
   }

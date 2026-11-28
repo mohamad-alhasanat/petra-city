@@ -25,6 +25,8 @@ import { TRANSPORT_QUALITY_KEYS, isBookedService, transportAnswered, transportOf
 import type { TransportQualityKey } from './questions/transport.ts';
 import { STAY_QUALITY_KEYS, stayAnswered, stayOf } from './questions/stay.ts';
 import type { StayQualityKey } from './questions/stay.ts';
+import { RESTAURANT_QUALITY_KEYS, restaurantAnswered, restaurantOf } from './questions/restaurant.ts';
+import type { RestaurantQualityKey } from './questions/restaurant.ts';
 
 /** The five pages with filters, Sort and the Petra City order (Q175); the other categories keep their own order. */
 export const RANKED_CATEGORIES = [
@@ -116,16 +118,22 @@ export const QUALITY_SHARES = { photos: 0.3, description: 0.2, price: 0.1, times
  * join, and how long it takes where the category asks it. "Not included" is not counted: it can rightly be empty. A
  * category with its own questions adds them (Stage F3: a tour's, TOUR_QUALITY_KEYS; Stage F4: a Things To Do
  * listing's, EXPERIENCE_QUALITY_KEYS; Stage F7: a transport trip's, TRANSPORT_QUALITY_KEYS, when it is booked in the
- * app: one not booked keeps the details every listing has).
+ * app: one not booked keeps the details every listing has; Stage F8: a place to stay's; Stage F10: a restaurant's,
+ * RESTAURANT_QUALITY_KEYS). Places to stay and restaurants are not asked what is included (Q229, F10 canvas).
  */
 export const DETAIL_KEYS = ['included', 'languages', 'wheelchair', 'stroller', 'duration_min'] as const;
 export type DetailKey =
-  (typeof DETAIL_KEYS)[number] | TourQualityKey | ExperienceQualityKey | TransportQualityKey | StayQualityKey;
+  | (typeof DETAIL_KEYS)[number]
+  | TourQualityKey
+  | ExperienceQualityKey
+  | TransportQualityKey
+  | StayQualityKey
+  | RestaurantQualityKey;
 
 export interface QualityFacts {
   readonly photos: number;
   readonly characters: number;
-  /** A price with its unit (a restaurant: its price range in words). */
+  /** A price with its unit (a restaurant: its price level or its price range in words, Stage F10). */
   readonly priced: boolean;
   /** Start times or opening hours. */
   readonly timed: boolean;
@@ -147,8 +155,10 @@ export function qualityFacts(
 ): QualityFacts {
   const rule = LISTING_RULES[RANKED_PROVIDER_CATEGORY[category]];
   const description = type === 'amenities' ? record.notes : record.description;
+  // A restaurant's answers (Stage F10): its price level counts as its price, as its words do.
+  const restaurant = rule.questions === 'restaurant' ? restaurantOf(record) : null;
   const priced = rule.priceInWords
-    ? words(record.price_info).trim() !== ''
+    ? words(record.price_info).trim() !== '' || (restaurant?.price_level ?? null) !== null
     : typeof record.price_fils === 'number' && typeof record.price_unit === 'string' && record.price_unit !== '';
   const hours = record.hours !== null && record.hours !== undefined;
   // A place to stay's check-in and check-out take the place of its opening hours (Stage F8, Q227).
@@ -163,13 +173,17 @@ export function qualityFacts(
   const transport = rule.questions === 'transport' ? transportOf(record) : null;
   const trips = isBookedService(transport?.service);
   const keys: DetailKey[] = [
-    // A place to stay isn't asked what is included (Q229): its facilities, room features and breakfast say it.
+    // A place to stay isn't asked what is included (Q229): its facilities, room features and breakfast say it; nor is a
+    // restaurant (Stage F10): its features and menu say it.
     ...DETAIL_KEYS.filter(
-      (key) => (key !== 'duration_min' || rule.duration) && (key !== 'included' || rule.questions !== 'stay'),
+      (key) =>
+        (key !== 'duration_min' || rule.duration) &&
+        (key !== 'included' || (rule.questions !== 'stay' && rule.questions !== 'restaurant')),
     ),
     ...(rule.questions === 'tour' ? TOUR_QUALITY_KEYS : rule.questions === 'experience' ? EXPERIENCE_QUALITY_KEYS : []),
     ...(trips ? TRANSPORT_QUALITY_KEYS : []),
     ...(rule.questions === 'stay' ? STAY_QUALITY_KEYS : []),
+    ...(rule.questions === 'restaurant' ? RESTAURANT_QUALITY_KEYS : []),
   ];
   const tour = rule.questions === 'tour' ? tourOf(record) : null;
   const experience = rule.questions === 'experience' ? experienceOf(record) : null;
@@ -178,6 +192,9 @@ export function qualityFacts(
       return transportAnswered(transport, key as TransportQualityKey);
     }
     if ((STAY_QUALITY_KEYS as readonly string[]).includes(key)) return stayAnswered(stay, key as StayQualityKey);
+    if ((RESTAURANT_QUALITY_KEYS as readonly string[]).includes(key)) {
+      return restaurantAnswered(restaurant, key as RestaurantQualityKey);
+    }
     if (rule.questions === 'experience' && (EXPERIENCE_QUALITY_KEYS as readonly string[]).includes(key)) {
       return experienceAnswered(experience, key as ExperienceQualityKey);
     }

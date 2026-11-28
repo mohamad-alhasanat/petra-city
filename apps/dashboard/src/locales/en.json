@@ -2770,7 +2770,7 @@
       "characters_one": "Write {{count}} more character in the description",
       "characters_other": "Write {{count}} more characters in the description",
       "price": "Add the price and what it is for",
-      "price_range": "Add the price range",
+      "price_range": "Choose the price level, or add the price range",
       "hours": "Add the opening hours",
       "rooms": "Add room types with their prices"
     }

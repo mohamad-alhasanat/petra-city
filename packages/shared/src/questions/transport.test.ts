@@ -99,6 +99,7 @@ const listing = (transport: TransportInput | null, extra: Partial<ListingInput> 
   experience: null,
   transport,
   stay: null,
+  restaurant: null,
   cancellation: 'free_24h',
   ...extra,
 });

@@ -27,6 +27,7 @@ import {
   MAX_IMAGE_BYTES,
   MAX_IMAGE_EDGE,
   maxListingPhotos,
+  restaurantColumns,
   stayColumns,
   stayOf,
   withoutRoomPhoto,
@@ -72,6 +73,7 @@ import { GALLERIES, addToGallery, checkPhoto, intParam, recordMedia, storeMedia 
 import { currentLevel } from '../monitoring/storage.ts';
 import type { Storage } from '../storage/types.ts';
 import { dropUnusedSuggestions, optionValues } from '../content/options.ts';
+import { restaurantKnownProblems } from '../content/restaurants.ts';
 import { stayKnownProblems } from '../content/stays.ts';
 import { bookedRoomProblems } from '../bookings/stays.ts';
 import { answersKnownProblems } from '../content/tour.ts';
@@ -255,6 +257,13 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     // A place to stay's answers (Stage F8): their choices in their lists; its room photos are checked with its gallery.
     if (rule.questions === 'stay' && input.stay) {
       problems.push(...(await stayKnownProblems(db, stayColumns(input.stay), 'stay', null, provider.id)));
+    }
+    // A restaurant's answers (Stage F10): their choices in their lists; its own dietary options may be the provider's
+    // waiting ones (Q143), its dishes' tags Petra City's own only.
+    if (rule.questions === 'restaurant' && input.restaurant) {
+      problems.push(
+        ...(await restaurantKnownProblems(db, restaurantColumns(input.restaurant), 'restaurant', provider.id)),
+      );
     }
     if (problems.length > 0) {
       invalid(res, problems);

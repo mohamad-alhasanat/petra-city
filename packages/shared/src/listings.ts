@@ -41,6 +41,13 @@ import {
   tourProblems,
 } from './questions/tour.ts';
 import { StayInputSchema, stayColumns, stayInputOf, stayOf, stayPrice, stayProblems } from './questions/stay.ts';
+import {
+  RestaurantInputSchema,
+  restaurantColumns,
+  restaurantInputOf,
+  restaurantOf,
+  restaurantProblems,
+} from './questions/restaurant.ts';
 import { STAY_BOOK_UNTIL_HOURS, stayCancellationOf } from './questions/stayBooking.ts';
 import {
   TransportInputSchema,
@@ -105,9 +112,10 @@ export interface ListingRule {
   /**
    * The category's own questions (Stage F3 onwards), kept in the listing's `details` under the same name: a tour's, a
    * Things To Do listing's (Stage F4; questions/tour.ts), a transport listing's (Stage F7; questions/transport.ts), a
-   * place to stay's (Stage F8; questions/stay.ts); null while the category has none yet.
+   * place to stay's (Stage F8; questions/stay.ts), a restaurant's (Stage F10; questions/restaurant.ts); null while the
+   * category has none yet.
    */
-  readonly questions: 'tour' | 'experience' | 'transport' | 'stay' | null;
+  readonly questions: 'tour' | 'experience' | 'transport' | 'stay' | 'restaurant' | null;
 }
 
 /** What each kind of provider lists (their category from the application), and where it shows in the app. */
@@ -122,7 +130,8 @@ export const LISTING_RULES: Record<ProviderCategory, ListingRule> = {
     priceInWords: true,
     duration: false,
     bookable: false,
-    questions: null,
+    // Its meals, price level, seating and features, dietary options, alcohol, reservations and menu (Stage F10).
+    questions: 'restaurant',
   },
   accommodation: {
     type: 'places',
@@ -321,6 +330,12 @@ export const ListingInputSchema = z.strictObject({
    */
   stay: StayInputSchema.nullable().default(null),
   /**
+   * A restaurant's meals, price level, seating and features, dietary options, alcohol, reservations and menu (Stage F10,
+   * Q238–Q245; questions/restaurant.ts), every one optional. Null when not sent (an app made before F10): the listing
+   * keeps its answers.
+   */
+  restaurant: RestaurantInputSchema.nullable().default(null),
+  /**
    * Versions, children and cancellation (Stage F5, Q156, Q157, Q160, Q163, Q194–Q198; versions.ts): the first version's
    * name, child price (per person) and group size (one price for the party, Q195); the children's ages; the second and
    * third versions; the cancellation rule. Undefined when not sent (an app made before F5): the listing keeps its own.
@@ -436,6 +451,10 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
   if (rule.questions === 'experience' && input.experience) {
     problems.push(...experienceProblems(experienceColumns(input.experience), 'experience'));
   }
+  // A restaurant's menu (Stage F10): each section named and with a dish, each dish named, no contact details (Q89).
+  if (rule.questions === 'restaurant' && input.restaurant) {
+    problems.push(...restaurantProblems(restaurantColumns(input.restaurant), 'restaurant'));
+  }
   return problems;
 }
 
@@ -520,6 +539,10 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
         cancellation: input.cancellation,
       });
     }
+    // A restaurant's answers and menu (Stage F10): written only when sent, so an app made before keeps the ones it has.
+    const restaurant =
+      rule.questions === 'restaurant' && input.restaurant ? restaurantColumns(input.restaurant) : undefined;
+    if (restaurant !== undefined) columns.details = restaurant ? { restaurant } : null;
     if (stay !== undefined) {
       const roomPrice = stayPrice(stay);
       delete columns.hours;
@@ -655,6 +678,7 @@ export function listingFromRecord(type: ListingType, record: Readonly<Record<str
       type === 'activities' && record.kind !== TOUR_GUIDE_KIND ? experienceInputOf(experienceOf(record)) : null,
     transport: type === 'amenities' ? transportInputOf(transportOf(record)) : null,
     stay: type === 'places' && record.category === 'accommodation' ? stayInputOf(stayOf(record)) : null,
+    restaurant: type === 'places' && record.category === 'food' ? restaurantInputOf(restaurantOf(record)) : null,
     ...(type === 'amenities' ? { cancellation: cancellationOf(record) } : {}),
     ...(stayRecord ? { cancellation: stayCancellationOf(record) } : {}),
     ...(type === 'activities'
