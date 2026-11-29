@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { FIELDS, STAY_BOOKING_KEYS } from './fields.ts';
 import {
   EXPERIENCE_STEPS,
+  RESTAURANT_HIDDEN,
+  RESTAURANT_STEPS,
   STAY_STEPS,
   STEPS,
   TOUR_STEPS,
@@ -57,14 +59,6 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
       'photos',
       'publish',
     ]);
-    expect(stepsOf('places', 'restaurants').map((s) => s.id)).toEqual([
-      'basics',
-      'details',
-      'price',
-      'location',
-      'photos',
-      'publish',
-    ]);
     const keys = keysOf(STAY_STEPS);
     expect(new Set(keys).size).toBe(keys.length);
     expect([...keys].sort()).toEqual(FIELDS.places.map((f) => f.key).sort());
@@ -77,8 +71,39 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
     expect(stepOfField('places', 'accommodation', 'cancellation')).toBe('booking');
     expect(stepOfField('places', 'accommodation', 'details.stay.rooms.0.seasons.1.from')).toBe('rooms');
     expect(calendarStep('places', 'accommodation')).toBe('rooms');
-    expect(calendarStep('places', 'restaurants')).toBe('price');
+    expect(calendarStep('places', 'restaurants')).toBe('hours');
     expect(calendarStep('activities')).toBe('booking');
+  });
+
+  it('gives a restaurant The restaurant, Menu and Opening hours: 8 steps (Stage F10)', () => {
+    expect(stepsOf('places', 'restaurants').map((s) => s.id)).toEqual([
+      'basics',
+      'details',
+      'restaurant',
+      'menu',
+      'hours',
+      'location',
+      'photos',
+      'publish',
+    ]);
+    // Every field but a stay's booking, once; its old price, ticket words and what is included kept, not shown.
+    const keys = keysOf(RESTAURANT_STEPS);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect([...keys].sort()).toEqual(
+      FIELDS.places
+        .map((f) => f.key)
+        .filter((key) => !STAY_BOOKING_KEYS.has(key))
+        .sort(),
+    );
+    expect([...RESTAURANT_HIDDEN].every((key) => keys.includes(key))).toBe(true);
+    expect(stepOfField('places', 'restaurants', 'details.restaurant.meals')).toBe('restaurant');
+    expect(stepOfField('places', 'restaurants', 'price_info')).toBe('restaurant');
+    expect(stepOfField('places', 'restaurants', 'details.restaurant.menu')).toBe('menu');
+    expect(stepOfField('places', 'restaurants', 'details.restaurant.menu.2.dishes.0.name')).toBe('menu');
+    expect(stepOfField('places', 'restaurants', 'details.restaurant.menu_tax')).toBe('menu');
+    expect(stepOfField('places', 'restaurants', 'hours')).toBe('hours');
+    expect(stepWords('places', 'hours')).toBe('hours');
+    expect(stepWords('places', 'menu')).toBe('menu');
   });
 
   it('gives a transport listing The trip after Details: 8 steps (Stage F7)', () => {

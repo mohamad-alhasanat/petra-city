@@ -94,6 +94,7 @@ import type {
   Trail,
   ExperienceAnswers,
   StayAnswers,
+  RestaurantAnswers,
 } from '@petra-city/shared';
 import type { z } from 'zod';
 import { listingPublished, listingSentBack } from '../accounts/emails.ts';
@@ -104,6 +105,7 @@ import { bookedRoomProblems } from '../bookings/stays.ts';
 import { deleteFiles, deleteRecord, logDeleted } from './delete.ts';
 import { optionValues } from './options.ts';
 import { answersKnownProblems } from './tour.ts';
+import { restaurantKnownProblems } from './restaurants.ts';
 import { stayKnownProblems } from './stays.ts';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission, requireUser } from '../auth/guard.ts';
@@ -577,9 +579,15 @@ export function contentRoutes({
     // A place to stay's answers (Stage F8): only a stay keeps them; their choices in their lists, its room types' photos
     // its own (a new record has none yet).
     if (type === 'places' && data.details !== undefined) {
-      const details = (data.details ?? null) as { stay?: StayAnswers | null } | null;
+      const details = (data.details ?? null) as {
+        stay?: StayAnswers | null;
+        restaurant?: RestaurantAnswers | null;
+      } | null;
       const kept = data.category === 'accommodation' && details?.stay ? { stay: details.stay } : null;
-      data.details = kept;
+      // A restaurant's answers and menu (Stage F10): only a restaurant keeps them; their choices in their lists.
+      const restaurant = data.category === 'food' && details?.restaurant ? details.restaurant : null;
+      data.details = kept ?? (restaurant ? { restaurant } : null);
+      if (restaurant) problems.push(...(await restaurantKnownProblems(db, restaurant, 'details.restaurant')));
       if (kept) {
         // Its room types' photos are those its gallery holds: one deleted meanwhile drops out (Q226).
         const gallery = id ? (await recordMedia(db, 'places', id)).gallery.map((m) => m.id) : [];

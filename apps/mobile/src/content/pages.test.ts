@@ -150,6 +150,9 @@ describe('the five provider pages (Stage F1)', () => {
       bedrooms: [],
       facilities: [],
       breakfast: false,
+      priceLevels: [],
+      meals: [],
+      features: [],
     });
   });
 
@@ -514,6 +517,88 @@ describe('the five provider pages (Stage F1)', () => {
     expect(ids(filterListings(listings, { ...NO_FILTERS, openNow: true }, at))).toEqual(['open']);
   });
 
+  it('filter Restaurants on their answers and sort them by price level (Stage F10)', () => {
+    const answers = (extra: Record<string, unknown>) => ({
+      meals: null,
+      price_level: null,
+      features: null,
+      dietary: null,
+      alcohol: null,
+      reservations: null,
+      menu_tax: null,
+      menu: null,
+      ...extra,
+    });
+    const dish = (name: string, dietary: string[] | null = null) => ({
+      name: { en: name },
+      description: null,
+      price_fils: null,
+      dietary,
+    });
+    const place = (id: string, restaurant: Record<string, unknown> | null) => ({
+      id,
+      name: { en: id },
+      category: 'food',
+      details: restaurant ? { restaurant: answers(restaurant) } : null,
+    });
+    const listings = pageListings(
+      'restaurants',
+      {
+        places: [
+          place('budget', {
+            price_level: 'budget',
+            meals: ['breakfast', 'lunch'],
+            features: ['wifi', 'outdoor_terrace'],
+          }),
+          place('upscale', { price_level: 'upscale', meals: ['dinner'], dietary: ['halal'], features: ['wifi'] }),
+          place('dishes', {
+            price_level: 'mid_range',
+            menu: [{ name: { en: 'Mains' }, dishes: [dish('Soup', ['vegan']), dish('', ['gluten_free'])] }],
+          }),
+          place('silent', null),
+        ],
+      },
+      [],
+      [],
+      new Set(),
+    );
+    const options = pageOptions('restaurants', listings);
+    expect(options.priceLevels).toEqual(['budget', 'mid_range', 'upscale']);
+    expect(options.meals).toEqual(['breakfast', 'lunch', 'dinner']);
+    expect(options.features).toEqual(['wifi', 'outdoor_terrace']);
+    // A dish's tags count, but only those of dishes visitors see (named ones).
+    expect([...options.dietary].sort()).toEqual(['halal', 'vegan']);
+    const only = (f: Partial<PageFilters>) => ids(filterListings(listings, { ...NO_FILTERS, ...f }, at));
+    expect(only({ priceLevels: ['budget', 'upscale'] })).toEqual(['budget', 'upscale']);
+    expect(only({ meals: ['dinner', 'lunch'] })).toEqual(['budget', 'upscale']);
+    expect(only({ dietary: ['vegan'] })).toEqual(['dishes']);
+    expect(only({ dietary: ['halal'] })).toEqual(['upscale']);
+    // Every feature chosen; one that hasn't answered is left out.
+    expect(only({ features: ['wifi', 'outdoor_terrace'] })).toEqual(['budget']);
+    expect(only({ features: ['wifi'] })).toEqual(['budget', 'upscale']);
+    // Price: Budget first, then Mid-range and Upscale, those without a level last.
+    expect(ids(sortListings('restaurants', listings, 'price', at).map((s) => s.listing))).toEqual([
+      'budget',
+      'dishes',
+      'upscale',
+      'silent',
+    ]);
+    // Kept on the phone, fitted to what the page has.
+    const saved = readChoice(
+      JSON.stringify({
+        sort: 'price',
+        filters: { priceLevels: ['budget', 'cheap'], meals: ['dinner', 'supper'], features: ['wifi', 'gone'] },
+      }),
+    );
+    expect(fitChoice('restaurants', saved, options)).toEqual({
+      sort: 'price',
+      filters: { ...NO_FILTERS, priceLevels: ['budget'], meals: ['dinner'], features: ['wifi'] },
+    });
+    expect(
+      activeFilters({ ...NO_FILTERS, priceLevels: ['budget'], meals: ['dinner'], features: ['wifi', 'parking'] }),
+    ).toBe(4);
+  });
+
   it('keep a saved choice only as far as the page still has it', () => {
     const listings = things([experience('a', { languages: ['en'] })]);
     const options = pageOptions('things_to_do', listings);
@@ -538,10 +623,10 @@ describe('the five provider pages (Stage F1)', () => {
         price: { unit: 'person', min: 20000, max: 20000 },
       },
     });
-    // Restaurants have no price sort.
-    expect(fitChoice('restaurants', { ...FIRST_CHOICE, sort: 'price' }, pageOptions('restaurants', [])).sort).toBe(
-      'order',
-    );
+    // Transportation has no Nearest sort.
+    expect(
+      fitChoice('transportation', { ...FIRST_CHOICE, sort: 'nearest' }, pageOptions('transportation', [])).sort,
+    ).toBe('order');
     expect(readChoice('not json')).toEqual(FIRST_CHOICE);
     expect(activeFilters({ ...NO_FILTERS, kinds: ['a', 'b'], rating: 4, offer: true })).toBe(4);
   });

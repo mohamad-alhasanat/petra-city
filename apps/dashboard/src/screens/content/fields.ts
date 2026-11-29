@@ -18,7 +18,14 @@ import {
 import { versionsData, versionsFormText } from './versionForm.ts';
 
 export type FieldSpec =
-  | { readonly key: string; readonly kind: 'text'; readonly required?: boolean; readonly lines?: number }
+  | {
+      readonly key: string;
+      readonly kind: 'text';
+      readonly required?: boolean;
+      readonly lines?: number;
+      /** Words of its own on one page (a restaurant's price range, Stage F10). */
+      readonly label?: string;
+    }
   | { readonly key: string; readonly kind: 'plain' }
   | { readonly key: string; readonly kind: 'url' }
   /** `label` names the field's words when they differ from the key's (a transport trip's, Stage F7). */
@@ -167,7 +174,8 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     { key: 'price_info', kind: 'text', lines: 2 },
     { key: 'hours', kind: 'hours' },
     ...DETAILS,
-    // A place to stay's answers and room types (Stage F8): on its own steps only.
+    // A place to stay's answers and room types (Stage F8), a restaurant's answers and menu (Stage F10): on their own
+    // steps only.
     { key: 'details', kind: 'stay' },
     // A place to stay's booking (Stage F9): on its Booking step only, in its own card (STAY_BOOKING_KEYS).
     { key: 'instant_confirm', kind: 'check' },

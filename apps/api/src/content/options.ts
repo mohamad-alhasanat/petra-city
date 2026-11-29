@@ -113,6 +113,10 @@ const PROVIDER_LISTS: readonly OptionList[] = [
   'room_feature',
   'bed_type',
   'official_rating',
+  // A restaurant's seating and features, and the meals it serves (Stage F10, Q241, Q242): providers pick from them;
+  // they cannot add their own.
+  'restaurant_feature',
+  'meal',
 ];
 
 /**
@@ -126,8 +130,11 @@ const ANSWER_LIST_KEYS: Partial<Record<OptionList, 'transport' | 'bring' | 'not_
   dietary: 'dietary',
   led_by: 'led_by',
 };
-/** The answer sets a listing's `details` may hold. */
-const ANSWER_SETS = ['tour', 'experience'] as const;
+/**
+ * The answer sets a listing's `details` may hold a value of these lists in: a tour's, a Things To Do listing's, and a
+ * restaurant's own dietary options (Stage F10; its dishes' tags take Petra City's own options only).
+ */
+const ANSWER_SETS = ['tour', 'experience', 'restaurant'] as const;
 
 /** The price units of a listing's further versions (Stage F5; JSON text in SQLite, JSON in MySQL). */
 function versionUnits(raw: unknown): string[] {
@@ -165,6 +172,26 @@ function stayHolds(details: Values | null, list: 'facility' | 'room_feature' | '
     list === 'room_feature'
       ? listOf(r.features).includes(value)
       : Array.isArray(r.beds) && (r.beds as Values[]).some((b) => b.type === value),
+  );
+}
+
+/**
+ * Whether a restaurant's answers hold a meal, a seating or feature option, or a dietary option: its own, or a tag of
+ * one of its dishes (Stage F10).
+ */
+function restaurantHolds(
+  details: Values | null,
+  list: 'meal' | 'restaurant_feature' | 'dietary',
+  value: string,
+): boolean {
+  const restaurant = (details?.restaurant ?? null) as Values | null;
+  if (!restaurant) return false;
+  if (list === 'meal') return listOf(restaurant.meals).includes(value);
+  if (list === 'restaurant_feature') return listOf(restaurant.features).includes(value);
+  if (listOf(restaurant.dietary).includes(value)) return true;
+  const menu = Array.isArray(restaurant.menu) ? (restaurant.menu as Values[]) : [];
+  return menu.some(
+    (s) => Array.isArray(s.dishes) && (s.dishes as Values[]).some((d) => listOf(d.dietary).includes(value)),
   );
 }
 
@@ -223,6 +250,16 @@ export async function optionValues(db: Knex, list: OptionList, chooser?: Chooser
   return new Set((await forChooser(db('options').where({ list }), chooser).pluck('value')) as string[]);
 }
 
+/** The restaurants whose answers hold a value of one of their lists (Stage F10). */
+async function restaurantsHolding(
+  db: Knex,
+  list: 'meal' | 'restaurant_feature' | 'dietary',
+  value: string,
+): Promise<Values[]> {
+  const rows = (await db('places').where({ category: 'food' }).whereNotNull('details')) as Values[];
+  return rows.filter((row) => restaurantHolds(detailsOf(row.details), list, value));
+}
+
 /** The listings that hold a value of a list: by their type (kind) or in their lists of details. */
 async function listingsUsing(
   db: Knex,
@@ -272,8 +309,15 @@ async function listingsUsing(
           answersHold(detailsOf(row.details), key, value),
         ),
       );
+      // A restaurant's dietary options and its dishes' tags (Stage F10): in its `details` too.
+      if (list === 'dietary') add('places', await restaurantsHolding(db, list, value));
       break;
     }
+    case 'meal':
+    case 'restaurant_feature':
+      // A restaurant's answers (Stage F10): in its `details`.
+      add('places', await restaurantsHolding(db, list, value));
+      break;
     case 'facility':
     case 'room_feature':
     case 'bed_type':

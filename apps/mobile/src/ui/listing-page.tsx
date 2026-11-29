@@ -331,7 +331,8 @@ export function PriceLine({ record, inWords = false }: { record: Values; inWords
   if (!price) return null;
   return (
     <View style={styles.price}>
-      <AppText variant="title" tone="text">
+      {/* A restaurant's range in words (Q83) reads as a line, as on the F10 canvas (board 2). */}
+      <AppText variant={inWords ? 'strong' : 'title'} tone={inWords ? 'highlight' : 'text'}>
         {price.amount}
       </AppText>
       {price.unit && <AppText tone="muted">{price.unit}</AppText>}

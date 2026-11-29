@@ -98,6 +98,7 @@ const listing = (input: StayInput | null, extra: Partial<ListingInput> = {}): Li
   experience: null,
   transport: null,
   stay: input,
+  restaurant: null,
   ...extra,
 });
 

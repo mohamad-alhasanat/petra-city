@@ -1,7 +1,7 @@
 // The quality of a provider's listing (Q94, Mohamad 2026-11-08), shown to the provider with tips and, later, to
 // Mohamad in the review: Excellent, Good or Needs work.
 // - Good: 3 photos (the number needed to send a listing once drafts arrive, as on Viator), a description of 120
-//   characters or more, and a price (a restaurant: its price range in words, Q83).
+//   characters or more, and a price (a restaurant: its price level or its price range in words, Q83, Stage F10).
 // - Excellent: 5 photos, 300 characters, a price, and the hours where visitors need them: a restaurant's opening hours
 //   and when a Things To Do experience runs.
 import type { ListingInput } from './listings.ts';
@@ -48,6 +48,7 @@ export function listingQuality(
   listing: Pick<ListingInput, 'description' | 'price_fils' | 'price_unit' | 'price_info' | 'hours'> & {
     readonly transport?: ListingInput['transport'];
     readonly stay?: ListingInput['stay'];
+    readonly restaurant?: ListingInput['restaurant'];
   },
   photos: number,
 ): ListingQuality {
@@ -56,7 +57,7 @@ export function listingQuality(
   const trip = listing.transport && tripBooking(category, listing.transport) ? listing.transport : null;
   const stay = LISTING_RULES[category].questions === 'stay' && listing.stay ? listing.stay : null;
   const priced = inWords
-    ? (listing.price_info ?? '').trim() !== ''
+    ? (listing.price_info ?? '').trim() !== '' || (listing.restaurant?.price_level ?? null) !== null
     : trip
       ? transportPrice(transportColumns(trip)) !== null
       : stay

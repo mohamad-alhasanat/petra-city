@@ -132,7 +132,16 @@ describe('the listing quality part', () => {
       price_info: { en: 'Mid-range' },
       hours: week,
     });
-    expect(restaurant.details.map((d) => d.key)).toEqual(['included', 'languages', 'wheelchair', 'stroller']);
+    // A restaurant isn't asked what is included either (Stage F10): its own answers count instead.
+    expect(restaurant.details.map((d) => d.key)).toEqual([
+      'languages',
+      'wheelchair',
+      'stroller',
+      'restaurant_meals',
+      'restaurant_features',
+      'restaurant_dietary',
+      'restaurant_menu',
+    ]);
     // A place to stay isn't asked what is included (Q229).
     const stay = qualityFacts('places', 'accommodation', { gallery: [], description: { en: 'Test stay' } });
     expect(stay.details.map((d) => d.key)).not.toContain('included');

@@ -40,6 +40,7 @@ export * from './ranking.ts';
 export * from './questions/tour.ts';
 export * from './questions/transport.ts';
 export * from './questions/stay.ts';
+export * from './questions/restaurant.ts';
 export * from './questions/stayBooking.ts';
 export * from './contact.ts';
 export * from './documents.ts';

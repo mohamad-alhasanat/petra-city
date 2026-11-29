@@ -24,12 +24,14 @@ import {
   FITNESS_LEVELS,
   IdSchema,
   LED_BY_OPTIONS,
+  MEAL_OPTIONS,
   NODE_TYPES,
   OFFICIAL_RATINGS,
   OptionSchema,
   PLACE_CATEGORIES,
   PRICE_UNITS,
   PROVIDER_CATEGORIES,
+  RESTAURANT_FEATURE_OPTIONS,
   ROOM_FEATURE_OPTIONS,
   SHADE_LEVELS,
 } from './model.ts';
@@ -70,6 +72,11 @@ export const OPTION_LISTS = {
   bed_type: { open: true, builtIn: BED_TYPE_OPTIONS },
   // A place to stay's official rating (Q164–Q167): 5 to 1 stars and "not rated" built in, and Mohamad's own classes.
   official_rating: { open: true, builtIn: OFFICIAL_RATINGS },
+  // A restaurant's seating and features (Stage F10, Q242 A): the starter options on the F10 canvas (approved
+  // 2026-11-27), which Mohamad renames, adds to or deletes; the meals it serves (Q241 A): built in, so the Meals filter
+  // always works, renamed and reordered only.
+  restaurant_feature: { open: true, builtIn: RESTAURANT_FEATURE_OPTIONS },
+  meal: { open: false, builtIn: MEAL_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -139,17 +146,21 @@ export const SUGGESTION_LISTS: readonly OptionList[] = [
 ];
 
 /**
- * The lists of a category's own questions (Stages F3, F4, F7), by the questions it asks: a tour's, a Things To Do's; a
- * transport trip's use none (its services are built in, its words are the driver's).
+ * The lists of a category's own questions a provider may add their own option to (Stages F3, F4, F7, F8, F10), by the
+ * questions it asks: a tour's, a Things To Do's, a restaurant's dietary options; a transport trip's and a place to
+ * stay's use none (a trip's services are built in, its words are the driver's; a stay picks from Mohamad's lists).
  */
 export const ANSWER_OPTION_LISTS: Readonly<
-  Record<'tour' | 'experience' | 'transport' | 'stay', readonly OptionList[]>
+  Record<'tour' | 'experience' | 'transport' | 'stay' | 'restaurant', readonly OptionList[]>
 > = {
   tour: ['tour_transport', 'bring_item', 'not_suitable', 'dietary'],
   experience: ['tour_transport', 'bring_item', 'not_suitable', 'dietary', 'led_by'],
   transport: [],
   // A place to stay's facilities, room features and bed types (Stage F8): providers pick from Mohamad's lists only.
   stay: [],
+  // A restaurant's dietary options (Stage F10, Q243): the Things To Do list, with a provider's own (Q143); its features
+  // and meals come from Mohamad's lists only.
+  restaurant: ['dietary'],
 };
 
 /** The same words, whatever the letter case and spacing ("vegan  kitchen" is "Vegan Kitchen"). */

@@ -13,6 +13,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Accessibility,
+  Armchair,
   ArrowLeftRight,
   Baby,
   Backpack,
@@ -45,6 +46,7 @@ import {
   UserRound,
   Users,
   Utensils,
+  Wallet,
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -80,12 +82,14 @@ import type { PreviewTrip, PreviewVehicle } from './trip.ts';
 import { lowestVehiclePrice, previewTripOf } from './trip.ts';
 import type { PreviewRoom, PreviewStay } from './stay.ts';
 import { lowestRoomPrice, previewStayOf } from './stay.ts';
+import { previewMenu, previewRestaurantOf } from './restaurant.ts';
 
 type Values = Record<string, unknown>;
 const en = (value: unknown): string => (value as LocalizedText | null | undefined)?.en ?? '';
 
 /** The parts of the app's page a step changes; the preview opens there. */
-type Part = 'top' | 'title' | 'facts' | 'tour' | 'price' | 'vehicles' | 'rooms' | 'meeting' | 'know' | 'cancel';
+type Part =
+  'top' | 'title' | 'facts' | 'tour' | 'price' | 'vehicles' | 'rooms' | 'menu' | 'meeting' | 'know' | 'cancel';
 const PART_OF_STEP: Readonly<Record<StepId, Part>> = {
   basics: 'title',
   details: 'facts',
@@ -97,6 +101,10 @@ const PART_OF_STEP: Readonly<Record<StepId, Part>> = {
   // A place to stay's answers and room types (Stage F8): its house rules and what it offers; its Rooms.
   stay: 'tour',
   rooms: 'rooms',
+  // A restaurant's answers (Stage F10): At the restaurant; its menu; its opening hours in Know before you go.
+  restaurant: 'tour',
+  menu: 'menu',
+  hours: 'know',
   price: 'price',
   booking: 'know',
   location: 'meeting',
@@ -411,6 +419,8 @@ export function ListingPreview({
   const tripBooked = trip?.booked ?? false;
   // A place to stay (Stage F8): its answers as typed.
   const stay = page === 'accommodation' ? previewStayOf(record) : null;
+  // A restaurant (Stage F10): its answers and menu as typed.
+  const food = page === 'restaurants' ? previewRestaurantOf(record) : null;
   // A place to stay's Booking step (Stage F9): its cancellation rule.
   const part: Part =
     step === 'price' && tripBooked ? 'vehicles' : step === 'booking' && stay ? 'cancel' : PART_OF_STEP[step];
@@ -422,7 +432,7 @@ export function ListingPreview({
     // A tour's part shows once something in it is answered; until then the preview opens at the chips.
     const target =
       box.querySelector<HTMLElement>(`[data-part="${part}"]`) ??
-      (part === 'tour' || part === 'vehicles' || part === 'rooms'
+      (part === 'tour' || part === 'vehicles' || part === 'rooms' || part === 'menu'
         ? box.querySelector<HTMLElement>('[data-part="facts"]')
         : null);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -557,6 +567,33 @@ export function ListingPreview({
     stay.rooms.some((r) => r.price !== null);
   const stayRule = stayBooked ? stayCancellationOf(record) : null;
   const stayFreeHours = stayRule ? FREE_CANCELLATION_HOURS[stayRule] : null;
+  // A restaurant's chips (Stage F10, canvas board 2): its price level, meals, first dietary option and first feature.
+  const foodChips: Line[] = food
+    ? [
+        food.priceLevel ? { icon: Wallet, title: t(`restaurant.levels.${food.priceLevel}`) } : null,
+        food.meals.length > 0 ? { icon: Utensils, title: wordsOf(lists, 'meal', food.meals).join(' · ') } : null,
+        food.dietary.length > 0 ? { icon: Leaf, title: wordsOf(lists, 'dietary', food.dietary)[0] ?? '' } : null,
+        food.features.length > 0
+          ? { icon: Armchair, title: wordsOf(lists, 'restaurant_feature', food.features)[0] ?? '' }
+          : null,
+      ].filter((c): c is Line => c !== null)
+    : [];
+  // At the restaurant (canvas board 2): what it serves and what visitors find there, each line once answered.
+  const foodFacts: [string, string][] = food
+    ? (
+        [
+          food.meals.length > 0 ? ['meals', wordsOf(lists, 'meal', food.meals).join(', ')] : null,
+          food.dietary.length > 0 ? ['dietary', wordsOf(lists, 'dietary', food.dietary).join(', ')] : null,
+          food.features.length > 0
+            ? ['features', wordsOf(lists, 'restaurant_feature', food.features).join(', ')]
+            : null,
+          food.alcohol ? ['alcohol', t(`restaurant.alcoholValues.${food.alcohol}`)] : null,
+          food.reservations ? ['reservations', t(`restaurant.reservationsValues.${food.reservations}`)] : null,
+        ] as ([string, string] | null)[]
+      ).filter((f): f is [string, string] => f !== null)
+    : [];
+  const menuShown = food ? previewMenu(food) : null;
+  const menuPriced = menuShown?.sections.some((s) => s.dishes.some((d) => d.price !== null)) ?? false;
   const chips: Line[] = [
     experience && shortest !== null && longest !== null
       ? {
@@ -569,6 +606,7 @@ export function ListingPreview({
       : null,
     ...tourChips,
     ...tripChips,
+    ...foodChips,
     stay?.checkInFrom
       ? {
           icon: LogIn,
@@ -631,8 +669,10 @@ export function ListingPreview({
   const paragraphs = text.split(/\n{2,}/).filter((p) => p.trim());
   const long = text.length > 320;
   // A place to stay doesn't show what is included (Q229): its facilities, room features and breakfast say it.
-  const included = page === 'accommodation' ? [] : wordsOf(lists, 'included_item', record.included);
-  const notIncluded = page === 'accommodation' ? [] : wordsOf(lists, 'included_item', record.not_included);
+  // Nor does a restaurant (Stage F10): its features and menu say it.
+  const included = page === 'accommodation' || restaurant ? [] : wordsOf(lists, 'included_item', record.included);
+  const notIncluded =
+    page === 'accommodation' || restaurant ? [] : wordsOf(lists, 'included_item', record.not_included);
   const location = Array.isArray(record.location) ? record.location : null;
   // A place to stay shows check-in and check-out instead of its opening hours (Q227).
   const hours = page === 'accommodation' ? null : ((record.hours as HoursInput | null | undefined) ?? null);
@@ -791,6 +831,35 @@ export function ListingPreview({
             </section>
           )}
 
+          {food && menuShown && menuShown.sections.length > 0 && (
+            <section className="app-section" data-part="menu" {...current('menu')}>
+              <h4 className="app-section-title">{t('listingPreview.menu')}</h4>
+              {food.tax && menuPriced && <p className="app-muted">{t(`listingPreview.menuTax.${food.tax}`)}</p>}
+              <div className="app-card app-menu">
+                {menuShown.sections.map((s, i) => (
+                  <div key={i} className="app-menu-section">
+                    <p className="app-menu-title">{s.name}</p>
+                    {s.dishes.map((d, j) => (
+                      <div key={j} className="app-menu-dish">
+                        <p className="app-menu-line">
+                          <span className="app-strong">{d.name}</span>
+                          {d.price !== null && <span>{formatJod(d.price)}</span>}
+                        </p>
+                        {d.description && <p className="app-muted">{d.description}</p>}
+                        {d.dietary.length > 0 && (
+                          <p className="app-menu-tags">{wordsOf(lists, 'dietary', d.dietary).join(' · ')}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              {menuShown.more && (
+                <span className="app-outline">{t('listingPreview.fullMenu', { count: menuShown.total })}</span>
+              )}
+            </section>
+          )}
+
           {(lead || paragraphs.length > 0) && (
             <section className="app-section">
               <h4 className="app-section-title">{t('listingPreview.overview')}</h4>
@@ -854,6 +923,22 @@ export function ListingPreview({
                   </dl>
                 </div>
               )}
+            </section>
+          )}
+
+          {food && foodFacts.length > 0 && (
+            <section className="app-section" data-part="tour" {...current('tour')}>
+              <h4 className="app-section-title">{t('listingPreview.atRestaurant')}</h4>
+              <div className="app-card">
+                <dl className="app-rules">
+                  {foodFacts.map(([key, value]) => (
+                    <div key={key}>
+                      <dt className="app-muted">{t(`listingPreview.restaurantFacts.${key}`)}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </section>
           )}
 

@@ -7,11 +7,14 @@
 // wheelchair-accessible vehicle; a listing matches when one of its vehicles fits, and one not booked in the app is left
 // out while a booking filter is on. Accommodation filters on its stays (Stage F8, canvas board 4): the official rating,
 // bedrooms of whole places, facilities (each one chosen) and breakfast included; a stay matches when one of its room
-// types fits, and Sort gets Official rating.
+// types fits, and Sort gets Official rating. Restaurants filter on their answers (Stage F10, canvas board 1): the price
+// level, the meals served, the dietary options (the restaurant's own or a dish's) and every seating and feature chosen;
+// Sort gets Price, Budget first.
 import {
   BOOKED_SERVICES,
   FITNESS_LEVELS,
   LISTING_RULES,
+  PRICE_LEVELS,
   PRICE_UNITS,
   RANKED_PROVIDER_CATEGORY,
   activityAnswersOf,
@@ -23,7 +26,10 @@ import {
   lowestPrice,
   openNow,
   petraCityOrder,
+  priceLevelRank,
   ratingShown,
+  restaurantDietary,
+  restaurantOf,
   starsOf,
   stayCancellationOf,
   stayOf,
@@ -41,9 +47,11 @@ import type {
   PackRanking,
   PackReviews,
   Position,
+  PriceLevel,
   RankFacts,
   RankedCategory,
   Rankable,
+  RestaurantAnswers,
   StayAnswers,
   TransportAnswers,
 } from '@petra-city/shared';
@@ -71,6 +79,8 @@ export interface PageListing extends Rankable {
   readonly trip?: TransportAnswers | null;
   /** A place to stay's answers and room types (Stage F8); none for other listings. */
   readonly stay?: StayAnswers | null;
+  /** A restaurant's answers and menu (Stage F10); none for other listings. */
+  readonly restaurant?: RestaurantAnswers | null;
 }
 
 const words = (value: unknown): string =>
@@ -118,6 +128,7 @@ export function pageListings(
         tour: kind === 'activities' ? activityAnswersOf(record) : null,
         trip: kind === 'amenities' ? transportOf(record) : null,
         stay: kind === 'places' ? stayOf(record) : null,
+        restaurant: kind === 'places' ? restaurantOf(record) : null,
       };
     });
 }
@@ -203,6 +214,10 @@ export interface PageFilters {
   readonly facilities: readonly string[];
   /** A room type with breakfast in the price (Q223). */
   readonly breakfast: boolean;
+  /** A restaurant's (Stage F10): its price level, the meals it serves (any of them), its seating and features (each). */
+  readonly priceLevels: readonly PriceLevel[];
+  readonly meals: readonly string[];
+  readonly features: readonly string[];
 }
 
 export const NO_FILTERS: PageFilters = {
@@ -233,6 +248,9 @@ export const NO_FILTERS: PageFilters = {
   bedrooms: 0,
   facilities: [],
   breakfast: false,
+  priceLevels: [],
+  meals: [],
+  features: [],
 };
 
 export type FilterGroup =
@@ -249,6 +267,9 @@ export type FilterGroup =
   | 'officialRating'
   | 'bedrooms'
   | 'facilities'
+  | 'priceLevel'
+  | 'meals'
+  | 'features'
   | Toggle;
 
 /**
@@ -323,8 +344,20 @@ export const PAGE_FILTERS: Readonly<Record<RankedCategory, readonly FilterGroup[
     'stroller',
     'offer',
   ],
-  // Restaurants give a price range in words until F10's price level: no price filter.
-  restaurants: ['openNow', 'kinds', 'rating', 'wheelchair', 'stroller', 'offer'],
+  // Stage F10 (canvas board 1): open now and the types, then the price level, meals, dietary options and seating and
+  // features, then the guest rating and the rest as before. Their price stays in words (Q83): no price slider.
+  restaurants: [
+    'openNow',
+    'kinds',
+    'priceLevel',
+    'meals',
+    'dietary',
+    'features',
+    'rating',
+    'wheelchair',
+    'stroller',
+    'offer',
+  ],
 };
 
 /** The quick chips in the filter bar: these before each kind, these after (canvas screen 7). */
@@ -348,7 +381,7 @@ export const PAGE_SORTS: Readonly<Record<RankedCategory, readonly SortKey[]>> = 
   things_to_do: ['order', 'price', 'rating', 'nearest'],
   transportation: ['order', 'price', 'rating'],
   accommodation: ['order', 'price', 'rating', 'stars', 'nearest'],
-  restaurants: ['order', 'rating', 'nearest'],
+  restaurants: ['order', 'price', 'rating', 'nearest'],
 };
 
 /** A page's filters and sort, as the phone keeps them for that page. */
@@ -453,6 +486,10 @@ export interface PageOptions {
   readonly bedrooms: readonly number[];
   readonly facilities: readonly string[];
   readonly breakfast: boolean;
+  /** A restaurant's (Stage F10): the price levels, meals and seating and features in use. */
+  readonly priceLevels: readonly PriceLevel[];
+  readonly meals: readonly string[];
+  readonly features: readonly string[];
 }
 
 const unique = (values: readonly string[]) => [...new Set(values)];
@@ -463,6 +500,14 @@ const bedroomStep = (n: number): number => Math.min(n, 3);
 /** The dietary options a listing's food meets: none unless food is served (Q185). */
 const dietaryOf = (tour: ExperienceAnswers | null | undefined): readonly string[] =>
   tour?.food === true ? (tour.dietary ?? []) : [];
+/**
+ * The dietary options a listing meets for the Dietary filter: an experience's food's, or a restaurant's own and its
+ * dishes' (Stage F10).
+ */
+const listingDietary = (l: Pick<PageListing, 'tour' | 'restaurant'>): readonly string[] => [
+  ...dietaryOf(l.tour),
+  ...restaurantDietary(l.restaurant ?? null),
+];
 /** Visitors do it themselves, at least in part (Q190). */
 const handsOn = (tour: ExperienceAnswers | null | undefined): boolean =>
   tour?.participation === 'hands_on' || tour?.participation === 'both';
@@ -519,7 +564,7 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
     pickup: offered.has('pickup') && tours.some((tour) => tour.pickup === true),
     ticket: offered.has('ticket') && tours.some((tour) => tour.entry_ticket === true),
     afterDark: offered.has('afterDark') && tours.some((tour) => tour.after_dark === true),
-    dietary: offered.has('dietary') ? unique(tours.flatMap(dietaryOf)) : [],
+    dietary: offered.has('dietary') ? unique(listings.flatMap(listingDietary)) : [],
     handsOn: offered.has('handsOn') && tours.some(handsOn),
     services: offered.has('services') ? BOOKED_SERVICES.filter((s) => trips.some((trip) => trip.service === s)) : [],
     maxPassengers: offered.has('party') ? Math.max(0, ...vehicles.map((v) => v.seats ?? 0)) : 0,
@@ -538,6 +583,11 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
       : [],
     facilities: offered.has('facilities') ? unique(listings.flatMap((l) => l.stay?.facilities ?? [])) : [],
     breakfast: offered.has('breakfast') && listings.some((l) => breakfastIncluded(l.stay)),
+    priceLevels: offered.has('priceLevel')
+      ? PRICE_LEVELS.filter((level) => listings.some((l) => l.restaurant?.price_level === level))
+      : [],
+    meals: offered.has('meals') ? unique(listings.flatMap((l) => l.restaurant?.meals ?? [])) : [],
+    features: offered.has('features') ? unique(listings.flatMap((l) => l.restaurant?.features ?? [])) : [],
   };
 }
 
@@ -587,6 +637,9 @@ export function fitChoice(category: RankedCategory, choice: PageChoice, options:
       bedrooms: options.bedrooms.includes(f.bedrooms) ? f.bedrooms : 0,
       facilities: f.facilities.filter((x) => options.facilities.includes(x)),
       breakfast: f.breakfast && options.breakfast,
+      priceLevels: f.priceLevels.filter((level) => options.priceLevels.includes(level)),
+      meals: f.meals.filter((m) => options.meals.includes(m)),
+      features: f.features.filter((x) => options.features.includes(x)),
     },
   };
 }
@@ -636,6 +689,11 @@ export function readChoice(text: string | null): PageChoice {
           typeof f.bedrooms === 'number' && (BEDROOMS as readonly number[]).includes(f.bedrooms) ? f.bedrooms : 0,
         facilities: strings(f.facilities),
         breakfast: f.breakfast === true,
+        priceLevels: strings(f.priceLevels).filter((l): l is PriceLevel =>
+          (PRICE_LEVELS as readonly string[]).includes(l),
+        ),
+        meals: strings(f.meals),
+        features: strings(f.features),
       },
     };
   } catch {
@@ -660,6 +718,9 @@ export function activeFilters(f: PageFilters): number {
     f.officialRatings.length +
     (f.bedrooms > 0 ? 1 : 0) +
     f.facilities.length +
+    f.priceLevels.length +
+    f.meals.length +
+    f.features.length +
     TOGGLES.filter((t) => f[t]).length
   );
 }
@@ -696,7 +757,8 @@ export function passes(listing: PageListing, f: PageFilters, at: Date, ignorePri
   if (f.pickup && tour?.pickup !== true) return false;
   if (f.ticket && tour?.entry_ticket !== true) return false;
   if (f.afterDark && tour?.after_dark !== true) return false;
-  if (f.dietary.length > 0 && !dietaryOf(tour).some((d) => f.dietary.includes(d))) return false;
+  // A restaurant's own dietary options or its dishes' tags count too (Stage F10).
+  if (f.dietary.length > 0 && !listingDietary(listing).some((d) => f.dietary.includes(d))) return false;
   if (f.handsOn && !handsOn(tour)) return false;
   // A trip's (Stage F7, canvas board 8): one not booked in the app is left out while a booking filter is on; a
   // wheelchair-accessible vehicle, or for a listing not booked in the app, wheelchair users can join.
@@ -716,6 +778,14 @@ export function passes(listing: PageListing, f: PageFilters, at: Date, ignorePri
   if (f.bedrooms > 0 && !wholePlaceBedrooms(stay).some((n) => bedroomStep(n) === f.bedrooms)) return false;
   if (f.facilities.length > 0 && !f.facilities.every((x) => (stay?.facilities ?? []).includes(x))) return false;
   if (f.breakfast && !breakfastIncluded(stay)) return false;
+  // A restaurant's (Stage F10): one that hasn't answered is left out while the filter is on; every feature chosen.
+  const restaurant = listing.restaurant ?? null;
+  if (f.priceLevels.length > 0) {
+    const level = restaurant?.price_level ?? null;
+    if (!level || !f.priceLevels.includes(level)) return false;
+  }
+  if (f.meals.length > 0 && !(restaurant?.meals ?? []).some((m) => f.meals.includes(m))) return false;
+  if (f.features.length > 0 && !f.features.every((x) => (restaurant?.features ?? []).includes(x))) return false;
   return true;
 }
 
@@ -746,7 +816,8 @@ const locationOf = (record: ContentRecord): Position | null => {
 /**
  * The listings in the chosen sort. Every sort keeps the Petra City order for equal values; the Recommended picks lead
  * (with their label) in the Petra City order only. Price: the page's most used unit first, cheapest first, listings
- * without a price last. Guest rating: from the 3rd review, highest first, more reviews first; the others last. Nearest:
+ * without a price last; restaurants by their price level, Budget first, those without one last (Stage F10). Guest
+ * rating: from the 3rd review, highest first, more reviews first; the others last. Nearest:
  * from where the visitor is; listings without a pin last.
  */
 export function sortListings(
@@ -763,6 +834,7 @@ export function sortListings(
   const rank = new Map(order.map((r, i) => [r.item.key, i]));
   const units = pageOptions(category, listings).units.map((u) => u.unit);
   const keyOf = (l: PageListing): readonly number[] => {
+    if (sort === 'price' && category === 'restaurants') return [priceLevelRank(l.restaurant?.price_level)];
     if (sort === 'price') {
       // The lowest price (Q201), in the page's most used unit first.
       const price = priceOf(l);

@@ -12,7 +12,10 @@ export type StepId =
   | 'experience'
   | 'trip'
   | 'stay'
+  | 'restaurant'
+  | 'menu'
   | 'price'
+  | 'hours'
   | 'rooms'
   | 'booking'
   | 'location'
@@ -129,6 +132,30 @@ export const STAY_HIDDEN: ReadonlySet<string> = new Set([
   'not_included',
 ]);
 
+/**
+ * A restaurant (Stage F10, canvas board 7, approved 2026-11-27): The restaurant after Details (its meals, price level,
+ * price range in words, seating and features, dietary options, alcohol and reservations), then Menu (its sections and
+ * dishes, in the same `details`), then Opening hours in place of Price and hours. Its single price and unit, ticket words
+ * and what is included and not are kept, not shown (RESTAURANT_HIDDEN).
+ */
+export const RESTAURANT_STEPS: readonly Step[] = [
+  PLACE_BASICS,
+  PLACE_DETAILS,
+  { id: 'restaurant', fields: ['details', 'price_info'] },
+  { id: 'menu', fields: [] },
+  { id: 'hours', fields: ['price_fils', 'price_unit', 'ticket_info', 'hours'] },
+  ...PLACE_REST,
+];
+
+/** A restaurant's fields that its steps keep but do not show (Stage F10; as Q229 did for places to stay). */
+export const RESTAURANT_HIDDEN: ReadonlySet<string> = new Set([
+  'price_fils',
+  'price_unit',
+  'ticket_info',
+  'included',
+  'not_included',
+]);
+
 /** A tour guide's tour (Stage F3, canvas approved 2026-11-19): its own questions after Details, 8 steps. */
 export const TOUR_STEPS: readonly Step[] = [
   ACTIVITY_BASICS,
@@ -160,7 +187,9 @@ export const EXPERIENCE_STEPS: readonly Step[] = [
 
 /** A listing's steps: its table's, with its category's own questions (a tour's, a Things To Do listing's). */
 export function stepsOf(type: StepType, page: RankedCategory): readonly Step[] {
-  if (type === 'places') return page === 'accommodation' ? STAY_STEPS : STEPS.places;
+  if (type === 'places') {
+    return page === 'accommodation' ? STAY_STEPS : page === 'restaurants' ? RESTAURANT_STEPS : STEPS.places;
+  }
   if (type !== 'activities') return STEPS[type];
   return page === 'tour_guides' ? TOUR_STEPS : page === 'things_to_do' ? EXPERIENCE_STEPS : STEPS.activities;
 }
@@ -183,10 +212,10 @@ export const stepWords = (type: StepType, id: StepId, trip = false): string =>
 
 /**
  * The provider's calendar (read only) sits with the times: Booking for experiences and trips, Rooms and prices for a
- * place to stay, else Price and hours.
+ * place to stay, Opening hours for a restaurant (Stage F10), else Price and hours.
  */
 export const calendarStep = (type: StepType, page: RankedCategory | null = null): StepId =>
-  type !== 'places' ? 'booking' : page === 'accommodation' ? 'rooms' : 'price';
+  type !== 'places' ? 'booking' : page === 'accommodation' ? 'rooms' : page === 'restaurants' ? 'hours' : 'price';
 
 /**
  * The step that holds a field, or where a problem with it is fixed ("name.en" → name; location; photos). A transport
@@ -199,6 +228,11 @@ export function stepOfField(type: StepType, page: RankedCategory, field: string)
   if (type === 'amenities' && field.startsWith('details.transport.vehicles')) return 'price';
   // A place to stay's room types are on Rooms and prices (Stage F8), its other answers on The stay.
   if (type === 'places' && field.startsWith('details.stay.rooms')) return 'rooms';
+  // A restaurant's menu has its own step (Stage F10), its other answers are on The restaurant.
+  if (type === 'places' && (field === 'details.restaurant.menu' || field.startsWith('details.restaurant.menu.'))) {
+    return 'menu';
+  }
+  if (type === 'places' && field === 'details.restaurant.menu_tax') return 'menu';
   return stepsOf(type, page).find((step) => step.fields.includes(key))?.id ?? null;
 }
 

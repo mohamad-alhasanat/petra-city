@@ -39,9 +39,12 @@ const HINTED: ReadonlySet<string> = new Set([
   'room_feature',
   'bed_type',
   'official_rating',
+  'dietary',
+  'restaurant_feature',
+  'meal',
 ]);
 /** The lists whose own word replaces the general one (official ratings: only Mohamad sets a stay's). */
-const OWN_HINT: ReadonlySet<string> = new Set(['official_rating']);
+const OWN_HINT: ReadonlySet<string> = new Set(['official_rating', 'meal']);
 
 export function ChoiceLists({ list }: { list: OptionList | 'suggested' | 'distances' }) {
   const { t } = useTranslation();
@@ -296,7 +299,7 @@ export function ChoiceLists({ list }: { list: OptionList | 'suggested' | 'distan
                 <Field
                   id="new-option"
                   label={t('choiceLists.newLabel')}
-                  hint={t('choiceLists.newHint')}
+                  hint={t(`choiceLists.newHintFor.${list}`, { defaultValue: t('choiceLists.newHint') })}
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                   maxLength={80}

@@ -20,16 +20,21 @@ import {
   tripBooking,
 } from '@petra-city/shared';
 import type {
+  AlcoholChoice,
   BookingTiming,
   BreakfastChoice,
   BookingCancellation,
   ChildrenRule,
   ExperienceInput,
   ListingInput,
+  MenuTaxChoice,
   PartiesRule,
   PetsRule,
   Position,
+  PriceLevel,
   ProviderCategory,
+  ReservationChoice,
+  RestaurantInput,
   RoomInput,
   SmokingRule,
   StayInput,
@@ -173,6 +178,46 @@ export const NO_STAY_DRAFT: StayDraft = {
   rooms: [],
 };
 
+/** A dish as typed (Stage F10, canvas board 6): its price as typed, checked before the dish is kept. */
+export interface DishDraft {
+  readonly name: string;
+  readonly description: string;
+  readonly price: string;
+  readonly dietary: readonly string[];
+}
+
+/** A menu section as typed: its name and its dishes, in the owner's order. */
+export interface SectionDraft {
+  readonly name: string;
+  readonly dishes: readonly DishDraft[];
+}
+
+/**
+ * A restaurant's answers as typed (Stage F10; Q238–Q245; canvas boards 4–6): the meals it serves, its price level, its
+ * seating and features, its dietary options, alcohol, reservations, its menu and the menu's tax line.
+ */
+export interface RestaurantDraft {
+  readonly meals: readonly string[];
+  readonly priceLevel: PriceLevel | null;
+  readonly features: readonly string[];
+  readonly dietary: readonly string[];
+  readonly alcohol: AlcoholChoice | null;
+  readonly reservations: ReservationChoice | null;
+  readonly menuTax: MenuTaxChoice | null;
+  readonly menu: readonly SectionDraft[];
+}
+
+export const NO_RESTAURANT_DRAFT: RestaurantDraft = {
+  meals: [],
+  priceLevel: null,
+  features: [],
+  dietary: [],
+  alcohol: null,
+  reservations: null,
+  menuTax: null,
+  menu: [],
+};
+
 export const NO_TRIP_DRAFT: TripDraft = {
   service: null,
   from: '',
@@ -239,6 +284,8 @@ export interface ListingDraft {
   readonly trip: TripDraft;
   /** A place to stay's answers and room types (Stage F8). */
   readonly stay: StayDraft;
+  /** A restaurant's answers and menu (Stage F10). */
+  readonly restaurant: RestaurantDraft;
 }
 
 /**
@@ -297,6 +344,7 @@ export function emptyDraft(contact: { phone?: string | null; whatsapp?: string |
     cancellation: 'free_24h',
     trip: NO_TRIP_DRAFT,
     stay: NO_STAY_DRAFT,
+    restaurant: NO_RESTAURANT_DRAFT,
   };
 }
 
@@ -356,6 +404,7 @@ export function draftFromListing(l: ListingInput): ListingDraft {
     cancellation: l.cancellation ?? 'free_24h',
     trip: tripDraftOf(l.transport),
     stay: stayDraftOf(l.stay),
+    restaurant: restaurantDraftOf(l.restaurant),
   };
 }
 
@@ -454,6 +503,70 @@ export const tripTyped = (trip: TripDraft): boolean =>
 /** Whether a transport listing is booked in the app as typed: one of the four booked services (Q213). */
 export const tripBooked = (category: ProviderCategory, d: ListingDraft): boolean =>
   tripBooking(category, { service: d.trip.service });
+
+/** A restaurant's saved answers as its boxes (Stage F10). */
+export function restaurantDraftOf(input: RestaurantInput | null | undefined): RestaurantDraft {
+  if (!input) return NO_RESTAURANT_DRAFT;
+  return {
+    meals: [...input.meals],
+    priceLevel: input.price_level,
+    features: [...input.features],
+    dietary: [...input.dietary],
+    alcohol: input.alcohol,
+    reservations: input.reservations,
+    menuTax: input.menu_tax,
+    menu: input.menu.map((s) => ({
+      name: s.name,
+      dishes: s.dishes.map((d) => ({
+        name: d.name,
+        description: d.description,
+        price: priceText(d.price_fils),
+        dietary: [...d.dietary],
+      })),
+    })),
+  };
+}
+
+/** The restaurant as the API takes it (Stage F10): words trimmed, each dish's price in fils (checked when kept). */
+export function restaurantFromDraft(r: RestaurantDraft): RestaurantInput {
+  return {
+    meals: [...r.meals],
+    price_level: r.priceLevel,
+    features: [...r.features],
+    dietary: [...r.dietary],
+    alcohol: r.alcohol,
+    reservations: r.reservations,
+    menu_tax: r.menuTax,
+    menu: r.menu.map((s) => ({
+      name: s.name.trim(),
+      dishes: s.dishes.map((d) => ({
+        name: d.name.trim(),
+        description: d.description.trim(),
+        price_fils: d.price.trim() === '' ? null : parseJod(d.price),
+        dietary: [...d.dietary],
+      })),
+    })),
+  };
+}
+
+/** A new menu section: no name and no dish yet. */
+export const newSection = (): SectionDraft => ({ name: '', dishes: [] });
+
+/** The menu with the section at `index` written (added at the end when new), or removed (`section` null). */
+export function withSection(d: ListingDraft, index: number, section: SectionDraft | null): ListingDraft {
+  const menu = [...d.restaurant.menu];
+  if (section === null) menu.splice(index, 1);
+  else if (index >= menu.length) menu.push(section);
+  else menu[index] = section;
+  return { ...d, restaurant: { ...d.restaurant, menu } };
+}
+
+/** How many dishes the menu has in all. */
+export const dishesOf = (menu: readonly SectionDraft[]): number => menu.reduce((n, s) => n + s.dishes.length, 0);
+
+/** One of the menu's dishes has a price: the tax line is asked (Q239). */
+export const menuHasPrices = (menu: readonly SectionDraft[]): boolean =>
+  menu.some((s) => s.dishes.some((d) => d.price.trim() !== ''));
 
 /** A place to stay's saved answers as its boxes (Stage F8). */
 export function stayDraftOf(input: StayInput | null | undefined): StayDraft {
@@ -724,6 +837,8 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
         : null,
     transport: rule.questions === 'transport' ? transportFromDraft(d.trip) : null,
     stay: stays ? stayFromDraft(d.stay) : null,
+    // A restaurant's answers and menu (Stage F10).
+    restaurant: rule.questions === 'restaurant' ? restaurantFromDraft(d.restaurant) : null,
     // A transport trip booked in the app (Stage F7) or a place to stay (Stage F9): its cancellation rule (Q156).
     ...(trips || stays ? { cancellation: d.cancellation } : {}),
     // Versions, children and cancellation (Stage F5): a Things To Do listing or a tour only.
@@ -786,7 +901,10 @@ export const EXPERIENCE_ADD_STEPS = ['basics', 'photos', 'details', 'experience'
 export const TRIP_ADD_STEPS = ['basics', 'photos', 'details', 'trip', 'price', 'check'] as const;
 /** A place to stay (Stage F8, canvas boards 1 and 2): The stay after Details, then Rooms and prices, 6 steps. */
 export const STAY_ADD_STEPS = ['basics', 'photos', 'details', 'stay', 'rooms', 'check'] as const;
+/** A restaurant (Stage F10, canvas boards 4 and 5): The restaurant after Details, then Menu and hours, 6 steps. */
+export const RESTAURANT_ADD_STEPS = ['basics', 'photos', 'details', 'restaurant', 'menu', 'check'] as const;
 export type AddStep =
+  | (typeof RESTAURANT_ADD_STEPS)[number]
   | (typeof TOUR_ADD_STEPS)[number]
   | (typeof EXPERIENCE_ADD_STEPS)[number]
   | (typeof TRIP_ADD_STEPS)[number]
@@ -796,6 +914,7 @@ export type AddStep =
 export function addStepsOf(category?: ProviderCategory): readonly AddStep[] {
   if (category && LISTING_RULES[category].questions === 'transport') return TRIP_ADD_STEPS;
   if (category && LISTING_RULES[category].questions === 'stay') return STAY_ADD_STEPS;
+  if (category && LISTING_RULES[category].questions === 'restaurant') return RESTAURANT_ADD_STEPS;
   const answers = answersOf(category);
   return answers === 'tour' ? TOUR_ADD_STEPS : answers === 'experience' ? EXPERIENCE_ADD_STEPS : ADD_STEPS;
 }
@@ -840,6 +959,7 @@ const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   experience: 'experience',
   transport: 'trip',
   stay: 'stay',
+  restaurant: 'restaurant',
 };
 
 /**
@@ -857,6 +977,13 @@ export function stepOfField(field: string, category?: ProviderCategory): number 
   // A place to stay's room types, and its contact boxes, are on Rooms and prices (Stage F8).
   if (field.startsWith('stay.rooms') && steps.includes('rooms')) return steps.indexOf('rooms') + 1;
   const found = STEP_OF_FIELD[field] ?? STEP_OF_FIELD[first];
+  // A restaurant (Stage F10): its menu, hours and contact boxes on Menu and hours; its price in words on The restaurant.
+  if (steps.includes('menu')) {
+    if (field.startsWith('restaurant.menu') || (found === 'price' && first !== 'price_info')) {
+      return steps.indexOf('menu') + 1;
+    }
+    if (first === 'price_info') return steps.indexOf('restaurant') + 1;
+  }
   const step = found === 'price' && !steps.includes('price') && steps.includes('rooms') ? 'rooms' : found;
   const at = step ? steps.indexOf(step) : -1;
   return at >= 0 ? at + 1 : null;

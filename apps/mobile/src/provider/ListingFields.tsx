@@ -132,6 +132,16 @@ export function fieldLabels(t: TFunction, category: ProviderCategory): Record<st
     'stay.quiet_from': t('provider.stay.quiet'),
     'stay.quiet_until': t('provider.stay.quiet'),
     'stay.rooms': t('provider.stay.rooms'),
+    // A restaurant's answers and menu (Stage F10).
+    restaurant: t('provider.restaurant.title'),
+    'restaurant.meals': t('provider.restaurant.meals'),
+    'restaurant.price_level': t('provider.restaurant.priceLevel'),
+    'restaurant.features': t('provider.restaurant.features'),
+    'restaurant.dietary': t('provider.restaurant.dietary'),
+    'restaurant.alcohol': t('provider.restaurant.alcohol'),
+    'restaurant.reservations': t('provider.restaurant.reservations'),
+    'restaurant.menu_tax': t('provider.menu.tax'),
+    'restaurant.menu': t('provider.menu.title'),
   };
 }
 
@@ -151,6 +161,9 @@ export function fieldName(t: TFunction, labels: Readonly<Record<string, string>>
   // A place to stay's room type (Stage F8): "Room type 2".
   const room = /^stay\.rooms\.(\d+)/.exec(field);
   if (room) return t('provider.stay.roomNumber', { n: Number(room[1]) + 1 });
+  // A restaurant's menu section (Stage F10): "Menu, section 2".
+  const section = /^restaurant\.menu\.(\d+)/.exec(field);
+  if (section) return t('provider.menu.sectionLabel', { n: Number(section[1]) + 1 });
   return labels[field] ?? labels[field.split('.')[0] ?? ''] ?? field;
 }
 
@@ -310,8 +323,9 @@ export function DetailsFields({ form, set, category, lists, error, addOption }: 
     { key: 'unsaid', label: t('provider.form.unsaid') },
   ];
   const minutes = durationOf(form);
-  // A place to stay doesn't ask what is included (Q229): its facilities, room features and breakfast say it.
-  const asksIncluded = category !== 'accommodation';
+  // A place to stay doesn't ask what is included (Q229): its facilities, room features and breakfast say it; nor does a
+  // restaurant (Stage F10): its features and menu say it. What was saved stays, sent back unchanged.
+  const asksIncluded = category !== 'accommodation' && category !== 'restaurant';
   return (
     <>
       {asksIncluded && (

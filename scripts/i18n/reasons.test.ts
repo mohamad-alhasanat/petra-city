@@ -70,7 +70,8 @@ describe('every refusal has words', () => {
     const internal = new Set(['revision', 'data', 'id', 'updated_at', 'submitted_at', 'replied_at']);
     // Used inside another field: their problems show under that field's label (hours → Opening hours; a tour's
     // answers and stops → The tour, Stage F3; a Things To Do listing's → The experience, Stage F4; a place to stay's
-    // answers → The stay, its room types and their beds → Room type 2, Stage F8).
+    // answers → The stay, its room types and their beds → Room type 2, Stage F8; a restaurant's answers → The
+    // restaurant, its menu, a section and a dish → Menu, section 2, dish 3, Stage F10).
     const nested = new Set([
       'HoursInputSchema',
       'RecurrenceInputSchema',
@@ -80,6 +81,9 @@ describe('every refusal has words', () => {
       'StayInputSchema',
       'RoomInputSchema',
       'RoomBedInputSchema',
+      'RestaurantInputSchema',
+      'MenuSectionInputSchema',
+      'DishInputSchema',
     ]);
     const missing = new Set<string>();
     for (const [name, value] of Object.entries(shared)) {

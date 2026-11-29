@@ -509,15 +509,90 @@ export function starsOf(value: string | null | undefined): number | null {
 }
 
 /**
+ * A restaurant's answers (Stage F10; Mohamad, 2026-11-27, Q238–Q245, canvas and plan approved 2026-11-27). The meals it
+ * serves are the built-in `meal` list (Q241: renamed and reordered in Choice lists, never added to); its seating and
+ * features start the open `restaurant_feature` list (Q242; migration 039). Its price level (Q240), alcohol (Q244),
+ * reservations (Q245) and the menu's tax line (Q239) are built-in values with their words in the apps, like a stay's
+ * house rules.
+ */
+export const MEAL_OPTIONS = ['breakfast', 'lunch', 'dinner', 'coffee_desserts'] as const;
+export const RESTAURANT_FEATURE_OPTIONS = [
+  'indoor_seating',
+  'outdoor_terrace',
+  'rooftop',
+  'view',
+  'family_area',
+  'private_room',
+  'takeaway',
+  'delivery',
+  'wifi',
+  'parking',
+] as const;
+export const PRICE_LEVELS = ['budget', 'mid_range', 'upscale'] as const;
+export type PriceLevel = (typeof PRICE_LEVELS)[number];
+export const ALCOHOL_CHOICES = ['served', 'none'] as const;
+export type AlcoholChoice = (typeof ALCOHOL_CHOICES)[number];
+export const RESERVATION_CHOICES = ['walk_ins', 'recommended', 'needed'] as const;
+export type ReservationChoice = (typeof RESERVATION_CHOICES)[number];
+/** The menu's prices (Q239): tax and service included, or added to the bill. */
+export const MENU_TAX_CHOICES = ['included', 'added'] as const;
+export type MenuTaxChoice = (typeof MENU_TAX_CHOICES)[number];
+/** The canvas's limits (approved 2026-11-27): sections, dishes in all, and the length of their words. */
+export const MAX_MENU_SECTIONS = 12;
+export const MAX_MENU_DISHES = 150;
+export const MENU_SECTION_NAME_MAX = 40;
+export const DISH_NAME_MAX = 60;
+export const DISH_DESCRIPTION_MAX = 160;
+/** The most options one answer of a restaurant holds (its features, its dietary options, a dish's tags). */
+export const MAX_RESTAURANT_OPTIONS = 40;
+
+/**
+ * One dish of a menu (Q238): its name, a short description, its price as on the restaurant's menu (optional, Q239) and
+ * its dietary tags (values of the `dietary` list, Q243). Null is "not said yet" in a draft.
+ */
+export const DishSchema = z.object({
+  name: LocalizedTextSchema.nullable(),
+  description: LocalizedTextSchema.nullable(),
+  price_fils: z.int().min(0).nullable(),
+  dietary: z.array(z.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable(),
+});
+export type Dish = z.infer<typeof DishSchema>;
+
+/** A section of a menu (Starters, Mains…) and its dishes, in the restaurant's order. */
+export const MenuSectionSchema = z.object({
+  name: LocalizedTextSchema.nullable(),
+  dishes: z.array(DishSchema).max(MAX_MENU_DISHES),
+});
+export type MenuSection = z.infer<typeof MenuSectionSchema>;
+
+/**
+ * A restaurant's own answers (Stage F10): the meals it serves (`meal` list), its price level, its seating and features
+ * (`restaurant_feature` list), the dietary needs its kitchen meets (`dietary` list), alcohol, reservations, and its menu
+ * with the menu's tax line. Every answer is optional: the app shows only what is answered.
+ */
+export const RestaurantAnswersSchema = z.object({
+  meals: z.array(z.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable(),
+  price_level: z.enum(PRICE_LEVELS).nullable(),
+  features: z.array(z.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable(),
+  dietary: z.array(z.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable(),
+  alcohol: z.enum(ALCOHOL_CHOICES).nullable(),
+  reservations: z.enum(RESERVATION_CHOICES).nullable(),
+  menu_tax: z.enum(MENU_TAX_CHOICES).nullable(),
+  menu: z.array(MenuSectionSchema).max(MAX_MENU_SECTIONS).nullable(),
+});
+export type RestaurantAnswers = z.infer<typeof RestaurantAnswersSchema>;
+
+/**
  * A listing's answers to its category's own questions (Stage F3 onwards, migration 032): a tour's (`tour`), a Things To
  * Do listing's (`experience`, Stage F4), a transport listing's (`transport`, Stage F7), a place to stay's (`stay`, Stage
- * F8).
+ * F8), a restaurant's (`restaurant`, Stage F10).
  */
 export const ListingDetailsSchema = z.object({
   tour: TourAnswersSchema.nullable().optional(),
   experience: ExperienceAnswersSchema.nullable().optional(),
   transport: TransportAnswersSchema.nullable().optional(),
   stay: StayAnswersSchema.nullable().optional(),
+  restaurant: RestaurantAnswersSchema.nullable().optional(),
 });
 export type ListingDetails = z.infer<typeof ListingDetailsSchema>;
 
