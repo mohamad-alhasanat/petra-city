@@ -66,7 +66,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 - **Nothing is tied to this host:** files go through the API's storage layer (`STORAGE_DRIVER`: `local` now, `s3` ready); every file URL is built from `CONTENT_BASE_URL`, never a hard-coded hostname; MySQL only through Knex migrations, no host-specific features.
 - **Never delete files or data without Mohamad's confirmation** (cleanup suggestions in the dashboard need a confirm click).
 - **No archive (Mohamad, 2026-11-07, Q90):** deleting is permanent, everywhere: the record leaves the database with what belongs only to it, and its photos once nothing else uses them (their files too). The dashboard asks once more before it deletes. A provider deleting their account, or Mohamad withdrawing an approval, deletes that provider's listings and offers.
-- **A provider's contact stays with Petra City (Q89):** phone, WhatsApp and website are never shown to visitors and never enter the content pack; visitors book in the app. A listing's text with a phone number, link or email cannot be sent or published.
+- **A provider's contact stays with Petra City (Q89; changed by Mohamad 2026-11-29, C4):** the phone, WhatsApp and website on a provider's application and listings are never shown to visitors and never enter the content pack; visitors book in the app. A listing's text with a phone number, link or email cannot be sent or published. Only the provider's **phone for visitors** (required before their listings take bookings), with the visitor's name and phone, is shared, through a confirmed booking (never a listing or the content pack), once its free cancellation has ended (at confirmation for non-refundable bookings and bookings made after that time), until 3 days after the service ends; hidden at once if the booking is cancelled.
 - **Choice lists (Q88):** every dropdown's options live in the `options` table, edited in the dashboard (Settings → Choice lists). Never hard-code a new option in the code; built-in values the app relies on stay in `packages/shared/src/options.ts`.
 - Hosting is OrangeHost cPanel (Micro plan): 4.88 GB disk shared with the SIQ website, 1 GB RAM, Node.js 20. Risks, monitoring and the migration plan are in `docs/HOSTING.md`.
 
@@ -191,7 +191,7 @@ docs/              PHASES, OPEN_QUESTIONS, SCOPE, BRAND, IMAGE_STYLE, DATA_SOURC
 ```
 
 ## Never
-- Show a provider's phone, WhatsApp or website to visitors (Q89).
+- Show a provider's phone, WhatsApp or website to visitors (Q89), apart from their phone for visitors on a booking, as the Q89 rule above says.
 - Copy text, photos, or reviews from other websites into our database, or scrape websites. Write facts in our own words with a link.
 - Use internet or stock images in the app, or present a generated image of a real landmark as a real photo.
 - Sell Petra entry tickets on their own in the app. Link to the official gateway only. (Mohamad, 2026-11-18, Q161: a provider's tour may include the entry ticket in its own price, shown to visitors as "Petra entry ticket included"; since 2026-11-19, Q188, a Things To Do listing may too.)

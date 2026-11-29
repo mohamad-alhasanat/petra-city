@@ -22,39 +22,6 @@ Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C.
 - Status (2026-11-17): the sandbox is built (Part 6, PR #51, migration `030_payments`): paying when booking, refunds by the rules, numbered receipts. The real company plugs in where the sandbox is (`apps/api/src/payments/`) once chosen.
 - Answer: —
 
-### C4: contact details between the visitor and the provider (asked 2026-11-29)
-Mohamad's rule for C4 (worded 2026-11-29): a provider is paid only after the service has started, never because of the booking or payment date; until then Petra City holds the money. Q246–Q261 are under Answered; the plan, the canvas [Petra City · C4 Money and payouts](https://claude.ai/artifact/KNJdzZFC1q6PefjD56VJjx) and migration 040 were approved on 2026-11-29.
-
-Asked the same day (changes Q89 and Q97, waiting for his OK with Q262–Q266): the visitor and the provider see each other's name and phone, with Call and WhatsApp, only once the provider has confirmed and the free cancellation has ended (at confirmation for non-refundable bookings and bookings made after that time); before, questions go through Petra City; hidden 3 days after the service ends (check-out, a tour's last day); the provider sets a phone for visitors apart from their account phone; the visitor is told before paying; the Terms of Use, the Privacy Policy and the Provider Agreement say so (a booking made through Petra City is never moved outside it); the dashboard flags each booking the provider cancels after contact details were shared, with each provider's count. Canvas boards 7–10.
-
-#### Q262 · The visitor's name before contact details open
-- Phase: M3 (C4) · Asked 2026-11-29
-- Today (C2.2) the provider sees the visitor's short name ("Lea M.") from the booking.
-- A. **Keep it; the full name and the phone come with the contact details** (recommended). B. Hide the name too: the booking code only until then.
-- Answer: —
-
-#### Q263 · A provider who has no phone for visitors
-- Phase: M3 (C4) · Asked 2026-11-29
-- The Privacy Policy and the Provider Agreement promise that the phone and WhatsApp on a provider's application and listings are never shown to visitors.
-- A. **Nothing is shown until they add one: Provider Mode asks for it, and the visitor's booking says to ask Petra City** (recommended). B. Show their application phone instead (the legal texts change).
-- Answer: —
-
-#### Q264 · Contact details on a cancelled booking
-- Phase: M3 (C4) · Asked 2026-11-29
-- A. **Hidden at once, on both sides** (recommended). B. Kept until 3 days after the service would have ended.
-- Answer: —
-
-#### Q265 · "Provider didn't show" in the dashboard's count
-- Phase: M3 (C4) · Asked 2026-11-29
-- A. **Counted on its own, next to "cancelled after contact details were shared"** (recommended). B. In the same count.
-- Answer: —
-
-#### Q266 · The visitor's phone
-- Phase: M3 (C4) · Asked 2026-11-29
-- The app does not ask visitors for a phone yet.
-- A. **Asked at Check and pay for every booking, required, with the country code; saved in their account for next time and changeable in Account** (recommended). B. Optional at Check and pay. C. Only in the account.
-- Answer: —
-
 ### Stage F: the five provider categories (asked 2026-11-18)
 Plan: PHASES.md → Stage F. Decisions Q154–Q173 and F1's Q175–Q177 are under Answered.
 
@@ -108,6 +75,24 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ---
 
 ## Answered
+
+### M1.4: sign-in with Google (asked and answered 2026-11-29)
+Mohamad (2026-11-29): visitors and providers should sign in with Google, to make access easy.
+
+#### Q269 · Ways to sign in
+- Phase: M1.4 · Asked and answered 2026-11-29
+- A. **Google, Apple, and email with password** (recommended). B. The same, plus a 6-digit code by email. C. Google and email only.
+- Answer (2026-11-29): **A**, with Apple later (Q270).
+
+#### Q270 · When to build sign-in
+- Phase: M1.4 · Asked and answered 2026-11-29
+- A. **After C4; the Google Cloud project is set up meanwhile, in his Chrome (he signs in and accepts Google's terms himself)** (recommended). B. Before C4.
+- Answer (2026-11-29): "except Apple just make Google, you can set it up as you like": **Google sign-in only for now, after C4**; Claude sets up the Google Cloud project. Apple comes later: the App Store requires Sign in with Apple whenever an iPhone app offers Google, so the iPhone app shows Google only once Apple is added.
+
+#### Q271 · An email that already has an account
+- Phase: M1.4 · Asked and answered 2026-11-29
+- A. **Google confirms the email, so it opens the same account, with its bookings and Provider Mode** (recommended). B. Always a separate account.
+- Answer (2026-11-29): **A**.
 
 ### C4: earnings and payouts (asked and answered 2026-11-29)
 
@@ -191,6 +176,43 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 - Phase: M3 (C4) · Asked and answered 2026-11-29
 - a. A payout-day Excel file (provider, IBAN or CliQ alias, amount). b. A monthly Excel report for the accountant (visitor payments, refunds, payouts, Petra City's 20%, fees). c. Emails to Mohamad: 2 days before each payout day, and whenever a refund needs him. d. A warning about providers with money ready and no payout details. e. Chargebacks on the page.
 - A. **a, b, c and d now; e's place on the page and its Provider Agreement line now, its real handling with the payment company (Q102)** (recommended). B. Only a and d now. C. None now.
+- Answer (2026-11-29): **A**.
+
+Contact details between the visitor and the provider (asked and approved 2026-11-29; changes Q89 and Q97): the visitor and the provider see each other's name and phone, with Call and WhatsApp, only once the provider has confirmed and the free cancellation has ended (at confirmation for non-refundable bookings and bookings made after that time); before, questions go through Petra City; hidden 3 days after the service ends (check-out, a tour's last day); the provider sets a phone for visitors apart from their account phone; the visitor is told before paying; the Terms of Use, the Privacy Policy and the Provider Agreement say so (a booking made through Petra City is never moved outside it); the dashboard flags each booking the provider cancels after contact details were shared, with each provider's count. Canvas boards 7–10.
+
+#### Q262 · The visitor's name before contact details open
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- Today (C2.2) the provider sees the visitor's short name ("Lea M.") from the booking.
+- A. **Keep it; the full name and the phone come with the contact details** (recommended). B. Hide the name too: the booking code only until then.
+- Answer (2026-11-29): **A**.
+
+#### Q263 · A provider who has no phone for visitors
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- Answer (2026-11-29): **the provider must add one, before their listings take bookings**: a bookable listing can't be sent for review without it; providers already live get a task in Provider Mode to add it.
+
+#### Q264 · Contact details on a cancelled booking
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- A. **Hidden at once, on both sides** (recommended). B. Kept until 3 days after the service would have ended.
+- Answer (2026-11-29): **A**. Mohamad: contact details show only once the booking is confirmed and the free cancellation is over.
+
+#### Q265 · "Provider didn't show" in the dashboard's count
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- A. **Counted on its own, next to "cancelled after contact details were shared"** (recommended). B. In the same count.
+- Answer (2026-11-29): **A**.
+
+#### Q266 · The visitor's phone
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- A. **Asked at Check and pay for every booking, required, with the country code; saved in their account for next time and changeable in Account** (recommended). B. Optional at Check and pay. C. Only in the account.
+- Answer (2026-11-29): **A**.
+
+#### Q267 · Cancelling after the free cancellation is over
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- A. **The visitor can still cancel, with no refund, which frees the place for others** (recommended). B. No Cancel once the free cancellation is over.
+- Answer (2026-11-29): **A**. First answered with Petra City keeping 100%; changed the same day: **nothing is refunded, the provider keeps 80% and Petra City 20%, as before**.
+
+#### Q268 · Cancelling a non-refundable booking
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- A. **The provider keeps 80%, Petra City 20%** (recommended). B. Petra City keeps 100%.
 - Answer (2026-11-29): **A**.
 
 ### Stage F: the five provider categories, like Viator and Booking.com (asked and answered 2026-11-18)
