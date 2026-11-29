@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { formatJod, menuPreview, menuPriced, radius, space, touchTargetMin } from '@petra-city/shared';
 import type { Dish, MenuSection, RestaurantAnswers } from '@petra-city/shared';
-import { optionLabel, useOptionLabels } from '../content/options';
+import { optionLabel, orderedValues, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { en } from '../content/text';
 import { useTheme } from '../theme';
@@ -27,9 +27,11 @@ import { AppText, Card } from './index';
 import type { FactChip } from './listing-page';
 import { SectionTitle } from './listing-page';
 
-/** A list's values in Mohamad's words (Q88), or made readable. */
+/** A list's values in Mohamad's words (Q88), or made readable, in the list's order. */
 const wordsOf = (labels: OptionLabels, list: string, values: readonly string[] | null | undefined): string[] =>
-  (values ?? []).map((v) => optionLabel(labels, list, v, v.replaceAll('_', ' ')));
+  orderedValues(labels, list, values ?? [], [])
+    .filter((v) => (values ?? []).includes(v))
+    .map((v) => optionLabel(labels, list, v, v.replaceAll('_', ' ')));
 
 /** Its chips under its name (canvas board 2): the price level, the meals, its first dietary option and feature. */
 export function restaurantChips(restaurant: RestaurantAnswers | null, labels: OptionLabels, t: TFunction): FactChip[] {

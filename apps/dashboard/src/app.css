@@ -5016,3 +5016,17 @@ dl.facts.money dd {
   color: var(--color-highlight);
   font-size: 13px;
 }
+/* A dish's dietary tags (F10 try-out): plain tick boxes, not the dish table's full-width boxes. */
+.tour-stops .food-menu-tag-panel input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+}
+/* Alcohol and Reservations side by side only when their longest words fit. */
+.restaurant-selects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  align-items: start;
+  gap: 0 var(--space-5);
+}

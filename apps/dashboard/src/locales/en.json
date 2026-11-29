@@ -814,7 +814,8 @@
     "children_ages": "Children’s ages",
     "arrival": "Arrival time",
     "kept_back": "Rooms kept back",
-    "restaurant": "The restaurant"
+    "restaurant": "The restaurant",
+    "price_range": "Price range in words"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -848,7 +849,8 @@
     "place_kinds": "Up to 3, shown in the app in the order you tick them.",
     "service_kinds": "Up to 3, shown in the app in the order you tick them.",
     "pickup_times": "Petra time, separated by commas, such as 08:00, 16:00. Each vehicle can be booked at each time while it is free.",
-    "book_until_pickup": "Booking closes this many hours before the pickup (0 to 72)."
+    "book_until_pickup": "Booking closes this many hours before the pickup (0 to 72).",
+    "price_range": "In the restaurant’s own words, for example: main dishes from 5 to 12 JOD. Shown on its page; cards show its price level."
   },
   "options": {
     "status": {
@@ -1816,6 +1818,12 @@
           "Opening hours takes the place of Price and hours: the same week editor, which the page’s hours and the Open now filter use. Its old price and unit and its ticket words are kept, not shown.",
           "Visitors see the price level on the restaurant’s card, before today’s opening line, and on the map’s card. Its page shows chips (price level, meals, its first dietary option and feature), the price in words, the menu’s first dishes with “See the full menu” (a menu of 6 dishes or fewer shows in full), and At the restaurant. The full menu jumps between sections and can show only the dishes for a dietary need. Restaurants filter on the price level, meals, dietary options (the restaurant’s own or one of its dishes) and seating and features (every one chosen), and Price sorts Budget first. Restaurants are never booked or paid in the app; visitors reserve at the restaurant.",
           "Settings → Choice lists has two new lists. Restaurant features: open, with 10 starter options to rename, add to or delete (once no restaurant uses it); providers choose from it only. Meals: built in, renamed and reordered only. A dietary option a restaurant or a dish uses can’t be deleted either."
+        ],
+        "images": [
+          {
+            "src": "restaurant-step",
+            "alt": "A restaurant on its step The restaurant: Lunch and Dinner ticked under Meals served, Mid-range as its price level and Outdoor terrace and Family area under Seating and features, with the preview beside it showing the chips Mid-range, Lunch · Dinner, Halal and Outdoor terrace above its price in words and the menu."
+          }
         ]
       },
       {
@@ -2671,7 +2679,7 @@
       "official_rating": "Places to stay's official ratings, from each place's certificate. Only you set a stay's rating, on its step The stay. 5 to 1 stars and Not rated are built in (rename them if you like); add your own classes below.",
       "dietary": "The dietary needs of Things To Do’s food, of restaurants and of their dishes, and the Dietary filters. Providers may add their own (they wait under Suggested by providers); a dish takes your options only. An option in use can’t be deleted.",
       "restaurant_feature": "A restaurant’s seating and features. Owners pick from this list on their step The restaurant, and the Restaurants page filters on it. They can’t add their own: add the ones they ask for. An option a restaurant uses can’t be deleted.",
-      "meal": "The meals a restaurant serves. Built in, so the Restaurants page’s Meals filter always works: rename and reorder them."
+      "meal": "The meals a restaurant serves. Built in, so the Restaurants page’s Meals filter always works: rename and reorder them; their meaning stays."
     },
     "empty": "No options yet. Add the first one below.",
     "newLabel": "New option",
@@ -2749,7 +2757,10 @@
       "unnamed": "a listing without a name yet"
     },
     "neededRating": "Built in: the app reads its stars",
-    "placesGroup": "Places to stay"
+    "placesGroup": "Places to stay",
+    "newHintFor": {
+      "restaurant_feature": "In English, for example: Live music."
+    }
   },
   "visuals": {
     "title": "App visuals",

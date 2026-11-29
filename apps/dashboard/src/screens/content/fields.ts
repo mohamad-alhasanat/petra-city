@@ -18,7 +18,14 @@ import {
 import { versionsData, versionsFormText } from './versionForm.ts';
 
 export type FieldSpec =
-  | { readonly key: string; readonly kind: 'text'; readonly required?: boolean; readonly lines?: number }
+  | {
+      readonly key: string;
+      readonly kind: 'text';
+      readonly required?: boolean;
+      readonly lines?: number;
+      /** Words of its own on one page (a restaurant's price range, Stage F10). */
+      readonly label?: string;
+    }
   | { readonly key: string; readonly kind: 'plain' }
   | { readonly key: string; readonly kind: 'url' }
   /** `label` names the field's words when they differ from the key's (a transport trip's, Stage F7). */

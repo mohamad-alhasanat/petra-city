@@ -7,7 +7,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from 'lucide-react';
-import type { AlcoholChoice, OptionLists, ReservationChoice } from '@petra-city/shared';
+import type { AlcoholChoice, FieldProblem, OptionList, OptionLists, ReservationChoice } from '@petra-city/shared';
 import {
   ALCOHOL_CHOICES,
   DISH_DESCRIPTION_MAX,
@@ -20,7 +20,7 @@ import {
   RESERVATION_CHOICES,
 } from '@petra-city/shared';
 import { choicesOf } from '../../options.ts';
-import { Field, RemoveAsk, SelectField, fieldError } from '../../ui.tsx';
+import { Field, RemoveAsk, SelectField, fieldError, fieldMessage } from '../../ui.tsx';
 import type { DishEdit, RestaurantEdit, SectionEdit } from './restaurantForm.ts';
 import { dishesIn, moved, newDish, newSection, restaurantEditOf, restaurantText } from './restaurantForm.ts';
 import { OptionChecks, exactError } from './StayEditor.tsx';
@@ -37,6 +37,19 @@ interface EditorProps {
   readonly lists: OptionLists | null;
   readonly disabled?: boolean;
 }
+
+/** The values in the list's own order (Mohamad's, in Choice lists), any it no longer holds last (F10 try-out). */
+function inListOrder(lists: OptionLists | null, list: OptionList, values: readonly string[]): string[] {
+  const order = (lists?.[list] ?? []).map((o) => o.value);
+  const at = (v: string) => {
+    const i = order.indexOf(v);
+    return i === -1 ? order.length : i;
+  };
+  return [...values].sort((a, b) => at(a) - at(b));
+}
+
+/** Focus a box once the page shows it (after a section opens, or a dish or section moves). */
+const focusSoon = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
 /** Words that may be emptied: none when nothing is left (an Arabic text kept, if any). */
 const wordsFrom = (before: { en: string; ar?: string } | null, text: string) =>
@@ -113,7 +126,7 @@ export function RestaurantEditor({ id, value, onChange, error, lists, disabled =
           legendClass="card-title"
           options={choicesOf(lists, 'meal', undefined, meals) ?? []}
           chosen={meals}
-          onChange={(values) => set({ meals: values })}
+          onChange={(values) => set({ meals: inListOrder(lists, 'meal', values) })}
           error={errorOf('meals')}
         />
       </div>
@@ -136,7 +149,7 @@ export function RestaurantEditor({ id, value, onChange, error, lists, disabled =
           legendClass="card-title"
           options={choicesOf(lists, 'restaurant_feature', undefined, features) ?? []}
           chosen={features}
-          onChange={(values) => set({ features: values })}
+          onChange={(values) => set({ features: inListOrder(lists, 'restaurant_feature', values) })}
           error={errorOf('features')}
         />
         <p className="hint block">{t('restaurant.featuresHint')}</p>
@@ -148,13 +161,13 @@ export function RestaurantEditor({ id, value, onChange, error, lists, disabled =
           legendClass="card-title"
           options={choicesOf(lists, 'dietary', undefined, dietary) ?? []}
           chosen={dietary}
-          onChange={(values) => set({ dietary: values })}
+          onChange={(values) => set({ dietary: inListOrder(lists, 'dietary', values) })}
           error={errorOf('dietary')}
         />
         <p className="hint block">{t('restaurant.dietaryHint')}</p>
       </div>
       <div className="trip-part">
-        <div className="tour-grid">
+        <div className="restaurant-selects">
           <SelectField
             id={`${id}-alcohol`}
             label={t('restaurant.alcohol')}
@@ -186,12 +199,33 @@ export function RestaurantEditor({ id, value, onChange, error, lists, disabled =
   );
 }
 
-/** The menu step: its tax line, then its sections, one open at a time, with their dishes (canvas board 8). */
-export function MenuEditor({ id, value, onChange, error, lists, disabled = false }: EditorProps) {
+/**
+ * The menu step: its tax line, then its sections, one open at a time, with their dishes (canvas board 8). `problems`:
+ * what still stops publishing (the saved version's checks), marked on their section, which opens first.
+ */
+export function MenuEditor({
+  id,
+  value,
+  onChange,
+  error,
+  lists,
+  disabled = false,
+  problems = [],
+}: EditorProps & { readonly problems?: readonly FieldProblem[] }) {
   const { t } = useTranslation();
   const restaurant = restaurantEditOf(value);
   const menu = restaurant.menu ?? [];
-  const [open, setOpen] = useState(0);
+  /** A problem with this box or inside it: from the last save, else from the publish checks. */
+  const problemAt = (field: string): string | undefined => {
+    const saved = fieldError(error, field);
+    if (saved) return saved;
+    const check = problems.find((p) => p.field === field || p.field.startsWith(`${field}.`));
+    return check ? fieldMessage(check.message) : undefined;
+  };
+  const [open, setOpen] = useState(() => {
+    const first = menu.findIndex((_, i) => problemAt(`${AT}.menu.${i}`) !== undefined);
+    return first >= 0 ? first : 0;
+  });
   // The dish whose dietary tags are open, in the open section.
   const [tagsOpen, setTagsOpen] = useState<number | null>(null);
   // A price box's words while they are typed (9. on the way to 9.5), by section and dish.
@@ -211,14 +245,25 @@ export function MenuEditor({ id, value, onChange, error, lists, disabled = false
       i,
       (menu[i]?.dishes ?? []).map((d, n) => (n === j ? { ...d, ...patch } : d)),
     );
-  const errorOf = (key: string) => fieldError(error, `${AT}.${key}`);
+  const errorOf = (key: string) => problemAt(`${AT}.${key}`);
   const sectionHasError = (i: number) => errorOf(`menu.${i}`) !== undefined;
+  /** A problem with exactly this box (not one of the boxes inside it). */
+  const exactAt = (field: string): string | undefined => {
+    const saved = exactError(error, field);
+    if (saved) return saved;
+    const check = problems.find((p) => p.field === field);
+    return check ? fieldMessage(check.message) : undefined;
+  };
   const dietaryWords = (v: string) => lists?.dietary?.find((o) => o.value === v)?.label ?? v;
-  const openSection = (i: number) => {
+  const openSection = (i: number, focus = true) => {
     setOpen(i);
     setTagsOpen(null);
     setTyped({});
+    if (focus) focusSoon(`${id}-${i}-name`);
   };
+  /** After a move, the same arrow of the moved item keeps the focus, or the other one at the end of the list. */
+  const focusMoved = (base: string, up: boolean, at: number, last: number) =>
+    focusSoon(`${base}-${(up && at > 0) || (!up && at === last) ? 'up' : 'down'}`);
 
   return (
     <fieldset className="card tour-card" id={id} disabled={disabled}>
@@ -234,7 +279,7 @@ export function MenuEditor({ id, value, onChange, error, lists, disabled = false
         hint={t('restaurant.taxHint')}
         error={errorOf('menu_tax')}
       />
-      {exactError(error, `${AT}.menu`) && <p className="field-error block">{exactError(error, `${AT}.menu`)}</p>}
+      {exactAt(`${AT}.menu`) && <p className="field-error block">{exactAt(`${AT}.menu`)}</p>}
 
       {menu.length === 0 ? (
         <p className="hint block">{t('restaurant.noMenu')}</p>
@@ -249,7 +294,13 @@ export function MenuEditor({ id, value, onChange, error, lists, disabled = false
                   <span className="muted"> · {t('restaurant.dishCount', { count: s.dishes.length })}</span>
                   {sectionHasError(i) && <span className="field-error block">{t('versions.toFix')}</span>}
                 </span>
-                <button type="button" className="ghost" aria-expanded={false} onClick={() => openSection(i)}>
+                <button
+                  type="button"
+                  id={`${id}-${i}-open`}
+                  className="ghost"
+                  aria-expanded={false}
+                  onClick={() => openSection(i)}
+                >
                   {t('restaurant.open')}
                 </button>
               </div>
@@ -269,30 +320,34 @@ export function MenuEditor({ id, value, onChange, error, lists, disabled = false
                   <div className="actions wrap">
                     <button
                       type="button"
+                      id={`${id}-${i}-up`}
                       className="ghost"
                       disabled={i === 0}
                       onClick={() => {
                         setMenu(moved(menu, i, i - 1));
-                        openSection(i - 1);
+                        openSection(i - 1, false);
+                        focusMoved(`${id}-${i - 1}`, true, i - 1, menu.length - 1);
                       }}
                     >
                       {t('restaurant.moveUp')}
                     </button>
                     <button
                       type="button"
+                      id={`${id}-${i}-down`}
                       className="ghost"
                       disabled={i === menu.length - 1}
                       onClick={() => {
                         setMenu(moved(menu, i, i + 1));
-                        openSection(i + 1);
+                        openSection(i + 1, false);
+                        focusMoved(`${id}-${i + 1}`, false, i + 1, menu.length - 1);
                       }}
                     >
                       {t('restaurant.moveDown')}
                     </button>
                   </div>
                 </div>
-                {exactError(error, `${AT}.menu.${i}.dishes`) && (
-                  <p className="field-error block">{exactError(error, `${AT}.menu.${i}.dishes`)}</p>
+                {exactAt(`${AT}.menu.${i}.dishes`) && (
+                  <p className="field-error block">{exactAt(`${AT}.menu.${i}.dishes`)}</p>
                 )}
                 {s.dishes.length > 0 && (
                   <div className="tour-stops-room">
@@ -407,9 +462,11 @@ export function MenuEditor({ id, value, onChange, error, lists, disabled = false
                                           type="checkbox"
                                           checked={tags.includes(o.value)}
                                           onChange={(e) => {
-                                            const next = e.target.checked
-                                              ? [...tags, o.value]
-                                              : tags.filter((v) => v !== o.value);
+                                            const next = inListOrder(
+                                              lists,
+                                              'dietary',
+                                              e.target.checked ? [...tags, o.value] : tags.filter((v) => v !== o.value),
+                                            );
                                             setDish(i, j, { dietary: next.length > 0 ? next : null });
                                           }}
                                         />
@@ -423,6 +480,7 @@ export function MenuEditor({ id, value, onChange, error, lists, disabled = false
                               <td className="tour-stop-actions food-menu-actions">
                                 <button
                                   type="button"
+                                  id={`${box('dish')}-up`}
                                   className="icon-button"
                                   aria-label={t('restaurant.dishUp', { n: j + 1 })}
                                   disabled={j === 0}
@@ -430,12 +488,14 @@ export function MenuEditor({ id, value, onChange, error, lists, disabled = false
                                     setDishes(i, moved(s.dishes, j, j - 1));
                                     setTagsOpen(null);
                                     setTyped({});
+                                    focusMoved(`${id}-${i}-${j - 1}-dish`, true, j - 1, s.dishes.length - 1);
                                   }}
                                 >
                                   <ArrowUpIcon size={16} aria-hidden="true" />
                                 </button>
                                 <button
                                   type="button"
+                                  id={`${box('dish')}-down`}
                                   className="icon-button"
                                   aria-label={t('restaurant.dishDown', { n: j + 1 })}
                                   disabled={j === s.dishes.length - 1}
@@ -443,6 +503,7 @@ export function MenuEditor({ id, value, onChange, error, lists, disabled = false
                                     setDishes(i, moved(s.dishes, j, j + 1));
                                     setTagsOpen(null);
                                     setTyped({});
+                                    focusMoved(`${id}-${i}-${j + 1}-dish`, false, j + 1, s.dishes.length - 1);
                                   }}
                                 >
                                   <ArrowDownIcon size={16} aria-hidden="true" />
@@ -457,6 +518,12 @@ export function MenuEditor({ id, value, onChange, error, lists, disabled = false
                                     );
                                     setTagsOpen(null);
                                     setTyped({});
+                                    // The next dish's name, or Add a dish when none is left.
+                                    focusSoon(
+                                      s.dishes.length > 1
+                                        ? `${id}-${i}-${Math.min(j, s.dishes.length - 2)}-name`
+                                        : `${id}-${i}-add`,
+                                    );
                                   }}
                                 />
                               </td>
@@ -470,9 +537,13 @@ export function MenuEditor({ id, value, onChange, error, lists, disabled = false
                 <div className="actions wrap">
                   <button
                     type="button"
+                    id={`${id}-${i}-add`}
                     className="ghost strong tour-add"
                     disabled={full}
-                    onClick={() => setDishes(i, [...s.dishes, newDish()])}
+                    onClick={() => {
+                      setDishes(i, [...s.dishes, newDish()]);
+                      focusSoon(`${id}-${i}-${s.dishes.length}-name`);
+                    }}
                   >
                     <PlusIcon size={16} aria-hidden="true" />
                     {t('restaurant.addDish')}
