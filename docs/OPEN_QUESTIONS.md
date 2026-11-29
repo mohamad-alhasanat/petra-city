@@ -22,42 +22,37 @@ Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C.
 - Status (2026-11-17): the sandbox is built (Part 6, PR #51, migration `030_payments`): paying when booking, refunds by the rules, numbered receipts. The real company plugs in where the sandbox is (`apps/api/src/payments/`) once chosen.
 - Answer: —
 
-### C4: earnings, payouts and the Money page (asked 2026-11-29)
-Mohamad's rule (2026-11-29): a provider is paid for a booking only after its service has taken place, never because of the booking or payment date; until then Petra City holds the money. His answers Q246–Q255 are under Answered; the canvas [Petra City · C4 Money and payouts](https://claude.ai/artifact/KNJdzZFC1q6PefjD56VJjx) shows the Money page he asked for.
+### C4: contact details between the visitor and the provider (asked 2026-11-29)
+Mohamad's rule for C4 (worded 2026-11-29): a provider is paid only after the service has started, never because of the booking or payment date; until then Petra City holds the money. Q246–Q261 are under Answered; the plan, the canvas [Petra City · C4 Money and payouts](https://claude.ai/artifact/KNJdzZFC1q6PefjD56VJjx) and migration 040 were approved on 2026-11-29.
 
-#### Q256 · The other refunds the app makes
+Asked the same day (changes Q89 and Q97, waiting for his OK with Q262–Q266): the visitor and the provider see each other's name and phone, with Call and WhatsApp, only once the provider has confirmed and the free cancellation has ended (at confirmation for non-refundable bookings and bookings made after that time); before, questions go through Petra City; hidden 3 days after the service ends (check-out, a tour's last day); the provider sets a phone for visitors apart from their account phone; the visitor is told before paying; the Terms of Use, the Privacy Policy and the Provider Agreement say so (a booking made through Petra City is never moved outside it); the dashboard flags each booking the provider cancels after contact details were shared, with each provider's count. Canvas boards 7–10.
+
+#### Q262 · The visitor's name before contact details open
 - Phase: M3 (C4) · Asked 2026-11-29
-- Q255 names two refund cases. The app also refunds in full, always before the start, when the provider declines a booking or doesn't answer within 24 hours, when Petra City cancels (Q119), and when the listing leaves Petra City (the provider deletes their account, or Mohamad withdraws the approval).
-- A. **Keep them all** (recommended). B. Keep all but Petra City's own cancellation.
+- Today (C2.2) the provider sees the visitor's short name ("Lea M.") from the booking.
+- A. **Keep it; the full name and the phone come with the contact details** (recommended). B. Hide the name too: the booking code only until then.
 - Answer: —
 
-#### Q257 · "Visitor didn't show"
+#### Q263 · A provider who has no phone for visitors
 - Phase: M3 (C4) · Asked 2026-11-29
-- The app can't tell a visitor who didn't come from one who came but wasn't checked in (checking in is optional). Neither is refunded.
-- A. **Show "Not checked in"** (recommended). B. Add a "Visitor didn't show" button for providers.
+- The Privacy Policy and the Provider Agreement promise that the phone and WhatsApp on a provider's application and listings are never shown to visitors.
+- A. **Nothing is shown until they add one: Provider Mode asks for it, and the visitor's booking says to ask Petra City** (recommended). B. Show their application phone instead (the legal texts change).
 - Answer: —
 
-#### Q258 · "Provider didn't show" on a checked-in booking
+#### Q264 · Contact details on a cancelled booking
 - Phase: M3 (C4) · Asked 2026-11-29
-- A. **Not offered once the provider has checked the visitor in** (recommended). B. Offered anyway.
+- A. **Hidden at once, on both sides** (recommended). B. Kept until 3 days after the service would have ended.
 - Answer: —
 
-#### Q259 · A chargeback after the provider was paid
+#### Q265 · "Provider didn't show" in the dashboard's count
 - Phase: M3 (C4) · Asked 2026-11-29
-- A visitor's bank can reverse a card payment even with the no-refund rule.
-- A. **Taken from the provider's next payouts when the bank's reason is about the service (not delivered, not as described); card fraud stays Petra City's loss** (recommended). B. Always Petra City's loss. C. Always taken from the provider's next payouts. A and C add a line to the Provider Agreement.
+- A. **Counted on its own, next to "cancelled after contact details were shared"** (recommended). B. In the same count.
 - Answer: —
 
-#### Q260 · The Bookings page and the Money page
+#### Q266 · The visitor's phone
 - Phase: M3 (C4) · Asked 2026-11-29
-- Both would list every booking.
-- A. **Bookings stays for running bookings (answers, Petra City cancels); Money has the money, and "Providers 80%" moves there** (recommended). B. One page for both.
-- Answer: —
-
-#### Q261 · Mohamad's suggestions a–e for the Money page
-- Phase: M3 (C4) · Asked 2026-11-29
-- a. A payout-day Excel file (provider, IBAN or CliQ alias, amount). b. A monthly Excel report for the accountant (visitor payments, refunds, payouts, Petra City's 20%, fees). c. Emails to Mohamad: 2 days before each payout day, and whenever a refund needs him. d. A warning about providers with money ready and no payout details. e. Chargebacks on the page.
-- A. **a, b, c and d now; e's place on the page and its Provider Agreement line now, its real handling with the payment company (Q102)** (recommended). B. Only a and d now. C. None now.
+- The app does not ask visitors for a phone yet.
+- A. **Asked at Check and pay for every booking, required, with the country code; saved in their account for next time and changeable in Account** (recommended). B. Optional at Check and pay. C. Only in the account.
 - Answer: —
 
 ### Stage F: the five provider categories (asked 2026-11-18)
@@ -124,7 +119,7 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 #### Q247 · What providers give for payouts
 - Phase: M3 (C4) · Asked and answered 2026-11-29
 - A. **Their choice of bank transfer (account holder, bank name, IBAN, checked) or CliQ (the alias or the mobile number registered with CliQ, and the holder's name)** (recommended). B. Bank transfer only. C. CliQ only.
-- Answer (2026-11-29): **A**. Stored encrypted (Q78); only Mohamad sees them in full.
+- Answer (2026-11-29): **A**. Stored encrypted (Q78); only Mohamad sees them in full. Mohamad, the same day: the provider enters an IBAN for a bank transfer, a CliQ alias, or the mobile number linked to CliQ.
 
 #### Q248 · Payouts before the real payment company
 - Phase: M3 (C4) · Asked and answered 2026-11-29
@@ -138,7 +133,7 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 #### Q250 · Which services a payout covers
 - Phase: M3 (C4) · Asked and answered 2026-11-29
-- Mohamad's rule: a provider is paid only after the service has taken place, never because of the booking or payment date.
+- Mohamad's rule (worded 2026-11-29): a provider is paid only after the service has started, never because of the booking or payment date.
 - Answer (2026-11-29): **services up to the 20th are paid on the 22nd**. The 3-day wait of Q79 is dropped: a service on the 20th leaves one full day (the 21st) before the payout, 2 or 3 when it moves to a Sunday (Q251).
 
 #### Q251 · A 22nd on a Friday or Saturday
@@ -157,11 +152,46 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 #### Q254 · The service date of a stay, or of a service lasting several days
 - Phase: M3 (C4) · Asked and answered 2026-11-29
-- Answer (2026-11-29): **the first day**: a stay's check-in day, the first day of a tour or trip of several days.
+- Answer (2026-11-29): **the first day**: a stay's check-in day, the first day of a tour or trip of several days. Kept the same day, with his rule worded "a provider is paid only after the service has started".
 
 #### Q255 · Refunds after the service
 - Phase: M3 (C4) · Asked and answered 2026-11-29
 - Answer (2026-11-29): **no refund once the service has started.** Refunds follow only the listing's cancellation rule before the service (24 hours, 3, 7 or 14 days, or non-refundable), or the provider cancelling. "Provider didn't show", which Petra City can mark until the booking's payout is marked paid, counts as the provider cancelling: a full refund, and the booking leaves the payout. The Terms of Use must say, before the visitor pays, that nothing is refunded once the service has started.
+
+#### Q256 · The other refunds the app makes
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- Q255 names two refund cases. The app also refunds in full, always before the start, when the provider declines a booking or doesn't answer within 24 hours, when Petra City cancels (Q119), and when the listing leaves Petra City (the provider deletes their account, or Mohamad withdraws the approval).
+- A. **Keep them all** (recommended). B. Keep all but Petra City's own cancellation.
+- Answer (2026-11-29): **A**.
+
+#### Q257 · "Visitor didn't show"
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- The app can't tell a visitor who didn't come from one who came but wasn't checked in (checking in is optional). Neither is refunded.
+- A. **Show "Not checked in"** (recommended). B. Add a "Visitor didn't show" button for providers.
+- Answer (2026-11-29): **A**.
+
+#### Q258 · "Provider didn't show" on a checked-in booking
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- A. **Not offered once the provider has checked the visitor in** (recommended). B. Offered anyway.
+- Answer (2026-11-29): **A**.
+
+#### Q259 · A chargeback after the provider was paid
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- A visitor's bank can reverse a card payment even with the no-refund rule.
+- A. **Taken from the provider's next payouts when the bank's reason is about the service (not delivered, not as described); card fraud stays Petra City's loss** (recommended). B. Always Petra City's loss. C. Always taken from the provider's next payouts. A and C add a line to the Provider Agreement.
+- Answer (2026-11-29): **A**.
+
+#### Q260 · The Bookings page and the Money page
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- Both would list every booking.
+- A. **Bookings stays for running bookings (answers, Petra City cancels); Money has the money, and "Providers 80%" moves there** (recommended). B. One page for both.
+- Answer (2026-11-29): **A**.
+
+#### Q261 · Mohamad's suggestions a–e for the Money page
+- Phase: M3 (C4) · Asked and answered 2026-11-29
+- a. A payout-day Excel file (provider, IBAN or CliQ alias, amount). b. A monthly Excel report for the accountant (visitor payments, refunds, payouts, Petra City's 20%, fees). c. Emails to Mohamad: 2 days before each payout day, and whenever a refund needs him. d. A warning about providers with money ready and no payout details. e. Chargebacks on the page.
+- A. **a, b, c and d now; e's place on the page and its Provider Agreement line now, its real handling with the payment company (Q102)** (recommended). B. Only a and d now. C. None now.
+- Answer (2026-11-29): **A**.
 
 ### Stage F: the five provider categories, like Viator and Booking.com (asked and answered 2026-11-18)
 Asked in five rounds while planning Stage F (PHASES.md → Stage F), where the recommended choice was always A, then in rounds before each part (F1 onwards, up to Q219 for F7), each with its recommended choice marked and the answer in bold. Research: `docs/research/booking-benchmark.md`.
