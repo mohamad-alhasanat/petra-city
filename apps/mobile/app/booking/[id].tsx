@@ -20,6 +20,7 @@ import {
   touchTargetMin,
   transportOf,
 } from '@petra-city/shared';
+import { ContactCard } from '../../src/bookings/contacts';
 import type { BookingView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { formText } from '../../src/account/errors';
@@ -233,6 +234,17 @@ export default function Booking() {
         </Card>
       )}
 
+      {/* The provider's name and phone once the contact details open (C4, Q262–Q264). */}
+      <View style={styles.contactCard}>
+        <ContactCard
+          side="visitor"
+          status={booking.status}
+          contacts={booking.contacts}
+          otherName={booking.provider_name ?? ''}
+          now={now}
+        />
+      </View>
+
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
         {t('bookings.details')}
       </AppText>
@@ -430,6 +442,7 @@ function Line({ label, value, first = false }: { label: string; value: string; f
 }
 
 const styles = StyleSheet.create({
+  contactCard: { marginTop: space['5'] },
   changeNote: { marginTop: space['4'] },
   loading: { marginTop: space['8'] },
   offline: { marginBottom: space['3'] },

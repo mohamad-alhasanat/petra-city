@@ -91,6 +91,8 @@ async function approvedProvider(
   );
   await checkDocumentFor(api.db, item!.id);
   expect((await owner.post(`/providers/${item!.id}/approve`, { submitted_at: item!.submitted_at })).status).toBe(200);
+  // Their phone for visitors (C4, Q263): a bookable listing is sent only with one.
+  await api.db('providers').where({ id: item!.id }).update({ visitor_phone: '+447700900456' });
   return { app, auth };
 }
 

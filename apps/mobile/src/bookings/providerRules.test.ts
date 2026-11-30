@@ -54,6 +54,9 @@ function booking(id: string, values: Partial<ProviderBookingView> = {}): Provide
     trip: null,
     stay: null,
     created_at: '2026-11-09T09:00:00.000Z',
+    // C4: no contact details yet, nothing about the money.
+    contacts: { contact: null, opens_at: null, closes_at: null },
+    money: null,
     ...values,
   };
 }

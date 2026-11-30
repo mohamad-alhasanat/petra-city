@@ -18,6 +18,7 @@ export async function startServer({
   serveLocalContent = false,
   bookingsOpen = config.bookings.open,
   bookingTesters = config.bookings.testers,
+  payoutKey = config.payouts.key,
 }: {
   config: Config;
   db: Knex | null;
@@ -32,6 +33,8 @@ export async function startServer({
   bookingsOpen?: boolean;
   /** The accounts that can book and pay in the sandbox while booking is off (BOOKING_TESTERS, Q153 A). */
   bookingTesters?: readonly string[];
+  /** Seals the providers' payout details (PAYOUT_KEY; local development makes its own). */
+  payoutKey?: Buffer | null;
 }): Promise<void> {
   // The schema is brought up to date before the API answers (a deploy applies new migrations this way).
   const schema = schemaKeeper(db);
@@ -55,6 +58,7 @@ export async function startServer({
     localContentRoot: serveLocalContent && config.storage.driver === 'local' ? config.storage.localRoot : null,
     bookingsOpen,
     bookingTesters,
+    payoutKey,
   });
 
   // cPanel's Node.js hosting (Phusion Passenger) provides the port; locally it defaults to 3000.

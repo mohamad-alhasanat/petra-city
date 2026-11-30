@@ -46,7 +46,7 @@ import type {
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
 import { fieldText, formText } from '../../src/account/errors';
-import { CancellationLines, Line, MonthButton, StepButton } from '../../src/bookings/bookParts';
+import { CancellationLines, ContactPhoneField, Line, MonthButton, StepButton } from '../../src/bookings/bookParts';
 import { jod, lineAmount, lineWords, shortDay, travellersWords } from '../../src/bookings/parts';
 import { saveBooking, useAccountId } from '../../src/bookings/store';
 import { useQuery } from '../../src/content/ContentProvider';
@@ -102,7 +102,7 @@ export default function BookTrip() {
   const router = useRouter();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { authed } = useAccount();
+  const { authed, state: accountState } = useAccount();
   const accountId = useAccountId();
   const record = useQuery((db) => getRecord(db, 'amenities', id), [id]);
   const calendar = useQuery((db) => getRecord(db, 'availability', availabilityId('amenities', id)), [id]);
@@ -128,6 +128,11 @@ export default function BookTrip() {
   const [flight, setFlight] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  // The visitor's phone for the contact details (C4, Q266): the one kept in their account to start with.
+  const [phone, setPhone] = useState(() =>
+    accountState.status === 'signed_in' ? (accountState.view.account.phone ?? '') : '',
+  );
+  const phoneBody = phone.trim() ? { phone: phone.trim() } : {};
 
   const trip = record ? transportOf(record) : null;
   const service = trip?.service ?? null;
@@ -249,6 +254,7 @@ export default function BookTrip() {
         method: 'POST',
         body: {
           listing_id: id,
+          ...phoneBody,
           version_id: vehicle.id,
           day,
           start_time: time,
@@ -726,6 +732,15 @@ export default function BookTrip() {
               </AppText>
             )}
             <CancellationLines cancellation={cancellation} startsAt={startsAtOf(day, time)} total={quote.total_fils} />
+          </Card>
+          <Card style={styles.gapTop}>
+            <ContactPhoneField
+              value={phone}
+              onChange={setPhone}
+              error={fieldText(t, error, 'phone')}
+              cancellation={cancellation}
+              startsAt={startsAtOf(day, time)}
+            />
           </Card>
           <View style={styles.terms}>
             <AppText variant="small" tone="muted">

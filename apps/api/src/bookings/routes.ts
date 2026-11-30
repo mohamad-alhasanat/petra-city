@@ -54,6 +54,7 @@ import {
   asksAges,
   bookingRulesOf,
   bookingSplit,
+  contactsCloseAt,
   cancellationOf,
   childAgesOf,
   freeUntilOf,
@@ -85,6 +86,8 @@ import {
   versionReady,
   versionsOf,
   visitorRefundFor,
+  serviceEndOf,
+  contactsShown,
 } from '@petra-city/shared';
 import type {
   BookedParty,
@@ -96,6 +99,7 @@ import type {
   BookingTimesView,
   BookingView,
   BookingsOpenView,
+  ContactView,
   FieldProblem,
   HoursInput,
   KeptWindow,
@@ -441,7 +445,11 @@ export const partyView = (b: Booking): BookedParty => ({
   stay: b.stay,
 });
 
-export const bookingView = (b: Booking, payments: readonly Payment[] = []): BookingView => ({
+export const bookingView = (
+  b: Booking,
+  payments: readonly Payment[] = [],
+  contact: ContactView | null = null,
+): BookingView => ({
   ...partyView(b),
   id: b.id,
   code: b.code,
@@ -468,13 +476,54 @@ export const bookingView = (b: Booking, payments: readonly Payment[] = []): Book
   refund: b.refund,
   checked_in_at: b.checked_in_at,
   created_at: b.created_at,
+  contacts: { contact, opens_at: b.contacts_open_at, closes_at: b.contacts_close_at },
 });
 
 export const readBooking = (row: Record<string, unknown>) => fromRow<Booking>('bookings', row);
 
-/** One booking as its visitor sees it, with its payments. */
-const visitorView = async (db: Knex, b: Booking): Promise<BookingView> =>
-  bookingView(b, await paymentsOfBooking(db, b.id));
+/**
+ * The provider's side of bookings' contact details, while they show (C4, Q262–Q264): the name the booking keeps and
+ * their phone for visitors. A provider who has not added one yet shows nothing (Q263): the visitor asks Petra City.
+ */
+async function providerContacts(db: Knex, bookings: readonly Booking[], at: Date): Promise<Map<string, ContactView>> {
+  const shown = bookings.filter((b) => b.provider_id !== null && contactsShown(b, at));
+  if (shown.length === 0) return new Map();
+  const ids = [...new Set(shown.map((b) => b.provider_id as string))];
+  const phones = new Map(
+    (
+      (await db('providers').whereIn('id', ids).select('id', 'visitor_phone')) as {
+        id: string;
+        visitor_phone: string | null;
+      }[]
+    ).map((p) => [p.id, p.visitor_phone]),
+  );
+  const contacts = new Map<string, ContactView>();
+  for (const b of shown) {
+    const phone = phones.get(b.provider_id as string);
+    if (phone) contacts.set(b.id, { name: b.provider_name ?? '', phone });
+  }
+  return contacts;
+}
+
+/**
+ * The visitor's phone leaves a booking once its contact details have closed (3 days after the service ends) or can no
+ * longer open (it was cancelled, declined, expired or never paid) (C4, Q264; the Privacy Policy). Their account keeps
+ * its own copy until they change it.
+ */
+export async function forgetVisitorPhones(db: Knex, at: Date): Promise<void> {
+  await db('bookings')
+    .whereNotNull('visitor_phone')
+    .andWhere((q) =>
+      q
+        .where('contacts_close_at', '<=', toDbTime(at))
+        .orWhereIn('status', ['cancelled', 'declined', 'expired', 'unpaid']),
+    )
+    .update({ visitor_phone: null });
+}
+
+/** One booking as its visitor sees it, with its payments and, once they open, the provider's contact details. */
+const visitorView = async (db: Knex, b: Booking, at: Date): Promise<BookingView> =>
+  bookingView(b, await paymentsOfBooking(db, b.id), (await providerContacts(db, [b], at)).get(b.id) ?? null);
 
 /** Sends an email when there is a mail program; a failure is logged, never shown to the person. */
 export async function send(mailer: Mailer | null | undefined, message: MailMessage | null): Promise<void> {
@@ -603,6 +652,7 @@ export async function lapseUnpaid(db: Knex, at: Date): Promise<number> {
  */
 export async function expireBookings(db: Knex, at: Date, mailer?: Mailer | null): Promise<number> {
   await lapseUnpaid(db, at);
+  await forgetVisitorPhones(db, at);
   const due = (await db('bookings')
     .where({ status: 'waiting' })
     .andWhere('reply_by', '<=', toDbTime(at))
@@ -870,6 +920,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
   async function bookStay(
     res: Response,
     accountId: string,
+    phone: string,
     listing: Bookable,
     answers: StayAnswers,
     body: BookingRequest,
@@ -918,6 +969,8 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     const endsAt = stayEndsAt(request.check_out, answers);
     const total = quote.total_fils;
     const rooms = picks.reduce((sum, p) => sum + p.count, 0);
+    // Its contact details close 3 days after the stay ends (C4, Q262–Q264).
+    const closeAt = contactsCloseAt(endsAt).toISOString();
     const made = await db.transaction(async (trx) => {
       // One booking of a place at a time (its row is locked on MySQL; SQLite writes one at a time already).
       if ((trx.client as { dialect?: string }).dialect === 'mysql') {
@@ -982,6 +1035,12 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
         confirmed_at: null,
         ended_at: null,
         checked_in_at: null,
+        payout_id: null,
+        visitor_phone: phone,
+        contacts_open_at: null,
+        contacts_close_at: closeAt,
+        no_show_at: null,
+        no_show_by: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString(),
       };
@@ -1015,6 +1074,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
   async function bookTrip(
     res: Response,
     accountId: string,
+    phone: string,
     listing: Bookable,
     answers: TransportAnswers,
     body: BookingRequest,
@@ -1061,6 +1121,8 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     const endsAt = new Date(startsAt.getTime() + kept * MINUTE_MS);
     const ends = tripEnds(answers, trip.direction);
     const total = quote.total_fils;
+    // Its contact details close 3 days after the trip ends (C4, Q262–Q264).
+    const closeAt = contactsCloseAt(endsAt).toISOString();
     const made = await db.transaction(async (trx) => {
       // One booking of a listing at a time (its row is locked on MySQL; SQLite writes one at a time already).
       if ((trx.client as { dialect?: string }).dialect === 'mysql') {
@@ -1122,6 +1184,12 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
         confirmed_at: null,
         ended_at: null,
         checked_in_at: null,
+        payout_id: null,
+        visitor_phone: phone,
+        contacts_open_at: null,
+        contacts_close_at: closeAt,
+        no_show_at: null,
+        no_show_by: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString(),
       };
@@ -1142,6 +1210,15 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     const listing = await bookable(db, body.listing_id, now());
     if (!listing) return sendError(res, 404, 'not_found');
     const at = now();
+    // The visitor's phone for the contact details (C4, Q266): the one sent, else the one kept; kept for next time.
+    const phone = body.phone ?? account.phone ?? null;
+    if (!phone)
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'phone', message: 'phone_needed' }] });
+    if (phone !== account.phone) {
+      await db('accounts')
+        .where({ id: account.id })
+        .update({ phone, updated_at: toDbTime(at) });
+    }
     await lapseUnpaid(db, at);
     // The visitor's earlier tries at this listing that were never paid give their places back (one booking at a time).
     const earlier = (await db('bookings')
@@ -1150,9 +1227,9 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     for (const { id } of earlier) await leaveUnpaid(db, id, at);
 
     // A transport trip (Stage F7): its own checks, and its vehicle kept for the trip's length.
-    if (listing.transport) return bookTrip(res, account.id, listing, listing.transport, body, at);
+    if (listing.transport) return bookTrip(res, account.id, phone, listing, listing.transport, body, at);
     // A place to stay (Stage F9): its own checks, and its rooms taken night by night.
-    if (listing.stay) return bookStay(res, account.id, listing, listing.stay, body, at);
+    if (listing.stay) return bookStay(res, account.id, phone, listing, listing.stay, body, at);
     if (body.trip || body.stay) {
       const field = body.trip ? 'trip' : 'stay';
       return sendError(res, 400, 'invalid_request', { fields: [{ field, message: 'value_invalid' }] });
@@ -1186,6 +1263,8 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     const total = quote.total_fils;
     const places = version.places ?? 0;
     // One booking of a listing at a time (the listing's row is locked on MySQL), so its places are never oversold.
+    // Its contact details close 3 days after it ends (C4, Q262–Q264).
+    const closeAt = contactsCloseAt(serviceEndOf(startsAt, null, version.duration_min ?? null)).toISOString();
     const made = await db.transaction(async (trx) => {
       // SQLite (tests, local development) runs one write at a time already.
       if ((trx.client as { dialect?: string }).dialect === 'mysql') {
@@ -1234,6 +1313,12 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
         confirmed_at: null,
         ended_at: null,
         checked_in_at: null,
+        payout_id: null,
+        visitor_phone: phone,
+        contacts_open_at: null,
+        contacts_close_at: closeAt,
+        no_show_at: null,
+        no_show_by: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString(),
       };
@@ -1288,7 +1373,8 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
       db,
       bookings.map((b) => b.id),
     );
-    const all = bookings.map((b) => bookingView(b, payments.get(b.id) ?? []));
+    const contacts = await providerContacts(db, bookings, at);
+    const all = bookings.map((b) => bookingView(b, payments.get(b.id) ?? [], contacts.get(b.id) ?? null));
     // The next first (in the order they come), then the rest, newest first.
     const ahead = (b: BookingView) =>
       Date.parse(b.starts_at) > at.getTime() &&
@@ -1302,7 +1388,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     await expireBookings(db, now(), mailer);
     const b = await ownBooking(account.id, req.params.id);
     if (!b) return sendError(res, 404, 'not_found');
-    res.json(await visitorView(db, b));
+    res.json(await visitorView(db, b, now()));
   });
 
   router.post('/account/bookings/:id/cancel', requireAccount, async (req, res) => {
@@ -1315,7 +1401,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     if (before.status === 'paying') {
       if (!(await leaveUnpaid(db, before.id, at))) return sendError(res, 409, 'not_allowed_now');
       const left = await ownBooking(account.id, before.id);
-      return res.json(await visitorView(db, left ?? before));
+      return res.json(await visitorView(db, left ?? before, now()));
     }
     const startsAt = new Date(before.starts_at);
     if ((before.status !== 'waiting' && before.status !== 'confirmed') || startsAt.getTime() <= at.getTime()) {
@@ -1341,7 +1427,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     const providerEmail = await emailOf(db, providerAccount);
     await send(mailer, providerEmail ? emails.providerVisitorCancelled(providerEmail, mail) : null);
     if (refund === 'full') await refundAndTell(db, b, at, mailer);
-    res.json(await visitorView(db, b));
+    res.json(await visitorView(db, b, now()));
   });
 
   return router;

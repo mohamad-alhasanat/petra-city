@@ -45,12 +45,21 @@ export async function approvedProvider(
   const item = items.find((i) => i.account_email === email)!;
   await checkDocumentFor(api.db, item.id);
   await owner.post(`/providers/${item.id}/approve`, { submitted_at: item.submitted_at });
+  // Their phone for visitors (C4, Q263): a bookable listing is sent only with one.
+  await api.db('providers').where({ id: item.id }).update({ visitor_phone: TEST_PROVIDER_PHONE });
   return { app, auth, email };
 }
+
+/** A test visitor's phone: a number set aside for fiction (Ofcom's 07700 900xxx). */
+export const TEST_VISITOR_PHONE = '+447700900123';
+/** A test provider's phone for visitors, from the same range. */
+export const TEST_PROVIDER_PHONE = '+447700900456';
 
 export async function visitor(api: TestApi, email = 'guest@example.test', name = 'Sara Test'): Promise<Person> {
   const app = api.browser();
   const { auth } = await verifiedVisitor(api, { name, email, password: 'visitor-pass-1' });
+  // A phone for their bookings' contact details (C4, Q266), as the app keeps it after their first booking.
+  await api.db('accounts').where({ email }).update({ phone: TEST_VISITOR_PHONE });
   return { app, auth, email };
 }
 

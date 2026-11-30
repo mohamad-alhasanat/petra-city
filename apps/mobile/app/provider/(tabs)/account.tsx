@@ -2,9 +2,9 @@
 // business, the business profile (B3) and the provider's own links (account settings, help, the Provider Agreement),
 // the theme, and signing out. Notifications (B4, Q98): decisions on the listings, offers and profile, and Petra City's
 // updates, with how many are new. Reviews (D2): the visitors' reviews of the provider's listings, with how many wait for
-// a reply. Earnings and payouts join in their own stage.
+// a reply. Earnings and the phone for visitors (C4): what Petra City holds and pays, and the phone visitors see.
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Bell, IdCard, LifeBuoy, ScrollText, Settings, ShieldCheck, Star } from 'lucide-react-native';
+import { Bell, IdCard, LifeBuoy, Phone, ScrollText, Settings, ShieldCheck, Star, Wallet } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -60,6 +60,13 @@ export default function ProviderAccount() {
           title={t('notifications.title')}
           hint={unreadHint(t, inbox.data)}
           onPress={() => router.push('/notifications')}
+        />
+        <Row icon={Wallet} title={t('earnings.title')} onPress={() => router.push('/provider/earnings')} />
+        <Row
+          icon={Phone}
+          title={t('visitorPhone.title')}
+          hint={provider.visitor_phone ?? t('visitorPhone.needed')}
+          onPress={() => router.push('/provider/visitor-phone')}
         />
         <Row
           icon={Star}

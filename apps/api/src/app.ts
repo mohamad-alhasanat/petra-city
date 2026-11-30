@@ -6,6 +6,7 @@ import type { ElevationGrid } from '@petra-city/shared';
 import { accountRoutes } from './accounts/routes.ts';
 import { adminBookingRoutes } from './bookings/admin.ts';
 import { providerBookingRoutes } from './bookings/provider.ts';
+import { payoutRoutes } from './payouts/routes.ts';
 import { bookingRoutes, minuteExpiry } from './bookings/routes.ts';
 import { sandboxPayRoutes } from './payments/sandbox.ts';
 import { adminReviewRoutes } from './reviews/admin.ts';
@@ -75,6 +76,8 @@ export interface AppDependencies {
   readonly bookingsOpen?: boolean;
   /** The accounts (emails) that can book and pay in the sandbox while booking is off (BOOKING_TESTERS, Q153 A). */
   readonly bookingTesters?: readonly string[];
+  /** Seals the providers' payout details (C4, PAYOUT_KEY); without it they cannot be saved or read. */
+  readonly payoutKey?: Buffer | null;
 }
 
 const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
@@ -99,6 +102,7 @@ export function createApp({
   localContentRoot = null,
   bookingsOpen = false,
   bookingTesters = [],
+  payoutKey = null,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -197,6 +201,7 @@ export function createApp({
     router.use(bookingRoutes({ db, now, mailer, open: bookingsOpen, testers: bookingTesters }));
     router.use(sandboxPayRoutes({ db, now, mailer, pack }));
     router.use(providerBookingRoutes({ db, now, mailer, pack }));
+    router.use(payoutRoutes({ db, now, mailer, payoutKey }));
     router.use(reviewRoutes({ db, now, pack, mailer }));
     router.use(reviewReplyRoutes({ db, now, pack, mailer }));
     router.use(providerUpdateRoutes({ db, now, mailer }));

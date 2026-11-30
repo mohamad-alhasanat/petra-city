@@ -118,6 +118,8 @@ export function fieldLabels(t: TFunction, category: ProviderCategory): Record<st
     'transport.min_hours': t('provider.trip.minHours'),
     'transport.day_hours': t('provider.trip.dayHours'),
     'transport.vehicles': t('provider.trip.vehicles'),
+    // The provider's phone for visitors, needed before a bookable listing is sent (C4, Q263).
+    visitor_phone: t('visitorPhone.title'),
     // A place to stay's answers and room types (Stage F8).
     stay: t('provider.stay.title'),
     'stay.check_in_from': t('provider.stay.checkInFrom'),

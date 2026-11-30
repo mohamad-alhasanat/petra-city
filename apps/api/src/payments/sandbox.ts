@@ -12,7 +12,16 @@
 import express from 'express';
 import type { Request, Response, Router } from 'express';
 import type { Knex } from 'knex';
-import { SANDBOX_METHOD, formatJod, payByOf, receiptNumber, replyByOf, stayReplyBy, themes } from '@petra-city/shared';
+import {
+  SANDBOX_METHOD,
+  formatJod,
+  payByOf,
+  receiptNumber,
+  replyByOf,
+  stayReplyBy,
+  themes,
+  contactsOpenOnConfirm,
+} from '@petra-city/shared';
 import type { Booking, Payment } from '@petra-city/shared';
 import { readBooking, tellBooked } from '../bookings/routes.ts';
 import type { PackBuilder } from '../content/pack.ts';
@@ -206,6 +215,8 @@ export function sandboxPayRoutes({ db, now, mailer = null, pack = null }: Sandbo
                   : replyByOf(at, startsAt)
                 ).toISOString(),
             confirmed_at: instant ? at.toISOString() : null,
+            // Confirmed at once: its contact details open when its free cancellation ends, or now (C4, Q262–Q264).
+            contacts_open_at: instant ? contactsOpenOnConfirm(current, at) : null,
             updated_at: at.toISOString(),
           };
           await trx('bookings')
@@ -214,6 +225,7 @@ export function sandboxPayRoutes({ db, now, mailer = null, pack = null }: Sandbo
               status: b.status,
               reply_by: b.reply_by ? toDbTime(new Date(b.reply_by)) : null,
               confirmed_at: b.confirmed_at ? toDbTime(at) : null,
+              contacts_open_at: b.contacts_open_at ? toDbTime(new Date(b.contacts_open_at)) : null,
               updated_at: toDbTime(at),
             });
           return { b, paid };

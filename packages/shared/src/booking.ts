@@ -87,6 +87,9 @@ export type CancelledBy = (typeof CANCELLED_BY)[number];
 /** What the visitor gets back (Q79): everything, or nothing (a late cancellation). Paid back from Part 6 (C3). */
 export const REFUNDS = ['full', 'none'] as const;
 export type Refund = (typeof REFUNDS)[number];
+/** How a provider is paid (C4, Q247): to an IBAN by bank transfer, to a CliQ alias, or to the mobile number linked to CliQ. */
+export const PAYOUT_METHODS = ['iban', 'cliq_alias', 'cliq_mobile'] as const;
+export type PayoutMethod = (typeof PAYOUT_METHODS)[number];
 /** Bookings whose guests take places (Q112); one being paid keeps them for 15 minutes (Q152). */
 export const HOLDS_PLACES: readonly BookingStatus[] = ['paying', 'waiting', 'confirmed', 'checked_in'];
 

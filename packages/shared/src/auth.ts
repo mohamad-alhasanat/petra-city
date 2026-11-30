@@ -169,5 +169,8 @@ export const API_ERRORS = [
   // (Q206); a provider accepts the Provider Agreement in force before sending (Q209).
   'documents_needed',
   'agreement_outdated',
+  // Payouts (C4): the server has no PAYOUT_KEY yet; a provider still owed money asked to delete their account (Q249).
+  'payouts_unavailable',
+  'payout_pending',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

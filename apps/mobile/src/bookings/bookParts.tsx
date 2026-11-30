@@ -7,6 +7,7 @@ import { freeUntilOf, radius, space, touchTargetMin } from '@petra-city/shared';
 import type { BookingCancellation } from '@petra-city/shared';
 import { useTheme } from '../theme';
 import { AppText } from '../ui';
+import { TextField } from '../ui/form';
 import { jod, momentWords } from './parts';
 
 /** The listing's cancellation rule for this booking (Q156): a date and what comes back. */
@@ -38,7 +39,54 @@ export function CancellationLines({
       <AppText variant="small" tone="muted">
         {hint}
       </AppText>
+      <AppText variant="small" tone="muted">
+        {t('bookings.noRefundStarted')}
+      </AppText>
     </>
+  );
+}
+
+/**
+ * The visitor's phone on the check step (C4, Q266), and what is shared with it (Q262–Q264): their name and phone go to
+ * the provider once the booking is confirmed and its free cancellation ends (at confirmation when none is left), until
+ * 3 days after it ends; before that, questions go through Petra City.
+ */
+export function ContactPhoneField({
+  value,
+  onChange,
+  error,
+  cancellation,
+  startsAt,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  error?: string | null;
+  cancellation: BookingCancellation;
+  startsAt: Date;
+}) {
+  const { t } = useTranslation();
+  const until = freeUntilOf(cancellation, startsAt);
+  const shared =
+    until && until.getTime() > Date.now()
+      ? t('bookings.contactShared', { date: momentWords(until.toISOString()) })
+      : t('bookings.contactSharedNow');
+  return (
+    <View style={styles.contact}>
+      <TextField
+        label={t('bookings.phone')}
+        hint={t('bookings.phoneHint')}
+        value={value}
+        onChangeText={onChange}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        textContentType="telephoneNumber"
+        maxLength={32}
+        error={error}
+      />
+      <AppText variant="small" tone="muted">
+        {shared}
+      </AppText>
+    </View>
   );
 }
 
@@ -126,6 +174,7 @@ export function StepButton({
 }
 
 const styles = StyleSheet.create({
+  contact: { gap: space['2'] },
   gapTop: { marginTop: space['3'] },
   round: {
     width: touchTargetMin,

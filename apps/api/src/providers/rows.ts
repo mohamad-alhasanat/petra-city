@@ -32,6 +32,10 @@ export interface ProviderRow {
   /** Licence documents (Stage F6, Q173, Q208): the end of its 30 days, and the reminders sent. */
   documents_due_at: string | null;
   documents_reminders: number | string;
+  /** C4 (Q263): the phone shown to their visitors once a booking's contact details open. */
+  visitor_phone: string | null;
+  /** C4 (Q249): when they asked to delete their account while still owed money. */
+  leaving_at: string | null;
 }
 
 /** The application as its applicant sees it (who reviewed it stays in the dashboard), with its licence documents. */
@@ -49,6 +53,7 @@ export function toApplication(row: ProviderRow, documents: DocumentsSummary): Pr
     reviewed_at: fromDbTime(row.reviewed_at),
     agreement_version: row.agreement_version,
     documents,
+    visitor_phone: row.visitor_phone,
   };
 }
 

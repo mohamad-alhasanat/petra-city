@@ -77,6 +77,8 @@ describe("a provider's photos (M2.4)", () => {
     const pending = (await owner.get('/providers')).body?.items as { id: string; submitted_at: string }[];
     await checkDocumentFor(api.db, pending[0]!.id);
     await owner.post(`/providers/${pending[0]!.id}/approve`, { submitted_at: pending[0]!.submitted_at });
+    // Their phone for visitors (C4, Q263): a bookable listing is sent only with one.
+    await api.db('providers').where({ id: pending[0]!.id }).update({ visitor_phone: '+447700900456' });
     const data = {
       name: 'Test transfer',
       description: 'Test description.',

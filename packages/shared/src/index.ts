@@ -30,6 +30,8 @@ export * from './booking.ts';
 export * from './bookings.ts';
 export * from './versions.ts';
 export * from './payments.ts';
+export * from './payouts.ts';
+export * from './phones.ts';
 export * from './review.ts';
 export * from './reviews.ts';
 export * from './availability.ts';

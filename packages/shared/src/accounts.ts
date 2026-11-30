@@ -112,6 +112,8 @@ export interface ProviderApplication {
   readonly agreement_version: string | null;
   /** Their licence documents in numbers (Stage F6): the app's Today, Account and application screens. */
   readonly documents: DocumentsSummary;
+  /** The phone shown to their visitors (C4, Q263); Provider Mode asks for it until it is set. */
+  readonly visitor_phone: string | null;
 }
 
 /** GET /account/me: the account, and its provider application if it has one. */
@@ -234,6 +236,8 @@ export interface Account {
   readonly created_at: string;
   /** The Terms of Use version they accepted: the app shows a one-time notice when a newer one is in force (Q209). */
   readonly terms_version: string | null;
+  /** Their phone for their bookings' contact details (C4, Q266), in international form; null until they give one. */
+  readonly phone: string | null;
 }
 
 /**

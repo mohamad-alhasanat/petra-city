@@ -18,6 +18,7 @@ import {
   MAX_START_TIMES,
   MAX_VERSIONS,
   MEETING_POINT_MAX,
+  PAYOUT_METHODS,
   PRICE_LINE_KINDS,
   REFUNDS,
   START_TIME_PATTERN,
@@ -1102,6 +1103,8 @@ export const AccountSchema = z.strictObject({
   /** The Terms of Use and Privacy Policy accepted at sign-up (LEGAL_VERSION) and when (Q79, migration 010). */
   terms_version: z.string().max(20).nullable(),
   terms_accepted_at: DateTimeSchema.nullable(),
+  /** Their phone for their bookings' contact details (C4, Q266; migration 040), in international form. */
+  phone: z.string().max(20).nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });
@@ -1258,6 +1261,13 @@ export const ProviderSchema = z.strictObject({
   documents_due_at: DateTimeSchema.nullable(),
   /** The reminders sent about it (Q208): 0 none, 1 the first notice, 2 seven days left, 3 the listings left the app. */
   documents_reminders: z.int().min(0).max(3),
+  /**
+   * C4 (Q263, migration 040): the phone shown to their visitors once a booking's contact details open, in
+   * international form; needed before their listings take bookings. The phone and WhatsApp above stay Petra City's.
+   */
+  visitor_phone: z.string().max(20).nullable(),
+  /** C4 (Q249): when they asked to delete their account while still owed money: their last payout is made even under 20 JOD. */
+  leaving_at: DateTimeSchema.nullable(),
 });
 
 /**
@@ -1471,9 +1481,60 @@ export const BookingSchema = z.strictObject({
   /** When it was declined, expired, cancelled, or not paid in time. */
   ended_at: DateTimeSchema.nullable(),
   checked_in_at: DateTimeSchema.nullable(),
+  /** C4 (migration 040; payouts.ts): the payout it was paid in. */
+  payout_id: IdSchema.nullable(),
+  /** The visitor's phone as booked (Q266); it leaves the booking when the contact details close. */
+  visitor_phone: z.string().max(20).nullable(),
+  /**
+   * When its contact details open (set when it is confirmed: when the free cancellation ends, or at confirmation) and
+   * close (3 days after the service ends); empty for a booking made before contact details (Q262–Q264).
+   */
+  contacts_open_at: DateTimeSchema.nullable(),
+  contacts_close_at: DateTimeSchema.nullable(),
+  /** "Provider didn't show" (C4.2, Q255, Q258): when Petra City marked it, and who. */
+  no_show_at: DateTimeSchema.nullable(),
+  no_show_by: IdSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });
+
+/**
+ * A provider's payout details (C4, Q247; migration 040; payouts.ts): how they are paid and the last 4 characters of
+ * where; the details themselves are sealed in `sealed` (never sent), with the server's PAYOUT_KEY.
+ */
+export const PayoutDetailsSchema = z.strictObject({
+  provider_id: IdSchema,
+  method: z.enum(PAYOUT_METHODS),
+  ending: z.string().max(8),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
+
+/**
+ * A payout Petra City marked paid (C4.2; migration 040): numbered in order (PO-000001), the payout day and the last
+ * service day it covers, the amount, the fee Petra City paid (Q252), the transfer's reference, where it went (how,
+ * and the last 4 characters), whether it was the sandbox's money (Q248), who marked it and when. Kept as Jordanian
+ * accounting law requires; the provider leaves it (set to empty) when deleted.
+ */
+export const PayoutSchema = z.strictObject({
+  id: IdSchema,
+  number: z.int().min(1),
+  provider_id: IdSchema.nullable(),
+  provider_name: z.string().max(200),
+  payout_day: DateSchema,
+  last_service_day: DateSchema,
+  amount_fils: z.int().min(0),
+  bookings: z.int().min(0),
+  fee_fils: z.int().min(0).nullable(),
+  reference: z.string().max(100).nullable(),
+  method: z.enum(PAYOUT_METHODS),
+  ending: z.string().max(8),
+  sandbox: z.boolean(),
+  paid_on: DateSchema,
+  paid_by: IdSchema.nullable(),
+  created_at: DateTimeSchema,
+});
+export type Payout = z.infer<typeof PayoutSchema>;
 
 /**
  * A payment (Part 6, migration 030; payments.ts): the visitor's charge for a booking, or a refund paying a charge back,
@@ -1641,6 +1702,8 @@ export const TABLES = {
   account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
   bookings: { schema: BookingSchema, extraColumns: [] },
   payments: { schema: PaymentSchema, extraColumns: ['token_hash'] },
+  payout_details: { schema: PayoutDetailsSchema, extraColumns: ['sealed'] },
+  payouts: { schema: PayoutSchema, extraColumns: [] },
   reviews: { schema: ReviewSchema, extraColumns: [] },
   provider_updates: { schema: ProviderUpdateSchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },

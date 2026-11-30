@@ -325,6 +325,8 @@ describe('licence documents (Stage F6)', () => {
     expect(
       (await owner.post(`/providers/${provider.id}/approve`, { submitted_at: provider.submitted_at })).status,
     ).toBe(200);
+    // Their phone for visitors (C4, Q263): a bookable listing is sent only with one.
+    await api.db('providers').where({ id: provider.id }).update({ visitor_phone: '+447700900456' });
   });
 
   it("take their type from the Document types list once it has one, and may name one of the business's listings (Q202, Q203)", async () => {
@@ -377,6 +379,8 @@ describe('licence documents (Stage F6)', () => {
     expect(
       (await owner.post(`/providers/${provider.id}/approve`, { submitted_at: provider.submitted_at })).status,
     ).toBe(200);
+    // Their phone for visitors (C4, Q263): a bookable listing is sent only with one.
+    await api.db('providers').where({ id: provider.id }).update({ visitor_phone: '+447700900456' });
     await owner.post(`${base}/uncheck`);
 
     const listing = await sentListing(driver);
@@ -409,6 +413,8 @@ describe('licence documents (Stage F6)', () => {
     expect(
       (await owner.post(`/providers/${provider.id}/approve`, { submitted_at: provider.submitted_at })).status,
     ).toBe(200);
+    // Their phone for visitors (C4, Q263): a bookable listing is sent only with one.
+    await api.db('providers').where({ id: provider.id }).update({ visitor_phone: '+447700900456' });
     const listing = await sentListing(driver);
     expect((await publish(owner, listing)).status).toBe(200);
     expect(packIds(api, 'amenities')).toContain(listing.id);

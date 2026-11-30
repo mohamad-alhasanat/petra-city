@@ -56,6 +56,8 @@ async function approvedProvider(api: TestApi, owner: Browser, category: Provider
   const item = items.find((i) => i.account_email === email)!;
   await checkDocumentFor(api.db, item.id);
   await owner.post(`/providers/${item.id}/approve`, { submitted_at: item.submitted_at });
+  // Their phone for visitors (C4, Q263): a bookable listing is sent only with one.
+  await api.db('providers').where({ id: item.id }).update({ visitor_phone: '+447700900456' });
   return { app, auth } satisfies Provider;
 }
 
