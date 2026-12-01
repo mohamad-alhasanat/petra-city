@@ -92,7 +92,7 @@ export function ProviderBookingCard({
         <View style={styles.earn}>
           {/* Refunded to the visitor: nothing is paid out (C4). */}
           <AppText variant="small" tone="muted">
-            {refunded ? t(`money.states.${booking.money?.state ?? 'refunded'}`) : t('providerBookings.youEarn')}
+            {refunded ? t(`money.short.${booking.money?.state ?? 'refunded'}`) : t('providerBookings.youEarn')}
           </AppText>
           <AppText variant="strong" tone={refunded ? 'muted' : 'highlight'}>
             {jod(refunded ? 0 : booking.provider_fils)}

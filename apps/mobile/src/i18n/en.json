@@ -3232,6 +3232,10 @@
       "refunded": "Not paid out: the visitor was refunded.",
       "paid": "Paid on {{date}}.",
       "lateCancel": "Cancelled late, or the visitor did not come: you are still paid."
+    },
+    "short": {
+      "refunded": "Refunded",
+      "refund_due": "Refunding"
     }
   },
   "earnings": {
