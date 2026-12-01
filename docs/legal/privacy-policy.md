@@ -1,7 +1,7 @@
-<!-- Petra City legal text, version 2026-11-20 (Q79; listings Q89, deletion Q90; licence documents, the Petra City order and cancellation per listing, Stage F6, Q162, Q170–Q173, Q156, Q161, Q209). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
+<!-- Petra City legal text, version 2026-12-01 (Q79; listings Q89, deletion Q90; licence documents, the Petra City order and cancellation per listing, Stage F6, Q162, Q170–Q173, Q156, Q161, Q209; payouts, contact details and refunds, C4, Q246–Q268). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
 # Privacy Policy
 
-Petra City collects only what an account, a provider application and, later, a booking need; browsing the guide sends us nothing about you. Last updated: 20 November 2026.
+Petra City collects only what an account, a provider application and, later, a booking need; browsing the guide sends us nothing about you. Last updated: 1 December 2026.
 
 ### 1. Who is responsible
 
@@ -23,9 +23,11 @@ These never leave your phone: your saved places and trails, the downloaded guide
 | Photos or files of licence documents; they may show a name, a photo, an ID number and dates | You apply as a provider on Tour Guides, Transportation or Places to stay, or add one later | To decide whether to approve you and your listings. Seen only by Petra City; never shown to visitors |
 | Your listings and offers: names, descriptions, prices, photos, opening hours and locations | You send a listing or an offer | Shown to everyone in the app once Petra City approves them |
 | The phone number, WhatsApp number and website you enter in a listing | You send a listing | Kept for Petra City only, to manage your listings and bookings; never shown to visitors |
+| A provider's phone for visitors | A provider adds it | Shown to their visitors on confirmed bookings, once the free cancellation has ended, until 3 days after the service ends |
 | Booking details and booking codes | When bookings start | To deliver your booking |
+| Your phone number | You book | So the provider of a confirmed booking can reach you, once its free cancellation has ended (for a non-refundable booking, or one made after that time: once it's confirmed), until 3 days after the service ends. Then it leaves the booking; it stays in your account until you change it or delete the account |
 | Payment status (not your full card number, which only the payment provider sees) | When bookings start | To take payment and give refunds |
-| Providers' payout details (bank account or CliQ), stored encrypted | When bookings start | To pay providers their 80% |
+| Providers' payout details (an IBAN, a CliQ alias or the mobile number linked to CliQ, with the account holder's name), stored encrypted | A provider adds them | To pay providers their 80%; only Petra City sees them in full |
 | Ratings and reviews, shown with your first name or display name | When reviews start | To help other visitors |
 | Whatever you write to us, for example with "Report an error" | You email us | To answer and correct the guide |
 
@@ -35,7 +37,7 @@ We use this data only for these purposes: to provide what you ask for, to keep a
 
 We do not sell your data, and Petra City has no advertising or tracking.
 
-- **Service providers** you book with see the booking details they need, when bookings start.
+- **Service providers** you book with see the booking details they need and, once its free cancellation has ended, your name and phone number, until 3 days after the service ends.
 - **Companies that run our service:** OrangeHost (our server and its email), Cloudflare (network protection and fast delivery of the guide), and a licensed payment provider when bookings start. They may only use the data to provide their service to us.
 - **Authorities,** only when the law requires it.
 - Some of these companies work outside Jordan, so your data may be handled abroad, with the protection Jordan's Personal Data Protection Law requires.
@@ -48,11 +50,13 @@ We do not sell your data, and Petra City has no advertising or tracking.
 - A provider's listings, offers and their photos: until the provider or Petra City deletes them. They are deleted permanently when the provider deletes their account or Petra City withdraws the approval.
 - Security records of sign-in attempts: 30 days.
 - Booking and payment records: as long as Jordanian accounting and tax law requires, with your name removed if you delete your account.
+- Your phone on a booking: until 3 days after the service ends, or until the booking is cancelled. The copy in your account: until you change it or delete the account.
+- A provider's payout details: until the provider changes them, or deletes their account after their last payout.
 - Backups: overwritten within 30 days.
 
 ### 6. Your choices and rights
 
-- See and correct your name in the app's Account tab, and write to us for a copy of your data.
+- See and correct your name and phone in the app's Account tab, and write to us for a copy of your data.
 - Delete your account and its data in the app at any time.
 - Ask us to stop or limit a use of your data, or complain to the data-protection authority in Jordan.
 - We answer within 30 days.

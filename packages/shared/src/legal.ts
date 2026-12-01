@@ -10,9 +10,11 @@ import { LEGAL_MARKDOWN } from './legal.generated.ts';
  * whenever docs/legal/*.md changes. 2026-11-07.2: listings public, contact for Petra City only (Q89); deletion (Q90).
  * 2026-11-20 (Stage F6, canvas board 10): licence documents (Q162, Q173), the Petra City order and no paid placement
  * (Q170–Q172), each listing's cancellation (Q156), a tour's entry ticket (Q161, Q188). Providers accept it again in the
- * app before their next send; signed-in visitors see a one-time notice (Q209).
+ * app before their next send; signed-in visitors see a one-time notice (Q209). 2026-12-01 (C4, Q246–Q268): a provider is
+ * paid only after the service has started, on the 22nd of each month; no refund once it has started; contact details
+ * between the visitor and the provider once the free cancellation has ended; a booking is never moved outside the app.
  */
-export const LEGAL_VERSION = '2026-11-20';
+export const LEGAL_VERSION = '2026-12-01';
 
 export const LEGAL_DOCUMENTS = ['terms', 'privacy', 'provider'] as const;
 export type LegalDocument = (typeof LEGAL_DOCUMENTS)[number];

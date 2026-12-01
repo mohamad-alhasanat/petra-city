@@ -2171,7 +2171,7 @@
     "theirs": "The provider (80%)",
     "price": "Price",
     "pricePer": "{{price}} · {{unit}}",
-    "moneyNote": "The provider is paid with the weekly payouts, which come later.",
+    "moneyNote": "The provider is paid with the monthly payout on the 22nd, once the service has started.",
     "history": "History",
     "bookedOn": "Booked",
     "replyBy": "The provider answers by",
