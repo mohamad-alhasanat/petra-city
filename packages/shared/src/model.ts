@@ -1323,6 +1323,9 @@ export const NOTIFICATION_KINDS = [
   'listings_back',
   'document_checked',
   'document_refused',
+  // Payouts (C4.2, migration 041): a payout was sent (it opens its statement); add your payout details.
+  'payout_sent',
+  'payout_details_needed',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -1340,6 +1343,8 @@ export const NOTIFICATION_TARGETS = [
   'review',
   // The provider's licence documents (Stage F6, migration 035).
   'documents',
+  // A payout's statement, or Payout details (C4.2, migration 041).
+  'payout',
 ] as const;
 export type NotificationTarget = (typeof NOTIFICATION_TARGETS)[number];
 
