@@ -86,7 +86,7 @@ export default function BookStay() {
   const { colors } = useTheme();
   const labels = useOptionLabels();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { authed, state: accountState } = useAccount();
+  const { authed, refresh, state: accountState } = useAccount();
   const accountId = useAccountId();
   const record = useQuery((db) => getRecord(db, 'places', id), [id]);
   const search = useStaySearch();
@@ -221,6 +221,8 @@ export default function BookStay() {
         },
       });
       if (accountId) saveBooking(accountId, booking);
+      // The API kept the phone in the account: read it again, so the next booking starts with it.
+      if (phoneBody.phone) void refresh();
       router.replace({ pathname: '/pay/[id]', params: { id: booking.id, start: '1' } });
     } catch (e) {
       setError(e);

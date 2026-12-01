@@ -36,12 +36,15 @@ export function ContactCard({
   status,
   contacts,
   otherName,
+  freeUntil,
   now,
 }: {
   side: 'visitor' | 'provider';
   status: BookingStatus;
   contacts: BookingContactView | null | undefined;
   otherName: string;
+  /** The booking's free cancellation end (null: none, or non-refundable): they open then, once confirmed. */
+  freeUntil: string | null;
   now: Date;
 }) {
   const { t } = useTranslation();
@@ -86,18 +89,24 @@ export function ContactCard({
   // Not shown yet: when they open, or once the provider confirms; open but the provider has no phone yet (Q263).
   const opens = contacts.opens_at;
   const open = opens !== null && Date.parse(opens) <= now.getTime();
+  // Not confirmed yet: they open at confirmation, or when the free cancellation ends if that is later.
+  const later = opens === null && freeUntil !== null && Date.parse(freeUntil) > now.getTime() ? freeUntil : null;
   const words =
     side === 'visitor'
       ? open
         ? t('contacts.noPhone')
         : opens
           ? t('contacts.visitorFrom', { date: momentWords(opens), name: otherName })
-          : t('contacts.visitorOnConfirm', { name: otherName })
+          : later
+            ? t('contacts.visitorFromConfirm', { date: momentWords(later), name: otherName })
+            : t('contacts.visitorOnConfirm', { name: otherName })
       : open
         ? null
         : opens
           ? t('contacts.providerFrom', { date: momentWords(opens) })
-          : t('contacts.providerOnConfirm');
+          : later
+            ? t('contacts.providerFromConfirm', { date: momentWords(later) })
+            : t('contacts.providerOnConfirm');
   if (!words) return null;
   return (
     <Card>

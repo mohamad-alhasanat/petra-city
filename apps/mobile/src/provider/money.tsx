@@ -48,5 +48,5 @@ export function MoneyLine({ money }: { money: Money }) {
 }
 
 const styles = StyleSheet.create({
-  money: { gap: space['1'], paddingTop: space['3'] },
+  money: { gap: space['1'], paddingTop: space['3'], paddingBottom: space['3'] },
 });

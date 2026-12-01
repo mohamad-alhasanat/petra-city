@@ -66,6 +66,7 @@ export function ProviderBookingCard({
   const status = providerStatus(booking, now);
   const waiting = status === 'waiting';
   const guestsWho = [count(booking), booking.visitor].filter(Boolean).join(' · ');
+  const refunded = booking.money?.state === 'refunded' || booking.money?.state === 'refund_due';
   return (
     <Card
       onPress={onPress}
@@ -89,11 +90,12 @@ export function ProviderBookingCard({
           <AppText tone="muted">{guestsWho}</AppText>
         </View>
         <View style={styles.earn}>
+          {/* Refunded to the visitor: nothing is paid out (C4). */}
           <AppText variant="small" tone="muted">
-            {t('providerBookings.youEarn')}
+            {refunded ? t(`money.states.${booking.money?.state ?? 'refunded'}`) : t('providerBookings.youEarn')}
           </AppText>
-          <AppText variant="strong" tone="highlight">
-            {jod(booking.provider_fils)}
+          <AppText variant="strong" tone={refunded ? 'muted' : 'highlight'}>
+            {jod(refunded ? 0 : booking.provider_fils)}
           </AppText>
         </View>
       </View>

@@ -241,6 +241,7 @@ export default function Booking() {
           status={booking.status}
           contacts={booking.contacts}
           otherName={booking.provider_name ?? ''}
+          freeUntil={booking.free_until}
           now={now}
         />
       </View>

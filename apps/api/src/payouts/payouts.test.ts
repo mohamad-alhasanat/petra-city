@@ -165,6 +165,15 @@ describe('contact details (C4, Q262–Q264)', () => {
       ((await api.db('bookings').where({ id }).first('visitor_phone')) as { visitor_phone: null }).visitor_phone,
     ).toBeNull();
   });
+
+  it("take the visitor's new phone from Account on their coming bookings", async () => {
+    const { host, listing, guest } = await setUp();
+    const id = String((await book(guest, listing, '2026-11-03', '18:30', 2)).body?.id);
+    expect((await confirm(host, id)).status).toBe(200);
+    expect((await theirs(host, id)).contacts.contact).toEqual({ name: 'Sara Test', phone: TEST_VISITOR_PHONE });
+    expect((await send(guest, 'POST', '/account/phone', { phone: '+44 7700 900999' })).status).toBe(200);
+    expect((await theirs(host, id)).contacts.contact).toEqual({ name: 'Sara Test', phone: '+447700900999' });
+  });
 });
 
 describe('earnings (C4, Q246–Q268)', () => {

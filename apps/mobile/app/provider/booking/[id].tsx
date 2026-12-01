@@ -301,7 +301,14 @@ export default function ProviderBooking() {
 
       {/* The visitor's full name and phone once the contact details open (C4, Q262–Q264). */}
       <View style={styles.contactCard}>
-        <ContactCard side="provider" status={b.status} contacts={b.contacts} otherName={b.visitor ?? ''} now={now} />
+        <ContactCard
+          side="provider"
+          status={b.status}
+          contacts={b.contacts}
+          otherName={b.visitor ?? ''}
+          freeUntil={b.free_until}
+          now={now}
+        />
       </View>
 
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>

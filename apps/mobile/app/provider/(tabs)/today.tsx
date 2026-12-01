@@ -190,7 +190,7 @@ export default function Today() {
       <DocumentsCard provider={provider} live={published} />
 
       {/* The phone for visitors (C4, Q263): needed before the provider's listings take bookings. */}
-      {!provider.visitor_phone && (
+      {!provider.visitor_phone && isBookableCategory(provider.category) && (
         <Card style={styles.section}>
           <AppText variant="strong" tone="text">
             {t('visitorPhone.task')}

@@ -8,7 +8,7 @@ import { Bell, IdCard, LifeBuoy, Phone, ScrollText, Settings, ShieldCheck, Star,
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { space } from '@petra-city/shared';
+import { isBookableCategory, space } from '@petra-city/shared';
 import { useAccount } from '../../../src/account/AccountProvider';
 import { unreadHint } from '../../../src/account/inbox';
 import { SignOutButton } from '../../../src/account/ProfileCards';
@@ -61,13 +61,18 @@ export default function ProviderAccount() {
           hint={unreadHint(t, inbox.data)}
           onPress={() => router.push('/notifications')}
         />
-        <Row icon={Wallet} title={t('earnings.title')} onPress={() => router.push('/provider/earnings')} />
-        <Row
-          icon={Phone}
-          title={t('visitorPhone.title')}
-          hint={provider.visitor_phone ?? t('visitorPhone.needed')}
-          onPress={() => router.push('/provider/visitor-phone')}
-        />
+        {/* Earnings and the phone for visitors (C4): only for the categories booked in the app, not restaurants. */}
+        {isBookableCategory(provider.category) && (
+          <>
+            <Row icon={Wallet} title={t('earnings.title')} onPress={() => router.push('/provider/earnings')} />
+            <Row
+              icon={Phone}
+              title={t('visitorPhone.title')}
+              hint={provider.visitor_phone ?? t('visitorPhone.needed')}
+              onPress={() => router.push('/provider/visitor-phone')}
+            />
+          </>
+        )}
         <Row
           icon={Star}
           title={t('providerReviews.title')}

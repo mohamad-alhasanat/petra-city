@@ -14,7 +14,7 @@ import { jod, shortDay } from '../../src/bookings/parts';
 import { LoadError, Loading } from '../../src/provider/cards';
 import { moneyStateWords } from '../../src/provider/money';
 import { useTheme } from '../../src/theme';
-import { AppText, Card, Screen, layout } from '../../src/ui';
+import { AppText, Button, Card, Screen, layout } from '../../src/ui';
 import { Row, RowGroup } from '../../src/ui/rows';
 
 /** "December" for a month ('YYYY-MM'). */
@@ -25,6 +25,7 @@ export default function Earnings() {
   const { t } = useTranslation();
   const router = useRouter();
   const { authed } = useAccount();
+  const { colors } = useTheme();
   const [data, setData] = useState<EarningsView | null>(null);
   const [error, setError] = useState<unknown>(null);
   const load = useCallback(async () => {
@@ -123,13 +124,15 @@ export default function Earnings() {
         {t('earnings.bookings')}
       </AppText>
       {data.lines.length === 0 ? (
-        <Card>
+        <Card style={styles.gapCard}>
+          <Wallet color={colors.highlight} size={28} strokeWidth={2} />
           <AppText variant="strong" tone="text">
             {t('earnings.emptyTitle')}
           </AppText>
           <AppText variant="body" tone="muted">
             {t('earnings.emptyText')}
           </AppText>
+          <Button kind="outline" label={t('earnings.emptyAction')} onPress={() => router.push('/provider/listings')} />
         </Card>
       ) : (
         <Card>
@@ -167,7 +170,7 @@ export default function Earnings() {
         />
       </RowGroup>
 
-      <Card style={styles.heading}>
+      <Card style={[styles.heading, styles.gapCard]}>
         <AppText variant="strong" tone="text">
           {t('earnings.howTitle')}
         </AppText>
@@ -230,6 +233,7 @@ function LineRow({ line, first }: { line: MoneyLineView; first: boolean }) {
 const styles = StyleSheet.create({
   heading: { marginTop: space['8'] },
   months: { flexDirection: 'row', gap: space['3'] },
+  gapCard: { gap: space['2'] },
   month: { flex: 1 },
   total: { flexDirection: 'row', alignItems: 'center', gap: space['3'], paddingVertical: space['3'] },
   line: { flexDirection: 'row', alignItems: 'center', gap: space['3'], paddingVertical: space['3'] },

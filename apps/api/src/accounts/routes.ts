@@ -307,6 +307,11 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
     await db('accounts')
       .where({ id: account.id })
       .update({ phone: body.phone, updated_at: toDbTime(now()) });
+    // Their coming bookings take the new number (the ones still holding one: not ended, contacts not closed).
+    await db('bookings')
+      .where({ account_id: account.id })
+      .whereNotNull('visitor_phone')
+      .update({ visitor_phone: body.phone });
     res.json(await view({ ...account, phone: body.phone }));
   });
 

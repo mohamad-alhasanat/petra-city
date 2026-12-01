@@ -5,7 +5,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
-import { ACCOUNT_PASSWORD_MIN_LENGTH, space } from '@petra-city/shared';
+import { ACCOUNT_PASSWORD_MIN_LENGTH, internationalPhone, space } from '@petra-city/shared';
 import { useAccount } from '../src/account/AccountProvider';
 import { fieldText, formText } from '../src/account/errors';
 import { useTheme } from '../src/theme';
@@ -125,8 +125,19 @@ export default function AccountSettings() {
           <Button
             kind="outline"
             label={t('accountPhone.save')}
-            onPress={() => void run('phone', () => updatePhone(phone.trim()), t('accountPhone.saved'))}
-            disabled={busy !== null || phone.trim() === '' || phone.trim() === (signed.phone ?? '')}
+            onPress={() =>
+              void run(
+                'phone',
+                async () => {
+                  await updatePhone(phone.trim());
+                  setPhone(internationalPhone(phone) ?? phone.trim());
+                },
+                t('accountPhone.saved'),
+              )
+            }
+            disabled={
+              busy !== null || phone.trim() === '' || (internationalPhone(phone) ?? phone.trim()) === signed.phone
+            }
           />
         </View>
         <View style={[styles.email, { borderTopColor: colors.border }]}>

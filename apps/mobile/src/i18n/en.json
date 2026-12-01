@@ -419,7 +419,7 @@
       "alias_invalid": "A CliQ alias has letters and digits only, with no spaces.",
       "mobile_invalid": "Enter the Jordanian mobile number linked to your CliQ, for example 07X XXX XXXX.",
       "password_required": "Enter your password.",
-      "visitor_phone_needed": "Add your phone for visitors first: Account → Business profile."
+      "visitor_phone_needed": "Add your phone for visitors first: Account → Phone for visitors."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
@@ -2968,10 +2968,10 @@
     "lede": "Please read it and accept it before you send or change a listing. Everything else works as usual.",
     "whatChanged": "What changed",
     "changes": {
-      "documents": "Tour Guides, Transportation and Places to stay: licence documents, checked by Petra City before your listings go live. Only Petra City sees them.",
-      "order": "How listings are ordered on each page, and that no one can pay to appear higher.",
-      "cancellation": "Each listing’s own cancellation rule: free until 24 hours before, or non-refundable.",
-      "ticket": "A tour or a Things To Do listing may include the Petra entry ticket in its price."
+      "payouts": "You are paid only after the service has started: on the 22nd of each month, to your IBAN, CliQ alias or CliQ mobile number. Petra City pays the transfer fees.",
+      "contacts": "Add a phone for visitors. Once you confirm a booking and its free cancellation has ended, you and the visitor see each other's name and phone.",
+      "outside": "Never move a booking made through Petra City outside it.",
+      "refunds": "Once a service has started, nothing is refunded. If you don't come, Petra City may refund the visitor in full."
     },
     "read": "Read the Provider Agreement",
     "agree": "I have read and accept the Provider Agreement",
@@ -2983,9 +2983,9 @@
   "legalNotice": {
     "title": "Our Terms of Use and Privacy Policy changed",
     "changes": {
-      "order": "How listings are ordered, and that no one can pay to appear higher.",
-      "cancellation": "Each listing’s own cancellation rule, shown before you pay.",
-      "ticket": "A tour may include the Petra entry ticket in its price."
+      "noRefund": "Once a service has started, nothing is refunded.",
+      "contacts": "Once your booking is confirmed and its free cancellation has ended, you and the provider see each other's name and phone, until 3 days after it ends.",
+      "phone": "We ask for your phone when you book, and keep it in your account for next time."
     },
     "ok": "OK"
   },
@@ -3210,7 +3210,9 @@
     "providerFrom": "Contact details from {{date}}, when the visitor's free cancellation ends.",
     "providerOnConfirm": "The visitor's name and phone show here once you confirm.",
     "providerUntil": "Shown until {{date}}, 3 days after it ends. Use them only for this booking.",
-    "cancelShared": "Contact details were already shared, so Petra City records this cancellation. Bookings made through Petra City stay in the app."
+    "cancelShared": "Contact details were already shared, so Petra City records this cancellation. Bookings made through Petra City stay in the app.",
+    "visitorFromConfirm": "Once {{name}} confirms, you see each other's name and phone here from {{date}}, when your free cancellation ends.",
+    "providerFromConfirm": "Once you confirm, the visitor's name and phone show here from {{date}}, when their free cancellation ends."
   },
   "money": {
     "title": "When you're paid",
@@ -3271,7 +3273,8 @@
       "iban": "IBAN",
       "cliq_alias": "CliQ alias",
       "cliq_mobile": "CliQ mobile"
-    }
+    },
+    "emptyAction": "Your listings"
   },
   "payoutDetails": {
     "title": "Payout details",
@@ -3309,7 +3312,7 @@
   },
   "accountPhone": {
     "title": "Your phone",
-    "hint": "For your bookings' contact details, with your country code.",
+    "hint": "For your bookings' contact details, with your country code. A change reaches your coming bookings too.",
     "save": "Save phone",
     "saved": "Saved."
   }
