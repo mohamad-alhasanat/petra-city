@@ -12,6 +12,9 @@ import { toDbTime } from '../time.ts';
 
 type Row = Record<string, unknown>;
 
+/** The payment company new charges go through: the sandbox until Mohamad chooses the real one (Q102). */
+export const CHARGE_COMPANY = 'sandbox' as const;
+
 /** Payment ids sort in the order they are made, also within one millisecond (a payment and its refund can be). */
 const newPaymentId = monotonicIds();
 
@@ -100,7 +103,7 @@ export async function startCharge(
     kind: 'charge',
     status: 'pending',
     amount_fils: booking.total_fils,
-    company: 'sandbox',
+    company: CHARGE_COMPANY,
     company_ref: null,
     method: null,
     receipt_no: null,
@@ -151,10 +154,16 @@ export const chargeEnded = (db: Knex, paymentId: string, status: 'failed' | 'can
 
 /**
  * Pays a booking back in full (Q79): each paid charge gets a refund of what is left of it, with its own receipt naming
- * the first (Q103); done at once in the sandbox. The refunds made; none when nothing was paid (bookings made before
- * payments). Joins the caller's transaction, or runs in its own.
+ * the first (Q103); done at once in the sandbox. Or, when the payment company could not make it, Petra City sent it by
+ * hand (C4.2): recorded with the transfer's reference (`byHand`). The refunds made; none when nothing was paid
+ * (bookings made before payments). Joins the caller's transaction, or runs in its own.
  */
-export async function refundBooking(db: Knex, bookingId: string, at: Date): Promise<Payment[]> {
+export async function refundBooking(
+  db: Knex,
+  bookingId: string,
+  at: Date,
+  byHand: string | null = null,
+): Promise<Payment[]> {
   const run = async (trx: Knex): Promise<Payment[]> => {
     const payments = ((await trx('payments').where({ booking_id: bookingId }).select('*')) as Row[]).map(readPayment);
     const made: Payment[] = [];
@@ -172,9 +181,9 @@ export async function refundBooking(db: Knex, bookingId: string, at: Date): Prom
         kind: 'refund',
         status: 'done',
         amount_fils: left,
-        company: charge.company,
-        company_ref: null,
-        method: charge.method,
+        company: byHand === null ? charge.company : 'manual',
+        company_ref: byHand,
+        method: byHand === null ? charge.method : null,
         receipt_no: await nextReceiptNo(trx),
         refund_of: charge.id,
         created_at: at.toISOString(),

@@ -34,6 +34,12 @@ export function nextMonth(month: string): string {
   return m === 12 ? `${y + 1}-01` : `${y}-${pad(m + 1)}`;
 }
 
+/** The month before a month ('YYYY-MM'). */
+export function previousMonth(month: string): string {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`;
+}
+
 /**
  * A month's payout day ('YYYY-MM' → 'YYYY-MM-DD'): the 22nd, or the next Sunday when the 22nd is a Friday or Saturday
  * (Q251: 22 Jan 2027 is a Friday, so Sun 24 Jan).
@@ -68,12 +74,96 @@ export function nextPayout(today: string): PayoutDate {
 }
 
 /**
- * The payout a service that started on `day` is in, as of `today`: its own month's (`payoutOfService`), or, once that
- * day has passed without paying it (under 20 JOD, no payout details yet), the next one.
+ * The payout being made now (C4.2): the latest one whose services have all started (its last service day is before
+ * today). From the 21st it is this month's; until the 20th, last month's, which stays open for what it could not pay on
+ * its day (Petra City paying late, or payout details added after it) until the next payout's services have all started.
  */
-export function duePayoutOf(day: string, today: string): PayoutDate {
-  const own = payoutOfService(day);
-  return own.payout_day >= today ? own : nextPayout(today);
+export function openPayout(today: string): PayoutDate {
+  const month = today.slice(0, 7);
+  return Number(today.slice(8, 10)) > PAYOUT_LAST_SERVICE_DAY
+    ? payoutOfMonth(month)
+    : payoutOfMonth(previousMonth(month));
+}
+
+/** The payout after one. */
+export const payoutAfter = (p: PayoutDate): PayoutDate => payoutOfMonth(nextMonth(p.last_service_day.slice(0, 7)));
+
+/** One booking's money not paid out or refunded yet: its service day, the provider's 80%, and whether it started. */
+export interface UnpaidMoney {
+  readonly booking_id: string;
+  readonly day: string;
+  readonly provider_fils: number;
+  /** The service has started: the money is due. Until then Petra City holds it. */
+  readonly started: boolean;
+}
+
+/** Where a provider's money that is due goes (C4.2). */
+export interface PayoutPlan {
+  /** The payout being made now (`openPayout`). */
+  readonly open: PayoutDate;
+  /** What it pays them: their started services up to its last service day, not paid yet (older ones included). */
+  readonly in_open: MoneyTotal;
+  /** Paid in it: 20 JOD or more, or the provider is leaving Petra City (Q249). Otherwise it waits for the next one. */
+  readonly open_due: boolean;
+  /**
+   * Their next payout: the open one while it is still to come or still owes them money (made late, or waiting for
+   * their payout details); otherwise the one after it.
+   */
+  readonly next: PayoutDate;
+  /** What their next payout pays them so far: the open one's money, or the one after's with what waited. */
+  readonly in_next: MoneyTotal;
+  /** Their next payout's money is under 20 JOD, so it waits for a later one (never for a provider leaving). */
+  readonly below_minimum: boolean;
+  /** Each started booking's payout day; null while it waits under 20 JOD. Bookings not started are not in it. */
+  readonly payout_days: ReadonlyMap<string, string | null>;
+}
+
+const totalOf = (list: readonly UnpaidMoney[]): MoneyTotal => ({
+  amount_fils: list.reduce((n, m) => n + m.provider_fils, 0),
+  bookings: list.length,
+});
+
+/**
+ * Where a provider's due money goes, as of `today` (C4.2): the services that started by the open payout's last
+ * service day are paid in it, together, once they come to 20 JOD (or the provider is leaving); a smaller sum waits and
+ * joins the next payout. Services that started after it are in the next payout.
+ */
+export function payoutPlan(money: readonly UnpaidMoney[], leaving: boolean, today: string): PayoutPlan {
+  const open = openPayout(today);
+  const after = payoutAfter(open);
+  const started = money.filter((m) => m.started);
+  const inOpen = started.filter((m) => m.day <= open.last_service_day);
+  const inAfter = started.filter((m) => m.day > open.last_service_day);
+  const openTotal = totalOf(inOpen);
+  const openDue = openTotal.amount_fils > 0 && (leaving || openTotal.amount_fils >= PAYOUT_MIN_FILS);
+  const days = new Map<string, string | null>();
+  if (today <= open.payout_day || openDue) {
+    for (const m of inOpen) days.set(m.booking_id, openDue ? open.payout_day : null);
+    for (const m of inAfter) days.set(m.booking_id, after.payout_day);
+    return {
+      open,
+      in_open: openTotal,
+      open_due: openDue,
+      next: open,
+      in_next: openTotal,
+      below_minimum: openTotal.amount_fils > 0 && !openDue,
+      payout_days: days,
+    };
+  }
+  // The open payout owes them nothing more: what waited in it joins the next one.
+  const nextList = [...inOpen, ...inAfter];
+  const nextTotal = totalOf(nextList);
+  const below = nextTotal.amount_fils > 0 && !leaving && nextTotal.amount_fils < PAYOUT_MIN_FILS;
+  for (const m of nextList) days.set(m.booking_id, below ? null : after.payout_day);
+  return {
+    open,
+    in_open: openTotal,
+    open_due: false,
+    next: after,
+    in_next: nextTotal,
+    below_minimum: below,
+    payout_days: days,
+  };
 }
 
 // ── A booking's money ───────────────────────────────────────────────────────────────────────────
@@ -305,6 +395,10 @@ export interface MoneyLineView {
   readonly payout_day: string | null;
   /** Cancelled late by the visitor: still paid (Q267). */
   readonly late_cancel: boolean;
+  /** Petra City marked "Provider didn't show" (C4.2, Q255): refunded, not paid out. */
+  readonly no_show: boolean;
+  /** The statement it was paid in ("PO-000003"), once paid. */
+  readonly payout_number: string | null;
 }
 
 /** An amount and how many bookings make it. */
@@ -330,4 +424,40 @@ export interface EarningsView {
   readonly visitor_phone: string | null;
   /** Their money is the sandbox's: no real money (Q248). */
   readonly sandbox: boolean;
+  /** Today in Petra: a next payout before it is one Petra City has not sent yet (C4.2). */
+  readonly today: string;
+  /** Their payouts, the newest first (C4.2), each with its statement. */
+  readonly payouts: readonly PayoutListItemView[];
+}
+
+// ── Payouts and their statements (C4.2; canvas boards 3 and 4) ──────────────────────────────────
+
+/** A payout's statement number as printed: "PO-000012" (each number once, in order). */
+export const payoutNumber = (n: number): string => `PO-${String(n).padStart(6, '0')}`;
+
+/** A payout in the provider's list (Earnings → Payouts). */
+export interface PayoutListItemView {
+  readonly id: string;
+  readonly number: string;
+  readonly payout_day: string;
+  readonly last_service_day: string;
+  readonly paid_on: string;
+  readonly amount_fils: number;
+  readonly bookings: number;
+  readonly method: PayoutMethod;
+  readonly ending: string;
+  readonly sandbox: boolean;
+}
+
+/** A payout's statement: its bookings with the price, Petra City's 20% and the provider's 80% (emailed too). */
+export interface PayoutStatementView extends PayoutListItemView {
+  readonly reference: string | null;
+  readonly lines: readonly {
+    readonly code: string;
+    readonly listing_name: string;
+    readonly day: string;
+    readonly total_fils: number;
+    readonly commission_fils: number;
+    readonly provider_fils: number;
+  }[];
 }

@@ -12,6 +12,7 @@ const WAITING: Waiting = {
   month: null,
   reviews: 1,
   options: 2,
+  money: 2,
 };
 const group = (entries: MenuEntry[], key: string): MenuGroup => {
   const found = entries.find((e) => e.kind === 'group' && e.group.key === key);
@@ -28,6 +29,7 @@ describe('the menu (E1, the redesign approved 2026-11-13)', () => {
       'listings',
       'providers',
       'bookings',
+      'money',
       'reviews',
       'updates',
     ]);
@@ -69,10 +71,11 @@ describe('the menu (E1, the redesign approved 2026-11-13)', () => {
       listings: 3,
       providers: 2,
       bookings: 0,
+      money: 2,
       reviews: 1,
       updates: 0,
     });
-    expect(groupCount(market)).toBe(6);
+    expect(groupCount(market)).toBe(8);
     // The providers' own options waiting in Choice lists (Part 4), which then opens on them.
     const options = group(menuOf('owner', WAITING), 'settings').items.find((i) => i.key === 'options')!;
     expect(options).toMatchObject({ count: 2, href: '#/options?list=suggested' });

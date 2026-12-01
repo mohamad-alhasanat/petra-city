@@ -5,6 +5,9 @@
 // From Part 6 (Mohamad approved 2026-11-17; the canvas's "A booking and its payment"): each booking's payment under its
 // status in the list; on its page the Sandbox banner, its Payment (paid, how, the receipt, any refunds with theirs) and
 // those in its history; how many, in the listing's price unit (Q147 A: "2 × Per Family").
+// From C4.2 (canvas board 10): the money is on Money ("Providers 80%" moved there, Q260); the flag for bookings the
+// provider cancelled after contact details were shared (Q265), with each provider's count and "Didn't show" apart; on
+// a booking, the flag and "Provider didn't show", with a link to its money.
 import { Fragment, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { TFunction } from 'i18next';
@@ -28,6 +31,7 @@ import type {
   BookingMonth,
   BookingStatus,
   OptionLists,
+  SharedCancelsView,
 } from '@petra-city/shared';
 import { ApiError, api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
@@ -116,6 +120,10 @@ function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[nu
 
 /** A moment in Petra, as the stay's times read: "Dec 3, 2026, 14:00" (a booking's free cancellation). */
 const petraMoment = (iso: string) => `${formatDay(petraDate(new Date(iso)))}, ${petraTime(new Date(iso))}`;
+
+/** Whole hours from one moment to another (C4.2: how long after contact details were shared it was cancelled). */
+const hoursBetween = (from: string, to: string) =>
+  Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 3_600_000));
 
 /** A stay's dates (Stage F9): "Tue 15 Dec → Thu 17 Dec". */
 const stayDays = (t: TFunction, day: string, checkOut: string) =>
@@ -296,11 +304,11 @@ function MonthFigures({ month }: { month: BookingMonth }) {
   const name = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(
     new Date(Date.UTC(y, m - 1, 1)),
   );
+  // The providers' 80% is on Money (C4.2, Q260).
   const figures = [
     { key: 'count', value: String(month.count) },
     { key: 'booked', value: jod(month.total_fils) },
     { key: 'ours', value: jod(month.commission_fils) },
-    { key: 'providers', value: jod(month.provider_fils) },
   ];
   return (
     <section aria-labelledby="month-title" className="booking-month">
@@ -315,7 +323,116 @@ function MonthFigures({ month }: { month: BookingMonth }) {
           </div>
         ))}
       </div>
-      <p className="muted small">{t('bookingsAdmin.month.note')}</p>
+      <p className="muted small">
+        {t('bookingsAdmin.month.note')} <a href="#/money">{t('bookingsAdmin.month.money')}</a>
+      </p>
+    </section>
+  );
+}
+
+/**
+ * Bookings the provider cancelled after contact details were shared (C4.2, Q265; canvas board 10): when they were
+ * shared, when it was cancelled and how long after, and the reason the provider gave.
+ */
+function SharedCancelsTable({ bookings }: { bookings: AdminBookingsView['bookings'] }) {
+  const { t } = useTranslation();
+  return (
+    <div className="records shared-table" role="table" aria-label={t('bookingsAdmin.shared.title')}>
+      <div className="records-head" role="row">
+        <span role="columnheader">{t('bookingsAdmin.col.code')}</span>
+        <span role="columnheader">{t('bookingsAdmin.col.listing')}</span>
+        <span role="columnheader">{t('bookingsAdmin.shared.sharedAt')}</span>
+        <span role="columnheader">{t('bookingsAdmin.shared.cancelledAt')}</span>
+        <span role="columnheader">{t('bookingsAdmin.shared.reason')}</span>
+      </div>
+      {bookings.map((b) => (
+        <a key={b.id} className="records-row" role="row" href={`#/bookings/${b.id}`}>
+          <span role="cell">
+            <span className="booking-code">{b.code}</span>
+            <span className="records-sub">{b.visitor ?? t('bookingsAdmin.visitorGone')}</span>
+          </span>
+          <span role="cell">
+            <span className="records-title">{b.provider_name ?? t('bookingsAdmin.providerGone')}</span>
+            <span className="records-sub">
+              {b.listing_name} · {formatDay(b.day)}, {b.start_time}
+            </span>
+          </span>
+          <span role="cell">
+            <span className="cell-label">{t('bookingsAdmin.shared.sharedAt')}: </span>
+            {b.shared_cancel ? petraMoment(b.shared_cancel.shared_at) : '—'}
+          </span>
+          <span role="cell">
+            <span className="cell-label">{t('bookingsAdmin.shared.cancelledAt')}: </span>
+            {b.shared_cancel ? (
+              <>
+                {petraMoment(b.shared_cancel.cancelled_at)}
+                <span className="records-sub">
+                  {t('bookingsAdmin.shared.after', {
+                    count: hoursBetween(b.shared_cancel.shared_at, b.shared_cancel.cancelled_at),
+                  })}
+                </span>
+              </>
+            ) : (
+              '—'
+            )}
+          </span>
+          <span role="cell" className="pre-line">
+            {b.shared_cancel?.reason ? t('bookingsAdmin.shared.quote', { reason: b.shared_cancel.reason }) : '—'}
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/** Each provider's cancellations after contact details were shared, and "Didn't show" apart (Q265). */
+function SharedCancelsByProvider() {
+  const { t } = useTranslation();
+  const [view, setView] = useState<SharedCancelsView | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    let active = true;
+    api<SharedCancelsView>('/marketplace/bookings/shared-cancels').then(
+      (res) => active && setView(res),
+      (e: unknown) => active && setError(e),
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  return (
+    <section className="card" aria-labelledby="by-provider-title">
+      <h2 id="by-provider-title">{t('bookingsAdmin.shared.byProvider')}</h2>
+      {error !== null && <ErrorNotice error={error} />}
+      {!view && error === null && <p className="muted">{t('app.loading')}</p>}
+      {view && view.providers.length === 0 && <p className="muted">{t('bookingsAdmin.shared.noneYet')}</p>}
+      {view && view.providers.length > 0 && (
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{t('bookingsAdmin.provider')}</th>
+                <th scope="col">{t('bookingsAdmin.shared.countShared')}</th>
+                <th scope="col">{t('bookingsAdmin.shared.countNoShow')}</th>
+                <th scope="col">{t('bookingsAdmin.shared.last')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {view.providers.map((p) => (
+                <tr key={p.provider_id}>
+                  <td>
+                    <a href={`#/providers/${p.provider_id}`}>{p.provider_name}</a>
+                  </td>
+                  <td>{p.cancelled_after_sharing}</td>
+                  <td>{p.no_shows}</td>
+                  <td>{p.last ? formatDay(petraDate(new Date(p.last))) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="muted small">{t('bookingsAdmin.shared.note')}</p>
     </section>
   );
 }
@@ -334,6 +451,7 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
     if (filters.status) params.set('status', filters.status);
     if (filters.provider) params.set('provider', filters.provider);
     if (filters.q) params.set('q', filters.q);
+    if (filters.flag) params.set('flag', filters.flag);
     api<AdminBookingsView>(`/marketplace/bookings?${params.toString()}`).then(
       (res) => active && setView(res),
       (e: unknown) => active && setError(e),
@@ -381,8 +499,8 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
           <nav className="filters booking-filters" aria-label={t('bookingsAdmin.statusLabel')}>
             <a
               className="filter"
-              href={href({ ...filters, status: null })}
-              aria-current={filters.status === null ? 'true' : undefined}
+              href={href({ ...filters, status: null, flag: null })}
+              aria-current={filters.status === null && !filters.flag ? 'true' : undefined}
             >
               {t('bookingsAdmin.allStatuses')} <span className="filter-count">{total}</span>
             </a>
@@ -390,12 +508,20 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
               <a
                 key={status}
                 className="filter"
-                href={href({ ...filters, status })}
-                aria-current={filters.status === status ? 'true' : undefined}
+                href={href({ ...filters, status, flag: null })}
+                aria-current={filters.status === status && !filters.flag ? 'true' : undefined}
               >
                 {t(`bookingsAdmin.filter.${status}`)} <span className="filter-count">{view.counts[status]}</span>
               </a>
             ))}
+            {/* C4.2 (Q265): the provider cancelled after contact details were shared. */}
+            <a
+              className="filter flag-filter"
+              href={href({ ...filters, status: null, flag: 'shared_cancel' })}
+              aria-current={filters.flag === 'shared_cancel' ? 'true' : undefined}
+            >
+              {t('bookingsAdmin.shared.filter')} <span className="filter-count">{view.shared_cancels ?? 0}</span>
+            </a>
           </nav>
 
           <div className="list-tools">
@@ -423,7 +549,18 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
             )}
           </div>
 
-          {view.bookings.length === 0 ? (
+          {filters.flag === 'shared_cancel' ? (
+            <>
+              {view.bookings.length === 0 ? (
+                <section className="card empty">
+                  <p>{t('bookingsAdmin.shared.empty')}</p>
+                </section>
+              ) : (
+                <SharedCancelsTable bookings={view.bookings} />
+              )}
+              <SharedCancelsByProvider />
+            </>
+          ) : view.bookings.length === 0 ? (
             <section className="card empty">
               <p>
                 {filters.q || filters.status || filters.days !== 'all' || filters.provider
@@ -606,6 +743,36 @@ export function BookingPage({ id }: { id: string }) {
         </div>
       </div>
       {done && <Notice kind="success">{done}</Notice>}
+      {/* C4.2 (Q265): cancelled by the provider after contact details were shared; or "Provider didn't show". */}
+      {b.shared_cancel && (
+        <div className="notice warning flag-notice" role="note">
+          <p>
+            <strong>{t('bookingsAdmin.shared.flagTitle')}</strong>
+          </p>
+          <p>
+            {t('bookingsAdmin.shared.flagText', {
+              shared: petraMoment(b.shared_cancel.shared_at),
+              cancelled: petraMoment(b.shared_cancel.cancelled_at),
+            })}{' '}
+            {t('bookingsAdmin.shared.flagCount', {
+              name: b.provider_name ?? t('bookingsAdmin.thisProvider'),
+              count: b.provider_shared_cancels ?? 1,
+            })}
+          </p>
+        </div>
+      )}
+      {b.no_show && (
+        <div className="notice warning flag-notice" role="note">
+          <p>
+            <strong>{t('bookingsAdmin.noShowTitle')}</strong>
+          </p>
+          <p>
+            {b.no_show.by
+              ? t('bookingsAdmin.noShowBy', { name: b.no_show.by, when: petraMoment(b.no_show.at) })
+              : t('bookingsAdmin.noShowAt', { when: petraMoment(b.no_show.at) })}
+          </p>
+        </div>
+      )}
 
       <section className="card">
         <h2>{t('bookingsAdmin.details')}</h2>
@@ -733,6 +900,13 @@ export function BookingPage({ id }: { id: string }) {
           <dd>{jod(b.provider_fils)}</dd>
         </dl>
         <p className="muted small">{t('bookingsAdmin.moneyNote')}</p>
+        {paidCharge(b.payments ?? []) && (
+          <p>
+            <a className="card-link" href={`#/money/${b.id}`}>
+              {t('bookingsAdmin.openMoney')}
+            </a>
+          </p>
+        )}
       </section>
 
       <section className="card">

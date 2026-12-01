@@ -22,6 +22,7 @@ import {
   LISTING_RULES,
   LISTING_TYPES,
   bookingStands,
+  cancelledAfterSharing,
   monthOf,
   needsDocuments,
   petraDate,
@@ -38,6 +39,7 @@ import {
 import type {
   AvailabilityStatus,
   BookingStatus,
+  CancelledBy,
   ContentStatus,
   DocumentsSummary,
   DocumentsWaiting,
@@ -235,13 +237,26 @@ export function providerReviewRoutes({
   async function bookingStats(providerId: string): Promise<ProviderBookingStats> {
     const rows = (await db('bookings')
       .where({ provider_id: providerId })
-      .select('status', 'cancelled_by', 'confirmed_at', 'day', 'refund', 'provider_fils')) as {
+      .select(
+        'status',
+        'cancelled_by',
+        'confirmed_at',
+        'day',
+        'refund',
+        'provider_fils',
+        'no_show_at',
+        'contacts_open_at',
+        'ended_at',
+      )) as {
       status: BookingStatus;
-      cancelled_by: string | null;
+      cancelled_by: CancelledBy | null;
       confirmed_at: unknown;
       day: string;
       refund: Refund | null;
       provider_fils: number | string;
+      no_show_at: string | null;
+      contacts_open_at: string | null;
+      ended_at: string | null;
     }[];
     const { month, first, next } = monthOf(petraDate(now()));
     const standing = rows.filter((r) => String(r.day) >= first && String(r.day) < next && bookingStands(r));
@@ -255,6 +270,17 @@ export function providerReviewRoutes({
       cancelled_by_provider: count((r) => r.status === 'cancelled' && r.cancelled_by === 'provider'),
       cancelled_by_visitor: count((r) => r.status === 'cancelled' && r.cancelled_by === 'visitor'),
       cancelled_by_petra_city: count((r) => r.status === 'cancelled' && r.cancelled_by === 'petra_city'),
+      // C4.2 (Q265): after contact details were shared, and "Provider didn't show", apart.
+      cancelled_after_sharing: count((r) =>
+        cancelledAfterSharing({
+          status: r.status,
+          cancelled_by: r.cancelled_by,
+          no_show_at: fromDbTime(r.no_show_at),
+          contacts_open_at: fromDbTime(r.contacts_open_at),
+          ended_at: fromDbTime(r.ended_at),
+        }),
+      ),
+      no_shows: count((r) => r.no_show_at !== null && r.no_show_at !== undefined),
       month: {
         month,
         count: standing.length,

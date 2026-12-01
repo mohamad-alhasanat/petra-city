@@ -213,6 +213,9 @@ describe('bookings in the dashboard (C2.3)', () => {
       cancelled_by_provider: 1,
       cancelled_by_visitor: 0,
       cancelled_by_petra_city: 0,
+      // C4.2 (Q265): it was cancelled before its contact details were shared.
+      cancelled_after_sharing: 0,
+      no_shows: 0,
       // This month (E4, Q137 B): only the confirmed one stands; their 80% of it.
       month: { month: '2026-11', count: 1, provider_fils: await providerFilsOf(api, a.id) },
     });

@@ -4,19 +4,23 @@ import {
   contactsCloseAt,
   contactsOpenAt,
   contactsShown,
-  duePayoutOf,
   ibanValid,
   moneyStateOf,
   nextMonth,
   nextPayout,
   normalIban,
+  openPayout,
+  payoutAfter,
   payoutDayOf,
   payoutDetailsOf,
   payoutEnding,
+  payoutNumber,
   payoutOfService,
+  payoutPlan,
+  previousMonth,
   serviceEndOf,
 } from './payouts.ts';
-import type { MoneyFacts } from './payouts.ts';
+import type { MoneyFacts, UnpaidMoney } from './payouts.ts';
 import { ContactPhoneRequestSchema, internationalPhone, jordanMobile } from './phones.ts';
 
 describe('the payout calendar (Q246, Q250, Q251)', () => {
@@ -30,6 +34,8 @@ describe('the payout calendar (Q246, Q250, Q251)', () => {
   it('turns the year', () => {
     expect(nextMonth('2026-12')).toBe('2027-01');
     expect(nextMonth('2027-01')).toBe('2027-02');
+    expect(previousMonth('2027-01')).toBe('2026-12');
+    expect(previousMonth('2027-02')).toBe('2027-01');
   });
 
   it('pays a service that started by the 20th that month, a later one the next month', () => {
@@ -47,9 +53,80 @@ describe('the payout calendar (Q246, Q250, Q251)', () => {
     expect(nextPayout('2027-01-25').payout_day).toBe('2027-02-22');
   });
 
-  it('moves a service its payout missed (under 20 JOD, no details yet) to the next one', () => {
-    expect(duePayoutOf('2026-12-10', '2026-12-15').payout_day).toBe('2026-12-22');
-    expect(duePayoutOf('2026-12-10', '2026-12-23').payout_day).toBe('2027-01-24');
+  it('makes the payout whose services have all started, from the 21st (C4.2)', () => {
+    expect(openPayout('2026-12-20')).toEqual({ payout_day: '2026-11-22', last_service_day: '2026-11-20' });
+    expect(openPayout('2026-12-21')).toEqual({ payout_day: '2026-12-22', last_service_day: '2026-12-20' });
+    // Paid late: it stays the one being made until the next one's services have all started.
+    expect(openPayout('2027-01-05').payout_day).toBe('2026-12-22');
+    expect(openPayout('2027-01-21').payout_day).toBe('2027-01-24');
+    expect(payoutAfter(openPayout('2026-12-23')).payout_day).toBe('2027-01-24');
+  });
+
+  it('numbers statements in order', () => {
+    expect(payoutNumber(1)).toBe('PO-000001');
+    expect(payoutNumber(12345)).toBe('PO-012345');
+  });
+});
+
+describe("a provider's payout plan (C4.2)", () => {
+  const money = (id: string, day: string, jod: number, started = true): UnpaidMoney => ({
+    booking_id: id,
+    day,
+    provider_fils: jod * 1000,
+    started,
+  });
+  const book = [money('a', '2026-12-10', 96), money('b', '2026-12-13', 48), money('c', '2026-12-21', 30)];
+
+  it('pays the services up to the 20th on the 22nd, and the later ones the month after', () => {
+    const plan = payoutPlan(book, false, '2026-12-22');
+    expect(plan.next.payout_day).toBe('2026-12-22');
+    expect(plan.in_next).toEqual({ amount_fils: 144_000, bookings: 2 });
+    expect(plan.open_due).toBe(true);
+    expect(plan.below_minimum).toBe(false);
+    expect(plan.payout_days.get('a')).toBe('2026-12-22');
+    expect(plan.payout_days.get('c')).toBe('2027-01-24');
+  });
+
+  it('keeps a payout not sent on its day as the next one, until it is sent', () => {
+    const late = payoutPlan(book, false, '2026-12-23');
+    expect(late.next.payout_day).toBe('2026-12-22');
+    expect(late.in_next.amount_fils).toBe(144_000);
+    expect(late.payout_days.get('a')).toBe('2026-12-22');
+    // Once the January payout's services have all started, it is paid with them.
+    const january = payoutPlan(book, false, '2027-01-21');
+    expect(january.next.payout_day).toBe('2027-01-24');
+    expect(january.in_next.amount_fils).toBe(174_000);
+  });
+
+  it('moves on once the payout was sent', () => {
+    const plan = payoutPlan([money('c', '2026-12-21', 30)], false, '2026-12-23');
+    expect(plan.next.payout_day).toBe('2027-01-24');
+    expect(plan.in_next.amount_fils).toBe(30_000);
+    expect(plan.payout_days.get('c')).toBe('2027-01-24');
+  });
+
+  it('lets under 20 JOD wait for the next payout, but pays a provider leaving whatever the amount (Q249)', () => {
+    const small = [money('k', '2026-12-12', 16)];
+    const payDay = payoutPlan(small, false, '2026-12-22');
+    expect(payDay.below_minimum).toBe(true);
+    expect(payDay.open_due).toBe(false);
+    expect(payDay.payout_days.get('k')).toBeNull();
+    // The day after, it joins the January payout, still waiting until it comes to 20 JOD.
+    const after = payoutPlan(small, false, '2026-12-23');
+    expect(after.next.payout_day).toBe('2027-01-24');
+    expect(after.below_minimum).toBe(true);
+    const more = payoutPlan([...small, money('m', '2026-12-28', 40)], false, '2026-12-29');
+    expect(more.below_minimum).toBe(false);
+    expect(more.payout_days.get('k')).toBe('2027-01-24');
+    const leaving = payoutPlan(small, true, '2026-12-22');
+    expect(leaving.open_due).toBe(true);
+    expect(leaving.payout_days.get('k')).toBe('2026-12-22');
+  });
+
+  it('leaves out bookings whose service has not started', () => {
+    const plan = payoutPlan([money('h', '2027-01-18', 40, false)], false, '2026-12-22');
+    expect(plan.in_next.bookings).toBe(0);
+    expect(plan.payout_days.has('h')).toBe(false);
   });
 });
 

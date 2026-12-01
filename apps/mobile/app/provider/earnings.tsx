@@ -1,14 +1,15 @@
 // Provider Mode → Earnings (C4.1; Mohamad 2026-11-29, Q246–Q268; canvas board 4): the next payout (the 22nd, or the
 // next Sunday when it is a Friday or Saturday) with what it pays, what Petra City holds until each service starts,
 // what was paid, this month's and last month's 80%, the bookings' money, and where payouts go. A provider is paid
-// only after the service has started; under 20 JOD the money waits for the next payout.
+// only after the service has started; under 20 JOD the money waits for the next payout. From C4.2: their payouts,
+// each opening its statement; a payout not sent on its day says so.
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
-import { Phone, Wallet } from 'lucide-react-native';
+import { ChevronRight, Phone, Wallet } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { space } from '@petra-city/shared';
-import type { EarningsView, MoneyLineView } from '@petra-city/shared';
+import type { EarningsView, MoneyLineView, PayoutListItemView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { jod, shortDay } from '../../src/bookings/parts';
 import { LoadError, Loading } from '../../src/provider/cards';
@@ -65,7 +66,9 @@ export default function Earnings() {
 
         <Card>
           <AppText variant="eyebrow" tone="highlight">
-            {t('earnings.next', { date: shortDay(next.payout_day) })}
+            {next.payout_day < data.today
+              ? t('earnings.nextLate', { date: shortDay(next.payout_day) })
+              : t('earnings.next', { date: shortDay(next.payout_day) })}
           </AppText>
           <AppText variant="display" tone="text">
             {jod(next.amount_fils)}
@@ -145,11 +148,29 @@ export default function Earnings() {
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
         {t('earnings.payouts')}
       </AppText>
-      <Card>
-        <AppText variant="body" tone="muted">
-          {t('earnings.payoutsNone')}
-        </AppText>
-      </Card>
+      {data.payouts.length === 0 ? (
+        <Card>
+          <AppText variant="body" tone="muted">
+            {t('earnings.payoutsNone')}
+          </AppText>
+        </Card>
+      ) : (
+        <>
+          <Card>
+            {data.payouts.map((payout, i) => (
+              <PayoutRow
+                key={payout.id}
+                payout={payout}
+                first={i === 0}
+                onPress={() => router.push({ pathname: '/provider/payout/[id]', params: { id: payout.id } })}
+              />
+            ))}
+          </Card>
+          <AppText variant="small" tone="muted" style={styles.note}>
+            {t('earnings.payoutsNote')}
+          </AppText>
+        </>
+      )}
 
       <RowGroup style={styles.heading}>
         <Row
@@ -204,6 +225,42 @@ function Total({ title, note, amount }: { title: string; note: string; amount: n
   );
 }
 
+/** A payout in the list (C4.2): its day and how, its statement, and the amount; it opens the statement. */
+function PayoutRow({ payout, first, onPress }: { payout: PayoutListItemView; first: boolean; onPress: () => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('earnings.payoutA11y', { number: payout.number, amount: jod(payout.amount_fils) })}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.line,
+        !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+        pressed && { opacity: 0.7 },
+      ]}
+    >
+      <View style={styles.grow}>
+        <AppText variant="strong" tone="text">
+          {t('earnings.payoutLine', {
+            date: shortDay(payout.paid_on),
+            method: t(`earnings.methods.${payout.method}`),
+          })}
+        </AppText>
+        <AppText variant="small" tone="muted">
+          {payout.sandbox
+            ? t('earnings.statementSandbox', { number: payout.number })
+            : t('earnings.statement', { number: payout.number })}
+        </AppText>
+      </View>
+      <AppText variant="strong" tone="text">
+        {jod(payout.amount_fils)}
+      </AppText>
+      <ChevronRight color={colors.textMuted} size={20} strokeWidth={2} />
+    </Pressable>
+  );
+}
+
 /** A booking's line: the listing and guests, its day and its money's state, and the provider's 80%. */
 function LineRow({ line, first }: { line: MoneyLineView; first: boolean }) {
   const { t } = useTranslation();
@@ -236,6 +293,7 @@ const styles = StyleSheet.create({
   gapCard: { gap: space['2'] },
   month: { flex: 1 },
   total: { flexDirection: 'row', alignItems: 'center', gap: space['3'], paddingVertical: space['3'] },
-  line: { flexDirection: 'row', alignItems: 'center', gap: space['3'], paddingVertical: space['3'] },
+  line: { flexDirection: 'row', alignItems: 'center', gap: space['3'], paddingVertical: space['3'], minHeight: 44 },
+  note: { marginTop: space['2'] },
   grow: { flex: 1, gap: space['1'] },
 });

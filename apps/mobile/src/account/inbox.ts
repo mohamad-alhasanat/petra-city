@@ -29,7 +29,9 @@ export const needsChange = (kind: NotificationKind): boolean =>
   kind === 'documents_needed' ||
   kind === 'documents_reminder' ||
   kind === 'listings_paused' ||
-  kind === 'document_refused';
+  kind === 'document_refused' ||
+  // Payouts (C4.2): add your payout details so Petra City can pay you.
+  kind === 'payout_details_needed';
 
 /**
  * A decision whose reason is read nowhere else in the app, because the review or the reply it is about is gone (D3):
@@ -111,6 +113,11 @@ export function notificationHref(n: AccountNotificationView): Href | null {
     case 'documents':
       // Their licence documents (Stage F6): an applicant's and an approved provider's.
       return '/licence-documents';
+    case 'payout':
+      // A payout sent opens its statement; asked for payout details opens them (C4.2).
+      return n.target_id
+        ? { pathname: '/provider/payout/[id]', params: { id: n.target_id } }
+        : '/provider/payout-details';
     default:
       return null;
   }

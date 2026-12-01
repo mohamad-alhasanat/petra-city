@@ -8,6 +8,8 @@
 //                                            tells them each time
 //   POST /account/provider/visitor-phone     the phone their visitors see once a booking's contact details open
 //                                            (Q263; needed before their listings take bookings)
+//   GET  /account/provider/payouts/:id       one of their payouts' statement: its bookings with the price, Petra
+//                                            City's 20% and their 80% (C4.2; Earnings lists their payouts)
 //
 // A provider is paid only after the service has started: the next payout (the 22nd, or the next Sunday when it is a
 // Friday or Saturday) pays the services that started by the 20th, once they come to 20 JOD (Q246, Q250, Q251, Q79);
@@ -18,11 +20,21 @@ import type { Knex } from 'knex';
 import {
   ContactPhoneRequestSchema,
   PayoutDetailsRequestSchema,
+  isUlid,
   payoutDetailsOf,
   payoutEnding,
+  payoutNumber,
   petraDate,
+  previousMonth,
 } from '@petra-city/shared';
-import type { EarningsView, MoneyTotal, PayoutDetailsView, PayoutMethod } from '@petra-city/shared';
+import type {
+  EarningsView,
+  MoneyTotal,
+  PayoutDetailsView,
+  PayoutListItemView,
+  PayoutMethod,
+  PayoutStatementView,
+} from '@petra-city/shared';
 import { myAccount, requireAccount } from '../accounts/sessions.ts';
 import { verifyPassword } from '../auth/secrets.ts';
 import { send } from '../bookings/routes.ts';
@@ -61,10 +73,59 @@ const detailsOf = async (db: Knex, providerId: string): Promise<PayoutDetailsVie
   return row ? detailsView(row) : null;
 };
 
-/** The month before a month ('YYYY-MM'). */
-function monthBefore(month: string): string {
-  const [y, m] = month.split('-').map(Number) as [number, number];
-  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+/** How many of their payouts Earnings lists, the newest first. */
+const PAYOUTS_SHOWN = 24;
+
+type PayoutRow = Record<string, unknown>;
+
+/** A payout as its provider's list shows it. */
+export const payoutListItem = (p: PayoutRow): PayoutListItemView => ({
+  id: String(p.id),
+  number: payoutNumber(Number(p.number)),
+  payout_day: String(p.payout_day).slice(0, 10),
+  last_service_day: String(p.last_service_day).slice(0, 10),
+  paid_on: String(p.paid_on).slice(0, 10),
+  amount_fils: Number(p.amount_fils),
+  bookings: Number(p.bookings),
+  method: p.method as PayoutMethod,
+  ending: String(p.ending),
+  sandbox: p.sandbox === true || p.sandbox === 1 || p.sandbox === '1',
+});
+
+/** A provider's payouts, the newest first. */
+export async function payoutsOf(db: Knex, providerId: string, limit = PAYOUTS_SHOWN): Promise<PayoutListItemView[]> {
+  const rows = (await db('payouts')
+    .where({ provider_id: providerId })
+    .orderBy('number', 'desc')
+    .limit(limit)
+    .select('*')) as PayoutRow[];
+  return rows.map(payoutListItem);
+}
+
+/** A payout's statement (C4.2): its bookings with the price, Petra City's 20% and the provider's 80%. */
+export async function statementOf(db: Knex, payoutId: string): Promise<PayoutStatementView | null> {
+  const row = (await db('payouts').where({ id: payoutId }).first()) as PayoutRow | undefined;
+  if (!row) return null;
+  const lines = (await db('bookings')
+    .where({ payout_id: payoutId })
+    .orderBy([
+      { column: 'day', order: 'asc' },
+      { column: 'starts_at', order: 'asc' },
+      { column: 'id', order: 'asc' },
+    ])
+    .select('code', 'listing_name', 'day', 'total_fils', 'commission_fils', 'provider_fils')) as PayoutRow[];
+  return {
+    ...payoutListItem(row),
+    reference: (row.reference as string | null) ?? null,
+    lines: lines.map((l) => ({
+      code: String(l.code),
+      listing_name: String(l.listing_name),
+      day: String(l.day).slice(0, 10),
+      total_fils: Number(l.total_fils),
+      commission_fils: Number(l.commission_fils),
+      provider_fils: Number(l.provider_fils),
+    })),
+  };
 }
 
 /** A provider's earnings now (canvas board 4). */
@@ -76,7 +137,7 @@ export async function earningsOf(db: Knex, provider: ProviderRow, at: Date): Pro
     .first()) as { amount: number | string | null; bookings: number | string | null } | undefined;
   const paid: MoneyTotal = { amount_fils: Number(paidRow?.amount ?? 0), bookings: Number(paidRow?.bookings ?? 0) };
   const month = petraDate(at).slice(0, 7);
-  const lastMonth = monthBefore(month);
+  const lastMonth = previousMonth(month);
   return {
     next_payout: { ...money.next, ...money.inNext },
     below_minimum: money.belowMinimum,
@@ -90,6 +151,8 @@ export async function earningsOf(db: Knex, provider: ProviderRow, at: Date): Pro
     details: await detailsOf(db, provider.id),
     visitor_phone: provider.visitor_phone,
     sandbox: money.sandbox,
+    today: money.today,
+    payouts: await payoutsOf(db, provider.id),
   };
 }
 
@@ -101,6 +164,16 @@ export function payoutRoutes({ db, now, mailer = null, payoutKey = null }: Payou
     const provider = await approvedProvider(res);
     if (!provider) return;
     res.json(await earningsOf(db, provider, now()));
+  });
+
+  router.get('/account/provider/payouts/:id', requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const id = String(req.params.id);
+    const owned = isUlid(id) ? await db('payouts').where({ id, provider_id: provider.id }).first('id') : undefined;
+    const statement = owned ? await statementOf(db, id) : null;
+    if (!statement) return sendError(res, 404, 'not_found');
+    res.json(statement);
   });
 
   router.get('/account/provider/payout-details', requireAccount, async (_req, res) => {

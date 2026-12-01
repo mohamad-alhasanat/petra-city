@@ -6,6 +6,7 @@ import type { ElevationGrid } from '@petra-city/shared';
 import { accountRoutes } from './accounts/routes.ts';
 import { adminBookingRoutes } from './bookings/admin.ts';
 import { providerBookingRoutes } from './bookings/provider.ts';
+import { adminMoneyRoutes } from './payouts/admin.ts';
 import { payoutRoutes } from './payouts/routes.ts';
 import { bookingRoutes, minuteExpiry } from './bookings/routes.ts';
 import { sandboxPayRoutes } from './payments/sandbox.ts';
@@ -208,6 +209,7 @@ export function createApp({
     router.use(documentRoutes({ db, now, uploads, mailer, pack }));
     router.use(providerReviewRoutes({ db, mailer, now, pack, uploads }));
     router.use(adminBookingRoutes({ db, now, mailer }));
+    router.use(adminMoneyRoutes({ db, now, mailer, pack, payoutKey }));
     router.use(adminReviewRoutes({ db, now, pack, mailer }));
     router.use(previewRoutes({ db, now }));
     router.use(optionRoutes({ db, now, pack }));

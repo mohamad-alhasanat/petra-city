@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MarkPaidRequestSchema, canMarkNoShow, cancelledAfterSharing, moneyReasonOf, payoutNumber } from './money.ts';
+import { MarkPaidRequestSchema, canMarkNoShow, cancelledAfterSharing, moneyReasonOf } from './money.ts';
 import type { ReasonFacts } from './money.ts';
 
 // Test values only. Now: Tuesday 22 December 2026, 09:00 in Petra.
@@ -84,11 +84,6 @@ describe('cancelled after contact details were shared (Q265)', () => {
 });
 
 describe('payouts', () => {
-  it('number their statements in order', () => {
-    expect(payoutNumber(1)).toBe('PO-000001');
-    expect(payoutNumber(12345)).toBe('PO-012345');
-  });
-
   it('are marked paid with the amount seen, a reference, the fee and the day', () => {
     expect(
       MarkPaidRequestSchema.parse({ amount_fils: 168_000, reference: ' ', fee_fils: null, paid_on: '2026-12-22' }),

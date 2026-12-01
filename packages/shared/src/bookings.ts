@@ -465,8 +465,11 @@ export interface ProviderBookingView extends BookedParty {
   readonly created_at: string;
   /** The visitor's full name and phone, once the contact details open (C4, Q262–Q264). */
   readonly contacts: BookingContactView;
-  /** When the provider is paid for it (C4): its money's state and payout day; null when nothing was paid. */
-  readonly money: Pick<MoneyLineView, 'state' | 'payout_day' | 'late_cancel'> | null;
+  /**
+   * When the provider is paid for it (C4): its money's state and payout day, whether Petra City marked "Provider didn't
+   * show" and the statement it was paid in (C4.2); null when nothing was paid.
+   */
+  readonly money: Pick<MoneyLineView, 'state' | 'payout_day' | 'late_cancel' | 'no_show' | 'payout_number'> | null;
 }
 
 /** GET /account/provider/bookings: the provider's bookings, the coming ones first (soonest first), then the past ones. */
@@ -508,6 +511,17 @@ export interface AdminBookingRow {
   readonly trip_ends: { readonly from: string | null; readonly to: string | null } | null;
   /** A place to stay's check-out day, nights and rooms as booked (Stage F9); null for the others. */
   readonly stay_dates: { readonly check_out: string; readonly nights: number; readonly rooms: number } | null;
+  /**
+   * Cancelled by the provider after its contact details were shared (C4.2, Q265): when they were shared, when it was
+   * cancelled, and the reason the provider gave. "Provider didn't show" is not one (`no_show`).
+   */
+  readonly shared_cancel: {
+    readonly shared_at: string;
+    readonly cancelled_at: string;
+    readonly reason: string | null;
+  } | null;
+  /** Petra City marked "Provider didn't show" (C4.2, Q255): when, and who. */
+  readonly no_show: { readonly at: string; readonly by: string | null } | null;
 }
 
 /** This month's bookings that stand (Q121), by the booking's day in Petra: how many, and the money as booked. */
@@ -531,7 +545,13 @@ export interface AdminBookingsView extends BookingsSummary {
   readonly bookings: readonly AdminBookingRow[];
   /** In the chosen days, for the chosen provider and search, before the status filter. */
   readonly counts: Readonly<Record<BookingStatus, number>>;
+  /** Of those, cancelled by the provider after contact details were shared (C4.2, Q265). */
+  readonly shared_cancels: number;
 }
+
+/** The Bookings list's flag (C4.2, Q265): only the ones the provider cancelled after contact details were shared. */
+export const BOOKING_FLAGS = ['shared_cancel'] as const;
+export type BookingFlag = (typeof BOOKING_FLAGS)[number];
 
 /** GET /marketplace/bookings/:id: one booking, with the visitor's email (the owner only, Q120) and its history. */
 export interface AdminBookingView extends AdminBookingRow, BookedParty {
@@ -549,6 +569,8 @@ export interface AdminBookingView extends AdminBookingRow, BookedParty {
   readonly checked_in_at: string | null;
   readonly ended_at: string | null;
   readonly updated_at: string;
+  /** How many bookings this provider cancelled after contact details were shared, this one included (C4.2, Q265). */
+  readonly provider_shared_cancels: number;
 }
 
 /** POST /account/provider/check-ins: what each check-in came to, with the booking when it is the provider's. */

@@ -202,7 +202,13 @@ describe('earnings (C4, Q246–Q268)', () => {
       ],
       lines: [{ booking_id: id, state: 'due', payout_day: '2026-11-22' }],
     });
-    expect((await theirs(host, id)).money).toEqual({ state: 'due', payout_day: '2026-11-22', late_cancel: false });
+    expect((await theirs(host, id)).money).toEqual({
+      state: 'due',
+      payout_day: '2026-11-22',
+      late_cancel: false,
+      no_show: false,
+      payout_number: null,
+    });
   });
 
   it('wait under 20 JOD, pay nothing for a refund, and still pay a late cancellation (Q79, Q267)', async () => {

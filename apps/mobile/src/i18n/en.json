@@ -2173,6 +2173,16 @@
         "title": "Your licence document needs a change",
         "text": "Petra City could not accept a licence document of {{subject}}.",
         "textWithNote": "What to fix: {{note}}"
+      },
+      "payout_sent": {
+        "title": "Payout sent",
+        "text": "{{subject}}: Petra City sent your payout. Its statement is in Earnings.",
+        "textWithNote": "{{subject}}: Petra City sent your payout. {{note}}"
+      },
+      "payout_details_needed": {
+        "title": "Add your payout details",
+        "text": "Petra City owes you {{subject}}. Add where to pay you (an IBAN, a CliQ alias or a CliQ mobile number) so your payout can be sent.",
+        "textWithNote": "Petra City owes you {{subject}}. {{note}}"
       }
     }
   },
@@ -3222,7 +3232,8 @@
       "waiting": "Waiting · under 20 JOD",
       "refund_due": "Being refunded to the visitor",
       "refunded": "Refunded to the visitor",
-      "paid": "Paid"
+      "paid": "Paid",
+      "noShow": "Provider didn't show"
     },
     "lines": {
       "held": "Paid on {{date}}, after the service starts.",
@@ -3231,7 +3242,9 @@
       "refund_due": "Not paid out: the visitor is being refunded.",
       "refunded": "Not paid out: the visitor was refunded.",
       "paid": "Paid on {{date}}.",
-      "lateCancel": "Cancelled late, or the visitor did not come: you are still paid."
+      "lateCancel": "Cancelled late, or the visitor did not come: you are still paid.",
+      "noShow": "Not paid out: Petra City marked that you didn't come, and the visitor was refunded.",
+      "paidStatement": "Paid on {{date}} · statement {{number}}."
     },
     "short": {
       "refunded": "Refunded",
@@ -3278,7 +3291,13 @@
       "cliq_alias": "CliQ alias",
       "cliq_mobile": "CliQ mobile"
     },
-    "emptyAction": "Your listings"
+    "emptyAction": "Your listings",
+    "nextLate": "Payout of {{date}} · not sent yet",
+    "payoutsNote": "Each statement lists its bookings with the price, Petra City's 20% and your 80%. It's emailed to you too.",
+    "payoutLine": "{{date}} · {{method}}",
+    "statement": "Statement {{number}}",
+    "statementSandbox": "Statement {{number}} · Sandbox",
+    "payoutA11y": "Statement {{number}}, {{amount}}"
   },
   "payoutDetails": {
     "title": "Payout details",
@@ -3319,5 +3338,17 @@
     "hint": "For your bookings' contact details, with your country code. A change reaches your coming bookings too.",
     "save": "Save phone",
     "saved": "Saved."
+  },
+  "statement": {
+    "title": "Statement",
+    "sandbox": "Sandbox · no real money",
+    "eyebrow": "Statement {{number}}",
+    "payout": "Payout of {{date}}, for your services that started by {{last}}.",
+    "paidTo": "Paid on {{date}} to your {{method}} ending {{ending}}. Petra City paid the transfer fee.",
+    "reference": "Transfer reference: {{reference}}",
+    "bookings_one": "{{count}} booking",
+    "bookings_other": "{{count}} bookings",
+    "split": "Price {{total}} · Petra City 20% {{ours}}",
+    "note": "Your 80% of each booking whose service has started. This statement was also emailed to you."
   }
 }

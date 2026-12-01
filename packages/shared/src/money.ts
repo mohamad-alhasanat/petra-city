@@ -1,15 +1,11 @@
-// The Money page and payouts (C4.2; Mohamad 2026-11-29, Q246–Q268; canvas "Petra City · C4 Money and payouts",
-// boards 1, 2, 3 and 10): what visitors paid and Petra City holds, what Mohamad must do (refunds to send, payouts due,
-// chargebacks), every booking's money with why it was refunded or not, a booking's money timeline, "Provider didn't
-// show", and Mark paid with each payout's statement. The rules themselves (the payout calendar, a booking's money
-// state, contact details) are in payouts.ts.
+// The Money page (C4.2; Mohamad 2026-11-29, Q246–Q268; canvas "Petra City · C4 Money and payouts", boards 1, 2, 3
+// and 10): what visitors paid and Petra City holds, what Mohamad must do (refunds to send, payouts due, chargebacks),
+// every booking's money with why it was refunded or not, a booking's money timeline, "Provider didn't show", and Mark
+// paid. The rules themselves (the payout calendar, a booking's money state, payouts and their statements, contact
+// details) are in payouts.ts.
 import { z } from 'zod';
 import type { BookingCancellation, BookingStatus, CancelledBy, PayoutMethod, Refund } from './booking.ts';
-import { BOOKING_REASON_MAX } from './bookings.ts';
-import type { MoneyTotal, PayoutDate } from './payouts.ts';
-
-/** A payout's statement number as printed: "PO-000012" (each number once, in order). */
-export const payoutNumber = (n: number): string => `PO-${String(n).padStart(6, '0')}`;
+import type { MoneyTotal, PayoutDate, PayoutDetailsView } from './payouts.ts';
 
 // ── Why the money went back, or stayed (board 1: "refund amount and reason") ───────────────────
 
@@ -78,23 +74,38 @@ export const canMarkNoShow = (
 
 // ── The Money page (board 1) ────────────────────────────────────────────────────────────────────
 
-/** A booking's money state on the Money page: the provider's (payouts.ts), or a chargeback (Q259, Q261). */
+/**
+ * A booking's money state on the Money page: the provider's (payouts.ts; `due` reads "In the next payout"), or a
+ * chargeback (Q259, Q261: the visitor's bank took the payment back, as the real payment company will report).
+ */
 export const MONEY_ROW_STATES = ['held', 'refund_due', 'refunded', 'due', 'waiting', 'paid', 'chargeback'] as const;
 export type MoneyRowState = (typeof MONEY_ROW_STATES)[number];
 
-/** GET /marketplace/money/summary: the tiles. */
+/** The next payout on the Money page: its day, what it pays, and to how many providers. */
+export type NextPayoutView = PayoutDate & { readonly amount_fils: number; readonly providers: number };
+
+/** GET /marketplace/money/summary: the tiles, and how many things wait for Mohamad (the menu's count). */
 export interface MoneySummaryView {
+  /** Today in Petra. */
+  readonly today: string;
   /** What visitors paid that is not paid out or refunded yet. */
   readonly held: MoneyTotal;
   /** Of that, what can still be refunded: bookings inside their free cancellation. */
   readonly refundable: MoneyTotal;
-  /** The next payout: its day, what it pays and to how many providers (20 JOD or more, or leaving, Q249). */
-  readonly next_payout: PayoutDate & { readonly amount_fils: number; readonly providers: number };
-  /** Refunds the payment company could not make: Mohamad sends them. */
+  /**
+   * The next payout: the one being made (its services have all started) while it is still to come or still owes
+   * someone; otherwise the one after it, with what it pays so far.
+   */
+  readonly next_payout: NextPayoutView;
+  /** Refunds that did not go through: Mohamad sends them. */
   readonly refunds_due: MoneyTotal;
+  /** Chargebacks to answer in the payment company's dashboard (suggestion e). */
+  readonly chargebacks: number;
   /** Petra City's 20% of this month's services that were not refunded. */
   readonly commission_month: { readonly month: string; readonly amount_fils: number };
-  /** The money is the sandbox's (Q248): no real money. */
+  /** Refunds to send, chargebacks to answer and providers to pay: what the menu counts. */
+  readonly todo: number;
+  /** Payments go through the sandbox (Q102, Q248): no real money. */
   readonly sandbox: boolean;
 }
 
@@ -105,44 +116,57 @@ export interface RefundToSendView {
   readonly visitor: string | null;
   readonly listing_name: string;
   readonly provider_name: string | null;
+  /** What is still to go back. */
   readonly amount_fils: number;
   readonly reason: MoneyReason | null;
+  /** Since when: the refund that did not go through, or the cancellation. */
   readonly since: string;
 }
 
-/** A chargeback: the visitor's bank took a payment back (Q259; reported by the real payment company). */
+/** A chargeback to answer (suggestion e): reported by the real payment company once it is chosen (Q102). */
 export interface ChargebackView {
   readonly booking_id: string;
   readonly code: string;
   readonly visitor: string | null;
+  readonly listing_name: string;
   readonly provider_name: string | null;
   readonly amount_fils: number;
-  /** The provider was already paid for it: their 80% comes off their next payouts if it is about the service. */
+  /** The provider was already paid for it: their 80% comes off their next payouts if it is about the service (Q259). */
   readonly paid_out: boolean;
   readonly since: string;
 }
 
-/** A provider due in a payout (board 1, To do; board 3). */
+/** A provider due in the payout being made (board 1, To do; board 3). */
 export interface PayoutDueView {
   readonly provider_id: string;
   readonly provider_name: string;
   readonly amount_fils: number;
   readonly bookings: number;
-  /** How and the last 4 characters; null when they have not added payout details (suggestion d). */
-  readonly details: { readonly method: PayoutMethod; readonly ending: string; readonly updated_at: string } | null;
+  /** How they are paid and the last 4 characters; null until they add payout details (suggestion d). */
+  readonly details: PayoutDetailsView | null;
   /** They asked to delete their account: paid whatever the amount (Q249). */
   readonly leaving: boolean;
-  /** Under 20 JOD: it waits for a later payout. */
-  readonly below_minimum: boolean;
+  /** When they were last asked to add payout details (in the app and by email). */
+  readonly asked_at: string | null;
 }
 
 /** GET /marketplace/money/todo: only what Mohamad must do, oldest first. */
 export interface MoneyTodoView {
+  readonly today: string;
   readonly refunds: readonly RefundToSendView[];
   readonly chargebacks: readonly ChargebackView[];
+  /** The payout being made: its services have all started. */
   readonly payout: PayoutDate;
-  /** The providers the next payout pays, and those waiting under 20 JOD. */
+  /** The providers it pays, not paid yet. */
   readonly payouts: readonly PayoutDueView[];
+}
+
+/** A payout a booking was paid in. */
+export interface PaidInView {
+  readonly id: string;
+  readonly number: string;
+  readonly paid_on: string;
+  readonly reference: string | null;
 }
 
 /** A booking on the Money page (board 1, Every booking). */
@@ -153,29 +177,32 @@ export interface MoneyRowView {
   readonly provider_id: string | null;
   readonly provider_name: string | null;
   readonly listing_name: string;
-  /** What the visitor paid, and what went back. */
+  /** What the visitor paid, and what went back (refunds done). */
   readonly paid_fils: number;
   readonly refunded_fils: number;
   readonly cancellation: BookingCancellation;
   /** The last moment to cancel for free (null: non-refundable). */
   readonly free_until: string | null;
   /** The service date (the first day, Q254) and its start. */
-  readonly service_day: string;
+  readonly day: string;
   readonly starts_at: string;
   readonly state: MoneyRowState;
   /** The provider's 80% and Petra City's 20% (0 when refunded). */
   readonly provider_fils: number;
   readonly commission_fils: number;
-  /** The payout it is in, or was paid in, with its statement number and reference once paid. */
+  /** The payout it is in (waiting: the one it can join), or the one it was paid in. */
   readonly payout_day: string | null;
-  readonly payout_number: string | null;
+  /** The payout it was paid in. */
+  readonly payout: PaidInView | null;
   readonly reason: MoneyReason | null;
+  /** The visitor's bank took the payment back (suggestion e). */
+  readonly chargeback: { readonly amount_fils: number; readonly at: string } | null;
   /** The last day "Provider didn't show" can still be marked: until its payout is marked paid. */
   readonly act_by: string | null;
   readonly sandbox: boolean;
 }
 
-/** The Money page's filters (board 1). */
+/** GET /marketplace/money/bookings: the filters (board 1). */
 export interface MoneyFilters {
   readonly state: MoneyRowState | null;
   readonly provider: string | null;
@@ -187,21 +214,30 @@ export interface MoneyFilters {
 
 /** GET /marketplace/money/bookings. */
 export interface MoneyListView {
+  readonly today: string;
   readonly rows: readonly MoneyRowView[];
   /** How many in each state, under the other filters. */
   readonly counts: Readonly<Record<MoneyRowState | 'all', number>>;
+  /** How many match, beyond the rows shown. */
   readonly total: number;
-  /** The providers that have money, for the Provider filter. */
+  /** The providers with money, and the months with services, for the filters. */
   readonly providers: readonly { readonly id: string; readonly name: string }[];
+  readonly months: readonly string[];
 }
 
-/** One step of a booking's money (board 2), with its time and who did it. */
+/** The most rows one page of the list shows; "Show more" asks for more. */
+export const MONEY_PAGE = 50;
+
+/** A step of a booking's money (board 2), with its time and who did it. */
 export const TIMELINE_KINDS = [
   'booked',
   'paid',
   'confirmed',
   'free_cancel_ended',
   'cancelled',
+  'declined',
+  'expired',
+  'refund_failed',
   'refunded',
   'service',
   'checked_in',
@@ -212,14 +248,27 @@ export const TIMELINE_KINDS = [
 ] as const;
 export type TimelineKind = (typeof TIMELINE_KINDS)[number];
 
+/** How a step reads beyond its kind. */
+export const TIMELINE_TAGS = ['instant', 'not_checked_in', 'automatic', 'by_hand'] as const;
+export type TimelineTag = (typeof TIMELINE_TAGS)[number];
+
 export interface TimelineStepView {
   readonly kind: TimelineKind;
-  readonly at: string;
-  /** Who: the visitor's or provider's name, a dashboard user's, "Petra City", or null (on its own). */
+  /** When; for a step still to come, when it is expected (null when it can't be known yet). */
+  readonly at: string | null;
+  /** Who: a visitor's, a business's or a dashboard user's name; null for Petra City's automatic steps. */
   readonly by: string | null;
-  /** A receipt or statement number, a reference, the reason given. */
-  readonly detail: string | null;
-  /** Still to come (the payout of a booking not yet paid out). */
+  /** An amount: paid, refunded, paid out, reversed. */
+  readonly amount_fils: number | null;
+  /** A receipt ("R-000044") or a statement ("PO-000004"). */
+  readonly number: string | null;
+  /** The reason given, or a transfer's reference. */
+  readonly note: string | null;
+  readonly tag: TimelineTag | null;
+  /** The payout it is in, or was paid in. */
+  readonly payout_day: string | null;
+  readonly sandbox: boolean;
+  /** Still to come. */
   readonly ahead: boolean;
 }
 
@@ -228,17 +277,16 @@ export interface MoneyBookingView extends MoneyRowView {
   readonly timeline: readonly TimelineStepView[];
   /** "Provider didn't show" can be marked now (Q255, Q258). */
   readonly can_no_show: boolean;
+  /** "Try again" and "Refunded by hand": a refund that did not go through. */
+  readonly can_refund: boolean;
   readonly guests: number;
   readonly total_fils: number;
+  readonly status: BookingStatus;
+  /** The provider's whole payout this booking is in, while it is not paid (board 2: "with Sample Experiences' 236 JOD"). */
+  readonly payout_total_fils: number | null;
 }
 
-/** POST /marketplace/money/bookings/:id/no-show: the reason the visitor and the provider read. */
-export const NoShowRequestSchema = z.strictObject({
-  reason: z.string().trim().min(1, 'text_required').max(BOOKING_REASON_MAX, 'text_too_long'),
-});
-export type NoShowRequest = z.infer<typeof NoShowRequestSchema>;
-
-/** POST /marketplace/money/bookings/:id/refunded-by-hand: how Mohamad sent it (a transfer's reference). */
+/** POST /marketplace/money/bookings/:id/refunded-by-hand: the transfer's reference, as the bank shows it. */
 export const ManualRefundRequestSchema = z.strictObject({
   reference: z.string().trim().min(1, 'text_required').max(100, 'text_too_long'),
 });
@@ -248,16 +296,19 @@ export type ManualRefundRequest = z.infer<typeof ManualRefundRequestSchema>;
 
 /** GET /marketplace/money/payouts/:providerId: what Mohamad sends, and to where. */
 export interface PayoutToPayView extends PayoutDueView {
+  readonly today: string;
   readonly payout: PayoutDate;
   readonly lines: readonly {
     readonly booking_id: string;
     readonly code: string;
     readonly listing_name: string;
-    readonly service_day: string;
-    readonly paid_fils: number;
+    readonly day: string;
+    readonly total_fils: number;
     readonly provider_fils: number;
   }[];
   readonly sandbox: boolean;
+  /** The statement number Mark paid gives it. */
+  readonly number: string;
 }
 
 /** POST /marketplace/money/payouts/:providerId/details: the full details, shown only in Mark paid (logged). */
@@ -281,36 +332,9 @@ export const MarkPaidRequestSchema = z.strictObject({
 });
 export type MarkPaidRequest = z.infer<typeof MarkPaidRequestSchema>;
 
-// ── Statements (the provider's Earnings, and the email) ─────────────────────────────────────────
-
-/** A payout in the provider's list. */
-export interface PayoutListItemView {
-  readonly id: string;
-  readonly number: string;
-  readonly payout_day: string;
-  readonly paid_on: string;
-  readonly amount_fils: number;
-  readonly bookings: number;
-  readonly method: PayoutMethod;
-  readonly ending: string;
-  readonly sandbox: boolean;
-}
-
-/** A payout's statement: its bookings with the price, Petra City's 20% and the provider's 80%. */
-export interface PayoutStatementView extends PayoutListItemView {
-  readonly lines: readonly {
-    readonly code: string;
-    readonly listing_name: string;
-    readonly service_day: string;
-    readonly total_fils: number;
-    readonly commission_fils: number;
-    readonly provider_fils: number;
-  }[];
-}
-
 // ── Exports (suggestions a and b): the dashboard writes them as Excel files ─────────────────────
 
-/** GET /marketplace/money/export/payout?day=: the payout-day list for the bank (full details: logged). */
+/** GET /marketplace/money/export/payout: the payout list for the bank, with the full details (logged). */
 export interface PayoutExportView {
   readonly payout: PayoutDate;
   readonly rows: readonly {
@@ -329,39 +353,39 @@ export interface PayoutExportView {
 /** GET /marketplace/money/export/month?month=: the month for the accountant. */
 export interface MonthExportView {
   readonly month: string;
-  readonly payments: readonly {
-    readonly receipt: string | null;
-    readonly code: string;
-    readonly day: string;
-    readonly amount_fils: number;
-    readonly sandbox: boolean;
-  }[];
-  readonly refunds: readonly {
-    readonly receipt: string | null;
-    readonly code: string;
-    readonly day: string;
-    readonly amount_fils: number;
-    readonly sandbox: boolean;
-  }[];
+  readonly payments: readonly MonthMoneyLine[];
+  readonly refunds: readonly MonthMoneyLine[];
   readonly payouts: readonly {
     readonly number: string;
     readonly provider_name: string;
+    readonly payout_day: string;
     readonly paid_on: string;
     readonly amount_fils: number;
+    readonly bookings: number;
     readonly fee_fils: number | null;
     readonly reference: string | null;
     readonly sandbox: boolean;
   }[];
-  /** Petra City's 20% of the month's services that were not refunded. */
-  readonly commission_fils: number;
+  /** Petra City's 20% of the month's services that were not refunded, and its bookings. */
+  readonly commission: { readonly amount_fils: number; readonly bookings: number };
   readonly fees_fils: number;
+}
+
+/** A payment or a refund in the month's report. */
+export interface MonthMoneyLine {
+  readonly receipt: string | null;
+  readonly code: string;
+  readonly at: string;
+  readonly amount_fils: number;
+  readonly by_hand: boolean;
+  readonly sandbox: boolean;
 }
 
 // ── The Bookings page (board 10) ────────────────────────────────────────────────────────────────
 
 /**
- * A booking the provider cancelled after its contact details were shared (Q265): its contact details had opened (their
- * time had come) when the provider cancelled it.
+ * A booking the provider cancelled after its contact details were shared (Q265): its contact details had opened when
+ * the provider cancelled it. "Provider didn't show" is counted on its own.
  */
 export const cancelledAfterSharing = (b: {
   readonly status: BookingStatus;

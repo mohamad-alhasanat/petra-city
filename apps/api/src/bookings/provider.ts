@@ -96,7 +96,15 @@ const providerView = (
     opens_at: b.contacts_open_at,
     closes_at: b.contacts_close_at,
   },
-  money: money ? { state: money.state, payout_day: money.payout_day, late_cancel: money.late_cancel } : null,
+  money: money
+    ? {
+        state: money.state,
+        payout_day: money.payout_day,
+        late_cancel: money.late_cancel,
+        no_show: money.no_show,
+        payout_number: money.payout_number,
+      }
+    : null,
 });
 
 const visitorNameOf = (row: Row): string | null => (typeof row.visitor_name === 'string' ? row.visitor_name : null);

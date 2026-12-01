@@ -5030,3 +5030,280 @@ dl.facts.money dd {
   align-items: start;
   gap: 0 var(--space-5);
 }
+
+/* MARKETPLACE → Money (C4.2, canvas boards 1–3 and 10): the report month, the tiles, which refunds need you, To do
+   with the payouts due, every booking's money (a wide table that scrolls sideways), a booking's timeline, Mark paid
+   with the details to copy; on Bookings, the flag for cancellations after contact details were shared. */
+.money-report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.inline-field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.inline-field select {
+  min-height: var(--touch-target);
+  min-width: 12rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 15px var(--font-ui);
+}
+.inline-field select:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.money-tiles {
+  margin-top: var(--space-6);
+}
+.money-tiles .figure.skeleton {
+  min-height: 132px;
+  background: var(--color-fill);
+}
+.money-explain {
+  margin-top: var(--space-6);
+}
+.money-explain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-6);
+}
+.money-explain h3 {
+  margin: 0 0 var(--space-2);
+  font: 600 15px var(--font-ui);
+}
+.money-explain ul {
+  margin: 0 0 var(--space-2);
+  padding-inline-start: var(--space-5);
+  color: var(--color-text-body);
+}
+.money-explain li + li {
+  margin-top: var(--space-1);
+}
+.money-todo,
+.money-list {
+  margin-top: var(--space-8);
+}
+.money-list > .section-title {
+  margin-bottom: var(--space-2);
+}
+.todo-card {
+  margin-top: var(--space-4);
+}
+.todo-card.attention,
+.card.attention {
+  border-inline-start: 3px solid var(--color-attention);
+}
+.todo-card p {
+  margin: var(--space-1) 0;
+}
+.todo-card .eyebrow {
+  margin-top: 0;
+}
+.money-actions .actions,
+.money-actions form {
+  margin-top: var(--space-3);
+}
+.attention-text {
+  color: var(--color-attention);
+}
+.payout-due-list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.payout-due {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.7fr) minmax(0, 1.6fr) auto;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+.payout-due-who,
+.payout-due-where {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.payout-due-amount {
+  font: 700 20px/1.2 var(--font-display);
+  color: var(--color-text);
+}
+.payout-due-act .button-link {
+  margin-top: 0;
+}
+.money-tools {
+  align-items: flex-end;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.data-table th {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: start;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  color: var(--color-text);
+}
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.data-table tbody tr:hover td {
+  background: var(--color-bg);
+}
+.data-table a:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+.money-table-card {
+  padding: 0;
+}
+.money-table {
+  min-width: 1180px;
+}
+.money-table .badge {
+  white-space: nowrap;
+}
+.money-booking {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+.money-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.money-side .card,
+.money-booking > .card {
+  margin: 0;
+}
+.fact-pair {
+  display: contents;
+}
+.timeline {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+.timeline li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 6px;
+  top: 16px;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-border);
+}
+.timeline li:last-child::before {
+  display: none;
+}
+.timeline-dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-highlight);
+}
+.timeline li.ahead .timeline-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--color-border);
+}
+.timeline li.ahead .timeline-title {
+  color: var(--color-text-muted);
+}
+.timeline-title {
+  margin: 0;
+  font-weight: 600;
+}
+.timeline p.small {
+  margin: 2px 0 0;
+}
+.pay-details dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.pay-value {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.flag-filter {
+  border-style: dashed;
+}
+.flag-notice p {
+  margin: 0;
+}
+.flag-notice p + p {
+  margin-top: var(--space-1);
+  font-weight: 400;
+}
+.records.shared-table .records-head,
+.records.shared-table .records-row {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.8fr) minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1.6fr);
+}
+.shared-table + .card {
+  margin-top: var(--space-5);
+}
+@media (max-width: 900px) {
+  .money-booking {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .payout-due {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+  .records.shared-table .records-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+  .records.shared-table .cell-label {
+    display: inline;
+    color: var(--color-text-muted);
+  }
+  .inline-field select {
+    min-width: 0;
+    width: 100%;
+  }
+  .money-report,
+  .money-report .inline-field {
+    width: 100%;
+  }
+}

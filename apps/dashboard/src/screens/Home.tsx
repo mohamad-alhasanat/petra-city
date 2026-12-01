@@ -4,6 +4,7 @@
 // categories with their own icons and counts. Needs you and the month are the owner's; an editor sees the rest.
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -21,6 +22,7 @@ import {
   StoreIcon,
   UserCheckIcon,
   UsersIcon,
+  WalletIcon,
 } from 'lucide-react';
 import { PETRA_TIME_ZONE, can, dayPart, formatJod, petraDaysBetween } from '@petra-city/shared';
 import type {
@@ -31,6 +33,7 @@ import type {
   ContentSummary,
   DocumentsWaiting,
   ListingsToReviewView,
+  MoneySummaryView,
   OptionSuggestionView,
   ProviderListItem,
   ProviderStatus,
@@ -90,6 +93,8 @@ interface Marketplace {
   readonly options: { readonly count: number; readonly oldest: string | null };
   /** Bookings a provider has not answered after 20 hours. */
   readonly slow: number;
+  /** Money (C4.2): refunds to send, chargebacks to answer and providers to pay; null from an older server. */
+  readonly money: MoneySummaryView | null;
   readonly providersLive: number;
   readonly listingsLive: number;
   readonly month: BookingsSummary['month'] | null;
@@ -99,7 +104,7 @@ const earliest = (times: readonly (string | null)[]): string | null =>
   times.filter((t): t is string => t !== null).sort()[0] ?? null;
 
 async function loadMarketplace(): Promise<Marketplace> {
-  const [queue, pending, bookings, reviews, suggested] = await Promise.all([
+  const [queue, pending, bookings, reviews, suggested, money] = await Promise.all([
     api<ListingsToReviewView>('/marketplace/listings'),
     api<{
       items: ProviderListItem[];
@@ -111,6 +116,8 @@ async function loadMarketplace(): Promise<Marketplace> {
     api<ReviewsSummary>('/marketplace/reviews/summary'),
     // Providers' own options (Part 4): without them (an older server), the rest still shows.
     api<{ suggestions: OptionSuggestionView[] }>('/options/suggestions').catch(() => ({ suggestions: [] })),
+    // Money (C4.2): the same.
+    api<MoneySummaryView>('/marketplace/money/summary').catch(() => null),
   ]);
   const profiles = pending.profiles ?? 0;
   const [reported, approved] = await Promise.all([
@@ -131,6 +138,7 @@ async function loadMarketplace(): Promise<Marketplace> {
       oldest: earliest(suggested.suggestions.map((s) => s.created_at)),
     },
     slow: bookings.slow,
+    money,
     providersLive: pending.counts.approved ?? 0,
     listingsLive: queue.live,
     month: bookings.month ?? null,
@@ -262,6 +270,24 @@ function NeedCard({ icon: Icon, attention = false, count, title, meta, href, act
   );
 }
 
+/** What Money's card says waits: refunds to send, chargebacks, payouts due (C4.2). */
+function moneyMeta(t: TFunction, money: MoneySummaryView): string | null {
+  const refunds = money.refunds_due.bookings;
+  const payouts = money.todo - refunds - money.chargebacks;
+  const parts = [
+    refunds > 0 ? t('home.moneyRefunds', { count: refunds }) : null,
+    money.chargebacks > 0 ? t('home.moneyChargebacks', { count: money.chargebacks }) : null,
+    payouts > 0 ? t('home.moneyPayouts', { count: payouts, date: moneyDay(money.next_payout.payout_day) }) : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
+
+/** "Tue 22 Dec" for a day. */
+const moneyDay = (day: string) =>
+  new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${day}T12:00:00Z`),
+  );
+
 function NeedsYou({ market, when }: { market: Load<Marketplace>; when: (at: string) => string }) {
   const { t } = useTranslation();
   const m = market.data;
@@ -323,6 +349,15 @@ function NeedsYou({ market, when }: { market: Load<Marketplace>; when: (at: stri
           action: t('home.cards.review'),
         },
         {
+          icon: WalletIcon,
+          attention: (m.money?.refunds_due.bookings ?? 0) + (m.money?.chargebacks ?? 0) > 0,
+          count: m.money?.todo ?? 0,
+          title: t('home.cards.money'),
+          meta: m.money ? moneyMeta(t, m.money) : null,
+          href: '#/money',
+          action: t('home.cards.open'),
+        },
+        {
           icon: CalendarClockIcon,
           count: m.slow,
           title: t('home.cards.bookings'),
@@ -342,7 +377,7 @@ function NeedsYou({ market, when }: { market: Load<Marketplace>; when: (at: stri
       {market.error !== null && <ErrorNotice error={market.error} />}
       {!m && market.error === null && (
         <div className="need-grid" aria-busy="true">
-          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
             <div key={i} className="need-card skeleton" />
           ))}
         </div>

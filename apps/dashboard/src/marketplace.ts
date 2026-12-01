@@ -4,7 +4,13 @@
 // (Part 4).
 // The menu and Home show it; it is read again when the screen changes and after a decision taken in place.
 import { useEffect, useState } from 'react';
-import type { BookingMonth, BookingsSummary, ProviderStatus, ReviewsSummary } from '@petra-city/shared';
+import type {
+  BookingMonth,
+  BookingsSummary,
+  MoneySummaryView,
+  ProviderStatus,
+  ReviewsSummary,
+} from '@petra-city/shared';
 import { api } from './api.ts';
 
 export interface Waiting {
@@ -19,6 +25,8 @@ export interface Waiting {
   readonly reviews: number;
   /** Providers' own options waiting in Choice lists (Part 4). */
   readonly options: number;
+  /** Money (C4.2): refunds to send, chargebacks to answer and providers to pay. */
+  readonly money: number;
 }
 
 const CHANGED = 'petra:marketplace-changed';
@@ -51,8 +59,10 @@ export function useWaiting(enabled: boolean, key?: unknown): Waiting | null {
       api<ReviewsSummary>('/marketplace/reviews/summary').catch(() => null),
       // Providers' own options (Part 4): the same.
       api<{ suggestions: unknown[] }>('/options/suggestions').catch(() => null),
+      // Money (C4.2): the same.
+      api<MoneySummaryView>('/marketplace/money/summary').catch(() => null),
     ]).then(
-      ([listings, providers, bookings, reviews, options]) =>
+      ([listings, providers, bookings, reviews, options, money]) =>
         active &&
         setWaiting({
           listings: listings.items.length,
@@ -62,6 +72,7 @@ export function useWaiting(enabled: boolean, key?: unknown): Waiting | null {
           month: bookings?.month ?? null,
           reviews: reviews?.reported ?? 0,
           options: options?.suggestions.length ?? 0,
+          money: money?.todo ?? 0,
         }),
       // The counts are a convenience: without them the menu and Home still work.
       () => undefined,
