@@ -1,12 +1,13 @@
 // Local development: `pnpm --filter @petra-city/api dev` (with the dashboard: `pnpm --filter @petra-city/dashboard dev`).
 // Uses MySQL when apps/api/.env configures it; otherwise a local SQLite file, apps/api/.data/dev.sqlite
 // (git-ignored; delete it to start again). Never used on the server.
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { readConfig } from './config.ts';
 import { createDatabase } from './db.ts';
 import { loadEnvFile } from './env.ts';
 import { consoleMailer } from './mail.ts';
+import { newPayoutKey, payoutKeyOf } from './payouts/seal.ts';
 import { startServer } from './start.ts';
 import { createSqliteDatabase } from './testing/sqlite.ts';
 
@@ -37,6 +38,14 @@ if (base.database) {
 const setupCode = base.auth.setupCode ?? randomBytes(12).toString('base64url');
 if (!base.auth.setupCode) console.log(`Local setup code (this run only): ${setupCode}`);
 
+// Payout details (C4) are sealed with PAYOUT_KEY; locally a key of its own is made once, in the git-ignored .data folder.
+const localKeyFile = '.data/payout-key';
+if (!base.payouts.key && !existsSync(localKeyFile)) {
+  mkdirSync('.data', { recursive: true });
+  writeFileSync(localKeyFile, newPayoutKey(), { mode: 0o600 });
+}
+const payoutKey = base.payouts.key ?? payoutKeyOf(readFileSync(localKeyFile, 'utf8'));
+
 void startServer({
   // http://localhost has no HTTPS, so the session cookie cannot be Secure here.
   config: {
@@ -66,6 +75,7 @@ void startServer({
   mailer: process.env.MAIL_FROM ? undefined : consoleMailer,
   // The content pack it publishes, at http://localhost:3000/content/manifest.json, as the host's web server serves it.
   serveLocalContent: true,
+  payoutKey,
   version: 'dev',
   describe: `development; settings ${envFile ? 'from .env' : 'defaults'}; database ${base.database ? 'MySQL' : 'local SQLite (.data/dev.sqlite)'}`,
 });

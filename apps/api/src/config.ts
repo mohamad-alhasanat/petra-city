@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { payoutKeyOf } from './payouts/seal.ts';
 /** Runtime configuration, read from environment variables (on the server: the app's .env file). */
 export interface DatabaseConfig {
   readonly host: string;
@@ -91,6 +92,11 @@ export interface Config {
    * development switches booking on for every account.
    */
   readonly bookings: { readonly open: boolean; readonly testers: readonly string[] };
+  /**
+   * Payouts (C4): PAYOUT_KEY seals the providers' payout details (32 random bytes in base64, made on the server and
+   * kept only in its .env). Without it, payout details cannot be saved or read.
+   */
+  readonly payouts: { readonly key: Buffer | null };
 }
 
 /** BOOKING_TESTERS, read: the emails as accounts keep them (lower case); anything that is not an email is left out. */
@@ -184,5 +190,6 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     mail: { from: mailFrom(env.MAIL_FROM) },
     // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
     bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
+    payouts: { key: payoutKeyOf(env.PAYOUT_KEY) },
   };
 }

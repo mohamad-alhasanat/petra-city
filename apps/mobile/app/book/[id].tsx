@@ -45,7 +45,7 @@ import type {
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
 import { fieldText, formText } from '../../src/account/errors';
-import { CancellationLines, Line, MonthButton, StepButton } from '../../src/bookings/bookParts';
+import { CancellationLines, ContactPhoneField, Line, MonthButton, StepButton } from '../../src/bookings/bookParts';
 import { jod, lineAmount, lineWords, partyWords, shortDay } from '../../src/bookings/parts';
 import { saveBooking, useAccountId } from '../../src/bookings/store';
 import { useQuery } from '../../src/content/ContentProvider';
@@ -102,7 +102,7 @@ export default function Book() {
   const router = useRouter();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { authed } = useAccount();
+  const { authed, refresh, state: accountState } = useAccount();
   const accountId = useAccountId();
   const record = useQuery((db) => getRecord(db, 'activities', id), [id]);
   const calendar = useQuery((db) => getRecord(db, 'availability', availabilityId('activities', id)), [id]);
@@ -122,6 +122,11 @@ export default function Book() {
   const [pick, setPick] = useState<{ index: number; time: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  // The visitor's phone for the contact details (C4, Q266): the one kept in their account to start with.
+  const [phone, setPhone] = useState(() =>
+    accountState.status === 'signed_in' ? (accountState.view.account.phone ?? '') : '',
+  );
+  const phoneBody = phone.trim() ? { phone: phone.trim() } : {};
 
   const loadTimes = useCallback(
     async (chosen: string) => {
@@ -212,9 +217,11 @@ export default function Book() {
       // The booking waits for its payment, its places kept for 15 minutes; the payment screen opens the page.
       const booking = await authed<BookingView>('/account/bookings', {
         method: 'POST',
-        body: { listing_id: id, version_id: version.id, day, start_time: time, ...party },
+        body: { listing_id: id, version_id: version.id, day, start_time: time, ...party, ...phoneBody },
       });
       if (accountId) saveBooking(accountId, booking);
+      // The API kept the phone in the account: read it again, so the next booking starts with it.
+      if (phoneBody.phone) void refresh();
       router.replace({ pathname: '/pay/[id]', params: { id: booking.id, start: '1' } });
     } catch (e) {
       setError(e);
@@ -541,6 +548,15 @@ export default function Book() {
               </AppText>
             )}
             <CancellationLines cancellation={cancellation} startsAt={startsAtOf(day, time)} total={quote.total_fils} />
+          </Card>
+          <Card style={styles.gapTop}>
+            <ContactPhoneField
+              value={phone}
+              onChange={setPhone}
+              error={fieldText(t, error, 'phone')}
+              cancellation={cancellation}
+              startsAt={startsAtOf(day, time)}
+            />
           </Card>
           <View style={styles.terms}>
             <AppText variant="small" tone="muted">

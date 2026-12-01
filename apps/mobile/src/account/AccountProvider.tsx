@@ -48,6 +48,8 @@ interface AccountActions {
   refresh(): Promise<void>;
   signOut(): Promise<void>;
   updateName(name: string): Promise<void>;
+  /** The visitor's phone for their bookings' contact details (C4, Q266). */
+  updatePhone(phone: string): Promise<void>;
   changePassword(current: string, next: string): Promise<void>;
   deleteAccount(password: string): Promise<void>;
   apply(application: ProviderApplicationRequest): Promise<void>;
@@ -215,6 +217,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       },
       async updateName(name) {
         showView(asView(await call<unknown>('/account/me', { method: 'POST', body: { name }, token: token.current })));
+      },
+      async updatePhone(phone) {
+        showView(
+          asView(await call<unknown>('/account/phone', { method: 'POST', body: { phone }, token: token.current })),
+        );
       },
       async changePassword(current, next) {
         showView(

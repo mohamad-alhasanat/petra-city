@@ -10,6 +10,7 @@
 // booking, cancels a confirmed one (with a reason the visitor reads, Q116), and checks visitors in by their code, typed
 // or scanned (Q117), also without signal (Q118). They see the visitor as "Sara M." and never their contact (Q115).
 import { z } from 'zod';
+import { ContactPhoneSchema } from './phones.ts';
 import { AVAILABILITY_DAYS_AHEAD, addDays } from './availability.ts';
 import {
   BOOKING_CODE_PATTERN,
@@ -26,6 +27,7 @@ import { todayHours } from './hours.ts';
 import { providerShareFils } from './listings.ts';
 import { IdSchema } from './model.ts';
 import type { BookedStay, BookedTrip } from './model.ts';
+import type { BookingContactView, MoneyLineView } from './payouts.ts';
 import type { PaidState, PaymentView } from './payments.ts';
 import { StayRequestSchema } from './questions/stayBooking.ts';
 import { TripRequestSchema } from './questions/transport.ts';
@@ -271,6 +273,11 @@ export const BookingRequestSchema = z
      * child's age and the expected arrival; the adults are the booking's adults.
      */
     stay: StayRequestSchema.optional(),
+    /**
+     * The visitor's phone (C4, Q266), shared with the provider once the contact details open; saved in their account
+     * for next time. An app made before C4 sends none: the account's is used, and a booking without any is refused.
+     */
+    phone: ContactPhoneSchema.optional(),
   })
   .refine((b) => b.adults !== undefined || b.guests !== undefined || b.trip !== undefined, {
     path: ['adults'],
@@ -412,6 +419,8 @@ export interface BookingView extends BookedParty {
   /** When the provider checked the visitor in (C2.2). */
   readonly checked_in_at: string | null;
   readonly created_at: string;
+  /** The provider's name and phone for visitors, once the contact details open (C4, Q262–Q264). */
+  readonly contacts: BookingContactView;
 }
 
 /** GET /account/bookings: the signed-in visitor's bookings, the next first, then the past ones newest first. */
@@ -419,7 +428,10 @@ export interface MyBookingsView {
   readonly bookings: readonly BookingView[];
 }
 
-/** A booking as its provider sees it (C2.2; Provider Mode → Bookings): the visitor as "Sara M.", no contact (Q115). */
+/**
+ * A booking as its provider sees it (C2.2; Provider Mode → Bookings): the visitor as "Sara M." (Q115, Q262); their full
+ * name and phone once the contact details open (C4, Q262–Q264); and when the provider is paid for it (C4).
+ */
 export interface ProviderBookingView extends BookedParty {
   readonly id: string;
   readonly code: string;
@@ -451,6 +463,10 @@ export interface ProviderBookingView extends BookedParty {
   readonly confirmed_at: string | null;
   readonly checked_in_at: string | null;
   readonly created_at: string;
+  /** The visitor's full name and phone, once the contact details open (C4, Q262–Q264). */
+  readonly contacts: BookingContactView;
+  /** When the provider is paid for it (C4): its money's state and payout day; null when nothing was paid. */
+  readonly money: Pick<MoneyLineView, 'state' | 'payout_day' | 'late_cancel'> | null;
 }
 
 /** GET /account/provider/bookings: the provider's bookings, the coming ones first (soonest first), then the past ones. */

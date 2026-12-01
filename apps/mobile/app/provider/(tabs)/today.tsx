@@ -189,6 +189,25 @@ export default function Today() {
       {/* Licence documents (Stage F6): the 30 days of a business with listings live when F6 started. */}
       <DocumentsCard provider={provider} live={published} />
 
+      {/* The phone for visitors (C4, Q263): needed before the provider's listings take bookings. */}
+      {!provider.visitor_phone && isBookableCategory(provider.category) && (
+        <Card style={styles.section}>
+          <AppText variant="strong" tone="text">
+            {t('visitorPhone.task')}
+          </AppText>
+          <AppText variant="small" tone="muted">
+            {t('visitorPhone.taskHint')}
+          </AppText>
+          <View style={layout.section}>
+            <Button
+              kind="secondary"
+              label={t('visitorPhone.title')}
+              onPress={() => router.push('/provider/visitor-phone')}
+            />
+          </View>
+        </Card>
+      )}
+
       {loading && !data && <Loading />}
       {error !== null && (
         <View style={layout.section}>

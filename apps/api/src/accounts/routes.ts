@@ -32,6 +32,7 @@ import {
   ResetPasswordRequestSchema,
   SignInRequestSchema,
   SignUpRequestSchema,
+  ContactPhoneRequestSchema,
   UpdateAccountRequestSchema,
   VerifyEmailRequestSchema,
   newId,
@@ -46,6 +47,7 @@ import type { AuthConfig } from '../config.ts';
 import type { PackBuilder } from '../content/pack.ts';
 import { clientIp, readBody, sendError } from '../http.ts';
 import type { MailMessage, Mailer } from '../mail.ts';
+import { providerMoney } from '../payouts/money.ts';
 import { toDbTime } from '../time.ts';
 import { CODE_TTL_MS, issueCode, useCode } from './codes.ts';
 import { accountDeleted, alreadyRegistered, resetPassword, verifyEmail } from './emails.ts';
@@ -169,6 +171,7 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
         status: 'active',
         last_login_at: null,
         ...terms,
+        phone: null,
         created_at: toDbTime(t),
         updated_at: toDbTime(t),
       };
@@ -296,6 +299,22 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
     res.json(await view(myAccount(res).account));
   });
 
+  // The visitor's phone for their bookings' contact details (C4, Q266); a booking keeps it too.
+  router.post('/account/phone', requireAccount, async (req, res) => {
+    const body = readBody(ContactPhoneRequestSchema, req, res);
+    if (!body) return;
+    const { account } = myAccount(res);
+    await db('accounts')
+      .where({ id: account.id })
+      .update({ phone: body.phone, updated_at: toDbTime(now()) });
+    // Their coming bookings take the new number (the ones still holding one: not ended, contacts not closed).
+    await db('bookings')
+      .where({ account_id: account.id })
+      .whereNotNull('visitor_phone')
+      .update({ visitor_phone: body.phone });
+    res.json(await view({ ...account, phone: body.phone }));
+  });
+
   router.post('/account/me', requireAccount, async (req, res) => {
     const body = readBody(UpdateAccountRequestSchema, req, res);
     if (!body) return;
@@ -397,6 +416,26 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
     // A provider's listings and offers are deleted permanently with the account (Q90), with their photos, and their
     // business profile with its photos (B3).
     const provider = await findProviderByAccount(db, account.id);
+    // A provider still owed money for services that started waits for their last payout, made whatever the amount
+    // (C4, Q249): the app says how much and when.
+    if (provider) {
+      const money = await providerMoney(db, provider, now());
+      const owed = money.lines.filter((l) => l.state === 'due' || l.state === 'waiting');
+      if (owed.length > 0) {
+        if (provider.leaving_at === null) {
+          await db('providers')
+            .where({ id: provider.id })
+            .update({ leaving_at: toDbTime(now()) });
+        }
+        const days = owed.map((l) => l.payout_day ?? money.next.payout_day).sort();
+        return sendError(res, 409, 'payout_pending', {
+          owed_fils: owed.reduce((n, l) => n + l.provider_fils, 0),
+          payout_day: days.at(-1) ?? money.next.payout_day,
+        });
+      }
+    }
+    // Their phone leaves their bookings with them (C4, Privacy Policy).
+    await db('bookings').where({ account_id: account.id }).update({ visitor_phone: null });
     const profile = provider ? await providerRecord(db, provider.id) : null;
     const t = now();
     const removed = provider ? await db.transaction((trx) => deleteProviderListings(trx, provider.id, t)) : null;

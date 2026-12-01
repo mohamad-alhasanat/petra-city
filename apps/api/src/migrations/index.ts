@@ -40,6 +40,7 @@ import { migration as m036 } from './036_transport_booking.ts';
 import { migration as m037 } from './037_stay_details.ts';
 import { migration as m038 } from './038_stay_booking.ts';
 import { migration as m039 } from './039_restaurant_details.ts';
+import { migration as m040 } from './040_payouts.ts';
 
 export type { Migration } from './helpers.ts';
 export const MIGRATIONS: readonly Migration[] = [
@@ -82,4 +83,5 @@ export const MIGRATIONS: readonly Migration[] = [
   m037,
   m038,
   m039,
+  m040,
 ];

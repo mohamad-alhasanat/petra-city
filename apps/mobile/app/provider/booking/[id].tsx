@@ -9,6 +9,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-native';
 import { checkInOutcome, radius, space } from '@petra-city/shared';
+import { MoneyLine } from '../../../src/provider/money';
+import { ContactCard } from '../../../src/bookings/contacts';
 import type { ProviderBookingView } from '@petra-city/shared';
 import {
   clockWords,
@@ -297,6 +299,18 @@ export default function ProviderBooking() {
         </AppText>
       )}
 
+      {/* The visitor's full name and phone once the contact details open (C4, Q262–Q264). */}
+      <View style={styles.contactCard}>
+        <ContactCard
+          side="provider"
+          status={b.status}
+          contacts={b.contacts}
+          otherName={b.visitor ?? ''}
+          freeUntil={b.free_until}
+          now={now}
+        />
+      </View>
+
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
         {t('providerBookings.money')}
       </AppText>
@@ -317,6 +331,8 @@ export default function ProviderBooking() {
         />
         <DetailLine label={t('providerBookings.commission')} value={`−${jod(b.commission_fils)}`} />
         <DetailLine label={t('providerBookings.earn')} value={jod(b.provider_fils)} />
+        {/* When they are paid for it (C4). */}
+        {b.money && <MoneyLine money={b.money} />}
       </Card>
 
       <RowGroup style={styles.section}>
@@ -332,7 +348,12 @@ export default function ProviderBooking() {
           <Row
             icon={CircleX}
             title={t('providerBookings.cancel')}
-            hint={t('providerBookings.cancelHint')}
+            hint={
+              // Cancelling once contact details were shared is recorded (C4, Q265).
+              b.contacts?.contact
+                ? `${t('providerBookings.cancelHint')} ${t('contacts.cancelShared')}`
+                : t('providerBookings.cancelHint')
+            }
             onPress={() =>
               router.push({ pathname: '/provider/booking-reason', params: { id: b.id, action: 'cancel' } })
             }
@@ -351,6 +372,7 @@ export default function ProviderBooking() {
 }
 
 const styles = StyleSheet.create({
+  contactCard: { marginTop: space['5'] },
   loading: { marginTop: space['8'] },
   kept: { marginTop: space['3'] },
   gapBelow: { marginBottom: space['3'] },

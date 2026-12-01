@@ -213,6 +213,11 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     // A guided tour's kind is fixed: whatever was sent is ignored.
     const input: ListingInput = rule.kindList ? parsed : { ...parsed, kind: null };
     const problems = draft ? [] : listingProblems(provider.category, input);
+    // A listing that takes bookings needs the provider's phone for visitors first (C4, Q263): visitors see it once a
+    // booking's contact details open.
+    if (!draft && rule.bookable && provider.visitor_phone === null) {
+      problems.push({ field: 'visitor_phone', message: 'visitor_phone_needed' });
+    }
     // An experience's kind is chosen first, with its name (Add a listing, step 1): the record needs it.
     if (draft && provider.category === 'experience' && input.kind === null) {
       problems.push({ field: 'kind', message: 'choice_required' });

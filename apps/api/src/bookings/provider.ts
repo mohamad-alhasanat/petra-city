@@ -22,14 +22,23 @@ import {
   CheckInRequestSchema,
   NOT_PAID,
   checkInOutcome,
+  contactsShown,
+  contactsOpenOnConfirm,
   petraDate,
   shortName,
 } from '@petra-city/shared';
-import type { Booking, CheckInsView, ProviderBookingView, ProviderBookingsView } from '@petra-city/shared';
+import type {
+  Booking,
+  CheckInsView,
+  MoneyLineView,
+  ProviderBookingView,
+  ProviderBookingsView,
+} from '@petra-city/shared';
 import { requireAccount } from '../accounts/sessions.ts';
 import { readBody, sendError } from '../http.ts';
 import type { PackBuilder } from '../content/pack.ts';
 import type { Mailer } from '../mail.ts';
+import { providerMoney } from '../payouts/money.ts';
 import { ownership } from '../providers/own.ts';
 import type { ProviderRow } from '../providers/rows.ts';
 import { toDbTime } from '../time.ts';
@@ -50,7 +59,12 @@ const PAST_SHOWN = 200;
 type Row = Record<string, unknown>;
 
 /** A booking as its provider sees it: the visitor's first name and initial, no contact (Q115). */
-const providerView = (b: Booking, visitorName: string | null): ProviderBookingView => ({
+const providerView = (
+  b: Booking,
+  visitorName: string | null,
+  at: Date,
+  money: MoneyLineView | null = null,
+): ProviderBookingView => ({
   ...partyView(b),
   id: b.id,
   code: b.code,
@@ -76,10 +90,18 @@ const providerView = (b: Booking, visitorName: string | null): ProviderBookingVi
   confirmed_at: b.confirmed_at,
   checked_in_at: b.checked_in_at,
   created_at: b.created_at,
+  // The visitor's full name and phone once the contact details open (C4, Q262–Q264).
+  contacts: {
+    contact: contactsShown(b, at) && b.visitor_phone ? { name: visitorName ?? '', phone: b.visitor_phone } : null,
+    opens_at: b.contacts_open_at,
+    closes_at: b.contacts_close_at,
+  },
+  money: money ? { state: money.state, payout_day: money.payout_day, late_cancel: money.late_cancel } : null,
 });
 
 const visitorNameOf = (row: Row): string | null => (typeof row.visitor_name === 'string' ? row.visitor_name : null);
-const viewOf = (row: Row): ProviderBookingView => providerView(readBooking(row), visitorNameOf(row));
+const viewOf = (row: Row, at: Date, money: MoneyLineView | null = null): ProviderBookingView =>
+  providerView(readBooking(row), visitorNameOf(row), at, money);
 
 /** Paid bookings with their visitor's name (the name only): one being paid, or never paid, is not the provider's yet. */
 const withVisitor = (db: Knex) =>
@@ -122,17 +144,21 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
         { column: 'bookings.id', order: 'desc' },
       ])
       .limit(PAST_SHOWN)) as Row[];
-    const result: ProviderBookingsView = { bookings: [...coming, ...past].map(viewOf) };
+    const money = await providerMoney(db, provider, at);
+    const result: ProviderBookingsView = {
+      bookings: [...coming, ...past].map((row) => viewOf(row, at, money.byBooking.get(String(row.id)) ?? null)),
+    };
     res.json(result);
   });
 
   router.get('/account/provider/bookings/:id', requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
     if (!provider) return;
-    await expireBookings(db, now(), mailer);
+    const at = now();
+    await expireBookings(db, at, mailer);
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, 'not_found');
-    res.json(viewOf(row));
+    res.json(viewOf(row, at, (await providerMoney(db, provider, at)).byBooking.get(String(row.id)) ?? null));
   });
 
   router.post('/account/provider/bookings/:id/confirm', requireAccount, async (req, res) => {
@@ -143,19 +169,34 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, 'not_found');
     const before = readBooking(row);
+    const opensAt = contactsOpenOnConfirm(before, at);
     const changed =
       before.status === 'waiting'
         ? await db('bookings')
             .where({ id: before.id, status: 'waiting' })
-            .update({ status: 'confirmed', confirmed_at: toDbTime(at), updated_at: toDbTime(at) })
+            .update({
+              status: 'confirmed',
+              confirmed_at: toDbTime(at),
+              // Its contact details open when its free cancellation ends, or now (C4, Q262–Q264).
+              contacts_open_at: opensAt ? toDbTime(new Date(opensAt)) : null,
+              updated_at: toDbTime(at),
+            })
         : 0;
     if (changed !== 1) return sendError(res, 409, 'not_allowed_now');
-    const b: Booking = { ...before, status: 'confirmed', confirmed_at: at.toISOString(), updated_at: at.toISOString() };
+    const b: Booking = {
+      ...before,
+      status: 'confirmed',
+      confirmed_at: at.toISOString(),
+      contacts_open_at: opensAt,
+      updated_at: at.toISOString(),
+    };
     await tell(db, b.account_id, 'booking_confirmed', b, at);
     const email = await visitorEmail(b);
     await send(mailer, email ? emails.visitorConfirmed(email, await mailBooking(db, b)) : null);
     if (pack) await pack.refreshRanking();
-    res.json(providerView(b, visitorNameOf(row)));
+    res.json(
+      providerView(b, visitorNameOf(row), at, (await providerMoney(db, provider, at)).byBooking.get(b.id) ?? null),
+    );
   });
 
   router.post('/account/provider/bookings/:id/decline', requireAccount, async (req, res) => {
@@ -195,7 +236,9 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
     await send(mailer, email ? emails.visitorDeclined(email, await mailBooking(db, b)) : null);
     await refundAndTell(db, b, at, mailer);
     if (pack) await pack.refreshRanking();
-    res.json(providerView(b, visitorNameOf(row)));
+    res.json(
+      providerView(b, visitorNameOf(row), at, (await providerMoney(db, provider, at)).byBooking.get(b.id) ?? null),
+    );
   });
 
   router.post('/account/provider/bookings/:id/cancel', requireAccount, async (req, res) => {
@@ -237,7 +280,9 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
     await send(mailer, email ? emails.visitorCancelledByProvider(email, await mailBooking(db, b)) : null);
     await refundAndTell(db, b, at, mailer);
     if (pack) await pack.refreshRanking();
-    res.json(providerView(b, visitorNameOf(row)));
+    res.json(
+      providerView(b, visitorNameOf(row), at, (await providerMoney(db, provider, at)).byBooking.get(b.id) ?? null),
+    );
   });
 
   router.post('/account/provider/check-ins', requireAccount, async (req, res) => {
@@ -277,7 +322,7 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
           code: item.code,
           at: when.toISOString(),
           outcome,
-          booking: providerView(b, visitorNameOf(row)),
+          booking: providerView(b, visitorNameOf(row), at),
         });
         continue;
       }
@@ -287,7 +332,7 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
         code: item.code,
         at: when.toISOString(),
         outcome: outcome === 'checked_in' ? checkInOutcome(readBooking(latest), when) : outcome,
-        booking: viewOf(latest),
+        booking: viewOf(latest, at),
       });
     }
     const result: CheckInsView = { results };

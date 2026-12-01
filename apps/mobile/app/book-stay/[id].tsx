@@ -31,7 +31,7 @@ import type { BookingView, Room, RoomPick, StayAnswers, StayOffer, StayRoomOffer
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError, fieldProblem } from '../../src/account/api';
 import { fieldText, formText } from '../../src/account/errors';
-import { CancellationLines, Line, StepButton } from '../../src/bookings/bookParts';
+import { CancellationLines, ContactPhoneField, Line, StepButton } from '../../src/bookings/bookParts';
 import { jod, lineAmount, lineWords, momentWords, stayDatesWords, stayGuestsWords } from '../../src/bookings/parts';
 import { useStaySearch, useStayAvailability } from '../../src/bookings/staySearch';
 import type { StaySearch } from '../../src/bookings/staySearch';
@@ -86,7 +86,7 @@ export default function BookStay() {
   const { colors } = useTheme();
   const labels = useOptionLabels();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { authed } = useAccount();
+  const { authed, refresh, state: accountState } = useAccount();
   const accountId = useAccountId();
   const record = useQuery((db) => getRecord(db, 'places', id), [id]);
   const search = useStaySearch();
@@ -98,6 +98,11 @@ export default function BookStay() {
   const [arrival, setArrival] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  // The visitor's phone for the contact details (C4, Q266): the one kept in their account to start with.
+  const [phone, setPhone] = useState(() =>
+    accountState.status === 'signed_in' ? (accountState.view.account.phone ?? '') : '',
+  );
+  const phoneBody = phone.trim() ? { phone: phone.trim() } : {};
 
   // The rooms suggested for the group, chosen as the offer comes (canvas board 3: "Chosen below").
   const mixKey = offer?.mix ? JSON.stringify(offer.mix) : null;
@@ -203,6 +208,7 @@ export default function BookStay() {
         method: 'POST',
         body: {
           listing_id: id,
+          ...phoneBody,
           day: s.check_in,
           start_time: answers.check_in_from ?? '00:00',
           adults: s.adults,
@@ -215,6 +221,8 @@ export default function BookStay() {
         },
       });
       if (accountId) saveBooking(accountId, booking);
+      // The API kept the phone in the account: read it again, so the next booking starts with it.
+      if (phoneBody.phone) void refresh();
       router.replace({ pathname: '/pay/[id]', params: { id: booking.id, start: '1' } });
     } catch (e) {
       setError(e);
@@ -663,6 +671,15 @@ export default function BookStay() {
             <AppText variant="small" tone="muted" style={styles.gapTop}>
               {t('stays.changeLater')}
             </AppText>
+          </Card>
+          <Card style={styles.gapTop}>
+            <ContactPhoneField
+              value={phone}
+              onChange={setPhone}
+              error={fieldText(t, error, 'phone')}
+              cancellation={cancellation}
+              startsAt={stayStartsAt(search.check_in, answers)}
+            />
           </Card>
           <View style={styles.terms}>
             <AppText variant="small" tone="muted">

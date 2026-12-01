@@ -1242,7 +1242,9 @@
     "option_in_use": "Records still use this option. Change them to another option first, then delete it.",
     "bookings_closed": "Booking is switched off.",
     "documents_needed": "Check one of their licence documents first: Tour Guides, Transportation and Accommodation need one to be approved.",
-    "agreement_outdated": "The provider has to accept the new Provider Agreement in the app first."
+    "agreement_outdated": "The provider has to accept the new Provider Agreement in the app first.",
+    "payouts_unavailable": "Payout details can't be saved: the server has no payout key yet.",
+    "payout_pending": "This provider is still owed money: their account can be deleted after their last payout."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",
@@ -1381,7 +1383,13 @@
     "min_nights_too_many": "Nights at least is 1 to 14.",
     "dish_needed": "Add at least one dish to this section.",
     "too_many_sections": "At most 12 sections in a menu.",
-    "too_many_dishes": "At most 150 dishes in a menu."
+    "too_many_dishes": "At most 150 dishes in a menu.",
+    "phone_needed": "Add a phone number with its country code.",
+    "iban_invalid": "This IBAN doesn't check out: a Jordanian IBAN starts with JO and has 30 letters and digits.",
+    "alias_invalid": "A CliQ alias has letters and digits only, with no spaces.",
+    "mobile_invalid": "Enter a Jordanian mobile number, for example 07X XXX XXXX.",
+    "password_required": "Enter the password.",
+    "visitor_phone_needed": "The provider has to add their phone for visitors first."
   },
   "pack": {
     "title": "App content",
@@ -2163,7 +2171,7 @@
     "theirs": "The provider (80%)",
     "price": "Price",
     "pricePer": "{{price}} · {{unit}}",
-    "moneyNote": "The provider is paid with the weekly payouts, which come later.",
+    "moneyNote": "The provider is paid with the monthly payout on the 22nd, once the service has started.",
     "history": "History",
     "bookedOn": "Booked",
     "replyBy": "The provider answers by",

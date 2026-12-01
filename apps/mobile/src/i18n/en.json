@@ -413,7 +413,13 @@
       "min_nights_too_many": "Nights at least is 1 to 14.",
       "dish_needed": "Add at least one dish to this section.",
       "too_many_sections": "At most 12 sections in a menu.",
-      "too_many_dishes": "At most 150 dishes in a menu."
+      "too_many_dishes": "At most 150 dishes in a menu.",
+      "phone_needed": "Add your phone number, with your country code.",
+      "iban_invalid": "This IBAN doesn't check out. Copy it again from your bank statement or your bank's app.",
+      "alias_invalid": "A CliQ alias has letters and digits only, with no spaces.",
+      "mobile_invalid": "Enter the Jordanian mobile number linked to your CliQ, for example 07X XXX XXXX.",
+      "password_required": "Enter your password.",
+      "visitor_phone_needed": "Add your phone for visitors first: Account → Phone for visitors."
     },
     "not_a_provider": "Only an approved service provider can do this.",
     "revision_conflict": "This changed meanwhile. Go back and open it again.",
@@ -421,7 +427,9 @@
     "bookings_closed": "Booking is not open yet.",
     "forbidden": "This is not possible for your account.",
     "agreement_outdated": "Update Petra City from your app store to read and accept the new Provider Agreement.",
-    "storage_full": "Petra City cannot take new files right now. Try again later."
+    "storage_full": "Petra City cannot take new files right now. Try again later.",
+    "payouts_unavailable": "Payout details can't be saved right now. Try again later.",
+    "payout_pending": "You are still owed money. You can delete your account after your last payout."
   },
   "experiences": {
     "empty": "No experiences or events yet.",
@@ -1842,7 +1850,12 @@
       "hoursCount_one": "{{count}} hour",
       "hoursCount_other": "{{count}} hours",
       "flightShort": "Flight"
-    }
+    },
+    "phone": "Your phone",
+    "phoneHint": "With your country code, for example +44 7700 900123. Kept in your account for next time.",
+    "contactShared": "Your name and phone go to the provider once they confirm and your free cancellation ends ({{date}}), until 3 days after it ends; you'll see theirs then too. Before that, questions go through Petra City.",
+    "contactSharedNow": "Your name and phone go to the provider once they confirm, until 3 days after it ends; you'll see theirs then too.",
+    "noRefundStarted": "Once it has started, nothing is refunded."
   },
   "providerBookings": {
     "title": "Bookings",
@@ -2955,10 +2968,10 @@
     "lede": "Please read it and accept it before you send or change a listing. Everything else works as usual.",
     "whatChanged": "What changed",
     "changes": {
-      "documents": "Tour Guides, Transportation and Places to stay: licence documents, checked by Petra City before your listings go live. Only Petra City sees them.",
-      "order": "How listings are ordered on each page, and that no one can pay to appear higher.",
-      "cancellation": "Each listing’s own cancellation rule: free until 24 hours before, or non-refundable.",
-      "ticket": "A tour or a Things To Do listing may include the Petra entry ticket in its price."
+      "payouts": "You are paid only after the service has started: on the 22nd of each month, to your IBAN, CliQ alias or CliQ mobile number. Petra City pays the transfer fees.",
+      "contacts": "Add a phone for visitors. Once you confirm a booking and its free cancellation has ended, you and the visitor see each other's name and phone.",
+      "outside": "Never move a booking made through Petra City outside it.",
+      "refunds": "Once a service has started, nothing is refunded. If you don't come, Petra City may refund the visitor in full."
     },
     "read": "Read the Provider Agreement",
     "agree": "I have read and accept the Provider Agreement",
@@ -2970,9 +2983,9 @@
   "legalNotice": {
     "title": "Our Terms of Use and Privacy Policy changed",
     "changes": {
-      "order": "How listings are ordered, and that no one can pay to appear higher.",
-      "cancellation": "Each listing’s own cancellation rule, shown before you pay.",
-      "ticket": "A tour may include the Petra entry ticket in its price."
+      "noRefund": "Once a service has started, nothing is refunded.",
+      "contacts": "Once your booking is confirmed and its free cancellation has ended, you and the provider see each other's name and phone, until 3 days after it ends.",
+      "phone": "We ask for your phone when you book, and keep it in your account for next time."
     },
     "ok": "OK"
   },
@@ -3180,5 +3193,131 @@
     "closeYes": "Close it",
     "closeNo": "Keep it open",
     "notLive": "Rooms left each night show here once this listing is live."
+  },
+  "contacts": {
+    "title": "Contact details",
+    "call": "Call",
+    "callLabel": "Call {{name}}",
+    "whatsapp": "WhatsApp",
+    "whatsappLabel": "Write to {{name}} on WhatsApp",
+    "visitorFrom": "From {{date}}, when your free cancellation ends, you and {{name}} see each other's name and phone here.",
+    "visitorOnConfirm": "Once {{name}} confirms, you see each other's name and phone here.",
+    "beforeHint": "Until then, questions go through Petra City.",
+    "noPhone": "The provider hasn't added a phone yet. Email Petra City about this booking.",
+    "theySee": "They see your name and phone too.",
+    "until": "Shown until {{date}}, 3 days after it ends.",
+    "visitorTitle": "The visitor",
+    "providerFrom": "Contact details from {{date}}, when the visitor's free cancellation ends.",
+    "providerOnConfirm": "The visitor's name and phone show here once you confirm.",
+    "providerUntil": "Shown until {{date}}, 3 days after it ends. Use them only for this booking.",
+    "cancelShared": "Contact details were already shared, so Petra City records this cancellation. Bookings made through Petra City stay in the app.",
+    "visitorFromConfirm": "Once {{name}} confirms, you see each other's name and phone here from {{date}}, when your free cancellation ends.",
+    "providerFromConfirm": "Once you confirm, the visitor's name and phone show here from {{date}}, when their free cancellation ends."
+  },
+  "money": {
+    "title": "When you're paid",
+    "states": {
+      "held": "Held · service not started yet",
+      "due": "Ready for {{date}}",
+      "waiting": "Waiting · under 20 JOD",
+      "refund_due": "Being refunded to the visitor",
+      "refunded": "Refunded to the visitor",
+      "paid": "Paid"
+    },
+    "lines": {
+      "held": "Paid on {{date}}, after the service starts.",
+      "due": "In the payout of {{date}}.",
+      "waiting": "Paid on the first 22nd when you have at least 20 JOD.",
+      "refund_due": "Not paid out: the visitor is being refunded.",
+      "refunded": "Not paid out: the visitor was refunded.",
+      "paid": "Paid on {{date}}.",
+      "lateCancel": "Cancelled late, or the visitor did not come: you are still paid."
+    },
+    "short": {
+      "refunded": "Refunded",
+      "refund_due": "Refunding"
+    }
+  },
+  "earnings": {
+    "title": "Earnings",
+    "rowHint": "Next payout {{date}}",
+    "sandbox": "Sandbox · no real money",
+    "next": "Next payout · {{date}}",
+    "nextNote": "For your services that started by {{last}}. Petra City pays the transfer fee.",
+    "nextTo": "Paid to your {{method}} ending {{ending}}.",
+    "below": "Under 20 JOD, your money waits for the next payout.",
+    "noDetails": "Add your payout details so Petra City can pay you.",
+    "held": "Held · service not started yet",
+    "heldNote_one": "{{count}} booking. Visitors have paid; you're paid once each service has started.",
+    "heldNote_other": "{{count}} bookings. Visitors have paid; you're paid once each service has started.",
+    "ready": "Ready for {{date}}",
+    "readyNote_one": "{{count}} booking, services that started by {{last}}.",
+    "readyNote_other": "{{count}} bookings, services that started by {{last}}.",
+    "paid": "Paid to you",
+    "paidNote_one": "{{count}} booking paid out.",
+    "paidNote_other": "{{count}} bookings paid out.",
+    "monthNote": "Your 80%, services that started",
+    "bookings": "Bookings",
+    "line_one": "{{listing}} · {{count}} guest",
+    "line_other": "{{listing}} · {{count}} guests",
+    "lateCancel": "cancelled late, so you are still paid",
+    "payouts": "Payouts",
+    "payoutsNone": "No payouts yet. Each one lists its bookings with the price, Petra City’s 20% and your 80%.",
+    "details": "Payout details",
+    "detailsNone": "Not added yet",
+    "detailsWhere": "{{method}} ending {{ending}}",
+    "phone": "Phone for visitors",
+    "phoneNone": "Needed before your listings take bookings",
+    "howTitle": "How payouts work",
+    "how1": "You're paid for a booking only after its service has started, never on the date it was booked or paid. Until then, Petra City holds the visitor's payment.",
+    "how2": "Payouts are made on the 22nd of each month (the next Sunday when the 22nd is a Friday or Saturday), for services that started by the 20th, once you have at least 20 JOD.",
+    "emptyTitle": "No earnings yet",
+    "emptyText": "Your bookings’ money shows here once visitors book and pay.",
+    "methods": {
+      "iban": "IBAN",
+      "cliq_alias": "CliQ alias",
+      "cliq_mobile": "CliQ mobile"
+    },
+    "emptyAction": "Your listings"
+  },
+  "payoutDetails": {
+    "title": "Payout details",
+    "intro": "Where Petra City sends your 80%. Only Petra City sees these in full; here you see the last 4 characters. We email you each time they change.",
+    "current": "Now: {{method}} ending {{ending}}",
+    "how": "How you're paid",
+    "methods": {
+      "iban": "IBAN",
+      "cliq_alias": "CliQ alias",
+      "cliq_mobile": "CliQ mobile"
+    },
+    "holder": "Account holder's name",
+    "holderHint": "As your bank or CliQ has it.",
+    "bank": "Bank name (optional)",
+    "iban": "IBAN",
+    "ibanHint": "Starts with JO, 30 letters and digits.",
+    "alias": "CliQ alias",
+    "mobile": "Mobile number linked to CliQ",
+    "mobileHint": "A Jordanian mobile, for example 07X XXX XXXX.",
+    "password": "Your password",
+    "passwordHint": "Asked each time you change these.",
+    "save": "Save payout details",
+    "saved": "Saved. We sent you an email about the change."
+  },
+  "visitorPhone": {
+    "title": "Phone for visitors",
+    "intro": "Shown to your visitors on confirmed bookings once their free cancellation ends, until 3 days after the service. The phone and WhatsApp on your application stay private.",
+    "label": "Phone for visitors",
+    "hint": "With the country code, for example +962 7X XXX XXXX.",
+    "needed": "Needed before your listings can take bookings.",
+    "save": "Save",
+    "saved": "Saved.",
+    "task": "Add your phone for visitors",
+    "taskHint": "Needed before your listings can take bookings."
+  },
+  "accountPhone": {
+    "title": "Your phone",
+    "hint": "For your bookings' contact details, with your country code. A change reaches your coming bookings too.",
+    "save": "Save phone",
+    "saved": "Saved."
   }
 }

@@ -15,7 +15,7 @@ import { AppText, Button, Card, Screen, layout } from '../../src/ui';
 import { Problem } from '../../src/ui/form';
 import { LegalLink } from '../../src/ui/legal';
 
-const CHANGES = ['documents', 'order', 'cancellation', 'ticket'] as const;
+const CHANGES = ['payouts', 'contacts', 'outside', 'refunds'] as const;
 
 export default function NewAgreement() {
   const { t } = useTranslation();

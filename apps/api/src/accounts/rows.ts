@@ -14,6 +14,7 @@ export interface AccountRow {
   last_login_at: string | null;
   terms_version: string | null;
   terms_accepted_at: string | null;
+  phone: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -28,6 +29,7 @@ export const ACCOUNT_COLUMNS = [
   'last_login_at',
   'terms_version',
   'terms_accepted_at',
+  'phone',
   'created_at',
   'updated_at',
 ] as const;
@@ -41,6 +43,7 @@ export function toAccount(row: AccountRow): Account {
     email_verified: row.email_verified_at !== null,
     created_at: fromDbTime(row.created_at) as string,
     terms_version: row.terms_version,
+    phone: row.phone,
   };
 }
 

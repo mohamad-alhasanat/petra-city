@@ -5,7 +5,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
-import { ACCOUNT_PASSWORD_MIN_LENGTH, space } from '@petra-city/shared';
+import { ACCOUNT_PASSWORD_MIN_LENGTH, internationalPhone, space } from '@petra-city/shared';
 import { useAccount } from '../src/account/AccountProvider';
 import { fieldText, formText } from '../src/account/errors';
 import { useTheme } from '../src/theme';
@@ -17,13 +17,14 @@ export default function AccountSettings() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const { state, updateName, changePassword, signOut, deleteAccount } = useAccount();
+  const { state, updateName, updatePhone, changePassword, signOut, deleteAccount } = useAccount();
   const signed = state.status === 'signed_in' ? state.view.account : null;
   const [name, setName] = useState(signed?.name ?? '');
+  const [phone, setPhone] = useState(signed?.phone ?? '');
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
-  const [busy, setBusy] = useState<'name' | 'password' | 'delete' | 'signout' | null>(null);
+  const [busy, setBusy] = useState<'name' | 'phone' | 'password' | 'delete' | 'signout' | null>(null);
   const [error, setError] = useState<{ part: string; error: unknown } | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
@@ -37,7 +38,11 @@ export default function AccountSettings() {
   }
   const errorOf = (part: string) => (error?.part === part ? error.error : null);
 
-  async function run(part: 'name' | 'password' | 'delete' | 'signout', action: () => Promise<void>, message?: string) {
+  async function run(
+    part: 'name' | 'phone' | 'password' | 'delete' | 'signout',
+    action: () => Promise<void>,
+    message?: string,
+  ) {
     setBusy(part);
     setError(null);
     setDone(null);
@@ -103,6 +108,38 @@ export default function AccountSettings() {
           onPress={() => void run('name', () => updateName(name.trim()), t('settings.saved'))}
           disabled={busy !== null || name.trim() === '' || name.trim() === signed.name}
         />
+        {/* Their phone for their bookings' contact details (C4, Q266). */}
+        <View style={[styles.email, { borderTopColor: colors.border }]}>
+          <TextField
+            label={t('accountPhone.title')}
+            hint={t('accountPhone.hint')}
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+            maxLength={32}
+            error={fieldText(t, errorOf('phone'), 'phone')}
+          />
+          <Problem text={formText(t, errorOf('phone'), ['phone'])} />
+          <Button
+            kind="outline"
+            label={t('accountPhone.save')}
+            onPress={() =>
+              void run(
+                'phone',
+                async () => {
+                  await updatePhone(phone.trim());
+                  setPhone(internationalPhone(phone) ?? phone.trim());
+                },
+                t('accountPhone.saved'),
+              )
+            }
+            disabled={
+              busy !== null || phone.trim() === '' || (internationalPhone(phone) ?? phone.trim()) === signed.phone
+            }
+          />
+        </View>
         <View style={[styles.email, { borderTopColor: colors.border }]}>
           <AppText variant="small" tone="muted">
             {t('settings.email')}

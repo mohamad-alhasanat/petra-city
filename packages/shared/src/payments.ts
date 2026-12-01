@@ -9,8 +9,11 @@
 // plugs in the same way once Mohamad chooses it.
 import type { BookingStatus } from './booking.ts';
 
-/** A payment: the visitor's charge, or a refund paying a charge back. */
-export const PAYMENT_KINDS = ['charge', 'refund'] as const;
+/**
+ * A payment: the visitor's charge, a refund paying a charge back, or a chargeback (C4, Q259, migration 040): the
+ * visitor's bank taking a charge back, which the real payment company reports.
+ */
+export const PAYMENT_KINDS = ['charge', 'refund', 'chargeback'] as const;
 export type PaymentKind = (typeof PAYMENT_KINDS)[number];
 
 /**
@@ -21,8 +24,11 @@ export type PaymentKind = (typeof PAYMENT_KINDS)[number];
 export const PAYMENT_STATUSES = ['pending', 'done', 'failed', 'cancelled'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
-/** The payment companies: the sandbox only, until Mohamad chooses the real one (Q102). */
-export const PAYMENT_COMPANIES = ['sandbox'] as const;
+/**
+ * The payment companies: the sandbox only, until Mohamad chooses the real one (Q102); `manual`, a refund Petra City
+ * sent by hand when the company could not make it (C4, migration 040).
+ */
+export const PAYMENT_COMPANIES = ['sandbox', 'manual'] as const;
 export type PaymentCompany = (typeof PAYMENT_COMPANIES)[number];
 
 /** How long a booking's places are kept while the visitor pays (Q152 A). */

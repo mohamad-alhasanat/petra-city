@@ -1,7 +1,7 @@
-<!-- Petra City legal text, version 2026-11-20 (Q79; listings Q89, deletion Q90; licence documents, the Petra City order and cancellation per listing, Stage F6, Q162, Q170–Q173, Q156, Q161, Q209). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
+<!-- Petra City legal text, version 2026-12-01 (Q79; listings Q89, deletion Q90; licence documents, the Petra City order and cancellation per listing, Stage F6, Q162, Q170–Q173, Q156, Q161, Q209; payouts, contact details and refunds, C4, Q246–Q268). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
 # Terms of Use
 
-By using the Petra City app or website, you agree to these terms. Last updated: 20 November 2026.
+By using the Petra City app or website, you agree to these terms. Last updated: 1 December 2026.
 
 ### 1. Who we are
 
@@ -35,7 +35,8 @@ Petra City lists independent local businesses and people (drivers, tour guides, 
 - **The contract for a service is directly between you and the provider.** SIQ, through Petra City, acts only as the booking and payment platform: it takes your booking and your payment and passes them on to the provider.
 - **When bookings start,** you book and pay in Petra City. Prices are in Jordanian dinars (JOD), and the total is shown before you pay.
 - **Payments** are handled by a licensed payment provider. We never see or keep your full card number.
-- **Cancellations:** each listing shows its rule before you pay: free cancellation until 24 hours before the booking time, or non-refundable. If the provider or Petra City cancels, you always get a full refund. A cancellation its rule does not refund, or a no-show, is not refunded.
+- **Cancellations:** each listing shows its rule before you pay: free cancellation until 24 hours before it starts (places to stay: until 1, 3, 7 or 14 days before check-in), or non-refundable. Once the service has started, nothing is refunded. You get a full refund if the provider declines, doesn't answer within 24 hours, cancels or doesn't come, or if Petra City cancels. A cancellation its rule doesn't refund, or not coming, is not refunded.
+- **Contact with the provider:** once the provider has confirmed your booking and its free cancellation has ended (for a non-refundable booking, or one made after that time: once they confirm), you and the provider see each other's name and phone number in the app, until 3 days after the service ends or until the booking is cancelled. Before they show, questions go through Petra City. Keep the booking in the app: Petra City can't refund or protect a booking paid outside it.
 - Petra City does not sell entry tickets to the Petra Archaeological Park on their own. A tour may include one in its price, as its listing says; otherwise buy them from the official ticket office or website.
 - **How listings are ordered:** each page shows first up to 3 listings Petra City recommends, labelled "Recommended by Petra City"; then every other listing by a score from its guest rating, its quality, its provider's reliability (on pages booked in the app) and whether it is new. No one can pay to appear higher. Most pages can also be sorted by price, guest rating or distance.
 

@@ -143,6 +143,8 @@ export async function startApi({
   bookings = true,
   /** The accounts that can book while booking is off (BOOKING_TESTERS, Q153 A). */
   testers = [] as readonly string[],
+  /** null: no PAYOUT_KEY (as on a server without it). */
+  payoutKey = Buffer.alloc(32, 7) as Buffer | null,
 } = {}): Promise<TestApi> {
   const mails: MailMessage[] = [];
   const db = createSqliteDatabase();
@@ -168,6 +170,7 @@ export async function startApi({
       : null,
     bookingsOpen: bookings,
     bookingTesters: testers,
+    payoutKey,
   });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));

@@ -15,7 +15,7 @@ import { Sheet } from '../ui/Sheet';
 import { useAccount } from './AccountProvider';
 
 const SEEN_KEY = 'petra_legal_notice_seen';
-const CHANGES = ['order', 'cancellation', 'ticket'] as const;
+const CHANGES = ['noRefund', 'contacts', 'phone'] as const;
 
 function seenVersion(): string | null {
   try {
