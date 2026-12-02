@@ -16128,27 +16128,27 @@ var require_sqlite_viewcompiler = __commonJS({
 // ../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/tokenizer.js
 var require_tokenizer = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/tokenizer.js"(exports2, module2) {
-    function tokenize(text3, tokens) {
+    function tokenize(text4, tokens) {
       const compiledRegex = new RegExp(
         Object.entries(tokens).map(([type, regex]) => `(?<${type}>${regex.source})`).join("|"),
         "yi"
       );
       let index = 0;
       const ast = [];
-      while (index < text3.length) {
+      while (index < text4.length) {
         compiledRegex.lastIndex = index;
-        const result = text3.match(compiledRegex);
+        const result = text4.match(compiledRegex);
         if (result !== null) {
-          const [type, text4] = Object.entries(result.groups).find(
+          const [type, text5] = Object.entries(result.groups).find(
             ([name2, group]) => group !== void 0
           );
-          index += text4.length;
+          index += text5.length;
           if (!type.startsWith("_")) {
-            ast.push({ type, text: text4 });
+            ast.push({ type, text: text5 });
           }
         } else {
           throw new Error(
-            `No matching tokenizer rule found at: [${text3.substring(index)}]`
+            `No matching tokenizer rule found at: [${text4.substring(index)}]`
           );
         }
       }
@@ -16214,9 +16214,9 @@ var require_parser_combinator = __commonJS({
         }
       };
     }
-    function o(optional7, post = (v) => v) {
+    function o(optional8, post = (v) => v) {
       return function({ index = 0, input: input2 }) {
-        const result = optional7({ index, input: input2 });
+        const result = optional8({ index, input: input2 });
         if (result.success) {
           return {
             success: true,
@@ -33387,12 +33387,12 @@ var require_helpers3 = __commonJS({
       const REQUIRE_TERMINATOR = "";
       highlightFn = require(`cardinal${REQUIRE_TERMINATOR}`).highlight;
     } catch {
-      highlightFn = (text3) => {
+      highlightFn = (text4) => {
         if (!cardinalRecommended) {
           console.log("For nicer debug output consider install cardinal@^2.0.0");
           cardinalRecommended = true;
         }
-        return text3;
+        return text4;
       };
     }
     function printDebugWithCode(msg, code) {
@@ -35002,11 +35002,11 @@ var require_auth_41 = __commonJS({
       return result;
     }
     exports2.xor = xor2;
-    function token(password, scramble1, scramble2) {
-      if (!password) {
+    function token(password2, scramble1, scramble2) {
+      if (!password2) {
         return Buffer.alloc(0);
       }
-      const stage1 = sha1(password);
+      const stage1 = sha1(password2);
       return exports2.calculateTokenFromPasswordSha(stage1, scramble1, scramble2);
     }
     exports2.calculateTokenFromPasswordSha = function(passwordSha, scramble1, scramble2) {
@@ -35022,8 +35022,8 @@ var require_auth_41 = __commonJS({
       const candidateHash2 = sha1(hashStage1);
       return candidateHash2.compare(doubleSha) === 0;
     };
-    exports2.doubleSha1 = function(password) {
-      return sha1(sha1(password));
+    exports2.doubleSha1 = function(password2) {
+      return sha1(sha1(password2));
     };
     function xorRotating(a, seed) {
       const result = Buffer.allocUnsafe(a.length);
@@ -37417,8 +37417,8 @@ var require_sha256_password = __commonJS({
     var STATE_INITIAL = 0;
     var STATE_WAIT_SERVER_KEY = 1;
     var STATE_FINAL = -1;
-    function encrypt(password, scramble, key) {
-      const stage1 = xorRotating(Buffer.from(`${password}\0`, "utf8"), scramble);
+    function encrypt(password2, scramble, key) {
+      const stage1 = xorRotating(Buffer.from(`${password2}\0`, "utf8"), scramble);
       return crypto2.publicEncrypt(
         {
           key,
@@ -37430,9 +37430,9 @@ var require_sha256_password = __commonJS({
     module2.exports = (pluginOptions = {}) => ({ connection }) => {
       let state = 0;
       let scramble = null;
-      const password = connection.config.password;
+      const password2 = connection.config.password;
       const authWithKey = (serverKey) => {
-        const _password = encrypt(password, scramble, serverKey);
+        const _password = encrypt(password2, scramble, serverKey);
         state = STATE_FINAL;
         return _password;
       };
@@ -37440,7 +37440,7 @@ var require_sha256_password = __commonJS({
         switch (state) {
           case STATE_INITIAL:
             if (connection.stream instanceof Tls.TLSSocket && connection.stream.encrypted === true) {
-              return Buffer.from(`${password}\0`, "utf8");
+              return Buffer.from(`${password2}\0`, "utf8");
             }
             scramble = data.slice(0, 20);
             if (pluginOptions.serverPublicKey) {
@@ -37485,17 +37485,17 @@ var require_caching_sha2_password = __commonJS({
       hash3.update(msg);
       return hash3.digest();
     }
-    function calculateToken(password, scramble) {
-      if (!password) {
+    function calculateToken(password2, scramble) {
+      if (!password2) {
         return Buffer.alloc(0);
       }
-      const stage1 = sha256(Buffer.from(password));
+      const stage1 = sha256(Buffer.from(password2));
       const stage2 = sha256(stage1);
       const stage3 = sha256(Buffer.concat([stage2, scramble]));
       return xor2(stage1, stage3);
     }
-    function encrypt(password, scramble, key) {
-      const stage1 = xorRotating(Buffer.from(`${password}\0`, "utf8"), scramble);
+    function encrypt(password2, scramble, key) {
+      const stage1 = xorRotating(Buffer.from(`${password2}\0`, "utf8"), scramble);
       return crypto2.publicEncrypt(
         {
           key,
@@ -37508,9 +37508,9 @@ var require_caching_sha2_password = __commonJS({
     var pluginFactory = (pluginOptions = {}) => ({ connection }) => {
       let state = 0;
       let scramble = null;
-      const password = connection.config.password;
+      const password2 = connection.config.password;
       const authWithKey = (serverKey) => {
-        const _password = encrypt(password, scramble, serverKey);
+        const _password = encrypt(password2, scramble, serverKey);
         state = STATE_FINAL;
         return _password;
       };
@@ -37519,7 +37519,7 @@ var require_caching_sha2_password = __commonJS({
           case STATE_INITIAL:
             scramble = data.slice(0, 20);
             state = STATE_TOKEN_SENT;
-            return calculateToken(password, scramble);
+            return calculateToken(password2, scramble);
           case STATE_TOKEN_SENT:
             if (FAST_AUTH_SUCCESS_PACKET.equals(data)) {
               state = STATE_FINAL;
@@ -37529,7 +37529,7 @@ var require_caching_sha2_password = __commonJS({
               const isSecureConnection = typeof pluginOptions.overrideIsSecure === "undefined" ? connection.config.ssl || connection.config.socketPath : pluginOptions.overrideIsSecure;
               if (isSecureConnection) {
                 state = STATE_FINAL;
-                return Buffer.from(`${password}\0`, "utf8");
+                return Buffer.from(`${password2}\0`, "utf8");
               }
               if (pluginOptions.serverPublicKey) {
                 return authWithKey(pluginOptions.serverPublicKey);
@@ -37566,7 +37566,7 @@ var require_mysql_native_password = __commonJS({
     "use strict";
     var auth41 = require_auth_41();
     module2.exports = (pluginOptions) => ({ connection, command }) => {
-      const password = command.password || pluginOptions.password || connection.config.password;
+      const password2 = command.password || pluginOptions.password || connection.config.password;
       const passwordSha1 = command.passwordSha1 || pluginOptions.passwordSha1 || connection.config.passwordSha1;
       return (data) => {
         const authPluginData1 = data.slice(0, 8);
@@ -37580,7 +37580,7 @@ var require_mysql_native_password = __commonJS({
           );
         } else {
           authToken = auth41.calculateToken(
-            password,
+            password2,
             authPluginData1,
             authPluginData2
           );
@@ -37599,9 +37599,9 @@ var require_mysql_clear_password = __commonJS({
       return Buffer.from(`${str}\0`);
     }
     var create_mysql_clear_password_plugin = (pluginOptions) => function mysql_clear_password_plugin({ connection, command }) {
-      const password = command.password || pluginOptions.password || connection.config.password;
+      const password2 = command.password || pluginOptions.password || connection.config.password;
       return function() {
-        return bufferFromStr(password);
+        return bufferFromStr(password2);
       };
     };
     module2.exports = create_mysql_clear_password_plugin;
@@ -38008,19 +38008,19 @@ var require_client_handshake = __commonJS({
         }
         return authToken;
       }
-      calculateSha256Token(password, scramble) {
-        return calculateSha2Token(password, scramble);
+      calculateSha256Token(password2, scramble) {
+        return calculateSha2Token(password2, scramble);
       }
       // Helper: Calculate auth token for a specific auth method
-      calculateAuthToken(authMethod, password, authPluginData) {
+      calculateAuthToken(authMethod, password2, authPluginData) {
         switch (authMethod) {
           case "mysql_native_password":
             return this.calculateNativePasswordAuthToken(authPluginData);
           case "caching_sha2_password":
-            return this.calculateSha256Token(password, authPluginData);
+            return this.calculateSha256Token(password2, authPluginData);
           case "sha256_password":
           case "mysql_clear_password":
-            return password ? Buffer.from(`${password}\0`, "utf8") : Buffer.alloc(0);
+            return password2 ? Buffer.from(`${password2}\0`, "utf8") : Buffer.alloc(0);
           default:
             return this.calculateNativePasswordAuthToken(authPluginData);
         }
@@ -45912,6 +45912,20 @@ var require_knex = __commonJS({
 
 // src/config.ts
 var import_node_path = require("node:path");
+
+// src/payouts/seal.ts
+var PAYOUT_KEY_BYTES = 32;
+function payoutKeyOf(text4) {
+  const value = text4?.trim();
+  if (!value) return null;
+  const key = Buffer.from(value, "base64");
+  if (key.length !== PAYOUT_KEY_BYTES) {
+    throw new Error(`PAYOUT_KEY must be ${PAYOUT_KEY_BYTES} random bytes written in base64`);
+  }
+  return key;
+}
+
+// src/config.ts
 function testerEmails(value) {
   return (value ?? "").split(/[\s,;]+/).map((email3) => email3.trim().toLowerCase()).filter((email3) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email3));
 }
@@ -45985,7 +45999,8 @@ function readConfig(env = process.env) {
     },
     mail: { from: mailFrom(env.MAIL_FROM) },
     // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
-    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) }
+    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
+    payouts: { key: payoutKeyOf(env.PAYOUT_KEY) }
   };
 }
 
@@ -55405,8 +55420,8 @@ function ko_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text3) => {
-  return text3.charAt(0).toUpperCase() + text3.slice(1);
+var capitalizeFirstCharacter = (text4) => {
+  return text4.charAt(0).toUpperCase() + text4.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -62617,8 +62632,8 @@ var tupleProcessor = (schema, ctx, _json, params) => {
   let minItems = def.items.length;
   while (minItems > 0) {
     const item = def.items[minItems - 1];
-    const optional7 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
-    if (!optional7)
+    const optional8 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
+    if (!optional8)
       break;
     minItems--;
   }
@@ -65793,6 +65808,7 @@ var BOOKING_STATUSES = [
 ];
 var CANCELLED_BY = ["visitor", "provider", "petra_city"];
 var REFUNDS = ["full", "none"];
+var PAYOUT_METHODS = ["iban", "cliq_alias", "cliq_mobile"];
 var BOOKING_CODE_PATTERN = /^PC-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;
 var MAX_PRICE_FILS = 1e7;
 var MAX_VERSIONS = 3;
@@ -65814,9 +65830,9 @@ var PRICE_LINE_KINDS = [
 ];
 
 // ../../packages/shared/src/payments.ts
-var PAYMENT_KINDS = ["charge", "refund"];
+var PAYMENT_KINDS = ["charge", "refund", "chargeback"];
 var PAYMENT_STATUSES = ["pending", "done", "failed", "cancelled"];
-var PAYMENT_COMPANIES = ["sandbox"];
+var PAYMENT_COMPANIES = ["sandbox", "manual"];
 
 // ../../packages/shared/src/review.ts
 var REVIEW_TEXT_MAX = 1e3;
@@ -66130,11 +66146,55 @@ var StayAnswersSchema = external_exports.object({
   rooms: external_exports.array(RoomSchema).max(MAX_ROOM_TYPES).nullable()
 });
 var OFFICIAL_RATINGS = ["stars_5", "stars_4", "stars_3", "stars_2", "stars_1", "not_rated"];
+var MEAL_OPTIONS = ["breakfast", "lunch", "dinner", "coffee_desserts"];
+var RESTAURANT_FEATURE_OPTIONS = [
+  "indoor_seating",
+  "outdoor_terrace",
+  "rooftop",
+  "view",
+  "family_area",
+  "private_room",
+  "takeaway",
+  "delivery",
+  "wifi",
+  "parking"
+];
+var PRICE_LEVELS = ["budget", "mid_range", "upscale"];
+var ALCOHOL_CHOICES = ["served", "none"];
+var RESERVATION_CHOICES = ["walk_ins", "recommended", "needed"];
+var MENU_TAX_CHOICES = ["included", "added"];
+var MAX_MENU_SECTIONS = 12;
+var MAX_MENU_DISHES = 150;
+var MENU_SECTION_NAME_MAX = 40;
+var DISH_NAME_MAX = 60;
+var DISH_DESCRIPTION_MAX = 160;
+var MAX_RESTAURANT_OPTIONS = 40;
+var DishSchema = external_exports.object({
+  name: LocalizedTextSchema.nullable(),
+  description: LocalizedTextSchema.nullable(),
+  price_fils: external_exports.int().min(0).nullable(),
+  dietary: external_exports.array(external_exports.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable()
+});
+var MenuSectionSchema = external_exports.object({
+  name: LocalizedTextSchema.nullable(),
+  dishes: external_exports.array(DishSchema).max(MAX_MENU_DISHES)
+});
+var RestaurantAnswersSchema = external_exports.object({
+  meals: external_exports.array(external_exports.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable(),
+  price_level: external_exports.enum(PRICE_LEVELS).nullable(),
+  features: external_exports.array(external_exports.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable(),
+  dietary: external_exports.array(external_exports.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable(),
+  alcohol: external_exports.enum(ALCOHOL_CHOICES).nullable(),
+  reservations: external_exports.enum(RESERVATION_CHOICES).nullable(),
+  menu_tax: external_exports.enum(MENU_TAX_CHOICES).nullable(),
+  menu: external_exports.array(MenuSectionSchema).max(MAX_MENU_SECTIONS).nullable()
+});
 var ListingDetailsSchema = external_exports.object({
   tour: TourAnswersSchema.nullable().optional(),
   experience: ExperienceAnswersSchema.nullable().optional(),
   transport: TransportAnswersSchema.nullable().optional(),
-  stay: StayAnswersSchema.nullable().optional()
+  stay: StayAnswersSchema.nullable().optional(),
+  restaurant: RestaurantAnswersSchema.nullable().optional()
 });
 var listingDetails = {
   /** The answers to its category's own questions (Stage F3 onwards); null when none were given. */
@@ -66529,6 +66589,8 @@ var AccountSchema = external_exports.strictObject({
   /** The Terms of Use and Privacy Policy accepted at sign-up (LEGAL_VERSION) and when (Q79, migration 010). */
   terms_version: external_exports.string().max(20).nullable(),
   terms_accepted_at: DateTimeSchema.nullable(),
+  /** Their phone for their bookings' contact details (C4, Q266; migration 040), in international form. */
+  phone: external_exports.string().max(20).nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -66644,7 +66706,14 @@ var ProviderSchema = external_exports.strictObject({
    */
   documents_due_at: DateTimeSchema.nullable(),
   /** The reminders sent about it (Q208): 0 none, 1 the first notice, 2 seven days left, 3 the listings left the app. */
-  documents_reminders: external_exports.int().min(0).max(3)
+  documents_reminders: external_exports.int().min(0).max(3),
+  /**
+   * C4 (Q263, migration 040): the phone shown to their visitors once a booking's contact details open, in
+   * international form; needed before their listings take bookings. The phone and WhatsApp above stay Petra City's.
+   */
+  visitor_phone: external_exports.string().max(20).nullable(),
+  /** C4 (Q249): when they asked to delete their account while still owed money: their last payout is made even under 20 JOD. */
+  leaving_at: DateTimeSchema.nullable()
 });
 var NOTIFICATION_KINDS = [
   "application_approved",
@@ -66694,7 +66763,10 @@ var NOTIFICATION_KINDS = [
   "listings_paused",
   "listings_back",
   "document_checked",
-  "document_refused"
+  "document_refused",
+  // Payouts (C4.2, migration 041): a payout was sent (it opens its statement); add your payout details.
+  "payout_sent",
+  "payout_details_needed"
 ];
 var NOTIFICATION_TARGETS = [
   "places",
@@ -66708,7 +66780,9 @@ var NOTIFICATION_TARGETS = [
   // A review (D2, migration 024): the provider's Reviews, or the visitor's My reviews.
   "review",
   // The provider's licence documents (Stage F6, migration 035).
-  "documents"
+  "documents",
+  // A payout's statement, or Payout details (C4.2, migration 041).
+  "payout"
 ];
 var TRIP_DIRECTIONS = ["out", "back"];
 var BookedTripSchema = external_exports.object({
@@ -66812,8 +66886,46 @@ var BookingSchema = external_exports.strictObject({
   /** When it was declined, expired, cancelled, or not paid in time. */
   ended_at: DateTimeSchema.nullable(),
   checked_in_at: DateTimeSchema.nullable(),
+  /** C4 (migration 040; payouts.ts): the payout it was paid in. */
+  payout_id: IdSchema.nullable(),
+  /** The visitor's phone as booked (Q266); it leaves the booking when the contact details close. */
+  visitor_phone: external_exports.string().max(20).nullable(),
+  /**
+   * When its contact details open (set when it is confirmed: when the free cancellation ends, or at confirmation) and
+   * close (3 days after the service ends); empty for a booking made before contact details (Q262–Q264).
+   */
+  contacts_open_at: DateTimeSchema.nullable(),
+  contacts_close_at: DateTimeSchema.nullable(),
+  /** "Provider didn't show" (C4.2, Q255, Q258): when Petra City marked it, and who. */
+  no_show_at: DateTimeSchema.nullable(),
+  no_show_by: IdSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
+});
+var PayoutDetailsSchema = external_exports.strictObject({
+  provider_id: IdSchema,
+  method: external_exports.enum(PAYOUT_METHODS),
+  ending: external_exports.string().max(8),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
+var PayoutSchema = external_exports.strictObject({
+  id: IdSchema,
+  number: external_exports.int().min(1),
+  provider_id: IdSchema.nullable(),
+  provider_name: external_exports.string().max(200),
+  payout_day: DateSchema,
+  last_service_day: DateSchema,
+  amount_fils: external_exports.int().min(0),
+  bookings: external_exports.int().min(0),
+  fee_fils: external_exports.int().min(0).nullable(),
+  reference: external_exports.string().max(100).nullable(),
+  method: external_exports.enum(PAYOUT_METHODS),
+  ending: external_exports.string().max(8),
+  sandbox: external_exports.boolean(),
+  paid_on: DateSchema,
+  paid_by: IdSchema.nullable(),
+  created_at: DateTimeSchema
 });
 var PaymentSchema = external_exports.strictObject({
   id: IdSchema,
@@ -67076,10 +67188,10 @@ function versionColumns(input2, timing) {
 var DIGIT_RUN = /\+?\d[\d\s\-().]{7,}\d/g;
 var PHONE_DIGITS = 9;
 var LINK = /(https?:\/\/|www\.|wa\.me|\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|\b[\w-]+\.(com|net|org|jo|io|me|co)\b)/i;
-function contactInText(text3) {
-  if (!text3) return false;
-  if (LINK.test(text3)) return true;
-  for (const match of text3.matchAll(DIGIT_RUN)) {
+function contactInText(text4) {
+  if (!text4) return false;
+  if (LINK.test(text4)) return true;
+  for (const match of text4.matchAll(DIGIT_RUN)) {
     if (match[0].replace(/\D/g, "").length >= PHONE_DIGITS) return true;
   }
   return false;
@@ -67293,6 +67405,87 @@ function seasonProblem(seasons) {
   return null;
 }
 
+// ../../packages/shared/src/questions/restaurant.ts
+var trimmedOrNull2 = (value) => {
+  if (value === void 0) return null;
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+};
+var optional3 = (schema) => external_exports.preprocess(trimmedOrNull2, schema.nullable());
+var optionValues2 = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(MAX_RESTAURANT_OPTIONS, "choice_required").default([]);
+var words = (max) => external_exports.preprocess((value) => value ?? "", external_exports.string().trim().max(max, "text_too_long"));
+var dishCount = (sections) => sections.reduce((n, s) => n + s.dishes.length, 0);
+var DishInputSchema = external_exports.strictObject({
+  name: words(DISH_NAME_MAX),
+  description: words(DISH_DESCRIPTION_MAX),
+  price_fils: optional3(
+    external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_PRICE_FILS, "number_invalid")
+  ),
+  dietary: optionValues2
+});
+var MenuSectionInputSchema = external_exports.strictObject({
+  name: words(MENU_SECTION_NAME_MAX),
+  dishes: external_exports.array(DishInputSchema).max(MAX_MENU_DISHES, "too_many_dishes").default([])
+});
+var RestaurantInputSchema = external_exports.strictObject({
+  meals: optionValues2,
+  price_level: optional3(external_exports.enum(PRICE_LEVELS, { error: "choice_required" })),
+  features: optionValues2,
+  dietary: optionValues2,
+  alcohol: optional3(external_exports.enum(ALCOHOL_CHOICES, { error: "choice_required" })),
+  reservations: optional3(external_exports.enum(RESERVATION_CHOICES, { error: "choice_required" })),
+  menu_tax: optional3(external_exports.enum(MENU_TAX_CHOICES, { error: "choice_required" })),
+  menu: external_exports.array(MenuSectionInputSchema).max(MAX_MENU_SECTIONS, "too_many_sections").default([]).refine((sections) => dishCount(sections) <= MAX_MENU_DISHES, "too_many_dishes")
+});
+var NO_RESTAURANT_INPUT = RestaurantInputSchema.parse({});
+var text2 = (value) => value === null || value === void 0 || value.trim() === "" ? null : { en: value.trim() };
+var english2 = (value) => value?.en ?? null;
+var listOrNull2 = (values) => values.length === 0 ? null : [...new Set(values)];
+function restaurantColumns(input2) {
+  const menu = input2.menu.map((s) => ({
+    name: text2(s.name),
+    dishes: s.dishes.map((d) => ({
+      name: text2(d.name),
+      description: text2(d.description),
+      price_fils: d.price_fils,
+      dietary: listOrNull2(d.dietary)
+    }))
+  }));
+  const answers = {
+    meals: listOrNull2(input2.meals),
+    price_level: input2.price_level,
+    features: listOrNull2(input2.features),
+    dietary: listOrNull2(input2.dietary),
+    alcohol: input2.alcohol,
+    reservations: input2.reservations,
+    menu_tax: input2.menu_tax,
+    menu: menu.length === 0 ? null : menu
+  };
+  return Object.values(answers).every((v) => v === null) ? null : answers;
+}
+function restaurantInputOf(answers) {
+  if (!answers) return { ...NO_RESTAURANT_INPUT, meals: [], features: [], dietary: [], menu: [] };
+  return {
+    meals: [...answers.meals ?? []],
+    price_level: answers.price_level,
+    features: [...answers.features ?? []],
+    dietary: [...answers.dietary ?? []],
+    alcohol: answers.alcohol,
+    reservations: answers.reservations,
+    menu_tax: answers.menu_tax,
+    menu: (answers.menu ?? []).map((s) => ({
+      name: english2(s.name) ?? "",
+      dishes: s.dishes.map((d) => ({
+        name: english2(d.name) ?? "",
+        description: english2(d.description) ?? "",
+        price_fils: d.price_fils,
+        dietary: [...d.dietary ?? []]
+      }))
+    }))
+  };
+}
+
 // ../../packages/shared/src/availability.ts
 var DAY_STATES = ["available", ...AVAILABILITY_STATUSES];
 var SetAvailabilityRequestSchema = external_exports.strictObject({
@@ -67349,13 +67542,13 @@ var KeepRoomsRequestSchema = external_exports.strictObject({
 // ../../packages/shared/src/questions/tour.ts
 var STOP_NAME_MAX = 120;
 var TOUR_WORDS_MAX = 200;
-var trimmedOrNull2 = (value) => {
+var trimmedOrNull3 = (value) => {
   if (value === void 0) return null;
   if (typeof value !== "string") return value;
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 };
-var optional3 = (schema) => external_exports.preprocess(trimmedOrNull2, schema.nullable());
+var optional4 = (schema) => external_exports.preprocess(trimmedOrNull3, schema.nullable());
 var yesNo = external_exports.boolean({ error: "choice_required" }).nullable().default(null);
 var OptionValues = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
 var SpotInput = external_exports.tuple(
@@ -67368,7 +67561,7 @@ var SpotInput = external_exports.tuple(
 var TourStopInputSchema = external_exports.strictObject({
   name: external_exports.string().trim().min(1, "text_required").max(STOP_NAME_MAX, "text_too_long"),
   location: SpotInput,
-  minutes: optional3(
+  minutes: optional4(
     external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_STOP_MINUTES, "number_too_big")
   )
 });
@@ -67376,41 +67569,41 @@ var TourInputSchema = external_exports.strictObject({
   private: yesNo,
   transport: OptionValues,
   pickup: yesNo,
-  pickup_info: optional3(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
-  end: optional3(external_exports.enum(TOUR_ENDS, { error: "choice_required" })),
-  end_info: optional3(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  pickup_info: optional4(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  end: optional4(external_exports.enum(TOUR_ENDS, { error: "choice_required" })),
+  end_info: optional4(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
   end_location: SpotInput.nullable().default(null),
   entry_ticket: yesNo,
-  fitness: optional3(external_exports.enum(FITNESS_LEVELS, { error: "choice_required" })),
+  fitness: optional4(external_exports.enum(FITNESS_LEVELS, { error: "choice_required" })),
   uneven: yesNo,
   after_dark: yesNo,
   bring: OptionValues,
   not_suitable: OptionValues,
   stops: external_exports.array(TourStopInputSchema).max(MAX_TOUR_STOPS, "too_many_stops").default([]),
-  trail_id: optional3(IdSchema),
+  trail_id: optional4(IdSchema),
   food: yesNo,
-  menu: optional3(external_exports.string().max(MENU_MAX, "text_too_long")),
+  menu: optional4(external_exports.string().max(MENU_MAX, "text_too_long")),
   dietary: OptionValues
 });
 var ExperienceInputSchema = TourInputSchema.extend({
-  venue: optional3(external_exports.enum(VENUES, { error: "choice_required" })),
-  venue_info: optional3(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  venue: optional4(external_exports.enum(VENUES, { error: "choice_required" })),
+  venue_info: optional4(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
   venue_location: SpotInput.nullable().default(null),
-  participation: optional3(external_exports.enum(PARTICIPATION, { error: "choice_required" })),
-  led_by: optional3(external_exports.string().max(64, "choice_required"))
+  participation: optional4(external_exports.enum(PARTICIPATION, { error: "choice_required" })),
+  led_by: optional4(external_exports.string().max(64, "choice_required"))
 });
 var NO_TOUR_INPUT = TourInputSchema.parse({});
 var NO_EXPERIENCE_INPUT = ExperienceInputSchema.parse({});
 
 // ../../packages/shared/src/questions/transport.ts
-var trimmedOrNull3 = (value) => {
+var trimmedOrNull4 = (value) => {
   if (value === void 0) return null;
   if (typeof value !== "string") return value;
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 };
-var optional4 = (schema) => external_exports.preprocess(trimmedOrNull3, schema.nullable());
-var whole3 = (min, max) => optional4(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
+var optional5 = (schema) => external_exports.preprocess(trimmedOrNull4, schema.nullable());
+var whole3 = (min, max) => optional5(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
 var VehicleInputSchema = external_exports.strictObject({
   id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
   name: external_exports.string().trim().max(VERSION_NAME_MAX, "text_too_long").default(""),
@@ -67423,24 +67616,24 @@ var VehicleInputSchema = external_exports.strictObject({
   price_fils: whole3(0, MAX_PRICE_FILS)
 });
 var TransportInputSchema = external_exports.strictObject({
-  service: optional4(external_exports.enum(TRANSPORT_SERVICES, { error: "choice_required" })),
-  from: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
-  to: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  service: optional5(external_exports.enum(TRANSPORT_SERVICES, { error: "choice_required" })),
+  from: optional5(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  to: optional5(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
   both_ways: external_exports.boolean({ error: "choice_required" }).nullable().default(null),
-  area: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  area: optional5(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
   drive_min: whole3(1, MAX_DRIVE_MIN),
   min_hours: whole3(1, MAX_TRIP_HOURS),
   day_hours: whole3(1, MAX_DAY_HOURS),
   vehicles: external_exports.array(VehicleInputSchema).max(MAX_VEHICLES, "too_many_vehicles").default([]).refine((list) => new Set(list.map((v) => v.id)).size === list.length, "value_invalid")
 });
 var NO_TRANSPORT_INPUT = TransportInputSchema.parse({});
-var text2 = (value) => value === null || value === void 0 || value.trim() === "" ? null : { en: value.trim() };
-var english2 = (value) => value?.en ?? null;
+var text3 = (value) => value === null || value === void 0 || value.trim() === "" ? null : { en: value.trim() };
+var english3 = (value) => value?.en ?? null;
 var isBookedService = (service) => typeof service === "string" && BOOKED_SERVICES.includes(service);
 var isTransfer = (service) => service === "one_way" || service === "return";
 var vehicleColumns = (v) => ({
   id: v.id,
-  name: text2(v.name),
+  name: text3(v.name),
   seats: v.seats,
   bags: v.bags,
   child_seats: v.child_seats,
@@ -67456,11 +67649,11 @@ function transportColumns(input2) {
   const hired = draft || service === "by_hour" || service === "full_day";
   const answers = {
     service,
-    from: transfer ? text2(input2.from) : null,
-    to: transfer ? text2(input2.to) : null,
+    from: transfer ? text3(input2.from) : null,
+    to: transfer ? text3(input2.to) : null,
     // A return the same day always comes back: it has no direction to choose.
     both_ways: service === "one_way" ? input2.both_ways ?? false : draft ? input2.both_ways : null,
-    area: hired ? text2(input2.area) : null,
+    area: hired ? text3(input2.area) : null,
     drive_min: transfer ? input2.drive_min : null,
     min_hours: draft || service === "by_hour" ? input2.min_hours : null,
     day_hours: draft || service === "full_day" ? input2.day_hours : null,
@@ -67472,16 +67665,16 @@ function transportInputOf(answers) {
   if (!answers) return { ...NO_TRANSPORT_INPUT, vehicles: [] };
   return {
     service: answers.service,
-    from: english2(answers.from),
-    to: english2(answers.to),
+    from: english3(answers.from),
+    to: english3(answers.to),
     both_ways: answers.both_ways,
-    area: english2(answers.area),
+    area: english3(answers.area),
     drive_min: answers.drive_min,
     min_hours: answers.min_hours,
     day_hours: answers.day_hours,
     vehicles: (answers.vehicles ?? []).map((v) => ({
       id: v.id,
-      name: english2(v.name) ?? "",
+      name: english3(v.name) ?? "",
       seats: v.seats,
       bags: v.bags,
       child_seats: v.child_seats,
@@ -67498,10 +67691,10 @@ var TripRequestSchema = external_exports.strictObject({
   passengers: external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_VEHICLE_SEATS, "too_many_passengers"),
   bags: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_VEHICLE_BAGS, "too_many_bags").default(0),
   child_seats: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_SEATS, "too_many_child_seats").default(0),
-  hours: optional4(external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_TRIP_HOURS, "number_too_big")),
-  back_time: optional4(external_exports.string().regex(START_TIME_PATTERN, "time_invalid")),
+  hours: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_TRIP_HOURS, "number_too_big")),
+  back_time: optional5(external_exports.string().regex(START_TIME_PATTERN, "time_invalid")),
   pickup: external_exports.string().trim().min(1, "text_required").max(TRIP_WORDS_MAX, "text_too_long"),
-  dropoff: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  dropoff: optional5(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
   flight: external_exports.preprocess(
     (value) => typeof value === "string" ? value.trim() === "" ? null : normalFlight(value) : value ?? null,
     external_exports.string().regex(FLIGHT_PATTERN, "flight_invalid").nullable()
@@ -67515,7 +67708,7 @@ function emptyToNull(value) {
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 }
-var optional5 = (schema) => external_exports.preprocess(emptyToNull, schema.nullable());
+var optional6 = (schema) => external_exports.preprocess(emptyToNull, schema.nullable());
 var isBlankText = (value) => value === void 0 || value === null || typeof value === "object" && !Array.isArray(value) && Object.values(value).every((v) => typeof v !== "string" || v.trim() === "");
 var textObject = (max, required2) => external_exports.strictObject({
   en: required2 ? external_exports.string().trim().min(1, "text_required").max(max, "text_too_long") : external_exports.string().trim().max(max, "text_too_long"),
@@ -67530,18 +67723,18 @@ var LngInput = external_exports.number({ error: "number_invalid" }).min(-180, "l
 var LatInput = external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid");
 var choice = (values) => external_exports.enum(values, { error: "choice_required" });
 var provenanceInput = {
-  source_id: optional5(IdSchema),
-  source_url: optional5(UrlInput),
-  verified_by: optional5(external_exports.string().max(120, "text_too_long")),
-  last_verified: optional5(DateInput),
+  source_id: optional6(IdSchema),
+  source_url: optional6(UrlInput),
+  verified_by: optional6(external_exports.string().max(120, "text_too_long")),
+  last_verified: optional6(DateInput),
   confidence: external_exports.preprocess((value) => value ?? "needs_check", choice(CONFIDENCE_VALUES))
 };
-var location = { lng: optional5(LngInput), lat: optional5(LatInput) };
+var location = { lng: optional6(LngInput), lat: optional6(LatInput) };
 var contactAndPrice2 = {
-  phone: optional5(PhoneSchema),
-  whatsapp: optional5(PhoneSchema),
-  price_fils: optional5(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
-  price_unit: optional5(external_exports.string().max(32, "choice_required"))
+  phone: optional6(PhoneSchema),
+  whatsapp: optional6(PhoneSchema),
+  price_fils: optional6(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
+  price_unit: optional6(external_exports.string().max(32, "choice_required"))
 };
 var OptionValueInput = external_exports.string({ error: "choice_required" }).trim().min(1, "choice_required").max(64, "choice_required");
 var OptionKindsInput = external_exports.preprocess(
@@ -67556,33 +67749,33 @@ var listingDetailsInput = {
   included: OptionValuesInput,
   not_included: OptionValuesInput,
   languages: OptionValuesInput,
-  wheelchair: optional5(external_exports.boolean()),
-  stroller: optional5(external_exports.boolean())
+  wheelchair: optional6(external_exports.boolean()),
+  stroller: optional6(external_exports.boolean())
 };
 var bookingInput = {
-  booking_timing: optional5(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
+  booking_timing: optional6(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.preprocess(
     (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
     external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").nullable()
   ),
-  book_until_hours: optional5(
+  book_until_hours: optional6(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_BOOK_UNTIL_HOURS, "number_invalid")
   ),
-  max_guests: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  max_guests: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
   meeting_point: optionalText(MEETING_POINT_MAX),
-  places: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
+  places: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
   // Versions, children and cancellation (Stage F5; versions.ts): the first version's name, child price and group size,
   // the children's ages, the second and third versions, the cancellation rule (free until 24 hours before when none).
   version_name: optionalText(VERSION_NAME_MAX),
-  child_price_fils: optional5(
+  child_price_fils: optional6(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_PRICE_FILS, "number_invalid")
   ),
-  group_size: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
-  child_age_from: optional5(
+  group_size: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  child_age_from: optional6(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_AGE, "number_invalid")
   ),
-  child_age_to: optional5(
+  child_age_to: optional6(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_AGE, "number_invalid")
   ),
   versions: external_exports.preprocess(
@@ -67602,42 +67795,42 @@ var SpotInput2 = external_exports.tuple([LngInput, LatInput]);
 var TourStopInput = external_exports.strictObject({
   name: requiredText(120),
   location: external_exports.tuple([LngInput, LatInput], { error: "spot_needed" }),
-  minutes: optional5(
+  minutes: optional6(
     external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_STOP_MINUTES, "number_too_big")
   )
 });
 var TourAnswersInput = external_exports.strictObject({
-  private: optional5(external_exports.boolean()),
+  private: optional6(external_exports.boolean()),
   transport: OptionValuesInput,
-  pickup: optional5(external_exports.boolean()),
+  pickup: optional6(external_exports.boolean()),
   pickup_info: optionalText(200),
-  end: optional5(choice(TOUR_ENDS)),
+  end: optional6(choice(TOUR_ENDS)),
   end_info: optionalText(200),
-  end_location: optional5(SpotInput2),
-  entry_ticket: optional5(external_exports.boolean()),
-  fitness: optional5(choice(FITNESS_LEVELS)),
-  uneven: optional5(external_exports.boolean()),
-  after_dark: optional5(external_exports.boolean()),
+  end_location: optional6(SpotInput2),
+  entry_ticket: optional6(external_exports.boolean()),
+  fitness: optional6(choice(FITNESS_LEVELS)),
+  uneven: optional6(external_exports.boolean()),
+  after_dark: optional6(external_exports.boolean()),
   bring: OptionValuesInput,
   not_suitable: OptionValuesInput,
   stops: external_exports.preprocess(
     (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
     external_exports.array(TourStopInput).max(MAX_TOUR_STOPS, "too_many_stops").nullable()
   ),
-  trail_id: optional5(IdSchema),
+  trail_id: optional6(IdSchema),
   // Food served, its sample menu in words and its dietary options (Stage F4, Q185–Q187, Q193).
-  food: optional5(external_exports.boolean()),
+  food: optional6(external_exports.boolean()),
   menu: optionalText(MENU_MAX),
   dietary: OptionValuesInput
 });
 var ExperienceAnswersInput = TourAnswersInput.extend({
-  venue: optional5(choice(VENUES)),
+  venue: optional6(choice(VENUES)),
   venue_info: optionalText(200),
-  venue_location: optional5(SpotInput2),
-  participation: optional5(choice(PARTICIPATION)),
-  led_by: optional5(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required"))
+  venue_location: optional6(SpotInput2),
+  participation: optional6(choice(PARTICIPATION)),
+  led_by: optional6(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required"))
 });
-var wholeInput = (min, max) => optional5(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
+var wholeInput = (min, max) => optional6(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
 var VehicleAnswersInput = external_exports.strictObject({
   id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
   name: optionalText(VERSION_NAME_MAX),
@@ -67650,10 +67843,10 @@ var VehicleAnswersInput = external_exports.strictObject({
   price_fils: wholeInput(0, MAX_PRICE_FILS)
 });
 var TransportAnswersInput = external_exports.strictObject({
-  service: optional5(choice(TRANSPORT_SERVICES)),
+  service: optional6(choice(TRANSPORT_SERVICES)),
   from: optionalText(TRIP_WORDS_MAX),
   to: optionalText(TRIP_WORDS_MAX),
-  both_ways: optional5(external_exports.boolean()),
+  both_ways: optional6(external_exports.boolean()),
   area: optionalText(TRIP_WORDS_MAX),
   drive_min: wholeInput(1, MAX_DRIVE_MIN),
   min_hours: wholeInput(1, MAX_TRIP_HOURS),
@@ -67665,7 +67858,7 @@ var TransportAnswersInput = external_exports.strictObject({
 }).transform((answers) => transportColumns(transportInputOf(answers)));
 var listOf = (item, max, error62) => external_exports.preprocess((value) => value ?? [], external_exports.array(item).max(max, error62));
 var OptionWord = external_exports.string().trim().min(1, "choice_required").max(64, "choice_required");
-var StayTimeInput = optional5(external_exports.string().regex(START_TIME_PATTERN, "time_invalid"));
+var StayTimeInput = optional6(external_exports.string().regex(START_TIME_PATTERN, "time_invalid"));
 var SeasonAnswersInput = external_exports.strictObject({
   from: DateInput,
   to: DateInput,
@@ -67689,14 +67882,14 @@ var RoomAnswersInput = external_exports.strictObject({
   max_adults: wholeInput(1, MAX_ROOM_SLEEPS),
   size_m2: wholeInput(1, MAX_ROOM_SIZE_M2),
   features: listOf(OptionWord, MAX_STAY_OPTIONS, "choice_required"),
-  breakfast: optional5(choice(BREAKFAST_CHOICES)),
+  breakfast: optional6(choice(BREAKFAST_CHOICES)),
   extra_beds: wholeInput(0, MAX_EXTRA_BEDS),
   extra_bed_fils: wholeInput(0, MAX_PRICE_FILS),
   cribs: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
   photos: listOf(IdSchema, MAX_ROOM_PHOTOS, "too_many_photos"),
   price_fils: wholeInput(0, MAX_PRICE_FILS),
   /** Booking (Stage F9): the fewest nights (Q235) and prices for chosen dates (Q233). */
-  min_nights: optional5(
+  min_nights: optional6(
     external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_MIN_NIGHTS, "min_nights_too_many")
   ),
   seasons: listOf(SeasonAnswersInput, MAX_SEASONS, "too_many_seasons")
@@ -67715,11 +67908,11 @@ var StayAnswersInput = external_exports.strictObject({
   check_in_until: StayTimeInput,
   check_out_until: StayTimeInput,
   facilities: listOf(OptionWord, MAX_STAY_OPTIONS, "choice_required"),
-  children: optional5(choice(CHILDREN_RULES)),
+  children: optional6(choice(CHILDREN_RULES)),
   children_from_age: wholeInput(1, MAX_CHILD_FROM_AGE),
-  pets: optional5(choice(PETS_RULES)),
-  smoking: optional5(choice(SMOKING_RULES)),
-  parties: optional5(choice(PARTIES_RULES)),
+  pets: optional6(choice(PETS_RULES)),
+  smoking: optional6(choice(SMOKING_RULES)),
+  parties: optional6(choice(PARTIES_RULES)),
   quiet_from: StayTimeInput,
   quiet_until: StayTimeInput,
   rooms: external_exports.preprocess(
@@ -67727,13 +67920,37 @@ var StayAnswersInput = external_exports.strictObject({
     external_exports.array(RoomAnswersInput).max(MAX_ROOM_TYPES, "too_many_rooms").refine((list) => new Set(list.map((r) => r.id)).size === list.length, "value_invalid").nullable()
   )
 }).transform((answers) => stayColumns(stayInputOf(answers)));
+var DishAnswersInput = external_exports.strictObject({
+  name: optionalText(DISH_NAME_MAX),
+  description: optionalText(DISH_DESCRIPTION_MAX),
+  price_fils: wholeInput(0, MAX_PRICE_FILS),
+  dietary: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, "choice_required")
+});
+var MenuSectionAnswersInput = external_exports.strictObject({
+  name: optionalText(MENU_SECTION_NAME_MAX),
+  dishes: listOf(DishAnswersInput, MAX_MENU_DISHES, "too_many_dishes")
+});
+var RestaurantAnswersInput = external_exports.strictObject({
+  meals: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, "choice_required"),
+  price_level: optional6(choice(PRICE_LEVELS)),
+  features: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, "choice_required"),
+  dietary: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, "choice_required"),
+  alcohol: optional6(choice(ALCOHOL_CHOICES)),
+  reservations: optional6(choice(RESERVATION_CHOICES)),
+  menu_tax: optional6(choice(MENU_TAX_CHOICES)),
+  menu: listOf(MenuSectionAnswersInput, MAX_MENU_SECTIONS, "too_many_sections").refine(
+    (sections) => dishCount(sections) <= MAX_MENU_DISHES,
+    "too_many_dishes"
+  )
+}).transform((answers) => restaurantColumns(restaurantInputOf(answers)));
 var DetailsInput = external_exports.preprocess(
   (value) => value === void 0 || value === "" ? null : value,
   external_exports.strictObject({
-    tour: optional5(TourAnswersInput),
-    experience: optional5(ExperienceAnswersInput),
-    transport: optional5(TransportAnswersInput),
-    stay: optional5(StayAnswersInput)
+    tour: optional6(TourAnswersInput),
+    experience: optional6(ExperienceAnswersInput),
+    transport: optional6(TransportAnswersInput),
+    stay: optional6(StayAnswersInput),
+    restaurant: optional6(RestaurantAnswersInput)
   }).nullable()
 );
 var tripBookingInput = {
@@ -67758,8 +67975,8 @@ var HoursInputSchema = external_exports.strictObject({
   periods: external_exports.array(
     external_exports.strictObject({
       label: optionalText(80),
-      from: optional5(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
-      to: optional5(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      from: optional6(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      to: optional6(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
       days: external_exports.strictObject(
         Object.fromEntries(WEEK_DAYS.map((d) => [d, DayHoursInput]))
       )
@@ -67770,10 +67987,10 @@ var HoursInputSchema = external_exports.strictObject({
 var RecurrenceInputSchema = external_exports.strictObject({
   freq: choice(["daily", "weekly"]),
   days: external_exports.array(choice(WEEK_DAYS)).max(7),
-  from: optional5(DateInput),
-  until: optional5(DateInput),
+  from: optional6(DateInput),
+  until: optional6(DateInput),
   start_time: TimeInput,
-  end_time: optional5(TimeInput)
+  end_time: optional6(TimeInput)
 }).superRefine((value, ctx) => {
   if (value.freq === "weekly" && value.days.length === 0) {
     ctx.addIssue({ code: "custom", path: ["days"], message: "days_required" });
@@ -67811,18 +68028,18 @@ var PlaceInputSchema = external_exports.strictObject({
   description: optionalText(2e4),
   category: choice(PLACE_CATEGORIES),
   ...location,
-  official_url: optional5(UrlInput),
-  hours: optional5(HoursInputSchema),
+  official_url: optional6(UrlInput),
+  hours: optional6(HoursInputSchema),
   ticket_info: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
   /** A restaurant's price range in words (Q83). */
   price_info: optionalText(200),
   /** Restaurants and places to stay: their type, from an open list (Q88); the first of `kinds` (Part 5). */
-  kind: optional5(OptionValueInput),
+  kind: optional6(OptionValueInput),
   /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
   kinds: OptionKindsInput,
-  /** A place to stay's answers and room types (Stage F8): the API keeps them for places to stay only. */
+  /** A place to stay's answers and room types (Stage F8), a restaurant's (Stage F10): the API keeps each for its own. */
   details: DetailsInput,
   /**
    * A place to stay's booking (Stage F9; Q230, Q156): confirmed at once or by the place within 24 hours, the last
@@ -67846,12 +68063,12 @@ var PlaceInputSchema = external_exports.strictObject({
 var EventInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
-  starts_at: optional5(DateTimeInput),
-  ends_at: optional5(DateTimeInput),
-  recurrence: optional5(RecurrenceInputSchema),
-  place_id: optional5(IdSchema),
+  starts_at: optional6(DateTimeInput),
+  ends_at: optional6(DateTimeInput),
+  recurrence: optional6(RecurrenceInputSchema),
+  place_id: optional6(IdSchema),
   ...location,
-  booking_url: optional5(UrlInput),
+  booking_url: optional6(UrlInput),
   price_info: optionalText(2e3),
   recommended: recommended2,
   ...provenanceInput
@@ -67863,16 +68080,16 @@ var ActivityInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
   kind: OptionValueInput,
-  provider: optional5(external_exports.string().max(200, "text_too_long")),
-  duration_min: optional5(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
-  place_id: optional5(IdSchema),
+  provider: optional6(external_exports.string().max(200, "text_too_long")),
+  duration_min: optional6(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  place_id: optional6(IdSchema),
   ...location,
-  booking_url: optional5(UrlInput),
+  booking_url: optional6(UrlInput),
   price_info: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
-  website: optional5(UrlInput),
-  hours: optional5(HoursInputSchema),
+  website: optional6(UrlInput),
+  hours: optional6(HoursInputSchema),
   ...listingDetailsInput,
   ...bookingInput,
   details: DetailsInput,
@@ -67886,13 +68103,13 @@ var AmenityInputSchema = external_exports.strictObject({
   type: choice(AMENITY_TYPES),
   name: requiredText(200),
   ...location,
-  hours: optional5(HoursInputSchema),
+  hours: optional6(HoursInputSchema),
   notes: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
-  website: optional5(UrlInput),
+  website: optional6(UrlInput),
   /** Transport services: their type, from an open list (Q88); the first of `kinds` (Part 5). */
-  kind: optional5(OptionValueInput),
+  kind: optional6(OptionValueInput),
   /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
   kinds: OptionKindsInput,
   ...listingDetailsInput,
@@ -67911,8 +68128,8 @@ var AlertInputSchema = external_exports.strictObject({
   title: requiredText(200),
   message: requiredText(5e3),
   scope: AlertScopeInput.default({ district: true }),
-  starts_at: optional5(DateTimeInput),
-  ends_at: optional5(DateTimeInput),
+  starts_at: optional6(DateTimeInput),
+  ends_at: optional6(DateTimeInput),
   ...provenanceInput
 }).superRefine(endsAfterStart);
 var RequiredDateInput = external_exports.preprocess(
@@ -67922,9 +68139,9 @@ var RequiredDateInput = external_exports.preprocess(
 var OfferInputSchema = external_exports.strictObject({
   title: requiredText(120),
   details: optionalText(2e3),
-  place_id: optional5(IdSchema),
-  activity_id: optional5(IdSchema),
-  starts_on: optional5(DateInput),
+  place_id: optional6(IdSchema),
+  activity_id: optional6(IdSchema),
+  starts_on: optional6(DateInput),
   ends_on: RequiredDateInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
@@ -67941,9 +68158,9 @@ var OfferInputSchema = external_exports.strictObject({
 var TrailInputSchema = external_exports.strictObject({
   name: requiredText(200),
   summary: optionalText(600),
-  difficulty: optional5(choice(DIFFICULTIES)),
-  needs_guide: optional5(external_exports.boolean()),
-  needs_extra_ticket: optional5(external_exports.boolean()),
+  difficulty: optional6(choice(DIFFICULTIES)),
+  needs_guide: optional6(external_exports.boolean()),
+  needs_extra_ticket: optional6(external_exports.boolean()),
   ...provenanceInput
 });
 var SafePointInputSchema = external_exports.strictObject({
@@ -67951,7 +68168,7 @@ var SafePointInputSchema = external_exports.strictObject({
   notes: optionalText(2e3),
   lng: external_exports.number({ error: "location_missing" }).min(-180, "lng_invalid").max(180, "lng_invalid"),
   lat: external_exports.number({ error: "location_missing" }).min(-90, "lat_invalid").max(90, "lat_invalid"),
-  photo_media_id: optional5(IdSchema),
+  photo_media_id: optional6(IdSchema),
   ...provenanceInput
 });
 var CONTENT_TYPES = {
@@ -67972,14 +68189,14 @@ var SaveContentRequestSchema = external_exports.strictObject({
 });
 var ContentActionRequestSchema = external_exports.strictObject({
   revision: external_exports.int().min(1),
-  note: optional5(external_exports.string().max(1e3, "text_too_long"))
+  note: optional6(external_exports.string().max(1e3, "text_too_long"))
 });
 var SourceInputSchema = external_exports.strictObject({
   name: external_exports.string().trim().min(1, "text_required").max(200, "text_too_long"),
   type: choice(SOURCE_TYPES),
-  url: optional5(UrlInput),
-  terms_reviewed_at: optional5(DateInput),
-  notes: optional5(external_exports.string().max(5e3, "text_too_long"))
+  url: optional6(UrlInput),
+  terms_reviewed_at: optional6(DateInput),
+  notes: optional6(external_exports.string().max(5e3, "text_too_long"))
 });
 var CreateSourceRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
 var SaveSourceRequestSchema = external_exports.strictObject({
@@ -67991,16 +68208,16 @@ var NodeInputSchema = external_exports.strictObject({
   name: optionalText(200),
   notes: optionalText(2e3),
   /** A real field photo (task 1.6). */
-  photo_media_id: optional5(IdSchema),
+  photo_media_id: optional6(IdSchema),
   ...provenanceInput
 });
 var EdgeInputSchema = external_exports.strictObject({
-  steps_count: optional5(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
-  difficulty: optional5(choice(DIFFICULTIES)),
-  shade: optional5(choice(SHADE_LEVELS)),
-  stroller_ok: optional5(external_exports.boolean()),
-  ascent_m: optional5(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
-  descent_m: optional5(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  steps_count: optional6(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  difficulty: optional6(choice(DIFFICULTIES)),
+  shade: optional6(choice(SHADE_LEVELS)),
+  stroller_ok: optional6(external_exports.boolean()),
+  ascent_m: optional6(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  descent_m: optional6(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
   notes: optionalText(2e3),
   ...provenanceInput
 });
@@ -68013,7 +68230,7 @@ var SplitEdgeRequestSchema = external_exports.strictObject({
 });
 var CloseSegmentRequestSchema = external_exports.strictObject({
   reason: requiredText(500),
-  ends_at: optional5(DateTimeInput)
+  ends_at: optional6(DateTimeInput)
 });
 var TrailPlaceRequestSchema = external_exports.strictObject({
   place_id: IdSchema,
@@ -68023,7 +68240,7 @@ var MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 var MAX_AUDIO_BYTES = 40 * 1024 * 1024;
 var MediaInputSchema = external_exports.strictObject({
   alt: optionalText(300),
-  credit: optional5(external_exports.string().max(200, "text_too_long")),
+  credit: optional6(external_exports.string().max(200, "text_too_long")),
   ...provenanceInput
 });
 var PlaceMediaLinkSchema = external_exports.strictObject({
@@ -68129,13 +68346,13 @@ var DAY_MS2 = 24 * 60 * 60 * 1e3;
 // ../../packages/shared/src/listings.ts
 var LISTING_TYPES = ["places", "activities", "amenities"];
 var OWNED_CONTENT_TYPES = [...LISTING_TYPES, "offers"];
-var trimmedOrNull4 = (value) => {
+var trimmedOrNull5 = (value) => {
   if (value === void 0) return null;
   if (typeof value !== "string") return value;
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 };
-var optional6 = (schema) => external_exports.preprocess(trimmedOrNull4, schema.nullable());
+var optional7 = (schema) => external_exports.preprocess(trimmedOrNull5, schema.nullable());
 var requiredText2 = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
 var UrlInput2 = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
 var OptionValues2 = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
@@ -68144,26 +68361,26 @@ var ListingInputSchema = external_exports.strictObject({
   name: requiredText2(200),
   description: requiredText2(4e3),
   /** Its kind or type, from the category's choice list (LISTING_RULES.kindList; checked by the API, Q88). */
-  kind: optional6(external_exports.string().max(64, "choice_required")),
+  kind: optional7(external_exports.string().max(64, "choice_required")),
   /**
    * Its types where it may have several (LISTING_RULES.manyKinds; Part 5, Q144 B): up to MAX_KINDS, `kind` being the
    * first. Null from an app made before, which sends its first type as `kind`.
    */
   kinds: external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(MAX_KINDS, "too_many_kinds").nullable().default(null),
-  lng: optional6(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
-  lat: optional6(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
+  lng: optional7(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
+  lat: optional7(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
   phone: PhoneSchema,
-  whatsapp: optional6(PhoneSchema),
-  website: optional6(UrlInput2),
+  whatsapp: optional7(PhoneSchema),
+  website: optional7(UrlInput2),
   /** A simple week plus a note (Q85). */
-  hours: optional6(HoursInputSchema),
-  price_fils: optional6(whole4(MAX_PRICE_FILS)),
+  hours: optional7(HoursInputSchema),
+  price_fils: optional7(whole4(MAX_PRICE_FILS)),
   /** A value of the `price_unit` choice list (checked by the API, Q88). */
-  price_unit: optional6(external_exports.string().max(32, "choice_required")),
+  price_unit: optional7(external_exports.string().max(32, "choice_required")),
   /** Restaurants: the price range in words (Q83). */
-  price_info: optional6(external_exports.string().max(200, "text_too_long")),
+  price_info: optional7(external_exports.string().max(200, "text_too_long")),
   /** Experiences and tours, in minutes. */
-  duration_min: optional6(whole4(10080)),
+  duration_min: optional7(whole4(10080)),
   /**
    * What is included and not included (values of the `included_item` list), the languages it is offered in
    * (`language`), and who can join (B1, Q96, 2026-11-09). An app made before sends none of them.
@@ -68178,14 +68395,14 @@ var ListingInputSchema = external_exports.strictObject({
    * closing some hours before the start, the most guests in one booking, confirmed by the provider or at once, and the
    * meeting point in words (its pin is lng/lat). Asked of bookable listings only; an app made before sends none.
    */
-  booking_timing: optional6(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
+  booking_timing: optional7(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").default([]),
-  book_until_hours: optional6(whole4(MAX_BOOK_UNTIL_HOURS)),
-  max_guests: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  book_until_hours: optional7(whole4(MAX_BOOK_UNTIL_HOURS)),
+  max_guests: optional7(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.boolean({ error: "choice_required" }).default(false),
-  meeting_point: optional6(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
+  meeting_point: optional7(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
   /** Places at each start time; for "any time in opening hours", places per day (C2.1, Q112). */
-  places: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
+  places: optional7(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
   /**
    * A tour guide's answers to the tour's questions (Stage F3, Q182–Q184), every one optional. Null when not sent (an app
    * made before, or a category without them): the listing keeps the answers it has.
@@ -68204,6 +68421,12 @@ var ListingInputSchema = external_exports.strictObject({
    */
   stay: StayInputSchema.nullable().default(null),
   /**
+   * A restaurant's meals, price level, seating and features, dietary options, alcohol, reservations and menu (Stage F10,
+   * Q238–Q245; questions/restaurant.ts), every one optional. Null when not sent (an app made before F10): the listing
+   * keeps its answers.
+   */
+  restaurant: RestaurantInputSchema.nullable().default(null),
+  /**
    * Versions, children and cancellation (Stage F5, Q156, Q157, Q160, Q163, Q194–Q198; versions.ts): the first version's
    * name, child price (per person) and group size (one price for the party, Q195); the children's ages; the second and
    * third versions; the cancellation rule. Undefined when not sent (an app made before F5): the listing keeps its own.
@@ -68212,8 +68435,8 @@ var ListingInputSchema = external_exports.strictObject({
     (value) => typeof value === "string" ? value.trim() || null : value,
     external_exports.string().max(VERSION_NAME_MAX, "text_too_long").nullable()
   ).optional(),
-  child_price_fils: optional6(whole4(MAX_PRICE_FILS)).optional(),
-  group_size: optional6(
+  child_price_fils: optional7(whole4(MAX_PRICE_FILS)).optional(),
+  group_size: optional7(
     external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")
   ).optional(),
   child_age_from: ChildAgeSchema.optional(),
@@ -68233,15 +68456,15 @@ var ListingDraftSchema = ListingInputSchema.extend({
   )
 });
 var RequiredDate = external_exports.preprocess(
-  trimmedOrNull4,
+  trimmedOrNull5,
   external_exports.iso.date({ error: (issue2) => issue2.input === null ? "date_required" : "date_invalid" })
 );
 var ProviderOfferInputSchema = external_exports.strictObject({
   /** The provider's own listing the offer comes from. */
   listing_id: IdSchema,
   title: requiredText2(120),
-  details: optional6(external_exports.string().max(2e3, "text_too_long")),
-  starts_on: optional6(external_exports.iso.date({ error: "date_invalid" })),
+  details: optional7(external_exports.string().max(2e3, "text_too_long")),
+  starts_on: optional7(external_exports.iso.date({ error: "date_invalid" })),
   ends_on: RequiredDate
 }).superRefine((value, ctx) => {
   if (value.starts_on && value.ends_on < value.starts_on) {
@@ -68257,6 +68480,28 @@ var SaveListingRequestSchema = external_exports.strictObject({
   data: external_exports.unknown(),
   send: external_exports.boolean().optional()
 });
+
+// ../../packages/shared/src/phones.ts
+function jordanMobile(text4) {
+  const digits = text4.replace(/[\s().-]/g, "");
+  const m = /^(?:\+962|00962|962|0)(7[789]\d{7})$/.exec(digits);
+  return m ? `+962${m[1]}` : null;
+}
+function internationalPhone(text4) {
+  const jordan = jordanMobile(text4);
+  if (jordan) return jordan;
+  const digits = text4.trim().replace(/[\s().-]/g, "").replace(/^00/, "+");
+  return /^\+[1-9]\d{7,14}$/.test(digits) ? digits : null;
+}
+var ContactPhoneSchema = external_exports.string().trim().max(32, "phone_invalid").transform((text4, ctx) => {
+  const phone = internationalPhone(text4);
+  if (phone === null) {
+    ctx.addIssue({ code: "custom", message: "phone_invalid" });
+    return external_exports.NEVER;
+  }
+  return phone;
+});
+var ContactPhoneRequestSchema = external_exports.strictObject({ phone: ContactPhoneSchema });
 
 // ../../packages/shared/src/bookings.ts
 var HOUR_MS2 = 60 * 60 * 1e3;
@@ -68281,13 +68526,18 @@ var BookingRequestSchema = external_exports.strictObject({
    * A place to stay (Stage F9; questions/stayBooking.ts): check-out (the day is check-in), the room types taken, each
    * child's age and the expected arrival; the adults are the booking's adults.
    */
-  stay: StayRequestSchema.optional()
+  stay: StayRequestSchema.optional(),
+  /**
+   * The visitor's phone (C4, Q266), shared with the provider once the contact details open; saved in their account
+   * for next time. An app made before C4 sends none: the account's is used, and a booking without any is refused.
+   */
+  phone: ContactPhoneSchema.optional()
 }).refine((b) => b.adults !== void 0 || b.guests !== void 0 || b.trip !== void 0, {
   path: ["adults"],
   message: "adult_needed"
 });
 var BookingReasonRequestSchema = external_exports.strictObject({
-  reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text")
+  reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text4) => !contactInText(text4), "contact_in_text")
 });
 var PetraCityReasonRequestSchema = external_exports.strictObject({
   reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long")
@@ -68301,8 +68551,69 @@ var CheckInRequestSchema = external_exports.strictObject({
   ).min(1, "value_invalid").max(MAX_CHECK_INS, "value_invalid")
 });
 
+// ../../packages/shared/src/money.ts
+var ManualRefundRequestSchema = external_exports.strictObject({
+  reference: external_exports.string().trim().min(1, "text_required").max(100, "text_too_long")
+});
+var MarkPaidRequestSchema = external_exports.strictObject({
+  amount_fils: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid"),
+  reference: external_exports.preprocess(
+    (v) => typeof v === "string" && v.trim() === "" ? null : v,
+    external_exports.string().trim().max(100, "text_too_long").nullable()
+  ),
+  fee_fils: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid").nullable(),
+  paid_on: external_exports.iso.date({ error: "date_invalid" })
+});
+
+// ../../packages/shared/src/payouts.ts
+var HOUR_MS3 = 60 * 60 * 1e3;
+var normalIban = (text4) => text4.replace(/[\s-]/g, "").toUpperCase();
+function ibanValid(iban3) {
+  if (!/^JO\d{2}[A-Z]{4}\d{4}[A-Z0-9]{18}$/.test(iban3)) return false;
+  let rest = 0;
+  for (const ch of iban3.slice(4) + iban3.slice(0, 4)) {
+    const value = ch >= "A" && ch <= "Z" ? String(ch.charCodeAt(0) - 55) : ch;
+    for (const digit of value) rest = (rest * 10 + Number(digit)) % 97;
+  }
+  return rest === 1;
+}
+var CLIQ_ALIAS_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,38}[A-Za-z0-9])?$/;
+var holderName = external_exports.string().trim().min(2, "text_required").max(100, "text_too_long");
+var password = external_exports.string().min(1, "password_required").max(1e3);
+var PayoutDetailsRequestSchema = external_exports.discriminatedUnion("method", [
+  external_exports.strictObject({
+    method: external_exports.literal("iban"),
+    holder_name: holderName,
+    bank_name: external_exports.preprocess(
+      (v) => typeof v === "string" && v.trim() === "" ? null : v,
+      external_exports.string().trim().max(100, "text_too_long").nullable()
+    ),
+    iban: external_exports.string().max(60, "iban_invalid").transform(normalIban).refine(ibanValid, "iban_invalid"),
+    password
+  }),
+  external_exports.strictObject({
+    method: external_exports.literal("cliq_alias"),
+    holder_name: holderName,
+    alias: external_exports.string().trim().regex(CLIQ_ALIAS_PATTERN, "alias_invalid"),
+    password
+  }),
+  external_exports.strictObject({
+    method: external_exports.literal("cliq_mobile"),
+    holder_name: holderName,
+    mobile: external_exports.string().max(32, "mobile_invalid").transform((text4, ctx) => {
+      const mobile = jordanMobile(text4);
+      if (mobile === null) {
+        ctx.addIssue({ code: "custom", message: "mobile_invalid" });
+        return external_exports.NEVER;
+      }
+      return mobile;
+    }),
+    password
+  })
+]);
+
 // ../../packages/shared/src/reviews.ts
-var ReviewWords = external_exports.string().trim().max(REVIEW_TEXT_MAX, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text").transform((text3) => text3 === "" ? null : text3);
+var ReviewWords = external_exports.string().trim().max(REVIEW_TEXT_MAX, "text_too_long").refine((text4) => !contactInText(text4), "contact_in_text").transform((text4) => text4 === "" ? null : text4);
 var Stars = external_exports.int({ error: "stars_required" }).min(1, "stars_required").max(MAX_STARS, "stars_required");
 var ReviewRequestSchema = external_exports.strictObject({
   listing_type: external_exports.enum(LISTING_TYPES),
@@ -68315,7 +68626,7 @@ var ReviewChangeRequestSchema = external_exports.strictObject({
   stars: Stars,
   text: ReviewWords.nullable().default(null)
 });
-var providerWords = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text");
+var providerWords = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long").refine((text4) => !contactInText(text4), "contact_in_text");
 var ReviewReplyRequestSchema = external_exports.strictObject({ text: providerWords(REVIEW_TEXT_MAX) });
 var ReviewReportRequestSchema = external_exports.strictObject({ reason: providerWords(REVIEW_REASON_MAX) });
 var ourWords = external_exports.string().trim().min(1, "text_required").max(REVIEW_REASON_MAX, "text_too_long");
@@ -68368,7 +68679,7 @@ var DocumentPlaceSchema = external_exports.strictObject({
   listing_id: IdSchema.nullable().default(null)
 });
 var RefuseDocumentRequestSchema = external_exports.strictObject({
-  note: external_exports.string().trim().min(1, "text_required").max(DOCUMENT_NOTE_MAX, "text_too_long").refine((text3) => !contactInText(text3), "contact_in_text")
+  note: external_exports.string().trim().min(1, "text_required").max(DOCUMENT_NOTE_MAX, "text_too_long").refine((text4) => !contactInText(text4), "contact_in_text")
 });
 var AcceptAgreementRequestSchema = external_exports.strictObject({ version: external_exports.string().min(1).max(20) });
 
@@ -68402,6 +68713,11 @@ var OPTION_LISTS = {
   bed_type: { open: true, builtIn: BED_TYPE_OPTIONS },
   // A place to stay's official rating (Q164–Q167): 5 to 1 stars and "not rated" built in, and Mohamad's own classes.
   official_rating: { open: true, builtIn: OFFICIAL_RATINGS },
+  // A restaurant's seating and features (Stage F10, Q242 A): the starter options on the F10 canvas (approved
+  // 2026-11-27), which Mohamad renames, adds to or deletes; the meals it serves (Q241 A): built in, so the Meals filter
+  // always works, renamed and reordered only.
+  restaurant_feature: { open: true, builtIn: RESTAURANT_FEATURE_OPTIONS },
+  meal: { open: false, builtIn: MEAL_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -68564,19 +68880,19 @@ function genSalt(rounds, seed_length, callback) {
       });
     });
 }
-function hash2(password, salt, callback, progressCallback) {
+function hash2(password2, salt, callback, progressCallback) {
   function _async(callback2) {
-    if (typeof password === "string" && typeof salt === "number")
+    if (typeof password2 === "string" && typeof salt === "number")
       genSalt(salt, function(err, salt2) {
-        _hash(password, salt2, callback2, progressCallback);
+        _hash(password2, salt2, callback2, progressCallback);
       });
-    else if (typeof password === "string" && typeof salt === "string")
-      _hash(password, salt, callback2, progressCallback);
+    else if (typeof password2 === "string" && typeof salt === "string")
+      _hash(password2, salt, callback2, progressCallback);
     else
       nextTick(
         callback2.bind(
           this,
-          Error("Illegal arguments: " + typeof password + ", " + typeof salt)
+          Error("Illegal arguments: " + typeof password2 + ", " + typeof salt)
         )
       );
   }
@@ -70049,9 +70365,9 @@ function _crypt(b, salt, rounds, callback, progressCallback) {
     while (true) if (typeof (res = next()) !== "undefined") return res || [];
   }
 }
-function _hash(password, salt, callback, progressCallback) {
+function _hash(password2, salt, callback, progressCallback) {
   var err;
-  if (typeof password !== "string" || typeof salt !== "string") {
+  if (typeof password2 !== "string" || typeof salt !== "string") {
     err = Error("Invalid string / salt: Not a string");
     if (callback) {
       nextTick(callback.bind(this, err));
@@ -70086,8 +70402,8 @@ function _hash(password, salt, callback, progressCallback) {
     } else throw err;
   }
   var r1 = parseInt(salt.substring(offset, offset + 1), 10) * 10, r2 = parseInt(salt.substring(offset + 1, offset + 2), 10), rounds = r1 + r2, real_salt = salt.substring(offset + 3, offset + 25);
-  password += minor >= "a" ? "\0" : "";
-  var passwordb = utf8Array(password), saltb = base64_decode(real_salt, BCRYPT_SALT_LEN);
+  password2 += minor >= "a" ? "\0" : "";
+  var passwordb = utf8Array(password2), saltb = base64_decode(real_salt, BCRYPT_SALT_LEN);
   function finish(bytes) {
     var res = [];
     res.push("$2");
@@ -70117,7 +70433,7 @@ function _hash(password, salt, callback, progressCallback) {
 }
 
 // src/auth/secrets.ts
-var hashPassword = (password, cost) => hash2(password, cost);
+var hashPassword = (password2, cost) => hash2(password2, cost);
 
 // src/http.ts
 useMessageCodes();
@@ -70160,15 +70476,15 @@ async function findAccount(db, email3) {
   }
   return user;
 }
-function passwordProblem(password) {
-  const result = PasswordSchema.safeParse(password);
+function passwordProblem(password2) {
+  const result = PasswordSchema.safeParse(password2);
   if (result.success) return null;
   return result.error.issues[0]?.message === "password_too_long" ? "Too long: at most 72 bytes (about 72 letters)." : "Too short: at least 12 characters.";
 }
-async function resetPassword(db, user, password, { bcryptCost, now }) {
-  const problem = passwordProblem(password);
+async function resetPassword(db, user, password2, { bcryptCost, now }) {
+  const problem = passwordProblem(password2);
   if (problem) throw new ResetError(problem);
-  await db("users").where({ id: user.id }).update({ password_hash: await hashPassword(password, bcryptCost), updated_at: toDbTime(now) });
+  await db("users").where({ id: user.id }).update({ password_hash: await hashPassword(password2, bcryptCost), updated_at: toDbTime(now) });
   await endUserSessions(db, user.id);
   await recordAttempt(db, { email: user.email, ip: null, success: true }, now);
   await writeAudit(
@@ -70190,23 +70506,23 @@ function askHidden(question) {
     const input2 = process.stdin;
     process.stdout.write(question);
     if (!input2.isTTY) {
-      let text4 = "";
+      let text5 = "";
       input2.setEncoding("utf8");
       const onData = (chunk) => {
-        text4 += chunk;
-        const end = text4.indexOf("\n");
+        text5 += chunk;
+        const end = text5.indexOf("\n");
         if (end >= 0) {
           input2.off("data", onData);
           input2.pause();
           process.stdout.write("\n");
-          resolve(text4.slice(0, end).replace(/\r$/, ""));
+          resolve(text5.slice(0, end).replace(/\r$/, ""));
         }
       };
       input2.on("data", onData);
       input2.resume();
       return;
     }
-    let text3 = "";
+    let text4 = "";
     input2.setRawMode(true);
     input2.setEncoding("utf8");
     const done = (error62) => {
@@ -70215,14 +70531,14 @@ function askHidden(question) {
       input2.pause();
       process.stdout.write("\n");
       if (error62) reject(error62);
-      else resolve(text3);
+      else resolve(text4);
     };
     const onKey = (chunk) => {
       for (const char of chunk) {
         if (char === "\r" || char === "\n") return done();
         if (char === "") return done(new ResetError("Stopped. Nothing was changed."));
-        if (char === "\x7F" || char === "\b") text3 = [...text3].slice(0, -1).join("");
-        else if (char >= " ") text3 += char;
+        if (char === "\x7F" || char === "\b") text4 = [...text4].slice(0, -1).join("");
+        else if (char >= " ") text4 += char;
       }
     };
     input2.on("data", onKey);
@@ -70241,12 +70557,12 @@ async function main() {
   try {
     const user = await findAccount(db, email3);
     console.log(`Resetting the password of ${user.name} (${user.email}, ${user.role}).`);
-    const password = await askHidden("New password (at least 12 characters, not shown): ");
-    const problem = passwordProblem(password);
+    const password2 = await askHidden("New password (at least 12 characters, not shown): ");
+    const problem = passwordProblem(password2);
     if (problem) throw new ResetError(`${problem} Nothing was changed.`);
     const again = await askHidden("The same password again: ");
-    if (again !== password) throw new ResetError("The two passwords are not the same. Nothing was changed.");
-    await resetPassword(db, user, password, { bcryptCost: config2.auth.bcryptCost, now: /* @__PURE__ */ new Date() });
+    if (again !== password2) throw new ResetError("The two passwords are not the same. Nothing was changed.");
+    await resetPassword(db, user, password2, { bcryptCost: config2.auth.bcryptCost, now: /* @__PURE__ */ new Date() });
     console.log("Done. Sign in to the dashboard with the new password; every other device is signed out.");
     return 0;
   } catch (error62) {

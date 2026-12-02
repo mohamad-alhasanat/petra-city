@@ -3327,20 +3327,20 @@ var require_ms = __commonJS({
     function fmtLong(ms) {
       var msAbs = Math.abs(ms);
       if (msAbs >= d) {
-        return plural3(ms, msAbs, d, "day");
+        return plural4(ms, msAbs, d, "day");
       }
       if (msAbs >= h) {
-        return plural3(ms, msAbs, h, "hour");
+        return plural4(ms, msAbs, h, "hour");
       }
       if (msAbs >= m) {
-        return plural3(ms, msAbs, m, "minute");
+        return plural4(ms, msAbs, m, "minute");
       }
       if (msAbs >= s) {
-        return plural3(ms, msAbs, s, "second");
+        return plural4(ms, msAbs, s, "second");
       }
       return ms + " ms";
     }
-    function plural3(ms, msAbs, n, name2) {
+    function plural4(ms, msAbs, n, name2) {
       var isPlural = msAbs >= n * 1.5;
       return Math.round(ms / n) + " " + name2 + (isPlural ? "s" : "");
     }
@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration39) {
-        return migration39.file;
+      getMigrationName(migration42) {
+        return migration42.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration39) => {
-        const migrationName = migrationSource.getMigrationName(migration39);
+      return migrations.filter((migration42) => {
+        const migrationName = migrationSource.getMigrationName(migration42);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration39) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration39);
+          migrations.map(async (migration42) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration42);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name2 = this.config.name;
         if (name2) {
           if (!completed.map((m) => m.name).includes(name2)) {
-            migrationToRun = newMigrations.find((migration39) => {
-              return this.config.migrationSource.getMigrationName(migration39) === name2;
+            migrationToRun = newMigrations.find((migration42) => {
+              return this.config.migrationSource.getMigrationName(migration42) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration39) => {
-              return completedMigrations.map((migration40) => migration40.name).includes(
-                this.config.migrationSource.getMigrationName(migration39)
+            return all ? allMigrations.filter((migration42) => {
+              return completedMigrations.map((migration43) => migration43.name).includes(
+                this.config.migrationSource.getMigrationName(migration42)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration39) => {
-            return completed.map((migration40) => migration40.name).includes(this.config.migrationSource.getMigrationName(migration39));
+          const completedMigrations = all.filter((migration42) => {
+            return completed.map((migration43) => migration43.name).includes(this.config.migrationSource.getMigrationName(migration42));
           });
           let migrationToRun;
           const name2 = this.config.name;
           if (name2) {
-            migrationToRun = completedMigrations.find((migration39) => {
-              return this.config.migrationSource.getMigrationName(migration39) === name2;
+            migrationToRun = completedMigrations.find((migration42) => {
+              return this.config.migrationSource.getMigrationName(migration42) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration39) => this.config.migrationSource.getMigrationName(migration39) === name2
+          (migration42) => this.config.migrationSource.getMigrationName(migration42) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration39) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration42) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration39)
+            this.config.migrationSource.getMigrationName(migration42)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration39) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration39);
+          migrationsToRun.map(async (migration42) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration42);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration39) => this.config.migrationSource.getMigrationName(migration39) === name2
+          (migration42) => this.config.migrationSource.getMigrationName(migration42) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration39) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration42) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration39)
+            this.config.migrationSource.getMigrationName(migration42)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration39) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration39);
+          migrationsToRun.map(async (migration42) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration42);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration39) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration39);
+      async _validateMigrationStructure(migration42) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration42);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration39
+          migration42
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration39;
+        return migration42;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration39) => {
+        const lastBatchMigrations = migrationNames.map((migration42) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration39.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration42.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration39) => {
-          const name2 = this.config.migrationSource.getMigrationName(migration39);
+        migrations.forEach((migration42) => {
+          const name2 = this.config.migrationSource.getMigrationName(migration42);
           this._activeMigration.fileName = name2;
-          const migrationContent = this.config.migrationSource.getMigration(migration39);
+          const migrationContent = this.config.migrationSource.getMigration(migration42);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration39]);
+                await beforeEach(trx2, [migration42]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name2
                 );
-                await afterEach(trx2, [migration39]);
+                await afterEach(trx2, [migration42]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration39]);
+            await beforeEach(trxOrKnex, [migration42]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name2
             );
-            await afterEach(trxOrKnex, [migration39]);
+            await afterEach(trxOrKnex, [migration42]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -16128,27 +16128,27 @@ var require_sqlite_viewcompiler = __commonJS({
 // ../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/tokenizer.js
 var require_tokenizer = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/internal/tokenizer.js"(exports2, module2) {
-    function tokenize(text7, tokens) {
+    function tokenize(text8, tokens) {
       const compiledRegex = new RegExp(
         Object.entries(tokens).map(([type, regex]) => `(?<${type}>${regex.source})`).join("|"),
         "yi"
       );
       let index = 0;
       const ast = [];
-      while (index < text7.length) {
+      while (index < text8.length) {
         compiledRegex.lastIndex = index;
-        const result = text7.match(compiledRegex);
+        const result = text8.match(compiledRegex);
         if (result !== null) {
-          const [type, text8] = Object.entries(result.groups).find(
+          const [type, text9] = Object.entries(result.groups).find(
             ([name2, group]) => group !== void 0
           );
-          index += text8.length;
+          index += text9.length;
           if (!type.startsWith("_")) {
-            ast.push({ type, text: text8 });
+            ast.push({ type, text: text9 });
           }
         } else {
           throw new Error(
-            `No matching tokenizer rule found at: [${text7.substring(index)}]`
+            `No matching tokenizer rule found at: [${text8.substring(index)}]`
           );
         }
       }
@@ -16214,9 +16214,9 @@ var require_parser_combinator = __commonJS({
         }
       };
     }
-    function o(optional7, post = (v) => v) {
+    function o(optional8, post = (v) => v) {
       return function({ index = 0, input: input2 }) {
-        const result = optional7({ index, input: input2 });
+        const result = optional8({ index, input: input2 });
         if (result.success) {
           return {
             success: true,
@@ -33387,12 +33387,12 @@ var require_helpers3 = __commonJS({
       const REQUIRE_TERMINATOR = "";
       highlightFn = require(`cardinal${REQUIRE_TERMINATOR}`).highlight;
     } catch {
-      highlightFn = (text7) => {
+      highlightFn = (text8) => {
         if (!cardinalRecommended) {
           console.log("For nicer debug output consider install cardinal@^2.0.0");
           cardinalRecommended = true;
         }
-        return text7;
+        return text8;
       };
     }
     function printDebugWithCode(msg, code) {
@@ -33557,13 +33557,13 @@ var require_packet = __commonJS({
     var { localDate } = require_local_date();
     var Types = require_types();
     var ZERO_DATE = "0000-00-00";
-    var pad = "000000000000";
+    var pad2 = "000000000000";
     function leftPad(num, value) {
       const s = value.toString();
       if (s.length >= num) {
         return s;
       }
-      return (pad + s).slice(-num);
+      return (pad2 + s).slice(-num);
     }
     var minus = "-".charCodeAt(0);
     var plus = "+".charCodeAt(0);
@@ -35002,11 +35002,11 @@ var require_auth_41 = __commonJS({
       return result;
     }
     exports2.xor = xor2;
-    function token(password, scramble1, scramble2) {
-      if (!password) {
+    function token(password2, scramble1, scramble2) {
+      if (!password2) {
         return Buffer.alloc(0);
       }
-      const stage1 = sha1(password);
+      const stage1 = sha1(password2);
       return exports2.calculateTokenFromPasswordSha(stage1, scramble1, scramble2);
     }
     exports2.calculateTokenFromPasswordSha = function(passwordSha, scramble1, scramble2) {
@@ -35022,8 +35022,8 @@ var require_auth_41 = __commonJS({
       const candidateHash2 = sha1(hashStage1);
       return candidateHash2.compare(doubleSha) === 0;
     };
-    exports2.doubleSha1 = function(password) {
-      return sha1(sha1(password));
+    exports2.doubleSha1 = function(password2) {
+      return sha1(sha1(password2));
     };
     function xorRotating(a, seed) {
       const result = Buffer.allocUnsafe(a.length);
@@ -37417,8 +37417,8 @@ var require_sha256_password = __commonJS({
     var STATE_INITIAL = 0;
     var STATE_WAIT_SERVER_KEY = 1;
     var STATE_FINAL = -1;
-    function encrypt(password, scramble, key2) {
-      const stage1 = xorRotating(Buffer.from(`${password}\0`, "utf8"), scramble);
+    function encrypt(password2, scramble, key2) {
+      const stage1 = xorRotating(Buffer.from(`${password2}\0`, "utf8"), scramble);
       return crypto2.publicEncrypt(
         {
           key: key2,
@@ -37430,9 +37430,9 @@ var require_sha256_password = __commonJS({
     module2.exports = (pluginOptions = {}) => ({ connection }) => {
       let state = 0;
       let scramble = null;
-      const password = connection.config.password;
+      const password2 = connection.config.password;
       const authWithKey = (serverKey) => {
-        const _password = encrypt(password, scramble, serverKey);
+        const _password = encrypt(password2, scramble, serverKey);
         state = STATE_FINAL;
         return _password;
       };
@@ -37440,7 +37440,7 @@ var require_sha256_password = __commonJS({
         switch (state) {
           case STATE_INITIAL:
             if (connection.stream instanceof Tls.TLSSocket && connection.stream.encrypted === true) {
-              return Buffer.from(`${password}\0`, "utf8");
+              return Buffer.from(`${password2}\0`, "utf8");
             }
             scramble = data.slice(0, 20);
             if (pluginOptions.serverPublicKey) {
@@ -37485,17 +37485,17 @@ var require_caching_sha2_password = __commonJS({
       hash4.update(msg);
       return hash4.digest();
     }
-    function calculateToken(password, scramble) {
-      if (!password) {
+    function calculateToken(password2, scramble) {
+      if (!password2) {
         return Buffer.alloc(0);
       }
-      const stage1 = sha2562(Buffer.from(password));
+      const stage1 = sha2562(Buffer.from(password2));
       const stage2 = sha2562(stage1);
       const stage3 = sha2562(Buffer.concat([stage2, scramble]));
       return xor2(stage1, stage3);
     }
-    function encrypt(password, scramble, key2) {
-      const stage1 = xorRotating(Buffer.from(`${password}\0`, "utf8"), scramble);
+    function encrypt(password2, scramble, key2) {
+      const stage1 = xorRotating(Buffer.from(`${password2}\0`, "utf8"), scramble);
       return crypto2.publicEncrypt(
         {
           key: key2,
@@ -37508,9 +37508,9 @@ var require_caching_sha2_password = __commonJS({
     var pluginFactory = (pluginOptions = {}) => ({ connection }) => {
       let state = 0;
       let scramble = null;
-      const password = connection.config.password;
+      const password2 = connection.config.password;
       const authWithKey = (serverKey) => {
-        const _password = encrypt(password, scramble, serverKey);
+        const _password = encrypt(password2, scramble, serverKey);
         state = STATE_FINAL;
         return _password;
       };
@@ -37519,7 +37519,7 @@ var require_caching_sha2_password = __commonJS({
           case STATE_INITIAL:
             scramble = data.slice(0, 20);
             state = STATE_TOKEN_SENT;
-            return calculateToken(password, scramble);
+            return calculateToken(password2, scramble);
           case STATE_TOKEN_SENT:
             if (FAST_AUTH_SUCCESS_PACKET.equals(data)) {
               state = STATE_FINAL;
@@ -37529,7 +37529,7 @@ var require_caching_sha2_password = __commonJS({
               const isSecureConnection = typeof pluginOptions.overrideIsSecure === "undefined" ? connection.config.ssl || connection.config.socketPath : pluginOptions.overrideIsSecure;
               if (isSecureConnection) {
                 state = STATE_FINAL;
-                return Buffer.from(`${password}\0`, "utf8");
+                return Buffer.from(`${password2}\0`, "utf8");
               }
               if (pluginOptions.serverPublicKey) {
                 return authWithKey(pluginOptions.serverPublicKey);
@@ -37566,7 +37566,7 @@ var require_mysql_native_password = __commonJS({
     "use strict";
     var auth41 = require_auth_41();
     module2.exports = (pluginOptions) => ({ connection, command }) => {
-      const password = command.password || pluginOptions.password || connection.config.password;
+      const password2 = command.password || pluginOptions.password || connection.config.password;
       const passwordSha1 = command.passwordSha1 || pluginOptions.passwordSha1 || connection.config.passwordSha1;
       return (data) => {
         const authPluginData1 = data.slice(0, 8);
@@ -37580,7 +37580,7 @@ var require_mysql_native_password = __commonJS({
           );
         } else {
           authToken = auth41.calculateToken(
-            password,
+            password2,
             authPluginData1,
             authPluginData2
           );
@@ -37599,9 +37599,9 @@ var require_mysql_clear_password = __commonJS({
       return Buffer.from(`${str}\0`);
     }
     var create_mysql_clear_password_plugin = (pluginOptions) => function mysql_clear_password_plugin({ connection, command }) {
-      const password = command.password || pluginOptions.password || connection.config.password;
+      const password2 = command.password || pluginOptions.password || connection.config.password;
       return function() {
-        return bufferFromStr(password);
+        return bufferFromStr(password2);
       };
     };
     module2.exports = create_mysql_clear_password_plugin;
@@ -38008,19 +38008,19 @@ var require_client_handshake = __commonJS({
         }
         return authToken;
       }
-      calculateSha256Token(password, scramble) {
-        return calculateSha2Token(password, scramble);
+      calculateSha256Token(password2, scramble) {
+        return calculateSha2Token(password2, scramble);
       }
       // Helper: Calculate auth token for a specific auth method
-      calculateAuthToken(authMethod, password, authPluginData) {
+      calculateAuthToken(authMethod, password2, authPluginData) {
         switch (authMethod) {
           case "mysql_native_password":
             return this.calculateNativePasswordAuthToken(authPluginData);
           case "caching_sha2_password":
-            return this.calculateSha256Token(password, authPluginData);
+            return this.calculateSha256Token(password2, authPluginData);
           case "sha256_password":
           case "mysql_clear_password":
-            return password ? Buffer.from(`${password}\0`, "utf8") : Buffer.alloc(0);
+            return password2 ? Buffer.from(`${password2}\0`, "utf8") : Buffer.alloc(0);
           default:
             return this.calculateNativePasswordAuthToken(authPluginData);
         }
@@ -46006,20 +46006,20 @@ var require_ms2 = __commonJS({
     function fmtLong(ms) {
       var msAbs = Math.abs(ms);
       if (msAbs >= d) {
-        return plural3(ms, msAbs, d, "day");
+        return plural4(ms, msAbs, d, "day");
       }
       if (msAbs >= h) {
-        return plural3(ms, msAbs, h, "hour");
+        return plural4(ms, msAbs, h, "hour");
       }
       if (msAbs >= m) {
-        return plural3(ms, msAbs, m, "minute");
+        return plural4(ms, msAbs, m, "minute");
       }
       if (msAbs >= s) {
-        return plural3(ms, msAbs, s, "second");
+        return plural4(ms, msAbs, s, "second");
       }
       return ms + " ms";
     }
-    function plural3(ms, msAbs, n, name2) {
+    function plural4(ms, msAbs, n, name2) {
       var isPlural = msAbs >= n * 1.5;
       return Math.round(ms / n) + " " + name2 + (isPlural ? "s" : "");
     }
@@ -57874,8 +57874,8 @@ var require_text = __commonJS({
     var debug = require_src2()("body-parser:text");
     var read = require_read();
     var { normalizeOptions, passthrough } = require_utils5();
-    module2.exports = text7;
-    function text7(options) {
+    module2.exports = text8;
+    function text8(options) {
       const normalizedOptions = normalizeOptions(options, "text/plain");
       return function textParser(req, res, next) {
         read(req, res, next, passthrough, debug, normalizedOptions);
@@ -62305,11 +62305,11 @@ var require_dist2 = __commonJS({
     exports2.TokenData = TokenData;
     var PathError = class extends TypeError {
       constructor(message, originalPath) {
-        let text7 = message;
+        let text8 = message;
         if (originalPath)
-          text7 += `: ${originalPath}`;
-        text7 += `; visit https://git.new/pathToRegexpError for info`;
-        super(text7);
+          text8 += `: ${originalPath}`;
+        text8 += `; visit https://git.new/pathToRegexpError for info`;
+        super(text8);
         this.originalPath = originalPath;
       }
     };
@@ -66056,6 +66056,41 @@ var require_express2 = __commonJS({
 
 // src/config.ts
 var import_node_path = require("node:path");
+
+// src/payouts/seal.ts
+var import_node_crypto = require("node:crypto");
+var PAYOUT_KEY_BYTES = 32;
+var VERSION = "v1";
+function payoutKeyOf(text8) {
+  const value = text8?.trim();
+  if (!value) return null;
+  const key2 = Buffer.from(value, "base64");
+  if (key2.length !== PAYOUT_KEY_BYTES) {
+    throw new Error(`PAYOUT_KEY must be ${PAYOUT_KEY_BYTES} random bytes written in base64`);
+  }
+  return key2;
+}
+function sealPayoutDetails(key2, details) {
+  const iv = (0, import_node_crypto.randomBytes)(12);
+  const cipher = (0, import_node_crypto.createCipheriv)("aes-256-gcm", key2, iv);
+  const text8 = Buffer.concat([cipher.update(JSON.stringify(details), "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return [VERSION, iv.toString("base64url"), tag.toString("base64url"), text8.toString("base64url")].join(".");
+}
+function openPayoutDetails(key2, sealed) {
+  const [version2, iv, tag, text8] = sealed.split(".");
+  if (version2 !== VERSION || !iv || !tag || !text8) return null;
+  try {
+    const decipher = (0, import_node_crypto.createDecipheriv)("aes-256-gcm", key2, Buffer.from(iv, "base64url"));
+    decipher.setAuthTag(Buffer.from(tag, "base64url"));
+    const json2 = Buffer.concat([decipher.update(Buffer.from(text8, "base64url")), decipher.final()]).toString("utf8");
+    return JSON.parse(json2);
+  } catch {
+    return null;
+  }
+}
+
+// src/config.ts
 var SETUP_CODE_MIN_LENGTH = 12;
 function testerEmails(value) {
   return (value ?? "").split(/[\s,;]+/).map((email3) => email3.trim().toLowerCase()).filter((email3) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email3));
@@ -66130,7 +66165,8 @@ function readConfig(env = process.env) {
     },
     mail: { from: mailFrom(env.MAIL_FROM) },
     // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
-    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) }
+    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
+    payouts: { key: payoutKeyOf(env.PAYOUT_KEY) }
   };
 }
 
@@ -66191,7 +66227,7 @@ function loadEnvFile() {
 
 // src/app.ts
 var import_node_path4 = require("node:path");
-var import_express28 = __toESM(require_express2(), 1);
+var import_express30 = __toESM(require_express2(), 1);
 
 // src/accounts/routes.ts
 var import_express7 = __toESM(require_express2(), 1);
@@ -75710,8 +75746,8 @@ function ko_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text7) => {
-  return text7.charAt(0).toUpperCase() + text7.slice(1);
+var capitalizeFirstCharacter = (text8) => {
+  return text8.charAt(0).toUpperCase() + text8.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -77071,8 +77107,8 @@ var error43 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue2.divisor}`;
       case "unrecognized_keys": {
-        const plural3 = issue2.keys.length > 1 ? "s" : "";
-        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues(issue2.keys, ", ")}`;
+        const plural4 = issue2.keys.length > 1 ? "s" : "";
+        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues(issue2.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue2.origin, "definite")}`;
@@ -77216,8 +77252,8 @@ var error44 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue2.divisor}`;
       case "unrecognized_keys": {
-        const plural3 = issue2.keys.length > 1 ? "s" : "";
-        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues(issue2.keys, ", ")}`;
+        const plural4 = issue2.keys.length > 1 ? "s" : "";
+        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues(issue2.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue2.origin, "definite")}`;
@@ -82922,8 +82958,8 @@ var tupleProcessor = (schema, ctx, _json, params) => {
   let minItems = def.items.length;
   while (minItems > 0) {
     const item = def.items[minItems - 1];
-    const optional7 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
-    if (!optional7)
+    const optional8 = ctx.io === "input" ? inputOptin(item) !== void 0 : item._zod.optout === "optional";
+    if (!optional8)
       break;
     minItems--;
   }
@@ -86113,6 +86149,7 @@ var BOOKING_STATUSES = [
 var NOT_PAID = ["paying", "unpaid"];
 var CANCELLED_BY = ["visitor", "provider", "petra_city"];
 var REFUNDS = ["full", "none"];
+var PAYOUT_METHODS = ["iban", "cliq_alias", "cliq_mobile"];
 var HOLDS_PLACES = ["paying", "waiting", "confirmed", "checked_in"];
 var BOOKING_CODE_LETTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 var BOOKING_CODE_PATTERN = /^PC-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;
@@ -86143,9 +86180,9 @@ var PRICE_LINE_KINDS = [
 ];
 
 // ../../packages/shared/src/payments.ts
-var PAYMENT_KINDS = ["charge", "refund"];
+var PAYMENT_KINDS = ["charge", "refund", "chargeback"];
 var PAYMENT_STATUSES = ["pending", "done", "failed", "cancelled"];
-var PAYMENT_COMPANIES = ["sandbox"];
+var PAYMENT_COMPANIES = ["sandbox", "manual"];
 var PAY_HOLD_MIN = 15;
 var payByOf = (bookedAt) => new Date(bookedAt.getTime() + PAY_HOLD_MIN * 60 * 1e3);
 var SANDBOX_METHOD = "Card (test)";
@@ -86513,11 +86550,55 @@ var StayAnswersSchema = external_exports.object({
   rooms: external_exports.array(RoomSchema).max(MAX_ROOM_TYPES).nullable()
 });
 var OFFICIAL_RATINGS = ["stars_5", "stars_4", "stars_3", "stars_2", "stars_1", "not_rated"];
+var MEAL_OPTIONS = ["breakfast", "lunch", "dinner", "coffee_desserts"];
+var RESTAURANT_FEATURE_OPTIONS = [
+  "indoor_seating",
+  "outdoor_terrace",
+  "rooftop",
+  "view",
+  "family_area",
+  "private_room",
+  "takeaway",
+  "delivery",
+  "wifi",
+  "parking"
+];
+var PRICE_LEVELS = ["budget", "mid_range", "upscale"];
+var ALCOHOL_CHOICES = ["served", "none"];
+var RESERVATION_CHOICES = ["walk_ins", "recommended", "needed"];
+var MENU_TAX_CHOICES = ["included", "added"];
+var MAX_MENU_SECTIONS = 12;
+var MAX_MENU_DISHES = 150;
+var MENU_SECTION_NAME_MAX = 40;
+var DISH_NAME_MAX = 60;
+var DISH_DESCRIPTION_MAX = 160;
+var MAX_RESTAURANT_OPTIONS = 40;
+var DishSchema = external_exports.object({
+  name: LocalizedTextSchema.nullable(),
+  description: LocalizedTextSchema.nullable(),
+  price_fils: external_exports.int().min(0).nullable(),
+  dietary: external_exports.array(external_exports.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable()
+});
+var MenuSectionSchema = external_exports.object({
+  name: LocalizedTextSchema.nullable(),
+  dishes: external_exports.array(DishSchema).max(MAX_MENU_DISHES)
+});
+var RestaurantAnswersSchema = external_exports.object({
+  meals: external_exports.array(external_exports.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable(),
+  price_level: external_exports.enum(PRICE_LEVELS).nullable(),
+  features: external_exports.array(external_exports.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable(),
+  dietary: external_exports.array(external_exports.string().max(64)).max(MAX_RESTAURANT_OPTIONS).nullable(),
+  alcohol: external_exports.enum(ALCOHOL_CHOICES).nullable(),
+  reservations: external_exports.enum(RESERVATION_CHOICES).nullable(),
+  menu_tax: external_exports.enum(MENU_TAX_CHOICES).nullable(),
+  menu: external_exports.array(MenuSectionSchema).max(MAX_MENU_SECTIONS).nullable()
+});
 var ListingDetailsSchema = external_exports.object({
   tour: TourAnswersSchema.nullable().optional(),
   experience: ExperienceAnswersSchema.nullable().optional(),
   transport: TransportAnswersSchema.nullable().optional(),
-  stay: StayAnswersSchema.nullable().optional()
+  stay: StayAnswersSchema.nullable().optional(),
+  restaurant: RestaurantAnswersSchema.nullable().optional()
 });
 var listingDetails = {
   /** The answers to its category's own questions (Stage F3 onwards); null when none were given. */
@@ -86912,6 +86993,8 @@ var AccountSchema = external_exports.strictObject({
   /** The Terms of Use and Privacy Policy accepted at sign-up (LEGAL_VERSION) and when (Q79, migration 010). */
   terms_version: external_exports.string().max(20).nullable(),
   terms_accepted_at: DateTimeSchema.nullable(),
+  /** Their phone for their bookings' contact details (C4, Q266; migration 040), in international form. */
+  phone: external_exports.string().max(20).nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -87027,7 +87110,14 @@ var ProviderSchema = external_exports.strictObject({
    */
   documents_due_at: DateTimeSchema.nullable(),
   /** The reminders sent about it (Q208): 0 none, 1 the first notice, 2 seven days left, 3 the listings left the app. */
-  documents_reminders: external_exports.int().min(0).max(3)
+  documents_reminders: external_exports.int().min(0).max(3),
+  /**
+   * C4 (Q263, migration 040): the phone shown to their visitors once a booking's contact details open, in
+   * international form; needed before their listings take bookings. The phone and WhatsApp above stay Petra City's.
+   */
+  visitor_phone: external_exports.string().max(20).nullable(),
+  /** C4 (Q249): when they asked to delete their account while still owed money: their last payout is made even under 20 JOD. */
+  leaving_at: DateTimeSchema.nullable()
 });
 var NOTIFICATION_KINDS = [
   "application_approved",
@@ -87077,7 +87167,10 @@ var NOTIFICATION_KINDS = [
   "listings_paused",
   "listings_back",
   "document_checked",
-  "document_refused"
+  "document_refused",
+  // Payouts (C4.2, migration 041): a payout was sent (it opens its statement); add your payout details.
+  "payout_sent",
+  "payout_details_needed"
 ];
 var NOTIFICATION_TARGETS = [
   "places",
@@ -87091,7 +87184,9 @@ var NOTIFICATION_TARGETS = [
   // A review (D2, migration 024): the provider's Reviews, or the visitor's My reviews.
   "review",
   // The provider's licence documents (Stage F6, migration 035).
-  "documents"
+  "documents",
+  // A payout's statement, or Payout details (C4.2, migration 041).
+  "payout"
 ];
 var TRIP_DIRECTIONS = ["out", "back"];
 var BookedTripSchema = external_exports.object({
@@ -87195,8 +87290,46 @@ var BookingSchema = external_exports.strictObject({
   /** When it was declined, expired, cancelled, or not paid in time. */
   ended_at: DateTimeSchema.nullable(),
   checked_in_at: DateTimeSchema.nullable(),
+  /** C4 (migration 040; payouts.ts): the payout it was paid in. */
+  payout_id: IdSchema.nullable(),
+  /** The visitor's phone as booked (Q266); it leaves the booking when the contact details close. */
+  visitor_phone: external_exports.string().max(20).nullable(),
+  /**
+   * When its contact details open (set when it is confirmed: when the free cancellation ends, or at confirmation) and
+   * close (3 days after the service ends); empty for a booking made before contact details (Q262–Q264).
+   */
+  contacts_open_at: DateTimeSchema.nullable(),
+  contacts_close_at: DateTimeSchema.nullable(),
+  /** "Provider didn't show" (C4.2, Q255, Q258): when Petra City marked it, and who. */
+  no_show_at: DateTimeSchema.nullable(),
+  no_show_by: IdSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
+});
+var PayoutDetailsSchema = external_exports.strictObject({
+  provider_id: IdSchema,
+  method: external_exports.enum(PAYOUT_METHODS),
+  ending: external_exports.string().max(8),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
+var PayoutSchema = external_exports.strictObject({
+  id: IdSchema,
+  number: external_exports.int().min(1),
+  provider_id: IdSchema.nullable(),
+  provider_name: external_exports.string().max(200),
+  payout_day: DateSchema,
+  last_service_day: DateSchema,
+  amount_fils: external_exports.int().min(0),
+  bookings: external_exports.int().min(0),
+  fee_fils: external_exports.int().min(0).nullable(),
+  reference: external_exports.string().max(100).nullable(),
+  method: external_exports.enum(PAYOUT_METHODS),
+  ending: external_exports.string().max(8),
+  sandbox: external_exports.boolean(),
+  paid_on: DateSchema,
+  paid_by: IdSchema.nullable(),
+  created_at: DateTimeSchema
 });
 var PaymentSchema = external_exports.strictObject({
   id: IdSchema,
@@ -87336,6 +87469,8 @@ var TABLES = {
   account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
   bookings: { schema: BookingSchema, extraColumns: [] },
   payments: { schema: PaymentSchema, extraColumns: ["token_hash"] },
+  payout_details: { schema: PayoutDetailsSchema, extraColumns: ["sealed"] },
+  payouts: { schema: PayoutSchema, extraColumns: [] },
   reviews: { schema: ReviewSchema, extraColumns: [] },
   provider_updates: { schema: ProviderUpdateSchema, extraColumns: [] },
   trail_nodes: { schema: TrailNodeSchema, extraColumns: [] },
@@ -87486,8 +87621,8 @@ function priceCountOf(unit) {
 }
 var int2 = (value) => typeof value === "number" && Number.isInteger(value) ? value : null;
 var words = (value) => {
-  const text7 = typeof value === "string" ? value : value?.en ?? null;
-  return typeof text7 === "string" && text7.trim() !== "" ? text7.trim() : null;
+  const text8 = typeof value === "string" ? value : value?.en ?? null;
+  return typeof text8 === "string" && text8.trim() !== "" ? text8.trim() : null;
 };
 var timesOf = (value) => Array.isArray(value) ? sortTimes(value.filter((t) => typeof t === "string" && START_TIME_PATTERN.test(t))) : [];
 function parsed(value) {
@@ -87691,10 +87826,10 @@ var asksAgesNeeded = (versions) => versions.some((v) => priceCountOf(v.price_uni
 var DIGIT_RUN = /\+?\d[\d\s\-().]{7,}\d/g;
 var PHONE_DIGITS = 9;
 var LINK = /(https?:\/\/|www\.|wa\.me|\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|\b[\w-]+\.(com|net|org|jo|io|me|co)\b)/i;
-function contactInText(text7) {
-  if (!text7) return false;
-  if (LINK.test(text7)) return true;
-  for (const match of text7.matchAll(DIGIT_RUN)) {
+function contactInText(text8) {
+  if (!text8) return false;
+  if (LINK.test(text8)) return true;
+  for (const match of text8.matchAll(DIGIT_RUN)) {
     if (match[0].replace(/\D/g, "").length >= PHONE_DIGITS) return true;
   }
   return false;
@@ -88004,6 +88139,143 @@ function stayAnswered(answers, key2) {
   }
 }
 
+// ../../packages/shared/src/questions/restaurant.ts
+var trimmedOrNull2 = (value) => {
+  if (value === void 0) return null;
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+};
+var optional3 = (schema) => external_exports.preprocess(trimmedOrNull2, schema.nullable());
+var optionValues2 = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(MAX_RESTAURANT_OPTIONS, "choice_required").default([]);
+var words2 = (max) => external_exports.preprocess((value) => value ?? "", external_exports.string().trim().max(max, "text_too_long"));
+var dishCount = (sections) => sections.reduce((n, s) => n + s.dishes.length, 0);
+var DishInputSchema = external_exports.strictObject({
+  name: words2(DISH_NAME_MAX),
+  description: words2(DISH_DESCRIPTION_MAX),
+  price_fils: optional3(
+    external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_PRICE_FILS, "number_invalid")
+  ),
+  dietary: optionValues2
+});
+var MenuSectionInputSchema = external_exports.strictObject({
+  name: words2(MENU_SECTION_NAME_MAX),
+  dishes: external_exports.array(DishInputSchema).max(MAX_MENU_DISHES, "too_many_dishes").default([])
+});
+var RestaurantInputSchema = external_exports.strictObject({
+  meals: optionValues2,
+  price_level: optional3(external_exports.enum(PRICE_LEVELS, { error: "choice_required" })),
+  features: optionValues2,
+  dietary: optionValues2,
+  alcohol: optional3(external_exports.enum(ALCOHOL_CHOICES, { error: "choice_required" })),
+  reservations: optional3(external_exports.enum(RESERVATION_CHOICES, { error: "choice_required" })),
+  menu_tax: optional3(external_exports.enum(MENU_TAX_CHOICES, { error: "choice_required" })),
+  menu: external_exports.array(MenuSectionInputSchema).max(MAX_MENU_SECTIONS, "too_many_sections").default([]).refine((sections) => dishCount(sections) <= MAX_MENU_DISHES, "too_many_dishes")
+});
+var NO_RESTAURANT_INPUT = RestaurantInputSchema.parse({});
+var text2 = (value) => value === null || value === void 0 || value.trim() === "" ? null : { en: value.trim() };
+var english2 = (value) => value?.en ?? null;
+var listOrNull2 = (values) => values.length === 0 ? null : [...new Set(values)];
+function restaurantColumns(input2) {
+  const menu = input2.menu.map((s) => ({
+    name: text2(s.name),
+    dishes: s.dishes.map((d) => ({
+      name: text2(d.name),
+      description: text2(d.description),
+      price_fils: d.price_fils,
+      dietary: listOrNull2(d.dietary)
+    }))
+  }));
+  const answers = {
+    meals: listOrNull2(input2.meals),
+    price_level: input2.price_level,
+    features: listOrNull2(input2.features),
+    dietary: listOrNull2(input2.dietary),
+    alcohol: input2.alcohol,
+    reservations: input2.reservations,
+    menu_tax: input2.menu_tax,
+    menu: menu.length === 0 ? null : menu
+  };
+  return Object.values(answers).every((v) => v === null) ? null : answers;
+}
+function restaurantInputOf(answers) {
+  if (!answers) return { ...NO_RESTAURANT_INPUT, meals: [], features: [], dietary: [], menu: [] };
+  return {
+    meals: [...answers.meals ?? []],
+    price_level: answers.price_level,
+    features: [...answers.features ?? []],
+    dietary: [...answers.dietary ?? []],
+    alcohol: answers.alcohol,
+    reservations: answers.reservations,
+    menu_tax: answers.menu_tax,
+    menu: (answers.menu ?? []).map((s) => ({
+      name: english2(s.name) ?? "",
+      dishes: s.dishes.map((d) => ({
+        name: english2(d.name) ?? "",
+        description: english2(d.description) ?? "",
+        price_fils: d.price_fils,
+        dietary: [...d.dietary ?? []]
+      }))
+    }))
+  };
+}
+function restaurantOf(record2) {
+  const details = record2?.details;
+  const parsed2 = RestaurantAnswersSchema.safeParse(details?.restaurant);
+  return parsed2.success ? parsed2.data : null;
+}
+function restaurantProblems(answers, at, { contact = true } = {}) {
+  if (!answers) return [];
+  const problems = [];
+  const sections = answers.menu ?? [];
+  if (dishCount(sections) > MAX_MENU_DISHES) problems.push({ field: `${at}.menu`, message: "too_many_dishes" });
+  sections.forEach((s, i) => {
+    const section = (key2) => `${at}.menu.${i}.${key2}`;
+    if (!s.name) problems.push({ field: section("name"), message: "text_required" });
+    else if (contact && contactInText(s.name.en)) problems.push({ field: section("name"), message: "contact_in_text" });
+    if (s.dishes.length === 0) problems.push({ field: section("dishes"), message: "dish_needed" });
+    s.dishes.forEach((d, j) => {
+      const dish = (key2) => section(`dishes.${j}.${key2}`);
+      if (!d.name) problems.push({ field: dish("name"), message: "text_required" });
+      else if (contact && contactInText(d.name.en)) problems.push({ field: dish("name"), message: "contact_in_text" });
+      if (contact && contactInText(d.description?.en)) {
+        problems.push({ field: dish("description"), message: "contact_in_text" });
+      }
+    });
+  });
+  return problems;
+}
+var dishReady = (d) => d.name !== null && d.name.en.trim() !== "";
+function readyMenu(answers) {
+  return (answers?.menu ?? []).flatMap((s) => {
+    const dishes = s.dishes.filter(dishReady);
+    return s.name && s.name.en.trim() !== "" && dishes.length > 0 ? [{ ...s, dishes }] : [];
+  });
+}
+function restaurantDietary(answers) {
+  const tags = readyMenu(answers).flatMap((s) => s.dishes.flatMap((d) => d.dietary ?? []));
+  return [.../* @__PURE__ */ new Set([...answers?.dietary ?? [], ...tags])];
+}
+var RESTAURANT_QUALITY_KEYS = [
+  "restaurant_meals",
+  "restaurant_features",
+  "restaurant_dietary",
+  "restaurant_menu"
+];
+function restaurantAnswered(answers, key2) {
+  if (!answers) return false;
+  switch (key2) {
+    case "restaurant_meals":
+      return (answers.meals ?? []).length > 0;
+    case "restaurant_features":
+      return (answers.features ?? []).length > 0;
+    case "restaurant_dietary":
+      return restaurantDietary(answers).length > 0;
+    case "restaurant_menu":
+      return readyMenu(answers).length > 0;
+  }
+}
+
 // ../../packages/shared/src/availability.ts
 var AVAILABILITY_DAYS_AHEAD = 365;
 var DAY_STATES = ["available", ...AVAILABILITY_STATUSES];
@@ -88195,13 +88467,13 @@ var KeepRoomsRequestSchema = external_exports.strictObject({
 // ../../packages/shared/src/questions/tour.ts
 var STOP_NAME_MAX = 120;
 var TOUR_WORDS_MAX = 200;
-var trimmedOrNull2 = (value) => {
+var trimmedOrNull3 = (value) => {
   if (value === void 0) return null;
   if (typeof value !== "string") return value;
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 };
-var optional3 = (schema) => external_exports.preprocess(trimmedOrNull2, schema.nullable());
+var optional4 = (schema) => external_exports.preprocess(trimmedOrNull3, schema.nullable());
 var yesNo = external_exports.boolean({ error: "choice_required" }).nullable().default(null);
 var OptionValues = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
 var SpotInput = external_exports.tuple(
@@ -88214,7 +88486,7 @@ var SpotInput = external_exports.tuple(
 var TourStopInputSchema = external_exports.strictObject({
   name: external_exports.string().trim().min(1, "text_required").max(STOP_NAME_MAX, "text_too_long"),
   location: SpotInput,
-  minutes: optional3(
+  minutes: optional4(
     external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_STOP_MINUTES, "number_too_big")
   )
 });
@@ -88222,34 +88494,34 @@ var TourInputSchema = external_exports.strictObject({
   private: yesNo,
   transport: OptionValues,
   pickup: yesNo,
-  pickup_info: optional3(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
-  end: optional3(external_exports.enum(TOUR_ENDS, { error: "choice_required" })),
-  end_info: optional3(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  pickup_info: optional4(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  end: optional4(external_exports.enum(TOUR_ENDS, { error: "choice_required" })),
+  end_info: optional4(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
   end_location: SpotInput.nullable().default(null),
   entry_ticket: yesNo,
-  fitness: optional3(external_exports.enum(FITNESS_LEVELS, { error: "choice_required" })),
+  fitness: optional4(external_exports.enum(FITNESS_LEVELS, { error: "choice_required" })),
   uneven: yesNo,
   after_dark: yesNo,
   bring: OptionValues,
   not_suitable: OptionValues,
   stops: external_exports.array(TourStopInputSchema).max(MAX_TOUR_STOPS, "too_many_stops").default([]),
-  trail_id: optional3(IdSchema),
+  trail_id: optional4(IdSchema),
   food: yesNo,
-  menu: optional3(external_exports.string().max(MENU_MAX, "text_too_long")),
+  menu: optional4(external_exports.string().max(MENU_MAX, "text_too_long")),
   dietary: OptionValues
 });
 var ExperienceInputSchema = TourInputSchema.extend({
-  venue: optional3(external_exports.enum(VENUES, { error: "choice_required" })),
-  venue_info: optional3(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
+  venue: optional4(external_exports.enum(VENUES, { error: "choice_required" })),
+  venue_info: optional4(external_exports.string().max(TOUR_WORDS_MAX, "text_too_long")),
   venue_location: SpotInput.nullable().default(null),
-  participation: optional3(external_exports.enum(PARTICIPATION, { error: "choice_required" })),
-  led_by: optional3(external_exports.string().max(64, "choice_required"))
+  participation: optional4(external_exports.enum(PARTICIPATION, { error: "choice_required" })),
+  led_by: optional4(external_exports.string().max(64, "choice_required"))
 });
 var NO_TOUR_INPUT = TourInputSchema.parse({});
 var NO_EXPERIENCE_INPUT = ExperienceInputSchema.parse({});
-var text2 = (value) => value === null || value === "" ? null : { en: value };
+var text3 = (value) => value === null || value === "" ? null : { en: value };
 var list = (values) => values.length === 0 ? null : [...values];
-var english2 = (value) => value?.en ?? null;
+var english3 = (value) => value?.en ?? null;
 var nothingSaid = (answers) => Object.values(answers).every((v) => v === null);
 function tourAnswersOf(input2) {
   const food = input2.food === true;
@@ -88257,9 +88529,9 @@ function tourAnswersOf(input2) {
     private: input2.private,
     transport: list(input2.transport),
     pickup: input2.pickup,
-    pickup_info: input2.pickup === true ? text2(input2.pickup_info) : null,
+    pickup_info: input2.pickup === true ? text3(input2.pickup_info) : null,
     end: input2.end,
-    end_info: input2.end === "elsewhere" ? text2(input2.end_info) : null,
+    end_info: input2.end === "elsewhere" ? text3(input2.end_info) : null,
     end_location: input2.end === "elsewhere" ? input2.end_location : null,
     entry_ticket: input2.entry_ticket,
     fitness: input2.fitness,
@@ -88270,7 +88542,7 @@ function tourAnswersOf(input2) {
     stops: input2.stops.length === 0 ? null : input2.stops.map((stop) => ({ name: { en: stop.name }, location: stop.location, minutes: stop.minutes })),
     trail_id: input2.trail_id,
     food: input2.food,
-    menu: food ? text2(input2.menu) : null,
+    menu: food ? text3(input2.menu) : null,
     dietary: food ? list(input2.dietary) : null
   };
 }
@@ -88283,7 +88555,7 @@ function experienceColumns(input2) {
   const answers = {
     ...tourAnswersOf(input2),
     venue: input2.venue,
-    venue_info: elsewhere ? text2(input2.venue_info) : null,
+    venue_info: elsewhere ? text3(input2.venue_info) : null,
     venue_location: elsewhere ? input2.venue_location : null,
     participation: input2.participation,
     led_by: input2.led_by
@@ -88296,9 +88568,9 @@ function tourInputOf(answers) {
     private: answers.private,
     transport: answers.transport ?? [],
     pickup: answers.pickup,
-    pickup_info: english2(answers.pickup_info),
+    pickup_info: english3(answers.pickup_info),
     end: answers.end,
-    end_info: english2(answers.end_info),
+    end_info: english3(answers.end_info),
     end_location: answers.end_location,
     entry_ticket: answers.entry_ticket,
     fitness: answers.fitness,
@@ -88313,7 +88585,7 @@ function tourInputOf(answers) {
     })),
     trail_id: answers.trail_id,
     food: answers.food,
-    menu: english2(answers.menu),
+    menu: english3(answers.menu),
     dietary: answers.dietary ?? []
   };
 }
@@ -88322,7 +88594,7 @@ function experienceInputOf(answers) {
   return {
     ...tourInputOf(answers),
     venue: answers.venue,
-    venue_info: english2(answers.venue_info),
+    venue_info: english3(answers.venue_info),
     venue_location: answers.venue_location,
     participation: answers.participation,
     led_by: answers.led_by
@@ -88429,14 +88701,14 @@ function experienceAnswered(answers, key2) {
 }
 
 // ../../packages/shared/src/questions/transport.ts
-var trimmedOrNull3 = (value) => {
+var trimmedOrNull4 = (value) => {
   if (value === void 0) return null;
   if (typeof value !== "string") return value;
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 };
-var optional4 = (schema) => external_exports.preprocess(trimmedOrNull3, schema.nullable());
-var whole3 = (min, max) => optional4(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
+var optional5 = (schema) => external_exports.preprocess(trimmedOrNull4, schema.nullable());
+var whole3 = (min, max) => optional5(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
 var VehicleInputSchema = external_exports.strictObject({
   id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
   name: external_exports.string().trim().max(VERSION_NAME_MAX, "text_too_long").default(""),
@@ -88449,24 +88721,24 @@ var VehicleInputSchema = external_exports.strictObject({
   price_fils: whole3(0, MAX_PRICE_FILS)
 });
 var TransportInputSchema = external_exports.strictObject({
-  service: optional4(external_exports.enum(TRANSPORT_SERVICES, { error: "choice_required" })),
-  from: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
-  to: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  service: optional5(external_exports.enum(TRANSPORT_SERVICES, { error: "choice_required" })),
+  from: optional5(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  to: optional5(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
   both_ways: external_exports.boolean({ error: "choice_required" }).nullable().default(null),
-  area: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  area: optional5(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
   drive_min: whole3(1, MAX_DRIVE_MIN),
   min_hours: whole3(1, MAX_TRIP_HOURS),
   day_hours: whole3(1, MAX_DAY_HOURS),
   vehicles: external_exports.array(VehicleInputSchema).max(MAX_VEHICLES, "too_many_vehicles").default([]).refine((list3) => new Set(list3.map((v) => v.id)).size === list3.length, "value_invalid")
 });
 var NO_TRANSPORT_INPUT = TransportInputSchema.parse({});
-var text3 = (value) => value === null || value === void 0 || value.trim() === "" ? null : { en: value.trim() };
-var english3 = (value) => value?.en ?? null;
+var text4 = (value) => value === null || value === void 0 || value.trim() === "" ? null : { en: value.trim() };
+var english4 = (value) => value?.en ?? null;
 var isBookedService = (service) => typeof service === "string" && BOOKED_SERVICES.includes(service);
 var isTransfer = (service) => service === "one_way" || service === "return";
 var vehicleColumns = (v) => ({
   id: v.id,
-  name: text3(v.name),
+  name: text4(v.name),
   seats: v.seats,
   bags: v.bags,
   child_seats: v.child_seats,
@@ -88482,11 +88754,11 @@ function transportColumns(input2) {
   const hired = draft || service === "by_hour" || service === "full_day";
   const answers = {
     service,
-    from: transfer ? text3(input2.from) : null,
-    to: transfer ? text3(input2.to) : null,
+    from: transfer ? text4(input2.from) : null,
+    to: transfer ? text4(input2.to) : null,
     // A return the same day always comes back: it has no direction to choose.
     both_ways: service === "one_way" ? input2.both_ways ?? false : draft ? input2.both_ways : null,
-    area: hired ? text3(input2.area) : null,
+    area: hired ? text4(input2.area) : null,
     drive_min: transfer ? input2.drive_min : null,
     min_hours: draft || service === "by_hour" ? input2.min_hours : null,
     day_hours: draft || service === "full_day" ? input2.day_hours : null,
@@ -88498,16 +88770,16 @@ function transportInputOf(answers) {
   if (!answers) return { ...NO_TRANSPORT_INPUT, vehicles: [] };
   return {
     service: answers.service,
-    from: english3(answers.from),
-    to: english3(answers.to),
+    from: english4(answers.from),
+    to: english4(answers.to),
     both_ways: answers.both_ways,
-    area: english3(answers.area),
+    area: english4(answers.area),
     drive_min: answers.drive_min,
     min_hours: answers.min_hours,
     day_hours: answers.day_hours,
     vehicles: (answers.vehicles ?? []).map((v) => ({
       id: v.id,
-      name: english3(v.name) ?? "",
+      name: english4(v.name) ?? "",
       seats: v.seats,
       bags: v.bags,
       child_seats: v.child_seats,
@@ -88573,9 +88845,9 @@ function transportPrice(answers) {
 }
 var mostSeats = (answers) => Math.max(0, ...(answers?.vehicles ?? []).map((v) => v.seats ?? 0));
 function tripEnds(answers, direction) {
-  if (!isTransfer(answers.service)) return { from: english3(answers.area), to: null };
-  const from = english3(answers.from);
-  const to = english3(answers.to);
+  if (!isTransfer(answers.service)) return { from: english4(answers.area), to: null };
+  const from = english4(answers.from);
+  const to = english4(answers.to);
   return direction === "back" ? { from: to, to: from } : { from, to };
 }
 var minutesOf = (time5) => Number(time5.slice(0, 2)) * 60 + Number(time5.slice(3, 5));
@@ -88634,10 +88906,10 @@ var TripRequestSchema = external_exports.strictObject({
   passengers: external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_VEHICLE_SEATS, "too_many_passengers"),
   bags: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_VEHICLE_BAGS, "too_many_bags").default(0),
   child_seats: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_SEATS, "too_many_child_seats").default(0),
-  hours: optional4(external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_TRIP_HOURS, "number_too_big")),
-  back_time: optional4(external_exports.string().regex(START_TIME_PATTERN, "time_invalid")),
+  hours: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_TRIP_HOURS, "number_too_big")),
+  back_time: optional5(external_exports.string().regex(START_TIME_PATTERN, "time_invalid")),
   pickup: external_exports.string().trim().min(1, "text_required").max(TRIP_WORDS_MAX, "text_too_long"),
-  dropoff: optional4(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
+  dropoff: optional5(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
   flight: external_exports.preprocess(
     (value) => typeof value === "string" ? value.trim() === "" ? null : normalFlight(value) : value ?? null,
     external_exports.string().regex(FLIGHT_PATTERN, "flight_invalid").nullable()
@@ -88702,7 +88974,7 @@ function emptyToNull(value) {
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 }
-var optional5 = (schema) => external_exports.preprocess(emptyToNull, schema.nullable());
+var optional6 = (schema) => external_exports.preprocess(emptyToNull, schema.nullable());
 var isBlankText = (value) => value === void 0 || value === null || typeof value === "object" && !Array.isArray(value) && Object.values(value).every((v) => typeof v !== "string" || v.trim() === "");
 var textObject = (max, required2) => external_exports.strictObject({
   en: required2 ? external_exports.string().trim().min(1, "text_required").max(max, "text_too_long") : external_exports.string().trim().max(max, "text_too_long"),
@@ -88717,18 +88989,18 @@ var LngInput = external_exports.number({ error: "number_invalid" }).min(-180, "l
 var LatInput = external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid");
 var choice = (values) => external_exports.enum(values, { error: "choice_required" });
 var provenanceInput = {
-  source_id: optional5(IdSchema),
-  source_url: optional5(UrlInput),
-  verified_by: optional5(external_exports.string().max(120, "text_too_long")),
-  last_verified: optional5(DateInput),
+  source_id: optional6(IdSchema),
+  source_url: optional6(UrlInput),
+  verified_by: optional6(external_exports.string().max(120, "text_too_long")),
+  last_verified: optional6(DateInput),
   confidence: external_exports.preprocess((value) => value ?? "needs_check", choice(CONFIDENCE_VALUES))
 };
-var location = { lng: optional5(LngInput), lat: optional5(LatInput) };
+var location = { lng: optional6(LngInput), lat: optional6(LatInput) };
 var contactAndPrice2 = {
-  phone: optional5(PhoneSchema),
-  whatsapp: optional5(PhoneSchema),
-  price_fils: optional5(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
-  price_unit: optional5(external_exports.string().max(32, "choice_required"))
+  phone: optional6(PhoneSchema),
+  whatsapp: optional6(PhoneSchema),
+  price_fils: optional6(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid")),
+  price_unit: optional6(external_exports.string().max(32, "choice_required"))
 };
 var OptionValueInput = external_exports.string({ error: "choice_required" }).trim().min(1, "choice_required").max(64, "choice_required");
 var OptionKindsInput = external_exports.preprocess(
@@ -88743,33 +89015,33 @@ var listingDetailsInput = {
   included: OptionValuesInput,
   not_included: OptionValuesInput,
   languages: OptionValuesInput,
-  wheelchair: optional5(external_exports.boolean()),
-  stroller: optional5(external_exports.boolean())
+  wheelchair: optional6(external_exports.boolean()),
+  stroller: optional6(external_exports.boolean())
 };
 var bookingInput = {
-  booking_timing: optional5(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
+  booking_timing: optional6(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.preprocess(
     (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
     external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").nullable()
   ),
-  book_until_hours: optional5(
+  book_until_hours: optional6(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_BOOK_UNTIL_HOURS, "number_invalid")
   ),
-  max_guests: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  max_guests: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
   meeting_point: optionalText(MEETING_POINT_MAX),
-  places: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
+  places: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
   // Versions, children and cancellation (Stage F5; versions.ts): the first version's name, child price and group size,
   // the children's ages, the second and third versions, the cancellation rule (free until 24 hours before when none).
   version_name: optionalText(VERSION_NAME_MAX),
-  child_price_fils: optional5(
+  child_price_fils: optional6(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_PRICE_FILS, "number_invalid")
   ),
-  group_size: optional5(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
-  child_age_from: optional5(
+  group_size: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  child_age_from: optional6(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_AGE, "number_invalid")
   ),
-  child_age_to: optional5(
+  child_age_to: optional6(
     external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CHILD_AGE, "number_invalid")
   ),
   versions: external_exports.preprocess(
@@ -88789,42 +89061,42 @@ var SpotInput2 = external_exports.tuple([LngInput, LatInput]);
 var TourStopInput = external_exports.strictObject({
   name: requiredText(120),
   location: external_exports.tuple([LngInput, LatInput], { error: "spot_needed" }),
-  minutes: optional5(
+  minutes: optional6(
     external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_STOP_MINUTES, "number_too_big")
   )
 });
 var TourAnswersInput = external_exports.strictObject({
-  private: optional5(external_exports.boolean()),
+  private: optional6(external_exports.boolean()),
   transport: OptionValuesInput,
-  pickup: optional5(external_exports.boolean()),
+  pickup: optional6(external_exports.boolean()),
   pickup_info: optionalText(200),
-  end: optional5(choice(TOUR_ENDS)),
+  end: optional6(choice(TOUR_ENDS)),
   end_info: optionalText(200),
-  end_location: optional5(SpotInput2),
-  entry_ticket: optional5(external_exports.boolean()),
-  fitness: optional5(choice(FITNESS_LEVELS)),
-  uneven: optional5(external_exports.boolean()),
-  after_dark: optional5(external_exports.boolean()),
+  end_location: optional6(SpotInput2),
+  entry_ticket: optional6(external_exports.boolean()),
+  fitness: optional6(choice(FITNESS_LEVELS)),
+  uneven: optional6(external_exports.boolean()),
+  after_dark: optional6(external_exports.boolean()),
   bring: OptionValuesInput,
   not_suitable: OptionValuesInput,
   stops: external_exports.preprocess(
     (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
     external_exports.array(TourStopInput).max(MAX_TOUR_STOPS, "too_many_stops").nullable()
   ),
-  trail_id: optional5(IdSchema),
+  trail_id: optional6(IdSchema),
   // Food served, its sample menu in words and its dietary options (Stage F4, Q185–Q187, Q193).
-  food: optional5(external_exports.boolean()),
+  food: optional6(external_exports.boolean()),
   menu: optionalText(MENU_MAX),
   dietary: OptionValuesInput
 });
 var ExperienceAnswersInput = TourAnswersInput.extend({
-  venue: optional5(choice(VENUES)),
+  venue: optional6(choice(VENUES)),
   venue_info: optionalText(200),
-  venue_location: optional5(SpotInput2),
-  participation: optional5(choice(PARTICIPATION)),
-  led_by: optional5(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required"))
+  venue_location: optional6(SpotInput2),
+  participation: optional6(choice(PARTICIPATION)),
+  led_by: optional6(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required"))
 });
-var wholeInput = (min, max) => optional5(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
+var wholeInput = (min, max) => optional6(external_exports.int({ error: "number_invalid" }).min(min, "number_invalid").max(max, "number_invalid"));
 var VehicleAnswersInput = external_exports.strictObject({
   id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
   name: optionalText(VERSION_NAME_MAX),
@@ -88837,10 +89109,10 @@ var VehicleAnswersInput = external_exports.strictObject({
   price_fils: wholeInput(0, MAX_PRICE_FILS)
 });
 var TransportAnswersInput = external_exports.strictObject({
-  service: optional5(choice(TRANSPORT_SERVICES)),
+  service: optional6(choice(TRANSPORT_SERVICES)),
   from: optionalText(TRIP_WORDS_MAX),
   to: optionalText(TRIP_WORDS_MAX),
-  both_ways: optional5(external_exports.boolean()),
+  both_ways: optional6(external_exports.boolean()),
   area: optionalText(TRIP_WORDS_MAX),
   drive_min: wholeInput(1, MAX_DRIVE_MIN),
   min_hours: wholeInput(1, MAX_TRIP_HOURS),
@@ -88852,7 +89124,7 @@ var TransportAnswersInput = external_exports.strictObject({
 }).transform((answers) => transportColumns(transportInputOf(answers)));
 var listOf = (item, max, error62) => external_exports.preprocess((value) => value ?? [], external_exports.array(item).max(max, error62));
 var OptionWord = external_exports.string().trim().min(1, "choice_required").max(64, "choice_required");
-var StayTimeInput = optional5(external_exports.string().regex(START_TIME_PATTERN, "time_invalid"));
+var StayTimeInput = optional6(external_exports.string().regex(START_TIME_PATTERN, "time_invalid"));
 var SeasonAnswersInput = external_exports.strictObject({
   from: DateInput,
   to: DateInput,
@@ -88876,14 +89148,14 @@ var RoomAnswersInput = external_exports.strictObject({
   max_adults: wholeInput(1, MAX_ROOM_SLEEPS),
   size_m2: wholeInput(1, MAX_ROOM_SIZE_M2),
   features: listOf(OptionWord, MAX_STAY_OPTIONS, "choice_required"),
-  breakfast: optional5(choice(BREAKFAST_CHOICES)),
+  breakfast: optional6(choice(BREAKFAST_CHOICES)),
   extra_beds: wholeInput(0, MAX_EXTRA_BEDS),
   extra_bed_fils: wholeInput(0, MAX_PRICE_FILS),
   cribs: external_exports.preprocess((value) => value ?? false, external_exports.boolean({ error: "choice_required" })),
   photos: listOf(IdSchema, MAX_ROOM_PHOTOS, "too_many_photos"),
   price_fils: wholeInput(0, MAX_PRICE_FILS),
   /** Booking (Stage F9): the fewest nights (Q235) and prices for chosen dates (Q233). */
-  min_nights: optional5(
+  min_nights: optional6(
     external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_MIN_NIGHTS, "min_nights_too_many")
   ),
   seasons: listOf(SeasonAnswersInput, MAX_SEASONS, "too_many_seasons")
@@ -88902,11 +89174,11 @@ var StayAnswersInput = external_exports.strictObject({
   check_in_until: StayTimeInput,
   check_out_until: StayTimeInput,
   facilities: listOf(OptionWord, MAX_STAY_OPTIONS, "choice_required"),
-  children: optional5(choice(CHILDREN_RULES)),
+  children: optional6(choice(CHILDREN_RULES)),
   children_from_age: wholeInput(1, MAX_CHILD_FROM_AGE),
-  pets: optional5(choice(PETS_RULES)),
-  smoking: optional5(choice(SMOKING_RULES)),
-  parties: optional5(choice(PARTIES_RULES)),
+  pets: optional6(choice(PETS_RULES)),
+  smoking: optional6(choice(SMOKING_RULES)),
+  parties: optional6(choice(PARTIES_RULES)),
   quiet_from: StayTimeInput,
   quiet_until: StayTimeInput,
   rooms: external_exports.preprocess(
@@ -88914,13 +89186,37 @@ var StayAnswersInput = external_exports.strictObject({
     external_exports.array(RoomAnswersInput).max(MAX_ROOM_TYPES, "too_many_rooms").refine((list3) => new Set(list3.map((r) => r.id)).size === list3.length, "value_invalid").nullable()
   )
 }).transform((answers) => stayColumns(stayInputOf(answers)));
+var DishAnswersInput = external_exports.strictObject({
+  name: optionalText(DISH_NAME_MAX),
+  description: optionalText(DISH_DESCRIPTION_MAX),
+  price_fils: wholeInput(0, MAX_PRICE_FILS),
+  dietary: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, "choice_required")
+});
+var MenuSectionAnswersInput = external_exports.strictObject({
+  name: optionalText(MENU_SECTION_NAME_MAX),
+  dishes: listOf(DishAnswersInput, MAX_MENU_DISHES, "too_many_dishes")
+});
+var RestaurantAnswersInput = external_exports.strictObject({
+  meals: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, "choice_required"),
+  price_level: optional6(choice(PRICE_LEVELS)),
+  features: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, "choice_required"),
+  dietary: listOf(OptionWord, MAX_RESTAURANT_OPTIONS, "choice_required"),
+  alcohol: optional6(choice(ALCOHOL_CHOICES)),
+  reservations: optional6(choice(RESERVATION_CHOICES)),
+  menu_tax: optional6(choice(MENU_TAX_CHOICES)),
+  menu: listOf(MenuSectionAnswersInput, MAX_MENU_SECTIONS, "too_many_sections").refine(
+    (sections) => dishCount(sections) <= MAX_MENU_DISHES,
+    "too_many_dishes"
+  )
+}).transform((answers) => restaurantColumns(restaurantInputOf(answers)));
 var DetailsInput = external_exports.preprocess(
   (value) => value === void 0 || value === "" ? null : value,
   external_exports.strictObject({
-    tour: optional5(TourAnswersInput),
-    experience: optional5(ExperienceAnswersInput),
-    transport: optional5(TransportAnswersInput),
-    stay: optional5(StayAnswersInput)
+    tour: optional6(TourAnswersInput),
+    experience: optional6(ExperienceAnswersInput),
+    transport: optional6(TransportAnswersInput),
+    stay: optional6(StayAnswersInput),
+    restaurant: optional6(RestaurantAnswersInput)
   }).nullable()
 );
 var tripBookingInput = {
@@ -88945,8 +89241,8 @@ var HoursInputSchema = external_exports.strictObject({
   periods: external_exports.array(
     external_exports.strictObject({
       label: optionalText(80),
-      from: optional5(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
-      to: optional5(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      from: optional6(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
+      to: optional6(external_exports.string().regex(MONTH_DAY, "month_day_invalid")),
       days: external_exports.strictObject(
         Object.fromEntries(WEEK_DAYS.map((d) => [d, DayHoursInput]))
       )
@@ -88957,10 +89253,10 @@ var HoursInputSchema = external_exports.strictObject({
 var RecurrenceInputSchema = external_exports.strictObject({
   freq: choice(["daily", "weekly"]),
   days: external_exports.array(choice(WEEK_DAYS)).max(7),
-  from: optional5(DateInput),
-  until: optional5(DateInput),
+  from: optional6(DateInput),
+  until: optional6(DateInput),
   start_time: TimeInput,
-  end_time: optional5(TimeInput)
+  end_time: optional6(TimeInput)
 }).superRefine((value, ctx) => {
   if (value.freq === "weekly" && value.days.length === 0) {
     ctx.addIssue({ code: "custom", path: ["days"], message: "days_required" });
@@ -88998,18 +89294,18 @@ var PlaceInputSchema = external_exports.strictObject({
   description: optionalText(2e4),
   category: choice(PLACE_CATEGORIES),
   ...location,
-  official_url: optional5(UrlInput),
-  hours: optional5(HoursInputSchema),
+  official_url: optional6(UrlInput),
+  hours: optional6(HoursInputSchema),
   ticket_info: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
   /** A restaurant's price range in words (Q83). */
   price_info: optionalText(200),
   /** Restaurants and places to stay: their type, from an open list (Q88); the first of `kinds` (Part 5). */
-  kind: optional5(OptionValueInput),
+  kind: optional6(OptionValueInput),
   /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
   kinds: OptionKindsInput,
-  /** A place to stay's answers and room types (Stage F8): the API keeps them for places to stay only. */
+  /** A place to stay's answers and room types (Stage F8), a restaurant's (Stage F10): the API keeps each for its own. */
   details: DetailsInput,
   /**
    * A place to stay's booking (Stage F9; Q230, Q156): confirmed at once or by the place within 24 hours, the last
@@ -89033,12 +89329,12 @@ var PlaceInputSchema = external_exports.strictObject({
 var EventInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
-  starts_at: optional5(DateTimeInput),
-  ends_at: optional5(DateTimeInput),
-  recurrence: optional5(RecurrenceInputSchema),
-  place_id: optional5(IdSchema),
+  starts_at: optional6(DateTimeInput),
+  ends_at: optional6(DateTimeInput),
+  recurrence: optional6(RecurrenceInputSchema),
+  place_id: optional6(IdSchema),
   ...location,
-  booking_url: optional5(UrlInput),
+  booking_url: optional6(UrlInput),
   price_info: optionalText(2e3),
   recommended: recommended2,
   ...provenanceInput
@@ -89050,16 +89346,16 @@ var ActivityInputSchema = external_exports.strictObject({
   title: requiredText(200),
   description: optionalText(2e4),
   kind: OptionValueInput,
-  provider: optional5(external_exports.string().max(200, "text_too_long")),
-  duration_min: optional5(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
-  place_id: optional5(IdSchema),
+  provider: optional6(external_exports.string().max(200, "text_too_long")),
+  duration_min: optional6(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  place_id: optional6(IdSchema),
   ...location,
-  booking_url: optional5(UrlInput),
+  booking_url: optional6(UrlInput),
   price_info: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
-  website: optional5(UrlInput),
-  hours: optional5(HoursInputSchema),
+  website: optional6(UrlInput),
+  hours: optional6(HoursInputSchema),
   ...listingDetailsInput,
   ...bookingInput,
   details: DetailsInput,
@@ -89073,13 +89369,13 @@ var AmenityInputSchema = external_exports.strictObject({
   type: choice(AMENITY_TYPES),
   name: requiredText(200),
   ...location,
-  hours: optional5(HoursInputSchema),
+  hours: optional6(HoursInputSchema),
   notes: optionalText(2e3),
   recommended: recommended2,
   ...contactAndPrice2,
-  website: optional5(UrlInput),
+  website: optional6(UrlInput),
   /** Transport services: their type, from an open list (Q88); the first of `kinds` (Part 5). */
-  kind: optional5(OptionValueInput),
+  kind: optional6(OptionValueInput),
   /** Up to 3 types (Part 5, Q144 B): `kind` follows the first. */
   kinds: OptionKindsInput,
   ...listingDetailsInput,
@@ -89098,8 +89394,8 @@ var AlertInputSchema = external_exports.strictObject({
   title: requiredText(200),
   message: requiredText(5e3),
   scope: AlertScopeInput.default({ district: true }),
-  starts_at: optional5(DateTimeInput),
-  ends_at: optional5(DateTimeInput),
+  starts_at: optional6(DateTimeInput),
+  ends_at: optional6(DateTimeInput),
   ...provenanceInput
 }).superRefine(endsAfterStart);
 var RequiredDateInput = external_exports.preprocess(
@@ -89109,9 +89405,9 @@ var RequiredDateInput = external_exports.preprocess(
 var OfferInputSchema = external_exports.strictObject({
   title: requiredText(120),
   details: optionalText(2e3),
-  place_id: optional5(IdSchema),
-  activity_id: optional5(IdSchema),
-  starts_on: optional5(DateInput),
+  place_id: optional6(IdSchema),
+  activity_id: optional6(IdSchema),
+  starts_on: optional6(DateInput),
   ends_on: RequiredDateInput,
   ...provenanceInput
 }).superRefine((value, ctx) => {
@@ -89128,9 +89424,9 @@ var OfferInputSchema = external_exports.strictObject({
 var TrailInputSchema = external_exports.strictObject({
   name: requiredText(200),
   summary: optionalText(600),
-  difficulty: optional5(choice(DIFFICULTIES)),
-  needs_guide: optional5(external_exports.boolean()),
-  needs_extra_ticket: optional5(external_exports.boolean()),
+  difficulty: optional6(choice(DIFFICULTIES)),
+  needs_guide: optional6(external_exports.boolean()),
+  needs_extra_ticket: optional6(external_exports.boolean()),
   ...provenanceInput
 });
 var SafePointInputSchema = external_exports.strictObject({
@@ -89138,7 +89434,7 @@ var SafePointInputSchema = external_exports.strictObject({
   notes: optionalText(2e3),
   lng: external_exports.number({ error: "location_missing" }).min(-180, "lng_invalid").max(180, "lng_invalid"),
   lat: external_exports.number({ error: "location_missing" }).min(-90, "lat_invalid").max(90, "lat_invalid"),
-  photo_media_id: optional5(IdSchema),
+  photo_media_id: optional6(IdSchema),
   ...provenanceInput
 });
 var CONTENT_TYPES = {
@@ -89161,14 +89457,14 @@ var SaveContentRequestSchema = external_exports.strictObject({
 });
 var ContentActionRequestSchema = external_exports.strictObject({
   revision: external_exports.int().min(1),
-  note: optional5(external_exports.string().max(1e3, "text_too_long"))
+  note: optional6(external_exports.string().max(1e3, "text_too_long"))
 });
 var SourceInputSchema = external_exports.strictObject({
   name: external_exports.string().trim().min(1, "text_required").max(200, "text_too_long"),
   type: choice(SOURCE_TYPES),
-  url: optional5(UrlInput),
-  terms_reviewed_at: optional5(DateInput),
-  notes: optional5(external_exports.string().max(5e3, "text_too_long"))
+  url: optional6(UrlInput),
+  terms_reviewed_at: optional6(DateInput),
+  notes: optional6(external_exports.string().max(5e3, "text_too_long"))
 });
 var CreateSourceRequestSchema = external_exports.strictObject({ data: external_exports.unknown() });
 var SaveSourceRequestSchema = external_exports.strictObject({
@@ -89241,6 +89537,12 @@ function publishProblems(type, record2, context) {
   }
   const stay = type === "places" && record2.category === "accommodation" ? stayOf(record2) : null;
   if (stay) problems.push(...stayProblems(stay, "details.stay", { contact: typeof record2.provider_id === "string" }));
+  const restaurant = type === "places" && record2.category === "food" ? restaurantOf(record2) : null;
+  if (restaurant) {
+    problems.push(
+      ...restaurantProblems(restaurant, "details.restaurant", { contact: typeof record2.provider_id === "string" })
+    );
+  }
   if (type === "events" && isBlank(record2.starts_at) && isBlank(record2.recurrence)) {
     problems.push({ field: "starts_at", message: "starts_at_missing" });
   }
@@ -89266,8 +89568,8 @@ function publishProblems(type, record2, context) {
   if (typeof record2.provider_id === "string") {
     for (const field of LISTING_TEXT_FIELDS) {
       const value = record2[field];
-      const text7 = typeof value === "string" ? value : value?.en;
-      if (contactInText(text7)) problems.push({ field, message: "contact_in_text" });
+      const text8 = typeof value === "string" ? value : value?.en;
+      if (contactInText(text8)) problems.push({ field, message: "contact_in_text" });
     }
   }
   for (const field of editableFields(type)) findTbd2(record2[field], field, problems);
@@ -89278,16 +89580,16 @@ var NodeInputSchema = external_exports.strictObject({
   name: optionalText(200),
   notes: optionalText(2e3),
   /** A real field photo (task 1.6). */
-  photo_media_id: optional5(IdSchema),
+  photo_media_id: optional6(IdSchema),
   ...provenanceInput
 });
 var EdgeInputSchema = external_exports.strictObject({
-  steps_count: optional5(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
-  difficulty: optional5(choice(DIFFICULTIES)),
-  shade: optional5(choice(SHADE_LEVELS)),
-  stroller_ok: optional5(external_exports.boolean()),
-  ascent_m: optional5(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
-  descent_m: optional5(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  steps_count: optional6(external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e5, "number_invalid")),
+  difficulty: optional6(choice(DIFFICULTIES)),
+  shade: optional6(choice(SHADE_LEVELS)),
+  stroller_ok: optional6(external_exports.boolean()),
+  ascent_m: optional6(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
+  descent_m: optional6(external_exports.number({ error: "number_invalid" }).min(0, "number_invalid").max(5e3, "number_invalid")),
   notes: optionalText(2e3),
   ...provenanceInput
 });
@@ -89300,7 +89602,7 @@ var SplitEdgeRequestSchema = external_exports.strictObject({
 });
 var CloseSegmentRequestSchema = external_exports.strictObject({
   reason: requiredText(500),
-  ends_at: optional5(DateTimeInput)
+  ends_at: optional6(DateTimeInput)
 });
 var TrailPlaceRequestSchema = external_exports.strictObject({
   place_id: IdSchema,
@@ -89313,7 +89615,7 @@ var AUDIO_TYPES = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/aac": "aac",
 var IMAGE_TYPES = { "image/webp": "webp" };
 var MediaInputSchema = external_exports.strictObject({
   alt: optionalText(300),
-  credit: optional5(external_exports.string().max(200, "text_too_long")),
+  credit: optional6(external_exports.string().max(200, "text_too_long")),
   ...provenanceInput
 });
 var PlaceMediaLinkSchema = external_exports.strictObject({
@@ -89902,7 +90204,8 @@ var LISTING_RULES = {
     priceInWords: true,
     duration: false,
     bookable: false,
-    questions: null
+    // Its meals, price level, seating and features, dietary options, alcohol, reservations and menu (Stage F10).
+    questions: "restaurant"
   },
   accommodation: {
     type: "places",
@@ -89970,13 +90273,13 @@ var MAX_STAY_PHOTOS = 20;
 var maxListingPhotos = (category) => category === "accommodation" ? MAX_STAY_PHOTOS : MAX_LISTING_PHOTOS;
 var COMMISSION_PERCENT = 20;
 var providerShareFils = (priceFils) => Math.round(priceFils * (100 - COMMISSION_PERCENT) / 100);
-var trimmedOrNull4 = (value) => {
+var trimmedOrNull5 = (value) => {
   if (value === void 0) return null;
   if (typeof value !== "string") return value;
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 };
-var optional6 = (schema) => external_exports.preprocess(trimmedOrNull4, schema.nullable());
+var optional7 = (schema) => external_exports.preprocess(trimmedOrNull5, schema.nullable());
 var requiredText2 = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
 var UrlInput2 = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
 var OptionValues2 = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
@@ -89985,26 +90288,26 @@ var ListingInputSchema = external_exports.strictObject({
   name: requiredText2(200),
   description: requiredText2(4e3),
   /** Its kind or type, from the category's choice list (LISTING_RULES.kindList; checked by the API, Q88). */
-  kind: optional6(external_exports.string().max(64, "choice_required")),
+  kind: optional7(external_exports.string().max(64, "choice_required")),
   /**
    * Its types where it may have several (LISTING_RULES.manyKinds; Part 5, Q144 B): up to MAX_KINDS, `kind` being the
    * first. Null from an app made before, which sends its first type as `kind`.
    */
   kinds: external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(MAX_KINDS, "too_many_kinds").nullable().default(null),
-  lng: optional6(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
-  lat: optional6(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
+  lng: optional7(external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid")),
+  lat: optional7(external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")),
   phone: PhoneSchema,
-  whatsapp: optional6(PhoneSchema),
-  website: optional6(UrlInput2),
+  whatsapp: optional7(PhoneSchema),
+  website: optional7(UrlInput2),
   /** A simple week plus a note (Q85). */
-  hours: optional6(HoursInputSchema),
-  price_fils: optional6(whole4(MAX_PRICE_FILS)),
+  hours: optional7(HoursInputSchema),
+  price_fils: optional7(whole4(MAX_PRICE_FILS)),
   /** A value of the `price_unit` choice list (checked by the API, Q88). */
-  price_unit: optional6(external_exports.string().max(32, "choice_required")),
+  price_unit: optional7(external_exports.string().max(32, "choice_required")),
   /** Restaurants: the price range in words (Q83). */
-  price_info: optional6(external_exports.string().max(200, "text_too_long")),
+  price_info: optional7(external_exports.string().max(200, "text_too_long")),
   /** Experiences and tours, in minutes. */
-  duration_min: optional6(whole4(10080)),
+  duration_min: optional7(whole4(10080)),
   /**
    * What is included and not included (values of the `included_item` list), the languages it is offered in
    * (`language`), and who can join (B1, Q96, 2026-11-09). An app made before sends none of them.
@@ -90019,14 +90322,14 @@ var ListingInputSchema = external_exports.strictObject({
    * closing some hours before the start, the most guests in one booking, confirmed by the provider or at once, and the
    * meeting point in words (its pin is lng/lat). Asked of bookable listings only; an app made before sends none.
    */
-  booking_timing: optional6(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
+  booking_timing: optional7(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").default([]),
-  book_until_hours: optional6(whole4(MAX_BOOK_UNTIL_HOURS)),
-  max_guests: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
+  book_until_hours: optional7(whole4(MAX_BOOK_UNTIL_HOURS)),
+  max_guests: optional7(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.boolean({ error: "choice_required" }).default(false),
-  meeting_point: optional6(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
+  meeting_point: optional7(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
   /** Places at each start time; for "any time in opening hours", places per day (C2.1, Q112). */
-  places: optional6(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
+  places: optional7(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLACES, "number_invalid")),
   /**
    * A tour guide's answers to the tour's questions (Stage F3, Q182–Q184), every one optional. Null when not sent (an app
    * made before, or a category without them): the listing keeps the answers it has.
@@ -90045,6 +90348,12 @@ var ListingInputSchema = external_exports.strictObject({
    */
   stay: StayInputSchema.nullable().default(null),
   /**
+   * A restaurant's meals, price level, seating and features, dietary options, alcohol, reservations and menu (Stage F10,
+   * Q238–Q245; questions/restaurant.ts), every one optional. Null when not sent (an app made before F10): the listing
+   * keeps its answers.
+   */
+  restaurant: RestaurantInputSchema.nullable().default(null),
+  /**
    * Versions, children and cancellation (Stage F5, Q156, Q157, Q160, Q163, Q194–Q198; versions.ts): the first version's
    * name, child price (per person) and group size (one price for the party, Q195); the children's ages; the second and
    * third versions; the cancellation rule. Undefined when not sent (an app made before F5): the listing keeps its own.
@@ -90053,8 +90362,8 @@ var ListingInputSchema = external_exports.strictObject({
     (value) => typeof value === "string" ? value.trim() || null : value,
     external_exports.string().max(VERSION_NAME_MAX, "text_too_long").nullable()
   ).optional(),
-  child_price_fils: optional6(whole4(MAX_PRICE_FILS)).optional(),
-  group_size: optional6(
+  child_price_fils: optional7(whole4(MAX_PRICE_FILS)).optional(),
+  group_size: optional7(
     external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")
   ).optional(),
   child_age_from: ChildAgeSchema.optional(),
@@ -90118,6 +90427,9 @@ function listingProblems(category, input2) {
   if (rule.questions === "experience" && input2.experience) {
     problems.push(...experienceProblems(experienceColumns(input2.experience), "experience"));
   }
+  if (rule.questions === "restaurant" && input2.restaurant) {
+    problems.push(...restaurantProblems(restaurantColumns(input2.restaurant), "restaurant"));
+  }
   return problems;
 }
 function bookingProblems(input2, { meetingPoint = true } = {}) {
@@ -90134,12 +90446,12 @@ function bookingProblems(input2, { meetingPoint = true } = {}) {
   }
   return problems;
 }
-var text4 = (value) => value === null || value === "" ? null : { en: value };
+var text5 = (value) => value === null || value === "" ? null : { en: value };
 var list2 = (values) => values.length === 0 ? null : [...values];
 var kindsOf = (input2) => [
   ...new Set(input2.kinds ?? (input2.kind ? [input2.kind] : []))
 ];
-var english4 = (value) => {
+var english5 = (value) => {
   if (value === null || value === void 0) return null;
   if (typeof value === "string") return value;
   return value.en ?? null;
@@ -90172,6 +90484,8 @@ function listingColumns(category, input2) {
         cancellation: input2.cancellation
       });
     }
+    const restaurant = rule.questions === "restaurant" && input2.restaurant ? restaurantColumns(input2.restaurant) : void 0;
+    if (restaurant !== void 0) columns.details = restaurant ? { restaurant } : null;
     if (stay !== void 0) {
       const roomPrice = stayPrice(stay);
       delete columns.hours;
@@ -90183,13 +90497,13 @@ function listingColumns(category, input2) {
     }
     return {
       ...columns,
-      name: text4(input2.name),
-      description: text4(input2.description),
+      name: text5(input2.name),
+      description: text5(input2.description),
       category: rule.fixed?.value,
       kind: kinds[0] ?? null,
       kinds: list2(kinds),
       official_url: input2.website,
-      price_info: rule.priceInWords ? text4(input2.price_info) : null
+      price_info: rule.priceInWords ? text5(input2.price_info) : null
     };
   }
   if (rule.type === "activities") {
@@ -90199,7 +90513,7 @@ function listingColumns(category, input2) {
     return {
       ...shared,
       ...answers === void 0 ? {} : { details: Object.values(answers)[0] ? answers : null },
-      ...sent(input2.version_name, "version_name", (v) => text4(v)),
+      ...sent(input2.version_name, "version_name", (v) => text5(v)),
       ...sent(input2.child_price_fils, "child_price_fils", (v) => count3 === "person" ? v : null),
       ...sent(input2.group_size, "group_size", (v) => count3 === "group" ? v : null),
       ...sent(input2.child_age_from, "child_age_from"),
@@ -90210,8 +90524,8 @@ function listingColumns(category, input2) {
         (list3) => list3 && list3.length > 0 ? list3.map((v) => versionColumns(v, input2.booking_timing)) : null
       ),
       ...input2.cancellation && tourRule(input2.cancellation) ? { cancellation: input2.cancellation } : {},
-      title: text4(input2.name),
-      description: text4(input2.description),
+      title: text5(input2.name),
+      description: text5(input2.description),
       kind: rule.fixed?.value ?? input2.kind,
       website: input2.website,
       duration_min: input2.duration_min,
@@ -90222,7 +90536,7 @@ function listingColumns(category, input2) {
       // One price for the party counts its people against the group size instead (Q195).
       max_guests: count3 === "group" ? null : input2.max_guests,
       instant_confirm: input2.instant_confirm,
-      meeting_point: text4(input2.meeting_point),
+      meeting_point: text5(input2.meeting_point),
       places: input2.places
     };
   }
@@ -90240,8 +90554,8 @@ function listingColumns(category, input2) {
       instant_confirm: booked && input2.instant_confirm,
       ...input2.cancellation && tourRule(input2.cancellation) ? { cancellation: input2.cancellation } : {}
     },
-    name: text4(input2.name),
-    notes: text4(input2.description),
+    name: text5(input2.name),
+    notes: text5(input2.description),
     type: rule.fixed?.value,
     kind: kinds[0] ?? null,
     kinds: list2(kinds),
@@ -90253,8 +90567,8 @@ function listingFromRecord(type, record2) {
   const value = (key2) => record2[key2] ?? null;
   const stayRecord = type === "places" && record2.category === "accommodation";
   return {
-    name: english4(type === "activities" ? record2.title : record2.name) ?? "",
-    description: english4(type === "amenities" ? record2.notes : record2.description) ?? "",
+    name: english5(type === "activities" ? record2.title : record2.name) ?? "",
+    description: english5(type === "amenities" ? record2.notes : record2.description) ?? "",
     kind: value("kind"),
     // A record from before Part 5 has its one type only.
     kinds: type === "activities" ? null : value("kinds") ?? (typeof record2.kind === "string" ? [record2.kind] : []),
@@ -90266,7 +90580,7 @@ function listingFromRecord(type, record2) {
     hours: value("hours"),
     price_fils: value("price_fils"),
     price_unit: value("price_unit"),
-    price_info: type === "places" ? english4(record2.price_info) : null,
+    price_info: type === "places" ? english5(record2.price_info) : null,
     duration_min: type === "activities" ? value("duration_min") : null,
     included: value("included") ?? [],
     not_included: value("not_included") ?? [],
@@ -90280,16 +90594,17 @@ function listingFromRecord(type, record2) {
     book_until_hours: type !== "places" || stayRecord ? value("book_until_hours") : null,
     max_guests: type === "activities" ? value("max_guests") : null,
     instant_confirm: (type !== "places" || stayRecord) && record2.instant_confirm === true,
-    meeting_point: type === "activities" ? english4(record2.meeting_point) : null,
+    meeting_point: type === "activities" ? english5(record2.meeting_point) : null,
     places: type === "activities" ? value("places") : null,
     tour: type === "activities" && record2.kind === TOUR_GUIDE_KIND ? tourInputOf(tourOf(record2)) : null,
     experience: type === "activities" && record2.kind !== TOUR_GUIDE_KIND ? experienceInputOf(experienceOf(record2)) : null,
     transport: type === "amenities" ? transportInputOf(transportOf(record2)) : null,
     stay: type === "places" && record2.category === "accommodation" ? stayInputOf(stayOf(record2)) : null,
+    restaurant: type === "places" && record2.category === "food" ? restaurantInputOf(restaurantOf(record2)) : null,
     ...type === "amenities" ? { cancellation: cancellationOf(record2) } : {},
     ...stayRecord ? { cancellation: stayCancellationOf(record2) } : {},
     ...type === "activities" ? {
-      version_name: english4(record2.version_name),
+      version_name: english5(record2.version_name),
       child_price_fils: value("child_price_fils"),
       group_size: value("group_size"),
       child_age_from: value("child_age_from"),
@@ -90300,15 +90615,15 @@ function listingFromRecord(type, record2) {
   };
 }
 var RequiredDate = external_exports.preprocess(
-  trimmedOrNull4,
+  trimmedOrNull5,
   external_exports.iso.date({ error: (issue2) => issue2.input === null ? "date_required" : "date_invalid" })
 );
 var ProviderOfferInputSchema = external_exports.strictObject({
   /** The provider's own listing the offer comes from. */
   listing_id: IdSchema,
   title: requiredText2(120),
-  details: optional6(external_exports.string().max(2e3, "text_too_long")),
-  starts_on: optional6(external_exports.iso.date({ error: "date_invalid" })),
+  details: optional7(external_exports.string().max(2e3, "text_too_long")),
+  starts_on: optional7(external_exports.iso.date({ error: "date_invalid" })),
   ends_on: RequiredDate
 }).superRefine((value, ctx) => {
   if (value.starts_on && value.ends_on < value.starts_on) {
@@ -90321,8 +90636,8 @@ var ProviderOfferInputSchema = external_exports.strictObject({
 function offerFromRecord(record2) {
   return {
     listing_id: String(record2.place_id ?? record2.activity_id ?? ""),
-    title: english4(record2.title) ?? "",
-    details: english4(record2.details),
+    title: english5(record2.title) ?? "",
+    details: english5(record2.details),
     starts_on: record2.starts_on ?? null,
     ends_on: String(record2.ends_on ?? "")
   };
@@ -90339,6 +90654,28 @@ function listingState(status, live, reviewNote, providerDraft2 = false) {
   if (status === "draft" && providerDraft2) return "draft";
   return live ? "change_waiting" : "waiting";
 }
+
+// ../../packages/shared/src/phones.ts
+function jordanMobile(text8) {
+  const digits = text8.replace(/[\s().-]/g, "");
+  const m = /^(?:\+962|00962|962|0)(7[789]\d{7})$/.exec(digits);
+  return m ? `+962${m[1]}` : null;
+}
+function internationalPhone(text8) {
+  const jordan = jordanMobile(text8);
+  if (jordan) return jordan;
+  const digits = text8.trim().replace(/[\s().-]/g, "").replace(/^00/, "+");
+  return /^\+[1-9]\d{7,14}$/.test(digits) ? digits : null;
+}
+var ContactPhoneSchema = external_exports.string().trim().max(32, "phone_invalid").transform((text8, ctx) => {
+  const phone = internationalPhone(text8);
+  if (phone === null) {
+    ctx.addIssue({ code: "custom", message: "phone_invalid" });
+    return external_exports.NEVER;
+  }
+  return phone;
+});
+var ContactPhoneRequestSchema = external_exports.strictObject({ phone: ContactPhoneSchema });
 
 // ../../packages/shared/src/bookings.ts
 var PETRA_UTC_OFFSET = "+03:00";
@@ -90380,10 +90717,10 @@ var visitorRefundFor = (cancellation, startsAt, at) => {
 var BOOKING_REASON_MAX = 300;
 var MAX_CHECK_INS = 50;
 function shortName(name2) {
-  const words4 = (name2 ?? "").trim().split(/\s+/).filter(Boolean);
-  const first = words4[0];
+  const words5 = (name2 ?? "").trim().split(/\s+/).filter(Boolean);
+  const first = words5[0];
   if (!first) return null;
-  const last = words4.length > 1 ? words4[words4.length - 1] : void 0;
+  const last = words5.length > 1 ? words5[words5.length - 1] : void 0;
   const initial = last ? [...last][0] : void 0;
   return initial ? `${first} ${initial.toUpperCase()}.` : first;
 }
@@ -90392,11 +90729,11 @@ var BOOKING_DAYS = ["all", "today", "tomorrow", "week", "month"];
 function monthOf(today) {
   const year = Number(today.slice(0, 4));
   const month = Number(today.slice(5, 7));
-  const pad = (n) => String(n).padStart(2, "0");
+  const pad2 = (n) => String(n).padStart(2, "0");
   return {
     month: today.slice(0, 7),
     first: `${today.slice(0, 7)}-01`,
-    next: month === 12 ? `${year + 1}-01-01` : `${year}-${pad(month + 1)}-01`
+    next: month === 12 ? `${year + 1}-01-01` : `${year}-${pad2(month + 1)}-01`
   };
 }
 var bookingStands = (b) => b.status === "waiting" || b.status === "confirmed" || b.status === "checked_in" || b.status === "cancelled" && b.refund === "none";
@@ -90430,13 +90767,18 @@ var BookingRequestSchema = external_exports.strictObject({
    * A place to stay (Stage F9; questions/stayBooking.ts): check-out (the day is check-in), the room types taken, each
    * child's age and the expected arrival; the adults are the booking's adults.
    */
-  stay: StayRequestSchema.optional()
+  stay: StayRequestSchema.optional(),
+  /**
+   * The visitor's phone (C4, Q266), shared with the provider once the contact details open; saved in their account
+   * for next time. An app made before C4 sends none: the account's is used, and a booking without any is refused.
+   */
+  phone: ContactPhoneSchema.optional()
 }).refine((b) => b.adults !== void 0 || b.guests !== void 0 || b.trip !== void 0, {
   path: ["adults"],
   message: "adult_needed"
 });
 var BookingReasonRequestSchema = external_exports.strictObject({
-  reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text7) => !contactInText(text7), "contact_in_text")
+  reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text8) => !contactInText(text8), "contact_in_text")
 });
 var PetraCityReasonRequestSchema = external_exports.strictObject({
   reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long")
@@ -90449,6 +90791,197 @@ var CheckInRequestSchema = external_exports.strictObject({
     })
   ).min(1, "value_invalid").max(MAX_CHECK_INS, "value_invalid")
 });
+
+// ../../packages/shared/src/money.ts
+function moneyReasonOf(b, at) {
+  if (b.status === "declined") return { kind: "refund", code: "provider_declined" };
+  if (b.status === "expired") return { kind: "refund", code: "provider_no_answer" };
+  if (b.status === "cancelled") {
+    if (b.no_show_at !== null) return { kind: "refund", code: "provider_no_show" };
+    if (b.cancelled_by === "provider") return { kind: "refund", code: "provider_cancelled" };
+    if (b.cancelled_by === "petra_city") return { kind: "refund", code: "petra_city" };
+    if (b.refund === "full") return { kind: "refund", code: "visitor_in_time" };
+    return { kind: "kept", code: b.cancellation === "non_refundable" ? "non_refundable" : "late_cancel" };
+  }
+  if (b.status === "confirmed" && b.checked_in_at === null && Date.parse(b.starts_at) <= at.getTime()) {
+    return { kind: "kept", code: "not_checked_in" };
+  }
+  return null;
+}
+var canMarkNoShow = (b, at) => b.status === "confirmed" && Date.parse(b.starts_at) <= at.getTime() && b.payout_id === null;
+var MONEY_ROW_STATES = ["held", "refund_due", "refunded", "due", "waiting", "paid", "chargeback"];
+var MONEY_PAGE = 50;
+var ManualRefundRequestSchema = external_exports.strictObject({
+  reference: external_exports.string().trim().min(1, "text_required").max(100, "text_too_long")
+});
+var MarkPaidRequestSchema = external_exports.strictObject({
+  amount_fils: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid"),
+  reference: external_exports.preprocess(
+    (v) => typeof v === "string" && v.trim() === "" ? null : v,
+    external_exports.string().trim().max(100, "text_too_long").nullable()
+  ),
+  fee_fils: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(1e7, "number_invalid").nullable(),
+  paid_on: external_exports.iso.date({ error: "date_invalid" })
+});
+var cancelledAfterSharing = (b) => b.status === "cancelled" && b.cancelled_by === "provider" && b.no_show_at === null && b.contacts_open_at !== null && b.ended_at !== null && Date.parse(b.contacts_open_at) <= Date.parse(b.ended_at);
+
+// ../../packages/shared/src/payouts.ts
+var PAYOUT_DAY_OF_MONTH = 22;
+var PAYOUT_LAST_SERVICE_DAY = 20;
+var PAYOUT_MIN_FILS = 2e4;
+var pad = (n) => String(n).padStart(2, "0");
+function nextMonth(month) {
+  const [y, m] = month.split("-").map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${pad(m + 1)}`;
+}
+function previousMonth(month) {
+  const [y, m] = month.split("-").map(Number);
+  return m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`;
+}
+function payoutDayOf(month) {
+  const day = `${month}-${pad(PAYOUT_DAY_OF_MONTH)}`;
+  const weekday = (/* @__PURE__ */ new Date(`${day}T00:00:00Z`)).getUTCDay();
+  return weekday === 5 ? addDays(day, 2) : weekday === 6 ? addDays(day, 1) : day;
+}
+var payoutOfMonth = (month) => ({
+  payout_day: payoutDayOf(month),
+  last_service_day: `${month}-${pad(PAYOUT_LAST_SERVICE_DAY)}`
+});
+function payoutOfService(day) {
+  const month = day.slice(0, 7);
+  return Number(day.slice(8, 10)) <= PAYOUT_LAST_SERVICE_DAY ? payoutOfMonth(month) : payoutOfMonth(nextMonth(month));
+}
+function openPayout(today) {
+  const month = today.slice(0, 7);
+  return Number(today.slice(8, 10)) > PAYOUT_LAST_SERVICE_DAY ? payoutOfMonth(month) : payoutOfMonth(previousMonth(month));
+}
+var payoutAfter = (p) => payoutOfMonth(nextMonth(p.last_service_day.slice(0, 7)));
+var totalOf = (list3) => ({
+  amount_fils: list3.reduce((n, m) => n + m.provider_fils, 0),
+  bookings: list3.length
+});
+function payoutPlan(money, leaving, today) {
+  const open2 = openPayout(today);
+  const after = payoutAfter(open2);
+  const started = money.filter((m) => m.started);
+  const inOpen = started.filter((m) => m.day <= open2.last_service_day);
+  const inAfter = started.filter((m) => m.day > open2.last_service_day);
+  const openTotal = totalOf(inOpen);
+  const openDue = openTotal.amount_fils > 0 && (leaving || openTotal.amount_fils >= PAYOUT_MIN_FILS);
+  const days = /* @__PURE__ */ new Map();
+  if (today <= open2.payout_day || openDue) {
+    for (const m of inOpen) days.set(m.booking_id, openDue ? open2.payout_day : null);
+    for (const m of inAfter) days.set(m.booking_id, after.payout_day);
+    return {
+      open: open2,
+      in_open: openTotal,
+      open_due: openDue,
+      next: open2,
+      in_next: openTotal,
+      below_minimum: openTotal.amount_fils > 0 && !openDue,
+      payout_days: days
+    };
+  }
+  const nextList = [...inOpen, ...inAfter];
+  const nextTotal = totalOf(nextList);
+  const below = nextTotal.amount_fils > 0 && !leaving && nextTotal.amount_fils < PAYOUT_MIN_FILS;
+  for (const m of nextList) days.set(m.booking_id, below ? null : after.payout_day);
+  return {
+    open: open2,
+    in_open: openTotal,
+    open_due: false,
+    next: after,
+    in_next: nextTotal,
+    below_minimum: below,
+    payout_days: days
+  };
+}
+var refundedByRule = (f) => f.status === "declined" || f.status === "expired" || f.status === "cancelled" && f.refund === "full";
+function moneyStateOf(f, at) {
+  if (f.paid_fils <= 0) return null;
+  if (f.payout_id !== null) return "paid";
+  if (refundedByRule(f)) return f.refunded_fils >= f.paid_fils ? "refunded" : "refund_due";
+  return Date.parse(f.starts_at) > at.getTime() ? "held" : "due";
+}
+var CONTACT_DAYS_AFTER = 3;
+var HOUR_MS3 = 60 * 60 * 1e3;
+function contactsOpenAt(cancellation, startsAt, confirmedAt) {
+  const free = freeUntilOf(cancellation, startsAt);
+  return free === null || free.getTime() <= confirmedAt.getTime() ? confirmedAt : free;
+}
+var contactsCloseAt = (endsAt) => new Date(endsAt.getTime() + CONTACT_DAYS_AFTER * 24 * HOUR_MS3);
+function serviceEndOf(startsAt, endsAt, durationMin) {
+  if (endsAt !== null) return endsAt;
+  return new Date(startsAt.getTime() + Math.max(0, durationMin ?? 0) * 60 * 1e3);
+}
+function contactsShown(b, at) {
+  if (b.status !== "confirmed" && b.status !== "checked_in") return false;
+  if (b.contacts_open_at === null || b.contacts_close_at === null) return false;
+  const now = at.getTime();
+  return Date.parse(b.contacts_open_at) <= now && now < Date.parse(b.contacts_close_at);
+}
+function contactsOpenOnConfirm(b, at) {
+  return b.contacts_close_at === null ? null : contactsOpenAt(b.cancellation, new Date(b.starts_at), at).toISOString();
+}
+var normalIban = (text8) => text8.replace(/[\s-]/g, "").toUpperCase();
+function ibanValid(iban3) {
+  if (!/^JO\d{2}[A-Z]{4}\d{4}[A-Z0-9]{18}$/.test(iban3)) return false;
+  let rest = 0;
+  for (const ch of iban3.slice(4) + iban3.slice(0, 4)) {
+    const value = ch >= "A" && ch <= "Z" ? String(ch.charCodeAt(0) - 55) : ch;
+    for (const digit of value) rest = (rest * 10 + Number(digit)) % 97;
+  }
+  return rest === 1;
+}
+var CLIQ_ALIAS_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,38}[A-Za-z0-9])?$/;
+var holderName = external_exports.string().trim().min(2, "text_required").max(100, "text_too_long");
+var password = external_exports.string().min(1, "password_required").max(1e3);
+var PayoutDetailsRequestSchema = external_exports.discriminatedUnion("method", [
+  external_exports.strictObject({
+    method: external_exports.literal("iban"),
+    holder_name: holderName,
+    bank_name: external_exports.preprocess(
+      (v) => typeof v === "string" && v.trim() === "" ? null : v,
+      external_exports.string().trim().max(100, "text_too_long").nullable()
+    ),
+    iban: external_exports.string().max(60, "iban_invalid").transform(normalIban).refine(ibanValid, "iban_invalid"),
+    password
+  }),
+  external_exports.strictObject({
+    method: external_exports.literal("cliq_alias"),
+    holder_name: holderName,
+    alias: external_exports.string().trim().regex(CLIQ_ALIAS_PATTERN, "alias_invalid"),
+    password
+  }),
+  external_exports.strictObject({
+    method: external_exports.literal("cliq_mobile"),
+    holder_name: holderName,
+    mobile: external_exports.string().max(32, "mobile_invalid").transform((text8, ctx) => {
+      const mobile = jordanMobile(text8);
+      if (mobile === null) {
+        ctx.addIssue({ code: "custom", message: "mobile_invalid" });
+        return external_exports.NEVER;
+      }
+      return mobile;
+    }),
+    password
+  })
+]);
+function payoutDetailsOf(request) {
+  switch (request.method) {
+    case "iban":
+      return { method: "iban", holder_name: request.holder_name, bank_name: request.bank_name, iban: request.iban };
+    case "cliq_alias":
+      return { method: "cliq_alias", holder_name: request.holder_name, alias: request.alias };
+    case "cliq_mobile":
+      return { method: "cliq_mobile", holder_name: request.holder_name, mobile: request.mobile };
+  }
+}
+function payoutEnding(details) {
+  const where = details.method === "iban" ? details.iban : details.method === "cliq_alias" ? details.alias : details.mobile;
+  return where.slice(-4);
+}
+var payoutNumber = (n) => `PO-${String(n).padStart(6, "0")}`;
 
 // ../../packages/shared/src/reviews.ts
 function reviewRuleOf(type, record2) {
@@ -90467,7 +91000,7 @@ function summarize(stars) {
   const average = count3 === 0 ? 0 : Math.round(stars.reduce((a, b) => a + b, 0) / count3 * 10) / 10;
   return { count: count3, average, bars };
 }
-var ReviewWords = external_exports.string().trim().max(REVIEW_TEXT_MAX, "text_too_long").refine((text7) => !contactInText(text7), "contact_in_text").transform((text7) => text7 === "" ? null : text7);
+var ReviewWords = external_exports.string().trim().max(REVIEW_TEXT_MAX, "text_too_long").refine((text8) => !contactInText(text8), "contact_in_text").transform((text8) => text8 === "" ? null : text8);
 var Stars = external_exports.int({ error: "stars_required" }).min(1, "stars_required").max(MAX_STARS, "stars_required");
 var ReviewRequestSchema = external_exports.strictObject({
   listing_type: external_exports.enum(LISTING_TYPES),
@@ -90480,7 +91013,7 @@ var ReviewChangeRequestSchema = external_exports.strictObject({
   stars: Stars,
   text: ReviewWords.nullable().default(null)
 });
-var providerWords = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long").refine((text7) => !contactInText(text7), "contact_in_text");
+var providerWords = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long").refine((text8) => !contactInText(text8), "contact_in_text");
 var ReviewReplyRequestSchema = external_exports.strictObject({ text: providerWords(REVIEW_TEXT_MAX) });
 var ReviewReportRequestSchema = external_exports.strictObject({ reason: providerWords(REVIEW_REASON_MAX) });
 var changedAfterReply = (updatedAt, repliedAt) => repliedAt !== null && Date.parse(updatedAt) > Date.parse(repliedAt);
@@ -90549,7 +91082,7 @@ function listingQuality(category, listing, photos) {
   const characters = listing.description.trim().length;
   const trip = listing.transport && tripBooking(category, listing.transport) ? listing.transport : null;
   const stay = LISTING_RULES[category].questions === "stay" && listing.stay ? listing.stay : null;
-  const priced = inWords ? (listing.price_info ?? "").trim() !== "" : trip ? transportPrice(transportColumns(trip)) !== null : stay ? stayPrice(stayColumns(stay)) !== null : listing.price_fils !== null && listing.price_unit !== null;
+  const priced = inWords ? (listing.price_info ?? "").trim() !== "" || (listing.restaurant?.price_level ?? null) !== null : trip ? transportPrice(transportColumns(trip)) !== null : stay ? stayPrice(stayColumns(stay)) !== null : listing.price_fils !== null && listing.price_unit !== null;
   const hours = !HOURS_FOR_EXCELLENT.includes(category) || listing.hours !== null;
   const reaches = (rule2) => photos >= rule2.photos && characters >= rule2.characters && priced;
   const level = reaches(QUALITY_RULES.excellent) && hours ? "excellent" : reaches(QUALITY_RULES.good) ? "good" : "needs_work";
@@ -90603,25 +91136,28 @@ var QUALITY_PHOTOS = 8;
 var QUALITY_CHARACTERS = 600;
 var QUALITY_SHARES = { photos: 0.3, description: 0.2, price: 0.1, times: 0.1, details: 0.3 };
 var DETAIL_KEYS = ["included", "languages", "wheelchair", "stroller", "duration_min"];
-var words2 = (value) => typeof value === "string" ? value : value?.en ?? "";
+var words3 = (value) => typeof value === "string" ? value : value?.en ?? "";
 var filled = (value) => Array.isArray(value) && value.length > 0;
 function qualityFacts(type, category, record2) {
   const rule = LISTING_RULES[RANKED_PROVIDER_CATEGORY[category]];
   const description = type === "amenities" ? record2.notes : record2.description;
-  const priced = rule.priceInWords ? words2(record2.price_info).trim() !== "" : typeof record2.price_fils === "number" && typeof record2.price_unit === "string" && record2.price_unit !== "";
+  const restaurant = rule.questions === "restaurant" ? restaurantOf(record2) : null;
+  const priced = rule.priceInWords ? words3(record2.price_info).trim() !== "" || (restaurant?.price_level ?? null) !== null : typeof record2.price_fils === "number" && typeof record2.price_unit === "string" && record2.price_unit !== "";
   const hours = record2.hours !== null && record2.hours !== void 0;
   const stay = rule.questions === "stay" ? stayOf(record2) : null;
   const timed = rule.questions === "stay" ? stayAnswered(stay, "stay_times") : type === "places" ? hours : hours || filled(record2.start_times);
   const transport = rule.questions === "transport" ? transportOf(record2) : null;
   const trips = isBookedService(transport?.service);
   const keys = [
-    // A place to stay isn't asked what is included (Q229): its facilities, room features and breakfast say it.
+    // A place to stay isn't asked what is included (Q229): its facilities, room features and breakfast say it; nor is a
+    // restaurant (Stage F10): its features and menu say it.
     ...DETAIL_KEYS.filter(
-      (key2) => (key2 !== "duration_min" || rule.duration) && (key2 !== "included" || rule.questions !== "stay")
+      (key2) => (key2 !== "duration_min" || rule.duration) && (key2 !== "included" || rule.questions !== "stay" && rule.questions !== "restaurant")
     ),
     ...rule.questions === "tour" ? TOUR_QUALITY_KEYS : rule.questions === "experience" ? EXPERIENCE_QUALITY_KEYS : [],
     ...trips ? TRANSPORT_QUALITY_KEYS : [],
-    ...rule.questions === "stay" ? STAY_QUALITY_KEYS : []
+    ...rule.questions === "stay" ? STAY_QUALITY_KEYS : [],
+    ...rule.questions === "restaurant" ? RESTAURANT_QUALITY_KEYS : []
   ];
   const tour = rule.questions === "tour" ? tourOf(record2) : null;
   const experience = rule.questions === "experience" ? experienceOf(record2) : null;
@@ -90630,6 +91166,9 @@ function qualityFacts(type, category, record2) {
       return transportAnswered(transport, key2);
     }
     if (STAY_QUALITY_KEYS.includes(key2)) return stayAnswered(stay, key2);
+    if (RESTAURANT_QUALITY_KEYS.includes(key2)) {
+      return restaurantAnswered(restaurant, key2);
+    }
     if (rule.questions === "experience" && EXPERIENCE_QUALITY_KEYS.includes(key2)) {
       return experienceAnswered(experience, key2);
     }
@@ -90640,7 +91179,7 @@ function qualityFacts(type, category, record2) {
   };
   return {
     photos: Array.isArray(record2.gallery) ? record2.gallery.length : 0,
-    characters: words2(description).trim().length,
+    characters: words3(description).trim().length,
     priced,
     timed,
     details: keys.map((key2) => ({ key: key2, answered: answered(key2) }))
@@ -90757,7 +91296,7 @@ var DOCUMENT_WARNING_DAYS = 7;
 var DAY_MS4 = 24 * 60 * 60 * 1e3;
 function sniffDocument(bytes) {
   const at = (i) => bytes[i] ?? -1;
-  const ascii = (from, text7) => [...text7].every((c2, i) => at(from + i) === c2.charCodeAt(0));
+  const ascii = (from, text8) => [...text8].every((c2, i) => at(from + i) === c2.charCodeAt(0));
   if (at(0) === 255 && at(1) === 216 && at(2) === 255) return "image/jpeg";
   if ([137, 80, 78, 71, 13, 10, 26, 10].every((b, i) => at(i) === b)) return "image/png";
   if (ascii(0, "RIFF") && ascii(8, "WEBP")) return "image/webp";
@@ -90794,7 +91333,7 @@ var DocumentPlaceSchema = external_exports.strictObject({
   listing_id: IdSchema.nullable().default(null)
 });
 var RefuseDocumentRequestSchema = external_exports.strictObject({
-  note: external_exports.string().trim().min(1, "text_required").max(DOCUMENT_NOTE_MAX, "text_too_long").refine((text7) => !contactInText(text7), "contact_in_text")
+  note: external_exports.string().trim().min(1, "text_required").max(DOCUMENT_NOTE_MAX, "text_too_long").refine((text8) => !contactInText(text8), "contact_in_text")
 });
 var AcceptAgreementRequestSchema = external_exports.strictObject({ version: external_exports.string().min(1).max(20) });
 
@@ -90828,6 +91367,11 @@ var OPTION_LISTS = {
   bed_type: { open: true, builtIn: BED_TYPE_OPTIONS },
   // A place to stay's official rating (Q164–Q167): 5 to 1 stars and "not rated" built in, and Mohamad's own classes.
   official_rating: { open: true, builtIn: OFFICIAL_RATINGS },
+  // A restaurant's seating and features (Stage F10, Q242 A): the starter options on the F10 canvas (approved
+  // 2026-11-27), which Mohamad renames, adds to or deletes; the meals it serves (Q241 A): built in, so the Meals filter
+  // always works, renamed and reordered only.
+  restaurant_feature: { open: true, builtIn: RESTAURANT_FEATURE_OPTIONS },
+  meal: { open: false, builtIn: MEAL_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -90869,7 +91413,10 @@ var ANSWER_OPTION_LISTS = {
   experience: ["tour_transport", "bring_item", "not_suitable", "dietary", "led_by"],
   transport: [],
   // A place to stay's facilities, room features and bed types (Stage F8): providers pick from Mohamad's lists only.
-  stay: []
+  stay: [],
+  // A restaurant's dietary options (Stage F10, Q243): the Things To Do list, with a provider's own (Q143); its features
+  // and meals come from Mohamad's lists only.
+  restaurant: ["dietary"]
 };
 var sameOptionWords = (a, b) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
 function optionValueOf(label2) {
@@ -90936,7 +91483,7 @@ var PAIR = new RegExp(`(${DECIMAL})\\s*[,;\\s]\\s*(${DECIMAL})`);
 var ANY_DECIMAL = new RegExp(DECIMAL, "g");
 
 // ../../packages/shared/src/legal.ts
-var LEGAL_VERSION = "2026-11-20";
+var LEGAL_VERSION = "2026-12-01";
 
 // ../../packages/shared/src/search.ts
 var SEARCH_MIN = 2;
@@ -90967,12 +91514,12 @@ async function writeAudit(db2, entry, now = /* @__PURE__ */ new Date()) {
 }
 
 // src/auth/secrets.ts
-var import_node_crypto = require("node:crypto");
+var import_node_crypto2 = require("node:crypto");
 
 // ../../node_modules/.pnpm/bcryptjs@3.0.3/node_modules/bcryptjs/index.js
 var import_crypto = __toESM(require("crypto"), 1);
 var randomFallback = null;
-function randomBytes(len) {
+function randomBytes2(len) {
   try {
     return crypto.getRandomValues(new Uint8Array(len));
   } catch {
@@ -91001,7 +91548,7 @@ function genSaltSync(rounds, seed_length) {
   if (rounds < 10) salt.push("0");
   salt.push(rounds.toString());
   salt.push("$");
-  salt.push(base64_encode(randomBytes(BCRYPT_SALT_LEN), BCRYPT_SALT_LEN));
+  salt.push(base64_encode(randomBytes2(BCRYPT_SALT_LEN), BCRYPT_SALT_LEN));
   return salt.join("");
 }
 function genSalt(rounds, seed_length, callback) {
@@ -91035,19 +91582,19 @@ function genSalt(rounds, seed_length, callback) {
       });
     });
 }
-function hash2(password, salt, callback, progressCallback) {
+function hash2(password2, salt, callback, progressCallback) {
   function _async(callback2) {
-    if (typeof password === "string" && typeof salt === "number")
+    if (typeof password2 === "string" && typeof salt === "number")
       genSalt(salt, function(err, salt2) {
-        _hash(password, salt2, callback2, progressCallback);
+        _hash(password2, salt2, callback2, progressCallback);
       });
-    else if (typeof password === "string" && typeof salt === "string")
-      _hash(password, salt, callback2, progressCallback);
+    else if (typeof password2 === "string" && typeof salt === "string")
+      _hash(password2, salt, callback2, progressCallback);
     else
       nextTick(
         callback2.bind(
           this,
-          Error("Illegal arguments: " + typeof password + ", " + typeof salt)
+          Error("Illegal arguments: " + typeof password2 + ", " + typeof salt)
         )
       );
   }
@@ -91073,14 +91620,14 @@ function safeStringCompare(known, unknown2) {
   }
   return diff === 0;
 }
-function compare2(password, hashValue, callback, progressCallback) {
+function compare2(password2, hashValue, callback, progressCallback) {
   function _async(callback2) {
-    if (typeof password !== "string" || typeof hashValue !== "string") {
+    if (typeof password2 !== "string" || typeof hashValue !== "string") {
       nextTick(
         callback2.bind(
           this,
           Error(
-            "Illegal arguments: " + typeof password + ", " + typeof hashValue
+            "Illegal arguments: " + typeof password2 + ", " + typeof hashValue
           )
         )
       );
@@ -91091,7 +91638,7 @@ function compare2(password, hashValue, callback, progressCallback) {
       return;
     }
     hash2(
-      password,
+      password2,
       hashValue.substring(0, 29),
       function(err, comp) {
         if (err) callback2(err);
@@ -92569,9 +93116,9 @@ function _crypt(b, salt, rounds, callback, progressCallback) {
     while (true) if (typeof (res = next()) !== "undefined") return res || [];
   }
 }
-function _hash(password, salt, callback, progressCallback) {
+function _hash(password2, salt, callback, progressCallback) {
   var err;
-  if (typeof password !== "string" || typeof salt !== "string") {
+  if (typeof password2 !== "string" || typeof salt !== "string") {
     err = Error("Invalid string / salt: Not a string");
     if (callback) {
       nextTick(callback.bind(this, err));
@@ -92606,8 +93153,8 @@ function _hash(password, salt, callback, progressCallback) {
     } else throw err;
   }
   var r1 = parseInt(salt.substring(offset, offset + 1), 10) * 10, r2 = parseInt(salt.substring(offset + 1, offset + 2), 10), rounds = r1 + r2, real_salt = salt.substring(offset + 3, offset + 25);
-  password += minor >= "a" ? "\0" : "";
-  var passwordb = utf8Array(password), saltb = base64_decode(real_salt, BCRYPT_SALT_LEN);
+  password2 += minor >= "a" ? "\0" : "";
+  var passwordb = utf8Array(password2), saltb = base64_decode(real_salt, BCRYPT_SALT_LEN);
   function finish(bytes) {
     var res = [];
     res.push("$2");
@@ -92637,15 +93184,15 @@ function _hash(password, salt, callback, progressCallback) {
 }
 
 // src/auth/secrets.ts
-var newToken = () => (0, import_node_crypto.randomBytes)(32).toString("base64url");
-var tokenHash = (token) => (0, import_node_crypto.createHash)("sha256").update(token).digest("hex");
+var newToken = () => (0, import_node_crypto2.randomBytes)(32).toString("base64url");
+var tokenHash = (token) => (0, import_node_crypto2.createHash)("sha256").update(token).digest("hex");
 function sameSecret(a, b) {
-  const left = (0, import_node_crypto.createHash)("sha256").update(a).digest();
-  const right = (0, import_node_crypto.createHash)("sha256").update(b).digest();
-  return (0, import_node_crypto.timingSafeEqual)(left, right);
+  const left = (0, import_node_crypto2.createHash)("sha256").update(a).digest();
+  const right = (0, import_node_crypto2.createHash)("sha256").update(b).digest();
+  return (0, import_node_crypto2.timingSafeEqual)(left, right);
 }
-var hashPassword = (password, cost) => hash2(password, cost);
-var verifyPassword = (password, passwordHash) => compare2(password, passwordHash);
+var hashPassword = (password2, cost) => hash2(password2, cost);
+var verifyPassword = (password2, passwordHash) => compare2(password2, passwordHash);
 var dummyHashes = /* @__PURE__ */ new Map();
 function dummyHash(cost) {
   let value = dummyHashes.get(cost);
@@ -92657,7 +93204,7 @@ function dummyHash(cost) {
 }
 
 // src/bookings/routes.ts
-var import_node_crypto3 = require("node:crypto");
+var import_node_crypto4 = require("node:crypto");
 var import_express2 = __toESM(require_express2(), 1);
 
 // src/accounts/notifications.ts
@@ -92740,6 +93287,7 @@ var ACCOUNT_COLUMNS = [
   "last_login_at",
   "terms_version",
   "terms_accepted_at",
+  "phone",
   "created_at",
   "updated_at"
 ];
@@ -92750,7 +93298,8 @@ function toAccount(row) {
     name: row.name,
     email_verified: row.email_verified_at !== null,
     created_at: fromDbTime(row.created_at),
-    terms_version: row.terms_version
+    terms_version: row.terms_version,
+    phone: row.phone
   };
 }
 var findAccountByEmail = (db2, email3) => db2("accounts").where({ email: email3 }).first(ACCOUNT_COLUMNS);
@@ -92950,10 +93499,11 @@ function canonical(value) {
 }
 
 // src/payments/payments.ts
-var import_node_crypto2 = require("node:crypto");
+var import_node_crypto3 = require("node:crypto");
+var CHARGE_COMPANY = "sandbox";
 var newPaymentId = monotonicIds();
 var readPayment = (row) => fromRow("payments", row);
-var tokenHash2 = (token) => (0, import_node_crypto2.createHash)("sha256").update(token).digest("hex");
+var tokenHash2 = (token) => (0, import_node_crypto3.createHash)("sha256").update(token).digest("hex");
 var isMysql = (db2) => db2.client.dialect === "mysql";
 var inTransaction = (db2) => db2.isTransaction === true;
 function paymentViews(payments) {
@@ -92996,14 +93546,14 @@ async function nextReceiptNo(trx) {
 }
 var cancelPending = (db2, bookingId, at) => db2("payments").where({ booking_id: bookingId, kind: "charge", status: "pending" }).update({ status: "cancelled", updated_at: toDbTime(at) });
 async function startCharge(db2, booking, at) {
-  const token = (0, import_node_crypto2.randomBytes)(32).toString("base64url");
+  const token = (0, import_node_crypto3.randomBytes)(32).toString("base64url");
   const payment = {
     id: newPaymentId(at.getTime()),
     booking_id: booking.id,
     kind: "charge",
     status: "pending",
     amount_fils: booking.total_fils,
-    company: "sandbox",
+    company: CHARGE_COMPANY,
     company_ref: null,
     method: null,
     receipt_no: null,
@@ -93035,7 +93585,7 @@ async function chargePaid(trx, paymentId, method, at) {
   return readPayment(await trx("payments").where({ id: paymentId }).first());
 }
 var chargeEnded = (db2, paymentId, status, at) => db2("payments").where({ id: paymentId, status: "pending" }).update({ status, updated_at: toDbTime(at) });
-async function refundBooking(db2, bookingId, at) {
+async function refundBooking(db2, bookingId, at, byHand = null) {
   const run = async (trx) => {
     const payments = (await trx("payments").where({ booking_id: bookingId }).select("*")).map(readPayment);
     const made = [];
@@ -93051,9 +93601,9 @@ async function refundBooking(db2, bookingId, at) {
         kind: "refund",
         status: "done",
         amount_fils: left,
-        company: charge.company,
-        company_ref: null,
-        method: charge.method,
+        company: byHand === null ? charge.company : "manual",
+        company_ref: byHand,
+        method: byHand === null ? charge.method : null,
         receipt_no: await nextReceiptNo(trx),
         refund_of: charge.id,
         created_at: at.toISOString(),
@@ -93297,6 +93847,32 @@ var providerVisitorCancelled = (to, b) => ({
     SIGNATURE
   ].join("\n")
 });
+var visitorNoShow = (to, b) => ({
+  to,
+  subject: `Your Petra City booking ${b.code}: a full refund`,
+  text: [
+    what(b),
+    "",
+    "Petra City marked that the provider did not come. You get a full refund, with its receipt in a separate email.",
+    ...ourReason(b),
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var providerNoShow = (to, b) => ({
+  to,
+  subject: `Petra City marked that you did not come: ${b.code}`,
+  text: [
+    what(b),
+    "",
+    `Petra City marked this booking as "Provider didn't show": the visitor gets a full refund, and you are not paid for it. It counts as a booking you cancelled.`,
+    ...ourReason(b),
+    "",
+    `If this is wrong, write to Petra City at ${RECEIPT_ISSUER_EMAIL}.`,
+    "",
+    SIGNATURE
+  ].join("\n")
+});
 var providerCancelledByPetraCity = (to, b) => ({
   to,
   subject: `Petra City cancelled a booking: ${b.code}`,
@@ -93349,6 +93925,7 @@ var bookingLines = (b) => [
 var issuer = [RECEIPT_ISSUER, RECEIPT_ISSUER_EMAIL];
 var sandboxLine = (p) => p.company === "sandbox" ? ["", "Sandbox: a test payment. No real money moved."] : [];
 function refundReason(b) {
+  if (b.no_show_at) return "The provider did not come (Petra City marked it).";
   if (b.status === "declined") return "The provider declined the booking.";
   if (b.status === "expired") return "The provider did not confirm the booking in time.";
   if (b.cancelled_by === "provider") return "The provider cancelled the booking.";
@@ -93391,7 +93968,7 @@ var refundReceipt = (to, b, refund, paidReceiptNo) => ({
     "",
     ...bookingLines(b),
     `Refunded: ${jod(refund.amount_fils)}`,
-    `Back to: ${refund.method ? `${refund.method}, ` : ""}the way you paid`,
+    refund.company === "manual" ? `Sent by: Petra City, directly${refund.company_ref ? ` (reference ${refund.company_ref})` : ""}` : `Back to: ${refund.method ? `${refund.method}, ` : ""}the way you paid`,
     "",
     refundReason(b),
     ...sandboxLine(refund),
@@ -93532,7 +94109,7 @@ var stayRulesOf = (pd) => ({
   meeting_point: null,
   places: null
 });
-var english5 = (value) => value && typeof value === "object" ? value.en ?? null : typeof value === "string" ? value : null;
+var english6 = (value) => value && typeof value === "object" ? value.en ?? null : typeof value === "string" ? value : null;
 var versionTimes = (listing, v, day) => startTimesOn({ ...listing.rules, start_times: v.start_times }, listing.hours, v.duration_min, day);
 async function bookable(db2, listingId, now) {
   if (!isUlid(listingId)) return null;
@@ -93567,13 +94144,13 @@ async function bookable(db2, listingId, now) {
   return {
     id: row.id,
     type,
-    name: english5(type === "activities" ? pd.title : pd.name) ?? "",
+    name: english6(type === "activities" ? pd.title : pd.name) ?? "",
     rules: { ...rules, book_until_hours: rules.book_until_hours },
     hours: pd.hours ?? null,
     versions,
     agesAsked: type === "activities" && asksAges(versions, childAgesOf(pd)),
     cancellation: type === "places" ? stayCancellationOf(pd) : cancellationOf(pd),
-    meetingPoint: activityPin ? english5(rules.meeting_point) : null,
+    meetingPoint: activityPin ? english6(rules.meeting_point) : null,
     lng: pinned && typeof pd.lng === "number" ? pd.lng : null,
     lat: pinned && typeof pd.lat === "number" ? pd.lat : null,
     provider: {
@@ -93656,7 +94233,7 @@ async function tripTimesOf(db2, listing, vehicle, day, at, query) {
 }
 async function newCode(db2) {
   for (let i = 0; i < 20; i += 1) {
-    const code = `PC-${Array.from({ length: 4 }, () => BOOKING_CODE_LETTERS[(0, import_node_crypto3.randomInt)(BOOKING_CODE_LETTERS.length)]).join("")}`;
+    const code = `PC-${Array.from({ length: 4 }, () => BOOKING_CODE_LETTERS[(0, import_node_crypto4.randomInt)(BOOKING_CODE_LETTERS.length)]).join("")}`;
     if (!await db2("bookings").where({ code }).first("id")) return code;
   }
   throw new Error("No free booking code after 20 tries");
@@ -93672,7 +94249,7 @@ var partyView = (b) => ({
   trip: b.trip ? { ...b.trip, kept_until: b.ends_at } : null,
   stay: b.stay
 });
-var bookingView = (b, payments = []) => ({
+var bookingView = (b, payments = [], contact = null) => ({
   ...partyView(b),
   id: b.id,
   code: b.code,
@@ -93698,10 +94275,31 @@ var bookingView = (b, payments = []) => ({
   cancel_reason: b.cancel_reason,
   refund: b.refund,
   checked_in_at: b.checked_in_at,
-  created_at: b.created_at
+  created_at: b.created_at,
+  contacts: { contact, opens_at: b.contacts_open_at, closes_at: b.contacts_close_at },
+  no_show: b.no_show_at !== null
 });
 var readBooking = (row) => fromRow("bookings", row);
-var visitorView = async (db2, b) => bookingView(b, await paymentsOfBooking(db2, b.id));
+async function providerContacts(db2, bookings, at) {
+  const shown = bookings.filter((b) => b.provider_id !== null && contactsShown(b, at));
+  if (shown.length === 0) return /* @__PURE__ */ new Map();
+  const ids = [...new Set(shown.map((b) => b.provider_id))];
+  const phones = new Map(
+    (await db2("providers").whereIn("id", ids).select("id", "visitor_phone")).map((p) => [p.id, p.visitor_phone])
+  );
+  const contacts = /* @__PURE__ */ new Map();
+  for (const b of shown) {
+    const phone = phones.get(b.provider_id);
+    if (phone) contacts.set(b.id, { name: b.provider_name ?? "", phone });
+  }
+  return contacts;
+}
+async function forgetVisitorPhones(db2, at) {
+  await db2("bookings").whereNotNull("visitor_phone").andWhere(
+    (q) => q.where("contacts_close_at", "<=", toDbTime(at)).orWhereIn("status", ["cancelled", "declined", "expired", "unpaid"])
+  ).update({ visitor_phone: null });
+}
+var visitorView = async (db2, b, at) => bookingView(b, await paymentsOfBooking(db2, b.id), (await providerContacts(db2, [b], at)).get(b.id) ?? null);
 async function send(mailer, message) {
   if (!mailer || !message) return;
   try {
@@ -93723,7 +94321,7 @@ var providerAccountOf = async (db2, providerId) => {
 async function mailBooking(db2, b) {
   if (!b.price_unit) return b;
   const row = await db2("options").where({ list: "price_unit", value: b.price_unit }).first("label");
-  return { ...b, unit_label: row ? english5(parseJson(row.label)) : null };
+  return { ...b, unit_label: row ? english6(parseJson(row.label)) : null };
 }
 var tell = (db2, accountId, kind, b, at, note = null) => accountId ? notify(db2, accountId, { kind, subject: b.listing_name, note, target_type: "booking", target_id: b.id }, at) : null;
 async function tellBooked(db2, b, paid, at, mailer) {
@@ -93772,6 +94370,7 @@ async function lapseUnpaid(db2, at) {
 }
 async function expireBookings(db2, at, mailer) {
   await lapseUnpaid(db2, at);
+  await forgetVisitorPhones(db2, at);
   const due = await db2("bookings").where({ status: "waiting" }).andWhere("reply_by", "<=", toDbTime(at)).select("*");
   let expired = 0;
   for (const row of due) {
@@ -93951,7 +94550,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     };
     res.json(view4);
   });
-  async function bookStay(res, accountId, listing, answers, body, at) {
+  async function bookStay(res, accountId, phone, listing, answers, body, at) {
     const request = body.stay;
     if (!request) {
       return sendError(res, 400, "invalid_request", { fields: [{ field: "stay", message: "value_invalid" }] });
@@ -93993,6 +94592,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     const endsAt = stayEndsAt(request.check_out, answers);
     const total = quote.total_fils;
     const rooms = picks.reduce((sum, p) => sum + p.count, 0);
+    const closeAt = contactsCloseAt(endsAt).toISOString();
     const made = await db2.transaction(async (trx) => {
       if (trx.client.dialect === "mysql") {
         await trx("places").where({ id: listing.id }).forUpdate().first("id");
@@ -94037,7 +94637,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
           nights,
           rooms: picks.map((p) => ({
             id: p.room.id,
-            name: english5(p.room.name) ?? "",
+            name: english6(p.room.name) ?? "",
             count: p.count,
             extra_beds: p.extraBeds
           })),
@@ -94055,6 +94655,12 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
         confirmed_at: null,
         ended_at: null,
         checked_in_at: null,
+        payout_id: null,
+        visitor_phone: phone,
+        contacts_open_at: null,
+        contacts_close_at: closeAt,
+        no_show_at: null,
+        no_show_by: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString()
       };
@@ -94077,7 +94683,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     }
     res.status(201).json(bookingView(made));
   }
-  async function bookTrip(res, accountId, listing, answers, body, at) {
+  async function bookTrip(res, accountId, phone, listing, answers, body, at) {
     const trip = body.trip;
     if (!trip) {
       return sendError(res, 400, "invalid_request", { fields: [{ field: "trip", message: "value_invalid" }] });
@@ -94113,6 +94719,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     const endsAt = new Date(startsAt.getTime() + kept * MINUTE_MS);
     const ends = tripEnds(answers, trip.direction);
     const total = quote.total_fils;
+    const closeAt = contactsCloseAt(endsAt).toISOString();
     const made = await db2.transaction(async (trx) => {
       if (trx.client.dialect === "mysql") {
         await trx("amenities").where({ id: listing.id }).forUpdate().first("id");
@@ -94141,7 +94748,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
         lat: null,
         instant: listing.rules.instant_confirm,
         version_id: vehicle.id,
-        version_name: english5(vehicle.name),
+        version_name: english6(vehicle.name),
         adults: null,
         children: null,
         infants: null,
@@ -94172,6 +94779,12 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
         confirmed_at: null,
         ended_at: null,
         checked_in_at: null,
+        payout_id: null,
+        visitor_phone: phone,
+        contacts_open_at: null,
+        contacts_close_at: closeAt,
+        no_show_at: null,
+        no_show_by: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString()
       };
@@ -94191,11 +94804,17 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     const listing = await bookable(db2, body.listing_id, now());
     if (!listing) return sendError(res, 404, "not_found");
     const at = now();
+    const phone = body.phone ?? account.phone ?? null;
+    if (!phone)
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "phone", message: "phone_needed" }] });
+    if (phone !== account.phone) {
+      await db2("accounts").where({ id: account.id }).update({ phone, updated_at: toDbTime(at) });
+    }
     await lapseUnpaid(db2, at);
     const earlier = await db2("bookings").where({ account_id: account.id, listing_type: listing.type, listing_id: listing.id, status: "paying" }).select("id");
     for (const { id: id2 } of earlier) await leaveUnpaid(db2, id2, at);
-    if (listing.transport) return bookTrip(res, account.id, listing, listing.transport, body, at);
-    if (listing.stay) return bookStay(res, account.id, listing, listing.stay, body, at);
+    if (listing.transport) return bookTrip(res, account.id, phone, listing, listing.transport, body, at);
+    if (listing.stay) return bookStay(res, account.id, phone, listing, listing.stay, body, at);
     if (body.trip || body.stay) {
       const field = body.trip ? "trip" : "stay";
       return sendError(res, 400, "invalid_request", { fields: [{ field, message: "value_invalid" }] });
@@ -94222,6 +94841,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     const startsAt = startsAtOf(body.day, body.start_time);
     const total = quote.total_fils;
     const places = version2.places ?? 0;
+    const closeAt = contactsCloseAt(serviceEndOf(startsAt, null, version2.duration_min ?? null)).toISOString();
     const made = await db2.transaction(async (trx) => {
       if (trx.client.dialect === "mysql") {
         await trx("activities").where({ id: listing.id }).forUpdate().first("id");
@@ -94268,6 +94888,12 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
         confirmed_at: null,
         ended_at: null,
         checked_in_at: null,
+        payout_id: null,
+        visitor_phone: phone,
+        contacts_open_at: null,
+        contacts_close_at: closeAt,
+        no_show_at: null,
+        no_show_by: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString()
       };
@@ -94309,7 +94935,8 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
       db2,
       bookings.map((b) => b.id)
     );
-    const all = bookings.map((b) => bookingView(b, payments.get(b.id) ?? []));
+    const contacts = await providerContacts(db2, bookings, at);
+    const all = bookings.map((b) => bookingView(b, payments.get(b.id) ?? [], contacts.get(b.id) ?? null));
     const ahead = (b) => Date.parse(b.starts_at) > at.getTime() && (b.status === "paying" || b.status === "waiting" || b.status === "confirmed");
     const result = { bookings: [...all.filter(ahead), ...all.filter((b) => !ahead(b)).reverse()] };
     res.json(result);
@@ -94319,7 +94946,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     await expireBookings(db2, now(), mailer);
     const b = await ownBooking(account.id, req.params.id);
     if (!b) return sendError(res, 404, "not_found");
-    res.json(await visitorView(db2, b));
+    res.json(await visitorView(db2, b, now()));
   });
   router.post("/account/bookings/:id/cancel", requireAccount, async (req, res) => {
     const { account } = myAccount(res);
@@ -94330,7 +94957,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     if (before.status === "paying") {
       if (!await leaveUnpaid(db2, before.id, at)) return sendError(res, 409, "not_allowed_now");
       const left = await ownBooking(account.id, before.id);
-      return res.json(await visitorView(db2, left ?? before));
+      return res.json(await visitorView(db2, left ?? before, now()));
     }
     const startsAt = new Date(before.starts_at);
     if (before.status !== "waiting" && before.status !== "confirmed" || startsAt.getTime() <= at.getTime()) {
@@ -94353,7 +94980,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     const providerEmail = await emailOf(db2, providerAccount);
     await send(mailer, providerEmail ? providerVisitorCancelled(providerEmail, mail) : null);
     if (refund === "full") await refundAndTell(db2, b, at, mailer);
-    res.json(await visitorView(db2, b));
+    res.json(await visitorView(db2, b, now()));
   });
   return router;
 }
@@ -94523,7 +95150,8 @@ function toApplication(row, documents) {
     submitted_at: fromDbTime(row.submitted_at),
     reviewed_at: fromDbTime(row.reviewed_at),
     agreement_version: row.agreement_version,
-    documents
+    documents,
+    visitor_phone: row.visitor_phone
   };
 }
 var findProviderByAccount = (db2, accountId) => db2("providers").where({ account_id: accountId }).first();
@@ -94586,7 +95214,11 @@ var PROVIDER_LISTS = [
   "facility",
   "room_feature",
   "bed_type",
-  "official_rating"
+  "official_rating",
+  // A restaurant's seating and features, and the meals it serves (Stage F10, Q241, Q242): providers pick from them;
+  // they cannot add their own.
+  "restaurant_feature",
+  "meal"
 ];
 var ANSWER_LIST_KEYS = {
   tour_transport: "transport",
@@ -94595,7 +95227,7 @@ var ANSWER_LIST_KEYS = {
   dietary: "dietary",
   led_by: "led_by"
 };
-var ANSWER_SETS = ["tour", "experience"];
+var ANSWER_SETS = ["tour", "experience", "restaurant"];
 function versionUnits(raw) {
   const list3 = typeof raw === "string" ? JSON.parse(raw) : raw;
   return Array.isArray(list3) ? list3.flatMap(
@@ -94618,6 +95250,17 @@ function stayHolds(details, list3, value) {
   const rooms = Array.isArray(stay.rooms) ? stay.rooms : [];
   return rooms.some(
     (r) => list3 === "room_feature" ? listOf2(r.features).includes(value) : Array.isArray(r.beds) && r.beds.some((b) => b.type === value)
+  );
+}
+function restaurantHolds(details, list3, value) {
+  const restaurant = details?.restaurant ?? null;
+  if (!restaurant) return false;
+  if (list3 === "meal") return listOf2(restaurant.meals).includes(value);
+  if (list3 === "restaurant_feature") return listOf2(restaurant.features).includes(value);
+  if (listOf2(restaurant.dietary).includes(value)) return true;
+  const menu = Array.isArray(restaurant.menu) ? restaurant.menu : [];
+  return menu.some(
+    (s) => Array.isArray(s.dishes) && s.dishes.some((d) => listOf2(d.dietary).includes(value))
   );
 }
 function swapInDetails(details, key2, from, to) {
@@ -94655,8 +95298,12 @@ async function optionLists(db2, lists = OPTION_LIST_NAMES, chooser) {
   for (const row of rows) result[row.list]?.push(view2(row));
   return result;
 }
-async function optionValues2(db2, list3, chooser) {
+async function optionValues3(db2, list3, chooser) {
   return new Set(await forChooser(db2("options").where({ list: list3 }), chooser).pluck("value"));
+}
+async function restaurantsHolding(db2, list3, value) {
+  const rows = await db2("places").where({ category: "food" }).whereNotNull("details");
+  return rows.filter((row) => restaurantHolds(detailsOf(row.details), list3, value));
 }
 async function listingsUsing(db2, list3, value) {
   const found = [];
@@ -94699,8 +95346,13 @@ async function listingsUsing(db2, list3, value) {
           (row) => answersHold(detailsOf(row.details), key2, value)
         )
       );
+      if (list3 === "dietary") add2("places", await restaurantsHolding(db2, list3, value));
       break;
     }
+    case "meal":
+    case "restaurant_feature":
+      add2("places", await restaurantsHolding(db2, list3, value));
+      break;
     case "facility":
     case "room_feature":
     case "bed_type":
@@ -94872,16 +95524,16 @@ function optionRoutes({
     if (!SUGGESTION_LISTS.includes(list3) || list3 !== kindList && list3 !== "included_item" && list3 !== "language" && !answerList) {
       return sendError(res, 409, "not_allowed_now");
     }
-    const words4 = body.label.trim().replace(/\s+/g, " ");
-    if (contactInText(words4)) {
+    const words5 = body.label.trim().replace(/\s+/g, " ");
+    if (contactInText(words5)) {
       return sendError(res, 400, "invalid_request", { fields: [{ field: "label", message: "contact_in_text" }] });
     }
     const lists = async () => optionLists(db2, PROVIDER_LISTS, provider.id);
     const choosable = await forChooser(db2("options").where({ list: list3 }), provider.id);
-    const same = choosable.find((row2) => sameOptionWords(wordsOf(row2), words4));
+    const same = choosable.find((row2) => sameOptionWords(wordsOf(row2), words5));
     if (same) return res.json({ option: view2(same), lists: await lists() });
     const taken = new Set(await db2("options").where({ list: list3 }).pluck("value"));
-    const base = optionValueOf(words4);
+    const base = optionValueOf(words5);
     let value = base;
     for (let n = 2; taken.has(value); n++) value = `${base}_${n}`;
     const last = await db2("options").where({ list: list3 }).max({ p: "position" }).first();
@@ -94891,7 +95543,7 @@ function optionRoutes({
       id: id2,
       list: list3,
       value,
-      label: JSON.stringify({ en: words4 }),
+      label: JSON.stringify({ en: words5 }),
       position: (last?.p ?? -1) + 1,
       system: false,
       providers: false,
@@ -94907,7 +95559,7 @@ function optionRoutes({
         action: "option.suggest",
         entityType: "options",
         entityId: id2,
-        after: { list: list3, value, label: words4 },
+        after: { list: list3, value, label: words5 },
         note: providerNote(provider)
       },
       t
@@ -95306,13 +95958,217 @@ async function deleteProviderListings(trx, providerId, at = /* @__PURE__ */ new 
   return { deleted, files, bookings };
 }
 
+// src/payouts/money.ts
+var dayOf2 = (v) => String(v).slice(0, 10);
+var timeOf2 = (v) => v === null || v === void 0 ? null : fromDbTime(String(v));
+async function paymentsBy(db2, scope) {
+  const query = db2("payments").whereIn("kind", ["charge", "refund", "chargeback"]).select("booking_id", "kind", "status", "amount_fils", "company", "created_at", "updated_at");
+  scope(query);
+  const rows = await query;
+  const money = /* @__PURE__ */ new Map();
+  for (const r of rows) {
+    const id2 = String(r.booking_id);
+    const m = money.get(id2) ?? { paid: 0, refunded: 0, sandbox: false, chargeback: null, failedAt: null };
+    const amount = Number(r.amount_fils);
+    if (r.kind === "charge" && r.status === "done") {
+      m.paid += amount;
+      if (r.company === "sandbox") m.sandbox = true;
+    } else if (r.kind === "refund" && r.status === "done") {
+      m.refunded += amount;
+    } else if (r.kind === "refund" && r.status === "failed") {
+      const at = timeOf2(r.updated_at);
+      if (at && (!m.failedAt || at > m.failedAt)) m.failedAt = at;
+    } else if (r.kind === "chargeback" && (r.status === "pending" || r.status === "done")) {
+      const at = timeOf2(r.created_at) ?? "";
+      m.chargeback = {
+        amount_fils: (m.chargeback?.amount_fils ?? 0) + amount,
+        at: m.chargeback && m.chargeback.at > at ? m.chargeback.at : at,
+        open: (m.chargeback?.open ?? false) || r.status === "pending"
+      };
+    }
+    money.set(id2, m);
+  }
+  return money;
+}
+async function moneyBook(db2, at, only = {}) {
+  const today = petraDate(at);
+  const query = db2("bookings").leftJoin("accounts", "accounts.id", "bookings.account_id").whereNotIn("bookings.status", NOT_PAID).orderBy([
+    { column: "bookings.day", order: "desc" },
+    { column: "bookings.starts_at", order: "desc" },
+    { column: "bookings.id", order: "desc" }
+  ]).select(
+    "bookings.id",
+    "bookings.code",
+    "bookings.listing_name",
+    "bookings.provider_id",
+    "bookings.provider_name",
+    "bookings.account_id",
+    "accounts.name as visitor_name",
+    "bookings.day",
+    "bookings.starts_at",
+    "bookings.guests",
+    "bookings.status",
+    "bookings.refund",
+    "bookings.cancelled_by",
+    "bookings.cancellation",
+    "bookings.no_show_at",
+    "bookings.checked_in_at",
+    "bookings.ended_at",
+    "bookings.payout_id",
+    "bookings.total_fils",
+    "bookings.commission_fils",
+    "bookings.provider_fils"
+  );
+  if (only.providerId) query.where("bookings.provider_id", only.providerId);
+  const bookings = await query;
+  const money = await paymentsBy(db2, (q) => {
+    if (only.providerId) q.whereIn("booking_id", db2("bookings").select("id").where({ provider_id: only.providerId }));
+  });
+  const payoutRows = await db2("payouts").modify((q) => {
+    if (only.providerId) q.where({ provider_id: only.providerId });
+  }).select("id", "number", "payout_day", "paid_on", "reference", "paid_by");
+  const payouts = new Map(
+    payoutRows.map((p) => [
+      String(p.id),
+      {
+        id: String(p.id),
+        number: payoutNumber(Number(p.number)),
+        payout_day: dayOf2(p.payout_day),
+        paid_on: dayOf2(p.paid_on),
+        reference: p.reference ?? null,
+        paid_by: p.paid_by ?? null
+      }
+    ])
+  );
+  const providerIds = [...new Set(bookings.map((b) => b.provider_id).filter((id2) => !!id2))];
+  const providers = /* @__PURE__ */ new Map();
+  for (let i = 0; i < providerIds.length; i += 500) {
+    const rows2 = await db2("providers").whereIn("id", providerIds.slice(i, i + 500)).select("id", "business_name", "account_id", "leaving_at");
+    for (const p of rows2) {
+      providers.set(String(p.id), {
+        name: String(p.business_name),
+        account_id: String(p.account_id),
+        leaving: p.leaving_at !== null && p.leaving_at !== void 0
+      });
+    }
+  }
+  const found = [];
+  for (const r of bookings) {
+    const m = money.get(String(r.id)) ?? { paid: 0, refunded: 0, sandbox: false, chargeback: null, failedAt: null };
+    const startsAt = timeOf2(r.starts_at);
+    const payoutId = r.payout_id ?? null;
+    const state = moneyStateOf(
+      {
+        status: r.status,
+        refund: r.refund ?? null,
+        starts_at: startsAt,
+        payout_id: payoutId,
+        paid_fils: m.paid,
+        refunded_fils: m.refunded
+      },
+      at
+    );
+    if (state === null) continue;
+    found.push({
+      id: String(r.id),
+      code: String(r.code),
+      listing_name: String(r.listing_name),
+      provider_id: r.provider_id ?? null,
+      provider_name: r.provider_name ?? null,
+      account_id: r.account_id ?? null,
+      visitor: r.account_id ? r.visitor_name ?? null : null,
+      day: dayOf2(r.day),
+      starts_at: startsAt,
+      guests: Number(r.guests),
+      status: r.status,
+      refund: r.refund ?? null,
+      cancelled_by: r.cancelled_by ?? null,
+      cancellation: r.cancellation,
+      no_show_at: timeOf2(r.no_show_at),
+      checked_in_at: timeOf2(r.checked_in_at),
+      ended_at: timeOf2(r.ended_at),
+      total_fils: Number(r.total_fils),
+      commission_fils: Number(r.commission_fils),
+      provider_fils: Number(r.provider_fils),
+      paid_fils: m.paid,
+      refunded_fils: m.refunded,
+      chargeback: m.chargeback,
+      refund_failed_at: m.failedAt,
+      sandbox: m.sandbox,
+      state,
+      payout: payoutId ? payouts.get(payoutId) ?? null : null
+    });
+  }
+  const unpaid = /* @__PURE__ */ new Map();
+  for (const b of found) {
+    if (!b.provider_id || b.state !== "held" && b.state !== "due") continue;
+    const list3 = unpaid.get(b.provider_id) ?? [];
+    list3.push({ booking_id: b.id, day: b.day, provider_fils: b.provider_fils, started: b.state === "due" });
+    unpaid.set(b.provider_id, list3);
+  }
+  const plans = /* @__PURE__ */ new Map();
+  for (const [id2, list3] of unpaid) plans.set(id2, payoutPlan(list3, providers.get(id2)?.leaving ?? false, today));
+  const rows = found.map((b) => {
+    if (b.state === "held") return { ...b, payout_day: payoutOfService(b.day).payout_day };
+    if (b.state === "paid") return { ...b, payout_day: b.payout?.payout_day ?? null };
+    if (b.state !== "due") return { ...b, payout_day: null };
+    const plan = b.provider_id ? plans.get(b.provider_id) : void 0;
+    if (!plan) return { ...b, payout_day: null };
+    const payoutDay = plan.payout_days.get(b.id);
+    return payoutDay === null ? { ...b, state: "waiting", payout_day: payoutAfter(plan.open).payout_day } : { ...b, payout_day: payoutDay ?? null };
+  });
+  return { today, rows, byId: new Map(rows.map((b) => [b.id, b])), plans, providers };
+}
+var lineOf = (b) => ({
+  booking_id: b.id,
+  code: b.code,
+  listing_name: b.listing_name,
+  day: b.day,
+  guests: b.guests,
+  provider_fils: b.state === "refunded" || b.state === "refund_due" ? 0 : b.provider_fils,
+  state: b.state,
+  // Waiting: paid on the first payout day they have 20 JOD (the app says so), not a set day. Paid: the day it was sent.
+  payout_day: b.state === "waiting" ? null : b.state === "paid" ? b.payout?.paid_on ?? b.payout_day : b.payout_day,
+  late_cancel: b.status === "cancelled" && b.refund === "none",
+  no_show: b.no_show_at !== null,
+  payout_number: b.payout?.number ?? null
+});
+async function providerMoney(db2, provider, at) {
+  const book = await moneyBook(db2, at, { providerId: provider.id });
+  const plan = book.plans.get(provider.id) ?? payoutPlan([], provider.leaving_at !== null, book.today);
+  const held = { amount_fils: 0, bookings: 0 };
+  const startedByMonth = /* @__PURE__ */ new Map();
+  for (const b of book.rows) {
+    if (b.state === "held") {
+      held.amount_fils += b.provider_fils;
+      held.bookings += 1;
+    }
+    if (b.state === "due" || b.state === "waiting" || b.state === "paid") {
+      const month = b.day.slice(0, 7);
+      startedByMonth.set(month, (startedByMonth.get(month) ?? 0) + b.provider_fils);
+    }
+  }
+  const lines = book.rows.map(lineOf);
+  return {
+    lines,
+    byBooking: new Map(lines.map((l) => [l.booking_id, l])),
+    next: plan.next,
+    inNext: plan.in_next,
+    held,
+    belowMinimum: plan.below_minimum,
+    startedByMonth,
+    sandbox: book.rows.some((b) => b.sandbox),
+    today: book.today
+  };
+}
+
 // src/accounts/codes.ts
-var import_node_crypto4 = require("node:crypto");
+var import_node_crypto5 = require("node:crypto");
 var CODE_TTL_MS = 10 * 60 * 1e3;
 var CODE_MAX_ATTEMPTS = 5;
-var hashCode = (id2, code) => (0, import_node_crypto4.createHash)("sha256").update(`${id2}:${code}`).digest("hex");
+var hashCode = (id2, code) => (0, import_node_crypto5.createHash)("sha256").update(`${id2}:${code}`).digest("hex");
 async function issueCode(db2, accountId, purpose, now) {
-  const code = String((0, import_node_crypto4.randomInt)(0, 1e6)).padStart(6, "0");
+  const code = String((0, import_node_crypto5.randomInt)(0, 1e6)).padStart(6, "0");
   const id2 = newId(now.getTime());
   await db2("account_codes").where({ account_id: accountId, purpose }).whereNull("used_at").delete();
   await db2("account_codes").insert({
@@ -95330,7 +96186,7 @@ async function issueCode(db2, accountId, purpose, now) {
 async function useCode(db2, accountId, purpose, code, now) {
   const row = await db2("account_codes").where({ account_id: accountId, purpose }).whereNull("used_at").andWhere("expires_at", ">", toDbTime(now)).orderBy("created_at", "desc").first("id", "code_hash", "attempts", "expires_at");
   if (!row || Number(row.attempts) >= CODE_MAX_ATTEMPTS) return false;
-  const right = (0, import_node_crypto4.timingSafeEqual)(Buffer.from(hashCode(row.id, code), "hex"), Buffer.from(row.code_hash, "hex"));
+  const right = (0, import_node_crypto5.timingSafeEqual)(Buffer.from(hashCode(row.id, code), "hex"), Buffer.from(row.code_hash, "hex"));
   if (!right) {
     await db2("account_codes").where({ id: row.id }).update({ attempts: Number(row.attempts) + 1 });
     return false;
@@ -95582,7 +96438,7 @@ var retryAfterSeconds = (kind) => ACCOUNT_LIMITS[kind].windowMs / 1e3;
 var import_express5 = __toESM(require_express2(), 1);
 
 // src/content/media.ts
-var import_node_crypto5 = require("node:crypto");
+var import_node_crypto6 = require("node:crypto");
 var import_express4 = __toESM(require_express2(), 1);
 
 // src/monitoring/storage.ts
@@ -95729,9 +96585,9 @@ async function currentLevel(db2) {
 }
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var LINE = /\[(\d{2})\/([A-Z][a-z]{2})\/(\d{4}):[^\]]*\] "[^"]*" (\d{3}) /;
-function countErrors(text7) {
+function countErrors(text8) {
   const days = /* @__PURE__ */ new Map();
-  for (const line of text7.split("\n")) {
+  for (const line of text8.split("\n")) {
     const m = LINE.exec(line);
     if (!m) continue;
     const status = Number(m[4]);
@@ -95755,13 +96611,13 @@ async function updateErrorCounts(db2, monitoring, now) {
   }
   const totals = /* @__PURE__ */ new Map();
   for (const name2 of wanted) {
-    let text7;
+    let text8;
     try {
-      text7 = (0, import_node_zlib.gunzipSync)(await (0, import_promises.readFile)((0, import_node_path3.join)(monitoring.rawLogsDir, name2))).toString("utf8");
+      text8 = (0, import_node_zlib.gunzipSync)(await (0, import_promises.readFile)((0, import_node_path3.join)(monitoring.rawLogsDir, name2))).toString("utf8");
     } catch {
       continue;
     }
-    for (const [day, counts] of countErrors(text7)) {
+    for (const [day, counts] of countErrors(text8)) {
       const into = totals.get(day) ?? /* @__PURE__ */ new Map();
       for (const [status, count3] of counts) into.set(status, (into.get(status) ?? 0) + count3);
       totals.set(day, into);
@@ -95898,7 +96754,7 @@ function toMediaView(m) {
   };
 }
 async function storeMedia(db2, uploads, upload, t) {
-  const sha2562 = (0, import_node_crypto5.createHash)("sha256").update(upload.bytes).digest("hex");
+  const sha2562 = (0, import_node_crypto6.createHash)("sha256").update(upload.bytes).digest("hex");
   const existing = await db2("media").where({ sha256: sha2562 }).first();
   if (existing) return { media: fromRow("media", existing), reused: true };
   const ext = TYPES[upload.mime];
@@ -96308,7 +97164,7 @@ function profileRoutes({ db: db2, now, uploads = null }) {
     const parsed2 = validate2(send3 ? ProfileInputSchema : ProfileDraftSchema, body.data, res);
     if (!parsed2) return;
     const problems = send3 ? profileProblems(parsed2) : [];
-    const known = await optionValues2(db2, "language", null);
+    const known = await optionValues3(db2, "language", null);
     if (parsed2.languages.some((v) => !known.has(v))) problems.push({ field: "languages", message: "choice_required" });
     if (problems.length > 0) return invalid(res, problems);
     const p = await providerRecord(db2, provider.id);
@@ -96688,7 +97544,7 @@ function documentRoutes({ db: db2, now, uploads, mailer, pack }) {
       sendError(res, 400, "invalid_request", { fields: [{ field: "file", message: "too_many_documents" }] });
       return null;
     }
-    const types = await optionValues2(db2, "document_type");
+    const types = await optionValues3(db2, "document_type");
     const type = typeof req.query.type === "string" && req.query.type.trim() !== "" ? req.query.type.trim() : null;
     if (type !== null ? !types.has(type) : types.size > 0) {
       sendError(res, 400, "invalid_request", { fields: [{ field: "type", message: "choice_required" }] });
@@ -97001,10 +97857,10 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, upl
     const body = { token, ...await view4(account) };
     res.status(status).json(body);
   }
-  async function checkPassword(email3, password) {
+  async function checkPassword(email3, password2) {
     const account = await findAccountByEmail(db2, email3);
     const hash4 = account?.password_hash ?? await dummyHash(config3.bcryptCost);
-    const right = await verifyPassword(password, hash4);
+    const right = await verifyPassword(password2, hash4);
     return { account, right: right && Boolean(account?.password_hash) };
   }
   router.post("/account/signup", async (req, res) => {
@@ -97039,6 +97895,7 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, upl
         status: "active",
         last_login_at: null,
         ...terms,
+        phone: null,
         created_at: toDbTime(t),
         updated_at: toDbTime(t)
       };
@@ -97148,6 +98005,14 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, upl
   router.get("/account/me", requireAccount, async (_req, res) => {
     res.json(await view4(myAccount(res).account));
   });
+  router.post("/account/phone", requireAccount, async (req, res) => {
+    const body = readBody(ContactPhoneRequestSchema, req, res);
+    if (!body) return;
+    const { account } = myAccount(res);
+    await db2("accounts").where({ id: account.id }).update({ phone: body.phone, updated_at: toDbTime(now()) });
+    await db2("bookings").where({ account_id: account.id }).whereNotNull("visitor_phone").update({ visitor_phone: body.phone });
+    res.json(await view4({ ...account, phone: body.phone }));
+  });
   router.post("/account/me", requireAccount, async (req, res) => {
     const body = readBody(UpdateAccountRequestSchema, req, res);
     if (!body) return;
@@ -97230,6 +98095,21 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, upl
       return sendError(res, 403, "password_incorrect");
     }
     const provider = await findProviderByAccount(db2, account.id);
+    if (provider) {
+      const money = await providerMoney(db2, provider, now());
+      const owed = money.lines.filter((l) => l.state === "due" || l.state === "waiting");
+      if (owed.length > 0) {
+        if (provider.leaving_at === null) {
+          await db2("providers").where({ id: provider.id }).update({ leaving_at: toDbTime(now()) });
+        }
+        const days = owed.map((l) => l.payout_day ?? money.next.payout_day).sort();
+        return sendError(res, 409, "payout_pending", {
+          owed_fils: owed.reduce((n, l) => n + l.provider_fils, 0),
+          payout_day: days.at(-1) ?? money.next.payout_day
+        });
+      }
+    }
+    await db2("bookings").where({ account_id: account.id }).update({ visitor_phone: null });
     const profile = provider ? await providerRecord(db2, provider.id) : null;
     const t = now();
     const removed = provider ? await db2.transaction((trx) => deleteProviderListings(trx, provider.id, t)) : null;
@@ -97259,7 +98139,7 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, upl
 // src/bookings/admin.ts
 var import_express8 = __toESM(require_express2(), 1);
 var LIST_LIMIT = 500;
-var text5 = (value) => typeof value === "string" ? value : null;
+var text6 = (value) => typeof value === "string" ? value : null;
 var rowView = (b, row, payments) => ({
   id: b.id,
   code: b.code,
@@ -97268,7 +98148,7 @@ var rowView = (b, row, payments) => ({
   listing_name: b.listing_name,
   provider_id: b.provider_id,
   provider_name: b.provider_name,
-  visitor: b.account_id ? text5(row.visitor_name) : null,
+  visitor: b.account_id ? text6(row.visitor_name) : null,
   day: b.day,
   start_time: b.start_time,
   starts_at: b.starts_at,
@@ -97285,12 +98165,14 @@ var rowView = (b, row, payments) => ({
   created_at: b.created_at,
   version_name: b.version_name,
   trip_ends: b.trip ? { from: b.trip.from, to: b.trip.to } : null,
-  stay_dates: b.stay ? { check_out: b.stay.check_out, nights: b.stay.nights, rooms: b.stay.rooms.reduce((n, r) => n + r.count, 0) } : null
+  stay_dates: b.stay ? { check_out: b.stay.check_out, nights: b.stay.nights, rooms: b.stay.rooms.reduce((n, r) => n + r.count, 0) } : null,
+  shared_cancel: cancelledAfterSharing(b) && b.contacts_open_at && b.ended_at ? { shared_at: b.contacts_open_at, cancelled_at: b.ended_at, reason: b.cancel_reason } : null,
+  no_show: b.no_show_at ? { at: b.no_show_at, by: text6(row.no_show_name) } : null
 });
-var detailView = (b, row, payments) => ({
+var detailView = (b, row, payments, providerSharedCancels) => ({
   ...rowView(b, row, payments),
   ...partyView(b),
-  visitor_email: b.account_id ? text5(row.visitor_email) : null,
+  visitor_email: b.account_id ? text6(row.visitor_email) : null,
   listing_type: b.listing_type,
   meeting_point: b.meeting_point,
   instant: b.instant,
@@ -97301,9 +98183,16 @@ var detailView = (b, row, payments) => ({
   confirmed_at: b.confirmed_at,
   checked_in_at: b.checked_in_at,
   ended_at: b.ended_at,
-  updated_at: b.updated_at
+  updated_at: b.updated_at,
+  provider_shared_cancels: providerSharedCancels
 });
-var withVisitor = (db2) => db2("bookings").leftJoin("accounts", "accounts.id", "bookings.account_id").select("bookings.*", "accounts.name as visitor_name", "accounts.email as visitor_email");
+var withVisitor = (db2) => db2("bookings").leftJoin("accounts", "accounts.id", "bookings.account_id").leftJoin("users as no_show_users", "no_show_users.id", "bookings.no_show_by").select(
+  "bookings.*",
+  "accounts.name as visitor_name",
+  "accounts.email as visitor_email",
+  "no_show_users.name as no_show_name"
+);
+var sharedCancels = (q) => q.andWhere("bookings.status", "cancelled").andWhere("bookings.cancelled_by", "provider").whereNull("bookings.no_show_at").whereNotNull("bookings.contacts_open_at").whereNotNull("bookings.ended_at").whereRaw("bookings.contacts_open_at <= bookings.ended_at");
 function dayRange(days, today) {
   switch (days) {
     case "today":
@@ -97353,6 +98242,7 @@ function adminBookingRoutes({ db: db2, now, mailer = null }) {
     const statusParam = String(req.query.status ?? "");
     const status = BOOKING_STATUSES.includes(statusParam) ? statusParam : null;
     const provider = String(req.query.provider ?? "");
+    const flagged = req.query.flag === "shared_cancel";
     const q = String(req.query.q ?? "").trim().toLowerCase().replace(/[%_]/g, "").slice(0, 100);
     const filtered = () => {
       const query = withVisitor(db2);
@@ -97371,9 +98261,11 @@ function adminBookingRoutes({ db: db2, now, mailer = null }) {
     const counted = await filtered().clearSelect().select("bookings.status").count({ n: "*" }).groupBy("bookings.status");
     const counts = Object.fromEntries(BOOKING_STATUSES.map((s) => [s, 0]));
     for (const row of counted) counts[row.status] = Number(row.n);
+    const flaggedRow = await sharedCancels(filtered().clearSelect().count({ n: "*" })).first();
     const chosen = () => {
       const query = filtered();
-      if (status) query.andWhere("bookings.status", status);
+      if (flagged) sharedCancels(query);
+      else if (status) query.andWhere("bookings.status", status);
       else query.andWhereNot("bookings.status", "unpaid");
       return query;
     };
@@ -97393,17 +98285,71 @@ function adminBookingRoutes({ db: db2, now, mailer = null }) {
     const result = {
       bookings: listed.map(({ row, b }) => rowView(b, row, payments.get(b.id) ?? [])),
       counts,
+      shared_cancels: Number(flaggedRow?.n ?? 0),
       ...await summary(at)
     };
     res.json(result);
   });
   const one = async (id2) => isUlid(String(id2)) ? await withVisitor(db2).where("bookings.id", String(id2)).first() : void 0;
+  const providerSharedCancels = async (providerId) => {
+    if (!providerId) return 0;
+    const row = await sharedCancels(
+      db2("bookings").where("bookings.provider_id", providerId).count({ n: "*" })
+    ).first();
+    return Number(row?.n ?? 0);
+  };
+  router.get("/marketplace/bookings/shared-cancels", manage, async (_req, res) => {
+    const rows = await db2("bookings").leftJoin("providers", "providers.id", "bookings.provider_id").where("bookings.status", "cancelled").andWhere("bookings.cancelled_by", "provider").whereNotNull("bookings.provider_id").select(
+      "bookings.provider_id",
+      "bookings.provider_name",
+      "providers.business_name",
+      "bookings.status",
+      "bookings.cancelled_by",
+      "bookings.no_show_at",
+      "bookings.contacts_open_at",
+      "bookings.ended_at"
+    );
+    const byProvider = /* @__PURE__ */ new Map();
+    for (const r of rows) {
+      const facts = {
+        status: "cancelled",
+        cancelled_by: "provider",
+        no_show_at: fromDbTime(text6(r.no_show_at)),
+        contacts_open_at: fromDbTime(text6(r.contacts_open_at)),
+        ended_at: fromDbTime(text6(r.ended_at))
+      };
+      const shared = cancelledAfterSharing(facts);
+      const noShow = facts.no_show_at !== null;
+      if (!shared && !noShow) continue;
+      const id2 = String(r.provider_id);
+      const p = byProvider.get(id2) ?? {
+        provider_id: id2,
+        provider_name: text6(r.business_name) ?? text6(r.provider_name) ?? "",
+        cancelled_after_sharing: 0,
+        no_shows: 0,
+        last: ""
+      };
+      if (shared) p.cancelled_after_sharing += 1;
+      if (noShow) p.no_shows += 1;
+      const when2 = facts.ended_at ?? "";
+      if (when2 > p.last) p.last = when2;
+      byProvider.set(id2, p);
+    }
+    const result = {
+      providers: [...byProvider.values()].sort(
+        (a, b) => b.cancelled_after_sharing + b.no_shows - (a.cancelled_after_sharing + a.no_shows) || b.last.localeCompare(a.last)
+      )
+    };
+    res.json(result);
+  });
   router.get("/marketplace/bookings/:id", manage, async (req, res) => {
     await expireBookings(db2, now(), mailer);
     const row = await one(req.params.id);
     if (!row) return sendError(res, 404, "not_found");
     const b = readBooking(row);
-    res.json(detailView(b, row, (await paymentsOf(db2, [b.id])).get(b.id) ?? []));
+    res.json(
+      detailView(b, row, (await paymentsOf(db2, [b.id])).get(b.id) ?? [], await providerSharedCancels(b.provider_id))
+    );
   });
   router.post("/marketplace/bookings/:id/cancel", manage, async (req, res) => {
     const body = readBody(PetraCityReasonRequestSchema, req, res);
@@ -97453,7 +98399,9 @@ function adminBookingRoutes({ db: db2, now, mailer = null }) {
     const providerEmail = await emailOf(db2, providerAccount?.account_id ?? null);
     await send(mailer, providerEmail ? providerCancelledByPetraCity(providerEmail, mail) : null);
     await refundAndTell(db2, b, at, mailer);
-    res.json(detailView(b, row, (await paymentsOf(db2, [b.id])).get(b.id) ?? []));
+    res.json(
+      detailView(b, row, (await paymentsOf(db2, [b.id])).get(b.id) ?? [], await providerSharedCancels(b.provider_id))
+    );
   });
   return router;
 }
@@ -97461,7 +98409,7 @@ function adminBookingRoutes({ db: db2, now, mailer = null }) {
 // src/bookings/provider.ts
 var import_express9 = __toESM(require_express2(), 1);
 var PAST_SHOWN = 200;
-var providerView2 = (b, visitorName) => ({
+var providerView2 = (b, visitorName, at, money = null) => ({
   ...partyView(b),
   id: b.id,
   code: b.code,
@@ -97486,10 +98434,23 @@ var providerView2 = (b, visitorName) => ({
   refund: b.refund,
   confirmed_at: b.confirmed_at,
   checked_in_at: b.checked_in_at,
-  created_at: b.created_at
+  created_at: b.created_at,
+  // The visitor's full name and phone once the contact details open (C4, Q262–Q264).
+  contacts: {
+    contact: contactsShown(b, at) && b.visitor_phone ? { name: visitorName ?? "", phone: b.visitor_phone } : null,
+    opens_at: b.contacts_open_at,
+    closes_at: b.contacts_close_at
+  },
+  money: money ? {
+    state: money.state,
+    payout_day: money.payout_day,
+    late_cancel: money.late_cancel,
+    no_show: money.no_show,
+    payout_number: money.payout_number
+  } : null
 });
 var visitorNameOf = (row) => typeof row.visitor_name === "string" ? row.visitor_name : null;
-var viewOf = (row) => providerView2(readBooking(row), visitorNameOf(row));
+var viewOf = (row, at, money = null) => providerView2(readBooking(row), visitorNameOf(row), at, money);
 var withVisitor2 = (db2) => db2("bookings").leftJoin("accounts", "accounts.id", "bookings.account_id").whereNotIn("bookings.status", NOT_PAID).select("bookings.*", "accounts.name as visitor_name");
 function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
   const router = import_express9.default.Router();
@@ -97510,16 +98471,20 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
       { column: "bookings.starts_at", order: "desc" },
       { column: "bookings.id", order: "desc" }
     ]).limit(PAST_SHOWN);
-    const result = { bookings: [...coming, ...past].map(viewOf) };
+    const money = await providerMoney(db2, provider, at);
+    const result = {
+      bookings: [...coming, ...past].map((row) => viewOf(row, at, money.byBooking.get(String(row.id)) ?? null))
+    };
     res.json(result);
   });
   router.get("/account/provider/bookings/:id", requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
     if (!provider) return;
-    await expireBookings(db2, now(), mailer);
+    const at = now();
+    await expireBookings(db2, at, mailer);
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, "not_found");
-    res.json(viewOf(row));
+    res.json(viewOf(row, at, (await providerMoney(db2, provider, at)).byBooking.get(String(row.id)) ?? null));
   });
   router.post("/account/provider/bookings/:id/confirm", requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
@@ -97529,14 +98494,29 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, "not_found");
     const before = readBooking(row);
-    const changed = before.status === "waiting" ? await db2("bookings").where({ id: before.id, status: "waiting" }).update({ status: "confirmed", confirmed_at: toDbTime(at), updated_at: toDbTime(at) }) : 0;
+    const opensAt = contactsOpenOnConfirm(before, at);
+    const changed = before.status === "waiting" ? await db2("bookings").where({ id: before.id, status: "waiting" }).update({
+      status: "confirmed",
+      confirmed_at: toDbTime(at),
+      // Its contact details open when its free cancellation ends, or now (C4, Q262–Q264).
+      contacts_open_at: opensAt ? toDbTime(new Date(opensAt)) : null,
+      updated_at: toDbTime(at)
+    }) : 0;
     if (changed !== 1) return sendError(res, 409, "not_allowed_now");
-    const b = { ...before, status: "confirmed", confirmed_at: at.toISOString(), updated_at: at.toISOString() };
+    const b = {
+      ...before,
+      status: "confirmed",
+      confirmed_at: at.toISOString(),
+      contacts_open_at: opensAt,
+      updated_at: at.toISOString()
+    };
     await tell(db2, b.account_id, "booking_confirmed", b, at);
     const email3 = await visitorEmail(b);
     await send(mailer, email3 ? visitorConfirmed(email3, await mailBooking(db2, b)) : null);
     if (pack) await pack.refreshRanking();
-    res.json(providerView2(b, visitorNameOf(row)));
+    res.json(
+      providerView2(b, visitorNameOf(row), at, (await providerMoney(db2, provider, at)).byBooking.get(b.id) ?? null)
+    );
   });
   router.post("/account/provider/bookings/:id/decline", requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
@@ -97569,7 +98549,9 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
     await send(mailer, email3 ? visitorDeclined(email3, await mailBooking(db2, b)) : null);
     await refundAndTell(db2, b, at, mailer);
     if (pack) await pack.refreshRanking();
-    res.json(providerView2(b, visitorNameOf(row)));
+    res.json(
+      providerView2(b, visitorNameOf(row), at, (await providerMoney(db2, provider, at)).byBooking.get(b.id) ?? null)
+    );
   });
   router.post("/account/provider/bookings/:id/cancel", requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
@@ -97604,7 +98586,9 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
     await send(mailer, email3 ? visitorCancelledByProvider(email3, await mailBooking(db2, b)) : null);
     await refundAndTell(db2, b, at, mailer);
     if (pack) await pack.refreshRanking();
-    res.json(providerView2(b, visitorNameOf(row)));
+    res.json(
+      providerView2(b, visitorNameOf(row), at, (await providerMoney(db2, provider, at)).byBooking.get(b.id) ?? null)
+    );
   });
   router.post("/account/provider/check-ins", requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
@@ -97635,7 +98619,7 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
           code: item.code,
           at: when2.toISOString(),
           outcome,
-          booking: providerView2(b, visitorNameOf(row))
+          booking: providerView2(b, visitorNameOf(row), at)
         });
         continue;
       }
@@ -97644,7 +98628,7 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
         code: item.code,
         at: when2.toISOString(),
         outcome: outcome === "checked_in" ? checkInOutcome(readBooking(latest), when2) : outcome,
-        booking: viewOf(latest)
+        booking: viewOf(latest, at)
       });
     }
     const result = { results };
@@ -97653,12 +98637,979 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
   return router;
 }
 
-// src/payments/sandbox.ts
+// src/payouts/admin.ts
+var import_express11 = __toESM(require_express2(), 1);
+
+// src/payouts/emails.ts
+var SIGNATURE3 = "Petra City, your guide to Petra District.";
+var PAYOUT_METHOD_WORDS = {
+  iban: "IBAN",
+  cliq_alias: "CliQ alias",
+  cliq_mobile: "CliQ mobile number"
+};
+var momentWords = (at) => at.toLocaleString("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: PETRA_TIME_ZONE
+});
+var payoutDetailsChanged = (to, method, ending, at) => ({
+  to,
+  subject: "Your Petra City payout details were changed",
+  text: [
+    `Your payout details were changed on ${momentWords(at)}: ${PAYOUT_METHOD_WORDS[method]} ending ${ending}.`,
+    "",
+    "Petra City pays your 80% there from now on, on the 22nd of each month.",
+    `If you did not change them, write to Petra City at once (${RECEIPT_ISSUER_EMAIL}) and change your password.`,
+    "",
+    SIGNATURE3
+  ].join("\n")
+});
+var jod2 = (fils) => `${formatJod(fils)} JOD`;
+var dayWords = (day) => (/* @__PURE__ */ new Date(`${day}T12:00:00+03:00`)).toLocaleDateString("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: PETRA_TIME_ZONE
+});
+var plural3 = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+var payoutSent = (to, s) => ({
+  to,
+  subject: `Petra City paid you ${jod2(s.amount_fils)}: statement ${s.number}`,
+  text: [
+    `Statement ${s.number}`,
+    `Payout of ${dayWords(s.payout_day)}, for your services that started by ${dayWords(s.last_service_day)}.`,
+    `Paid on ${dayWords(s.paid_on)} to your ${PAYOUT_METHOD_WORDS[s.method]} ending ${s.ending}${s.reference ? ` (reference ${s.reference})` : ""}.`,
+    "",
+    RECEIPT_ISSUER,
+    RECEIPT_ISSUER_EMAIL,
+    "",
+    ...s.lines.map(
+      (l) => `${l.code} \xB7 ${l.listing_name} \xB7 ${dayWords(l.day)}: price ${jod2(l.total_fils)}, Petra City 20% ${jod2(l.commission_fils)}, you ${jod2(l.provider_fils)}`
+    ),
+    "",
+    `Paid to you: ${jod2(s.amount_fils)} for ${plural3(s.bookings, "booking", "bookings")}. Petra City paid the transfer fee.`,
+    ...s.sandbox ? ["", "Sandbox: a test payout. No real money moved."] : [],
+    "",
+    "It is also in the Petra City app: Provider Mode, Account, Earnings, Payouts.",
+    "",
+    SIGNATURE3
+  ].join("\n")
+});
+var payoutDetailsNeeded = (to, amountFils, payoutDay) => ({
+  to,
+  subject: "Add your payout details so Petra City can pay you",
+  text: [
+    `Petra City owes you ${jod2(amountFils)} for services that have started, in the payout of ${dayWords(payoutDay)}.`,
+    "",
+    "Add where to pay you (an IBAN, a CliQ alias or a CliQ mobile number) in the Petra City app: Provider Mode, Account, Earnings, Payout details. Your payout waits until then.",
+    "",
+    SIGNATURE3
+  ].join("\n")
+});
+
+// src/payouts/routes.ts
 var import_express10 = __toESM(require_express2(), 1);
+var LINES_SHOWN = 50;
+var detailsView = (row) => ({
+  method: row.method,
+  ending: row.ending,
+  updated_at: fromDbTime(String(row.updated_at))
+});
+var detailsOf2 = async (db2, providerId) => {
+  const row = await db2("payout_details").where({ provider_id: providerId }).first("method", "ending", "updated_at");
+  return row ? detailsView(row) : null;
+};
+var PAYOUTS_SHOWN = 24;
+var payoutListItem = (p) => ({
+  id: String(p.id),
+  number: payoutNumber(Number(p.number)),
+  payout_day: String(p.payout_day).slice(0, 10),
+  last_service_day: String(p.last_service_day).slice(0, 10),
+  paid_on: String(p.paid_on).slice(0, 10),
+  amount_fils: Number(p.amount_fils),
+  bookings: Number(p.bookings),
+  method: p.method,
+  ending: String(p.ending),
+  sandbox: p.sandbox === true || p.sandbox === 1 || p.sandbox === "1"
+});
+async function payoutsOf(db2, providerId, limit = PAYOUTS_SHOWN) {
+  const rows = await db2("payouts").where({ provider_id: providerId }).orderBy("number", "desc").limit(limit).select("*");
+  return rows.map(payoutListItem);
+}
+async function statementOf(db2, payoutId) {
+  const row = await db2("payouts").where({ id: payoutId }).first();
+  if (!row) return null;
+  const lines = await db2("bookings").where({ payout_id: payoutId }).orderBy([
+    { column: "day", order: "asc" },
+    { column: "starts_at", order: "asc" },
+    { column: "id", order: "asc" }
+  ]).select("code", "listing_name", "day", "total_fils", "commission_fils", "provider_fils");
+  return {
+    ...payoutListItem(row),
+    reference: row.reference ?? null,
+    lines: lines.map((l) => ({
+      code: String(l.code),
+      listing_name: String(l.listing_name),
+      day: String(l.day).slice(0, 10),
+      total_fils: Number(l.total_fils),
+      commission_fils: Number(l.commission_fils),
+      provider_fils: Number(l.provider_fils)
+    }))
+  };
+}
+async function earningsOf(db2, provider, at) {
+  const money = await providerMoney(db2, provider, at);
+  const paidRow = await db2("payouts").where({ provider_id: provider.id }).sum({ amount: "amount_fils", bookings: "bookings" }).first();
+  const paid = { amount_fils: Number(paidRow?.amount ?? 0), bookings: Number(paidRow?.bookings ?? 0) };
+  const month = petraDate(at).slice(0, 7);
+  const lastMonth = previousMonth(month);
+  return {
+    next_payout: { ...money.next, ...money.inNext },
+    below_minimum: money.belowMinimum,
+    held: money.held,
+    paid,
+    months: [
+      { month, amount_fils: money.startedByMonth.get(month) ?? 0 },
+      { month: lastMonth, amount_fils: money.startedByMonth.get(lastMonth) ?? 0 }
+    ],
+    lines: money.lines.slice(0, LINES_SHOWN),
+    details: await detailsOf2(db2, provider.id),
+    visitor_phone: provider.visitor_phone,
+    sandbox: money.sandbox,
+    today: money.today,
+    payouts: await payoutsOf(db2, provider.id)
+  };
+}
+function payoutRoutes({ db: db2, now, mailer = null, payoutKey = null }) {
+  const router = import_express10.default.Router();
+  const { approvedProvider } = ownership(db2);
+  router.get("/account/provider/earnings", requireAccount, async (_req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    res.json(await earningsOf(db2, provider, now()));
+  });
+  router.get("/account/provider/payouts/:id", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const id2 = String(req.params.id);
+    const owned = isUlid(id2) ? await db2("payouts").where({ id: id2, provider_id: provider.id }).first("id") : void 0;
+    const statement = owned ? await statementOf(db2, id2) : null;
+    if (!statement) return sendError(res, 404, "not_found");
+    res.json(statement);
+  });
+  router.get("/account/provider/payout-details", requireAccount, async (_req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    res.json({ details: await detailsOf2(db2, provider.id) });
+  });
+  router.post("/account/provider/payout-details", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const body = readBody(PayoutDetailsRequestSchema, req, res);
+    if (!body) return;
+    const { account } = myAccount(res);
+    if (!account.password_hash || !await verifyPassword(body.password, account.password_hash)) {
+      return sendError(res, 403, "password_incorrect");
+    }
+    if (!payoutKey) return sendError(res, 503, "payouts_unavailable");
+    const details = payoutDetailsOf(body);
+    const at = now();
+    const values = {
+      method: details.method,
+      sealed: sealPayoutDetails(payoutKey, details),
+      ending: payoutEnding(details),
+      updated_at: toDbTime(at)
+    };
+    const existing = await db2("payout_details").where({ provider_id: provider.id }).first("provider_id");
+    if (existing) await db2("payout_details").where({ provider_id: provider.id }).update(values);
+    else await db2("payout_details").insert({ provider_id: provider.id, ...values, created_at: toDbTime(at) });
+    await send(mailer, payoutDetailsChanged(account.email, details.method, values.ending, at));
+    const view4 = { method: details.method, ending: values.ending, updated_at: at.toISOString() };
+    res.json({ details: view4 });
+  });
+  router.post("/account/provider/visitor-phone", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const body = readBody(ContactPhoneRequestSchema, req, res);
+    if (!body) return;
+    await db2("providers").where({ id: provider.id }).update({ visitor_phone: body.phone, updated_at: toDbTime(now()) });
+    res.json({ visitor_phone: body.phone });
+  });
+  return router;
+}
+
+// src/payouts/admin.ts
+var isMysql2 = (db2) => db2.client.dialect === "mysql";
+var endOfDay = (day) => (/* @__PURE__ */ new Date(`${day}T23:59:59+03:00`)).toISOString();
+var lastServiceDayOf = (payoutDay) => `${payoutDay.slice(0, 7)}-${String(PAYOUT_LAST_SERVICE_DAY).padStart(2, "0")}`;
+var heldOf = (b) => Math.max(0, b.paid_fils - b.refunded_fils - (b.chargeback?.amount_fils ?? 0));
+var providerNameOf = (book, b) => (b.provider_id ? book.providers.get(b.provider_id)?.name : void 0) ?? b.provider_name;
+function rowView2(book, b, at) {
+  const refunded = b.state === "refunded" || b.state === "refund_due";
+  const free = freeUntilOf(b.cancellation, new Date(b.starts_at));
+  return {
+    id: b.id,
+    code: b.code,
+    visitor: b.visitor,
+    provider_id: b.provider_id,
+    provider_name: providerNameOf(book, b),
+    listing_name: b.listing_name,
+    paid_fils: b.paid_fils,
+    refunded_fils: b.refunded_fils,
+    cancellation: b.cancellation,
+    free_until: free ? free.toISOString() : null,
+    day: b.day,
+    starts_at: b.starts_at,
+    state: b.chargeback ? "chargeback" : b.state,
+    provider_fils: refunded ? 0 : b.provider_fils,
+    commission_fils: refunded ? 0 : b.commission_fils,
+    payout_day: b.payout_day,
+    payout: b.payout ? { id: b.payout.id, number: b.payout.number, paid_on: b.payout.paid_on, reference: b.payout.reference } : null,
+    reason: moneyReasonOf(b, at),
+    chargeback: b.chargeback ? { amount_fils: b.chargeback.amount_fils, at: b.chargeback.at } : null,
+    act_by: b.state === "held" || b.state === "due" || b.state === "waiting" ? b.payout_day : null,
+    sandbox: b.sandbox
+  };
+}
+function duePayouts(book) {
+  const due = [];
+  for (const [id2, plan] of book.plans) {
+    if (!plan.open_due) continue;
+    const p = book.providers.get(id2);
+    due.push({
+      provider_id: id2,
+      name: p?.name ?? "",
+      account_id: p?.account_id ?? "",
+      leaving: p?.leaving ?? false,
+      amount_fils: plan.in_open.amount_fils,
+      bookings: plan.in_open.bookings
+    });
+  }
+  return due.sort((a, b) => a.name.localeCompare(b.name));
+}
+function nextPayoutOf(book) {
+  const open2 = openPayout(book.today);
+  const due = duePayouts(book);
+  if (book.today <= open2.payout_day || due.length > 0) {
+    return {
+      view: { ...open2, amount_fils: due.reduce((n, d) => n + d.amount_fils, 0), providers: due.length },
+      due
+    };
+  }
+  const after = payoutAfter(open2);
+  let amount = 0;
+  let providers = 0;
+  for (const plan of book.plans.values()) {
+    if (plan.next.payout_day !== after.payout_day || plan.below_minimum || plan.in_next.amount_fils === 0) continue;
+    amount += plan.in_next.amount_fils;
+    providers += 1;
+  }
+  return { view: { ...after, amount_fils: amount, providers }, due: [] };
+}
+function summaryOf(book, at) {
+  const held = { amount_fils: 0, bookings: 0 };
+  const refundable = { amount_fils: 0, bookings: 0 };
+  const refundsDue = { amount_fils: 0, bookings: 0 };
+  const month = book.today.slice(0, 7);
+  let chargebacks = 0;
+  let commission = 0;
+  for (const b of book.rows) {
+    const amount = heldOf(b);
+    if ((b.state === "held" || b.state === "due" || b.state === "waiting" || b.state === "refund_due") && amount > 0) {
+      held.amount_fils += amount;
+      held.bookings += 1;
+    }
+    if (b.state === "held") {
+      const free = freeUntilOf(b.cancellation, new Date(b.starts_at));
+      if (free && free.getTime() > at.getTime() && amount > 0) {
+        refundable.amount_fils += amount;
+        refundable.bookings += 1;
+      }
+    }
+    if (b.state === "refund_due") {
+      refundsDue.amount_fils += amount;
+      refundsDue.bookings += 1;
+    }
+    if (b.chargeback?.open) chargebacks += 1;
+    if (b.day.slice(0, 7) === month && b.state !== "refunded" && b.state !== "refund_due") {
+      commission += b.commission_fils;
+    }
+  }
+  const next = nextPayoutOf(book);
+  return {
+    today: book.today,
+    held,
+    refundable,
+    next_payout: next.view,
+    refunds_due: refundsDue,
+    chargebacks,
+    commission_month: { month, amount_fils: commission },
+    todo: refundsDue.bookings + chargebacks + next.due.length,
+    sandbox: CHARGE_COMPANY === "sandbox"
+  };
+}
+function refundsToSend(book, at) {
+  return book.rows.filter((b) => b.state === "refund_due").map((b) => ({
+    booking_id: b.id,
+    code: b.code,
+    visitor: b.visitor,
+    listing_name: b.listing_name,
+    provider_name: providerNameOf(book, b),
+    amount_fils: heldOf(b),
+    reason: moneyReasonOf(b, at),
+    since: b.refund_failed_at ?? b.ended_at ?? b.starts_at
+  })).sort((a, b) => a.since.localeCompare(b.since));
+}
+async function detailsOf3(db2, providerIds) {
+  const found = /* @__PURE__ */ new Map();
+  if (providerIds.length === 0) return found;
+  const rows = await db2("payout_details").whereIn("provider_id", providerIds).select("provider_id", "method", "ending", "updated_at");
+  for (const r of rows) {
+    found.set(String(r.provider_id), {
+      method: r.method,
+      ending: String(r.ending),
+      updated_at: fromDbTime(String(r.updated_at))
+    });
+  }
+  return found;
+}
+async function askedAt(db2, accountIds) {
+  const found = /* @__PURE__ */ new Map();
+  const ids = accountIds.filter((id2) => id2 !== "");
+  if (ids.length === 0) return found;
+  const rows = await db2("account_notifications").whereIn("account_id", ids).where({ kind: "payout_details_needed" }).groupBy("account_id").select("account_id").max({ at: "created_at" });
+  for (const r of rows) if (r.at) found.set(r.account_id, fromDbTime(String(r.at)));
+  return found;
+}
+async function askForDetails(db2, mailer, provider, amountFils, payoutDay, at) {
+  await notifyProvider(
+    db2,
+    provider.id,
+    { kind: "payout_details_needed", subject: `${formatJod(amountFils)} JOD`, target_type: "payout", target_id: null },
+    at
+  );
+  const email3 = await emailOf(db2, provider.account_id);
+  await send(mailer, email3 ? payoutDetailsNeeded(email3, amountFils, payoutDay) : null);
+}
+var whereOf = (d) => d.method === "iban" ? d.iban : d.method === "cliq_alias" ? d.alias : d.mobile;
+async function userNames(db2, ids) {
+  const wanted = [...new Set(ids.filter((id2) => !!id2))];
+  if (wanted.length === 0) return /* @__PURE__ */ new Map();
+  const rows = await db2("users").whereIn("id", wanted).select("id", "name");
+  return new Map(rows.map((u) => [u.id, u.name]));
+}
+var STEP_ORDER = {
+  booked: 0,
+  paid: 1,
+  confirmed: 2,
+  free_cancel_ended: 3,
+  service: 4,
+  checked_in: 5,
+  no_show: 6,
+  cancelled: 6,
+  declined: 6,
+  expired: 6,
+  refund_failed: 7,
+  refunded: 8,
+  in_payout: 9,
+  paid_out: 10,
+  chargeback: 11
+};
+async function timelineOf(db2, booking, b, providerName, at) {
+  const payments = await paymentsOfBooking(db2, booking.id);
+  const cancelLine = booking.cancelled_by === "petra_city" ? await db2("audit_log").where({ action: "booking.cancel", entity_type: "bookings", entity_id: booking.id }).orderBy("id", "desc").first("user_id") : void 0;
+  const names = await userNames(db2, [booking.no_show_by, b.payout?.paid_by, cancelLine?.user_id]);
+  const now = at.getTime();
+  const steps = [];
+  const add2 = (kind, when2, more = {}) => steps.push({
+    kind,
+    at: when2,
+    by: null,
+    amount_fils: null,
+    number: null,
+    note: null,
+    tag: null,
+    payout_day: null,
+    sandbox: false,
+    ahead: when2 === null || Date.parse(when2) > now,
+    ...more
+  });
+  add2("booked", booking.created_at, { by: b.visitor });
+  for (const p of payments) {
+    const receipt2 = p.receipt_no ? receiptNumber(p.receipt_no) : null;
+    const sandbox = p.company === "sandbox";
+    if (p.kind === "charge" && p.status === "done") {
+      add2("paid", p.done_at ?? p.created_at, { by: b.visitor, amount_fils: p.amount_fils, number: receipt2, sandbox });
+    } else if (p.kind === "refund" && p.status === "failed") {
+      add2("refund_failed", p.updated_at, { amount_fils: p.amount_fils, sandbox });
+    } else if (p.kind === "refund" && p.status === "done") {
+      const byHand = p.company === "manual";
+      add2("refunded", p.done_at ?? p.created_at, {
+        amount_fils: p.amount_fils,
+        number: receipt2,
+        tag: byHand ? "by_hand" : null,
+        note: byHand ? p.company_ref : null,
+        sandbox
+      });
+    } else if (p.kind === "chargeback" && (p.status === "pending" || p.status === "done")) {
+      add2("chargeback", p.created_at, { amount_fils: p.amount_fils });
+    }
+  }
+  if (booking.confirmed_at) {
+    add2("confirmed", booking.confirmed_at, { by: providerName, tag: booking.instant ? "instant" : null });
+  }
+  const free = freeUntilOf(booking.cancellation, new Date(booking.starts_at));
+  const endedAt = booking.ended_at ? Date.parse(booking.ended_at) : null;
+  const on = booking.status === "waiting" || booking.status === "confirmed" || booking.status === "checked_in";
+  if (free && (on || endedAt !== null && endedAt > free.getTime())) add2("free_cancel_ended", free.toISOString());
+  const calledOff = booking.status === "declined" || booking.status === "expired" || booking.status === "cancelled" && booking.refund === "full" && !booking.no_show_at;
+  if (!calledOff) {
+    const started = Date.parse(booking.starts_at) <= now;
+    add2("service", booking.starts_at, {
+      tag: booking.status === "confirmed" && started || booking.no_show_at ? "not_checked_in" : null
+    });
+  }
+  if (booking.checked_in_at) add2("checked_in", booking.checked_in_at, { by: providerName });
+  if (booking.no_show_at) {
+    add2("no_show", booking.no_show_at, {
+      by: booking.no_show_by ? names.get(booking.no_show_by) ?? null : null,
+      note: booking.cancel_reason
+    });
+  } else if (booking.status === "cancelled" && booking.ended_at) {
+    const by = booking.cancelled_by === "visitor" ? b.visitor : booking.cancelled_by === "provider" ? providerName : cancelLine?.user_id ? names.get(cancelLine.user_id) ?? null : null;
+    add2("cancelled", booking.ended_at, { by, note: booking.cancel_reason });
+  } else if (booking.status === "declined" && booking.ended_at) {
+    add2("declined", booking.ended_at, { by: providerName, note: booking.cancel_reason });
+  } else if (booking.status === "expired" && booking.ended_at) {
+    add2("expired", booking.ended_at);
+  }
+  if (b.state === "paid" && b.payout) {
+    add2("in_payout", endOfDay(lastServiceDayOf(b.payout.payout_day)), {
+      tag: "automatic",
+      payout_day: b.payout.payout_day
+    });
+    add2("paid_out", (/* @__PURE__ */ new Date(`${b.payout.paid_on}T12:00:00+03:00`)).toISOString(), {
+      by: b.payout.paid_by ? names.get(b.payout.paid_by) ?? null : null,
+      amount_fils: b.provider_fils,
+      number: b.payout.number,
+      note: b.payout.reference,
+      payout_day: b.payout.payout_day,
+      sandbox: b.sandbox,
+      ahead: false
+    });
+  } else if ((b.state === "held" || b.state === "due") && b.payout_day) {
+    add2("in_payout", endOfDay(lastServiceDayOf(b.payout_day)), { tag: "automatic", payout_day: b.payout_day });
+    add2("paid_out", null, { amount_fils: b.provider_fils, payout_day: b.payout_day, ahead: true });
+  }
+  const key2 = (s) => s.ahead ? "~" : s.at ?? "~";
+  return steps.map((s, i) => ({ s, i })).sort((x, y) => {
+    if (x.s.ahead !== y.s.ahead) return x.s.ahead ? 1 : -1;
+    if (x.s.ahead) return x.i - y.i;
+    return key2(x.s).localeCompare(key2(y.s)) || STEP_ORDER[x.s.kind] - STEP_ORDER[y.s.kind] || x.i - y.i;
+  }).map(({ s }) => s);
+}
+async function monthPayments(db2, month) {
+  const from = /* @__PURE__ */ new Date(`${month}-01T00:00:00+03:00`);
+  const to = /* @__PURE__ */ new Date(`${nextMonth(month)}-01T00:00:00+03:00`);
+  const rows = await db2("payments").join("bookings", "bookings.id", "payments.booking_id").where("payments.status", "done").whereIn("payments.kind", ["charge", "refund"]).andWhere("payments.done_at", ">=", toDbTime(from)).andWhere("payments.done_at", "<", toDbTime(to)).orderBy([
+    { column: "payments.done_at", order: "asc" },
+    { column: "payments.id", order: "asc" }
+  ]).select(
+    "payments.kind",
+    "payments.receipt_no",
+    "payments.amount_fils",
+    "payments.company",
+    "payments.done_at",
+    "bookings.code"
+  );
+  const line = (r) => ({
+    receipt: r.receipt_no ? receiptNumber(Number(r.receipt_no)) : null,
+    code: String(r.code),
+    at: fromDbTime(String(r.done_at)),
+    amount_fils: Number(r.amount_fils),
+    by_hand: r.company === "manual",
+    sandbox: r.company === "sandbox"
+  });
+  return {
+    payments: rows.filter((r) => r.kind === "charge").map(line),
+    refunds: rows.filter((r) => r.kind === "refund").map(line)
+  };
+}
+var PayoutChanged = class extends Error {
+};
+function adminMoneyRoutes({
+  db: db2,
+  now,
+  mailer = null,
+  pack = null,
+  payoutKey = null
+}) {
+  const router = import_express11.default.Router();
+  const manage = requirePermission("bookings.manage");
+  const providerRow = async (id2) => isUlid(id2) ? await db2("providers").where({ id: id2 }).first("id", "business_name", "account_id", "leaving_at") : void 0;
+  async function bookingMoneyView(id2, at) {
+    const row = isUlid(id2) ? await db2("bookings").where({ id: id2 }).first() : void 0;
+    if (!row) return null;
+    const booking = readBooking(row);
+    const book = await moneyBook(db2, at, booking.provider_id ? { providerId: booking.provider_id } : {});
+    const b = book.byId.get(id2);
+    if (!b) return null;
+    const view4 = rowView2(book, b, at);
+    const plan = booking.provider_id ? book.plans.get(booking.provider_id) : void 0;
+    let payoutTotal = null;
+    if (plan && b.state === "due" && b.payout_day) {
+      if (plan.open_due && b.payout_day === plan.open.payout_day) payoutTotal = plan.in_open.amount_fils;
+      else if (b.payout_day === plan.next.payout_day) payoutTotal = plan.in_next.amount_fils;
+    }
+    return {
+      ...view4,
+      timeline: await timelineOf(db2, booking, b, view4.provider_name, at),
+      can_no_show: canMarkNoShow(booking, at),
+      can_refund: b.state === "refund_due",
+      guests: booking.guests,
+      total_fils: booking.total_fils,
+      status: booking.status,
+      payout_total_fils: payoutTotal
+    };
+  }
+  router.get("/marketplace/money/summary", manage, async (_req, res) => {
+    const at = now();
+    await expireBookings(db2, at, mailer);
+    res.json(summaryOf(await moneyBook(db2, at), at));
+  });
+  router.get("/marketplace/money/todo", manage, async (_req, res) => {
+    const at = now();
+    await expireBookings(db2, at, mailer);
+    const book = await moneyBook(db2, at);
+    const chargebacks = book.rows.filter((b) => b.chargeback?.open).map((b) => ({
+      booking_id: b.id,
+      code: b.code,
+      visitor: b.visitor,
+      listing_name: b.listing_name,
+      provider_name: providerNameOf(book, b),
+      amount_fils: b.chargeback?.amount_fils ?? 0,
+      paid_out: b.state === "paid",
+      since: b.chargeback?.at ?? b.starts_at
+    })).sort((a, b) => a.since.localeCompare(b.since));
+    const due = duePayouts(book);
+    const details = await detailsOf3(
+      db2,
+      due.map((d) => d.provider_id)
+    );
+    const asked = await askedAt(
+      db2,
+      due.map((d) => d.account_id)
+    );
+    const view4 = {
+      today: book.today,
+      refunds: refundsToSend(book, at),
+      chargebacks,
+      payout: openPayout(book.today),
+      payouts: due.map((d) => ({
+        provider_id: d.provider_id,
+        provider_name: d.name,
+        amount_fils: d.amount_fils,
+        bookings: d.bookings,
+        details: details.get(d.provider_id) ?? null,
+        leaving: d.leaving,
+        asked_at: asked.get(d.account_id) ?? null
+      }))
+    };
+    res.json(view4);
+  });
+  router.get("/marketplace/money/bookings", manage, async (req, res) => {
+    const at = now();
+    await expireBookings(db2, at, mailer);
+    const book = await moneyBook(db2, at);
+    const stateParam = String(req.query.state ?? "");
+    const state = MONEY_ROW_STATES.includes(stateParam) ? stateParam : null;
+    const provider = String(req.query.provider ?? "");
+    const monthParam = String(req.query.month ?? "");
+    const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(monthParam) ? monthParam : null;
+    const q = String(req.query.q ?? "").trim().toLowerCase().slice(0, 100);
+    const bare = q.replace(/^pc-?/, "");
+    const limit = Math.min(1e3, Math.max(1, Math.floor(Number(req.query.limit)) || MONEY_PAGE));
+    const views = book.rows.map((b) => rowView2(book, b, at));
+    const matches = views.filter(
+      (v) => (!isUlid(provider) || v.provider_id === provider) && (!month || v.day.startsWith(month)) && (!q || v.code.toLowerCase().includes(q) || bare !== "" && v.code.toLowerCase().includes(bare) || (v.visitor ?? "").toLowerCase().includes(q))
+    );
+    const counts = Object.fromEntries([["all", matches.length], ...MONEY_ROW_STATES.map((s) => [s, 0])]);
+    for (const v of matches) counts[v.state] += 1;
+    const chosen = state ? matches.filter((v) => v.state === state) : matches;
+    const providers = /* @__PURE__ */ new Map();
+    for (const v of views) if (v.provider_id) providers.set(v.provider_id, v.provider_name ?? "");
+    const result = {
+      today: book.today,
+      rows: chosen.slice(0, limit),
+      counts,
+      total: chosen.length,
+      providers: [...providers].map(([id2, name2]) => ({ id: id2, name: name2 })).sort((a, b) => a.name.localeCompare(b.name)),
+      months: [...new Set(views.map((v) => v.day.slice(0, 7)))].sort().reverse()
+    };
+    res.json(result);
+  });
+  router.get("/marketplace/money/bookings/:id", manage, async (req, res) => {
+    const at = now();
+    await expireBookings(db2, at, mailer);
+    const view4 = await bookingMoneyView(String(req.params.id), at);
+    if (!view4) return sendError(res, 404, "not_found");
+    res.json(view4);
+  });
+  router.post("/marketplace/money/bookings/:id/no-show", manage, async (req, res) => {
+    const body = readBody(PetraCityReasonRequestSchema, req, res);
+    if (!body) return;
+    const at = now();
+    const id2 = String(req.params.id);
+    const row = isUlid(id2) ? await db2("bookings").where({ id: id2 }).first() : void 0;
+    if (!row) return sendError(res, 404, "not_found");
+    const before = readBooking(row);
+    const userId = me(res).user.id;
+    const changed = canMarkNoShow(before, at) ? await db2("bookings").where({ id: id2, status: "confirmed" }).whereNull("payout_id").update({
+      status: "cancelled",
+      cancelled_by: "provider",
+      cancel_reason: body.reason,
+      refund: "full",
+      ended_at: toDbTime(at),
+      no_show_at: toDbTime(at),
+      no_show_by: userId,
+      updated_at: toDbTime(at)
+    }) : 0;
+    if (changed !== 1) return sendError(res, 409, "not_allowed_now");
+    const b = {
+      ...before,
+      status: "cancelled",
+      cancelled_by: "provider",
+      cancel_reason: body.reason,
+      refund: "full",
+      ended_at: at.toISOString(),
+      no_show_at: at.toISOString(),
+      no_show_by: userId,
+      updated_at: at.toISOString()
+    };
+    await writeAudit(
+      db2,
+      {
+        userId,
+        action: "booking.no_show",
+        entityType: "bookings",
+        entityId: b.id,
+        before: { code: b.code, status: before.status },
+        after: { status: "cancelled", cancelled_by: "provider", refund: "full", no_show: true },
+        note: body.reason
+      },
+      at
+    );
+    await tell(db2, b.account_id, "booking_cancelled", b, at, body.reason);
+    const providerAccount = b.provider_id ? (await providerRow(b.provider_id))?.account_id ?? null : null;
+    await tell(db2, providerAccount, "booking_petra_city_cancelled", b, at, body.reason);
+    const mail = await mailBooking(db2, b);
+    const visitorEmail = await emailOf(db2, b.account_id);
+    await send(mailer, visitorEmail ? visitorNoShow(visitorEmail, mail) : null);
+    const providerEmail = await emailOf(db2, providerAccount);
+    await send(mailer, providerEmail ? providerNoShow(providerEmail, mail) : null);
+    await refundAndTell(db2, b, at, mailer);
+    if (pack) await pack.refreshRanking();
+    res.json(await bookingMoneyView(id2, at));
+  });
+  async function refundDue(id2, res, at) {
+    const row = isUlid(id2) ? await db2("bookings").where({ id: id2 }).first() : void 0;
+    if (!row) {
+      sendError(res, 404, "not_found");
+      return null;
+    }
+    const booking = readBooking(row);
+    const book = await moneyBook(db2, at, booking.provider_id ? { providerId: booking.provider_id } : {});
+    if (book.byId.get(id2)?.state !== "refund_due") {
+      sendError(res, 409, "not_allowed_now");
+      return null;
+    }
+    return booking;
+  }
+  router.post("/marketplace/money/bookings/:id/refund", manage, async (req, res) => {
+    const at = now();
+    const id2 = String(req.params.id);
+    const booking = await refundDue(id2, res, at);
+    if (!booking) return;
+    await refundAndTell(db2, booking, at, mailer);
+    await writeAudit(
+      db2,
+      { userId: me(res).user.id, action: "payment.refund_again", entityType: "bookings", entityId: id2 },
+      at
+    );
+    res.json(await bookingMoneyView(id2, at));
+  });
+  router.post("/marketplace/money/bookings/:id/refunded-by-hand", manage, async (req, res) => {
+    const body = readBody(ManualRefundRequestSchema, req, res);
+    if (!body) return;
+    const at = now();
+    const id2 = String(req.params.id);
+    const booking = await refundDue(id2, res, at);
+    if (!booking) return;
+    const refunds = await refundBooking(db2, id2, at, body.reference);
+    await emailRefunds(db2, booking, refunds, mailer);
+    await writeAudit(
+      db2,
+      {
+        userId: me(res).user.id,
+        action: "payment.refund_by_hand",
+        entityType: "bookings",
+        entityId: id2,
+        after: { amount_fils: refunds.reduce((n, r) => n + r.amount_fils, 0) },
+        note: body.reference
+      },
+      at
+    );
+    res.json(await bookingMoneyView(id2, at));
+  });
+  router.get("/marketplace/money/payouts/:providerId", manage, async (req, res) => {
+    const at = now();
+    const provider = await providerRow(String(req.params.providerId));
+    if (!provider) return sendError(res, 404, "not_found");
+    const book = await moneyBook(db2, at, { providerId: provider.id });
+    const plan = book.plans.get(provider.id);
+    const lines = plan && plan.open_due ? book.rows.filter((b) => b.state === "due" && b.payout_day === plan.open.payout_day).reverse() : [];
+    const last = await db2("payouts").orderBy("number", "desc").first("number");
+    const view4 = {
+      provider_id: provider.id,
+      provider_name: provider.business_name,
+      amount_fils: lines.reduce((n, b) => n + b.provider_fils, 0),
+      bookings: lines.length,
+      details: (await detailsOf3(db2, [provider.id])).get(provider.id) ?? null,
+      leaving: provider.leaving_at !== null && provider.leaving_at !== void 0,
+      asked_at: (await askedAt(db2, [provider.account_id])).get(provider.account_id) ?? null,
+      today: book.today,
+      payout: plan?.open ?? openPayout(book.today),
+      lines: lines.map((b) => ({
+        booking_id: b.id,
+        code: b.code,
+        listing_name: b.listing_name,
+        day: b.day,
+        total_fils: b.total_fils,
+        provider_fils: b.provider_fils
+      })),
+      sandbox: lines.some((b) => b.sandbox),
+      number: payoutNumber(Number(last?.number ?? 0) + 1),
+      last_payout: (await payoutsOf(db2, provider.id, 1))[0] ?? null
+    };
+    res.json(view4);
+  });
+  router.post("/marketplace/money/payouts/:providerId/details", manage, async (req, res) => {
+    const provider = await providerRow(String(req.params.providerId));
+    if (!provider) return sendError(res, 404, "not_found");
+    const row = await db2("payout_details").where({ provider_id: provider.id }).first("sealed");
+    if (!row) return sendError(res, 404, "not_found");
+    const details = payoutKey ? openPayoutDetails(payoutKey, row.sealed) : null;
+    if (!details) return sendError(res, 503, "payouts_unavailable");
+    await writeAudit(
+      db2,
+      { userId: me(res).user.id, action: "payout_details.view", entityType: "providers", entityId: provider.id },
+      now()
+    );
+    res.json(details);
+  });
+  router.post("/marketplace/money/payouts/:providerId", manage, async (req, res) => {
+    const body = readBody(MarkPaidRequestSchema, req, res);
+    if (!body) return;
+    const at = now();
+    const provider = await providerRow(String(req.params.providerId));
+    if (!provider) return sendError(res, 404, "not_found");
+    const details = await db2("payout_details").where({ provider_id: provider.id }).first("method", "ending");
+    if (!details) return sendError(res, 409, "payout_details_missing");
+    const userId = me(res).user.id;
+    let outcome;
+    try {
+      outcome = await db2.transaction(async (trx) => {
+        const book = await moneyBook(trx, at, { providerId: provider.id });
+        const plan = book.plans.get(provider.id);
+        if (!plan || !plan.open_due) return "changed";
+        const lines = book.rows.filter((b) => b.state === "due" && b.payout_day === plan.open.payout_day);
+        const amount = lines.reduce((n, b) => n + b.provider_fils, 0);
+        if (amount !== body.amount_fils || lines.length === 0) return "changed";
+        const latest = lines.map((b) => b.day).sort().at(-1) ?? plan.open.last_service_day;
+        if (body.paid_on > book.today || body.paid_on < latest) return "paid_on";
+        const lastQuery = trx("payouts").orderBy("number", "desc");
+        if (isMysql2(trx)) lastQuery.forUpdate();
+        const last = await lastQuery.first("number");
+        const id2 = newId(at.getTime());
+        await trx("payouts").insert({
+          id: id2,
+          number: Number(last?.number ?? 0) + 1,
+          provider_id: provider.id,
+          provider_name: provider.business_name,
+          payout_day: plan.open.payout_day,
+          last_service_day: plan.open.last_service_day,
+          amount_fils: amount,
+          bookings: lines.length,
+          fee_fils: body.fee_fils,
+          reference: body.reference,
+          method: details.method,
+          ending: details.ending,
+          sandbox: lines.some((b) => b.sandbox),
+          paid_on: body.paid_on,
+          paid_by: userId,
+          created_at: toDbTime(at)
+        });
+        const changed = await trx("bookings").whereIn(
+          "id",
+          lines.map((b) => b.id)
+        ).whereNull("payout_id").update({ payout_id: id2, updated_at: toDbTime(at) });
+        if (changed !== lines.length) throw new PayoutChanged();
+        return { id: id2 };
+      });
+    } catch (error62) {
+      if (!(error62 instanceof PayoutChanged)) throw error62;
+      outcome = "changed";
+    }
+    if (outcome === "paid_on") {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "paid_on", message: "date_invalid" }] });
+    }
+    if (outcome === "changed") return sendError(res, 409, "payout_changed");
+    const statement = await statementOf(db2, outcome.id);
+    if (!statement) return sendError(res, 500, "internal_error");
+    await writeAudit(
+      db2,
+      {
+        userId,
+        action: "payout.mark_paid",
+        entityType: "payouts",
+        entityId: statement.id,
+        after: {
+          number: statement.number,
+          provider_id: provider.id,
+          amount_fils: statement.amount_fils,
+          bookings: statement.bookings,
+          fee_fils: body.fee_fils,
+          paid_on: statement.paid_on
+        },
+        note: statement.reference
+      },
+      at
+    );
+    await notifyProvider(
+      db2,
+      provider.id,
+      {
+        kind: "payout_sent",
+        subject: `${statement.number} \xB7 ${formatJod(statement.amount_fils)} JOD`,
+        target_type: "payout",
+        target_id: statement.id
+      },
+      at
+    );
+    const email3 = await emailOf(db2, provider.account_id);
+    await send(mailer, email3 ? payoutSent(email3, statement) : null);
+    res.json(statement);
+  });
+  router.post("/marketplace/money/providers/:id/remind", manage, async (req, res) => {
+    const at = now();
+    const provider = await providerRow(String(req.params.id));
+    if (!provider) return sendError(res, 404, "not_found");
+    if (await db2("payout_details").where({ provider_id: provider.id }).first("provider_id")) {
+      return sendError(res, 409, "not_allowed_now");
+    }
+    const book = await moneyBook(db2, at, { providerId: provider.id });
+    const plan = book.plans.get(provider.id);
+    const amount = plan ? plan.open_due ? plan.in_open.amount_fils : plan.in_next.amount_fils : 0;
+    const payoutDay = plan ? plan.open_due ? plan.open.payout_day : plan.next.payout_day : openPayout(book.today).payout_day;
+    await askForDetails(db2, mailer, provider, amount, payoutDay, at);
+    await writeAudit(
+      db2,
+      { userId: me(res).user.id, action: "payout_details.remind", entityType: "providers", entityId: provider.id },
+      at
+    );
+    res.json({ asked_at: at.toISOString() });
+  });
+  router.get("/marketplace/money/export/payout", manage, async (_req, res) => {
+    const at = now();
+    const book = await moneyBook(db2, at);
+    const due = duePayouts(book);
+    const sealed = new Map(
+      (await db2("payout_details").whereIn(
+        "provider_id",
+        due.map((d) => d.provider_id)
+      ).select("provider_id", "method", "sealed")).map((r) => [r.provider_id, r])
+    );
+    const view4 = {
+      payout: openPayout(book.today),
+      rows: due.map((d) => {
+        const s = sealed.get(d.provider_id);
+        const details = s && payoutKey ? openPayoutDetails(payoutKey, s.sealed) : null;
+        return {
+          provider_name: d.name,
+          holder_name: details?.holder_name ?? null,
+          method: details?.method ?? s?.method ?? null,
+          bank_name: details?.method === "iban" ? details.bank_name : null,
+          where: details ? whereOf(details) : null,
+          amount_fils: d.amount_fils,
+          bookings: d.bookings
+        };
+      }),
+      sandbox: CHARGE_COMPANY === "sandbox"
+    };
+    await writeAudit(
+      db2,
+      {
+        userId: me(res).user.id,
+        action: "payout_details.export",
+        // No one record: the change log names it by its words alone.
+        entityType: "payout_list",
+        note: `${view4.rows.length} ${view4.rows.length === 1 ? "provider" : "providers"}`
+      },
+      at
+    );
+    res.json(view4);
+  });
+  router.get("/marketplace/money/export/month", manage, async (req, res) => {
+    const month = String(req.query.month ?? "");
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "month", message: "date_invalid" }] });
+    }
+    const at = now();
+    const book = await moneyBook(db2, at);
+    const { payments, refunds } = await monthPayments(db2, month);
+    const payoutRows = await db2("payouts").where("paid_on", ">=", `${month}-01`).andWhere("paid_on", "<", `${nextMonth(month)}-01`).orderBy("number", "asc").select("*");
+    const commission = { amount_fils: 0, bookings: 0 };
+    for (const b of book.rows) {
+      if (b.day.slice(0, 7) !== month || b.state === "refunded" || b.state === "refund_due") continue;
+      commission.amount_fils += b.commission_fils;
+      commission.bookings += 1;
+    }
+    const payouts = payoutRows.map((p) => ({
+      number: payoutNumber(Number(p.number)),
+      provider_name: String(p.provider_name),
+      payout_day: String(p.payout_day).slice(0, 10),
+      paid_on: String(p.paid_on).slice(0, 10),
+      amount_fils: Number(p.amount_fils),
+      bookings: Number(p.bookings),
+      fee_fils: p.fee_fils === null || p.fee_fils === void 0 ? null : Number(p.fee_fils),
+      reference: p.reference ?? null,
+      sandbox: p.sandbox === true || p.sandbox === 1 || p.sandbox === "1"
+    }));
+    const view4 = {
+      month,
+      payments,
+      refunds,
+      payouts,
+      commission,
+      fees_fils: payouts.reduce((n, p) => n + (p.fee_fils ?? 0), 0)
+    };
+    res.json(view4);
+  });
+  return router;
+}
+
+// src/payments/sandbox.ts
+var import_express12 = __toESM(require_express2(), 1);
 var APP_SCHEME = "petracity";
 var OUTCOMES = ["paid", "failed", "cancelled"];
-var escape2 = (text7) => text7.replace(/[&<>"']/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c2] ?? c2);
-var jod2 = (fils) => `${formatJod(fils)} JOD`;
+var escape2 = (text8) => text8.replace(/[&<>"']/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c2] ?? c2);
+var jod3 = (fils) => `${formatJod(fils)} JOD`;
 var payable = (b, at) => b.status === "paying" && at.getTime() < payByOf(new Date(b.created_at)).getTime() && at.getTime() < Date.parse(b.starts_at);
 function stateOf(charge, b, at) {
   if (charge.status === "done") return "paid";
@@ -97677,9 +99628,9 @@ function page(charge, b, state, ended) {
     cancelled: ended === "cancelled" ? "Payment cancelled" : "This payment page is closed",
     closed: "This payment page is closed"
   };
-  const words4 = {
+  const words5 = {
     open: "This test page stands in for the payment company's own page, which comes later. Nothing is charged here: choose how the test should end.",
-    paid: `${jod2(charge.amount_fils)} \xB7 ${escape2(charge.method ?? SANDBOX_METHOD)}${charge.receipt_no ? ` \xB7 receipt ${receiptNumber(charge.receipt_no)}` : ""}. Go back to Petra City for your booking code.`,
+    paid: `${jod3(charge.amount_fils)} \xB7 ${escape2(charge.method ?? SANDBOX_METHOD)}${charge.receipt_no ? ` \xB7 receipt ${receiptNumber(charge.receipt_no)}` : ""}. Go back to Petra City for your booking code.`,
     failed: "Nothing was charged. Go back to Petra City to try again while your places are kept.",
     cancelled: ended === "cancelled" ? "Nothing was charged. Go back to Petra City to try again while your places are kept." : "Nothing was charged here. Go back to Petra City to see your booking.",
     closed: "Nothing was charged here. Go back to Petra City to see your booking."
@@ -97725,9 +99676,9 @@ function page(charge, b, state, ended) {
   <div class="card">
     <p class="what">Petra City \xB7 booking ${escape2(b.code)}</p>
     <p class="what">${escape2(b.listing_name)}</p>
-    <p class="amount">${escape2(jod2(charge.amount_fils))}</p>
+    <p class="amount">${escape2(jod3(charge.amount_fils))}</p>
   </div>
-  <p class="words">${words4[state]}</p>
+  <p class="words">${words5[state]}</p>
   ${buttons}
 </main>
 </body>
@@ -97745,7 +99696,7 @@ function sendPage(res, status, html) {
 var NOT_FOUND = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Petra City \xB7 Payment</title><style>body{margin:0;background:${c.bg};color:${c.text};font:16px/1.5 Arimo,system-ui,sans-serif}main{max-width:480px;margin:0 auto;padding:32px 20px}</style></head><body><main><h1>This payment page does not exist</h1><p>Nothing was charged. Go back to Petra City to see your booking.</p></main></body></html>`;
 var outcomeOf = (value) => OUTCOMES.includes(value) ? value : null;
 function sandboxPayRoutes({ db: db2, now, mailer = null, pack = null }) {
-  const router = import_express10.default.Router();
+  const router = import_express12.default.Router();
   async function find(req) {
     const token = String(req.params.key ?? "");
     if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
@@ -97764,7 +99715,7 @@ function sandboxPayRoutes({ db: db2, now, mailer = null, pack = null }) {
       page(found.charge, found.booking, stateOf(found.charge, found.booking, at), outcomeOf(req.query.done))
     );
   });
-  router.post("/pay/sandbox/:key", import_express10.default.urlencoded({ extended: false, limit: "2kb" }), async (req, res) => {
+  router.post("/pay/sandbox/:key", import_express12.default.urlencoded({ extended: false, limit: "2kb" }), async (req, res) => {
     const found = await find(req);
     if (!found) return sendPage(res, 404, NOT_FOUND);
     const outcome = outcomeOf(req.body?.outcome);
@@ -97790,12 +99741,15 @@ function sandboxPayRoutes({ db: db2, now, mailer = null, pack = null }) {
             // closes (Stage F9).
             reply_by: instant ? null : (current.stay ? stayReplyBy(at, current.day, { check_in_until: current.stay.check_in_until }) : replyByOf(at, startsAt)).toISOString(),
             confirmed_at: instant ? at.toISOString() : null,
+            // Confirmed at once: its contact details open when its free cancellation ends, or now (C4, Q262–Q264).
+            contacts_open_at: instant ? contactsOpenOnConfirm(current, at) : null,
             updated_at: at.toISOString()
           };
           await trx("bookings").where({ id: b.id, status: "paying" }).update({
             status: b.status,
             reply_by: b.reply_by ? toDbTime(new Date(b.reply_by)) : null,
             confirmed_at: b.confirmed_at ? toDbTime(at) : null,
+            contacts_open_at: b.contacts_open_at ? toDbTime(new Date(b.contacts_open_at)) : null,
             updated_at: toDbTime(at)
           });
           return { b, paid };
@@ -97812,10 +99766,10 @@ function sandboxPayRoutes({ db: db2, now, mailer = null, pack = null }) {
 }
 
 // src/reviews/admin.ts
-var import_express11 = __toESM(require_express2(), 1);
+var import_express13 = __toESM(require_express2(), 1);
 
 // src/reviews/emails.ts
-var SIGNATURE3 = "Petra City, your guide to Petra District.";
+var SIGNATURE4 = "Petra City, your guide to Petra District.";
 var starsWords = (n) => n === 1 ? "1 star" : `${n} stars`;
 var providerNewReview = (to, r) => ({
   to,
@@ -97826,7 +99780,7 @@ var providerNewReview = (to, r) => ({
     "",
     "You can reply publicly in the Petra City app: Provider Mode, Account, Reviews. Everyone who reads the review sees your reply.",
     "",
-    SIGNATURE3
+    SIGNATURE4
   ].join("\n")
 });
 var visitorReplied = (to, r) => ({
@@ -97839,7 +99793,7 @@ var visitorReplied = (to, r) => ({
     "",
     "You can read it in the Petra City app, under Account, My reviews.",
     "",
-    SIGNATURE3
+    SIGNATURE4
   ].join("\n")
 });
 var ourReason2 = (reason) => `Petra City's reason: ${reason}`;
@@ -97851,7 +99805,7 @@ var visitorReviewRemoved = (to, r) => ({
     "",
     ourReason2(r.reason),
     "",
-    SIGNATURE3
+    SIGNATURE4
   ].join("\n")
 });
 var providerReportKept = (to, r) => ({
@@ -97862,7 +99816,7 @@ var providerReportKept = (to, r) => ({
     "",
     "You can still reply to it publicly in the Petra City app: Provider Mode, Account, Reviews.",
     "",
-    SIGNATURE3
+    SIGNATURE4
   ].join("\n")
 });
 var providerReportRemoved = (to, r) => ({
@@ -97871,7 +99825,7 @@ var providerReportRemoved = (to, r) => ({
   text: [
     `Petra City checked the review of ${r.listing} by ${r.name || "a visitor"} that you reported, and removed it. It no longer shows in the app.`,
     "",
-    SIGNATURE3
+    SIGNATURE4
   ].join("\n")
 });
 var providerReplyRemoved = (to, r) => ({
@@ -97884,7 +99838,7 @@ var providerReplyRemoved = (to, r) => ({
     "",
     "You can write a new reply in the Petra City app: Provider Mode, Account, Reviews.",
     "",
-    SIGNATURE3
+    SIGNATURE4
   ].join("\n")
 });
 async function deliver(mailer, message) {
@@ -97899,7 +99853,7 @@ async function deliver(mailer, message) {
 // src/reviews/admin.ts
 var LIST_LIMIT2 = 500;
 var SCAN_LIMIT = 5e3;
-var english6 = (value) => (parseJson(value)?.en ?? "").trim();
+var english7 = (value) => (parseJson(value)?.en ?? "").trim();
 var joined = (db2) => db2("reviews").join("accounts", "accounts.id", "reviews.account_id").leftJoin("providers", "providers.id", "reviews.provider_id").select("reviews.*", "accounts.name as visitor_name", "providers.business_name as provider_name");
 async function listingNames2(db2, rows) {
   const names = /* @__PURE__ */ new Map();
@@ -97910,7 +99864,7 @@ async function listingNames2(db2, rows) {
     const found = await db2(type).whereIn("id", ids).select("id", `${field} as title`, "published_data");
     for (const row of found) {
       const live = row.published_data ? parseJson(row.published_data) : null;
-      names.set(`${type}:${String(row.id)}`, english6(live?.[field]) || english6(row.title));
+      names.set(`${type}:${String(row.id)}`, english7(live?.[field]) || english7(row.title));
     }
   }
   return names;
@@ -97940,7 +99894,7 @@ function view3(row, names) {
   };
 }
 function adminReviewRoutes({ db: db2, now, pack = null, mailer = null }) {
-  const router = import_express11.default.Router();
+  const router = import_express13.default.Router();
   const manage = requirePermission("reviews.manage");
   const refresh = async () => {
     if (pack) await pack.refreshReviews();
@@ -98005,7 +99959,7 @@ function adminReviewRoutes({ db: db2, now, pack = null, mailer = null }) {
     let reviews = rows.map((row) => view3(row, names));
     if (list3 === "all" && q) {
       reviews = reviews.filter(
-        (r) => [r.listing_name, r.provider_name, r.name, r.text].some((words4) => (words4 ?? "").toLowerCase().includes(q))
+        (r) => [r.listing_name, r.provider_name, r.name, r.text].some((words5) => (words5 ?? "").toLowerCase().includes(q))
       );
     }
     const bars = Array.from({ length: MAX_STARS }, (_, i) => reviews.filter((r) => r.stars === MAX_STARS - i).length);
@@ -98128,21 +100082,21 @@ function adminReviewRoutes({ db: db2, now, pack = null, mailer = null }) {
 }
 
 // src/search/routes.ts
-var import_express12 = __toESM(require_express2(), 1);
+var import_express14 = __toESM(require_express2(), 1);
 var GROUP_FIELD = {
   places: "category",
   amenities: "type",
   activities: "kind"
 };
-var english7 = (value) => (parseJson(value)?.en ?? "").trim();
-var text6 = (value) => typeof value === "string" ? value : value == null ? "" : String(value);
-var anywhere = (words4) => `%${words4.replace(/[!%_]/g, "!$&")}%`;
+var english8 = (value) => (parseJson(value)?.en ?? "").trim();
+var text7 = (value) => typeof value === "string" ? value : value == null ? "" : String(value);
+var anywhere = (words5) => `%${words5.replace(/[!%_]/g, "!$&")}%`;
 var LIKE = "lower(??) like ? escape '!'";
 function searchRoutes({ db: db2 }) {
-  const router = import_express12.default.Router();
+  const router = import_express14.default.Router();
   router.get("/search", requireUser, async (req, res) => {
     const { user } = me(res);
-    const q = text6(req.query.q).trim().slice(0, SEARCH_MAX);
+    const q = text7(req.query.q).trim().slice(0, SEARCH_MAX);
     const seesProviders = can(user.role, "providers.review");
     const seesBookings = can(user.role, "bookings.manage");
     if (q.length < SEARCH_MIN) {
@@ -98164,17 +100118,17 @@ function searchRoutes({ db: db2 }) {
       const columns = ["id", nameField, "status", "updated_at", ...groupField ? [groupField] : []];
       const rows = await db2(type).select(columns);
       for (const row of rows) {
-        const name2 = english7(row[nameField]);
+        const name2 = english8(row[nameField]);
         if (!name2.toLowerCase().includes(needle)) continue;
         found.push({
           record: {
             type,
-            id: text6(row.id),
+            id: text7(row.id),
             name: name2,
             status: row.status,
-            group: groupField ? text6(row[groupField]) || null : null
+            group: groupField ? text7(row[groupField]) || null : null
           },
-          changed: text6(row.updated_at)
+          changed: text7(row.updated_at)
         });
       }
     }
@@ -98191,9 +100145,9 @@ function searchRoutes({ db: db2 }) {
         "accounts.name as applicant"
       );
       providers = rows.map((r) => ({
-        id: text6(r.id),
-        business_name: text6(r.business_name),
-        applicant: text6(r.applicant),
+        id: text7(r.id),
+        business_name: text7(r.business_name),
+        applicant: text7(r.applicant),
         category: r.category,
         status: r.status
       }));
@@ -98211,11 +100165,11 @@ function searchRoutes({ db: db2 }) {
         "accounts.name as visitor"
       );
       bookings = rows.map((r) => ({
-        id: text6(r.id),
-        code: text6(r.code),
-        listing_name: text6(r.listing_name),
-        visitor: r.visitor == null ? null : text6(r.visitor),
-        day: text6(r.day).slice(0, 10),
+        id: text7(r.id),
+        code: text7(r.code),
+        listing_name: text7(r.listing_name),
+        visitor: r.visitor == null ? null : text7(r.visitor),
+        day: text7(r.day).slice(0, 10),
         status: r.status
       }));
     }
@@ -98226,11 +100180,11 @@ function searchRoutes({ db: db2 }) {
 }
 
 // src/reviews/provider.ts
-var import_express14 = __toESM(require_express2(), 1);
+var import_express16 = __toESM(require_express2(), 1);
 
 // src/reviews/routes.ts
-var import_express13 = __toESM(require_express2(), 1);
-var english8 = (value) => value && typeof value === "object" ? value.en ?? "" : typeof value === "string" ? value : "";
+var import_express15 = __toESM(require_express2(), 1);
+var english9 = (value) => value && typeof value === "object" ? value.en ?? "" : typeof value === "string" ? value : "";
 async function liveListing(db2, type, id2) {
   if (!isUlid(id2)) return null;
   const row = await db2(type).where({ id: id2 }).first("id", "provider_id", "published_data");
@@ -98245,7 +100199,7 @@ async function namesOf(db2, listings) {
     const rows = await db2(type).whereIn("id", ids).select("id", "published_data");
     for (const row of rows) {
       const pd = row.published_data ? parseJson(row.published_data) : null;
-      names.set(`${type}:${String(row.id)}`, english8(pd?.title ?? pd?.name));
+      names.set(`${type}:${String(row.id)}`, english9(pd?.title ?? pd?.name));
     }
   }
   return names;
@@ -98265,7 +100219,7 @@ var myView = (r, name2) => ({
   updated_at: r.updated_at
 });
 function reviewRoutes({ db: db2, now, pack = null, mailer = null }) {
-  const router = import_express13.default.Router();
+  const router = import_express15.default.Router();
   const refresh = async () => {
     if (pack) await pack.refreshReviews();
   };
@@ -98314,7 +100268,7 @@ function reviewRoutes({ db: db2, now, pack = null, mailer = null }) {
         booking_id: b.id,
         listing_type: b.listing_type,
         listing_id: b.listing_id,
-        listing_name: english8(listing.title ?? listing.name),
+        listing_name: english9(listing.title ?? listing.name),
         day: b.day,
         start_time: b.start_time
       });
@@ -98384,7 +100338,7 @@ function reviewRoutes({ db: db2, now, pack = null, mailer = null }) {
     };
     await db2("reviews").insert(toRow("reviews", review));
     await refresh();
-    const listingName = english8(listing.title ?? listing.name);
+    const listingName = english9(listing.title ?? listing.name);
     await tellProvider(review, listingName, account.name);
     res.status(201).json(myView(review, listingName));
   });
@@ -98418,7 +100372,7 @@ function reviewRoutes({ db: db2, now, pack = null, mailer = null }) {
 
 // src/reviews/provider.ts
 function reviewReplyRoutes({ db: db2, now, pack = null, mailer = null }) {
-  const router = import_express14.default.Router();
+  const router = import_express16.default.Router();
   const { approvedProvider } = ownership(db2);
   const refresh = async () => {
     if (pack) await pack.refreshReviews();
@@ -98597,9 +100551,9 @@ function hourlyPurge(db2, now, uploads = null) {
 }
 
 // src/providers/availability.ts
-var import_express15 = __toESM(require_express2(), 1);
+var import_express17 = __toESM(require_express2(), 1);
 function availabilityRoutes({ db: db2, now, pack = null }) {
-  const router = import_express15.default.Router();
+  const router = import_express17.default.Router();
   const { approvedProvider, ownListing } = ownership(db2);
   router.get("/account/listings/:type/:id/availability", requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
@@ -98705,11 +100659,11 @@ function availabilityRoutes({ db: db2, now, pack = null }) {
 }
 
 // src/providers/updates.ts
-var import_express16 = __toESM(require_express2(), 1);
+var import_express18 = __toESM(require_express2(), 1);
 var SENT_SHOWN = 200;
 var UPDATE_PREVIEW = 300;
 function providerUpdateRoutes({ db: db2, now, mailer = null }) {
-  const router = import_express16.default.Router();
+  const router = import_express18.default.Router();
   const review = requirePermission("providers.review");
   async function providerCounts() {
     const rows = await db2("providers").where({ status: "approved" }).select("category").count({ n: "*" }).groupBy("category");
@@ -98800,10 +100754,10 @@ function providerUpdateRoutes({ db: db2, now, mailer = null }) {
 }
 
 // src/providers/listings.ts
-var import_express18 = __toESM(require_express2(), 1);
+var import_express20 = __toESM(require_express2(), 1);
 
 // src/content/pack.ts
-var import_node_crypto6 = require("node:crypto");
+var import_node_crypto7 = require("node:crypto");
 
 // src/reviews/pack.ts
 async function packReviews(db2) {
@@ -98856,7 +100810,7 @@ async function packReviews(db2) {
 // src/content/ranking.ts
 var DAY_MS7 = 24 * 60 * 60 * 1e3;
 var keyOf = (l) => availabilityId(l.type, l.id);
-var words3 = (value) => typeof value === "string" ? value : value?.en ?? "";
+var words4 = (value) => typeof value === "string" ? value : value?.en ?? "";
 var add = (map2, key2, stars) => {
   const was = map2.get(key2) ?? { count: 0, sum: 0 };
   map2.set(key2, { count: was.count + stars.count, sum: was.sum + stars.sum });
@@ -98904,7 +100858,7 @@ async function rankedListings(db2, listings, at) {
     return {
       listing,
       category,
-      name: words3(listing.record.name ?? listing.record.title),
+      name: words4(listing.record.name ?? listing.record.title),
       recommended: listing.record.recommended === true,
       stars,
       quality,
@@ -98972,20 +100926,20 @@ async function listingRanks(db2, listings, at, providerId = null) {
 }
 
 // src/content/stays.ts
-var import_express17 = __toESM(require_express2(), 1);
+var import_express19 = __toESM(require_express2(), 1);
 var STAY_DISTANCE_KEY = "stay_distance_from";
 async function stayKnownProblems(db2, answers, at, gallery, chooser) {
   if (!answers) return [];
   const problems = [];
   const facilities = answers.facilities ?? [];
   if (facilities.length > 0) {
-    const known = await optionValues2(db2, "facility", chooser);
+    const known = await optionValues3(db2, "facility", chooser);
     if (facilities.some((v) => !known.has(v))) problems.push({ field: `${at}.facilities`, message: "choice_required" });
   }
   const rooms = answers.rooms ?? [];
   if (rooms.length > 0) {
-    const features = await optionValues2(db2, "room_feature", chooser);
-    const beds = await optionValues2(db2, "bed_type", chooser);
+    const features = await optionValues3(db2, "room_feature", chooser);
+    const beds = await optionValues3(db2, "bed_type", chooser);
     rooms.forEach((r, i) => {
       if ((r.features ?? []).some((v) => !features.has(v))) {
         problems.push({ field: `${at}.rooms.${i}.features`, message: "choice_required" });
@@ -99033,7 +100987,7 @@ async function packSettings(db2) {
   return pin ? [{ id: "stay_distance", name: pin.name, lng: pin.lng, lat: pin.lat }] : [];
 }
 function stayRoutes({ db: db2, now, pack }) {
-  const router = import_express17.default.Router();
+  const router = import_express19.default.Router();
   router.post("/content/places/:id/official-rating", requirePermission("ratings.manage"), async (req, res) => {
     const body = readBody(OfficialRatingRequestSchema, req, res);
     if (!body) return;
@@ -99042,7 +100996,7 @@ function stayRoutes({ db: db2, now, pack }) {
     if (!row) return sendError(res, 404, "not_found");
     if (row.category !== "accommodation") return sendError(res, 409, "not_allowed_now");
     const value = body.official_rating;
-    if (value !== null && !(await optionValues2(db2, "official_rating", null)).has(value)) {
+    if (value !== null && !(await optionValues3(db2, "official_rating", null)).has(value)) {
       return sendError(res, 400, "invalid_request", {
         fields: [{ field: "official_rating", message: "choice_required" }]
       });
@@ -99291,7 +101245,7 @@ async function liveListings(db2, now) {
   }
   return listings;
 }
-var sha256 = (bytes) => (0, import_node_crypto6.createHash)("sha256").update(bytes).digest("hex");
+var sha256 = (bytes) => (0, import_node_crypto7.createHash)("sha256").update(bytes).digest("hex");
 var encode3 = (value) => new TextEncoder().encode(`${JSON.stringify(value)}
 `);
 var titleOf2 = (type, pd) => (pd[CONTENT_TYPES[type].title]?.en ?? "").trim();
@@ -99596,6 +101550,32 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
   };
 }
 
+// src/content/restaurants.ts
+async function restaurantKnownProblems(db2, answers, at, chooser) {
+  if (!answers) return [];
+  const problems = [];
+  const check2 = async (values, list3, field) => {
+    if (values.length === 0) return;
+    const known = await optionValues3(db2, list3, chooser);
+    if (values.some((v) => !known.has(v))) problems.push({ field: `${at}.${field}`, message: "choice_required" });
+  };
+  await check2(answers.meals ?? [], "meal", "meals");
+  await check2(answers.features ?? [], "restaurant_feature", "features");
+  await check2(answers.dietary ?? [], "dietary", "dietary");
+  const tagged = (answers.menu ?? []).flatMap(
+    (s, i) => s.dishes.flatMap((d, j) => (d.dietary ?? []).length > 0 ? [{ i, j, tags: d.dietary ?? [] }] : [])
+  );
+  if (tagged.length > 0) {
+    const own2 = await optionValues3(db2, "dietary", null);
+    for (const { i, j, tags } of tagged) {
+      if (tags.some((v) => !own2.has(v))) {
+        problems.push({ field: `${at}.menu.${i}.dishes.${j}.dietary`, message: "choice_required" });
+      }
+    }
+  }
+  return problems;
+}
+
 // src/content/tour.ts
 var ANSWER_LIST_FIELDS = [
   ["transport", "tour_transport"],
@@ -99609,11 +101589,11 @@ async function answersKnownProblems(db2, answers, at, chooser) {
   for (const [key2, list3] of ANSWER_LIST_FIELDS) {
     const values = answers[key2] ?? [];
     if (values.length === 0) continue;
-    const known = await optionValues2(db2, list3, chooser);
+    const known = await optionValues3(db2, list3, chooser);
     if (values.some((value) => !known.has(value))) problems.push({ field: `${at}.${key2}`, message: "choice_required" });
   }
   const ledBy = "led_by" in answers ? answers.led_by : null;
-  if (ledBy && !(await optionValues2(db2, "led_by", chooser)).has(ledBy)) {
+  if (ledBy && !(await optionValues3(db2, "led_by", chooser)).has(ledBy)) {
     problems.push({ field: `${at}.led_by`, message: "choice_required" });
   }
   if (answers.trail_id) {
@@ -99625,10 +101605,10 @@ async function answersKnownProblems(db2, answers, at, chooser) {
 
 // src/providers/listings.ts
 var OWN_LIMIT = 500;
-var english9 = (value) => value?.en ?? "";
+var english10 = (value) => value?.en ?? "";
 var invalid2 = (res, fields) => sendError(res, 400, "invalid_request", { fields });
 function providerListingRoutes({ db: db2, now, uploads = null }) {
-  const router = import_express18.default.Router();
+  const router = import_express20.default.Router();
   const { approvedProvider, ownListing } = ownership(db2);
   function agreementOutdated(provider, res) {
     if (provider.agreement_version === LEGAL_VERSION) return false;
@@ -99705,6 +101685,9 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
     const rule = LISTING_RULES[provider.category];
     const input2 = rule.kindList ? parsed2 : { ...parsed2, kind: null };
     const problems = draft ? [] : listingProblems(provider.category, input2);
+    if (!draft && rule.bookable && provider.visitor_phone === null) {
+      problems.push({ field: "visitor_phone", message: "visitor_phone_needed" });
+    }
     if (draft && provider.category === "experience" && input2.kind === null) {
       problems.push({ field: "kind", message: "choice_required" });
     }
@@ -99713,21 +101696,21 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
       ["not_included", "included_item"],
       ["languages", "language"]
     ]) {
-      const known = await optionValues2(db2, list3, provider.id);
+      const known = await optionValues3(db2, list3, provider.id);
       if (input2[field].some((value) => !known.has(value))) problems.push({ field, message: "choice_required" });
     }
-    if (rule.kindList && input2.kind !== null && !(await optionValues2(db2, rule.kindList, provider.id)).has(input2.kind)) {
+    if (rule.kindList && input2.kind !== null && !(await optionValues3(db2, rule.kindList, provider.id)).has(input2.kind)) {
       problems.push({ field: "kind", message: "choice_required" });
     }
     if (rule.kindList && rule.manyKinds && input2.kinds !== null) {
-      const known = await optionValues2(db2, rule.kindList, provider.id);
+      const known = await optionValues3(db2, rule.kindList, provider.id);
       if (input2.kinds.some((k) => !known.has(k))) problems.push({ field: "kinds", message: "choice_required" });
     }
-    if (input2.price_unit !== null && !(await optionValues2(db2, "price_unit", provider.id)).has(input2.price_unit)) {
+    if (input2.price_unit !== null && !(await optionValues3(db2, "price_unit", provider.id)).has(input2.price_unit)) {
       problems.push({ field: "price_unit", message: "choice_required" });
     }
     if (input2.versions && input2.versions.length > 0) {
-      const units = await optionValues2(db2, "price_unit", provider.id);
+      const units = await optionValues3(db2, "price_unit", provider.id);
       input2.versions.forEach((v, i) => {
         if (v.price_unit !== null && !units.has(v.price_unit)) {
           problems.push({ field: `versions.${i}.price_unit`, message: "choice_required" });
@@ -99744,6 +101727,11 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
     }
     if (rule.questions === "stay" && input2.stay) {
       problems.push(...await stayKnownProblems(db2, stayColumns(input2.stay), "stay", null, provider.id));
+    }
+    if (rule.questions === "restaurant" && input2.restaurant) {
+      problems.push(
+        ...await restaurantKnownProblems(db2, restaurantColumns(input2.restaurant), "restaurant", provider.id)
+      );
     }
     if (problems.length > 0) {
       invalid2(res, problems);
@@ -99893,7 +101881,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
   router.post(
     "/account/listings/:type/:id/photos",
     requireAccount,
-    import_express18.default.raw({ type: "image/webp", limit: MAX_IMAGE_BYTES }),
+    import_express20.default.raw({ type: "image/webp", limit: MAX_IMAGE_BYTES }),
     async (req, res) => {
       const provider = await approvedProvider(res);
       if (!provider) return;
@@ -100001,7 +101989,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
     const type = LISTING_RULES[provider.category].type;
     const listingId = String(row.place_id ?? row.activity_id ?? "");
     const listing = await db2(type).where({ id: listingId }).first(type === "activities" ? "title" : "name");
-    const name2 = listing ? english9(fromRow(type, listing)[type === "activities" ? "title" : "name"]) : "";
+    const name2 = listing ? english10(fromRow(type, listing)[type === "activities" ? "title" : "name"]) : "";
     return offerView(row, name2);
   }
   router.post("/account/offers", requireAccount, async (req, res) => {
@@ -100088,7 +102076,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
 }
 
 // src/providers/routes.ts
-var import_express19 = __toESM(require_express2(), 1);
+var import_express21 = __toESM(require_express2(), 1);
 var ITEMS_LIMIT = 500;
 var CLOSED_DAYS_LIMIT = 200;
 var stateOf2 = (record2) => listingState(
@@ -100128,7 +102116,7 @@ function providerReviewRoutes({
   pack = null,
   uploads = null
 }) {
-  const router = import_express19.default.Router();
+  const router = import_express21.default.Router();
   const review = requirePermission("providers.review");
   const joined2 = () => db2("providers").join("accounts", "accounts.id", "providers.account_id").leftJoin("users", "users.id", "providers.reviewed_by").select(
     "providers.*",
@@ -100187,7 +102175,17 @@ function providerReviewRoutes({
     return { listings, offers };
   }
   async function bookingStats(providerId) {
-    const rows = await db2("bookings").where({ provider_id: providerId }).select("status", "cancelled_by", "confirmed_at", "day", "refund", "provider_fils");
+    const rows = await db2("bookings").where({ provider_id: providerId }).select(
+      "status",
+      "cancelled_by",
+      "confirmed_at",
+      "day",
+      "refund",
+      "provider_fils",
+      "no_show_at",
+      "contacts_open_at",
+      "ended_at"
+    );
     const { month, first, next } = monthOf(petraDate(now()));
     const standing = rows.filter((r) => String(r.day) >= first && String(r.day) < next && bookingStands(r));
     const count4 = (test) => rows.filter(test).length;
@@ -100200,6 +102198,17 @@ function providerReviewRoutes({
       cancelled_by_provider: count4((r) => r.status === "cancelled" && r.cancelled_by === "provider"),
       cancelled_by_visitor: count4((r) => r.status === "cancelled" && r.cancelled_by === "visitor"),
       cancelled_by_petra_city: count4((r) => r.status === "cancelled" && r.cancelled_by === "petra_city"),
+      // C4.2 (Q265): after contact details were shared, and "Provider didn't show", apart.
+      cancelled_after_sharing: count4(
+        (r) => cancelledAfterSharing({
+          status: r.status,
+          cancelled_by: r.cancelled_by,
+          no_show_at: fromDbTime(r.no_show_at),
+          contacts_open_at: fromDbTime(r.contacts_open_at),
+          ended_at: fromDbTime(r.ended_at)
+        })
+      ),
+      no_shows: count4((r) => r.no_show_at !== null && r.no_show_at !== void 0),
       month: {
         month,
         count: standing.length,
@@ -100491,7 +102500,7 @@ function providerReviewRoutes({
 }
 
 // src/auth/routes.ts
-var import_express20 = __toESM(require_express2(), 1);
+var import_express22 = __toESM(require_express2(), 1);
 
 // src/auth/rate-limit.ts
 var LIMIT_WINDOW_MS = 15 * 60 * 1e3;
@@ -100527,7 +102536,7 @@ function tooManyAttempts(res) {
   sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
 }
 function accessRoutes({ db: db2, config: config3, now }) {
-  const router = import_express20.default.Router();
+  const router = import_express22.default.Router();
   const cookie = { secure: config3.cookieSecure };
   const setupCode = config3.setupCode && config3.setupCode.length >= SETUP_CODE_MIN_LENGTH ? config3.setupCode : null;
   router.get("/auth/status", async (_req, res) => {
@@ -100783,7 +102792,7 @@ function accessRoutes({ db: db2, config: config3, now }) {
 }
 
 // src/content/routes.ts
-var import_express21 = __toESM(require_express2(), 1);
+var import_express23 = __toESM(require_express2(), 1);
 
 // src/content/network-store.ts
 var RouteError = class extends Error {
@@ -101072,8 +103081,8 @@ var LIST_FIELDS = [
 var CHANGE_LOG_PAGE = 50;
 var EDITOR_LOG_TYPES = [...CONTENT_TYPE_NAMES, "sources", "trail_nodes", "trail_edges", "media", "stale_check"];
 var titleOf3 = (value) => {
-  const text7 = parseJson(value);
-  return text7?.en ?? "";
+  const text8 = parseJson(value);
+  return text8?.en ?? "";
 };
 var providerDraft = (record2) => record2.provider_draft === true;
 var pick2 = (values, keys) => Object.fromEntries(keys.filter((key2) => key2 in values).map((key2) => [key2, values[key2]]));
@@ -101085,7 +103094,7 @@ function contentRoutes({
   mailer = null,
   uploads = null
 }) {
-  const router = import_express21.default.Router();
+  const router = import_express23.default.Router();
   function typeParam(req, res) {
     const type = String(req.params.type ?? "");
     if (isContentType(type)) return type;
@@ -101097,7 +103106,7 @@ function contentRoutes({
     const row = await db2(type).where({ id: id2 }).first();
     return row ? fromRow(type, row) : null;
   }
-  async function userNames(ids) {
+  async function userNames2(ids) {
     const unique2 = [...new Set(ids.filter((id2) => id2 !== null))];
     if (unique2.length === 0) return /* @__PURE__ */ new Map();
     const rows = await db2("users").whereIn("id", unique2).select("id", "name");
@@ -101227,7 +103236,7 @@ function contentRoutes({
     return found ? ownerView(found) : null;
   }
   async function detail2(type, record2, role) {
-    const names = await userNames([record2.created_by, record2.updated_by]);
+    const names = await userNames2([record2.created_by, record2.updated_by]);
     const live = record2.published_data !== null;
     const writing = providerDraft(record2);
     const providerId = providerIdOf(record2);
@@ -101331,7 +103340,7 @@ function contentRoutes({
         data[field] = null;
         return;
       }
-      if (!(await optionValues2(db2, list3)).has(String(value))) problems.push({ field, message: "choice_required" });
+      if (!(await optionValues3(db2, list3)).has(String(value))) problems.push({ field, message: "choice_required" });
     };
     if (type === "activities" && data.kind !== TOUR_GUIDE_KIND) await check2("kind", "activity_kind");
     const checkKinds = async (list3) => {
@@ -101342,7 +103351,7 @@ function contentRoutes({
         data.kinds = null;
         return;
       }
-      const known = await optionValues2(db2, list3);
+      const known = await optionValues3(db2, list3);
       if (kinds.some((k) => !known.has(k))) problems.push({ field: "kinds", message: "choice_required" });
       data.kinds = kinds.length > 0 ? kinds : null;
       data.kind = kinds[0] ?? null;
@@ -101363,7 +103372,9 @@ function contentRoutes({
     if (type === "places" && data.details !== void 0) {
       const details = data.details ?? null;
       const kept = data.category === "accommodation" && details?.stay ? { stay: details.stay } : null;
-      data.details = kept;
+      const restaurant = data.category === "food" && details?.restaurant ? details.restaurant : null;
+      data.details = kept ?? (restaurant ? { restaurant } : null);
+      if (restaurant) problems.push(...await restaurantKnownProblems(db2, restaurant, "details.restaurant"));
       if (kept) {
         const gallery = id2 ? (await recordMedia(db2, "places", id2)).gallery.map((m) => m.id) : [];
         if (kept.stay.rooms) {
@@ -101385,7 +103396,7 @@ function contentRoutes({
     if (type === "places" || type === "activities" || type === "amenities") {
       await check2("price_unit", "price_unit");
       if (Array.isArray(data.versions)) {
-        const units = await optionValues2(db2, "price_unit");
+        const units = await optionValues3(db2, "price_unit");
         data.versions.forEach((v, i) => {
           if (typeof v.price_unit === "string" && !units.has(v.price_unit)) {
             problems.push({ field: `versions.${i}.price_unit`, message: "choice_required" });
@@ -101395,7 +103406,7 @@ function contentRoutes({
       for (const [field, list3] of LIST_FIELDS) {
         const values = data[field];
         if (!Array.isArray(values)) continue;
-        const known = await optionValues2(db2, list3);
+        const known = await optionValues3(db2, list3);
         if (values.some((v) => !known.has(String(v)))) problems.push({ field, message: "choice_required" });
       }
     }
@@ -101548,7 +103559,7 @@ function contentRoutes({
     ).orderBy("updated_at", "desc").limit(LIST_LIMIT3);
     if (status) query.where({ status });
     const rows = await query;
-    const names = await userNames(rows.map((row) => row.updated_by));
+    const names = await userNames2(rows.map((row) => row.updated_by));
     const providers = await owners(rows.map((row) => row.provider_id));
     const photos = await photosOf(
       type,
@@ -101937,6 +103948,11 @@ function contentRoutes({
       } else if (entityType === "bookings") {
         const found = await db2("bookings").whereIn("id", ids).select("id", "code", "listing_name");
         for (const b of found) titles.set(`bookings:${String(b.id)}`, `${String(b.code)} \xB7 ${String(b.listing_name)}`);
+      } else if (entityType === "payouts") {
+        const found = await db2("payouts").whereIn("id", ids).select("id", "number", "provider_name");
+        for (const p of found) {
+          titles.set(`payouts:${String(p.id)}`, `${payoutNumber(Number(p.number))} \xB7 ${String(p.provider_name)}`);
+        }
       }
     }
     const entries = page2.map((row) => {
@@ -101959,7 +103975,7 @@ function contentRoutes({
 }
 
 // src/content/visuals.ts
-var import_express22 = __toESM(require_express2(), 1);
+var import_express24 = __toESM(require_express2(), 1);
 async function visualViews(db2) {
   const rows = await db2("app_visuals").join("media", "media.id", "app_visuals.media_id").select("app_visuals.slot", "app_visuals.updated_at", "media.id", "media.width", "media.height");
   const bySlot = new Map(rows.map((r) => [r.slot, r]));
@@ -101973,7 +103989,7 @@ async function visualViews(db2) {
   });
 }
 function visualRoutes({ db: db2, now, uploads, pack }) {
-  const router = import_express22.default.Router();
+  const router = import_express24.default.Router();
   const manage = requirePermission("visuals.manage");
   const slotOf = (value) => {
     const slot = String(value ?? "");
@@ -102032,7 +104048,7 @@ function visualRoutes({ db: db2, now, uploads, pack }) {
 }
 
 // src/content/pack-routes.ts
-var import_express23 = __toESM(require_express2(), 1);
+var import_express25 = __toESM(require_express2(), 1);
 var notesOf = (value) => {
   try {
     return typeof value === "string" ? JSON.parse(value) : value ?? {};
@@ -102042,7 +104058,7 @@ var notesOf = (value) => {
 };
 var noteLine = (notes) => notes.error ?? notes.reason ?? null;
 function packRoutes({ db: db2, content, pack }) {
-  const router = import_express23.default.Router();
+  const router = import_express25.default.Router();
   async function current() {
     const row = await db2("content_versions").leftJoin("users", "users.id", "content_versions.published_by").where("content_versions.status", "published").orderBy("content_versions.n", "desc").first("content_versions.*", "users.name as by_name");
     if (!row) return null;
@@ -102099,7 +104115,7 @@ function packRoutes({ db: db2, content, pack }) {
     const found = await currentFiles();
     if (!found) return sendError(res, 404, "not_found");
     const features = [];
-    const text7 = (value) => value?.en ?? null;
+    const text8 = (value) => value?.en ?? null;
     for (const kind of ["places", "amenities", "events", "activities"]) {
       for (const record2 of found.files[kind]?.records ?? []) {
         const location2 = record2.location;
@@ -102110,7 +104126,7 @@ function packRoutes({ db: db2, content, pack }) {
           properties: {
             kind,
             id: record2.id,
-            name: text7(record2.name) ?? text7(record2.title),
+            name: text8(record2.name) ?? text8(record2.title),
             category: record2.category ?? record2.type ?? record2.kind ?? null,
             last_verified: record2.last_verified ?? null,
             confidence: record2.confidence ?? null
@@ -102121,7 +104137,7 @@ function packRoutes({ db: db2, content, pack }) {
     const trailsOfEdge = /* @__PURE__ */ new Map();
     for (const trail of found.files.trails?.records ?? []) {
       for (const segment of trail.segments ?? []) {
-        trailsOfEdge.set(segment.edge_id, [...trailsOfEdge.get(segment.edge_id) ?? [], text7(trail.name) ?? ""]);
+        trailsOfEdge.set(segment.edge_id, [...trailsOfEdge.get(segment.edge_id) ?? [], text8(trail.name) ?? ""]);
       }
     }
     const closed = new Set(
@@ -102149,7 +104165,7 @@ function packRoutes({ db: db2, content, pack }) {
       features.push({
         type: "Feature",
         geometry: { type: "Point", coordinates: node2.location },
-        properties: { kind: "point", id: node2.id, type: node2.type, name: text7(node2.name) }
+        properties: { kind: "point", id: node2.id, type: node2.type, name: text8(node2.name) }
       });
     }
     res.attachment(`petra-city-content-v${found.manifest.version}.geojson`);
@@ -102160,9 +104176,9 @@ function packRoutes({ db: db2, content, pack }) {
 }
 
 // src/content/preview.ts
-var import_express24 = __toESM(require_express2(), 1);
+var import_express26 = __toESM(require_express2(), 1);
 function previewRoutes({ db: db2, now }) {
-  const router = import_express24.default.Router();
+  const router = import_express26.default.Router();
   router.get("/content/:type/:id/preview", requireUser, async (req, res) => {
     const type = String(req.params.type);
     const id2 = String(req.params.id);
@@ -102210,9 +104226,9 @@ function previewRoutes({ db: db2, now }) {
 }
 
 // src/monitoring/routes.ts
-var import_express25 = __toESM(require_express2(), 1);
+var import_express27 = __toESM(require_express2(), 1);
 function storageRoutes(deps) {
-  const router = import_express25.default.Router();
+  const router = import_express27.default.Router();
   router.get("/storage", requireUser, async (_req, res) => {
     res.json(await storageStatus(deps, deps.now()));
   });
@@ -102240,7 +104256,7 @@ function storageRoutes(deps) {
 }
 
 // src/content/trail-parts.ts
-var import_express26 = __toESM(require_express2(), 1);
+var import_express28 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
 function trailPartRoutes({
@@ -102250,7 +104266,7 @@ function trailPartRoutes({
   pack = null,
   uploads = null
 }) {
-  const router = import_express26.default.Router();
+  const router = import_express28.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -102735,10 +104751,10 @@ function trailPartRoutes({
 }
 
 // src/content/safe-points.ts
-var import_express27 = __toESM(require_express2(), 1);
-var en = (text7) => {
-  const words4 = text7?.en?.trim() ?? "";
-  return words4 === "" ? null : words4;
+var import_express29 = __toESM(require_express2(), 1);
+var en = (text8) => {
+  const words5 = text8?.en?.trim() ?? "";
+  return words5 === "" ? null : words5;
 };
 async function safePointsView(db2) {
   const rows = await db2("safe_points").orderBy("updated_at", "desc");
@@ -102797,7 +104813,7 @@ async function safePointsView(db2) {
   return { points: points2, on_trails: onTrails };
 }
 function safePointRoutes({ db: db2 }) {
-  const router = import_express27.default.Router();
+  const router = import_express29.default.Router();
   router.get("/safe-points", requireUser, async (_req, res) => {
     res.json(await safePointsView(db2));
   });
@@ -102805,7 +104821,7 @@ function safePointRoutes({ db: db2 }) {
 }
 
 // src/migrations/helpers.ts
-var isMysql2 = (knex2) => knex2.client.dialect === "mysql";
+var isMysql3 = (knex2) => knex2.client.dialect === "mysql";
 async function rebuildSqliteTable(knex2, table, edit) {
   const current = await knex2("sqlite_master").where({ type: "table", name: table }).first("sql");
   const indexes = await knex2("sqlite_master").where({ type: "index", tbl_name: table }).whereNotNull("sql").select("sql");
@@ -102827,7 +104843,7 @@ async function rebuildSqliteTable(knex2, table, edit) {
   }
 }
 async function setEnumValues(knex2, table, column, values, { nullable: nullable3 = false } = {}) {
-  if (isMysql2(knex2)) {
+  if (isMysql3(knex2)) {
     await knex2.schema.alterTable(table, (t) => {
       const enu = t.enu(column, [...values]);
       (nullable3 ? enu.nullable() : enu.notNullable()).alter();
@@ -102843,7 +104859,7 @@ async function setEnumValues(knex2, table, column, values, { nullable: nullable3
   });
 }
 async function setIdNullable(knex2, table, column, nullable3) {
-  if (isMysql2(knex2)) {
+  if (isMysql3(knex2)) {
     await knex2.schema.alterTable(table, (t) => {
       const c2 = t.specificType(column, "char(26)");
       (nullable3 ? c2.nullable() : c2.notNullable()).alter();
@@ -102858,7 +104874,7 @@ async function setIdNullable(knex2, table, column, nullable3) {
   );
 }
 async function setColumnText(knex2, table, column, { length, nullable: nullable3, values }) {
-  if (isMysql2(knex2)) {
+  if (isMysql3(knex2)) {
     await knex2.schema.alterTable(table, (t) => {
       const c2 = values ? t.enu(column, [...values]) : t.string(column, length);
       (nullable3 ? c2.nullable() : c2.notNullable()).alter();
@@ -102879,7 +104895,7 @@ async function setColumnText(knex2, table, column, { length, nullable: nullable3
 }
 function createTable(knex2, name2, build3) {
   return knex2.schema.createTable(name2, (t) => {
-    if (isMysql2(knex2)) {
+    if (isMysql3(knex2)) {
       t.engine("InnoDB");
       t.charset("utf8mb4");
       t.collate("utf8mb4_unicode_ci");
@@ -103622,7 +105638,7 @@ var STATUS_TABLES = [
   "offers"
 ];
 async function setStatusValues(knex2, table, values) {
-  if (isMysql2(knex2)) {
+  if (isMysql3(knex2)) {
     await knex2.schema.alterTable(table, (t) => {
       t.enu("status", [...values]).notNullable().defaultTo("draft").alter();
     });
@@ -103711,7 +105727,7 @@ var migration13 = {
 };
 
 // src/migrations/014_options.ts
-var import_node_crypto7 = require("node:crypto");
+var import_node_crypto8 = require("node:crypto");
 var ACTIVITY_KINDS2 = [
   "petra_by_night",
   "cooking",
@@ -103812,7 +105828,7 @@ function ulid3(at, n) {
     time5 = alphabet[t % 32] + time5;
     t = Math.floor(t / 32);
   }
-  const bytes = (0, import_node_crypto7.randomBytes)(16);
+  const bytes = (0, import_node_crypto8.randomBytes)(16);
   let rand = "";
   for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
   return time5 + rand;
@@ -104383,7 +106399,7 @@ var migration25 = {
 };
 
 // src/migrations/026_tour_guides_apart.ts
-var import_node_crypto8 = require("node:crypto");
+var import_node_crypto9 = require("node:crypto");
 var LIST = "activity_kind";
 var MARK = "guided_tour";
 var FIRST_NAME = "Guided tour";
@@ -104395,7 +106411,7 @@ function ulid4(at) {
     time5 = alphabet[t % 32] + time5;
     t = Math.floor(t / 32);
   }
-  const bytes = (0, import_node_crypto8.randomBytes)(16);
+  const bytes = (0, import_node_crypto9.randomBytes)(16);
   let rand = "";
   for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
   return time5 + rand;
@@ -104664,7 +106680,7 @@ var migration31 = {
 };
 
 // src/migrations/032_listing_details.ts
-var import_node_crypto9 = require("node:crypto");
+var import_node_crypto10 = require("node:crypto");
 var TABLES6 = ["places", "activities", "amenities"];
 var FITNESS = [
   ["easy", "Easy"],
@@ -104679,7 +106695,7 @@ function ulid5(at, n) {
     time5 = alphabet[t % 32] + time5;
     t = Math.floor(t / 32);
   }
-  const bytes = (0, import_node_crypto9.randomBytes)(16);
+  const bytes = (0, import_node_crypto10.randomBytes)(16);
   let rand = "";
   for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
   return time5 + rand;
@@ -104723,7 +106739,7 @@ var migration32 = {
 };
 
 // src/migrations/033_activity_options.ts
-var import_node_crypto10 = require("node:crypto");
+var import_node_crypto11 = require("node:crypto");
 var LISTS = {
   dietary: [
     ["vegetarian", "Vegetarian"],
@@ -104746,7 +106762,7 @@ function ulid6(at, n) {
     time5 = alphabet[t % 32] + time5;
     t = Math.floor(t / 32);
   }
-  const bytes = (0, import_node_crypto10.randomBytes)(16);
+  const bytes = (0, import_node_crypto11.randomBytes)(16);
   let rand = "";
   for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
   return time5 + rand;
@@ -105008,7 +107024,7 @@ var migration36 = {
 };
 
 // src/migrations/037_stay_details.ts
-var import_node_crypto11 = require("node:crypto");
+var import_node_crypto12 = require("node:crypto");
 var LISTS2 = {
   facility: [
     ["wifi", "Wi-Fi"],
@@ -105059,7 +107075,7 @@ function ulid7(at, n) {
     time5 = alphabet[t % 32] + time5;
     t = Math.floor(t / 32);
   }
-  const bytes = (0, import_node_crypto11.randomBytes)(16);
+  const bytes = (0, import_node_crypto12.randomBytes)(16);
   let rand = "";
   for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
   return time5 + rand;
@@ -105168,6 +107184,252 @@ var migration38 = {
   }
 };
 
+// src/migrations/039_restaurant_details.ts
+var import_node_crypto13 = require("node:crypto");
+var LISTS3 = {
+  meal: [
+    ["breakfast", "Breakfast"],
+    ["lunch", "Lunch"],
+    ["dinner", "Dinner"],
+    ["coffee_desserts", "Coffee and desserts"]
+  ],
+  restaurant_feature: [
+    ["indoor_seating", "Indoor seating"],
+    ["outdoor_terrace", "Outdoor terrace"],
+    ["rooftop", "Rooftop"],
+    ["view", "View"],
+    ["family_area", "Family area"],
+    ["private_room", "Private room"],
+    ["takeaway", "Takeaway"],
+    ["delivery", "Delivery"],
+    ["wifi", "Wi-Fi"],
+    ["parking", "Parking"]
+  ]
+};
+function ulid8(at, n) {
+  const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  let time5 = "";
+  let t = at + n;
+  for (let i = 0; i < 10; i++) {
+    time5 = alphabet[t % 32] + time5;
+    t = Math.floor(t / 32);
+  }
+  const bytes = (0, import_node_crypto13.randomBytes)(16);
+  let rand = "";
+  for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
+  return time5 + rand;
+}
+var migration39 = {
+  name: "039_restaurant_details",
+  async up(knex2) {
+    const now = /* @__PURE__ */ new Date();
+    const at = now.toISOString().replace("T", " ").replace("Z", "");
+    let n = 0;
+    for (const [list3, options] of Object.entries(LISTS3)) {
+      if (await knex2("options").where({ list: list3 }).first("id") !== void 0) continue;
+      await knex2("options").insert(
+        options.map(([value, label2], position) => ({
+          id: ulid8(now.getTime(), n++),
+          list: list3,
+          value,
+          label: JSON.stringify({ en: label2 }),
+          position,
+          system: true,
+          providers: false,
+          created_at: at,
+          updated_at: at
+        }))
+      );
+    }
+  },
+  async down(knex2) {
+    await knex2("options").whereIn("list", Object.keys(LISTS3)).delete();
+  }
+};
+
+// src/migrations/040_payouts.ts
+var PAYOUT_METHODS2 = ["iban", "cliq_alias", "cliq_mobile"];
+var KINDS_BEFORE7 = ["charge", "refund"];
+var COMPANIES_BEFORE = ["sandbox"];
+async function setValues8(run) {
+  try {
+    await run();
+  } catch (error62) {
+    if (!String(error62).includes("nothing to change")) throw error62;
+  }
+}
+var migration40 = {
+  name: "040_payouts",
+  // SQLite rebuilds payments to widen its allowed values, with foreign keys off: not in a transaction.
+  config: { transaction: false },
+  async up(knex2) {
+    const missing = async (table, column) => await knex2.schema.hasColumn(table, column) !== true;
+    if (await knex2.schema.hasTable("payout_details") !== true) {
+      await createTable(knex2, "payout_details", (t) => {
+        id(t, "provider_id").primary();
+        t.enu("method", PAYOUT_METHODS2).notNullable();
+        t.text("sealed").notNullable();
+        t.string("ending", 8).notNullable();
+        time4(t, "created_at").notNullable();
+        time4(t, "updated_at").notNullable();
+        t.foreign("provider_id").references("providers.id").onDelete("CASCADE");
+      });
+    }
+    if (await knex2.schema.hasTable("payouts") !== true) {
+      await createTable(knex2, "payouts", (t) => {
+        id(t, "id").primary();
+        t.integer("number").unsigned().notNullable().unique();
+        id(t, "provider_id").nullable();
+        t.string("provider_name", 200).notNullable();
+        t.date("payout_day").notNullable();
+        t.date("last_service_day").notNullable();
+        t.integer("amount_fils").unsigned().notNullable();
+        t.integer("bookings").unsigned().notNullable();
+        t.integer("fee_fils").unsigned().nullable();
+        t.string("reference", 100).nullable();
+        t.enu("method", PAYOUT_METHODS2).notNullable();
+        t.string("ending", 8).notNullable();
+        t.boolean("sandbox").notNullable();
+        t.date("paid_on").notNullable();
+        id(t, "paid_by").nullable();
+        time4(t, "created_at").notNullable();
+        t.foreign("provider_id").references("providers.id").onDelete("SET NULL");
+        t.index(["provider_id", "payout_day"]);
+        t.index(["payout_day"]);
+      });
+    }
+    if (await missing("bookings", "payout_id")) {
+      await knex2.schema.alterTable("bookings", (t) => {
+        id(t, "payout_id").nullable();
+        t.string("visitor_phone", 20).nullable();
+        time4(t, "contacts_open_at").nullable();
+        time4(t, "contacts_close_at").nullable();
+        time4(t, "no_show_at").nullable();
+        id(t, "no_show_by").nullable();
+        t.index(["payout_id"]);
+        t.index(["provider_id", "cancelled_by"]);
+      });
+    }
+    if (await missing("accounts", "phone")) {
+      await knex2.schema.alterTable("accounts", (t) => {
+        t.string("phone", 20).nullable();
+      });
+    }
+    if (await missing("providers", "visitor_phone")) {
+      await knex2.schema.alterTable("providers", (t) => {
+        t.string("visitor_phone", 20).nullable();
+        time4(t, "leaving_at").nullable();
+      });
+    }
+    await setValues8(() => setEnumValues(knex2, "payments", "kind", [...KINDS_BEFORE7, "chargeback"]));
+    await setValues8(() => setEnumValues(knex2, "payments", "company", [...COMPANIES_BEFORE, "manual"]));
+  },
+  async down(knex2) {
+    await knex2("payments").where({ kind: "chargeback" }).orWhere({ company: "manual" }).delete();
+    await setValues8(() => setEnumValues(knex2, "payments", "company", COMPANIES_BEFORE));
+    await setValues8(() => setEnumValues(knex2, "payments", "kind", KINDS_BEFORE7));
+    await knex2.schema.alterTable("providers", (t) => {
+      t.dropColumn("leaving_at");
+      t.dropColumn("visitor_phone");
+    });
+    await knex2.schema.alterTable("accounts", (t) => {
+      t.dropColumn("phone");
+    });
+    await knex2.schema.alterTable("bookings", (t) => {
+      t.dropIndex(["provider_id", "cancelled_by"]);
+      t.dropIndex(["payout_id"]);
+      t.dropColumn("no_show_by");
+      t.dropColumn("no_show_at");
+      t.dropColumn("contacts_close_at");
+      t.dropColumn("contacts_open_at");
+      t.dropColumn("visitor_phone");
+      t.dropColumn("payout_id");
+    });
+    await knex2.schema.dropTableIfExists("payouts");
+    await knex2.schema.dropTableIfExists("payout_details");
+  }
+};
+
+// src/migrations/041_payout_notifications.ts
+var KINDS_BEFORE8 = [
+  "application_approved",
+  "application_rejected",
+  "approval_withdrawn",
+  "listing_live",
+  "listing_sent_back",
+  "offer_live",
+  "offer_sent_back",
+  "profile_live",
+  "profile_sent_back",
+  "update",
+  "booking_waiting",
+  "booking_confirmed",
+  "booking_declined",
+  "booking_expired",
+  "booking_cancelled",
+  "booking_new",
+  "booking_request",
+  "booking_visitor_cancelled",
+  "booking_missed",
+  "booking_petra_city_cancelled",
+  "review_new",
+  "review_replied",
+  "review_removed",
+  "review_report_kept",
+  "review_report_removed",
+  "review_reply_removed",
+  "option_approved",
+  "option_renamed",
+  "option_swapped",
+  "documents_needed",
+  "documents_reminder",
+  "listings_paused",
+  "listings_back",
+  "document_checked",
+  "document_refused"
+];
+var PAYOUT_KINDS = ["payout_sent", "payout_details_needed"];
+var TARGETS_BEFORE4 = [
+  "places",
+  "activities",
+  "amenities",
+  "offers",
+  "profile",
+  "application",
+  "update",
+  "booking",
+  "review",
+  "documents"
+];
+var PAYOUT_TARGET = "payout";
+async function setValues9(run) {
+  try {
+    await run();
+  } catch (error62) {
+    if (!String(error62).includes("nothing to change")) throw error62;
+  }
+}
+var migration41 = {
+  name: "041_payout_notifications",
+  // SQLite rebuilds account_notifications to widen its allowed values, with foreign keys off: not in a transaction.
+  config: { transaction: false },
+  async up(knex2) {
+    await setValues9(() => setEnumValues(knex2, "account_notifications", "kind", [...KINDS_BEFORE8, ...PAYOUT_KINDS]));
+    await setValues9(
+      () => setEnumValues(knex2, "account_notifications", "target_type", [...TARGETS_BEFORE4, PAYOUT_TARGET], {
+        nullable: true
+      })
+    );
+  },
+  async down(knex2) {
+    await knex2("account_notifications").whereIn("kind", PAYOUT_KINDS).delete();
+    await setValues9(
+      () => setEnumValues(knex2, "account_notifications", "target_type", TARGETS_BEFORE4, { nullable: true })
+    );
+    await setValues9(() => setEnumValues(knex2, "account_notifications", "kind", KINDS_BEFORE8));
+  }
+};
+
 // src/migrations/index.ts
 var MIGRATIONS = [
   migration,
@@ -105207,15 +107469,18 @@ var MIGRATIONS = [
   migration35,
   migration36,
   migration37,
-  migration38
+  migration38,
+  migration39,
+  migration40,
+  migration41
 ];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration39) => migration39.name,
-  getMigration: async (migration39) => migration39
+  getMigrationName: (migration42) => migration42.name,
+  getMigration: async (migration42) => migration42
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
@@ -105278,17 +107543,18 @@ function createApp({
   mailer = null,
   localContentRoot = null,
   bookingsOpen = false,
-  bookingTesters = []
+  bookingTesters = [],
+  payoutKey = null
 }) {
-  const app = (0, import_express28.default)();
+  const app = (0, import_express30.default)();
   app.disable("x-powered-by");
-  app.use(import_express28.default.json({ limit: "1mb" }));
+  app.use(import_express30.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express28.default.Router();
+  const router = import_express30.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -105364,12 +107630,14 @@ function createApp({
     router.use(bookingRoutes({ db: db2, now, mailer, open: bookingsOpen, testers: bookingTesters }));
     router.use(sandboxPayRoutes({ db: db2, now, mailer, pack }));
     router.use(providerBookingRoutes({ db: db2, now, mailer, pack }));
+    router.use(payoutRoutes({ db: db2, now, mailer, payoutKey }));
     router.use(reviewRoutes({ db: db2, now, pack, mailer }));
     router.use(reviewReplyRoutes({ db: db2, now, pack, mailer }));
     router.use(providerUpdateRoutes({ db: db2, now, mailer }));
     router.use(documentRoutes({ db: db2, now, uploads, mailer, pack }));
     router.use(providerReviewRoutes({ db: db2, mailer, now, pack, uploads }));
     router.use(adminBookingRoutes({ db: db2, now, mailer }));
+    router.use(adminMoneyRoutes({ db: db2, now, mailer, pack, payoutKey }));
     router.use(adminReviewRoutes({ db: db2, now, pack, mailer }));
     router.use(previewRoutes({ db: db2, now }));
     router.use(optionRoutes({ db: db2, now, pack }));
@@ -105387,7 +107655,7 @@ function createApp({
       );
     }
   }
-  if (localContentRoot) app.use("/content", import_express28.default.static((0, import_node_path4.join)(localContentRoot, "content"), { index: false }));
+  if (localContentRoot) app.use("/content", import_express30.default.static((0, import_node_path4.join)(localContentRoot, "content"), { index: false }));
   app.use("/api", router);
   app.use("/", router);
   app.use((_req, res) => {
@@ -105788,7 +108056,7 @@ function guessServiceRegion(url2, headers) {
 
 // src/storage/s3.ts
 var xmlValues = (xml, tag) => [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => decodeXml(m[1] ?? ""));
-var decodeXml = (text7) => text7.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+var decodeXml = (text8) => text8.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 function createS3Storage(config3, fetchImpl = fetch) {
   const client = new AwsClient({
     accessKeyId: config3.accessKeyId,
@@ -105870,7 +108138,8 @@ async function startServer({
   mailer = config3.mail.from ? sendmailMailer({ from: config3.mail.from }) : null,
   serveLocalContent = false,
   bookingsOpen = config3.bookings.open,
-  bookingTesters = config3.bookings.testers
+  bookingTesters = config3.bookings.testers,
+  payoutKey = config3.payouts.key
 }) {
   const schema = schemaKeeper(db2);
   await schema.start();
@@ -105890,7 +108159,8 @@ async function startServer({
     mailer,
     localContentRoot: serveLocalContent && config3.storage.driver === "local" ? config3.storage.localRoot : null,
     bookingsOpen,
-    bookingTesters
+    bookingTesters,
+    payoutKey
   });
   app.listen(config3.port, () => {
     console.log(

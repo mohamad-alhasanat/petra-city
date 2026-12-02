@@ -5,6 +5,20 @@ var import_node_fs = require("node:fs");
 
 // src/config.ts
 var import_node_path = require("node:path");
+
+// src/payouts/seal.ts
+var PAYOUT_KEY_BYTES = 32;
+function payoutKeyOf(text) {
+  const value = text?.trim();
+  if (!value) return null;
+  const key = Buffer.from(value, "base64");
+  if (key.length !== PAYOUT_KEY_BYTES) {
+    throw new Error(`PAYOUT_KEY must be ${PAYOUT_KEY_BYTES} random bytes written in base64`);
+  }
+  return key;
+}
+
+// src/config.ts
 function testerEmails(value) {
   return (value ?? "").split(/[\s,;]+/).map((email) => email.trim().toLowerCase()).filter((email) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email));
 }
@@ -78,7 +92,8 @@ function readConfig(env = process.env) {
     },
     mail: { from: mailFrom(env.MAIL_FROM) },
     // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
-    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) }
+    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
+    payouts: { key: payoutKeyOf(env.PAYOUT_KEY) }
   };
 }
 
