@@ -1,12 +1,14 @@
 // Account settings (step M1.3; new look 2026-11-08): the name, the email used to sign in, the password, signing out,
 // and deleting the account (Apple and Google ask for deletion inside the app). Deleting asks for the password and then
-// once more.
+// once more. Google sign-in (M1.4; the canvas, board 5): the linked Google account; an account made with Google has no
+// password until it sets one with an emailed code, and is deleted by picking its Google account again (Q273 A).
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
-import { ACCOUNT_PASSWORD_MIN_LENGTH, internationalPhone, space } from '@petra-city/shared';
+import { ACCOUNT_PASSWORD_MIN_LENGTH, PETRA_TIME_ZONE, internationalPhone, space } from '@petra-city/shared';
 import { useAccount } from '../src/account/AccountProvider';
+import { pickGoogleAccount } from '../src/account/google';
 import { fieldText, formText } from '../src/account/errors';
 import { useTheme } from '../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../src/ui';
@@ -28,6 +30,16 @@ export default function AccountSettings() {
   const [error, setError] = useState<{ part: string; error: unknown } | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
+  /** The day Google was linked: "Wed 2 Dec 2026". */
+  const linkedOn = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-GB', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: PETRA_TIME_ZONE,
+    });
+
   if (!signed) {
     return (
       <Screen>
@@ -37,6 +49,15 @@ export default function AccountSettings() {
     );
   }
   const errorOf = (part: string) => (error?.part === part ? error.error : null);
+  const deleteProblem = (e: unknown) => {
+    if (e instanceof Error && ['no_account', 'no_play_services', 'unavailable'].includes(e.message)) {
+      const key = { no_account: 'noAccount', no_play_services: 'noPlayServices', unavailable: 'unavailable' }[
+        e.message
+      ];
+      return t(`google.problemsHere.${key}`);
+    }
+    return formText(t, e);
+  };
 
   async function run(
     part: 'name' | 'phone' | 'password' | 'delete' | 'signout',
@@ -56,7 +77,10 @@ export default function AccountSettings() {
     }
   }
 
-  function confirmDelete() {
+  // An account saved on the phone before M1.4 has no password_set: it has a password.
+  const hasPassword = signed.password_set !== false;
+
+  function confirmDelete(proof: { readonly password: string } | { readonly id_token: string }) {
     Alert.alert(t('settings.deleteConfirmTitle'), t('settings.deleteConfirm'), [
       { text: t('settings.cancel'), style: 'cancel' },
       {
@@ -64,11 +88,21 @@ export default function AccountSettings() {
         style: 'destructive',
         onPress: () =>
           void run('delete', async () => {
-            await deleteAccount(deletePassword);
+            await deleteAccount(proof);
             router.dismissTo('/account');
           }),
       },
     ]);
+  }
+
+  /** No password: Google's sheet first, then "Delete your account?" as today (Q273 A). */
+  function deleteWithGoogle() {
+    void run('delete', async () => {
+      const pick = await pickGoogleAccount();
+      if (pick.kind === 'cancelled') return;
+      if (pick.kind === 'problem') throw new Error(pick.problem);
+      confirmDelete({ id_token: pick.idToken });
+    });
   }
 
   return (
@@ -154,47 +188,74 @@ export default function AccountSettings() {
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
         {t('settings.signInTitle')}
       </AppText>
-      <Card>
-        <AppText variant="title" tone="text" style={layout.gapBelow}>
-          {t('settings.passwordTitle')}
-        </AppText>
-        <TextField
-          label={t('settings.current')}
-          value={current}
-          onChangeText={setCurrent}
-          secureTextEntry
-          autoComplete="current-password"
-          textContentType="password"
-          error={fieldText(t, errorOf('password'), 'current_password')}
-        />
-        <TextField
-          label={t('settings.new')}
-          hint={t('signUp.passwordHint', { count: ACCOUNT_PASSWORD_MIN_LENGTH })}
-          value={next}
-          onChangeText={setNext}
-          secureTextEntry
-          autoComplete="new-password"
-          textContentType="newPassword"
-          error={fieldText(t, errorOf('password'), 'new_password')}
-        />
-        <Problem text={formText(t, errorOf('password'), ['current_password', 'new_password'])} />
-        <Button
-          kind="outline"
-          label={t('settings.savePassword')}
-          onPress={() =>
-            void run(
-              'password',
-              async () => {
-                await changePassword(current, next);
-                setCurrent('');
-                setNext('');
-              },
-              t('settings.passwordChanged'),
-            )
-          }
-          disabled={busy !== null || current === '' || next === ''}
-        />
-      </Card>
+      {signed.google_linked_at ? (
+        <Card>
+          <AppText variant="title" tone="text">
+            {t('settings.googleTitle')}
+          </AppText>
+          <AppText tone="text">{signed.email}</AppText>
+          <AppText variant="small" tone="muted">
+            {t('settings.googleAdded', { date: linkedOn(signed.google_linked_at) })}
+          </AppText>
+        </Card>
+      ) : null}
+      {hasPassword ? null : (
+        <Card style={signed.google_linked_at ? styles.cardGap : undefined}>
+          <AppText variant="title" tone="text">
+            {t('settings.passwordNone')}
+          </AppText>
+          <AppText style={layout.gapBelow}>{t('settings.passwordNoneText')}</AppText>
+          <Button
+            kind="outline"
+            label={t('settings.setPassword')}
+            onPress={() => router.push({ pathname: '/forgot-password', params: { email: signed.email, set: '1' } })}
+            disabled={busy !== null}
+          />
+        </Card>
+      )}
+      {hasPassword ? (
+        <Card style={signed.google_linked_at ? styles.cardGap : undefined}>
+          <AppText variant="title" tone="text" style={layout.gapBelow}>
+            {t('settings.passwordTitle')}
+          </AppText>
+          <TextField
+            label={t('settings.current')}
+            value={current}
+            onChangeText={setCurrent}
+            secureTextEntry
+            autoComplete="current-password"
+            textContentType="password"
+            error={fieldText(t, errorOf('password'), 'current_password')}
+          />
+          <TextField
+            label={t('settings.new')}
+            hint={t('signUp.passwordHint', { count: ACCOUNT_PASSWORD_MIN_LENGTH })}
+            value={next}
+            onChangeText={setNext}
+            secureTextEntry
+            autoComplete="new-password"
+            textContentType="newPassword"
+            error={fieldText(t, errorOf('password'), 'new_password')}
+          />
+          <Problem text={formText(t, errorOf('password'), ['current_password', 'new_password'])} />
+          <Button
+            kind="outline"
+            label={t('settings.savePassword')}
+            onPress={() =>
+              void run(
+                'password',
+                async () => {
+                  await changePassword(current, next);
+                  setCurrent('');
+                  setNext('');
+                },
+                t('settings.passwordChanged'),
+              )
+            }
+            disabled={busy !== null || current === '' || next === ''}
+          />
+        </Card>
+      ) : null}
 
       <View style={styles.section}>
         <Button
@@ -215,22 +276,34 @@ export default function AccountSettings() {
           {t('settings.deleteTitle')}
         </AppText>
         <AppText style={layout.gapBelow}>{t('settings.deleteText')}</AppText>
-        <TextField
-          label={t('settings.deletePassword')}
-          value={deletePassword}
-          onChangeText={setDeletePassword}
-          secureTextEntry
-          autoComplete="current-password"
-          textContentType="password"
-          error={fieldText(t, errorOf('delete'), 'password')}
-        />
-        <Problem text={formText(t, errorOf('delete'), ['password'])} />
-        <Button
-          kind="attention"
-          label={t('settings.delete')}
-          onPress={confirmDelete}
-          disabled={busy !== null || deletePassword === ''}
-        />
+        {hasPassword ? (
+          <>
+            <TextField
+              label={t('settings.deletePassword')}
+              value={deletePassword}
+              onChangeText={setDeletePassword}
+              secureTextEntry
+              autoComplete="current-password"
+              textContentType="password"
+              error={fieldText(t, errorOf('delete'), 'password')}
+            />
+            <Problem text={formText(t, errorOf('delete'), ['password'])} />
+            <Button
+              kind="attention"
+              label={t('settings.delete')}
+              onPress={() => confirmDelete({ password: deletePassword })}
+              disabled={busy !== null || deletePassword === ''}
+            />
+          </>
+        ) : (
+          <>
+            <AppText variant="small" tone="muted" style={layout.gapBelow}>
+              {t('settings.deleteWithGoogle')}
+            </AppText>
+            <Problem text={deleteProblem(errorOf('delete'))} />
+            <Button kind="attention" label={t('settings.delete')} onPress={deleteWithGoogle} disabled={busy !== null} />
+          </>
+        )}
       </View>
     </Screen>
   );
@@ -242,5 +315,6 @@ const styles = StyleSheet.create({
   heading: { marginTop: space['8'], marginBottom: space['3'] },
   email: { marginTop: space['5'], paddingTop: space['4'], borderTopWidth: StyleSheet.hairlineWidth, gap: space['1'] },
   section: { marginTop: space['8'] },
+  cardGap: { marginTop: space['4'] },
   danger: { paddingTop: space['6'], borderTopWidth: StyleSheet.hairlineWidth, gap: space['1'] },
 });

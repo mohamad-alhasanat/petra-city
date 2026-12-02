@@ -11,13 +11,19 @@
 //   POST /account/password          change the password (ends the other sessions)
 //   POST /account/password/forgot   email → a code to choose a new password (the same answer for unknown emails)
 //   POST /account/password/reset    email, code, new password → signed in; every other session ends
-//   POST /account/delete            password → the account, its sessions, codes and provider application are deleted;
+//   POST /account/google            Google's ID token → signed in; a new account (the tap accepts the Terms), or the
+//                                   account with the same email (Google vouches for it, or a code the first time)
+//   POST /account/google/code       Google's ID token + the emailed code → the Google account linked, signed in
+//   POST /account/delete            password (or the linked Google account picked again) → the account, its sessions,
+//                                   codes and provider application are deleted;
 //                                   a provider's listings and offers are deleted permanently (Q90)
 //   POST /account/provider          apply as a service provider, or apply again after a rejection (step M1.2)
 //
 // Nothing here tells a stranger whether an email has an account: sign-up and "forgot password" answer the same way,
 // and a wrong email takes as long as a wrong password. Confirming an email also needs the password, so someone who
 // signs up first with another person's address cannot keep a password on the account that person then confirms.
+// Google sign-in (M1.4) follows the same rule: an account never confirmed loses its password when Google proves the
+// address belongs to someone.
 import express from 'express';
 import type { Request, Response, Router } from 'express';
 import type { Knex } from 'knex';
@@ -27,6 +33,8 @@ import {
   ProviderApplicationRequestSchema,
   DeleteAccountRequestSchema,
   ForgotPasswordRequestSchema,
+  GoogleCodeRequestSchema,
+  GoogleSignInRequestSchema,
   LEGAL_VERSION,
   ResendCodeRequestSchema,
   ResetPasswordRequestSchema,
@@ -37,7 +45,7 @@ import {
   VerifyEmailRequestSchema,
   newId,
 } from '@petra-city/shared';
-import type { AccountAttemptKind, AccountSession, AccountView, CodeSent } from '@petra-city/shared';
+import type { AccountAttemptKind, AccountCodePurpose, AccountSession, AccountView, CodeSent } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
 import { dummyHash, hashPassword, verifyPassword } from '../auth/secrets.ts';
 import { cancelVisitorBookings, emailCancelledBookings, forgetVisitorTrips } from '../bookings/routes.ts';
@@ -50,13 +58,15 @@ import type { MailMessage, Mailer } from '../mail.ts';
 import { providerMoney } from '../payouts/money.ts';
 import { toDbTime } from '../time.ts';
 import { CODE_TTL_MS, issueCode, useCode } from './codes.ts';
-import { accountDeleted, alreadyRegistered, resetPassword, verifyEmail } from './emails.ts';
+import { accountDeleted, alreadyRegistered, googleAdded, resetPassword, verifyEmail } from './emails.ts';
+import { GOOGLE_FRESH_MS, googleVouchesFor, nameFromEmail } from './google.ts';
+import type { GoogleIdentity, GoogleVerifier } from './google.ts';
 import { accountLimited, recordAccountAttempt, retryAfterSeconds } from './limits.ts';
 import type { AccountRow } from './rows.ts';
 import { profileMediaIds, providerRecord } from '../providers/profile.ts';
 import { deleteProviderDocuments, documentsSummaryOf } from '../providers/documents.ts';
 import { findProviderByAccount, toApplication } from '../providers/rows.ts';
-import { findAccountByEmail, toAccount } from './rows.ts';
+import { findAccountByEmail, findAccountByGoogle, toAccount } from './rows.ts';
 import { endAccountSession, endAccountSessions, myAccount, requireAccount, startAccountSession } from './sessions.ts';
 
 export interface AccountDependencies {
@@ -69,6 +79,8 @@ export interface AccountDependencies {
   readonly pack?: PackBuilder | null;
   /** The private uploads, where a deleted provider's photos are deleted from. */
   readonly uploads?: Storage | null;
+  /** Checks Google's ID tokens (M1.4); null when GOOGLE_CLIENT_IDS is not set. */
+  readonly google?: GoogleVerifier | null;
 }
 
 const codeSent = (next: CodeSent['next']): CodeSent => ({ next, expires_in_min: CODE_TTL_MS / 60_000 });
@@ -82,7 +94,15 @@ function tooMany(res: Response, kind: AccountAttemptKind) {
 const wrongCode = (res: Response) =>
   sendError(res, 400, 'invalid_request', { fields: [{ field: 'code', message: 'code_invalid' }] });
 
-export function accountRoutes({ db, config, mailer, now, pack = null, uploads = null }: AccountDependencies): Router {
+export function accountRoutes({
+  db,
+  config,
+  mailer,
+  now,
+  pack = null,
+  uploads = null,
+  google = null,
+}: AccountDependencies): Router {
   const router = express.Router();
 
   /** Sends an email; false (and logged) if the mail program failed. */
@@ -107,12 +127,14 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
   }
 
   /** Sends a new code unless this email or address had too many; true when it went out (or was not due). */
-  async function sendCode(account: AccountRow, purpose: 'verify_email' | 'reset_password', req: Request, t: Date) {
+  async function sendCode(account: AccountRow, purpose: AccountCodePurpose, req: Request, t: Date) {
     const who = { email: account.email, ip: clientIp(req) };
     if (await accountLimited(db, 'send_code', who, t)) return 'limited' as const;
     await recordAccountAttempt(db, 'send_code', { ...who, success: true }, t);
     const code = await issueCode(db, account.id, purpose, t);
-    const message = purpose === 'verify_email' ? verifyEmail(account.email, code) : resetPassword(account.email, code);
+    // The code that links Google comes in today's code email, unchanged (M1.4, the canvas, board 7).
+    const message =
+      purpose === 'reset_password' ? resetPassword(account.email, code) : verifyEmail(account.email, code);
     return (await send(message)) ? ('sent' as const) : ('failed' as const);
   }
 
@@ -172,6 +194,8 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
         last_login_at: null,
         ...terms,
         phone: null,
+        google_sub: null,
+        google_linked_at: null,
         created_at: toDbTime(t),
         updated_at: toDbTime(t),
       };
@@ -286,6 +310,156 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
     await endAccountSessions(db, account.id);
     await recordAccountAttempt(db, 'sign_in', { email: body.email, ip, success: true }, t);
     await signIn(req, res, { ...account, password_hash: passwordHash, email_verified_at: verifiedAt }, t);
+  });
+
+  // ── Google sign-in (M1.4) ───────────────────────────────────────────────────────────────────
+
+  /** Google's ID token, checked: the Google account, or null once an error answer was sent. */
+  async function googleIdentity(req: Request, res: Response, idToken: string, t: Date) {
+    if (!google) {
+      sendError(res, 503, 'google_unavailable');
+      return null;
+    }
+    const ip = clientIp(req);
+    if (await accountLimited(db, 'sign_in', { email: null, ip }, t)) {
+      tooMany(res, 'sign_in');
+      return null;
+    }
+    let identity: GoogleIdentity | null;
+    try {
+      identity = await google(idToken, t);
+    } catch (error) {
+      // Google's keys could not be fetched: not the visitor's fault, and nothing is counted.
+      console.error('Google sign-in: Google could not be reached:', error);
+      sendError(res, 503, 'google_unavailable');
+      return null;
+    }
+    if (!identity) {
+      await recordAccountAttempt(db, 'sign_in', { email: null, ip, success: false }, t);
+      sendError(res, 401, 'google_token_invalid');
+      return null;
+    }
+    if (!identity.emailVerified) {
+      sendError(res, 403, 'google_email_unverified');
+      return null;
+    }
+    return identity;
+  }
+
+  /** Signs in to the account a Google account opens. */
+  async function googleSignIn(req: Request, res: Response, account: AccountRow, t: Date, status = 200) {
+    const ip = clientIp(req);
+    if (account.status !== 'active') {
+      await recordAccountAttempt(db, 'sign_in', { email: account.email, ip, success: false }, t);
+      return sendError(res, 403, 'account_disabled');
+    }
+    await recordAccountAttempt(db, 'sign_in', { email: account.email, ip, success: true }, t);
+    await signIn(req, res, account, t, status);
+  }
+
+  /**
+   * Links the Google account to the account with its email (Google vouched for the address, or the code proved it),
+   * then signs in. An account never confirmed was started by someone who may not own the address: Google has now shown
+   * who does, so its password goes, the address counts as confirmed, and the name and the accepted Terms become this
+   * tap's. The owner of an account with a password hears about it by email (the canvas, board 7).
+   */
+  async function linkGoogle(req: Request, res: Response, account: AccountRow, identity: GoogleIdentity, t: Date) {
+    const confirmed = account.email_verified_at !== null;
+    const changes: Partial<AccountRow> = confirmed
+      ? { google_sub: identity.sub, google_linked_at: toDbTime(t), updated_at: toDbTime(t) }
+      : {
+          google_sub: identity.sub,
+          google_linked_at: toDbTime(t),
+          email_verified_at: toDbTime(t),
+          password_hash: null,
+          name: identity.name ?? account.name,
+          terms_version: LEGAL_VERSION,
+          terms_accepted_at: toDbTime(t),
+          updated_at: toDbTime(t),
+        };
+    try {
+      await db('accounts').where({ id: account.id }).update(changes);
+    } catch {
+      // The same Google account was linked a moment ago (two taps at once): that account opens.
+      const linked = await findAccountByGoogle(db, identity.sub);
+      if (linked) return googleSignIn(req, res, linked, t);
+      throw new Error('Google account not linked');
+    }
+    // The codes sent before stop working (a sign-up's, or this link's).
+    await db('account_codes').where({ account_id: account.id }).whereNull('used_at').delete();
+    if (confirmed && account.password_hash) await send(googleAdded(account.email));
+    await googleSignIn(req, res, { ...account, ...changes }, t);
+  }
+
+  router.post('/account/google', async (req, res) => {
+    const body = readBody(GoogleSignInRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    const identity = await googleIdentity(req, res, body.id_token, t);
+    if (!identity) return;
+    // 1. The Google account opens the account it is linked to.
+    const linked = await findAccountByGoogle(db, identity.sub);
+    if (linked) return googleSignIn(req, res, linked, t);
+    const existing = await findAccountByEmail(db, identity.email);
+    // 2. No account with this email: a new one, confirmed by Google; the tap accepts the Terms of Use and the Privacy
+    //    Policy (Q272 A). Its name can be changed in Account settings.
+    if (!existing) {
+      if (await accountLimited(db, 'sign_up', { email: null, ip }, t)) return tooMany(res, 'sign_up');
+      await recordAccountAttempt(db, 'sign_up', { email: identity.email, ip, success: true }, t);
+      const account: AccountRow = {
+        id: newId(t.getTime()),
+        email: identity.email,
+        name: identity.name ?? nameFromEmail(identity.email),
+        password_hash: null,
+        email_verified_at: toDbTime(t),
+        status: 'active',
+        last_login_at: null,
+        terms_version: LEGAL_VERSION,
+        terms_accepted_at: toDbTime(t),
+        phone: null,
+        google_sub: identity.sub,
+        google_linked_at: toDbTime(t),
+        created_at: toDbTime(t),
+        updated_at: toDbTime(t),
+      };
+      try {
+        await db('accounts').insert(account);
+      } catch {
+        // Two taps at once: the other one made the account.
+        const made = await findAccountByGoogle(db, identity.sub);
+        if (made) return googleSignIn(req, res, made, t);
+        return sendError(res, 409, 'user_exists');
+      }
+      return googleSignIn(req, res, account, t, 201);
+    }
+    if (existing.status !== 'active') return sendError(res, 403, 'account_disabled');
+    // 3. Google vouches for the address (Gmail, or a work account) and no other Google account is linked: linked now.
+    if (googleVouchesFor(identity) && existing.google_sub === null) return linkGoogle(req, res, existing, identity, t);
+    // 4. Otherwise a code to the address, once (Q274 A): the app opens "Check your email".
+    if (!mailer) return sendError(res, 503, 'mail_unavailable');
+    const sent = await sendCode(existing, 'link_google', req, t);
+    if (sent === 'limited') return tooMany(res, 'send_code');
+    if (sent === 'failed') return sendError(res, 503, 'mail_unavailable');
+    res.status(202).json(codeSent('verify_google'));
+  });
+
+  router.post('/account/google/code', async (req, res) => {
+    const body = readBody(GoogleCodeRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    if (await accountLimited(db, 'check_code', { email: null, ip }, t)) return tooMany(res, 'check_code');
+    const identity = await googleIdentity(req, res, body.id_token, t);
+    if (!identity) return;
+    const linked = await findAccountByGoogle(db, identity.sub);
+    if (linked) return googleSignIn(req, res, linked, t);
+    const account = await findAccountByEmail(db, identity.email);
+    if (!account || account.status !== 'active' || !(await useCode(db, account.id, 'link_google', body.code, t))) {
+      await recordAccountAttempt(db, 'check_code', { email: identity.email, ip, success: false }, t);
+      return wrongCode(res);
+    }
+    await linkGoogle(req, res, account, identity, t);
   });
 
   // ── Signed in ───────────────────────────────────────────────────────────────────────────────
@@ -410,8 +584,20 @@ export function accountRoutes({ db, config, mailer, now, pack = null, uploads = 
     const body = readBody(DeleteAccountRequestSchema, req, res);
     if (!body) return;
     const { account } = myAccount(res);
-    if (!account.password_hash || !(await verifyPassword(body.password, account.password_hash))) {
-      return sendError(res, 403, 'password_incorrect');
+    if ('password' in body) {
+      if (!account.password_hash || !(await verifyPassword(body.password, account.password_hash))) {
+        return sendError(res, 403, 'password_incorrect');
+      }
+    } else {
+      // An account without a password: its Google account, picked again just now (Q273 A).
+      const t = now();
+      const identity = await googleIdentity(req, res, body.id_token, t);
+      if (!identity) return;
+      if (account.google_sub === null || identity.sub !== account.google_sub) {
+        return sendError(res, 403, 'google_account_mismatch');
+      }
+      if (t.getTime() - identity.issuedAt.getTime() > GOOGLE_FRESH_MS)
+        return sendError(res, 401, 'google_token_invalid');
     }
     // A provider's listings and offers are deleted permanently with the account (Q90), with their photos, and their
     // business profile with its photos (B3).

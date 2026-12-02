@@ -1,6 +1,7 @@
 // A forgotten password (step M1.3): the email, then the 6-digit code it receives and a new password. Signs in, and
-// signs out every other phone.
-import { Stack, useRouter } from 'expo-router';
+// signs out every other phone. Account settings opens it as "Set a password" for an account made with Google (M1.4),
+// with its address filled in.
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -15,7 +16,9 @@ export default function ForgotPassword() {
   const { t } = useTranslation();
   const router = useRouter();
   const { forgot, reset } = useAccount();
-  const [email, setEmail] = useState('');
+  const params = useLocalSearchParams<{ email?: string; set?: string }>();
+  const setting = params.set === '1';
+  const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
@@ -51,10 +54,10 @@ export default function ForgotPassword() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: t('forgot.title') }} />
+      <Stack.Screen options={{ title: setting ? t('settings.setPassword') : t('forgot.title') }} />
       {sentTo === null ? (
         <>
-          <AppText style={layout.gapBelow}>{t('forgot.intro')}</AppText>
+          <AppText style={layout.gapBelow}>{setting ? t('forgot.setIntro') : t('forgot.intro')}</AppText>
           <TextField
             label={t('forgot.email')}
             value={email}
@@ -101,14 +104,16 @@ export default function ForgotPassword() {
           <Problem text={formText(t, error, ['code', 'password'])} />
           <View style={layout.section}>
             <Button
-              label={busy ? t('common.wait') : t('forgot.submit')}
+              label={busy ? t('common.wait') : setting ? t('forgot.setSubmit') : t('forgot.submit')}
               onPress={() => void save()}
               disabled={busy || code.length !== 6 || password === ''}
             />
           </View>
-          <View style={layout.section}>
-            <TextLink label={t('forgot.again')} onPress={() => setSentTo(null)} />
-          </View>
+          {setting ? null : (
+            <View style={layout.section}>
+              <TextLink label={t('forgot.again')} onPress={() => setSentTo(null)} />
+            </View>
+          )}
         </>
       )}
     </Screen>

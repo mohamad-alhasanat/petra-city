@@ -1,4 +1,5 @@
 import type { Knex } from 'knex';
+import { googleVerifier } from './accounts/google.ts';
 import { createApp } from './app.ts';
 import type { Config } from './config.ts';
 import { databaseCheck } from './db.ts';
@@ -59,6 +60,8 @@ export async function startServer({
     bookingsOpen,
     bookingTesters,
     payoutKey,
+    // Google sign-in (M1.4) checks tokens against Google's public keys, for the client IDs in GOOGLE_CLIENT_IDS.
+    google: config.google.clientIds.length > 0 ? googleVerifier(config.google.clientIds) : null,
   });
 
   // cPanel's Node.js hosting (Phusion Passenger) provides the port; locally it defaults to 3000.

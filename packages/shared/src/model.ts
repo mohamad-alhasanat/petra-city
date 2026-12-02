@@ -1086,12 +1086,15 @@ export const LoginAttemptSchema = z.strictObject({
 export const ACCOUNT_STATUSES = ['active', 'disabled'] as const;
 /** Where an account session was started: the phone app (a token in its secure storage) or, later, the web app. */
 export const ACCOUNT_CLIENTS = ['app', 'web'] as const;
-/** What a one-time email code is for. */
-export const ACCOUNT_CODE_PURPOSES = ['verify_email', 'reset_password'] as const;
+/**
+ * What a one-time email code is for. link_google: the code that links a Google account to an existing account the first
+ * time (M1.4, Q274 A).
+ */
+export const ACCOUNT_CODE_PURPOSES = ['verify_email', 'reset_password', 'link_google'] as const;
 /** What the account rate limits count (accounts/limits.ts in the API). */
 export const ACCOUNT_ATTEMPT_KINDS = ['sign_up', 'sign_in', 'send_code', 'check_code'] as const;
 
-/** A visitor's account. The password hash is stored but never sent; it is empty for Google or Apple sign-in (later). */
+/** A visitor's account. The password hash is stored but never sent; it is empty for an account made with Google (M1.4). */
 export const AccountSchema = z.strictObject({
   id: IdSchema,
   email: z.string().max(254),
@@ -1105,6 +1108,12 @@ export const AccountSchema = z.strictObject({
   terms_accepted_at: DateTimeSchema.nullable(),
   /** Their phone for their bookings' contact details (C4, Q266; migration 040), in international form. */
   phone: z.string().max(20).nullable(),
+  /**
+   * The ID Google gives the linked Google account (its `sub`, never reused by Google) and when it was linked (M1.4,
+   * migration 042). One Google account opens one Petra City account.
+   */
+  google_sub: z.string().min(1).max(255).nullable(),
+  google_linked_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });

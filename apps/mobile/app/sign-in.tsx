@@ -1,9 +1,12 @@
 // Sign in to a visitor account (step M1.3). A right password with an email not confirmed yet opens the code screen.
+// "Continue with Google" above the email form (M1.4, the canvas, board 1), where Google sign-in is offered.
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useAccount } from '../src/account/AccountProvider';
+import { GoogleSection } from '../src/account/GoogleSection';
+import { googleSignInOffered } from '../src/account/google';
 import { fieldText, formText } from '../src/account/errors';
 import { AppText, Button, Screen, layout } from '../src/ui';
 import { TextLink } from '../src/ui/detail';
@@ -36,6 +39,7 @@ export default function SignIn() {
     <Screen>
       <Stack.Screen options={{ title: t('signIn.title') }} />
       <AppText style={layout.gapBelow}>{t('signIn.intro')}</AppText>
+      <GoogleSection />
       <TextField
         label={t('signIn.email')}
         value={email}
@@ -56,6 +60,11 @@ export default function SignIn() {
         textContentType="password"
         error={fieldText(t, error, 'password')}
       />
+      {googleSignInOffered() && (
+        <AppText variant="small" tone="muted">
+          {t('google.signInHint')}
+        </AppText>
+      )}
       <Problem text={formText(t, error, ['email', 'password'])} />
       <View style={layout.section}>
         <Button

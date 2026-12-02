@@ -76,6 +76,29 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 ## Answered
 
+### M1.4: Google sign-in details (asked and answered 2026-12-02)
+Asked with the M1.4 plan and canvas ([Petra City · M1.4 Google sign-in](https://claude.ai/artifact/3ajJkS132o2uCSesjeLsRP), boards 1–8). The question box closed unanswered; the canvas showed the recommended answers, and Mohamad replied "deploy all and do the next" (2026-12-02), so the recommended answers were taken (as for Q119–Q121).
+
+#### Q272 · A new account made with Google
+- Phase: M1.4 · Asked and answered 2026-12-02
+- A. **One tap: the name and email come from Google; the line under the button says that continuing accepts the Terms of Use and the Privacy Policy; the name can be changed later in Account settings** (recommended). B. One tap, then a Welcome step to check the name, with a "Create account" button.
+- Answer (2026-12-02): **A**.
+
+#### Q273 · Deleting an account that has no password
+- Phase: M1.4 · Asked and answered 2026-12-02
+- A. **Pick the Google account again: Google's sheet opens once more, and the same Google account confirms; accounts with a password keep the password box** (recommended). B. A 6-digit code by email.
+- Answer (2026-12-02): **A**.
+
+#### Q274 · A Google account on another address that already has an account
+- Phase: M1.4 · Asked and answered 2026-12-02
+- Google says it can vouch for an email only when it is a Gmail address or a work (Google Workspace) address. A. **For any other address that already has a Petra City account, a 6-digit code by email the first time; after that, Google opens the account directly. Gmail and work addresses open at once** (recommended). B. Every Google account opens the matching account at once.
+- Answer (2026-12-02): **A**. It refines Q271 (the same email still opens the same account).
+
+#### Q275 · The Terms of Use and the Privacy Policy on the web
+- Phase: M1.4 · Asked and answered 2026-12-02
+- Google's sign-in setup, and later Google Play and the App Store, ask for a public link to the Privacy Policy. A. **Now: two plain pages at petracity.siqexperiance.com/legal/terms and /legal/privacy, made from the same texts as the app, live only on "deploy"** (recommended). B. Later, at the store release.
+- Answer (2026-12-02): **A**.
+
 ### M1.4: sign-in with Google (asked and answered 2026-11-29)
 Mohamad (2026-11-29): visitors and providers should sign in with Google, to make access easy.
 

@@ -1,7 +1,7 @@
 <!-- Petra City legal text, version 2026-12-01 (Q79; listings Q89, deletion Q90; licence documents, the Petra City order and cancellation per listing, Stage F6, Q162, Q170–Q173, Q156, Q161, Q209; payouts, contact details and refunds, C4, Q246–Q268). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
 # Privacy Policy
 
-Petra City collects only what an account, a provider application and, later, a booking need; browsing the guide sends us nothing about you. Last updated: 1 December 2026.
+Petra City collects only what an account, a provider application and, later, a booking need; browsing the guide sends us nothing about you. Last updated: 2 December 2026.
 
 ### 1. Who is responsible
 
@@ -16,6 +16,7 @@ These never leave your phone: your saved places and trails, the downloaded guide
 | What | When | Why |
 | --- | --- | --- |
 | Name, email address, password (stored only as a one-way hash), whether the email is confirmed, sign-up and last sign-in dates | You create an account | To run your account |
+| If you sign in with Google: the ID Google gives your Google account, and the name and email address Google shares with us. We never see your Google password. | You choose Continue with Google | To sign you in, and to keep your account linked to your Google account |
 | The 6-digit codes we email you (stored only as a hash, valid 10 minutes) | You confirm your email or reset your password | To check it is your email |
 | For each signed-in phone: when it signed in and was last used, its IP address and app information | You sign in | To keep your account secure and let you sign out everywhere |
 | Sign-in and sign-up attempts and code requests, with the email and IP address (kept 30 days) | Each attempt | To stop password guessing and abuse |
@@ -39,12 +40,13 @@ We do not sell your data, and Petra City has no advertising or tracking.
 
 - **Service providers** you book with see the booking details they need and, once its free cancellation has ended, your name and phone number, until 3 days after the service ends.
 - **Companies that run our service:** OrangeHost (our server and its email), Cloudflare (network protection and fast delivery of the guide), and a licensed payment provider when bookings start. They may only use the data to provide their service to us.
+- **Google,** if you sign in with Google: it knows you use your Google account with Petra City. Google's privacy policy covers what Google does.
 - **Authorities,** only when the law requires it.
 - Some of these companies work outside Jordan, so your data may be handled abroad, with the protection Jordan's Personal Data Protection Law requires.
 
 ### 5. How long we keep it
 
-- Your account data: until you delete your account. Deleting it removes your account, your sign-ins and your codes at once.
+- Your account data: until you delete your account. Deleting it removes your account, your sign-ins, your codes and its link to your Google account at once.
 - A provider application: until you delete your account, or 14 days after it is rejected.
 - A provider's licence documents: until the provider or Petra City deletes them. They are deleted with the provider's account, when Petra City withdraws the approval, and 14 days after an application is rejected.
 - A provider's listings, offers and their photos: until the provider or Petra City deletes them. They are deleted permanently when the provider deletes their account or Petra City withdraws the approval.

@@ -6,6 +6,7 @@ import type { AccountSession, AccountView, CodeSent, ProviderApplicationRequest 
 import { apiUrl } from '../config';
 import { AccountApiError, call, upload } from './api';
 import { resetStaySearch } from '../bookings/staySearch';
+import { emailInToken, forgetGoogleChoice } from './google';
 import { isAccountSession, isAccountView } from './shape';
 import type { AccountMode } from './storage';
 import {
@@ -43,6 +44,15 @@ interface AccountActions {
   verify(code: string, password?: string): Promise<void>;
   resend(): Promise<void>;
   signIn(email: string, password: string): Promise<'signed_in' | 'verify'>;
+  /**
+   * "Continue with Google" with the ID token Google's sheet gave (M1.4): signed in (a new account the first time), or
+   * 'verify_google' when the address needs the emailed code once (Q274 A).
+   */
+  signInWithGoogle(idToken: string): Promise<'signed_in' | 'verify_google'>;
+  /** The Google account waiting for its emailed code, kept in memory only, and the address the code went to. */
+  readonly googlePending: { readonly idToken: string; readonly email: string | null } | null;
+  /** The code that links the Google account to the account with its email, the first time. */
+  verifyGoogle(code: string): Promise<void>;
   forgot(email: string): Promise<CodeSent>;
   reset(email: string, code: string, password: string): Promise<void>;
   refresh(): Promise<void>;
@@ -51,7 +61,8 @@ interface AccountActions {
   /** The visitor's phone for their bookings' contact details (C4, Q266). */
   updatePhone(phone: string): Promise<void>;
   changePassword(current: string, next: string): Promise<void>;
-  deleteAccount(password: string): Promise<void>;
+  /** Deleting asks once more who it is: the password, or the linked Google account picked again (Q273 A). */
+  deleteAccount(proof: { readonly password: string } | { readonly id_token: string }): Promise<void>;
   apply(application: ProviderApplicationRequest): Promise<void>;
   /** A request signed in as this account (Provider Mode, M2: listings and offers). */
   authed<T>(path: string, options?: { method?: 'GET' | 'POST'; body?: unknown }): Promise<T>;
@@ -67,6 +78,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AccountState>({ status: 'loading' });
   const [mode, setModeState] = useState<AccountMode>(readMode);
   const [pending, setPending] = useState<AccountActions['pending']>(null);
+  const [googlePending, setGooglePending] = useState<AccountActions['googlePending']>(null);
   const token = useRef<string | null>(null);
 
   const showView = useCallback((view: AccountView, offline = false) => {
@@ -95,6 +107,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       await saveToken(session.token);
       token.current = session.token;
       setPending(null);
+      setGooglePending(null);
       showView({ account: session.account, provider: session.provider });
     },
     [showView],
@@ -203,6 +216,29 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           throw error;
         }
       },
+      googlePending,
+      async signInWithGoogle(idToken) {
+        // The line under the button says continuing accepts the Terms of Use and the Privacy Policy (Q272 A).
+        const answer = await call<unknown>('/account/google', {
+          method: 'POST',
+          body: { id_token: idToken, accept_terms: true },
+        });
+        if ((answer as Partial<CodeSent> | null)?.next === 'verify_google') {
+          setGooglePending({ idToken, email: emailInToken(idToken) });
+          return 'verify_google';
+        }
+        await startSession(answer as AccountSession);
+        return 'signed_in';
+      },
+      async verifyGoogle(code) {
+        if (!googlePending) throw new AccountApiError(400, 'invalid_request');
+        await startSession(
+          await call<AccountSession>('/account/google/code', {
+            method: 'POST',
+            body: { id_token: googlePending.idToken, code },
+          }),
+        );
+      },
       forgot: (email) => call<CodeSent>('/account/password/forgot', { method: 'POST', body: { email } }),
       async reset(email, code, password) {
         await startSession(
@@ -213,6 +249,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       async signOut() {
         // Ended on the server when online; this phone forgets it in any case.
         await call('/account/signout', { method: 'POST', body: {}, token: token.current }).catch(() => undefined);
+        // Google asks which account next time (M1.4).
+        await forgetGoogleChoice();
         await signedOut();
       },
       async updateName(name) {
@@ -234,8 +272,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           ),
         );
       },
-      async deleteAccount(password) {
-        await call('/account/delete', { method: 'POST', body: { password }, token: token.current });
+      async deleteAccount(proof) {
+        await call('/account/delete', { method: 'POST', body: proof, token: token.current });
+        await forgetGoogleChoice();
         await signedOut();
       },
       async apply(application) {
@@ -247,7 +286,19 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       authedUpload,
       authedSource,
     }),
-    [state, mode, pending, startSession, refresh, signedOut, showView, authed, authedUpload, authedSource],
+    [
+      state,
+      mode,
+      pending,
+      googlePending,
+      startSession,
+      refresh,
+      signedOut,
+      showView,
+      authed,
+      authedUpload,
+      authedSource,
+    ],
   );
 
   return <AccountContext.Provider value={actions}>{children}</AccountContext.Provider>;

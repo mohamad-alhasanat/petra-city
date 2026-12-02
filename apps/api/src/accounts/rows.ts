@@ -15,6 +15,9 @@ export interface AccountRow {
   terms_version: string | null;
   terms_accepted_at: string | null;
   phone: string | null;
+  /** The linked Google account (M1.4, migration 042). */
+  google_sub: string | null;
+  google_linked_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -30,6 +33,8 @@ export const ACCOUNT_COLUMNS = [
   'terms_version',
   'terms_accepted_at',
   'phone',
+  'google_sub',
+  'google_linked_at',
   'created_at',
   'updated_at',
 ] as const;
@@ -44,11 +49,17 @@ export function toAccount(row: AccountRow): Account {
     created_at: fromDbTime(row.created_at) as string,
     terms_version: row.terms_version,
     phone: row.phone,
+    password_set: Boolean(row.password_hash),
+    google_linked_at: fromDbTime(row.google_linked_at),
   };
 }
 
 export const findAccountByEmail = (db: Knex, email: string): Promise<AccountRow | undefined> =>
   db<AccountRow>('accounts').where({ email }).first(ACCOUNT_COLUMNS);
+
+/** The account a Google account is linked to (M1.4). */
+export const findAccountByGoogle = (db: Knex, sub: string): Promise<AccountRow | undefined> =>
+  db<AccountRow>('accounts').where({ google_sub: sub }).first(ACCOUNT_COLUMNS);
 
 export const findAccountById = (db: Knex, id: string): Promise<AccountRow | undefined> =>
   db<AccountRow>('accounts').where({ id }).first(ACCOUNT_COLUMNS);

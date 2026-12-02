@@ -42,6 +42,7 @@ import { migration as m038 } from './038_stay_booking.ts';
 import { migration as m039 } from './039_restaurant_details.ts';
 import { migration as m040 } from './040_payouts.ts';
 import { migration as m041 } from './041_payout_notifications.ts';
+import { migration as m042 } from './042_account_google.ts';
 
 export type { Migration } from './helpers.ts';
 export const MIGRATIONS: readonly Migration[] = [
@@ -86,4 +87,5 @@ export const MIGRATIONS: readonly Migration[] = [
   m039,
   m040,
   m041,
+  m042,
 ];

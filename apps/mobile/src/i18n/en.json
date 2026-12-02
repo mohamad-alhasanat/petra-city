@@ -195,6 +195,33 @@
     "agreeAnd": " and the ",
     "agreeEnd": "."
   },
+  "google": {
+    "continue": "Continue with Google",
+    "orEmail": "or with your email",
+    "signInHint": "Made your account with Google? Use Continue with Google above. Or choose “Forgot your password?” to add a password.",
+    "signUpLine": "We use the name and email of your Google account; no code to type. ",
+    "agreeStart": "By continuing with Google, you agree to the ",
+    "problems": {
+      "noAccount": "There's no Google account on this phone. Add one in your phone's Settings, or use your email below.",
+      "noPlayServices": "Google sign-in needs Google Play services, which this phone doesn't have. Use your email below.",
+      "unavailable": "Google sign-in isn't available right now. Try again later, or use your email below."
+    },
+    "problemsHere": {
+      "noAccount": "There's no Google account on this phone. Add it in your phone's Settings, then try again.",
+      "noPlayServices": "Google sign-in needs Google Play services, which this phone doesn't have.",
+      "unavailable": "Google sign-in isn't available right now. Try again later."
+    }
+  },
+  "googleCode": {
+    "title": "Check your email",
+    "intro": "Your Google account uses {{email}}, which already has a Petra City account.",
+    "introNoEmail": "The address of your Google account already has a Petra City account.",
+    "how": "To link them, type the 6-digit code we sent to that address. It works for 10 minutes. You do this only once: next time, Google opens your account at once.",
+    "submit": "Confirm",
+    "whyTitle": "Why a code here?",
+    "why": "Google can vouch only for Gmail and work Google addresses. For any other address that already has an account, we check once that it's yours.",
+    "lost": "Linking Google was interrupted. Choose Continue with Google again."
+  },
   "verify": {
     "title": "Check your email",
     "lost": "The sign-up was interrupted. Sign in with your email and password to get a new code.",
@@ -209,12 +236,14 @@
   "forgot": {
     "title": "Forgot your password",
     "intro": "We send a 6-digit code to your email, so you can choose a new password.",
+    "setIntro": "We send a 6-digit code to your email, so you can set a password and sign in with it too.",
     "email": "Email",
     "send": "Send me a code",
     "sent": "If {{email}} has a Petra City account, a 6-digit code is on its way. It works for 10 minutes.",
     "code": "Code",
     "password": "New password",
     "submit": "Save the new password",
+    "setSubmit": "Save the password",
     "again": "Use another email"
   },
   "settings": {
@@ -240,7 +269,13 @@
     "profile": "Profile",
     "email": "Email",
     "emailHint": "Used to sign in",
-    "signInTitle": "Signing in"
+    "signInTitle": "Signing in",
+    "googleTitle": "Google",
+    "googleAdded": "Added on {{date}}. Use Continue with Google to sign in.",
+    "passwordNone": "Password",
+    "passwordNoneText": "No password yet: you sign in with Google. To sign in with your email and a password too, set one. We email you a code first.",
+    "setPassword": "Set a password",
+    "deleteWithGoogle": "To confirm, pick your Google account when Google asks."
   },
   "apply": {
     "title": "Become a provider",
@@ -429,7 +464,11 @@
     "agreement_outdated": "Update Petra City from your app store to read and accept the new Provider Agreement.",
     "storage_full": "Petra City cannot take new files right now. Try again later.",
     "payouts_unavailable": "Payout details can't be saved right now. Try again later.",
-    "payout_pending": "You are still owed money. You can delete your account after your last payout."
+    "payout_pending": "You are still owed money. You can delete your account after your last payout.",
+    "google_unavailable": "Google sign-in isn't available right now. Try again later, or use your email below.",
+    "google_token_invalid": "Google sign-in didn't work. Try again.",
+    "google_email_unverified": "Google hasn't confirmed this email address. Create an account with your email instead.",
+    "google_account_mismatch": "That isn't the Google account you sign in with. Pick the Google account linked to this Petra City account."
   },
   "experiences": {
     "empty": "No experiences or events yet.",

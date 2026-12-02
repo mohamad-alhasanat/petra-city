@@ -6,6 +6,7 @@ const extra = (Constants.expoConfig?.extra ?? {}) as {
   manifestUrl?: string;
   apiUrl?: string;
   reportEmail?: string | null;
+  googleWebClientId?: string | null;
 };
 
 /**
@@ -36,3 +37,11 @@ export const appVersion: string | null = Constants.expoConfig?.version ?? null;
 
 /** Where "Report an error" writes to (Q33, email). Null until the address is chosen (Q59). */
 export const reportEmail: string | null = extra.reportEmail ?? null;
+
+/**
+ * Google sign-in (M1.4): the Web OAuth client ID of Petra City's Google Cloud project, which the API accepts too
+ * (GOOGLE_CLIENT_IDS). Not secret. EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID overrides it for a development build. Null until it
+ * is set: then "Continue with Google" is not shown.
+ */
+export const googleWebClientId: string | null =
+  (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || extra.googleWebClientId || '').trim() || null;
