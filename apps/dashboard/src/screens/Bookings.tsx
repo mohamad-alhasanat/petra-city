@@ -256,7 +256,9 @@ function TripCard({ b }: { b: AdminBookingView }) {
 /** Where a booking stands, in words: who cancelled it and what comes back; a waiting one with the hours left. */
 function useStatusWords() {
   const { t } = useTranslation();
-  return (b: Pick<AdminBookingRow, 'status' | 'cancelled_by' | 'refund' | 'reply_by'>): string => {
+  return (b: Pick<AdminBookingRow, 'status' | 'cancelled_by' | 'refund' | 'reply_by' | 'no_show'>): string => {
+    // Marked "Provider didn't show" (C4.2, Q255).
+    if (b.status === 'cancelled' && b.no_show) return t('bookingsAdmin.noShowStatus');
     if (b.status === 'cancelled') {
       const who = t(`bookingsAdmin.cancelledBy.${b.cancelled_by ?? 'visitor'}`);
       return b.refund ? `${who} · ${t(`bookingsAdmin.refund.${b.refund}`)}` : who;
@@ -295,7 +297,7 @@ const LOOK: Record<BookingStatus, string> = {
 function BookingBadge({
   booking,
 }: {
-  booking: Pick<AdminBookingRow, 'status' | 'cancelled_by' | 'refund' | 'reply_by'>;
+  booking: Pick<AdminBookingRow, 'status' | 'cancelled_by' | 'refund' | 'reply_by' | 'no_show'>;
 }) {
   const words = useStatusWords();
   return <span className={`badge ${LOOK[booking.status]}`}>{words(booking)}</span>;
@@ -621,7 +623,12 @@ export function BookingsList({ filters }: { filters: BookingFilters }) {
                   </span>
                   <span role="cell">
                     <span className="cell-label">{t('bookingsAdmin.col.ours')}: </span>
-                    {jod(b.commission_fils)}
+                    {/* Refunded in full (C4.2): Petra City keeps nothing. */}
+                    {b.status === 'declined' ||
+                    b.status === 'expired' ||
+                    (b.status === 'cancelled' && b.refund === 'full')
+                      ? '—'
+                      : jod(b.commission_fils)}
                   </span>
                   <span role="cell">
                     <BookingBadge booking={b} />
@@ -696,6 +703,9 @@ export function BookingPage({ id }: { id: string }) {
   }
   if (!booking) return <p className="muted">{t('app.loading')}</p>;
   const b = booking;
+  // Refunded in full (C4.2): the provider is not paid for it, and Petra City keeps nothing.
+  const refundedAll =
+    b.status === 'declined' || b.status === 'expired' || (b.status === 'cancelled' && b.refund === 'full');
   const section = sectionByType(b.listing_type);
   const canCancel = (b.status === 'waiting' || b.status === 'confirmed') && Date.parse(b.starts_at) > Date.now();
   const changed = error instanceof ApiError && error.code === 'not_allowed_now';
@@ -897,15 +907,12 @@ export function BookingPage({ id }: { id: string }) {
           )}
           <dd>{jod(b.total_fils)}</dd>
           <dt>{t('bookingsAdmin.ours')}</dt>
-          <dd>{jod(b.commission_fils)}</dd>
+          <dd>{refundedAll ? '—' : jod(b.commission_fils)}</dd>
           <dt>{t('bookingsAdmin.theirs')}</dt>
-          <dd>{jod(b.provider_fils)}</dd>
+          <dd>{refundedAll ? '—' : jod(b.provider_fils)}</dd>
         </dl>
         <p className="muted small">
-          {/* Refunded in full (C4.2): the provider is not paid for it, and Petra City keeps nothing. */}
-          {b.status === 'declined' || b.status === 'expired' || (b.status === 'cancelled' && b.refund === 'full')
-            ? t('bookingsAdmin.moneyNoteRefunded')
-            : t('bookingsAdmin.moneyNote')}
+          {refundedAll ? t('bookingsAdmin.moneyNoteRefunded') : t('bookingsAdmin.moneyNote')}
         </p>
         {paidCharge(b.payments ?? []) && (
           <p>

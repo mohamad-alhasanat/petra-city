@@ -13,6 +13,9 @@ import { LoadError, Loading } from '../../../src/provider/cards';
 import { useTheme } from '../../../src/theme';
 import { AppText, Card, Screen, layout } from '../../../src/ui';
 
+/** An amount that never breaks before "JOD". */
+const keep = (text: string) => text.replace(/ /g, '\u00a0');
+
 export default function PayoutStatement() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -97,7 +100,7 @@ export default function PayoutStatement() {
                   {`${line.code} · ${shortDay(line.day)}`}
                 </AppText>
                 <AppText variant="small" tone="muted">
-                  {t('statement.split', { total: jod(line.total_fils), ours: jod(line.commission_fils) })}
+                  {t('statement.split', { total: keep(jod(line.total_fils)), ours: keep(jod(line.commission_fils)) })}
                 </AppText>
               </View>
               <AppText variant="strong" tone="text">

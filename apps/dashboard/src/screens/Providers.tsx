@@ -107,8 +107,8 @@ function ProviderBookings({ providerId, stats }: { providerId: string; stats: Pr
     { key: 'missed', value: stats.missed },
     { key: 'cancelled_by_provider', value: stats.cancelled_by_provider },
     // C4.2 (Q265): of their own cancellations, after contact details were shared; and "Didn't show", apart.
-    { key: 'cancelled_after_sharing', value: stats.cancelled_after_sharing ?? 0 },
-    { key: 'no_shows', value: stats.no_shows ?? 0 },
+    { key: 'cancelled_after_sharing', value: stats.cancelled_after_sharing ?? 0, sub: true },
+    { key: 'no_shows', value: stats.no_shows ?? 0, sub: true },
     { key: 'cancelled_by_visitor', value: stats.cancelled_by_visitor },
     { key: 'cancelled_by_petra_city', value: stats.cancelled_by_petra_city },
   ];
@@ -122,7 +122,9 @@ function ProviderBookings({ providerId, stats }: { providerId: string; stats: Pr
           <dl className="facts">
             {lines.map((line) => (
               <Fragment key={line.key}>
-                <dt>{t(`providers.bookings.${line.key}`)}</dt>
+                <dt className={'sub' in line && line.sub ? 'sub-fact' : undefined}>
+                  {t(`providers.bookings.${line.key}`)}
+                </dt>
                 <dd>{line.value}</dd>
               </Fragment>
             ))}

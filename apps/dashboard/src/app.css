@@ -5128,6 +5128,7 @@ dl.facts.money dd {
 .payout-due-where {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
 }
 .payout-due-amount {
@@ -5176,17 +5177,26 @@ dl.facts.money dd {
   padding: 0;
 }
 .money-table {
-  min-width: 1000px;
   font-size: 13px;
 }
 .money-table th,
 .money-table td {
-  padding: var(--space-3) 10px;
+  padding: var(--space-3) var(--space-2);
+}
+.money-table th {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: normal;
+  vertical-align: bottom;
 }
 .money-table .badge {
   white-space: nowrap;
 }
 .nowrap {
+  white-space: nowrap;
+}
+/* The payout cell's first line (a day, or "Paid Wed 2 Dec") stays whole. */
+.money-table .payout-when {
   white-space: nowrap;
 }
 /* A short chip under a value: what needs Mohamad (ember fill, as the status badges). */
@@ -5196,8 +5206,18 @@ dl.facts.money dd {
   font-size: 12px;
 }
 .table-hint {
-  display: none;
   margin: 0 0 var(--space-2);
+}
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.money-head {
+  margin-bottom: var(--space-4);
+}
+.facts .sub-fact {
+  padding-inline-start: var(--space-4);
 }
 .money-booking {
   display: grid;
@@ -5302,11 +5322,6 @@ dl.facts.money dd {
 @media (max-width: 900px) {
   .money-booking {
     grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 1300px) {
-  .table-hint {
-    display: block;
   }
 }
 @media (max-width: 700px) {

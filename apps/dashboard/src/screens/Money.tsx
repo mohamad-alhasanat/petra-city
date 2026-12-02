@@ -64,6 +64,22 @@ const monthName = (month: string) =>
 const petraStamp = (iso: string) => `${petraDate(new Date(iso))} ${petraTime(new Date(iso))}`;
 /** A statement number that never breaks at its hyphen ("PO-000001"). */
 const unbroken = (text: string) => text.replace(/-/g, '\u2011');
+/** A box and whether its content is wider than it (the table then scrolls sideways): set the box with the setter. */
+function useOverflowing(): [(el: HTMLElement | null) => void, boolean] {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  const [overflowing, setOverflowing] = useState(false);
+  useEffect(() => {
+    if (!el) return;
+    const check = () => setOverflowing(el.scrollWidth > el.clientWidth + 1);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [el]);
+  return [setEl, overflowing];
+}
+
 /** Whole days from one day to another. */
 const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
@@ -292,7 +308,10 @@ function Tiles({ summary }: { summary: MoneySummaryView }) {
       key: 'next',
       label: t('money.tiles.next', { when: payoutWhen(t, next.payout_day, summary.today) }),
       value: jod(next.amount_fils),
-      sub: t('money.tiles.nextSub', { count: next.providers, last: shortDay(next.last_service_day) }),
+      sub:
+        next.providers > 0
+          ? t('money.tiles.nextSub', { count: next.providers, last: shortDay(next.last_service_day) })
+          : t('money.tiles.nextSubNone', { last: shortDay(next.last_service_day) }),
     },
     {
       key: 'refunds',
@@ -501,7 +520,15 @@ function PayoutDueRow({
   );
 }
 
-function TodoSection({ todo, onDone }: { todo: MoneyTodoView; onDone: (message: string) => void }) {
+function TodoSection({
+  todo,
+  done,
+  onDone,
+}: {
+  todo: MoneyTodoView;
+  done: string | null;
+  onDone: (message: string) => void;
+}) {
   const { t } = useTranslation();
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -524,7 +551,10 @@ function TodoSection({ todo, onDone }: { todo: MoneyTodoView; onDone: (message: 
         <h2 id="todo-title" className="section-title">
           {t('money.todo.title')}
         </h2>
-        <span className="muted">{t('money.todo.lede', { count })}</span>
+        <span className="muted">{count > 0 ? t('money.todo.lede', { count }) : t('money.todo.ledeNone')}</span>
+      </div>
+      <div id="money-done" aria-live="polite">
+        {done && <Notice kind="success">{done}</Notice>}
       </div>
       {count === 0 && (
         <section className="card empty">
@@ -579,7 +609,7 @@ function TodoSection({ todo, onDone }: { todo: MoneyTodoView; onDone: (message: 
                 })}
               </p>
             </div>
-            <button type="button" className="ghost" disabled={downloading} onClick={() => void payoutList()}>
+            <button type="button" className="ghost with-icon" disabled={downloading} onClick={() => void payoutList()}>
               <DownloadIcon size={16} aria-hidden="true" />
               {downloading ? t('app.loading') : t('money.todo.download')}
             </button>
@@ -600,6 +630,7 @@ function TodoSection({ todo, onDone }: { todo: MoneyTodoView; onDone: (message: 
 function MoneyTable({ filters, list, onMore }: { filters: MoneyFilters; list: MoneyListView; onMore: () => void }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState(filters.q);
+  const [scrollBox, overflowing] = useOverflowing();
   function find(event: FormEvent) {
     event.preventDefault();
     window.location.hash = moneyPath({ ...filters, q: search.trim() });
@@ -681,8 +712,8 @@ function MoneyTable({ filters, list, onMore }: { filters: MoneyFilters; list: Mo
         </section>
       ) : (
         <>
-          <p className="muted small table-hint">{t('money.list.scrollHint')}</p>
-          <div className="table-scroll card money-table-card">
+          {overflowing && <p className="muted small table-hint">{t('money.list.scrollHint')}</p>}
+          <div ref={scrollBox} className="table-scroll card money-table-card">
             <table className="data-table money-table">
               <thead>
                 <tr>
@@ -766,7 +797,7 @@ function MoneyRow({ row, today }: { row: MoneyRowView; today: string }) {
       </td>
       <td className="nowrap">{shortDay(row.day)}</td>
       <td>
-        <span className={`badge ${STATE_LOOK[row.state]}`}>{t(`money.filter.${row.state}`)}</span>
+        <span className={`badge ${STATE_LOOK[row.state]}`}>{t(`money.badge.${row.state}`)}</span>
         <span className="records-sub">
           {[t(`money.stateNotes.${row.state}`), row.sandbox ? t('money.sandboxShort') : ''].filter(Boolean).join(' · ')}
         </span>
@@ -776,15 +807,15 @@ function MoneyRow({ row, today }: { row: MoneyRowView; today: string }) {
       <td>
         {row.payout ? (
           <>
-            {t('money.list.paidOn', { date: shortDay(row.payout.paid_on) })}
+            <span className="payout-when">{t('money.list.paidOn', { date: shortDay(row.payout.paid_on) })}</span>
             <span className="records-sub">
               {unbroken(row.payout.number)}
-              {row.payout.reference ? ` · ${t('money.list.ref', { ref: row.payout.reference })}` : ''}
+              {row.payout.reference ? ` · ${t('money.list.ref', { ref: unbroken(row.payout.reference) })}` : ''}
             </span>
           </>
         ) : row.payout_day ? (
           <>
-            {shortDay(row.payout_day)}
+            <span className="payout-when">{shortDay(row.payout_day)}</span>
             {row.state === 'waiting' && <span className="records-sub">{t('money.list.onceTwenty')}</span>}
             {row.state === 'due' && row.payout_day < today && (
               <span className="badge status-in_review chip-line">{t('money.list.late')}</span>
@@ -795,7 +826,7 @@ function MoneyRow({ row, today }: { row: MoneyRowView; today: string }) {
         )}
       </td>
       <td>{refundCell}</td>
-      <td>
+      <td className="nowrap">
         {row.state === 'refund_due' ? (
           <span className="badge status-in_review">{t('money.list.sendNow')}</span>
         ) : row.act_by ? (
@@ -897,7 +928,7 @@ export function MoneyPage({ filters }: { filters: MoneyFilters }) {
                 ))}
               </select>
             </label>
-            <button type="button" className="ghost" disabled={reporting} onClick={() => void report()}>
+            <button type="button" className="ghost with-icon" disabled={reporting} onClick={() => void report()}>
               <DownloadIcon size={16} aria-hidden="true" />
               {reporting ? t('app.loading') : t('money.report.download')}
             </button>
@@ -906,7 +937,6 @@ export function MoneyPage({ filters }: { filters: MoneyFilters }) {
       </div>
       {reportError !== null && <ErrorNotice error={reportError} />}
       {error !== null && <ErrorNotice error={error} />}
-      {done && <Notice kind="success">{done}</Notice>}
       {!summary && error === null && (
         <div className="money-tiles figures" aria-busy="true">
           {[0, 1, 2, 3, 4].map((i) => (
@@ -924,9 +954,12 @@ export function MoneyPage({ filters }: { filters: MoneyFilters }) {
       {todo && (
         <TodoSection
           todo={todo}
+          done={done}
           onDone={(message) => {
             setDone(message);
             setReload((n) => n + 1);
+            // The message shows where the action was: bring it into view.
+            requestAnimationFrame(() => document.getElementById('money-done')?.scrollIntoView({ block: 'nearest' }));
           }}
         />
       )}
@@ -1454,7 +1487,7 @@ export function MarkPaidPage({ providerId }: { providerId: string }) {
               <p>
                 <strong>
                   {changedDays <= 0
-                    ? t('money.pay.changedTitleToday', { when: petraMoment(v.details.updated_at) })
+                    ? t('money.pay.changedTitleToday', { time: petraTime(new Date(v.details.updated_at)) })
                     : t('money.pay.changedTitle', { count: changedDays, when: petraMoment(v.details.updated_at) })}
                 </strong>
               </p>

@@ -231,6 +231,8 @@ export function statusWords(t: TFunction, b: BookingView): string {
   if (b.status === 'waiting' && (b.payments ?? []).some((p) => p.kind === 'charge' && p.status === 'done')) {
     return t('bookings.paidWaiting');
   }
+  // "Provider didn't show", marked by Petra City (C4.2, Q255).
+  if (b.status === 'cancelled' && b.no_show) return t('bookings.cancelledNoShow');
   if (b.status === 'cancelled' && b.cancelled_by === 'provider') return t('bookings.cancelledByProvider');
   // Cancelled from the dashboard with a reason (C2.3, Q119); a listing that left Petra City says the refund only.
   if (b.status === 'cancelled' && b.cancelled_by === 'petra_city' && b.cancel_reason) {

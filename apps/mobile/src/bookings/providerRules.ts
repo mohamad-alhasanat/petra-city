@@ -67,7 +67,9 @@ export type ProviderStatus =
   | 'missed'
   | 'cancelled_visitor'
   | 'cancelled_provider'
-  | 'cancelled_petra_city';
+  | 'cancelled_petra_city'
+  /** Petra City marked "Provider didn't show" (C4.2, Q255): refunded, not paid out. */
+  | 'no_show';
 
 export function providerStatus(b: ProviderBookingView, now: Date): ProviderStatus {
   switch (b.status) {
@@ -82,7 +84,7 @@ export function providerStatus(b: ProviderBookingView, now: Date): ProviderStatu
     case 'declined':
       return 'declined';
     case 'cancelled':
-      return `cancelled_${b.cancelled_by ?? 'visitor'}`;
+      return b.money?.no_show ? 'no_show' : `cancelled_${b.cancelled_by ?? 'visitor'}`;
     // Never sent to the provider: not paid yet, or never paid (Part 6).
     case 'paying':
     case 'unpaid':

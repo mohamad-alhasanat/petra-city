@@ -477,6 +477,7 @@ export const bookingView = (
   checked_in_at: b.checked_in_at,
   created_at: b.created_at,
   contacts: { contact, opens_at: b.contacts_open_at, closes_at: b.contacts_close_at },
+  no_show: b.no_show_at !== null,
 });
 
 export const readBooking = (row: Record<string, unknown>) => fromRow<Booking>('bookings', row);

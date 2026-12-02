@@ -75,6 +75,11 @@ export default function Earnings() {
           <AppText variant="display" tone="text">
             {jod(next.amount_fils)}
           </AppText>
+          {next.payout_day < data.today && (
+            <AppText variant="small" tone="highlight">
+              {t('earnings.lateNote')}
+            </AppText>
+          )}
           <AppText variant="body" tone="muted">
             {t('earnings.nextNote', { last: shortDay(next.last_service_day) })}
           </AppText>

@@ -421,6 +421,8 @@ export interface BookingView extends BookedParty {
   readonly created_at: string;
   /** The provider's name and phone for visitors, once the contact details open (C4, Q262–Q264). */
   readonly contacts: BookingContactView;
+  /** Petra City marked "Provider didn't show" (C4.2, Q255): its reason is Petra City's, not the provider's. */
+  readonly no_show: boolean;
 }
 
 /** GET /account/bookings: the signed-in visitor's bookings, the next first, then the past ones newest first. */

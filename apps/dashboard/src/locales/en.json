@@ -83,7 +83,7 @@
       "bookings": "Bookings",
       "bookingsSub": "This month, by the booking's day",
       "ours": "Petra City's 20%",
-      "oursSub": "Booked, not paid until payments start",
+      "oursSub": "This month's bookings that stand, as booked. The money is on Money.",
       "currency": "JOD"
     },
     "activity": {
@@ -2263,7 +2263,7 @@
       "waiting": "Waiting for the visitor's payment until {{time}}: its places are kept until then.",
       "unpaid": "Not paid: nothing was charged, and its places went back to others.",
       "none": "Booked before payments: nothing was paid.",
-      "rule": "A refund happens by the rules on its own: the visitor cancels before the booking’s free cancellation ends, the provider declines or does not answer, or Petra City cancels."
+      "rule": "A refund happens by the rules on its own: the visitor cancels before the booking's free cancellation ends; the provider declines, does not answer in time or cancels; Petra City cancels; or you mark Provider didn't show."
     },
     "payBy": "Kept for the payment until",
     "payFailed": "Payment did not go through",
@@ -2378,7 +2378,8 @@
       "afterMinutes_one": "{{count}} minute after they were shared",
       "afterMinutes_other": "{{count}} minutes after they were shared"
     },
-    "moneyNoteRefunded": "Refunded in full: the provider is not paid for it, and Petra City keeps nothing."
+    "moneyNoteRefunded": "Refunded in full: the provider is not paid for it, and Petra City keeps nothing.",
+    "noShowStatus": "Provider didn't show · full refund"
   },
   "reviewsAdmin": {
     "title": "Reviews",
@@ -3902,7 +3903,8 @@
       "ours": "Petra City's 20% · {{month}}",
       "oursSub": "Services this month, not refunded",
       "refundsSub_one": "{{amount}} · the payment company couldn't refund it",
-      "refundsSub_other": "{{amount}} · the payment company couldn't refund them"
+      "refundsSub_other": "{{amount}} · the payment company couldn't refund them",
+      "nextSubNone": "No provider to pay yet · services up to {{last}}"
     },
     "explain": {
       "title": "Refunds: on their own, or you?",
@@ -3955,7 +3957,8 @@
       "notAsked": "Not asked yet",
       "remind": "Remind them",
       "markPaid": "Mark paid",
-      "changedToday": "Details changed today"
+      "changedToday": "Details changed today",
+      "ledeNone": "Only what you must do, oldest first."
     },
     "methods": {
       "iban": "Bank transfer (IBAN)",
@@ -4024,7 +4027,7 @@
       "paidOn": "Paid {{date}}",
       "ref": "ref. {{ref}}",
       "onceTwenty": "Once the balance reaches 20 JOD",
-      "late": "Not sent on its day",
+      "late": "Late",
       "sendNow": "Send it now",
       "scrollHint": "The table scrolls sideways: more columns are to the right.",
       "all_one": "1 booking.",
@@ -4148,7 +4151,7 @@
       "backToMoney": "Back to Money",
       "titleNothing": "Pay {{provider}}",
       "lastPayout": "Their last payout: {{number}}, {{amount}}, paid on {{date}}.",
-      "changedTitleToday": "Their payout details changed today, at {{when}}."
+      "changedTitleToday": "Their payout details changed today, at {{time}}."
     },
     "excel": {
       "provider": "Provider",
@@ -4195,6 +4198,15 @@
       "refunded": "Sent again: the refund went through, and the visitor gets its receipt by email.",
       "byHand": "Recorded: the visitor gets a refund receipt by email, with your reference.",
       "reminded": "{{provider}} was asked for payout details, in the app and by email."
+    },
+    "badge": {
+      "held": "Held",
+      "refund_due": "Refund due",
+      "refunded": "Refunded",
+      "due": "Due",
+      "waiting": "Waiting",
+      "paid": "Paid",
+      "chargeback": "Chargeback"
     }
   }
 }

@@ -26,6 +26,7 @@ const LOOK: Record<ProviderStatus, 'gold' | 'line' | 'ember'> = {
   cancelled_visitor: 'line',
   cancelled_provider: 'line',
   cancelled_petra_city: 'line',
+  no_show: 'line',
 };
 
 /** Where a booking stands, as its provider reads it. */
@@ -78,7 +79,7 @@ export function ProviderBookingCard({
         <AppText variant="small" tone={waiting ? 'text' : 'highlight'} style={styles.topText}>
           {waiting && booking.reply_by
             ? t('providerBookings.replyBy', { date: momentWords(booking.reply_by) })
-            : booking.code}
+            : booking.code.replace(/-/g, '\u2011')}
         </AppText>
       </View>
       <AppText variant="title" tone="text" numberOfLines={2}>

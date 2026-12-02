@@ -1855,7 +1855,8 @@
     "phoneHint": "With your country code, for example +44 7700 900123. Kept in your account for next time.",
     "contactShared": "Your name and phone go to the provider once they confirm and your free cancellation ends ({{date}}), until 3 days after it ends; you'll see theirs then too. Before that, questions go through Petra City.",
     "contactSharedNow": "Your name and phone go to the provider once they confirm, until 3 days after it ends; you'll see theirs then too.",
-    "noRefundStarted": "Once it has started, nothing is refunded."
+    "noRefundStarted": "Once it has started, nothing is refunded.",
+    "cancelledNoShow": "Provider didn't show · full refund"
   },
   "providerBookings": {
     "title": "Bookings",
@@ -1884,7 +1885,8 @@
       "missed": "Not answered in time",
       "cancelled_visitor": "Cancelled by the visitor",
       "cancelled_provider": "Cancelled by you",
-      "cancelled_petra_city": "Cancelled by Petra City"
+      "cancelled_petra_city": "Cancelled by Petra City",
+      "no_show": "Didn't show (marked by Petra City)"
     },
     "replyBy": "Reply by {{date}}",
     "replyByLeft_one": "Reply by {{date}} · {{count}} h left",
@@ -2181,7 +2183,7 @@
       },
       "payout_details_needed": {
         "title": "Add your payout details",
-        "text": "Petra City owes you {{subject}}. Add where to pay you (an IBAN, a CliQ alias or a CliQ mobile number) so your payout can be sent.",
+        "text": "Petra City owes you {{subject}}. Add your payout details so it can be sent.",
         "textWithNote": "Petra City owes you {{subject}}. {{note}}"
       }
     }
@@ -2301,7 +2303,7 @@
     "refundReceipt": "Refund receipt {{receipt}}",
     "view": "View the receipt",
     "viewRefund": "View the refund receipt",
-    "alwaysFull": "The same when the provider declines, does not answer within 24 hours, or Petra City cancels: always a full refund.",
+    "alwaysFull": "The same when the provider declines, does not answer within 24 hours, cancels or doesn't show, or Petra City cancels: always a full refund.",
     "finish": "Finish paying",
     "waitingText": "Waiting for your payment. Your places are kept until {{time}}.",
     "unpaidText": "Not paid: nothing was charged, and the places went back to others."
@@ -3271,8 +3273,8 @@
     "paidNote_other": "{{count}} bookings paid out.",
     "monthNote": "Your 80%, services that started",
     "bookings": "Bookings",
-    "line_one": "{{listing}} · {{count}} guest",
-    "line_other": "{{listing}} · {{count}} guests",
+    "line_one": "{{listing}} · {{count}} guest",
+    "line_other": "{{listing}} · {{count}} guests",
     "lateCancel": "cancelled late, so you are still paid",
     "payouts": "Payouts",
     "payoutsNone": "No payouts yet. Each one lists its bookings with the price, Petra City’s 20% and your 80%.",
@@ -3292,12 +3294,13 @@
       "cliq_mobile": "CliQ mobile"
     },
     "emptyAction": "Your listings",
-    "nextLate": "Payout of {{date}} · not sent yet",
+    "nextLate": "Payout of {{date}}",
     "payoutsNote": "Each statement lists its bookings with the price, Petra City's 20% and your 80%. It's emailed to you too.",
     "payoutLine": "{{date}} · {{method}}",
     "statement": "Statement {{number}}",
-    "statementSandbox": "Statement {{number}} · Sandbox",
-    "payoutA11y": "Statement {{number}}, {{amount}}"
+    "statementSandbox": "Statement {{number}} · Sandbox",
+    "payoutA11y": "Statement {{number}}, {{amount}}",
+    "lateNote": "Not sent yet: Petra City sends it as soon as it can."
   },
   "payoutDetails": {
     "title": "Payout details",
