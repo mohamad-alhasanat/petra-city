@@ -172,5 +172,8 @@ export const API_ERRORS = [
   // Payouts (C4): the server has no PAYOUT_KEY yet; a provider still owed money asked to delete their account (Q249).
   'payouts_unavailable',
   'payout_pending',
+  // Mark paid (C4.2): what the payout pays changed after the page was opened; the provider has no payout details yet.
+  'payout_changed',
+  'payout_details_missing',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

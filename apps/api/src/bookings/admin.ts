@@ -7,6 +7,11 @@
 //   GET  /marketplace/bookings/:id         one booking, with the visitor's email (Q120) and its history
 //   POST /marketplace/bookings/:id/cancel  Petra City cancels it, with a reason the visitor and the provider read: a full
 //                                          refund (Q119); both are told in Notifications and by email
+//   GET  /marketplace/bookings/shared-cancels  each provider's bookings cancelled after contact details were shared,
+//                                          and their "Provider didn't show", counted apart (C4.2, Q265)
+//
+// The list's flag (C4.2, Q265, `flag=shared_cancel`): the bookings the provider cancelled after their contact details
+// were shared. The money of each booking is on the Money page (payouts/admin.ts); "Providers 80%" moved there (Q260).
 //
 // The month's money counts the bookings that stand (Q121): waiting, confirmed, checked in, and late cancellations with
 // no refund. From Part 6 each booking carries its payments (paid, paid back, with their receipts); one being paid or
@@ -21,6 +26,7 @@ import {
   SLOW_REPLY_HOURS,
   addDays,
   bookingStands,
+  cancelledAfterSharing,
   isUlid,
   monthOf,
   paidState,
@@ -37,13 +43,14 @@ import type {
   BookingStatus,
   BookingsSummary,
   Payment,
+  SharedCancelsView,
 } from '@petra-city/shared';
 import { writeAudit } from '../audit.ts';
 import { me, requirePermission } from '../auth/guard.ts';
 import { readBody, sendError } from '../http.ts';
 import type { Mailer } from '../mail.ts';
 import { paymentViews, paymentsOf } from '../payments/payments.ts';
-import { toDbTime } from '../time.ts';
+import { fromDbTime, toDbTime } from '../time.ts';
 import * as emails from './emails.ts';
 import { emailOf, expireBookings, mailBooking, partyView, readBooking, refundAndTell, send, tell } from './routes.ts';
 
@@ -88,9 +95,19 @@ const rowView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBooki
   stay_dates: b.stay
     ? { check_out: b.stay.check_out, nights: b.stay.nights, rooms: b.stay.rooms.reduce((n, r) => n + r.count, 0) }
     : null,
+  shared_cancel:
+    cancelledAfterSharing(b) && b.contacts_open_at && b.ended_at
+      ? { shared_at: b.contacts_open_at, cancelled_at: b.ended_at, reason: b.cancel_reason }
+      : null,
+  no_show: b.no_show_at ? { at: b.no_show_at, by: text(row.no_show_name) } : null,
 });
 
-const detailView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBookingView => ({
+const detailView = (
+  b: Booking,
+  row: Row,
+  payments: readonly Payment[],
+  providerSharedCancels: number,
+): AdminBookingView => ({
   ...rowView(b, row, payments),
   ...partyView(b),
   visitor_email: b.account_id ? text(row.visitor_email) : null,
@@ -105,13 +122,33 @@ const detailView = (b: Booking, row: Row, payments: readonly Payment[]): AdminBo
   checked_in_at: b.checked_in_at,
   ended_at: b.ended_at,
   updated_at: b.updated_at,
+  provider_shared_cancels: providerSharedCancels,
 });
 
-/** Bookings with their visitor's name and email (the dashboard's owner only). */
+/**
+ * Bookings with their visitor's name and email (the dashboard's owner only), and who marked "Provider didn't show"
+ * (C4.2).
+ */
 const withVisitor = (db: Knex) =>
   db('bookings')
     .leftJoin('accounts', 'accounts.id', 'bookings.account_id')
-    .select('bookings.*', 'accounts.name as visitor_name', 'accounts.email as visitor_email');
+    .leftJoin('users as no_show_users', 'no_show_users.id', 'bookings.no_show_by')
+    .select(
+      'bookings.*',
+      'accounts.name as visitor_name',
+      'accounts.email as visitor_email',
+      'no_show_users.name as no_show_name',
+    );
+
+/** Only the bookings the provider cancelled after their contact details were shared (C4.2, Q265). */
+const sharedCancels = (q: Knex.QueryBuilder) =>
+  q
+    .andWhere('bookings.status', 'cancelled')
+    .andWhere('bookings.cancelled_by', 'provider')
+    .whereNull('bookings.no_show_at')
+    .whereNotNull('bookings.contacts_open_at')
+    .whereNotNull('bookings.ended_at')
+    .whereRaw('bookings.contacts_open_at <= bookings.ended_at');
 
 /** The days a list shows, by the booking's day in Petra; null for all. */
 function dayRange(days: BookingDays, today: string): { from: string; before: string } | null {
@@ -183,6 +220,7 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
       ? (statusParam as BookingStatus)
       : null;
     const provider = String(req.query.provider ?? '');
+    const flagged = req.query.flag === 'shared_cancel';
     // Searched as written, without the characters SQL would read as patterns.
     const q = String(req.query.q ?? '')
       .trim()
@@ -217,12 +255,15 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
       .groupBy('bookings.status')) as { status: BookingStatus; n: number | string }[];
     const counts = Object.fromEntries(BOOKING_STATUSES.map((s) => [s, 0])) as Record<BookingStatus, number>;
     for (const row of counted) counts[row.status] = Number(row.n);
+    const flaggedRow = (await sharedCancels(filtered().clearSelect().count({ n: '*' })).first()) as
+      { n: number | string } | undefined;
 
     // Today's and the coming ones first (soonest first), then the past ones (newest first).
     // All: every booking but the ones never paid (they have their own filter).
     const chosen = () => {
       const query = filtered();
-      if (status) query.andWhere('bookings.status', status);
+      if (flagged) sharedCancels(query);
+      else if (status) query.andWhere('bookings.status', status);
       else query.andWhereNot('bookings.status', 'unpaid');
       return query;
     };
@@ -251,6 +292,7 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
     const result: AdminBookingsView = {
       bookings: listed.map(({ row, b }) => rowView(b, row, payments.get(b.id) ?? [])),
       counts,
+      shared_cancels: Number(flaggedRow?.n ?? 0),
       ...(await summary(at)),
     };
     res.json(result);
@@ -261,12 +303,78 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
       ? ((await withVisitor(db).where('bookings.id', String(id)).first()) as Row | undefined)
       : undefined;
 
+  /** How many bookings a provider cancelled after contact details were shared (C4.2, Q265). */
+  const providerSharedCancels = async (providerId: string | null): Promise<number> => {
+    if (!providerId) return 0;
+    const row = (await sharedCancels(
+      db('bookings').where('bookings.provider_id', providerId).count({ n: '*' }),
+    ).first()) as { n: number | string } | undefined;
+    return Number(row?.n ?? 0);
+  };
+
+  router.get('/marketplace/bookings/shared-cancels', manage, async (_req, res) => {
+    const rows = (await db('bookings')
+      .leftJoin('providers', 'providers.id', 'bookings.provider_id')
+      .where('bookings.status', 'cancelled')
+      .andWhere('bookings.cancelled_by', 'provider')
+      .whereNotNull('bookings.provider_id')
+      .select(
+        'bookings.provider_id',
+        'bookings.provider_name',
+        'providers.business_name',
+        'bookings.status',
+        'bookings.cancelled_by',
+        'bookings.no_show_at',
+        'bookings.contacts_open_at',
+        'bookings.ended_at',
+      )) as Row[];
+    const byProvider = new Map<
+      string,
+      { provider_id: string; provider_name: string; cancelled_after_sharing: number; no_shows: number; last: string }
+    >();
+    for (const r of rows) {
+      const facts = {
+        status: 'cancelled' as const,
+        cancelled_by: 'provider' as const,
+        no_show_at: fromDbTime(text(r.no_show_at)),
+        contacts_open_at: fromDbTime(text(r.contacts_open_at)),
+        ended_at: fromDbTime(text(r.ended_at)),
+      };
+      const shared = cancelledAfterSharing(facts);
+      const noShow = facts.no_show_at !== null;
+      if (!shared && !noShow) continue;
+      const id = String(r.provider_id);
+      const p = byProvider.get(id) ?? {
+        provider_id: id,
+        provider_name: text(r.business_name) ?? text(r.provider_name) ?? '',
+        cancelled_after_sharing: 0,
+        no_shows: 0,
+        last: '',
+      };
+      if (shared) p.cancelled_after_sharing += 1;
+      if (noShow) p.no_shows += 1;
+      const when = facts.ended_at ?? '';
+      if (when > p.last) p.last = when;
+      byProvider.set(id, p);
+    }
+    const result: SharedCancelsView = {
+      providers: [...byProvider.values()].sort(
+        (a, b) =>
+          b.cancelled_after_sharing + b.no_shows - (a.cancelled_after_sharing + a.no_shows) ||
+          b.last.localeCompare(a.last),
+      ),
+    };
+    res.json(result);
+  });
+
   router.get('/marketplace/bookings/:id', manage, async (req, res) => {
     await expireBookings(db, now(), mailer);
     const row = await one(req.params.id);
     if (!row) return sendError(res, 404, 'not_found');
     const b = readBooking(row);
-    res.json(detailView(b, row, (await paymentsOf(db, [b.id])).get(b.id) ?? []));
+    res.json(
+      detailView(b, row, (await paymentsOf(db, [b.id])).get(b.id) ?? [], await providerSharedCancels(b.provider_id)),
+    );
   });
 
   router.post('/marketplace/bookings/:id/cancel', manage, async (req, res) => {
@@ -325,7 +433,9 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
     const providerEmail = await emailOf(db, providerAccount?.account_id ?? null);
     await send(mailer, providerEmail ? emails.providerCancelledByPetraCity(providerEmail, mail) : null);
     await refundAndTell(db, b, at, mailer);
-    res.json(detailView(b, row, (await paymentsOf(db, [b.id])).get(b.id) ?? []));
+    res.json(
+      detailView(b, row, (await paymentsOf(db, [b.id])).get(b.id) ?? [], await providerSharedCancels(b.provider_id)),
+    );
   });
 
   return router;

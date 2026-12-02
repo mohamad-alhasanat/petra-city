@@ -31,6 +31,7 @@ import {
   UserCogIcon,
   UsersIcon,
   UtensilsIcon,
+  WalletIcon,
 } from 'lucide-react';
 import type { IconName } from './menu.ts';
 
@@ -40,6 +41,7 @@ const ICONS: Readonly<Record<IconName, LucideIcon>> = {
   'clipboard-check': ClipboardCheckIcon,
   users: UsersIcon,
   'calendar-check': CalendarCheckIcon,
+  wallet: WalletIcon,
   star: StarIcon,
   megaphone: MegaphoneIcon,
   compass: CompassIcon,

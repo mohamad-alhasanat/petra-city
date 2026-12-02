@@ -304,6 +304,39 @@ export const providerVisitorCancelled = (to: string, b: MailBooking): MailMessag
   ].join('\n'),
 });
 
+/**
+ * Petra City marked "Provider didn't show" (C4.2, Q255, Q258): the provider did not come, so the visitor gets
+ * everything back.
+ */
+export const visitorNoShow = (to: string, b: MailBooking): MailMessage => ({
+  to,
+  subject: `Your Petra City booking ${b.code}: a full refund`,
+  text: [
+    what(b),
+    '',
+    'Petra City marked that the provider did not come. You get a full refund, with its receipt in a separate email.',
+    ...ourReason(b),
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** The provider's side of "Provider didn't show": not paid for it, and it counts as their cancellation. */
+export const providerNoShow = (to: string, b: MailBooking): MailMessage => ({
+  to,
+  subject: `Petra City marked that you did not come: ${b.code}`,
+  text: [
+    what(b),
+    '',
+    'Petra City marked this booking as "Provider didn\'t show": the visitor gets a full refund, and you are not paid for it. It counts as a booking you cancelled.',
+    ...ourReason(b),
+    '',
+    `If this is wrong, write to Petra City at ${RECEIPT_ISSUER_EMAIL}.`,
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
 /** Petra City cancelled one of the provider's bookings from the dashboard (C2.3, Q119): the visitor is refunded. */
 export const providerCancelledByPetraCity = (to: string, b: MailBooking): MailMessage => ({
   to,
@@ -387,6 +420,7 @@ const sandboxLine = (p: Payment) =>
 
 /** Why a booking was paid back, in a line (Q79). */
 function refundReason(b: MailBooking): string {
+  if (b.no_show_at) return 'The provider did not come (Petra City marked it).';
   if (b.status === 'declined') return 'The provider declined the booking.';
   if (b.status === 'expired') return 'The provider did not confirm the booking in time.';
   if (b.cancelled_by === 'provider') return 'The provider cancelled the booking.';
@@ -440,7 +474,9 @@ export const refundReceipt = (
     '',
     ...bookingLines(b),
     `Refunded: ${jod(refund.amount_fils)}`,
-    `Back to: ${refund.method ? `${refund.method}, ` : ''}the way you paid`,
+    refund.company === 'manual'
+      ? `Sent by: Petra City, directly${refund.company_ref ? ` (reference ${refund.company_ref})` : ''}`
+      : `Back to: ${refund.method ? `${refund.method}, ` : ''}the way you paid`,
     '',
     refundReason(b),
     ...sandboxLine(refund),

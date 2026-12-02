@@ -1,6 +1,6 @@
 // Bundles the API into one CommonJS file for the cPanel Node.js host (Node 20, Phusion Passenger).
 // One file keeps the server's node_modules (and inode use) small: only mysql2's runtime is bundled too.
-// Usage: pnpm --filter @petra-city/api build  →  dist/server.cjs, migrate-storage.cjs, reset-password.cjs, stale-check.cjs, storage-report.cjs, documents-check.cjs
+// Usage: pnpm --filter @petra-city/api build  →  dist/server.cjs, migrate-storage.cjs, reset-password.cjs, stale-check.cjs, storage-report.cjs, documents-check.cjs, money-check.cjs
 
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
@@ -43,3 +43,5 @@ await build({ ...shared, entryPoints: ['../../scripts/stale-check.ts'], outfile:
 await build({ ...shared, entryPoints: ['../../scripts/storage-report.ts'], outfile: 'dist/storage-report.cjs' });
 // The daily licence documents check (scripts/documents-check.ts), run by cPanel cron (Stage F6, Q208).
 await build({ ...shared, entryPoints: ['../../scripts/documents-check.ts'], outfile: 'dist/documents-check.cjs' });
+// The daily money check (scripts/money-check.ts), run by cPanel cron (C4.2, suggestions c and d).
+await build({ ...shared, entryPoints: ['../../scripts/money-check.ts'], outfile: 'dist/money-check.cjs' });

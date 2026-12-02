@@ -8,12 +8,15 @@
 import { useEffect, useState } from 'react';
 import type {
   BookingDays,
+  BookingFlag,
   BookingStatus,
   CategoryPart,
   ContentStatus,
   ContentType,
   GroupField,
   ListingType,
+  MoneyFilters,
+  MoneyRowState,
   OptionList,
   ProviderStatus,
   ReviewList,
@@ -21,11 +24,13 @@ import type {
 import {
   APP_CATEGORIES,
   BOOKING_DAYS,
+  BOOKING_FLAGS,
   BOOKING_STATUSES,
   CATEGORY_PARTS,
   CONTENT_STATUSES,
   MAP_ONLY_PLACES,
   MAX_STARS,
+  MONEY_ROW_STATES,
   PROVIDER_STATUSES,
   isListingType,
   isOptionList,
@@ -145,6 +150,10 @@ export type Route =
   /** MARKETPLACE → Bookings (C2.3): the list, by days, status, provider and search; and one booking. */
   | { page: 'bookings'; filters: BookingFilters }
   | { page: 'booking'; id: string }
+  /** MARKETPLACE → Money (C4.2): the page by state, provider, month and search; a booking's money; Mark paid. */
+  | { page: 'money'; filters: MoneyFilters }
+  | { page: 'moneyBooking'; id: string }
+  | { page: 'payout'; providerId: string }
   /** MARKETPLACE → Reviews (D3): the reported ones, or all by stars, listing, provider and search; and one review. */
   | { page: 'reviews'; filters: ReviewFilters }
   | { page: 'review'; id: string }
@@ -204,6 +213,8 @@ export interface BookingFilters {
   readonly status: BookingStatus | null;
   readonly provider: string | null;
   readonly q: string;
+  /** Only the bookings the provider cancelled after contact details were shared (C4.2, Q265). */
+  readonly flag?: BookingFlag | null;
 }
 
 /** The Bookings list's address for some filters (only the ones set). */
@@ -213,8 +224,20 @@ export function bookingsPath(filters: Partial<BookingFilters> = {}): string {
   if (filters.status) params.set('status', filters.status);
   if (filters.provider) params.set('provider', filters.provider);
   if (filters.q) params.set('q', filters.q);
+  if (filters.flag) params.set('flag', filters.flag);
   const query = params.toString();
   return query ? `/bookings?${query}` : '/bookings';
+}
+
+/** The Money page's address for some filters (C4.2; only the ones set). */
+export function moneyPath(filters: Partial<MoneyFilters> = {}): string {
+  const params = new URLSearchParams();
+  if (filters.state) params.set('state', filters.state);
+  if (filters.provider) params.set('provider', filters.provider);
+  if (filters.month) params.set('month', filters.month);
+  if (filters.q) params.set('q', filters.q);
+  const query = params.toString();
+  return query ? `/money?${query}` : '/money';
 }
 
 /**
@@ -277,6 +300,7 @@ export function parseRoute(hash: string): Route {
     if (second) return { page: 'booking', id: second };
     const days = params.get('days') ?? 'all';
     const status = params.get('status') ?? '';
+    const flag = params.get('flag') ?? '';
     return {
       page: 'bookings',
       filters: {
@@ -284,9 +308,25 @@ export function parseRoute(hash: string): Route {
         status: (BOOKING_STATUSES as readonly string[]).includes(status) ? (status as BookingStatus) : null,
         provider: params.get('provider') || null,
         q: params.get('q') ?? '',
+        flag: (BOOKING_FLAGS as readonly string[]).includes(flag) ? (flag as BookingFlag) : null,
       },
     };
   }
+  if (first === 'money') {
+    if (second) return { page: 'moneyBooking', id: second };
+    const state = params.get('state') ?? '';
+    const month = params.get('month') ?? '';
+    return {
+      page: 'money',
+      filters: {
+        state: (MONEY_ROW_STATES as readonly string[]).includes(state) ? (state as MoneyRowState) : null,
+        provider: params.get('provider') || null,
+        month: /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : null,
+        q: params.get('q') ?? '',
+      },
+    };
+  }
+  if (first === 'payout') return second ? { page: 'payout', providerId: second } : { page: 'notFound' };
   if (first === 'providers') {
     if (second) {
       const tab = params.get('tab') ?? '';

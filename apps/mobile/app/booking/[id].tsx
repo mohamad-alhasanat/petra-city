@@ -208,10 +208,11 @@ export default function Booking() {
       {booking.status === 'unpaid' && (
         <AppText tone="muted">{t(booking.stay ? 'stays.unpaidText' : 'payment.unpaidText')}</AppText>
       )}
-      {(booking.status === 'declined' || booking.cancelled_by === 'provider') && booking.cancel_reason && (
-        <AppText tone="muted">{t('bookings.providerReason', { reason: booking.cancel_reason })}</AppText>
-      )}
-      {booking.cancelled_by === 'petra_city' && booking.cancel_reason && (
+      {(booking.status === 'declined' || (booking.cancelled_by === 'provider' && !booking.no_show)) &&
+        booking.cancel_reason && (
+          <AppText tone="muted">{t('bookings.providerReason', { reason: booking.cancel_reason })}</AppText>
+        )}
+      {(booking.cancelled_by === 'petra_city' || booking.no_show) && booking.cancel_reason && (
         <AppText tone="muted">{t('bookings.petraCityReason', { reason: booking.cancel_reason })}</AppText>
       )}
 

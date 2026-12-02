@@ -16,6 +16,7 @@ export type IconName =
   | 'clipboard-check'
   | 'users'
   | 'calendar-check'
+  | 'wallet'
   | 'star'
   | 'megaphone'
   | 'compass'
@@ -113,7 +114,11 @@ export function menuOf(role: Role, waiting: Waiting | null): MenuEntry[] {
             waiting ? waiting.applications + waiting.profiles : 0,
           ),
           ...(can(role, 'bookings.manage')
-            ? [item('bookings', '#/bookings', 'bookingsAdmin.title', 'calendar-check', waiting?.bookings)]
+            ? [
+                item('bookings', '#/bookings', 'bookingsAdmin.title', 'calendar-check', waiting?.bookings),
+                // Money (C4.2, Q260): refunds to send, chargebacks and payouts due.
+                item('money', '#/money', 'money.title', 'wallet', waiting?.money),
+              ]
             : []),
           ...(can(role, 'reviews.manage')
             ? [item('reviews', '#/reviews', 'reviewsAdmin.title', 'star', waiting?.reviews)]
@@ -189,6 +194,7 @@ export function menuKeyOf(route: Route, recordPage: Page | null): string | null 
   if (route.page === 'record') return recordPage?.slug ?? null;
   if (route.page === 'provider') return 'providers';
   if (route.page === 'booking') return 'bookings';
+  if (route.page === 'moneyBooking' || route.page === 'payout') return 'money';
   if (route.page === 'review') return 'reviews';
   return route.page;
 }
@@ -214,7 +220,12 @@ export function crumbsOf(route: Route, recordPage: Page | null, entries: readonl
   if (route.page === 'account') return [{ label: 'nav.account' }];
   const key = menuKeyOf(route, recordPage);
   const detail =
-    route.page === 'record' || route.page === 'provider' || route.page === 'booking' || route.page === 'review';
+    route.page === 'record' ||
+    route.page === 'provider' ||
+    route.page === 'booking' ||
+    route.page === 'review' ||
+    route.page === 'moneyBooking' ||
+    route.page === 'payout';
   for (const entry of entries) {
     if (entry.kind === 'item' && entry.item.key === key) return [{ label: entry.item.label }];
     if (entry.kind !== 'group') continue;

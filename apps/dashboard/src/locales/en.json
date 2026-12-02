@@ -70,7 +70,8 @@
       "decide": "Decide",
       "nothingWaiting": "Nothing waiting",
       "options": "Options suggested by providers",
-      "documents": "Licence documents to check"
+      "documents": "Licence documents to check",
+      "money": "Money to act on"
     },
     "month": {
       "title": "Marketplace this month",
@@ -82,7 +83,7 @@
       "bookings": "Bookings",
       "bookingsSub": "This month, by the booking's day",
       "ours": "Petra City's 20%",
-      "oursSub": "Booked, not paid until payments start",
+      "oursSub": "This month's bookings that stand, as booked. The money is on Money.",
       "currency": "JOD"
     },
     "activity": {
@@ -104,7 +105,15 @@
     },
     "suggested_one": "Suggested {{when}}",
     "suggested_other": "Oldest suggested {{when}}",
-    "documentsFrom": "{{name}} and others"
+    "documentsFrom": "{{name}} and others",
+    "moneyRefunds_one": "{{count}} refund to send",
+    "moneyRefunds_other": "{{count}} refunds to send",
+    "moneyChargebacks_one": "{{count}} chargeback",
+    "moneyChargebacks_other": "{{count}} chargebacks",
+    "moneyPayouts_one": "{{count}} payout due {{date}}",
+    "moneyPayouts_other": "{{count}} payouts due {{date}}",
+    "moneyPayoutsLate_one": "{{count}} payout late since {{date}}",
+    "moneyPayoutsLate_other": "{{count}} payouts late since {{date}}"
   },
   "sections": {
     "trails": {
@@ -815,7 +824,11 @@
     "arrival": "Arrival time",
     "kept_back": "Rooms kept back",
     "restaurant": "The restaurant",
-    "price_range": "Price range in words"
+    "price_range": "Price range in words",
+    "reference": "Transfer reference",
+    "amount_fils": "Amount",
+    "fee_fils": "Fee you paid",
+    "paid_on": "Paid on"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -1076,7 +1089,8 @@
         "no_archive": "deleted the archived records, as deleting became permanent (Q90)"
       },
       "booking": {
-        "cancel": "cancelled, for Petra City,"
+        "cancel": "cancelled, for Petra City,",
+        "no_show": "marked Provider didn't show on"
       },
       "review": {
         "reply": "replied publicly to a review of the",
@@ -1089,6 +1103,18 @@
       },
       "settings": {
         "stay_distance": "chose where the distances of places to stay are measured from"
+      },
+      "payout": {
+        "mark_paid": "marked paid"
+      },
+      "payout_details": {
+        "view": "opened the payout details of",
+        "export": "downloaded the payout list, with the payout details in full",
+        "remind": "asked for payout details:"
+      },
+      "payment": {
+        "refund_again": "tried the refund again for",
+        "refund_by_hand": "recorded a refund sent by hand for"
       }
     },
     "type": {
@@ -1113,7 +1139,9 @@
       "app_visuals": "",
       "content": "",
       "bookings": "the booking",
-      "safe_points": "safe point"
+      "safe_points": "safe point",
+      "payouts": "the payout",
+      "payout_list": ""
     },
     "provider": "A provider",
     "weeklyCheck_one": "ran the weekly check: {{count}} record to check again",
@@ -1244,7 +1272,9 @@
     "documents_needed": "Check one of their licence documents first: Tour Guides, Transportation and Accommodation need one to be approved.",
     "agreement_outdated": "The provider has to accept the new Provider Agreement in the app first.",
     "payouts_unavailable": "Payout details can't be saved: the server has no payout key yet.",
-    "payout_pending": "This provider is still owed money: their account can be deleted after their last payout."
+    "payout_pending": "This provider is still owed money: their account can be deleted after their last payout.",
+    "payout_changed": "What this payout pays changed after you opened it (a booking was refunded, or marked). Reload the page and check the amount again.",
+    "payout_details_missing": "They have not added payout details yet: remind them, and pay once they have."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",
@@ -1574,7 +1604,7 @@
         "title": "Signing in and Home",
         "paragraphs": [
           "Open petracity.siqexperiance.com/admin and sign in with your email and password.",
-          "Home greets you and says what needs you. The owner sees Needs you: listings to review, provider applications, business profiles to review, reported reviews and bookings not answered after 20 hours, each with how long the oldest has waited and one button; then the Marketplace this month. Everyone sees the latest changes, the app's content, the system, and the app's nine categories with how many are published and waiting.",
+          "Home greets you and says what needs you. The owner sees Needs you: listings to review, provider applications, business profiles to review, reported reviews, money to act on (refunds to send, chargebacks, payouts due) and bookings not answered after 20 hours, each with how long the oldest has waited and one button; then the Marketplace this month. Everyone sees the latest changes, the app's content, the system, and the app's nine categories with how many are published and waiting.",
           "Forgot your password? Ask the owner: the dashboard sends no email, and the owner resets it on the server."
         ],
         "images": [
@@ -1677,6 +1707,20 @@
           "All reviews: every review, by stars, or found by listing, provider, visitor or words. Open one to remove it the same way, even when nobody reported it.",
           "A provider's reply that breaks the rules: open the review, then Remove the reply… with a reason the provider reads. The review itself stays.",
           "A provider's page shows their average and how many reviews they have."
+        ]
+      },
+      {
+        "id": "money",
+        "title": "Money and payouts",
+        "owner": true,
+        "paragraphs": [
+          "Marketplace → Money shows every booking's money: what visitors paid and Petra City holds, what can still be refunded, the next payout, refunds that need you and Petra City's 20% this month. A provider is paid only after the service has started: on the 22nd of each month (the next Sunday when the 22nd is a Friday or Saturday), for services that started by the 20th, once they have at least 20 JOD. Petra City pays the transfer fees.",
+          "To do lists only what you must do, oldest first: refunds the payment company could not make (Try again, or send it yourself and choose Refunded by hand with the transfer's reference), chargebacks to answer in the payment company's dashboard, and the payouts due, each with how the provider is paid (the last 4 characters) and Mark paid. A payout not sent on its day stays in To do until you mark it paid; a provider with no payout details yet has Remind them.",
+          "Mark paid shows the provider's payout details in full with Copy buttons (each look is recorded in the change log), the bookings it pays, then the transfer's reference, the fee you paid and the day. The provider gets an email and a notification with the statement (PO-000001 onwards), also kept in their Earnings. It can't be undone: check the amount you sent first.",
+          "Every booking: filter by where its money stands, by provider and by the month of the service, or search a code or a visitor. Open a booking for its timeline, each step with when and who. Once its service has started, and until its payout is marked paid, it has Provider didn't show: the visitor gets everything back, the provider is not paid, and it counts as the provider cancelling. It isn't offered once the provider has checked the visitor in.",
+          "Two Excel files: Download the payout list on payout day (with the bank details in full, recorded in the change log), and Report for your accountant for any month (payments, refunds, payouts, Petra City's 20% and the fees).",
+          "Every day the server emails you 2 days before payout day, and each day while a refund waits for you; when a payout is due, it asks each provider with no payout details for them, in the app and by email. On Bookings, the filter Cancelled after contact details were shared lists the bookings a provider cancelled after their contact details were shared, with each provider's count; Provider didn't show is counted on its own. The same counts are on each provider's page.",
+          "While payments go through the sandbox, every page says so: no real money moves, and payouts you mark paid are labelled Sandbox."
         ]
       },
       {
@@ -2083,14 +2127,15 @@
   },
   "bookingsAdmin": {
     "title": "Bookings",
-    "lede": "Every booking with its payment, its total, Petra City's 20% and the provider's 80%.",
+    "lede": "Every booking, its status and Petra City's actions. The money is on Money.",
     "month": {
       "title": "This month: {{month}}",
       "count": "Bookings",
       "booked": "Booked",
       "ours": "Petra City 20%",
       "providers": "Providers 80%",
-      "note": "By the booking’s day: the bookings that stand (waiting, confirmed, checked in, and late cancellations with no refund)."
+      "note": "By the booking’s day: the bookings that stand (waiting, confirmed, checked in, and late cancellations with no refund).",
+      "money": "The providers' 80% and the payouts are on Money."
     },
     "daysLabel": "Days",
     "days": {
@@ -2218,7 +2263,7 @@
       "waiting": "Waiting for the visitor's payment until {{time}}: its places are kept until then.",
       "unpaid": "Not paid: nothing was charged, and its places went back to others.",
       "none": "Booked before payments: nothing was paid.",
-      "rule": "A refund happens by the rules on its own: the visitor cancels before the booking’s free cancellation ends, the provider declines or does not answer, or Petra City cancels."
+      "rule": "A refund happens by the rules on its own: the visitor cancels before the booking's free cancellation ends; the provider declines, does not answer in time or cancels; Petra City cancels; or you mark Provider didn't show."
     },
     "payBy": "Kept for the payment until",
     "payFailed": "Payment did not go through",
@@ -2303,7 +2348,38 @@
       "cribs_other": "{{count}} cribs",
       "rule_one": "{{count}} day before check-in: the rule it was booked with.",
       "rule_other": "{{count}} days before check-in: the rule it was booked with."
-    }
+    },
+    "openMoney": "Open its money",
+    "noShowTitle": "Provider didn't show",
+    "noShowBy": "Marked by {{name}} on {{when}}: the visitor was refunded in full, and the provider is not paid for it.",
+    "noShowAt": "Marked on {{when}}: the visitor was refunded in full, and the provider is not paid for it.",
+    "shared": {
+      "title": "Cancelled after contact details were shared",
+      "filter": "Cancelled after contact details were shared",
+      "sharedAt": "Contact details shared",
+      "cancelledAt": "Cancelled by the provider",
+      "reason": "Reason they gave",
+      "after_one": "{{count}} hour after they were shared",
+      "after_other": "{{count}} hours after they were shared",
+      "quote": "“{{reason}}”",
+      "empty": "No provider has cancelled a booking after its contact details were shared.",
+      "byProvider": "By provider",
+      "countShared": "Cancelled after sharing",
+      "countNoShow": "Didn't show",
+      "last": "Last time",
+      "noneYet": "None yet.",
+      "note": "“Didn't show” is counted on its own. The same counts show on each provider's page.",
+      "flagTitle": "Cancelled by the provider after contact details were shared",
+      "flagText": "Shared {{shared}} · cancelled {{cancelled}}.",
+      "flagCount_one": "{{name}} has done this {{count}} time.",
+      "flagCount_other": "{{name}} has done this {{count}} times.",
+      "providerListing": "Provider and listing",
+      "sameMinute": "The same minute they were shared",
+      "afterMinutes_one": "{{count}} minute after they were shared",
+      "afterMinutes_other": "{{count}} minutes after they were shared"
+    },
+    "moneyNoteRefunded": "Refunded in full: the provider is not paid for it, and Petra City keeps nothing.",
+    "noShowStatus": "Provider didn't show · full refund"
   },
   "reviewsAdmin": {
     "title": "Reviews",
@@ -2490,7 +2566,10 @@
       "cancelled_by_petra_city": "Cancelled by Petra City",
       "share_one": "They cancelled {{share}}% of the {{count}} booking they confirmed.",
       "share_other": "They cancelled {{share}}% of the {{count}} bookings they confirmed.",
-      "open": "Open their bookings"
+      "open": "Open their bookings",
+      "cancelled_after_sharing": "Of these, after contact details were shared",
+      "no_shows": "Didn't show (marked by Petra City)",
+      "openShared": "Open their cancellations after sharing"
     },
     "reviews": {
       "title": "Reviews",
@@ -3787,5 +3866,347 @@
     "sectionsFull": "{{max}} sections: the most a menu can have.",
     "dishesFull": "{{max}} dishes: the most a menu can have.",
     "menuRules": "A section needs its name and at least one dish; a dish needs its name. Remove asks once more. One Save keeps every step’s changes."
+  },
+  "money": {
+    "title": "Money",
+    "lede": "Every booking's money: what is held, what you must do, and when.",
+    "sandboxTitle": "Sandbox · no real money:",
+    "sandboxText": "visitors pay on the sandbox's test page, and refunds go back at once. Payouts you mark as paid are labelled Sandbox. This changes when the payment company is chosen (Q102).",
+    "sandboxShort": "Sandbox",
+    "visitorGone": "Account deleted",
+    "providerGone": "Provider deleted",
+    "theVisitor": "the visitor",
+    "changed": "It changed meanwhile: reload the page to see it as it is now.",
+    "when": {
+      "today": "Today, {{date}}",
+      "tomorrow": "Tomorrow, {{date}}",
+      "on": "{{date}}",
+      "late": "Late since {{date}}"
+    },
+    "report": {
+      "month": "Report month",
+      "download": "Report for your accountant (Excel)"
+    },
+    "tiles": {
+      "title": "The money now",
+      "held": "Money held now",
+      "heldSub_one": "Paid by visitors, not paid out or refunded yet · {{count}} booking",
+      "heldSub_other": "Paid by visitors, not paid out or refunded yet · {{count}} bookings",
+      "refundable": "Can still be refunded",
+      "refundableSub_one": "Of the money held: {{count}} booking still in its free-cancellation time",
+      "refundableSub_other": "Of the money held: {{count}} bookings still in their free-cancellation time",
+      "next": "Next payout · {{when}}",
+      "nextSub_one": "To {{count}} provider · services up to {{last}}",
+      "nextSub_other": "To {{count}} providers · services up to {{last}}",
+      "refunds": "Refunds that need you",
+      "refundsNone": "Nothing waiting for you",
+      "ours": "Petra City's 20% · {{month}}",
+      "oursSub": "Services this month, not refunded",
+      "refundsSub_one": "{{amount}} · the payment company couldn't refund it",
+      "refundsSub_other": "{{amount}} · the payment company couldn't refund them",
+      "nextSubNone": "No provider to pay yet · services up to {{last}}"
+    },
+    "explain": {
+      "title": "Refunds: on their own, or you?",
+      "ownTitle": "Back on their own, to the visitor's card",
+      "own": {
+        "visitor": "The visitor cancels in the free time",
+        "provider": "The provider declines, doesn't answer within 24 hours, or cancels",
+        "petraCity": "Petra City cancels before it starts",
+        "leaves": "The listing leaves Petra City",
+        "noShow": "You mark Provider didn't show"
+      },
+      "ownNote": "Through the payment company, at once. Nothing for you to do.",
+      "youTitle": "Need you",
+      "you": {
+        "failed": "The payment company couldn't refund the card (for example, the card was closed): it shows in To do, with Try again or Refunded by hand.",
+        "chargeback": "A chargeback from the visitor's bank: you answer it in the payment company's own dashboard."
+      },
+      "youNote": "What the company can refund, and for how long after a payment, is known once it is chosen (Q102)."
+    },
+    "todo": {
+      "title": "To do",
+      "lede_one": "Only what you must do · oldest first · {{count}}",
+      "lede_other": "Only what you must do · oldest first · {{count}}",
+      "none": "Nothing to do: no refunds to send, no chargebacks and no payouts due.",
+      "refundTitle": "Refund to send · since {{when}}",
+      "refundFailed": "The payment company couldn't refund the card.",
+      "tryAgain": "Try again",
+      "byHand": "Refunded by hand",
+      "reference": "Transfer reference",
+      "referenceHint": "How you sent it, as your bank or CliQ app shows it. The visitor gets a refund receipt with it.",
+      "byHandConfirm": "Record the refund",
+      "cancel": "Cancel",
+      "chargebackTitle": "Chargeback · since {{when}}",
+      "chargebackText": "The visitor's bank reversed the payment. Answer it in the payment company's dashboard.",
+      "chargebackPaidOut": "The provider was already paid for it: if it is about the service, their 80% comes off their next payouts (Q259).",
+      "openBooking": "Open the booking",
+      "listingBy": "{{listing}} by {{provider}}",
+      "payoutsTitle": "Payouts due · {{when}}",
+      "payoutsLede_one": "Services up to {{last}} · {{amount}} to {{count}} provider · Petra City pays the transfer fees",
+      "payoutsLede_other": "Services up to {{last}} · {{amount}} to {{count}} providers · Petra City pays the transfer fees",
+      "download": "Download the payout list (Excel)",
+      "bookings_one": "{{count}} booking",
+      "bookings_other": "{{count}} bookings",
+      "leaving": "leaving Petra City: paid whatever the amount",
+      "where": "{{method}} · ending {{ending}}",
+      "changed_one": "Details changed yesterday",
+      "changed_other": "Details changed {{count}} days ago",
+      "noDetails": "No payout details yet",
+      "asked": "Asked in the app and by email on {{when}}",
+      "notAsked": "Not asked yet",
+      "remind": "Remind them",
+      "markPaid": "Mark paid",
+      "changedToday": "Details changed today",
+      "ledeNone": "Only what you must do, oldest first."
+    },
+    "methods": {
+      "iban": "Bank transfer (IBAN)",
+      "cliq_alias": "CliQ alias",
+      "cliq_mobile": "CliQ mobile"
+    },
+    "filter": {
+      "all": "All",
+      "held": "Held",
+      "refund_due": "Refund due",
+      "refunded": "Refunded",
+      "due": "Due for payout",
+      "waiting": "Waiting",
+      "paid": "Paid",
+      "chargeback": "Chargeback"
+    },
+    "states": {
+      "held": "Held · service not started yet",
+      "refund_due": "Cancelled, refund due",
+      "refunded": "Refunded",
+      "due": "Due for payout · service started",
+      "waiting": "Waiting · under 20 JOD",
+      "paid": "Paid",
+      "chargeback": "Chargeback"
+    },
+    "reasons": {
+      "refund": {
+        "visitor_in_time": "Visitor cancelled before the free-cancellation deadline",
+        "provider_cancelled": "Provider cancelled",
+        "provider_declined": "Provider declined",
+        "provider_no_answer": "Provider didn't answer within 24 hours",
+        "petra_city": "Petra City cancelled",
+        "provider_no_show": "Provider didn't show (marked by Petra City)"
+      },
+      "kept": {
+        "late_cancel": "Cancelled after the deadline",
+        "non_refundable": "Non-refundable listing",
+        "not_checked_in": "Not checked in"
+      }
+    },
+    "rule": {
+      "none": "Non-refundable",
+      "free": "Free until {{span}} before",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} h",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "ended": "Ended {{when}}",
+      "until": "Until {{when}}"
+    },
+    "list": {
+      "title": "Every booking",
+      "statesLabel": "Where its money stands",
+      "provider": "Provider",
+      "allProviders": "All providers",
+      "month": "Month of the service",
+      "allMonths": "All months",
+      "search": "Booking code or visitor",
+      "find": "Find",
+      "empty": "No paid bookings yet.",
+      "noMatch": "No bookings match.",
+      "actByNote": "“Act by”: the last day you can still mark Provider didn't show, before the payout is marked paid.",
+      "more": "Show {{count}} more",
+      "reversed": "Bank reversed {{amount}}",
+      "noRefund": "No refund",
+      "paidOn": "Paid {{date}}",
+      "ref": "ref. {{ref}}",
+      "onceTwenty": "Once the balance reaches 20 JOD",
+      "late": "Late",
+      "sendNow": "Send it now",
+      "scrollHint": "The table scrolls sideways: more columns are to the right.",
+      "all_one": "1 booking.",
+      "all_other": "All {{count}} bookings.",
+      "shown_one": "{{shown}} of {{count}} booking.",
+      "shown_other": "{{shown}} of {{count}} bookings.",
+      "untilPaid": "Until paid"
+    },
+    "col": {
+      "booking": "Booking",
+      "provider": "Provider and listing",
+      "paid": "Paid",
+      "cancellation": "Cancellation",
+      "service": "Service date",
+      "status": "Status",
+      "theirs": "Provider 80%",
+      "ours": "Petra City 20%",
+      "payout": "Payout",
+      "refund": "Refund",
+      "actBy": "Act by"
+    },
+    "booking": {
+      "timeline": "Timeline",
+      "otherSteps": "Other steps a booking can show, each with its date and who: Cancelled (by whom, and why) · Refunded (amount, receipt) · Provider didn't show (marked by …) · Chargeback.",
+      "money": "Money",
+      "paid": "Paid by the visitor",
+      "refunded": "Refunded",
+      "theirs": "Provider 80%",
+      "ours": "Petra City 20%",
+      "cancellation": "Cancellation",
+      "payout": "Payout",
+      "paidIn": "Paid {{date}} · {{number}}",
+      "inPayoutWith": "{{date}}, with {{provider}}'s {{amount}}",
+      "waiting": "{{date}}, once the balance reaches 20 JOD",
+      "actBy": "Act by",
+      "actByText": "{{date}}, until you mark that payout paid",
+      "openBooking": "Open the booking",
+      "guests_one": "{{count}} guest",
+      "guests_other": "{{count}} guests",
+      "refundTitle": "Refund to send",
+      "actByLate": "Now, until you mark its payout paid"
+    },
+    "step": {
+      "by": "by {{name}}",
+      "booked": "Booked",
+      "paid": "Paid {{amount}}",
+      "receipt": "receipt {{number}}",
+      "confirmed": "Confirmed",
+      "instant": "at once (Confirm instantly)",
+      "freeEnded": "Free cancellation ended",
+      "freeEnds": "Free cancellation ends",
+      "before": "{{rule}} the start",
+      "cancelled": "Cancelled",
+      "declined": "Declined by the provider",
+      "expired": "Not answered in time",
+      "reason": "“{{reason}}”",
+      "refund_failed": "Refund did not go through",
+      "refundFailed": "Refund did not go through · {{amount}}",
+      "refunded": "Refunded {{amount}}",
+      "byHand": "sent by hand",
+      "ref": "ref. {{ref}}",
+      "service": "Service date",
+      "notCheckedIn": "not checked in",
+      "checked_in": "Checked in",
+      "noShow": "Provider didn't show",
+      "inPayout": "In the payout of {{date}}",
+      "endOfDay": "{{date}}, end of day · services up to the 20th",
+      "automatic": "by Petra City (automatic)",
+      "paidTo": "Paid to {{name}}",
+      "paidToAmount": "Paid to {{name}} · {{amount}}",
+      "paidOutAhead": "When you mark the payout paid: the date, the transfer reference and who marked it.",
+      "chargeback": "Chargeback · {{amount}}"
+    },
+    "noShow": {
+      "title": "Did the provider not come?",
+      "text": "Mark it, and the visitor gets {{amount}} back at once. {{provider}} isn't paid for it, and Petra City keeps nothing. It counts as the provider cancelling.",
+      "button": "Provider didn't show",
+      "rule": "Not offered once the provider has checked the visitor in (Q258), nor after the payout is marked paid.",
+      "ask": "Mark {{code}} as Provider didn't show?",
+      "askText": "{{visitor}} gets {{amount}} back, and the booking leaves the payout of {{date}}. {{visitor}} and {{provider}} are told by email and in the app. This can't be undone.",
+      "reason": "Reason ({{visitor}} and the provider read it)",
+      "confirm": "Mark it and refund {{amount}}",
+      "keep": "Keep the booking",
+      "done": "Marked: the visitor was refunded, and both were told."
+    },
+    "pay": {
+      "eyebrow": "Mark paid",
+      "title": "Pay {{provider}} · {{amount}}",
+      "lede_one": "Payout of {{date}} · services up to {{last}} · {{count}} booking",
+      "lede_other": "Payout of {{date}} · services up to {{last}} · {{count}} bookings",
+      "nothing": "Nothing to pay {{provider}} now: no service is waiting for a payout.",
+      "noDetails": "{{provider}} has not added payout details yet, so this payout waits for them.",
+      "changedTitle_one": "Their payout details changed yesterday, on {{when}}.",
+      "changedTitle_other": "Their payout details changed {{count}} days ago, on {{when}}.",
+      "changedText": "If you didn't expect it, check with {{provider}} before you pay. They were sent an email about the change.",
+      "step1": "1 · Send it from your bank",
+      "how": "How",
+      "holder": "Account holder",
+      "bank": "Bank",
+      "iban": "IBAN",
+      "alias": "CliQ alias",
+      "mobile": "CliQ mobile",
+      "amount": "Amount",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyLabel": "Copy {{label}}",
+      "onlyYou": "Only you see these in full. Opening them is recorded in the change log.",
+      "inThis": "In this payout",
+      "listing": "Listing",
+      "eighty": "80%",
+      "step2": "2 · Then mark it paid",
+      "reference": "Transfer reference",
+      "referenceHint": "As your bank or CliQ app shows it.",
+      "fee": "Fee you paid (JOD)",
+      "feeHint": "Petra City's cost. {{provider}} still gets its full {{amount}}.",
+      "feeInvalid": "Type the fee in JOD, for example 0.5.",
+      "paidOn": "Paid on",
+      "submit": "Mark paid · {{amount}}",
+      "after": "{{provider}} gets an email and a notification with statement {{number}}. Marking it paid can't be undone: check the amount you sent first.",
+      "done": "Marked paid: {{provider}} got statement {{number}} for {{amount}}, by email and in the app.",
+      "backToMoney": "Back to Money",
+      "titleNothing": "Pay {{provider}}",
+      "lastPayout": "Their last payout: {{number}}, {{amount}}, paid on {{date}}.",
+      "changedTitleToday": "Their payout details changed today, at {{time}}."
+    },
+    "excel": {
+      "provider": "Provider",
+      "holder": "Account holder",
+      "how": "How",
+      "bank": "Bank",
+      "where": "IBAN, CliQ alias or mobile",
+      "amount": "Amount (JOD)",
+      "bookings": "Bookings",
+      "sandbox": "Sandbox: no real money.",
+      "summary": "Summary",
+      "what": "What",
+      "month": "Month",
+      "paymentsTotal": "Paid by visitors",
+      "refundsTotal": "Refunded to visitors",
+      "commission": "Petra City's 20% (services this month, not refunded)",
+      "payoutsTotal": "Paid to providers",
+      "fees": "Transfer fees Petra City paid",
+      "payments": "Payments",
+      "refunds": "Refunds",
+      "payouts": "Payouts",
+      "receipt": "Receipt",
+      "booking": "Booking",
+      "date": "Date (Petra)",
+      "test": "Sandbox",
+      "byHand": "By hand",
+      "statement": "Statement",
+      "payoutDay": "Payout day",
+      "paidOn": "Paid on",
+      "fee": "Fee (JOD)",
+      "reference": "Reference",
+      "yes": "Yes"
+    },
+    "stateNotes": {
+      "held": "Service not started yet",
+      "refund_due": "Cancelled",
+      "refunded": "",
+      "due": "Service started",
+      "waiting": "Under 20 JOD",
+      "paid": "",
+      "chargeback": "The bank took it back"
+    },
+    "done": {
+      "refunded": "Sent again: the refund went through, and the visitor gets its receipt by email.",
+      "byHand": "Recorded: the visitor gets a refund receipt by email, with your reference.",
+      "reminded": "{{provider}} was asked for payout details, in the app and by email."
+    },
+    "badge": {
+      "held": "Held",
+      "refund_due": "Refund due",
+      "refunded": "Refunded",
+      "due": "Due",
+      "waiting": "Waiting",
+      "paid": "Paid",
+      "chargeback": "Chargeback"
+    }
   }
 }

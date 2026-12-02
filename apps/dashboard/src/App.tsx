@@ -27,6 +27,7 @@ import { AppVisuals } from './screens/AppVisuals.tsx';
 import { ChoiceLists } from './screens/ChoiceLists.tsx';
 import { SafePoints } from './screens/SafePoints.tsx';
 import { BookingPage, BookingsList } from './screens/Bookings.tsx';
+import { MarkPaidPage, MoneyBookingPage, MoneyPage } from './screens/Money.tsx';
 import { ReviewPage, ReviewsList } from './screens/Reviews.tsx';
 import { ListingsToReview } from './screens/ListingsToReview.tsx';
 import { ProviderUpdates } from './screens/ProviderUpdates.tsx';
@@ -334,6 +335,17 @@ function Screen({
         <BookingsList key={JSON.stringify(route.filters)} filters={route.filters} />
       ) : (
         <BookingPage key={route.id} id={route.id} />
+      );
+    case 'money':
+    case 'moneyBooking':
+    case 'payout':
+      if (!can(user.role, 'bookings.manage')) return <Notice kind="error">{t('errors.forbidden')}</Notice>;
+      return route.page === 'money' ? (
+        <MoneyPage key={JSON.stringify(route.filters)} filters={route.filters} />
+      ) : route.page === 'moneyBooking' ? (
+        <MoneyBookingPage key={route.id} id={route.id} />
+      ) : (
+        <MarkPaidPage key={route.providerId} providerId={route.providerId} />
       );
     case 'reviews':
     case 'review':

@@ -87,6 +87,7 @@ export default function ProviderBooking() {
   const canCancel = b.status === 'confirmed' && Date.parse(b.starts_at) > now.getTime();
   const photo = (listing?.gallery as string[] | undefined)?.[0] ?? null;
   const reasonShown = (b.status === 'declined' || status === 'cancelled_provider') && b.cancel_reason;
+  const refunded = b.money?.state === 'refunded' || b.money?.state === 'refund_due';
 
   async function run(step: () => Promise<unknown>) {
     setBusy(true);
@@ -192,7 +193,7 @@ export default function ProviderBooking() {
           {t('providerBookings.reasonShown', { reason: b.cancel_reason })}
         </AppText>
       )}
-      {status === 'cancelled_petra_city' && b.cancel_reason && (
+      {(status === 'cancelled_petra_city' || status === 'no_show') && b.cancel_reason && (
         <AppText tone="muted" style={styles.reason}>
           {t('providerBookings.petraCityReason', { reason: b.cancel_reason })}
         </AppText>
@@ -329,8 +330,9 @@ export default function ProviderBooking() {
           value={jod(b.total_fils)}
           first={(b.lines ?? []).length === 0}
         />
-        <DetailLine label={t('providerBookings.commission')} value={`−${jod(b.commission_fils)}`} />
-        <DetailLine label={t('providerBookings.earn')} value={jod(b.provider_fils)} />
+        {/* Refunded (C4.2): nothing is paid out, and Petra City keeps nothing. */}
+        <DetailLine label={t('providerBookings.commission')} value={refunded ? '—' : `−${jod(b.commission_fils)}`} />
+        <DetailLine label={t('providerBookings.earn')} value={refunded ? '—' : jod(b.provider_fils)} />
         {/* When they are paid for it (C4). */}
         {b.money && <MoneyLine money={b.money} />}
       </Card>

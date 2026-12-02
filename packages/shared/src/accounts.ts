@@ -203,6 +203,9 @@ export interface ProviderBookingStats {
   readonly cancelled_by_provider: number;
   readonly cancelled_by_visitor: number;
   readonly cancelled_by_petra_city: number;
+  /** Cancelled by them after contact details were shared, and "Provider didn't show", counted apart (C4.2, Q265). */
+  readonly cancelled_after_sharing: number;
+  readonly no_shows: number;
   /**
    * This month by the booking's day (E4, Q137 B): the bookings that stand and their 80% ("Their 80%"), booked, not paid
    * until payments start.

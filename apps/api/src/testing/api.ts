@@ -129,6 +129,8 @@ export interface TestApi {
   content: ReturnType<typeof memoryStorage>;
   browser: () => Browser;
   advance: (ms: number) => void;
+  /** The test clock now (for the server jobs run straight from a test). */
+  now: () => Date;
 }
 
 const servers: { server: Server; db: Knex }[] = [];
@@ -186,6 +188,7 @@ export async function startApi({
     advance: (ms) => {
       clock = new Date(clock.getTime() + ms);
     },
+    now: () => clock,
   };
 }
 
