@@ -30,7 +30,7 @@ export default function AccountSettings() {
   const [error, setError] = useState<{ part: string; error: unknown } | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  /** The day Google was linked: "Wed 2 Dec 2026". */
+  /** The day Google was linked: "Wed, 2 Dec 2026". */
   const linkedOn = (iso: string) =>
     new Date(iso).toLocaleDateString('en-GB', {
       weekday: 'short',
@@ -190,7 +190,7 @@ export default function AccountSettings() {
       </AppText>
       {signed.google_linked_at ? (
         <Card>
-          <AppText variant="title" tone="text">
+          <AppText variant="title" tone="text" style={styles.cardTitle}>
             {t('settings.googleTitle')}
           </AppText>
           <AppText tone="text">{signed.email}</AppText>
@@ -201,7 +201,7 @@ export default function AccountSettings() {
       ) : null}
       {hasPassword ? null : (
         <Card style={signed.google_linked_at ? styles.cardGap : undefined}>
-          <AppText variant="title" tone="text">
+          <AppText variant="title" tone="text" style={styles.cardTitle}>
             {t('settings.passwordNone')}
           </AppText>
           <AppText style={layout.gapBelow}>{t('settings.passwordNoneText')}</AppText>
@@ -300,7 +300,11 @@ export default function AccountSettings() {
             <AppText variant="small" tone="muted" style={layout.gapBelow}>
               {t('settings.deleteWithGoogle')}
             </AppText>
-            <Problem text={deleteProblem(errorOf('delete'))} />
+            {deleteProblem(errorOf('delete')) ? (
+              <View style={styles.problemGap}>
+                <Problem text={deleteProblem(errorOf('delete'))} />
+              </View>
+            ) : null}
             <Button kind="attention" label={t('settings.delete')} onPress={deleteWithGoogle} disabled={busy !== null} />
           </>
         )}
@@ -316,5 +320,7 @@ const styles = StyleSheet.create({
   email: { marginTop: space['5'], paddingTop: space['4'], borderTopWidth: StyleSheet.hairlineWidth, gap: space['1'] },
   section: { marginTop: space['8'] },
   cardGap: { marginTop: space['4'] },
+  cardTitle: { marginBottom: space['2'] },
+  problemGap: { marginBottom: space['3'] },
   danger: { paddingTop: space['6'], borderTopWidth: StyleSheet.hairlineWidth, gap: space['1'] },
 });

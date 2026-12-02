@@ -52,9 +52,34 @@ export function inlineHtml(text: string): string {
     .join('');
 }
 
+const plain = (text: string): string =>
+  inlineRuns(text)
+    .map((run) => run.text)
+    .join('');
+
+/**
+ * A table: a real table on wide screens; on a phone one card per row, the other cells named by their column (as the
+ * app shows it). The ARIA roles keep it a table for screen readers when a phone's layout turns its parts into blocks.
+ */
+function tableHtml(block: Extract<LegalBlock, { kind: 'table' }>, heading: string): string {
+  const head = block.header.map((cell) => `<th role="columnheader" scope="col">${inlineHtml(cell)}</th>`).join('');
+  const rows = block.rows.map(
+    (row) =>
+      `<tr role="row">${row
+        .map((cell, c) => {
+          const label = c > 0 && block.header[c] ? ` data-label="${escape(plain(block.header[c]))}"` : '';
+          return `<td role="cell"${label}>${inlineHtml(cell)}</td>`;
+        })
+        .join('')}</tr>`,
+  );
+  const name = heading ? `${heading} (table)` : 'Table';
+  return `<div class="table" role="region" aria-label="${escape(name)}" tabindex="0"><table role="table">\n<thead role="rowgroup"><tr role="row">${head}</tr></thead>\n<tbody role="rowgroup">\n${rows.join('\n')}\n</tbody>\n</table></div>`;
+}
+
 function blocksHtml(blocks: readonly LegalBlock[]): string {
   const out: string[] = [];
   let list: string[] = [];
+  let heading = '';
   const closeList = () => {
     if (list.length > 0) out.push(`<ul>\n${list.join('\n')}\n</ul>`);
     list = [];
@@ -65,15 +90,11 @@ function blocksHtml(blocks: readonly LegalBlock[]): string {
       continue;
     }
     closeList();
-    if (block.kind === 'heading') out.push(`<h2>${inlineHtml(block.text)}</h2>`);
-    else if (block.kind === 'paragraph') out.push(`<p>${inlineHtml(block.text)}</p>`);
-    else {
-      const head = block.header.map((cell) => `<th scope="col">${inlineHtml(cell)}</th>`).join('');
-      const rows = block.rows.map((row) => `<tr>${row.map((cell) => `<td>${inlineHtml(cell)}</td>`).join('')}</tr>`);
-      out.push(
-        `<div class="table" role="region" aria-label="Table" tabindex="0"><table>\n<thead><tr>${head}</tr></thead>\n<tbody>\n${rows.join('\n')}\n</tbody>\n</table></div>`,
-      );
-    }
+    if (block.kind === 'heading') {
+      heading = plain(block.text);
+      out.push(`<h2>${inlineHtml(block.text)}</h2>`);
+    } else if (block.kind === 'paragraph') out.push(`<p>${inlineHtml(block.text)}</p>`);
+    else out.push(tableHtml(block, heading));
   }
   closeList();
   return out.join('\n');
@@ -90,12 +111,13 @@ function css(): string {
 body{margin:0;background:var(--page);color:var(--body);font:400 17px/27px Arimo,Arial,sans-serif;display:flex;flex-direction:column;min-height:100vh}
 a{color:var(--accent);text-underline-offset:3px}
 a:hover{color:var(--heading)}
-a:focus-visible,.table:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+a:focus-visible,.table:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main a:focus-visible,footer a:focus-visible{border-radius:4px}
 .skip{position:absolute;inset-inline-start:-9999px}
-.skip:focus{inset-inline-start:16px;top:16px;background:var(--surface);padding:12px 16px;z-index:1}
+.skip:focus{inset-inline-start:16px;top:16px;background:var(--surface);padding:12px 16px;border-radius:8px;z-index:1}
 header,footer{border-block-end:1px solid var(--line)}
 footer{border-block-end:0;border-block-start:1px solid var(--line)}
-.bar{max-width:960px;margin:0 auto;padding:16px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.bar{max-width:760px;margin:0 auto;padding:16px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .brand{font:700 22px/28px Cinzel,Georgia,serif;color:var(--accent);letter-spacing:.5px}
 nav{display:flex;flex-wrap:wrap;gap:8px}
 nav a{min-height:48px;padding:0 14px;display:inline-flex;align-items:center;border-radius:12px;color:var(--body);text-decoration:none;font-size:16px}
@@ -111,6 +133,16 @@ table{width:100%;min-width:560px;border-collapse:collapse;font-size:15px;line-he
 th{background:var(--surface);color:var(--heading);font-weight:700;text-align:start;padding:12px 14px}
 td{padding:12px 14px;vertical-align:top;border-block-start:1px solid var(--line)}
 .small{font-size:14px;line-height:20px;color:var(--support)}
+@media (max-width:600px){
+.table{overflow:visible;border:0}
+.table table,.table tbody,.table tr,.table td{display:block;min-width:0}
+.table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.table tr{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.table tr+tr{margin-block-start:12px}
+.table td{padding:0;border:0}
+.table td+td{margin-block-start:6px;color:var(--support)}
+.table td[data-label]::before{content:attr(data-label) ": ";content:attr(data-label) ": " / "";font-weight:700;color:var(--body)}
+}
 @media (max-width:480px){h1{font-size:32px;line-height:40px}article{padding-block-start:32px}}`;
 }
 
@@ -129,6 +161,7 @@ export function legalPageHtml(slug: Slug): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(text.title)} · Petra City</title>
 <meta name="description" content="${escape(`Petra City's ${text.title}.`)}">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
 <style>
 ${css()}
 </style>
@@ -148,12 +181,14 @@ ${blocksHtml(text.blocks)}
 `;
 }
 
-/** Writes legal/terms/index.html, legal/privacy/index.html and legal/fonts/ into a folder. */
+/** Writes legal/terms/index.html, legal/privacy/index.html, legal/fonts/ and the app's icon into a folder. */
 export function writeLegalPages(folder: string): void {
   for (const page of LEGAL_PAGES) {
     mkdirSync(join(folder, page.slug), { recursive: true });
     writeFileSync(join(folder, page.slug, 'index.html'), legalPageHtml(page.slug));
   }
+  // The app's own icon (brand/logo, `pnpm brand`) as the pages' icon.
+  cpSync(join(root, 'brand', 'logo', 'icon.svg'), join(folder, 'icon.svg'));
   mkdirSync(join(folder, 'fonts'), { recursive: true });
   for (const font of FONTS) {
     cpSync(

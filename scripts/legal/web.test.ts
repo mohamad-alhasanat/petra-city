@@ -27,8 +27,18 @@ describe('the legal pages on the web (M1.4, Q275 A)', () => {
   it('load nothing from other sites and run no scripts', () => {
     for (const slug of ['terms', 'privacy'] as const) {
       const html = legalPageHtml(slug);
-      expect(html).not.toMatch(/<script|<link|@import|url\(https?:/i);
+      expect(html).not.toMatch(/<script|@import|url\(https?:/i);
+      // Only the app's icon, next to the pages.
+      expect(html.match(/<link [^>]*>/g)).toEqual(['<link rel="icon" href="../icon.svg" type="image/svg+xml">']);
     }
+  });
+
+  it('name each table and its cells, for the one-card-per-row layout on a phone', () => {
+    const html = legalPageHtml('privacy');
+    const table = legalText('privacy').blocks.find((block) => block.kind === 'table');
+    if (table?.kind !== 'table') throw new Error('The Privacy Policy has a table');
+    expect(html).toContain(`<td role="cell" data-label="${table.header[1]}">`);
+    expect(html).toMatch(/<div class="table" role="region" aria-label="[^"]+ \(table\)" tabindex="0">/);
   });
 
   it('write bold runs, links and addresses safely', () => {

@@ -2,10 +2,11 @@
 // account sheet (Android's Credential Manager, through react-native-nitro-google-signin) gives an ID token, which the
 // API checks with Google. Android only until Sign in with Apple is added (Q270: the App Store requires it whenever an
 // iPhone app offers Google). Google's password never reaches Petra City.
-import { Platform } from 'react-native';
+import { Platform, TurboModuleRegistry } from 'react-native';
 import { googleWebClientId } from '../config';
 
 type Library = typeof import('react-native-nitro-google-signin');
+type Nitro = typeof import('react-native-nitro-modules');
 
 /** What picking a Google account gave. */
 export type GooglePick =
@@ -17,13 +18,22 @@ export type GooglePick =
 export type GoogleProblem = 'no_account' | 'no_play_services' | 'unavailable';
 
 let library: Library | null | undefined;
-/** The library, loaded on first use: an app build made before M1.4 has no Google part, and then shows no button. */
+/**
+ * The library, loaded on first use and only when this app build has its native parts: a build made before M1.4 has
+ * none, and then shows no button. They are looked up before loading, because React Native reports a module that fails
+ * while loading as a fatal error (a red screen, or a closed app), which never reaches a try/catch here (2026-12-02).
+ */
 function load(): Library | null {
   if (library !== undefined) return library;
+  library = null;
+  if (Platform.OS !== 'android' || TurboModuleRegistry.get('NitroModules') == null) return library;
   try {
-    // Loaded here, not imported at the top: a build without the native module must not fail when the app starts.
+    // Loaded here, not imported at the top, for the reason above.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    library = require('react-native-nitro-google-signin') as Library;
+    const nitro = require('react-native-nitro-modules') as Nitro | undefined;
+    if (!nitro?.NitroModules.hasHybridObject('NitroGoogleSignin')) return library;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    library = (require('react-native-nitro-google-signin') as Library | undefined) ?? null;
   } catch {
     library = null;
   }
@@ -39,7 +49,7 @@ let configured = false;
 
 /** Opens Google's account sheet (the "Sign in with Google" flow, as Google asks for a button) and gives its result. */
 export async function pickGoogleAccount(): Promise<GooglePick> {
-  const google = Platform.OS === 'android' ? load() : null;
+  const google = Platform.OS === 'android' && googleWebClientId ? load() : null;
   if (!google || !googleWebClientId) return { kind: 'problem', problem: 'unavailable' };
   try {
     if (!configured) {

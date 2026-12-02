@@ -23,18 +23,36 @@ export const verifyEmail = (to: string, code: string): MailMessage => ({
   ].join('\n'),
 });
 
-export const resetPassword = (to: string, code: string): MailMessage => ({
-  to,
-  subject: `Your Petra City password code: ${code}`,
-  text: [
-    `Your code to choose a new Petra City password is ${code}`,
-    '',
-    `Type it in the app. It works for ${minutes} minutes.`,
-    'If you did not ask to reset your password, ignore this email: your password stays the same.',
-    '',
-    SIGNATURE,
-  ].join('\n'),
-});
+/**
+ * The code for a new password. An account made with Google that has no password yet (M1.4) gets the code that sets
+ * one, worded so ("Set a password" in Account settings).
+ */
+export const resetPassword = (to: string, code: string, hasPassword = true): MailMessage =>
+  hasPassword
+    ? {
+        to,
+        subject: `Your Petra City password code: ${code}`,
+        text: [
+          `Your code to choose a new Petra City password is ${code}`,
+          '',
+          `Type it in the app. It works for ${minutes} minutes.`,
+          'If you did not ask to reset your password, ignore this email: your password stays the same.',
+          '',
+          SIGNATURE,
+        ].join('\n'),
+      }
+    : {
+        to,
+        subject: `Your Petra City code to set a password: ${code}`,
+        text: [
+          `Your code to set a password for your Petra City account is ${code}`,
+          '',
+          `Type it in the app. It works for ${minutes} minutes. Then you can sign in with your email and this password, or with Google as before.`,
+          'If you did not ask for it, ignore this email: you still sign in with Google.',
+          '',
+          SIGNATURE,
+        ].join('\n'),
+      };
 
 /** Sign-up with an address that already has an account: the answer to the app is the same, the email says so. */
 export const alreadyRegistered = (to: string): MailMessage => ({

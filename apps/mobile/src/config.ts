@@ -6,7 +6,7 @@ const extra = (Constants.expoConfig?.extra ?? {}) as {
   manifestUrl?: string;
   apiUrl?: string;
   reportEmail?: string | null;
-  googleWebClientId?: string | null;
+  googleWebClientId?: unknown;
 };
 
 /**
@@ -41,7 +41,10 @@ export const reportEmail: string | null = extra.reportEmail ?? null;
 /**
  * Google sign-in (M1.4): the Web OAuth client ID of Petra City's Google Cloud project, which the API accepts too
  * (GOOGLE_CLIENT_IDS). Not secret. EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID overrides it for a development build. Null until it
- * is set: then "Continue with Google" is not shown.
+ * is set: then "Continue with Google" is not shown. Read only as text: Expo turns a null in app.json's extra into {}.
  */
 export const googleWebClientId: string | null =
-  (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || extra.googleWebClientId || '').trim() || null;
+  (
+    process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
+    (typeof extra.googleWebClientId === 'string' ? extra.googleWebClientId : '')
+  ).trim() || null;

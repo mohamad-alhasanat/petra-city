@@ -260,6 +260,9 @@ describe('Google sign-in (M1.4)', () => {
     const { api, app, google } = await setUp();
     await continueWithGoogle(app, await google.token(GMAIL, api.now()));
     expect((await app.post('/account/password/forgot', { email: GMAIL.email })).status).toBe(202);
+    // No password yet: the email says the code sets one.
+    expect(api.mails.at(-1)?.subject).toMatch(/^Your Petra City code to set a password: \d{6}$/);
+    expect(api.mails.at(-1)?.text).toContain('you still sign in with Google');
     const reset = await app.post('/account/password/reset', {
       email: GMAIL.email,
       code: lastCode(api, GMAIL.email),
@@ -270,6 +273,9 @@ describe('Google sign-in (M1.4)', () => {
     expect(account(reset).google_linked_at).not.toBeNull();
     expect((await app.post('/account/signin', { email: GMAIL.email, password: PASSWORD })).status).toBe(200);
     expect((await continueWithGoogle(app, await google.token(GMAIL, api.now()))).status).toBe(200);
+    // With a password now, the next code is for a new password, as before.
+    expect((await app.post('/account/password/forgot', { email: GMAIL.email })).status).toBe(202);
+    expect(api.mails.at(-1)?.subject).toMatch(/^Your Petra City password code: \d{6}$/);
   });
 
   it('the already-registered email names Continue with Google', async () => {

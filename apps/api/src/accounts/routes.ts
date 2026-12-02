@@ -134,7 +134,9 @@ export function accountRoutes({
     const code = await issueCode(db, account.id, purpose, t);
     // The code that links Google comes in today's code email, unchanged (M1.4, the canvas, board 7).
     const message =
-      purpose === 'reset_password' ? resetPassword(account.email, code) : verifyEmail(account.email, code);
+      purpose === 'reset_password'
+        ? resetPassword(account.email, code, Boolean(account.password_hash))
+        : verifyEmail(account.email, code);
     return (await send(message)) ? ('sent' as const) : ('failed' as const);
   }
 
