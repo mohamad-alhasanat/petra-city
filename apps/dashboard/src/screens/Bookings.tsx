@@ -121,9 +121,13 @@ function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[nu
 /** A moment in Petra, as the stay's times read: "Dec 3, 2026, 14:00" (a booking's free cancellation). */
 const petraMoment = (iso: string) => `${formatDay(petraDate(new Date(iso)))}, ${petraTime(new Date(iso))}`;
 
-/** Whole hours from one moment to another (C4.2: how long after contact details were shared it was cancelled). */
-const hoursBetween = (from: string, to: string) =>
-  Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 3_600_000));
+/** How long after contact details were shared it was cancelled (C4.2): the same minute, minutes, or hours. */
+function sharedAfter(t: TFunction, from: string, to: string): string {
+  const minutes = Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 60_000));
+  if (minutes < 1) return t('bookingsAdmin.shared.sameMinute');
+  if (minutes < 60) return t('bookingsAdmin.shared.afterMinutes', { count: minutes });
+  return t('bookingsAdmin.shared.after', { count: Math.round(minutes / 60) });
+}
 
 /** A stay's dates (Stage F9): "Tue 15 Dec → Thu 17 Dec". */
 const stayDays = (t: TFunction, day: string, checkOut: string) =>
@@ -340,7 +344,7 @@ function SharedCancelsTable({ bookings }: { bookings: AdminBookingsView['booking
     <div className="records shared-table" role="table" aria-label={t('bookingsAdmin.shared.title')}>
       <div className="records-head" role="row">
         <span role="columnheader">{t('bookingsAdmin.col.code')}</span>
-        <span role="columnheader">{t('bookingsAdmin.col.listing')}</span>
+        <span role="columnheader">{t('bookingsAdmin.shared.providerListing')}</span>
         <span role="columnheader">{t('bookingsAdmin.shared.sharedAt')}</span>
         <span role="columnheader">{t('bookingsAdmin.shared.cancelledAt')}</span>
         <span role="columnheader">{t('bookingsAdmin.shared.reason')}</span>
@@ -367,9 +371,7 @@ function SharedCancelsTable({ bookings }: { bookings: AdminBookingsView['booking
               <>
                 {petraMoment(b.shared_cancel.cancelled_at)}
                 <span className="records-sub">
-                  {t('bookingsAdmin.shared.after', {
-                    count: hoursBetween(b.shared_cancel.shared_at, b.shared_cancel.cancelled_at),
-                  })}
+                  {sharedAfter(t, b.shared_cancel.shared_at, b.shared_cancel.cancelled_at)}
                 </span>
               </>
             ) : (
@@ -899,7 +901,12 @@ export function BookingPage({ id }: { id: string }) {
           <dt>{t('bookingsAdmin.theirs')}</dt>
           <dd>{jod(b.provider_fils)}</dd>
         </dl>
-        <p className="muted small">{t('bookingsAdmin.moneyNote')}</p>
+        <p className="muted small">
+          {/* Refunded in full (C4.2): the provider is not paid for it, and Petra City keeps nothing. */}
+          {b.status === 'declined' || b.status === 'expired' || (b.status === 'cancelled' && b.refund === 'full')
+            ? t('bookingsAdmin.moneyNoteRefunded')
+            : t('bookingsAdmin.moneyNote')}
+        </p>
         {paidCharge(b.payments ?? []) && (
           <p>
             <a className="card-link" href={`#/money/${b.id}`}>

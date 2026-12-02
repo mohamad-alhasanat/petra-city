@@ -326,8 +326,8 @@ export const lineOf = (b: BookingMoney): MoneyLineView => ({
   guests: b.guests,
   provider_fils: b.state === 'refunded' || b.state === 'refund_due' ? 0 : b.provider_fils,
   state: b.state,
-  // Waiting: paid on the first payout day they have 20 JOD (the app says so), not a set day.
-  payout_day: b.state === 'waiting' ? null : b.payout_day,
+  // Waiting: paid on the first payout day they have 20 JOD (the app says so), not a set day. Paid: the day it was sent.
+  payout_day: b.state === 'waiting' ? null : b.state === 'paid' ? (b.payout?.paid_on ?? b.payout_day) : b.payout_day,
   late_cancel: b.status === 'cancelled' && b.refund === 'none',
   no_show: b.no_show_at !== null,
   payout_number: b.payout?.number ?? null,

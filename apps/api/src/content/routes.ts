@@ -63,6 +63,7 @@ import {
   isRankedCategory,
   listingFromRecord,
   listingQuality,
+  payoutNumber,
   petraDate,
   publishProblems,
 } from '@petra-city/shared';
@@ -1298,6 +1299,12 @@ export function contentRoutes({
         // A booking is named by its code and listing (C2.3; owner only: editors never see these lines).
         const found = (await db('bookings').whereIn('id', ids).select('id', 'code', 'listing_name')) as Values[];
         for (const b of found) titles.set(`bookings:${String(b.id)}`, `${String(b.code)} · ${String(b.listing_name)}`);
+      } else if (entityType === 'payouts') {
+        // A payout is named by its statement number and provider (C4.2; owner only).
+        const found = (await db('payouts').whereIn('id', ids).select('id', 'number', 'provider_name')) as Values[];
+        for (const p of found) {
+          titles.set(`payouts:${String(p.id)}`, `${payoutNumber(Number(p.number))} · ${String(p.provider_name)}`);
+        }
       }
     }
 

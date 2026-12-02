@@ -5,7 +5,7 @@
 // details) are in payouts.ts.
 import { z } from 'zod';
 import type { BookingCancellation, BookingStatus, CancelledBy, PayoutMethod, Refund } from './booking.ts';
-import type { MoneyTotal, PayoutDate, PayoutDetailsView } from './payouts.ts';
+import type { MoneyTotal, PayoutDate, PayoutDetailsView, PayoutListItemView } from './payouts.ts';
 
 // ── Why the money went back, or stayed (board 1: "refund amount and reason") ───────────────────
 
@@ -309,6 +309,8 @@ export interface PayoutToPayView extends PayoutDueView {
   readonly sandbox: boolean;
   /** The statement number Mark paid gives it. */
   readonly number: string;
+  /** Their latest payout, if any (shown when there is nothing to pay now). */
+  readonly last_payout: PayoutListItemView | null;
 }
 
 /** POST /marketplace/money/payouts/:providerId/details: the full details, shown only in Mark paid (logged). */

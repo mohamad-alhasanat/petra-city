@@ -184,7 +184,8 @@ export function Home({ user }: { user: User }) {
       m.documents.count +
       m.reviews.count +
       m.options.count +
-      m.slow;
+      m.slow +
+      (m.money?.todo ?? 0);
     const oldest = earliest([
       m.listings.oldest,
       m.applications.oldest,
@@ -277,7 +278,12 @@ function moneyMeta(t: TFunction, money: MoneySummaryView): string | null {
   const parts = [
     refunds > 0 ? t('home.moneyRefunds', { count: refunds }) : null,
     money.chargebacks > 0 ? t('home.moneyChargebacks', { count: money.chargebacks }) : null,
-    payouts > 0 ? t('home.moneyPayouts', { count: payouts, date: moneyDay(money.next_payout.payout_day) }) : null,
+    payouts > 0
+      ? t(money.next_payout.payout_day < money.today ? 'home.moneyPayoutsLate' : 'home.moneyPayouts', {
+          count: payouts,
+          date: moneyDay(money.next_payout.payout_day),
+        })
+      : null,
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(' · ') : null;
 }

@@ -111,7 +111,9 @@
     "moneyChargebacks_one": "{{count}} chargeback",
     "moneyChargebacks_other": "{{count}} chargebacks",
     "moneyPayouts_one": "{{count}} payout due {{date}}",
-    "moneyPayouts_other": "{{count}} payouts due {{date}}"
+    "moneyPayouts_other": "{{count}} payouts due {{date}}",
+    "moneyPayoutsLate_one": "{{count}} payout late since {{date}}",
+    "moneyPayoutsLate_other": "{{count}} payouts late since {{date}}"
   },
   "sections": {
     "trails": {
@@ -1107,7 +1109,7 @@
       },
       "payout_details": {
         "view": "opened the payout details of",
-        "export": "downloaded the payout list, with the payout details of this many providers:",
+        "export": "downloaded the payout list, with the payout details in full",
         "remind": "asked for payout details:"
       },
       "payment": {
@@ -1138,7 +1140,8 @@
       "content": "",
       "bookings": "the booking",
       "safe_points": "safe point",
-      "payouts": "the payout"
+      "payouts": "the payout",
+      "payout_list": ""
     },
     "provider": "A provider",
     "weeklyCheck_one": "ran the weekly check: {{count}} record to check again",
@@ -1715,7 +1718,7 @@
           "To do lists only what you must do, oldest first: refunds the payment company could not make (Try again, or send it yourself and choose Refunded by hand with the transfer's reference), chargebacks to answer in the payment company's dashboard, and the payouts due, each with how the provider is paid (the last 4 characters) and Mark paid. A payout not sent on its day stays in To do until you mark it paid; a provider with no payout details yet has Remind them.",
           "Mark paid shows the provider's payout details in full with Copy buttons (each look is recorded in the change log), the bookings it pays, then the transfer's reference, the fee you paid and the day. The provider gets an email and a notification with the statement (PO-000001 onwards), also kept in their Earnings. It can't be undone: check the amount you sent first.",
           "Every booking: filter by where its money stands, by provider and by the month of the service, or search a code or a visitor. Open a booking for its timeline, each step with when and who. Once its service has started, and until its payout is marked paid, it has Provider didn't show: the visitor gets everything back, the provider is not paid, and it counts as the provider cancelling. It isn't offered once the provider has checked the visitor in.",
-          "Two Excel files: Download the payout list on payout day (with the bank details in full, recorded in the change log), and Report for your accountant for any month (payments, refunds, payouts, Petra City’s 20% and the fees).",
+          "Two Excel files: Download the payout list on payout day (with the bank details in full, recorded in the change log), and Report for your accountant for any month (payments, refunds, payouts, Petra City's 20% and the fees).",
           "Every day the server emails you 2 days before payout day, and each day while a refund waits for you; when a payout is due, it asks each provider with no payout details for them, in the app and by email. On Bookings, the filter Cancelled after contact details were shared lists the bookings a provider cancelled after their contact details were shared, with each provider's count; Provider didn't show is counted on its own. The same counts are on each provider's page.",
           "While payments go through the sandbox, every page says so: no real money moves, and payouts you mark paid are labelled Sandbox."
         ]
@@ -2365,12 +2368,17 @@
       "countNoShow": "Didn't show",
       "last": "Last time",
       "noneYet": "None yet.",
-      "note": "“Didn’t show” is counted on its own. The same counts show on each provider’s page.",
+      "note": "“Didn't show” is counted on its own. The same counts show on each provider's page.",
       "flagTitle": "Cancelled by the provider after contact details were shared",
       "flagText": "Shared {{shared}} · cancelled {{cancelled}}.",
       "flagCount_one": "{{name}} has done this {{count}} time.",
-      "flagCount_other": "{{name}} has done this {{count}} times."
-    }
+      "flagCount_other": "{{name}} has done this {{count}} times.",
+      "providerListing": "Provider and listing",
+      "sameMinute": "The same minute they were shared",
+      "afterMinutes_one": "{{count}} minute after they were shared",
+      "afterMinutes_other": "{{count}} minutes after they were shared"
+    },
+    "moneyNoteRefunded": "Refunded in full: the provider is not paid for it, and Petra City keeps nothing."
   },
   "reviewsAdmin": {
     "title": "Reviews",
@@ -2558,8 +2566,8 @@
       "share_one": "They cancelled {{share}}% of the {{count}} booking they confirmed.",
       "share_other": "They cancelled {{share}}% of the {{count}} bookings they confirmed.",
       "open": "Open their bookings",
-      "cancelled_after_sharing": "Of those, after contact details were shared",
-      "no_shows": "Provider didn't show (marked by Petra City)",
+      "cancelled_after_sharing": "Of these, after contact details were shared",
+      "no_shows": "Didn't show (marked by Petra City)",
       "openShared": "Open their cancellations after sharing"
     },
     "reviews": {
@@ -3890,10 +3898,11 @@
       "nextSub_one": "To {{count}} provider · services up to {{last}}",
       "nextSub_other": "To {{count}} providers · services up to {{last}}",
       "refunds": "Refunds that need you",
-      "refundsSub": "{{amount}} · the payment company couldn't refund it",
-      "refundsNone": "None: refunds went back on their own",
+      "refundsNone": "Nothing waiting for you",
       "ours": "Petra City's 20% · {{month}}",
-      "oursSub": "Services this month, not refunded"
+      "oursSub": "Services this month, not refunded",
+      "refundsSub_one": "{{amount}} · the payment company couldn't refund it",
+      "refundsSub_other": "{{amount}} · the payment company couldn't refund them"
     },
     "explain": {
       "title": "Refunds: on their own, or you?",
@@ -3939,13 +3948,14 @@
       "bookings_other": "{{count}} bookings",
       "leaving": "leaving Petra City: paid whatever the amount",
       "where": "{{method}} · ending {{ending}}",
-      "changed_one": "Details changed {{count}} day ago",
+      "changed_one": "Details changed yesterday",
       "changed_other": "Details changed {{count}} days ago",
       "noDetails": "No payout details yet",
       "asked": "Asked in the app and by email on {{when}}",
       "notAsked": "Not asked yet",
       "remind": "Remind them",
-      "markPaid": "Mark paid"
+      "markPaid": "Mark paid",
+      "changedToday": "Details changed today"
     },
     "methods": {
       "iban": "Bank transfer (IBAN)",
@@ -3957,7 +3967,7 @@
       "held": "Held",
       "refund_due": "Refund due",
       "refunded": "Refunded",
-      "due": "In the next payout",
+      "due": "Due for payout",
       "waiting": "Waiting",
       "paid": "Paid",
       "chargeback": "Chargeback"
@@ -3966,7 +3976,7 @@
       "held": "Held · service not started yet",
       "refund_due": "Cancelled, refund due",
       "refunded": "Refunded",
-      "due": "In the next payout",
+      "due": "Due for payout · service started",
       "waiting": "Waiting · under 20 JOD",
       "paid": "Paid",
       "chargeback": "Chargeback"
@@ -4007,8 +4017,7 @@
       "find": "Find",
       "empty": "No paid bookings yet.",
       "noMatch": "No bookings match.",
-      "shown": "{{shown}} of {{total}} bookings.",
-      "actByNote": "“Act by”: the last day you can still mark Provider didn’t show, before the payout is marked paid.",
+      "actByNote": "“Act by”: the last day you can still mark Provider didn't show, before the payout is marked paid.",
       "more": "Show {{count}} more",
       "reversed": "Bank reversed {{amount}}",
       "noRefund": "No refund",
@@ -4016,7 +4025,13 @@
       "ref": "ref. {{ref}}",
       "onceTwenty": "Once the balance reaches 20 JOD",
       "late": "Not sent on its day",
-      "sendNow": "Send it now"
+      "sendNow": "Send it now",
+      "scrollHint": "The table scrolls sideways: more columns are to the right.",
+      "all_one": "1 booking.",
+      "all_other": "All {{count}} bookings.",
+      "shown_one": "{{shown}} of {{count}} booking.",
+      "shown_other": "{{shown}} of {{count}} bookings.",
+      "untilPaid": "Until paid"
     },
     "col": {
       "booking": "Booking",
@@ -4050,7 +4065,7 @@
       "guests_one": "{{count}} guest",
       "guests_other": "{{count}} guests",
       "refundTitle": "Refund to send",
-      "refundDone": "Done: the visitor gets a refund receipt by email."
+      "actByLate": "Now, until you mark its payout paid"
     },
     "step": {
       "by": "by {{name}}",
@@ -4089,7 +4104,7 @@
       "button": "Provider didn't show",
       "rule": "Not offered once the provider has checked the visitor in (Q258), nor after the payout is marked paid.",
       "ask": "Mark {{code}} as Provider didn't show?",
-      "askText": "{{visitor}} gets {{amount}} back, and the booking leaves the payout of {{date}}. {{visitor}} and {{provider}} are told by email and in the app. This can’t be undone.",
+      "askText": "{{visitor}} gets {{amount}} back, and the booking leaves the payout of {{date}}. {{visitor}} and {{provider}} are told by email and in the app. This can't be undone.",
       "reason": "Reason ({{visitor}} and the provider read it)",
       "confirm": "Mark it and refund {{amount}}",
       "keep": "Keep the booking",
@@ -4100,9 +4115,9 @@
       "title": "Pay {{provider}} · {{amount}}",
       "lede_one": "Payout of {{date}} · services up to {{last}} · {{count}} booking",
       "lede_other": "Payout of {{date}} · services up to {{last}} · {{count}} bookings",
-      "nothing": "Nothing to pay {{provider}} in this payout.",
+      "nothing": "Nothing to pay {{provider}} now: no service is waiting for a payout.",
       "noDetails": "{{provider}} has not added payout details yet, so this payout waits for them.",
-      "changedTitle_one": "Their payout details changed {{count}} day ago, on {{when}}.",
+      "changedTitle_one": "Their payout details changed yesterday, on {{when}}.",
       "changedTitle_other": "Their payout details changed {{count}} days ago, on {{when}}.",
       "changedText": "If you didn't expect it, check with {{provider}} before you pay. They were sent an email about the change.",
       "step1": "1 · Send it from your bank",
@@ -4130,7 +4145,10 @@
       "submit": "Mark paid · {{amount}}",
       "after": "{{provider}} gets an email and a notification with statement {{number}}. Marking it paid can't be undone: check the amount you sent first.",
       "done": "Marked paid: {{provider}} got statement {{number}} for {{amount}}, by email and in the app.",
-      "backToMoney": "Back to Money"
+      "backToMoney": "Back to Money",
+      "titleNothing": "Pay {{provider}}",
+      "lastPayout": "Their last payout: {{number}}, {{amount}}, paid on {{date}}.",
+      "changedTitleToday": "Their payout details changed today, at {{when}}."
     },
     "excel": {
       "provider": "Provider",
@@ -4163,6 +4181,20 @@
       "fee": "Fee (JOD)",
       "reference": "Reference",
       "yes": "Yes"
+    },
+    "stateNotes": {
+      "held": "Service not started yet",
+      "refund_due": "Cancelled",
+      "refunded": "",
+      "due": "Service started",
+      "waiting": "Under 20 JOD",
+      "paid": "",
+      "chargeback": "The bank took it back"
+    },
+    "done": {
+      "refunded": "Sent again: the refund went through, and the visitor gets its receipt by email.",
+      "byHand": "Recorded: the visitor gets a refund receipt by email, with your reference.",
+      "reminded": "{{provider}} was asked for payout details, in the app and by email."
     }
   }
 }

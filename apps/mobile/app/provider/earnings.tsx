@@ -53,6 +53,8 @@ export default function Earnings() {
     );
   }
   const next = data.next_payout;
+  // An older server sends no payouts (C4.2).
+  const payouts = data.payouts ?? [];
   const method = data.details ? t(`earnings.methods.${data.details.method}`) : null;
   return (
     <Screen>
@@ -148,7 +150,7 @@ export default function Earnings() {
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
         {t('earnings.payouts')}
       </AppText>
-      {data.payouts.length === 0 ? (
+      {payouts.length === 0 ? (
         <Card>
           <AppText variant="body" tone="muted">
             {t('earnings.payoutsNone')}
@@ -157,7 +159,7 @@ export default function Earnings() {
       ) : (
         <>
           <Card>
-            {data.payouts.map((payout, i) => (
+            {payouts.map((payout, i) => (
               <PayoutRow
                 key={payout.id}
                 payout={payout}

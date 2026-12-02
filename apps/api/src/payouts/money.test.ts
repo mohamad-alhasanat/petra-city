@@ -170,7 +170,8 @@ describe('the Money page (C4.2, canvas boards 1–3)', () => {
     const earnings = as<EarningsView>(await send(host, 'GET', '/account/provider/earnings'));
     expect(earnings.paid).toEqual({ amount_fils: 20_000, bookings: 1 });
     expect(earnings.payouts).toMatchObject([{ id: statement.id, number: 'PO-000001', amount_fils: 20_000 }]);
-    expect(earnings.lines[0]).toMatchObject({ state: 'paid', payout_number: 'PO-000001', payout_day: '2026-11-22' });
+    // A paid booking says the day it was sent (21 November), not its payout's day.
+    expect(earnings.lines[0]).toMatchObject({ state: 'paid', payout_number: 'PO-000001', payout_day: '2026-11-21' });
     expect(as<PayoutStatementView>(await send(host, 'GET', `/account/provider/payouts/${statement.id}`))).toEqual(
       statement,
     );

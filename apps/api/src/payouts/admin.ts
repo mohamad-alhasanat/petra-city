@@ -83,7 +83,7 @@ import { fromDbTime, toDbTime } from '../time.ts';
 import { payoutDetailsNeeded, payoutSent } from './emails.ts';
 import { moneyBook } from './money.ts';
 import type { BookingMoney, MoneyBook } from './money.ts';
-import { statementOf } from './routes.ts';
+import { payoutsOf, statementOf } from './routes.ts';
 import { openPayoutDetails } from './seal.ts';
 
 export interface AdminMoneyDependencies {
@@ -807,6 +807,7 @@ export function adminMoneyRoutes({
       })),
       sandbox: lines.some((b) => b.sandbox),
       number: payoutNumber(Number(last?.number ?? 0) + 1),
+      last_payout: (await payoutsOf(db, provider.id, 1))[0] ?? null,
     };
     res.json(view);
   });
@@ -992,8 +993,9 @@ export function adminMoneyRoutes({
       {
         userId: me(res).user.id,
         action: 'payout_details.export',
-        entityType: 'payouts',
-        note: String(view.rows.length),
+        // No one record: the change log names it by its words alone.
+        entityType: 'payout_list',
+        note: `${view.rows.length} ${view.rows.length === 1 ? 'provider' : 'providers'}`,
       },
       at,
     );

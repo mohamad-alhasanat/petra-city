@@ -5111,9 +5111,6 @@ dl.facts.money dd {
 .money-actions form {
   margin-top: var(--space-3);
 }
-.attention-text {
-  color: var(--color-attention);
-}
 .payout-due-list {
   margin: var(--space-3) 0 0;
   padding: 0;
@@ -5179,10 +5176,28 @@ dl.facts.money dd {
   padding: 0;
 }
 .money-table {
-  min-width: 1180px;
+  min-width: 1000px;
+  font-size: 13px;
+}
+.money-table th,
+.money-table td {
+  padding: var(--space-3) 10px;
 }
 .money-table .badge {
   white-space: nowrap;
+}
+.nowrap {
+  white-space: nowrap;
+}
+/* A short chip under a value: what needs Mohamad (ember fill, as the status badges). */
+.chip-line {
+  display: inline-block;
+  margin-top: var(--space-1);
+  font-size: 12px;
+}
+.table-hint {
+  display: none;
+  margin: 0 0 var(--space-2);
 }
 .money-booking {
   display: grid;
@@ -5249,14 +5264,18 @@ dl.facts.money dd {
 }
 .pay-details dd {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-3);
 }
 .pay-value {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
   letter-spacing: 0.02em;
   overflow-wrap: anywhere;
+}
+.pay-details .copy-button {
+  flex: 0 0 auto;
 }
 .copy-button {
   display: inline-flex;
@@ -5283,6 +5302,11 @@ dl.facts.money dd {
 @media (max-width: 900px) {
   .money-booking {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 1300px) {
+  .table-hint {
+    display: block;
   }
 }
 @media (max-width: 700px) {

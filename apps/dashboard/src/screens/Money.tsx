@@ -60,6 +60,10 @@ const monthName = (month: string) =>
   new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${month}-15T12:00:00Z`),
   );
+/** "2026-11-03 13:00" for a moment, in Petra: sorts as text in a spreadsheet. */
+const petraStamp = (iso: string) => `${petraDate(new Date(iso))} ${petraTime(new Date(iso))}`;
+/** A statement number that never breaks at its hyphen ("PO-000001"). */
+const unbroken = (text: string) => text.replace(/-/g, '\u2011');
 /** Whole days from one day to another. */
 const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
@@ -206,7 +210,7 @@ async function downloadMonthReport(t: TFunction, month: string): Promise<void> {
         ...view.payments.map((p): Cell[] => [
           p.receipt,
           p.code,
-          petraMoment(p.at),
+          petraStamp(p.at),
           { fils: p.amount_fils },
           yesNo(p.sandbox),
         ]),
@@ -227,7 +231,7 @@ async function downloadMonthReport(t: TFunction, month: string): Promise<void> {
         ...view.refunds.map((r): Cell[] => [
           r.receipt,
           r.code,
-          petraMoment(r.at),
+          petraStamp(r.at),
           { fils: r.amount_fils },
           yesNo(r.by_hand),
           yesNo(r.sandbox),
@@ -296,7 +300,10 @@ function Tiles({ summary }: { summary: MoneySummaryView }) {
       value: String(summary.refunds_due.bookings),
       sub:
         summary.refunds_due.bookings > 0
-          ? t('money.tiles.refundsSub', { amount: jod(summary.refunds_due.amount_fils) })
+          ? t('money.tiles.refundsSub', {
+              count: summary.refunds_due.bookings,
+              amount: jod(summary.refunds_due.amount_fils),
+            })
           : t('money.tiles.refundsNone'),
     },
     {
@@ -351,19 +358,19 @@ function RefundsExplained() {
 }
 
 /** A refund the payment company could not make: Try again, or Refunded by hand with the reference. */
-function RefundActions({ bookingId, onDone }: { bookingId: string; onDone: () => void }) {
+function RefundActions({ bookingId, onDone }: { bookingId: string; onDone: (message: string) => void }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [byHand, setByHand] = useState(false);
   const [reference, setReference] = useState('');
   const [error, setError] = useState<unknown>(null);
-  async function run(path: string, body: unknown) {
+  async function run(path: string, body: unknown, message: string) {
     setBusy(true);
     setError(null);
     try {
       await post(path, body);
       marketplaceChanged();
-      onDone();
+      onDone(message);
     } catch (e) {
       setError(e);
     } finally {
@@ -379,7 +386,7 @@ function RefundActions({ bookingId, onDone }: { bookingId: string; onDone: () =>
             type="button"
             className="primary"
             disabled={busy}
-            onClick={() => void run(`/marketplace/money/bookings/${bookingId}/refund`, {})}
+            onClick={() => void run(`/marketplace/money/bookings/${bookingId}/refund`, {}, t('money.done.refunded'))}
           >
             {busy ? t('app.loading') : t('money.todo.tryAgain')}
           </button>
@@ -391,7 +398,11 @@ function RefundActions({ bookingId, onDone }: { bookingId: string; onDone: () =>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
-            void run(`/marketplace/money/bookings/${bookingId}/refunded-by-hand`, { reference });
+            void run(
+              `/marketplace/money/bookings/${bookingId}/refunded-by-hand`,
+              { reference },
+              t('money.done.byHand'),
+            );
           }}
         >
           <Field
@@ -418,7 +429,15 @@ function RefundActions({ bookingId, onDone }: { bookingId: string; onDone: () =>
 }
 
 /** A provider due in the payout being made: how they are paid, and Mark paid (board 1). */
-function PayoutDueRow({ due, today, onDone }: { due: PayoutDueView; today: string; onDone: () => void }) {
+function PayoutDueRow({
+  due,
+  today,
+  onDone,
+}: {
+  due: PayoutDueView;
+  today: string;
+  onDone: (message: string) => void;
+}) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -428,7 +447,7 @@ function PayoutDueRow({ due, today, onDone }: { due: PayoutDueView; today: strin
     setError(null);
     try {
       await post(`/marketplace/money/providers/${due.provider_id}/remind`, {});
-      onDone();
+      onDone(t('money.done.reminded', { provider: due.provider_name }));
     } catch (e) {
       setError(e);
     } finally {
@@ -452,8 +471,8 @@ function PayoutDueRow({ due, today, onDone }: { due: PayoutDueView; today: strin
               {t('money.todo.where', { method: t(`money.methods.${due.details.method}`), ending: due.details.ending })}
             </span>
             {changedDays !== null && changedDays <= 7 && (
-              <span className="records-sub attention-text">
-                {t('money.todo.changed', { count: Math.max(0, changedDays) })}
+              <span className="badge status-in_review chip-line">
+                {changedDays <= 0 ? t('money.todo.changedToday') : t('money.todo.changed', { count: changedDays })}
               </span>
             )}
           </>
@@ -482,7 +501,7 @@ function PayoutDueRow({ due, today, onDone }: { due: PayoutDueView; today: strin
   );
 }
 
-function TodoSection({ todo, onDone }: { todo: MoneyTodoView; onDone: () => void }) {
+function TodoSection({ todo, onDone }: { todo: MoneyTodoView; onDone: (message: string) => void }) {
   const { t } = useTranslation();
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -523,7 +542,7 @@ function TodoSection({ todo, onDone }: { todo: MoneyTodoView; onDone: () => void
             {t('money.todo.listingBy', { listing: r.listing_name, provider: r.provider_name ?? '—' })}
           </p>
           <p className="muted">
-            {r.reason ? `${reasonWords(t, r.reason)} ` : ''}
+            {r.reason ? `${reasonWords(t, r.reason)}. ` : ''}
             {t('money.todo.refundFailed')}
           </p>
           <RefundActions bookingId={r.booking_id} onDone={onDone} />
@@ -661,33 +680,39 @@ function MoneyTable({ filters, list, onMore }: { filters: MoneyFilters; list: Mo
           </p>
         </section>
       ) : (
-        <div className="table-scroll card money-table-card">
-          <table className="data-table money-table">
-            <thead>
-              <tr>
-                <th scope="col">{t('money.col.booking')}</th>
-                <th scope="col">{t('money.col.provider')}</th>
-                <th scope="col">{t('money.col.paid')}</th>
-                <th scope="col">{t('money.col.cancellation')}</th>
-                <th scope="col">{t('money.col.service')}</th>
-                <th scope="col">{t('money.col.status')}</th>
-                <th scope="col">{t('money.col.theirs')}</th>
-                <th scope="col">{t('money.col.ours')}</th>
-                <th scope="col">{t('money.col.payout')}</th>
-                <th scope="col">{t('money.col.refund')}</th>
-                <th scope="col">{t('money.col.actBy')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.rows.map((row) => (
-                <MoneyRow key={row.id} row={row} today={list.today} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <p className="muted small table-hint">{t('money.list.scrollHint')}</p>
+          <div className="table-scroll card money-table-card">
+            <table className="data-table money-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('money.col.booking')}</th>
+                  <th scope="col">{t('money.col.provider')}</th>
+                  <th scope="col">{t('money.col.paid')}</th>
+                  <th scope="col">{t('money.col.cancellation')}</th>
+                  <th scope="col">{t('money.col.service')}</th>
+                  <th scope="col">{t('money.col.status')}</th>
+                  <th scope="col">{t('money.col.theirs')}</th>
+                  <th scope="col">{t('money.col.ours')}</th>
+                  <th scope="col">{t('money.col.payout')}</th>
+                  <th scope="col">{t('money.col.refund')}</th>
+                  <th scope="col">{t('money.col.actBy')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.rows.map((row) => (
+                  <MoneyRow key={row.id} row={row} today={list.today} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
       <p className="muted small">
-        {t('money.list.shown', { shown: list.rows.length, total: list.total })} {t('money.list.actByNote')}
+        {list.rows.length >= list.total
+          ? t('money.list.all', { count: list.total })
+          : t('money.list.shown', { shown: list.rows.length, count: list.total })}{' '}
+        {t('money.list.actByNote')}
       </p>
       {list.rows.length < list.total && (
         <div className="actions">
@@ -725,7 +750,7 @@ function MoneyRow({ row, today }: { row: MoneyRowView; today: string }) {
   return (
     <tr>
       <td>
-        <a className="booking-code" href={`#/money/${row.id}`}>
+        <a className="booking-code nowrap" href={`#/money/${row.id}`}>
           {row.code}
         </a>
         <span className="records-sub">{row.visitor ?? t('money.visitorGone')}</span>
@@ -734,24 +759,26 @@ function MoneyRow({ row, today }: { row: MoneyRowView; today: string }) {
         {row.provider_name ?? t('money.providerGone')}
         <span className="records-sub">{row.listing_name}</span>
       </td>
-      <td>{jod(row.paid_fils)}</td>
+      <td className="nowrap">{jod(row.paid_fils)}</td>
       <td>
         {ruleWords(t, row.cancellation)}
         {free && <span className="records-sub">{free}</span>}
       </td>
-      <td>{shortDay(row.day)}</td>
+      <td className="nowrap">{shortDay(row.day)}</td>
       <td>
-        <span className={`badge ${STATE_LOOK[row.state]}`}>{stateWords(t, row.state)}</span>
-        {row.sandbox && <span className="records-sub">{t('money.sandboxShort')}</span>}
+        <span className={`badge ${STATE_LOOK[row.state]}`}>{t(`money.filter.${row.state}`)}</span>
+        <span className="records-sub">
+          {[t(`money.stateNotes.${row.state}`), row.sandbox ? t('money.sandboxShort') : ''].filter(Boolean).join(' · ')}
+        </span>
       </td>
-      <td>{row.provider_fils > 0 ? jod(row.provider_fils) : '—'}</td>
-      <td>{row.commission_fils > 0 ? jod(row.commission_fils) : '—'}</td>
+      <td className="nowrap">{row.provider_fils > 0 ? jod(row.provider_fils) : '—'}</td>
+      <td className="nowrap">{row.commission_fils > 0 ? jod(row.commission_fils) : '—'}</td>
       <td>
         {row.payout ? (
           <>
             {t('money.list.paidOn', { date: shortDay(row.payout.paid_on) })}
             <span className="records-sub">
-              {row.payout.number}
+              {unbroken(row.payout.number)}
               {row.payout.reference ? ` · ${t('money.list.ref', { ref: row.payout.reference })}` : ''}
             </span>
           </>
@@ -760,7 +787,7 @@ function MoneyRow({ row, today }: { row: MoneyRowView; today: string }) {
             {shortDay(row.payout_day)}
             {row.state === 'waiting' && <span className="records-sub">{t('money.list.onceTwenty')}</span>}
             {row.state === 'due' && row.payout_day < today && (
-              <span className="records-sub attention-text">{t('money.list.late')}</span>
+              <span className="badge status-in_review chip-line">{t('money.list.late')}</span>
             )}
           </>
         ) : (
@@ -770,9 +797,13 @@ function MoneyRow({ row, today }: { row: MoneyRowView; today: string }) {
       <td>{refundCell}</td>
       <td>
         {row.state === 'refund_due' ? (
-          <span className="attention-text">{t('money.list.sendNow')}</span>
+          <span className="badge status-in_review">{t('money.list.sendNow')}</span>
         ) : row.act_by ? (
-          shortDay(row.act_by)
+          row.act_by < today ? (
+            <span className="muted">{t('money.list.untilPaid')}</span>
+          ) : (
+            shortDay(row.act_by)
+          )
         ) : (
           '—'
         )}
@@ -792,6 +823,7 @@ export function MoneyPage({ filters }: { filters: MoneyFilters }) {
   const [reportMonth, setReportMonth] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
   const [reportError, setReportError] = useState<unknown>(null);
+  const [done, setDone] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -874,6 +906,7 @@ export function MoneyPage({ filters }: { filters: MoneyFilters }) {
       </div>
       {reportError !== null && <ErrorNotice error={reportError} />}
       {error !== null && <ErrorNotice error={error} />}
+      {done && <Notice kind="success">{done}</Notice>}
       {!summary && error === null && (
         <div className="money-tiles figures" aria-busy="true">
           {[0, 1, 2, 3, 4].map((i) => (
@@ -888,7 +921,15 @@ export function MoneyPage({ filters }: { filters: MoneyFilters }) {
           <RefundsExplained />
         </>
       )}
-      {todo && <TodoSection todo={todo} onDone={() => setReload((n) => n + 1)} />}
+      {todo && (
+        <TodoSection
+          todo={todo}
+          onDone={(message) => {
+            setDone(message);
+            setReload((n) => n + 1);
+          }}
+        />
+      )}
       {list && <MoneyTable filters={filters} list={list} onMore={() => setLimit((n) => n + MONEY_PAGE)} />}
     </>
   );
@@ -1123,7 +1164,11 @@ export function MoneyBookingPage({ id }: { id: string }) {
     {
       key: 'actBy',
       label: t('money.booking.actBy'),
-      value: v.act_by ? t('money.booking.actByText', { date: shortDay(v.act_by) }) : '—',
+      value: v.act_by
+        ? v.act_by < petraDate(new Date())
+          ? t('money.booking.actByLate')
+          : t('money.booking.actByText', { date: shortDay(v.act_by) })
+        : '—',
     },
   ];
   return (
@@ -1193,8 +1238,8 @@ export function MoneyBookingPage({ id }: { id: string }) {
               <p className="muted">{t('money.todo.refundFailed')}</p>
               <RefundActions
                 bookingId={v.id}
-                onDone={() => {
-                  setDone(t('money.booking.refundDone'));
+                onDone={(message) => {
+                  setDone(message);
                   setReload((n) => n + 1);
                 }}
               />
@@ -1341,7 +1386,11 @@ export function MarkPaidPage({ providerId }: { providerId: string }) {
       <>
         {back}
         <Notice kind="success">
-          {t('money.pay.done', { number: paid.number, provider: v.provider_name, amount: jod(paid.amount_fils) })}
+          {t('money.pay.done', {
+            number: unbroken(paid.number),
+            provider: v.provider_name,
+            amount: jod(paid.amount_fils),
+          })}
         </Notice>
         <p>
           <a className="primary button-link" href="#/money">
@@ -1359,19 +1408,37 @@ export function MarkPaidPage({ providerId }: { providerId: string }) {
       <div className="page-head">
         <div>
           <p className="eyebrow">{t('money.pay.eyebrow')}</p>
-          <h1>{t('money.pay.title', { provider: v.provider_name, amount: jod(v.amount_fils) })}</h1>
-          <p className="muted">
-            {t('money.pay.lede', {
-              date: shortDay(v.payout.payout_day),
-              last: shortDay(v.payout.last_service_day),
-              count: v.bookings,
-            })}
-          </p>
+          <h1>
+            {v.amount_fils > 0
+              ? t('money.pay.title', { provider: v.provider_name, amount: jod(v.amount_fils) })
+              : t('money.pay.titleNothing', { provider: v.provider_name })}
+          </h1>
+          {v.amount_fils > 0 && (
+            <p className="muted">
+              {t('money.pay.lede', {
+                date: shortDay(v.payout.payout_day),
+                last: shortDay(v.payout.last_service_day),
+                count: v.bookings,
+              })}
+            </p>
+          )}
         </div>
       </div>
       {v.amount_fils === 0 ? (
         <section className="card empty">
           <p>{t('money.pay.nothing', { provider: v.provider_name })}</p>
+          {v.last_payout && (
+            <p className="muted">
+              {t('money.pay.lastPayout', {
+                number: unbroken(v.last_payout.number),
+                amount: jod(v.last_payout.amount_fils),
+                date: shortDay(v.last_payout.paid_on),
+              })}
+            </p>
+          )}
+          <a className="ghost button-link" href="#/money">
+            {t('money.pay.backToMoney')}
+          </a>
         </section>
       ) : !v.details ? (
         <section className="card">
@@ -1386,10 +1453,9 @@ export function MarkPaidPage({ providerId }: { providerId: string }) {
             <div className="notice warning" role="note">
               <p>
                 <strong>
-                  {t('money.pay.changedTitle', {
-                    count: Math.max(0, changedDays),
-                    when: petraMoment(v.details.updated_at),
-                  })}
+                  {changedDays <= 0
+                    ? t('money.pay.changedTitleToday', { when: petraMoment(v.details.updated_at) })
+                    : t('money.pay.changedTitle', { count: changedDays, when: petraMoment(v.details.updated_at) })}
                 </strong>
               </p>
               <p>{t('money.pay.changedText', { provider: v.provider_name })}</p>
@@ -1472,7 +1538,9 @@ export function MarkPaidPage({ providerId }: { providerId: string }) {
                     {busy ? t('app.loading') : t('money.pay.submit', { amount: jod(v.amount_fils) })}
                   </button>
                 </div>
-                <p className="muted small">{t('money.pay.after', { provider: v.provider_name, number: v.number })}</p>
+                <p className="muted small">
+                  {t('money.pay.after', { provider: v.provider_name, number: unbroken(v.number) })}
+                </p>
               </form>
             </section>
           </div>

@@ -391,7 +391,7 @@ export interface MoneyLineView {
   /** The provider's 80%, in fils (0 when refunded). */
   readonly provider_fils: number;
   readonly state: MoneyState;
-  /** The payout it is in, or was paid in. */
+  /** The payout it is in; once paid, the day it was paid (a payout can be sent after its day). */
   readonly payout_day: string | null;
   /** Cancelled late by the visitor: still paid (Q267). */
   readonly late_cancel: boolean;
