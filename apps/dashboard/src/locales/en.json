@@ -828,7 +828,8 @@
     "reference": "Transfer reference",
     "amount_fils": "Amount",
     "fee_fils": "Fee you paid",
-    "paid_on": "Paid on"
+    "paid_on": "Paid on",
+    "id_token": "Google sign-in"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -1274,7 +1275,11 @@
     "payouts_unavailable": "Payout details can't be saved: the server has no payout key yet.",
     "payout_pending": "This provider is still owed money: their account can be deleted after their last payout.",
     "payout_changed": "What this payout pays changed after you opened it (a booking was refunded, or marked). Reload the page and check the amount again.",
-    "payout_details_missing": "They have not added payout details yet: remind them, and pay once they have."
+    "payout_details_missing": "They have not added payout details yet: remind them, and pay once they have.",
+    "google_unavailable": "Google sign-in isn't available right now (GOOGLE_CLIENT_IDS is not set on the server, or Google could not be reached). Try again later.",
+    "google_token_invalid": "Google's sign-in was refused (it expired, or was made for another app). Try again.",
+    "google_email_unverified": "Google hasn't confirmed this email address.",
+    "google_account_mismatch": "That isn't the Google account linked to this account."
   },
   "fields": {
     "password_too_short": "At least 12 characters.",

@@ -59,8 +59,30 @@ export const ChangeAccountPasswordRequestSchema = z.strictObject({
   new_password: AccountPasswordSchema,
 });
 export const UpdateAccountRequestSchema = z.strictObject({ name: PersonNameSchema });
-/** Deleting the account asks for the password once more (Apple and Google require deletion inside the app). */
-export const DeleteAccountRequestSchema = z.strictObject({ password: z.string().min(1).max(1000) });
+/** The ID token Google's sign-in sheet gives the app (a signed JWT, checked by the API; M1.4). */
+export const GoogleIdTokenSchema = z.string().trim().min(20, 'google_token_invalid').max(8192, 'google_token_invalid');
+/**
+ * "Continue with Google" (M1.4, Q269–Q275): signs in, links Google to the account with the same email, or makes a new
+ * account. The line under the button says continuing accepts the Terms of Use and the Privacy Policy (Q272 A), so the
+ * button sends accept_terms.
+ */
+export const GoogleSignInRequestSchema = z.strictObject({
+  id_token: GoogleIdTokenSchema,
+  accept_terms: z.literal(true, { error: 'terms_required' }),
+});
+/**
+ * The 6-digit code, the first time a Google account opens an existing account on an address Google cannot vouch for
+ * (Q274 A): the same ID token again, with the code sent to that address.
+ */
+export const GoogleCodeRequestSchema = z.strictObject({ id_token: GoogleIdTokenSchema, code: EmailCodeSchema });
+/**
+ * Deleting the account asks once more who it is (Apple and Google require deletion inside the app): the password, or,
+ * for an account without one, the linked Google account picked again (Q273 A).
+ */
+export const DeleteAccountRequestSchema = z.union([
+  z.strictObject({ password: z.string().min(1).max(1000) }),
+  z.strictObject({ id_token: GoogleIdTokenSchema }),
+]);
 
 // ── Service providers (step M1.2) ───────────────────────────────────────────────────────────────
 
@@ -241,6 +263,10 @@ export interface Account {
   readonly terms_version: string | null;
   /** Their phone for their bookings' contact details (C4, Q266), in international form; null until they give one. */
   readonly phone: string | null;
+  /** The account has a password (an account made with Google has none until they set one with an emailed code). */
+  readonly password_set: boolean;
+  /** When a Google account was linked ("Continue with Google" opens this account, M1.4); null when none is. */
+  readonly google_linked_at: string | null;
 }
 
 /**
@@ -256,7 +282,8 @@ export interface AccountSession extends AccountView {
  * can use sign-up or "forgot password" to find out who uses Petra City.
  */
 export interface CodeSent {
-  readonly next: 'verify_email' | 'reset_password';
+  /** verify_google: the code that links a Google account to an existing account the first time (Q274 A). */
+  readonly next: 'verify_email' | 'reset_password' | 'verify_google';
   /** Minutes the code works for. */
   readonly expires_in_min: number;
 }

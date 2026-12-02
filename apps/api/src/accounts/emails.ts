@@ -23,18 +23,36 @@ export const verifyEmail = (to: string, code: string): MailMessage => ({
   ].join('\n'),
 });
 
-export const resetPassword = (to: string, code: string): MailMessage => ({
-  to,
-  subject: `Your Petra City password code: ${code}`,
-  text: [
-    `Your code to choose a new Petra City password is ${code}`,
-    '',
-    `Type it in the app. It works for ${minutes} minutes.`,
-    'If you did not ask to reset your password, ignore this email: your password stays the same.',
-    '',
-    SIGNATURE,
-  ].join('\n'),
-});
+/**
+ * The code for a new password. An account made with Google that has no password yet (M1.4) gets the code that sets
+ * one, worded so ("Set a password" in Account settings).
+ */
+export const resetPassword = (to: string, code: string, hasPassword = true): MailMessage =>
+  hasPassword
+    ? {
+        to,
+        subject: `Your Petra City password code: ${code}`,
+        text: [
+          `Your code to choose a new Petra City password is ${code}`,
+          '',
+          `Type it in the app. It works for ${minutes} minutes.`,
+          'If you did not ask to reset your password, ignore this email: your password stays the same.',
+          '',
+          SIGNATURE,
+        ].join('\n'),
+      }
+    : {
+        to,
+        subject: `Your Petra City code to set a password: ${code}`,
+        text: [
+          `Your code to set a password for your Petra City account is ${code}`,
+          '',
+          `Type it in the app. It works for ${minutes} minutes. Then you can sign in with your email and this password, or with Google as before.`,
+          'If you did not ask for it, ignore this email: you still sign in with Google.',
+          '',
+          SIGNATURE,
+        ].join('\n'),
+      };
 
 /** Sign-up with an address that already has an account: the answer to the app is the same, the email says so. */
 export const alreadyRegistered = (to: string): MailMessage => ({
@@ -43,8 +61,25 @@ export const alreadyRegistered = (to: string): MailMessage => ({
   text: [
     'Someone, maybe you, tried to create a Petra City account with this email address. It already has one.',
     '',
-    'To sign in, open Petra City, then Account, then Sign in. Forgot your password? Choose "Forgot password" there.',
+    'To sign in, open Petra City, then Account, then Sign in. Made it with Google? Use Continue with Google there.',
+    'Forgot your password? Choose "Forgot password" there.',
     'If it was not you, ignore this email: your account is unchanged.',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/**
+ * Google was linked to an account that already has a password (M1.4; the canvas, board 7). Not sent for an account
+ * made with Google.
+ */
+export const googleAdded = (to: string): MailMessage => ({
+  to,
+  subject: 'Google sign-in added to your Petra City account',
+  text: [
+    `You can now sign in to Petra City with Google (${to}). Your password still works too.`,
+    '',
+    "If this wasn't you, change your Google password and write to us at once at info@siqexperiance.com.",
     '',
     SIGNATURE,
   ].join('\n'),

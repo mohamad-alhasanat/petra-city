@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeLegalPages } from '../legal/web.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const worktree = join(root, '.deploy');
@@ -66,6 +67,8 @@ for (const file of [
   cpSync(join(root, 'apps', 'api', 'dist', file), join(worktree, 'api', file));
 }
 cpSync(join(root, 'apps', 'dashboard', 'dist'), join(worktree, 'admin'), { recursive: true });
+// The Terms of Use and the Privacy Policy on the web (M1.4, Q275 A): /legal/terms/ and /legal/privacy/.
+writeLegalPages(join(worktree, 'legal'));
 // The district elevation file (Q57) for trail ascent and descent, read by the API.
 cpSync(join(root, 'data', 'elevation'), join(worktree, 'api', 'elevation'), { recursive: true });
 // Server scripts (run by cPanel cron), with Unix line endings.
@@ -119,6 +122,15 @@ rm -rf "$WEB/admin.old"
 if [ -d "$WEB/admin" ]; then mv "$WEB/admin" "$WEB/admin.old"; fi
 mv "$WEB/admin.new" "$WEB/admin"
 rm -rf "$WEB/admin.old"
+# The legal pages (M1.4): swapped in one move, like the dashboard.
+rm -rf "$WEB/legal.new"
+cp -R "$SRC/legal" "$WEB/legal.new"
+find "$WEB/legal.new" -type d -exec chmod 755 {} +
+find "$WEB/legal.new" -type f -exec chmod 644 {} +
+rm -rf "$WEB/legal.old"
+if [ -d "$WEB/legal" ]; then mv "$WEB/legal" "$WEB/legal.old"; fi
+mv "$WEB/legal.new" "$WEB/legal"
+rm -rf "$WEB/legal.old"
 # 3. Restart the API (it migrates the database on start; check /api/health → "schema": "ok").
 touch "$API/tmp/restart.txt"
 echo "Deployed: $(tail -n 1 "$SRC/DEPLOY.md")"

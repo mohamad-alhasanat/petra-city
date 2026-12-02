@@ -175,5 +175,11 @@ export const API_ERRORS = [
   // Mark paid (C4.2): what the payout pays changed after the page was opened; the provider has no payout details yet.
   'payout_changed',
   'payout_details_missing',
+  // Google sign-in (M1.4): the server has no Google client set; Google's token did not check out; Google has not
+  // confirmed the Google account's email; the Google account picked to delete an account is not the linked one.
+  'google_unavailable',
+  'google_token_invalid',
+  'google_email_unverified',
+  'google_account_mismatch',
 ] as const;
 export type ApiErrorCode = (typeof API_ERRORS)[number];

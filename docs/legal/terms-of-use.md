@@ -1,7 +1,7 @@
 <!-- Petra City legal text, version 2026-12-01 (Q79; listings Q89, deletion Q90; licence documents, the Petra City order and cancellation per listing, Stage F6, Q162, Q170–Q173, Q156, Q161, Q209; payouts, contact details and refunds, C4, Q246–Q268). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
 # Terms of Use
 
-By using the Petra City app or website, you agree to these terms. Last updated: 1 December 2026.
+By using the Petra City app or website, you agree to these terms. Last updated: 2 December 2026.
 
 ### 1. Who we are
 
@@ -22,7 +22,7 @@ An account is needed to book, pay, write a review, or apply as a service provide
 
 - Anyone may use Petra City and create an account, at any age. Where the law of your country requires it, a child needs a parent's or guardian's consent first. To apply as a service provider, you must be at least 18 years old.
 - Give a real name and an email address you control. We confirm it with a code.
-- Keep your password to yourself. Tell us at once if you think someone else has used your account.
+- Keep your password, and the Google account you sign in with, to yourself. Tell us at once if you think someone else has used your account.
 - One account per person.
 - You can delete your account at any time in the app's Account tab.
 - We may suspend or close an account that breaks these terms, after telling you why unless the law or safety prevents it.

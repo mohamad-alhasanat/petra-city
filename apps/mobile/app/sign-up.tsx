@@ -1,10 +1,13 @@
 // Create a visitor account (step M1.3): name, email and a password of at least 8 characters, then a code by email.
+// Or one tap on "Continue with Google" (M1.4, Q272 A): Google's name and email, no code; the line under the button says
+// continuing accepts the Terms of Use and the Privacy Policy.
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { ACCOUNT_PASSWORD_MIN_LENGTH } from '@petra-city/shared';
 import { useAccount } from '../src/account/AccountProvider';
+import { GoogleSection } from '../src/account/GoogleSection';
 import { fieldText, formText } from '../src/account/errors';
 import { AppText, Button, Screen, layout } from '../src/ui';
 import { TextLink } from '../src/ui/detail';
@@ -37,6 +40,16 @@ export default function SignUp() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t('signUp.title') }} />
+      <GoogleSection>
+        <AppText variant="small" tone="muted">
+          {t('google.signUpLine')}
+          {t('google.agreeStart')}
+          <LegalLink document="terms" label={t('legal.terms')} />
+          {t('signUp.agreeAnd')}
+          <LegalLink document="privacy" label={t('legal.privacy')} />
+          {t('signUp.agreeEnd')}
+        </AppText>
+      </GoogleSection>
       <AppText style={layout.gapBelow}>{t('signUp.intro')}</AppText>
       <TextField
         label={t('signUp.name')}

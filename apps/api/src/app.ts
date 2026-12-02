@@ -3,6 +3,7 @@ import express from 'express';
 import type { Express, NextFunction, Request, Response } from 'express';
 import type { Knex } from 'knex';
 import type { ElevationGrid } from '@petra-city/shared';
+import type { GoogleVerifier } from './accounts/google.ts';
 import { accountRoutes } from './accounts/routes.ts';
 import { adminBookingRoutes } from './bookings/admin.ts';
 import { providerBookingRoutes } from './bookings/provider.ts';
@@ -79,6 +80,8 @@ export interface AppDependencies {
   readonly bookingTesters?: readonly string[];
   /** Seals the providers' payout details (C4, PAYOUT_KEY); without it they cannot be saved or read. */
   readonly payoutKey?: Buffer | null;
+  /** Checks Google's ID tokens (M1.4, GOOGLE_CLIENT_IDS); without it "Continue with Google" is unavailable. */
+  readonly google?: GoogleVerifier | null;
 }
 
 const DEFAULT_AUTH: AuthConfig = { setupCode: null, cookieSecure: true, bcryptCost: 12 };
@@ -104,6 +107,7 @@ export function createApp({
   bookingsOpen = false,
   bookingTesters = [],
   payoutKey = null,
+  google = null,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -131,6 +135,8 @@ export function createApp({
       migration: schema.latest,
       // Whether visitor account emails can go out (MAIL_FROM set).
       mail: mailer ? 'ok' : 'not_configured',
+      // Whether "Continue with Google" can check Google's tokens (GOOGLE_CLIENT_IDS set; M1.4).
+      google: google ? 'ok' : 'not_configured',
       time: new Date().toISOString(),
     });
   });
@@ -194,7 +200,7 @@ export function createApp({
     router.use(accessRoutes({ db, config: auth, now }));
     // Booking's own paths know the visitor too, when the app says who it is: booking may be open for them (Q153 A).
     router.use([...accountPaths, '/bookings'], loadAccount(db, now));
-    router.use(accountRoutes({ db, config: auth, mailer, now, pack, uploads }));
+    router.use(accountRoutes({ db, config: auth, mailer, now, pack, uploads, google }));
     router.use(providerListingRoutes({ db, now, uploads }));
     router.use(availabilityRoutes({ db, now, pack }));
     router.use(profileRoutes({ db, now, uploads }));

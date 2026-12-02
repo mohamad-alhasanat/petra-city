@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { googleClientIds } from './accounts/google.ts';
 import { payoutKeyOf } from './payouts/seal.ts';
 /** Runtime configuration, read from environment variables (on the server: the app's .env file). */
 export interface DatabaseConfig {
@@ -97,6 +98,11 @@ export interface Config {
    * kept only in its .env). Without it, payout details cannot be saved or read.
    */
   readonly payouts: { readonly key: Buffer | null };
+  /**
+   * Google sign-in (M1.4): GOOGLE_CLIENT_IDS names the Google OAuth client IDs whose ID tokens the API accepts (the Web
+   * client the app names; separated by commas). Not secret. Empty: "Continue with Google" answers google_unavailable.
+   */
+  readonly google: { readonly clientIds: readonly string[] };
 }
 
 /** BOOKING_TESTERS, read: the emails as accounts keep them (lower case); anything that is not an email is left out. */
@@ -191,5 +197,6 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
     bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
     payouts: { key: payoutKeyOf(env.PAYOUT_KEY) },
+    google: { clientIds: googleClientIds(env.GOOGLE_CLIENT_IDS) },
   };
 }

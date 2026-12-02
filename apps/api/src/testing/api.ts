@@ -5,6 +5,7 @@ import type { Knex } from 'knex';
 import type { ElevationGrid, ProviderCategory } from '@petra-city/shared';
 import { needsDocuments, newId } from '@petra-city/shared';
 import { expect } from 'vitest';
+import type { GoogleVerifier } from '../accounts/google.ts';
 import { createApp } from '../app.ts';
 import { SESSION_COOKIE } from '../auth/sessions.ts';
 import { runMigrations } from '../migrate.ts';
@@ -147,6 +148,8 @@ export async function startApi({
   testers = [] as readonly string[],
   /** null: no PAYOUT_KEY (as on a server without it). */
   payoutKey = Buffer.alloc(32, 7) as Buffer | null,
+  /** Checks Google ID tokens (M1.4): testing/google.ts makes one with test keys; null as without GOOGLE_CLIENT_IDS. */
+  google = null as GoogleVerifier | null,
 } = {}): Promise<TestApi> {
   const mails: MailMessage[] = [];
   const db = createSqliteDatabase();
@@ -173,6 +176,7 @@ export async function startApi({
     bookingsOpen: bookings,
     bookingTesters: testers,
     payoutKey,
+    google,
   });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));

@@ -13,8 +13,10 @@ import { LEGAL_MARKDOWN } from './legal.generated.ts';
  * app before their next send; signed-in visitors see a one-time notice (Q209). 2026-12-01 (C4, Q246–Q268): a provider is
  * paid only after the service has started, on the 22nd of each month; no refund once it has started; contact details
  * between the visitor and the provider once the free cancellation has ended; a booking is never moved outside the app.
+ * 2026-12-02 (M1.4, Q272–Q275): Google sign-in: what Google shares and the link to the Google account (Privacy Policy
+ * §3–§5); keep the Google account you sign in with to yourself (Terms §3).
  */
-export const LEGAL_VERSION = '2026-12-01';
+export const LEGAL_VERSION = '2026-12-02';
 
 export const LEGAL_DOCUMENTS = ['terms', 'privacy', 'provider'] as const;
 export type LegalDocument = (typeof LEGAL_DOCUMENTS)[number];

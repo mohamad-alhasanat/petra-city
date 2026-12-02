@@ -82,6 +82,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
   - MySQL (cPanel) via Prisma or Knex, with migrations (choice: Q31).
   - Auth inside the API: bcrypt + secure sessions, login rate limiting. Dashboard users are Mohamad and editors he invites.
   - Visitor accounts (2026-11-07, step M1.1): separate tables (`accounts`, `account_sessions`, `account_codes`, `account_attempts`), random bearer tokens kept in the phone's secure storage (only hashes stored), 6-digit email codes (`MAIL_FROM`), at least 8-character passwords. They never open the dashboard.
+  - Google sign-in (M1.4, 2026-12-02, Q269–Q275): the app sends Google's ID token, the API checks it with `jose` against `GOOGLE_CLIENT_IDS` and links the account by `google_sub`. Android only until Sign in with Apple is added (the App Store requires it next to Google).
   - Publishing builds the content pack. Sends push via the Expo Push service.
 - **Files:** a folder on the hosting. Images as compressed WebP. Audio is an optional download. Cloudflare (free) in front as CDN.
 - **Scheduled jobs:** cPanel Cron: daily MySQL backup, weekly stale-records check.

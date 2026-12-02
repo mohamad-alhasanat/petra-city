@@ -122,6 +122,7 @@ Caching:
 ├── public_html/                       Main SIQ website (not touched)
 └── petracity.siqexperiance.com/       Web root of our subdomain
     ├── admin/                         Dashboard static build
+    ├── legal/                         Terms of Use and Privacy Policy pages (/legal/terms/, /legal/privacy/)
     └── content/                       Content packs (local storage driver)
         ├── manifest.json
         └── v1/ …
@@ -157,6 +158,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - **Build:** `pnpm deploy:prepare` (`scripts/deploy/prepare.ts`) builds the API and the dashboard and commits only the built files to `deploy`:
   - `api/server.cjs`, `api/migrate-storage.cjs`, licences;
   - `admin/` (the dashboard build);
+  - `legal/` (M1.4, Q275 A): the Terms of Use and the Privacy Policy as plain web pages, made by `scripts/legal/web.ts` from the same texts as the app;
   - `deploy.sh`, `.cpanel.yml`;
   - `DEPLOY.md` with the source commit.
 
@@ -172,7 +174,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
   - Each deploy, run by Claude in cPanel → Terminal through the browser: `cd ~/petra-deploy && git fetch --depth 1 origin deploy && git reset --hard origin/deploy && sh deploy.sh`.
 - **`deploy.sh`:**
   1. Backs up the database (`backup-db.sh`). If the backup fails, it stops and changes nothing.
-  2. Copies the API to `~/petra-api/` and swaps `petracity.siqexperiance.com/admin/` in one move.
+  2. Copies the API to `~/petra-api/` and swaps `petracity.siqexperiance.com/admin/` and `/legal/` in one move each.
   3. Touches `~/petra-api/tmp/restart.txt`. The API applies any new database migrations when it starts; check `/api/health` → `"schema": "ok"`.
 - **Never on the server:** sources, git history of `main`, development `node_modules`, a `.env` from a computer. There is no `npm install` on the server: mysql2 and every runtime dependency is inside the bundle. Never browser uploads (limited to 10 MB at a time).
 - **Server `.env`:** `~/petra-api/.env` (permissions 600) holds every setting. Mohamad types `DATABASE_PASSWORD` himself in cPanel → File Manager.
@@ -183,6 +185,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - `BOOKINGS_OPEN` (C2.1, 2026-11-10): no effect while payments are the sandbox (Part 6, 2026-11-17): real visitors never pay the sandbox, so booking for everyone waits for the real payment company (Q102, Q109). Not a secret.
 - `BOOKING_TESTERS` (Part 6, Q153 A, 2026-11-17): the accounts (their emails, separated by commas) that can book and pay in the sandbox on the live server, e.g. `BOOKING_TESTERS=someone@example.com,other@example.com` in `~/petra-api/.env`, then restart the app (Setup Node.js App → Restart). Not a secret, but personal data: only in `.env`, never in the repo. Everyone else still cannot book. The listing's provider gets the real notifications and emails, so testers book listings of their own.
 - `PAYOUT_KEY` in `~/petra-api/.env` (C4, 2026-12-01): seals the providers' payout details (32 random bytes in base64). It is a secret: made **on the server** once, never in the repo, a chat or a browser upload, by running in cPanel → Terminal `cd ~/petra-api && node -e "console.log('PAYOUT_KEY=' + require('crypto').randomBytes(32).toString('base64'))" >> .env`, then restarting the app. Without it, saving payout details answers `payouts_unavailable`. Keep it with the server's other secrets: if it is lost, the saved payout details cannot be read and providers enter them again (the backups hold only the sealed text). Made on the server on 2026-12-02, before the deploy that brought C4; `grep -c '^PAYOUT_KEY=' .env` shows whether it is there without showing it.
+- `GOOGLE_CLIENT_IDS` in `~/petra-api/.env` (M1.4, 2026-12-02): the OAuth client IDs of Petra City's Google Cloud project whose sign-in tokens the API accepts, separated by commas (the Web client ID that the app also carries, ending `.apps.googleusercontent.com`). Not a secret. Without it, "Continue with Google" answers `google_unavailable` and `/api/health` shows `"google": "not_configured"`. To check a token, the API reads Google's public keys from `www.googleapis.com` (kept in memory); no Google secret is used.
 - `MAIL_FROM` in `~/petra-api/.env`: `Petra City <info@siqexperiance.com>` (Q77, 2026-11-07). It is not a secret. Without it the API sends no account email and sign-up answers `mail_unavailable`; `/api/health` shows `"mail": "ok"` or `"not_configured"`.
 - siqexperiance.com's mail is on this server (MX → 209.172.2.60), its SPF allows the server's address, and a DKIM key is published (checked 2026-11-07), so mail From @siqexperiance.com is authenticated. No DMARC record yet: adding one in Cloudflare (`p=none` to start) helps delivery, and is a DNS change that needs Mohamad's approval.
 - The shared server's IP is used by other customers too, so test a code to a Gmail inbox after each mail change. If codes land in spam, use an email service through its SMTP settings instead.
