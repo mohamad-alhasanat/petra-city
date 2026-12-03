@@ -1,5 +1,7 @@
 // Sign in to a visitor account (step M1.3). A right password with an email not confirmed yet opens the code screen.
-// "Continue with Google" above the email form (M1.4, the canvas, board 1), where Google sign-in is offered.
+// "Continue with Google" above the email form (M1.4, the canvas, board 1), where Google sign-in is offered. A first tap
+// with a new Google account makes the account here too, so the line under the button says continuing accepts the
+// Terms of Use and the Privacy Policy, the same words as on Create an account (Q272 A).
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +13,7 @@ import { fieldText, formText } from '../src/account/errors';
 import { AppText, Button, Screen, layout } from '../src/ui';
 import { TextLink } from '../src/ui/detail';
 import { Problem, TextField } from '../src/ui/form';
+import { LegalLink } from '../src/ui/legal';
 
 export default function SignIn() {
   const { t } = useTranslation();
@@ -39,7 +42,15 @@ export default function SignIn() {
     <Screen>
       <Stack.Screen options={{ title: t('signIn.title') }} />
       <AppText style={layout.gapBelow}>{t('signIn.intro')}</AppText>
-      <GoogleSection />
+      <GoogleSection>
+        <AppText variant="small" tone="muted">
+          {t('google.agreeStart')}
+          <LegalLink document="terms" label={t('legal.terms')} />
+          {t('signUp.agreeAnd')}
+          <LegalLink document="privacy" label={t('legal.privacy')} />
+          {t('signUp.agreeEnd')}
+        </AppText>
+      </GoogleSection>
       <TextField
         label={t('signIn.email')}
         value={email}
