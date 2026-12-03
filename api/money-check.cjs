@@ -66057,176 +66057,6 @@ var require_express2 = __commonJS({
 // src/config.ts
 var import_node_path = require("node:path");
 
-// src/payouts/seal.ts
-var PAYOUT_KEY_BYTES = 32;
-function payoutKeyOf(text4) {
-  const value = text4?.trim();
-  if (!value) return null;
-  const key = Buffer.from(value, "base64");
-  if (key.length !== PAYOUT_KEY_BYTES) {
-    throw new Error(`PAYOUT_KEY must be ${PAYOUT_KEY_BYTES} random bytes written in base64`);
-  }
-  return key;
-}
-
-// src/config.ts
-function testerEmails(value) {
-  return (value ?? "").split(/[\s,;]+/).map((email3) => email3.trim().toLowerCase()).filter((email3) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email3));
-}
-function mailFrom(value) {
-  const from = value?.trim();
-  if (!from) return null;
-  if (/[\r\n]/.test(from) || !/^([^<>]*<[^<>\s]+@[^<>\s]+>|[^<>\s]+@[^<>\s]+)$/.test(from)) {
-    throw new Error(`MAIL_FROM must be an address such as "Petra City <no-reply@siqexperiance.com>", got "${from}"`);
-  }
-  return from;
-}
-function hostOf(url2) {
-  try {
-    return url2 ? new URL(url2).hostname : null;
-  } catch {
-    return null;
-  }
-}
-function readConfig(env = process.env) {
-  const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
-  const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
-    host: DATABASE_HOST || "localhost",
-    port: Number(DATABASE_PORT || 3306),
-    ...DATABASE_SOCKET ? { socketPath: DATABASE_SOCKET } : {},
-    database: DATABASE_NAME,
-    user: DATABASE_USER,
-    password: DATABASE_PASSWORD
-  } : null;
-  const driver = env.STORAGE_DRIVER === "s3" ? "s3" : "local";
-  if (env.STORAGE_DRIVER && env.STORAGE_DRIVER !== "local" && env.STORAGE_DRIVER !== "s3") {
-    throw new Error(`STORAGE_DRIVER must be "local" or "s3", got "${env.STORAGE_DRIVER}"`);
-  }
-  const { S3_ENDPOINT, S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = env;
-  const s3 = S3_ENDPOINT && S3_BUCKET && S3_ACCESS_KEY_ID && S3_SECRET_ACCESS_KEY ? {
-    endpoint: S3_ENDPOINT,
-    bucket: S3_BUCKET,
-    region: S3_REGION || "auto",
-    accessKeyId: S3_ACCESS_KEY_ID,
-    secretAccessKey: S3_SECRET_ACCESS_KEY
-  } : null;
-  const quota = Number(env.STORAGE_QUOTA_BYTES);
-  const bcryptCost = Number(env.BCRYPT_COST || 12);
-  if (!Number.isInteger(bcryptCost) || bcryptCost < 4 || bcryptCost > 15) {
-    throw new Error(`BCRYPT_COST must be a whole number from 4 to 15, got "${env.BCRYPT_COST}"`);
-  }
-  const home = env.ACCOUNT_HOME || env.HOME || env.USERPROFILE || ".";
-  return {
-    port: Number(env.PORT || 3e3),
-    database,
-    storage: {
-      driver,
-      localRoot: env.STORAGE_LOCAL_ROOT || "storage",
-      // Keys start with content/ (the pack, task 1.7), so the base is the site's root: …/content/manifest.json.
-      contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000",
-      s3,
-      quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
-      uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
-    },
-    monitoring: {
-      home,
-      backupsDir: (0, import_node_path.join)(home, "backups"),
-      appLogsDir: (0, import_node_path.join)(home, "petra-api", "logs"),
-      rawLogsDir: (0, import_node_path.join)(home, "logs"),
-      siteName: hostOf(env.CONTENT_BASE_URL),
-      alertEmail: env.ALERT_EMAIL?.trim() || null
-    },
-    auth: {
-      setupCode: env.SETUP_CODE?.trim() || null,
-      cookieSecure: env.COOKIE_SECURE !== "false",
-      bcryptCost
-    },
-    mail: { from: mailFrom(env.MAIL_FROM) },
-    // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
-    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
-    payouts: { key: payoutKeyOf(env.PAYOUT_KEY) }
-  };
-}
-
-// src/db.ts
-var import_knex = __toESM(require_knex(), 1);
-function createDatabase(config2) {
-  const { socketPath, host, port, ...credentials } = config2;
-  return (0, import_knex.default)({
-    client: "mysql2",
-    connection: {
-      // A socket, when configured, replaces host and port (see DatabaseConfig.socketPath).
-      ...socketPath ? { socketPath } : { host, port },
-      ...credentials,
-      charset: "utf8mb4",
-      // Times are UTC text (see time.ts); DECIMAL columns (coordinates, meters) come back as numbers.
-      timezone: "Z",
-      dateStrings: true,
-      decimalNumbers: true
-    },
-    // Shared hosting: keep the pool small (the plan allows 20 entry processes and 1 GB of memory).
-    pool: {
-      min: 0,
-      max: 5,
-      // Every connection works in UTC, whatever the server's own time zone is.
-      afterCreate: (connection, done) => {
-        connection.query("SET time_zone = '+00:00'", (error62) => done(error62, connection));
-      }
-    }
-  });
-}
-
-// src/env.ts
-var import_node_fs = require("node:fs");
-var import_node_path2 = require("node:path");
-function envFileCandidates() {
-  const candidates = [process.env.PETRA_ENV_FILE];
-  if (typeof __dirname !== "undefined") candidates.push((0, import_node_path2.join)(__dirname, ".env"));
-  candidates.push((0, import_node_path2.join)(process.cwd(), ".env"));
-  return candidates.filter((c) => Boolean(c));
-}
-function loadEnvFile() {
-  const file2 = envFileCandidates().find((candidate) => (0, import_node_fs.existsSync)(candidate)) ?? null;
-  if (file2) process.loadEnvFile(file2);
-  return file2;
-}
-
-// src/mail.ts
-var import_node_child_process = require("node:child_process");
-function headerValue(value) {
-  if (/[\r\n]/.test(value)) throw new Error("A mail header value cannot contain a line break");
-  return value;
-}
-function addressOf(from) {
-  const match = /<([^<>\s]+@[^<>\s]+)>\s*$/.exec(from);
-  return (match?.[1] ?? from).trim();
-}
-function sendmailMailer({
-  path = "/usr/sbin/sendmail",
-  from = null
-} = {}) {
-  return (message) => new Promise((resolve, reject) => {
-    const args = ["-t", "-i", ...from ? ["-f", addressOf(headerValue(from))] : []];
-    const child = (0, import_node_child_process.spawn)(path, args, { stdio: ["pipe", "ignore", "pipe"] });
-    let errors = "";
-    child.stderr.on("data", (chunk) => errors += chunk.toString());
-    child.on("error", reject);
-    child.on("close", (code) => code === 0 ? resolve() : reject(new Error(`sendmail exited ${code}: ${errors}`)));
-    const headers = [
-      ...from ? [`From: ${headerValue(from)}`] : [],
-      `To: ${headerValue(message.to)}`,
-      `Subject: ${headerValue(message.subject)}`,
-      "MIME-Version: 1.0",
-      "Content-Type: text/plain; charset=utf-8",
-      "Content-Transfer-Encoding: 8bit"
-    ];
-    child.stdin.end(`${headers.join("\n")}
-
-${message.text}
-`);
-  });
-}
-
 // ../../packages/shared/src/boundary.ts
 function boundingBox(area) {
   const polygons = area.type === "Polygon" ? [area.coordinates] : area.coordinates;
@@ -86791,7 +86621,7 @@ var LoginAttemptSchema = external_exports.strictObject({
 });
 var ACCOUNT_STATUSES = ["active", "disabled"];
 var ACCOUNT_CLIENTS = ["app", "web"];
-var ACCOUNT_CODE_PURPOSES = ["verify_email", "reset_password"];
+var ACCOUNT_CODE_PURPOSES = ["verify_email", "reset_password", "link_google"];
 var ACCOUNT_ATTEMPT_KINDS = ["sign_up", "sign_in", "send_code", "check_code"];
 var AccountSchema = external_exports.strictObject({
   id: IdSchema,
@@ -86806,6 +86636,12 @@ var AccountSchema = external_exports.strictObject({
   terms_accepted_at: DateTimeSchema.nullable(),
   /** Their phone for their bookings' contact details (C4, Q266; migration 040), in international form. */
   phone: external_exports.string().max(20).nullable(),
+  /**
+   * The ID Google gives the linked Google account (its `sub`, never reused by Google) and when it was linked (M1.4,
+   * migration 042). One Google account opens one Petra City account.
+   */
+  google_sub: external_exports.string().min(1).max(255).nullable(),
+  google_linked_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -87330,7 +87166,16 @@ var ChangeAccountPasswordRequestSchema = external_exports.strictObject({
   new_password: AccountPasswordSchema
 });
 var UpdateAccountRequestSchema = external_exports.strictObject({ name: PersonNameSchema });
-var DeleteAccountRequestSchema = external_exports.strictObject({ password: external_exports.string().min(1).max(1e3) });
+var GoogleIdTokenSchema = external_exports.string().trim().min(20, "google_token_invalid").max(8192, "google_token_invalid");
+var GoogleSignInRequestSchema = external_exports.strictObject({
+  id_token: GoogleIdTokenSchema,
+  accept_terms: external_exports.literal(true, { error: "terms_required" })
+});
+var GoogleCodeRequestSchema = external_exports.strictObject({ id_token: GoogleIdTokenSchema, code: EmailCodeSchema });
+var DeleteAccountRequestSchema = external_exports.union([
+  external_exports.strictObject({ password: external_exports.string().min(1).max(1e3) }),
+  external_exports.strictObject({ id_token: GoogleIdTokenSchema })
+]);
 var PhoneSchema = external_exports.string().trim().regex(/^\+?[0-9][0-9 ()-]{5,22}[0-9]$/, "phone_invalid");
 var requiredLine = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
 var blankToNull = (value) => typeof value === "string" && value.trim() === "" ? null : value;
@@ -89113,6 +88958,183 @@ var LINK_NUMBERS = [
 ];
 var PAIR = new RegExp(`(${DECIMAL})\\s*[,;\\s]\\s*(${DECIMAL})`);
 var ANY_DECIMAL = new RegExp(DECIMAL, "g");
+
+// src/accounts/google.ts
+var GOOGLE_FRESH_MS = 10 * 60 * 1e3;
+function googleClientIds(value) {
+  return (value ?? "").split(/[\s,;]+/).map((id) => id.trim()).filter((id) => /^[\w.-]+\.apps\.googleusercontent\.com$/.test(id));
+}
+
+// src/payouts/seal.ts
+var PAYOUT_KEY_BYTES = 32;
+function payoutKeyOf(text4) {
+  const value = text4?.trim();
+  if (!value) return null;
+  const key = Buffer.from(value, "base64");
+  if (key.length !== PAYOUT_KEY_BYTES) {
+    throw new Error(`PAYOUT_KEY must be ${PAYOUT_KEY_BYTES} random bytes written in base64`);
+  }
+  return key;
+}
+
+// src/config.ts
+function testerEmails(value) {
+  return (value ?? "").split(/[\s,;]+/).map((email3) => email3.trim().toLowerCase()).filter((email3) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email3));
+}
+function mailFrom(value) {
+  const from = value?.trim();
+  if (!from) return null;
+  if (/[\r\n]/.test(from) || !/^([^<>]*<[^<>\s]+@[^<>\s]+>|[^<>\s]+@[^<>\s]+)$/.test(from)) {
+    throw new Error(`MAIL_FROM must be an address such as "Petra City <no-reply@siqexperiance.com>", got "${from}"`);
+  }
+  return from;
+}
+function hostOf(url2) {
+  try {
+    return url2 ? new URL(url2).hostname : null;
+  } catch {
+    return null;
+  }
+}
+function readConfig(env = process.env) {
+  const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
+  const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
+    host: DATABASE_HOST || "localhost",
+    port: Number(DATABASE_PORT || 3306),
+    ...DATABASE_SOCKET ? { socketPath: DATABASE_SOCKET } : {},
+    database: DATABASE_NAME,
+    user: DATABASE_USER,
+    password: DATABASE_PASSWORD
+  } : null;
+  const driver = env.STORAGE_DRIVER === "s3" ? "s3" : "local";
+  if (env.STORAGE_DRIVER && env.STORAGE_DRIVER !== "local" && env.STORAGE_DRIVER !== "s3") {
+    throw new Error(`STORAGE_DRIVER must be "local" or "s3", got "${env.STORAGE_DRIVER}"`);
+  }
+  const { S3_ENDPOINT, S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = env;
+  const s3 = S3_ENDPOINT && S3_BUCKET && S3_ACCESS_KEY_ID && S3_SECRET_ACCESS_KEY ? {
+    endpoint: S3_ENDPOINT,
+    bucket: S3_BUCKET,
+    region: S3_REGION || "auto",
+    accessKeyId: S3_ACCESS_KEY_ID,
+    secretAccessKey: S3_SECRET_ACCESS_KEY
+  } : null;
+  const quota = Number(env.STORAGE_QUOTA_BYTES);
+  const bcryptCost = Number(env.BCRYPT_COST || 12);
+  if (!Number.isInteger(bcryptCost) || bcryptCost < 4 || bcryptCost > 15) {
+    throw new Error(`BCRYPT_COST must be a whole number from 4 to 15, got "${env.BCRYPT_COST}"`);
+  }
+  const home = env.ACCOUNT_HOME || env.HOME || env.USERPROFILE || ".";
+  return {
+    port: Number(env.PORT || 3e3),
+    database,
+    storage: {
+      driver,
+      localRoot: env.STORAGE_LOCAL_ROOT || "storage",
+      // Keys start with content/ (the pack, task 1.7), so the base is the site's root: …/content/manifest.json.
+      contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000",
+      s3,
+      quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
+      uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
+    },
+    monitoring: {
+      home,
+      backupsDir: (0, import_node_path.join)(home, "backups"),
+      appLogsDir: (0, import_node_path.join)(home, "petra-api", "logs"),
+      rawLogsDir: (0, import_node_path.join)(home, "logs"),
+      siteName: hostOf(env.CONTENT_BASE_URL),
+      alertEmail: env.ALERT_EMAIL?.trim() || null
+    },
+    auth: {
+      setupCode: env.SETUP_CODE?.trim() || null,
+      cookieSecure: env.COOKIE_SECURE !== "false",
+      bcryptCost
+    },
+    mail: { from: mailFrom(env.MAIL_FROM) },
+    // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
+    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
+    payouts: { key: payoutKeyOf(env.PAYOUT_KEY) },
+    google: { clientIds: googleClientIds(env.GOOGLE_CLIENT_IDS) }
+  };
+}
+
+// src/db.ts
+var import_knex = __toESM(require_knex(), 1);
+function createDatabase(config2) {
+  const { socketPath, host, port, ...credentials } = config2;
+  return (0, import_knex.default)({
+    client: "mysql2",
+    connection: {
+      // A socket, when configured, replaces host and port (see DatabaseConfig.socketPath).
+      ...socketPath ? { socketPath } : { host, port },
+      ...credentials,
+      charset: "utf8mb4",
+      // Times are UTC text (see time.ts); DECIMAL columns (coordinates, meters) come back as numbers.
+      timezone: "Z",
+      dateStrings: true,
+      decimalNumbers: true
+    },
+    // Shared hosting: keep the pool small (the plan allows 20 entry processes and 1 GB of memory).
+    pool: {
+      min: 0,
+      max: 5,
+      // Every connection works in UTC, whatever the server's own time zone is.
+      afterCreate: (connection, done) => {
+        connection.query("SET time_zone = '+00:00'", (error62) => done(error62, connection));
+      }
+    }
+  });
+}
+
+// src/env.ts
+var import_node_fs = require("node:fs");
+var import_node_path2 = require("node:path");
+function envFileCandidates() {
+  const candidates = [process.env.PETRA_ENV_FILE];
+  if (typeof __dirname !== "undefined") candidates.push((0, import_node_path2.join)(__dirname, ".env"));
+  candidates.push((0, import_node_path2.join)(process.cwd(), ".env"));
+  return candidates.filter((c) => Boolean(c));
+}
+function loadEnvFile() {
+  const file2 = envFileCandidates().find((candidate) => (0, import_node_fs.existsSync)(candidate)) ?? null;
+  if (file2) process.loadEnvFile(file2);
+  return file2;
+}
+
+// src/mail.ts
+var import_node_child_process = require("node:child_process");
+function headerValue(value) {
+  if (/[\r\n]/.test(value)) throw new Error("A mail header value cannot contain a line break");
+  return value;
+}
+function addressOf(from) {
+  const match = /<([^<>\s]+@[^<>\s]+)>\s*$/.exec(from);
+  return (match?.[1] ?? from).trim();
+}
+function sendmailMailer({
+  path = "/usr/sbin/sendmail",
+  from = null
+} = {}) {
+  return (message) => new Promise((resolve, reject) => {
+    const args = ["-t", "-i", ...from ? ["-f", addressOf(headerValue(from))] : []];
+    const child = (0, import_node_child_process.spawn)(path, args, { stdio: ["pipe", "ignore", "pipe"] });
+    let errors = "";
+    child.stderr.on("data", (chunk) => errors += chunk.toString());
+    child.on("error", reject);
+    child.on("close", (code) => code === 0 ? resolve() : reject(new Error(`sendmail exited ${code}: ${errors}`)));
+    const headers = [
+      ...from ? [`From: ${headerValue(from)}`] : [],
+      `To: ${headerValue(message.to)}`,
+      `Subject: ${headerValue(message.subject)}`,
+      "MIME-Version: 1.0",
+      "Content-Type: text/plain; charset=utf-8",
+      "Content-Transfer-Encoding: 8bit"
+    ];
+    child.stdin.end(`${headers.join("\n")}
+
+${message.text}
+`);
+  });
+}
 
 // src/bookings/routes.ts
 var import_express2 = __toESM(require_express2(), 1);

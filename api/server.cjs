@@ -1057,7 +1057,7 @@ var require_getRawTag = __commonJS({
     var nativeObjectToString = objectProto.toString;
     var symToStringTag = Symbol2 ? Symbol2.toStringTag : void 0;
     function getRawTag(value) {
-      var isOwn = hasOwnProperty.call(value, symToStringTag), tag = value[symToStringTag];
+      var isOwn = hasOwnProperty.call(value, symToStringTag), tag2 = value[symToStringTag];
       try {
         value[symToStringTag] = void 0;
         var unmasked = true;
@@ -1066,7 +1066,7 @@ var require_getRawTag = __commonJS({
       var result = nativeObjectToString.call(value);
       if (unmasked) {
         if (isOwn) {
-          value[symToStringTag] = tag;
+          value[symToStringTag] = tag2;
         } else {
           delete value[symToStringTag];
         }
@@ -1111,11 +1111,11 @@ var require_baseGetTag = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isObject.js
 var require_isObject = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isObject.js"(exports2, module2) {
-    function isObject3(value) {
+    function isObject4(value) {
       var type = typeof value;
       return value != null && (type == "object" || type == "function");
     }
-    module2.exports = isObject3;
+    module2.exports = isObject4;
   }
 });
 
@@ -1123,17 +1123,17 @@ var require_isObject = __commonJS({
 var require_isFunction = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isFunction.js"(exports2, module2) {
     var baseGetTag = require_baseGetTag();
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     var asyncTag = "[object AsyncFunction]";
     var funcTag = "[object Function]";
     var genTag = "[object GeneratorFunction]";
     var proxyTag = "[object Proxy]";
     function isFunction(value) {
-      if (!isObject3(value)) {
+      if (!isObject4(value)) {
         return false;
       }
-      var tag = baseGetTag(value);
-      return tag == funcTag || tag == genTag || tag == asyncTag || tag == proxyTag;
+      var tag2 = baseGetTag(value);
+      return tag2 == funcTag || tag2 == genTag || tag2 == asyncTag || tag2 == proxyTag;
     }
     module2.exports = isFunction;
   }
@@ -1190,7 +1190,7 @@ var require_baseIsNative = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseIsNative.js"(exports2, module2) {
     var isFunction = require_isFunction();
     var isMasked = require_isMasked();
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     var toSource = require_toSource();
     var reRegExpChar = /[\\^$.*+?()[\]{}|]/g;
     var reIsHostCtor = /^\[object .+?Constructor\]$/;
@@ -1202,7 +1202,7 @@ var require_baseIsNative = __commonJS({
       "^" + funcToString.call(hasOwnProperty).replace(reRegExpChar, "\\$&").replace(/hasOwnProperty|(function).*?(?=\\\()| for .+?(?=\\\])/g, "$1.*?") + "$"
     );
     function baseIsNative(value) {
-      if (!isObject3(value) || isMasked(value)) {
+      if (!isObject4(value) || isMasked(value)) {
         return false;
       }
       var pattern = isFunction(value) ? reIsNative : reIsHostCtor;
@@ -1948,13 +1948,13 @@ var require_nativeKeysIn = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseKeysIn.js
 var require_baseKeysIn = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseKeysIn.js"(exports2, module2) {
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     var isPrototype = require_isPrototype();
     var nativeKeysIn = require_nativeKeysIn();
     var objectProto = Object.prototype;
     var hasOwnProperty = objectProto.hasOwnProperty;
     function baseKeysIn(object2) {
-      if (!isObject3(object2)) {
+      if (!isObject4(object2)) {
         return nativeKeysIn(object2);
       }
       var isProto = isPrototype(object2), result = [];
@@ -2386,9 +2386,9 @@ var require_initCloneByTag = __commonJS({
     var uint8ClampedTag = "[object Uint8ClampedArray]";
     var uint16Tag = "[object Uint16Array]";
     var uint32Tag = "[object Uint32Array]";
-    function initCloneByTag(object2, tag, isDeep) {
+    function initCloneByTag(object2, tag2, isDeep) {
       var Ctor = object2.constructor;
-      switch (tag) {
+      switch (tag2) {
         case arrayBufferTag:
           return cloneArrayBuffer(object2);
         case boolTag:
@@ -2426,13 +2426,13 @@ var require_initCloneByTag = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseCreate.js
 var require_baseCreate = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseCreate.js"(exports2, module2) {
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     var objectCreate = Object.create;
     var baseCreate = /* @__PURE__ */ (function() {
       function object2() {
       }
       return function(proto) {
-        if (!isObject3(proto)) {
+        if (!isObject4(proto)) {
           return {};
         }
         if (objectCreate) {
@@ -2532,7 +2532,7 @@ var require_baseClone = __commonJS({
     var isArray = require_isArray();
     var isBuffer = require_isBuffer();
     var isMap = require_isMap();
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     var isSet = require_isSet();
     var keys = require_keys();
     var keysIn = require_keysIn();
@@ -2576,7 +2576,7 @@ var require_baseClone = __commonJS({
       if (result !== void 0) {
         return result;
       }
-      if (!isObject3(value)) {
+      if (!isObject4(value)) {
         return value;
       }
       var isArr = isArray(value);
@@ -2586,20 +2586,20 @@ var require_baseClone = __commonJS({
           return copyArray(value, result);
         }
       } else {
-        var tag = getTag(value), isFunc = tag == funcTag || tag == genTag;
+        var tag2 = getTag(value), isFunc = tag2 == funcTag || tag2 == genTag;
         if (isBuffer(value)) {
           return cloneBuffer(value, isDeep);
         }
-        if (tag == objectTag || tag == argsTag || isFunc && !object2) {
+        if (tag2 == objectTag || tag2 == argsTag || isFunc && !object2) {
           result = isFlat || isFunc ? {} : initCloneObject(value);
           if (!isDeep) {
             return isFlat ? copySymbolsIn(value, baseAssignIn(result, value)) : copySymbols(value, baseAssign(result, value));
           }
         } else {
-          if (!cloneableTags[tag]) {
+          if (!cloneableTags[tag2]) {
             return object2 ? value : {};
           }
-          result = initCloneByTag(value, tag, isDeep);
+          result = initCloneByTag(value, tag2, isDeep);
         }
       }
       stack || (stack = new Stack());
@@ -2785,9 +2785,9 @@ var require_isIterateeCall = __commonJS({
     var eq = require_eq();
     var isArrayLike = require_isArrayLike();
     var isIndex = require_isIndex();
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     function isIterateeCall(value, index, object2) {
-      if (!isObject3(object2)) {
+      if (!isObject4(object2)) {
         return false;
       }
       var type = typeof index;
@@ -2918,8 +2918,8 @@ var require_uniqueId = __commonJS({
 var require_timeout = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/util/timeout.js"(exports2, module2) {
     var KnexTimeoutError = class extends Error {
-      constructor(message) {
-        super(message);
+      constructor(message2) {
+        super(message2);
         this.name = "KnexTimeoutError";
       }
     };
@@ -4118,8 +4118,8 @@ var require_arrayIncludesWith = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_cacheHas.js
 var require_cacheHas = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_cacheHas.js"(exports2, module2) {
-    function cacheHas(cache, key2) {
-      return cache.has(key2);
+    function cacheHas(cache2, key2) {
+      return cache2.has(key2);
     }
     module2.exports = cacheHas;
   }
@@ -4287,12 +4287,12 @@ var require_memoize = __commonJS({
         throw new TypeError(FUNC_ERROR_TEXT);
       }
       var memoized = function() {
-        var args = arguments, key2 = resolver ? resolver.apply(this, args) : args[0], cache = memoized.cache;
-        if (cache.has(key2)) {
-          return cache.get(key2);
+        var args = arguments, key2 = resolver ? resolver.apply(this, args) : args[0], cache2 = memoized.cache;
+        if (cache2.has(key2)) {
+          return cache2.get(key2);
         }
         var result = func.apply(this, args);
-        memoized.cache = cache.set(key2, result) || cache;
+        memoized.cache = cache2.set(key2, result) || cache2;
         return result;
       };
       memoized.cache = new (memoize.Cache || MapCache)();
@@ -4310,12 +4310,12 @@ var require_memoizeCapped = __commonJS({
     var MAX_MEMOIZE_SIZE = 500;
     function memoizeCapped(func) {
       var result = memoize(func, function(key2) {
-        if (cache.size === MAX_MEMOIZE_SIZE) {
-          cache.clear();
+        if (cache2.size === MAX_MEMOIZE_SIZE) {
+          cache2.clear();
         }
         return key2;
       });
-      var cache = result.cache;
+      var cache2 = result.cache;
       return result;
     }
     module2.exports = memoizeCapped;
@@ -4426,8 +4426,8 @@ var require_isEmpty = __commonJS({
       if (isArrayLike(value) && (isArray(value) || typeof value == "string" || typeof value.splice == "function" || isBuffer(value) || isTypedArray(value) || isArguments(value))) {
         return !value.length;
       }
-      var tag = getTag(value);
-      if (tag == mapTag || tag == setTag) {
+      var tag2 = getTag(value);
+      if (tag2 == mapTag || tag2 == setTag) {
         return !value.size;
       }
       if (isPrototype(value)) {
@@ -4673,8 +4673,8 @@ var require_isError = __commonJS({
       if (!isObjectLike(value)) {
         return false;
       }
-      var tag = baseGetTag(value);
-      return tag == errorTag || tag == domExcTag || typeof value.message == "string" && typeof value.name == "string" && !isPlainObject2(value);
+      var tag2 = baseGetTag(value);
+      return tag2 == errorTag || tag2 == domExcTag || typeof value.message == "string" && typeof value.name == "string" && !isPlainObject2(value);
     }
     module2.exports = isError;
   }
@@ -5169,8 +5169,8 @@ var require_equalByTag = __commonJS({
     var dataViewTag = "[object DataView]";
     var symbolProto = Symbol2 ? Symbol2.prototype : void 0;
     var symbolValueOf = symbolProto ? symbolProto.valueOf : void 0;
-    function equalByTag(object2, other, tag, bitmask, customizer, equalFunc, stack) {
-      switch (tag) {
+    function equalByTag(object2, other, tag2, bitmask, customizer, equalFunc, stack) {
+      switch (tag2) {
         case dataViewTag:
           if (object2.byteLength != other.byteLength || object2.byteOffset != other.byteOffset) {
             return false;
@@ -5387,9 +5387,9 @@ var require_baseIsMatch = __commonJS({
 // ../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_isStrictComparable.js
 var require_isStrictComparable = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_isStrictComparable.js"(exports2, module2) {
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     function isStrictComparable(value) {
-      return value === value && !isObject3(value);
+      return value === value && !isObject4(value);
     }
     module2.exports = isStrictComparable;
   }
@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration42) {
-        return migration42.file;
+      getMigrationName(migration43) {
+        return migration43.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration42) => {
-        const migrationName = migrationSource.getMigrationName(migration42);
+      return migrations.filter((migration43) => {
+        const migrationName = migrationSource.getMigrationName(migration43);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6237,7 +6237,7 @@ var require_is = __commonJS({
     function isUndefined(value) {
       return typeof value === "undefined";
     }
-    function isObject3(value) {
+    function isObject4(value) {
       return typeof value === "object" && value !== null;
     }
     function isFunction(value) {
@@ -6248,7 +6248,7 @@ var require_is = __commonJS({
       isNumber,
       isBoolean,
       isUndefined,
-      isObject: isObject3,
+      isObject: isObject4,
       isFunction
     };
   }
@@ -6279,34 +6279,34 @@ var require_logger = __commonJS({
         this._error = error62;
         this._deprecate = deprecate;
       }
-      _log(message, userFn, colorFn) {
+      _log(message2, userFn, colorFn) {
         if (userFn != null && !isFunction(userFn)) {
           throw new TypeError("Extensions to knex logger must be functions!");
         }
         if (isFunction(userFn)) {
-          userFn(message);
+          userFn(message2);
           return;
         }
-        if (!isString(message)) {
-          message = inspect(message, {
+        if (!isString(message2)) {
+          message2 = inspect(message2, {
             depth: this._inspectionDepth,
             colors: this._enableColors
           });
         }
-        console.log(colorFn ? colorFn(message) : message);
+        console.log(colorFn ? colorFn(message2) : message2);
       }
-      debug(message) {
-        this._log(message, this._debug);
+      debug(message2) {
+        this._log(message2, this._debug);
       }
-      warn(message) {
-        this._log(message, this._warn, color.yellow);
+      warn(message2) {
+        this._log(message2, this._warn, color.yellow);
       }
-      error(message) {
-        this._log(message, this._error, color.red);
+      error(message2) {
+        this._log(message2, this._error, color.red);
       }
       deprecate(method, alternative) {
-        const message = `${method} is deprecated, please use ${alternative}`;
-        this._log(message, this._deprecate, color.yellow);
+        const message2 = `${method} is deprecated, please use ${alternative}`;
+        this._log(message2, this._deprecate, color.yellow);
       }
     };
     function resolveIsEnabledColors(enableColorsParam) {
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration42) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration42);
+          migrations.map(async (migration43) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration43);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name2 = this.config.name;
         if (name2) {
           if (!completed.map((m) => m.name).includes(name2)) {
-            migrationToRun = newMigrations.find((migration42) => {
-              return this.config.migrationSource.getMigrationName(migration42) === name2;
+            migrationToRun = newMigrations.find((migration43) => {
+              return this.config.migrationSource.getMigrationName(migration43) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration42) => {
-              return completedMigrations.map((migration43) => migration43.name).includes(
-                this.config.migrationSource.getMigrationName(migration42)
+            return all ? allMigrations.filter((migration43) => {
+              return completedMigrations.map((migration44) => migration44.name).includes(
+                this.config.migrationSource.getMigrationName(migration43)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration42) => {
-            return completed.map((migration43) => migration43.name).includes(this.config.migrationSource.getMigrationName(migration42));
+          const completedMigrations = all.filter((migration43) => {
+            return completed.map((migration44) => migration44.name).includes(this.config.migrationSource.getMigrationName(migration43));
           });
           let migrationToRun;
           const name2 = this.config.name;
           if (name2) {
-            migrationToRun = completedMigrations.find((migration42) => {
-              return this.config.migrationSource.getMigrationName(migration42) === name2;
+            migrationToRun = completedMigrations.find((migration43) => {
+              return this.config.migrationSource.getMigrationName(migration43) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration42) => this.config.migrationSource.getMigrationName(migration42) === name2
+          (migration43) => this.config.migrationSource.getMigrationName(migration43) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration42) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration43) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration42)
+            this.config.migrationSource.getMigrationName(migration43)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration42) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration42);
+          migrationsToRun.map(async (migration43) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration43);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration42) => this.config.migrationSource.getMigrationName(migration42) === name2
+          (migration43) => this.config.migrationSource.getMigrationName(migration43) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration42) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration43) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration42)
+            this.config.migrationSource.getMigrationName(migration43)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration42) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration42);
+          migrationsToRun.map(async (migration43) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration43);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration42) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration42);
+      async _validateMigrationStructure(migration43) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration43);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration42
+          migration43
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration42;
+        return migration43;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration42) => {
+        const lastBatchMigrations = migrationNames.map((migration43) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration42.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration43.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration42) => {
-          const name2 = this.config.migrationSource.getMigrationName(migration42);
+        migrations.forEach((migration43) => {
+          const name2 = this.config.migrationSource.getMigrationName(migration43);
           this._activeMigration.fileName = name2;
-          const migrationContent = this.config.migrationSource.getMigration(migration42);
+          const migrationContent = this.config.migrationSource.getMigration(migration43);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration42]);
+                await beforeEach(trx2, [migration43]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name2
                 );
-                await afterEach(trx2, [migration42]);
+                await afterEach(trx2, [migration43]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration42]);
+            await beforeEach(trxOrKnex, [migration43]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name2
             );
-            await afterEach(trxOrKnex, [migration42]);
+            await afterEach(trxOrKnex, [migration43]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -7072,7 +7072,7 @@ var require_baseTrim = __commonJS({
 var require_toNumber = __commonJS({
   "../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/toNumber.js"(exports2, module2) {
     var baseTrim = require_baseTrim();
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     var isSymbol = require_isSymbol();
     var NAN = 0 / 0;
     var reIsBadHex = /^[-+]0x[0-9a-f]+$/i;
@@ -7086,9 +7086,9 @@ var require_toNumber = __commonJS({
       if (isSymbol(value)) {
         return NAN;
       }
-      if (isObject3(value)) {
+      if (isObject4(value)) {
         var other = typeof value.valueOf == "function" ? value.valueOf() : value;
-        value = isObject3(other) ? other + "" : other;
+        value = isObject4(other) ? other + "" : other;
       }
       if (typeof value != "string") {
         return value === 0 ? value : +value;
@@ -7656,7 +7656,7 @@ var require_baseMergeDeep = __commonJS({
     var isArrayLikeObject = require_isArrayLikeObject();
     var isBuffer = require_isBuffer();
     var isFunction = require_isFunction();
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     var isPlainObject2 = require_isPlainObject();
     var isTypedArray = require_isTypedArray();
     var safeGet = require_safeGet();
@@ -7690,7 +7690,7 @@ var require_baseMergeDeep = __commonJS({
           newValue = objValue;
           if (isArguments(objValue)) {
             newValue = toPlainObject(objValue);
-          } else if (!isObject3(objValue) || isFunction(objValue)) {
+          } else if (!isObject4(objValue) || isFunction(objValue)) {
             newValue = initCloneObject(srcValue);
           }
         } else {
@@ -7715,7 +7715,7 @@ var require_baseMerge = __commonJS({
     var assignMergeValue = require_assignMergeValue();
     var baseFor = require_baseFor();
     var baseMergeDeep = require_baseMergeDeep();
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     var keysIn = require_keysIn();
     var safeGet = require_safeGet();
     function baseMerge(object2, source2, srcIndex, customizer, stack) {
@@ -7724,7 +7724,7 @@ var require_baseMerge = __commonJS({
       }
       baseFor(source2, function(srcValue, key2) {
         stack || (stack = new Stack());
-        if (isObject3(srcValue)) {
+        if (isObject4(srcValue)) {
           baseMergeDeep(object2, source2, key2, srcIndex, baseMerge, customizer, stack);
         } else {
           var newValue = customizer ? customizer(safeGet(object2, key2), srcValue, key2 + "", object2, source2, stack) : void 0;
@@ -7893,7 +7893,7 @@ var require_make_knex = __commonJS({
     var QueryInterface = require_method_constants();
     var merge2 = require_merge();
     var batchInsert = require_batch_insert();
-    var { isObject: isObject3 } = require_is();
+    var { isObject: isObject4 } = require_is();
     var { setHiddenProperty } = require_security();
     var KNEX_PROPERTY_DEFINITIONS = {
       client: {
@@ -7976,15 +7976,15 @@ var require_make_knex = __commonJS({
         raw() {
           return this.client.raw.apply(this.client, arguments);
         },
-        batchInsert(table, batch, chunkSize = 1e3) {
-          return batchInsert(this, table, batch, chunkSize);
+        batchInsert(table2, batch, chunkSize = 1e3) {
+          return batchInsert(this, table2, batch, chunkSize);
         },
         // Creates a new transaction.
         // If container is provided, returns a promise for when the transaction is resolved.
         // If container is not provided, returns a promise with a transaction that is resolved
         // when transaction is ready to be used.
         transaction(container, _config) {
-          if (!_config && isObject3(container)) {
+          if (!_config && isObject4(container)) {
             _config = container;
             container = null;
           }
@@ -8805,7 +8805,7 @@ var require_toArray = __commonJS({
       if (symIterator && value[symIterator]) {
         return iteratorToArray(value[symIterator]());
       }
-      var tag = getTag(value), func = tag == mapTag ? mapToArray : tag == setTag ? setToArray : values;
+      var tag2 = getTag(value), func = tag2 == mapTag ? mapToArray : tag2 == setTag ? setToArray : values;
       return func(value);
     }
     module2.exports = toArray;
@@ -8986,9 +8986,9 @@ var require_joinclause = __commonJS({
       }
     }
     var JoinClause = class {
-      constructor(table, type, schema) {
+      constructor(table2, type, schema) {
         this.schema = schema;
-        this.table = table;
+        this.table = table2;
         this.joinType = type;
         this.and = this;
         this.clauses = [];
@@ -9375,7 +9375,7 @@ var require_querybuilder = __commonJS({
     var {
       isBoolean,
       isNumber,
-      isObject: isObject3,
+      isObject: isObject4,
       isString,
       isFunction
     } = require_is();
@@ -9626,17 +9626,17 @@ var require_querybuilder = __commonJS({
       }
       // Adds a join clause to the query, allowing for advanced joins
       // with an anonymous function as the second argument.
-      join(table, first, ...args) {
+      join(table2, first, ...args) {
         let join7;
-        const schema = table instanceof _Builder || typeof table === "function" ? void 0 : this._single.schema;
+        const schema = table2 instanceof _Builder || typeof table2 === "function" ? void 0 : this._single.schema;
         const joinType = this._joinType();
         if (typeof first === "function") {
-          join7 = new JoinClause(table, joinType, schema);
+          join7 = new JoinClause(table2, joinType, schema);
           first.call(join7, join7);
         } else if (joinType === "raw") {
-          join7 = new JoinClause(this.client.raw(table, first), "raw");
+          join7 = new JoinClause(this.client.raw(table2, first), "raw");
         } else {
-          join7 = new JoinClause(table, joinType, schema);
+          join7 = new JoinClause(table2, joinType, schema);
           if (first) {
             join7.on(first, ...args);
           }
@@ -9695,7 +9695,7 @@ var require_querybuilder = __commonJS({
         if (typeof column === "function") {
           return this.whereWrapped(column);
         }
-        if (isObject3(column) && !column.isRawInstance)
+        if (isObject4(column) && !column.isRawInstance)
           return this._objectWhere(column);
         if (column && column.isRawInstance && argsLength === 1)
           return this.whereRaw(column);
@@ -9745,7 +9745,7 @@ var require_querybuilder = __commonJS({
       orWhere(column, ...args) {
         this._bool("or");
         const obj = column;
-        if (isObject3(obj) && !obj.isRawInstance) {
+        if (isObject4(obj) && !obj.isRawInstance) {
           return this.whereWrapped(function() {
             for (const key2 in obj) {
               this.andWhere(key2, obj[key2]);
@@ -9757,7 +9757,7 @@ var require_querybuilder = __commonJS({
       orWhereColumn(column, ...args) {
         this._bool("or");
         const obj = column;
-        if (isObject3(obj) && !obj.isRawInstance) {
+        if (isObject4(obj) && !obj.isRawInstance) {
           return this.whereWrapped(function() {
             for (const key2 in obj) {
               this.andWhereColumn(key2, "=", obj[key2]);
@@ -9994,7 +9994,7 @@ var require_querybuilder = __commonJS({
       _orderByArray(columnDefs) {
         for (let i = 0; i < columnDefs.length; i++) {
           const columnInfo = columnDefs[i];
-          if (isObject3(columnInfo)) {
+          if (isObject4(columnInfo)) {
             this._statements.push({
               grouping: "order",
               type: "orderByBasic",
@@ -10084,7 +10084,7 @@ var require_querybuilder = __commonJS({
       orHaving(column, ...args) {
         this._bool("or");
         const obj = column;
-        if (isObject3(obj) && !obj.isRawInstance) {
+        if (isObject4(obj) && !obj.isRawInstance) {
           return this.havingWrapped(function() {
             for (const key2 in obj) {
               this.andHaving(key2, obj[key2]);
@@ -10213,7 +10213,7 @@ var require_querybuilder = __commonJS({
       // set the skip binding parameter (= insert the raw value in the query) for an attribute.
       _setSkipBinding(attribute, options) {
         let skipBinding = options;
-        if (isObject3(options)) {
+        if (isObject4(options)) {
           skipBinding = options.skipBinding;
         }
         this._single.skipBinding = this._single.skipBinding || {};
@@ -10290,7 +10290,7 @@ var require_querybuilder = __commonJS({
       }
       // Increments a column's value by the specified amount.
       increment(column, amount = 1) {
-        if (isObject3(column)) {
+        if (isObject4(column)) {
           for (const key2 in column) {
             this._counter(key2, column[key2]);
           }
@@ -10300,7 +10300,7 @@ var require_querybuilder = __commonJS({
       }
       // Decrements a column's value by the specified amount.
       decrement(column, amount = 1) {
-        if (isObject3(column)) {
+        if (isObject4(column)) {
           for (const key2 in column) {
             this._counter(key2, -column[key2]);
           }
@@ -10603,7 +10603,7 @@ var require_querybuilder = __commonJS({
       }
       // Wheres for JSON
       _isJsonObject(jsonValue) {
-        return isObject3(jsonValue) && !(jsonValue instanceof _Builder);
+        return isObject4(jsonValue) && !(jsonValue instanceof _Builder);
       }
       _whereJsonWrappedValue(type, column, value) {
         const whereJsonClause = {
@@ -10925,7 +10925,7 @@ var require_transform = __commonJS({
     var isArray = require_isArray();
     var isBuffer = require_isBuffer();
     var isFunction = require_isFunction();
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     var isTypedArray = require_isTypedArray();
     function transform2(object2, iteratee, accumulator) {
       var isArr = isArray(object2), isArrLike = isArr || isBuffer(object2) || isTypedArray(object2);
@@ -10934,7 +10934,7 @@ var require_transform = __commonJS({
         var Ctor = object2 && object2.constructor;
         if (isArrLike) {
           accumulator = isArr ? new Ctor() : [];
-        } else if (isObject3(object2)) {
+        } else if (isObject4(object2)) {
           accumulator = isFunction(Ctor) ? baseCreate(getPrototype(object2)) : {};
         } else {
           accumulator = {};
@@ -10952,7 +10952,7 @@ var require_transform = __commonJS({
 // ../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/formatter/formatterUtils.js
 var require_formatterUtils = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/formatter/formatterUtils.js"(exports2, module2) {
-    var { isObject: isObject3 } = require_is();
+    var { isObject: isObject4 } = require_is();
     function compileCallback(callback, method, client, bindingsHolder) {
       const builder = client.queryBuilder();
       callback.call(builder, builder);
@@ -10973,7 +10973,7 @@ var require_formatterUtils = __commonJS({
       } else if (type === "bool") {
         if (value === "false") value = 0;
         return `'${value ? 1 : 0}'`;
-      } else if ((type === "json" || type === "jsonb") && isObject3(value)) {
+      } else if ((type === "json" || type === "jsonb") && isObject4(value)) {
         return `'${JSON.stringify(value)}'`;
       } else {
         return client._escapeBinding(value.toString());
@@ -11343,7 +11343,7 @@ var require_raw = __commonJS({
     var helpers = require_helpers();
     var saveAsyncStack = require_save_async_stack();
     var { nanoid: nanoid3 } = require_nanoid();
-    var { isNumber, isObject: isObject3 } = require_is();
+    var { isNumber, isObject: isObject4 } = require_is();
     var {
       augmentWithBuilderInterface
     } = require_builder_interface_augmenter();
@@ -11363,7 +11363,7 @@ var require_raw = __commonJS({
       }
       set(sql, bindings) {
         this.sql = sql;
-        this.bindings = isObject3(bindings) && !bindings.toSQL || bindings === void 0 ? bindings : [bindings];
+        this.bindings = isObject4(bindings) && !bindings.toSQL || bindings === void 0 ? bindings : [bindings];
         return this;
       }
       timeout(ms, { cancel } = {}) {
@@ -11569,10 +11569,10 @@ var require_baseSet = __commonJS({
     var assignValue = require_assignValue();
     var castPath = require_castPath();
     var isIndex = require_isIndex();
-    var isObject3 = require_isObject();
+    var isObject4 = require_isObject();
     var toKey = require_toKey();
     function baseSet(object2, path, value, customizer) {
-      if (!isObject3(object2)) {
+      if (!isObject4(object2)) {
         return object2;
       }
       path = castPath(path, object2);
@@ -11586,7 +11586,7 @@ var require_baseSet = __commonJS({
           var objValue = nested[key2];
           newValue = customizer ? customizer(objValue, key2, nested) : void 0;
           if (newValue === void 0) {
-            newValue = isObject3(objValue) ? objValue : isIndex(path[index + 1]) ? [] : {};
+            newValue = isObject4(objValue) ? objValue : isIndex(path[index + 1]) ? [] : {};
           }
         }
         assignValue(nested, key2, newValue);
@@ -11732,10 +11732,10 @@ var require_querycompiler = __commonJS({
       _preValidate() {
         const method = this.method;
         const verb = hasOwn(methodAliases, method) ? methodAliases[method] : method;
-        const invalid3 = this.invalidClauses[verb];
-        if (!invalid3) return;
-        for (let i = 0; i < invalid3.length; i++) {
-          const clause = invalid3[i];
+        const invalid4 = this.invalidClauses[verb];
+        if (!invalid4) return;
+        for (let i = 0; i < invalid4.length; i++) {
+          const clause = invalid4[i];
           const hasNonEmptyGrouped = hasOwn(this.grouped, clause) && this.grouped[clause].length > 0;
           const hasNonEmptySingle = hasOwn(this.single, clause) && this.single[clause] != null;
           if (hasNonEmptyGrouped || hasNonEmptySingle) {
@@ -12033,7 +12033,7 @@ var require_querycompiler = __commonJS({
         if (!joins) return "";
         while (++i < joins.length) {
           const join7 = joins[i];
-          const table = this._joinTable(join7);
+          const table2 = this._joinTable(join7);
           if (i > 0) sql += " ";
           if (join7.joinType === "raw") {
             sql += unwrapRaw_(
@@ -12045,7 +12045,7 @@ var require_querycompiler = __commonJS({
             );
           } else {
             sql += join7.joinType + " join " + wrap_(
-              table,
+              table2,
               void 0,
               this.builder,
               this.client,
@@ -13214,8 +13214,8 @@ var require_compiler = __commonJS({
         build3.call(this, builder);
       };
     }
-    function prefixedTableName(prefix, table) {
-      return prefix ? `${prefix}.${table}` : table;
+    function prefixedTableName(prefix, table2) {
+      return prefix ? `${prefix}.${table2}` : table2;
     }
     function throwOnlyPGError(operationName) {
       throw new Error(
@@ -13254,7 +13254,7 @@ var require_tablebuilder = __commonJS({
     var assign = require_assign();
     var toArray = require_toArray();
     var helpers = require_helpers();
-    var { isString, isFunction, isObject: isObject3 } = require_is();
+    var { isString, isFunction, isObject: isObject4 } = require_is();
     var TableBuilder = class {
       constructor(client, method, tableName, tableNameLike, fn) {
         this.client = client;
@@ -13288,7 +13288,7 @@ var require_tablebuilder = __commonJS({
       }
       // The "timestamps" call is really just sets the `created_at` and `updated_at` columns.
       timestamps(useTimestamps, defaultToNow, useCamelCase) {
-        if (isObject3(useTimestamps)) {
+        if (isObject4(useTimestamps)) {
           ({ useTimestamps, defaultToNow, useCamelCase } = useTimestamps);
         }
         const method = useTimestamps === true ? "timestamp" : "datetime";
@@ -13883,8 +13883,8 @@ var require_tablecompiler = __commonJS({
       // index type, such as primary or index, which makes the index unique.
       _indexCommand(type, tableName, columns) {
         if (!Array.isArray(columns)) columns = columns ? [columns] : [];
-        const table = tableName.replace(/\.|-/g, "_");
-        const indexName = (table + "_" + columns.join("_") + "_" + type).toLowerCase();
+        const table2 = tableName.replace(/\.|-/g, "_");
+        const indexName = (table2 + "_" + columns.join("_") + "_" + type).toLowerCase();
         return this.formatter.wrap(indexName);
       }
       _getPrimaryKeys() {
@@ -14720,12 +14720,12 @@ var require_client = __commonJS({
           this.driver = this._driver();
         } catch (e) {
           const packageName = this._packageName || this.driverName;
-          const message = `Knex: run
+          const message2 = `Knex: run
 $ npm install ${packageName} --save`;
-          this.logger.error(`${message}
+          this.logger.error(`${message2}
 ${e.message}
 ${e.stack}`);
-          throw new Error(`${message}
+          throw new Error(`${message2}
 ${e.message}`);
         }
       }
@@ -15352,12 +15352,12 @@ var require_sqlite_transaction = __commonJS({
           }
         });
       }
-      _logAndDispose(conn, message, cause) {
-        const error62 = new Error(message);
+      _logAndDispose(conn, message2, cause) {
+        const error62 = new Error(message2);
         error62.cause = cause;
         conn.__knex__disposed = error62;
         this.client.logger.warn(
-          `Transaction_Sqlite: ${message}:
+          `Transaction_Sqlite: ${message2}:
 ${cause instanceof Error ? cause.message : String(cause)}`
         );
       }
@@ -15561,12 +15561,12 @@ var require_sqlite_querycompiler = __commonJS({
       }
       // Compile a truncate table statement into SQL.
       truncate() {
-        const { table } = this.single;
+        const { table: table2 } = this.single;
         return {
           sql: `delete from ${this.tableName}`,
           output() {
             return this.query({
-              sql: `delete from sqlite_sequence where name = '${table}'`
+              sql: `delete from sqlite_sequence where name = '${table2}'`
             }).catch(noop);
           }
         };
@@ -15574,9 +15574,9 @@ var require_sqlite_querycompiler = __commonJS({
       // Compiles a `columnInfo` query
       columnInfo() {
         const column = this.single.columnInfo;
-        const table = this.client.customWrapIdentifier(this.single.table, identity);
+        const table2 = this.client.customWrapIdentifier(this.single.table, identity);
         return {
-          sql: `PRAGMA table_info(\`${table}\`)`,
+          sql: `PRAGMA table_info(\`${table2}\`)`,
           output(resp) {
             const maxLengthRegex = /.*\((\d+)\)/;
             const out = reduce(
@@ -15817,7 +15817,7 @@ var require_sqlite_tablecompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/sqlite3/schema/sqlite-tablecompiler.js"(exports2, module2) {
     var filter = require_filter();
     var identity = require_identity();
-    var { isObject: isObject3 } = require_is();
+    var { isObject: isObject4 } = require_is();
     var { normalizeArr } = require_helpers();
     var TableCompiler = require_tablecompiler();
     var { formatDefault } = require_formatterUtils();
@@ -15922,7 +15922,7 @@ var require_sqlite_tablecompiler = __commonJS({
       unique(columns, indexName) {
         let deferrable;
         let predicate;
-        if (isObject3(indexName)) {
+        if (isObject4(indexName)) {
           ({ indexName, deferrable, predicate } = indexName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -15942,7 +15942,7 @@ var require_sqlite_tablecompiler = __commonJS({
         indexName = indexName ? this.formatter.wrap(indexName) : this._indexCommand("index", this.tableNameRaw, columns);
         columns = this.formatter.columnize(columns);
         let predicate;
-        if (isObject3(options)) {
+        if (isObject4(options)) {
           ({ predicate } = options);
         }
         const predicateQuery = predicate ? " " + this.client.queryCompiler(predicate).where() : "";
@@ -15966,7 +15966,7 @@ var require_sqlite_tablecompiler = __commonJS({
           (column) => this.client.customWrapIdentifier(column, identity)
         );
         let deferrable;
-        if (isObject3(constraintName)) {
+        if (isObject4(constraintName)) {
           ({ constraintName, deferrable } = constraintName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -16329,7 +16329,7 @@ var require_parser = __commonJS({
           t({ text: "TABLE" }, (v) => null),
           exists,
           schema,
-          table,
+          table2,
           t({ text: "(" }, (v) => null),
           columnDefinitionList,
           tableConstraintList,
@@ -16618,7 +16618,7 @@ var require_parser = __commonJS({
       return s(
         [
           t({ text: "REFERENCES" }, (v) => null),
-          table,
+          table2,
           columnNameListOptional,
           o(
             m(a([deleteReference, updateReference, matchReference])),
@@ -16697,7 +16697,7 @@ var require_parser = __commonJS({
           schema,
           index,
           t({ text: "ON" }, (v) => null),
-          table,
+          table2,
           t({ text: "(" }, (v) => null),
           indexedColumnList,
           t({ text: ")" }, (v) => null),
@@ -16725,7 +16725,7 @@ var require_parser = __commonJS({
     function index(ctx) {
       return s([identifier], (v) => ({ index: v[0] }))(ctx);
     }
-    function table(ctx) {
+    function table2(ctx) {
       return s([identifier], (v) => ({ table: v[0] }))(ctx);
     }
     function where(ctx) {
@@ -16880,7 +16880,7 @@ var require_compiler2 = __commonJS({
       return `CREATE${temporary(ast, wrap)} TABLE${exists(ast, wrap)} ${schema(
         ast,
         wrap
-      )}${table(ast, wrap)} (${columnDefinitionList(
+      )}${table2(ast, wrap)} (${columnDefinitionList(
         ast,
         wrap
       )}${tableConstraintList(ast, wrap)})${rowid(ast, wrap)}`;
@@ -17009,7 +17009,7 @@ var require_compiler2 = __commonJS({
       )}) ${foreignKeyClause(ast.references, wrap)}`;
     }
     function foreignKeyClause(ast, wrap) {
-      return `REFERENCES ${table(ast, wrap)}${columnNameListOptional(
+      return `REFERENCES ${table2(ast, wrap)}${columnNameListOptional(
         ast,
         wrap
       )}${deleteUpdateMatchList(ast, wrap)}${deferrable(ast.deferrable, wrap)}`;
@@ -17045,7 +17045,7 @@ var require_compiler2 = __commonJS({
       return `CREATE${unique2(ast, wrap)} INDEX${exists(ast, wrap)} ${schema(
         ast,
         wrap
-      )}${index(ast, wrap)} on ${table(ast, wrap)} (${indexedColumnList(
+      )}${index(ast, wrap)} on ${table2(ast, wrap)} (${indexedColumnList(
         ast,
         wrap
       )})${where(ast, wrap)}`;
@@ -17062,7 +17062,7 @@ var require_compiler2 = __commonJS({
     function index(ast, wrap) {
       return identifier(ast.index, wrap);
     }
-    function table(ast, wrap) {
+    function table2(ast, wrap) {
       return identifier(ast.table, wrap);
     }
     function where(ast, wrap) {
@@ -17807,8 +17807,8 @@ var require_pg_querycompiler = __commonJS({
         if (!usingTables) return;
         let sql = "using ";
         if (Array.isArray(usingTables)) {
-          sql += usingTables.map((table) => {
-            return this.formatter.wrap(table);
+          sql += usingTables.map((table2) => {
+            return this.formatter.wrap(table2);
           }).join(",");
         } else {
           sql += this.formatter.wrap(usingTables);
@@ -17911,7 +17911,7 @@ var require_pg_querycompiler = __commonJS({
       }
       _lockingClause(lockMode) {
         const tables = this.single.lockTables || [];
-        return lockMode + (tables.length ? " of " + tables.filter(Boolean).map((table) => this.formatter.wrap(table)).join(", ") : "");
+        return lockMode + (tables.length ? " of " + tables.filter(Boolean).map((table2) => this.formatter.wrap(table2)).join(", ") : "");
       }
       _groupOrder(item, type) {
         return super._groupOrderNulls(item, type);
@@ -17938,12 +17938,12 @@ var require_pg_querycompiler = __commonJS({
       columnInfo() {
         const column = this.single.columnInfo;
         let schema = this.single.schema;
-        const table = this.client.customWrapIdentifier(this.single.table, identity);
+        const table2 = this.client.customWrapIdentifier(this.single.table, identity);
         if (schema) {
           schema = this.client.customWrapIdentifier(schema, identity);
         }
         const sql = "select * from information_schema.columns where table_name = ? and table_catalog = current_database()";
-        const bindings = [table];
+        const bindings = [table2];
         return this._buildColumnInfoQuery(schema, sql, bindings, column);
       }
       _buildColumnInfoQuery(schema, sql, bindings, column) {
@@ -18112,7 +18112,7 @@ var require_pg_querybuilder = __commonJS({
 var require_pg_columncompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/postgres/schema/pg-columncompiler.js"(exports2, module2) {
     var ColumnCompiler = require_columncompiler();
-    var { isObject: isObject3, isNumber } = require_is();
+    var { isObject: isObject4, isNumber } = require_is();
     var { toNumber } = require_helpers();
     var commentEscapeRegex = /(?<!')'(?!')/g;
     var ColumnCompiler_PG = class extends ColumnCompiler {
@@ -18171,7 +18171,7 @@ var require_pg_columncompiler = __commonJS({
           this.client.config.defaultDateTimePrecision
         ) ? `(${this.client.config.defaultDateTimePrecision})` : "";
         let useTz;
-        if (isObject3(withoutTz)) {
+        if (isObject4(withoutTz)) {
           ({ useTz, precision } = withoutTz);
         } else {
           useTz = !withoutTz;
@@ -18226,7 +18226,7 @@ var require_pg_tablecompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/postgres/schema/pg-tablecompiler.js"(exports2, module2) {
     var has = require_has();
     var TableCompiler = require_tablecompiler();
-    var { isObject: isObject3, isString } = require_is();
+    var { isObject: isObject4, isString } = require_is();
     var TableCompiler_PG = class extends TableCompiler {
       constructor(client, tableBuilder) {
         super(client, tableBuilder);
@@ -18249,10 +18249,10 @@ var require_pg_tablecompiler = __commonJS({
         });
       }
       compileAdd(builder) {
-        const table = this.formatter.wrap(builder);
+        const table2 = this.formatter.wrap(builder);
         const columns = this.prefixArray("add column", this.getColumns(builder));
         return this.pushQuery({
-          sql: `alter table ${table} ${columns.join(", ")}`
+          sql: `alter table ${table2} ${columns.join(", ")}`
         });
       }
       // Adds the "create" query to the query sequence.
@@ -18277,7 +18277,7 @@ var require_pg_tablecompiler = __commonJS({
           const columns = pks[0].args[0];
           let constraintName = pks[0].args[1] || "";
           let deferrable;
-          if (isObject3(constraintName)) {
+          if (isObject4(constraintName)) {
             ({ constraintName, deferrable } = constraintName);
           }
           deferrable = deferrable ? ` deferrable initially ${deferrable}` : "";
@@ -18350,7 +18350,7 @@ var require_pg_tablecompiler = __commonJS({
       // -------
       primary(columns, constraintName) {
         let deferrable;
-        if (isObject3(constraintName)) {
+        if (isObject4(constraintName)) {
           ({ constraintName, deferrable } = constraintName);
         }
         deferrable = deferrable ? ` deferrable initially ${deferrable}` : "";
@@ -18367,7 +18367,7 @@ var require_pg_tablecompiler = __commonJS({
         let deferrable;
         let useConstraint = true;
         let predicate;
-        if (isObject3(indexName)) {
+        if (isObject4(indexName)) {
           ({ indexName, deferrable, useConstraint, predicate } = indexName);
           if (useConstraint === void 0) {
             useConstraint = !!deferrable || !predicate;
@@ -18401,7 +18401,7 @@ var require_pg_tablecompiler = __commonJS({
         let indexType;
         if (isString(options)) {
           storageEngineIndexType = options;
-        } else if (isObject3(options)) {
+        } else if (isObject4(options)) {
           ({ indexType, storageEngineIndexType, predicate } = options);
         }
         const predicateQuery = predicate ? " " + this.client.queryCompiler(predicate).where() : "";
@@ -19725,12 +19725,12 @@ var require_mssql_querycompiler = __commonJS({
       columnInfo() {
         const column = this.single.columnInfo;
         let schema = this.single.schema;
-        const table = this.client.customWrapIdentifier(this.single.table, identity);
+        const table2 = this.client.customWrapIdentifier(this.single.table, identity);
         if (schema) {
           schema = this.client.customWrapIdentifier(schema, identity);
         }
         let sql = `select [COLUMN_NAME], [COLUMN_DEFAULT], [DATA_TYPE], [CHARACTER_MAXIMUM_LENGTH], [IS_NULLABLE] from INFORMATION_SCHEMA.COLUMNS where table_name = ? and table_catalog = ?`;
-        const bindings = [table, this.client.database()];
+        const bindings = [table2, this.client.database()];
         if (schema) {
           sql += " and table_schema = ?";
           bindings.push(schema);
@@ -19917,8 +19917,8 @@ var require_mssql_compiler = __commonJS({
       }
     };
     SchemaCompiler_MSSQL.prototype.dropTablePrefix = "DROP TABLE ";
-    function prefixedTableName(prefix, table) {
-      return prefix ? `${prefix}.${table}` : table;
+    function prefixedTableName(prefix, table2) {
+      return prefix ? `${prefix}.${table2}` : table2;
     }
     module2.exports = SchemaCompiler_MSSQL;
   }
@@ -19929,7 +19929,7 @@ var require_mssql_tablecompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/mssql/schema/mssql-tablecompiler.js"(exports2, module2) {
     var TableCompiler = require_tablecompiler();
     var helpers = require_helpers();
-    var { isObject: isObject3 } = require_is();
+    var { isObject: isObject4 } = require_is();
     var TableCompiler_MSSQL = class extends TableCompiler {
       constructor(client, tableBuilder) {
         super(client, tableBuilder);
@@ -20089,7 +20089,7 @@ ELSE
       index(columns, indexName, options) {
         indexName = indexName ? this.formatter.wrap(indexName) : this._indexCommand("index", this.tableNameRaw, columns);
         let predicate;
-        if (isObject3(options)) {
+        if (isObject4(options)) {
           ({ predicate } = options);
         }
         const predicateQuery = predicate ? " " + this.client.queryCompiler(predicate).where() : "";
@@ -20107,7 +20107,7 @@ ELSE
        */
       primary(columns, constraintName) {
         let deferrable;
-        if (isObject3(constraintName)) {
+        if (isObject4(constraintName)) {
           ({ constraintName, deferrable } = constraintName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -20140,7 +20140,7 @@ ELSE
         let deferrable;
         let useConstraint = false;
         let predicate;
-        if (isObject3(indexName)) {
+        if (isObject4(indexName)) {
           ({ indexName, deferrable, useConstraint, predicate } = indexName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -21004,10 +21004,10 @@ var require_mysql_querycompiler = __commonJS({
       // Compiles a `columnInfo` query.
       columnInfo() {
         const column = this.single.columnInfo;
-        const table = this.client.customWrapIdentifier(this.single.table, identity);
+        const table2 = this.client.customWrapIdentifier(this.single.table, identity);
         return {
           sql: "select * from information_schema.columns where table_name = ? and table_schema = ?",
-          bindings: [table, this.client.database()],
+          bindings: [table2, this.client.database()],
           output(resp) {
             const out = resp.reduce(function(columns, val) {
               columns[val.COLUMN_NAME] = {
@@ -21189,7 +21189,7 @@ var require_mysql_compiler = __commonJS({
 var require_mysql_tablecompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/mysql/schema/mysql-tablecompiler.js"(exports2, module2) {
     var TableCompiler = require_tablecompiler();
-    var { isObject: isObject3, isString } = require_is();
+    var { isObject: isObject4, isString } = require_is();
     var TableCompiler_MySQL = class extends TableCompiler {
       constructor(client, tableBuilder) {
         super(client, tableBuilder);
@@ -21235,10 +21235,10 @@ var require_mysql_tablecompiler = __commonJS({
       // Renames a column on the table.
       renameColumn(from, to) {
         const compiler = this;
-        const table = this.tableName();
+        const table2 = this.tableName();
         const wrapped = this.formatter.wrap(from) + " " + this.formatter.wrap(to);
         this.pushQuery({
-          sql: `show full fields from ${table} where field = ` + this.client.parameter(from, this.tableBuilder, this.bindingsHolder),
+          sql: `show full fields from ${table2} where field = ` + this.client.parameter(from, this.tableBuilder, this.bindingsHolder),
           output(resp) {
             const column = resp[0];
             const runner = this;
@@ -21253,7 +21253,7 @@ var require_mysql_tablecompiler = __commonJS({
                   reject(e);
                 }
               }).then(function() {
-                let sql = `alter table ${table} change ${wrapped} ${column.Type}`;
+                let sql = `alter table ${table2} change ${wrapped} ${column.Type}`;
                 if (String(column.Null).toUpperCase() !== "YES") {
                   sql += ` NOT NULL`;
                 } else {
@@ -21391,7 +21391,7 @@ var require_mysql_tablecompiler = __commonJS({
         let indexType;
         if (isString(options)) {
           indexType = options;
-        } else if (isObject3(options)) {
+        } else if (isObject4(options)) {
           ({ indexType, storageEngineIndexType } = options);
         }
         indexName = indexName ? this.formatter.wrap(indexName) : this._indexCommand("index", this.tableNameRaw, columns);
@@ -21404,7 +21404,7 @@ var require_mysql_tablecompiler = __commonJS({
       }
       primary(columns, constraintName) {
         let deferrable;
-        if (isObject3(constraintName)) {
+        if (isObject4(constraintName)) {
           ({ constraintName, deferrable } = constraintName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -21459,7 +21459,7 @@ var require_mysql_tablecompiler = __commonJS({
       unique(columns, indexName) {
         let storageEngineIndexType;
         let deferrable;
-        if (isObject3(indexName)) {
+        if (isObject4(indexName)) {
           ({ indexName, deferrable, storageEngineIndexType } = indexName);
         }
         if (deferrable && deferrable !== "not deferrable") {
@@ -21524,7 +21524,7 @@ var require_mysql_tablecompiler = __commonJS({
 var require_mysql_columncompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/mysql/schema/mysql-columncompiler.js"(exports2, module2) {
     var ColumnCompiler = require_columncompiler();
-    var { isObject: isObject3 } = require_is();
+    var { isObject: isObject4 } = require_is();
     var { toNumber } = require_helpers();
     var commentEscapeRegex = /(?<!\\)'/g;
     var ColumnCompiler_MySQL = class extends ColumnCompiler {
@@ -21577,19 +21577,19 @@ var require_mysql_columncompiler = __commonJS({
         return `enum('${allowed.join("', '")}')`;
       }
       datetime(precision) {
-        if (isObject3(precision)) {
+        if (isObject4(precision)) {
           ({ precision } = precision);
         }
         return typeof precision === "number" ? `datetime(${precision})` : "datetime";
       }
       timestamp(precision) {
-        if (isObject3(precision)) {
+        if (isObject4(precision)) {
           ({ precision } = precision);
         }
         return typeof precision === "number" ? `timestamp(${precision})` : "timestamp";
       }
       time(precision) {
-        if (isObject3(precision)) {
+        if (isObject4(precision)) {
           ({ precision } = precision);
         }
         return typeof precision === "number" ? `time(${precision})` : "time";
@@ -21612,7 +21612,7 @@ var require_mysql_columncompiler = __commonJS({
         if (value === null || value === void 0) {
           return;
         }
-        if ((this.type === "json" || this.type === "jsonb") && isObject3(value)) {
+        if ((this.type === "json" || this.type === "jsonb") && isObject4(value)) {
           return `default ('${JSON.stringify(value)}')`;
         }
         const defaultVal = super.defaultTo.apply(this, arguments);
@@ -28717,24 +28717,24 @@ var require_umd = __commonJS({
         var INT_CACHE = {};
         var UINT_CACHE = {};
         function fromInt(value, unsigned) {
-          var obj, cachedObj, cache;
+          var obj, cachedObj, cache2;
           if (unsigned) {
             value >>>= 0;
-            if (cache = 0 <= value && value < 256) {
+            if (cache2 = 0 <= value && value < 256) {
               cachedObj = UINT_CACHE[value];
               if (cachedObj) return cachedObj;
             }
             obj = fromBits(value, 0, true);
-            if (cache) UINT_CACHE[value] = obj;
+            if (cache2) UINT_CACHE[value] = obj;
             return obj;
           } else {
             value |= 0;
-            if (cache = -128 <= value && value < 128) {
+            if (cache2 = -128 <= value && value < 128) {
               cachedObj = INT_CACHE[value];
               if (cachedObj) return cachedObj;
             }
             obj = fromBits(value, value < 0 ? -1 : 0, false);
-            if (cache) INT_CACHE[value] = obj;
+            if (cache2) INT_CACHE[value] = obj;
             return obj;
           }
         }
@@ -29393,8 +29393,8 @@ var require_bom_handling = __commonJS({
     "use strict";
     var BOMChar = "\uFEFF";
     exports2.PrependBOM = PrependBOMWrapper;
-    function PrependBOMWrapper(encoder2, options) {
-      this.encoder = encoder2;
+    function PrependBOMWrapper(encoder3, options) {
+      this.encoder = encoder3;
       this.addBOM = true;
     }
     PrependBOMWrapper.prototype.write = function(str) {
@@ -29408,8 +29408,8 @@ var require_bom_handling = __commonJS({
       return this.encoder.end();
     };
     exports2.StripBOM = StripBOMWrapper;
-    function StripBOMWrapper(decoder, options) {
-      this.decoder = decoder;
+    function StripBOMWrapper(decoder2, options) {
+      this.decoder = decoder2;
       this.pass = false;
       this.options = options || {};
     }
@@ -31339,15 +31339,15 @@ var require_dbcs_codec = __commonJS({
       this.nodeIdx = 0;
       return ret;
     };
-    function findIdx(table, val) {
-      if (table[0] > val) {
+    function findIdx(table2, val) {
+      if (table2[0] > val) {
         return -1;
       }
       var l = 0;
-      var r = table.length;
+      var r = table2.length;
       while (l < r - 1) {
         var mid = l + (r - l + 1 >> 1);
-        if (table[mid] <= val) {
+        if (table2[mid] <= val) {
           l = mid;
         } else {
           r = mid;
@@ -32985,14 +32985,14 @@ var require_lib4 = __commonJS({
     module2.exports.encodings = null;
     module2.exports.defaultCharUnicode = "\uFFFD";
     module2.exports.defaultCharSingleByte = "?";
-    module2.exports.encode = function encode4(str, encoding, options) {
+    module2.exports.encode = function encode5(str, encoding, options) {
       str = "" + (str || "");
-      var encoder2 = module2.exports.getEncoder(encoding, options);
-      var res = encoder2.write(str);
-      var trail = encoder2.end();
+      var encoder3 = module2.exports.getEncoder(encoding, options);
+      var res = encoder3.write(str);
+      var trail = encoder3.end();
       return trail && trail.length > 0 ? Buffer2.concat([res, trail]) : res;
     };
-    module2.exports.decode = function decode3(buf, encoding, options) {
+    module2.exports.decode = function decode4(buf, encoding, options) {
       if (typeof buf === "string") {
         if (!module2.exports.skipDecodeWarning) {
           console.error("Iconv-lite warning: decode()-ing strings is deprecated. Refer to https://github.com/ashtuchkin/iconv-lite/wiki/Use-Buffers-when-decoding");
@@ -33000,9 +33000,9 @@ var require_lib4 = __commonJS({
         }
         buf = Buffer2.from("" + (buf || ""), "binary");
       }
-      var decoder = module2.exports.getDecoder(encoding, options);
-      var res = decoder.write(buf);
-      var trail = decoder.end();
+      var decoder2 = module2.exports.getDecoder(encoding, options);
+      var res = decoder2.write(buf);
+      var trail = decoder2.end();
       return trail ? res + trail : res;
     };
     module2.exports.encodingExists = function encodingExists(enc) {
@@ -33060,19 +33060,19 @@ var require_lib4 = __commonJS({
     };
     module2.exports.getEncoder = function getEncoder(encoding, options) {
       var codec2 = module2.exports.getCodec(encoding);
-      var encoder2 = new codec2.encoder(options, codec2);
+      var encoder3 = new codec2.encoder(options, codec2);
       if (codec2.bomAware && options && options.addBOM) {
-        encoder2 = new bomHandling.PrependBOM(encoder2, options);
+        encoder3 = new bomHandling.PrependBOM(encoder3, options);
       }
-      return encoder2;
+      return encoder3;
     };
     module2.exports.getDecoder = function getDecoder(encoding, options) {
       var codec2 = module2.exports.getCodec(encoding);
-      var decoder = new codec2.decoder(options, codec2);
+      var decoder2 = new codec2.decoder(options, codec2);
       if (codec2.bomAware && !(options && options.stripBOM === false)) {
-        decoder = new bomHandling.StripBOM(decoder, options);
+        decoder2 = new bomHandling.StripBOM(decoder2, options);
       }
-      return decoder;
+      return decoder2;
     };
     module2.exports.enableStreamingAPI = function enableStreamingAPI(streamModule2) {
       if (module2.exports.supportsStreams) {
@@ -33245,33 +33245,33 @@ var require_string2 = __commonJS({
       if (Buffer.isEncoding(encoding)) {
         return buffer.toString(encoding, start, end);
       }
-      let decoder;
+      let decoder2;
       if (!options) {
-        decoder = decoderCache.get(encoding);
-        if (!decoder) {
-          decoder = Iconv.getDecoder(encoding);
-          decoderCache.set(encoding, decoder);
+        decoder2 = decoderCache.get(encoding);
+        if (!decoder2) {
+          decoder2 = Iconv.getDecoder(encoding);
+          decoderCache.set(encoding, decoder2);
         }
       } else {
         const decoderArgs = { encoding, options };
         const decoderKey = JSON.stringify(decoderArgs);
-        decoder = decoderCache.get(decoderKey);
-        if (!decoder) {
-          decoder = Iconv.getDecoder(decoderArgs.encoding, decoderArgs.options);
-          decoderCache.set(decoderKey, decoder);
+        decoder2 = decoderCache.get(decoderKey);
+        if (!decoder2) {
+          decoder2 = Iconv.getDecoder(decoderArgs.encoding, decoderArgs.options);
+          decoderCache.set(decoderKey, decoder2);
         }
       }
-      const res = decoder.write(buffer.slice(start, end));
-      const trail = decoder.end();
+      const res = decoder2.write(buffer.slice(start, end));
+      const trail = decoder2.end();
       return trail ? res + trail : res;
     };
     exports2.encode = function(string4, encoding, options) {
       if (Buffer.isEncoding(encoding)) {
         return Buffer.from(string4, encoding);
       }
-      const encoder2 = Iconv.getEncoder(encoding, options || {});
-      const res = encoder2.write(string4);
-      const trail = encoder2.end();
+      const encoder3 = Iconv.getEncoder(encoding, options || {});
+      const res = encoder3.write(string4);
+      const trail = encoder3.end();
       return trail && trail.length > 0 ? Buffer.concat([res, trail]) : res;
     };
   }
@@ -33720,19 +33720,19 @@ var require_packet = __commonJS({
       readLengthCodedNumberSigned(bigNumberStrings) {
         return this.readLengthCodedNumber(bigNumberStrings, true);
       }
-      readLengthCodedNumberExt(tag, bigNumberStrings, signed) {
+      readLengthCodedNumberExt(tag2, bigNumberStrings, signed) {
         let word0, word1;
         let res;
-        if (tag === 251) {
+        if (tag2 === 251) {
           return null;
         }
-        if (tag === 252) {
+        if (tag2 === 252) {
           return this.readInt8() + (this.readInt8() << 8);
         }
-        if (tag === 253) {
+        if (tag2 === 253) {
           return this.readInt8() + (this.readInt8() << 8) + (this.readInt8() << 16);
         }
-        if (tag === 254) {
+        if (tag2 === 254) {
           word0 = this.readInt32();
           word1 = this.readInt32();
           if (word1 === 0) {
@@ -33750,7 +33750,7 @@ var require_packet = __commonJS({
           return resNumber;
         }
         console.trace();
-        throw new Error(`Should not reach here: ${tag}`);
+        throw new Error(`Should not reach here: ${tag2}`);
       }
       readFloat() {
         const res = this.buffer.readFloatLE(this.offset);
@@ -34297,12 +34297,12 @@ var require_packet = __commonJS({
           this.skip(1);
           sqlState = this.readBuffer(5).toString();
         }
-        const message = this.readString(void 0, encoding);
-        const err = new Error(message);
+        const message2 = this.readString(void 0, encoding);
+        const err = new Error(message2);
         err.code = ErrorCodeToName[errorCode];
         err.errno = errorCode;
         err.sqlState = sqlState;
-        err.sqlMessage = message;
+        err.sqlMessage = message2;
         return err;
       }
       writeInt32(n) {
@@ -37275,7 +37275,7 @@ var require_packets = __commonJS({
         const insertId = args.insertId || 0;
         const serverStatus = args.serverStatus || 0;
         const warningCount = args.warningCount || 0;
-        const message = args.message || "";
+        const message2 = args.message || "";
         let length = 9 + Packet.lengthCodedNumberLength(affectedRows);
         length += Packet.lengthCodedNumberLength(insertId);
         const buffer = Buffer.allocUnsafe(length);
@@ -37286,7 +37286,7 @@ var require_packets = __commonJS({
         packet.writeLengthCodedNumber(insertId);
         packet.writeInt16(serverStatus);
         packet.writeInt16(warningCount);
-        packet.writeString(message, encoding);
+        packet.writeString(message2, encoding);
         packet._name = "OK";
         return packet;
       }
@@ -37327,9 +37327,9 @@ var require_packets = __commonJS({
         const code = packet.readInt16();
         packet.readString(1, "ascii");
         packet.readString(5, "ascii");
-        const message = packet.readNullTerminatedString("utf8");
+        const message2 = packet.readNullTerminatedString("utf8");
         const error62 = new _Error();
-        error62.message = message;
+        error62.message = message2;
         error62.code = code;
         return error62;
       }
@@ -38297,9 +38297,9 @@ var require_server_handshake = __commonJS({
             break;
           case CommandCode.FIELD_LIST:
             if (connection.listeners("field_list").length) {
-              const table = packet.readNullTerminatedString(encoding);
+              const table2 = packet.readNullTerminatedString(encoding);
               const fields = packet.readString(void 0, encoding);
-              connection.emit("field_list", table, fields);
+              connection.emit("field_list", table2, fields);
             } else {
               connection.writeError({
                 code: Errors.ER_WARN_DEPRECATED_SYNTAX,
@@ -40319,9 +40319,9 @@ var require_tls_session_cache = __commonJS({
         this.key = `${host}:${port}:${Boolean(rejectUnauthorized)}:${Boolean(verifyIdentity)}`;
       }
       _sessions() {
-        const cache = caches.get(this.ssl);
-        if (cache !== void 0 && sameMaterial(cache.material, this.material)) {
-          return cache.sessions;
+        const cache2 = caches.get(this.ssl);
+        if (cache2 !== void 0 && sameMaterial(cache2.material, this.material)) {
+          return cache2.sessions;
         }
         return void 0;
       }
@@ -40476,15 +40476,15 @@ var require_named_placeholders = __commonJS({
         config3.placeholder = "?";
       }
       let ncache = 100;
-      let cache;
+      let cache2;
       if (typeof config3.cache === "number") {
         ncache = config3.cache;
       }
       if (typeof config3.cache === "object") {
-        cache = config3.cache;
+        cache2 = config3.cache;
       }
-      if (config3.cache !== false && !cache) {
-        cache = require_lib3().createLRU({ max: ncache });
+      if (config3.cache !== false && !cache2) {
+        cache2 = require_lib3().createLRU({ max: ncache });
       }
       function toArrayParams(tree, params) {
         const arr = [];
@@ -40530,12 +40530,12 @@ var require_named_placeholders = __commonJS({
       }
       function compile2(query, paramsObj) {
         let tree;
-        if (cache && (tree = cache.get(query))) {
+        if (cache2 && (tree = cache2.get(query))) {
           return toArrayParams(tree, paramsObj);
         }
         tree = join7(parse4(query));
-        if (cache) {
-          cache.set(query, tree);
+        if (cache2) {
+          cache2.set(query, tree);
         }
         return toArrayParams(tree, paramsObj);
       }
@@ -40981,11 +40981,11 @@ var require_connection = __commonJS({
         });
         this.stream = secureSocket;
       }
-      protocolError(message, code) {
+      protocolError(message2, code) {
         if (this._closing) {
           return;
         }
-        const err = new Error(message);
+        const err = new Error(message2);
         err.fatal = true;
         err.code = code || "PROTOCOL_ERROR";
         this.emit("error", err);
@@ -43187,20 +43187,20 @@ var require_mysql22 = __commonJS({
         try {
           this.driver = this._driver();
         } catch (e) {
-          let message = `Knex: run
+          let message2 = `Knex: run
 $ npm install ${this.driverName}`;
           const nodeMajorVersion = process.version.replace(/^v/, "").split(".")[0];
           if (nodeMajorVersion <= 12) {
-            message += `@3.2.0`;
+            message2 += `@3.2.0`;
             this.logger.error(
               "Mysql2 version 3.2.0 is the latest version to support Node.js 12 or lower."
             );
           }
-          message += ` --save`;
-          this.logger.error(`${message}
+          message2 += ` --save`;
+          this.logger.error(`${message2}
 ${e.message}
 ${e.stack}`);
-          throw new Error(`${message}
+          throw new Error(`${message2}
 ${e.message}`);
         }
       }
@@ -43238,9 +43238,9 @@ var require_utils3 = __commonJS({
       generateCombinedName(logger, postfix, name2, subNames) {
         const crypto2 = require("crypto");
         if (!Array.isArray(subNames)) subNames = subNames ? [subNames] : [];
-        const table = name2.replace(/\.|-/g, "_");
+        const table2 = name2.replace(/\.|-/g, "_");
         const subNamesPart = subNames.join("_");
-        let result = `${table}_${subNamesPart.length ? subNamesPart + "_" : ""}${postfix}`.toLowerCase();
+        let result = `${table2}_${subNamesPart.length ? subNamesPart + "_" : ""}${postfix}`.toLowerCase();
         if (result.length > this.limit) {
           logger.warn(
             `Automatically generated name "${result}" exceeds ${this.limit} character limit for Oracle Database ${this.oracleVersion}. Using base64 encoded sha1 of that name instead.`
@@ -43735,7 +43735,7 @@ var require_oracle_tablecompiler = __commonJS({
     var TableCompiler = require_tablecompiler();
     var helpers = require_helpers();
     var Trigger = require_trigger();
-    var { isObject: isObject3 } = require_is();
+    var { isObject: isObject4 } = require_is();
     var TableCompiler_Oracle = class extends TableCompiler {
       constructor() {
         super(...arguments);
@@ -43766,10 +43766,10 @@ var require_oracle_tablecompiler = __commonJS({
         );
       }
       compileAdd(builder) {
-        const table = this.formatter.wrap(builder);
+        const table2 = this.formatter.wrap(builder);
         const columns = this.prefixArray("add column", this.getColumns(builder));
         return this.pushQuery({
-          sql: `alter table ${table} ${columns.join(", ")}`
+          sql: `alter table ${table2} ${columns.join(", ")}`
         });
       }
       // Adds the "create" query to the query sequence.
@@ -43811,7 +43811,7 @@ var require_oracle_tablecompiler = __commonJS({
       }
       primary(columns, constraintName) {
         let deferrable;
-        if (isObject3(constraintName)) {
+        if (isObject4(constraintName)) {
           ({ constraintName, deferrable } = constraintName);
         }
         deferrable = deferrable ? ` deferrable initially ${deferrable}` : "";
@@ -43852,7 +43852,7 @@ var require_oracle_tablecompiler = __commonJS({
       }
       unique(columns, indexName) {
         let deferrable;
-        if (isObject3(indexName)) {
+        if (isObject4(indexName)) {
           ({ indexName, deferrable } = indexName);
         }
         deferrable = deferrable ? ` deferrable initially ${deferrable}` : "";
@@ -44112,11 +44112,11 @@ var require_oracle_querycompiler = __commonJS({
       // Compiles a `columnInfo` query.
       columnInfo() {
         const column = this.single.columnInfo;
-        const table = this.client.customWrapIdentifier(this.single.table, identity);
+        const table2 = this.client.customWrapIdentifier(this.single.table, identity);
         const sql = `select * from xmltable( '/ROWSET/ROW'
       passing dbms_xmlgen.getXMLType('
       select char_col_decl_length, column_name, data_type, data_default, nullable
-      from all_tab_columns where table_name = ''${table}'' ')
+      from all_tab_columns where table_name = ''${table2}'' ')
       columns
       CHAR_COL_DECL_LENGTH number, COLUMN_NAME varchar2(200), DATA_TYPE varchar2(106),
       DATA_DEFAULT clob, NULLABLE varchar2(1))`;
@@ -44743,7 +44743,7 @@ var require_oracledb_tablecompiler = __commonJS({
 var require_oracledb_columncompiler = __commonJS({
   "../../node_modules/.pnpm/knex@3.3.0_mysql2@3.24.6_@t_a9c91798cf5eada8ab15c5136029ecdd/node_modules/knex/lib/dialects/oracledb/schema/oracledb-columncompiler.js"(exports2, module2) {
     var ColumnCompiler_Oracle = require_oracle_columncompiler();
-    var { isObject: isObject3 } = require_is();
+    var { isObject: isObject4 } = require_is();
     var ColumnCompiler_Oracledb = class extends ColumnCompiler_Oracle {
       constructor() {
         super(...arguments);
@@ -44752,7 +44752,7 @@ var require_oracledb_columncompiler = __commonJS({
       }
       datetime(withoutTz) {
         let useTz;
-        if (isObject3(withoutTz)) {
+        if (isObject4(withoutTz)) {
           ({ useTz } = withoutTz);
         } else {
           useTz = !withoutTz;
@@ -44761,7 +44761,7 @@ var require_oracledb_columncompiler = __commonJS({
       }
       timestamp(withoutTz) {
         let useTz;
-        if (isObject3(withoutTz)) {
+        if (isObject4(withoutTz)) {
           ({ useTz } = withoutTz);
         } else {
           useTz = !withoutTz;
@@ -45415,13 +45415,13 @@ var require_redshift_querycompiler = __commonJS({
       columnInfo() {
         const column = this.single.columnInfo;
         let schema = this.single.schema;
-        const table = this.client.customWrapIdentifier(this.single.table, identity);
+        const table2 = this.client.customWrapIdentifier(this.single.table, identity);
         if (schema) {
           schema = this.client.customWrapIdentifier(schema, identity);
         }
         const sql = "select * from information_schema.columns where table_name = ? and table_catalog = ?";
         const bindings = [
-          table.toLowerCase(),
+          table2.toLowerCase(),
           this.client.database().toLowerCase()
         ];
         return this._buildColumnInfoQuery(schema, sql, bindings, column);
@@ -46575,7 +46575,7 @@ var require_depd = __commonJS({
       }
       return false;
     }
-    function convertDataDescriptorToAccessor(obj, prop, message) {
+    function convertDataDescriptorToAccessor(obj, prop, message2) {
       var descriptor = Object.getOwnPropertyDescriptor(obj, prop);
       var value = descriptor.value;
       descriptor.get = function getter() {
@@ -46615,8 +46615,8 @@ var require_depd = __commonJS({
       var stack = getStack();
       var site = callSiteLocation(stack[1]);
       var file2 = site[0];
-      function deprecate(message) {
-        log.call(deprecate, message);
+      function deprecate(message2) {
+        log.call(deprecate, message2);
       }
       deprecate._file = file2;
       deprecate._ignored = isignored(namespace);
@@ -46645,7 +46645,7 @@ var require_depd = __commonJS({
       var str = process.env.TRACE_DEPRECATION || "";
       return containsNamespace(str, namespace);
     }
-    function log(message, site) {
+    function log(message2, site) {
       var haslisteners = eehaslisteners(process, "deprecation");
       if (!haslisteners && this._ignored) {
         return;
@@ -46684,7 +46684,7 @@ var require_depd = __commonJS({
         return;
       }
       this._warned[key2] = true;
-      var msg = message;
+      var msg = message2;
       if (!msg) {
         msg = callSite === depSite || !callSite.name ? defaultMessage(depSite) : defaultMessage(callSite);
       }
@@ -46770,7 +46770,7 @@ var require_depd = __commonJS({
     function prepareObjectStackTrace(obj, stack) {
       return stack;
     }
-    function wrapfunction(fn, message) {
+    function wrapfunction(fn, message2) {
       if (typeof fn !== "function") {
         throw new TypeError("argument fn must be a function");
       }
@@ -46785,10 +46785,10 @@ var require_depd = __commonJS({
         "message",
         "site",
         '"use strict"\nreturn function (' + args + ") {log.call(deprecate, message, site)\nreturn fn.apply(this, arguments)\n}"
-      )(fn, log, this, message, site);
+      )(fn, log, this, message2, site);
       return deprecatedfn;
     }
-    function wrapproperty(obj, prop, message) {
+    function wrapproperty(obj, prop, message2) {
       if (!obj || typeof obj !== "object" && typeof obj !== "function") {
         throw new TypeError("argument obj must be object");
       }
@@ -46804,25 +46804,25 @@ var require_depd = __commonJS({
       var site = callSiteLocation(stack[1]);
       site.name = prop;
       if ("value" in descriptor) {
-        descriptor = convertDataDescriptorToAccessor(obj, prop, message);
+        descriptor = convertDataDescriptorToAccessor(obj, prop, message2);
       }
       var get = descriptor.get;
       var set2 = descriptor.set;
       if (typeof get === "function") {
         descriptor.get = function getter() {
-          log.call(deprecate, message, site);
+          log.call(deprecate, message2, site);
           return get.apply(this, arguments);
         };
       }
       if (typeof set2 === "function") {
         descriptor.set = function setter() {
-          log.call(deprecate, message, site);
+          log.call(deprecate, message2, site);
           return set2.apply(this, arguments);
         };
       }
       Object.defineProperty(obj, prop, descriptor);
     }
-    function DeprecationError(namespace, message, stack) {
+    function DeprecationError(namespace, message2, stack) {
       var error62 = new Error();
       var stackString;
       Object.defineProperty(error62, "constructor", {
@@ -46831,7 +46831,7 @@ var require_depd = __commonJS({
       Object.defineProperty(error62, "message", {
         configurable: true,
         enumerable: false,
-        value: message,
+        value: message2,
         writable: true
       });
       Object.defineProperty(error62, "name", {
@@ -46986,9 +46986,9 @@ var require_statuses = __commonJS({
     function createMessageToStatusCodeMap(codes2) {
       var map2 = {};
       Object.keys(codes2).forEach(function forEachCode(code) {
-        var message = codes2[code];
+        var message2 = codes2[code];
         var status2 = Number(code);
-        map2[message.toLowerCase()] = status2;
+        map2[message2.toLowerCase()] = status2;
       });
       return map2;
     }
@@ -46997,10 +46997,10 @@ var require_statuses = __commonJS({
         return Number(code);
       });
     }
-    function getStatusCode(message) {
-      var msg = message.toLowerCase();
+    function getStatusCode(message2) {
+      var msg = message2.toLowerCase();
       if (!Object.prototype.hasOwnProperty.call(status.code, msg)) {
-        throw new Error('invalid status message: "' + message + '"');
+        throw new Error('invalid status message: "' + message2 + '"');
       }
       return status.code[msg];
     }
@@ -47153,8 +47153,8 @@ var require_http_errors = __commonJS({
     }
     function createClientErrorConstructor(HttpError, name2, code) {
       var className = toClassName(name2);
-      function ClientError(message) {
-        var msg = message != null ? message : statuses.message[code];
+      function ClientError(message2) {
+        var msg = message2 != null ? message2 : statuses.message[code];
         var err = new Error(msg);
         Error.captureStackTrace(err, ClientError);
         setPrototypeOf(err, ClientError.prototype);
@@ -47192,8 +47192,8 @@ var require_http_errors = __commonJS({
     }
     function createServerErrorConstructor(HttpError, name2, code) {
       var className = toClassName(name2);
-      function ServerError(message) {
-        var msg = message != null ? message : statuses.message[code];
+      function ServerError(message2) {
+        var msg = message2 != null ? message2 : statuses.message[code];
         var err = new Error(msg);
         Error.captureStackTrace(err, ServerError);
         setPrototypeOf(err, ServerError.prototype);
@@ -47464,13 +47464,13 @@ var require_raw_body = __commonJS({
         }));
       }
       var received = 0;
-      var decoder;
+      var decoder2;
       try {
-        decoder = getDecoder(encoding);
+        decoder2 = getDecoder(encoding);
       } catch (err) {
         return done(err);
       }
-      var buffer = decoder ? "" : [];
+      var buffer = decoder2 ? "" : [];
       stream.on("aborted", onAborted);
       stream.on("close", cleanup);
       stream.on("data", onData);
@@ -47515,8 +47515,8 @@ var require_raw_body = __commonJS({
             received,
             type: "entity.too.large"
           }));
-        } else if (decoder) {
-          buffer += decoder.write(chunk);
+        } else if (decoder2) {
+          buffer += decoder2.write(chunk);
         } else {
           buffer.push(chunk);
         }
@@ -47532,7 +47532,7 @@ var require_raw_body = __commonJS({
             type: "request.size.invalid"
           }));
         } else {
-          var string4 = decoder ? buffer + (decoder.end() || "") : Buffer.concat(buffer);
+          var string4 = decoder2 ? buffer + (decoder2.end() || "") : Buffer.concat(buffer);
           done(null, string4);
         }
       }
@@ -58137,14 +58137,14 @@ var require_object_inspect = __commonJS({
         var protoTag = obj instanceof Object ? "" : "null prototype";
         var stringTag = !isPlainObject2 && toStringTag && Object(obj) === obj && toStringTag in obj ? $slice.call(toStr(obj), 8, -1) : protoTag ? "Object" : "";
         var constructorTag = isPlainObject2 || typeof obj.constructor !== "function" ? "" : obj.constructor.name ? obj.constructor.name + " " : "";
-        var tag = constructorTag + (stringTag || protoTag ? "[" + $join.call($concat.call([], stringTag || [], protoTag || []), ": ") + "] " : "");
+        var tag2 = constructorTag + (stringTag || protoTag ? "[" + $join.call($concat.call([], stringTag || [], protoTag || []), ": ") + "] " : "");
         if (ys.length === 0) {
-          return tag + "{}";
+          return tag2 + "{}";
         }
         if (indent) {
-          return tag + "{" + indentedJoin(ys, indent) + "}";
+          return tag2 + "{" + indentedJoin(ys, indent) + "}";
         }
-        return tag + "{ " + $join.call(ys, ", ") + " }";
+        return tag2 + "{ " + $join.call(ys, ", ") + " }";
       }
       return String(obj);
     };
@@ -59763,7 +59763,7 @@ var require_utils6 = __commonJS({
         return acc;
       }, target);
     };
-    var decode3 = function(str, defaultDecoder, charset) {
+    var decode4 = function(str, defaultDecoder, charset) {
       if (typeof str === "string" && str.indexOf("%") === -1) {
         return str.indexOf("+") === -1 ? str : str.replace(/\+/g, " ");
       }
@@ -59824,7 +59824,7 @@ var require_utils6 = __commonJS({
       return objectToString.call(value);
     };
     var limit = 1024;
-    var encode4 = function encode5(str, defaultEncoder, charset, kind, format) {
+    var encode5 = function encode6(str, defaultEncoder, charset, kind, format) {
       if (str.length === 0) {
         return str;
       }
@@ -59947,8 +59947,8 @@ var require_utils6 = __commonJS({
       assign,
       combine,
       compact,
-      decode: decode3,
-      encode: encode4,
+      decode: decode4,
+      encode: encode5,
       isBuffer,
       isOverflow,
       isRegExp,
@@ -60017,7 +60017,7 @@ var require_stringify = __commonJS({
       return typeof v === "string" || typeof v === "number" || typeof v === "boolean" || typeof v === "symbol" || typeof v === "bigint";
     };
     var sentinel = {};
-    var stringify = function stringify2(object2, prefix, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder2, filter, sort, allowDots, serializeDate, format, formatter, encodeValuesOnly, charset, sideChannel, depth, currentDepth) {
+    var stringify = function stringify2(object2, prefix, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder3, filter, sort, allowDots, serializeDate, format, formatter, encodeValuesOnly, charset, sideChannel, depth, currentDepth) {
       var obj = object2;
       if (currentDepth > depth) {
         throw new RangeError("Input depth exceeded depth option of " + depth);
@@ -60052,14 +60052,14 @@ var require_stringify = __commonJS({
       }
       if (obj === null) {
         if (strictNullHandling) {
-          return formatter(encoder2 && !encodeValuesOnly ? encoder2(prefix, defaults.encoder, charset, "key", format) : prefix);
+          return formatter(encoder3 && !encodeValuesOnly ? encoder3(prefix, defaults.encoder, charset, "key", format) : prefix);
         }
         obj = "";
       }
       if (isNonNullishPrimitive(obj) || utils.isBuffer(obj)) {
-        if (encoder2) {
-          var keyValue = encodeValuesOnly ? prefix : encoder2(prefix, defaults.encoder, charset, "key", format);
-          return [formatter(keyValue) + "=" + formatter(encoder2(obj, defaults.encoder, charset, "value", format))];
+        if (encoder3) {
+          var keyValue = encodeValuesOnly ? prefix : encoder3(prefix, defaults.encoder, charset, "key", format);
+          return [formatter(keyValue) + "=" + formatter(encoder3(obj, defaults.encoder, charset, "value", format))];
         }
         return [formatter(prefix) + "=" + formatter(String(obj))];
       }
@@ -60069,9 +60069,9 @@ var require_stringify = __commonJS({
       }
       var objKeys;
       if (generateArrayPrefix === "comma" && isArray(obj)) {
-        if (encodeValuesOnly && encoder2) {
+        if (encodeValuesOnly && encoder3) {
           obj = utils.maybeMap(obj, function(v) {
-            return v == null ? v : encoder2(v, defaults.encoder, charset, "value", format);
+            return v == null ? v : encoder3(v, defaults.encoder, charset, "value", format);
           });
         }
         objKeys = [{ value: obj.length > 0 ? utils.toCoercible(obj).join(",") || null : void 0 }];
@@ -60084,7 +60084,7 @@ var require_stringify = __commonJS({
       var encodedPrefix = String(prefix);
       var adjustedPrefix = commaRoundTrip && isArray(obj) && obj.length === 1 ? encodedPrefix + "[]" : encodedPrefix;
       if (allowEmptyArrays && isArray(obj) && obj.length === 0 && Object.keys(obj).length === 0) {
-        return formatter(encoder2 && !encodeValuesOnly ? encoder2(adjustedPrefix, defaults.encoder, charset, "key", format) : adjustedPrefix) + "[]";
+        return formatter(encoder3 && !encodeValuesOnly ? encoder3(adjustedPrefix, defaults.encoder, charset, "key", format) : adjustedPrefix) + "[]";
       }
       for (var j = 0; j < objKeys.length; ++j) {
         var key2 = objKeys[j];
@@ -60106,7 +60106,7 @@ var require_stringify = __commonJS({
           strictNullHandling,
           skipNulls,
           encodeDotInKeys,
-          generateArrayPrefix === "comma" && encodeValuesOnly && isArray(obj) ? null : encoder2,
+          generateArrayPrefix === "comma" && encodeValuesOnly && isArray(obj) ? null : encoder3,
           filter,
           sort,
           allowDots,
@@ -60966,8 +60966,8 @@ var require_finalhandler = __commonJS({
     var parseUrl = require_parseurl();
     var statuses = require_statuses();
     var isFinished = onFinished.isFinished;
-    function createHtmlDocument(message) {
-      var body = escapeHtml(message).replaceAll("\n", "<br>").replaceAll("  ", " &nbsp;");
+    function createHtmlDocument(message2) {
+      var body = escapeHtml(message2).replaceAll("\n", "<br>").replaceAll("  ", " &nbsp;");
       return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>' + body + "</pre>\n</body>\n</html>\n";
     }
     module2.exports = finalhandler;
@@ -61048,9 +61048,9 @@ var require_finalhandler = __commonJS({
       }
       return status;
     }
-    function send3(req, res, status, headers, message) {
+    function send3(req, res, status, headers, message2) {
       function write() {
-        var body = createHtmlDocument(message);
+        var body = createHtmlDocument(message2);
         res.statusCode = status;
         if (req.httpVersionMajor < 2) {
           res.statusMessage = statuses.message[status];
@@ -61201,8 +61201,8 @@ var require_etag = __commonJS({
       if (!isStats && typeof entity !== "string" && !Buffer.isBuffer(entity)) {
         throw new TypeError("argument entity must be string, Buffer, or fs.Stats");
       }
-      var tag = isStats ? stattag(entity) : entitytag(entity);
-      return weak ? "W/" + tag : tag;
+      var tag2 = isStats ? stattag(entity) : entitytag(entity);
+      return weak ? "W/" + tag2 : tag2;
     }
     function isstats(obj) {
       if (typeof Stats === "function" && obj instanceof Stats) {
@@ -62304,8 +62304,8 @@ var require_dist2 = __commonJS({
     };
     exports2.TokenData = TokenData;
     var PathError = class extends TypeError {
-      constructor(message, originalPath) {
-        let text8 = message;
+      constructor(message2, originalPath) {
+        let text8 = message2;
         if (originalPath)
           text8 += `: ${originalPath}`;
         text8 += `; visit https://git.new/pathToRegexpError for info`;
@@ -62395,9 +62395,9 @@ var require_dist2 = __commonJS({
       return new TokenData(consumeUntil(""), str);
     }
     function compile2(path, options = {}) {
-      const { encode: encode4 = encodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
+      const { encode: encode5 = encodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
       const data = typeof path === "object" ? path : parse4(path, options);
-      const fn = tokensToFunction(data.tokens, delimiter, encode4);
+      const fn = tokensToFunction(data.tokens, delimiter, encode5);
       return function path2(params = {}) {
         const missing = [];
         const path3 = fn(params, missing);
@@ -62407,21 +62407,21 @@ var require_dist2 = __commonJS({
         return path3;
       };
     }
-    function tokensToFunction(tokens, delimiter, encode4) {
-      const encoders = tokens.map((token) => tokenToFunction(token, delimiter, encode4));
+    function tokensToFunction(tokens, delimiter, encode5) {
+      const encoders = tokens.map((token) => tokenToFunction(token, delimiter, encode5));
       return (data, missing) => {
         let result = "";
-        for (const encoder2 of encoders) {
-          result += encoder2(data, missing);
+        for (const encoder3 of encoders) {
+          result += encoder3(data, missing);
         }
         return result;
       };
     }
-    function tokenToFunction(token, delimiter, encode4) {
+    function tokenToFunction(token, delimiter, encode5) {
       if (token.type === "text")
         return () => token.value;
       if (token.type === "group") {
-        const fn = tokensToFunction(token.tokens, delimiter, encode4);
+        const fn = tokensToFunction(token.tokens, delimiter, encode5);
         return (data, missing) => {
           const len = missing.length;
           const value = fn(data, missing);
@@ -62431,8 +62431,8 @@ var require_dist2 = __commonJS({
           return "";
         };
       }
-      const encodeValue = encode4 || NOOP_VALUE;
-      if (token.type === "wildcard" && encode4 !== false) {
+      const encodeValue = encode5 || NOOP_VALUE;
+      if (token.type === "wildcard" && encode5 !== false) {
         return (data, missing) => {
           const value = data[token.name];
           if (value == null) {
@@ -62467,14 +62467,14 @@ var require_dist2 = __commonJS({
       };
     }
     function match(path, options = {}) {
-      const { decode: decode3 = decodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
+      const { decode: decode4 = decodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
       const { regexp, keys } = pathToRegexp(path, options);
       const decoders = keys.map((key2) => {
-        if (decode3 === false)
+        if (decode4 === false)
           return NOOP_VALUE;
         if (key2.type === "param")
-          return decode3;
-        return (value) => value.split(delimiter).map(decode3);
+          return decode4;
+        return (value) => value.split(delimiter).map(decode4);
       });
       return function match2(input2) {
         const m = regexp.exec(input2);
@@ -62486,8 +62486,8 @@ var require_dist2 = __commonJS({
           if (m[i] === void 0)
             continue;
           const key2 = keys[i - 1];
-          const decoder = decoders[i - 1];
-          params[key2.name] = decoder(m[i]);
+          const decoder2 = decoders[i - 1];
+          params[key2.name] = decoder2(m[i]);
         }
         return { path: path2, params };
       };
@@ -63515,7 +63515,7 @@ var require_application = __commonJS({
       return this;
     };
     app.render = function render(name2, options, callback) {
-      var cache = this.cache;
+      var cache2 = this.cache;
       var done = callback;
       var engines = this.engines;
       var opts = options || {};
@@ -63529,7 +63529,7 @@ var require_application = __commonJS({
         renderOptions.cache = this.enabled("view cache");
       }
       if (renderOptions.cache) {
-        view4 = cache[name2];
+        view4 = cache2[name2];
       }
       if (!view4) {
         var View2 = this.get("view");
@@ -63545,7 +63545,7 @@ var require_application = __commonJS({
           return done(err);
         }
         if (renderOptions.cache) {
-          cache[name2] = view4;
+          cache2[name2] = view4;
         }
       }
       tryRender(view4, renderOptions, done);
@@ -64729,7 +64729,7 @@ var require_cookie = __commonJS({
       var obj = {};
       var len = str.length;
       if (len < 2) return obj;
-      var dec = opt && opt.decode || decode3;
+      var dec = opt && opt.decode || decode4;
       var index = 0;
       var eqIdx = 0;
       var endIdx = 0;
@@ -64860,15 +64860,15 @@ var require_cookie = __commonJS({
       }
       return str;
     }
-    function decode3(str) {
+    function decode4(str) {
       return str.indexOf("%") !== -1 ? decodeURIComponent(str) : str;
     }
     function isDate(val) {
       return __toString.call(val) === "[object Date]";
     }
-    function tryDecode(str, decode4) {
+    function tryDecode(str, decode5) {
       try {
-        return decode4(str);
+        return decode5(str);
       } catch (e) {
         return str;
       }
@@ -65048,7 +65048,7 @@ var require_send = __commonJS({
     SendStream.prototype.pipe = function pipe2(res) {
       var root = this._root;
       this.res = res;
-      var path2 = decode3(this.path);
+      var path2 = decode4(this.path);
       if (path2 === -1) {
         this.error(400);
         return res;
@@ -65298,7 +65298,7 @@ var require_send = __commonJS({
       }
       return err instanceof Error ? createError(status, err, { expose: false }) : createError(status, err);
     }
-    function decode3(path2) {
+    function decode4(path2) {
       try {
         return decodeURIComponent(path2);
       } catch (err) {
@@ -66057,180 +66057,739 @@ var require_express2 = __commonJS({
 // src/config.ts
 var import_node_path = require("node:path");
 
-// src/payouts/seal.ts
-var import_node_crypto = require("node:crypto");
-var PAYOUT_KEY_BYTES = 32;
-var VERSION = "v1";
-function payoutKeyOf(text8) {
-  const value = text8?.trim();
-  if (!value) return null;
-  const key2 = Buffer.from(value, "base64");
-  if (key2.length !== PAYOUT_KEY_BYTES) {
-    throw new Error(`PAYOUT_KEY must be ${PAYOUT_KEY_BYTES} random bytes written in base64`);
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/lib/buffer_utils.js
+var encoder = new TextEncoder();
+var decoder = new TextDecoder();
+var strictDecoder = new TextDecoder("utf-8", { fatal: true });
+var UINT32_RANGE = 2 ** 32;
+function concat(...buffers) {
+  const size = buffers.reduce((acc, { length }) => acc + length, 0), buf = new Uint8Array(size);
+  let i = 0;
+  for (const buffer of buffers)
+    buf.set(buffer, i), i += buffer.length;
+  return buf;
+}
+var NON_ASCII = /[^\x00-\x7f]/;
+function encode(string4) {
+  if (typeof string4 == "string" && string4.length >= 128) {
+    if (NON_ASCII.test(string4))
+      throw new TypeError("non-ASCII string encountered in encode()");
+    return encoder.encode(string4);
   }
-  return key2;
+  const bytes = new Uint8Array(string4.length);
+  for (let i = 0; i < string4.length; i++) {
+    const code = string4.charCodeAt(i);
+    if (code > 127)
+      throw new TypeError("non-ASCII string encountered in encode()");
+    bytes[i] = code;
+  }
+  return bytes;
 }
-function sealPayoutDetails(key2, details) {
-  const iv = (0, import_node_crypto.randomBytes)(12);
-  const cipher = (0, import_node_crypto.createCipheriv)("aes-256-gcm", key2, iv);
-  const text8 = Buffer.concat([cipher.update(JSON.stringify(details), "utf8"), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return [VERSION, iv.toString("base64url"), tag.toString("base64url"), text8.toString("base64url")].join(".");
+function decodeBase64(encoded, url2 = false) {
+  if (Uint8Array.fromBase64)
+    return Uint8Array.fromBase64(encoded, { alphabet: url2 ? "base64url" : "base64" });
+  if (url2) {
+    if (encoded.includes("+") || encoded.includes("/"))
+      throw new TypeError("Invalid base64url");
+    encoded = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  }
+  const binary = atob(encoded), bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++)
+    bytes[i] = binary.charCodeAt(i);
+  return bytes;
 }
-function openPayoutDetails(key2, sealed) {
-  const [version2, iv, tag, text8] = sealed.split(".");
-  if (version2 !== VERSION || !iv || !tag || !text8) return null;
+
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/util/errors.js
+var JOSEError = class extends Error {
+  static code = "ERR_JOSE_GENERIC";
+  code = "ERR_JOSE_GENERIC";
+  constructor(message2, options) {
+    super(message2, options), this.name = this.constructor.name, Error.captureStackTrace?.(this, this.constructor);
+  }
+};
+var JWTClaimValidationFailed = class extends JOSEError {
+  static code = "ERR_JWT_CLAIM_VALIDATION_FAILED";
+  code = "ERR_JWT_CLAIM_VALIDATION_FAILED";
+  claim;
+  reason;
+  payload;
+  constructor(message2, payload, claim2 = "unspecified", reason = "unspecified") {
+    super(message2, { cause: { claim: claim2, reason, payload } }), this.claim = claim2, this.reason = reason, this.payload = payload;
+  }
+};
+var JWTExpired = class extends JOSEError {
+  static code = "ERR_JWT_EXPIRED";
+  code = "ERR_JWT_EXPIRED";
+  claim;
+  reason;
+  payload;
+  constructor(message2, payload, claim2 = "unspecified", reason = "unspecified") {
+    super(message2, { cause: { claim: claim2, reason, payload } }), this.claim = claim2, this.reason = reason, this.payload = payload;
+  }
+};
+var JOSEAlgNotAllowed = class extends JOSEError {
+  static code = "ERR_JOSE_ALG_NOT_ALLOWED";
+  code = "ERR_JOSE_ALG_NOT_ALLOWED";
+};
+var JOSENotSupported = class extends JOSEError {
+  static code = "ERR_JOSE_NOT_SUPPORTED";
+  code = "ERR_JOSE_NOT_SUPPORTED";
+};
+var JWSInvalid = class extends JOSEError {
+  static code = "ERR_JWS_INVALID";
+  code = "ERR_JWS_INVALID";
+};
+var JWTInvalid = class extends JOSEError {
+  static code = "ERR_JWT_INVALID";
+  code = "ERR_JWT_INVALID";
+};
+var JWKSInvalid = class extends JOSEError {
+  static code = "ERR_JWKS_INVALID";
+  code = "ERR_JWKS_INVALID";
+};
+var JWKSNoMatchingKey = class extends JOSEError {
+  static code = "ERR_JWKS_NO_MATCHING_KEY";
+  code = "ERR_JWKS_NO_MATCHING_KEY";
+  constructor(message2 = "no applicable key found in the JSON Web Key Set", options) {
+    super(message2, options);
+  }
+};
+var JWKSMultipleMatchingKeys = class extends JOSEError {
+  [Symbol.asyncIterator] = async function* () {
+  };
+  static code = "ERR_JWKS_MULTIPLE_MATCHING_KEYS";
+  code = "ERR_JWKS_MULTIPLE_MATCHING_KEYS";
+  constructor(message2 = "multiple matching keys found in the JSON Web Key Set", options) {
+    super(message2, options);
+  }
+};
+var JWKSTimeout = class extends JOSEError {
+  static code = "ERR_JWKS_TIMEOUT";
+  code = "ERR_JWKS_TIMEOUT";
+  constructor(message2 = "request timed out", options) {
+    super(message2, options);
+  }
+};
+var JWSSignatureVerificationFailed = class extends JOSEError {
+  static code = "ERR_JWS_SIGNATURE_VERIFICATION_FAILED";
+  code = "ERR_JWS_SIGNATURE_VERIFICATION_FAILED";
+  constructor(message2 = "signature verification failed", options) {
+    super(message2, options);
+  }
+};
+
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/util/base64url.js
+var invalid = "The input to be decoded is not correctly encoded.";
+function decode(input2) {
   try {
-    const decipher = (0, import_node_crypto.createDecipheriv)("aes-256-gcm", key2, Buffer.from(iv, "base64url"));
-    decipher.setAuthTag(Buffer.from(tag, "base64url"));
-    const json2 = Buffer.concat([decipher.update(Buffer.from(text8, "base64url")), decipher.final()]).toString("utf8");
-    return JSON.parse(json2);
-  } catch {
-    return null;
+    return decodeBase64(typeof input2 == "string" ? input2 : decoder.decode(input2), true);
+  } catch (cause) {
+    throw new TypeError(invalid, { cause });
   }
 }
 
-// src/config.ts
-var SETUP_CODE_MIN_LENGTH = 12;
-function testerEmails(value) {
-  return (value ?? "").split(/[\s,;]+/).map((email3) => email3.trim().toLowerCase()).filter((email3) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email3));
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/lib/validate.js
+function isObject(input2) {
+  if (typeof input2 != "object" || input2 === null || Object.prototype.toString.call(input2) !== "[object Object]")
+    return false;
+  const prototype = Object.getPrototypeOf(input2);
+  return prototype === null || Object.getPrototypeOf(prototype) === null;
 }
-function mailFrom(value) {
-  const from = value?.trim();
-  if (!from) return null;
-  if (/[\r\n]/.test(from) || !/^([^<>]*<[^<>\s]+@[^<>\s]+>|[^<>\s]+@[^<>\s]+)$/.test(from)) {
-    throw new Error(`MAIL_FROM must be an address such as "Petra City <no-reply@siqexperiance.com>", got "${from}"`);
-  }
-  return from;
+function isJwkSet(input2) {
+  return isObject(input2) && Array.isArray(input2.keys) && Array.from(input2.keys).every(isObject);
 }
-function hostOf(url2) {
+function isDisjoint(...headers) {
+  const parameters = /* @__PURE__ */ new Set();
+  for (const header of headers)
+    if (header)
+      for (const parameter of Object.keys(header)) {
+        if (parameters.has(parameter))
+          return false;
+        parameters.add(parameter);
+      }
+  return true;
+}
+function decodeBase64url(value, label2, ErrorClass) {
   try {
-    return url2 ? new URL(url2).hostname : null;
-  } catch {
-    return null;
+    return decode(value);
+  } catch (cause) {
+    throw new ErrorClass(`Failed to base64url decode the ${label2}`, { cause });
   }
 }
-function readConfig(env = process.env) {
-  const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
-  const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
-    host: DATABASE_HOST || "localhost",
-    port: Number(DATABASE_PORT || 3306),
-    ...DATABASE_SOCKET ? { socketPath: DATABASE_SOCKET } : {},
-    database: DATABASE_NAME,
-    user: DATABASE_USER,
-    password: DATABASE_PASSWORD
-  } : null;
-  const driver = env.STORAGE_DRIVER === "s3" ? "s3" : "local";
-  if (env.STORAGE_DRIVER && env.STORAGE_DRIVER !== "local" && env.STORAGE_DRIVER !== "s3") {
-    throw new Error(`STORAGE_DRIVER must be "local" or "s3", got "${env.STORAGE_DRIVER}"`);
+function encodeAsciiMember(value, label2, ErrorClass) {
+  try {
+    return encode(value);
+  } catch (cause) {
+    throw new ErrorClass(`The ${label2} is not a valid base64url string`, { cause });
   }
-  const { S3_ENDPOINT, S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = env;
-  const s3 = S3_ENDPOINT && S3_BUCKET && S3_ACCESS_KEY_ID && S3_SECRET_ACCESS_KEY ? {
-    endpoint: S3_ENDPOINT,
-    bucket: S3_BUCKET,
-    region: S3_REGION || "auto",
-    accessKeyId: S3_ACCESS_KEY_ID,
-    secretAccessKey: S3_SECRET_ACCESS_KEY
-  } : null;
-  const quota = Number(env.STORAGE_QUOTA_BYTES);
-  const bcryptCost = Number(env.BCRYPT_COST || 12);
-  if (!Number.isInteger(bcryptCost) || bcryptCost < 4 || bcryptCost > 15) {
-    throw new Error(`BCRYPT_COST must be a whole number from 4 to 15, got "${env.BCRYPT_COST}"`);
+}
+function parseJoseHeader(encodedProtectedHeader, ErrorClass, message2) {
+  let parsed2;
+  try {
+    parsed2 = JSON.parse(strictDecoder.decode(decode(encodedProtectedHeader)));
+  } catch (cause) {
+    throw new ErrorClass(message2, { cause });
   }
-  const home = env.ACCOUNT_HOME || env.HOME || env.USERPROFILE || ".";
+  if (!isObject(parsed2))
+    throw new ErrorClass(message2);
+  return parsed2;
+}
+var JWS_RECOGNIZED = { __proto__: null, b64: true };
+function validateAlgorithms(option, algorithms) {
+  if (algorithms !== void 0 && (!Array.isArray(algorithms) || algorithms.some((s) => typeof s != "string")))
+    throw new TypeError(`"${option}" option must be an array of strings`);
+  return algorithms === void 0 ? void 0 : new Set(algorithms);
+}
+function validateCrit(Err, recognizedDefault, recognizedOption, protectedHeader, joseHeader) {
+  if (joseHeader.crit !== void 0 && protectedHeader?.crit === void 0)
+    throw new Err('"crit" (Critical) Header Parameter MUST be integrity protected');
+  if (!protectedHeader || protectedHeader.crit === void 0)
+    return [];
+  if (!Array.isArray(protectedHeader.crit) || protectedHeader.crit.length === 0 || protectedHeader.crit.some((input2) => typeof input2 != "string" || input2.length === 0))
+    throw new Err('"crit" (Critical) Header Parameter MUST be an array of non-empty strings when present');
+  const recognized = recognizedOption === void 0 ? recognizedDefault : { __proto__: null, ...recognizedOption, ...recognizedDefault };
+  for (const parameter of protectedHeader.crit) {
+    if (!(parameter in recognized))
+      throw new JOSENotSupported(`Extension Header Parameter "${parameter}" is not recognized`);
+    if (!Object.hasOwn(joseHeader, parameter) || joseHeader[parameter] === void 0)
+      throw new Err(`Extension Header Parameter "${parameter}" is missing`);
+    if (recognized[parameter] && (!Object.hasOwn(protectedHeader, parameter) || protectedHeader[parameter] === void 0))
+      throw new Err(`Extension Header Parameter "${parameter}" MUST be integrity protected`);
+  }
+  return protectedHeader.crit;
+}
+function validateB64(protectedHeader, extensions) {
+  if (extensions.includes("b64")) {
+    const b64 = protectedHeader.b64;
+    if (typeof b64 != "boolean")
+      throw new JWSInvalid('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
+    return b64;
+  }
+  return true;
+}
+
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/lib/key.js
+var tag = (key2) => key2[Symbol.toStringTag];
+var jwkMatchesOp = (entry, key2, usage) => {
+  const { alg } = entry;
+  if (key2.use !== void 0) {
+    const expected = usage === "sign" || usage === "verify" ? "sig" : "enc";
+    if (key2.use !== expected)
+      throw new TypeError(`Invalid key for this operation, its "use" must be "${expected}" when present`);
+  }
+  if (key2.kty === "AKP" && key2.alg === void 0)
+    throw new TypeError('missing "alg" (Algorithm) Parameter value');
+  if (key2.alg !== void 0 && key2.alg !== alg)
+    throw new TypeError(`Invalid key for this operation, its "alg" must be "${alg}" when present`);
+  if (Array.isArray(key2.key_ops)) {
+    const expectedKeyOp = usage === "encrypt" || usage === "decrypt" ? entry.ops?.[usage === "encrypt" ? 0 : 1] : usage;
+    if (expectedKeyOp && !key2.key_ops.includes(expectedKeyOp))
+      throw new TypeError(`Invalid key for this operation, its "key_ops" must include "${expectedKeyOp}" when present`);
+  }
+};
+async function prepareKey(entry, key2, usage) {
+  const { alg, secret } = entry, requiresPrivateKey = usage === "decrypt" || usage === "sign";
+  if (secret && key2 instanceof Uint8Array)
+    return key2;
+  let normalized, keyObject;
+  if (isObject(key2)) {
+    if (normalized = normalizeJwk(key2), typeof normalized.kty != "string")
+      throw invalidKeyType(alg, key2, secret);
+    if (!(secret ? normalized.kty === "oct" && typeof normalized.k == "string" : normalized.kty !== "oct" && (requiresPrivateKey ? normalized.kty === "AKP" && typeof normalized.priv == "string" || typeof normalized.d == "string" : normalized.d === void 0 && normalized.priv === void 0)))
+      throw new TypeError(secret ? 'JSON Web Key for symmetric algorithms must have JWK "kty" (Key Type) equal to "oct" and the JWK "k" (Key Value) present' : `JSON Web Key for this operation must be a ${requiresPrivateKey ? "private" : "public"} JWK`);
+    if (jwkMatchesOp(entry, normalized, usage), normalized.kty === "oct")
+      return decode(normalized.k);
+    if (!Object.isFrozen(key2)) {
+      const { key_ops } = key2;
+      Array.isArray(key_ops) && Object.freeze(key_ops), Object.freeze(key2);
+    }
+  } else {
+    if (!isKeyLike(key2))
+      throw invalidKeyType(alg, key2, secret);
+    const expectedType = secret ? "secret" : requiresPrivateKey ? "private" : "public";
+    if (key2.type !== expectedType && (secret || ["secret", "public", "private"].includes(key2.type)))
+      throw new TypeError(`${tag(key2)} instances must be of type "${expectedType}" for the ${alg} algorithm`);
+    if (isCryptoKey(key2))
+      return key2;
+    if (keyObject = key2, keyObject.type === "secret")
+      return keyObject.export();
+  }
+  cache ||= /* @__PURE__ */ new WeakMap();
+  const cacheKey = key2;
+  let cached2 = cache.get(cacheKey);
+  if (cached2?.[alg])
+    return cached2[alg];
+  if (cached2 || cache.set(cacheKey, cached2 = {}), keyObject && typeof keyObject.toCryptoKey == "function") {
+    const isPublic = keyObject.type === "public", crv = nist[keyObject.asymmetricKeyDetails?.namedCurve], params = entry.resolve?.({ crv, asymmetricKeyType: keyObject.asymmetricKeyType }) ?? entry.subtle;
+    return cached2[alg] = keyObject.toCryptoKey(params, isPublic, entry.usages[isPublic ? 0 : 1]);
+  }
+  return normalized ??= keyObject.export({ format: "jwk" }), normalized.alg = alg, cached2[alg] = await jwkToKey(entry, normalized);
+}
+var cache;
+var nist = {
+  __proto__: null,
+  prime256v1: "P-256",
+  secp384r1: "P-384",
+  secp521r1: "P-521"
+};
+var isCryptoKey = (key2) => {
+  if (key2?.[Symbol.toStringTag] === "CryptoKey")
+    return true;
+  try {
+    return key2 instanceof CryptoKey;
+  } catch {
+    return false;
+  }
+};
+var isKeyObject = (key2) => key2?.[Symbol.toStringTag] === "KeyObject";
+var isKeyLike = (key2) => isCryptoKey(key2) || isKeyObject(key2);
+function message(msg, actual, ...types) {
+  if (types.length > 2) {
+    const last = types.pop();
+    msg += `one of type ${types.join(", ")}, or ${last}.`;
+  } else types.length === 2 ? msg += `one of type ${types[0]} or ${types[1]}.` : msg += `of type ${types[0]}.`;
+  return actual == null ? msg += ` Received ${actual}` : typeof actual == "function" && actual.name ? msg += ` Received function ${actual.name}` : typeof actual == "object" && actual != null && actual.constructor?.name && (msg += ` Received an instance of ${actual.constructor.name}`), msg;
+}
+function invalidKeyType(alg, actual, secret) {
+  const types = ["CryptoKey", "KeyObject", "JSON Web Key"];
+  return secret && types.push("Uint8Array"), new TypeError(message(`Key for the ${alg} algorithm must be `, actual, ...types));
+}
+var unusable = (name2, prop = "algorithm.name") => new TypeError(`CryptoKey does not support this operation, its ${prop} must be ${name2}`);
+function checkUsage(key2, usage) {
+  if (usage && !key2.usages.includes(usage))
+    throw new TypeError(`CryptoKey does not support this operation, its usages must include ${usage}.`);
+}
+function checkModulusLength(alg, key2) {
+  const { modulusLength } = key2.algorithm;
+  if (typeof modulusLength != "number" || modulusLength < 2048)
+    throw new TypeError(`${alg} requires key modulusLength to be 2048 bits or larger`);
+}
+function checkCryptoKey(key2, expected, usage) {
+  const algorithm = key2.algorithm;
+  if (algorithm.name !== expected.name)
+    throw unusable(expected.name);
+  if (expected.hash && algorithm.hash?.name !== expected.hash)
+    throw unusable(expected.hash, "algorithm.hash");
+  if (expected.namedCurve && algorithm.namedCurve !== expected.namedCurve)
+    throw unusable(expected.namedCurve, "algorithm.namedCurve");
+  if (expected.length !== void 0 && algorithm.length !== expected.length)
+    throw unusable(expected.length, "algorithm.length");
+  checkUsage(key2, usage);
+}
+function snapshotJwk(jwk) {
+  return { __proto__: null, ...jwk };
+}
+function normalizeJwk(jwk) {
+  const normalized = snapshotJwk(jwk);
+  if (normalized.ext !== void 0 && typeof normalized.ext != "boolean")
+    throw new TypeError('"ext" (Extractable) Parameter must be a boolean');
+  if (normalized.key_ops !== void 0) {
+    const value = normalized.key_ops, keyOps = Array.isArray(value) ? [...value] : void 0;
+    if (!keyOps || keyOps.some((operation) => typeof operation != "string") || new Set(keyOps).size !== keyOps.length)
+      throw new TypeError('"key_ops" (Key Operations) Parameter must be an array of unique strings');
+    normalized.key_ops = keyOps;
+  }
+  return normalized;
+}
+async function jwkToKey(entry, jwk, extractable) {
+  if (!entry.kty.includes(jwk.kty))
+    throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
+  const algorithm = entry.resolve?.({ kty: jwk.kty, crv: jwk.crv }) ?? entry.subtle, isPrivate = !!(jwk.d || jwk.priv), keyData = { ...jwk, ext: extractable ?? jwk.ext };
+  return keyData.kty !== "AKP" && delete keyData.alg, delete keyData.use, crypto.subtle.importKey("jwk", keyData, algorithm, keyData.ext ?? !isPrivate, jwk.key_ops ?? entry.usages[isPrivate ? 1 : 0]);
+}
+async function rawKey(key2, expected, usage, extractable = false) {
+  return key2 instanceof Uint8Array && (key2 = await crypto.subtle.importKey("raw", key2, expected, extractable, [usage])), checkCryptoKey(key2, expected, usage), key2;
+}
+
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/lib/key_descriptor.js
+function table(entries) {
+  const out = { __proto__: null };
+  for (const alg in entries)
+    out[alg] = { ...entries[alg], alg };
+  return out;
+}
+
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/lib/jws_algorithms.js
+var sig = [["verify"], ["sign"]];
+function hmac(bits) {
+  const subtle = { name: "HMAC", hash: `SHA-${bits}` };
+  return { kty: ["oct"], secret: true, subtle, signing: subtle, usages: sig };
+}
+function rsa(bits, saltLength) {
+  const subtle = { name: saltLength ? "RSA-PSS" : "RSASSA-PKCS1-v1_5", hash: `SHA-${bits}` };
   return {
-    port: Number(env.PORT || 3e3),
-    database,
-    storage: {
-      driver,
-      localRoot: env.STORAGE_LOCAL_ROOT || "storage",
-      // Keys start with content/ (the pack, task 1.7), so the base is the site's root: …/content/manifest.json.
-      contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000",
-      s3,
-      quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
-      uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
-    },
-    monitoring: {
-      home,
-      backupsDir: (0, import_node_path.join)(home, "backups"),
-      appLogsDir: (0, import_node_path.join)(home, "petra-api", "logs"),
-      rawLogsDir: (0, import_node_path.join)(home, "logs"),
-      siteName: hostOf(env.CONTENT_BASE_URL),
-      alertEmail: env.ALERT_EMAIL?.trim() || null
-    },
-    auth: {
-      setupCode: env.SETUP_CODE?.trim() || null,
-      cookieSecure: env.COOKIE_SECURE !== "false",
-      bcryptCost
-    },
-    mail: { from: mailFrom(env.MAIL_FROM) },
-    // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
-    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
-    payouts: { key: payoutKeyOf(env.PAYOUT_KEY) }
+    kty: ["RSA"],
+    subtle,
+    signing: saltLength ? { ...subtle, saltLength } : subtle,
+    usages: sig,
+    minRsaBits: 2048
   };
 }
+function ecdsa(crv, bits) {
+  return {
+    kty: ["EC"],
+    crv,
+    subtle: { name: "ECDSA", namedCurve: crv },
+    signing: { name: "ECDSA", hash: `SHA-${bits}` },
+    usages: sig
+  };
+}
+function eddsa() {
+  const subtle = { name: "Ed25519" };
+  return {
+    kty: ["OKP"],
+    crv: "Ed25519",
+    subtle,
+    signing: subtle,
+    usages: sig
+  };
+}
+function mldsa(parameterSet) {
+  const subtle = { name: `ML-DSA-${parameterSet}` };
+  return {
+    kty: ["AKP"],
+    subtle,
+    signing: subtle,
+    usages: sig
+  };
+}
+var JWS = table({
+  HS256: hmac(256),
+  HS384: hmac(384),
+  HS512: hmac(512),
+  RS256: rsa(256),
+  RS384: rsa(384),
+  RS512: rsa(512),
+  PS256: rsa(256, 32),
+  PS384: rsa(384, 48),
+  PS512: rsa(512, 64),
+  ES256: ecdsa("P-256", 256),
+  ES384: ecdsa("P-384", 384),
+  ES512: ecdsa("P-521", 512),
+  EdDSA: eddsa(),
+  Ed25519: eddsa(),
+  "ML-DSA-44": mldsa(44),
+  "ML-DSA-65": mldsa(65),
+  "ML-DSA-87": mldsa(87)
+});
+function jwsAlgorithm(alg) {
+  const entry = typeof alg == "string" ? JWS[alg] : void 0;
+  if (!entry)
+    throw new JOSENotSupported(`alg ${alg} is not supported either by JOSE or your javascript runtime`);
+  return entry;
+}
 
-// src/db.ts
-var import_knex = __toESM(require_knex(), 1);
-function createDatabase(config3) {
-  const { socketPath, host, port, ...credentials } = config3;
-  return (0, import_knex.default)({
-    client: "mysql2",
-    connection: {
-      // A socket, when configured, replaces host and port (see DatabaseConfig.socketPath).
-      ...socketPath ? { socketPath } : { host, port },
-      ...credentials,
-      charset: "utf8mb4",
-      // Times are UTC text (see time.ts); DECIMAL columns (coordinates, meters) come back as numbers.
-      timezone: "Z",
-      dateStrings: true,
-      decimalNumbers: true
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/lib/jws_verify.js
+function prepareVerify(options) {
+  return [options && validateAlgorithms("algorithms", options.algorithms), options?.crit];
+}
+function parseProtectedHeader(encodedProtectedHeader) {
+  return encodedProtectedHeader === void 0 ? {} : parseJoseHeader(encodedProtectedHeader, JWSInvalid, "JWS Protected Header is invalid");
+}
+function encodeCompactUnencodedPayload(payload) {
+  try {
+    return encode(payload);
+  } catch (cause) {
+    throw new JWSInvalid("JWS Compact Serialization payload must use only ASCII characters", {
+      cause
+    });
+  }
+}
+async function verifySignature(jws, shared, key2, encodeUnencodedPayload, parsedProtected) {
+  const { protected: encodedProtectedHeader, header, payload: inputPayload } = jws, protectedHeader = parsedProtected ?? parseProtectedHeader(encodedProtectedHeader);
+  if (!isDisjoint(protectedHeader, header))
+    throw new JWSInvalid("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
+  const joseHeader = { ...protectedHeader, ...header }, b64 = validateB64(protectedHeader, validateCrit(JWSInvalid, JWS_RECOGNIZED, shared[1], protectedHeader, joseHeader)), { alg } = joseHeader;
+  if (typeof alg != "string" || !alg)
+    throw new JWSInvalid('JWS "alg" (Algorithm) Header Parameter missing or invalid');
+  if (shared[0] && !shared[0].has(alg))
+    throw new JOSEAlgNotAllowed('"alg" (Algorithm) Header Parameter value not allowed');
+  if (b64) {
+    if (typeof inputPayload != "string")
+      throw new JWSInvalid("JWS Payload must be a string");
+  } else if (typeof inputPayload != "string" && !(inputPayload instanceof Uint8Array))
+    throw new JWSInvalid("JWS Payload must be a string or an Uint8Array instance");
+  const signingPayload = b64 || typeof inputPayload != "string" ? inputPayload : encodeUnencodedPayload(inputPayload);
+  let resolvedKey = false;
+  typeof key2 == "function" && (key2 = await key2(protectedHeader, jws), resolvedKey = true);
+  const entry = jwsAlgorithm(alg), signingInput = concat(encodedProtectedHeader !== void 0 ? encode(encodedProtectedHeader) : new Uint8Array(), encode("."), typeof signingPayload == "string" ? shared[2] ??= encodeAsciiMember(signingPayload, "payload", JWSInvalid) : signingPayload), signature = decodeBase64url(jws.signature, "signature", JWSInvalid), verificationKey = await prepareKey(entry, key2, "verify"), cryptoKey = await rawKey(verificationKey, entry.subtle, "verify");
+  entry.minRsaBits && checkModulusLength(entry.alg, cryptoKey);
+  let verified = false;
+  try {
+    verified = await crypto.subtle.verify(entry.signing, cryptoKey, signature, signingInput);
+  } catch (cause) {
+    throw new JWSSignatureVerificationFailed(void 0, { cause });
+  }
+  if (!verified)
+    throw new JWSSignatureVerificationFailed();
+  const result = { payload: typeof signingPayload == "string" ? decodeBase64url(signingPayload, "payload", JWSInvalid) : signingPayload };
+  return encodedProtectedHeader !== void 0 && (result.protectedHeader = protectedHeader), header !== void 0 && (result.unprotectedHeader = header), resolvedKey ? [{ ...result, key: verificationKey }, b64] : [result, b64];
+}
+async function verifyCompact(jws, shared, key2) {
+  if (jws instanceof Uint8Array && (jws = decoder.decode(jws)), typeof jws != "string")
+    throw new JWSInvalid("Compact JWS must be a string or Uint8Array");
+  const { 0: protectedHeader, 1: payload, 2: signature, length } = jws.split(".");
+  if (length !== 3)
+    throw new JWSInvalid("Invalid Compact JWS");
+  return verifySignature({ payload, protected: protectedHeader, signature }, shared, key2, encodeCompactUnencodedPayload);
+}
+
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/lib/jwt_claims_set.js
+var epoch = (date5) => Math.floor(date5.getTime() / 1e3);
+var multipliers = {
+  s: 1,
+  m: 60,
+  h: 3600,
+  d: 86400,
+  w: 604800,
+  y: 31557600
+};
+var REGEX = /^(\+|\-)? ?(\d+|\d+\.\d+) ?(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)(?: (ago|from now))?$/i;
+var checkFailed = "check_failed";
+function invalidDuration() {
+  throw new TypeError("Invalid time period format");
+}
+function secs(str) {
+  typeof str != "string" && invalidDuration();
+  const matched = REGEX.exec(str);
+  (!matched || matched[4] && matched[1]) && invalidDuration();
+  const value = parseFloat(matched[2]), durationSeconds = Math.round(value * multipliers[matched[3][0].toLowerCase()]);
+  return Number.isFinite(durationSeconds) || invalidDuration(), matched[1] === "-" || matched[4]?.toLowerCase() === "ago" ? -durationSeconds : durationSeconds;
+}
+function validateInput(label2, input2) {
+  if (!Number.isFinite(input2))
+    throw new TypeError(`Invalid ${label2} input`);
+  return input2;
+}
+var normalizeTyp = (value) => {
+  const normalized = value.toLowerCase();
+  return value.includes("/") ? normalized : `application/${normalized}`;
+};
+var checkAudiencePresence = (audPayload, audOption) => {
+  if (typeof audOption == "string")
+    audOption = [audOption];
+  else if (!Array.isArray(audOption))
+    return false;
+  return typeof audPayload == "string" ? audOption.includes(audPayload) : Array.isArray(audPayload) ? audOption.some((aud) => typeof aud == "string" && audPayload.includes(aud)) : false;
+};
+function validateNumericDate(claimsSet, claim2, required2 = false) {
+  const value = claimsSet[claim2];
+  if (!(value === void 0 && !required2)) {
+    if (typeof value != "number")
+      throw new JWTClaimValidationFailed(`"${claim2}" claim must be a number`, claimsSet, claim2, "invalid");
+    return value;
+  }
+}
+function unexpectedClaim(claimsSet, claim2) {
+  throw new JWTClaimValidationFailed(`unexpected "${claim2}" claim value`, claimsSet, claim2, checkFailed);
+}
+function validateClaimsSet(protectedHeader, claimsSetBytes, options = {}) {
+  let claimsSet;
+  try {
+    claimsSet = JSON.parse(strictDecoder.decode(claimsSetBytes));
+  } catch (cause) {
+    throw new JWTInvalid("JWT Claims Set must be a top-level JSON object", { cause });
+  }
+  if (!isObject(claimsSet))
+    throw new JWTInvalid("JWT Claims Set must be a top-level JSON object");
+  const { typ } = options;
+  if (typ !== void 0 && (typeof protectedHeader.typ != "string" || normalizeTyp(protectedHeader.typ) !== normalizeTyp(typ)))
+    throw new JWTClaimValidationFailed('unexpected "typ" JWT header value', claimsSet, "typ", checkFailed);
+  const { requiredClaims = [], issuer: issuer2, subject, audience, maxTokenAge } = options, presenceCheck = [...requiredClaims];
+  maxTokenAge !== void 0 && presenceCheck.push("iat"), audience !== void 0 && presenceCheck.push("aud"), subject !== void 0 && presenceCheck.push("sub"), issuer2 !== void 0 && presenceCheck.push("iss");
+  for (const claim2 of new Set(presenceCheck.reverse()))
+    if (!Object.hasOwn(claimsSet, claim2))
+      throw new JWTClaimValidationFailed(`missing required "${claim2}" claim`, claimsSet, claim2, "missing");
+  issuer2 !== void 0 && !(Array.isArray(issuer2) ? issuer2 : [issuer2]).includes(claimsSet.iss) && unexpectedClaim(claimsSet, "iss"), subject !== void 0 && claimsSet.sub !== subject && unexpectedClaim(claimsSet, "sub"), audience !== void 0 && !checkAudiencePresence(claimsSet.aud, audience) && unexpectedClaim(claimsSet, "aud");
+  const { clockTolerance } = options;
+  let tolerance = 0;
+  if (typeof clockTolerance == "string")
+    tolerance = secs(clockTolerance);
+  else if (clockTolerance !== void 0) {
+    if (typeof clockTolerance != "number")
+      throw new TypeError("Invalid clockTolerance option type");
+    tolerance = clockTolerance;
+  }
+  if (validateInput("clockTolerance option", tolerance), tolerance < 0)
+    throw new TypeError("Invalid clockTolerance option input");
+  const { currentDate } = options, now = validateInput("currentDate option", epoch(currentDate === void 0 ? /* @__PURE__ */ new Date() : currentDate)), iat = validateNumericDate(claimsSet, "iat", maxTokenAge !== void 0), nbf = validateNumericDate(claimsSet, "nbf");
+  if (nbf !== void 0 && nbf > now + tolerance)
+    throw new JWTClaimValidationFailed('"nbf" claim timestamp check failed', claimsSet, "nbf", checkFailed);
+  const exp = validateNumericDate(claimsSet, "exp");
+  if (exp !== void 0 && exp <= now - tolerance)
+    throw new JWTExpired('"exp" claim timestamp check failed', claimsSet, "exp", checkFailed);
+  if (maxTokenAge !== void 0) {
+    const age = now - iat, max = validateInput("maxTokenAge option", typeof maxTokenAge == "number" ? maxTokenAge : secs(maxTokenAge));
+    if (max < 0)
+      throw new TypeError("Invalid maxTokenAge option input");
+    if (age - tolerance > max)
+      throw new JWTExpired('"iat" claim timestamp check failed (too far in the past)', claimsSet, "iat", checkFailed);
+    if (age < -tolerance)
+      throw new JWTClaimValidationFailed('"iat" claim timestamp check failed (it should be in the past)', claimsSet, "iat", checkFailed);
+  }
+  return claimsSet;
+}
+
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/jwt/verify.js
+async function jwtVerify(jwt2, key2, options) {
+  const [verified, b64] = await verifyCompact(jwt2, prepareVerify(options), key2);
+  if (!b64)
+    throw new JWTInvalid("JWTs MUST NOT use unencoded payload");
+  const payload = validateClaimsSet(verified.protectedHeader, verified.payload, options);
+  return { ...verified, payload };
+}
+
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/jwks/local.js
+function isUsableJWK(jwk, entry, alg, kid) {
+  const { kty, key_ops: keyOps, ext, kid: jwkKid, alg: jwkAlg, use, crv } = jwk;
+  return (ext === void 0 || typeof ext == "boolean") && (keyOps === void 0 || Array.isArray(keyOps) && keyOps.every((operation, index) => typeof operation == "string" && keyOps.indexOf(operation) === index) && keyOps.includes("verify")) && entry.kty.includes(kty) && (kid === void 0 || typeof kid == "string" && kid === jwkKid) && (jwkAlg === void 0 ? kty !== "AKP" : alg === jwkAlg) && (use === void 0 || use === "sig") && (!entry.crv || crv === entry.crv);
+}
+async function importWithAlgCache(cache2, jwk, entry) {
+  const cached2 = cache2.get(jwk) || cache2.set(jwk, {}).get(jwk), { alg } = entry;
+  if (cached2[alg] === void 0) {
+    const pending = jwkToKey(entry, jwk, true).then((key2) => {
+      if (key2.type !== "public")
+        throw new JWKSInvalid("JSON Web Key Set members must be public keys");
+      return cached2[alg] = key2, key2;
+    }).catch((error62) => {
+      throw cached2[alg] === pending && delete cached2[alg], error62;
+    });
+    cached2[alg] = pending;
+  }
+  return cached2[alg];
+}
+function createLocalJWKSet(jwks) {
+  let snapshot;
+  try {
+    snapshot = structuredClone(jwks);
+  } catch (cause) {
+    throw new JWKSInvalid("JSON Web Key Set malformed", { cause });
+  }
+  if (!isJwkSet(snapshot))
+    throw new JWKSInvalid("JSON Web Key Set malformed");
+  const metadata = snapshot.keys.map((jwk) => {
+    const normalized = snapshotJwk(jwk);
+    return Array.isArray(normalized.key_ops) && (normalized.key_ops = [...normalized.key_ops]), normalized;
+  }), cached2 = /* @__PURE__ */ new WeakMap();
+  return Object.defineProperty(async (protectedHeader, token) => {
+    const { alg, kid } = { ...protectedHeader, ...token?.header }, entry = typeof alg == "string" ? JWS[alg] : void 0;
+    if (!entry || entry.secret)
+      throw new JOSENotSupported('Unsupported "alg" value for a JSON Web Key Set');
+    const candidates2 = snapshot.keys.filter((_, index) => isUsableJWK(metadata[index], entry, alg, kid)), { 0: jwk, length } = candidates2;
+    if (!length)
+      throw new JWKSNoMatchingKey();
+    if (length !== 1) {
+      const error62 = new JWKSMultipleMatchingKeys();
+      throw error62[Symbol.asyncIterator] = async function* () {
+        for (const jwk2 of candidates2)
+          try {
+            yield await importWithAlgCache(cached2, jwk2, entry);
+          } catch {
+          }
+      }, error62;
+    }
+    return importWithAlgCache(cached2, jwk, entry);
+  }, "jwks", {
+    value: () => structuredClone(snapshot)
+  });
+}
+
+// ../../node_modules/.pnpm/jose@6.2.19/node_modules/jose/dist/webapi/jwks/remote.js
+function isCloudflareWorkers() {
+  return typeof WebSocketPair < "u" || typeof navigator < "u" && navigator.userAgent === "Cloudflare-Workers" || typeof EdgeRuntime < "u" && EdgeRuntime === "vercel";
+}
+var USER_AGENT;
+(typeof navigator > "u" || !navigator.userAgent?.startsWith?.("Mozilla/5.0 ")) && (USER_AGENT = "jose/v6.2.19");
+var customFetch = /* @__PURE__ */ Symbol();
+async function fetchJwks(url2, headers, signal, fetchImpl = fetch) {
+  const response = await fetchImpl(url2, {
+    method: "GET",
+    signal,
+    redirect: "manual",
+    headers
+  }).catch((err) => {
+    throw err.name === "TimeoutError" ? new JWKSTimeout(void 0, { cause: err }) : err;
+  });
+  if (response.status !== 200)
+    throw new JOSEError("Expected 200 OK from the JSON Web Key Set HTTP response");
+  try {
+    return await response.json();
+  } catch (cause) {
+    throw signal.aborted ? new JWKSTimeout(void 0, { cause }) : new JOSEError("Failed to parse the JSON Web Key Set HTTP response as JSON", { cause });
+  }
+}
+var jwksCache = /* @__PURE__ */ Symbol();
+function isFreshFor(timestamp, duration3) {
+  return Number.isFinite(timestamp) && Date.now() < timestamp + duration3;
+}
+function validateDuration(value, fallback, option) {
+  if (Number.isNaN(value))
+    throw new TypeError(`"${option}" option must not be NaN`);
+  if (typeof value == "number" && value < 0)
+    throw new TypeError(`"${option}" option must not be negative`);
+  return typeof value == "number" ? value : fallback;
+}
+function createRemoteJWKSet(url2, options) {
+  if (!(url2 instanceof URL))
+    throw new TypeError("url must be an instance of URL");
+  const href = new URL(url2.href).href, opts = options ?? {}, timeoutOption = opts.timeoutDuration;
+  if (typeof timeoutOption == "number" && (!Number.isInteger(timeoutOption) || timeoutOption < 0))
+    throw new TypeError('"timeoutDuration" option must be a non-negative integer');
+  const timeoutDuration = typeof timeoutOption == "number" ? timeoutOption : 5e3, cooldownDuration = validateDuration(opts.cooldownDuration, 3e4, "cooldownDuration"), cacheMaxAge = validateDuration(opts.cacheMaxAge, 6e5, "cacheMaxAge"), headers = new Headers(opts.headers);
+  USER_AGENT && !headers.has("User-Agent") && headers.set("User-Agent", USER_AGENT), headers.has("accept") || headers.set("accept", "application/json, application/jwk-set+json");
+  const fetchImpl = opts[customFetch], cache2 = opts[jwksCache];
+  let jwksTimestamp, pendingFetch, reloadSequence = 0, appliedSequence = 0, local;
+  if (cache2 && typeof cache2 == "object") {
+    const { uat, jwks } = cache2;
+    isFreshFor(uat, cacheMaxAge) && isJwkSet(jwks) && (jwksTimestamp = uat, local = createLocalJWKSet(jwks));
+  }
+  const reload = async () => {
+    if (pendingFetch && isCloudflareWorkers() && (pendingFetch = void 0), !pendingFetch) {
+      const sequence = ++reloadSequence, current = pendingFetch = fetchJwks(href, headers, AbortSignal.timeout(timeoutDuration), fetchImpl).then((json2) => {
+        const next = createLocalJWKSet(json2);
+        if (sequence <= appliedSequence)
+          return;
+        local = next;
+        const updatedAt = Date.now();
+        cache2 && (cache2.uat = updatedAt, cache2.jwks = json2), jwksTimestamp = updatedAt, appliedSequence = sequence;
+      }).finally(() => {
+        pendingFetch === current && (pendingFetch = void 0);
+      });
+    }
+    await pendingFetch;
+  };
+  return Object.defineProperties(async (protectedHeader, token) => {
+    (!local || !isFreshFor(jwksTimestamp, cacheMaxAge)) && await reload();
+    try {
+      return await local(protectedHeader, token);
+    } catch (err) {
+      if (err instanceof JWKSNoMatchingKey && !isFreshFor(jwksTimestamp, cooldownDuration))
+        return await reload(), local(protectedHeader, token);
+      throw err;
+    }
+  }, {
+    coolingDown: {
+      get: () => isFreshFor(jwksTimestamp, cooldownDuration),
+      enumerable: true
     },
-    // Shared hosting: keep the pool small (the plan allows 20 entry processes and 1 GB of memory).
-    pool: {
-      min: 0,
-      max: 5,
-      // Every connection works in UTC, whatever the server's own time zone is.
-      afterCreate: (connection, done) => {
-        connection.query("SET time_zone = '+00:00'", (error62) => done(error62, connection));
-      }
+    fresh: {
+      get: () => isFreshFor(jwksTimestamp, cacheMaxAge),
+      enumerable: true
+    },
+    reload: {
+      value: reload,
+      enumerable: true
+    },
+    reloading: {
+      get: () => !!pendingFetch,
+      enumerable: true
+    },
+    jwks: {
+      value: () => local?.jwks(),
+      enumerable: true
     }
   });
 }
-function databaseCheck(db2) {
-  return async () => {
-    if (!db2) return "not_configured";
-    try {
-      await db2.raw("SELECT 1");
-      return "ok";
-    } catch (error62) {
-      console.error("Database check failed:", error62 instanceof Error ? error62.message : error62);
-      return "error";
-    }
-  };
-}
-
-// src/env.ts
-var import_node_fs = require("node:fs");
-var import_node_path2 = require("node:path");
-function envFileCandidates() {
-  const candidates2 = [process.env.PETRA_ENV_FILE];
-  if (typeof __dirname !== "undefined") candidates2.push((0, import_node_path2.join)(__dirname, ".env"));
-  candidates2.push((0, import_node_path2.join)(process.cwd(), ".env"));
-  return candidates2.filter((c2) => Boolean(c2));
-}
-function loadEnvFile() {
-  const file2 = envFileCandidates().find((candidate) => (0, import_node_fs.existsSync)(candidate)) ?? null;
-  if (file2) process.loadEnvFile(file2);
-  return file2;
-}
-
-// src/app.ts
-var import_node_path4 = require("node:path");
-var import_express30 = __toESM(require_express2(), 1);
-
-// src/accounts/routes.ts
-var import_express7 = __toESM(require_express2(), 1);
 
 // ../../packages/shared/src/geo.ts
 function isValidPosition(value) {
@@ -66309,13 +66868,13 @@ var GEO_KEYS = /* @__PURE__ */ new Set([
   "points",
   "line"
 ]);
-var isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var isObject2 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 function findTbd(value, path, found) {
   if (typeof value === "string") {
     if (value.includes(TBD_MARKER)) found.push(path || "(value)");
   } else if (Array.isArray(value)) {
     value.forEach((item, i) => findTbd(item, `${path}[${i}]`, found));
-  } else if (isObject(value)) {
+  } else if (isObject2(value)) {
     for (const [key2, item] of Object.entries(value)) findTbd(item, path ? `${path}.${key2}` : key2, found);
   }
 }
@@ -66328,14 +66887,14 @@ function collectPositions(value, path, insideGeoKey, out) {
   }
   if (Array.isArray(value)) {
     value.forEach((item, i) => collectPositions(item, `${path}[${i}]`, insideGeoKey, out));
-  } else if (isObject(value)) {
+  } else if (isObject2(value)) {
     for (const [key2, item] of Object.entries(value)) {
       collectPositions(item, path ? `${path}.${key2}` : key2, insideGeoKey || GEO_KEYS.has(key2), out);
     }
   }
 }
 function checkRecord(record2, boundary, label2) {
-  if (!isObject(record2)) return [{ record: label2, rule: "provenance", message: "Record is not an object" }];
+  if (!isObject2(record2)) return [{ record: label2, rule: "provenance", message: "Record is not an object" }];
   if (record2.status !== "published") return [];
   const issues = [];
   const tbd = [];
@@ -66512,7 +67071,7 @@ __export(external_exports, {
   currencyCode: () => currencyCode2,
   custom: () => custom,
   date: () => date2,
-  decode: () => decode2,
+  decode: () => decode3,
   decodeAsync: () => decodeAsync2,
   deepPartial: () => deepPartial,
   describe: () => describe2,
@@ -66520,7 +67079,7 @@ __export(external_exports, {
   e164: () => e1642,
   email: () => email2,
   emoji: () => emoji2,
-  encode: () => encode2,
+  encode: () => encode3,
   encodeAsync: () => encodeAsync2,
   endsWith: () => _endsWith,
   enum: () => _enum2,
@@ -66919,10 +67478,10 @@ __export(core_exports2, {
   config: () => config,
   createStandardJSONSchemaMethod: () => createStandardJSONSchemaMethod,
   createToJSONSchemaMethod: () => createToJSONSchemaMethod,
-  decode: () => decode,
+  decode: () => decode2,
   decodeAsync: () => decodeAsync,
   describe: () => describe,
-  encode: () => encode,
+  encode: () => encode2,
   encodeAsync: () => encodeAsync,
   extractDefs: () => extractDefs,
   finalize: () => finalize,
@@ -67020,7 +67579,7 @@ __export(util_exports, {
   hexToUint8Array: () => hexToUint8Array,
   hide: () => hide,
   installLazyProp: () => installLazyProp,
-  isObject: () => isObject2,
+  isObject: () => isObject3,
   isPlainObject: () => isPlainObject,
   issue: () => issue,
   joinValues: () => joinValues,
@@ -67245,7 +67804,7 @@ function slugify(input2) {
 }
 var captureStackTrace = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {
 };
-function isObject2(data) {
+function isObject3(data) {
   return typeof data === "object" && data !== null && !Array.isArray(data);
 }
 var allowsEval = /* @__PURE__ */ cached(() => {
@@ -67264,7 +67823,7 @@ var allowsEval = /* @__PURE__ */ cached(() => {
   }
 });
 function isPlainObject(o) {
-  if (isObject2(o) === false)
+  if (isObject3(o) === false)
     return false;
   const ctor = o.constructor;
   if (ctor === void 0)
@@ -67272,7 +67831,7 @@ function isPlainObject(o) {
   if (typeof ctor !== "function")
     return true;
   const prot = ctor.prototype;
-  if (isObject2(prot) === false)
+  if (isObject3(prot) === false)
     return false;
   if (Object.prototype.hasOwnProperty.call(prot, "isPrototypeOf") === false) {
     return false;
@@ -67564,8 +68123,8 @@ function prefixIssues(path, issues) {
     return iss;
   });
 }
-function unwrapMessage(message) {
-  return typeof message === "string" ? message : message?.message;
+function unwrapMessage(message2) {
+  return typeof message2 === "string" ? message2 : message2?.message;
 }
 function sizeCaps(defChecks) {
   const caps = [];
@@ -67595,7 +68154,7 @@ function finalizeIssue(iss, ctx, config3) {
       iss.schema = iss.inst;
   }
   const schemaError = iss.schema !== iss.inst ? iss.schema?._zod.def?.error : void 0;
-  const message = iss.message ? iss.message : unwrapMessage(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage(schemaError?.(iss)) ?? unwrapMessage(ctx?.error?.(iss)) ?? unwrapMessage(config3.customError?.(iss)) ?? unwrapMessage(config3.localeError?.(iss)) ?? "Invalid input";
+  const message2 = iss.message ? iss.message : unwrapMessage(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage(schemaError?.(iss)) ?? unwrapMessage(ctx?.error?.(iss)) ?? unwrapMessage(config3.customError?.(iss)) ?? unwrapMessage(config3.localeError?.(iss)) ?? "Invalid input";
   const full = {};
   for (const k of Object.keys(iss)) {
     if (k === "inst" || k === "schema" || k === "continue" || k === "input" || k === "__proto__")
@@ -67603,7 +68162,7 @@ function finalizeIssue(iss, ctx, config3) {
     full[k] = iss[k];
   }
   full.path ?? (full.path = []);
-  full.message = message;
+  full.message = message2;
   if (ctx?.reportInput) {
     full.input = iss.input;
   }
@@ -67718,9 +68277,9 @@ var Class = class {
   constructor(..._args) {
   }
 };
-function members(proto, table) {
-  for (const key2 in table) {
-    const desc = Object.getOwnPropertyDescriptor(table, key2);
+function members(proto, table2) {
+  for (const key2 in table2) {
+    const desc = Object.getOwnPropertyDescriptor(table2, key2);
     if (desc.get)
       Object.defineProperty(proto, key2, { ...desc, enumerable: false });
     else
@@ -67735,10 +68294,10 @@ function hide(inst, key2, value) {
   return own(inst, key2, value, false);
 }
 // @__NO_SIDE_EFFECTS__
-function derived(computes, table) {
+function derived(computes, table2) {
   for (const key2 in computes) {
     const compute = computes[key2];
-    Object.defineProperty(table, key2, {
+    Object.defineProperty(table2, key2, {
       configurable: true,
       enumerable: true,
       get() {
@@ -67749,7 +68308,7 @@ function derived(computes, table) {
       }
     });
   }
-  return table;
+  return table2;
 }
 function defineBound(proto, key2, fn) {
   Object.defineProperty(proto, key2, {
@@ -68261,7 +68820,7 @@ var _encode = (_Err) => {
   };
   return fn;
 };
-var encode = /* @__PURE__ */ _encode($ZodRealError);
+var encode2 = /* @__PURE__ */ _encode($ZodRealError);
 var _decode = (_Err) => {
   const parse4 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
@@ -68269,7 +68828,7 @@ var _decode = (_Err) => {
   };
   return fn;
 };
-var decode = /* @__PURE__ */ _decode($ZodRealError);
+var decode2 = /* @__PURE__ */ _decode($ZodRealError);
 var _encodeAsync = (_Err) => {
   const parseAsync3 = _parseAsync(_Err);
   const fn = async (schema, value, _ctx, _params) => {
@@ -69958,7 +70517,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     return propValues;
   });
-  const isObject3 = isObject2;
+  const isObject4 = isObject3;
   const catchall = def.catchall;
   let value;
   const memo2 = globalConfig.memoizer;
@@ -69966,7 +70525,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject3(input2)) {
+    if (!isObject4(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -70102,7 +70661,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     return doc.compile();
   };
   let fastpass;
-  const isObject3 = isObject2;
+  const isObject4 = isObject3;
   const jit = !globalConfig.jitless;
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
@@ -70111,7 +70670,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject3(input2)) {
+    if (!isObject4(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -70319,7 +70878,7 @@ var $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnio
   const disc = cached(() => discriminatorMap(def));
   inst._zod.parse = (payload, ctx) => {
     const input2 = payload.value;
-    if (!isObject2(input2)) {
+    if (!isObject3(input2)) {
       payload.issues.push({
         code: "invalid_type",
         expected: "object",
@@ -79342,8 +79901,8 @@ var globalRegistry = globalThis.__zod_globalRegistry;
 var INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var FALLBACK_FLAG = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
 var ZodCompileAsyncError = class extends Error {
-  constructor(message = "z.compile does not support async refinements, transforms, or checks") {
-    super(message);
+  constructor(message2 = "z.compile does not support async refinements, transforms, or checks") {
+    super(message2);
     this.name = "ZodCompileAsyncError";
   }
 };
@@ -82043,12 +82602,12 @@ function initializeContext(params) {
     external: params?.external ?? void 0
   };
 }
-function handleUnrepresentable(schema, ctx, json2, params, message) {
-  const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema, path: params.path, message }) : ctx.unrepresentable;
+function handleUnrepresentable(schema, ctx, json2, params, message2) {
+  const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema, path: params.path, message: message2 }) : ctx.unrepresentable;
   if (result === "any")
     return false;
   if (result === void 0 || result === "throw")
-    throw new Error(message);
+    throw new Error(message2);
   Object.assign(json2, result);
   return true;
 }
@@ -83633,8 +84192,8 @@ var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
 var safeParseAsync2 = /* @__PURE__ */ _safeParseAsync(ZodRealError);
-var encode2 = /* @__PURE__ */ _encode(ZodRealError);
-var decode2 = /* @__PURE__ */ _decode(ZodRealError);
+var encode3 = /* @__PURE__ */ _encode(ZodRealError);
+var decode3 = /* @__PURE__ */ _decode(ZodRealError);
 var encodeAsync2 = /* @__PURE__ */ _encodeAsync(ZodRealError);
 var decodeAsync2 = /* @__PURE__ */ _decodeAsync(ZodRealError);
 var safeEncode2 = /* @__PURE__ */ _safeEncode(ZodRealError);
@@ -83791,10 +84350,10 @@ var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
     return validateAsync(this, data, params);
   },
   encode: function _encode2(data, params) {
-    return encode2(this, data, params, { callee: _encode2 });
+    return encode3(this, data, params, { callee: _encode2 });
   },
   decode: function _decode2(data, params) {
-    return decode2(this, data, params, { callee: _decode2 });
+    return decode3(this, data, params, { callee: _decode2 });
   },
   encodeAsync: async function _encodeAsync2(data, params) {
     return await encodeAsync2(this, data, params, { callee: _encodeAsync2 });
@@ -85898,21 +86457,21 @@ function visit(schema, fnOrHandlers) {
     const h = fnOrHandlers[node2._zod.def.type];
     return h ? h(node2, rewritten) : node2;
   };
-  const cache = /* @__PURE__ */ new Map();
+  const cache2 = /* @__PURE__ */ new Map();
   function run(s) {
-    const cached2 = cache.get(s);
+    const cached2 = cache2.get(s);
     if (cached2 === RESOLVING) {
       return new $ZodLazy({
         type: "lazy",
-        getter: () => cache.get(s)
+        getter: () => cache2.get(s)
       });
     }
     if (cached2 !== void 0)
       return cached2;
-    cache.set(s, RESOLVING);
+    cache2.set(s, RESOLVING);
     const inner = mapInner(s);
     const mapped = fn(inner, inner !== s);
-    cache.set(s, mapped);
+    cache2.set(s, mapped);
     return mapped;
   }
   function mapInner(s) {
@@ -86980,7 +87539,7 @@ var LoginAttemptSchema = external_exports.strictObject({
 });
 var ACCOUNT_STATUSES = ["active", "disabled"];
 var ACCOUNT_CLIENTS = ["app", "web"];
-var ACCOUNT_CODE_PURPOSES = ["verify_email", "reset_password"];
+var ACCOUNT_CODE_PURPOSES = ["verify_email", "reset_password", "link_google"];
 var ACCOUNT_ATTEMPT_KINDS = ["sign_up", "sign_in", "send_code", "check_code"];
 var AccountSchema = external_exports.strictObject({
   id: IdSchema,
@@ -86995,6 +87554,12 @@ var AccountSchema = external_exports.strictObject({
   terms_accepted_at: DateTimeSchema.nullable(),
   /** Their phone for their bookings' contact details (C4, Q266; migration 040), in international form. */
   phone: external_exports.string().max(20).nullable(),
+  /**
+   * The ID Google gives the linked Google account (its `sub`, never reused by Google) and when it was linked (M1.4,
+   * migration 042). One Google account opens one Petra City account.
+   */
+  google_sub: external_exports.string().min(1).max(255).nullable(),
+  google_linked_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -87592,7 +88157,16 @@ var ChangeAccountPasswordRequestSchema = external_exports.strictObject({
   new_password: AccountPasswordSchema
 });
 var UpdateAccountRequestSchema = external_exports.strictObject({ name: PersonNameSchema });
-var DeleteAccountRequestSchema = external_exports.strictObject({ password: external_exports.string().min(1).max(1e3) });
+var GoogleIdTokenSchema = external_exports.string().trim().min(20, "google_token_invalid").max(8192, "google_token_invalid");
+var GoogleSignInRequestSchema = external_exports.strictObject({
+  id_token: GoogleIdTokenSchema,
+  accept_terms: external_exports.literal(true, { error: "terms_required" })
+});
+var GoogleCodeRequestSchema = external_exports.strictObject({ id_token: GoogleIdTokenSchema, code: EmailCodeSchema });
+var DeleteAccountRequestSchema = external_exports.union([
+  external_exports.strictObject({ password: external_exports.string().min(1).max(1e3) }),
+  external_exports.strictObject({ id_token: GoogleIdTokenSchema })
+]);
 var PhoneSchema = external_exports.string().trim().regex(/^\+?[0-9][0-9 ()-]{5,22}[0-9]$/, "phone_invalid");
 var requiredLine = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
 var blankToNull = (value) => typeof value === "string" && value.trim() === "" ? null : value;
@@ -91483,12 +92057,246 @@ var PAIR = new RegExp(`(${DECIMAL})\\s*[,;\\s]\\s*(${DECIMAL})`);
 var ANY_DECIMAL = new RegExp(DECIMAL, "g");
 
 // ../../packages/shared/src/legal.ts
-var LEGAL_VERSION = "2026-12-01";
+var LEGAL_VERSION = "2026-12-02";
 
 // ../../packages/shared/src/search.ts
 var SEARCH_MIN = 2;
 var SEARCH_MAX = 100;
 var SEARCH_LIMIT = 8;
+
+// src/accounts/google.ts
+var GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs";
+var GOOGLE_ISSUERS = ["accounts.google.com", "https://accounts.google.com"];
+var GOOGLE_FRESH_MS = 10 * 60 * 1e3;
+var TOKEN_ERRORS = /* @__PURE__ */ new Set([
+  "ERR_JWT_EXPIRED",
+  "ERR_JWT_CLAIM_VALIDATION_FAILED",
+  "ERR_JWT_INVALID",
+  "ERR_JWS_INVALID",
+  "ERR_JWS_SIGNATURE_VERIFICATION_FAILED",
+  "ERR_JWKS_NO_MATCHING_KEY",
+  "ERR_JWKS_MULTIPLE_MATCHING_KEYS",
+  "ERR_JOSE_ALG_NOT_ALLOWED",
+  "ERR_JOSE_NOT_SUPPORTED"
+]);
+function googleClientIds(value) {
+  return (value ?? "").split(/[\s,;]+/).map((id2) => id2.trim()).filter((id2) => /^[\w.-]+\.apps\.googleusercontent\.com$/.test(id2));
+}
+function googleVerifier(clientIds, keys = createRemoteJWKSet(new URL(GOOGLE_KEYS_URL))) {
+  return async (idToken, now) => {
+    let payload;
+    try {
+      ({ payload } = await jwtVerify(idToken, keys, {
+        issuer: GOOGLE_ISSUERS,
+        audience: [...clientIds],
+        algorithms: ["RS256"],
+        currentDate: now,
+        clockTolerance: 60,
+        requiredClaims: ["sub", "email", "iat", "exp"]
+      }));
+    } catch (error62) {
+      const code = error62?.code;
+      if (typeof code === "string" && TOKEN_ERRORS.has(code)) return null;
+      throw error62;
+    }
+    const { sub, email: email3, email_verified: verified, name: name2, hd, iat } = payload;
+    const address = EmailSchema.safeParse(email3);
+    if (typeof sub !== "string" || sub === "" || sub.length > 255 || !address.success || typeof iat !== "number") {
+      return null;
+    }
+    const personName = PersonNameSchema.safeParse(typeof name2 === "string" ? name2.slice(0, 120) : "");
+    return {
+      sub,
+      email: address.data,
+      // Older tokens wrote it as a string.
+      emailVerified: verified === true || verified === "true",
+      name: personName.success ? personName.data : null,
+      hostedDomain: typeof hd === "string" && hd.trim() !== "" ? hd.trim().toLowerCase() : null,
+      issuedAt: new Date(iat * 1e3)
+    };
+  };
+}
+function googleVouchesFor(identity) {
+  if (!identity.emailVerified) return false;
+  return identity.email.endsWith("@gmail.com") || identity.hostedDomain !== null;
+}
+var nameFromEmail = (email3) => email3.split("@")[0]?.slice(0, 120) || "Petra City visitor";
+
+// src/payouts/seal.ts
+var import_node_crypto = require("node:crypto");
+var PAYOUT_KEY_BYTES = 32;
+var VERSION = "v1";
+function payoutKeyOf(text8) {
+  const value = text8?.trim();
+  if (!value) return null;
+  const key2 = Buffer.from(value, "base64");
+  if (key2.length !== PAYOUT_KEY_BYTES) {
+    throw new Error(`PAYOUT_KEY must be ${PAYOUT_KEY_BYTES} random bytes written in base64`);
+  }
+  return key2;
+}
+function sealPayoutDetails(key2, details) {
+  const iv = (0, import_node_crypto.randomBytes)(12);
+  const cipher = (0, import_node_crypto.createCipheriv)("aes-256-gcm", key2, iv);
+  const text8 = Buffer.concat([cipher.update(JSON.stringify(details), "utf8"), cipher.final()]);
+  const tag2 = cipher.getAuthTag();
+  return [VERSION, iv.toString("base64url"), tag2.toString("base64url"), text8.toString("base64url")].join(".");
+}
+function openPayoutDetails(key2, sealed) {
+  const [version2, iv, tag2, text8] = sealed.split(".");
+  if (version2 !== VERSION || !iv || !tag2 || !text8) return null;
+  try {
+    const decipher = (0, import_node_crypto.createDecipheriv)("aes-256-gcm", key2, Buffer.from(iv, "base64url"));
+    decipher.setAuthTag(Buffer.from(tag2, "base64url"));
+    const json2 = Buffer.concat([decipher.update(Buffer.from(text8, "base64url")), decipher.final()]).toString("utf8");
+    return JSON.parse(json2);
+  } catch {
+    return null;
+  }
+}
+
+// src/config.ts
+var SETUP_CODE_MIN_LENGTH = 12;
+function testerEmails(value) {
+  return (value ?? "").split(/[\s,;]+/).map((email3) => email3.trim().toLowerCase()).filter((email3) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email3));
+}
+function mailFrom(value) {
+  const from = value?.trim();
+  if (!from) return null;
+  if (/[\r\n]/.test(from) || !/^([^<>]*<[^<>\s]+@[^<>\s]+>|[^<>\s]+@[^<>\s]+)$/.test(from)) {
+    throw new Error(`MAIL_FROM must be an address such as "Petra City <no-reply@siqexperiance.com>", got "${from}"`);
+  }
+  return from;
+}
+function hostOf(url2) {
+  try {
+    return url2 ? new URL(url2).hostname : null;
+  } catch {
+    return null;
+  }
+}
+function readConfig(env = process.env) {
+  const { DATABASE_HOST, DATABASE_PORT, DATABASE_SOCKET, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD } = env;
+  const database = DATABASE_NAME && DATABASE_USER && DATABASE_PASSWORD ? {
+    host: DATABASE_HOST || "localhost",
+    port: Number(DATABASE_PORT || 3306),
+    ...DATABASE_SOCKET ? { socketPath: DATABASE_SOCKET } : {},
+    database: DATABASE_NAME,
+    user: DATABASE_USER,
+    password: DATABASE_PASSWORD
+  } : null;
+  const driver = env.STORAGE_DRIVER === "s3" ? "s3" : "local";
+  if (env.STORAGE_DRIVER && env.STORAGE_DRIVER !== "local" && env.STORAGE_DRIVER !== "s3") {
+    throw new Error(`STORAGE_DRIVER must be "local" or "s3", got "${env.STORAGE_DRIVER}"`);
+  }
+  const { S3_ENDPOINT, S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = env;
+  const s3 = S3_ENDPOINT && S3_BUCKET && S3_ACCESS_KEY_ID && S3_SECRET_ACCESS_KEY ? {
+    endpoint: S3_ENDPOINT,
+    bucket: S3_BUCKET,
+    region: S3_REGION || "auto",
+    accessKeyId: S3_ACCESS_KEY_ID,
+    secretAccessKey: S3_SECRET_ACCESS_KEY
+  } : null;
+  const quota = Number(env.STORAGE_QUOTA_BYTES);
+  const bcryptCost = Number(env.BCRYPT_COST || 12);
+  if (!Number.isInteger(bcryptCost) || bcryptCost < 4 || bcryptCost > 15) {
+    throw new Error(`BCRYPT_COST must be a whole number from 4 to 15, got "${env.BCRYPT_COST}"`);
+  }
+  const home = env.ACCOUNT_HOME || env.HOME || env.USERPROFILE || ".";
+  return {
+    port: Number(env.PORT || 3e3),
+    database,
+    storage: {
+      driver,
+      localRoot: env.STORAGE_LOCAL_ROOT || "storage",
+      // Keys start with content/ (the pack, task 1.7), so the base is the site's root: …/content/manifest.json.
+      contentBaseUrl: env.CONTENT_BASE_URL || "http://localhost:3000",
+      s3,
+      quotaBytes: Number.isFinite(quota) && quota > 0 ? quota : null,
+      uploadsDir: env.UPLOADS_DIR || (0, import_node_path.join)(env.HOME || env.USERPROFILE || ".", "petra-uploads")
+    },
+    monitoring: {
+      home,
+      backupsDir: (0, import_node_path.join)(home, "backups"),
+      appLogsDir: (0, import_node_path.join)(home, "petra-api", "logs"),
+      rawLogsDir: (0, import_node_path.join)(home, "logs"),
+      siteName: hostOf(env.CONTENT_BASE_URL),
+      alertEmail: env.ALERT_EMAIL?.trim() || null
+    },
+    auth: {
+      setupCode: env.SETUP_CODE?.trim() || null,
+      cookieSecure: env.COOKIE_SECURE !== "false",
+      bcryptCost
+    },
+    mail: { from: mailFrom(env.MAIL_FROM) },
+    // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
+    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
+    payouts: { key: payoutKeyOf(env.PAYOUT_KEY) },
+    google: { clientIds: googleClientIds(env.GOOGLE_CLIENT_IDS) }
+  };
+}
+
+// src/db.ts
+var import_knex = __toESM(require_knex(), 1);
+function createDatabase(config3) {
+  const { socketPath, host, port, ...credentials } = config3;
+  return (0, import_knex.default)({
+    client: "mysql2",
+    connection: {
+      // A socket, when configured, replaces host and port (see DatabaseConfig.socketPath).
+      ...socketPath ? { socketPath } : { host, port },
+      ...credentials,
+      charset: "utf8mb4",
+      // Times are UTC text (see time.ts); DECIMAL columns (coordinates, meters) come back as numbers.
+      timezone: "Z",
+      dateStrings: true,
+      decimalNumbers: true
+    },
+    // Shared hosting: keep the pool small (the plan allows 20 entry processes and 1 GB of memory).
+    pool: {
+      min: 0,
+      max: 5,
+      // Every connection works in UTC, whatever the server's own time zone is.
+      afterCreate: (connection, done) => {
+        connection.query("SET time_zone = '+00:00'", (error62) => done(error62, connection));
+      }
+    }
+  });
+}
+function databaseCheck(db2) {
+  return async () => {
+    if (!db2) return "not_configured";
+    try {
+      await db2.raw("SELECT 1");
+      return "ok";
+    } catch (error62) {
+      console.error("Database check failed:", error62 instanceof Error ? error62.message : error62);
+      return "error";
+    }
+  };
+}
+
+// src/env.ts
+var import_node_fs = require("node:fs");
+var import_node_path2 = require("node:path");
+function envFileCandidates() {
+  const candidates2 = [process.env.PETRA_ENV_FILE];
+  if (typeof __dirname !== "undefined") candidates2.push((0, import_node_path2.join)(__dirname, ".env"));
+  candidates2.push((0, import_node_path2.join)(process.cwd(), ".env"));
+  return candidates2.filter((c2) => Boolean(c2));
+}
+function loadEnvFile() {
+  const file2 = envFileCandidates().find((candidate) => (0, import_node_fs.existsSync)(candidate)) ?? null;
+  if (file2) process.loadEnvFile(file2);
+  return file2;
+}
+
+// src/app.ts
+var import_node_path4 = require("node:path");
+var import_express30 = __toESM(require_express2(), 1);
+
+// src/accounts/routes.ts
+var import_express7 = __toESM(require_express2(), 1);
 
 // src/time.ts
 var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
@@ -93288,6 +94096,8 @@ var ACCOUNT_COLUMNS = [
   "terms_version",
   "terms_accepted_at",
   "phone",
+  "google_sub",
+  "google_linked_at",
   "created_at",
   "updated_at"
 ];
@@ -93299,10 +94109,13 @@ function toAccount(row) {
     email_verified: row.email_verified_at !== null,
     created_at: fromDbTime(row.created_at),
     terms_version: row.terms_version,
-    phone: row.phone
+    phone: row.phone,
+    password_set: Boolean(row.password_hash),
+    google_linked_at: fromDbTime(row.google_linked_at)
   };
 }
 var findAccountByEmail = (db2, email3) => db2("accounts").where({ email: email3 }).first(ACCOUNT_COLUMNS);
+var findAccountByGoogle = (db2, sub) => db2("accounts").where({ google_sub: sub }).first(ACCOUNT_COLUMNS);
 
 // src/accounts/sessions.ts
 var ACCOUNT_SESSION_IDLE_MS = 90 * 24 * 60 * 60 * 1e3;
@@ -93425,13 +94238,13 @@ function notificationRoutes({ db: db2, now }) {
     const received = await db2("account_notifications").where({ account_id: account.id, kind: "update", target_id: id2 }).first("id");
     const row = received ? await db2("provider_updates").where({ id: id2 }).first() : void 0;
     if (!row) return sendError(res, 404, "not_found");
-    const message = {
+    const message2 = {
       id: row.id,
       title: row.title,
       message: row.message,
       created_at: fromDbTime(row.created_at)
     };
-    res.json(message);
+    res.json(message2);
   });
   return router;
 }
@@ -93448,19 +94261,19 @@ function kindOf(field) {
   return "plain";
 }
 var kindsCache = /* @__PURE__ */ new Map();
-function columnKinds(table) {
-  let kinds = kindsCache.get(table);
+function columnKinds(table2) {
+  let kinds = kindsCache.get(table2);
   if (!kinds) {
-    const shape = TABLES[table].schema.shape;
+    const shape = TABLES[table2].schema.shape;
     kinds = new Map(Object.entries(shape).map(([column, field]) => [column, kindOf(field)]));
-    kindsCache.set(table, kinds);
+    kindsCache.set(table2, kinds);
   }
   return kinds;
 }
 var parseJson = (value) => typeof value === "string" ? JSON.parse(value) : value;
-function fromRow(table, row) {
+function fromRow(table2, row) {
   const record2 = {};
-  for (const [column, kind] of columnKinds(table)) {
+  for (const [column, kind] of columnKinds(table2)) {
     const value = row[column];
     if (value === null || value === void 0) {
       record2[column] = null;
@@ -93476,8 +94289,8 @@ function fromRow(table, row) {
   }
   return record2;
 }
-function toRow(table, values) {
-  const kinds = columnKinds(table);
+function toRow(table2, values) {
+  const kinds = columnKinds(table2);
   const row = {};
   for (const [column, value] of Object.entries(values)) {
     const kind = kinds.get(column) ?? "plain";
@@ -93488,7 +94301,7 @@ function toRow(table, values) {
   }
   return row;
 }
-var isTimeColumn = (table, column) => columnKinds(table).get(column) === "datetime";
+var isTimeColumn = (table2, column) => columnKinds(table2).get(column) === "datetime";
 function canonical(value) {
   return JSON.stringify(
     value,
@@ -94300,10 +95113,10 @@ async function forgetVisitorPhones(db2, at) {
   ).update({ visitor_phone: null });
 }
 var visitorView = async (db2, b, at) => bookingView(b, await paymentsOfBooking(db2, b.id), (await providerContacts(db2, [b], at)).get(b.id) ?? null);
-async function send(mailer, message) {
-  if (!mailer || !message) return;
+async function send(mailer, message2) {
+  if (!mailer || !message2) return;
   try {
-    await mailer(message);
+    await mailer(message2);
   } catch (error62) {
     console.error("Booking email not sent:", error62);
   }
@@ -95792,11 +96605,11 @@ var titleOf = (type, row) => {
   const field = type in CONTENT_TYPES ? CONTENT_TYPES[type].title : "name";
   return parse3(row[field])?.en ?? "";
 };
-async function tableExists(trx, table) {
-  return trx.schema.hasTable(table);
+async function tableExists(trx, table2) {
+  return trx.schema.hasTable(table2);
 }
-async function columnExists(trx, table, column) {
-  return await tableExists(trx, table) && await trx.schema.hasColumn(table, column);
+async function columnExists(trx, table2, column) {
+  return await tableExists(trx, table2) && await trx.schema.hasColumn(table2, column);
 }
 async function dropUnusedMedia(trx, ids) {
   const keys = [];
@@ -96212,7 +97025,7 @@ var verifyEmail = (to, code) => ({
     SIGNATURE2
   ].join("\n")
 });
-var resetPassword = (to, code) => ({
+var resetPassword = (to, code, hasPassword = true) => hasPassword ? {
   to,
   subject: `Your Petra City password code: ${code}`,
   text: [
@@ -96223,15 +97036,38 @@ var resetPassword = (to, code) => ({
     "",
     SIGNATURE2
   ].join("\n")
-});
+} : {
+  to,
+  subject: `Your Petra City code to set a password: ${code}`,
+  text: [
+    `Your code to set a password for your Petra City account is ${code}`,
+    "",
+    `Type it in the app. It works for ${minutes2} minutes. Then you can sign in with your email and this password, or with Google as before.`,
+    "If you did not ask for it, ignore this email: you still sign in with Google.",
+    "",
+    SIGNATURE2
+  ].join("\n")
+};
 var alreadyRegistered = (to) => ({
   to,
   subject: "Your Petra City account",
   text: [
     "Someone, maybe you, tried to create a Petra City account with this email address. It already has one.",
     "",
-    'To sign in, open Petra City, then Account, then Sign in. Forgot your password? Choose "Forgot password" there.',
+    "To sign in, open Petra City, then Account, then Sign in. Made it with Google? Use Continue with Google there.",
+    'Forgot your password? Choose "Forgot password" there.',
     "If it was not you, ignore this email: your account is unchanged.",
+    "",
+    SIGNATURE2
+  ].join("\n")
+});
+var googleAdded = (to) => ({
+  to,
+  subject: "Google sign-in added to your Petra City account",
+  text: [
+    `You can now sign in to Petra City with Google (${to}). Your password still works too.`,
+    "",
+    "If this wasn't you, change your Google password and write to us at once at info@siqexperiance.com.",
     "",
     SIGNATURE2
   ].join("\n")
@@ -96282,10 +97118,10 @@ var listingPublished = (to, title) => ({
     SIGNATURE2
   ].join("\n")
 });
-var providerUpdate = (to, title, message) => ({
+var providerUpdate = (to, title, message2) => ({
   to,
   subject: `Petra City: ${title}`,
-  text: [message, "", "You also find it in the Petra City app: Provider Mode, Today.", "", SIGNATURE2].join("\n")
+  text: [message2, "", "You also find it in the Petra City app: Provider Mode, Today.", "", SIGNATURE2].join("\n")
 });
 var profilePublished = (to, name2) => ({
   to,
@@ -96460,7 +97296,7 @@ function sendmailMailer({
   path = "/usr/sbin/sendmail",
   from = null
 } = {}) {
-  return (message) => new Promise((resolve2, reject) => {
+  return (message2) => new Promise((resolve2, reject) => {
     const args = ["-t", "-i", ...from ? ["-f", addressOf(headerValue(from))] : []];
     const child = (0, import_node_child_process.spawn)(path, args, { stdio: ["pipe", "ignore", "pipe"] });
     let errors = "";
@@ -96469,15 +97305,15 @@ function sendmailMailer({
     child.on("close", (code) => code === 0 ? resolve2() : reject(new Error(`sendmail exited ${code}: ${errors}`)));
     const headers = [
       ...from ? [`From: ${headerValue(from)}`] : [],
-      `To: ${headerValue(message.to)}`,
-      `Subject: ${headerValue(message.subject)}`,
+      `To: ${headerValue(message2.to)}`,
+      `Subject: ${headerValue(message2.subject)}`,
       "MIME-Version: 1.0",
       "Content-Type: text/plain; charset=utf-8",
       "Content-Transfer-Encoding: 8bit"
     ];
     child.stdin.end(`${headers.join("\n")}
 
-${message.text}
+${message2.text}
 `);
   });
 }
@@ -97145,7 +97981,7 @@ async function profileView(db2, p) {
     cover: await photoView(db2, current.cover_media_id)
   };
 }
-var invalid = (res, fields) => sendError(res, 400, "invalid_request", { fields });
+var invalid2 = (res, fields) => sendError(res, 400, "invalid_request", { fields });
 function profileRoutes({ db: db2, now, uploads = null }) {
   const router = import_express5.default.Router();
   const { approvedProvider } = ownership(db2);
@@ -97166,7 +98002,7 @@ function profileRoutes({ db: db2, now, uploads = null }) {
     const problems = send3 ? profileProblems(parsed2) : [];
     const known = await optionValues3(db2, "language", null);
     if (parsed2.languages.some((v) => !known.has(v))) problems.push({ field: "languages", message: "choice_required" });
-    if (problems.length > 0) return invalid(res, problems);
+    if (problems.length > 0) return invalid2(res, problems);
     const p = await providerRecord(db2, provider.id);
     if (p.profile_revision !== body.revision) return sendError(res, 409, "revision_conflict");
     const columns = {
@@ -97225,7 +98061,7 @@ function profileRoutes({ db: db2, now, uploads = null }) {
       const width = intParam(req.query.width, 1, MAX_IMAGE_EDGE);
       const height = intParam(req.query.height, 1, MAX_IMAGE_EDGE);
       const problem = checkPhoto(bytes, mime, width, height);
-      if (problem) return invalid(res, [{ field: "file", message: problem }]);
+      if (problem) return invalid2(res, [{ field: "file", message: problem }]);
       if (await currentLevel(db2) === "full") return sendError(res, 507, "storage_full");
       const t = now();
       const p = await providerRecord(db2, provider.id);
@@ -97410,18 +98246,18 @@ async function accountEmail(db2, accountId) {
   const row = await db2("accounts").where({ id: accountId }).first("email");
   return row?.email ?? null;
 }
-async function send2(mailer, message) {
-  if (!mailer || !message) return;
+async function send2(mailer, message2) {
+  if (!mailer || !message2) return;
   try {
-    await mailer(message);
+    await mailer(message2);
   } catch (error62) {
     console.error("Licence document email not sent:", error62);
   }
 }
 var APPLICANT_WAIT_MS = 60 * 60 * 1e3;
 async function hasLiveListing(db2, p) {
-  const table = LISTING_RULES[p.category].type;
-  return await db2(table).where({ provider_id: p.id }).whereNotNull("published_data").first("id") !== void 0;
+  const table2 = LISTING_RULES[p.category].type;
+  return await db2(table2).where({ provider_id: p.id }).whereNotNull("published_data").first("id") !== void 0;
 }
 async function runDocumentsCheck({ db: db2, mailer, pack }, now) {
   let reminded = 0;
@@ -97824,12 +98660,20 @@ function tooMany(res, kind) {
   sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
 }
 var wrongCode = (res) => sendError(res, 400, "invalid_request", { fields: [{ field: "code", message: "code_invalid" }] });
-function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, uploads = null }) {
+function accountRoutes({
+  db: db2,
+  config: config3,
+  mailer,
+  now,
+  pack = null,
+  uploads = null,
+  google = null
+}) {
   const router = import_express7.default.Router();
-  async function send3(message) {
+  async function send3(message2) {
     if (!mailer) return false;
     try {
-      await mailer(message);
+      await mailer(message2);
       return true;
     } catch (error62) {
       console.error("Account email not sent:", error62);
@@ -97848,8 +98692,8 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, upl
     if (await accountLimited(db2, "send_code", who, t)) return "limited";
     await recordAccountAttempt(db2, "send_code", { ...who, success: true }, t);
     const code = await issueCode(db2, account.id, purpose, t);
-    const message = purpose === "verify_email" ? verifyEmail(account.email, code) : resetPassword(account.email, code);
-    return await send3(message) ? "sent" : "failed";
+    const message2 = purpose === "reset_password" ? resetPassword(account.email, code, Boolean(account.password_hash)) : verifyEmail(account.email, code);
+    return await send3(message2) ? "sent" : "failed";
   }
   async function signIn(req, res, account, t, status = 200) {
     await db2("accounts").where({ id: account.id }).update({ last_login_at: toDbTime(t) });
@@ -97896,6 +98740,8 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, upl
         last_login_at: null,
         ...terms,
         phone: null,
+        google_sub: null,
+        google_linked_at: null,
         created_at: toDbTime(t),
         updated_at: toDbTime(t)
       };
@@ -97998,6 +98844,130 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, upl
     await recordAccountAttempt(db2, "sign_in", { email: body.email, ip, success: true }, t);
     await signIn(req, res, { ...account, password_hash: passwordHash, email_verified_at: verifiedAt }, t);
   });
+  async function googleIdentity(req, res, idToken, t) {
+    if (!google) {
+      sendError(res, 503, "google_unavailable");
+      return null;
+    }
+    const ip = clientIp(req);
+    if (await accountLimited(db2, "sign_in", { email: null, ip }, t)) {
+      tooMany(res, "sign_in");
+      return null;
+    }
+    let identity;
+    try {
+      identity = await google(idToken, t);
+    } catch (error62) {
+      console.error("Google sign-in: Google could not be reached:", error62);
+      sendError(res, 503, "google_unavailable");
+      return null;
+    }
+    if (!identity) {
+      await recordAccountAttempt(db2, "sign_in", { email: null, ip, success: false }, t);
+      sendError(res, 401, "google_token_invalid");
+      return null;
+    }
+    if (!identity.emailVerified) {
+      sendError(res, 403, "google_email_unverified");
+      return null;
+    }
+    return identity;
+  }
+  async function googleSignIn(req, res, account, t, status = 200) {
+    const ip = clientIp(req);
+    if (account.status !== "active") {
+      await recordAccountAttempt(db2, "sign_in", { email: account.email, ip, success: false }, t);
+      return sendError(res, 403, "account_disabled");
+    }
+    await recordAccountAttempt(db2, "sign_in", { email: account.email, ip, success: true }, t);
+    await signIn(req, res, account, t, status);
+  }
+  async function linkGoogle(req, res, account, identity, t) {
+    const confirmed = account.email_verified_at !== null;
+    const changes = confirmed ? { google_sub: identity.sub, google_linked_at: toDbTime(t), updated_at: toDbTime(t) } : {
+      google_sub: identity.sub,
+      google_linked_at: toDbTime(t),
+      email_verified_at: toDbTime(t),
+      password_hash: null,
+      name: identity.name ?? account.name,
+      terms_version: LEGAL_VERSION,
+      terms_accepted_at: toDbTime(t),
+      updated_at: toDbTime(t)
+    };
+    try {
+      await db2("accounts").where({ id: account.id }).update(changes);
+    } catch {
+      const linked = await findAccountByGoogle(db2, identity.sub);
+      if (linked) return googleSignIn(req, res, linked, t);
+      throw new Error("Google account not linked");
+    }
+    await db2("account_codes").where({ account_id: account.id }).whereNull("used_at").delete();
+    if (confirmed && account.password_hash) await send3(googleAdded(account.email));
+    await googleSignIn(req, res, { ...account, ...changes }, t);
+  }
+  router.post("/account/google", async (req, res) => {
+    const body = readBody(GoogleSignInRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    const identity = await googleIdentity(req, res, body.id_token, t);
+    if (!identity) return;
+    const linked = await findAccountByGoogle(db2, identity.sub);
+    if (linked) return googleSignIn(req, res, linked, t);
+    const existing = await findAccountByEmail(db2, identity.email);
+    if (!existing) {
+      if (await accountLimited(db2, "sign_up", { email: null, ip }, t)) return tooMany(res, "sign_up");
+      await recordAccountAttempt(db2, "sign_up", { email: identity.email, ip, success: true }, t);
+      const account = {
+        id: newId(t.getTime()),
+        email: identity.email,
+        name: identity.name ?? nameFromEmail(identity.email),
+        password_hash: null,
+        email_verified_at: toDbTime(t),
+        status: "active",
+        last_login_at: null,
+        terms_version: LEGAL_VERSION,
+        terms_accepted_at: toDbTime(t),
+        phone: null,
+        google_sub: identity.sub,
+        google_linked_at: toDbTime(t),
+        created_at: toDbTime(t),
+        updated_at: toDbTime(t)
+      };
+      try {
+        await db2("accounts").insert(account);
+      } catch {
+        const made = await findAccountByGoogle(db2, identity.sub);
+        if (made) return googleSignIn(req, res, made, t);
+        return sendError(res, 409, "user_exists");
+      }
+      return googleSignIn(req, res, account, t, 201);
+    }
+    if (existing.status !== "active") return sendError(res, 403, "account_disabled");
+    if (googleVouchesFor(identity) && existing.google_sub === null) return linkGoogle(req, res, existing, identity, t);
+    if (!mailer) return sendError(res, 503, "mail_unavailable");
+    const sent = await sendCode(existing, "link_google", req, t);
+    if (sent === "limited") return tooMany(res, "send_code");
+    if (sent === "failed") return sendError(res, 503, "mail_unavailable");
+    res.status(202).json(codeSent("verify_google"));
+  });
+  router.post("/account/google/code", async (req, res) => {
+    const body = readBody(GoogleCodeRequestSchema, req, res);
+    if (!body) return;
+    const t = now();
+    const ip = clientIp(req);
+    if (await accountLimited(db2, "check_code", { email: null, ip }, t)) return tooMany(res, "check_code");
+    const identity = await googleIdentity(req, res, body.id_token, t);
+    if (!identity) return;
+    const linked = await findAccountByGoogle(db2, identity.sub);
+    if (linked) return googleSignIn(req, res, linked, t);
+    const account = await findAccountByEmail(db2, identity.email);
+    if (!account || account.status !== "active" || !await useCode(db2, account.id, "link_google", body.code, t)) {
+      await recordAccountAttempt(db2, "check_code", { email: identity.email, ip, success: false }, t);
+      return wrongCode(res);
+    }
+    await linkGoogle(req, res, account, identity, t);
+  });
   router.post("/account/signout", requireAccount, async (_req, res) => {
     await endAccountSession(db2, myAccount(res).sessionHash);
     res.status(204).end();
@@ -98091,8 +99061,19 @@ function accountRoutes({ db: db2, config: config3, mailer, now, pack = null, upl
     const body = readBody(DeleteAccountRequestSchema, req, res);
     if (!body) return;
     const { account } = myAccount(res);
-    if (!account.password_hash || !await verifyPassword(body.password, account.password_hash)) {
-      return sendError(res, 403, "password_incorrect");
+    if ("password" in body) {
+      if (!account.password_hash || !await verifyPassword(body.password, account.password_hash)) {
+        return sendError(res, 403, "password_incorrect");
+      }
+    } else {
+      const t2 = now();
+      const identity = await googleIdentity(req, res, body.id_token, t2);
+      if (!identity) return;
+      if (account.google_sub === null || identity.sub !== account.google_sub) {
+        return sendError(res, 403, "google_account_mismatch");
+      }
+      if (t2.getTime() - identity.issuedAt.getTime() > GOOGLE_FRESH_MS)
+        return sendError(res, 401, "google_token_invalid");
     }
     const provider = await findProviderByAccount(db2, account.id);
     if (provider) {
@@ -99841,10 +100822,10 @@ var providerReplyRemoved = (to, r) => ({
     SIGNATURE4
   ].join("\n")
 });
-async function deliver(mailer, message) {
-  if (!mailer || !message) return;
+async function deliver(mailer, message2) {
+  if (!mailer || !message2) return;
   try {
-    await mailer(message);
+    await mailer(message2);
   } catch (error62) {
     console.error("Review email not sent:", error62);
   }
@@ -101099,8 +102080,8 @@ async function snapshotFor(db2, type, id2) {
     return { media: { gallery, audio, files: await mediaCopies(db2, [...gallery, ...audio]) } };
   }
   if (type === "activities" || type === "amenities") {
-    const [table, key2] = type === "activities" ? ["activity_media", "activity_id"] : ["amenity_media", "amenity_id"];
-    const gallery = await db2(table).where({ [key2]: id2 }).orderBy("position").pluck("media_id");
+    const [table2, key2] = type === "activities" ? ["activity_media", "activity_id"] : ["amenity_media", "amenity_id"];
+    const gallery = await db2(table2).where({ [key2]: id2 }).orderBy("position").pluck("media_id");
     return { media: { gallery, audio: [], files: await mediaCopies(db2, gallery) } };
   }
   if (type === "safe_points") {
@@ -101246,7 +102227,7 @@ async function liveListings(db2, now) {
   return listings;
 }
 var sha256 = (bytes) => (0, import_node_crypto7.createHash)("sha256").update(bytes).digest("hex");
-var encode3 = (value) => new TextEncoder().encode(`${JSON.stringify(value)}
+var encode4 = (value) => new TextEncoder().encode(`${JSON.stringify(value)}
 `);
 var titleOf2 = (type, pd) => (pd[CONTENT_TYPES[type].title]?.en ?? "").trim();
 var HTACCESS_ROOT = `# Written by the Petra City API (content pack). The manifest must never be cached.
@@ -101292,7 +102273,7 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
     return writeLive(n, "availability", records);
   }
   async function writeLive(n, name2, records) {
-    const body = encode3({ version: n, records });
+    const body = encode4({ version: n, records });
     const hash4 = sha256(body);
     const key2 = `${PACK_PREFIX}/v${n}/${name2}-${hash4.slice(0, 16)}.json`;
     if (!await content.stat(key2)) await content.put(key2, body, "application/json");
@@ -101322,13 +102303,13 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
         ...manifest,
         files: [...manifest.files.filter((f) => !changed.some((c2) => c2.name === f.name)), ...changed]
       };
-      await content.put(`${PACK_PREFIX}/manifest.json`, encode3(next), "application/json");
+      await content.put(`${PACK_PREFIX}/manifest.json`, encode4(next), "application/json");
       await db2("content_versions").where({ n: manifest.version, status: "published" }).update({ manifest: JSON.stringify(next) });
       return { ok: true, error: null };
     } catch (error62) {
-      const message = error62 instanceof Error ? error62.message : String(error62);
-      console.error(`Calendar, reviews or ranking file update failed: ${message}`);
-      return { ok: false, error: message };
+      const message2 = error62 instanceof Error ? error62.message : String(error62);
+      console.error(`Calendar, reviews or ranking file update failed: ${message2}`);
+      return { ok: false, error: message2 };
     }
   }
   async function run(userId, reason) {
@@ -101470,7 +102451,7 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
           continue;
         }
         const records = name2 === "network" ? files.network : files[name2];
-        const body = encode3(name2 === "network" ? { version: n, ...records[0] } : { version: n, records });
+        const body = encode4(name2 === "network" ? { version: n, ...records[0] } : { version: n, records });
         const key2 = `${PACK_PREFIX}/v${n}/${name2}.json`;
         await content.put(key2, body, "application/json");
         entries.push({
@@ -101494,7 +102475,7 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
         await db2("content_versions").where({ id: version2.id }).update({ status: "failed", notes: JSON.stringify({ reason, error: "superseded" }) });
         return { ok: true, version: Number(newer.n), error: null, excluded, missing_media: missing };
       }
-      await content.put(`${PACK_PREFIX}/manifest.json`, encode3(manifest), "application/json");
+      await content.put(`${PACK_PREFIX}/manifest.json`, encode4(manifest), "application/json");
       const bytes = entries.reduce((sum, f) => sum + f.bytes, 0);
       await db2("content_versions").where({ id: version2.id }).update({
         status: "published",
@@ -101518,12 +102499,12 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
       );
       return { ok: true, version: n, error: null, excluded, missing_media: missing };
     } catch (error62) {
-      const message = error62 instanceof Error ? error62.message : String(error62);
-      console.error(`Content pack build failed: ${message}`);
+      const message2 = error62 instanceof Error ? error62.message : String(error62);
+      console.error(`Content pack build failed: ${message2}`);
       if (version2) {
-        await db2("content_versions").where({ id: version2.id }).update({ status: "failed", notes: JSON.stringify({ reason, error: message }) }).catch(() => void 0);
+        await db2("content_versions").where({ id: version2.id }).update({ status: "failed", notes: JSON.stringify({ reason, error: message2 }) }).catch(() => void 0);
       }
-      return { ok: false, version: null, error: message, excluded: [], missing_media: [] };
+      return { ok: false, version: null, error: message2, excluded: [], missing_media: [] };
     }
   }
   return {
@@ -101606,7 +102587,7 @@ async function answersKnownProblems(db2, answers, at, chooser) {
 // src/providers/listings.ts
 var OWN_LIMIT = 500;
 var english10 = (value) => value?.en ?? "";
-var invalid2 = (res, fields) => sendError(res, 400, "invalid_request", { fields });
+var invalid3 = (res, fields) => sendError(res, 400, "invalid_request", { fields });
 function providerListingRoutes({ db: db2, now, uploads = null }) {
   const router = import_express20.default.Router();
   const { approvedProvider, ownListing } = ownership(db2);
@@ -101734,7 +102715,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
       );
     }
     if (problems.length > 0) {
-      invalid2(res, problems);
+      invalid3(res, problems);
       return null;
     }
     return input2;
@@ -101752,7 +102733,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
     const input2 = await readListing(provider, body.data, res, true);
     if (!input2) return;
     if (input2.stay && input2.stay.rooms.some((r) => r.photos.length > 0)) {
-      return invalid2(res, [{ field: "stay.rooms", message: "photo_not_found" }]);
+      return invalid3(res, [{ field: "stay.rooms", message: "photo_not_found" }]);
     }
     const type = LISTING_RULES[provider.category].type;
     const columns = listingColumns(provider.category, input2);
@@ -101813,14 +102794,14 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
     if (!input2) return;
     const gallery = (await recordMedia(db2, type, id2)).gallery.map((m) => m.id);
     if (send3 && gallery.length < PHOTOS_TO_SEND) {
-      return invalid2(res, [{ field: "photos", message: "photos_needed" }]);
+      return invalid3(res, [{ field: "photos", message: "photos_needed" }]);
     }
     if (input2.stay) {
       const answers = stayColumns(input2.stay);
       const stray = await stayKnownProblems(db2, answers, "stay", gallery, provider.id);
-      if (stray.length > 0) return invalid2(res, stray);
+      if (stray.length > 0) return invalid3(res, stray);
       const booked = await bookedRoomProblems(db2, id2, answers?.rooms, petraDate(now()), "stay.rooms");
-      if (booked.length > 0) return invalid2(res, booked);
+      if (booked.length > 0) return invalid3(res, booked);
     }
     const keepKinds = LISTING_RULES[provider.category].manyKinds && input2.kinds === null && Array.isArray(current.kinds) && current.kinds[0] === input2.kind;
     const columns = listingColumns(
@@ -101968,11 +102949,11 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
     const type = LISTING_RULES[provider.category].type;
     const listing = await db2(type).where({ id: input2.listing_id, provider_id: provider.id }).first("id");
     if (!listing) {
-      invalid2(res, [{ field: "listing_id", message: "listing_unknown" }]);
+      invalid3(res, [{ field: "listing_id", message: "listing_unknown" }]);
       return null;
     }
     if (input2.ends_on < petraDate(now())) {
-      invalid2(res, [{ field: "ends_on", message: "offer_ended" }]);
+      invalid3(res, [{ field: "ends_on", message: "offer_ended" }]);
       return null;
     }
     return {
@@ -102129,8 +103110,8 @@ function providerReviewRoutes({
     if (!isUlid(id2)) return void 0;
     return await joined2().where("providers.id", id2).first();
   }
-  const count3 = async (table, providerId) => Number(
-    (await db2(table).where({ provider_id: providerId }).count({ n: "*" }).first()).n
+  const count3 = async (table2, providerId) => Number(
+    (await db2(table2).where({ provider_id: providerId }).count({ n: "*" }).first()).n
   );
   async function owned(providerId) {
     let listings = 0;
@@ -102255,10 +103236,10 @@ function providerReviewRoutes({
       closed_days: await closedDays(items)
     };
   };
-  async function tell2(message) {
+  async function tell2(message2) {
     if (!mailer) return;
     try {
-      await mailer(message);
+      await mailer(message2);
     } catch (error62) {
       console.error("Provider decision email not sent:", error62);
     }
@@ -103188,9 +104169,9 @@ function contentRoutes({
     if (!mailer) return;
     const owner = (await owners([providerId])).get(providerId);
     if (!owner) return;
-    const message = action === "publish" ? listingPublished(owner.email, title) : listingSentBack(owner.email, title, note ?? "");
+    const message2 = action === "publish" ? listingPublished(owner.email, title) : listingSentBack(owner.email, title, note ?? "");
     try {
-      await mailer(message);
+      await mailer(message2);
     } catch (error62) {
       console.error("Listing decision email not sent:", error62);
     }
@@ -103201,8 +104182,8 @@ function contentRoutes({
     return row?.type ?? null;
   }
   async function offerFacts(record2) {
-    const [table, id2] = typeof record2.activity_id === "string" ? ["activities", record2.activity_id] : ["places", record2.place_id];
-    const provider = typeof id2 === "string" ? await db2(table).where({ id: id2 }).whereNotNull("published_data").first("id") : void 0;
+    const [table2, id2] = typeof record2.activity_id === "string" ? ["activities", record2.activity_id] : ["places", record2.place_id];
+    const provider = typeof id2 === "string" ? await db2(table2).where({ id: id2 }).whereNotNull("published_data").first("id") : void 0;
     return { providerLive: provider !== void 0, today: petraDate(/* @__PURE__ */ new Date()) };
   }
   async function problemsFor(type, record2) {
@@ -103313,8 +104294,8 @@ function contentRoutes({
     if (typeof data.photo_media_id === "string") {
       const photo = await db2("media").where({ id: data.photo_media_id }).first("kind");
       if (!photo || photo.kind !== "image") {
-        const message = photo ? "media_wrong_kind" : "media_unknown";
-        sendError(res, 400, "invalid_request", { fields: [{ field: "photo_media_id", message }] });
+        const message2 = photo ? "media_wrong_kind" : "media_unknown";
+        sendError(res, 400, "invalid_request", { fields: [{ field: "photo_media_id", message: message2 }] });
         return false;
       }
     }
@@ -104318,11 +105299,11 @@ function trailPartRoutes({
       };
     });
   }
-  async function saveDetails(table, current, data, revision, userId) {
+  async function saveDetails(table2, current, data, revision, userId) {
     const changed = Object.keys(data).filter((key2) => canonical(data[key2]) !== canonical(current[key2]));
     if (changed.length === 0) return [];
-    const updated = await db2(table).where({ id: current.id, revision }).update({
-      ...toRow(table, Object.fromEntries(changed.map((k) => [k, data[k]]))),
+    const updated = await db2(table2).where({ id: current.id, revision }).update({
+      ...toRow(table2, Object.fromEntries(changed.map((k) => [k, data[k]]))),
       updated_by: userId,
       updated_at: toDbTime(now()),
       revision: revision + 1
@@ -104822,29 +105803,29 @@ function safePointRoutes({ db: db2 }) {
 
 // src/migrations/helpers.ts
 var isMysql3 = (knex2) => knex2.client.dialect === "mysql";
-async function rebuildSqliteTable(knex2, table, edit) {
-  const current = await knex2("sqlite_master").where({ type: "table", name: table }).first("sql");
-  const indexes = await knex2("sqlite_master").where({ type: "index", tbl_name: table }).whereNotNull("sql").select("sql");
+async function rebuildSqliteTable(knex2, table2, edit) {
+  const current = await knex2("sqlite_master").where({ type: "table", name: table2 }).first("sql");
+  const indexes = await knex2("sqlite_master").where({ type: "index", tbl_name: table2 }).whereNotNull("sql").select("sql");
   const quote = (name2) => "`" + name2 + "`";
   const edited = edit(current.sql);
-  if (edited === current.sql) throw new Error(`${table}: nothing to change`);
-  const next = edited.replace(/^CREATE TABLE [`"]?\w+[`"]?/i, `CREATE TABLE ${quote(`${table}_next`)}`);
+  if (edited === current.sql) throw new Error(`${table2}: nothing to change`);
+  const next = edited.replace(/^CREATE TABLE [`"]?\w+[`"]?/i, `CREATE TABLE ${quote(`${table2}_next`)}`);
   await knex2.raw("PRAGMA foreign_keys = OFF");
   try {
     await knex2.transaction(async (trx) => {
       await trx.raw(next);
-      await trx.raw(`INSERT INTO ${quote(`${table}_next`)} SELECT * FROM ${quote(table)}`);
-      await trx.raw(`DROP TABLE ${quote(table)}`);
-      await trx.raw(`ALTER TABLE ${quote(`${table}_next`)} RENAME TO ${quote(table)}`);
+      await trx.raw(`INSERT INTO ${quote(`${table2}_next`)} SELECT * FROM ${quote(table2)}`);
+      await trx.raw(`DROP TABLE ${quote(table2)}`);
+      await trx.raw(`ALTER TABLE ${quote(`${table2}_next`)} RENAME TO ${quote(table2)}`);
       for (const index of indexes) await trx.raw(index.sql);
     });
   } finally {
     await knex2.raw("PRAGMA foreign_keys = ON");
   }
 }
-async function setEnumValues(knex2, table, column, values, { nullable: nullable3 = false } = {}) {
+async function setEnumValues(knex2, table2, column, values, { nullable: nullable3 = false } = {}) {
   if (isMysql3(knex2)) {
-    await knex2.schema.alterTable(table, (t) => {
+    await knex2.schema.alterTable(table2, (t) => {
       const enu = t.enu(column, [...values]);
       (nullable3 ? enu.nullable() : enu.notNullable()).alter();
     });
@@ -104853,14 +105834,14 @@ async function setEnumValues(knex2, table, column, values, { nullable: nullable3
   const quote = (name2) => "`" + name2 + "`";
   const list3 = values.map((v) => `'${v}'`).join(", ");
   const check2 = new RegExp(`${quote(column)} in ?\\([^)]*\\)`, "i");
-  await rebuildSqliteTable(knex2, table, (sql) => {
-    if (!check2.test(sql)) throw new Error(`${table}.${column} has no allowed-values check to change`);
+  await rebuildSqliteTable(knex2, table2, (sql) => {
+    if (!check2.test(sql)) throw new Error(`${table2}.${column} has no allowed-values check to change`);
     return sql.replace(check2, `${quote(column)} in (${list3})`);
   });
 }
-async function setIdNullable(knex2, table, column, nullable3) {
+async function setIdNullable(knex2, table2, column, nullable3) {
   if (isMysql3(knex2)) {
-    await knex2.schema.alterTable(table, (t) => {
+    await knex2.schema.alterTable(table2, (t) => {
       const c2 = t.specificType(column, "char(26)");
       (nullable3 ? c2.nullable() : c2.notNullable()).alter();
     });
@@ -104869,13 +105850,13 @@ async function setIdNullable(knex2, table, column, nullable3) {
   const definition = new RegExp("`" + column + "` char\\(26\\)( not null| null)?", "i");
   await rebuildSqliteTable(
     knex2,
-    table,
+    table2,
     (sql) => sql.replace(definition, "`" + column + "` char(26) " + (nullable3 ? "NULL" : "NOT NULL"))
   );
 }
-async function setColumnText(knex2, table, column, { length, nullable: nullable3, values }) {
+async function setColumnText(knex2, table2, column, { length, nullable: nullable3, values }) {
   if (isMysql3(knex2)) {
-    await knex2.schema.alterTable(table, (t) => {
+    await knex2.schema.alterTable(table2, (t) => {
       const c2 = values ? t.enu(column, [...values]) : t.string(column, length);
       (nullable3 ? c2.nullable() : c2.notNullable()).alter();
     });
@@ -104888,8 +105869,8 @@ async function setColumnText(knex2, table, column, { length, nullable: nullable3
   );
   const nullness = nullable3 ? "NULL" : "NOT NULL";
   const next = values ? `${quote} text ${nullness} CHECK (${quote} in (${values.map((v) => `'${v}'`).join(", ")}))` : `${quote} varchar(${length}) ${nullness}`;
-  await rebuildSqliteTable(knex2, table, (sql) => {
-    if (!definition.test(sql)) throw new Error(`${table}.${column} not found`);
+  await rebuildSqliteTable(knex2, table2, (sql) => {
+    if (!definition.test(sql)) throw new Error(`${table2}.${column} not found`);
     return sql.replace(definition, next);
   });
 }
@@ -105001,8 +105982,8 @@ var migration = {
     });
   },
   async down(knex2) {
-    for (const table of ["audit_log", "login_attempts", "invitations", "sessions", "users"]) {
-      await knex2.schema.dropTable(table);
+    for (const table2 of ["audit_log", "login_attempts", "invitations", "sessions", "users"]) {
+      await knex2.schema.dropTable(table2);
     }
   }
 };
@@ -105236,7 +106217,7 @@ var migration2 = {
     });
   },
   async down(knex2) {
-    for (const table of [
+    for (const table2 of [
       "alerts",
       "activities",
       "events",
@@ -105252,7 +106233,7 @@ var migration2 = {
       "media",
       "sources"
     ]) {
-      await knex2.schema.dropTable(table);
+      await knex2.schema.dropTable(table2);
     }
   }
 };
@@ -105300,8 +106281,8 @@ var migration3 = {
     });
   },
   async down(knex2) {
-    for (const table of ["server_error_counts", "storage_usage", "content_versions"]) {
-      await knex2.schema.dropTable(table);
+    for (const table2 of ["server_error_counts", "storage_usage", "content_versions"]) {
+      await knex2.schema.dropTable(table2);
     }
   }
 };
@@ -105321,15 +106302,15 @@ var CONTENT_TABLES = [
 var migration4 = {
   name: "004_published_copy",
   async up(knex2) {
-    for (const table of CONTENT_TABLES) {
-      await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of CONTENT_TABLES) {
+      await knex2.schema.alterTable(table2, (t) => {
         t.json("published_data").nullable();
       });
     }
   },
   async down(knex2) {
-    for (const table of [...CONTENT_TABLES].reverse()) {
-      await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of [...CONTENT_TABLES].reverse()) {
+      await knex2.schema.alterTable(table2, (t) => {
         t.dropColumn("published_data");
       });
     }
@@ -105366,15 +106347,15 @@ var TABLES2 = ["places", "events", "activities", "amenities"];
 var migration6 = {
   name: "006_recommended",
   async up(knex2) {
-    for (const table of TABLES2) {
-      await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of TABLES2) {
+      await knex2.schema.alterTable(table2, (t) => {
         t.boolean("recommended").notNullable().defaultTo(false);
       });
     }
   },
   async down(knex2) {
-    for (const table of [...TABLES2].reverse()) {
-      await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of [...TABLES2].reverse()) {
+      await knex2.schema.alterTable(table2, (t) => {
         t.dropColumn("recommended");
       });
     }
@@ -105563,8 +106544,8 @@ var migration12 = {
   // SQLite rebuilds the tables to let created_by be empty, with foreign keys off: not inside a transaction.
   config: { transaction: false },
   async up(knex2) {
-    const alter = async (table, build3) => {
-      if (await knex2.schema.hasColumn(table, "provider_id") !== true) await knex2.schema.alterTable(table, build3);
+    const alter = async (table2, build3) => {
+      if (await knex2.schema.hasColumn(table2, "provider_id") !== true) await knex2.schema.alterTable(table2, build3);
     };
     await alter("places", (t) => {
       ownership2(t);
@@ -105585,13 +106566,13 @@ var migration12 = {
     await alter("offers", (t) => {
       ownership2(t);
     });
-    for (const table of LISTING_TABLES) await setIdNullable(knex2, table, "created_by", true);
+    for (const table2 of LISTING_TABLES) await setIdNullable(knex2, table2, "created_by", true);
   },
   async down(knex2) {
-    for (const table of LISTING_TABLES) {
-      const unowned = await knex2(table).whereNull("created_by").first("id");
-      if (unowned) throw new Error(`${table} has records created by providers: they need a dashboard author first`);
-      await setIdNullable(knex2, table, "created_by", false);
+    for (const table2 of LISTING_TABLES) {
+      const unowned = await knex2(table2).whereNull("created_by").first("id");
+      if (unowned) throw new Error(`${table2} has records created by providers: they need a dashboard author first`);
+      await setIdNullable(knex2, table2, "created_by", false);
     }
     const dropOwnership = (t) => {
       t.dropForeign(["provider_id"]);
@@ -105637,16 +106618,16 @@ var STATUS_TABLES = [
   "alerts",
   "offers"
 ];
-async function setStatusValues(knex2, table, values) {
+async function setStatusValues(knex2, table2, values) {
   if (isMysql3(knex2)) {
-    await knex2.schema.alterTable(table, (t) => {
+    await knex2.schema.alterTable(table2, (t) => {
       t.enu("status", [...values]).notNullable().defaultTo("draft").alter();
     });
     return;
   }
   const check2 = /`status` in ?\([^)]*\)/i;
-  await rebuildSqliteTable(knex2, table, (sql) => {
-    if (!check2.test(sql)) throw new Error(`${table}.status has no allowed-values check to change`);
+  await rebuildSqliteTable(knex2, table2, (sql) => {
+    if (!check2.test(sql)) throw new Error(`${table2}.status has no allowed-values check to change`);
     return sql.replace(check2, "`status` in (" + values.map((v) => `'${v}'`).join(", ") + ")");
   });
 }
@@ -105655,13 +106636,13 @@ var migration13 = {
   // SQLite rebuilds each table to change its allowed statuses, with foreign keys off: not inside a transaction.
   config: { transaction: false },
   async up(knex2) {
-    const archived = async (table) => await knex2(table).where({ status: "archived" }).pluck("id");
+    const archived = async (table2) => await knex2(table2).where({ status: "archived" }).pluck("id");
     const gone = [];
-    const drop = async (table, ids) => {
+    const drop = async (table2, ids) => {
       if (ids.length === 0) return;
       for (let i = 0; i < ids.length; i += 500)
-        await knex2(table).whereIn("id", ids.slice(i, i + 500)).delete();
-      gone.push({ table, ids });
+        await knex2(table2).whereIn("id", ids.slice(i, i + 500)).delete();
+      gone.push({ table: table2, ids });
     };
     const places = await archived("places");
     const activities = await archived("activities");
@@ -105675,7 +106656,7 @@ var migration13 = {
     }
     await drop("places", places);
     await drop("activities", activities);
-    for (const table of ["events", "amenities", "alerts"]) await drop(table, await archived(table));
+    for (const table2 of ["events", "amenities", "alerts"]) await drop(table2, await archived(table2));
     const trails = await archived("trails");
     if (trails.length > 0) {
       await knex2("trail_segments").whereIn("trail_id", trails).delete();
@@ -105702,9 +106683,9 @@ var migration13 = {
       else media.push(id2);
     }
     await drop("media", media);
-    for (const { table, ids } of gone) {
+    for (const { table: table2, ids } of gone) {
       for (let i = 0; i < ids.length; i += 500) {
-        await knex2("audit_log").where({ entity_type: table }).whereIn("entity_id", ids.slice(i, i + 500)).delete();
+        await knex2("audit_log").where({ entity_type: table2 }).whereIn("entity_id", ids.slice(i, i + 500)).delete();
       }
     }
     if (gone.length > 0) {
@@ -105719,10 +106700,10 @@ var migration13 = {
         note: "Archived records deleted permanently (Q90)"
       });
     }
-    for (const table of STATUS_TABLES) await setStatusValues(knex2, table, STATUSES);
+    for (const table2 of STATUS_TABLES) await setStatusValues(knex2, table2, STATUSES);
   },
   async down(knex2) {
-    for (const table of STATUS_TABLES) await setStatusValues(knex2, table, WITH_ARCHIVE);
+    for (const table2 of STATUS_TABLES) await setStatusValues(knex2, table2, WITH_ARCHIVE);
   }
 };
 
@@ -105873,25 +106854,25 @@ var migration14 = {
       }
     }
     await setColumnText(knex2, "activities", "kind", { length: 64, nullable: false });
-    for (const table of PRICE_TABLES) await setColumnText(knex2, table, "price_unit", { length: 32, nullable: true });
-    for (const table of ["places", "amenities"]) {
-      if (await knex2.schema.hasColumn(table, "kind") !== true) {
-        await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of PRICE_TABLES) await setColumnText(knex2, table2, "price_unit", { length: 32, nullable: true });
+    for (const table2 of ["places", "amenities"]) {
+      if (await knex2.schema.hasColumn(table2, "kind") !== true) {
+        await knex2.schema.alterTable(table2, (t) => {
           t.string("kind", 64).nullable();
         });
       }
     }
   },
   async down(knex2) {
-    for (const table of ["amenities", "places"]) {
-      await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of ["amenities", "places"]) {
+      await knex2.schema.alterTable(table2, (t) => {
         t.dropColumn("kind");
       });
     }
     await knex2("activities").whereNotIn("kind", ACTIVITY_KINDS2).update({ kind: "viator_tour" });
-    for (const table of PRICE_TABLES) {
-      await knex2(table).whereNotNull("price_unit").whereNotIn("price_unit", PRICE_UNITS3).update({ price_unit: null });
-      await setColumnText(knex2, table, "price_unit", { length: 32, nullable: true, values: PRICE_UNITS3 });
+    for (const table2 of PRICE_TABLES) {
+      await knex2(table2).whereNotNull("price_unit").whereNotIn("price_unit", PRICE_UNITS3).update({ price_unit: null });
+      await setColumnText(knex2, table2, "price_unit", { length: 32, nullable: true, values: PRICE_UNITS3 });
     }
     await setColumnText(knex2, "activities", "kind", { length: 64, nullable: false, values: ACTIVITY_KINDS2 });
     await knex2.schema.dropTable("options");
@@ -105961,13 +106942,13 @@ function build(t) {
 var migration16 = {
   name: "016_listing_drafts_and_details",
   async up(knex2) {
-    for (const table of TABLES3) {
-      if (await knex2.schema.hasColumn(table, "provider_draft") !== true) await knex2.schema.alterTable(table, build);
+    for (const table2 of TABLES3) {
+      if (await knex2.schema.hasColumn(table2, "provider_draft") !== true) await knex2.schema.alterTable(table2, build);
     }
   },
   async down(knex2) {
-    for (const table of TABLES3) {
-      await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of TABLES3) {
+      await knex2.schema.alterTable(table2, (t) => {
         t.dropColumn("stroller");
         t.dropColumn("wheelchair");
         t.dropColumn("languages");
@@ -106578,21 +107559,21 @@ var TABLES4 = ["places", "amenities"];
 var migration29 = {
   name: "029_several_types",
   async up(knex2) {
-    for (const table of TABLES4) {
-      if (await knex2.schema.hasColumn(table, "kinds") !== true) {
-        await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of TABLES4) {
+      if (await knex2.schema.hasColumn(table2, "kinds") !== true) {
+        await knex2.schema.alterTable(table2, (t) => {
           t.json("kinds").nullable();
         });
       }
-      const rows = await knex2(table).whereNotNull("kind").whereNull("kinds").select("id", "kind");
+      const rows = await knex2(table2).whereNotNull("kind").whereNull("kinds").select("id", "kind");
       for (const row of rows)
-        await knex2(table).where({ id: row.id }).update({ kinds: JSON.stringify([row.kind]) });
+        await knex2(table2).where({ id: row.id }).update({ kinds: JSON.stringify([row.kind]) });
     }
   },
   async down(knex2) {
-    for (const table of TABLES4) {
-      if (await knex2.schema.hasColumn(table, "kinds") === true) {
-        await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of TABLES4) {
+      if (await knex2.schema.hasColumn(table2, "kinds") === true) {
+        await knex2.schema.alterTable(table2, (t) => {
           t.dropColumn("kinds");
         });
       }
@@ -106652,26 +107633,26 @@ var dbTime2 = (value) => value === null || value === void 0 ? null : value insta
 var migration31 = {
   name: "031_first_published",
   async up(knex2) {
-    for (const table of TABLES5) {
-      if (await knex2.schema.hasColumn(table, "first_published_at") !== true) {
-        await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of TABLES5) {
+      if (await knex2.schema.hasColumn(table2, "first_published_at") !== true) {
+        await knex2.schema.alterTable(table2, (t) => {
           time4(t, "first_published_at").nullable();
         });
       }
-      const live = await knex2(table).whereNotNull("published_data").whereNull("first_published_at").select("id", "published_at", "updated_at");
+      const live = await knex2(table2).whereNotNull("published_data").whereNull("first_published_at").select("id", "published_at", "updated_at");
       if (live.length === 0) continue;
-      const logged = await knex2("audit_log").where({ entity_type: table, action: "content.publish" }).whereNotNull("entity_id").groupBy("entity_id").select("entity_id").min({ first: "at" });
+      const logged = await knex2("audit_log").where({ entity_type: table2, action: "content.publish" }).whereNotNull("entity_id").groupBy("entity_id").select("entity_id").min({ first: "at" });
       const firsts = new Map(logged.map((row) => [row.entity_id, dbTime2(row.first)]));
       for (const row of live) {
         const first = firsts.get(row.id) ?? dbTime2(row.published_at) ?? dbTime2(row.updated_at);
-        await knex2(table).where({ id: row.id }).update({ first_published_at: first });
+        await knex2(table2).where({ id: row.id }).update({ first_published_at: first });
       }
     }
   },
   async down(knex2) {
-    for (const table of TABLES5) {
-      if (await knex2.schema.hasColumn(table, "first_published_at") === true) {
-        await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of TABLES5) {
+      if (await knex2.schema.hasColumn(table2, "first_published_at") === true) {
+        await knex2.schema.alterTable(table2, (t) => {
           t.dropColumn("first_published_at");
         });
       }
@@ -106703,9 +107684,9 @@ function ulid5(at, n) {
 var migration32 = {
   name: "032_listing_details",
   async up(knex2) {
-    for (const table of TABLES6) {
-      if (await knex2.schema.hasColumn(table, "details") !== true) {
-        await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of TABLES6) {
+      if (await knex2.schema.hasColumn(table2, "details") !== true) {
+        await knex2.schema.alterTable(table2, (t) => {
           t.json("details").nullable();
         });
       }
@@ -106730,8 +107711,8 @@ var migration32 = {
   },
   async down(knex2) {
     await knex2("options").where({ list: "fitness" }).delete();
-    for (const table of TABLES6) {
-      await knex2.schema.alterTable(table, (t) => {
+    for (const table2 of TABLES6) {
+      await knex2.schema.alterTable(table2, (t) => {
         t.dropColumn("details");
       });
     }
@@ -106800,7 +107781,7 @@ var CANCELLATIONS2 = ["free_24h", "non_refundable"];
 var migration34 = {
   name: "034_booking_versions",
   async up(knex2) {
-    const missing = async (table, column) => await knex2.schema.hasColumn(table, column) !== true;
+    const missing = async (table2, column) => await knex2.schema.hasColumn(table2, column) !== true;
     if (await missing("activities", "cancellation")) {
       await knex2.schema.alterTable("activities", (t) => {
         t.json("version_name").nullable();
@@ -106953,8 +107934,8 @@ var migration35 = {
       });
       const due = toDbTime(new Date(Date.now() + GRACE_MS));
       const live = /* @__PURE__ */ new Set();
-      for (const table of ["places", "activities", "amenities"]) {
-        const ids = await knex2(table).whereNotNull("published_data").whereNotNull("provider_id").pluck("provider_id");
+      for (const table2 of ["places", "activities", "amenities"]) {
+        const ids = await knex2(table2).whereNotNull("published_data").whereNotNull("provider_id").pluck("provider_id");
         for (const providerId of ids) live.add(providerId);
       }
       const owners = await knex2("providers").where({ status: "approved" }).whereIn("category", DOCUMENT_CATEGORIES2).pluck("id");
@@ -106991,7 +107972,7 @@ var CANCELLATIONS3 = ["free_24h", "non_refundable"];
 var migration36 = {
   name: "036_transport_booking",
   async up(knex2) {
-    const missing = async (table, column) => await knex2.schema.hasColumn(table, column) !== true;
+    const missing = async (table2, column) => await knex2.schema.hasColumn(table2, column) !== true;
     if (await missing("amenities", "cancellation")) {
       await knex2.schema.alterTable("amenities", (t) => {
         t.enu("booking_timing", TIMINGS).nullable();
@@ -107133,7 +108114,7 @@ var migration38 = {
   // SQLite rebuilds bookings to widen its cancellation rules, with foreign keys off: not in a transaction.
   config: { transaction: false },
   async up(knex2) {
-    const missing = async (table, column) => await knex2.schema.hasColumn(table, column) !== true;
+    const missing = async (table2, column) => await knex2.schema.hasColumn(table2, column) !== true;
     if (await missing("places", "cancellation")) {
       await knex2.schema.alterTable("places", (t) => {
         t.boolean("instant_confirm").notNullable().defaultTo(false);
@@ -107263,7 +108244,7 @@ var migration40 = {
   // SQLite rebuilds payments to widen its allowed values, with foreign keys off: not in a transaction.
   config: { transaction: false },
   async up(knex2) {
-    const missing = async (table, column) => await knex2.schema.hasColumn(table, column) !== true;
+    const missing = async (table2, column) => await knex2.schema.hasColumn(table2, column) !== true;
     if (await knex2.schema.hasTable("payout_details") !== true) {
       await createTable(knex2, "payout_details", (t) => {
         id(t, "provider_id").primary();
@@ -107430,6 +108411,40 @@ var migration41 = {
   }
 };
 
+// src/migrations/042_account_google.ts
+var PURPOSES_BEFORE = ["verify_email", "reset_password"];
+var LINK_GOOGLE = "link_google";
+async function setValues10(run) {
+  try {
+    await run();
+  } catch (error62) {
+    if (!String(error62).includes("nothing to change")) throw error62;
+  }
+}
+var migration42 = {
+  name: "042_account_google",
+  // SQLite rebuilds account_codes to widen its allowed purposes, with foreign keys off: not in a transaction.
+  config: { transaction: false },
+  async up(knex2) {
+    if (!await knex2.schema.hasColumn("accounts", "google_sub")) {
+      await knex2.schema.alterTable("accounts", (t) => {
+        t.string("google_sub", 255).nullable().unique();
+        time4(t, "google_linked_at").nullable();
+      });
+    }
+    await setValues10(() => setEnumValues(knex2, "account_codes", "purpose", [...PURPOSES_BEFORE, LINK_GOOGLE]));
+  },
+  async down(knex2) {
+    await knex2("account_codes").where({ purpose: LINK_GOOGLE }).delete();
+    await setValues10(() => setEnumValues(knex2, "account_codes", "purpose", PURPOSES_BEFORE));
+    await knex2.schema.alterTable("accounts", (t) => {
+      t.dropUnique(["google_sub"]);
+      t.dropColumn("google_sub");
+      t.dropColumn("google_linked_at");
+    });
+  }
+};
+
 // src/migrations/index.ts
 var MIGRATIONS = [
   migration,
@@ -107472,15 +108487,16 @@ var MIGRATIONS = [
   migration38,
   migration39,
   migration40,
-  migration41
+  migration41,
+  migration42
 ];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration42) => migration42.name,
-  getMigration: async (migration42) => migration42
+  getMigrationName: (migration43) => migration43.name,
+  getMigration: async (migration43) => migration43
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
@@ -107492,13 +108508,13 @@ async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retry
       if (applied.length > 0) console.log(`Database migrations applied: ${applied.join(", ")}`);
       return { status: "ok", latest, applied };
     } catch (error62) {
-      const message = error62 instanceof Error ? error62.message : String(error62);
-      if (/already locked/i.test(message) && attempt < retries) {
+      const message2 = error62 instanceof Error ? error62.message : String(error62);
+      if (/already locked/i.test(message2) && attempt < retries) {
         await sleep(retryDelayMs);
         continue;
       }
-      console.error("Database migration failed:", message);
-      return { status: "error", latest: null, applied: [], error: message };
+      console.error("Database migration failed:", message2);
+      return { status: "error", latest: null, applied: [], error: message2 };
     }
   }
 }
@@ -107544,7 +108560,8 @@ function createApp({
   localContentRoot = null,
   bookingsOpen = false,
   bookingTesters = [],
-  payoutKey = null
+  payoutKey = null,
+  google = null
 }) {
   const app = (0, import_express30.default)();
   app.disable("x-powered-by");
@@ -107569,6 +108586,8 @@ function createApp({
       migration: schema.latest,
       // Whether visitor account emails can go out (MAIL_FROM set).
       mail: mailer ? "ok" : "not_configured",
+      // Whether "Continue with Google" can check Google's tokens (GOOGLE_CLIENT_IDS set; M1.4).
+      google: google ? "ok" : "not_configured",
       time: (/* @__PURE__ */ new Date()).toISOString()
     });
   });
@@ -107622,7 +108641,7 @@ function createApp({
     router.use(withDatabase, loadSession(db2, now, { secure: auth.cookieSecure }));
     router.use(accessRoutes({ db: db2, config: auth, now }));
     router.use([...accountPaths, "/bookings"], loadAccount(db2, now));
-    router.use(accountRoutes({ db: db2, config: auth, mailer, now, pack, uploads }));
+    router.use(accountRoutes({ db: db2, config: auth, mailer, now, pack, uploads, google }));
     router.use(providerListingRoutes({ db: db2, now, uploads }));
     router.use(availabilityRoutes({ db: db2, now, pack }));
     router.use(profileRoutes({ db: db2, now, uploads }));
@@ -107776,7 +108795,7 @@ function createLocalStorage({ root, baseUrl }) {
 }
 
 // ../../node_modules/.pnpm/aws4fetch@1.0.20/node_modules/aws4fetch/dist/aws4fetch.esm.mjs
-var encoder = new TextEncoder();
+var encoder2 = new TextEncoder();
 var HOST_SERVICES = {
   appstream2: "appstream",
   cloudhsmv2: "cloudhsm",
@@ -107801,7 +108820,7 @@ var UNSIGNABLE_HEADERS = /* @__PURE__ */ new Set([
   "connection"
 ]);
 var AwsClient = class {
-  constructor({ accessKeyId, secretAccessKey, sessionToken, service, region, cache, retries, initRetryMs }) {
+  constructor({ accessKeyId, secretAccessKey, sessionToken, service, region, cache: cache2, retries, initRetryMs }) {
     if (accessKeyId == null) throw new TypeError("accessKeyId is a required option");
     if (secretAccessKey == null) throw new TypeError("secretAccessKey is a required option");
     this.accessKeyId = accessKeyId;
@@ -107809,7 +108828,7 @@ var AwsClient = class {
     this.sessionToken = sessionToken;
     this.service = service;
     this.region = region;
-    this.cache = cache || /* @__PURE__ */ new Map();
+    this.cache = cache2 || /* @__PURE__ */ new Map();
     this.retries = retries != null ? retries : 10;
     this.initRetryMs = initRetryMs || 50;
   }
@@ -107850,7 +108869,7 @@ var AwsClient = class {
   }
 };
 var AwsV4Signer = class {
-  constructor({ method, url: url2, headers, body, accessKeyId, secretAccessKey, sessionToken, service, region, cache, datetime: datetime3, signQuery, appendSessionToken, allHeaders, singleEncode }) {
+  constructor({ method, url: url2, headers, body, accessKeyId, secretAccessKey, sessionToken, service, region, cache: cache2, datetime: datetime3, signQuery, appendSessionToken, allHeaders, singleEncode }) {
     if (url2 == null) throw new TypeError("url is a required option");
     if (accessKeyId == null) throw new TypeError("accessKeyId is a required option");
     if (secretAccessKey == null) throw new TypeError("secretAccessKey is a required option");
@@ -107867,7 +108886,7 @@ var AwsV4Signer = class {
     }
     this.service = service || guessedService || "";
     this.region = region || guessedRegion || "us-east-1";
-    this.cache = cache || /* @__PURE__ */ new Map();
+    this.cache = cache2 || /* @__PURE__ */ new Map();
     this.datetime = datetime3 || (/* @__PURE__ */ new Date()).toISOString().replace(/[:-]|\.\d{3}/g, "");
     this.signQuery = signQuery;
     this.appendSessionToken = appendSessionToken || this.service === "iotdevicegateway";
@@ -107943,13 +108962,13 @@ var AwsV4Signer = class {
     const cacheKey = [this.secretAccessKey, date5, this.region, this.service].join();
     let kCredentials = this.cache.get(cacheKey);
     if (!kCredentials) {
-      const kDate = await hmac("AWS4" + this.secretAccessKey, date5);
-      const kRegion = await hmac(kDate, this.region);
-      const kService = await hmac(kRegion, this.service);
-      kCredentials = await hmac(kService, "aws4_request");
+      const kDate = await hmac2("AWS4" + this.secretAccessKey, date5);
+      const kRegion = await hmac2(kDate, this.region);
+      const kService = await hmac2(kRegion, this.service);
+      kCredentials = await hmac2(kService, "aws4_request");
       this.cache.set(cacheKey, kCredentials);
     }
-    return buf2hex(await hmac(kCredentials, await this.stringToSign()));
+    return buf2hex(await hmac2(kCredentials, await this.stringToSign()));
   }
   async stringToSign() {
     return [
@@ -107980,18 +108999,18 @@ var AwsV4Signer = class {
     return hashHeader;
   }
 };
-async function hmac(key2, string4) {
+async function hmac2(key2, string4) {
   const cryptoKey = await crypto.subtle.importKey(
     "raw",
-    typeof key2 === "string" ? encoder.encode(key2) : key2,
+    typeof key2 === "string" ? encoder2.encode(key2) : key2,
     { name: "HMAC", hash: { name: "SHA-256" } },
     false,
     ["sign"]
   );
-  return crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(string4));
+  return crypto.subtle.sign("HMAC", cryptoKey, encoder2.encode(string4));
 }
 async function hash3(content) {
-  return crypto.subtle.digest("SHA-256", typeof content === "string" ? encoder.encode(content) : content);
+  return crypto.subtle.digest("SHA-256", typeof content === "string" ? encoder2.encode(content) : content);
 }
 var HEX_CHARS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"];
 function buf2hex(arrayBuffer) {
@@ -108055,7 +109074,7 @@ function guessServiceRegion(url2, headers) {
 }
 
 // src/storage/s3.ts
-var xmlValues = (xml, tag) => [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => decodeXml(m[1] ?? ""));
+var xmlValues = (xml, tag2) => [...xml.matchAll(new RegExp(`<${tag2}>([\\s\\S]*?)</${tag2}>`, "g"))].map((m) => decodeXml(m[1] ?? ""));
 var decodeXml = (text8) => text8.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 function createS3Storage(config3, fetchImpl = fetch) {
   const client = new AwsClient({
@@ -108160,7 +109179,9 @@ async function startServer({
     localContentRoot: serveLocalContent && config3.storage.driver === "local" ? config3.storage.localRoot : null,
     bookingsOpen,
     bookingTesters,
-    payoutKey
+    payoutKey,
+    // Google sign-in (M1.4) checks tokens against Google's public keys, for the client IDs in GOOGLE_CLIENT_IDS.
+    google: config3.google.clientIds.length > 0 ? googleVerifier(config3.google.clientIds) : null
   });
   app.listen(config3.port, () => {
     console.log(
