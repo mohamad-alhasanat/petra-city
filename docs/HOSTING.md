@@ -277,10 +277,27 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
   - It reads `.env` on the server and puts the credentials in a private temporary option file. Nothing secret is on the command line or in the log.
   - It uses table locks, not `--single-transaction`: shared hosting has no RELOAD privilege.
   - A failed dump stops the script (exit ≠ 0), and no partial file is kept.
+  - A second run on the same day overwrites that day's file. To keep the earlier one, first copy it to another `petracity-…` name (`cp -pn`); the copy counts toward the 14.
+  - **Not running since 2026-12-03 (found 2026-12-08):** no cron job has run since the account was suspended that day, even while it was active again.
+    - Every job's log stops on 2026-12-03, with no error.
+    - Dumps were taken by hand on 2026-12-03 at 13:06 and 2026-12-09 at 00:07 (server time).
+    - OrangeHost has to turn cron back on (ticket 163662).
+    - Until then, take a dump by hand before any database change: `sh ~/petra-api/backup-db.sh` in cPanel → Terminal.
 - **Photos and audio:** `~/petra-uploads/` is not in the database dump. Until the off-server copy exists, only OrangeHost's daily backups cover it (the files are named by their fingerprint, so copying the folder is enough).
 - **Off-server copy:** nightly, pushed by the server to Mohamad's OneDrive with rclone. Set up as the last step, when the app is finished (Mohamad, 2026-11-03; Phase 6). **Until then there is no off-server copy**, only the daily dumps on the server and OrangeHost's 3-day backups, so the risk of losing data before Phase 6 is accepted.
 - **Draft media:** included in the off-server copy.
 - **Restore:** written down and tested once, when backups are first set up.
+
+## Changes made by hand to live data
+- **2026-12-09, between 00:07 and 00:24 server time** (Mohamad's request "clear the money and the booking and the provider … start new", confirmed 2026-12-03): the marketplace test data was deleted to start fresh.
+  - **Deleted:**
+    - the 2 visitor accounts, with their 2 provider applications (both already withdrawn), 1 session, 3 email codes and 23 notifications;
+    - 3 sandbox bookings, with their 6 sandbox payments (4 charges, 2 refunds).
+  - **Already empty:** licence documents, payout details, payouts, reviews and provider photos.
+  - **Unchanged:** places, trails, photos, dashboard users and the change log. None of the deleted data was in the content pack, so no rebuild was needed.
+  - **How:** phpMyAdmin, first as a dry run with "Rollback when finished", then for real, with foreign key checks on (they delete the linked rows). Mohamad pressed Go and OK.
+  - **Before it:** the dump `petracity-2026-12-09-before-reset.sql.gz` (kept like the others, 14 dumps).
+  - **After it:** the next receipt is R-000001.
 
 ## Risks and mitigations
 
@@ -292,7 +309,7 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 | **Node.js on cPanel** | Only Node 6 to 20 is offered (20.20.2 newest, end of life since April 2026). Node.js Selector quirks with `node_modules`, permissions and restarts. | The bundle targets Node 20. Pure-JavaScript libraries only (`bcryptjs`, `mysql2`, `nodemailer`). Fixes are documented above. Ask OrangeHost about Node 22 or 24. |
 | **Cold start** | The app is stopped after idling; the first dashboard request takes a few seconds. | Acceptable for editors. Visitors are not affected: they never call the API, and content packs are static files behind Cloudflare. |
 | **"Unlimited" bandwidth and fair use** | Many visitors downloading packs and audio. | OrangeHost calls it "Unmetered"; the terms have no fair-use clause but forbid image hosting scripts, file dump or mirror scripts, and commercial audio streaming on shared servers. Our files are the app's own content, cached by Cloudflare (most requests never reach the server), and audio is downloaded once, not streamed. If downloads grow, media moves to object storage (Migration plan, step 1). Asking OrangeHost support to confirm in writing would remove the doubt. |
-| **SIQ website and the app on one account** | A hack, resource spike or full disk on one affects the other. Both are Node.js apps sharing 1 GB of memory and 20 entry processes. | Separate folders. The database user can only reach its own database. Strong, unique passwords that Mohamad sets, plus two-factor login on cPanel. Move the app to its own account or server as it grows (Signs it's time to upgrade). |
+| **SIQ website and the app on one account** | A hack, resource spike or full disk on one affects the other. Both are Node.js apps sharing 1 GB of memory and 20 entry processes. | Separate folders. The database user can only reach its own database. Strong, unique passwords that Mohamad sets, plus two-factor login on cPanel (still unavailable on 2026-12-08: the cPanel page says the feature is not enabled for the account; OrangeHost has to add it, ticket 163662). Move the app to its own account or server as it grows (Signs it's time to upgrade). |
 | **Downtime** | The server or the Node.js app is down. | The app works offline, and safe points are bundled in it. Content packs already downloaded keep working. Alerts go out through Expo Push, but sending a *new* alert needs the API, so Phase 5 adds a fallback script that sends from Mohamad's computer. External uptime monitoring: Q50. |
 | **Security** | Attacks on the dashboard or API. | HTTPS only (Cloudflare plus an origin certificate). Login rate limiting, editor roles, `bcryptjs` passwords, secure cookie sessions. Secrets only in `.env`. Daily off-server backups. |
 
