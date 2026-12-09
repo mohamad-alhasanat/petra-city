@@ -494,6 +494,7 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F), where the r
 - Phase: 6 (Stage F6) · Asked and answered 2026-11-20
 - Q174's licence facts are still to be confirmed, so nothing is assumed. A. **A Document types list in Settings → Choice lists**, starting empty, that Mohamad fills in as he confirms Q174 (e.g. the guide licence); providers pick a type when uploading (recommended). B. No list: providers describe each file in a few words. C. Build F6 only after Q174 is answered.
 - Answer (2026-11-20): **A**.
+- Live list (2026-12-09, Mohamad's OK): nine general types added on the live dashboard: Tour guide licence, Driving licence, Vehicle registration, Vehicle insurance, Classification certificate (stars), Commercial registration, Tourism licence, Business licence, Other licence or permit. They only label each file for Mohamad's check (one checked document of any type covers a business); which documents each category must send is still Q174. No ID card or passport type: the Privacy Policy covers licence documents only. The same day How visitors get around, What to bring and Not suitable for got their first options (the animal rides there name how a tour moves; Q174's rule on listing them is still open).
 
 #### Q203 · Who a licence document belongs to
 - Phase: 6 (Stage F6) · Asked and answered 2026-11-20
