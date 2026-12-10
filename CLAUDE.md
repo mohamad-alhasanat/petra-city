@@ -60,6 +60,12 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
   - a bundled safe-high-ground map,
   - a static **content pack** downloaded when online: it reads `content/manifest.json` and fetches only what changed in `content/v{n}/`.
 - **Safety never depends on the hosting being up:** the safe-points map is in the app, and safety alerts arrive as push notifications.
+- **The trip planner** (Stage G, Mohamad, 2026-12-10, Q279):
+  - **How plans are made:** our own rules (`packages/shared/src/planner/`), run on the phone from the content pack, offline. No AI company, no running cost.
+  - **What a plan may contain:** only published records. Its times, prices, places left, distances and climbs come from our data and shared functions; a card's reasons come from the record's own fields.
+  - **Picks:** fit first, then the Petra City order; never paid placement (Q172).
+  - **Booking:** a plan is booked and paid in one payment (Q278), and each booking keeps its own charge, receipt, refunds and payout.
+  - **AI later:** it may be added on top only with Mohamad's approval and budget.
 - **The database serves the dashboard** (drafts, review, sources, change log, alerts, editors) **and visitor accounts** (Mohamad, 2026-11-07: sign-in now; provider applications, bookings and reviews later). Browsing never needs it or an account.
 - **The server only receives finished files.** Never process images or audio on the server; convert and compress them locally.
 - **Only the built API is deployed** (one bundled file): never the repo or development `node_modules`. Pure-JavaScript libraries only (e.g. `bcryptjs`, not `bcrypt`).
@@ -125,6 +131,12 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 Where facts come from (no source is recorded per record, Q84). Priority, highest first: Mohamad's field recording → official sources (visitpetra.jo, pdtra.gov.jo, visitjordan.com) → licensed tour guide → OpenStreetMap → Viator Partner API → Tripadvisor Content API → Google Places.
 On conflict, or when a fact exists only in an unofficial source: ask Mohamad.
 Review each provider's current terms before implementing against it.
+Weather (Stage G, Q281) comes from MET Norway's forecast:
+- through our API only, cached until its `Expires` time;
+- always with the credit "Based on data from MET Norway";
+- never stored as content, and never a safety warning.
+
+Ask about Petra's "Search Google for this" (Q277) only opens Google in the visitor's browser.
 
 ## UX non-negotiables (details in `docs/BRAND.md`)
 Dark UI by default, light theme available · one primary action per screen · "Go" button within thumb reach · touch targets ≥ 44pt · WCAG AA contrast · large imagery, generous whitespace · tokens only.

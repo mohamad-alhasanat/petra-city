@@ -202,7 +202,7 @@
 
 ## Phase 2 — Core app · approved 2026-11-05 (plan approved 2026-11-05)
 
-Decisions (Mohamad, 2026-11-05): Android phone (Q13); bottom tabs **Home · Map · Explore · Trails · My Trip**, with Experiences and events and Services reached from Home, Explore and the map's layers; "Plan your day" left out of the first release; "Report an error" opens an email (Q33, address Q59); the Artistic image rule as in CLAUDE.md (Q38); images in batches in the Gemini app on his account.
+Decisions (Mohamad, 2026-11-05): Android phone (Q13); bottom tabs **Home · Map · Explore · Trails · My Trip**, with Experiences and events and Services reached from Home, Explore and the map's layers; "Plan your day" left out of the first release (back on 2026-12-10 as the trip planner, Stage G); "Report an error" opens an email (Q33, address Q59); the Artistic image rule as in CLAUDE.md (Q38); images in batches in the Gemini app on his account.
 
 Tasks:
 - [x] **2.1 Foundation:** bottom tabs, screen layout, themes, fonts, shared components, all text through i18next. (built 2026-11-05)
@@ -336,7 +336,7 @@ Mohamad: "i dont want it at all". No push alerts, no SOS, no camera compass, no 
 - ~~Closing-time reminder~~ (dropped by Mohamad on 2026-11-05, Phase 3)
 - [ ] Camera compass pointing to the next node at each `ar_waypoint`
 - [ ] Automatic audio guide
-- ~~Day planner~~ (left out of the first release by Mohamad on 2026-11-05)
+- ~~Day planner~~ (left out of the first release by Mohamad on 2026-11-05); back on 2026-12-10 as the trip planner in My Trip (Stage G, Phase 6)
 
 **Gate 5:** No open safety questions, and the compass is tested at 3 points.
 
@@ -598,6 +598,38 @@ Mohamad: the five provider categories should ask providers the right questions a
   - **Provider Mode** (boards 4–6): step 4 The restaurant, step 5 Menu and hours (each section on its own screen, each dish in a sheet), and the same in Change listing.
   - **The app** (boards 1–3): Restaurants' cards and the map's card show the price level; the Filters sheet's Price level, Meals, Dietary options and Seating and features; Sort by price level; a restaurant's page with its chips, the menu preview, "See the full menu" and At the restaurant; the full menu with its section buttons and "Show only dishes that are". Phones get it with the next app build.
 - [x] **F10 live** (Mohamad, 2026-12-02: "deploy all and do the next"): deployed with C4.1 and C4.2 in deploy build `4218138` of main `98a21bc`, the database backed up first by `deploy.sh`; migrations 039–041 ran. Checked: `/api/health` → database, schema and mail ok, migration `041_payout_notifications`; the live dashboard serves the new build. Phones get the restaurant screens with the next app build.
+
+### Stage G · My Trip: the trip planner (asked 2026-12-10; plan approved 2026-12-10)
+Mohamad (2026-12-10): My Trip should be the app's most-used feature. A visitor plans their trip as with a real tourist company ("3 days in Petra"); the plan is made from the providers' listings, booked and paid in one go; they can ask about Petra and the weather, and see the plan on the map. Inspired by Tripadvisor's AI Assistant itinerary view (his screenshot). With no budget for an AI company (Q279), it is a free planner of our own; AI can be added on top later. Decisions: Q277–Q289 (OPEN_QUESTIONS.md → Stage G), and his note on the plan: the visitor gives a budget in JOD.
+- **The planner** (`packages/shared/src/planner/`, run on the phone, offline). The visitor's choices:
+  - dates (1–7 days, Q287) and party;
+  - interests (a choice list Mohamad edits, Q284) and pace (his settings, Q283);
+  - needs, the stay and transfers, and a budget in JOD.
+
+  How it builds the plan:
+  - It uses only published records inside the district that fit, ordered by interest match, then the Petra City order, with his Recommended picks first when equal (Q286, never paid).
+  - Over budget, cheaper items that fit replace the dearest, then paid extras are left out.
+  - Between stops it shows distance and climb, no minutes (Q282).
+  - Times, places left and prices are checked online in one request.
+- **Booking a plan** (Q278, Q288, Q289): one payment. Each booking keeps its own charge, receipt, refunds and payout; each provider confirms; a refused item is refunded on its own and Swap is offered.
+- **Weather and Ask** (Q281, Q277): MET Norway's forecast through our API; Ask searches what Petra City published, then "Search Google for this".
+- Rules changed: SCOPE.md (My Trip, Plan your day back in the first release), DATA_SOURCES.md and CLAUDE.md (MET Norway, Google Search link, the planner); the legal texts and the data model with G2.
+- Parts (each: canvas → plan → "approved" → branch + PR → try-out → "merge"; deploy only on his word):
+- [ ] **G0 · Decisions, docs and canvas** (2026-12-10): Q277–Q289 recorded; SCOPE, DATA_SOURCES and CLAUDE.md updated; page "G · My Trip planner" on the canvas [Petra City · All designs](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3).
+- [ ] **G1 · Plan my trip:**
+  - the planner and the wizard;
+  - the plan view with day tabs, numbered cards and the map;
+  - Swap / Move / Remove / Add;
+  - the one-request check of times and prices;
+  - Settings → Trip planner (migration 043: the interests list).
+- [ ] **G2 · Book and pay the whole plan:**
+  - checkouts (migration 044);
+  - holds all or nothing;
+  - one sandbox payment;
+  - statuses and one email;
+  - Bookings by plan on the dashboard;
+  - legal texts.
+- [ ] **G3 · Weather and Ask:** `GET /weather` (MET Norway, cached), weather chips, Ask about Petra.
 
 ### Phase 6 checklist
 - [ ] Full design review

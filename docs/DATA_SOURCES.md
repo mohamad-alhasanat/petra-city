@@ -49,6 +49,7 @@
 
 ### Tripadvisor Content API
 - Not used (Phase 4 dropped, 2026-11-05). No ratings from other sites are shown (Q65); reviews are Petra City's own (Stage D). The column `places.tripadvisor_location_id` stays, unused.
+- Its AI Assistant's itinerary view (results beside the chat, day tabs, numbered cards, numbered map pins) is a **design model** for the trip planner (Stage G), from Mohamad's screenshot of 2026-12-10: structure only, nothing copied.
 - Terms last reviewed: —
 
 ### Booking.com
@@ -62,3 +63,16 @@
 
 ### Official sources
 - visitpetra.jo, pdtra.gov.jo, visitjordan.com: write the fact in our own words, with the link.
+
+### MET Norway (weather forecast, Stage G3, Q281)
+- The forecast on each trip-plan day and on My Trip comes from MET Norway's `locationforecast` API (api.met.no). Free; the data is licensed under CC BY 4.0 and NLOD 2.0, which allow commercial use with credit. The credit "Based on data from MET Norway" is shown under every forecast. It must never suggest that MET Norway endorses Petra City, and the name "Yr" and its logo are never used.
+- Called only from our API, never from the phone. Each request carries:
+  - a User-Agent naming the app and a contact (`WEATHER_CONTACT`, Mohamad's choice);
+  - coordinates with at most 4 decimals.
+- Each answer is kept until its `Expires` time and asked for again with `If-Modified-Since`. MET Norway's limit is 20 requests a second for all users together; we send about one an hour. No visitor data is sent.
+- Shown, never stored as content, and never a safety warning: warnings stay with Petra City's alerts and the safe-points map.
+- Open-Meteo was not chosen: its free API is for non-commercial use only.
+- Terms last reviewed: 2026-12-10 (api.met.no terms of service and licence pages). Read again before G3 is built.
+
+### Google Search (Ask about Petra, Stage G3, Q277)
+- "Search Google for this" opens Google in the visitor's own browser, with their words and "Petra". Petra City fetches nothing from Google and stores or shows nothing from it.

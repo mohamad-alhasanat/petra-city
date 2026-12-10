@@ -20,6 +20,7 @@ Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C.
 - Status (2026-11-10): not decided yet. C3 waits for it; C1 and C2 go ahead without money (Q109).
 - Status (2026-11-15), Mohamad: "not ready; make a sandbox and do the UI and UX and everything of this stage before we test with a real payment provider". C3 is built first against a sandbox (a pretend payment provider, no real money), with every screen and step; the provider is chosen and tested later.
 - Status (2026-11-17): the sandbox is built (Part 6, PR #51, migration `030_payments`): paying when booking, refunds by the rules, numbered receipts. The real company plugs in where the sandbox is (`apps/api/src/payments/`) once chosen.
+- Note (2026-12-10, Stage G, Q278): a trip plan is paid in one payment that covers several bookings. The real company must also allow several partial refunds against one card payment for up to 365 days (otherwise refunds go by hand), a payment session that ends before our 15-minute hold, and chargebacks split per booking.
 - Answer: —
 
 ### Stage F: the five provider categories (asked 2026-11-18)
@@ -75,6 +76,77 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ---
 
 ## Answered
+
+### Stage G: My Trip, the trip planner (asked and answered 2026-12-10)
+Mohamad (2026-12-10): My Trip should be the app's most-used feature. A visitor asks for a plan as from a real tourist company ("3 days in Petra"); it is made from the providers' listings, booked and paid in one go; the visitor can ask about Petra and the weather and sees the plan on the map. His inspiration: Tripadvisor's AI Assistant itinerary view (his screenshot: chat beside the results, day tabs, numbered cards, numbered map pins). Q277–Q280 were asked in question boxes; Q281–Q289 were Claude's recommendations in the plan, approved with it the same day (as for Q119–Q121). His note on the plan: the visitor also gives a budget in JOD. Plan: PHASES.md → Stage G.
+
+#### Q277 · Where answers about Petra come from
+- Phase: Stage G · Asked and answered 2026-12-10
+- Asked for an AI assistant ("Invent nothing" applies): A. **Our published content and the weather first, then visitpetra.jo, pdtra.gov.jo and visitjordan.com, with a link under each answer** (recommended). B. Our content only. C. Anything the AI knows.
+- Answer (2026-12-10): "from ours and the official site in Google". Asked to confirm which websites an answer may use: A. **Official sites only** (recommended). B. Any site Google finds, always with its link. Answer: **B**.
+- Since Q279 leaves out AI, this becomes a **"Search Google for this"** button under Ask about Petra: Ask first searches what Petra City has published (on the phone, offline), and the button opens Google in the visitor's browser with their own words and "Petra". The visitor reads Google's results themselves; nothing from them is stored or shown in the app.
+
+#### Q278 · Paying for a plan
+- Phase: Stage G · Asked and answered 2026-12-10
+- A. **One payment for every bookable item; each provider still confirms their own booking; a refused one is refunded on its own and another is offered. Restaurants and the Petra entry ticket are never booked (pay there; the official site)** (recommended). B. Each item booked and paid one by one.
+- Answer (2026-12-10): **A**.
+
+#### Q279 · An AI company, or our own planner
+- Phase: Stage G · Asked and answered 2026-12-10
+- First asked which AI model the assistant uses (Claude Opus 5.5 recommended; Sonnet 5.5 about half the cost; Haiku 5.5 a few cents a plan). Mohamad: "I don't have budget for that; what do you recommend for free use or our own AI".
+- Found the same day: Claude has no free tier. Google Gemini has a free tier with daily limits, but Google may use free-tier chats to improve its products, and people may read them. Cloudflare Workers AI has a small free daily allowance of open models. Our own model cannot run on the current hosting (1 GB of memory), and a server with a graphics card costs more each month than paying an AI company.
+- Asked again: A. **Our own planner plus Gemini's free tier** (recommended). B. Our own planner only, no AI. C. Gemini's free tier only. D. The cheapest paid model (Claude Haiku 5.5) with a monthly cap.
+- Answer (2026-12-10): **B. Planner only, no AI.** The visitor picks dates, who is coming, interests, pace, needs and a budget in JOD; our planner builds the plan from published records; questions are answered from our content (Q277). No running cost and no visitor data sent to an AI company. The planner is built so that AI can be added on top later, when there is a budget (it would turn the visitor's words into the planner's choices).
+
+#### Q280 · Who can use the planner
+- Phase: Stage G · Asked and answered 2026-12-10
+- A. **Signed-in visitors only, the test accounts first, with a daily limit** (recommended, for an AI's running cost). B. All signed-in visitors. C. Anyone, also without an account.
+- Answer (2026-12-10): **C**. With no AI (Q279) there is no running cost: planning works for anyone, with no account, and the draft stays on the phone. Booking a plan still needs sign-in and follows the booking switch (testers only until bookings open).
+
+#### Q281 · Where the forecast comes from
+- Phase: Stage G3 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
+- A. **MET Norway's forecast: free, data under CC BY 4.0, which allows commercial use with the credit "Based on data from MET Norway"; called only from our server and kept until its `Expires` time; the app never calls it** (recommended). B. Open-Meteo: its free API is for non-commercial use only, so a paid plan.
+- Answer (2026-12-10): **A**. The contact named in the weather requests (`WEATHER_CONTACT`) is Mohamad's choice, asked when G3 is built.
+
+#### Q282 · Time between stops
+- Phase: Stage G1 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
+- A. **Distance and climb only, as Go shows today, no walking minutes** (recommended; minutes would need a walking pace from Mohamad). B. Minutes from a walking pace Mohamad gives.
+- Answer (2026-12-10): **A**.
+
+#### Q283 · Pace
+- Phase: Stage G1 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
+- A. **Mohamad's settings in the dashboard (Settings → Trip planner): stops a day and walking distance a day for Easy, Moderate and Full, and the gap kept between two timed bookings. Starting values on the canvas: 2 / 3 / 4 stops, 5 / 10 / 15 km, a 1-hour gap** (recommended). B. Fixed in the code.
+- Answer (2026-12-10): **A**. The starting values are shown on the canvas for him to change.
+
+#### Q284 · Interests
+- Phase: Stage G1 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
+- A. **A choice list Mohamad edits: History and archaeology, Hiking and viewpoints, Food and cooking, Culture and local life, Family time, Evenings; each names the categories, kinds and trails it includes** (recommended). B. A fixed list in the code.
+- Answer (2026-12-10): **A**.
+
+#### Q285 · Where plans are kept
+- Phase: Stage G1–G2 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
+- A. **Drafts on the phone; a booked plan is kept with the account, so it shows on any phone after sign-in** (recommended). B. Every plan kept with the account.
+- Answer (2026-12-10): **A**.
+
+#### Q286 · How the planner chooses
+- Phase: Stage G1 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
+- A. **Only what fits (open that day, the party fits, the visitor's needs and interests); then the best interest match; then the Petra City order, with Mohamad's Recommended picks first when equal. Over the visitor's budget, the dearest booked item is swapped for the next cheaper one that fits, then paid extras are left out (never the stay or a transfer asked for); if even the cheapest plan is over, it says how much the plan needs. Never paid placement (Q172), and the Terms say so** (recommended). B. The lowest price first.
+- Answer (2026-12-10): **A**, with Mohamad's budget note (the budget is the total for the whole group, in JOD, for everything Petra City books, and optional).
+
+#### Q287 · How long a plan can be
+- Phase: Stage G1 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
+- A. **1 to 7 days, starting today up to a year ahead (as bookings)** (recommended). B. Up to 14 days.
+- Answer (2026-12-10): **A**.
+
+#### Q288 · Receipts for a plan
+- Phase: Stage G2 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
+- One card payment for a plan covers several bookings. A. **Each booking keeps its own numbered receipt, as today (Q103); the plan's page and its one email show them together under the one total paid** (recommended). B. One receipt for the whole plan.
+- Answer (2026-12-10): **A**.
+
+#### Q289 · When one provider of a booked plan refuses
+- Phase: Stage G2 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
+- A. **That booking is refunded in full on its own and Swap is offered; the plan's other bookings stay, each with its own cancellation rule; the visitor is told this before paying** (recommended). B. The visitor may cancel the whole plan with a full refund.
+- Answer (2026-12-10): **A**.
 
 ### M1.4: the Google Cloud project for "Continue with Google" (asked and answered 2026-12-02)
 Google sign-in needs a Google Cloud project with Petra City's sign-in settings (the app's name, the `/legal` links) and its client IDs. No Firebase or Google Cloud project exists yet (Q98: no push, no Firebase). Mohamad signs in and accepts Google's terms himself.
