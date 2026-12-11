@@ -9,63 +9,6 @@
 
 ## Open
 
-### Stage G: times in a plan (asked 2026-12-11)
-Mohamad (2026-12-11), on the canvas page G: "its good". He asked that a plan's times always work: a visitor gets more than one activity in a day only when there is time for them, a long activity leaves enough time around it, and nothing overlaps or disrupts the program. The approved plan only kept 1 hour between two bookings (Q283) and showed no walking minutes (Q282), so a long activity or a long walk could still collide with the next stop. The fix: every stop gets a start and an end, and the planner counts the walks, a margin, opening hours, meal hours and the day's hours, on the phone and again on the server before a plan is booked. Plan: PHASES.md → Stage G → G1.
-
-#### Q290 · Walking time between stops (reopens Q282)
-- Phase: Stage G1 · Asked 2026-12-11
-- A. **Worked out from the path's distance and climb with a walking pace Mohamad sets (Settings → Trip planner); each walk shows "about 25 min · 1.2 km · ↑ 85 m" (to the nearest 5 minutes) and each card its start and end time** (recommended). B. Worked out the same way but used only inside the planner: visitors see start times, not walking minutes. C. Distance and climb only, as in Q282 (the planner then cannot promise that the times work).
-- Answer: —
-
-#### Q291 · How long at a place
-- Phase: Stage G1 · Asked 2026-12-11
-- Archaeological Sites and Viewpoints have no visiting time today (a trail takes its walking time; tours and Things To Do their own duration).
-- A. **A time per category in Settings → Trip planner, plus an optional "Time to allow" on any place in the dashboard that wins over it (for the big sites)** (recommended). B. Only a time per place; a place without one is left out of plans. C. One time for every place.
-- Answer: —
-
-#### Q292 · Tours and Things To Do with no duration
-- Phase: Stage G1 · Asked 2026-12-11
-- "How long" (`duration_min`, on the listing or a version) is optional today, so the planner cannot know when such an activity ends.
-- A. **"How long" becomes required for tours and Things To Do; a published listing without it stays as it is but is left out of plans until it is added (Provider Mode and the dashboard say so)** (recommended). B. It stays optional; listings without it are left out of plans, with the same note. C. Planned as half a day.
-- Answer: —
-
-#### Q293 · Meals in a plan
-- Phase: Stage G1 · Asked 2026-12-11
-- A. **Lunch and dinner are timed: inside the restaurant's meal hours (F10), for the time Mohamad sets for a meal** (recommended). B. Not timed: "Lunch nearby" suggestions between stops.
-- Answer: —
-
-#### Q294 · The day's hours
-- Phase: Stage G1 · Asked 2026-12-11
-- A. **Step 4 asks "Start my day around" and "Finish around" (defaults from Settings); dinner and evening events may come after "Finish"** (recommended). B. The same hours for every visitor, from Settings.
-- Answer: —
-
-#### Q295 · Time kept free between stops (changes Q283's 1-hour gap)
-- Phase: Stage G1 · Asked 2026-12-11
-- A. **A short margin after every stop on top of the walk, and a longer one between two bookings with providers (meeting points, late starts)** (recommended). B. Only the walk. C. The same margin after every stop.
-- Answer: —
-
-#### Q296 · When a change doesn't fit
-- Phase: Stage G1 · Asked 2026-12-11
-- Move, Add and Swap, or an online check that finds a start time taken.
-- A. **Never saved with an overlap: the app says why (for example "Not enough time: the walk from the Treasury takes about 40 min and the cooking class starts at 14:00") and offers another day, taking a stop out, or leaving the plan as it was** (recommended). B. Saved with a warning; the visitor decides.
-- Answer: —
-
-#### Q297 · Bookings the visitor already has
-- Phase: Stage G1 · Asked 2026-12-11
-- A. **When signed in, the planner puts the visitor's own bookings on those days as fixed stops and plans around them; booking a plan is refused if it overlaps one of them** (recommended). B. The planner ignores them.
-- Answer: —
-
-#### Q298 · Arriving and leaving
-- Phase: Stage G1 · Asked 2026-12-11
-- A. **Step 5 asks when they reach Petra on the first day and when they leave on the last ("not sure yet" allowed: then the day's usual hours); with a transfer it asks the pickup time instead, and the arrival is that time plus the driver's drive time** (recommended). B. Not asked: the first and last days are planned as full days.
-- Answer: —
-
-#### Q299 · The starting numbers
-- Phase: Stage G1 · Asked 2026-12-11
-- Planning margins, not facts about Petra; Mohamad changes any of them later in Settings → Trip planner.
-- A. **Walking 12 min per km on the flat plus 10 min per 100 m climbed (Naismith's rule, a common hiking rule), 15 min per km at the Easy pace; a site 45 min, a viewpoint 20 min; lunch 60 min, dinner 90 min; 15 min after every stop and 60 min between two bookings; days from 08:00 to 18:00** (recommended to start). B. Mohamad's own numbers.
-- Answer: —
-
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
 
@@ -134,6 +77,63 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 ## Answered
 
+### Stage G: times in a plan (asked and answered 2026-12-11)
+Mohamad (2026-12-11), on the canvas page G: "its good". He asked that a plan's times always work: a visitor gets more than one activity in a day only when there is time for them, a long activity leaves enough time around it, and nothing overlaps or disrupts the program. The approved plan only kept 1 hour between two bookings (Q283) and showed no walking minutes (Q282), so a long activity or a long walk could still collide with the next stop. The fix: every stop gets a start and an end, and the planner counts the walks, a margin, opening hours, meal hours and the day's hours, on the phone and again on the server before a plan is booked. He answered "all recommended" the same day. Plan: PHASES.md → Stage G → G1.
+
+#### Q290 · Walking time between stops (reopens Q282)
+- Phase: Stage G1 · Asked and answered 2026-12-11
+- A. **Worked out from the path's distance and climb with a walking pace Mohamad sets (Settings → Trip planner); each walk shows "about 25 min · 1.2 km · ↑ 85 m" (to the nearest 5 minutes) and each card its start and end time** (recommended). B. Worked out the same way but used only inside the planner: visitors see start times, not walking minutes. C. Distance and climb only, as in Q282 (the planner then cannot promise that the times work).
+- Answer (2026-12-11): **A** ("all recommended").
+
+#### Q291 · How long at a place
+- Phase: Stage G1 · Asked and answered 2026-12-11
+- Archaeological Sites and Viewpoints have no visiting time today (a trail takes its walking time; tours and Things To Do their own duration).
+- A. **A time per category in Settings → Trip planner, plus an optional "Time to allow" on any place in the dashboard that wins over it (for the big sites)** (recommended). B. Only a time per place; a place without one is left out of plans. C. One time for every place.
+- Answer (2026-12-11): **A** ("all recommended").
+
+#### Q292 · Tours and Things To Do with no duration
+- Phase: Stage G1 · Asked and answered 2026-12-11
+- "How long" (`duration_min`, on the listing or a version) is optional today, so the planner cannot know when such an activity ends.
+- A. **"How long" becomes required for tours and Things To Do; a published listing without it stays as it is but is left out of plans until it is added (Provider Mode and the dashboard say so)** (recommended). B. It stays optional; listings without it are left out of plans, with the same note. C. Planned as half a day.
+- Answer (2026-12-11): **A** ("all recommended").
+
+#### Q293 · Meals in a plan
+- Phase: Stage G1 · Asked and answered 2026-12-11
+- A. **Lunch and dinner are timed: inside the restaurant's meal hours (F10), for the time Mohamad sets for a meal** (recommended). B. Not timed: "Lunch nearby" suggestions between stops.
+- Answer (2026-12-11): **A** ("all recommended").
+
+#### Q294 · The day's hours
+- Phase: Stage G1 · Asked and answered 2026-12-11
+- A. **Step 4 asks "Start my day around" and "Finish around" (defaults from Settings); dinner and evening events may come after "Finish"** (recommended). B. The same hours for every visitor, from Settings.
+- Answer (2026-12-11): **A** ("all recommended").
+
+#### Q295 · Time kept free between stops (changes Q283's 1-hour gap)
+- Phase: Stage G1 · Asked and answered 2026-12-11
+- A. **A short margin after every stop on top of the walk, and a longer one between two bookings with providers (meeting points, late starts)** (recommended). B. Only the walk. C. The same margin after every stop.
+- Answer (2026-12-11): **A** ("all recommended").
+
+#### Q296 · When a change doesn't fit
+- Phase: Stage G1 · Asked and answered 2026-12-11
+- Move, Add and Swap, or an online check that finds a start time taken.
+- A. **Never saved with an overlap: the app says why (for example "Not enough time: the walk from the Treasury takes about 40 min and the cooking class starts at 14:00") and offers another day, taking a stop out, or leaving the plan as it was** (recommended). B. Saved with a warning; the visitor decides.
+- Answer (2026-12-11): **A** ("all recommended").
+
+#### Q297 · Bookings the visitor already has
+- Phase: Stage G1 · Asked and answered 2026-12-11
+- A. **When signed in, the planner puts the visitor's own bookings on those days as fixed stops and plans around them; booking a plan is refused if it overlaps one of them** (recommended). B. The planner ignores them.
+- Answer (2026-12-11): **A** ("all recommended").
+
+#### Q298 · Arriving and leaving
+- Phase: Stage G1 · Asked and answered 2026-12-11
+- A. **Step 5 asks when they reach Petra on the first day and when they leave on the last ("not sure yet" allowed: then the day's usual hours); with a transfer it asks the pickup time instead, and the arrival is that time plus the driver's drive time** (recommended). B. Not asked: the first and last days are planned as full days.
+- Answer (2026-12-11): **A** ("all recommended").
+
+#### Q299 · The starting numbers
+- Phase: Stage G1 · Asked and answered 2026-12-11
+- Planning margins, not facts about Petra; Mohamad changes any of them later in Settings → Trip planner.
+- A. **Walking 12 min per km on the flat plus 10 min per 100 m climbed (Naismith's rule, a common hiking rule), 15 min per km at the Easy pace; a site 45 min, a viewpoint 20 min; lunch 60 min, dinner 90 min; 15 min after every stop and 60 min between two bookings; days from 08:00 to 18:00** (recommended to start). B. Mohamad's own numbers.
+- Answer (2026-12-11): **A** ("all recommended").
+
 ### Stage G: My Trip, the trip planner (asked and answered 2026-12-10)
 Mohamad (2026-12-10): My Trip should be the app's most-used feature. A visitor asks for a plan as from a real tourist company ("3 days in Petra"); it is made from the providers' listings, booked and paid in one go; the visitor can ask about Petra and the weather and sees the plan on the map. His inspiration: Tripadvisor's AI Assistant itinerary view (his screenshot: chat beside the results, day tabs, numbered cards, numbered map pins). Q277–Q280 were asked in question boxes; Q281–Q289 were Claude's recommendations in the plan, approved with it the same day (as for Q119–Q121). His note on the plan: the visitor also gives a budget in JOD. Plan: PHASES.md → Stage G.
 
@@ -169,11 +169,13 @@ Mohamad (2026-12-10): My Trip should be the app's most-used feature. A visitor a
 - Phase: Stage G1 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
 - A. **Distance and climb only, as Go shows today, no walking minutes** (recommended; minutes would need a walking pace from Mohamad). B. Minutes from a walking pace Mohamad gives.
 - Answer (2026-12-10): **A**.
+- Changed (2026-12-11) by Q290: each walk shows about how many minutes it takes (from Mohamad's walking pace), with its distance and climb, and each stop its start and end time.
 
 #### Q283 · Pace
 - Phase: Stage G1 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
 - A. **Mohamad's settings in the dashboard (Settings → Trip planner): stops a day and walking distance a day for Easy, Moderate and Full, and the gap kept between two timed bookings. Starting values on the canvas: 2 / 3 / 4 stops, 5 / 10 / 15 km, a 1-hour gap** (recommended). B. Fixed in the code.
 - Answer (2026-12-10): **A**. The starting values are shown on the canvas for him to change.
+- Changed (2026-12-11) by Q295 and Q299: 15 min kept free after every stop and 60 min between two bookings; Settings → Trip planner also holds the walking pace, the time at a place, meal times and the day's hours.
 
 #### Q284 · Interests
 - Phase: Stage G1 · Asked and answered 2026-12-10 (recommended in the plan, approved with it)
