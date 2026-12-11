@@ -609,7 +609,8 @@ Mohamad (2026-12-10): My Trip should be the app's most-used feature. A visitor p
   How it builds the plan:
   - It uses only published records inside the district that fit, ordered by interest match, then the Petra City order, with his Recommended picks first when equal (Q286, never paid).
   - Over budget, cheaper items that fit replace the dearest, then paid extras are left out.
-  - Between stops it shows distance and climb, no minutes (Q282).
+  - Between stops it shows distance and climb, no minutes (Q282; reopened 2026-12-11 by Q290).
+  - Times never overlap (Mohamad, 2026-12-11): every stop has a start and an end; the walks, a margin, opening hours, meal hours and the day's hours are counted, on the phone and again on the server before booking (Q290–Q299, open).
   - Times, places left and prices are checked online in one request.
 - **Booking a plan** (Q278, Q288, Q289): one payment. Each booking keeps its own charge, receipt, refunds and payout; each provider confirms; a refused item is refunded on its own and Swap is offered.
 - **Weather and Ask** (Q281, Q277): MET Norway's forecast through our API; Ask searches what Petra City published, then "Search Google for this".
@@ -620,6 +621,7 @@ Mohamad (2026-12-10): My Trip should be the app's most-used feature. A visitor p
   - the planner and the wizard;
   - the plan view with day tabs, numbered cards and the map;
   - Swap / Move / Remove / Add;
+  - times that never overlap (Q290–Q299; the canvas gets the times after his answers);
   - the one-request check of times and prices;
   - Settings → Trip planner (migration 043: the interests list).
 - [ ] **G2 · Book and pay the whole plan:**
