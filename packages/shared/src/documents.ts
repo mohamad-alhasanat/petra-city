@@ -1,4 +1,4 @@
-// Licence documents (Stage F6; Mohamad, 2026-11-20, Q162, Q173, Q202–Q211; canvas https://claude.ai/artifact/WGjHcwiTdeAjmbND87VrLV).
+// Licence documents (Stage F6; Mohamad, 2026-11-20, Q162, Q173, Q202–Q211; canvas https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3#page-f6).
 //
 // - Applicants on Tour Guides, Transportation and Places to stay send photos of their licence documents with their
 //   application, and Mohamad checks one before approving them (Q206). Restaurants and Things To Do may send them too.

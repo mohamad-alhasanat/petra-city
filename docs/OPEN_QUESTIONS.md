@@ -929,7 +929,7 @@ Mohamad's eight points after testing the app on 2026-11-14. He answered: "Q139,A
 - Answer (2026-11-13): **A**, put stages A–D live.
 
 ### The dashboard as on the canvas (asked 2026-11-13)
-Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage E. First drawn from the canvas "Petra City · Account pages" (Mohamad's saved copy: `Layout/Dashboard.html`, not in git); then Mohamad asked for a premium redesign with similar pages grouped under one category, each with an icon, and approved it the same day: the canvas [Petra City Dashboard Redesign](https://claude.ai/artifact/7rFpZidFVgf1WARP6x7Je3). The plan (E1 to E4) was approved with Q134 A, Q135 A and Q138 A.
+Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage E. First drawn from the canvas "Petra City · Account pages" (Mohamad's saved copy: `Layout/Dashboard.html`, not in git); then Mohamad asked for a premium redesign with similar pages grouped under one category, each with an icon, and approved it the same day: the canvas [Petra City Dashboard Redesign](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3#page-dash). The plan (E1 to E4) was approved with Q134 A, Q135 A and Q138 A.
 
 #### Q134 · "Listings in the app" on Home
 - Phase: 6 (E1) · Asked 2026-11-13
