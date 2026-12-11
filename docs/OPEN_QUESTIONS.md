@@ -77,6 +77,21 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 
 ## Answered
 
+### Stage G1: meal times and events in a plan (asked and answered 2026-12-11)
+Asked in the G1 plan as Claude's recommendations, after the canvas showed a plan's times. Mohamad approved the plan ("approved") the same day without separate answers, so the recommended A applies to both, approved with the plan (as for Q281–Q289). Plan: PHASES.md → Stage G → G1.
+
+#### Q300 · When lunch and dinner can start
+- Phase: Stage G1 · Asked and answered 2026-12-11 (recommended in the G1 plan, approved with it)
+- F10 gives a restaurant its meals and its opening hours, not the hours of each meal; Q299 set how long a meal takes, not when it can start.
+- A. **Lunch starts between 12:00 and 14:30 and dinner between 18:30 and 20:30, at a restaurant that serves the meal and is open for all of it; both windows in Settings → Trip planner** (recommended). B. Mohamad's own times.
+- Answer (2026-12-11): **A** (approved with the G1 plan).
+
+#### Q301 · Events with no end time
+- Phase: Stage G1 · Asked and answered 2026-12-11 (recommended in the G1 plan, approved with it)
+- An event's end (`ends_at`) is optional, so the planner cannot know when such an event ends.
+- A. **Planned only as a day's last stop, after dinner, so nothing can overlap it** (recommended). B. Left out of plans until it has an end time.
+- Answer (2026-12-11): **A** (approved with the G1 plan).
+
 ### Stage G: times in a plan (asked and answered 2026-12-11)
 Mohamad (2026-12-11), on the canvas page G: "its good". He asked that a plan's times always work: a visitor gets more than one activity in a day only when there is time for them, a long activity leaves enough time around it, and nothing overlaps or disrupts the program. The approved plan only kept 1 hour between two bookings (Q283) and showed no walking minutes (Q282), so a long activity or a long walk could still collide with the next stop. The fix: every stop gets a start and an end, and the planner counts the walks, a margin, opening hours, meal hours and the day's hours, on the phone and again on the server before a plan is booked. He answered "all recommended" the same day. Plan: PHASES.md → Stage G → G1.
 
