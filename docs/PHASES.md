@@ -615,7 +615,7 @@ Mohamad (2026-12-10): My Trip should be the app's most-used feature. A visitor p
 - **Weather and Ask** (Q281, Q277): MET Norway's forecast through our API; Ask searches what Petra City published, then "Search Google for this".
 - Rules changed: SCOPE.md (My Trip, Plan your day back in the first release), DATA_SOURCES.md and CLAUDE.md (MET Norway, Google Search link, the planner); the legal texts and the data model with G2.
 - Parts (each: canvas → plan → "approved" → branch + PR → try-out → "merge"; deploy only on his word):
-- [ ] **G0 · Decisions, docs and canvas** (2026-12-10): Q277–Q289 recorded; SCOPE, DATA_SOURCES and CLAUDE.md updated; page "G · My Trip planner" on the canvas [Petra City · All designs](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3).
+- [x] **G0 · Decisions, docs and canvas** (2026-12-10; canvas 2026-12-11): Q277–Q289 recorded; SCOPE, DATA_SOURCES and CLAUDE.md updated; page ["G · My Trip planner"](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3#page-g) on the canvas Petra City · All designs, 22 numbered screens on 27 boards, each with its loading, empty, error and offline states: My Trip, the six wizard steps, the plan by day on the map, Swap / Move / Add, booking and paying the whole plan, after paying and the emails, Ask about Petra, the weather, and the dashboard (Settings → Trip planner, Choice lists → Trip interests, Bookings by plan). All names and figures on it are samples. Waiting for Mohamad's "approved" before G1.
 - [ ] **G1 · Plan my trip:**
   - the planner and the wizard;
   - the plan view with day tabs, numbered cards and the map;
