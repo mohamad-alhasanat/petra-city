@@ -46,3 +46,6 @@ export const shortWeekday = (day: string): string => format(day, { weekday: 'sho
 
 /** "12" */
 export const dayNumber = (day: string): string => String(Number(day.slice(8, 10)));
+
+/** "Sun 13 Dec" (a plan's day, Stage G1). */
+export const shortDate = (day: string): string => format(day, { weekday: 'short', day: 'numeric', month: 'short' });

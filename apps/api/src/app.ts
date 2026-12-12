@@ -30,6 +30,7 @@ import type { AuthConfig } from './config.ts';
 import { contentRoutes } from './content/routes.ts';
 import { optionRoutes } from './content/options.ts';
 import { visualRoutes } from './content/visuals.ts';
+import { plannerRoutes } from './content/planner.ts';
 import { stayRoutes } from './content/stays.ts';
 import { mediaRoutes } from './content/media.ts';
 import { createPackBuilder } from './content/pack.ts';
@@ -222,6 +223,7 @@ export function createApp({
     router.use(visualRoutes({ db, now, uploads, pack }));
     // Before contentRoutes: its /content/:type/:id/:action would answer this stay's official rating otherwise.
     router.use(stayRoutes({ db, now, pack }));
+    router.use(plannerRoutes({ db, now, pack }));
     // The dashboard's search box (E1, Q135).
     router.use(searchRoutes({ db }));
     router.use(contentRoutes({ db, now, elevation, pack, mailer, uploads }));

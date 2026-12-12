@@ -7,6 +7,7 @@ import {
   BookOpenIcon,
   BusIcon,
   CalendarCheckIcon,
+  CalendarRangeIcon,
   ClipboardCheckIcon,
   CompassIcon,
   FlagIcon,
@@ -67,6 +68,7 @@ const ICONS: Readonly<Record<IconName, LucideIcon>> = {
   image: ImageIcon,
   'user-cog': UserCogIcon,
   'book-open': BookOpenIcon,
+  'calendar-range': CalendarRangeIcon,
 };
 
 /** An icon beside its words: decoration, so screen readers skip it. */

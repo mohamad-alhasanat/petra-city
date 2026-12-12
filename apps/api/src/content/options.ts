@@ -58,6 +58,7 @@ import { ownership, providerNote } from '../providers/own.ts';
 import { findProviderByAccount } from '../providers/rows.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 import type { PackBuilder } from './pack.ts';
+import { parseJson } from './rows.ts';
 
 interface OptionRow {
   id: string;
@@ -68,6 +69,8 @@ interface OptionRow {
   system: number | boolean;
   suggested_by?: string | null;
   waiting?: number | boolean | null;
+  /** Trip interests only (Stage G1): JSON text in SQLite, a value in MySQL. */
+  rules?: unknown;
   created_at: string;
   updated_at: string;
 }
@@ -84,6 +87,8 @@ const view = (row: OptionRow): OptionView => ({
   label: wordsOf(row),
   system: Boolean(row.system),
   waiting: Boolean(row.waiting),
+  rules:
+    row.rules === null || row.rules === undefined ? null : (parseJson(row.rules) as Record<string, unknown> | null),
   updated_at: fromDbTime(row.updated_at) as string,
 });
 

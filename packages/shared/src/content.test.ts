@@ -132,7 +132,12 @@ describe('publish checks', () => {
     const outside = { ...complete, lng: 35.2, lat: 30.32 };
     for (const type of ['places', 'amenities', 'events', 'activities'] as const) {
       expect(
-        publishProblems(type, { ...outside, starts_at: '2026-12-01T18:00:00.000Z' }, { sourceType: 'official' }),
+        // An activity's How long is needed too (Q292).
+        publishProblems(
+          type,
+          { ...outside, starts_at: '2026-12-01T18:00:00.000Z', duration_min: 60 },
+          { sourceType: 'official' },
+        ),
       ).toEqual([{ field: 'lng', message: 'outside_boundary' }]);
     }
     expect(locationInDistrict({ lng: null, lat: null })).toBe(true);

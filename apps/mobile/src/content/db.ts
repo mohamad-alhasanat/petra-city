@@ -2,6 +2,8 @@
 // while touring; it never calls the API or the server's database (CLAUDE.md → Architecture).
 import { openDatabaseAsync } from 'expo-sqlite';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { PLAN_VERSION } from '@petra-city/shared';
+import type { Plan } from '@petra-city/shared';
 
 export type ContentDb = SQLiteDatabase;
 
@@ -21,6 +23,12 @@ CREATE TABLE IF NOT EXISTS favourites (
   id TEXT NOT NULL,
   added_at TEXT NOT NULL,
   PRIMARY KEY (kind, id)
+);
+CREATE TABLE IF NOT EXISTS trips (
+  id TEXT PRIMARY KEY NOT NULL,
+  plan TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS media (
   id TEXT PRIMARY KEY NOT NULL,
@@ -130,6 +138,62 @@ export async function listFavourites(db: ContentDb): Promise<Favourite[]> {
      LEFT JOIN records r ON r.kind = f.kind AND r.id = f.id ORDER BY f.added_at DESC`,
   );
   return rows;
+}
+
+/**
+ * A trip plan (Stage G1): made on this phone and kept here (Q285: a draft never leaves the phone; anyone can plan
+ * without an account, Q280). A plan made by an older app (another PLAN_VERSION) is not shown.
+ */
+export interface SavedTrip {
+  readonly id: string;
+  readonly plan: Plan;
+  readonly created_at: string;
+  readonly updated_at: string;
+}
+
+const tripOf = (row: { id: string; plan: string; created_at: string; updated_at: string }): SavedTrip | null => {
+  try {
+    const plan = JSON.parse(row.plan) as Plan;
+    return plan.version === PLAN_VERSION
+      ? { id: row.id, plan, created_at: row.created_at, updated_at: row.updated_at }
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+/** The plans on this phone, the newest first. */
+export async function listTrips(db: ContentDb): Promise<SavedTrip[]> {
+  const rows = await db.getAllAsync<{ id: string; plan: string; created_at: string; updated_at: string }>(
+    'SELECT id, plan, created_at, updated_at FROM trips ORDER BY created_at DESC',
+  );
+  return rows.flatMap((row) => tripOf(row) ?? []);
+}
+
+export async function getTrip(db: ContentDb, id: string): Promise<SavedTrip | null> {
+  const row = await db.getFirstAsync<{ id: string; plan: string; created_at: string; updated_at: string }>(
+    'SELECT id, plan, created_at, updated_at FROM trips WHERE id = ?',
+    id,
+  );
+  return row ? tripOf(row) : null;
+}
+
+/** Saves a plan (a new one, or a change to one: it keeps when it was first made). */
+export async function saveTrip(db: ContentDb, id: string, plan: Plan): Promise<void> {
+  const now = new Date().toISOString();
+  await db.runAsync(
+    `INSERT INTO trips (id, plan, created_at, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET plan = excluded.plan, updated_at = excluded.updated_at`,
+    id,
+    JSON.stringify(plan),
+    now,
+    now,
+  );
+}
+
+/** Deletes a plan from this phone (the visitor asked, and confirmed). */
+export async function deleteTrip(db: ContentDb, id: string): Promise<void> {
+  await db.runAsync('DELETE FROM trips WHERE id = ?', id);
 }
 
 export interface SearchHit {

@@ -41,7 +41,8 @@ export type IconName =
   | 'list-checks'
   | 'image'
   | 'user-cog'
-  | 'book-open';
+  | 'book-open'
+  | 'calendar-range';
 
 export type GroupKey = 'market' | 'content' | 'map' | 'settings';
 
@@ -177,6 +178,8 @@ export function menuOf(role: Role, waiting: Waiting | null): MenuEntry[] {
             ]
           : []),
         ...(can(role, 'visuals.manage') ? [item('visuals', '#/visuals', 'visuals.title', 'image')] : []),
+        // The trip planner's numbers and what plans leave out (Stage G1, Q283, Q290–Q300).
+        ...(can(role, 'settings.manage') ? [item('planner', '#/trip-planner', 'planner.title', 'calendar-range')] : []),
         ...(can(role, 'users.manage') ? [item('editors', '#/editors', 'nav.editors', 'user-cog')] : []),
         item('guide', '#/guide', 'guide.title', 'book-open'),
       ],

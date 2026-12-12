@@ -30,6 +30,8 @@ describe('choice lists (Q88)', () => {
       label: 'Test Kind-One',
       system: false,
       waiting: false,
+      // Only Trip interests say what they include (Stage G1).
+      rules: null,
       updated_at: option.updated_at,
     });
     // The same words again make a second value.

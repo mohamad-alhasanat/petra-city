@@ -161,6 +161,8 @@ export type Route =
   | { page: 'options'; list: OptionList | 'suggested' | 'distances' }
   /** SYSTEM → App visuals. */
   | { page: 'visuals' }
+  /** SYSTEM → Trip planner (Stage G1): the planner's numbers and the listings plans leave out. */
+  | { page: 'planner' }
   /** MAP & SAFETY → Safe points (Q139, Q22): the page, on one point when the address names it. */
   | { page: 'safePoints'; id: string | null }
   /** The search box at the top (E1, Q135): what was searched for. */
@@ -327,6 +329,7 @@ export function parseRoute(hash: string): Route {
     };
   }
   if (first === 'payout') return second ? { page: 'payout', providerId: second } : { page: 'notFound' };
+  if (first === 'trip-planner') return second ? { page: 'notFound' } : { page: 'planner' };
   if (first === 'providers') {
     if (second) {
       const tab = params.get('tab') ?? '';

@@ -173,6 +173,8 @@ export const FIELDS: Record<ContentType, readonly FieldSpec[]> = {
     ...PRICE,
     { key: 'price_info', kind: 'text', lines: 2 },
     { key: 'hours', kind: 'hours' },
+    // Time to allow (Stage G1, Q291): how long a trip plan keeps for a visit; sites and viewpoints only (VISIT_TIME_CATEGORIES).
+    { key: 'visit_min', kind: 'number' },
     ...DETAILS,
     // A place to stay's answers and room types (Stage F8), a restaurant's answers and menu (Stage F10): on their own
     // steps only.
@@ -295,6 +297,9 @@ export const TRANSPORT_KEYS: ReadonlySet<string> = new Set([
   'book_until_hours',
   'instant_confirm',
 ]);
+
+/** The place categories with a Time to allow (Stage G1, Q291): archaeological sites and viewpoints. */
+export const VISIT_TIME_CATEGORIES: ReadonlySet<string> = new Set(['landmark', 'nature_viewpoint']);
 
 /** A place to stay's booking settings (Stage F9): on its Booking step, in their own card; never asked of a restaurant. */
 export const STAY_BOOKING_KEYS: ReadonlySet<string> = new Set(['instant_confirm', 'book_until_hours', 'cancellation']);

@@ -667,13 +667,14 @@
     "category": "Category",
     "official_url": "Official website",
     "ticket_info": "Ticket information",
+    "visit_min": "Time to allow (minutes)",
     "starts_at": "Starts",
     "ends_at": "Ends",
     "booking_url": "Booking link",
     "price_info": "Price information",
     "kind": "What to clean up",
     "provider": "Provider",
-    "duration_min": "Duration (minutes)",
+    "duration_min": "How long, in minutes",
     "type": "Type",
     "notes": "Notes",
     "severity": "Severity",
@@ -829,7 +830,9 @@
     "amount_fils": "Amount",
     "fee_fils": "Fee you paid",
     "paid_on": "Paid on",
-    "id_token": "Google sign-in"
+    "id_token": "Google sign-in",
+    "settings": "Trip planner numbers",
+    "rules": "What it includes"
   },
   "fieldHint": {
     "start_times": "Petra time, separated by commas, such as 10:00, 18:30.",
@@ -840,6 +843,7 @@
     "places": "1 to 999. For \"Any time in the opening hours\": places for the whole day. Bookings stop when they are taken.",
     "summary": "One or two sentences, shown on cards in the app.",
     "ticket_info": "In your own words.",
+    "visit_min": "How long a trip plan keeps for a visit here, from 5 to 600 minutes. Empty: the Trip planner’s time for a site or a viewpoint (Settings → Trip planner).",
     "price_info": "In your own words. For a restaurant: its price range, as the provider gives it.",
     "provider": "Who runs it.",
     "message": "What visitors should know and do. Always written by a person.",
@@ -1424,7 +1428,8 @@
     "alias_invalid": "A CliQ alias has letters and digits only, with no spaces.",
     "mobile_invalid": "Enter a Jordanian mobile number, for example 07X XXX XXXX.",
     "password_required": "Enter the password.",
-    "visitor_phone_needed": "The provider has to add their phone for visitors first."
+    "visitor_phone_needed": "The provider has to add their phone for visitors first.",
+    "leaves_before_arriving": "Leave after you arrive."
   },
   "pack": {
     "title": "App content",
@@ -1881,6 +1886,16 @@
             "src": "restaurant-step",
             "alt": "A restaurant on its step The restaurant: Lunch and Dinner ticked under Meals served, Mid-range as its price level and Outdoor terrace and Family area under Seating and features, with the preview beside it showing the chips Mid-range, Lunch · Dinner, Halal and Outdoor terrace above its price in words and the menu."
           }
+        ]
+      },
+      {
+        "id": "planner",
+        "title": "Trip planner: times, interests and time to allow",
+        "paragraphs": [
+          "Visitors plan a trip in the app’s My Trip, on their phone, from what is published. Settings → Trip planner holds the numbers it uses so times never overlap. Pace and walking: for Easy, Moderate and Full, how many stops a day, how many km on foot a day and the minutes per km; and the minutes added per 100 m of climb. The day: the hours a day starts and ends (each visitor can change their own). Time kept free: after every stop, and between two bookings. Time at a place: a site and a viewpoint. Meals: lunch and dinner, how long, and when they may start. Petra entry ticket: the official site where visitors buy it; each plan links to it from its ticket line (empty: no link).",
+          "Save sends the numbers to phones with the next content update. Back to the starting numbers puts the first ones back. Left out of plans lists the live tours and Things To Do with no How long: open one to add it. A tour or Things To Do listing now needs How long (each version) before it is published or sent.",
+          "Settings → Choice lists → Trip interests: the interests visitors choose. Includes… under each one says what it brings into a plan: app categories, Things To Do types (Any, or Only these) and trails (None, All trails, or Only these). Food and cooking, Culture and local life, Family time and Evenings include no Things To Do type until you choose them.",
+          "An Archaeological Site or a Viewpoint may have its own Time to allow (minutes) under Opening hours on its page; empty, the planner uses the Trip planner’s time for its kind."
         ]
       },
       {
@@ -2771,7 +2786,8 @@
       "official_rating": "Places to stay's official ratings, from each place's certificate. Only you set a stay's rating, on its step The stay. 5 to 1 stars and Not rated are built in (rename them if you like); add your own classes below.",
       "dietary": "The dietary needs of Things To Do’s food, of restaurants and of their dishes, and the Dietary filters. Providers may add their own (they wait under Suggested by providers); a dish takes your options only. An option in use can’t be deleted.",
       "restaurant_feature": "A restaurant’s seating and features. Owners pick from this list on their step The restaurant, and the Restaurants page filters on it. They can’t add their own: add the ones they ask for. An option a restaurant uses can’t be deleted.",
-      "meal": "The meals a restaurant serves. Built in, so the Restaurants page’s Meals filter always works: rename and reorder them; their meaning stays."
+      "meal": "The meals a restaurant serves. Built in, so the Restaurants page’s Meals filter always works: rename and reorder them; their meaning stays.",
+      "trip_interest": "The interests visitors pick when they plan their trip (Plan my trip, step 3). Open Includes under each one to say what it takes stops from: the app’s categories, the Things To Do types, the trails. What matches comes first in the visitor’s plan; nothing is ever placed higher for payment. A new interest includes nothing until you say what it includes."
     },
     "empty": "No options yet. Add the first one below.",
     "newLabel": "New option",
@@ -2818,7 +2834,8 @@
       "bed_type": "Bed types",
       "official_rating": "Official ratings",
       "restaurant_feature": "Restaurant features",
-      "meal": "Meals"
+      "meal": "Meals",
+      "trip_interest": "Trip interests"
     },
     "toReview": "To review",
     "countWithNew": "{{count}} · {{waiting}} new",
@@ -2851,7 +2868,48 @@
     "neededRating": "Built in: the app reads its stars",
     "placesGroup": "Places to stay",
     "newHintFor": {
-      "restaurant_feature": "In English, for example: Live music."
+      "restaurant_feature": "In English, for example: Live music.",
+      "trip_interest": "In English, for example: Photography."
+    }
+  },
+  "interestRules": {
+    "open": "Includes…",
+    "openLabel": "What {{label}} includes",
+    "saved": "Saved what {{label}} includes. Phones get it with the next app content update.",
+    "categories": "Takes stops from",
+    "category": {
+      "archaeological_sites": "Archaeological sites",
+      "viewpoints": "Viewpoints",
+      "tour_guides": "Tour guides",
+      "things_to_do": "Things To Do",
+      "restaurants": "Restaurants",
+      "events": "Events"
+    },
+    "kinds": "Things To Do types",
+    "kindsChoice": {
+      "any": "Any type",
+      "only": "Only these types"
+    },
+    "kindsNone": "No type chosen yet: no Things To Do listing matches this interest until you tick one.",
+    "trails": "Trails",
+    "trailsChoice": {
+      "none": "None",
+      "all": "All trails",
+      "chosen": "Only these trails"
+    },
+    "trailsNone": "Tick at least one trail, or choose All trails or None.",
+    "noTrails": "No trails yet. Add them on Map & safety → Trails.",
+    "notLive": "Not in the app yet: it counts once published.",
+    "empty": "This interest includes nothing yet: visitors who pick it get only the plan’s other stops.",
+    "summary": {
+      "includes": "Includes: {{parts}}",
+      "nothing": "Includes nothing yet.",
+      "anyKind": "Things To Do of any type",
+      "noKind": "no Things To Do type chosen",
+      "kinds": "Things To Do: {{names}}",
+      "allTrails": "all trails",
+      "trails_one": "1 trail",
+      "trails_other": "{{count}} trails"
     }
   },
   "visuals": {
@@ -3405,7 +3463,7 @@
     "title": "Versions",
     "hint": "Up to {{max}} versions, such as a morning class and a private class: each with its own name, length, price, start times and places. Words, photos, the meeting point and the cancellation rule are the listing’s.",
     "name": "Name",
-    "length": "Length",
+    "length": "How long",
     "priceColumn": "Price",
     "times": "Start times",
     "places": "Places",
@@ -3431,8 +3489,8 @@
     "nameLabel": "Name",
     "nameHint": "Optional with one version. Visitors see it when there are several.",
     "nameNeeded": "Visitors choose by this name, such as Morning class.",
-    "lengthLabel": "Length, minutes",
-    "lengthHint": "180 for 3 hours.",
+    "lengthLabel": "How long, in minutes",
+    "lengthHint": "Trip plans need it, so the next stop never overlaps. 180 for 3 hours.",
     "count": "How the price counts",
     "countHint": "Per person and per hour count each person. Every other choice is one price for the whole party.",
     "price": "Price, JOD",
@@ -3769,6 +3827,67 @@
     "fromHint": "Any place or service in the app with a location. Phones work each distance out themselves, offline, after the next content update.",
     "none": "Nothing: no distances",
     "saved": "Saved. Phones get it with the next app content update."
+  },
+  "planner": {
+    "title": "Trip planner",
+    "lede": "The numbers the app uses to build visitors’ plans on their phones: how much a day holds, the time kept free, and when meals are. Phones use them after the next app content update.",
+    "starting": "These are the starting numbers. Change any of them and save to use your own.",
+    "minutes": "minutes",
+    "saved": "Saved. Phones use these numbers after the next app content update.",
+    "startingAgain": "Back to the starting numbers",
+    "pace": {
+      "title": "Pace and walking",
+      "lede": "Visitors pick a pace when they plan. Each pace sets how many stops a day holds, the most walking in a day, and the minutes a kilometre of walking takes on the flat.",
+      "easy": "Easy",
+      "moderate": "Moderate",
+      "full": "Full",
+      "stops": "Stops a day",
+      "km": "Walking a day, at most",
+      "perKm": "A kilometre takes",
+      "climb": "Each 100 m climbed adds"
+    },
+    "day": {
+      "title": "The day",
+      "lede": "A plan’s days start and end at these times, unless the visitor arrives later or leaves earlier.",
+      "start": "Day starts",
+      "end": "Day ends"
+    },
+    "free": {
+      "title": "Time kept free",
+      "lede": "Kept free so times never overlap: after every stop, and between two bookings (a tour, a Things To Do listing, a transfer).",
+      "afterStop": "After every stop",
+      "betweenBookings": "Between two bookings"
+    },
+    "at": {
+      "title": "Time at a place",
+      "lede": "How long a plan allows at a site or a viewpoint. A place’s own Time to allow, on its page, is used instead when it has one.",
+      "site": "At a site",
+      "viewpoint": "At a viewpoint"
+    },
+    "meals": {
+      "title": "Meals",
+      "lede": "Each day keeps time for lunch, and for dinner when the day goes on into the evening, at a restaurant that serves that meal and is open then.",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "length": "Takes",
+      "from": "Starts from",
+      "to": "Starts by"
+    },
+    "ticket": {
+      "title": "Petra entry ticket",
+      "lede": "Petra City never sells the entry ticket on its own. Each plan says so and links to the official site where visitors buy it.",
+      "url": "Official ticket site",
+      "hint": "The page plans open from “Open the official site”. Leave it empty to show the line without a link."
+    },
+    "leftOut": {
+      "title": "Left out of plans",
+      "lede": "Tours and Things To Do listings without How long are never put in a plan, because their times could overlap. Add How long to put them back.",
+      "none": "None: every published tour and Things To Do listing has How long.",
+      "petraCity": "Petra City"
+    },
+    "range": "Enter a whole number from {{min}} to {{max}}.",
+    "fix_one": "Not saved: {{count}} box needs a change. It says why.",
+    "fix_other": "Not saved: {{count}} boxes need a change. Each one says why."
   },
   "stayBooking": {
     "instant": "Confirm instantly",

@@ -533,7 +533,8 @@ describe('offers (Q75)', () => {
       verified_by: OWNER.name,
       last_verified: '2026-11-06',
     };
-    const experience = await create(owner, 'activities', { ...EXPERIENCE, ...provenance });
+    // How long: needed to publish (Q292).
+    const experience = await create(owner, 'activities', { ...EXPERIENCE, duration_min: 120, ...provenance });
     const offer = await create(owner, 'offers', { ...OFFER, activity_id: experience.record.id, ...provenance });
     expect(offer.problems).toEqual([{ field: 'activity_id', message: 'provider_not_live' }]);
 

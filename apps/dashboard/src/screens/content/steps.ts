@@ -79,7 +79,7 @@ const PLACE_DETAILS: Step = {
   id: 'details',
   fields: ['included', 'not_included', 'languages', 'wheelchair', 'stroller'],
 };
-const PLACE_PRICE_FIELDS = ['price_fils', 'price_unit', 'price_info', 'ticket_info', 'hours'] as const;
+const PLACE_PRICE_FIELDS = ['price_fils', 'price_unit', 'price_info', 'ticket_info', 'hours', 'visit_min'] as const;
 const PLACE_REST: readonly Step[] = [
   { id: 'location', fields: [] },
   { id: 'photos', fields: [] },
@@ -121,8 +121,8 @@ export const STAY_STEPS: readonly Step[] = [
 ];
 
 /**
- * A place to stay's fields that its steps keep but do not show: opening hours, a price range, ticket words (Q227), and
- * what is included and not (Q229).
+ * A place to stay's fields that its steps keep but do not show: opening hours, a price range, ticket words (Q227), what
+ * is included and not (Q229), and a site's Time to allow (Stage G1).
  */
 export const STAY_HIDDEN: ReadonlySet<string> = new Set([
   'hours',
@@ -130,6 +130,7 @@ export const STAY_HIDDEN: ReadonlySet<string> = new Set([
   'ticket_info',
   'included',
   'not_included',
+  'visit_min',
 ]);
 
 /**
@@ -143,7 +144,7 @@ export const RESTAURANT_STEPS: readonly Step[] = [
   PLACE_DETAILS,
   { id: 'restaurant', fields: ['details', 'price_info'] },
   { id: 'menu', fields: [] },
-  { id: 'hours', fields: ['price_fils', 'price_unit', 'ticket_info', 'hours'] },
+  { id: 'hours', fields: ['price_fils', 'price_unit', 'ticket_info', 'hours', 'visit_min'] },
   ...PLACE_REST,
 ];
 
@@ -154,6 +155,7 @@ export const RESTAURANT_HIDDEN: ReadonlySet<string> = new Set([
   'ticket_info',
   'included',
   'not_included',
+  'visit_min',
 ]);
 
 /** A tour guide's tour (Stage F3, canvas approved 2026-11-19): its own questions after Details, 8 steps. */

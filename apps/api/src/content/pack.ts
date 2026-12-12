@@ -55,6 +55,7 @@ import { pausedProviderIds } from '../providers/paused.ts';
 import { packHosts } from '../providers/profile.ts';
 import { packReviews } from '../reviews/pack.ts';
 import { packRanking } from './ranking.ts';
+import { packTripPlanner } from './planner.ts';
 import { packSettings } from './stays.ts';
 import { fromRow, parseJson } from './rows.ts';
 
@@ -560,6 +561,8 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
         value: row.value,
         label: parseJson(row.label),
         position: Number(row.position),
+        // What a Trip interests option includes (Stage G1, Q284); only that list has it.
+        ...(row.rules === null || row.rules === undefined ? {} : { rules: parseJson(row.rules) }),
       }));
 
       // The providers' approved business profiles (B3, Q95), and their logos and covers.
@@ -571,8 +574,9 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       ))
         media.set(copy.id, copy);
 
-      // Petra City's settings the app reads (Stage F8): the pin stays' distances are measured from (Q228).
-      files.settings = await packSettings(db);
+      // Petra City's settings the app reads (Stage F8): the pin stays' distances are measured from (Q228); the trip
+      // planner's numbers (Stage G1, Q283, Q290–Q300), always there (the starting numbers until saved).
+      files.settings = [...(await packSettings(db)), await packTripPlanner(db)];
 
       // The app's visuals set in the dashboard, and their photos.
       const visuals = (await db('app_visuals').select('slot', 'media_id')) as { slot: string; media_id: string }[];

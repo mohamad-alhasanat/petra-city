@@ -5346,3 +5346,86 @@ dl.facts.money dd {
     width: 100%;
   }
 }
+
+/* SYSTEM → Trip planner (Stage G1): one box per kind of number, the three paces side by side on wide screens. */
+.planner-form {
+  display: grid;
+  gap: var(--space-4);
+}
+.planner-box {
+  margin-bottom: var(--space-4);
+}
+.planner-form .planner-box {
+  margin-bottom: 0;
+}
+.planner-paces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-4);
+}
+.planner-pace,
+.planner-meal {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.planner-meal + .planner-meal {
+  margin-top: var(--space-3);
+}
+.planner-pace legend,
+.planner-meal legend {
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}
+.planner-form .planner-save {
+  margin-top: 0;
+}
+.planner-status {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--space-2);
+}
+.planner-left-out {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.planner-left-out a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+/* Choice lists → Trip interests (Stage G1, Q284): what an interest includes, opened under its row. */
+.interest-rules {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.interest-part {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.interest-part legend {
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+.interest-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 0 var(--space-4);
+}
+.interest-checks .field {
+  margin: 0;
+}
+.interest-radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}

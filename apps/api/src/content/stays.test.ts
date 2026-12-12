@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { TRIP_PLANNER_DEFAULTS } from '@petra-city/shared';
 import type {
   ListingsToReviewView,
   OptionView,
@@ -340,10 +341,13 @@ describe('a place to stay (Stage F8)', () => {
       name: 'Test Guesthouse',
     });
     const pack = picked.body?.pack as PackResult;
+    // The trip planner's numbers are always there (Stage G1).
+    const planner = { id: 'trip_planner', ...TRIP_PLANNER_DEFAULTS };
     expect(packFile(api, pack.version as number, 'settings')?.records).toEqual([
       { id: 'stay_distance', name: { en: 'Test Guesthouse' }, ...INSIDE },
+      planner,
     ]);
     const none = await owner.post('/settings/stay-distance', { from: null });
-    expect(packFile(api, (none.body?.pack as PackResult).version as number, 'settings')?.records).toEqual([]);
+    expect(packFile(api, (none.body?.pack as PackResult).version as number, 'settings')?.records).toEqual([planner]);
   });
 });

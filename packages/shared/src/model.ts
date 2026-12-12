@@ -517,6 +517,18 @@ export function starsOf(value: string | null | undefined): number | null {
  * house rules.
  */
 export const MEAL_OPTIONS = ['breakfast', 'lunch', 'dinner', 'coffee_desserts'] as const;
+/**
+ * The trip interests visitors choose in step 3 of Plan my trip (Stage G1, Q284 A; migration 043): the starter options on
+ * the G canvas (2026-12-11), which Mohamad renames, adds to or deletes in Choice lists, with what each includes.
+ */
+export const TRIP_INTEREST_OPTIONS = [
+  'history_archaeology',
+  'hiking_viewpoints',
+  'food_cooking',
+  'culture_local_life',
+  'family_time',
+  'evenings',
+] as const;
 export const RESTAURANT_FEATURE_OPTIONS = [
   'indoor_seating',
   'outdoor_terrace',
@@ -684,6 +696,11 @@ export const PlaceSchema = listingRecord({
   book_until_hours: z.int().min(0).max(MAX_BOOK_UNTIL_HOURS),
   cancellation: z.enum(STAY_CANCELLATIONS),
   ...listingDetails,
+  /**
+   * Time to allow at the place, in minutes (Stage G1, Q291, migration 043): the trip planner plans this long there. Null:
+   * its category's time in Settings → Trip planner (an Archaeological Site's or a Viewpoint's).
+   */
+  visit_min: minutes,
 });
 
 export const TrailSchema = contentRecord({
@@ -1655,6 +1672,11 @@ export const OptionSchema = z.strictObject({
   suggested_by: IdSchema.nullable(),
   /** A provider's option waiting for Mohamad's review: only their listings use it until he approves it. */
   waiting: z.boolean(),
+  /**
+   * What a trip interest includes (Stage G1, Q284, migration 043; planner/interests.ts): only the `trip_interest` list
+   * uses it. Null for every other option.
+   */
+  rules: z.record(z.string(), z.unknown()).nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });

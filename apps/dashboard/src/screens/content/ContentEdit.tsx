@@ -33,7 +33,14 @@ import {
 } from '../../ui.tsx';
 import type { FieldSpec, FormValues } from './fields.ts';
 import { choicesOf, useOptions } from '../../options.ts';
-import { FIELDS, STAY_BOOKING_KEYS, TRANSPORT_KEYS, dataFromForm, formFromRecord } from './fields.ts';
+import {
+  FIELDS,
+  STAY_BOOKING_KEYS,
+  TRANSPORT_KEYS,
+  VISIT_TIME_CATEGORIES,
+  dataFromForm,
+  formFromRecord,
+} from './fields.ts';
 import { PackResultNotice } from '../PackNotices.tsx';
 import { PreviewSection } from '../../preview/PreviewSection.tsx';
 import { LocationSection } from './LocationSection.tsx';
@@ -703,6 +710,8 @@ export function ContentEdit({
           {FIELDS[type]
             .filter((spec) => type !== 'amenities' || !TRANSPORT_KEYS.has(spec.key))
             .filter((spec) => type !== 'places' || !STAY_BOOKING_KEYS.has(spec.key))
+            // Time to allow (Stage G1): only a site's or a viewpoint's.
+            .filter((spec) => spec.key !== 'visit_min' || VISIT_TIME_CATEGORIES.has(values.category ?? ''))
             .map((spec) => (
               <FormField
                 key={spec.key}
