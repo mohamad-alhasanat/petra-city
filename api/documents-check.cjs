@@ -86295,6 +86295,14 @@ var StayAnswersSchema = external_exports.object({
 });
 var OFFICIAL_RATINGS = ["stars_5", "stars_4", "stars_3", "stars_2", "stars_1", "not_rated"];
 var MEAL_OPTIONS = ["breakfast", "lunch", "dinner", "coffee_desserts"];
+var TRIP_INTEREST_OPTIONS = [
+  "history_archaeology",
+  "hiking_viewpoints",
+  "food_cooking",
+  "culture_local_life",
+  "family_time",
+  "evenings"
+];
 var RESTAURANT_FEATURE_OPTIONS = [
   "indoor_seating",
   "outdoor_terrace",
@@ -86405,7 +86413,12 @@ var PlaceSchema = listingRecord({
   instant_confirm: external_exports.boolean(),
   book_until_hours: external_exports.int().min(0).max(MAX_BOOK_UNTIL_HOURS),
   cancellation: external_exports.enum(STAY_CANCELLATIONS),
-  ...listingDetails
+  ...listingDetails,
+  /**
+   * Time to allow at the place, in minutes (Stage G1, Q291, migration 043): the trip planner plans this long there. Null:
+   * its category's time in Settings → Trip planner (an Archaeological Site's or a Viewpoint's).
+   */
+  visit_min: minutes
 });
 var TrailSchema = contentRecord({
   name: LocalizedTextSchema,
@@ -87165,6 +87178,11 @@ var OptionSchema = external_exports.strictObject({
   suggested_by: IdSchema.nullable(),
   /** A provider's option waiting for Mohamad's review: only their listings use it until he approves it. */
   waiting: external_exports.boolean(),
+  /**
+   * What a trip interest includes (Stage G1, Q284, migration 043; planner/interests.ts): only the `trip_interest` list
+   * uses it. Null for every other option.
+   */
+  rules: external_exports.record(external_exports.string(), external_exports.unknown()).nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -88393,6 +88411,11 @@ var PlaceInputSchema = external_exports.strictObject({
   official_url: optional6(UrlInput),
   hours: optional6(HoursInputSchema),
   ticket_info: optionalText(2e3),
+  /**
+   * An Archaeological Site's or Viewpoint's own "Time to allow" in trip plans, in minutes (Stage G1, Q291); empty uses
+   * its category's time from Settings → Trip planner.
+   */
+  visit_min: optional6(external_exports.int({ error: "number_invalid" }).min(5, "number_too_small").max(600, "number_too_big")),
   recommended: recommended2,
   ...contactAndPrice2,
   /** A restaurant's price range in words (Q83). */
@@ -88743,6 +88766,79 @@ var StayDistanceRequestSchema = external_exports.strictObject({ from: StayDistan
 var OfficialRatingRequestSchema = external_exports.strictObject({
   official_rating: external_exports.string().trim().min(1, "choice_required").max(64, "choice_required").nullable()
 });
+var TRIP_PLANNER_KEY = "trip_planner";
+var PACES = ["easy", "moderate", "full"];
+var clock = external_exports.string({ error: "time_invalid" }).regex(START_TIME_PATTERN, "time_invalid");
+var TRIP_PLANNER_LIMITS = {
+  stops: [1, 8],
+  km: [1, 40],
+  min_per_km: [5, 40],
+  climb_min: [0, 60],
+  after_stop_min: [0, 120],
+  between_bookings_min: [0, 240],
+  site_min: [5, 600],
+  viewpoint_min: [5, 600],
+  meal_min: [15, 240]
+};
+var whole4 = (limit) => {
+  const [min, max] = TRIP_PLANNER_LIMITS[limit];
+  return external_exports.int({ error: "number_invalid" }).min(min, "number_too_small").max(max, "number_too_big");
+};
+var PaceSettingsSchema = external_exports.strictObject({
+  stops: whole4("stops"),
+  km: whole4("km"),
+  min_per_km: whole4("min_per_km")
+});
+var MealSettingsSchema = external_exports.strictObject({
+  min: whole4("meal_min"),
+  from: clock,
+  to: clock
+});
+var PETRA_TICKET_URL = "https://petrapass.pdtra.gov.jo/Online/Index";
+var TripPlannerSettingsSchema = external_exports.strictObject({
+  paces: external_exports.strictObject({ easy: PaceSettingsSchema, moderate: PaceSettingsSchema, full: PaceSettingsSchema }),
+  climb_min: whole4("climb_min"),
+  day_start: clock,
+  day_end: clock,
+  after_stop_min: whole4("after_stop_min"),
+  between_bookings_min: whole4("between_bookings_min"),
+  site_min: whole4("site_min"),
+  viewpoint_min: whole4("viewpoint_min"),
+  lunch: MealSettingsSchema,
+  dinner: MealSettingsSchema,
+  ticket_url: external_exports.url({ protocol: /^https$/, error: "url_invalid" }).max(2048, "text_too_long").nullable().default(PETRA_TICKET_URL)
+}).superRefine((value, ctx) => {
+  if (value.day_end <= value.day_start)
+    ctx.addIssue({ code: "custom", path: ["day_end"], message: "ends_before_start" });
+  for (const meal of ["lunch", "dinner"]) {
+    if (value[meal].to < value[meal].from) {
+      ctx.addIssue({ code: "custom", path: [meal, "to"], message: "ends_before_start" });
+    }
+  }
+});
+var TRIP_PLANNER_DEFAULTS = {
+  paces: {
+    easy: { stops: 2, km: 5, min_per_km: 15 },
+    moderate: { stops: 3, km: 10, min_per_km: 12 },
+    full: { stops: 4, km: 15, min_per_km: 12 }
+  },
+  climb_min: 10,
+  day_start: "08:00",
+  day_end: "18:00",
+  after_stop_min: 15,
+  between_bookings_min: 60,
+  site_min: 45,
+  viewpoint_min: 20,
+  lunch: { min: 60, from: "12:00", to: "14:30" },
+  dinner: { min: 90, from: "18:30", to: "20:30" },
+  ticket_url: PETRA_TICKET_URL
+};
+function tripPlannerSettingsOf(value) {
+  const known = value !== null && typeof value === "object" && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).filter(([key]) => key in TRIP_PLANNER_DEFAULTS)) : value;
+  const parsed = TripPlannerSettingsSchema.safeParse(known);
+  return parsed.success ? parsed.data : TRIP_PLANNER_DEFAULTS;
+}
+var TripPlannerRequestSchema = external_exports.strictObject({ settings: TripPlannerSettingsSchema });
 
 // ../../packages/shared/src/monitoring.ts
 var CLEANUP_KINDS = ["versions", "logs"];
@@ -88845,7 +88941,7 @@ var optional7 = (schema) => external_exports.preprocess(trimmedOrNull5, schema.n
 var requiredText2 = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
 var UrlInput2 = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
 var OptionValues2 = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
-var whole4 = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
+var whole5 = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
 var ListingInputSchema = external_exports.strictObject({
   name: requiredText2(200),
   description: requiredText2(4e3),
@@ -88863,13 +88959,13 @@ var ListingInputSchema = external_exports.strictObject({
   website: optional7(UrlInput2),
   /** A simple week plus a note (Q85). */
   hours: optional7(HoursInputSchema),
-  price_fils: optional7(whole4(MAX_PRICE_FILS)),
+  price_fils: optional7(whole5(MAX_PRICE_FILS)),
   /** A value of the `price_unit` choice list (checked by the API, Q88). */
   price_unit: optional7(external_exports.string().max(32, "choice_required")),
   /** Restaurants: the price range in words (Q83). */
   price_info: optional7(external_exports.string().max(200, "text_too_long")),
   /** Experiences and tours, in minutes. */
-  duration_min: optional7(whole4(10080)),
+  duration_min: optional7(whole5(10080)),
   /**
    * What is included and not included (values of the `included_item` list), the languages it is offered in
    * (`language`), and who can join (B1, Q96, 2026-11-09). An app made before sends none of them.
@@ -88886,7 +88982,7 @@ var ListingInputSchema = external_exports.strictObject({
    */
   booking_timing: optional7(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").default([]),
-  book_until_hours: optional7(whole4(MAX_BOOK_UNTIL_HOURS)),
+  book_until_hours: optional7(whole5(MAX_BOOK_UNTIL_HOURS)),
   max_guests: optional7(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.boolean({ error: "choice_required" }).default(false),
   meeting_point: optional7(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
@@ -88924,7 +89020,7 @@ var ListingInputSchema = external_exports.strictObject({
     (value) => typeof value === "string" ? value.trim() || null : value,
     external_exports.string().max(VERSION_NAME_MAX, "text_too_long").nullable()
   ).optional(),
-  child_price_fils: optional7(whole4(MAX_PRICE_FILS)).optional(),
+  child_price_fils: optional7(whole5(MAX_PRICE_FILS)).optional(),
   group_size: optional7(
     external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")
   ).optional(),
@@ -89341,6 +89437,9 @@ var OPTION_LISTS = {
   // always works, renamed and reordered only.
   restaurant_feature: { open: true, builtIn: RESTAURANT_FEATURE_OPTIONS },
   meal: { open: false, builtIn: MEAL_OPTIONS },
+  // The trip planner's interests (Stage G1, Q284 A): the G canvas's six, which Mohamad renames, adds to or deletes; each
+  // keeps what it includes in the option's `rules` (planner/interests.ts). Visitors never add their own.
+  trip_interest: { open: true, builtIn: TRIP_INTEREST_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -89409,6 +89508,127 @@ var LINK_NUMBERS = [
 ];
 var PAIR = new RegExp(`(${DECIMAL})\\s*[,;\\s]\\s*(${DECIMAL})`);
 var ANY_DECIMAL = new RegExp(DECIMAL, "g");
+
+// ../../packages/shared/src/planner/interests.ts
+var INTEREST_CATEGORIES = [
+  "archaeological_sites",
+  "viewpoints",
+  "tour_guides",
+  "things_to_do",
+  "restaurants",
+  "events"
+];
+var INTEREST_TRAILS = ["none", "all", "chosen"];
+var MAX_INTEREST_KINDS = 50;
+var MAX_INTEREST_TRAILS = 200;
+var InterestRulesSchema = external_exports.strictObject({
+  categories: external_exports.array(external_exports.enum(INTEREST_CATEGORIES, { error: "choice_required" })).max(INTEREST_CATEGORIES.length).transform((list) => [...new Set(list)]),
+  /** Things To Do types (values of the `activity_kind` list) it includes; null: any type. */
+  kinds: external_exports.array(external_exports.string().trim().min(1).max(64)).max(MAX_INTEREST_KINDS).nullable().transform((list) => list === null ? null : [...new Set(list)]),
+  trails: external_exports.enum(INTEREST_TRAILS, { error: "choice_required" }),
+  /** The trails it includes when `trails` is "chosen". */
+  trail_ids: external_exports.array(IdSchema).max(MAX_INTEREST_TRAILS).transform((list) => [...new Set(list)])
+});
+var SaveInterestRulesRequestSchema = external_exports.strictObject({
+  updated_at: external_exports.string().min(1),
+  rules: InterestRulesSchema
+});
+
+// ../../packages/shared/src/planner/choices.ts
+var MAX_PLAN_DAYS = 7;
+var MAX_PLAN_INTERESTS = 20;
+var MAX_BUDGET_JOD = 1e5;
+var STAY_CHOICES = ["find", "own", "day_visit"];
+var clock2 = external_exports.string({ error: "time_invalid" }).regex(START_TIME_PATTERN, "time_invalid");
+var TripEndSchema = external_exports.strictObject({
+  transfer: external_exports.boolean(),
+  place: external_exports.string().trim().max(TRIP_WORDS_MAX, "text_too_long"),
+  time: clock2.nullable()
+});
+var TripChoicesSchema = external_exports.strictObject({
+  /** The first day, a date in Petra. */
+  start: external_exports.iso.date({ error: "date_invalid" }),
+  days: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLAN_DAYS, "number_invalid"),
+  adults: external_exports.int({ error: "number_invalid" }).min(1, "adult_needed").max(MAX_GUESTS, "too_many_guests"),
+  /** Each child's age (under 18): each listing counts children and infants by its own ages (Q157). */
+  children: external_exports.array(external_exports.int().min(0).max(MAX_CHILD_AGE)).max(MAX_GUESTS),
+  /** Values of the `trip_interest` list. */
+  interests: external_exports.array(external_exports.string().min(1).max(64)).min(1, "choice_required").max(MAX_PLAN_INTERESTS),
+  pace: external_exports.enum(PACES, { error: "choice_required" }),
+  /** "Start my day around" and "Finish around" (Q294). */
+  day_start: clock2,
+  day_end: clock2,
+  wheelchair: external_exports.boolean(),
+  stroller: external_exports.boolean(),
+  stay: external_exports.enum(STAY_CHOICES, { error: "choice_required" }),
+  arrive: TripEndSchema,
+  leave: TripEndSchema,
+  /** For the whole group, for everything Petra City books, in fils (1 JOD = 1,000); null: no budget. */
+  budget_fils: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_BUDGET_JOD * 1e3, "number_invalid").nullable()
+}).superRefine((value, ctx) => {
+  if (value.adults + value.children.length > MAX_GUESTS) {
+    ctx.addIssue({ code: "custom", path: ["children"], message: "too_many_guests" });
+  }
+  if (value.day_end <= value.day_start) {
+    ctx.addIssue({ code: "custom", path: ["day_end"], message: "ends_before_start" });
+  }
+  for (const end of ["arrive", "leave"]) {
+    if (value[end].transfer && value[end].place === "") {
+      ctx.addIssue({ code: "custom", path: [end, "place"], message: "text_required" });
+    }
+    if (value[end].transfer && value[end].time === null) {
+      ctx.addIssue({ code: "custom", path: [end, "time"], message: "time_required" });
+    }
+  }
+  if (value.days === 1 && value.arrive.time !== null && value.leave.time !== null && value.leave.time <= value.arrive.time) {
+    ctx.addIssue({ code: "custom", path: ["leave", "time"], message: "leaves_before_arriving" });
+  }
+  if (value.stay === "find" && value.days < 2) {
+    ctx.addIssue({ code: "custom", path: ["stay"], message: "choice_required" });
+  }
+});
+
+// ../../packages/shared/src/planner/timing.ts
+var MIDNIGHT = 24 * 60;
+
+// ../../packages/shared/src/planner/check.ts
+var MAX_CHECK_ITEMS = 60;
+var versionId = external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid");
+var people = external_exports.int().min(0).max(MAX_GUESTS);
+var PlanCheckItemSchema = external_exports.discriminatedUnion("kind", [
+  /** A tour or Things To Do listing: its version on a day, for the party as the listing counts it. */
+  external_exports.strictObject({
+    kind: external_exports.literal("activity"),
+    id: IdSchema,
+    version_id: versionId.nullable(),
+    day: DateSchema,
+    adults: people,
+    children: people,
+    infants: people
+  }),
+  /** A transfer: its vehicle at the visitor's pickup time. */
+  external_exports.strictObject({
+    kind: external_exports.literal("transfer"),
+    id: IdSchema,
+    vehicle_id: versionId,
+    day: DateSchema,
+    time: external_exports.string().regex(START_TIME_PATTERN, "time_invalid"),
+    guests: external_exports.int().min(1).max(MAX_GUESTS)
+  }),
+  /** A place to stay: its nights, rooms and party (as GET /stays/availability). */
+  external_exports.strictObject({
+    kind: external_exports.literal("stay"),
+    id: IdSchema,
+    check_in: DateSchema,
+    nights: external_exports.int().min(1).max(MAX_STAY_NIGHTS),
+    rooms: external_exports.int().min(1).max(MAX_STAY_ROOMS),
+    adults: external_exports.int().min(1).max(MAX_GUESTS),
+    ages: external_exports.array(external_exports.int().min(0).max(MAX_CHILD_AGE)).max(MAX_GUESTS)
+  })
+]);
+var PlanCheckRequestSchema = external_exports.strictObject({
+  items: external_exports.array(PlanCheckItemSchema).min(1).max(MAX_CHECK_ITEMS)
+});
 
 // src/accounts/google.ts
 var GOOGLE_FRESH_MS = 10 * 60 * 1e3;
@@ -89515,8 +89735,8 @@ var import_node_crypto = require("node:crypto");
 var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
 function fromDbTime(value) {
   if (value === null || value === void 0) return null;
-  const [date5, clock = "00:00:00"] = value.split(" ");
-  const [hms, ms = "0"] = clock.split(".");
+  const [date5, clock3 = "00:00:00"] = value.split(" ");
+  const [hms, ms = "0"] = clock3.split(".");
   return `${date5}T${hms}.${ms.padEnd(3, "0").slice(0, 3)}Z`;
 }
 
@@ -89840,8 +90060,19 @@ async function packRanking(db, listings, at) {
   })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
-// src/content/stays.ts
+// src/content/planner.ts
 var import_express5 = __toESM(require_express2(), 1);
+async function savedSettings(db) {
+  if (await db.schema.hasTable("settings") !== true) return null;
+  const row = await db("settings").where({ key: TRIP_PLANNER_KEY }).first("value");
+  return row ? tripPlannerSettingsOf(parseJson(row.value)) : null;
+}
+async function packTripPlanner(db) {
+  return { id: TRIP_PLANNER_KEY, ...await savedSettings(db) ?? TRIP_PLANNER_DEFAULTS };
+}
+
+// src/content/stays.ts
+var import_express6 = __toESM(require_express2(), 1);
 var STAY_DISTANCE_KEY = "stay_distance_from";
 async function stayDistanceFrom(db) {
   const row = await db("settings").where({ key: STAY_DISTANCE_KEY }).first("value");
@@ -90197,7 +90428,9 @@ function createPackBuilder({ db, now, uploads, content }) {
         list: row.list,
         value: row.value,
         label: parseJson(row.label),
-        position: Number(row.position)
+        position: Number(row.position),
+        // What a Trip interests option includes (Stage G1, Q284); only that list has it.
+        ...row.rules === null || row.rules === void 0 ? {} : { rules: parseJson(row.rules) }
       }));
       const hosts = await packHosts(db);
       files.hosts = hosts;
@@ -90206,7 +90439,7 @@ function createPackBuilder({ db, now, uploads, content }) {
         hosts.flatMap((h) => [h.logo, h.cover]).filter((id) => id !== null)
       ))
         media.set(copy.id, copy);
-      files.settings = await packSettings(db);
+      files.settings = [...await packSettings(db), await packTripPlanner(db)];
       const visuals = await db("app_visuals").select("slot", "media_id");
       files.visuals = visuals.map((v) => ({ id: v.slot, slot: v.slot, media_id: v.media_id }));
       for (const copy of await mediaCopies(
@@ -90390,7 +90623,7 @@ function loadEnvFile() {
 }
 
 // src/providers/documents.ts
-var import_express6 = __toESM(require_express2(), 1);
+var import_express7 = __toESM(require_express2(), 1);
 
 // src/accounts/codes.ts
 var CODE_TTL_MS = 10 * 60 * 1e3;

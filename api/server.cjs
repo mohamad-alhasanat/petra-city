@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration43) {
-        return migration43.file;
+      getMigrationName(migration44) {
+        return migration44.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration43) => {
-        const migrationName = migrationSource.getMigrationName(migration43);
+      return migrations.filter((migration44) => {
+        const migrationName = migrationSource.getMigrationName(migration44);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration43) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration43);
+          migrations.map(async (migration44) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration44);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name2 = this.config.name;
         if (name2) {
           if (!completed.map((m) => m.name).includes(name2)) {
-            migrationToRun = newMigrations.find((migration43) => {
-              return this.config.migrationSource.getMigrationName(migration43) === name2;
+            migrationToRun = newMigrations.find((migration44) => {
+              return this.config.migrationSource.getMigrationName(migration44) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration43) => {
-              return completedMigrations.map((migration44) => migration44.name).includes(
-                this.config.migrationSource.getMigrationName(migration43)
+            return all ? allMigrations.filter((migration44) => {
+              return completedMigrations.map((migration45) => migration45.name).includes(
+                this.config.migrationSource.getMigrationName(migration44)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration43) => {
-            return completed.map((migration44) => migration44.name).includes(this.config.migrationSource.getMigrationName(migration43));
+          const completedMigrations = all.filter((migration44) => {
+            return completed.map((migration45) => migration45.name).includes(this.config.migrationSource.getMigrationName(migration44));
           });
           let migrationToRun;
           const name2 = this.config.name;
           if (name2) {
-            migrationToRun = completedMigrations.find((migration43) => {
-              return this.config.migrationSource.getMigrationName(migration43) === name2;
+            migrationToRun = completedMigrations.find((migration44) => {
+              return this.config.migrationSource.getMigrationName(migration44) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration43) => this.config.migrationSource.getMigrationName(migration43) === name2
+          (migration44) => this.config.migrationSource.getMigrationName(migration44) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration43) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration44) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration43)
+            this.config.migrationSource.getMigrationName(migration44)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration43) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration43);
+          migrationsToRun.map(async (migration44) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration44);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration43) => this.config.migrationSource.getMigrationName(migration43) === name2
+          (migration44) => this.config.migrationSource.getMigrationName(migration44) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration43) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration44) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration43)
+            this.config.migrationSource.getMigrationName(migration44)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration43) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration43);
+          migrationsToRun.map(async (migration44) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration44);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration43) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration43);
+      async _validateMigrationStructure(migration44) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration44);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration43
+          migration44
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration43;
+        return migration44;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration43) => {
+        const lastBatchMigrations = migrationNames.map((migration44) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration43.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration44.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration43) => {
-          const name2 = this.config.migrationSource.getMigrationName(migration43);
+        migrations.forEach((migration44) => {
+          const name2 = this.config.migrationSource.getMigrationName(migration44);
           this._activeMigration.fileName = name2;
-          const migrationContent = this.config.migrationSource.getMigration(migration43);
+          const migrationContent = this.config.migrationSource.getMigration(migration44);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration43]);
+                await beforeEach(trx2, [migration44]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name2
                 );
-                await afterEach(trx2, [migration43]);
+                await afterEach(trx2, [migration44]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration43]);
+            await beforeEach(trxOrKnex, [migration44]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name2
             );
-            await afterEach(trxOrKnex, [migration43]);
+            await afterEach(trxOrKnex, [migration44]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -87110,6 +87110,14 @@ var StayAnswersSchema = external_exports.object({
 });
 var OFFICIAL_RATINGS = ["stars_5", "stars_4", "stars_3", "stars_2", "stars_1", "not_rated"];
 var MEAL_OPTIONS = ["breakfast", "lunch", "dinner", "coffee_desserts"];
+var TRIP_INTEREST_OPTIONS = [
+  "history_archaeology",
+  "hiking_viewpoints",
+  "food_cooking",
+  "culture_local_life",
+  "family_time",
+  "evenings"
+];
 var RESTAURANT_FEATURE_OPTIONS = [
   "indoor_seating",
   "outdoor_terrace",
@@ -87220,7 +87228,12 @@ var PlaceSchema = listingRecord({
   instant_confirm: external_exports.boolean(),
   book_until_hours: external_exports.int().min(0).max(MAX_BOOK_UNTIL_HOURS),
   cancellation: external_exports.enum(STAY_CANCELLATIONS),
-  ...listingDetails
+  ...listingDetails,
+  /**
+   * Time to allow at the place, in minutes (Stage G1, Q291, migration 043): the trip planner plans this long there. Null:
+   * its category's time in Settings → Trip planner (an Archaeological Site's or a Viewpoint's).
+   */
+  visit_min: minutes
 });
 var TrailSchema = contentRecord({
   name: LocalizedTextSchema,
@@ -87980,6 +87993,11 @@ var OptionSchema = external_exports.strictObject({
   suggested_by: IdSchema.nullable(),
   /** A provider's option waiting for Mohamad's review: only their listings use it until he approves it. */
   waiting: external_exports.boolean(),
+  /**
+   * What a trip interest includes (Stage G1, Q284, migration 043; planner/interests.ts): only the `trip_interest` list
+   * uses it. Null for every other option.
+   */
+  rules: external_exports.record(external_exports.string(), external_exports.unknown()).nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -88245,7 +88263,7 @@ var peopleOf = (party) => party.adults + party.children + party.infants;
 function quoteOf(version2, party, agesAsked) {
   const price = version2.price_fils;
   if (price === null || version2.price_unit === null) return null;
-  const people = peopleOf(party);
+  const people2 = peopleOf(party);
   const count3 = priceCountOf(version2.price_unit);
   if (count3 === "night") return null;
   if (count3 === "group") {
@@ -88253,7 +88271,7 @@ function quoteOf(version2, party, agesAsked) {
       lines: [{ kind: "group", count: 1, price_fils: price, amount_fils: price }],
       total_fils: price,
       places: 1,
-      people
+      people: people2
     };
   }
   if (count3 === "hour") {
@@ -88263,16 +88281,16 @@ function quoteOf(version2, party, agesAsked) {
     return {
       lines: [{ kind: "hours", count: minutes3, price_fils: price, amount_fils: amount }],
       total_fils: amount,
-      places: people,
-      people
+      places: people2,
+      people: people2
     };
   }
   if (!agesAsked) {
     return {
-      lines: [{ kind: "person", count: people, price_fils: price, amount_fils: price * people }],
-      total_fils: price * people,
-      places: people,
-      people
+      lines: [{ kind: "person", count: people2, price_fils: price, amount_fils: price * people2 }],
+      total_fils: price * people2,
+      places: people2,
+      people: people2
     };
   }
   const childPrice = version2.child_price_fils ?? price;
@@ -88288,19 +88306,19 @@ function quoteOf(version2, party, agesAsked) {
     });
   }
   if (party.infants > 0) lines.push({ kind: "infant", count: party.infants, price_fils: 0, amount_fils: 0 });
-  return { lines, total_fils: lines.reduce((sum, l) => sum + l.amount_fils, 0), places: people, people };
+  return { lines, total_fils: lines.reduce((sum, l) => sum + l.amount_fils, 0), places: people2, people: people2 };
 }
 var versionReady = (v) => v.places !== null && quoteOf(v, { adults: 1, children: 0, infants: 0 }, false) !== null && (priceCountOf(v.price_unit) === "group" ? v.group_size !== null : v.max_guests !== null);
 function partyProblem(version2, party, agesAsked) {
   if (party.adults < 1) return "adult_needed";
   if (!agesAsked && (party.children > 0 || party.infants > 0)) return "value_invalid";
-  const people = peopleOf(party);
-  if (people > MAX_GUESTS) return "too_many_guests";
+  const people2 = peopleOf(party);
+  if (people2 > MAX_GUESTS) return "too_many_guests";
   if (priceCountOf(version2.price_unit) === "group") {
     if (version2.group_size === null) return "group_size_missing";
-    return people > version2.group_size ? "group_too_big" : null;
+    return people2 > version2.group_size ? "group_too_big" : null;
   }
-  return version2.max_guests !== null && people > version2.max_guests ? "too_many_guests" : null;
+  return version2.max_guests !== null && people2 > version2.max_guests ? "too_many_guests" : null;
 }
 var cancellationOf = (record2) => record2.cancellation === "non_refundable" ? "non_refundable" : "free_24h";
 var nullable2 = (value) => value === void 0 || value === "" ? null : value;
@@ -88380,7 +88398,7 @@ function versionProblems(record2) {
     }
     if (count3 !== "group" && v.max_guests === null)
       problems.push({ field: at("max_guests"), message: "number_required" });
-    if (count3 === "hour" && !v.duration_min) problems.push({ field: at("duration_min"), message: "number_required" });
+    if (!v.duration_min) problems.push({ field: at("duration_min"), message: "number_required" });
     if (record2.booking_timing === "start_times" && v.start_times.length === 0) {
       problems.push({ field: at("start_times"), message: "times_needed" });
     }
@@ -88905,9 +88923,9 @@ function stayFitProblem(picks, party) {
   const adultsRoom = picks.reduce((sum, p) => sum + (p.room.max_adults ?? 0) * p.count, 0);
   if (party.adults > adultsRoom) return "adults_too_many";
   const cribs = picks.some((p) => p.room.cribs) ? babiesOf(party.ages) : 0;
-  const people = party.adults + party.ages.length - cribs;
+  const people2 = party.adults + party.ages.length - cribs;
   const beds = picks.reduce((sum, p) => sum + (p.room.sleeps ?? 0) * p.count + p.extraBeds, 0);
-  return people > beds ? "beds_too_few" : null;
+  return people2 > beds ? "beds_too_few" : null;
 }
 var cribsFor = (picks, ages) => picks.some((p) => p.room.cribs) ? babiesOf(ages) : 0;
 function suggestMix(options, party, rooms) {
@@ -89871,6 +89889,11 @@ var PlaceInputSchema = external_exports.strictObject({
   official_url: optional6(UrlInput),
   hours: optional6(HoursInputSchema),
   ticket_info: optionalText(2e3),
+  /**
+   * An Archaeological Site's or Viewpoint's own "Time to allow" in trip plans, in minutes (Stage G1, Q291); empty uses
+   * its category's time from Settings → Trip planner.
+   */
+  visit_min: optional6(external_exports.int({ error: "number_invalid" }).min(5, "number_too_small").max(600, "number_too_big")),
   recommended: recommended2,
   ...contactAndPrice2,
   /** A restaurant's price range in words (Q83). */
@@ -90091,6 +90114,9 @@ function publishProblems(type, record2, context) {
     else problems.push(...experienceProblems(experienceOf(record2), "details.experience", { contact }));
     if (record2.booking_timing) {
       problems.push(...versionProblems(record2).filter((p) => !FIRST_VERSION_LIMITS.has(p.field)));
+    }
+    if (!(typeof record2.duration_min === "number" && record2.duration_min > 0)) {
+      problems.push({ field: "duration_min", message: "number_required" });
     }
   }
   const transport = type === "amenities" && record2.type === "transport" ? transportOf(record2) : null;
@@ -90704,6 +90730,79 @@ var StayDistanceRequestSchema = external_exports.strictObject({ from: StayDistan
 var OfficialRatingRequestSchema = external_exports.strictObject({
   official_rating: external_exports.string().trim().min(1, "choice_required").max(64, "choice_required").nullable()
 });
+var TRIP_PLANNER_KEY = "trip_planner";
+var PACES = ["easy", "moderate", "full"];
+var clock = external_exports.string({ error: "time_invalid" }).regex(START_TIME_PATTERN, "time_invalid");
+var TRIP_PLANNER_LIMITS = {
+  stops: [1, 8],
+  km: [1, 40],
+  min_per_km: [5, 40],
+  climb_min: [0, 60],
+  after_stop_min: [0, 120],
+  between_bookings_min: [0, 240],
+  site_min: [5, 600],
+  viewpoint_min: [5, 600],
+  meal_min: [15, 240]
+};
+var whole4 = (limit) => {
+  const [min, max] = TRIP_PLANNER_LIMITS[limit];
+  return external_exports.int({ error: "number_invalid" }).min(min, "number_too_small").max(max, "number_too_big");
+};
+var PaceSettingsSchema = external_exports.strictObject({
+  stops: whole4("stops"),
+  km: whole4("km"),
+  min_per_km: whole4("min_per_km")
+});
+var MealSettingsSchema = external_exports.strictObject({
+  min: whole4("meal_min"),
+  from: clock,
+  to: clock
+});
+var PETRA_TICKET_URL = "https://petrapass.pdtra.gov.jo/Online/Index";
+var TripPlannerSettingsSchema = external_exports.strictObject({
+  paces: external_exports.strictObject({ easy: PaceSettingsSchema, moderate: PaceSettingsSchema, full: PaceSettingsSchema }),
+  climb_min: whole4("climb_min"),
+  day_start: clock,
+  day_end: clock,
+  after_stop_min: whole4("after_stop_min"),
+  between_bookings_min: whole4("between_bookings_min"),
+  site_min: whole4("site_min"),
+  viewpoint_min: whole4("viewpoint_min"),
+  lunch: MealSettingsSchema,
+  dinner: MealSettingsSchema,
+  ticket_url: external_exports.url({ protocol: /^https$/, error: "url_invalid" }).max(2048, "text_too_long").nullable().default(PETRA_TICKET_URL)
+}).superRefine((value, ctx) => {
+  if (value.day_end <= value.day_start)
+    ctx.addIssue({ code: "custom", path: ["day_end"], message: "ends_before_start" });
+  for (const meal of ["lunch", "dinner"]) {
+    if (value[meal].to < value[meal].from) {
+      ctx.addIssue({ code: "custom", path: [meal, "to"], message: "ends_before_start" });
+    }
+  }
+});
+var TRIP_PLANNER_DEFAULTS = {
+  paces: {
+    easy: { stops: 2, km: 5, min_per_km: 15 },
+    moderate: { stops: 3, km: 10, min_per_km: 12 },
+    full: { stops: 4, km: 15, min_per_km: 12 }
+  },
+  climb_min: 10,
+  day_start: "08:00",
+  day_end: "18:00",
+  after_stop_min: 15,
+  between_bookings_min: 60,
+  site_min: 45,
+  viewpoint_min: 20,
+  lunch: { min: 60, from: "12:00", to: "14:30" },
+  dinner: { min: 90, from: "18:30", to: "20:30" },
+  ticket_url: PETRA_TICKET_URL
+};
+function tripPlannerSettingsOf(value) {
+  const known = value !== null && typeof value === "object" && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).filter(([key2]) => key2 in TRIP_PLANNER_DEFAULTS)) : value;
+  const parsed2 = TripPlannerSettingsSchema.safeParse(known);
+  return parsed2.success ? parsed2.data : TRIP_PLANNER_DEFAULTS;
+}
+var TripPlannerRequestSchema = external_exports.strictObject({ settings: TripPlannerSettingsSchema });
 
 // ../../packages/shared/src/monitoring.ts
 var STORAGE_LEVELS = { warning: 0.7, danger: 0.85, full: 0.95 };
@@ -90857,7 +90956,7 @@ var optional7 = (schema) => external_exports.preprocess(trimmedOrNull5, schema.n
 var requiredText2 = (max) => external_exports.string().trim().min(1, "text_required").max(max, "text_too_long");
 var UrlInput2 = external_exports.url({ protocol: /^https?$/, error: "url_invalid" }).max(2048, "text_too_long");
 var OptionValues2 = external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([]);
-var whole4 = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
+var whole5 = (max) => external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(max, "number_invalid");
 var ListingInputSchema = external_exports.strictObject({
   name: requiredText2(200),
   description: requiredText2(4e3),
@@ -90875,13 +90974,13 @@ var ListingInputSchema = external_exports.strictObject({
   website: optional7(UrlInput2),
   /** A simple week plus a note (Q85). */
   hours: optional7(HoursInputSchema),
-  price_fils: optional7(whole4(MAX_PRICE_FILS)),
+  price_fils: optional7(whole5(MAX_PRICE_FILS)),
   /** A value of the `price_unit` choice list (checked by the API, Q88). */
   price_unit: optional7(external_exports.string().max(32, "choice_required")),
   /** Restaurants: the price range in words (Q83). */
   price_info: optional7(external_exports.string().max(200, "text_too_long")),
   /** Experiences and tours, in minutes. */
-  duration_min: optional7(whole4(10080)),
+  duration_min: optional7(whole5(10080)),
   /**
    * What is included and not included (values of the `included_item` list), the languages it is offered in
    * (`language`), and who can join (B1, Q96, 2026-11-09). An app made before sends none of them.
@@ -90898,7 +90997,7 @@ var ListingInputSchema = external_exports.strictObject({
    */
   booking_timing: optional7(external_exports.enum(BOOKING_TIMINGS, { error: "choice_required" })),
   start_times: external_exports.array(external_exports.string().trim().regex(START_TIME_PATTERN, "time_invalid")).max(MAX_START_TIMES, "times_too_many").default([]),
-  book_until_hours: optional7(whole4(MAX_BOOK_UNTIL_HOURS)),
+  book_until_hours: optional7(whole5(MAX_BOOK_UNTIL_HOURS)),
   max_guests: optional7(external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")),
   instant_confirm: external_exports.boolean({ error: "choice_required" }).default(false),
   meeting_point: optional7(external_exports.string().max(MEETING_POINT_MAX, "text_too_long")),
@@ -90936,7 +91035,7 @@ var ListingInputSchema = external_exports.strictObject({
     (value) => typeof value === "string" ? value.trim() || null : value,
     external_exports.string().max(VERSION_NAME_MAX, "text_too_long").nullable()
   ).optional(),
-  child_price_fils: optional7(whole4(MAX_PRICE_FILS)).optional(),
+  child_price_fils: optional7(whole5(MAX_PRICE_FILS)).optional(),
   group_size: optional7(
     external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_GUESTS, "number_invalid")
   ).optional(),
@@ -91946,6 +92045,9 @@ var OPTION_LISTS = {
   // always works, renamed and reordered only.
   restaurant_feature: { open: true, builtIn: RESTAURANT_FEATURE_OPTIONS },
   meal: { open: false, builtIn: MEAL_OPTIONS },
+  // The trip planner's interests (Stage G1, Q284 A): the G canvas's six, which Mohamad renames, adds to or deletes; each
+  // keeps what it includes in the option's `rules` (planner/interests.ts). Visitors never add their own.
+  trip_interest: { open: true, builtIn: TRIP_INTEREST_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -92063,6 +92165,127 @@ var LEGAL_VERSION = "2026-12-02";
 var SEARCH_MIN = 2;
 var SEARCH_MAX = 100;
 var SEARCH_LIMIT = 8;
+
+// ../../packages/shared/src/planner/interests.ts
+var INTEREST_CATEGORIES = [
+  "archaeological_sites",
+  "viewpoints",
+  "tour_guides",
+  "things_to_do",
+  "restaurants",
+  "events"
+];
+var INTEREST_TRAILS = ["none", "all", "chosen"];
+var MAX_INTEREST_KINDS = 50;
+var MAX_INTEREST_TRAILS = 200;
+var InterestRulesSchema = external_exports.strictObject({
+  categories: external_exports.array(external_exports.enum(INTEREST_CATEGORIES, { error: "choice_required" })).max(INTEREST_CATEGORIES.length).transform((list3) => [...new Set(list3)]),
+  /** Things To Do types (values of the `activity_kind` list) it includes; null: any type. */
+  kinds: external_exports.array(external_exports.string().trim().min(1).max(64)).max(MAX_INTEREST_KINDS).nullable().transform((list3) => list3 === null ? null : [...new Set(list3)]),
+  trails: external_exports.enum(INTEREST_TRAILS, { error: "choice_required" }),
+  /** The trails it includes when `trails` is "chosen". */
+  trail_ids: external_exports.array(IdSchema).max(MAX_INTEREST_TRAILS).transform((list3) => [...new Set(list3)])
+});
+var SaveInterestRulesRequestSchema = external_exports.strictObject({
+  updated_at: external_exports.string().min(1),
+  rules: InterestRulesSchema
+});
+
+// ../../packages/shared/src/planner/choices.ts
+var MAX_PLAN_DAYS = 7;
+var MAX_PLAN_INTERESTS = 20;
+var MAX_BUDGET_JOD = 1e5;
+var STAY_CHOICES = ["find", "own", "day_visit"];
+var clock2 = external_exports.string({ error: "time_invalid" }).regex(START_TIME_PATTERN, "time_invalid");
+var TripEndSchema = external_exports.strictObject({
+  transfer: external_exports.boolean(),
+  place: external_exports.string().trim().max(TRIP_WORDS_MAX, "text_too_long"),
+  time: clock2.nullable()
+});
+var TripChoicesSchema = external_exports.strictObject({
+  /** The first day, a date in Petra. */
+  start: external_exports.iso.date({ error: "date_invalid" }),
+  days: external_exports.int({ error: "number_invalid" }).min(1, "number_invalid").max(MAX_PLAN_DAYS, "number_invalid"),
+  adults: external_exports.int({ error: "number_invalid" }).min(1, "adult_needed").max(MAX_GUESTS, "too_many_guests"),
+  /** Each child's age (under 18): each listing counts children and infants by its own ages (Q157). */
+  children: external_exports.array(external_exports.int().min(0).max(MAX_CHILD_AGE)).max(MAX_GUESTS),
+  /** Values of the `trip_interest` list. */
+  interests: external_exports.array(external_exports.string().min(1).max(64)).min(1, "choice_required").max(MAX_PLAN_INTERESTS),
+  pace: external_exports.enum(PACES, { error: "choice_required" }),
+  /** "Start my day around" and "Finish around" (Q294). */
+  day_start: clock2,
+  day_end: clock2,
+  wheelchair: external_exports.boolean(),
+  stroller: external_exports.boolean(),
+  stay: external_exports.enum(STAY_CHOICES, { error: "choice_required" }),
+  arrive: TripEndSchema,
+  leave: TripEndSchema,
+  /** For the whole group, for everything Petra City books, in fils (1 JOD = 1,000); null: no budget. */
+  budget_fils: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_BUDGET_JOD * 1e3, "number_invalid").nullable()
+}).superRefine((value, ctx) => {
+  if (value.adults + value.children.length > MAX_GUESTS) {
+    ctx.addIssue({ code: "custom", path: ["children"], message: "too_many_guests" });
+  }
+  if (value.day_end <= value.day_start) {
+    ctx.addIssue({ code: "custom", path: ["day_end"], message: "ends_before_start" });
+  }
+  for (const end of ["arrive", "leave"]) {
+    if (value[end].transfer && value[end].place === "") {
+      ctx.addIssue({ code: "custom", path: [end, "place"], message: "text_required" });
+    }
+    if (value[end].transfer && value[end].time === null) {
+      ctx.addIssue({ code: "custom", path: [end, "time"], message: "time_required" });
+    }
+  }
+  if (value.days === 1 && value.arrive.time !== null && value.leave.time !== null && value.leave.time <= value.arrive.time) {
+    ctx.addIssue({ code: "custom", path: ["leave", "time"], message: "leaves_before_arriving" });
+  }
+  if (value.stay === "find" && value.days < 2) {
+    ctx.addIssue({ code: "custom", path: ["stay"], message: "choice_required" });
+  }
+});
+
+// ../../packages/shared/src/planner/timing.ts
+var MIDNIGHT = 24 * 60;
+
+// ../../packages/shared/src/planner/check.ts
+var MAX_CHECK_ITEMS = 60;
+var versionId = external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid");
+var people = external_exports.int().min(0).max(MAX_GUESTS);
+var PlanCheckItemSchema = external_exports.discriminatedUnion("kind", [
+  /** A tour or Things To Do listing: its version on a day, for the party as the listing counts it. */
+  external_exports.strictObject({
+    kind: external_exports.literal("activity"),
+    id: IdSchema,
+    version_id: versionId.nullable(),
+    day: DateSchema,
+    adults: people,
+    children: people,
+    infants: people
+  }),
+  /** A transfer: its vehicle at the visitor's pickup time. */
+  external_exports.strictObject({
+    kind: external_exports.literal("transfer"),
+    id: IdSchema,
+    vehicle_id: versionId,
+    day: DateSchema,
+    time: external_exports.string().regex(START_TIME_PATTERN, "time_invalid"),
+    guests: external_exports.int().min(1).max(MAX_GUESTS)
+  }),
+  /** A place to stay: its nights, rooms and party (as GET /stays/availability). */
+  external_exports.strictObject({
+    kind: external_exports.literal("stay"),
+    id: IdSchema,
+    check_in: DateSchema,
+    nights: external_exports.int().min(1).max(MAX_STAY_NIGHTS),
+    rooms: external_exports.int().min(1).max(MAX_STAY_ROOMS),
+    adults: external_exports.int().min(1).max(MAX_GUESTS),
+    ages: external_exports.array(external_exports.int().min(0).max(MAX_CHILD_AGE)).max(MAX_GUESTS)
+  })
+]);
+var PlanCheckRequestSchema = external_exports.strictObject({
+  items: external_exports.array(PlanCheckItemSchema).min(1).max(MAX_CHECK_ITEMS)
+});
 
 // src/accounts/google.ts
 var GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs";
@@ -92293,7 +92516,7 @@ function loadEnvFile() {
 
 // src/app.ts
 var import_node_path4 = require("node:path");
-var import_express30 = __toESM(require_express2(), 1);
+var import_express31 = __toESM(require_express2(), 1);
 
 // src/accounts/routes.ts
 var import_express7 = __toESM(require_express2(), 1);
@@ -92302,8 +92525,8 @@ var import_express7 = __toESM(require_express2(), 1);
 var toDbTime = (date5) => date5.toISOString().slice(0, 23).replace("T", " ");
 function fromDbTime(value) {
   if (value === null || value === void 0) return null;
-  const [date5, clock = "00:00:00"] = value.split(" ");
-  const [hms, ms = "0"] = clock.split(".");
+  const [date5, clock3 = "00:00:00"] = value.split(" ");
+  const [hms, ms = "0"] = clock3.split(".");
   return `${date5}T${hms}.${ms.padEnd(3, "0").slice(0, 3)}Z`;
 }
 
@@ -94980,10 +95203,10 @@ async function dayMarked(db2, listing, day) {
   const mark = await db2("listing_availability").where({ listing_type: listing.type, listing_id: listing.id, day }).first();
   return mark !== void 0;
 }
-async function placesTaken(db2, listing, versionId, day, time5) {
+async function placesTaken(db2, listing, versionId2, day, time5) {
   const query = db2("bookings").where({ listing_type: "activities", listing_id: listing.id, day }).whereIn("status", HOLDS_PLACES);
-  if (versionId === null) query.whereNull("version_id");
-  else query.andWhere({ version_id: versionId });
+  if (versionId2 === null) query.whereNull("version_id");
+  else query.andWhere({ version_id: versionId2 });
   if (listing.rules.timing === "start_times") query.andWhere({ start_time: time5 });
   const row = await query.sum({ n: "places_used" }).first();
   return Number(row?.n ?? 0);
@@ -95363,6 +95586,68 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     };
     res.json(view4);
   });
+  router.post("/plans/check", async (req, res) => {
+    const body = readBody(PlanCheckRequestSchema, req, res);
+    if (!body) return;
+    const at = now();
+    await lapseUnpaid(db2, at);
+    const today = petraDate(at);
+    const items = [];
+    for (const item of body.items) items.push(await checkPlanItem(item, at, today));
+    const view4 = { checked_at: at.toISOString(), items };
+    res.json(view4);
+  });
+  async function checkPlanItem(item, at, today) {
+    const listing = await bookable(db2, item.id, at);
+    if (item.kind === "stay") {
+      if (!listing?.stay) return { kind: "gone" };
+      const nights = stayNights(item.check_in, item.nights);
+      const [taken, kept, closed] = await Promise.all([
+        roomsTaken(db2, [listing.id], nights),
+        roomsKept(db2, [listing.id], nights),
+        closedPlaces(db2, [listing.id], nights)
+      ]);
+      const stay = {
+        id: listing.id,
+        stay: listing.stay,
+        bookUntilHours: listing.rules.book_until_hours,
+        cancellation: listing.cancellation
+      };
+      const query = {
+        check_in: item.check_in,
+        nights: item.nights,
+        rooms: item.rooms,
+        adults: item.adults,
+        ages: item.ages
+      };
+      return { kind: "stay", offer: stayOffer(stay, query, at, taken, kept, closed) };
+    }
+    if (!listing) return { kind: "gone" };
+    if (!bookableDay(item.day, today) || await dayMarked(db2, listing, item.day)) return { kind: "closed" };
+    if (item.kind === "transfer") {
+      const vehicle = listing.transport?.vehicles?.find((v) => v.id === item.vehicle_id);
+      if (!listing.transport || !vehicle || !vehicleReady(vehicle) || (vehicle.seats ?? 0) < item.guests) {
+        return { kind: "gone" };
+      }
+      const times2 = await tripTimesOf(db2, listing, vehicle, item.day, at, { direction: "out", hours: null, out: null });
+      return {
+        kind: "times",
+        times: times2,
+        places: 1,
+        price_fils: tripQuote(listing.transport, vehicle, null)?.total_fils ?? null
+      };
+    }
+    if (listing.type !== "activities") return { kind: "gone" };
+    const version2 = versionById(listing.versions, item.version_id);
+    const party = { adults: item.adults, children: item.children, infants: item.infants };
+    if (!version2 || !versionReady(version2) || partyProblem(version2, party, listing.agesAsked) !== null) {
+      return { kind: "gone" };
+    }
+    const quote = quoteOf(version2, party, listing.agesAsked);
+    if (!quote) return { kind: "gone" };
+    const times = await timesOf2(db2, listing, version2, item.day, at);
+    return { kind: "times", times, places: quote.places, price_fils: quote.total_fils };
+  }
   async function bookStay(res, accountId, phone, listing, answers, body, at) {
     const request = body.stay;
     if (!request) {
@@ -96004,6 +96289,7 @@ var view2 = (row) => ({
   label: wordsOf(row),
   system: Boolean(row.system),
   waiting: Boolean(row.waiting),
+  rules: row.rules === null || row.rules === void 0 ? null : parseJson(row.rules),
   updated_at: fromDbTime(row.updated_at)
 });
 var PROVIDER_LISTS = [
@@ -98045,7 +98331,7 @@ function profileRoutes({ db: db2, now, uploads = null }) {
     );
     res.json(await profileView(db2, await providerRecord(db2, p.id)));
   });
-  const slotOf = (value) => PROFILE_PHOTOS.find((s) => s === String(value)) ?? null;
+  const slotOf2 = (value) => PROFILE_PHOTOS.find((s) => s === String(value)) ?? null;
   router.post(
     "/account/provider/profile/photos/:slot",
     requireAccount,
@@ -98053,7 +98339,7 @@ function profileRoutes({ db: db2, now, uploads = null }) {
     async (req, res) => {
       const provider = await approvedProvider(res);
       if (!provider) return;
-      const slot = slotOf(req.params.slot);
+      const slot = slotOf2(req.params.slot);
       if (!slot) return sendError(res, 404, "not_found");
       if (!uploads) return sendError(res, 503, "database_unavailable");
       const bytes = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : null;
@@ -98111,7 +98397,7 @@ function profileRoutes({ db: db2, now, uploads = null }) {
   router.post("/account/provider/profile/photos/:slot/remove", requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
     if (!provider) return;
-    const slot = slotOf(req.params.slot);
+    const slot = slotOf2(req.params.slot);
     if (!slot) return sendError(res, 404, "not_found");
     const p = await providerRecord(db2, provider.id);
     const column = slot === "logo" ? "logo_media_id" : "cover_media_id";
@@ -101735,7 +102021,7 @@ function providerUpdateRoutes({ db: db2, now, mailer = null }) {
 }
 
 // src/providers/listings.ts
-var import_express20 = __toESM(require_express2(), 1);
+var import_express21 = __toESM(require_express2(), 1);
 
 // src/content/pack.ts
 var import_node_crypto7 = require("node:crypto");
@@ -101906,8 +102192,119 @@ async function listingRanks(db2, listings, at, providerId = null) {
   return ranks;
 }
 
-// src/content/stays.ts
+// src/content/planner.ts
 var import_express19 = __toESM(require_express2(), 1);
+var TRIP_INTEREST_LIST = "trip_interest";
+async function savedSettings(db2) {
+  if (await db2.schema.hasTable("settings") !== true) return null;
+  const row = await db2("settings").where({ key: TRIP_PLANNER_KEY }).first("value");
+  return row ? tripPlannerSettingsOf(parseJson(row.value)) : null;
+}
+async function packTripPlanner(db2) {
+  return { id: TRIP_PLANNER_KEY, ...await savedSettings(db2) ?? TRIP_PLANNER_DEFAULTS };
+}
+var english10 = (value) => parseJson(value)?.en ?? "";
+async function leftOut(db2) {
+  const rows = await db2("activities").leftJoin("providers", "providers.id", "activities.provider_id").whereNotNull("activities.published_data").select(
+    "activities.id as id",
+    "activities.published_data as published_data",
+    "providers.business_name as business_name",
+    "providers.profile_published as profile_published"
+  );
+  const listings = [];
+  for (const row of rows) {
+    const copy = parseJson(row.published_data);
+    if (!copy || typeof copy.duration_min === "number" && copy.duration_min > 0) continue;
+    const profile = parseJson(row.profile_published ?? null);
+    listings.push({
+      id: row.id,
+      name: english10(copy.title),
+      provider: row.business_name === null ? null : profile?.display_name || row.business_name
+    });
+  }
+  return listings.sort((a, b) => a.name.localeCompare(b.name));
+}
+async function plannerView(db2) {
+  const saved = await savedSettings(db2);
+  return { settings: saved ?? TRIP_PLANNER_DEFAULTS, saved: saved !== null, left_out: await leftOut(db2) };
+}
+function plannerRoutes({ db: db2, now, pack }) {
+  const router = import_express19.default.Router();
+  router.get("/settings/trip-planner", requireUser, async (_req, res) => {
+    res.json(await plannerView(db2));
+  });
+  router.post("/settings/trip-planner", requirePermission("settings.manage"), async (req, res) => {
+    const body = readBody(TripPlannerRequestSchema, req, res);
+    if (!body) return;
+    const { user } = me(res);
+    const t = now();
+    const before = await savedSettings(db2);
+    await db2.transaction(async (trx) => {
+      await trx("settings").where({ key: TRIP_PLANNER_KEY }).delete();
+      await trx("settings").insert({
+        key: TRIP_PLANNER_KEY,
+        value: JSON.stringify(body.settings),
+        updated_at: toDbTime(t),
+        updated_by: user.id
+      });
+    });
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "settings.trip_planner",
+        entityType: "settings",
+        entityId: TRIP_PLANNER_KEY,
+        before,
+        after: body.settings
+      },
+      t
+    );
+    const result = pack ? await pack.build(user.id, "settings.trip_planner") : null;
+    res.json({ ...await plannerView(db2), pack: result });
+  });
+  router.post("/options/:id/rules", requirePermission("options.manage"), async (req, res) => {
+    const body = readBody(SaveInterestRulesRequestSchema, req, res);
+    if (!body) return;
+    const row = await db2("options").where({ id: String(req.params.id) }).first("id", "list", "value", "rules", "updated_at");
+    if (!row) return sendError(res, 404, "not_found");
+    if (row.list !== TRIP_INTEREST_LIST) return sendError(res, 409, "not_allowed_now");
+    if (fromDbTime(row.updated_at) !== body.updated_at) return sendError(res, 409, "revision_conflict");
+    const { rules } = body;
+    const kinds = await optionValues3(db2, "activity_kind", null);
+    const fields = [];
+    if ((rules.kinds ?? []).some((k) => !kinds.has(k)))
+      fields.push({ field: "rules.kinds", message: "choice_required" });
+    if (rules.trail_ids.length > 0) {
+      const found = await db2("trails").whereIn("id", [...rules.trail_ids]).pluck("id");
+      if (found.length !== new Set(rules.trail_ids).size) {
+        fields.push({ field: "rules.trail_ids", message: "choice_required" });
+      }
+    }
+    if (fields.length > 0) return sendError(res, 400, "invalid_request", { fields });
+    const { user } = me(res);
+    const t = now();
+    await db2("options").where({ id: row.id }).update({ rules: JSON.stringify(rules), updated_at: toDbTime(t) });
+    await writeAudit(
+      db2,
+      {
+        userId: user.id,
+        action: "option.rules",
+        entityType: "options",
+        entityId: row.id,
+        before: { value: row.value, rules: row.rules === null ? null : parseJson(row.rules) },
+        after: { value: row.value, rules }
+      },
+      t
+    );
+    const result = pack ? await pack.build(user.id, "option.rules") : null;
+    res.json({ lists: await optionLists(db2), pack: result });
+  });
+  return router;
+}
+
+// src/content/stays.ts
+var import_express20 = __toESM(require_express2(), 1);
 var STAY_DISTANCE_KEY = "stay_distance_from";
 async function stayKnownProblems(db2, answers, at, gallery, chooser) {
   if (!answers) return [];
@@ -101968,7 +102365,7 @@ async function packSettings(db2) {
   return pin ? [{ id: "stay_distance", name: pin.name, lng: pin.lng, lat: pin.lat }] : [];
 }
 function stayRoutes({ db: db2, now, pack }) {
-  const router = import_express19.default.Router();
+  const router = import_express20.default.Router();
   router.post("/content/places/:id/official-rating", requirePermission("ratings.manage"), async (req, res) => {
     const body = readBody(OfficialRatingRequestSchema, req, res);
     if (!body) return;
@@ -102382,7 +102779,9 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
         list: row.list,
         value: row.value,
         label: parseJson(row.label),
-        position: Number(row.position)
+        position: Number(row.position),
+        // What a Trip interests option includes (Stage G1, Q284); only that list has it.
+        ...row.rules === null || row.rules === void 0 ? {} : { rules: parseJson(row.rules) }
       }));
       const hosts = await packHosts(db2);
       files.hosts = hosts;
@@ -102391,7 +102790,7 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
         hosts.flatMap((h) => [h.logo, h.cover]).filter((id2) => id2 !== null)
       ))
         media.set(copy.id, copy);
-      files.settings = await packSettings(db2);
+      files.settings = [...await packSettings(db2), await packTripPlanner(db2)];
       const visuals = await db2("app_visuals").select("slot", "media_id");
       files.visuals = visuals.map((v) => ({ id: v.slot, slot: v.slot, media_id: v.media_id }));
       for (const copy of await mediaCopies(
@@ -102586,10 +102985,10 @@ async function answersKnownProblems(db2, answers, at, chooser) {
 
 // src/providers/listings.ts
 var OWN_LIMIT = 500;
-var english10 = (value) => value?.en ?? "";
+var english11 = (value) => value?.en ?? "";
 var invalid3 = (res, fields) => sendError(res, 400, "invalid_request", { fields });
 function providerListingRoutes({ db: db2, now, uploads = null }) {
-  const router = import_express20.default.Router();
+  const router = import_express21.default.Router();
   const { approvedProvider, ownListing } = ownership(db2);
   function agreementOutdated(provider, res) {
     if (provider.agreement_version === LEGAL_VERSION) return false;
@@ -102862,7 +103261,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
   router.post(
     "/account/listings/:type/:id/photos",
     requireAccount,
-    import_express20.default.raw({ type: "image/webp", limit: MAX_IMAGE_BYTES }),
+    import_express21.default.raw({ type: "image/webp", limit: MAX_IMAGE_BYTES }),
     async (req, res) => {
       const provider = await approvedProvider(res);
       if (!provider) return;
@@ -102970,7 +103369,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
     const type = LISTING_RULES[provider.category].type;
     const listingId = String(row.place_id ?? row.activity_id ?? "");
     const listing = await db2(type).where({ id: listingId }).first(type === "activities" ? "title" : "name");
-    const name2 = listing ? english10(fromRow(type, listing)[type === "activities" ? "title" : "name"]) : "";
+    const name2 = listing ? english11(fromRow(type, listing)[type === "activities" ? "title" : "name"]) : "";
     return offerView(row, name2);
   }
   router.post("/account/offers", requireAccount, async (req, res) => {
@@ -103057,7 +103456,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
 }
 
 // src/providers/routes.ts
-var import_express21 = __toESM(require_express2(), 1);
+var import_express22 = __toESM(require_express2(), 1);
 var ITEMS_LIMIT = 500;
 var CLOSED_DAYS_LIMIT = 200;
 var stateOf2 = (record2) => listingState(
@@ -103097,7 +103496,7 @@ function providerReviewRoutes({
   pack = null,
   uploads = null
 }) {
-  const router = import_express21.default.Router();
+  const router = import_express22.default.Router();
   const review = requirePermission("providers.review");
   const joined2 = () => db2("providers").join("accounts", "accounts.id", "providers.account_id").leftJoin("users", "users.id", "providers.reviewed_by").select(
     "providers.*",
@@ -103481,7 +103880,7 @@ function providerReviewRoutes({
 }
 
 // src/auth/routes.ts
-var import_express22 = __toESM(require_express2(), 1);
+var import_express23 = __toESM(require_express2(), 1);
 
 // src/auth/rate-limit.ts
 var LIMIT_WINDOW_MS = 15 * 60 * 1e3;
@@ -103517,7 +103916,7 @@ function tooManyAttempts(res) {
   sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
 }
 function accessRoutes({ db: db2, config: config3, now }) {
-  const router = import_express22.default.Router();
+  const router = import_express23.default.Router();
   const cookie = { secure: config3.cookieSecure };
   const setupCode = config3.setupCode && config3.setupCode.length >= SETUP_CODE_MIN_LENGTH ? config3.setupCode : null;
   router.get("/auth/status", async (_req, res) => {
@@ -103773,7 +104172,7 @@ function accessRoutes({ db: db2, config: config3, now }) {
 }
 
 // src/content/routes.ts
-var import_express23 = __toESM(require_express2(), 1);
+var import_express24 = __toESM(require_express2(), 1);
 
 // src/content/network-store.ts
 var RouteError = class extends Error {
@@ -104075,7 +104474,7 @@ function contentRoutes({
   mailer = null,
   uploads = null
 }) {
-  const router = import_express23.default.Router();
+  const router = import_express24.default.Router();
   function typeParam(req, res) {
     const type = String(req.params.type ?? "");
     if (isContentType(type)) return type;
@@ -104956,7 +105355,7 @@ function contentRoutes({
 }
 
 // src/content/visuals.ts
-var import_express24 = __toESM(require_express2(), 1);
+var import_express25 = __toESM(require_express2(), 1);
 async function visualViews(db2) {
   const rows = await db2("app_visuals").join("media", "media.id", "app_visuals.media_id").select("app_visuals.slot", "app_visuals.updated_at", "media.id", "media.width", "media.height");
   const bySlot = new Map(rows.map((r) => [r.slot, r]));
@@ -104970,9 +105369,9 @@ async function visualViews(db2) {
   });
 }
 function visualRoutes({ db: db2, now, uploads, pack }) {
-  const router = import_express24.default.Router();
+  const router = import_express25.default.Router();
   const manage = requirePermission("visuals.manage");
-  const slotOf = (value) => {
+  const slotOf2 = (value) => {
     const slot = String(value ?? "");
     return isAppVisualSlot(slot) ? slot : null;
   };
@@ -104980,7 +105379,7 @@ function visualRoutes({ db: db2, now, uploads, pack }) {
     res.json({ visuals: await visualViews(db2) });
   });
   router.post("/visuals/:slot", manage, async (req, res) => {
-    const slot = slotOf(req.params.slot);
+    const slot = slotOf2(req.params.slot);
     if (!slot) return sendError(res, 404, "not_found");
     const body = readBody(SetVisualRequestSchema, req, res);
     if (!body) return;
@@ -105013,7 +105412,7 @@ function visualRoutes({ db: db2, now, uploads, pack }) {
     res.json({ visuals: await visualViews(db2), pack: result });
   });
   router.post("/visuals/:slot/reset", manage, async (req, res) => {
-    const slot = slotOf(req.params.slot);
+    const slot = slotOf2(req.params.slot);
     if (!slot) return sendError(res, 404, "not_found");
     const row = await db2("app_visuals").where({ slot }).first("media_id");
     if (!row) return res.json({ visuals: await visualViews(db2), pack: null });
@@ -105029,7 +105428,7 @@ function visualRoutes({ db: db2, now, uploads, pack }) {
 }
 
 // src/content/pack-routes.ts
-var import_express25 = __toESM(require_express2(), 1);
+var import_express26 = __toESM(require_express2(), 1);
 var notesOf = (value) => {
   try {
     return typeof value === "string" ? JSON.parse(value) : value ?? {};
@@ -105039,7 +105438,7 @@ var notesOf = (value) => {
 };
 var noteLine = (notes) => notes.error ?? notes.reason ?? null;
 function packRoutes({ db: db2, content, pack }) {
-  const router = import_express25.default.Router();
+  const router = import_express26.default.Router();
   async function current() {
     const row = await db2("content_versions").leftJoin("users", "users.id", "content_versions.published_by").where("content_versions.status", "published").orderBy("content_versions.n", "desc").first("content_versions.*", "users.name as by_name");
     if (!row) return null;
@@ -105157,9 +105556,9 @@ function packRoutes({ db: db2, content, pack }) {
 }
 
 // src/content/preview.ts
-var import_express26 = __toESM(require_express2(), 1);
+var import_express27 = __toESM(require_express2(), 1);
 function previewRoutes({ db: db2, now }) {
-  const router = import_express26.default.Router();
+  const router = import_express27.default.Router();
   router.get("/content/:type/:id/preview", requireUser, async (req, res) => {
     const type = String(req.params.type);
     const id2 = String(req.params.id);
@@ -105207,9 +105606,9 @@ function previewRoutes({ db: db2, now }) {
 }
 
 // src/monitoring/routes.ts
-var import_express27 = __toESM(require_express2(), 1);
+var import_express28 = __toESM(require_express2(), 1);
 function storageRoutes(deps) {
-  const router = import_express27.default.Router();
+  const router = import_express28.default.Router();
   router.get("/storage", requireUser, async (_req, res) => {
     res.json(await storageStatus(deps, deps.now()));
   });
@@ -105237,7 +105636,7 @@ function storageRoutes(deps) {
 }
 
 // src/content/trail-parts.ts
-var import_express28 = __toESM(require_express2(), 1);
+var import_express29 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
 function trailPartRoutes({
@@ -105247,7 +105646,7 @@ function trailPartRoutes({
   pack = null,
   uploads = null
 }) {
-  const router = import_express28.default.Router();
+  const router = import_express29.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -105732,7 +106131,7 @@ function trailPartRoutes({
 }
 
 // src/content/safe-points.ts
-var import_express29 = __toESM(require_express2(), 1);
+var import_express30 = __toESM(require_express2(), 1);
 var en = (text8) => {
   const words5 = text8?.en?.trim() ?? "";
   return words5 === "" ? null : words5;
@@ -105794,7 +106193,7 @@ async function safePointsView(db2) {
   return { points: points2, on_trails: onTrails };
 }
 function safePointRoutes({ db: db2 }) {
-  const router = import_express29.default.Router();
+  const router = import_express30.default.Router();
   router.get("/safe-points", requireUser, async (_req, res) => {
     res.json(await safePointsView(db2));
   });
@@ -108445,6 +108844,88 @@ var migration42 = {
   }
 };
 
+// src/migrations/043_trip_planner.ts
+var import_node_crypto14 = require("node:crypto");
+var INTERESTS = [
+  [
+    "history_archaeology",
+    "History and archaeology",
+    { categories: ["archaeological_sites", "tour_guides"], kinds: null, trails: "none", trail_ids: [] }
+  ],
+  [
+    "hiking_viewpoints",
+    "Hiking and viewpoints",
+    { categories: ["viewpoints"], kinds: null, trails: "all", trail_ids: [] }
+  ],
+  [
+    "food_cooking",
+    "Food and cooking",
+    { categories: ["restaurants", "things_to_do"], kinds: [], trails: "none", trail_ids: [] }
+  ],
+  [
+    "culture_local_life",
+    "Culture and local life",
+    { categories: ["things_to_do"], kinds: [], trails: "none", trail_ids: [] }
+  ],
+  ["family_time", "Family time", { categories: ["things_to_do"], kinds: [], trails: "none", trail_ids: [] }],
+  ["evenings", "Evenings", { categories: ["events", "things_to_do"], kinds: [], trails: "none", trail_ids: [] }]
+];
+var LIST2 = "trip_interest";
+function ulid9(at, n) {
+  const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  let time5 = "";
+  let t = at + n;
+  for (let i = 0; i < 10; i++) {
+    time5 = alphabet[t % 32] + time5;
+    t = Math.floor(t / 32);
+  }
+  const bytes = (0, import_node_crypto14.randomBytes)(16);
+  let rand = "";
+  for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
+  return time5 + rand;
+}
+var migration43 = {
+  name: "043_trip_planner",
+  async up(knex2) {
+    if (!await knex2.schema.hasColumn("places", "visit_min")) {
+      await knex2.schema.alterTable("places", (t) => {
+        t.integer("visit_min").unsigned().nullable();
+      });
+    }
+    if (!await knex2.schema.hasColumn("options", "rules")) {
+      await knex2.schema.alterTable("options", (t) => {
+        t.json("rules").nullable();
+      });
+    }
+    if (await knex2("options").where({ list: LIST2 }).first("id") !== void 0) return;
+    const now = /* @__PURE__ */ new Date();
+    const at = now.toISOString().replace("T", " ").replace("Z", "");
+    await knex2("options").insert(
+      INTERESTS.map(([value, label2, rules], position) => ({
+        id: ulid9(now.getTime(), position),
+        list: LIST2,
+        value,
+        label: JSON.stringify({ en: label2 }),
+        position,
+        system: true,
+        providers: false,
+        rules: JSON.stringify(rules),
+        created_at: at,
+        updated_at: at
+      }))
+    );
+  },
+  async down(knex2) {
+    await knex2("options").where({ list: LIST2 }).delete();
+    await knex2.schema.alterTable("options", (t) => {
+      t.dropColumn("rules");
+    });
+    await knex2.schema.alterTable("places", (t) => {
+      t.dropColumn("visit_min");
+    });
+  }
+};
+
 // src/migrations/index.ts
 var MIGRATIONS = [
   migration,
@@ -108488,15 +108969,16 @@ var MIGRATIONS = [
   migration39,
   migration40,
   migration41,
-  migration42
+  migration42,
+  migration43
 ];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration43) => migration43.name,
-  getMigration: async (migration43) => migration43
+  getMigrationName: (migration44) => migration44.name,
+  getMigration: async (migration44) => migration44
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
@@ -108563,15 +109045,15 @@ function createApp({
   payoutKey = null,
   google = null
 }) {
-  const app = (0, import_express30.default)();
+  const app = (0, import_express31.default)();
   app.disable("x-powered-by");
-  app.use(import_express30.default.json({ limit: "1mb" }));
+  app.use(import_express31.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express30.default.Router();
+  const router = import_express31.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -108662,6 +109144,7 @@ function createApp({
     router.use(optionRoutes({ db: db2, now, pack }));
     router.use(visualRoutes({ db: db2, now, uploads, pack }));
     router.use(stayRoutes({ db: db2, now, pack }));
+    router.use(plannerRoutes({ db: db2, now, pack }));
     router.use(searchRoutes({ db: db2 }));
     router.use(contentRoutes({ db: db2, now, elevation, pack, mailer, uploads }));
     router.use(safePointRoutes({ db: db2 }));
@@ -108674,7 +109157,7 @@ function createApp({
       );
     }
   }
-  if (localContentRoot) app.use("/content", import_express30.default.static((0, import_node_path4.join)(localContentRoot, "content"), { index: false }));
+  if (localContentRoot) app.use("/content", import_express31.default.static((0, import_node_path4.join)(localContentRoot, "content"), { index: false }));
   app.use("/api", router);
   app.use("/", router);
   app.use((_req, res) => {
