@@ -639,7 +639,7 @@ Mohamad (2026-12-10): My Trip should be the app's most-used feature. A visitor p
 - [ ] Full design review
 - [ ] Full consistency review of all images; store marketing graphics
 - [ ] Performance and battery
-- [ ] Privacy policy and permission texts
+- [ ] Privacy policy and permission texts (and whether store builds keep EAS Update: then the Privacy Policy names Expo's update service, see DEV_SETUP.md → 3, 2026-12-12)
 - [ ] Credits and legal notice in the app: "© OpenStreetMap contributors", and the Copernicus notice and liability sentence (Q57)
 - [ ] Store pages
 - [ ] TestFlight and Google Play Internal Testing with 10 visitors
