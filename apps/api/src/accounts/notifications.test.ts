@@ -75,6 +75,8 @@ const LISTING = {
   price_fils: 12500,
   price_unit: 'person',
   kind: 'cooking',
+  // How long: needed to send and publish (Q292).
+  duration_min: 90,
   ...TEST_BOOKING,
 };
 

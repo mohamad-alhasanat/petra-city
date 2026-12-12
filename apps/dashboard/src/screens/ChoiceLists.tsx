@@ -11,13 +11,21 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OPTION_LISTS, OPTION_LIST_NAMES, canDeleteOption, isNeededOption } from '@petra-city/shared';
-import type { OptionList, OptionLists, OptionSuggestionView, OptionView, PackResult } from '@petra-city/shared';
+import type {
+  InterestRules,
+  OptionList,
+  OptionLists,
+  OptionSuggestionView,
+  OptionView,
+  PackResult,
+} from '@petra-city/shared';
 import { api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
 import { reloadOptions, setOptions } from '../options.ts';
 import { providerPath, recordPath, sectionByType } from '../router.ts';
 import { ErrorNotice, Field, Notice, formatDate } from '../ui.tsx';
 import { PackResultNotice } from './PackNotices.tsx';
+import { InterestRulesEditor, interestSummary } from './InterestRules.tsx';
 import { StayDistanceCard } from './StayDistanceCard.tsx';
 
 const OPEN = OPTION_LIST_NAMES.filter((l) => OPTION_LISTS[l].open);
@@ -42,9 +50,10 @@ const HINTED: ReadonlySet<string> = new Set([
   'dietary',
   'restaurant_feature',
   'meal',
+  'trip_interest',
 ]);
 /** The lists whose own word replaces the general one (official ratings: only Mohamad sets a stay's). */
-const OWN_HINT: ReadonlySet<string> = new Set(['official_rating', 'meal']);
+const OWN_HINT: ReadonlySet<string> = new Set(['official_rating', 'meal', 'trip_interest']);
 
 export function ChoiceLists({ list }: { list: OptionList | 'suggested' | 'distances' }) {
   const { t } = useTranslation();
@@ -276,6 +285,14 @@ export function ChoiceLists({ list }: { list: OptionList | 'suggested' | 'distan
                     busy={busy}
                     error={errorFor === option.id ? error : null}
                     onMove={(step) => move(i, i + step)}
+                    kinds={lists?.activity_kind ?? []}
+                    onRules={(rules) =>
+                      change(
+                        () => post(`/options/${option.id}/rules`, { updated_at: option.updated_at, rules }),
+                        t('interestRules.saved', { label: option.label }),
+                        option.id,
+                      )
+                    }
                     onSave={(body) =>
                       change(
                         () => post(`/options/${option.id}`, body),
@@ -515,6 +532,8 @@ function OptionRow({
   onMove,
   onSave,
   onDelete,
+  kinds,
+  onRules,
 }: {
   list: OptionList;
   option: OptionView;
@@ -526,10 +545,14 @@ function OptionRow({
   onMove: (step: number) => void;
   onSave: (body: { updated_at: string; label: string }) => Promise<boolean>;
   onDelete: () => Promise<boolean>;
+  /** Trip interests (Stage G1): the Things To Do types to choose from, and saving what the interest includes. */
+  kinds: readonly OptionView[];
+  onRules: (rules: InterestRules) => Promise<boolean>;
 }) {
   const { t } = useTranslation();
   const [label, setLabel] = useState(option.label);
   const [asking, setAsking] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   useEffect(() => setLabel(option.label), [option.label]);
   const changed = label.trim() !== option.label && label.trim() !== '';
   const id = `option-${option.id}`;
@@ -581,6 +604,19 @@ function OptionRow({
         >
           {t('media.later')}
         </button>
+        {list === 'trip_interest' && (
+          <button
+            type="button"
+            className="ghost"
+            disabled={busy}
+            aria-expanded={rulesOpen}
+            aria-controls={`rules-${option.id}`}
+            onClick={() => setRulesOpen((o) => !o)}
+            aria-label={t('interestRules.openLabel', { label: option.label })}
+          >
+            {t('interestRules.open')}
+          </button>
+        )}
         {deletable && !asking && (
           <button
             type="button"
@@ -598,6 +634,18 @@ function OptionRow({
           </span>
         )}
       </div>
+      {list === 'trip_interest' && !rulesOpen && (
+        <p className="option-below muted small">{interestSummary(option, kinds, t)}</p>
+      )}
+      {list === 'trip_interest' && rulesOpen && (
+        <InterestRulesEditor
+          option={option}
+          kinds={kinds}
+          busy={busy}
+          onSave={onRules}
+          onClose={() => setRulesOpen(false)}
+        />
+      )}
       {/* The question and any error get a line of their own below the row, so the name box keeps its width. */}
       {deletable && asking && (
         <div className="option-below ask-inline">

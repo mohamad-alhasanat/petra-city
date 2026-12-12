@@ -2,7 +2,7 @@
 // build (task 2.8) and in release builds. In Expo Go these are null, and the app shows a note and the route drawing.
 import { isRunningInExpoGo } from 'expo';
 import type { ComponentType } from 'react';
-import type { DistrictMapProps } from './DistrictMap';
+import type { DistrictMapProps, PlanMapLeg, PlanMapStop } from './DistrictMap';
 import type { Position, Walk } from '@petra-city/shared';
 
 interface MapModule {
@@ -14,6 +14,14 @@ interface MapModule {
   readonly FollowMap: ComponentType<{ line: readonly Position[]; marks: readonly Position[]; shown: Position | null }>;
   readonly GpsStatus: ComponentType<{ enabled: boolean }>;
   readonly PinPicker: ComponentType<{ start: Position | null; onChange: (center: Position) => void }>;
+  readonly PlanMap: ComponentType<{
+    stops: readonly PlanMapStop[];
+    legs: readonly PlanMapLeg[];
+    label: string;
+    full?: boolean;
+    selected?: string | null;
+    onSelect?: (id: string | null) => void;
+  }>;
 }
 
 const maps: MapModule | null = isRunningInExpoGo()
@@ -32,4 +40,6 @@ export const FollowMap = maps?.FollowMap ?? null;
 export const GpsStatus = maps?.GpsStatus ?? null;
 /** Choose a spot by moving the map under a pin (Provider Mode, M2.3). */
 export const PinPicker = maps?.PinPicker ?? null;
-export type { DistrictMapHandle, LocateResult } from './DistrictMap';
+/** A trip plan's map (Stage G1). */
+export const PlanMap = maps?.PlanMap ?? null;
+export type { DistrictMapHandle, LocateResult, PlanMapLeg, PlanMapStop } from './DistrictMap';

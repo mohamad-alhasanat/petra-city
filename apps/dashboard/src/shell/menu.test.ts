@@ -44,6 +44,7 @@ describe('the menu (E1, the redesign approved 2026-11-13)', () => {
       'storage',
       'options',
       'visuals',
+      'planner',
       'editors',
       'guide',
     ]);

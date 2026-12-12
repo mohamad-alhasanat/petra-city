@@ -57,3 +57,4 @@ export * from './search.ts';
 export * from './osm-paths.ts';
 export * from './directions.ts';
 export * from './follow.ts';
+export * from './planner/index.ts';

@@ -609,6 +609,11 @@ export const PlaceInputSchema = z
     official_url: optional(UrlInput),
     hours: optional(HoursInputSchema),
     ticket_info: optionalText(2000),
+    /**
+     * An Archaeological Site's or Viewpoint's own "Time to allow" in trip plans, in minutes (Stage G1, Q291); empty uses
+     * its category's time from Settings → Trip planner.
+     */
+    visit_min: optional(z.int({ error: 'number_invalid' }).min(5, 'number_invalid').max(600, 'number_invalid')),
     recommended,
     ...contactAndPrice,
     /** A restaurant's price range in words (Q83). */
@@ -969,6 +974,10 @@ export function publishProblems(
     // group size can be published, and booking it waits until it is set (Q195).
     if (record.booking_timing) {
       problems.push(...versionProblems(record).filter((p) => !FIRST_VERSION_LIMITS.has(p.field)));
+    }
+    // How long it takes (Q292, Stage G1): trip plans fit it in without overlapping the next stop.
+    if (!(typeof record.duration_min === 'number' && record.duration_min > 0)) {
+      problems.push({ field: 'duration_min', message: 'number_required' });
     }
   }
   // A transport trip (Stage F7): what its service needs, no contact details in a provider's words, and, when visitors

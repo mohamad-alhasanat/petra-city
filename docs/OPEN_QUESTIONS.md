@@ -9,6 +9,14 @@
 
 ## Open
 
+### Stage G1: the plan's entry ticket line (asked 2026-12-11)
+
+#### Q302 · The link to the official Petra ticket site
+- Phase: Stage G1 · Asked 2026-12-11
+- The approved canvas shows "Open the official site" under a plan's entry ticket line. No address for the official ticket site is recorded anywhere in the project, and Claude does not invent one, so G1 shows the line without the link: "Petra entry ticket: not sold in Petra City. Buy it on the official site before you go."
+- A. **Mohamad sends the official ticket page's address; Claude adds it as one box in Settings → Trip planner ("Official ticket site"), so he can change it later without a new app; the line shows "Open the official site" once it is filled** (recommended). B. The address written into the app (a new app build to change it). C. No link: the line stays as it is.
+- Answer: —
+
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
 

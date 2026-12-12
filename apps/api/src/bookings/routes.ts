@@ -7,6 +7,8 @@
 //   GET  /stays/availability?check_in=&nights=&rooms=&adults=&ages=&listing=
 //                                             places to stay on those dates (Stage F9, Q169): each room type's rooms
 //                                             left and price, the rooms suggested for the party and their total
+//   POST /plans/check                         a trip plan's bookings checked in one request (Stage G1, no account):
+//                                             times and places left, a stay's rooms, prices for the party
 //   POST /account/bookings                    book: a listing, a day, a start time and how many; it waits for its
 //                                             payment, its places kept for 15 minutes (Q152 A)
 //   POST /account/bookings/:id/pay            the payment page for it (the sandbox's, payments/sandbox.ts); a new page
@@ -33,6 +35,7 @@ import type { Knex } from 'knex';
 import {
   BOOKING_CODE_LETTERS,
   BookingRequestSchema,
+  PlanCheckRequestSchema,
   StaySearchQuerySchema,
   agesWelcome,
   checkOutOf,
@@ -108,6 +111,9 @@ import type {
   NotificationKind,
   Party,
   PayStartView,
+  PlanCheckAnswer,
+  PlanCheckItem,
+  PlanCheckView,
   Payment,
   RoomPick,
   StayAnswers,
@@ -910,6 +916,77 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     };
     res.json(view);
   });
+
+  /**
+   * "Check times and prices" for a trip plan (Stage G1): every booking of the plan in one request, without an account
+   * (Q280), answered with the same rules as booking each: a tour's or Things To Do listing's times that day with the
+   * places left and its price for the party; a transfer's vehicle at its pickup times; a stay's rooms and price.
+   */
+  router.post('/plans/check', async (req, res) => {
+    const body = readBody(PlanCheckRequestSchema, req, res);
+    if (!body) return;
+    const at = now();
+    // Places kept for a payment that did not come go back first (Q152 A).
+    await lapseUnpaid(db, at);
+    const today = petraDate(at);
+    const items: PlanCheckAnswer[] = [];
+    for (const item of body.items) items.push(await checkPlanItem(item, at, today));
+    const view: PlanCheckView = { checked_at: at.toISOString(), items };
+    res.json(view);
+  });
+
+  /** One booking of a plan, as booking it would find it. */
+  async function checkPlanItem(item: PlanCheckItem, at: Date, today: string): Promise<PlanCheckAnswer> {
+    const listing = await bookable(db, item.id, at);
+    if (item.kind === 'stay') {
+      if (!listing?.stay) return { kind: 'gone' };
+      const nights = stayNights(item.check_in, item.nights);
+      const [taken, kept, closed] = await Promise.all([
+        roomsTaken(db, [listing.id], nights),
+        roomsKept(db, [listing.id], nights),
+        closedPlaces(db, [listing.id], nights),
+      ]);
+      const stay = {
+        id: listing.id,
+        stay: listing.stay,
+        bookUntilHours: listing.rules.book_until_hours,
+        cancellation: listing.cancellation,
+      };
+      const query = {
+        check_in: item.check_in,
+        nights: item.nights,
+        rooms: item.rooms,
+        adults: item.adults,
+        ages: item.ages,
+      };
+      return { kind: 'stay', offer: stayOffer(stay, query, at, taken, kept, closed) };
+    }
+    if (!listing) return { kind: 'gone' };
+    if (!bookableDay(item.day, today) || (await dayMarked(db, listing, item.day))) return { kind: 'closed' };
+    if (item.kind === 'transfer') {
+      const vehicle = listing.transport?.vehicles?.find((v) => v.id === item.vehicle_id);
+      if (!listing.transport || !vehicle || !vehicleReady(vehicle) || (vehicle.seats ?? 0) < item.guests) {
+        return { kind: 'gone' };
+      }
+      const times = await tripTimesOf(db, listing, vehicle, item.day, at, { direction: 'out', hours: null, out: null });
+      return {
+        kind: 'times',
+        times,
+        places: 1,
+        price_fils: tripQuote(listing.transport, vehicle, null)?.total_fils ?? null,
+      };
+    }
+    if (listing.type !== 'activities') return { kind: 'gone' };
+    const version = versionById(listing.versions, item.version_id);
+    const party: Party = { adults: item.adults, children: item.children, infants: item.infants };
+    if (!version || !versionReady(version) || partyProblem(version, party, listing.agesAsked) !== null) {
+      return { kind: 'gone' };
+    }
+    const quote = quoteOf(version, party, listing.agesAsked);
+    if (!quote) return { kind: 'gone' };
+    const times = await timesOf(db, listing, version, item.day, at);
+    return { kind: 'times', times, places: quote.places, price_fils: quote.total_fils };
+  }
 
   /**
    * Books a place to stay (Stage F9; Q230–Q237): its check-in day and check-out, the room types taken with their extra

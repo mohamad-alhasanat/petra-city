@@ -29,6 +29,7 @@ import {
 } from '@petra-city/shared';
 import type { OptionList, OptionLists, OptionView, ProviderCategory } from '@petra-city/shared';
 import type { TFunction } from 'i18next';
+import { fieldProblem } from '../account/api';
 import { fieldText } from '../account/errors';
 import { fontFamily, useTheme } from '../theme';
 import { AppText, Card, typeScale } from '../ui';
@@ -396,7 +397,9 @@ export function DetailsFields({ form, set, category, lists, error, addOption }: 
           error={
             form.duration.trim() !== '' && minutes === null
               ? t('accountErrors.fields.number_invalid')
-              : fieldText(t, error, 'duration_min')
+              : fieldProblem(error, 'duration_min') === 'number_required'
+                ? t('provider.versions.lengthNeeded')
+                : fieldText(t, error, 'duration_min')
           }
         />
       )}
@@ -828,7 +831,11 @@ export function VersionsFields({ form, category, lists, error }: Omit<FieldsProp
   const problemsOf = (index: number) =>
     Object.fromEntries(
       (Object.keys(VERSION_BOXES) as VersionBox[]).flatMap((box) => {
-        const text = fieldText(t, error, versionField(index, box));
+        // Q292 (Stage G1): how long it takes is needed, so trip plans never overlap the next stop.
+        const text =
+          box === 'duration' && fieldProblem(error, versionField(index, box)) === 'number_required'
+            ? t('provider.versions.lengthNeeded')
+            : fieldText(t, error, versionField(index, box));
         return text ? [[box, text]] : [];
       }),
     );

@@ -5,6 +5,7 @@ import { BadgePercent, ChevronRight, ImageOff, TrendingUp } from 'lucide-react-n
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import {
+  LISTING_RULES,
   formatJod,
   listingQuality,
   radius,
@@ -14,6 +15,7 @@ import {
   transportColumns,
   transportPrice,
   tripBooking,
+  versionsOf,
 } from '@petra-city/shared';
 import type {
   AppCategory,
@@ -188,6 +190,12 @@ export function ListingCard({
           })
         : listing.price_info;
   const rank = rankWords(t, item);
+  // Q292 (Stage G1): a live tour or Things To Do listing without how long it takes is left out of trip plans.
+  const rule = LISTING_RULES[category];
+  const lasts = rule.bookable
+    ? versionsOf(listing as unknown as Record<string, unknown>).some((v) => (v.duration_min ?? 0) > 0)
+    : (listing.duration_min ?? 0) > 0;
+  const notInPlans = rule.duration && item.live && !lasts;
   return (
     <View>
       <Card onPress={onPress} label={listing.name}>
@@ -228,6 +236,15 @@ export function ListingCard({
           <AppText style={styles.reason}>{t('provider.reason', { note: item.review_note })}</AppText>
         ) : null}
         {item.paused ? <AppText style={styles.reason}>{t('documents.pausedLine')}</AppText> : null}
+        {notInPlans ? (
+          <View style={styles.planNote}>
+            <Notice>{t('provider.versions.notInPlans')}</Notice>
+            <AppText variant="small" tone="muted">
+              {t('provider.versions.stillBooked')}
+            </AppText>
+            <Button kind="outline" label={t('provider.versions.addLength')} onPress={onPress} />
+          </View>
+        ) : null}
       </Card>
       {rank && onRank ? (
         <Pressable
@@ -352,6 +369,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   reason: { marginTop: space['3'] },
+  planNote: { marginTop: space['3'], gap: space['2'] },
   rank: {
     flexDirection: 'row',
     alignItems: 'center',

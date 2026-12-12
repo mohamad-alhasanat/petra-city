@@ -34,6 +34,7 @@ import {
   RESTAURANT_FEATURE_OPTIONS,
   ROOM_FEATURE_OPTIONS,
   SHADE_LEVELS,
+  TRIP_INTEREST_OPTIONS,
 } from './model.ts';
 
 export interface OptionListRule {
@@ -77,6 +78,9 @@ export const OPTION_LISTS = {
   // always works, renamed and reordered only.
   restaurant_feature: { open: true, builtIn: RESTAURANT_FEATURE_OPTIONS },
   meal: { open: false, builtIn: MEAL_OPTIONS },
+  // The trip planner's interests (Stage G1, Q284 A): the G canvas's six, which Mohamad renames, adds to or deletes; each
+  // keeps what it includes in the option's `rules` (planner/interests.ts). Visitors never add their own.
+  trip_interest: { open: true, builtIn: TRIP_INTEREST_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -124,6 +128,8 @@ export interface OptionView {
   readonly system: boolean;
   /** A provider's own option waiting for Mohamad's review (Part 4): only that provider's listings use it. */
   readonly waiting: boolean;
+  /** What the option includes: only Trip interests have it (Stage G1, Q284; read with interestRulesOf). */
+  readonly rules: Readonly<Record<string, unknown>> | null;
   readonly updated_at: string;
 }
 

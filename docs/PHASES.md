@@ -626,6 +626,7 @@ Mohamad (2026-12-10): My Trip should be the app's most-used feature. A visitor p
   - times that never overlap (Q290–Q299): Settings → Trip planner holds the walking pace, the time at a place, meal times, the gaps and the day's hours; a place may have its own "Time to allow"; "How long" becomes required for tours and Things To Do (Q292);
   - the one-request check of times and prices;
   - Settings → Trip planner (migration 043: the interests list).
+  - Built 2026-12-11 on `feat/g1-trip-planner`: the shared planner (`packages/shared/src/planner/`), `POST /plans/check` (no account, Q280), Settings → Trip planner and Choice lists → Trip interests → Includes… in the dashboard, a place's Time to allow; in the app, My Trip with Plan my trip and Your plans, the six steps, the plan by day on the map (numbered pins in each day's colour, the walks, paths not checked in the field dashed), Swap / Move / Remove / Add a stop, Make it fit my budget, Check times and prices, Delete this plan; Provider Mode's "Not in trip plans yet" and How long's own message. Not yet: the official ticket site's link (Q302). Waiting for the try-out and Mohamad's "merge".
 - [ ] **G2 · Book and pay the whole plan:**
   - checkouts (migration 044);
   - holds all or nothing;

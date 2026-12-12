@@ -348,7 +348,7 @@ export function versionField(index: number, field: keyof VersionInput): string {
 /**
  * What a bookable listing's versions still need (Q163, Q194–Q197), each with the field it is fixed in: names once
  * there are several; each one's price and unit (the first's are the category's own checks), its group size or its most
- * in one booking, its start times (at set start times), its places, a length for a price per hour; no price per night;
+ * in one booking, its start times (at set start times), its places, how long it takes (Q292); no price per night;
  * and the children's ages when a version has a child price.
  */
 export function versionProblems(record: Readonly<Record<string, unknown>>): FieldProblem[] {
@@ -369,7 +369,8 @@ export function versionProblems(record: Readonly<Record<string, unknown>>): Fiel
     }
     if (count !== 'group' && v.max_guests === null)
       problems.push({ field: at('max_guests'), message: 'number_required' });
-    if (count === 'hour' && !v.duration_min) problems.push({ field: at('duration_min'), message: 'number_required' });
+    // How long it takes (Q292): trip plans fit it in without overlapping the next stop; a price per hour needs it too.
+    if (!v.duration_min) problems.push({ field: at('duration_min'), message: 'number_required' });
     if (record.booking_timing === 'start_times' && v.start_times.length === 0) {
       problems.push({ field: at('start_times'), message: 'times_needed' });
     }
