@@ -1,7 +1,7 @@
 // SYSTEM → Trip planner (Stage G1; Mohamad approved the plan on 2026-12-11): the numbers the app's planner uses to build
 // visitors' plans on their phones (Q283, Q290–Q300), and the tours and Things To Do listings plans leave out because
-// they have no How long (Q292). Saving builds the content pack; phones use the numbers after their next content update.
-// Owner only.
+// they have no How long (Q292), and the official ticket site a plan's ticket line links to (Q302). Saving builds the
+// content pack; phones use the numbers after their next content update. Owner only.
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +32,7 @@ function formOf(settings: TripPlannerSettings): Form {
     form[`${meal}.from`] = settings[meal].from;
     form[`${meal}.to`] = settings[meal].to;
   }
+  form.ticket_url = settings.ticket_url ?? '';
   return form;
 }
 
@@ -55,6 +56,8 @@ function settingsOf(form: Form): unknown {
     ...Object.fromEntries(CLOCKS.map((key) => [key, form[key] ?? ''])),
     lunch: meal('lunch'),
     dinner: meal('dinner'),
+    // An empty box: plans show the ticket line without a link.
+    ticket_url: form.ticket_url?.trim() ? form.ticket_url.trim() : null,
   };
 }
 
@@ -157,15 +160,15 @@ export function TripPlanner() {
   const box = (
     key: string,
     label: string,
-    options: { hint?: string; type?: 'number' | 'time'; unit?: string } = {},
+    options: { hint?: string; type?: 'number' | 'time' | 'url'; unit?: string } = {},
   ) => (
     <Field
       id={`planner-${key.replaceAll('.', '-')}`}
       label={options.unit ? `${label} (${options.unit})` : label}
       hint={options.hint}
       type={options.type ?? 'number'}
-      inputMode={options.type === 'time' ? undefined : 'numeric'}
-      step={options.type === 'time' ? 300 : 1}
+      inputMode={options.type === 'url' ? 'url' : options.type === 'time' ? undefined : 'numeric'}
+      step={options.type === 'url' ? undefined : options.type === 'time' ? 300 : 1}
       value={form[key] ?? ''}
       disabled={busy}
       error={problemOf(key)}
@@ -240,6 +243,10 @@ export function TripPlanner() {
                 </div>
               </fieldset>
             ))}
+          </Box>
+
+          <Box id="planner-ticket" title={t('planner.ticket.title')} lede={t('planner.ticket.lede')}>
+            {box('ticket_url', t('planner.ticket.url'), { type: 'url', hint: t('planner.ticket.hint') })}
           </Box>
 
           {/* Kept in sight at the bottom of the screen while the form scrolls, as in the content editor. */}

@@ -1892,7 +1892,7 @@
         "id": "planner",
         "title": "Trip planner: times, interests and time to allow",
         "paragraphs": [
-          "Visitors plan a trip in the app’s My Trip, on their phone, from what is published. Settings → Trip planner holds the numbers it uses so times never overlap. Pace and walking: for Easy, Moderate and Full, how many stops a day, how many km on foot a day and the minutes per km; and the minutes added per 100 m of climb. The day: the hours a day starts and ends (each visitor can change their own). Time kept free: after every stop, and between two bookings. Time at a place: a site and a viewpoint. Meals: lunch and dinner, how long, and when they may start.",
+          "Visitors plan a trip in the app’s My Trip, on their phone, from what is published. Settings → Trip planner holds the numbers it uses so times never overlap. Pace and walking: for Easy, Moderate and Full, how many stops a day, how many km on foot a day and the minutes per km; and the minutes added per 100 m of climb. The day: the hours a day starts and ends (each visitor can change their own). Time kept free: after every stop, and between two bookings. Time at a place: a site and a viewpoint. Meals: lunch and dinner, how long, and when they may start. Petra entry ticket: the official site where visitors buy it; each plan links to it from its ticket line (empty: no link).",
           "Save sends the numbers to phones with the next content update. Back to the starting numbers puts the first ones back. Left out of plans lists the live tours and Things To Do with no How long: open one to add it. A tour or Things To Do listing now needs How long (each version) before it is published or sent.",
           "Settings → Choice lists → Trip interests: the interests visitors choose. Includes… under each one says what it brings into a plan: app categories, Things To Do types (Any, or Only these) and trails (None, All trails, or Only these). Food and cooking, Culture and local life, Family time and Evenings include no Things To Do type until you choose them.",
           "An Archaeological Site or a Viewpoint may have its own Time to allow (minutes) under Opening hours on its page; empty, the planner uses the Trip planner’s time for its kind."
@@ -3872,6 +3872,12 @@
       "length": "Takes",
       "from": "Starts from",
       "to": "Starts by"
+    },
+    "ticket": {
+      "title": "Petra entry ticket",
+      "lede": "Petra City never sells the entry ticket on its own. Each plan says so and links to the official site where visitors buy it.",
+      "url": "Official ticket site",
+      "hint": "The page plans open from “Open the official site”. Leave it empty to show the line without a link."
     },
     "leftOut": {
       "title": "Left out of plans",

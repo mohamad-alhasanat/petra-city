@@ -106,6 +106,7 @@
     "dayLine_other": "{{walk}} on foot · {{count}} stops",
     "timesNote": "Every time counts the walk from the stop before, time to spare after each stop and more between two bookings. Walking times are estimates from the distance and the climb.",
     "ticket": "Petra entry ticket: not sold in Petra City. Buy it on the official site before you go.",
+    "ticketOpen": "Open the official site",
     "mapLabel": "Map of {{name}}: the stops are numbered in each day’s colour.",
     "fullMap": "Show the map full screen",
     "closeMap": "Close the map",

@@ -7,7 +7,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Maximize2, SlidersHorizontal, Ticket, WifiOff, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Modal, Pressable, StyleSheet, View } from 'react-native';
 import {
   addItem,
   applyCheck,
@@ -50,6 +50,7 @@ import { useTrip } from '../../src/trip/store';
 import { dayLabel, guestsWords, jod, planLine, planName, shortDayWords } from '../../src/trip/words';
 import { AppText, Button, Notice, Screen, layout } from '../../src/ui';
 import { longDay } from '../../src/ui/calendar';
+import { TextLink } from '../../src/ui/detail';
 import { RECORD_PATH } from '../../src/ui/lists';
 
 /** The numbered stops and the walks of the days shown, for the map. */
@@ -171,6 +172,7 @@ export default function PlanScreen() {
   }
 
   const data = source.data;
+  const ticketUrl = data.settings.ticket_url;
   const interests = new Map(data.interests.map((i) => [i.value, i.label]));
   const stayName = plan.days.flatMap((d) => d.items).find((i) => i.kind === 'check_in')?.name ?? null;
   const dayOf = (item: PlanItem): number => plan.days.findIndex((d) => d.items.some((i) => i.id === item.id));
@@ -449,9 +451,15 @@ export default function PlanScreen() {
 
         <View style={[styles.banner, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Ticket color={colors.highlight} size={20} strokeWidth={2} />
-          <AppText variant="small" tone="body" style={styles.bannerText}>
-            {t('plan.ticket')}
-          </AppText>
+          <View style={styles.bannerText}>
+            <AppText variant="small" tone="body">
+              {t('plan.ticket')}
+            </AppText>
+            {/* The official site from Settings → Trip planner (Q302); Petra City never sells the ticket on its own. */}
+            {ticketUrl !== null && (
+              <TextLink label={t('plan.ticketOpen')} onPress={() => void Linking.openURL(ticketUrl)} />
+            )}
+          </View>
         </View>
 
         <View style={layout.section}>

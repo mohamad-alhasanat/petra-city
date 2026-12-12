@@ -97,9 +97,16 @@ export const MealSettingsSchema = z.strictObject({
 export type MealSettings = z.infer<typeof MealSettingsSchema>;
 
 /**
+ * The official site where visitors buy the Petra entry ticket (Mohamad, 2026-12-12, Q302 A): Petra City never sells the
+ * ticket on its own, and a plan's ticket line links here. Mohamad can change it in Settings → Trip planner.
+ */
+export const PETRA_TICKET_URL = 'https://petrapass.pdtra.gov.jo/Online/Index';
+
+/**
  * The trip planner's numbers, set by Mohamad in the dashboard (Settings → Trip planner): each pace, the minutes each
  * 100 m climbed adds (Q290), the day's usual hours (Q294), the time kept free after every stop and between two bookings
- * (Q295), the time at a site and at a viewpoint without a Time to allow of their own (Q291), and the meals (Q293, Q300).
+ * (Q295), the time at a site and at a viewpoint without a Time to allow of their own (Q291), the meals (Q293, Q300),
+ * and the official ticket site (Q302: an https link, or null for none; settings saved before it read the starting one).
  */
 export const TripPlannerSettingsSchema = z
   .strictObject({
@@ -113,6 +120,11 @@ export const TripPlannerSettingsSchema = z
     viewpoint_min: whole('viewpoint_min'),
     lunch: MealSettingsSchema,
     dinner: MealSettingsSchema,
+    ticket_url: z
+      .url({ protocol: /^https$/, error: 'url_invalid' })
+      .max(2048, 'text_too_long')
+      .nullable()
+      .default(PETRA_TICKET_URL),
   })
   .superRefine((value, ctx) => {
     if (value.day_end <= value.day_start)
@@ -144,11 +156,21 @@ export const TRIP_PLANNER_DEFAULTS: TripPlannerSettings = {
   viewpoint_min: 20,
   lunch: { min: 60, from: '12:00', to: '14:30' },
   dinner: { min: 90, from: '18:30', to: '20:30' },
+  ticket_url: PETRA_TICKET_URL,
 };
 
-/** The saved settings read safely: anything missing or damaged reads as the starting numbers. */
+/**
+ * The saved settings, or the content pack's settings row, read safely. Only the keys this version knows are read: the
+ * pack row's `id`, or a key a later version adds, is left aside (otherwise the strict check would refuse the whole row,
+ * and phones would plan with the starting numbers instead of Mohamad's). Anything missing or damaged reads as the
+ * starting numbers.
+ */
 export function tripPlannerSettingsOf(value: unknown): TripPlannerSettings {
-  const parsed = TripPlannerSettingsSchema.safeParse(value);
+  const known =
+    value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).filter(([key]) => key in TRIP_PLANNER_DEFAULTS))
+      : value;
+  const parsed = TripPlannerSettingsSchema.safeParse(known);
   return parsed.success ? parsed.data : TRIP_PLANNER_DEFAULTS;
 }
 

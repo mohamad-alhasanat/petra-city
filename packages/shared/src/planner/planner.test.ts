@@ -4,7 +4,12 @@ import { WEEK_DAYS } from '../content.ts';
 import { distanceM } from '../geo-math.ts';
 import type { Position } from '../geo.ts';
 import { TOUR_GUIDE_KIND } from '../model.ts';
-import { TRIP_PLANNER_DEFAULTS } from '../settings.ts';
+import {
+  PETRA_TICKET_URL,
+  TRIP_PLANNER_DEFAULTS,
+  TripPlannerSettingsSchema,
+  tripPlannerSettingsOf,
+} from '../settings.ts';
 import { publishProblems } from '../content.ts';
 import { versionProblems } from '../versions.ts';
 import { applyCheck, checkRequestOf, PlanCheckRequestSchema } from './check.ts';
@@ -684,6 +689,29 @@ describe('the choices (Q287, Q298)', () => {
         leave: { transfer: false, place: '', time: '10:00' },
       }),
     ).toThrow();
+  });
+});
+
+describe('Petra City’s settings for plans (Q283, Q302)', () => {
+  const mine = { ...settings, after_stop_min: 25 };
+
+  it('reach phones from the content pack, whose row also carries its id', () => {
+    expect(tripPlannerSettingsOf({ id: 'trip_planner', ...mine })).toEqual(mine);
+    // A key a later version adds is left aside, not a reason to plan with the starting numbers.
+    expect(tripPlannerSettingsOf({ ...mine, later_key: 1 })).toEqual(mine);
+    expect(tripPlannerSettingsOf({ ...mine, after_stop_min: -1 })).toEqual(settings);
+    expect(tripPlannerSettingsOf(null)).toEqual(settings);
+  });
+
+  it('link the ticket line to the official site; settings saved before it read that site, and none is allowed', () => {
+    const before = Object.fromEntries(Object.entries(mine).filter(([key]) => key !== 'ticket_url'));
+    expect(tripPlannerSettingsOf(before).ticket_url).toBe(PETRA_TICKET_URL);
+    expect(tripPlannerSettingsOf({ ...mine, ticket_url: null }).ticket_url).toBeNull();
+    for (const ticket_url of ['http://tickets.example.com/', 'javascript:alert(1)', 'tickets']) {
+      const parsed = TripPlannerSettingsSchema.safeParse({ ...mine, ticket_url });
+      expect(parsed.success, ticket_url).toBe(false);
+      expect(parsed.error?.issues[0]).toMatchObject({ path: ['ticket_url'], message: 'url_invalid' });
+    }
   });
 });
 

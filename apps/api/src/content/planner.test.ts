@@ -28,6 +28,12 @@ describe('Settings → Trip planner (Stage G1)', () => {
     // A day that ends before it starts.
     const wrong = await owner.post('/settings/trip-planner', { settings: { ...settings, day_end: '07:00' } });
     expect(wrong.status).toBe(400);
+    // The official ticket site (Q302) is only an https link.
+    const notSecure = await owner.post('/settings/trip-planner', {
+      settings: { ...settings, ticket_url: 'http://tickets.example.com/' },
+    });
+    expect(notSecure.status).toBe(400);
+    expect(notSecure.body?.fields).toContainEqual({ field: 'settings.ticket_url', message: 'url_invalid' });
     const saved = await owner.post('/settings/trip-planner', { settings });
     expect(saved.status).toBe(200);
     expect(saved.body).toMatchObject({ settings, saved: true });
