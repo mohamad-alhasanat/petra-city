@@ -26,7 +26,7 @@ export function Counter({
   min: number;
   max: number;
   onChange: (value: number) => void;
-  /** Words after the number ("9 years"). */
+  /** The word under the number ("years"): the number keeps the width of every counter's, so − and + line up. */
   unit?: (value: number) => string;
 }) {
   const { t } = useTranslation();
@@ -48,9 +48,16 @@ export function Counter({
         onPress={() => onChange(Math.max(min, value - 1))}
         minus
       />
-      <AppText variant="title" tone="text" style={styles.count}>
-        {unit ? unit(value) : String(value)}
-      </AppText>
+      <View style={styles.count}>
+        <AppText variant="title" tone="text" style={styles.countText}>
+          {String(value)}
+        </AppText>
+        {unit ? (
+          <AppText variant="small" tone="muted" style={styles.countText}>
+            {unit(value)}
+          </AppText>
+        ) : null}
+      </View>
       <StepButton
         label={t('plan.more', { what: label })}
         disabled={value >= max}
@@ -60,19 +67,27 @@ export function Counter({
   );
 }
 
-/** A time of day, typed: tidied when the box is left; `onChange` gets null while it is not a time. */
+/**
+ * A time of day, typed: tidied when the box is left; `onChange` gets null while it is not a time. `onWrong` hears when
+ * what is typed is not a time (or is empty, when `required`), so the step is not left with it; and false once the box is
+ * gone.
+ */
 export function TimeBox({
   label,
   hint,
   value,
   onChange,
   error,
+  required = false,
+  onWrong,
 }: {
   label: string;
   hint?: string;
   value: string | null;
   onChange: (value: string | null) => void;
   error?: string | null;
+  required?: boolean;
+  onWrong?: (wrong: boolean) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -81,7 +96,11 @@ export function TimeBox({
     if (value !== null && value !== normalTime(text)) setText(value);
     // Only a new value from outside replaces what is typed.
   }, [value]);
-  const wrong = text.trim() !== '' && normalTime(text) === null;
+  const wrong = normalTime(text) === null && (required || text.trim() !== '');
+  useEffect(() => {
+    onWrong?.(wrong);
+  }, [wrong]);
+  useEffect(() => () => onWrong?.(false), []);
   return (
     <View style={styles.field}>
       <AppText variant="strong" tone="text">
@@ -126,7 +145,8 @@ export function TimeBox({
 const styles = StyleSheet.create({
   counter: { flexDirection: 'row', alignItems: 'center', gap: space['2'], minHeight: touchTargetMin + space['2'] },
   counterText: { flex: 1, gap: space['1'] / 2 },
-  count: { minWidth: space['10'], textAlign: 'center' },
+  count: { width: space['12'], alignItems: 'center' },
+  countText: { textAlign: 'center', alignSelf: 'stretch' },
   field: { gap: space['2'], flex: 1, minWidth: 0 },
   timeBox: {
     flexDirection: 'row',

@@ -2,14 +2,14 @@
 // visitors' plans on their phones (Q283, Q290–Q300), and the tours and Things To Do listings plans leave out because
 // they have no How long (Q292). Saving builds the content pack; phones use the numbers after their next content update.
 // Owner only.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PACES, TRIP_PLANNER_DEFAULTS } from '@petra-city/shared';
-import type { PackResult, Pace, TripPlannerSettings, TripPlannerView } from '@petra-city/shared';
-import { api, post } from '../api.ts';
+import { PACES, TRIP_PLANNER_DEFAULTS, TRIP_PLANNER_LIMITS } from '@petra-city/shared';
+import type { PackResult, Pace, TripPlannerLimit, TripPlannerSettings, TripPlannerView } from '@petra-city/shared';
+import { ApiError, api, post } from '../api.ts';
 import { recordPath, sectionByType } from '../router.ts';
-import { ErrorNotice, Field, Notice, fieldError } from '../ui.tsx';
+import { ErrorNotice, Field, Notice, fieldCode, fieldMessage } from '../ui.tsx';
 import { PackResultNotice } from './PackNotices.tsx';
 
 /** The form's values as typed: numbers stay words until saved, so a half-typed box never jumps. */
@@ -58,6 +58,17 @@ function settingsOf(form: Form): unknown {
   };
 }
 
+/** A number box's range ("paces.easy.stops" → stops, "lunch.min" → a meal's minutes), or null for a time box. */
+function limitOf(key: string): readonly [number, number] | null {
+  const parts = key.split('.');
+  const last = parts.at(-1) ?? key;
+  const name = parts[0] === 'paces' ? last : last === 'min' ? 'meal_min' : key;
+  return name in TRIP_PLANNER_LIMITS ? TRIP_PLANNER_LIMITS[name as TripPlannerLimit] : null;
+}
+
+/** A number box refused for any reason (empty, not whole, too small, too big) is told its range. */
+const NUMBER_CODES = new Set(['number_invalid', 'number_too_small', 'number_too_big']);
+
 function Box({ id, title, lede, children }: { id: string; title: string; lede: string; children: ReactNode }) {
   return (
     <section className="card planner-box" aria-labelledby={`${id}-title`}>
@@ -78,6 +89,17 @@ export function TripPlanner() {
   const [error, setError] = useState<unknown>(null);
   const [saved, setSaved] = useState(false);
   const [pack, setPack] = useState<PackResult | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  /** Set when a save is refused: the first box to change gets the focus once its reason shows. */
+  const focusFirst = useRef(false);
+
+  useEffect(() => {
+    if (!focusFirst.current) return;
+    focusFirst.current = false;
+    const box = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    box?.scrollIntoView({ block: 'center' });
+    box?.focus({ preventScroll: true });
+  }, [error]);
 
   useEffect(() => {
     let active = true;
@@ -111,11 +133,25 @@ export function TripPlanner() {
       setPack(next.pack);
       setSaved(true);
     } catch (e) {
+      focusFirst.current = true;
       setError(e);
     } finally {
       setBusy(false);
     }
   }
+
+  /** A box's reason from the API (the request sends the numbers as `settings`), with its range for a number box. */
+  const problemOf = (key: string): string | undefined => {
+    const code = fieldCode(error, `settings.${key}`);
+    if (code === undefined) return undefined;
+    const limit = limitOf(key);
+    return limit && NUMBER_CODES.has(code) ? t('planner.range', { min: limit[0], max: limit[1] }) : fieldMessage(code);
+  };
+  /** How many boxes a refused save marked; each says why, so the bar only counts them. */
+  const boxesToFix =
+    error instanceof ApiError
+      ? new Set(error.fields.filter((f) => f.field.startsWith('settings.')).map((f) => f.field)).size
+      : 0;
 
   /** One box of the form, with its error from the API. */
   const box = (
@@ -132,9 +168,10 @@ export function TripPlanner() {
       step={options.type === 'time' ? 300 : 1}
       value={form[key] ?? ''}
       disabled={busy}
-      error={fieldError(error, key)}
+      error={problemOf(key)}
       onChange={(e) => {
         setSaved(false);
+        setPack(null);
         setForm({ ...form, [key]: e.target.value });
       }}
     />
@@ -154,7 +191,7 @@ export function TripPlanner() {
       {!view && error === null && <p className="muted">{t('app.loading')}</p>}
       {!view && error !== null && <ErrorNotice error={error} />}
       {view && (
-        <form className="planner-form" onSubmit={(e) => void save(e)} noValidate>
+        <form ref={formRef} className="planner-form" onSubmit={(e) => void save(e)} noValidate>
           {!view.saved && <Notice kind="warning">{t('planner.starting')}</Notice>}
 
           <Box id="planner-pace" title={t('planner.pace.title')} lede={t('planner.pace.lede')}>
@@ -205,26 +242,36 @@ export function TripPlanner() {
             ))}
           </Box>
 
-          <div className="planner-save">
-            {saved && <Notice kind="success">{t('planner.saved')}</Notice>}
-            {error !== null && <ErrorNotice error={error} />}
-            <PackResultNotice result={pack} />
-            <div className="actions wrap">
-              <button type="submit" className="primary" disabled={busy || !changed}>
-                {busy ? t('edit.saving') : t('edit.save')}
-              </button>
-              <button
-                type="button"
-                className="ghost"
-                disabled={busy || JSON.stringify(form) === JSON.stringify(formOf(TRIP_PLANNER_DEFAULTS))}
-                onClick={() => {
-                  setSaved(false);
-                  setForm(formOf(TRIP_PLANNER_DEFAULTS));
-                }}
-              >
-                {t('planner.startingAgain')}
-              </button>
-            </div>
+          {/* Kept in sight at the bottom of the screen while the form scrolls, as in the content editor. */}
+          <div className="save-bar planner-save">
+            {(saved || error !== null || pack !== null) && (
+              <div className="planner-status">
+                {saved && <Notice kind="success">{t('planner.saved')}</Notice>}
+                {error !== null &&
+                  (boxesToFix > 0 ? (
+                    <Notice kind="error">{t('planner.fix', { count: boxesToFix })}</Notice>
+                  ) : (
+                    <ErrorNotice error={error} />
+                  ))}
+                <PackResultNotice result={pack} />
+              </div>
+            )}
+            <button type="submit" className="primary" disabled={busy || !changed}>
+              {busy ? t('edit.saving') : t('edit.save')}
+            </button>
+            <button
+              type="button"
+              className="ghost"
+              disabled={busy || JSON.stringify(form) === JSON.stringify(formOf(TRIP_PLANNER_DEFAULTS))}
+              onClick={() => {
+                setSaved(false);
+                setPack(null);
+                setForm(formOf(TRIP_PLANNER_DEFAULTS));
+              }}
+            >
+              {t('planner.startingAgain')}
+            </button>
+            {changed && !busy && <span className="muted">{t('edit.unsaved')}</span>}
           </div>
         </form>
       )}

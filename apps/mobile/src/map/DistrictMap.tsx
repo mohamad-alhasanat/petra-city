@@ -732,6 +732,18 @@ export function TourMap({
   );
 }
 
+/**
+ * Where pins at one spot go on screen, in points from it: the first place is a pin alone at its spot; two or more at one
+ * spot (a restaurant on two days, a stop at the stay) take the next places, side by side, then above and below.
+ */
+const SPREAD: [number, number][] = [
+  [0, 0],
+  [-13, 0],
+  [13, 0],
+  [0, -24],
+  [0, 24],
+];
+
 /** A stop of a trip plan on its map (Stage G1): its number in its day's colour. */
 export interface PlanMapStop {
   readonly id: string;
@@ -767,19 +779,37 @@ export function PlanMap({
   selected?: string | null;
   onSelect?: (id: string | null) => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, name } = useTheme();
   const { style, failed } = useDistrictStyle();
-  const points = useMemo(
-    () => ({
+  const camera = useRef<CameraRef>(null);
+  const points = useMemo(() => {
+    // Pins at one spot (a restaurant on two days, a stop at the stay) each take a place of SPREAD around it.
+    const spotOf = (at: Position) => `${at[0].toFixed(5)},${at[1].toFixed(5)}`;
+    const atSpot = new Map<string, number>();
+    for (const stop of stops) atSpot.set(spotOf(stop.at), (atSpot.get(spotOf(stop.at)) ?? 0) + 1);
+    const taken = new Map<string, number>();
+    return {
       type: 'FeatureCollection' as const,
-      features: stops.map((stop) => ({
-        type: 'Feature' as const,
-        geometry: { type: 'Point' as const, coordinates: [...stop.at] },
-        properties: { id: stop.id, n: stop.n, color: stop.color, on: stop.onColor, chosen: stop.id === selected },
-      })),
-    }),
-    [stops, selected],
-  );
+      features: stops.map((stop) => {
+        const spot = spotOf(stop.at);
+        const n = (taken.get(spot) ?? 0) + 1;
+        taken.set(spot, n);
+        const slot = (atSpot.get(spot) ?? 0) > 1 ? Math.min(n, SPREAD.length - 1) : 0;
+        return {
+          type: 'Feature' as const,
+          geometry: { type: 'Point' as const, coordinates: [...stop.at] },
+          properties: {
+            id: stop.id,
+            n: stop.n,
+            color: stop.color,
+            on: stop.onColor,
+            chosen: stop.id === selected,
+            slot,
+          },
+        };
+      }),
+    };
+  }, [stops, selected]);
   const lines = useMemo(
     () => ({
       type: 'FeatureCollection' as const,
@@ -795,6 +825,26 @@ export function PlanMap({
   );
   const bounds = boundsOf([...stops.map((s) => s.at), ...legs.flatMap((l) => l.line)]);
   const moving = full;
+  // Full screen, the day tabs and the close button sit over the map's top: the stops stay below them.
+  const padding = {
+    top: full ? space['20'] * 2 + space['4'] : space['8'],
+    right: space['8'],
+    bottom: full ? space['16'] * 4 : space['8'] + space['6'],
+    left: space['8'],
+  };
+  // The plan changed (a stop swapped, moved or added, another day chosen): the map shows its stops again. Only a change
+  // of the stops' area moves it; the first view is the camera's own.
+  const boundsKey = bounds ? bounds.join(',') : '';
+  const shownBounds = useRef(boundsKey);
+  useEffect(() => {
+    if (!bounds || boundsKey === shownBounds.current) return;
+    shownBounds.current = boundsKey;
+    if (bounds[0] === bounds[2] && bounds[1] === bounds[3]) {
+      camera.current?.easeTo({ center: [bounds[0], bounds[1]], zoom: 16, duration: 400 });
+    } else {
+      camera.current?.fitBounds(bounds, { padding, duration: 400 });
+    }
+  }, [boundsKey]);
   return (
     <View
       style={[full ? styles.fill : styles.planMap, { backgroundColor: colors.surface }]}
@@ -820,24 +870,26 @@ export function PlanMap({
             onPress={() => onSelect?.(null)}
           >
             <Camera
+              ref={camera}
               initialViewState={
                 bounds[0] === bounds[2] && bounds[1] === bounds[3]
                   ? { center: [bounds[0], bounds[1]], zoom: 16 }
-                  : {
-                      bounds,
-                      padding: {
-                        top: full ? space['20'] + space['8'] : space['8'],
-                        right: space['8'],
-                        bottom: full ? space['16'] * 4 : space['8'] + space['6'],
-                        left: space['8'],
-                      },
-                    }
+                  : { bounds, padding }
               }
               maxZoom={17}
               minZoom={moving ? DISTRICT_MAP.minViewZoom : undefined}
               maxBounds={moving ? districtMapBounds() : undefined}
             />
             <GeoJSONSource id="plan-legs" data={lines}>
+              {/* On the light map the gold of day 1 is pale: a dark edge keeps every day's walk in view. */}
+              {name === 'light' ? (
+                <Layer
+                  id="plan-leg-edge"
+                  type="line"
+                  layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+                  paint={{ 'line-color': colors.text, 'line-width': 6 }}
+                />
+              ) : null}
               <Layer
                 id="plan-leg-checked"
                 type="line"
@@ -867,35 +919,56 @@ export function PlanMap({
                 if (id) onSelect(id);
               }}
             >
-              <Layer
-                id="plan-stop-ring"
-                type="circle"
-                filter={['==', ['get', 'chosen'], true] as FilterSpecification}
-                paint={{ 'circle-radius': 20, 'circle-color': colors.text, 'circle-opacity': 0.3 }}
-              />
-              <Layer
-                id="plan-stop-dots"
-                type="circle"
-                paint={{
-                  // The stay or the starting point has no number: a smaller dot.
-                  'circle-radius': ['case', ['==', ['get', 'n'], ''], 7, 12] as unknown as number,
-                  'circle-color': ['get', 'color'] as unknown as string,
-                  'circle-stroke-width': 1.5,
-                  'circle-stroke-color': ['get', 'on'] as unknown as string,
-                }}
-              />
-              <Layer
-                id="plan-stop-numbers"
-                type="symbol"
-                layout={{
-                  'text-field': ['get', 'n'] as unknown as string,
-                  'text-font': [LABEL_FONT],
-                  'text-size': 12,
-                  'text-allow-overlap': true,
-                  'text-ignore-placement': true,
-                }}
-                paint={{ 'text-color': ['get', 'on'] as unknown as string }}
-              />
+              {/* Each place of SPREAD has its own layers (an offset on screen cannot come from the data); every ring
+                  under every dot, every dot under every number. */}
+              {SPREAD.map((offset, slot) => (
+                <Layer
+                  key={`ring-${slot}`}
+                  id={`plan-stop-ring-${slot}`}
+                  type="circle"
+                  filter={
+                    ['all', ['==', ['get', 'slot'], slot], ['==', ['get', 'chosen'], true]] as FilterSpecification
+                  }
+                  paint={{
+                    'circle-radius': 20,
+                    'circle-color': colors.text,
+                    'circle-opacity': 0.3,
+                    'circle-translate': offset,
+                  }}
+                />
+              ))}
+              {SPREAD.map((offset, slot) => (
+                <Layer
+                  key={`dots-${slot}`}
+                  id={`plan-stop-dots-${slot}`}
+                  type="circle"
+                  filter={['==', ['get', 'slot'], slot] as FilterSpecification}
+                  paint={{
+                    // The stay or the starting point has no number: a smaller dot.
+                    'circle-radius': ['case', ['==', ['get', 'n'], ''], 7, 12] as unknown as number,
+                    'circle-color': ['get', 'color'] as unknown as string,
+                    'circle-stroke-width': 1.5,
+                    'circle-stroke-color': ['get', 'on'] as unknown as string,
+                    'circle-translate': offset,
+                  }}
+                />
+              ))}
+              {SPREAD.map((offset, slot) => (
+                <Layer
+                  key={`numbers-${slot}`}
+                  id={`plan-stop-numbers-${slot}`}
+                  type="symbol"
+                  filter={['==', ['get', 'slot'], slot] as FilterSpecification}
+                  layout={{
+                    'text-field': ['get', 'n'] as unknown as string,
+                    'text-font': [LABEL_FONT],
+                    'text-size': 12,
+                    'text-allow-overlap': true,
+                    'text-ignore-placement': true,
+                  }}
+                  paint={{ 'text-color': ['get', 'on'] as unknown as string, 'text-translate': offset }}
+                />
+              ))}
             </GeoJSONSource>
           </MapView>
           <Credits />

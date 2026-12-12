@@ -627,6 +627,11 @@ Mohamad (2026-12-10): My Trip should be the app's most-used feature. A visitor p
   - the one-request check of times and prices;
   - Settings → Trip planner (migration 043: the interests list).
   - Built 2026-12-11 on `feat/g1-trip-planner`: the shared planner (`packages/shared/src/planner/`), `POST /plans/check` (no account, Q280), Settings → Trip planner and Choice lists → Trip interests → Includes… in the dashboard, a place's Time to allow; in the app, My Trip with Plan my trip and Your plans, the six steps, the plan by day on the map (numbered pins in each day's colour, the walks, paths not checked in the field dashed), Swap / Move / Remove / Add a stop, Make it fit my budget, Check times and prices, Delete this plan; Provider Mode's "Not in trip plans yet" and How long's own message. Not yet: the official ticket site's link (Q302). Waiting for the try-out and Mohamad's "merge".
+  - Try-outs 2026-12-11/12 (dashboard in Chrome, app on the emulator), fixed on the branch:
+    - the dashboard: each Trip planner box says its own range, the save bar stays in view and counts what to fix, and Choice lists says when the content pack is rebuilt;
+    - the planner: stops fill the morning before lunch; a stay from which a stop is in reach on foot comes before a far one; a listing without How long says so when added; "In your plan" names the day asked about;
+    - the plan's words: "Nothing else fits this day" gives its real reason (time, the pace's walking, the day's walking, a far stay, nothing open) with the choice that makes room; a missing lunch or dinner says whether walking or time left it out; transfers count vehicles left; a number keeps its unit on its line;
+    - the screens: the yellow notices' words show, the plan's footer fits, the map keeps every pin of a shared spot in view, typing a wrong time keeps the step open, each step opens at its top, and the age counters line up.
 - [ ] **G2 · Book and pay the whole plan:**
   - checkouts (migration 044);
   - holds all or nothing;

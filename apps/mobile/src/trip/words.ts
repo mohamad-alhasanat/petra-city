@@ -2,20 +2,29 @@
 // Every number comes from the plan (made from our data, Q279); nothing here invents one.
 import type { TFunction } from 'i18next';
 import { clockOf, formatJod, guestsOf, planDates } from '@petra-city/shared';
-import type { Plan, PlanItem, PlanLeg, TripChoices, Why, WhyItem } from '@petra-city/shared';
+import type { DayRoom, Plan, PlanItem, PlanLeg, TripChoices, Why, WhyItem } from '@petra-city/shared';
 import { formatDistance } from '../content/text';
 import { shortDate } from '../ui/calendar';
+
+/** A number kept on one line with the word after it ("45 min", "96 JOD"): never "45" at a line's end, "min" below. */
+export const keepUnits = (text: string): string => text.replace(/(\d) (?=\S)/g, '$1 ');
+
+/** Short words kept on one line ("pay there"). */
+export const together = (text: string): string => text.replace(/ /g, ' ');
+
+/** A distance in a sentence, kept on one line ("8.4 km"). */
+const distance = (m: number): string => keepUnits(formatDistance(m));
 
 /** "3 h", "45 min", "1 h 05 min". */
 export function lengthWords(minutes: number, t: TFunction): string {
   const h = Math.floor(minutes / 60);
   const m = Math.round(minutes % 60);
-  if (h === 0) return t('plan.min', { m });
-  return m === 0 ? t('plan.hours', { h }) : t('plan.hoursMinutes', { h, m: String(m).padStart(2, '0') });
+  if (h === 0) return keepUnits(t('plan.min', { m }));
+  return keepUnits(m === 0 ? t('plan.hours', { h }) : t('plan.hoursMinutes', { h, m: String(m).padStart(2, '0') }));
 }
 
 /** "60 JOD". */
-export const jod = (fils: number, t: TFunction): string => t('plan.jod', { price: formatJod(fils) });
+export const jod = (fils: number, t: TFunction): string => keepUnits(t('plan.jod', { price: formatJod(fils) }));
 
 /** "08:30–11:30"; an event with no end time keeps its start only. */
 export const timeRange = (item: Pick<PlanItem, 'start' | 'end' | 'open_end'>): string =>
@@ -74,11 +83,53 @@ export function whyWords(why: Why, t: TFunction): string {
     case 'no_path':
       return t('plan.why.noPath', { from: itemWords(why.from, t), to: itemWords(why.to, t) });
     case 'walk_limit':
-      return t('plan.why.walkLimit', { walk: formatDistance(why.walk_m), limit: formatDistance(why.limit_m) });
+      return t('plan.why.walkLimit', { walk: distance(why.walk_m), limit: distance(why.limit_m) });
     case 'in_plan':
       return t('plan.why.inPlan', { date: shortDate(why.date) });
     default:
       return t(`plan.why.${why.kind}`);
+  }
+}
+
+/**
+ * The card under a day with room for no more stops: why (no time left, the pace's walking, the day's walking, every
+ * stop too far, nothing open or in reach, or everything that matches already planned), and the choice that would make
+ * room: a step of the plan's choices, or none when it is a change on the plan itself (move or remove a stop).
+ */
+export function shortDayWords(
+  room: Exclude<DayRoom, { state: 'room' }>,
+  leaving: string | null,
+  stay: TripChoices['stay'],
+  t: TFunction,
+): { title: string; text: string; action: { label: string; step: string } | null } {
+  const interests = { label: t('plan.short.changeInterests'), step: 'interests' };
+  const title = leaving ? t('plan.short.leaving', { time: leaving }) : t('plan.short.title');
+  switch (room.state) {
+    case 'none':
+      return { title: t('plan.short.noneTitle'), text: t('plan.short.none'), action: interests };
+    case 'time':
+      return leaving
+        ? { title, text: t('plan.short.textLeaving'), action: { label: t('plan.short.leaveLater'), step: 'stay' } }
+        : { title, text: t('plan.short.text'), action: { label: t('plan.short.changeHours'), step: 'pace' } };
+    case 'pace':
+      return {
+        title,
+        text: t('plan.short.walk', { walk: distance(room.walk_m), limit: distance(room.limit_m) }),
+        action: { label: t('plan.short.changePace'), step: 'pace' },
+      };
+    case 'walked':
+      return {
+        title,
+        text: t('plan.short.walked', { walk: distance(room.walk_m), limit: distance(room.limit_m) }),
+        action: null,
+      };
+    case 'far':
+      // The stay the planner found is what is far: another may not be (Q286: the stay is chosen with the plan).
+      return stay === 'find'
+        ? { title, text: t('plan.short.farStay'), action: { label: t('plan.short.changeStay'), step: 'stay' } }
+        : { title, text: t('plan.short.farStart'), action: interests };
+    case 'closed':
+      return { title, text: t('plan.short.closed'), action: interests };
   }
 }
 

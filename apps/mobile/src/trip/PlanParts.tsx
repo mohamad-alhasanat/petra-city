@@ -15,7 +15,7 @@ import { RatingLine } from '../reviews/parts';
 import { useTheme } from '../theme';
 import { AppText, Button, MediaImage } from '../ui';
 import { shortDate } from '../ui/calendar';
-import { dayLabel, jod, legWords, lengthWords, timeRange } from './words';
+import { dayLabel, jod, legWords, lengthWords, timeRange, together } from './words';
 
 /** A day's colour: gold, ember, then the deep red, again from gold after the third day (canvas). */
 export interface DayColor {
@@ -197,7 +197,7 @@ function factOf(item: PlanItem, t: TFunction): string {
     }
     if (item.walk_m > 0) parts.push(formatDistance(item.walk_m));
   }
-  if (item.kind === 'meal') parts.push(t('plan.item.payThere'));
+  if (item.kind === 'meal') parts.push(together(t('plan.item.payThere')));
   else if (item.booked && item.price_fils !== null)
     parts.push(t('plan.item.forGroup', { price: jod(item.price_fils, t) }));
   return parts.join(' · ');
@@ -288,7 +288,14 @@ export function StopCard({
         )}
         {check && check.state === 'ok' && check.left !== null && (
           <AppText variant="small" tone="muted">
-            {t(item.kind === 'check_in' ? 'plan.check.roomsLeft' : 'plan.check.left', { count: check.left })}
+            {t(
+              item.kind === 'check_in'
+                ? 'plan.check.roomsLeft'
+                : item.kind === 'transfer_in' || item.kind === 'transfer_out'
+                  ? 'plan.check.vehiclesLeft'
+                  : 'plan.check.left',
+              { count: check.left },
+            )}
           </AppText>
         )}
         {problem && (

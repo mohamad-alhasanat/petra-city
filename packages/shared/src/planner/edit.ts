@@ -1,9 +1,10 @@
 // Changing a trip plan (Stage G1; Mohamad, 2026-12-11, Q296): Swap, Move, Remove and Add each give the new plan, or why
 // the change does not fit, and then nothing is changed. Booked times never move; the stay, the transfers and the
 // visitor's own bookings stay where they are.
-import { catalogOf } from './catalog.ts';
-import type { Candidate, Catalog, PlanRef, PlannerData } from './catalog.ts';
-import { placeChecked, timeDay } from './day.ts';
+import { PACES } from '../settings.ts';
+import { catalogOf, fitsNeeds, hasLength } from './catalog.ts';
+import type { Candidate, Catalog, PlanRecord, PlanRef, PlannerData } from './catalog.ts';
+import { placeChecked, positionsFor, timeDay } from './day.ts';
 import type { DayContext, PlanItem, PlanSlot, Why } from './day.ts';
 import { VERIFY_POSITIONS, droppable, estimateWalk, planRefs, planTotal, slotOf } from './plan.ts';
 import type { Plan, PlanDay } from './plan.ts';
@@ -246,15 +247,19 @@ function candidateFor(plan: Plan, input: EditInput, ref: PlanRef): Candidate | W
     (c) => c.key === key,
   );
   if (candidate) return candidate;
-  // In the pack but not for this group or these needs; otherwise gone.
-  const tables: Record<PlanRef['type'], readonly { readonly id: string }[]> = {
+  // In the pack but not planned: a listing that does not say how long it takes (Q292), or not for this group or these
+  // needs; otherwise gone.
+  const tables: Record<PlanRef['type'], readonly PlanRecord[]> = {
     places: input.data.places,
     activities: input.data.activities,
     amenities: input.data.amenities,
     trails: input.data.trails,
     events: input.data.events,
   };
-  return tables[ref.type].some((r) => r.id === ref.id) ? { kind: 'needs' } : { kind: 'gone' };
+  const record = tables[ref.type].find((r) => r.id === ref.id);
+  if (!record) return { kind: 'gone' };
+  if (ref.type === 'activities' && fitsNeeds(plan.choices, record) && !hasLength(record)) return { kind: 'no_length' };
+  return { kind: 'needs' };
 }
 
 export type MoveTarget =
@@ -307,6 +312,17 @@ export function moveItem(plan: Plan, input: EditInput, itemId: string, date: str
   return moveTo(plan, input, found, target);
 }
 
+/** The day a record is on in the plan: the day asked about when it is on it (a restaurant may be on two), else the first. */
+function dateIn(plan: Plan, key: string, day: string): string | null {
+  let first: string | null = null;
+  for (const d of plan.days) {
+    if (!d.items.some((i) => i.ref && keyOf(i.ref) === key)) continue;
+    if (d.date === day) return day;
+    first ??= d.date;
+  }
+  return first;
+}
+
 /** What a saved place would be on a day (the Add sheet): in the plan, fits (when), why not, or not a stop. */
 export type AddState =
   | { readonly state: 'in_plan'; readonly date: string }
@@ -321,10 +337,9 @@ export type AddState =
 export function addStates(plan: Plan, input: EditInput, date: string, refs: readonly PlanRef[]): Map<string, AddState> {
   const states = new Map<string, AddState>();
   const index = plan.days.findIndex((d) => d.date === date);
-  const inPlan = planRefs(plan);
   for (const ref of refs) {
     const key = keyOf(ref);
-    const on = inPlan.get(key);
+    const on = dateIn(plan, key, date);
     if (on) {
       states.set(key, { state: 'in_plan', date: on });
       continue;
@@ -358,7 +373,7 @@ export function addStates(plan: Plan, input: EditInput, date: string, refs: read
 /** Adds a saved place or a found record to a day, where it fits. */
 export function addItem(plan: Plan, input: EditInput, date: string, ref: PlanRef): Edited {
   const index = plan.days.findIndex((d) => d.date === date);
-  const on = planRefs(plan).get(keyOf(ref));
+  const on = dateIn(plan, keyOf(ref), date);
   if (on) return { ok: false, why: { kind: 'in_plan', date: on } };
   if (index < 0) return { ok: false, why: { kind: 'gone' } };
   const candidate = candidateFor(plan, input, ref);
@@ -366,6 +381,91 @@ export function addItem(plan: Plan, input: EditInput, date: string, ref: PlanRef
   const into = putIn(plan, input, index, plan.days[index]?.items ?? [], candidate, input.walk);
   if (!into.ok) return { ok: false, why: into.why };
   return { ok: true, plan: withDays(plan, new Map([[index, into]])) };
+}
+
+/**
+ * Whether a day has room for one more stop that matches the visitor's interests (the plan's "Nothing else fits this
+ * day"), and if not, what would make room:
+ * - room: one fits;
+ * - time: one would fit with more time (its walk is within the pace);
+ * - pace: one would fit with a pace that walks more (`walk_m`: the least the day would then walk; `limit_m`: this
+ *   pace's);
+ * - walked: with the day's other stops, any one would walk more than every pace (`limit_m`: the most any pace walks),
+ *   though one alone would not: moving or removing a stop makes room;
+ * - far: every one left is further than any pace walks in a day, there and back, even alone;
+ * - closed: none left is open or in reach that day;
+ * - none: everything that matches is in the plan already.
+ */
+export type DayRoom =
+  | { readonly state: 'room' }
+  | { readonly state: 'time' }
+  | { readonly state: 'pace'; readonly walk_m: number; readonly limit_m: number }
+  | { readonly state: 'walked'; readonly walk_m: number; readonly limit_m: number }
+  | { readonly state: 'far' }
+  | { readonly state: 'closed' }
+  | { readonly state: 'none' };
+
+/** The least walking a stop would add to a day, at any of its places in it (the walks guessed, as while choosing). */
+function addedWalk(items: readonly PlanItem[], candidate: Candidate): number {
+  let least = Number.POSITIVE_INFINITY;
+  for (const index of positionsFor(items, { region: 'day', open_end: false })) {
+    const before = items
+      .slice(0, index)
+      .reverse()
+      .find((i) => i.end_at)?.end_at;
+    const after = items.slice(index).find((i) => i.at)?.at;
+    const there = before ? estimateWalk(before, candidate.at).length_m : 0;
+    const on = after ? estimateWalk(candidate.endAt, after).length_m : 0;
+    const was = before && after ? estimateWalk(before, after).length_m : 0;
+    least = Math.min(least, there + candidate.walkM + on - was);
+  }
+  return least;
+}
+
+/** A stop's walk from where the day starts and back to where it ends, as the day's only stop (guessed). */
+function aloneWalk(items: readonly PlanItem[], candidate: Candidate): number {
+  const from = items.find((i) => i.end_at)?.end_at;
+  const to = [...items].reverse().find((i) => i.at)?.at;
+  const there = from ? estimateWalk(from, candidate.at).length_m : 0;
+  const back = to ? estimateWalk(candidate.endAt, to).length_m : 0;
+  return there + candidate.walkM + back;
+}
+
+export function dayRoom(plan: Plan, input: EditInput, date: string): DayRoom {
+  const index = plan.days.findIndex((d) => d.date === date);
+  const day = plan.days[index];
+  if (!day) return { state: 'none' };
+  const settings = input.data.settings;
+  const limitM = settings.paces[plan.choices.pace].km * 1000;
+  const longest = Math.max(...PACES.map((pace) => settings.paces[pace].km)) * 1000;
+  const inPlan = planRefs(plan);
+  let left = false;
+  let open = false;
+  let late = false;
+  let alone = false;
+  let leastWalk = Number.POSITIVE_INFINITY;
+  for (const candidate of catalogOf(input.data, plan.choices, input.now).candidates) {
+    if (candidate.group === 'event' || inPlan.has(candidate.key)) continue;
+    left = true;
+    // Tried as Add tries it: the walks guessed first, the real paths only where the guess fits.
+    const into = putIn(plan, input, index, day.items, candidate, input.walk);
+    if (into.ok) return { state: 'room' };
+    if (into.why.kind === 'closed' || into.why.kind === 'no_path' || into.why.kind === 'open_end') continue;
+    open = true;
+    const walkM = Math.max(
+      day.walk_m + addedWalk(day.items, candidate),
+      into.why.kind === 'walk_limit' ? into.why.walk_m : 0,
+    );
+    if (walkM <= limitM) late = true;
+    else leastWalk = Math.min(leastWalk, walkM);
+    if (aloneWalk(day.items, candidate) <= longest) alone = true;
+  }
+  if (!left) return { state: 'none' };
+  if (late) return { state: 'time' };
+  if (!open) return { state: 'closed' };
+  const walk_m = Math.round(leastWalk);
+  if (leastWalk <= longest) return { state: 'pace', walk_m, limit_m: limitM };
+  return alone ? { state: 'walked', walk_m, limit_m: longest } : { state: 'far' };
 }
 
 // ── The budget ─────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -58,20 +58,39 @@ export type Pace = (typeof PACES)[number];
 
 /** A time of day as visitors and Mohamad type it ("08:00"). */
 const clock = z.string({ error: 'time_invalid' }).regex(START_TIME_PATTERN, 'time_invalid');
-const whole = (min: number, max: number) =>
-  z.int({ error: 'number_invalid' }).min(min, 'number_invalid').max(max, 'number_invalid');
+/**
+ * The smallest and largest whole number each Trip planner box takes: planning margins, not facts about Petra. The
+ * dashboard names the range when a box is refused.
+ */
+export const TRIP_PLANNER_LIMITS = {
+  stops: [1, 8],
+  km: [1, 40],
+  min_per_km: [5, 40],
+  climb_min: [0, 60],
+  after_stop_min: [0, 120],
+  between_bookings_min: [0, 240],
+  site_min: [5, 600],
+  viewpoint_min: [5, 600],
+  meal_min: [15, 240],
+} as const satisfies Record<string, readonly [number, number]>;
+export type TripPlannerLimit = keyof typeof TRIP_PLANNER_LIMITS;
+
+const whole = (limit: TripPlannerLimit) => {
+  const [min, max] = TRIP_PLANNER_LIMITS[limit];
+  return z.int({ error: 'number_invalid' }).min(min, 'number_too_small').max(max, 'number_too_big');
+};
 
 /** One pace (Q283, Q290): stops a day, walking a day at most (km), and minutes per km on the flat. */
 export const PaceSettingsSchema = z.strictObject({
-  stops: whole(1, 8),
-  km: whole(1, 40),
-  min_per_km: whole(5, 40),
+  stops: whole('stops'),
+  km: whole('km'),
+  min_per_km: whole('min_per_km'),
 });
 export type PaceSettings = z.infer<typeof PaceSettingsSchema>;
 
 /** A meal's length and when it may start (Q293, Q299, Q300). */
 export const MealSettingsSchema = z.strictObject({
-  min: whole(15, 240),
+  min: whole('meal_min'),
   from: clock,
   to: clock,
 });
@@ -85,13 +104,13 @@ export type MealSettings = z.infer<typeof MealSettingsSchema>;
 export const TripPlannerSettingsSchema = z
   .strictObject({
     paces: z.strictObject({ easy: PaceSettingsSchema, moderate: PaceSettingsSchema, full: PaceSettingsSchema }),
-    climb_min: whole(0, 60),
+    climb_min: whole('climb_min'),
     day_start: clock,
     day_end: clock,
-    after_stop_min: whole(0, 120),
-    between_bookings_min: whole(0, 240),
-    site_min: whole(5, 600),
-    viewpoint_min: whole(5, 600),
+    after_stop_min: whole('after_stop_min'),
+    between_bookings_min: whole('between_bookings_min'),
+    site_min: whole('site_min'),
+    viewpoint_min: whole('viewpoint_min'),
     lunch: MealSettingsSchema,
     dinner: MealSettingsSchema,
   })

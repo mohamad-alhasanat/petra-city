@@ -185,6 +185,24 @@ export function partyFor(
   return { party: { adults, children, infants }, agesAsked: true };
 }
 
+/** It takes the visitor's needs: a wheelchair, a stroller. */
+export const fitsNeeds = (
+  choices: Pick<TripChoices, 'wheelchair' | 'stroller'>,
+  record: Readonly<Record<string, unknown>>,
+): boolean => (!choices.wheelchair || record.wheelchair === true) && (!choices.stroller || record.stroller === true);
+
+/**
+ * Q292: a tour or Things To Do listing is planned only when it says how long it takes: its own How long, or a bookable
+ * version's when Petra City books it.
+ */
+export function hasLength(activity: Readonly<Record<string, unknown>>): boolean {
+  const versions = versionsOf(activity);
+  if (bookingRulesOf(activity) !== null && versions.some(versionReady)) {
+    return versions.some((v) => versionReady(v) && (v.duration_min ?? 0) > 0);
+  }
+  return typeof activity.duration_min === 'number' && activity.duration_min > 0;
+}
+
 /** Words for matching a typed place with a transfer's ends: small letters, no marks, the small words left out. */
 const STOP_WORDS = new Set(['the', 'of', 'to', 'from', 'and', 'in', 'at', 'a', 'an', 'or']);
 function wordsOf(text: string): string[] {
@@ -269,8 +287,7 @@ export function catalogOf(data: PlannerData, choices: TripChoices, now: Date, op
   );
   const marked = (type: 'places' | 'activities' | 'amenities', id: string, date: string): boolean =>
     marks.get(availabilityId(type, id))?.[date] !== undefined;
-  const needsFit = (record: Readonly<Record<string, unknown>>): boolean =>
-    (!choices.wheelchair || record.wheelchair === true) && (!choices.stroller || record.stroller === true);
+  const needsFit = (record: Readonly<Record<string, unknown>>): boolean => fitsNeeds(choices, record);
   const matched = (subject: InterestSubject) => matchedInterests(data.interests, choices.interests, subject);
   /** Kept: it matches an interest, or any record is wanted. */
   const wanted = (interests: readonly string[]): boolean => interests.length > 0 || options.anyInterest === true;
@@ -446,10 +463,7 @@ export function catalogOf(data: PlannerData, choices: TripChoices, now: Date, op
     const key = `activities:${activity.id}`;
     const ownDuration = typeof activity.duration_min === 'number' ? activity.duration_min : null;
     // Q292: without How long (its own, or a bookable version's) it is never planned.
-    const lasts = booked
-      ? versions.some((v) => versionReady(v) && (v.duration_min ?? 0) > 0)
-      : ownDuration !== null && ownDuration > 0;
-    if (!lasts) continue;
+    if (!hasLength(activity)) continue;
     candidates.push({
       key,
       ref: { type: 'activities', id: activity.id },

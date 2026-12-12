@@ -143,8 +143,8 @@
       "children": "Children",
       "childrenHint": "Under 18",
       "age": "Child {{n}}’s age",
-      "years_one": "{{count}} year",
-      "years_other": "{{count}} years",
+      "yearsWord_one": "year",
+      "yearsWord_other": "years",
       "note": "Each listing counts children and infants by its own ages and prices, as when you book one listing."
     },
     "interests": {
@@ -320,6 +320,7 @@
       "closed": "It is not open, not running, or has no time or place left that day.",
       "open_end": "An event with no end time can only be the last thing in a day.",
       "needs": "It does not take your group or your needs.",
+      "no_length": "It doesn’t say how long it takes yet, so it can’t be timed in a plan.",
       "fixed": "This is set by your choices or bookings, so it stays where it is.",
       "gone": "It is no longer on Petra City."
     },
@@ -335,6 +336,8 @@
       "left_other": "{{count}} places left",
       "roomsLeft_one": "{{count}} room left",
       "roomsLeft_other": "{{count}} rooms left",
+      "vehiclesLeft_one": "{{count}} vehicle left",
+      "vehiclesLeft_other": "{{count}} vehicles left",
       "gone": "No longer available",
       "goneText": "It was taken off Petra City or is not taking bookings that day. Nothing was booked.",
       "full": "{{time}} is now full",
@@ -347,6 +350,8 @@
       "no_transfer_leave": "No listed transfer back takes your pickup time and your group, so the last day ends at the time you gave.",
       "budget": "Even the cheapest stay and transfers that fit come to {{price}}, more than your budget.",
       "no_meal": "No restaurant that serves {{meal}} is open then on {{date}}.",
+      "no_meal_walk": "Going to a restaurant that serves {{meal}} on {{date}} would walk more than your pace allows, so none is planned.",
+      "no_meal_time": "Going to a restaurant that serves {{meal}} on {{date}} doesn’t fit the day’s times, so none is planned.",
       "own": "Your booking {{name}} ({{code}}) doesn’t fit with your arriving, leaving or another booking.",
       "walks": "Some walks on {{date}} could not be timed on the paths. Your own times are kept as they are."
     },
@@ -360,8 +365,19 @@
       "title": "Nothing else fits this day",
       "leaving": "Nothing else fits before you leave at {{time}}",
       "text": "We never squeeze a stop into a day without time for it. Change your hours, or add something you saved.",
+      "textLeaving": "We never squeeze a stop into a day without time for it. Leave later, or add something you saved.",
+      "walk": "Another stop would make this day’s walk {{walk}}, more than your pace allows ({{limit}}). Choose a pace that walks more.",
+      "walked": "With this day’s other stops, another would make its walk {{walk}}, more than any pace allows ({{limit}}). Move a stop to another day, or remove one.",
+      "farStay": "Every stop left is too far to walk to and back from your stay in one day, at any pace.",
+      "farStart": "Every stop left is too far to walk to and back from your starting point in one day, at any pace.",
+      "closed": "Nothing else that matches your interests is open or within reach on this day. Add interests, or add something you saved.",
+      "noneTitle": "Nothing else matches your interests",
+      "none": "Everything that matches your interests is already in your plan. Add interests, or add something you saved.",
       "leaveLater": "Leave later",
-      "changeHours": "Change my hours"
+      "changeHours": "Change my hours",
+      "changePace": "Change the pace",
+      "changeInterests": "Change my interests",
+      "changeStay": "Change the stay"
     },
     "menu": {
       "more": "More for {{name}}",

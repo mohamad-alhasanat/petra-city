@@ -105,7 +105,7 @@ export default function Trip() {
 
         <View style={styles.section}>
           <View style={styles.sectionHead}>
-            <AppText variant="title" tone="text">
+            <AppText variant="title" tone="text" style={styles.headText}>
               {t('plan.home.yours')}
             </AppText>
             {past.length > 0 && (
@@ -174,7 +174,8 @@ export default function Trip() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: space['3'], paddingVertical: space['10'] },
-  centerText: { textAlign: 'center' },
+  // The screen's width, centred: sized to its own words, Android can draw a title wider than it measured and cut it.
+  centerText: { textAlign: 'center', alignSelf: 'stretch' },
   start: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -186,7 +187,9 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.85 },
   section: { gap: space['3'], marginTop: space['5'] },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space['3'] },
+  // In a row a title is sized to its own words, and Android can draw it wider than it measured and cut it ("YOUR").
+  headText: { flex: 1 },
   link: { minHeight: space['12'] - space['1'], justifyContent: 'center' },
   planRow: { flexDirection: 'row', alignItems: 'center', gap: space['3'] },
   planText: { flex: 1, gap: space['1'], minWidth: 0 },

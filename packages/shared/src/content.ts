@@ -613,7 +613,7 @@ export const PlaceInputSchema = z
      * An Archaeological Site's or Viewpoint's own "Time to allow" in trip plans, in minutes (Stage G1, Q291); empty uses
      * its category's time from Settings → Trip planner.
      */
-    visit_min: optional(z.int({ error: 'number_invalid' }).min(5, 'number_invalid').max(600, 'number_invalid')),
+    visit_min: optional(z.int({ error: 'number_invalid' }).min(5, 'number_too_small').max(600, 'number_too_big')),
     recommended,
     ...contactAndPrice,
     /** A restaurant's price range in words (Q83). */

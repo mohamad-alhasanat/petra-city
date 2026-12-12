@@ -7,7 +7,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Keyboard, StyleSheet, View } from 'react-native';
 import {
   BOOKING_DAYS_AHEAD,
   MAX_CHILD_AGE,
@@ -109,6 +109,16 @@ export default function NewPlan() {
   const [budgetText, setBudgetText] = useState('');
   /** No budget (Q286: the budget is optional); a new plan asks for one first. */
   const [noBudget, setNoBudget] = useState(false);
+  /** Time boxes on the step whose words are not a time: Continue waits until they are. */
+  const [wrongTimes, setWrongTimes] = useState<ReadonlySet<string>>(new Set());
+  const wrongTime = (key: string) => (wrong: boolean) =>
+    setWrongTimes((before) => {
+      if (before.has(key) === wrong) return before;
+      const after = new Set(before);
+      if (wrong) after.add(key);
+      else after.delete(key);
+      return after;
+    });
 
   // The first choices: the plan's being changed, or the starting ones (Petra City's day hours, Q294).
   useEffect(() => {
@@ -145,6 +155,11 @@ export default function NewPlan() {
     shown[key] ? t(`plan.problems.${shown[key]}`, { defaultValue: t('plan.problems.check') }) : null;
 
   const next = () => {
+    // A time typed wrong stays on its step, its words under it; the keyboard closes so they show.
+    if (wrongTimes.size > 0) {
+      Keyboard.dismiss();
+      return;
+    }
     const mine: Record<string, string> = Object.fromEntries(
       Object.entries(problems).filter(([key]) => stepOfProblem(key) === name),
     );
@@ -274,7 +289,8 @@ export default function NewPlan() {
   const lastDay = shortDate(addDays(choices.start, days - 1));
 
   return (
-    <Screen footer={footer}>
+    // A new step opens at its top (the screen is made anew for it).
+    <Screen key={name} footer={footer}>
       <Stack.Screen options={{ title: t('plan.title') }} />
       <StepHeader step={step + 1} total={STEPS.length} name={t(`plan.steps.${name}`)} />
       <AppText variant="display" tone="text" style={styles.intro}>
@@ -358,7 +374,7 @@ export default function NewPlan() {
               value={age}
               min={0}
               max={MAX_CHILD_AGE}
-              unit={(v) => t('plan.who.years', { count: v })}
+              unit={(v) => t('plan.who.yearsWord', { count: v })}
               onChange={(v) => set({ children: choices.children.map((a, j) => (j === i ? v : a)) })}
             />
           ))}
@@ -411,12 +427,16 @@ export default function NewPlan() {
               value={choices.day_start}
               onChange={(v) => v && set({ day_start: v })}
               error={here('day_start')}
+              required
+              onWrong={wrongTime('day_start')}
             />
             <TimeBox
               label={t('plan.pace.finish')}
               value={choices.day_end}
               onChange={(v) => v && set({ day_end: v })}
               error={here('day_end')}
+              required
+              onWrong={wrongTime('day_end')}
             />
           </View>
           <AppText variant="small" tone="muted">
@@ -474,6 +494,7 @@ export default function NewPlan() {
                 value={choices.arrive.time}
                 onChange={(time) => set({ arrive: { ...choices.arrive, time } })}
                 error={here('arrive.time')}
+                onWrong={wrongTime('arrive')}
               />
             </>
           ) : (
@@ -483,6 +504,7 @@ export default function NewPlan() {
               value={choices.arrive.time}
               onChange={(time) => set({ arrive: { ...choices.arrive, time } })}
               error={here('arrive.time')}
+              onWrong={wrongTime('arrive')}
             />
           )}
           <AppText variant="title" tone="text" style={layout.section}>
@@ -509,6 +531,7 @@ export default function NewPlan() {
                 value={choices.leave.time}
                 onChange={(time) => set({ leave: { ...choices.leave, time } })}
                 error={here('leave.time')}
+                onWrong={wrongTime('leave')}
               />
             </>
           ) : (
@@ -519,6 +542,7 @@ export default function NewPlan() {
               value={choices.leave.time}
               onChange={(time) => set({ leave: { ...choices.leave, time } })}
               error={here('leave.time')}
+              onWrong={wrongTime('leave')}
             />
           )}
         </View>
@@ -584,6 +608,7 @@ function EndTime({
   value,
   onChange,
   error,
+  onWrong,
 }: {
   label: string;
   hint?: string;
@@ -591,12 +616,15 @@ function EndTime({
   value: string | null;
   onChange: (value: string | null) => void;
   error: string | null;
+  onWrong: (wrong: boolean) => void;
 }) {
   const { t } = useTranslation();
   const [unsure, setUnsure] = useState(value === null);
   return (
     <>
-      {!unsure && <TimeBox label={label} hint={hint} value={value} onChange={onChange} error={error} />}
+      {!unsure && (
+        <TimeBox label={label} hint={hint} value={value} onChange={onChange} error={error} onWrong={onWrong} />
+      )}
       <SwitchField
         label={t('plan.stay.notSure')}
         hint={notSure}
@@ -675,5 +703,6 @@ const styles = StyleSheet.create({
   back: { flex: 1 },
   continue: { flex: 2 },
   center: { alignItems: 'center', gap: space['3'], paddingVertical: space['10'] },
-  centerText: { textAlign: 'center' },
+  // The screen's width, centred: sized to its own words, Android can draw a title wider than it measured and cut it.
+  centerText: { textAlign: 'center', alignSelf: 'stretch' },
 });

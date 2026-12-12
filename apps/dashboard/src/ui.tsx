@@ -138,11 +138,16 @@ export function ErrorNotice({ error, children }: { error: unknown; children?: Re
   );
 }
 
+/** The message code for one field (or anything inside it, like "name.en"), from the API's field problems. */
+export function fieldCode(error: unknown, field: string): string | undefined {
+  if (!(error instanceof ApiError)) return undefined;
+  return error.fields.find((f) => f.field === field || f.field.startsWith(`${field}.`))?.message;
+}
+
 /** The message for one field (or anything inside it, like "name.en"), from the API's field problems. */
 export function fieldError(error: unknown, field: string): string | undefined {
-  if (!(error instanceof ApiError)) return undefined;
-  const problem = error.fields.find((f) => f.field === field || f.field.startsWith(`${field}.`));
-  return problem ? fieldMessage(problem.message) : undefined;
+  const code = fieldCode(error, field);
+  return code === undefined ? undefined : fieldMessage(code);
 }
 
 export function formatDate(iso: string): string {

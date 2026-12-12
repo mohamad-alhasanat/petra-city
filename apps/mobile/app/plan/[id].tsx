@@ -13,6 +13,7 @@ import {
   applyCheck,
   bookedItems,
   checkRequestOf,
+  dayRoom,
   droppable,
   fitBudget,
   planTotal,
@@ -21,7 +22,7 @@ import {
   space,
   touchTargetMin,
 } from '@petra-city/shared';
-import type { Edited, Plan, PlanCheckView, PlanItem, PlanRef, Position, Why } from '@petra-city/shared';
+import type { DayRoom, Edited, Plan, PlanCheckView, PlanItem, PlanRef, Position, Why } from '@petra-city/shared';
 import { AccountApiError, call } from '../../src/account/api';
 import { useContent } from '../../src/content/ContentProvider';
 import { formatDistance } from '../../src/content/text';
@@ -46,7 +47,7 @@ import {
 import type { DayColor } from '../../src/trip/PlanParts';
 import { AddSheet, DeleteSheet, MoveSheet, NotFitSheet, StopMenu, SwapSheet } from '../../src/trip/PlanSheets';
 import { useTrip } from '../../src/trip/store';
-import { dayLabel, guestsWords, jod, planLine, planName } from '../../src/trip/words';
+import { dayLabel, guestsWords, jod, planLine, planName, shortDayWords } from '../../src/trip/words';
 import { AppText, Button, Notice, Screen, layout } from '../../src/ui';
 import { longDay } from '../../src/ui/calendar';
 import { RECORD_PATH } from '../../src/ui/lists';
@@ -117,6 +118,15 @@ export default function PlanScreen() {
     () => (plan && walker ? mapOf(plan, walker, dayIndex, dayColor) : null),
     [plan, walker, dayIndex, dayColor],
   );
+  // The day shown with fewer stops than its pace: is there time for one more that matches the interests, and if not,
+  // why (the card under the day says so only when nothing fits).
+  const room = useMemo((): DayRoom | null => {
+    const day = plan && dayIndex !== null ? plan.days[dayIndex] : undefined;
+    if (!plan || !input || !day) return null;
+    const stops = day.items.filter((i) => i.kind === 'stop').length;
+    if (stops >= input.data.settings.paces[plan.choices.pace].stops) return null;
+    return dayRoom(plan, input, day.date);
+  }, [plan, input, dayIndex]);
 
   if (trip === undefined || source === undefined) {
     return (
@@ -235,6 +245,7 @@ export default function PlanScreen() {
       </View>
     ) : null;
 
+  // The total on its own line and the button the screen's width, as when booking: its words never break in two.
   const footer =
     asked !== null ? (
       <View style={styles.footer}>
@@ -242,17 +253,15 @@ export default function PlanScreen() {
           <AppText variant="title" tone="text">
             {jod(total, t)}
           </AppText>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="muted" style={styles.shrink}>
             {`${t('plan.bookings', { count: booked.length })} · ${guestsWords(plan.choices, t)}`}
           </AppText>
         </View>
-        <View style={styles.checkButton}>
-          <Button
-            label={check === 'checking' ? t('plan.check.checking') : t('plan.check.do')}
-            onPress={() => void runCheck()}
-            disabled={check === 'checking'}
-          />
-        </View>
+        <Button
+          label={check === 'checking' ? t('plan.check.checking') : t('plan.check.do')}
+          onPress={() => void runCheck()}
+          disabled={check === 'checking'}
+        />
       </View>
     ) : undefined;
 
@@ -292,7 +301,9 @@ export default function PlanScreen() {
           />
         )}
         {fitNeeds !== null && budget !== null && fitNeeds > budget && (
-          <Notice kind="attention">{t('plan.budget.stillOver', { price: jod(fitNeeds, t) })}</Notice>
+          <Notice kind="attention">
+            <AppText tone="onAttention">{t('plan.budget.stillOver', { price: jod(fitNeeds, t) })}</AppText>
+          </Notice>
         )}
         {check === 'offline' && (
           <View style={[styles.banner, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -302,7 +313,11 @@ export default function PlanScreen() {
             </AppText>
           </View>
         )}
-        {check === 'error' && <Notice kind="attention">{t('plan.check.error')}</Notice>}
+        {check === 'error' && (
+          <Notice kind="attention">
+            <AppText tone="onAttention">{t('plan.check.error')}</AppText>
+          </Notice>
+        )}
         {asked !== null && check !== 'offline' && (
           <AppText variant="small" tone="muted">
             {checkedAt ? t('plan.check.at', { time: checkedAt }) : t('plan.check.notYet')}
@@ -310,17 +325,22 @@ export default function PlanScreen() {
         )}
         {plan.issues.map((issue, i) => (
           <Notice key={i} kind="attention">
-            {issue.kind === 'no_meal'
-              ? t('plan.issue.no_meal', { meal: t(`plan.meal.${issue.meal}`).toLowerCase(), date: longDay(issue.date) })
-              : issue.kind === 'own'
-                ? t('plan.issue.own', { name: issue.name, code: issue.code })
-                : issue.kind === 'walks'
-                  ? t('plan.issue.walks', { date: longDay(issue.date) })
-                  : issue.kind === 'no_transfer'
-                    ? t(`plan.issue.no_transfer_${issue.end}`)
-                    : issue.kind === 'budget'
-                      ? t('plan.issue.budget', { price: jod(issue.needs_fils, t) })
-                      : t('plan.issue.no_stay')}
+            <AppText tone="onAttention">
+              {issue.kind === 'no_meal'
+                ? t(issue.why ? `plan.issue.no_meal_${issue.why}` : 'plan.issue.no_meal', {
+                    meal: t(`plan.meal.${issue.meal}`).toLowerCase(),
+                    date: longDay(issue.date),
+                  })
+                : issue.kind === 'own'
+                  ? t('plan.issue.own', { name: issue.name, code: issue.code })
+                  : issue.kind === 'walks'
+                    ? t('plan.issue.walks', { date: longDay(issue.date) })
+                    : issue.kind === 'no_transfer'
+                      ? t(`plan.issue.no_transfer_${issue.end}`)
+                      : issue.kind === 'budget'
+                        ? t('plan.issue.budget', { price: jod(issue.needs_fils, t) })
+                        : t('plan.issue.no_stay')}
+            </AppText>
           </Notice>
         ))}
 
@@ -354,8 +374,10 @@ export default function PlanScreen() {
           const lastStop = [...day.items].reverse().find((i) => !isBase(i));
           const stops = day.items.filter((i) => i.kind === 'stop').length;
           const last = index === plan.days.length - 1;
-          const leaving = last ? plan.choices.leave.time : null;
-          const short = stops < data.settings.paces[plan.choices.pace].stops;
+          const short =
+            room && room.state !== 'room'
+              ? shortDayWords(room, last ? plan.choices.leave.time : null, plan.choices.stay, t)
+              : null;
           return (
             <View key={day.date} style={styles.dayList}>
               <AppText variant="small" tone="muted">
@@ -384,16 +406,18 @@ export default function PlanScreen() {
               {short && (
                 <View style={[styles.dashedCard, { borderColor: colors.textMuted }]}>
                   <AppText variant="strong" tone="text">
-                    {leaving ? t('plan.short.leaving', { time: leaving }) : t('plan.short.title')}
+                    {short.title}
                   </AppText>
                   <AppText variant="small" tone="body">
-                    {t('plan.short.text')}
+                    {short.text}
                   </AppText>
-                  <Button
-                    kind="outline"
-                    label={leaving ? t('plan.short.leaveLater') : t('plan.short.changeHours')}
-                    onPress={() => changeChoices(leaving ? 'stay' : 'pace')}
-                  />
+                  {short.action && (
+                    <Button
+                      kind="outline"
+                      label={short.action.label}
+                      onPress={() => short.action && changeChoices(short.action.step)}
+                    />
+                  )}
                 </View>
               )}
               <Button
@@ -546,7 +570,8 @@ export default function PlanScreen() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: space['3'], paddingVertical: space['10'] },
-  centerText: { textAlign: 'center' },
+  // The screen's width, centred: sized to its own words, Android can draw a title wider than it measured and cut it.
+  centerText: { textAlign: 'center', alignSelf: 'stretch' },
   pressed: { opacity: 0.7 },
   headerButton: { width: touchTargetMin, height: touchTargetMin, alignItems: 'center', justifyContent: 'center' },
   mapButton: {
@@ -574,9 +599,9 @@ const styles = StyleSheet.create({
   },
   bannerText: { flex: 1 },
   dashedCard: { gap: space['2'], padding: space['4'], borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed' },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: space['3'] },
-  sum: { flex: 1, gap: space['1'] / 2 },
-  checkButton: { flex: 1.4 },
+  footer: { gap: space['2'] },
+  sum: { flexDirection: 'row', alignItems: 'baseline', gap: space['3'] },
+  shrink: { flexShrink: 1 },
   full: { flex: 1 },
   fullTop: { position: 'absolute', top: space['10'], start: 0, end: 0 },
   close: {

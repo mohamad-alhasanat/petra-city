@@ -269,6 +269,8 @@ export function ChoiceLists({ list }: { list: OptionList | 'suggested' | 'distan
               </p>
             )}
             {done && <Notice kind="success">{done}</Notice>}
+            {/* Saving what a Trip interest includes builds the content pack (Q284): its version, or why it failed. */}
+            <PackResultNotice result={pack} />
             {loadError !== null && <ErrorNotice error={loadError} />}
             {error !== null && errorFor === null && <ErrorNotice error={error} />}
             {!lists && loadError === null && <p className="muted">{t('app.loading')}</p>}

@@ -196,7 +196,8 @@ export function VersionsEditor({
           <p className="version-box-title">{t('versions.number', { n: chosen + 1 })}</p>
           <div className="tour-grid">
             {box('name', t('versions.nameLabel'), all.length > 1 ? t('versions.nameNeeded') : t('versions.nameHint'))}
-            {box('duration', t('versions.lengthLabel'), t('versions.lengthHint'), 'numeric')}
+            {/* How long is needed before publishing (Q292): trip plans fit it in without overlapping the next stop. */}
+            {box('duration', `${t('versions.lengthLabel')} ${t('edit.required')}`, t('versions.lengthHint'), 'numeric')}
             <SelectField
               id={`${id}-${chosen}-unit`}
               label={t('versions.count')}

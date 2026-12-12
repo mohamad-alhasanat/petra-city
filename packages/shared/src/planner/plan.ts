@@ -3,12 +3,13 @@
 // day keeps its times: the walks, the time kept free, opening hours, meal hours and the visitor's hours (Q290–Q299).
 //
 // How a plan is made, in order:
-// 1. The stay and the transfers asked for, in the Petra City order, within the budget when it allows (Q286).
+// 1. The stay and the transfers asked for, in the Petra City order, within the budget when it allows (Q286); a stay with
+//    a stop in reach on foot for the pace first.
 // 2. Each day's fixed items: arriving or the transfer, check-in, the visitor's own bookings (Q297), leaving.
 // 3. Lunch's time kept, then the stops, day by day in turns (the best spread over the days, and two of one type not on
 //    one day while others fit), within each day's stops and walking for the pace (Q283).
-// 4. Lunch and dinner at the restaurant that serves the meal and adds the least walking (an unused one first), and an
-//    event.
+// 4. Lunch and dinner at the restaurant that serves the meal and adds the least walking and waiting for its hours (an
+//    unused one first), and an event.
 // 5. Walks are estimated while choosing (a straight line, made longer for the paths' turns); then every day is timed on
 //    the real paths: when a day no longer fits, its lowest stop is left out, and a stop that now fits may take its place.
 import { distanceM } from '../geo-math.ts';
@@ -17,8 +18,8 @@ import { catalogOf } from './catalog.ts';
 import type { Candidate, Meal, PlanOffer, PlanRef, PlannerData, StayOption, TransferOption } from './catalog.ts';
 import { planDates, planNights } from './choices.ts';
 import type { TripChoices } from './choices.ts';
-import { isPaceStop, placeChecked, placeInDay, timeDay } from './day.ts';
-import type { DayContext, Fit, PlanItem, PlanSlot, Why } from './day.ts';
+import { fitsInDay, isPaceStop, keptFree, placeChecked, placeInDay, timeDay } from './day.ts';
+import type { DayContext, PlanItem, PlanSlot, Why } from './day.ts';
 import { MIDNIGHT, NO_WALK, minutesOf } from './timing.ts';
 import type { WalkEstimate, WalkFn } from './timing.ts';
 
@@ -42,8 +43,11 @@ export type PlanIssue =
   | { readonly kind: 'no_transfer'; readonly end: 'arrive' | 'leave' }
   /** Even the cheapest stay and transfers that fit cost more than the budget (Q286). */
   | { readonly kind: 'budget'; readonly needs_fils: number }
-  /** A day has time for a meal, but no restaurant that serves it is open then. */
-  | { readonly kind: 'no_meal'; readonly date: string; readonly meal: Meal }
+  /**
+   * A day has time for a meal, but no restaurant that serves it is open then; or (`why`) one is, but going there would
+   * walk more than the pace allows, or not keep the day's times.
+   */
+  | { readonly kind: 'no_meal'; readonly date: string; readonly meal: Meal; readonly why?: 'walk' | 'time' }
   /** One of the visitor's own bookings does not fit with their arrival, leaving or another booking. */
   | { readonly kind: 'own'; readonly code: string; readonly name: string; readonly why: Why }
   /** Some walks of a day could not be timed on the paths (the visitor's own times are kept as they are). */
@@ -243,9 +247,19 @@ export function makePlan(input: PlanInput): Plan {
   // A stay whose check-in closes before the visitor reaches Petra is not planned.
   const shortestDrive = inOptions.length > 0 ? Math.min(...inOptions.map((t) => t.drive_min)) : 0;
   const reachPetra = arrival === null ? dayStart : arrival + shortestDrive;
-  const stayOptions = (choices.stay === 'find' ? catalog.stays(nights) : []).filter(
+  const stays = (choices.stay === 'find' ? catalog.stays(nights) : []).filter(
     (s) => s.check_in_until === null || s.check_in_until >= reachPetra,
   );
+  // Every day starts and ends at the stay: one from which no stop is in reach on foot for the pace (there, the stop's own
+  // walking and back) fits the plan less, so it comes after those that have one (fit first, then the order, Q286).
+  const limitM = settings.paces[pace].km * 1000;
+  const inReach = (at: Position): boolean =>
+    catalog.candidates.some(
+      (c) =>
+        c.group !== 'event' && estimateWalk(at, c.at).length_m + c.walkM + estimateWalk(c.endAt, at).length_m <= limitM,
+    );
+  const reachable = new Set(stays.filter((s) => inReach(s.at)));
+  const stayOptions = [...stays.filter((s) => reachable.has(s)), ...stays.filter((s) => !reachable.has(s))];
   if (choices.stay === 'find' && stayOptions.length === 0) issues.push({ kind: 'no_stay' });
   if (choices.arrive.transfer && inOptions.length === 0) issues.push({ kind: 'no_transfer', end: 'arrive' });
   if (choices.leave.transfer && outOptions.length === 0) issues.push({ kind: 'no_transfer', end: 'leave' });
@@ -467,31 +481,61 @@ export function makePlan(input: PlanInput): Plan {
 
   // 4. Meals at the restaurant that serves them and adds the least walking (one not used yet first); an event.
   const usedRestaurants = new Set<string>();
-  const mealAt = (d: Draft, meal: Meal): boolean => {
+  /**
+   * The minutes a meal would wait for its hours after the item before it, the walk aside: lunch is not put first on a
+   * morning that has stops to fill it (the day's first item at its own time, before "Leave by" moves it).
+   */
+  const idleBefore = (items: readonly PlanItem[], id: string, open: number): number => {
+    const index = items.findIndex((i) => i.id === id);
+    const meal = items[index];
+    const prev = items[index - 1];
+    if (!meal || !prev) return 0;
+    const prevEnd = index === 1 ? prev.from + prev.duration : prev.end;
+    return Math.max(0, meal.from - Math.max(open, prevEnd + keptFree(prev, meal, settings)));
+  };
+  /** Puts a meal in a day; null when it went in, or why no restaurant could (closed: none that serves it is open). */
+  const mealAt = (d: Draft, meal: Meal): Why | null => {
+    let miss: Why | null = null;
     for (const again of [false, true]) {
-      let best: { fit: Fit; key: string } | null = null;
+      let best: { slots: PlanSlot[]; cost: number; key: string } | null = null;
       for (const restaurant of catalog.restaurants) {
         if (usedRestaurants.has(restaurant.key) !== again) continue;
         for (const offer of offersOn(restaurant, d.date, meal)) {
-          const placed = placeInDay(d.slots, slotOf(restaurant, offer, d.date, meal), estimateCtx(d));
-          if (!placed.ok) continue;
-          if (best === null || placed.fit.cost < best.fit.cost) best = { fit: placed.fit, key: restaurant.key };
+          const slot = slotOf(restaurant, offer, d.date, meal);
+          const { fits, why } = fitsInDay(d.slots, slot, estimateCtx(d));
+          if (fits.length === 0) {
+            if (why && why.kind !== 'closed') miss ??= why;
+            continue;
+          }
+          // Where it adds the least walking and waiting.
+          for (const fit of fits) {
+            const cost = fit.cost + idleBefore(fit.items, slot.id, d.open);
+            if (best === null || cost < best.cost) best = { slots: fit.slots, cost, key: restaurant.key };
+          }
           break;
         }
       }
       if (best) {
-        d.slots = best.fit.slots;
+        d.slots = best.slots;
         usedRestaurants.add(best.key);
-        return true;
+        return null;
       }
     }
-    return false;
+    return miss ?? { kind: 'closed' };
   };
+  /** A meal no restaurant could take, and why: none open then, the day's walk, or the day's times. */
+  const noMeal = (date: string, meal: Meal, why: Why): PlanIssue =>
+    why.kind === 'walk_limit'
+      ? { kind: 'no_meal', date, meal, why: 'walk' }
+      : why.kind === 'closed'
+        ? { kind: 'no_meal', date, meal }
+        : { kind: 'no_meal', date, meal, why: 'time' };
   for (const d of drafts) {
     const kept = d.slots.find((s) => s.kind === 'meal' && s.ref === null);
     if (kept) {
       d.slots = d.slots.filter((s) => s !== kept);
-      if (!mealAt(d, 'lunch')) issues.push({ kind: 'no_meal', date: d.date, meal: 'lunch' });
+      const why = mealAt(d, 'lunch');
+      if (why) issues.push(noMeal(d.date, 'lunch', why));
     }
     // Dinner only on days with an evening that has its time.
     const dinnerTime = anchorSlot(
@@ -503,8 +547,9 @@ export function makePlan(input: PlanInput): Plan {
       'evening',
       { duration: settings.dinner.min, meal: 'dinner', fixed: false },
     );
-    if (placeInDay(d.slots, dinnerTime, estimateCtx(d)).ok && !mealAt(d, 'dinner')) {
-      issues.push({ kind: 'no_meal', date: d.date, meal: 'dinner' });
+    if (placeInDay(d.slots, dinnerTime, estimateCtx(d)).ok) {
+      const why = mealAt(d, 'dinner');
+      if (why) issues.push(noMeal(d.date, 'dinner', why));
     }
     for (const event of catalog.candidates) {
       if (event.group !== 'event' || used.has(event.key)) continue;

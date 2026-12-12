@@ -127,6 +127,8 @@ export type Why =
   | { readonly kind: 'open_end' }
   /** It does not take the group or the visitor's needs (wheelchair, stroller). */
   | { readonly kind: 'needs' }
+  /** A tour or Things To Do listing that does not say how long it takes (Q292): never planned. */
+  | { readonly kind: 'no_length' }
   /** Already in the plan. */
   | { readonly kind: 'in_plan'; readonly date: string }
   /** Set by the visitor's choices or bookings: it stays where it is. */

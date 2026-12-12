@@ -674,7 +674,7 @@
     "price_info": "Price information",
     "kind": "What to clean up",
     "provider": "Provider",
-    "duration_min": "Duration (minutes)",
+    "duration_min": "How long, in minutes",
     "type": "Type",
     "notes": "Notes",
     "severity": "Severity",
@@ -1895,7 +1895,7 @@
           "Visitors plan a trip in the app’s My Trip, on their phone, from what is published. Settings → Trip planner holds the numbers it uses so times never overlap. Pace and walking: for Easy, Moderate and Full, how many stops a day, how many km on foot a day and the minutes per km; and the minutes added per 100 m of climb. The day: the hours a day starts and ends (each visitor can change their own). Time kept free: after every stop, and between two bookings. Time at a place: a site and a viewpoint. Meals: lunch and dinner, how long, and when they may start.",
           "Save sends the numbers to phones with the next content update. Back to the starting numbers puts the first ones back. Left out of plans lists the live tours and Things To Do with no How long: open one to add it. A tour or Things To Do listing now needs How long (each version) before it is published or sent.",
           "Settings → Choice lists → Trip interests: the interests visitors choose. Includes… under each one says what it brings into a plan: app categories, Things To Do types (Any, or Only these) and trails (None, All trails, or Only these). Food and cooking, Culture and local life, Family time and Evenings include no Things To Do type until you choose them.",
-          "An Archaeological Site or a Viewpoint may have its own Time to allow (minutes) on Price and hours; empty, the planner uses the Trip planner’s time for its kind."
+          "An Archaeological Site or a Viewpoint may have its own Time to allow (minutes) under Opening hours on its page; empty, the planner uses the Trip planner’s time for its kind."
         ]
       },
       {
@@ -3463,7 +3463,7 @@
     "title": "Versions",
     "hint": "Up to {{max}} versions, such as a morning class and a private class: each with its own name, length, price, start times and places. Words, photos, the meeting point and the cancellation rule are the listing’s.",
     "name": "Name",
-    "length": "Length",
+    "length": "How long",
     "priceColumn": "Price",
     "times": "Start times",
     "places": "Places",
@@ -3489,8 +3489,8 @@
     "nameLabel": "Name",
     "nameHint": "Optional with one version. Visitors see it when there are several.",
     "nameNeeded": "Visitors choose by this name, such as Morning class.",
-    "lengthLabel": "Length, minutes",
-    "lengthHint": "180 for 3 hours.",
+    "lengthLabel": "How long, in minutes",
+    "lengthHint": "Trip plans need it, so the next stop never overlaps. 180 for 3 hours.",
     "count": "How the price counts",
     "countHint": "Per person and per hour count each person. Every other choice is one price for the whole party.",
     "price": "Price, JOD",
@@ -3878,7 +3878,10 @@
       "lede": "Tours and Things To Do listings without How long are never put in a plan, because their times could overlap. Add How long to put them back.",
       "none": "None: every published tour and Things To Do listing has How long.",
       "petraCity": "Petra City"
-    }
+    },
+    "range": "Enter a whole number from {{min}} to {{max}}.",
+    "fix_one": "Not saved: {{count}} box needs a change. It says why.",
+    "fix_other": "Not saved: {{count}} boxes need a change. Each one says why."
   },
   "stayBooking": {
     "instant": "Confirm instantly",

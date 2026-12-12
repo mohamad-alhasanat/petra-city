@@ -5378,9 +5378,13 @@ dl.facts.money dd {
   padding: 0 var(--space-2);
   font-weight: 600;
 }
-.planner-save {
+.planner-form .planner-save {
+  margin-top: 0;
+}
+.planner-status {
   display: grid;
-  gap: var(--space-3);
+  flex-basis: 100%;
+  gap: var(--space-2);
 }
 .planner-left-out {
   display: grid;

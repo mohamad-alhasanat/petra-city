@@ -238,7 +238,9 @@ export function ListingCard({
         {item.paused ? <AppText style={styles.reason}>{t('documents.pausedLine')}</AppText> : null}
         {notInPlans ? (
           <View style={styles.planNote}>
-            <Notice>{t('provider.versions.notInPlans')}</Notice>
+            <Notice>
+              <AppText>{t('provider.versions.notInPlans')}</AppText>
+            </Notice>
             <AppText variant="small" tone="muted">
               {t('provider.versions.stillBooked')}
             </AppText>

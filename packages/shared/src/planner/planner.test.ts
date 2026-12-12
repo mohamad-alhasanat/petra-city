@@ -14,7 +14,17 @@ import { TripChoicesSchema } from './choices.ts';
 import type { TripChoices } from './choices.ts';
 import { isPaceStop, keptFree } from './day.ts';
 import type { PlanItem } from './day.ts';
-import { addItem, fitBudget, moveItem, moveTargets, removeItem, swapItem, swapOptions } from './edit.ts';
+import {
+  addItem,
+  addStates,
+  dayRoom,
+  fitBudget,
+  moveItem,
+  moveTargets,
+  removeItem,
+  swapItem,
+  swapOptions,
+} from './edit.ts';
 import type { TripInterest } from './interests.ts';
 import { makePlan, planTotal } from './plan.ts';
 import type { Plan } from './plan.ts';
@@ -37,6 +47,7 @@ const VIEW = id(3);
 const LUNCH_PLACE = id(4);
 const BREAKFAST_ONLY = id(5);
 const STAY = id(6);
+const FAR_STAY = id(7);
 const TOUR = id(10);
 const COOKING = id(11);
 const NO_LENGTH = id(12);
@@ -450,6 +461,43 @@ describe('making a plan', () => {
     expectTimesKept(p);
     for (const s of stops(p)) expect(s.end).toBeLessThanOrEqual(minutesOf('10:00'));
   });
+
+  it('puts lunch after the morning’s stops, never first with the morning left empty', () => {
+    for (const p of [
+      plan(),
+      plan({ days: 2, stay: 'own' }),
+      plan({ arrive: { transfer: false, place: '', time: '10:30' } }),
+    ]) {
+      for (const day of p.days) {
+        const lunch = day.items.find((i) => i.meal === 'lunch');
+        if (!lunch) continue;
+        expect(day.items.some((i) => i.kind === 'stop' && i.end <= lunch.start)).toBe(true);
+      }
+      expectTimesKept(p);
+    }
+  });
+
+  it('chooses a stay with a stop in reach on foot for the pace before one too far from every stop', () => {
+    const far: PlanRecord = {
+      ...(places.find((p) => p.id === STAY) as PlanRecord),
+      id: FAR_STAY,
+      name: { en: 'Sample far hotel' },
+      location: [35.468, 30.19],
+      recommended: true,
+    };
+    const both = data({ places: [...places, far] });
+    // First in the order (recommended), but no stop is in reach from it.
+    expect(catalogOf(both, choices({ days: 2, stay: 'find' }), NOW).stays([START])[0]?.ref.id).toBe(FAR_STAY);
+    const p = makePlan({ data: both, choices: choices({ days: 2, stay: 'find' }), walk, now: NOW });
+    expect(p.days[0]?.items.find((i) => i.kind === 'check_in')?.ref?.id).toBe(STAY);
+    expect(stops(p).length).toBeGreaterThan(0);
+    // With only the far one, it is planned; its meals say why no restaurant could take them.
+    const farOnly = data({ places: [...places.filter((x) => x.id !== STAY), far] });
+    const alone = makePlan({ data: farOnly, choices: choices({ days: 2, stay: 'find' }), walk, now: NOW });
+    expect(alone.days[0]?.items.find((i) => i.kind === 'check_in')?.ref?.id).toBe(FAR_STAY);
+    expect(alone.issues).toContainEqual({ kind: 'no_meal', date: START, meal: 'dinner', why: 'walk' });
+    expectTimesKept(alone);
+  });
 });
 
 describe('changing a plan (Q296)', () => {
@@ -523,6 +571,57 @@ describe('changing a plan (Q296)', () => {
     } else {
       expect(added.why.kind).not.toBe('gone');
     }
+  });
+
+  it('says a listing without How long cannot be added, and names the day asked about for a restaurant on two', () => {
+    expect(addItem(plan(), input, START, { type: 'activities', id: NO_LENGTH })).toEqual({
+      ok: false,
+      why: { kind: 'no_length' },
+    });
+    const p = plan({ days: 2, stay: 'own' });
+    const lunch = { type: 'places' as const, id: LUNCH_PLACE };
+    for (const day of p.days) {
+      expect(addStates(p, input, day.date, [lunch]).get(`places:${LUNCH_PLACE}`)).toEqual({
+        state: 'in_plan',
+        date: day.date,
+      });
+    }
+  });
+
+  it('tells a day with room for another stop from a full one, and what would make room', () => {
+    const p = plan();
+    const removed = removeItem(p, input, (stops(p)[0] as PlanItem).id);
+    expect(removed.ok && dayRoom(removed.plan, input, START)).toEqual({ state: 'room' });
+    // Everything that matches is planned.
+    expect(dayRoom(plan({ interests: ['food'] }), input, START)).toEqual({ state: 'none' });
+    // More time would make room.
+    expect(dayRoom(plan({ day_start: '08:00', day_end: '09:00', interests: ['history'] }), input, START)).toEqual({
+      state: 'time',
+    });
+    // Only a pace that walks more would.
+    const easy = dayRoom(plan({ pace: 'easy', interests: ['hiking'] }), input, START);
+    expect(easy.state).toBe('pace');
+    if (easy.state === 'pace') {
+      expect(easy.limit_m).toBe(settings.paces.easy.km * 1000);
+      expect(easy.walk_m).toBeGreaterThan(easy.limit_m);
+    }
+    // No pace walks that much with the day's other stops, though a stop alone would fit: moving one makes room.
+    const paces = {
+      easy: { ...settings.paces.easy, km: 7 },
+      moderate: { ...settings.paces.moderate, km: 7 },
+      full: { ...settings.paces.full, km: 7 },
+    };
+    const tight = { data: data({ settings: { ...settings, paces } }), walk, now: NOW };
+    expect(dayRoom(p, tight, START)).toMatchObject({ state: 'walked', limit_m: 7000 });
+    // Every stop is further than any pace walks from the only stay.
+    const far: PlanRecord = {
+      ...(places.find((x) => x.id === STAY) as PlanRecord),
+      id: FAR_STAY,
+      location: [35.468, 30.19],
+    };
+    const farOnly = data({ places: [...places.filter((x) => x.id !== STAY), far] });
+    const alone = makePlan({ data: farOnly, choices: choices({ days: 2, stay: 'find' }), walk, now: NOW });
+    expect(dayRoom(alone, { data: farOnly, walk, now: NOW }, START)).toEqual({ state: 'far' });
   });
 
   it('makes a plan fit its budget again, never touching the visitor’s own choices', () => {
