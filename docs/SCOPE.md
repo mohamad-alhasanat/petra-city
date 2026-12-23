@@ -22,6 +22,7 @@ The app covers Petra District (لواء البتراء) only:
 - Steps: download → show on a map to Mohamad → approve, or Mohamad draws it by hand in the dashboard if it is not accurate.
 - Every map, search result, place, and event must be inside the boundary. Anything outside is refused at publish time or flagged.
 - Exception (Mohamad, 2026-11-18, Q158): a transport listing (a transfer or a driver) may name a pickup or drop-off outside the district, such as an airport, Amman or Aqaba, as typed words. It is never stored as coordinates and never shown on the map.
+- Changed for the new Driver (Mohamad, 2026-12-21/23, Q303, Q327; Stage H, design approved 2026-12-24): a driver's routes may start and end anywhere in Jordan. Each route's meeting point and drop-off point are set by the driver in words and as exact pins; visitors see them on the listing and on their booking, and can't move them. They are never places on the Map tab or in search. Until Stage H is live, the rule above stands.
 - Places outside the district are left out (Q07, 2026-11-02).
 
 ## Sections (first release)

@@ -9,6 +9,43 @@
 
 ## Open
 
+### Stage H: building the new Driver (asked 2026-12-24)
+Asked in the Stage H build plan, after Mohamad approved the design on 2026-12-24 ("APPROVED BUILD IT"). Decisions Q303–Q329 are under Answered. Plan: PHASES.md → Stage H.
+
+#### Q330 · The street map outside Petra District
+- Phase: Stage H1 · Asked 2026-12-24
+- With Q303 B and Q315 B, a driver's points can be anywhere in Jordan, on OpenStreetMap-based services. The app's map covers the district only and is carried in the app (offline).
+- A. **Our own street map of Jordan, cut from the same OpenStreetMap build as the district map, with the same look. It is kept with the app's content on our hosting and read online, only for points outside the district. Measured on 2026-12-24: about 184 MB with full street detail, a little less with Jordan's outline instead of a box. It goes on the server once, from cPanel's Terminal, when Mohamad says deploy. No account, no key, no running cost. Inside the district nothing changes (the map in the app, offline). This changes CLAUDE.md's rule that the map is never downloaded from the hosting: the rule stays for the district map** (recommended). B. A map company's street map (for example MapTiler or Stadia Maps): Mohamad's account and key, free up to a monthly limit, then paid.
+- Answer: —
+
+#### Q331 · Finding a place when the driver sets a point
+- Phase: Stage H1 · Asked 2026-12-24
+- A. **As today's pin screen (M2.3): move the map, "Use where I am", or paste a map link, a Plus Code or coordinates (read on the phone, even offline). No search service** (recommended). B. Also a search by name with OpenStreetMap's Nominatim, through our server: at most one search a second, results kept.
+- Answer: —
+
+#### Q332 · Shared departures once a listing is live
+- Phase: Stage H3 · Asked 2026-12-24
+- A. **The driver adds, changes and cancels departures in Provider Mode. They apply at once, without review, like the calendar (Q93). A departure that has bookings can only be cancelled, and everyone on it is refunded in full. Routes, prices, points and the car still go through Mohamad's review** (recommended). B. Every new or changed departure waits for Mohamad's review.
+- Answer: —
+
+#### Q333 · Child seats and flight numbers
+- Phase: Stage H2 · Asked 2026-12-24
+- Today's transport has free child seats (Q218) and an optional flight box (Q219 B). The approved design shows neither.
+- A. **Keep both, as today. The driver says how many child seats the car carries, free, and a whole-car booking asks how many are needed. Every booking, a shared seat too, has the optional flight box** (recommended). B. Only the flight box. C. Neither.
+- Answer: —
+
+#### Q334 · Children on a shared seat
+- Phase: Stage H3 · Asked 2026-12-24
+- A shared seat has one price (Q309). Q157 gives child prices to per-person prices; Q218 counts everyone, babies too, toward a vehicle's seats.
+- A. **Everyone, babies too, takes a seat and pays the seat price, so the seats on the car are never more than its passengers** (recommended). B. The driver may set a lower child price, for an age they set. C. Babies under 2 travel free on a lap, with no seat.
+- Answer: —
+
+#### Q335 · Transfers in trip plans (Stage G, live)
+- Phase: Stage H2 · Asked 2026-12-24
+- Today a plan's arrival or leaving transfer is one of today's one-way transfers, matched by words (Stage G1). Those listings leave the app with Stage H (Q317).
+- A. **A plan's transfer becomes a whole-car ride on a driver's route that ends (arriving) or starts (leaving) inside Petra District, by its pin, and whose other end matches the place the visitor typed. Shared seats are not planned yet** (recommended). B. Also a shared seat when a departure leaves at the visitor's time. C. No transfers in plans until later.
+- Answer: —
+
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
 
@@ -76,6 +113,146 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ---
 
 ## Answered
+
+### Stage H: the new Driver, point to point (asked 2026-12-21 to 2026-12-24; design approved 2026-12-24)
+Mohamad (2026-12-21) asked for a new Driver (Transportation) listing that does one job, point to point, with private and shared rides. It was drawn first as an interactive prototype in a canvas of its own, for both sides (the driver setting it up, the visitor booking it), and was to be integrated only after his "approved". The questions below were asked in five rounds while the prototype was drawn, with the recommended choice marked and the answer in bold. He approved the design on 2026-12-24 ("APPROVED BUILD IT"). It is now row 4 of the canvas Petra City · All designs → [Transportation](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3#page-f7), marked "Not built yet". Plan: PHASES.md → Stage H.
+
+#### Q303 · Pins outside Petra District (changes Q158)
+- Phase: Stage H · Asked and answered 2026-12-21
+- Today a place outside the district is typed words only, never a pin (Q158). A. Pins only inside the district; Amman, Aqaba or the airport are typed (recommended). B. Pins anywhere in Jordan; this changes the rule that the map covers only Petra District, and needs an online map of Jordan.
+- Answer (2026-12-21): **B**. The driver also needs to go to the pickup point, and the visitor gets a button to go to it after booking. CLAUDE.md and SCOPE.md now say so.
+
+#### Q304 · Where the kilometres come from
+- Phase: Stage H · Asked and answered 2026-12-21
+- A. A road-routing service, through our server and online only (recommended). B. Only the driver's routes, each with a distance the driver enters. C. Straight-line distance.
+- Answer (2026-12-21): **A**. Replaced on 2026-12-22 by Q309: with no price per km, no distance is needed.
+
+#### Q305 · How rides are priced
+- Phase: Stage H · Asked and answered 2026-12-21
+- Today: one price per vehicle per trip, by the hour or a full day (Q159, Q212). A. Per km only, point to point; by the hour and full day go (recommended, as Mohamad asked). B. Per km, next to today's trips.
+- Answer (2026-12-21): **A**. Replaced on 2026-12-22 by Q309: fixed prices.
+
+#### Q306 · Shared rides
+- Phase: Stage H · Asked and answered 2026-12-21
+- Today seats sold one at a time can't be booked in the app (Q213). A. **The driver sets shared departures (route, date, time); visitors join seat by seat, and the seat icons count that departure's passengers** (recommended). B. Others join any booking, with detours. C. Private rides only for now.
+- Answer (2026-12-21): **A**.
+
+#### Q307 · Vehicles per listing
+- Phase: Stage H · Asked and answered 2026-12-21
+- Today a listing has up to 3 vehicles (Q212). A. **One vehicle per listing; a second car is a second listing** (recommended, as Mohamad asked). B. Keep up to 3.
+- Answer (2026-12-21): **A**.
+
+#### Q308 · Features, what's included and what's not
+- Phase: Stage H · Asked and answered 2026-12-21
+- A. **Petra City's Choice lists with "Add your own", shown to visitors as bullets** (recommended). B. Free text bullets, with no phone numbers, links or emails.
+- Answer (2026-12-21): **A**.
+
+#### Q309 · The lowest price of a booking (asked for prices per km)
+- Phase: Stage H · Asked 2026-12-21 · Answered 2026-12-22
+- A. The driver sets a minimum per booking (recommended). B. No minimum. C. One minimum for all drivers, set by Mohamad.
+- Answer (2026-12-22): none of these. Prices per km are cancelled: each ride has one fixed price, a seat on a shared departure (his example 20 JOD) and the whole car (his example 100 JOD). This replaces Q304 and Q305; Q319 puts both prices on each route.
+
+#### Q310 · Rounding prices
+- Phase: Stage H · Asked 2026-12-21 · Answered 2026-12-22
+- A. **To the nearest whole JOD** (recommended). B. To the nearest 0.5 JOD. C. Exact, to the fils.
+- Answer (2026-12-22): **A**: prices are whole JOD.
+
+#### Q311 · Return trips
+- Phase: Stage H · Asked 2026-12-21 · Answered 2026-12-22
+- A. "Add the way back" in the same booking (recommended). B. One way only.
+- Answer (2026-12-22): **B**: the way back is a second booking.
+
+#### Q312 · A shared departure that doesn't fill
+- Phase: Stage H · Asked 2026-12-21 · Answered 2026-12-22
+- A. **The driver sets a minimum number of passengers and a deadline. If the minimum isn't reached, the departure is cancelled and everyone gets a full refund, automatically** (recommended). B. It always runs.
+- Answer (2026-12-22): **A**.
+
+#### Q313 · Pickups on shared rides
+- Phase: Stage H · Asked 2026-12-21 · Answered 2026-12-22
+- A. **One meeting point at each end, named by the driver, with no detours** (recommended). B. Each passenger types their own pickup, and the driver plans the order.
+- Answer (2026-12-22): **A**. Q327 and Q328 then gave every route exact points.
+
+#### Q314 · Shared and private rides in one listing
+- Phase: Stage H · Asked 2026-12-21 · Answered 2026-12-22
+- A. **One listing offers both. A private booking blocks shared departures at that time, and the other way round** (recommended). B. Each listing is one or the other.
+- Answer (2026-12-22): **A**: the car is never booked twice.
+
+#### Q315 · The map of Jordan and place search
+- Phase: Stage H · Asked 2026-12-21 · Answered 2026-12-22
+- A. A short comparison of OpenStreetMap-based services and Google Maps Platform first (terms, cost), then Mohamad chooses (recommended). B. OpenStreetMap-based services only. C. Google only.
+- Answer (2026-12-22): **B**.
+
+#### Q316 · "Go to the pickup point"
+- Phase: Stage H · Asked 2026-12-21 · Answered 2026-12-22
+- A. Inside the district it opens Go; outside, the phone's maps app (recommended). B. Always the phone's maps app.
+- Answer (2026-12-22): **B**.
+
+#### Q317 · Today's transport listings
+- Phase: Stage H · Asked 2026-12-21 · Answered 2026-12-22
+- A. **The new listing replaces one-way, return, by the hour and full day. Drivers re-enter their prices, and their listings stay hidden until then. Rentals, bus seats and luggage-only listings stay as today** (recommended). B. Keep both side by side.
+- Answer (2026-12-22): **A**.
+
+#### Q318 · Waiting time and stops on the way
+- Phase: Stage H · Asked 2026-12-21 · Answered 2026-12-22
+- A. **Not in the first version: A to B only** (recommended). B. The driver sets a price per hour of waiting. C. Stops are added as extra km.
+- Answer (2026-12-22): **A**.
+
+#### Q319 · Where the prices live
+- Phase: Stage H · Asked and answered 2026-12-22
+- A. **On each route, a whole-car price and a seat price: Airport → Petra can cost more than Petra → Wadi Rum** (recommended). B. One whole-car price and one seat price for all routes. C. The seat price on each departure, the whole-car price on each route.
+- Answer (2026-12-22): **A**.
+
+#### Q320 · A trip that isn't one of the driver's routes
+- Phase: Stage H · Asked and answered 2026-12-22
+- A. **It can't be booked** (recommended). B. The visitor asks, and the driver answers with a price in the app.
+- Answer (2026-12-22): **A**.
+
+#### Q321 · Where a whole-car pickup and drop-off can be
+- Phase: Stage H · Asked and answered 2026-12-22
+- A. Anywhere the visitor chooses, such as their hotel, near the route's ends; a far pin is flagged and the driver may refuse it (recommended). B. Only at the route's ends.
+- Answer (2026-12-22): **A**. Replaced on 2026-12-23 by Q327: visitors can't move the driver's points.
+
+#### Q322 · How long a route takes
+- Phase: Stage H · Asked and answered 2026-12-22
+- It is needed so the car is never booked twice. A. **The driver types it on each route ("about 3 h")** (recommended). B. Any booking blocks the driver's whole day.
+- Answer (2026-12-22): **A**.
+
+#### Q323 · Where a departure's minimum and deadline are set
+- Phase: Stage H · Asked and answered 2026-12-22
+- A. **On each departure** (recommended). B. One rule for the whole listing.
+- Answer (2026-12-22): **A**.
+
+#### Q324 · The time between two rides
+- Phase: Stage H · Asked and answered 2026-12-22
+- After Airport → Petra the car is in Petra, not at the airport. A. **Each ride keeps the car for the trip and the way back, twice the route's time; it never accepts a booking the car can't reach** (recommended). B. Only the trip's own time; the driver refuses what they can't reach. C. The driver sets a rest time after each ride.
+- Answer (2026-12-22): **A**.
+
+#### Q325 · Luggage on shared seats
+- Phase: Stage H · Asked and answered 2026-12-23
+- Mohamad's note (2026-12-23): the car's luggage space is set in large suitcases and small or carry-on bags ("6 bags total: 4 large + 2 small"); each seat on a shared departure has an allowance ("Allowed: 1 large + 1 small bag per seat"); "Extra small items must fit on your lap, or you can book an extra seat for additional luggage."; each departure shows "Seats left: 3/6 | Bags left: 3 large, 3 small".
+- How each seat's allowance is worked out: A. **The bags ÷ the seats, rounded up, while the departure has bags left: 4 large and 2 small bags with 6 seats is 1 large + 1 small per seat** (recommended). B. Rounded down, so every seat's share is always free. C. The driver types the allowance.
+- Answer (2026-12-23): **A**. Also on the canvas as Claude's choices, approved with the design: a seat booked for luggage is a paid seat with its own allowance and counts toward the departure's minimum; large and small bags are counted apart.
+
+#### Q326 · How far from a route's end counts as "far"
+- Phase: Stage H · Asked and answered 2026-12-23
+- A. One distance for all drivers, set by Mohamad in the dashboard (recommended). B. Each driver sets it for each route. C. Any pin moved away from the route's end waits for the driver.
+- Answer (2026-12-23): **B**. Withdrawn the same day by Q327: visitors can't move the points, so nothing is far.
+
+#### Q327 · Who sets the meeting and drop-off points
+- Phase: Stage H · Asked and answered 2026-12-23
+- Mohamad's note (2026-12-23): the driver sets the meeting point in words and exactly on the map, where the car will be, and the same for the drop-off point. Visitors see the routes; opening one shows the meeting point and the drop-off point.
+- Asked: A. Shared rides always use them; a whole car starts there too, and the visitor can still move its pins (recommended). B. Shared rides only.
+- Answer (2026-12-23): "The visitor can't edit the pins or add their own. It's simple: the driver sets the driving route, and the visitor sees and books." The driver's points are used by every ride, the whole car and a shared seat alike. This replaces Q321 and withdraws Q326, and every booking is confirmed at once: nothing waits for the driver.
+
+#### Q328 · Must every route have both points
+- Phase: Stage H · Asked and answered 2026-12-23
+- A. Yes on every route with shared rides; optional on whole-car-only routes (recommended). B. Yes, on every route. C. Never required; without a pin, visitors see the words only.
+- Answer (2026-12-23): **B**.
+
+#### Q329 · A point the driver changes after someone booked
+- Phase: Stage H · Asked 2026-12-23 · Answered 2026-12-24
+- A. **The visitor keeps the point they booked; the change applies to new bookings only** (recommended, as drawn). B. The visitor gets the new point, with a notification. C. The driver can't change a point while the route has upcoming bookings.
+- Answer (2026-12-24): **A**.
 
 ### Stage G1: the plan's entry ticket line (asked 2026-12-11, answered 2026-12-12)
 
@@ -428,6 +605,7 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F), where the r
 - Phase: 6 (Stage F7) · Asked and answered 2026-11-18
 - A. Allowed with one end in Petra District; the other end from a list kept in Choice lists, never on the map (recommended). B. Petra District only. C. Any place, typed by the driver.
 - Answer (2026-11-18): **C**. CLAUDE.md and SCOPE.md now say so: typed words only, never a pin or a place on the map.
+- Changed (2026-12-21 and 2026-12-23) by Q303 and Q327, for the new Driver (Stage H): each route's meeting point and drop-off point are set by the driver in words and as exact pins, anywhere in Jordan. Until Stage H is live, today's rule stands.
 
 #### Q159 · How drivers price a trip
 - Phase: 6 (Stage F7) · Asked and answered 2026-11-18
