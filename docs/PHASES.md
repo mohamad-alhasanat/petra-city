@@ -658,11 +658,11 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
   - every booking is confirmed at once;
   - a departure below its minimum at its deadline is cancelled and refunded in full, automatically (Q312);
   - after booking, "Go to the meeting point" opens the phone's maps app (Q316).
-- **Rules changed by these answers:** transport points outside the district (Q158 → Q303, Q327) in CLAUDE.md and SCOPE.md; the legal texts and the data model with the build plan.
+- **Rules changed by these answers:** transport points outside the district (Q158 → Q303, Q327) in CLAUDE.md and SCOPE.md; the Jordan street map read online from our hosting, for drivers' points only (Q330), in CLAUDE.md; the legal texts with H3.
 - Parts (each: plan → "approved" → branch + PR → try-out → "merge"; deploy only on his word):
-- [x] **H0 · Decisions, docs and canvas** (2026-12-24): Q303–Q329 recorded; CLAUDE.md and SCOPE.md updated; the design is row 4 of page [Transportation](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3#page-f7) on the canvas Petra City · All designs (boards 15 and 16, "Not built yet", the same prototype opening on the driver or on the visitor). The build plan asks Q330–Q335.
+- [x] **H0 · Decisions, docs and canvas** (2026-12-24): Q303–Q329 recorded; CLAUDE.md and SCOPE.md updated; the design is row 4 of page [Transportation](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3#page-f7) on the canvas Petra City · All designs (boards 15 and 16, "Not built yet", the same prototype opening on the driver or on the visitor). The build plan's Q330–Q335 were answered on 2026-12-24: our own Jordan street map (Q330 A), today's pin tools with no search (Q331 A), departures without review (Q332 A), no child seats or flight box (Q333 C), everyone takes a paid seat (Q334 A), and trip plans left as they are until their redesign (Q335).
 - [ ] **H1 · The driver sets it up**: the listing's new answers, the points on the map anywhere in Jordan, Provider Mode, and the dashboard's editor and review.
-- [ ] **H2 · Visitors book the whole car**: the driver's page and points, a day and time when the car is free, paying, the bookings, Transportation's cards and filters, and transfers in trip plans.
+- [ ] **H2 · Visitors book the whole car**: the driver's page and points, a day and time when the car is free, paying, the bookings, and Transportation's cards and filters. Trip plans are left as they are until their redesign (Q335): with today's trips gone, a plan finds no transfer and says so.
 - [ ] **H3 · Shared seats**: departures, seats with their bag allowance, the minimum and deadline with automatic full refunds, and the legal texts.
 
 ### Phase 6 checklist

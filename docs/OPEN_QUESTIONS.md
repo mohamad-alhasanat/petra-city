@@ -9,43 +9,6 @@
 
 ## Open
 
-### Stage H: building the new Driver (asked 2026-12-24)
-Asked in the Stage H build plan, after Mohamad approved the design on 2026-12-24 ("APPROVED BUILD IT"). Decisions Q303–Q329 are under Answered. Plan: PHASES.md → Stage H.
-
-#### Q330 · The street map outside Petra District
-- Phase: Stage H1 · Asked 2026-12-24
-- With Q303 B and Q315 B, a driver's points can be anywhere in Jordan, on OpenStreetMap-based services. The app's map covers the district only and is carried in the app (offline).
-- A. **Our own street map of Jordan, cut from the same OpenStreetMap build as the district map, with the same look. It is kept with the app's content on our hosting and read online, only for points outside the district. Measured on 2026-12-24: about 184 MB with full street detail, a little less with Jordan's outline instead of a box. It goes on the server once, from cPanel's Terminal, when Mohamad says deploy. No account, no key, no running cost. Inside the district nothing changes (the map in the app, offline). This changes CLAUDE.md's rule that the map is never downloaded from the hosting: the rule stays for the district map** (recommended). B. A map company's street map (for example MapTiler or Stadia Maps): Mohamad's account and key, free up to a monthly limit, then paid.
-- Answer: —
-
-#### Q331 · Finding a place when the driver sets a point
-- Phase: Stage H1 · Asked 2026-12-24
-- A. **As today's pin screen (M2.3): move the map, "Use where I am", or paste a map link, a Plus Code or coordinates (read on the phone, even offline). No search service** (recommended). B. Also a search by name with OpenStreetMap's Nominatim, through our server: at most one search a second, results kept.
-- Answer: —
-
-#### Q332 · Shared departures once a listing is live
-- Phase: Stage H3 · Asked 2026-12-24
-- A. **The driver adds, changes and cancels departures in Provider Mode. They apply at once, without review, like the calendar (Q93). A departure that has bookings can only be cancelled, and everyone on it is refunded in full. Routes, prices, points and the car still go through Mohamad's review** (recommended). B. Every new or changed departure waits for Mohamad's review.
-- Answer: —
-
-#### Q333 · Child seats and flight numbers
-- Phase: Stage H2 · Asked 2026-12-24
-- Today's transport has free child seats (Q218) and an optional flight box (Q219 B). The approved design shows neither.
-- A. **Keep both, as today. The driver says how many child seats the car carries, free, and a whole-car booking asks how many are needed. Every booking, a shared seat too, has the optional flight box** (recommended). B. Only the flight box. C. Neither.
-- Answer: —
-
-#### Q334 · Children on a shared seat
-- Phase: Stage H3 · Asked 2026-12-24
-- A shared seat has one price (Q309). Q157 gives child prices to per-person prices; Q218 counts everyone, babies too, toward a vehicle's seats.
-- A. **Everyone, babies too, takes a seat and pays the seat price, so the seats on the car are never more than its passengers** (recommended). B. The driver may set a lower child price, for an age they set. C. Babies under 2 travel free on a lap, with no seat.
-- Answer: —
-
-#### Q335 · Transfers in trip plans (Stage G, live)
-- Phase: Stage H2 · Asked 2026-12-24
-- Today a plan's arrival or leaving transfer is one of today's one-way transfers, matched by words (Stage G1). Those listings leave the app with Stage H (Q317).
-- A. **A plan's transfer becomes a whole-car ride on a driver's route that ends (arriving) or starts (leaving) inside Petra District, by its pin, and whose other end matches the place the visitor typed. Shared seats are not planned yet** (recommended). B. Also a shared seat when a departure leaves at the visitor's time. C. No transfers in plans until later.
-- Answer: —
-
 ### Stage C: bookings and payments, with M3 (asked 2026-11-09)
 Plan: PHASES.md → Account pages, provider workspace and dashboard → Stage C. Already settled: the 20% commission of the listed price and 80% to the provider; providers confirm within 24 hours; a full refund when the visitor cancels at least 24 hours before or the provider cancels, no refund for later cancellations and no-shows unless the listing says otherwise; weekly payouts for services completed at least 3 days before, from a balance of 20 JOD, by bank transfer or CliQ (Q79); payout details collected in M3 and stored encrypted (Q78); no messages (Q97); no push (Q98); "Go to the meeting point" from a booking (Q99). The canvas already shows My bookings, a booking, the provider's Bookings, a booking, Check in, Earnings, and the dashboard's Bookings & payouts.
 
@@ -115,7 +78,7 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ## Answered
 
 ### Stage H: the new Driver, point to point (asked 2026-12-21 to 2026-12-24; design approved 2026-12-24)
-Mohamad (2026-12-21) asked for a new Driver (Transportation) listing that does one job, point to point, with private and shared rides. It was drawn first as an interactive prototype in a canvas of its own, for both sides (the driver setting it up, the visitor booking it), and was to be integrated only after his "approved". The questions below were asked in five rounds while the prototype was drawn, with the recommended choice marked and the answer in bold. He approved the design on 2026-12-24 ("APPROVED BUILD IT"). It is now row 4 of the canvas Petra City · All designs → [Transportation](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3#page-f7), marked "Not built yet". Plan: PHASES.md → Stage H.
+Mohamad (2026-12-21) asked for a new Driver (Transportation) listing that does one job, point to point, with private and shared rides. It was drawn first as an interactive prototype in a canvas of its own, for both sides (the driver setting it up, the visitor booking it), and was to be integrated only after his "approved". The questions below were asked in five rounds while the prototype was drawn, with the recommended choice marked and the answer in bold. He approved the design on 2026-12-24 ("APPROVED BUILD IT"). It is now row 4 of the canvas Petra City · All designs → [Transportation](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3#page-f7), marked "Not built yet". Plan: PHASES.md → Stage H. Q330–Q335 were asked in the build plan on 2026-12-24 and answered the same day.
 
 #### Q303 · Pins outside Petra District (changes Q158)
 - Phase: Stage H · Asked and answered 2026-12-21
@@ -253,6 +216,40 @@ Mohamad (2026-12-21) asked for a new Driver (Transportation) listing that does o
 - Phase: Stage H · Asked 2026-12-23 · Answered 2026-12-24
 - A. **The visitor keeps the point they booked; the change applies to new bookings only** (recommended, as drawn). B. The visitor gets the new point, with a notification. C. The driver can't change a point while the route has upcoming bookings.
 - Answer (2026-12-24): **A**.
+
+#### Q330 · The street map outside Petra District
+- Phase: Stage H1 · Asked and answered 2026-12-24 (in the build plan)
+- With Q303 B and Q315 B, a driver's points can be anywhere in Jordan, on OpenStreetMap-based services. The app's map covers the district only and is carried in the app (offline).
+- A. **Our own street map of Jordan, cut from the same OpenStreetMap build as the district map, with the same look. It is kept with the app's content on our hosting and read online, only for points outside the district. Measured on 2026-12-24: about 184 MB with full street detail. It goes on the server once, from cPanel's Terminal, at deploy. No account, no key, no running cost. Inside the district nothing changes (the map in the app, offline)** (recommended). B. A map company's street map (for example MapTiler or Stadia Maps): Mohamad's account and key, free up to a monthly limit, then paid.
+- Answer (2026-12-24): **A**. CLAUDE.md now says so: the district map stays in the app and offline; only the Jordan map for drivers' points is read online from our hosting.
+
+#### Q331 · Finding a place when the driver sets a point
+- Phase: Stage H1 · Asked and answered 2026-12-24 (in the build plan)
+- A. **As today's pin screen (M2.3): move the map, "Use where I am", or paste a map link, a Plus Code or coordinates (read on the phone, even offline). No search service** (recommended). B. Also a search by name with OpenStreetMap's Nominatim, through our server: at most one search a second, results kept.
+- Answer (2026-12-24): **A**.
+
+#### Q332 · Shared departures once a listing is live
+- Phase: Stage H3 · Asked and answered 2026-12-24 (in the build plan)
+- A. **The driver adds, changes and cancels departures in Provider Mode. They apply at once, without review, like the calendar (Q93). A departure that has bookings can only be cancelled, and everyone on it is refunded in full. Routes, prices, points and the car still go through Mohamad's review** (recommended). B. Every new or changed departure waits for Mohamad's review.
+- Answer (2026-12-24): **A**.
+
+#### Q333 · Child seats and flight numbers
+- Phase: Stage H2 · Asked and answered 2026-12-24 (in the build plan)
+- Today's transport has free child seats (Q218) and an optional flight box (Q219 B). The approved design shows neither.
+- A. Keep both, as today. The driver says how many child seats the car carries, free, and a whole-car booking asks how many are needed. Every booking, a shared seat too, has the optional flight box (recommended). B. Only the flight box. C. **Neither.**
+- Answer (2026-12-24): **C**. The new Driver has no child seats and no flight box. Today's trips keep theirs until they leave the app (Q317), and their bookings keep what was given.
+
+#### Q334 · Children on a shared seat
+- Phase: Stage H3 · Asked and answered 2026-12-24 (in the build plan)
+- A shared seat has one price (Q309). Q157 gives child prices to per-person prices; Q218 counts everyone, babies too, toward a vehicle's seats.
+- A. **Everyone, babies too, takes a seat and pays the seat price, so the seats on the car are never more than its passengers** (recommended). B. The driver may set a lower child price, for an age they set. C. Babies under 2 travel free on a lap, with no seat.
+- Answer (2026-12-24): **A**.
+
+#### Q335 · Transfers in trip plans (Stage G, live)
+- Phase: Stage H2 · Asked and answered 2026-12-24 (in the build plan)
+- Today a plan's arrival or leaving transfer is one of today's one-way transfers, matched by words (Stage G1). Those listings leave the app with Stage H (Q317).
+- A. A plan's transfer becomes a whole-car ride on a driver's route that ends (arriving) or starts (leaving) inside Petra District, by its pin, and whose other end matches the place the visitor typed. Shared seats are not planned yet (recommended). B. Also a shared seat when a departure leaves at the visitor's time. C. No transfers in plans until later.
+- Answer (2026-12-24), Mohamad: "The trip plan: we will come to it later. There is another plan for it; we will redesign it later." Stage H leaves trip plans as they are. Once today's trips with a driver leave the app (Q317), a plan finds no transfer and says so, as it does today when none fits, until the trip planner is redesigned.
 
 ### Stage G1: the plan's entry ticket line (asked 2026-12-11, answered 2026-12-12)
 

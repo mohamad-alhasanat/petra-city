@@ -58,6 +58,7 @@ Mohamad works from two GitHub accounts, each in its own Windows user on the same
 ## Architecture
 - **The visitor app never talks to the database while touring.** It works offline from:
   - a bundled base map (PMTiles clipped to the district, shipped inside the app, never downloaded from hosting),
+    - Exception (Mohamad, 2026-12-24, Q330; Stage H): the street map of Jordan, for drivers' meeting and drop-off points outside the district, is our own PMTiles cut from the same OpenStreetMap build, kept on our hosting next to the content and read online, only on the driver's point picker and on a listing's or booking's own maps. Inside the district they still use the bundled map, offline.
   - a bundled safe-high-ground map,
   - a static **content pack** downloaded when online: it reads `content/manifest.json` and fetches only what changed in `content/v{n}/`.
 - **Safety never depends on the hosting being up:** the safe-points map is in the app, and safety alerts arrive as push notifications.
