@@ -50,7 +50,7 @@ import {
   factChips,
 } from '../../src/ui/listing-page';
 import { NotBookedBar, TripSection, VehiclesSection, isBookedTrip, tripChips, tripOf } from '../../src/ui/trip';
-import { RideFeatures, RoutesSection, rideChips } from '../../src/ui/ride';
+import { RideFeatures, RideHours, RoutesSection, rideChips } from '../../src/ui/ride';
 import { ridesBookable } from '@petra-city/shared';
 import { FavouriteButton } from '../../src/ui/lists';
 import { ListingReviews, RatingLine } from '../../src/reviews/parts';
@@ -198,14 +198,7 @@ function RideListing({ id, service, trip }: { id: string; service: ContentRecord
         <Overview text={en(service.notes)} />
         <RideFeatures trip={trip} />
         <IncludedList record={service} />
-        {Boolean(hours) && (
-          <View style={detailStyles.gap}>
-            <SectionTitle>{t('pages.ride.workingHours')}</SectionTitle>
-            <Card>
-              <HoursTable hours={hours} bare />
-            </Card>
-          </View>
-        )}
+        <RideHours hours={hours} />
         <CancellationCard record={service} />
         <ListingReviews type="amenities" id={id} record={service} hostName={host?.name ?? null} />
         <ReportLink name={en(service.name)} />

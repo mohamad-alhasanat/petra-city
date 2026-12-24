@@ -10,7 +10,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Platform, StyleSheet, View } from 'react-native';
 import { PETRA_DISTRICT, containsPosition, formatJod, radius, space, touchTargetMin } from '@petra-city/shared';
-import type { Position, Route, RoutePoint, TransportAnswers } from '@petra-city/shared';
+import type { HoursInput, Position, Route, RoutePoint, TransportAnswers } from '@petra-city/shared';
 import { optionLabel, useOptionLabels } from '../content/options';
 import { en } from '../content/text';
 import { RidePointsMap } from '../map';
@@ -21,6 +21,7 @@ import type { StyleSpecification } from '@maplibre/maplibre-react-native';
 import { fontFamily, useTheme } from '../theme';
 import { AppText, Card } from './index';
 import type { FactChip } from './listing-page';
+import { HoursTable } from './detail';
 import { SectionTitle } from './listing-page';
 import { durationWords } from './pages';
 
@@ -195,6 +196,20 @@ export function RideFeatures({ trip }: { trip: TransportAnswers }) {
           </AppText>
         </View>
       ))}
+    </View>
+  );
+}
+
+/** The driver's working hours (design board 16), spaced as the page's other sections. */
+export function RideHours({ hours }: { hours: HoursInput | null }) {
+  const { t } = useTranslation();
+  if (!hours) return null;
+  return (
+    <View style={styles.section}>
+      <SectionTitle>{t('pages.ride.workingHours')}</SectionTitle>
+      <Card>
+        <HoursTable hours={hours} bare />
+      </Card>
     </View>
   );
 }
