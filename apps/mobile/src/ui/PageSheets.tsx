@@ -584,7 +584,15 @@ export function FilterSheet({
       )}
       {tripPage && (
         <AppText variant="small" tone="muted" style={divided}>
-          {t('pages.trip.notBookedFiltered')}
+          {t(
+            groups.includes('services')
+              ? groups.includes('childSeat')
+                ? 'pages.trip.notBookedFiltered'
+                : 'pages.trip.notBookedFilteredNoSeats'
+              : groups.includes('childSeat')
+                ? 'pages.trip.notBookedFilteredNoService'
+                : 'pages.trip.notBookedFilteredParty',
+          )}
         </AppText>
       )}
       {restaurants && (groups.includes('priceLevel') || groups.includes('meals') || groups.includes('features')) && (

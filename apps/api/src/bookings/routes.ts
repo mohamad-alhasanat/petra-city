@@ -75,9 +75,15 @@ import {
   earliestBack,
   hoursRange,
   isBookedService,
+  isRoutesService,
   isTransfer,
   keptMinutes,
   mostSeats,
+  carRoutesOf,
+  rideKeptMinutes,
+  rideProblems,
+  rideQuote,
+  ridesBookable,
   transportBookable,
   transportOf,
   tripEnds,
@@ -116,6 +122,7 @@ import type {
   PlanCheckView,
   Payment,
   RoomPick,
+  Route,
   StayAnswers,
   StayAvailabilityView,
   StayOffer,
@@ -233,7 +240,8 @@ async function bookable(db: Knex, listingId: string, now: Date): Promise<Bookabl
   const versions = type === 'activities' ? versionsOf(pd) : [];
   const transport = type === 'amenities' ? transportOf(pd) : null;
   if (type === 'activities' && !versions.some(versionReady)) return null;
-  if (type === 'amenities' && !transportBookable(transport)) return null;
+  // A trip booked the Stage F7 way, or the new Driver's rides on its routes (Stage H2).
+  if (type === 'amenities' && !transportBookable(transport) && !ridesBookable(transport)) return null;
   const provider = (await db('providers')
     .join('accounts', 'accounts.id', 'providers.account_id')
     .where('providers.id', row.provider_id)
@@ -336,17 +344,22 @@ const clockMinutes = (time: string): number => Number(time.slice(0, 2)) * 60 + N
 
 /**
  * The windows keeping one of a listing's vehicles (Q216): its bookings that hold it (being paid for, for 15 minutes;
- * waiting for the driver; confirmed; checked in) and overlap [from, to).
+ * waiting for the driver; confirmed; checked in) and overlap [from, to). With no vehicle named, the new Driver's one car
+ * (Stage H2): every booking of the listing, whatever its route.
  */
 async function keptWindows(
   db: Knex,
   listingId: string,
-  vehicleId: string,
+  vehicleId: string | null,
   from: Date,
   to: Date,
 ): Promise<KeptWindow[]> {
   const rows = (await db('bookings')
-    .where({ listing_type: 'amenities', listing_id: listingId, version_id: vehicleId })
+    .where({
+      listing_type: 'amenities',
+      listing_id: listingId,
+      ...(vehicleId === null ? {} : { version_id: vehicleId }),
+    })
     .whereIn('status', HOLDS_PLACES)
     .whereNotNull('ends_at')
     .andWhere('starts_at', '<', toDbTime(to))
@@ -420,6 +433,27 @@ async function tripTimesOf(
     if (kept === null) continue;
     const start = startsAtOf(day, pickup).getTime();
     const left = Math.max(0, count - busiestWithin(windows, start, start + kept * MINUTE_MS));
+    const late = !stillBookable(new Date(start), listing.rules.book_until_hours, at);
+    times.push({ time, left, closed: late ? 'too_late' : left === 0 ? 'full' : null });
+  }
+  return times;
+}
+
+/**
+ * A route's pickup times on a day (Stage H2, design board 16): every 30 minutes in the driver's working hours. Each ride
+ * keeps the one car for twice the route's time, the trip and the way back, so a time is taken (`full`) while another
+ * ride, on any route, keeps the car then. A ride can be booked up to its pickup (Q338).
+ */
+async function rideTimesOf(db: Knex, listing: Bookable, route: Route, day: string, at: Date): Promise<BookingTime[]> {
+  const kept = rideKeptMinutes(route) * MINUTE_MS;
+  if (kept <= 0) return [];
+  const dayStart = startsAtOf(day, '00:00').getTime();
+  // Every booking that can touch the day's rides: none keeps the car longer than a day (12 hours each way at most).
+  const windows = await keptWindows(db, listing.id, null, new Date(dayStart - DAY_MS), new Date(dayStart + 2 * DAY_MS));
+  const times: BookingTime[] = [];
+  for (const time of startTimesOn(listing.rules, listing.hours, null, day)) {
+    const start = startsAtOf(day, time).getTime();
+    const left = busiestWithin(windows, start, start + kept) > 0 ? 0 : 1;
     const late = !stillBookable(new Date(start), listing.rules.book_until_hours, at);
     times.push({ time, left, closed: late ? 'too_late' : left === 0 ? 'full' : null });
   }
@@ -825,6 +859,21 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     await lapseUnpaid(db, at);
     // One calendar for the whole listing (Q200): a day marked closes every version.
     const dayClosed = !bookableDay(day, petraDate(at)) || (await dayMarked(db, listing, day));
+    // The new Driver (Stage H2): each route's pickup times, with whether the car is free for the whole ride.
+    if (listing.transport && isRoutesService(listing.transport.service)) {
+      const routes: BookingTimesView['versions'][number][] = [];
+      for (const r of carRoutesOf(listing.transport)) {
+        routes.push({ id: r.id, times: dayClosed ? [] : await rideTimesOf(db, listing, r, day, at) });
+      }
+      const result: BookingTimesView = {
+        day,
+        day_closed: dayClosed,
+        times: routes[0]?.times ?? [],
+        max_guests: listing.transport.passengers ?? 1,
+        versions: routes,
+      };
+      return res.json(result);
+    }
     // A transport trip (Stage F7): each vehicle's pickup times, with how many of it are free for the whole trip.
     if (listing.transport) {
       const query = tripQueryOf(req.query as Record<string, unknown>, listing.transport);
@@ -1159,8 +1208,9 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     at: Date,
   ) {
     const trip = body.trip;
-    if (!trip) {
-      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'trip', message: 'value_invalid' }] });
+    if (!trip || body.ride) {
+      const field = trip ? 'ride' : 'trip';
+      return sendError(res, 400, 'invalid_request', { fields: [{ field, message: 'value_invalid' }] });
     }
     const vehicle = (answers.vehicles ?? []).find((v) => v.id === body.version_id) ?? null;
     const count = vehicle?.count ?? null;
@@ -1252,6 +1302,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
           child_seats: trip.child_seats,
           hours: service === 'by_hour' ? trip.hours : service === 'full_day' ? answers.day_hours : null,
           back_time: service === 'return' ? trip.back_time : null,
+          ride: null,
         },
         stay: null,
         status: 'paying',
@@ -1276,6 +1327,143 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     });
     if (!made) {
       return sendError(res, 400, 'invalid_request', { fields: [{ field: 'start_time', message: 'vehicle_taken' }] });
+    }
+    res.status(201).json(bookingView(made));
+  }
+
+  /**
+   * Books the new Driver's whole car on one of its routes (Stage H2; design board 16): the route (its version), the day
+   * and the pickup time, the passengers (everyone, babies too, Q334 A) and the luggage by size (Q325). No child seats
+   * and no flight (Q333 C). The booking keeps its own copy of the route's points (1A, Q329), and the car is kept for
+   * twice the route's time, checked again in the transaction that books it, so the car is never booked twice (Q314).
+   * Confirmed at once once paid (Q327), bookable up to the pickup (Q338).
+   */
+  async function bookRide(
+    res: Response,
+    accountId: string,
+    phone: string,
+    listing: Bookable,
+    answers: TransportAnswers,
+    body: BookingRequest,
+    at: Date,
+  ) {
+    const ride = body.ride;
+    if (!ride || body.trip) {
+      const field = ride ? 'trip' : 'ride';
+      return sendError(res, 400, 'invalid_request', { fields: [{ field, message: 'value_invalid' }] });
+    }
+    const route = carRoutesOf(answers).find((r) => r.id === body.version_id) ?? null;
+    const quote = route ? rideQuote(route) : null;
+    if (!route || !route.meeting || !route.dropoff || route.minutes === null || !quote) {
+      return sendError(res, 400, 'invalid_request', {
+        fields: [{ field: 'version_id', message: 'version_unavailable' }],
+      });
+    }
+    const problems: FieldProblem[] = [];
+    if (!bookableDay(body.day, petraDate(at)) || (await dayMarked(db, listing, body.day))) {
+      problems.push({ field: 'day', message: 'day_unavailable' });
+    } else if (!startTimesOn(listing.rules, listing.hours, null, body.day).includes(body.start_time)) {
+      problems.push({ field: 'start_time', message: 'time_unavailable' });
+    } else if (!stillBookable(startsAtOf(body.day, body.start_time), listing.rules.book_until_hours, at)) {
+      problems.push({ field: 'start_time', message: 'too_late' });
+    }
+    problems.push(...rideProblems(answers, ride));
+    if (problems.length > 0) return sendError(res, 400, 'invalid_request', { fields: problems });
+
+    const startsAt = startsAtOf(body.day, body.start_time);
+    const endsAt = new Date(startsAt.getTime() + rideKeptMinutes(route) * MINUTE_MS);
+    const total = quote.total_fils;
+    const meeting = { words: english(route.meeting.words) ?? '', lng: route.meeting.lng, lat: route.meeting.lat };
+    const dropoff = { words: english(route.dropoff.words) ?? '', lng: route.dropoff.lng, lat: route.dropoff.lat };
+    const minutes = route.minutes;
+    // Its contact details close 3 days after the car is free again (C4, Q262–Q264).
+    const closeAt = contactsCloseAt(endsAt).toISOString();
+    const made = await db.transaction(async (trx) => {
+      // One booking of a listing at a time (its row is locked on MySQL; SQLite writes one at a time already).
+      if ((trx.client as { dialect?: string }).dialect === 'mysql') {
+        await trx('amenities').where({ id: listing.id }).forUpdate().first('id');
+      }
+      // The one car, whatever the route (Q307, Q314).
+      const windows = await keptWindows(trx, listing.id, null, startsAt, endsAt);
+      if (!vehicleFree(1, windows, startsAt.getTime(), endsAt.getTime())) return null;
+      // It waits for its payment, the car kept for 15 minutes (Q152 A); the driver hears of it once it is paid.
+      const booking: Booking = {
+        id: newId(at.getTime()),
+        code: await newCode(trx),
+        account_id: accountId,
+        provider_id: listing.provider.id,
+        listing_type: 'amenities',
+        listing_id: listing.id,
+        listing_name: listing.name,
+        provider_name: listing.provider.name,
+        day: body.day,
+        start_time: body.start_time,
+        starts_at: startsAt.toISOString(),
+        guests: ride.passengers,
+        price_fils: quote.total_fils,
+        price_unit: 'trip',
+        total_fils: total,
+        ...bookingSplit(total),
+        // Its points are the ride's (below): opened in the phone's maps app, never Go (Q316 B).
+        meeting_point: null,
+        lng: null,
+        lat: null,
+        instant: listing.rules.instant_confirm,
+        // The route is its version; its From and To are the trip's.
+        version_id: route.id,
+        version_name: null,
+        adults: null,
+        children: null,
+        infants: null,
+        lines: [...quote.lines],
+        // The whole car (Q196's one place for one price).
+        places_used: 1,
+        cancellation: listing.cancellation,
+        ends_at: endsAt.toISOString(),
+        trip: {
+          service: 'routes',
+          direction: 'out',
+          from: english(route.from),
+          to: english(route.to),
+          pickup: meeting.words,
+          dropoff: dropoff.words,
+          flight: null,
+          bags: ride.large_bags + ride.small_bags,
+          child_seats: 0,
+          hours: null,
+          back_time: null,
+          ride: {
+            kind: 'car',
+            minutes,
+            meeting,
+            dropoff,
+            large_bags: ride.large_bags,
+            small_bags: ride.small_bags,
+          },
+        },
+        stay: null,
+        status: 'paying',
+        reply_by: null,
+        cancelled_by: null,
+        cancel_reason: null,
+        refund: null,
+        confirmed_at: null,
+        ended_at: null,
+        checked_in_at: null,
+        payout_id: null,
+        visitor_phone: phone,
+        contacts_open_at: null,
+        contacts_close_at: closeAt,
+        no_show_at: null,
+        no_show_by: null,
+        created_at: at.toISOString(),
+        updated_at: at.toISOString(),
+      };
+      await trx('bookings').insert(toRow('bookings', booking));
+      return booking;
+    });
+    if (!made) {
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'start_time', message: 'car_taken' }] });
     }
     res.status(201).json(bookingView(made));
   }
@@ -1305,11 +1493,15 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     for (const { id } of earlier) await leaveUnpaid(db, id, at);
 
     // A transport trip (Stage F7): its own checks, and its vehicle kept for the trip's length.
+    // The new Driver's whole car on one of its routes (Stage H2).
+    if (listing.transport && isRoutesService(listing.transport.service)) {
+      return bookRide(res, account.id, phone, listing, listing.transport, body, at);
+    }
     if (listing.transport) return bookTrip(res, account.id, phone, listing, listing.transport, body, at);
     // A place to stay (Stage F9): its own checks, and its rooms taken night by night.
     if (listing.stay) return bookStay(res, account.id, phone, listing, listing.stay, body, at);
-    if (body.trip || body.stay) {
-      const field = body.trip ? 'trip' : 'stay';
+    if (body.trip || body.stay || body.ride) {
+      const field = body.trip ? 'trip' : body.stay ? 'stay' : 'ride';
       return sendError(res, 400, 'invalid_request', { fields: [{ field, message: 'value_invalid' }] });
     }
 

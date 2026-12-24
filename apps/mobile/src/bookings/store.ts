@@ -119,24 +119,32 @@ export function useBooking(id: string) {
 }
 
 /**
- * Whether booking is switched on for this visitor (signed in, the API knows them: Q153 A); null while unknown or
- * offline (then no Book button).
+ * Whether booking is switched on for this visitor (signed in, the API knows them: Q153 A): 'checking' until the API
+ * answers, 'unknown' when it could not be asked (offline).
  */
-export function useBookingsOpen(): boolean | null {
+export type BookingsOpenState = 'checking' | 'open' | 'closed' | 'unknown';
+
+export function useBookingsOpenState(): BookingsOpenState {
   const { authed } = useAccount();
   const accountId = useAccountId();
-  const [open, setOpen] = useState<boolean | null>(null);
+  const [state, setState] = useState<BookingsOpenState>('checking');
   useFocusEffect(
     useCallback(() => {
       let active = true;
       (accountId ? authed<BookingsOpenView>('/bookings/open') : call<BookingsOpenView>('/bookings/open')).then(
-        (res) => active && setOpen(res.open),
-        () => active && setOpen(null),
+        (res) => active && setState(res.open ? 'open' : 'closed'),
+        () => active && setState('unknown'),
       );
       return () => {
         active = false;
       };
     }, [authed, accountId]),
   );
-  return open;
+  return state;
+}
+
+/** The same as true or false; null while unknown or offline (then no Book button). */
+export function useBookingsOpen(): boolean | null {
+  const state = useBookingsOpenState();
+  return state === 'open' ? true : state === 'closed' ? false : null;
 }

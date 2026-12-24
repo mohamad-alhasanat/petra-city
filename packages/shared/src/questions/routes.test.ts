@@ -3,10 +3,18 @@ import { JORDAN } from '../jordan.ts';
 import { inJordan } from '../jordan-check.ts';
 import { ListingDraftSchema, listingColumns, listingFromRecord, sendProblems } from '../listings.ts';
 import type { ListingInput } from '../listings.ts';
+import { BookedTripSchema } from '../model.ts';
 import type { TransportAnswers } from '../model.ts';
 import {
   NO_TRANSPORT_INPUT,
+  RideRequestSchema,
+  carRouteReady,
+  carRoutesOf,
   mostSeats,
+  rideKeptMinutes,
+  rideProblems,
+  rideQuote,
+  ridesBookable,
   routesProblems,
   transportAnswered,
   transportColumns,
@@ -249,6 +257,72 @@ describe('the new Driver’s listing (Stage H)', () => {
     expect(back.transport).toEqual(rides);
     expect(back.name).toBe('Test van 2020');
     expect(back.cancellation).toBe('free_24h');
+  });
+});
+
+describe('the whole car on a route (Stage H2)', () => {
+  it('is booked on a route with its whole-car price, its time and both points, while private rides are offered', () => {
+    const answers = answersOf(rides);
+    expect(carRoutesOf(answers).map((r) => r.id)).toEqual(['route01', 'route02']);
+    expect(ridesBookable(answers)).toBe(true);
+    const first = answers.routes![0]!;
+    expect(carRouteReady(answers, { ...first, car_fils: null })).toBe(false);
+    expect(carRouteReady(answers, { ...first, minutes: null })).toBe(false);
+    expect(carRouteReady(answers, { ...first, dropoff: null })).toBe(false);
+    // Seats only: booked with the driver's departures (Stage H3), not as a whole car.
+    const seats = answersOf({ ...rides, private_rides: false });
+    expect(carRoutesOf(seats)).toEqual([]);
+    expect(ridesBookable(seats)).toBe(false);
+    expect(ridesBookable(answersOf({ ...rides, service: 'one_way' }))).toBe(false);
+  });
+
+  it('keeps the car for twice the route’s time, at one price for the whole car (Q314, Q311)', () => {
+    const first = answersOf(rides).routes![0]!;
+    expect(rideKeptMinutes(first)).toBe(360);
+    expect(rideQuote(first)).toEqual({
+      lines: [{ kind: 'vehicle', count: 1, price_fils: 100000, amount_fils: 100000 }],
+      total_fils: 100000,
+    });
+    expect(rideQuote({ ...first, car_fils: null })).toBeNull();
+  });
+
+  it('takes everyone and the luggage by size, up to what the car takes (Q325, Q334)', () => {
+    const answers = answersOf(rides);
+    const ride = (passengers: number, large_bags = 0, small_bags = 0) =>
+      rideProblems(answers, RideRequestSchema.parse({ passengers, large_bags, small_bags })).map(
+        (p) => `${p.field} ${p.message}`,
+      );
+    expect(ride(7, 4, 2)).toEqual([]);
+    expect(ride(8)).toEqual(['ride.passengers too_many_passengers']);
+    expect(ride(1, 5, 3)).toEqual(['ride.large_bags too_many_bags', 'ride.small_bags too_many_bags']);
+    expect(RideRequestSchema.safeParse({ passengers: 0 }).success).toBe(false);
+    expect(RideRequestSchema.parse({ passengers: 2 })).toEqual({ passengers: 2, large_bags: 0, small_bags: 0 });
+  });
+
+  it('is kept with its booking as a copy of its points; bookings made before it read without one (1A)', () => {
+    const old = {
+      service: 'one_way',
+      direction: 'out',
+      from: 'Test airport',
+      to: 'Test town',
+      pickup: 'Terminal 1',
+      dropoff: 'Test hotel',
+      flight: null,
+      bags: 2,
+      child_seats: 0,
+      hours: null,
+      back_time: null,
+    };
+    expect(BookedTripSchema.parse(old).ride).toBeNull();
+    const ride = {
+      kind: 'car',
+      minutes: 180,
+      meeting: { words: 'Test arrivals exit', lng: 35.99, lat: 31.72 },
+      dropoff: { words: 'Test car park', lng: 35.44, lat: 30.33 },
+      large_bags: 2,
+      small_bags: 1,
+    };
+    expect(BookedTripSchema.parse({ ...old, service: 'routes', ride }).ride).toEqual(ride);
   });
 });
 

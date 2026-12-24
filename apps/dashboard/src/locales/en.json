@@ -801,6 +801,7 @@
     "stay": "The stay",
     "official_rating": "Official rating",
     "trip": "The trip",
+    "ride": "The ride",
     "service": "What it offers",
     "from": "From",
     "both_ways": "Both ways",
@@ -1420,6 +1421,7 @@
     "time_required": "Choose a time.",
     "flight_invalid": "Letters and digits only, for example RJ 183.",
     "vehicle_taken": "That vehicle was just booked at that time. Choose another time.",
+    "car_taken": "The car was just booked at that time. Choose another time.",
     "room_needed": "Add at least one room type.",
     "too_many_rooms": "At most 10 room types.",
     "too_many_beds": "At most 6 bed types in one room type.",
@@ -1854,7 +1856,8 @@
           "Each route has its two places in words (From and To), its price for the whole car and for one seat in whole JOD (only for the rides it offers), the time it takes, and its meeting point A and drop-off point B, each in words and as an exact pin, anywhere in Jordan. Each ride keeps the car for twice the route's time: the trip and the way back. In the table, Change opens a route below it. Set a point with Place it on the map and a click, by pasting a Plus Code, coordinates or a map link, or by typing its numbers. The map shows every route's points: 1A and 1B are route 1's. Visitors see the points and can't move them; a point changed later is for new bookings only.",
           "Working hours: visitors pick a pickup time only inside them, every 30 minutes. Booking: only the cancellation rule, free until 24 hours before the pickup or non-refundable; a driver's ride can be booked up to its pickup and is confirmed at once. Its card shows “From” its cheapest whole car, or its cheapest seat when it offers shared rides only.",
           "In Listings to review, a driver's listing shows its rides, each route with its prices, its time and both points (their words and coordinates), the car and its features, and the points on the map of Jordan. Publishing needs at least one route, every route's places, prices, time and both points inside Jordan, the car's passengers and bags, and the working hours. The map of Jordan is read from our hosting; when it can't be reached, the district map shows instead and says that points outside the district are not on it.",
-          "Trips booked the old way (a one-way transfer, a return the same day, by the hour or a full day) left the app with the new Driver: Home → App content lists them as left out, with the reason. Their drivers see Add your routes in Provider Mode, with the listing's photos and words kept; once its routes are sent and you publish them, the listing is back. Bookings already made still run, and Marketplace → Bookings still shows their way and vehicle."
+          "Trips booked the old way (a one-way transfer, a return the same day, by the hour or a full day) left the app with the new Driver: Home → App content lists them as left out, with the reason. Their drivers see Add your routes in Provider Mode, with the listing's photos and words kept; once its routes are sent and you publish them, the listing is back. Bookings already made still run, and Marketplace → Bookings still shows their way and vehicle.",
+          "A ride booked in the app shows in Marketplace → Bookings as The ride: the route and Whole car, the pickup, the meeting and drop-off points as the driver had set them when it was booked, when the car is kept (the ride and the way back), who’s travelling with their bags, and both points on a map. Its price is one price for the whole car. Visitors and the driver get the route and both points, with a map link, in their emails."
         ],
         "images": [
           {
@@ -2335,6 +2338,7 @@
       "each": "{{who}} × {{price}}",
       "vehicle": "{{name}}, the whole vehicle",
       "vehicleOnly": "The whole vehicle",
+      "wholeCar": "The whole car",
       "room": "{{name}}, {{nights}} × {{price}}",
       "extraBed": "Extra bed, {{name}}: {{nights}} × {{price}}",
       "rooms": "{{name}}, {{rooms}} × {{nights}} × {{price}}",
@@ -2345,6 +2349,25 @@
     "nonRefundable": "Non-refundable",
     "freeUntil": "Free until {{date}}",
     "free24h": "Free until 24 hours before",
+    "ride": {
+      "title": "The ride",
+      "route": "Route",
+      "kinds": {
+        "car": "Whole car"
+      },
+      "meeting": "Meeting point",
+      "dropoff": "Drop-off point",
+      "car": "The car",
+      "kept": "Kept {{from}}–{{to}}: the ride and the way back",
+      "price": "{{price}} for the whole car",
+      "large_one": "{{count}} large suitcase",
+      "large_other": "{{count}} large suitcases",
+      "small_one": "{{count}} small bag",
+      "small_other": "{{count}} small bags",
+      "pointsMap": "Meeting and drop-off points",
+      "pointsHint": "As the driver had set them when this booking was made: A is the meeting point, B the drop-off point.",
+      "pointName": "{{point}}: {{words}}"
+    },
     "trip": {
       "title": "The trip",
       "way": "{{from}} → {{to}}",

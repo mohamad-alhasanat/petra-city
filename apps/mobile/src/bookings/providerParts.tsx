@@ -12,7 +12,7 @@ import { formText } from '../account/errors';
 import { Chip } from '../provider/cards';
 import { useTheme } from '../theme';
 import { AppText, Button, Card } from '../ui';
-import { jod, momentWords, useCountWords, bookingWhen } from './parts';
+import { jod, momentWords, rideRouteWords, useCountWords, bookingWhen } from './parts';
 import type { ProviderStatus } from './providerRules';
 import { providerStatus } from './providerRules';
 
@@ -68,10 +68,14 @@ export function ProviderBookingCard({
   const waiting = status === 'waiting';
   const guestsWho = [count(booking), booking.visitor].filter(Boolean).join(' · ');
   const refunded = booking.money?.state === 'refunded' || booking.money?.state === 'refund_due';
+  // A ride's route (Stage H2): which of the driver's routes it is.
+  const route = rideRouteWords(t, booking.trip);
   return (
     <Card
       onPress={onPress}
-      label={`${booking.listing_name}, ${bookingWhen(t, booking)}, ${guestsWho}, ${t(`providerBookings.status.${status}`)}`}
+      label={[booking.listing_name, route, bookingWhen(t, booking), guestsWho, t(`providerBookings.status.${status}`)]
+        .filter(Boolean)
+        .join(', ')}
       style={styles.card}
     >
       <View style={styles.top}>
@@ -85,6 +89,7 @@ export function ProviderBookingCard({
       <AppText variant="title" tone="text" numberOfLines={2}>
         {booking.listing_name}
       </AppText>
+      {route && <AppText tone="text">{route}</AppText>}
       <View style={styles.middle}>
         <View style={styles.grow}>
           <AppText tone="body">{bookingWhen(t, booking)}</AppText>

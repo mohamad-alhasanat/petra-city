@@ -8,7 +8,7 @@
 // From C4.2 (canvas board 10): the money is on Money ("Providers 80%" moved there, Q260); the flag for bookings the
 // provider cancelled after contact details were shared (Q265), with each provider's count and "Didn't show" apart; on
 // a booking, the flag and "Provider didn't show", with a link to its money.
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -34,13 +34,17 @@ import type {
   SharedCancelsView,
 } from '@petra-city/shared';
 import { ApiError, api, post } from '../api.ts';
+import { MapFallback } from '../map/MapFallback.tsx';
+import type { RoutePointMark } from '../map/PointsMap.tsx';
 import { marketplaceChanged } from '../marketplace.ts';
 import { useOptions } from '../options.ts';
 import type { BookingFilters } from '../router.ts';
 import { bookingsPath, recordPath, sectionByType } from '../router.ts';
-import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate, formatDay } from '../ui.tsx';
+import { ErrorNotice, Notice, TextAreaField, fieldError, formatDate, formatDay, useCurrentTheme } from '../ui.tsx';
 
 const jod = (fils: number) => `${formatJod(fils)} JOD`;
+// The map of a ride's points (Stage H2) loads only when a ride's page is opened.
+const PointsMap = lazy(() => import('../map/PointsMap.tsx').then((m) => ({ default: m.PointsMap })));
 /** The list's address, from the dashboard's own hash. */
 const href = (filters: Partial<BookingFilters>) => `#${bookingsPath(filters)}`;
 /** Whole hours left until a waiting booking expires (at least 0). */
@@ -83,7 +87,12 @@ function partyWords(t: TFunction, b: AdminBookingView): string | null {
  * One line of the price as booked (Stage F5): "2 adults × 25 JOD", "One price for the group", "1 infant"; a transport
  * trip's vehicle (Stage F7): "Minivan, the whole vehicle".
  */
-function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[number], vehicle: string | null): string {
+function lineWords(
+  t: TFunction,
+  line: NonNullable<AdminBookingView['lines']>[number],
+  vehicle: string | null,
+  ride = false,
+): string {
   switch (line.kind) {
     // A place to stay's rooms and extra beds (Stage F9): "Family apartment, 1 room × 2 nights × 95 JOD".
     case 'room':
@@ -103,6 +112,8 @@ function lineWords(t: TFunction, line: NonNullable<AdminBookingView['lines']>[nu
     case 'group':
       return t('bookingsAdmin.line.group');
     case 'vehicle':
+      // The new Driver's whole car (Stage H2): the route is the booking's version, so there is no vehicle name.
+      if (ride) return t('bookingsAdmin.line.wholeCar');
       return vehicle ? t('bookingsAdmin.line.vehicle', { name: vehicle }) : t('bookingsAdmin.line.vehicleOnly');
     case 'hours':
       return t('bookingsAdmin.line.hours', { minutes: line.count, price: jod(line.price_fils) });
@@ -200,6 +211,7 @@ function TripCard({ b }: { b: AdminBookingView }) {
   const { t } = useTranslation();
   const trip = b.trip;
   if (!trip) return null;
+  if (trip.ride) return <RideCard b={b} ride={trip.ride} />;
   const transfer = trip.service === 'one_way' || trip.service === 'return';
   const way = trip.from && trip.to ? t('bookingsAdmin.trip.way', { from: trip.from, to: trip.to }) : trip.from;
   const kept = trip.kept_until ? petraTime(new Date(trip.kept_until)) : null;
@@ -249,6 +261,70 @@ function TripCard({ b }: { b: AdminBookingView }) {
         <dt>{t('bookingsAdmin.trip.who')}</dt>
         <dd>{who}</dd>
       </dl>
+    </section>
+  );
+}
+
+/**
+ * The new Driver's ride (Stage H2): its route, the whole car, the pickup, the driver's meeting and drop-off points as
+ * booked (1A) in words and on the map, until when the car is kept (twice the route's time), and who is travelling with
+ * their luggage by size.
+ */
+function RideCard({
+  b,
+  ride,
+}: {
+  b: AdminBookingView;
+  ride: NonNullable<NonNullable<AdminBookingView['trip']>['ride']>;
+}) {
+  const { t } = useTranslation();
+  const theme = useCurrentTheme();
+  const trip = b.trip;
+  const kept = trip?.kept_until ? petraTime(new Date(trip.kept_until)) : null;
+  const marks = useMemo<RoutePointMark[]>(
+    () =>
+      (['meeting', 'dropoff'] as const).map((end) => ({
+        lng: ride[end].lng,
+        lat: ride[end].lat,
+        label: end === 'meeting' ? 'A' : 'B',
+        end,
+        name: t('bookingsAdmin.ride.pointName', { point: t(`bookingsAdmin.ride.${end}`), words: ride[end].words }),
+      })),
+    [ride, t],
+  );
+  const who = [
+    t('bookingsAdmin.trip.passengers', { count: b.guests }),
+    ...(ride.large_bags ? [t('bookingsAdmin.ride.large', { count: ride.large_bags })] : []),
+    ...(ride.small_bags ? [t('bookingsAdmin.ride.small', { count: ride.small_bags })] : []),
+  ].join(' · ');
+  return (
+    <section className="card">
+      <h2>{t('bookingsAdmin.ride.title')}</h2>
+      <dl className="facts">
+        <dt>{t('bookingsAdmin.ride.route')}</dt>
+        <dd>
+          {trip?.from && trip.to ? t('bookingsAdmin.trip.way', { from: trip.from, to: trip.to }) : '—'}
+          {' · '}
+          {t(`bookingsAdmin.ride.kinds.${ride.kind}`)}
+        </dd>
+        <dt>{t('bookingsAdmin.trip.pickup')}</dt>
+        <dd>{`${formatDay(b.day)}, ${b.start_time}`}</dd>
+        <dt>{t('bookingsAdmin.ride.meeting')}</dt>
+        <dd>{ride.meeting.words}</dd>
+        <dt>{t('bookingsAdmin.ride.dropoff')}</dt>
+        <dd>{ride.dropoff.words}</dd>
+        <dt>{t('bookingsAdmin.ride.car')}</dt>
+        <dd>{kept ? t('bookingsAdmin.ride.kept', { from: b.start_time, to: kept }) : '—'}</dd>
+        <dt>{t('bookingsAdmin.trip.who')}</dt>
+        <dd>{who}</dd>
+      </dl>
+      <h3>{t('bookingsAdmin.ride.pointsMap')}</h3>
+      <p className="hint">{t('bookingsAdmin.ride.pointsHint')}</p>
+      <MapFallback>
+        <Suspense fallback={<div className="district-map" aria-busy="true" />}>
+          <PointsMap theme={theme} points={marks} label={t('bookingsAdmin.ride.pointsMap')} />
+        </Suspense>
+      </MapFallback>
     </section>
   );
 }
@@ -716,17 +792,19 @@ export function BookingPage({ id }: { id: string }) {
   const failed = payments.filter((p) => p.kind === 'charge' && p.status === 'failed');
   // Only the sandbox for now (Q102): every payment is pretend.
   const sandbox = payments.some((p) => p.sandbox) || b.status === 'paying';
-  // A transport trip's price is for the whole vehicle, or for each hour (Stage F7); a stay's lines say each night's
-  // price (Stage F9).
+  // A transport trip's price is for the whole vehicle, or for each hour (Stage F7); a ride's for the whole car (Stage
+  // H2); a stay's lines say each night's price (Stage F9).
   const priceFor = b.stay
     ? null
-    : b.trip
-      ? t(b.price_unit === 'hour' ? 'bookingsAdmin.trip.perHour' : 'bookingsAdmin.trip.perVehicle', {
-          price: jod(b.price_fils),
-        })
-      : b.price_unit
-        ? t('bookingsAdmin.pricePer', { price: jod(b.price_fils), unit: unitWords(t, lists, b.price_unit) })
-        : jod(b.price_fils);
+    : b.trip?.ride
+      ? t('bookingsAdmin.ride.price', { price: jod(b.price_fils) })
+      : b.trip
+        ? t(b.price_unit === 'hour' ? 'bookingsAdmin.trip.perHour' : 'bookingsAdmin.trip.perVehicle', {
+            price: jod(b.price_fils),
+          })
+        : b.price_unit
+          ? t('bookingsAdmin.pricePer', { price: jod(b.price_fils), unit: unitWords(t, lists, b.price_unit) })
+          : jod(b.price_fils);
 
   return (
     <>
@@ -889,7 +967,7 @@ export function BookingPage({ id }: { id: string }) {
               {/* Its price lines as booked (Stage F5): adults, children, free infants, or one price for the group. */}
               {b.lines.map((line, i) => (
                 <Fragment key={`${line.kind}-${i}`}>
-                  <dt>{lineWords(t, line, b.version_name)}</dt>
+                  <dt>{lineWords(t, line, b.version_name, Boolean(b.trip?.ride))}</dt>
                   <dd>{line.amount_fils === 0 ? t('bookingsAdmin.free') : jod(line.amount_fils)}</dd>
                 </Fragment>
               ))}

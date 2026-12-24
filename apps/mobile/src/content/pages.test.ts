@@ -377,6 +377,80 @@ describe('the five provider pages (Stage F1)', () => {
     expect(fitChoice('transportation', kept, options).filters).toMatchObject({ passengers: 0, bags: 2 });
   });
 
+  it('find the new Driver by its car, priced by its whole car, else a seat (Stage H2)', () => {
+    const route = (id: string, car: number | null, seat: number | null) => ({
+      id,
+      from: { en: 'Test A' },
+      to: { en: 'Test B' },
+      car_fils: car,
+      seat_fils: seat,
+      minutes: 120,
+      meeting: { words: { en: 'Test exit' }, lng: 35.99, lat: 31.72 },
+      dropoff: { words: { en: 'Test park' }, lng: 35.47, lat: 30.32 },
+    });
+    const rides = (id: string, transport: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+      ({
+        id,
+        type: 'transport',
+        name: { en: id },
+        booking_timing: 'opening_hours',
+        cancellation: 'free_24h',
+        details: {
+          transport: {
+            service: 'routes',
+            from: null,
+            to: null,
+            both_ways: null,
+            area: null,
+            drive_min: null,
+            min_hours: null,
+            day_hours: null,
+            vehicles: null,
+            private_rides: true,
+            shared_rides: false,
+            passengers: 7,
+            large_bags: 4,
+            small_bags: 2,
+            features: [],
+            routes: [route('route1', 80000, 15000), route('route2', 30000, null)],
+            ...transport,
+          },
+        },
+        ...extra,
+      }) as ContentRecord;
+    const listings = pageListings(
+      'transportation',
+      {
+        amenities: [
+          rides('van', {}),
+          rides('seats', { private_rides: false, shared_rides: true, passengers: 4, large_bags: 1, small_bags: 1 }),
+          rides('car', { passengers: 3, large_bags: 2, small_bags: 1 }, { wheelchair: true }),
+        ],
+      },
+      [],
+      [],
+      new Set(),
+    );
+    const options = pageOptions('transportation', listings);
+    expect(options.maxPassengers).toBe(7);
+    expect(options.maxBags).toBe(6);
+    // Its routes' whole car ("trip"), else its routes' seat ("person").
+    expect(priceOf(listings[0]!)).toEqual({ unit: 'trip', fils: 30000 });
+    expect(priceOf(listings[1]!)).toEqual({ unit: 'person', fils: 15000 });
+
+    const names = (f: Partial<PageFilters>) =>
+      filterListings(listings, { ...NO_FILTERS, ...f }, at).map((l) => l.record.id);
+    expect(names({})).toEqual(['van', 'seats', 'car']);
+    // Everyone counts, and the bags large and small together.
+    expect(names({ passengers: 5 })).toEqual(['van']);
+    expect(names({ bags: 4 })).toEqual(['van']);
+    expect(names({ passengers: 4, bags: 2 })).toEqual(['van', 'seats']);
+    // None of Stage F7's services, and no child seats (Q333 C); wheelchair users as the driver answered.
+    expect(names({ services: ['one_way'] })).toEqual([]);
+    expect(names({ childSeat: true })).toEqual([]);
+    expect(names({ wheelchairVehicle: true })).toEqual(['car']);
+  });
+
   it("filter Tour Guides on a tour's answers, leaving out a tour that has not answered (Stage F3, Q182)", () => {
     const answers = (tour: Record<string, unknown>) => ({
       kind: 'guided_tour',

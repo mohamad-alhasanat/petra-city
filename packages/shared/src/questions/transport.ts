@@ -399,6 +399,65 @@ export const routesReady = (answers: TransportAnswers | null | undefined): answe
   answers.service === ROUTES_SERVICE &&
   routesProblems(answers, 'transport', { contact: false }).length === 0;
 
+// ── The new Driver's rides, booked by visitors (Stage H2, design board 16) ──────────────────────────
+
+/** Each ride keeps the car for twice its route's time: the trip and the way back (Mohamad, 2026-12-22). */
+export const RIDE_KEEPS_ROUTES = 2;
+
+/** A route visitors can book for the whole car: private rides offered, its whole-car price, its time and both points. */
+export const carRouteReady = (answers: TransportAnswers, r: Route): boolean =>
+  answers.private_rides === true && r.car_fils !== null && r.minutes !== null && routePointsSet(r);
+
+/** The routes visitors can book for the whole car, in the driver's order. */
+export const carRoutesOf = (answers: TransportAnswers | null | undefined): Route[] =>
+  answers && answers.service === ROUTES_SERVICE ? (answers.routes ?? []).filter((r) => carRouteReady(answers, r)) : [];
+
+/**
+ * The new Driver's listing as visitors can book it now: ready (routesReady), with a route for the whole car. Seats on
+ * shared departures come with Stage H3.
+ */
+export const ridesBookable = (answers: TransportAnswers | null | undefined): answers is TransportAnswers =>
+  routesReady(answers) && carRoutesOf(answers).length > 0;
+
+/** How long a ride on this route keeps the car, in minutes. */
+export const rideKeptMinutes = (r: Route): number => RIDE_KEEPS_ROUTES * (r.minutes ?? 0);
+
+/**
+ * What a visitor's ride sends with a booking (Stage H2, design board 16): who comes (everyone, babies too, Q334 A) and
+ * their luggage by size (Q325). The route is the booking's `version_id`, and the whole car is the only ride until
+ * shared seats (H3). No child seats and no flight (Q333 C).
+ */
+export const RideRequestSchema = z.strictObject({
+  passengers: z
+    .int({ error: 'number_invalid' })
+    .min(1, 'number_too_small')
+    .max(MAX_CAR_PASSENGERS, 'too_many_passengers'),
+  large_bags: z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_CAR_BAGS, 'too_many_bags').default(0),
+  small_bags: z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_CAR_BAGS, 'too_many_bags').default(0),
+});
+export type RideRequest = z.infer<typeof RideRequestSchema>;
+
+/** What a ride asks of the car that it cannot give: more passengers, large suitcases or small bags than it takes. */
+export function rideProblems(answers: TransportAnswers, ride: RideRequest): FieldProblem[] {
+  const problems: FieldProblem[] = [];
+  const most = (n: number | null | undefined): number => n ?? 0;
+  if (ride.passengers > most(answers.passengers)) {
+    problems.push({ field: 'ride.passengers', message: 'too_many_passengers' });
+  }
+  if (ride.large_bags > most(answers.large_bags)) problems.push({ field: 'ride.large_bags', message: 'too_many_bags' });
+  if (ride.small_bags > most(answers.small_bags)) problems.push({ field: 'ride.small_bags', message: 'too_many_bags' });
+  return problems;
+}
+
+/** A ride's price for the whole car: its route's price, all included (design board 16). */
+export function rideQuote(r: Route): { readonly lines: readonly PriceLine[]; readonly total_fils: number } | null {
+  if (r.car_fils === null) return null;
+  return {
+    lines: [{ kind: 'vehicle', count: 1, price_fils: r.car_fils, amount_fils: r.car_fils }],
+    total_fils: r.car_fils,
+  };
+}
+
 /** A vehicle visitors can book: its name and every number. */
 export const vehicleReady = (v: Vehicle): boolean =>
   v.name !== null &&

@@ -3,6 +3,8 @@
 // meeting point, booked on, checked in), the money (the total, Petra City's 20%, what the provider earns: 80%), "Email
 // Petra City about this booking" (Q97: no messages), and the next step: Decline or Confirm while it waits; Check in on
 // its day; Cancel with a reason before it starts (Q116). Saved on the phone, so it opens without signal too (Q118).
+// A ride (Stage H2, design board 16): its two points as booked (1A), and the way to each in the phone's maps app
+// (Q316 B).
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { CircleX, Mail } from 'lucide-react-native';
 import { useState } from 'react';
@@ -36,6 +38,8 @@ import { useTheme } from '../../../src/theme';
 import { AppText, Button, Card, MediaImage, Notice, Screen, layout } from '../../../src/ui';
 import { Problem } from '../../../src/ui/form';
 import { Row, RowGroup } from '../../../src/ui/rows';
+import { PointsCard, openInMaps, pointScreen } from '../../../src/ui/ride';
+import type { PointShown } from '../../../src/ui/ride';
 
 export default function ProviderBooking() {
   const { t } = useTranslation();
@@ -88,6 +92,18 @@ export default function ProviderBooking() {
   const photo = (listing?.gallery as string[] | undefined)?.[0] ?? null;
   const reasonShown = (b.status === 'declined' || status === 'cancelled_provider') && b.cancel_reason;
   const refunded = b.money?.state === 'refunded' || b.money?.state === 'refund_due';
+  // A ride (Stage H2): its points and route as booked (1A).
+  const ride = b.trip?.ride ?? null;
+  const meeting: PointShown | null = ride
+    ? { words: ride.meeting.words, at: [ride.meeting.lng, ride.meeting.lat] }
+    : null;
+  const dropoff: PointShown | null = ride
+    ? { words: ride.dropoff.words, at: [ride.dropoff.lng, ride.dropoff.lat] }
+    : null;
+  const routeLabel = b.trip && ride ? t('pages.trip.way', { from: b.trip.from, to: b.trip.to }) : '';
+  const ahead =
+    (b.status === 'confirmed' || b.status === 'checked_in') &&
+    Date.parse(b.trip?.kept_until ?? b.starts_at) > now.getTime();
 
   async function run(step: () => Promise<unknown>) {
     setBusy(true);
@@ -164,6 +180,8 @@ export default function ProviderBooking() {
         disabled={busy}
         onPress={() => askCheckIn(b)}
       />
+    ) : meeting && ahead ? (
+      <Button label={t('providerBookings.ride.toMeeting')} onPress={() => void openInMaps(meeting, true)} />
     ) : undefined;
 
   return (
@@ -209,6 +227,29 @@ export default function ProviderBooking() {
         </View>
       </Card>
 
+      {/* A ride's two points as booked (Stage H2, design board 16). */}
+      {meeting && dropoff && (
+        <>
+          <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+            {t('pages.ride.pointsTitle')}
+          </AppText>
+          <View style={styles.points}>
+            <PointsCard
+              meeting={meeting}
+              dropoff={dropoff}
+              onSee={(letter) => router.push(pointScreen(letter, meeting, dropoff, routeLabel, 'driver'))}
+            />
+            {ahead && (
+              <Button
+                kind="outline"
+                label={t('providerBookings.ride.toDropoff')}
+                onPress={() => void openInMaps(dropoff, true)}
+              />
+            )}
+          </View>
+        </>
+      )}
+
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
         {t('providerBookings.details')}
       </AppText>
@@ -218,6 +259,9 @@ export default function ProviderBooking() {
           value={b.visitor ?? t('providerBookings.visitorGone')}
           first
         />
+        {ride && (
+          <DetailLine label={t('bookings.ride.route')} value={t('bookings.ride.routeLine', { route: routeLabel })} />
+        )}
         {b.version_name && (
           <DetailLine label={b.trip ? t('bookings.trip.vehicle') : t('bookings.version')} value={b.version_name} />
         )}
@@ -246,7 +290,7 @@ export default function ProviderBooking() {
         {b.meeting_point && <DetailLine label={t('providerBookings.meetingPoint')} value={b.meeting_point} />}
         {/* A transport trip (Stage F7, canvas board 9): where the visitor is picked up and dropped off, in their
             words; the time back, the hours and their flight. Only the driver and Petra City see them. */}
-        {b.trip && (
+        {b.trip && !ride && (
           <>
             <DetailLine
               label={t('bookings.trip.pickupLabel')}
@@ -291,7 +335,7 @@ export default function ProviderBooking() {
       {/* How long the vehicle is kept for this trip (Q216): nobody else can book it then. */}
       {b.trip?.kept_until && (
         <AppText tone="muted" style={styles.kept}>
-          {t('providerBookings.kept', {
+          {t(ride ? 'providerBookings.ride.kept' : 'providerBookings.kept', {
             vehicle: b.version_name ?? t('providerBookings.yourVehicle'),
             from: b.start_time,
             to: clockWords(b.trip.kept_until),
@@ -320,7 +364,7 @@ export default function ProviderBooking() {
         {(b.lines ?? []).map((l, i) => (
           <DetailLine
             key={`${l.kind}-${i}`}
-            label={lineWords(t, l, l.kind === 'group' ? b.guests : undefined, b.version_name)}
+            label={lineWords(t, l, l.kind === 'group' ? b.guests : undefined, b.version_name, Boolean(ride))}
             value={lineAmount(t, l)}
             first={i === 0}
           />
@@ -375,6 +419,7 @@ export default function ProviderBooking() {
 
 const styles = StyleSheet.create({
   contactCard: { marginTop: space['5'] },
+  points: { gap: space['3'] },
   loading: { marginTop: space['8'] },
   kept: { marginTop: space['3'] },
   gapBelow: { marginBottom: space['3'] },

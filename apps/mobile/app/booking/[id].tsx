@@ -5,6 +5,8 @@
 // declined or cancelled it, and when the visitor was checked in. From D1: once checked in, "Write a review" (or the
 // visitor's review of it, to change). From Part 6 (the canvas's "5 · The booking, paid" and "7 · Cancelled: the
 // refund"): its Payment, with the receipt and any refund and its receipt; one still being paid goes to its payment.
+// A ride with the new Driver (Stage H2, design board 16): its two points on the map, as booked (1A), each with "See it
+// on the map", and "Go to the meeting point" in the phone's maps app (Q316 B).
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { CircleX, Mail, ReceiptText, Star } from 'lucide-react-native';
 import { useState } from 'react';
@@ -51,6 +53,9 @@ import { Problem } from '../../src/ui/form';
 import { QrCode } from '../../src/ui/qr';
 import { Row, RowGroup } from '../../src/ui/rows';
 import { aboutWords } from '../../src/content/trips';
+import { durationWords } from '../../src/ui/pages';
+import { PointsCard, openInMaps, pointScreen } from '../../src/ui/ride';
+import type { PointShown } from '../../src/ui/ride';
 
 export default function Booking() {
   const { t } = useTranslation();
@@ -111,6 +116,15 @@ export default function Booking() {
     });
   // A transport trip (Stage F7, canvas board 9): its pickup and drop-off are words, so no Go; about how long it drives.
   const trip = booking.trip;
+  // A ride with the new Driver (Stage H2): its points and route as booked, whatever the driver changed since (1A).
+  const ride = trip?.ride ?? null;
+  const meeting: PointShown | null = ride
+    ? { words: ride.meeting.words, at: [ride.meeting.lng, ride.meeting.lat] }
+    : null;
+  const dropoff: PointShown | null = ride
+    ? { words: ride.dropoff.words, at: [ride.dropoff.lng, ride.dropoff.lat] }
+    : null;
+  const routeLabel = trip && ride ? t('pages.trip.way', { from: trip.from, to: trip.to }) : '';
   const answers = trip && listing ? transportOf(listing) : null;
   const drive = answers?.drive_min ?? null;
   // Its own rule, as booked (Stage F5, Q156): a non-refundable booking never refunds the visitor's cancelling.
@@ -167,6 +181,8 @@ export default function Booking() {
             label={t('payment.finish')}
             onPress={() => router.push({ pathname: '/pay/[id]', params: { id: booking.id } })}
           />
+        ) : active && meeting ? (
+          <Button label={t('bookings.goMeeting')} onPress={() => void openInMaps(meeting, true)} />
         ) : active && listing && !trip ? (
           <View style={styles.footer}>
             <Button
@@ -247,11 +263,40 @@ export default function Booking() {
         />
       </View>
 
+      {/* A ride's two points as booked (Stage H2, design board 16). */}
+      {meeting && dropoff && (
+        <>
+          <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
+            {t('pages.ride.pointsTitle')}
+          </AppText>
+          <PointsCard
+            meeting={meeting}
+            dropoff={dropoff}
+            onSee={(letter) => router.push(pointScreen(letter, meeting, dropoff, routeLabel, 'booking'))}
+          />
+        </>
+      )}
+
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
         {t('bookings.details')}
       </AppText>
       <Card style={styles.details}>
-        {trip ? (
+        {trip && ride ? (
+          // A ride with the new Driver (Stage H2, design board 16): the route and the whole car, when and about how
+          // long, who's travelling and their bags.
+          <>
+            <Line label={t('bookings.ride.route')} value={t('bookings.ride.routeLine', { route: routeLabel })} first />
+            <Line
+              label={t('bookings.when')}
+              value={t('bookings.ride.when', {
+                day: shortDay(booking.day),
+                time: booking.start_time,
+                length: durationWords(ride.minutes, t),
+              })}
+            />
+            <Line label={t('bookings.trip.who.title')} value={count(booking)} />
+          </>
+        ) : trip ? (
           // A transport trip (Stage F7, canvas board 9): its vehicle, pickup time, who's travelling, where the driver
           // picks them up and drops them off, the time back, the hours and the flight.
           <>
@@ -316,7 +361,13 @@ export default function Booking() {
         {lines.map((l, i) => (
           <Line
             key={`${l.kind}-${i}`}
-            label={lineWords(t, l, l.kind === 'group' ? booking.guests : undefined, booking.version_name)}
+            label={lineWords(
+              t,
+              l,
+              l.kind === 'group' ? booking.guests : undefined,
+              booking.version_name,
+              Boolean(booking.trip?.ride),
+            )}
             value={lineAmount(t, l)}
           />
         ))}

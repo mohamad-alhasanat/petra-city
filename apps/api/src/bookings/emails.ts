@@ -71,6 +71,15 @@ const count = (b: MailBooking) => {
       ...(b.stay.cribs ? [plural(b.stay.cribs, 'crib', 'cribs')] : []),
     ].join(', ');
   }
+  // The new Driver's ride (Stage H2): the passengers and the luggage by size (Q325).
+  const ride = b.trip?.ride;
+  if (ride) {
+    return [
+      plural(b.guests, 'passenger', 'passengers'),
+      ...(ride.large_bags ? [plural(ride.large_bags, 'large suitcase', 'large suitcases')] : []),
+      ...(ride.small_bags ? [plural(ride.small_bags, 'small bag', 'small bags')] : []),
+    ].join(', ');
+  }
   // A transport trip (Stage F7, Q218): passengers, bags and child seats, and the hours of a driver by the hour.
   if (b.trip) {
     return [
@@ -110,6 +119,17 @@ const meeting = (b: Booking) => {
   }
   const trip = b.trip;
   if (!trip) return b.meeting_point ? [`Meeting point: ${b.meeting_point}`, ''] : [];
+  // The new Driver's ride (Stage H2): its route and the driver's two points as booked (1A), each with its map.
+  if (trip.ride) {
+    return [
+      ...(trip.from && trip.to ? [`Route: ${trip.from} to ${trip.to}`] : []),
+      `Meeting point: ${trip.ride.meeting.words}`,
+      `On the map: ${pointLink(trip.ride.meeting)}`,
+      `Drop-off point: ${trip.ride.dropoff.words}`,
+      `On the map: ${pointLink(trip.ride.dropoff)}`,
+      '',
+    ];
+  }
   return [
     ...(trip.from && trip.to ? [`Trip: ${trip.from} to ${trip.to}`] : trip.from ? [`Area: ${trip.from}`] : []),
     ...(trip.pickup ? [`Pickup: ${trip.pickup}`] : []),
@@ -119,6 +139,9 @@ const meeting = (b: Booking) => {
     '',
   ];
 };
+/** A ride's point on OpenStreetMap (Q315 B): its exact pin, as the driver set it. */
+const pointLink = (p: { readonly lng: number; readonly lat: number }) =>
+  `https://www.openstreetmap.org/?mlat=${p.lat.toFixed(6)}&mlon=${p.lng.toFixed(6)}#map=17/${p.lat.toFixed(6)}/${p.lng.toFixed(6)}`;
 /** Where the visitor shows the code: at the meeting point, to the driver at pickup (Stage F7), or at check-in (F9). */
 const showCodeAt = (b: Booking) => (b.trip ? 'to you at pickup' : b.stay ? 'at check-in' : 'at the meeting point');
 /** What a booking starts with: its start, or a place to stay's check-in (Stage F9). */
@@ -388,8 +411,10 @@ const lineWords = (l: NonNullable<Booking['lines']>[number], b: MailBooking): st
   if (l.kind === 'group') return `One price for the group (${unitWords(b)}): ${jod(l.amount_fils)}`;
   if (l.kind === 'hours') return `${formatLength(l.count)} × ${jod(l.price_fils)} an hour: ${jod(l.amount_fils)}`;
   if (l.kind === 'infant') return `${plural(l.count, 'infant', 'infants')}: free`;
-  // A transport trip's vehicle (Stage F7): one price.
-  if (l.kind === 'vehicle') return `One price for the vehicle: ${jod(l.amount_fils)}`;
+  // A transport trip's vehicle (Stage F7), or the new Driver's whole car (Stage H2): one price.
+  if (l.kind === 'vehicle') {
+    return `One price for the ${b.trip?.ride ? 'whole car' : 'vehicle'}: ${jod(l.amount_fils)}`;
+  }
   // A place to stay's rooms and extra beds (Stage F9): "Double room, 2 rooms × 1 night × 48 JOD: 96 JOD".
   if (l.kind === 'room' || l.kind === 'extra_bed') {
     const what =

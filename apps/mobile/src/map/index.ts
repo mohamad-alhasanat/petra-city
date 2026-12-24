@@ -2,7 +2,7 @@
 // build (task 2.8) and in release builds. In Expo Go these are null, and the app shows a note and the route drawing.
 import { isRunningInExpoGo } from 'expo';
 import type { ComponentType } from 'react';
-import type { DistrictMapProps, PlanMapLeg, PlanMapStop } from './DistrictMap';
+import type { DistrictMapProps, PlanMapLeg, PlanMapStop, RidePoint } from './DistrictMap';
 import type { Position, Walk } from '@petra-city/shared';
 import type { StyleSpecification } from '@maplibre/maplibre-react-native';
 
@@ -24,6 +24,13 @@ interface MapModule {
     letter: 'A' | 'B';
     onPress: (position: Position) => void;
     onMove: (centre: Position) => void;
+  }>;
+  readonly RidePointsMap: ComponentType<{
+    jordan: StyleSpecification | null;
+    points: readonly RidePoint[];
+    focus?: 'A' | 'B' | null;
+    still?: boolean;
+    label: string;
   }>;
   readonly PlanMap: ComponentType<{
     stops: readonly PlanMapStop[];
@@ -55,4 +62,6 @@ export const PinPicker = maps?.PinPicker ?? null;
 export const PointPicker = maps?.PointPicker ?? null;
 /** A trip plan's map (Stage G1). */
 export const PlanMap = maps?.PlanMap ?? null;
-export type { DistrictMapHandle, LocateResult, PlanMapLeg, PlanMapStop } from './DistrictMap';
+/** A ride's meeting and drop-off points (Stage H2). */
+export const RidePointsMap = maps?.RidePointsMap ?? null;
+export type { DistrictMapHandle, LocateResult, PlanMapLeg, PlanMapStop, RidePoint } from './DistrictMap';
