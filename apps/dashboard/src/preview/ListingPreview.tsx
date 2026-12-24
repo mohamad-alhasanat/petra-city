@@ -8,7 +8,8 @@
 // trip (Stage F7, canvas board 4) adds its chips, The trip and its Vehicles, "From" its cheapest vehicle and Book; one
 // not booked in the app says so where Book would be. A place to stay (Stage F8, canvas boards 5 and 7) adds its official
 // rating, check-in and check-out chips in place of opening hours, "From" its cheapest room per night, its Rooms, what it
-// offers and its house rules.
+// offers and its house rules. The new Driver (Stage H, design board 16) adds its rides, its car's passengers and bags,
+// Routes and prices, Features and services and its Working hours, "From" its cheapest whole car (else seat) and Book.
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -34,6 +35,7 @@ import {
   Leaf,
   LogIn,
   LogOut,
+  Luggage,
   MapPin,
   Moon,
   Mountain,
@@ -78,8 +80,8 @@ import type { Version } from '@petra-city/shared';
 import type { StepId, StepType } from '../screens/content/steps.ts';
 import type { PreviewTour } from './tour.ts';
 import { previewTourOf, sketchPositions } from './tour.ts';
-import type { PreviewTrip, PreviewVehicle } from './trip.ts';
-import { lowestVehiclePrice, previewTripOf } from './trip.ts';
+import type { PreviewRoute, PreviewTrip, PreviewVehicle } from './trip.ts';
+import { lowestRoutePrice, lowestVehiclePrice, previewTripOf } from './trip.ts';
 import type { PreviewRoom, PreviewStay } from './stay.ts';
 import { lowestRoomPrice, previewStayOf } from './stay.ts';
 import { previewMenu, previewRestaurantOf } from './restaurant.ts';
@@ -417,13 +419,21 @@ export function ListingPreview({
   // A transport trip (Stage F7): its answers as typed.
   const trip = type === 'amenities' ? previewTripOf(record) : null;
   const tripBooked = trip?.booked ?? false;
+  // The new Driver (Stage H): booked in the app on its own routes.
+  const routesTrip = trip?.routes ?? false;
   // A place to stay (Stage F8): its answers as typed.
   const stay = page === 'accommodation' ? previewStayOf(record) : null;
   // A restaurant (Stage F10): its answers and menu as typed.
   const food = page === 'restaurants' ? previewRestaurantOf(record) : null;
   // A place to stay's Booking step (Stage F9): its cancellation rule.
   const part: Part =
-    step === 'price' && tripBooked ? 'vehicles' : step === 'booking' && stay ? 'cancel' : PART_OF_STEP[step];
+    step === 'price' && tripBooked
+      ? 'vehicles'
+      : step === 'price' && routesTrip
+        ? 'know'
+        : step === 'booking' && (stay || routesTrip)
+          ? 'cancel'
+          : PART_OF_STEP[step];
 
   // Open at the part this step changes (the top when the page has no such part).
   useEffect(() => {
@@ -471,7 +481,12 @@ export function ListingPreview({
         type === 'places'
           ? labelOf(lists, 'place_category', record.category, t(`options.place_category.${String(record.category)}`))
           : labelOf(lists, 'amenity_type', record.type, t(`options.amenity_type.${String(record.type)}`))
-      }${kindList ? types.map((k) => ` · ${labelOf(lists, kindList, k)}`).join('') : ''}`;
+      }${kindList ? types.map((k) => ` · ${labelOf(lists, kindList, k)}`).join('') : ''}${
+        // The new Driver (design board 16): "Transportation · Private and shared rides".
+        trip && routesTrip && (trip.privateRides || trip.sharedRides)
+          ? ` · ${t(`listingPreview.rides.${trip.privateRides && trip.sharedRides ? 'both' : trip.privateRides ? 'private' : 'shared'}`)}`
+          : ''
+      }`;
   const title = en(experience ? record.title : record.name);
 
   // A tour's answers on a tour guide's tour (Stage F3), a Things To Do listing's on every other experience (Stage F4).
@@ -524,29 +539,59 @@ export function ListingPreview({
 
   // A trip's chips (canvas board 4): its service, both ways, how long it drives or how many hours.
   const about = (minutes: number) => t('listingPreview.about', { time: lengthOf(aboutDriveMinutes(minutes)) });
-  const tripChips: Line[] = trip
-    ? [
-        trip.service ? { icon: Car, title: t(`listingPreview.service.${trip.service}`) } : null,
-        trip.service === 'one_way' && trip.bothWays
-          ? { icon: ArrowLeftRight, title: t('listingPreview.bothWays') }
-          : null,
-        (trip.service === 'one_way' || trip.service === 'return') && trip.driveMin !== null
-          ? { icon: Clock, title: about(trip.driveMin) }
-          : null,
-        trip.service === 'by_hour'
-          ? {
-              icon: Clock,
-              title: t('listingPreview.hoursRange', {
-                from: Math.min(trip.minHours ?? 1, MAX_TRIP_HOURS),
-                to: MAX_TRIP_HOURS,
-              }),
-            }
-          : null,
-        trip.service === 'full_day' && trip.dayHours !== null
-          ? { icon: Clock, title: t('listingPreview.dayOf', { count: trip.dayHours }) }
-          : null,
-      ].filter((c): c is Line => c !== null)
-    : [];
+  // The new Driver's chips (design board 16): passengers, bags, and a shared seat's bags.
+  const bags = trip && trip.largeBags !== null && trip.smallBags !== null ? trip.largeBags + trip.smallBags : null;
+  const routeChips: Line[] =
+    trip && routesTrip
+      ? [
+          trip.passengers !== null
+            ? { icon: Users, title: t('listingPreview.passengers', { count: trip.passengers }) }
+            : null,
+          bags !== null && trip.largeBags !== null && trip.smallBags !== null
+            ? {
+                icon: Luggage,
+                title: t('listingPreview.bags', { count: bags, large: trip.largeBags, small: trip.smallBags }),
+              }
+            : null,
+          trip.sharedRides &&
+          trip.passengers !== null &&
+          bags !== null &&
+          trip.largeBags !== null &&
+          trip.smallBags !== null
+            ? {
+                icon: Luggage,
+                title: t('listingPreview.seatBags', {
+                  large: Math.ceil(trip.largeBags / trip.passengers),
+                  small: Math.ceil(trip.smallBags / trip.passengers),
+                }),
+              }
+            : null,
+        ].filter((c): c is Line => c !== null)
+      : [];
+  const tripChips: Line[] =
+    trip && !routesTrip
+      ? [
+          trip.service ? { icon: Car, title: t(`listingPreview.service.${trip.service}`) } : null,
+          trip.service === 'one_way' && trip.bothWays
+            ? { icon: ArrowLeftRight, title: t('listingPreview.bothWays') }
+            : null,
+          (trip.service === 'one_way' || trip.service === 'return') && trip.driveMin !== null
+            ? { icon: Clock, title: about(trip.driveMin) }
+            : null,
+          trip.service === 'by_hour'
+            ? {
+                icon: Clock,
+                title: t('listingPreview.hoursRange', {
+                  from: Math.min(trip.minHours ?? 1, MAX_TRIP_HOURS),
+                  to: MAX_TRIP_HOURS,
+                }),
+              }
+            : null,
+          trip.service === 'full_day' && trip.dayHours !== null
+            ? { icon: Clock, title: t('listingPreview.dayOf', { count: trip.dayHours }) }
+            : null,
+        ].filter((c): c is Line => c !== null)
+      : [];
 
   const languages = wordsOf(lists, 'language', record.languages);
   // Its versions (Stage F5): one looks as before; several show "From", a length range and their own part.
@@ -606,6 +651,7 @@ export function ListingPreview({
       : null,
     ...tourChips,
     ...tripChips,
+    ...routeChips,
     ...foodChips,
     stay?.checkInFrom
       ? {
@@ -616,7 +662,7 @@ export function ListingPreview({
         }
       : null,
     stay?.checkOutUntil ? { icon: LogOut, title: t('listingPreview.checkOut', { until: stay.checkOutUntil }) } : null,
-    record.instant_confirm === true && (!trip || tripBooked)
+    record.instant_confirm === true && (!trip || tripBooked) && !routesTrip
       ? { icon: ShieldCheck, title: t('listingPreview.instant') }
       : null,
     (((experience && bookingRulesOf(record)?.places != null) || tripBooked) && cancellation === 'free_24h') ||
@@ -639,28 +685,39 @@ export function ListingPreview({
       : null;
   // A trip booked in the app: "From" its cheapest vehicle, per vehicle or per hour (Q201).
   const tripFils = trip && tripBooked ? lowestVehiclePrice(trip) : null;
+  // The new Driver: "From" its cheapest whole car, else its cheapest seat.
+  const routeFils = trip && routesTrip ? lowestRoutePrice(trip) : null;
   // A place to stay with its room types: "From" the cheapest per night (Q225); without them, its old price.
   const roomFils = stay ? lowestRoomPrice(stay) : null;
   const price =
     roomFils !== null
       ? { amount: t('listingPreview.fromAmount', { amount: formatJod(roomFils) }), unit: t('listingPreview.perNight') }
-      : tripBooked
-        ? tripFils !== null
+      : routesTrip
+        ? routeFils
           ? {
-              amount: t('listingPreview.fromAmount', { amount: formatJod(tripFils) }),
-              unit: trip?.service === 'by_hour' ? t('listingPreview.perHour') : t('listingPreview.perVehicle'),
+              amount: t('listingPreview.fromAmount', { amount: formatJod(routeFils.fils) }),
+              unit: routeFils.seat ? t('listingPreview.perSeat') : t('listingPreview.perCar'),
             }
           : null
-        : restaurant
-          ? en(record.price_info)
-            ? { amount: t('listingPreview.priceRange', { range: en(record.price_info) }), unit: null }
-            : null
-          : fils !== null && unit
+        : tripBooked
+          ? tripFils !== null
             ? {
-                amount: t(lowest ? 'listingPreview.fromAmount' : 'listingPreview.amount', { amount: formatJod(fils) }),
-                unit: unitWords(unit),
+                amount: t('listingPreview.fromAmount', { amount: formatJod(tripFils) }),
+                unit: trip?.service === 'by_hour' ? t('listingPreview.perHour') : t('listingPreview.perVehicle'),
               }
-            : null;
+            : null
+          : restaurant
+            ? en(record.price_info)
+              ? { amount: t('listingPreview.priceRange', { range: en(record.price_info) }), unit: null }
+              : null
+            : fils !== null && unit
+              ? {
+                  amount: t(lowest ? 'listingPreview.fromAmount' : 'listingPreview.amount', {
+                    amount: formatJod(fils),
+                  }),
+                  unit: unitWords(unit),
+                }
+              : null;
   const ages = childAgesOf(record);
   const anyTime = record.booking_timing === 'opening_hours';
 
@@ -805,10 +862,22 @@ export function ListingPreview({
             </section>
           )}
 
-          {trip && trip.service !== null && trip.service !== 'not_booked' && (
+          {trip && trip.service !== null && trip.service !== 'not_booked' && !routesTrip && (
             <section className="app-section" data-part="tour" {...current('tour')}>
               <h4 className="app-section-title">{t('listingPreview.theTrip')}</h4>
               <TripBlock trip={trip} about={about} />
+            </section>
+          )}
+
+          {trip && routesTrip && (
+            <section className="app-section" data-part="tour" {...current('tour')}>
+              <h4 className="app-section-title">{t('listingPreview.routes')}</h4>
+              <p className="app-muted">{t('listingPreview.routesHint')}</p>
+              {trip.routeList.length === 0 ? (
+                <p className="app-muted">{t('listingPreview.noRoutes')}</p>
+              ) : (
+                trip.routeList.map((r) => <RouteCard key={r.id} route={r} trip={trip} length={lengthOf} />)
+              )}
             </section>
           )}
 
@@ -948,6 +1017,20 @@ export function ListingPreview({
             </section>
           )}
 
+          {trip && routesTrip && trip.features.length > 0 && (
+            <section className="app-section">
+              <h4 className="app-section-title">{t('listingPreview.vehicleFeatures')}</h4>
+              <ul className="app-included">
+                {wordsOf(lists, 'vehicle_feature', trip.features).map((item) => (
+                  <li key={item}>
+                    <Check size={18} strokeWidth={2} aria-hidden="true" className="app-yes" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {included.length + notIncluded.length > 0 && (
             <section className="app-section">
               <h4 className="app-section-title">{t('listingPreview.included')}</h4>
@@ -993,8 +1076,10 @@ export function ListingPreview({
           )}
 
           {!experience && (hours || cannotJoin.length > 0 || typeof record.official_url === 'string') && (
-            <section className="app-section" data-part="know">
-              <h4 className="app-section-title">{t('listingPreview.knowBefore')}</h4>
+            <section className="app-section" data-part="know" {...(routesTrip ? current('know') : {})}>
+              <h4 className="app-section-title">
+                {routesTrip ? t('listingPreview.workingHours') : t('listingPreview.knowBefore')}
+              </h4>
               {hours && (
                 <div className="app-card">
                   <HoursTable hours={hours} />
@@ -1012,7 +1097,7 @@ export function ListingPreview({
             </section>
           )}
 
-          {(rules || tripBooked || stayBooked) && (
+          {(rules || tripBooked || routesTrip || stayBooked) && (
             <section className="app-section" data-part="cancel" {...current('cancel')}>
               <h4 className="app-section-title">{t('listingPreview.cancellation')}</h4>
               <div className="app-card">
@@ -1052,7 +1137,7 @@ export function ListingPreview({
                 {price.unit && <span className="app-muted">{price.unit}</span>}
               </span>
             )}
-            {tripBooked ? (
+            {tripBooked || routesTrip ? (
               <span className="app-go">{t('listingPreview.book')}</span>
             ) : (
               <>
@@ -1082,6 +1167,44 @@ export function ListingPreview({
           )
         )}
       </div>
+    </div>
+  );
+}
+
+/** One of the new Driver's routes (design board 16): "A → B", its prices and the time it takes. */
+function RouteCard({
+  route,
+  trip,
+  length,
+}: {
+  route: PreviewRoute;
+  trip: PreviewTrip;
+  length: (minutes: number) => string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="app-card app-route">
+      <p className="app-card-title">{t('listingPreview.routeName', { from: route.from, to: route.to })}</p>
+      <ul className="app-chips">
+        {trip.privateRides && route.car !== null && (
+          <li>
+            <Car size={16} strokeWidth={2} aria-hidden="true" />
+            {t('listingPreview.wholeCar', { amount: formatJod(route.car) })}
+          </li>
+        )}
+        {trip.sharedRides && route.seat !== null && (
+          <li>
+            <Users size={16} strokeWidth={2} aria-hidden="true" />
+            {t('listingPreview.oneSeat', { amount: formatJod(route.seat) })}
+          </li>
+        )}
+        {route.minutes !== null && (
+          <li>
+            <Clock size={16} strokeWidth={2} aria-hidden="true" />
+            {length(route.minutes)}
+          </li>
+        )}
+      </ul>
     </div>
   );
 }

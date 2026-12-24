@@ -10,6 +10,7 @@ import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
 import { checkAbove, fieldText, formText } from '../../src/account/errors';
 import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
+import { listingName } from '../../src/provider/cards';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Notice, Screen, layout } from '../../src/ui';
 import { ChoiceList, Problem, TextField } from '../../src/ui/form';
@@ -159,7 +160,7 @@ export default function OfferForm() {
       {listings.length > 1 && (
         <ChoiceList
           label={t('provider.offer.listing')}
-          options={listings.map((l) => ({ value: l.id, label: l.listing.name }))}
+          options={listings.map((l) => ({ value: l.id, label: listingName(t, l.listing) }))}
           value={listingId}
           onChange={setListingId}
           error={fieldText(t, error, 'listing_id')}

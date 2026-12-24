@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { inJordan } from './jordan-check.ts';
 import { plusCodeArea, readPlace } from './place-paste.ts';
 import { APP_VISUAL_SLOTS, BUILT_IN_VISUALS } from './visuals.ts';
 
@@ -78,6 +79,26 @@ describe('pasting a place (Part 3)', () => {
     expect(readPlace('8FVC9G8F+6X')).toEqual({ ok: false, problem: 'outside' });
     for (const text of ['', '  ', 'hello', '8G3Q', '30, 35'])
       expect(readPlace(text), text).toEqual({ ok: false, problem: 'unreadable' });
+  });
+
+  it('reads a driver’s point anywhere in Jordan, a short Plus Code near where the map is (Stage H)', () => {
+    const jordan = { within: inJordan };
+    expect(readPlace('31.9539, 35.9106', jordan)).toEqual({
+      ok: true,
+      position: [35.9106, 31.9539],
+      from: 'coordinates',
+    });
+    // Near Petra, the same short code as above.
+    expect(readPlace(WADI_MUSA_CODE, jordan)).toMatchObject({ position: WADI_MUSA });
+    // The full code of a square in Amman, then its short form read near the map's middle in Amman.
+    const full = readPlace('8G3QXW3C+HG', jordan);
+    expect(full).toMatchObject({ ok: true, from: 'plus_code' });
+    const amman = full.ok ? full.position : WADI_MUSA;
+    expect(readPlace('XW3C+HG Amman', { ...jordan, near: [35.9, 31.95] })).toEqual(full);
+    // Read near Petra instead, the short code lands in the wrong place: still in Jordan, never in Amman.
+    expect(readPlace('XW3C+HG', jordan)).not.toEqual({ ok: true, position: amman, from: 'plus_code' });
+    // Outside Jordan (Damascus).
+    expect(readPlace('33.5138, 36.2765', jordan)).toEqual({ ok: false, problem: 'outside' });
   });
 });
 

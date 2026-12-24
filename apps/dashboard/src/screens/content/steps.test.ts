@@ -124,6 +124,10 @@ describe("a listing's steps (Stage F2, Q178, Q179)", () => {
     expect(stepOfField('amenities', 'transportation', 'cancellation')).toBe('booking');
     expect(stepOfField('amenities', 'transportation', 'start_times')).toBe('booking');
     expect(stepWords('amenities', 'price', true)).toBe('priceVehicles');
+    // The new Driver (Stage H): Rides and routes, then Working hours; its other steps keep their names.
+    expect(stepWords('amenities', 'trip', 'routes')).toBe('routes');
+    expect(stepWords('amenities', 'price', 'routes')).toBe('workHours');
+    expect(stepWords('amenities', 'booking', 'routes')).toBe('booking');
     expect(stepWords('amenities', 'price')).toBe('priceHours');
     expect(stepWords('activities', 'price')).toBe('priceTimes');
   });

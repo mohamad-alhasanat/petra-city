@@ -1,11 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type {
-  BookingTimesView,
-  BookingView,
-  PackManifest,
-  ProviderBookingsView,
-  ProviderListing,
-} from '@petra-city/shared';
+import type { BookingTimesView, BookingView, ProviderBookingsView, ProviderListing } from '@petra-city/shared';
 import { setUpOwner, startApi, stopApis } from '../testing/api.ts';
 import type { Browser, TestApi } from '../testing/api.ts';
 import { approvedProvider, liveListing, payPage, pressOnPage, send, visitor } from '../testing/bookings.ts';
@@ -216,32 +210,8 @@ describe('a transport trip booked in the app (Stage F7)', () => {
     });
   });
 
-  it('reaches the app with its trip, vehicles and booking rules, never the driver’s phone (Q89)', async () => {
-    const api = await startApi();
-    const owner = await setUpOwner(api);
-    const { listing } = await driverListing(api, owner);
-    const json = (bytes: Uint8Array | undefined) =>
-      bytes ? (JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>) : null;
-    const manifest = json(api.content.files.get('content/manifest.json')) as unknown as PackManifest;
-    const entry = manifest.files.find((f) => f.name === 'amenities')!;
-    const key = entry.url.replace(/^.*?\/(content\/v\d+\/[a-z_]+\.json)$/, '$1');
-    const records = (json(api.content.files.get(key)) as { records: Record<string, unknown>[] }).records;
-    const record = records.find((r) => r.id === listing.id);
-    expect(record).toMatchObject({
-      price_fils: 60000,
-      price_unit: 'trip',
-      booking_timing: 'start_times',
-      start_times: ['08:00', '14:00', '20:00'],
-      book_until_hours: 2,
-      instant_confirm: true,
-      cancellation: 'free_24h',
-      details: {
-        transport: { service: 'one_way', both_ways: true, drive_min: 180, vehicles: [{ id: minivan.id, seats: 7 }] },
-      },
-    });
-    expect(record).not.toHaveProperty('phone');
-    expect(record).not.toHaveProperty('whatsapp');
-  });
+  // Since the new Driver (Stage H, Q317 A) a trip booked this way is left out of the app until its driver adds routes
+  // (providers/routes.test.ts); its bookings still run, as the tests here show.
 
   it('is not booked when it is not booked in the app, nor by a business out of the app (Q213)', async () => {
     const api = await startApi();

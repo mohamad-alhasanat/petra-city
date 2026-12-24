@@ -28,7 +28,8 @@ export function ExclusionList({ excluded }: { excluded: readonly PackExclusion[]
           {x.reasons.map((r, i) => (
             <span key={i}>
               {i > 0 && '; '}
-              {t(`pack.rule.${r.rule}`, { defaultValue: r.rule })} ({r.detail})
+              {t(`pack.rule.${r.rule}`, { defaultValue: r.rule })}
+              {r.detail && ` (${r.detail})`}
             </span>
           ))}
         </li>

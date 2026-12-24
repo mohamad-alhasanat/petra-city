@@ -31,6 +31,13 @@ ui-debug.log*
 # Local development database of the API (pnpm --filter @petra-city/api dev)
 apps/api/.data/
 
+# The street map of Jordan (pnpm map:jordan, about 51 MB): kept out of main; it reaches our hosting in the deploy build
+# (docs/HOSTING.md → The street map of Jordan)
+data/map-jordan/*.pmtiles
+data/map-jordan/*.part
+data/map-jordan/fonts/
+data/map-jordan/fonts.part/
+
 # Logs
 *.log
 

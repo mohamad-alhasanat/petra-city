@@ -54,11 +54,12 @@ export interface FieldsProps {
   readonly addOption?: (list: OptionList, words: string) => Promise<OptionView>;
 }
 
-const choices = (lists: OptionLists, list: OptionList) =>
+/** A choice list's options as chips or rows, with the provider's own waiting for review (Part 4). */
+export const choices = (lists: OptionLists, list: OptionList) =>
   (lists[list] ?? []).map((o) => ({ value: o.value, label: o.label, waiting: o.waiting }));
 
 /** The chosen options of a list that are the provider's own, waiting for Petra City's review (Part 4). */
-const waitingLabels = (lists: OptionLists, list: OptionList, chosen: readonly (string | null)[]) =>
+export const waitingLabels = (lists: OptionLists, list: OptionList, chosen: readonly (string | null)[]) =>
   (lists[list] ?? []).filter((o) => o.waiting && chosen.includes(o.value)).map((o) => o.label);
 
 /** The name of each box, for "Check above" and the checklist before sending. */

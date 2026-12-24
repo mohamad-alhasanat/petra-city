@@ -198,19 +198,24 @@ export function stepsOf(type: StepType, page: RankedCategory): readonly Step[] {
 
 /**
  * The step's name in the words: experiences have times, places and services opening hours, a transport trip booked in
- * the app its vehicles and hours (`trip`, Stage F7). A place to stay's are The stay and Rooms and prices (Stage F8),
- * and its own Booking (Stage F9).
+ * the app its vehicles and hours (`trip`, Stage F7), the new Driver its Rides and routes and its Working hours
+ * (`'routes'`, Stage H). A place to stay's are The stay and Rooms and prices (Stage F8), and its own Booking (Stage F9).
  */
-export const stepWords = (type: StepType, id: StepId, trip = false): string =>
+export const stepWords = (type: StepType, id: StepId, trip: boolean | 'routes' = false): string =>
   id === 'booking' && type === 'places'
     ? 'stayBooking'
-    : id !== 'price'
-      ? id
-      : type === 'activities'
-        ? 'priceTimes'
-        : trip
-          ? 'priceVehicles'
-          : 'priceHours';
+    : trip === 'routes' && (id === 'trip' || id === 'price')
+      ? // The new Driver (Stage H): Rides and routes, then Working hours.
+        id === 'trip'
+        ? 'routes'
+        : 'workHours'
+      : id !== 'price'
+        ? id
+        : type === 'activities'
+          ? 'priceTimes'
+          : trip
+            ? 'priceVehicles'
+            : 'priceHours';
 
 /**
  * The provider's calendar (read only) sits with the times: Booking for experiences and trips, Rooms and prices for a

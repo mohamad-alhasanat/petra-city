@@ -1,6 +1,9 @@
 // The app's building blocks (task 2.1). Colours, spacing and radii come only from the design tokens (brand/tokens.json
 // via @petra-city/shared); type sizes are set once here. Touch targets are at least 44 pt (BRAND.md).
 import { Image } from 'expo-image';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
+import { BottomTabBarHeightContext } from 'expo-router/tabs';
+import { useContext } from 'react';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ImageStyle, StyleProp, TextStyle, ViewStyle } from 'react-native';
@@ -72,6 +75,16 @@ export function AppText({
 }
 
 /**
+ * How far below the window's top a screen's body starts: its header's height, or 0 without one. React Native measures
+ * the keyboard's push from the top of the view's parent, so a KeyboardAvoidingView under a header takes this as its
+ * offset, or what sits at the bottom (a footer, a Save button) stays under the keyboard by the header's height (H1
+ * try-out, 2026-12-24, a 360×800 phone).
+ */
+export function useKeyboardOffset(): number {
+  return useContext(HeaderHeightContext) ?? 0;
+}
+
+/**
  * A scrolling screen with its title. `footer` stays at the bottom, within thumb reach (the one primary action).
  * `hero`: a full-width picture across the top that carries the screen's title (Account); the content starts just over
  * its lower edge. `keepPosition`: what is in view stays where it is when something above it grows or shrinks (a form
@@ -95,11 +108,21 @@ export function Screen({
   keepPosition?: boolean;
 }) {
   const { colors } = useTheme();
+  const keyboardOffset = useKeyboardOffset();
+  // The footer keeps off the phone's gesture bar or buttons (H1 try-out, 2026-12-24); above a tab bar, the bar does it.
+  const aboveTabBar = useContext(BottomTabBarHeightContext) !== undefined;
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bg }]}>
+    <SafeAreaView
+      edges={aboveTabBar ? ['top'] : ['top', 'bottom']}
+      style={[styles.screen, { backgroundColor: colors.bg }]}
+    >
       {/* Android keeps the window's size when the keyboard opens (edge to edge): the screen makes room itself, so the
           box being typed in stays in view, and the footer sits above the keyboard (Part 4, 2026-11-16). */}
-      <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'android' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        style={styles.screen}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={keyboardOffset}
+      >
         <ScrollView
           contentContainerStyle={hero ? styles.heroScroll : padded ? styles.padded : undefined}
           // Forms (account screens): a tap on a button works while the keyboard is open, and iOS scrolls the box into view.

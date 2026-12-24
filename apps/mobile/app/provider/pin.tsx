@@ -11,7 +11,7 @@ import type { Position } from '@petra-city/shared';
 import { isPinFor, pickPin } from '../../src/account/pin';
 import { PinPicker, locateOnce } from '../../src/map';
 import { useTheme } from '../../src/theme';
-import { AppText, Button, Notice, Screen } from '../../src/ui';
+import { AppText, Button, Notice, Screen, useKeyboardOffset } from '../../src/ui';
 import { TextLink } from '../../src/ui/detail';
 import { Problem, TextField } from '../../src/ui/form';
 
@@ -42,6 +42,7 @@ export default function ChoosePin() {
   const [pasted, setPasted] = useState('');
   // Starting from where the phone is moves the map there (it opens again centred on that spot).
   const [opened, setOpened] = useState<{ key: number; start: Position | null }>({ key: 0, start });
+  const keyboardOffset = useKeyboardOffset();
 
   if (!PinPicker) {
     return (
@@ -91,8 +92,9 @@ export default function ChoosePin() {
   return (
     <SafeAreaView edges={['bottom']} style={[styles.fill, { backgroundColor: colors.bg }]}>
       <Stack.Screen options={{ title }} />
-      {/* The bar moves up above the keyboard while the paste box is open (Android too: the window keeps its size). */}
-      <KeyboardAvoidingView style={styles.fill} behavior="padding">
+      {/* The bar moves up above the keyboard while the paste box is open (Android too: the window keeps its size), by
+          the header's height too (H1 try-out, 2026-12-24). */}
+      <KeyboardAvoidingView style={styles.fill} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <View style={styles.fill}>
           <PinPicker key={opened.key} start={opened.start} onChange={setCentre} />
         </View>

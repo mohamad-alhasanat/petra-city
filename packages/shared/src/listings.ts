@@ -25,7 +25,7 @@ import type { Cancellation } from './booking.ts';
 import { contactInText } from './contact.ts';
 import { HoursInputSchema, locationInDistrict } from './content.ts';
 import type { FieldProblem } from './content.ts';
-import { IdSchema, MAX_KINDS, TOUR_GUIDE_KIND } from './model.ts';
+import { IdSchema, MAX_KINDS, ROUTES_SERVICE, TOUR_GUIDE_KIND } from './model.ts';
 import type { OptionList } from './options.ts';
 import type { ListingRank } from './ranking.ts';
 import {
@@ -52,6 +52,7 @@ import { STAY_BOOK_UNTIL_HOURS, stayCancellationOf } from './questions/stayBooki
 import {
   TransportInputSchema,
   isBookedService,
+  isRoutesService,
   transportColumns,
   transportInputOf,
   transportOf,
@@ -202,6 +203,16 @@ export const tripBooking = (
   category: ProviderCategory,
   transport: { readonly service: TransportService | null } | null | undefined,
 ): boolean => LISTING_RULES[category].questions === 'transport' && isBookedService(transport?.service);
+
+/**
+ * The new Driver's listing (Stage H; Mohamad, 2026-12-21 to 2026-12-24, Q303–Q339): rides on its routes. Priced by its
+ * routes, open in its working hours, booked up to the pickup (Q338) and confirmed at once (Q329); no meeting point of its
+ * own (each route has its two points) and no service types.
+ */
+export const routesListing = (
+  category: ProviderCategory,
+  transport: { readonly service: TransportService | null } | null | undefined,
+): boolean => LISTING_RULES[category].questions === 'transport' && isRoutesService(transport?.service);
 
 /** Offers come from restaurants, places to stay and experiences (Q66, Q75): not from transport services. */
 export const OFFER_PROVIDER_CATEGORIES = [
@@ -363,14 +374,20 @@ export type ListingInput = z.infer<typeof ListingInputSchema>;
 
 /**
  * A listing saved while the provider writes it (B1: Add a listing in steps, Finish later): only the name is needed;
- * "Send for review" checks the rest (ListingInputSchema, sendProblems).
+ * "Send for review" checks the rest (ListingInputSchema, sendProblems). The new Driver's draft may wait for its name
+ * (Stage H): its vehicle, which names it, comes at step 3, after the rides and the routes.
  */
 export const ListingDraftSchema = ListingInputSchema.extend({
+  name: z.string().trim().max(200, 'text_too_long').default(''),
   description: z.string().trim().max(4000, 'text_too_long').default(''),
   phone: z.preprocess(
     (value) => (typeof value === 'string' ? value.trim() : (value ?? '')),
     z.union([z.literal(''), PhoneSchema]),
   ),
+}).superRefine((input, ctx) => {
+  if (input.name === '' && input.transport?.service !== ROUTES_SERVICE) {
+    ctx.addIssue({ code: 'custom', path: ['name'], message: 'text_required' });
+  }
 });
 
 /** Photos needed to send a listing for review (Q94, as on Viator); more make it Excellent (quality.ts). */
@@ -405,6 +422,8 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
   if (category === 'experience' && input.kind === null) problems.push({ field: 'kind', message: 'choice_required' });
   // A transport listing visitors book (Stage F7): priced by its vehicles, picked up where visitors say.
   const trips = tripBooking(category, input.transport);
+  // The new Driver (Stage H): priced by its routes, booked in its working hours (design board 8).
+  const routes = routesListing(category, input.transport);
   if ((input.lng === null) !== (input.lat === null)) {
     problems.push({ field: input.lng === null ? 'lng' : 'lat', message: 'location_incomplete' });
   } else if (input.lng === null) {
@@ -416,7 +435,7 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
   }
   // A place to stay is priced by its room types (Stage F8, Q225).
   const stays = rule.questions === 'stay';
-  if (rule.priceRequired && !trips && !stays) {
+  if (rule.priceRequired && !trips && !routes && !stays) {
     if (input.price_fils === null) problems.push({ field: 'price_fils', message: 'price_missing' });
     if (input.price_unit === null) problems.push({ field: 'price_unit', message: 'choice_required' });
   }
@@ -427,6 +446,13 @@ export function listingProblems(category: ProviderCategory, input: ListingInput)
   }
   // A trip's pickup times, book until and the hours they need (Stage F7, Q215); no meeting point.
   if (trips) problems.push(...bookingProblems(input, { meetingPoint: false }));
+  // The new Driver's languages, one at least (design board 6), its working hours, one day at least (board 8, "Turn on
+  // at least one day"), and its cancellation rule, chosen by the driver for the whole car and seats alike (Q337 A).
+  if (routes) {
+    if (input.languages.length === 0) problems.push({ field: 'languages', message: 'choice_required' });
+    if (!workingDays(input.hours)) problems.push({ field: 'hours', message: 'hours_needed' });
+    if (!input.cancellation) problems.push({ field: 'cancellation', message: 'choice_required' });
+  }
   // A transport listing's service, trip and vehicles (Stage F7): what its service needs, no contact details in the
   // words. An app made before F7 sends none: the listing is not booked in the app, as before.
   if (rule.questions === 'transport' && input.transport) {
@@ -482,6 +508,10 @@ export function bookingProblems(
 }
 
 const text = (value: string | null): LocalizedText | null => (value === null || value === '' ? null : { en: value });
+
+/** At least one day open in the week's hours (the new Driver's working hours, Stage H). */
+const workingDays = (hours: ListingInput['hours']): boolean =>
+  (hours?.periods ?? []).some((p) => Object.values(p.days).some((d) => d !== null && d !== 'closed'));
 /** None chosen is stored as null. */
 const list = (values: readonly string[]): string[] | null => (values.length === 0 ? null : [...values]);
 
@@ -609,7 +639,10 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
   // listing has. One booked in the app is priced from its cheapest vehicle and has its booking rules (Q215, Q156); one
   // not booked in the app has none, and keeps its own price and unit.
   const transport = rule.questions === 'transport' && input.transport ? transportColumns(input.transport) : undefined;
-  const booked = transport !== undefined && isBookedService(transport?.service);
+  // The new Driver (Stage H): booked in its working hours, up to the pickup (Q338), confirmed at once (Q329); priced from
+  // its cheapest whole car, else its cheapest seat.
+  const routes = transport !== undefined && isRoutesService(transport?.service);
+  const booked = transport !== undefined && (isBookedService(transport?.service) || routes);
   const tripPrice = booked ? transportPrice(transport) : null;
   return {
     ...shared,
@@ -618,13 +651,15 @@ export function listingColumns(category: ProviderCategory, input: ListingInput):
       ? {}
       : {
           details: transport ? { transport } : null,
-          booking_timing: booked ? input.booking_timing : null,
-          start_times: booked && input.booking_timing === 'start_times' ? list(sortTimes(input.start_times)) : null,
-          book_until_hours: booked ? input.book_until_hours : null,
-          instant_confirm: booked && input.instant_confirm,
+          booking_timing: routes ? 'opening_hours' : booked ? input.booking_timing : null,
+          start_times:
+            !routes && booked && input.booking_timing === 'start_times' ? list(sortTimes(input.start_times)) : null,
+          book_until_hours: routes ? 0 : booked ? input.book_until_hours : null,
+          instant_confirm: routes || (booked && input.instant_confirm),
           ...(input.cancellation && tourRule(input.cancellation) ? { cancellation: input.cancellation } : {}),
         }),
-    name: text(input.name),
+    // The new Driver's draft may wait for its name (Stage H): the column always holds a text.
+    name: text(input.name) ?? { en: '' },
     notes: text(input.description),
     type: rule.fixed?.value,
     kind: kinds[0] ?? null,
@@ -800,6 +835,11 @@ export interface ProviderListing extends OwnedView {
   readonly rank: ListingRank | null;
   /** Out of the app until one of the business's licence documents is checked (Stage F6, Q173). */
   readonly paused: boolean;
+  /**
+   * Its published version is a trip booked the old way (Stage F7): out of the app, so not live, until its driver's
+   * routes are published (Stage H, Q317 A).
+   */
+  readonly old_trip: boolean;
   /** A place to stay's official rating, set only by Petra City (Stage F8, Q165); null otherwise. */
   readonly official_rating: string | null;
 }

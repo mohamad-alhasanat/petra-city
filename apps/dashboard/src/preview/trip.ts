@@ -1,8 +1,9 @@
 // A transport trip's answers as the live preview reads them (Stage F7; canvas board 4, approved 2026-11-21): the form as
 // typed, read the way the app shows a published listing. A number not typed as one yet is left out, and a vehicle
-// shows once it has a name or a price, so the preview follows the typing without ever showing raw words.
+// shows once it has a name or a price, so the preview follows the typing without ever showing raw words. The new
+// Driver's (Stage H, design board 16): its rides, its routes with their prices and time, its car and its features.
 import type { LocalizedText, TransportService } from '@petra-city/shared';
-import { TRANSPORT_SERVICES, isBookedService } from '@petra-city/shared';
+import { ROUTES_SERVICE, TRANSPORT_SERVICES, isBookedService } from '@petra-city/shared';
 
 export interface PreviewVehicle {
   readonly id: string;
@@ -15,9 +16,28 @@ export interface PreviewVehicle {
   readonly price: number | null;
 }
 
+/** One of the new Driver's routes, as typed: shown once it names both its places. */
+export interface PreviewRoute {
+  readonly id: string;
+  readonly from: string;
+  readonly to: string;
+  readonly car: number | null;
+  readonly seat: number | null;
+  readonly minutes: number | null;
+}
+
 export interface PreviewTrip {
   readonly service: TransportService | null;
   readonly booked: boolean;
+  /** The new Driver's rides on its own routes (Stage H). */
+  readonly routes: boolean;
+  readonly privateRides: boolean;
+  readonly sharedRides: boolean;
+  readonly routeList: readonly PreviewRoute[];
+  readonly passengers: number | null;
+  readonly largeBags: number | null;
+  readonly smallBags: number | null;
+  readonly features: readonly string[];
   readonly from: string;
   readonly to: string;
   readonly bothWays: boolean;
@@ -54,9 +74,27 @@ export function previewTripOf(record: Values): PreviewTrip | null {
       price: whole(v.price_fils, 0),
     }))
     .filter((v) => v.name !== '' || v.price !== null);
+  const routeList = (Array.isArray(trip.routes) ? (trip.routes as Values[]) : [])
+    .map((r, i) => ({
+      id: typeof r.id === 'string' ? r.id : String(i),
+      from: words(r.from),
+      to: words(r.to),
+      car: whole(r.car_fils, 0),
+      seat: whole(r.seat_fils, 0),
+      minutes: whole(r.minutes, 1),
+    }))
+    .filter((r) => r.from !== '' && r.to !== '');
   return {
     service,
     booked: isBookedService(service),
+    routes: service === ROUTES_SERVICE,
+    privateRides: trip.private_rides === true,
+    sharedRides: trip.shared_rides === true,
+    routeList,
+    passengers: whole(trip.passengers, 1),
+    largeBags: whole(trip.large_bags, 0),
+    smallBags: whole(trip.small_bags, 0),
+    features: Array.isArray(trip.features) ? trip.features.filter((f): f is string => typeof f === 'string') : [],
     from: words(trip.from),
     to: words(trip.to),
     bothWays: trip.both_ways === true,
@@ -73,3 +111,18 @@ export const lowestVehiclePrice = (trip: PreviewTrip): number | null => {
   const prices = trip.vehicles.map((v) => v.price).filter((p): p is number => p !== null);
   return prices.length > 0 ? Math.min(...prices) : null;
 };
+
+/**
+ * The new Driver's "From" price (Stage H, as the card's): its cheapest whole car when it offers private rides, else its
+ * cheapest seat.
+ */
+export function lowestRoutePrice(trip: PreviewTrip): { readonly fils: number; readonly seat: boolean } | null {
+  const lowest = (prices: (number | null)[]) => {
+    const set = prices.filter((p): p is number => p !== null);
+    return set.length > 0 ? Math.min(...set) : null;
+  };
+  const car = trip.privateRides ? lowest(trip.routeList.map((r) => r.car)) : null;
+  if (car !== null) return { fils: car, seat: false };
+  const seat = trip.sharedRides ? lowest(trip.routeList.map((r) => r.seat)) : null;
+  return seat !== null ? { fils: seat, seat: true } : null;
+}

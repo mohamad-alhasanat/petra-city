@@ -19,7 +19,7 @@ let db: Knex;
 beforeAll(async () => {
   db = createSqliteDatabase();
   const report = await runMigrations(db);
-  expect(report).toMatchObject({ status: 'ok', latest: '043_trip_planner' });
+  expect(report).toMatchObject({ status: 'ok', latest: '044_vehicle_features' });
 });
 
 afterAll(async () => {

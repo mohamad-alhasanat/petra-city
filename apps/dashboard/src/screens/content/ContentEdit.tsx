@@ -49,10 +49,11 @@ import { RouteSection } from './RouteSection.tsx';
 import { ExperienceSelect, HoursEditor, PlaceSelect, RecurrenceEditor, ScopeEditor } from './StructuredFields.tsx';
 import { TourEditor } from './TourEditor.tsx';
 import { TripEditor, VehiclesEditor } from './TransportEditor.tsx';
+import { RoutesEditor } from './RoutesEditor.tsx';
 import { MenuEditor, RestaurantEditor } from './RestaurantEditor.tsx';
 import { OfficialRatingCard, RoomsEditor, StayBookingCard, StayEditor } from './StayEditor.tsx';
 import { stayEditOf, stayHasRooms } from './stayForm.ts';
-import { tripBooked, tripEditOf } from './transportForm.ts';
+import { tripBooked, tripEditOf, tripRoutes } from './transportForm.ts';
 import { CancellationCard, VERSION_KEYS, VersionsEditor } from './VersionsEditor.tsx';
 import { TrailPlaces } from './TrailPlaces.tsx';
 import { PlaceCard, PreviewColumn, RecommendedCard, StepFooter, StepList, pageWords } from './ListingSteps.tsx';
@@ -324,6 +325,11 @@ export function ContentEdit({
     const booked = trip !== null && tripBooked(trip);
     const vehiclesHere = booked && currentStep === 'price';
     const tripRulesHere = trip !== null && currentStep === 'booking';
+    // The new Driver (Stage H): its rides, routes and car on Rides and routes; its working hours alone on Working hours
+    // (its price comes from its routes); on Booking only its cancellation rule (it is booked up to the pickup and
+    // confirmed at once, Q329, Q338).
+    const routesTrip = trip !== null && tripRoutes(trip);
+    const ridesBooked = booked || routesTrip;
     const anyTime = values.booking_timing !== 'start_times';
     // A place to stay (Stage F8, canvas board 7): its answers and official rating on The stay, its room types on Rooms
     // and prices, with its old price and unit only while it has none; its hours, price range and ticket words are kept,
@@ -354,6 +360,7 @@ export function ContentEdit({
           !(roomsHere && withRooms && (spec.key === 'price_fils' || spec.key === 'price_unit')) &&
           !(withVersions && VERSION_KEYS.has(spec.key)) &&
           !(vehiclesHere && (spec.key === 'price_fils' || spec.key === 'price_unit')) &&
+          !(routesTrip && currentStep === 'price' && (spec.key === 'price_fils' || spec.key === 'price_unit')) &&
           !(tripRulesHere && (!booked || spec.key === 'cancellation' || (spec.key === 'start_times' && anyTime))),
       );
     const tourSpec = specs.find((spec) => spec.kind === 'tour');
@@ -363,7 +370,7 @@ export function ContentEdit({
     const staySpec = stepPage === 'accommodation' ? answersSpec : undefined;
     const restaurantSpec = restaurantPage ? answersSpec : undefined;
     const setText = (key: string) => (text: string) => set(key)({ target: { value: text } });
-    const stepName = (s: StepId) => t(`steps.${stepWords(stepType, s, booked)}`);
+    const stepName = (s: StepId) => t(`steps.${stepWords(stepType, s, routesTrip ? 'routes' : booked)}`);
     // What is left to fix, per step: the saved version's publish checks and the last save's refusal.
     const toFix = new Set<StepId>();
     const refused = error instanceof ApiError ? [...error.fields, ...error.problems] : [];
@@ -443,7 +450,9 @@ export function ContentEdit({
                 <h2 id="step-title" ref={stepHeading} tabIndex={-1}>
                   {stepName(currentStep)}
                 </h2>
-                <p className="lede">{t(`steps.intro.${stepWords(stepType, currentStep, booked)}`)}</p>
+                <p className="lede">
+                  {t(`steps.intro.${stepWords(stepType, currentStep, routesTrip ? 'routes' : booked)}`)}
+                </p>
               </header>
 
               <form id="listing-form" onSubmit={save} noValidate>
@@ -541,11 +550,13 @@ export function ContentEdit({
                         lists={lists}
                         onChange={set(spec.key)}
                         error={error}
+                        driver={routesTrip}
                       />
                     ))}
                   </fieldset>
                 )}
-                {tripRulesHere && booked && (
+                {tripRulesHere && routesTrip && <p className="card hint">{t('transport.routesBooking')}</p>}
+                {tripRulesHere && ridesBooked && (
                   <CancellationCard
                     id="trip"
                     value={values.cancellation ?? ''}
@@ -554,7 +565,7 @@ export function ContentEdit({
                     disabled={!editable || busy}
                   />
                 )}
-                {tripRulesHere && !booked && <p className="card hint">{t('transport.notBookedBooking')}</p>}
+                {tripRulesHere && !ridesBooked && <p className="card hint">{t('transport.notBookedBooking')}</p>}
                 {tripSpec && (
                   <TripEditor
                     id="trip"
@@ -564,6 +575,17 @@ export function ContentEdit({
                     disabled={!editable || busy}
                   />
                 )}
+                {tripSpec && routesTrip && (
+                  <RoutesEditor
+                    id="routes"
+                    value={values[tripSpec.key] ?? ''}
+                    onChange={setText(tripSpec.key)}
+                    error={error}
+                    lists={lists}
+                    disabled={!editable || busy}
+                  />
+                )}
+                {routesTrip && currentStep === 'price' && <p className="card hint">{t('transport.routesPrice')}</p>}
                 {/* A tour's or a Things To Do listing's answers (Stages F3, F4): their own cards, each box with its own
                     problem. */}
                 {tourSpec && (
@@ -935,6 +957,7 @@ function FormField({
   lists,
   onChange,
   error,
+  driver = false,
 }: {
   spec: FieldSpec;
   value: string;
@@ -942,12 +965,14 @@ function FormField({
   lists: OptionLists | null;
   onChange: (e: { target: { value: string } }) => void;
   error: unknown;
+  /** The new Driver's listing (Stage H): its hours are its working hours. */
+  driver?: boolean;
 }) {
   const { t } = useTranslation();
   const required =
     ((spec.kind === 'text' || spec.kind === 'date') && spec.required) ||
     ((spec.kind === 'choice' || spec.kind === 'option') && !spec.optional);
-  const words = ('label' in spec && spec.label) || spec.key;
+  const words = driver && spec.kind === 'hours' ? 'workHours' : ('label' in spec && spec.label) || spec.key;
   const label = t(`field.${words}`) + (required ? ` ${t('edit.required')}` : '');
   const hint = t(`fieldHint.${words}`, { defaultValue: '' }) || undefined;
   const common = { id: spec.key, label, hint, value, onChange, error: fieldError(error, spec.key) };
@@ -992,7 +1017,7 @@ function FormField({
     case 'experience':
       return <ExperienceSelect {...common} />;
     case 'hours':
-      return <HoursEditor {...common} />;
+      return <HoursEditor {...common} work={driver} />;
     case 'recurrence':
       return <RecurrenceEditor {...common} />;
     case 'scope':

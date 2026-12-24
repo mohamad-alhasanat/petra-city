@@ -7,21 +7,34 @@
 // passengers, bags, free child seats (Q218), air conditioning, wheelchair access, how many of it the driver has and its
 // price for the whole vehicle (Q159). Kept in the listing's `details.transport` (model.ts). The words carry no phone
 // numbers, links or emails (Q89), the driver's nor the visitor's.
+//
+// The new Driver (Stage H; Mohamad, 2026-12-21 to 2026-12-24, Q303–Q339, design approved 2026-12-24) is the service
+// `routes`: private rides for the whole car and/or seats on shared departures, on the driver's routes, each with its
+// fixed prices in whole JOD, the time it takes and two points the driver sets in words and as exact pins, anywhere in
+// Jordan; one vehicle with its passengers and luggage space, and its features. It replaces the four trips above (Q317 A).
 import { z } from 'zod';
 import { MAX_PRICE_FILS, START_TIME_PATTERN, VERSION_ID_PATTERN, VERSION_NAME_MAX } from '../booking.ts';
 import { contactInText } from '../contact.ts';
+import { inJordan } from '../jordan-check.ts';
 import type { FieldProblem } from '../content.ts';
 import {
   BOOKED_SERVICES,
   FLIGHT_PATTERN,
+  MAX_CAR_BAGS,
+  MAX_CAR_PASSENGERS,
   MAX_CHILD_SEATS,
   MAX_DAY_HOURS,
   MAX_DRIVE_MIN,
+  MAX_ROUTE_MINUTES,
+  MAX_ROUTES,
   MAX_TRIP_HOURS,
   MAX_VEHICLE_BAGS,
   MAX_VEHICLE_COUNT,
   MAX_VEHICLE_SEATS,
   MAX_VEHICLES,
+  MIN_ROUTE_MINUTES,
+  POINT_WORDS_MAX,
+  ROUTES_SERVICE,
   TRANSPORT_SERVICES,
   TRIP_DIRECTIONS,
   TRIP_WORDS_MAX,
@@ -30,6 +43,8 @@ import {
 import type {
   BookedService,
   LocalizedText,
+  Route,
+  RoutePoint,
   TransportAnswers,
   TransportService,
   TripDirection,
@@ -63,6 +78,30 @@ export const VehicleInputSchema = z.strictObject({
 });
 export type VehicleInput = z.infer<typeof VehicleInputSchema>;
 
+/**
+ * A route's meeting point or drop-off point as the driver sets it (Stage H, Q327): their words and the exact pin, both
+ * needed (the point screen saves neither without the other). Anywhere in Jordan (routesProblems checks it).
+ */
+export const RoutePointInputSchema = z.strictObject({
+  words: z.string().trim().min(1, 'text_required').max(POINT_WORDS_MAX, 'text_too_long'),
+  lng: z.number({ error: 'number_invalid' }).min(-180, 'lng_invalid').max(180, 'lng_invalid'),
+  lat: z.number({ error: 'number_invalid' }).min(-90, 'lat_invalid').max(90, 'lat_invalid'),
+});
+export type RoutePointInput = z.infer<typeof RoutePointInputSchema>;
+
+/** One of the new Driver's routes as Provider Mode sends it (Stage H, design board 2): a draft may leave things out. */
+export const RouteInputSchema = z.strictObject({
+  id: z.string().regex(VERSION_ID_PATTERN, 'value_invalid'),
+  from: optional(z.string().max(POINT_WORDS_MAX, 'text_too_long')),
+  to: optional(z.string().max(POINT_WORDS_MAX, 'text_too_long')),
+  car_fils: whole(0, MAX_PRICE_FILS),
+  seat_fils: whole(0, MAX_PRICE_FILS),
+  minutes: whole(MIN_ROUTE_MINUTES, MAX_ROUTE_MINUTES),
+  meeting: RoutePointInputSchema.nullable().default(null),
+  dropoff: RoutePointInputSchema.nullable().default(null),
+});
+export type RouteInput = z.infer<typeof RouteInputSchema>;
+
 /** A transport listing's answers as Provider Mode sends them (canvas boards 1 and 2), in plain words. */
 export const TransportInputSchema = z.strictObject({
   service: optional(z.enum(TRANSPORT_SERVICES, { error: 'choice_required' })),
@@ -78,6 +117,22 @@ export const TransportInputSchema = z.strictObject({
     .max(MAX_VEHICLES, 'too_many_vehicles')
     .default([])
     .refine((list) => new Set(list.map((v) => v.id)).size === list.length, 'value_invalid'),
+  // The new Driver (Stage H): the rides offered, the routes, the car's passengers and bags, its features (values of the
+  // `vehicle_feature` list, checked by the API, Q88). An app made before Stage H sends none of them.
+  private_rides: z.boolean({ error: 'choice_required' }).nullable().default(null),
+  shared_rides: z.boolean({ error: 'choice_required' }).nullable().default(null),
+  routes: z
+    .array(RouteInputSchema)
+    .max(MAX_ROUTES, 'too_many_routes')
+    .default([])
+    .refine((list) => new Set(list.map((r) => r.id)).size === list.length, 'value_invalid'),
+  passengers: whole(1, MAX_CAR_PASSENGERS),
+  large_bags: whole(0, MAX_CAR_BAGS),
+  small_bags: whole(0, MAX_CAR_BAGS),
+  features: z
+    .array(z.string().trim().min(1, 'choice_required').max(64, 'choice_required'))
+    .max(40, 'choice_required')
+    .default([]),
 });
 export type TransportInput = z.infer<typeof TransportInputSchema>;
 
@@ -91,6 +146,9 @@ const english = (value: LocalizedText | null | undefined): string | null => valu
 /** Visitors book it in the app (Q213): every service but "not booked in the app". */
 export const isBookedService = (service: TransportService | null | undefined): service is BookedService =>
   typeof service === 'string' && (BOOKED_SERVICES as readonly string[]).includes(service);
+
+/** The new Driver's rides on its routes (Stage H). */
+export const isRoutesService = (service: TransportService | null | undefined): boolean => service === ROUTES_SERVICE;
 
 /** A transfer between two ends (one-way, or a return the same day), not a driver for hours in an area. */
 export const isTransfer = (service: TransportService | null | undefined): boolean =>
@@ -108,6 +166,20 @@ const vehicleColumns = (v: VehicleInput): Vehicle => ({
   price_fils: v.price_fils,
 });
 
+const pointColumns = (p: RoutePointInput | null): RoutePoint | null =>
+  p ? { words: { en: p.words.trim() }, lng: p.lng, lat: p.lat } : null;
+
+const routeColumns = (r: RouteInput): Route => ({
+  id: r.id,
+  from: text(r.from),
+  to: text(r.to),
+  car_fils: r.car_fils,
+  seat_fils: r.seat_fils,
+  minutes: r.minutes,
+  meeting: pointColumns(r.meeting),
+  dropoff: pointColumns(r.dropoff),
+});
+
 /**
  * A transport listing's answers as the listing keeps them; null when nothing at all is said. Only what the service uses
  * is kept: a transfer's ends and drive time, an area's hours, and vehicles for a service visitors book. With no service
@@ -118,6 +190,8 @@ export function transportColumns(input: TransportInput): TransportAnswers | null
   const draft = service === null;
   const transfer = draft || isTransfer(service);
   const hired = draft || service === 'by_hour' || service === 'full_day';
+  // The new Driver's answers (Stage H): kept for its own service, and as typed in a draft.
+  const routes = draft || service === ROUTES_SERVICE;
   const answers: TransportAnswers = {
     service,
     from: transfer ? text(input.from) : null,
@@ -130,6 +204,13 @@ export function transportColumns(input: TransportInput): TransportAnswers | null
     day_hours: draft || service === 'full_day' ? input.day_hours : null,
     vehicles:
       (draft || isBookedService(service)) && input.vehicles.length > 0 ? input.vehicles.map(vehicleColumns) : null,
+    private_rides: routes ? (draft ? input.private_rides : input.private_rides === true) : null,
+    shared_rides: routes ? (draft ? input.shared_rides : input.shared_rides === true) : null,
+    routes: routes && input.routes.length > 0 ? input.routes.map(routeColumns) : null,
+    passengers: routes ? input.passengers : null,
+    large_bags: routes ? input.large_bags : null,
+    small_bags: routes ? input.small_bags : null,
+    features: routes && input.features.length > 0 ? [...input.features] : null,
   };
   return Object.values(answers).every((v) => v === null) ? null : answers;
 }
@@ -157,8 +238,27 @@ export function transportInputOf(answers: TransportAnswers | null | undefined): 
       count: v.count,
       price_fils: v.price_fils,
     })),
+    private_rides: answers.private_rides ?? null,
+    shared_rides: answers.shared_rides ?? null,
+    routes: (answers.routes ?? []).map((r) => ({
+      id: r.id,
+      from: english(r.from),
+      to: english(r.to),
+      car_fils: r.car_fils,
+      seat_fils: r.seat_fils,
+      minutes: r.minutes,
+      meeting: pointInputOf(r.meeting),
+      dropoff: pointInputOf(r.dropoff),
+    })),
+    passengers: answers.passengers ?? null,
+    large_bags: answers.large_bags ?? null,
+    small_bags: answers.small_bags ?? null,
+    features: [...(answers.features ?? [])],
   };
 }
+
+const pointInputOf = (p: RoutePoint | null): RoutePointInput | null =>
+  p ? { words: p.words.en, lng: p.lng, lat: p.lat } : null;
 
 /** A record's transport answers, read safely (an older or a damaged copy reads as none). */
 export function transportOf(record: Readonly<Record<string, unknown>> | null | undefined): TransportAnswers | null {
@@ -193,6 +293,7 @@ export function transportProblems(
     }
   }
   if (service === 'not_booked') return problems;
+  if (service === ROUTES_SERVICE) return [...problems, ...routesProblems(answers, at, { contact })];
   if (isTransfer(service)) {
     if (!answers.from) problems.push({ field: `${at}.from`, message: 'text_required' });
     if (!answers.to) problems.push({ field: `${at}.to`, message: 'text_required' });
@@ -224,6 +325,80 @@ export function transportProblems(
   return problems;
 }
 
+/** The same words, whatever the letter case and spacing ("Petra " is "petra"). */
+const sameWords = (text: string): string => text.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/** A route's price as sent (Q310): whole JOD, more than nothing. */
+const wholeJod = (fils: number): boolean => fils > 0 && fils % 1000 === 0;
+
+/**
+ * What the new Driver's answers still need (Stage H, design board 9, Check and send): private rides, shared rides or
+ * both (Q306, Q314); at least one route (Q319), each with its From and To (two places, the route once), the prices its
+ * rides use in whole JOD (Q309, Q310), the time it takes (Q322) and both points, in words and as pins in Jordan (Q303,
+ * Q327, Q328); and the car's passengers and bags (Q325). With `contact` (a provider's words, Q89), no phone number,
+ * link or email in the route's words or its points'.
+ */
+export function routesProblems(answers: TransportAnswers, at: string, { contact = true } = {}): FieldProblem[] {
+  const problems: FieldProblem[] = [];
+  const privateRides = answers.private_rides === true;
+  const sharedRides = answers.shared_rides === true;
+  if (!privateRides && !sharedRides) problems.push({ field: `${at}.private_rides`, message: 'rides_needed' });
+  const routes = answers.routes ?? [];
+  if (routes.length === 0) problems.push({ field: `${at}.routes`, message: 'route_needed' });
+  const seen = new Set<string>();
+  routes.forEach((r, i) => {
+    const field = (key: string) => `${at}.routes.${i}.${key}`;
+    const from = r.from?.en.trim() ?? '';
+    const to = r.to?.en.trim() ?? '';
+    for (const [key, words] of [
+      ['from', from],
+      ['to', to],
+    ] as const) {
+      if (words === '') problems.push({ field: field(key), message: 'text_required' });
+      else if (contact && contactInText(words)) problems.push({ field: field(key), message: 'contact_in_text' });
+    }
+    if (from !== '' && to !== '') {
+      const key = `${sameWords(from)}\u0000${sameWords(to)}`;
+      if (sameWords(from) === sameWords(to)) problems.push({ field: field('to'), message: 'same_place' });
+      else if (seen.has(key)) problems.push({ field: field('to'), message: 'route_twice' });
+      seen.add(key);
+    }
+    for (const [key, offered] of [
+      ['car_fils', privateRides],
+      ['seat_fils', sharedRides],
+    ] as const) {
+      const price = r[key];
+      if (!offered) continue;
+      if (price === null) problems.push({ field: field(key), message: 'price_missing' });
+      else if (!wholeJod(price)) problems.push({ field: field(key), message: 'whole_jod' });
+    }
+    if (r.minutes === null) problems.push({ field: field('minutes'), message: 'number_required' });
+    for (const key of ['meeting', 'dropoff'] as const) {
+      const point = r[key];
+      if (!point || point.words.en.trim() === '') problems.push({ field: field(key), message: 'point_needed' });
+      else if (!inJordan([point.lng, point.lat])) problems.push({ field: field(key), message: 'outside_jordan' });
+      else if (contact && contactInText(point.words.en)) {
+        problems.push({ field: field(key), message: 'contact_in_text' });
+      }
+    }
+  });
+  for (const key of ['passengers', 'large_bags', 'small_bags'] as const) {
+    if (answers[key] === null || answers[key] === undefined) {
+      problems.push({ field: `${at}.${key}`, message: 'number_required' });
+    }
+  }
+  return problems;
+}
+
+/** A route's both points, as the driver set them: ready to show and to book. */
+export const routePointsSet = (r: Route): boolean => r.meeting !== null && r.dropoff !== null;
+
+/** The new Driver's listing as visitors can book it (Stage H2): its answers need nothing more (routesProblems). */
+export const routesReady = (answers: TransportAnswers | null | undefined): answers is TransportAnswers =>
+  !!answers &&
+  answers.service === ROUTES_SERVICE &&
+  routesProblems(answers, 'transport', { contact: false }).length === 0;
+
 /** A vehicle visitors can book: its name and every number. */
 export const vehicleReady = (v: Vehicle): boolean =>
   v.name !== null &&
@@ -246,7 +421,18 @@ export const transportBookable = (answers: TransportAnswers | null | undefined):
  */
 export function transportPrice(
   answers: TransportAnswers | null | undefined,
-): { readonly price_fils: number; readonly price_unit: 'hour' | 'trip' } | null {
+): { readonly price_fils: number; readonly price_unit: 'hour' | 'trip' | 'person' } | null {
+  // The new Driver (Stage H): its cheapest whole car when it offers private rides, else its cheapest seat.
+  if (answers?.service === ROUTES_SERVICE) {
+    const lowest = (key: 'car_fils' | 'seat_fils'): number | null => {
+      const prices = (answers.routes ?? []).map((r) => r[key]).filter((p): p is number => p !== null && p > 0);
+      return prices.length > 0 ? Math.min(...prices) : null;
+    };
+    const car = answers.private_rides === true ? lowest('car_fils') : null;
+    if (car !== null) return { price_fils: car, price_unit: 'trip' };
+    const seat = answers.shared_rides === true ? lowest('seat_fils') : null;
+    return seat !== null ? { price_fils: seat, price_unit: 'person' } : null;
+  }
   if (!answers || !isBookedService(answers.service)) return null;
   const prices = (answers.vehicles ?? []).map((v) => v.price_fils).filter((p): p is number => p !== null);
   if (prices.length === 0) return null;
@@ -264,7 +450,9 @@ export function aboutDriveMinutes(minutes: number): number {
 
 /** The most passengers one of its vehicles takes: what the Passengers filter and the booking screen check. */
 export const mostSeats = (answers: TransportAnswers | null | undefined): number =>
-  Math.max(0, ...(answers?.vehicles ?? []).map((v) => v.seats ?? 0));
+  answers?.service === ROUTES_SERVICE
+    ? (answers.passengers ?? 0)
+    : Math.max(0, ...(answers?.vehicles ?? []).map((v) => v.seats ?? 0));
 
 /** The trip's two ends in the direction booked (out: From → To; back: To → From), or the area and nothing. */
 export function tripEnds(
@@ -454,6 +642,24 @@ export type TransportQualityKey = (typeof TRANSPORT_QUALITY_KEYS)[number];
 
 export function transportAnswered(answers: TransportAnswers | null, key: TransportQualityKey): boolean {
   if (!answers) return false;
+  // The new Driver (Stage H): its rides, a route with both points, every route's time, and the car's passengers and bags.
+  if (answers.service === ROUTES_SERVICE) {
+    const routes = answers.routes ?? [];
+    switch (key) {
+      case 'transport_service':
+        return answers.private_rides === true || answers.shared_rides === true;
+      case 'transport_route':
+        return routes.some((r) => r.from !== null && r.to !== null && routePointsSet(r));
+      case 'transport_time':
+        return routes.length > 0 && routes.every((r) => r.minutes !== null);
+      case 'transport_vehicles':
+        return (
+          (answers.passengers ?? null) !== null &&
+          (answers.large_bags ?? null) !== null &&
+          (answers.small_bags ?? null) !== null
+        );
+    }
+  }
   switch (key) {
     case 'transport_service':
       return answers.service !== null;

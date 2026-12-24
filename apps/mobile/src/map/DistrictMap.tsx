@@ -16,7 +16,17 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react
 import { MapPin } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { DISTRICT_MAP, PETRA_DISTRICT, containsPosition, districtMapBounds, radius, space } from '@petra-city/shared';
+import {
+  DISTRICT_MAP,
+  JORDAN_BOUNDS,
+  JORDAN_MAP,
+  PETRA_DISTRICT,
+  containsPosition,
+  districtMapBounds,
+  radius,
+  space,
+} from '@petra-city/shared';
+import type { StyleSpecification } from '@maplibre/maplibre-react-native';
 import type { Position, Walk } from '@petra-city/shared';
 import { useTheme } from '../theme';
 import { AppText } from '../ui';
@@ -1112,6 +1122,113 @@ export function PinPicker({ start, onChange }: { start: Position | null; onChang
       <View pointerEvents="none" style={styles.pickPin}>
         <MapPin color={colors.primary} fill={colors.highlight} size={PICK_PIN} strokeWidth={2} />
       </View>
+      <Credits />
+    </View>
+  );
+}
+
+/** How close a point's map opens around the route's other point: a town and its streets. */
+const NEAR_ZOOM = 12;
+
+/**
+ * A route's meeting or drop-off point (Stage H, design board 2): the person taps the map where it is, and its A or B
+ * pin shows there. On the map of Jordan when it answers (`jordan`, Q330 A), else on the district map. It opens on the
+ * point, else around the route's other point (`near`), else on the district, where drivers work; the other point shows
+ * too, smaller and faded (H1 try-out, 2026-12-24). `onMove` gets the map's middle each time it stops moving (a short
+ * Plus Code is read near it).
+ */
+export function PointPicker({
+  jordan,
+  start,
+  near = null,
+  pin,
+  letter,
+  onPress,
+  onMove,
+}: {
+  jordan: StyleSpecification | null;
+  start: Position | null;
+  near?: Position | null;
+  pin: Position | null;
+  letter: 'A' | 'B';
+  onPress: (position: Position) => void;
+  onMove: (centre: Position) => void;
+}) {
+  const { colors } = useTheme();
+  const district = useDistrictStyle();
+  const style = jordan ?? district.style;
+  const points = useMemo(() => {
+    const dot = (at: Position, which: 'A' | 'B', other: boolean) => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: [at[0], at[1]] },
+      properties: { letter: which, other },
+    });
+    // The other point first, so this one is drawn over it.
+    const features = [
+      ...(near ? [dot(near, letter === 'A' ? 'B' : 'A', true)] : []),
+      ...(pin ? [dot(pin, letter, false)] : []),
+    ];
+    return features.length > 0 ? { type: 'FeatureCollection' as const, features } : null;
+  }, [pin, near, letter]);
+  if (!style) return <Waiting failed={district.failed} />;
+  const bounds = jordan ? JORDAN_BOUNDS : districtMapBounds();
+  // A little room around the country's outline, so a pin on the border can sit in the middle of the screen.
+  const room = jordan ? 0.5 : 0;
+  const padding = { top: space['8'], right: space['8'], bottom: space['8'], left: space['8'] };
+  return (
+    <View style={styles.fill}>
+      <MapView
+        style={styles.fill}
+        mapStyle={style}
+        attribution={false}
+        logo={false}
+        onPress={(event) => onPress(event.nativeEvent.lngLat as Position)}
+        onRegionDidChange={(event) => onMove(event.nativeEvent.center as Position)}
+      >
+        <Camera
+          initialViewState={
+            start
+              ? { center: start as [number, number], zoom: jordan ? 15 : 16 }
+              : near
+                ? { center: near as [number, number], zoom: NEAR_ZOOM }
+                : { bounds: districtMapBounds(), padding }
+          }
+          minZoom={jordan ? JORDAN_MAP.minViewZoom : DISTRICT_MAP.minViewZoom}
+          maxZoom={MAX_ZOOM}
+          maxBounds={[bounds[0] - room, bounds[1] - room, bounds[2] + room, bounds[3] + room]}
+        />
+        {points && (
+          <GeoJSONSource id="route-point" data={points}>
+            <Layer
+              id="route-point-dot"
+              type="circle"
+              paint={{
+                'circle-radius': ['case', ['get', 'other'], 12, 16],
+                'circle-color': ['case', ['==', ['get', 'letter'], 'A'], colors.highlightFill, colors.primary],
+                'circle-opacity': ['case', ['get', 'other'], 0.6, 1],
+                'circle-stroke-width': ['case', ['get', 'other'], 2, 3],
+                'circle-stroke-color': colors.bg,
+                'circle-stroke-opacity': ['case', ['get', 'other'], 0.6, 1],
+              }}
+            />
+            <Layer
+              id="route-point-letter"
+              type="symbol"
+              layout={{
+                'text-field': ['get', 'letter'],
+                'text-font': [LABEL_FONT],
+                'text-size': ['case', ['get', 'other'], 12, 15],
+                'text-allow-overlap': true,
+                'text-ignore-placement': true,
+              }}
+              paint={{
+                'text-color': ['case', ['==', ['get', 'letter'], 'A'], colors.onHighlightFill, colors.onPrimary],
+                'text-opacity': ['case', ['get', 'other'], 0.8, 1],
+              }}
+            />
+          </GeoJSONSource>
+        )}
+      </MapView>
       <Credits />
     </View>
   );

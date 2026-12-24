@@ -10,7 +10,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { QUALITY_CHARACTERS, QUALITY_PHOTOS, radius, rankTips, space, touchTargetMin } from '@petra-city/shared';
 import type { ListingRank, RankTip, RankedCategory } from '@petra-city/shared';
 import { positionWords } from '../../src/content/ordinal';
-import { LoadError, Loading, listingHref } from '../../src/provider/cards';
+import { LoadError, Loading, listingHref, listingName } from '../../src/provider/cards';
 import { useProviderListings } from '../../src/provider/useProviderListings';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Card, Screen, layout } from '../../src/ui';
@@ -217,7 +217,7 @@ export default function PlaceInList() {
       {item?.rank && (
         <>
           <AppText variant="strong" tone="text" style={layout.gapBelow} numberOfLines={2}>
-            {item.listing.name}
+            {listingName(t, item.listing)}
           </AppText>
           <Details rank={item.rank} />
         </>

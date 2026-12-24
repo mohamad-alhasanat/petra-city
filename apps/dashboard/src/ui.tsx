@@ -53,6 +53,17 @@ export function errorMessage(error: unknown): string {
 export const fieldMessage = (code: string): string => i18n.t(`fields.${code}`, { defaultValue: code });
 
 /** The label of the field a problem belongs to ("name.en" → "Name"), or null when it has no label to show. */
+/** A route's parts, by the words of the dashboard's route boxes (Stage H). */
+const ROUTE_PARTS: Readonly<Record<string, string>> = {
+  from: 'transport.from',
+  to: 'transport.to',
+  car_fils: 'transport.carLabel',
+  seat_fils: 'transport.seatLabel',
+  minutes: 'transport.minutesLabel',
+  meeting: 'transport.meeting',
+  dropoff: 'transport.dropoff',
+};
+
 export function fieldLabel(path: string): string | null {
   // A tour's or a Things To Do listing's answers (Stages F3, F4): "The tour", or its stop ("The tour, stop 2").
   const answers = /^details\.(tour|experience)(?:\.stops\.(\d+))?/.exec(path);
@@ -79,6 +90,16 @@ export function fieldLabel(path: string): string | null {
     if (restaurant[2] !== undefined) return i18n.t('restaurant.sectionLabel', { n: Number(restaurant[2]) + 1 });
     return restaurant[1] ? i18n.t('restaurant.menu') : i18n.t('restaurant.label');
   }
+  // The new Driver's answers (Stage H): a route's part ("Route 2 · Meeting point"), a route, or the rides and the car.
+  const ride = /^details\.transport\.routes\.(\d+)(?:\.([a-z_]+))?/.exec(path);
+  if (ride) {
+    const n = Number(ride[1]) + 1;
+    const part = ride[2] ? ROUTE_PARTS[ride[2]] : undefined;
+    return part ? i18n.t('transport.routeField', { n, field: i18n.t(part) }) : i18n.t('transport.routeNumber', { n });
+  }
+  const answer =
+    /^details\.transport\.(private_rides|shared_rides|routes|passengers|large_bags|small_bags|features)$/.exec(path);
+  if (answer) return i18n.t(`field.${answer[1]}`);
   // A listing's second or third version (Stage F5): "Version 2".
   const version = /^versions\.(\d+)/.exec(path);
   if (version) return i18n.t('versions.number', { n: Number(version[1]) + 2 });

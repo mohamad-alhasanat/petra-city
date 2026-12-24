@@ -5,7 +5,7 @@
 // - Excellent: 5 photos, 300 characters, a price, and the hours where visitors need them: a restaurant's opening hours
 //   and when a Things To Do experience runs.
 import type { ListingInput } from './listings.ts';
-import { LISTING_RULES, tripBooking } from './listings.ts';
+import { LISTING_RULES, routesListing, tripBooking } from './listings.ts';
 import type { ProviderCategory } from './model.ts';
 import { stayColumns, stayPrice } from './questions/stay.ts';
 import { transportColumns, transportPrice } from './questions/transport.ts';
@@ -54,7 +54,11 @@ export function listingQuality(
 ): ListingQuality {
   const inWords = LISTING_RULES[category].priceInWords;
   const characters = listing.description.trim().length;
-  const trip = listing.transport && tripBooking(category, listing.transport) ? listing.transport : null;
+  // A trip booked in the app is priced by its vehicles; the new Driver's listing by its routes (Stage H).
+  const trip =
+    listing.transport && (tripBooking(category, listing.transport) || routesListing(category, listing.transport))
+      ? listing.transport
+      : null;
   const stay = LISTING_RULES[category].questions === 'stay' && listing.stay ? listing.stay : null;
   const priced = inWords
     ? (listing.price_info ?? '').trim() !== '' || (listing.restaurant?.price_level ?? null) !== null

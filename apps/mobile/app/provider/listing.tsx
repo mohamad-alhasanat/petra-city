@@ -4,6 +4,8 @@
 // listing's quality and tips on top as the provider types (Q94).
 // From 2026-11-09 (B1): a new listing is added in steps (add.tsx); here "Send for review" is the one action, and a
 // change can be saved without sending. A live listing stays as it was in the app meanwhile (Q86).
+// From Stage H: a driver's listing is changed in its steps (add.tsx); a trip booked the old way is changed into routes,
+// keeping its photos and words (Q317 A).
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +14,9 @@ import {
   LISTING_RULES,
   PHOTOS_TO_SEND,
   activityBooking,
+  isBookedService,
   listingQuality,
+  routesListing,
   sendProblems,
   space,
 } from '@petra-city/shared';
@@ -42,7 +46,7 @@ import { TripFields, TripPickupFields, TripRulesFields, TripVehiclesFields } fro
 import { RoomsFields, StayBookingFields, StayFields } from '../../src/provider/StayFields';
 import { MenuFields, RestaurantFields } from '../../src/provider/RestaurantFields';
 import { stayTyped, tripBooked } from '../../src/provider/draft';
-import { bookingTyped, inputFromDraft, priceTyped } from '../../src/provider/draft';
+import { bookingTyped, inputFromDraft, intoRoutes, priceTyped } from '../../src/provider/draft';
 import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
 import { useListingEditor } from '../../src/provider/useListingEditor';
 import { useTheme } from '../../src/theme';
@@ -101,6 +105,53 @@ export default function ListingForm() {
   }
 
   const category = provider.category;
+  // A driver's listing (Stage H) is changed in its steps.
+  if (routesListing(category, existing.listing.transport)) {
+    return <Redirect href={{ pathname: '/provider/add', params: { id } }} />;
+  }
+  // A trip booked the old way (Stage F7) is left out of the app until its driver adds routes (Q317 A).
+  if (isBookedService(existing.listing.transport?.service)) {
+    const addRoutes = async () => {
+      setBusy(true);
+      setError(null);
+      try {
+        await save(false, intoRoutes(form));
+        router.replace({ pathname: '/provider/add', params: { id } });
+      } catch (e) {
+        setError(e);
+      } finally {
+        setBusy(false);
+      }
+    };
+    return (
+      <Screen
+        footer={
+          <View style={styles.footer}>
+            <Problem text={formText(t, error)} />
+            <Button
+              label={busy ? t('common.wait') : t('provider.rides.oldTrip.button')}
+              onPress={() => void addRoutes()}
+              disabled={busy}
+            />
+          </View>
+        }
+      >
+        <Stack.Screen options={{ title: t('provider.form.edit') }} />
+        <AppText variant="eyebrow" tone="highlight">
+          {t('apply.categories.transport')}
+        </AppText>
+        <AppText variant="title" tone="text" style={layout.gapBelow}>
+          {existing.listing.name}
+        </AppText>
+        <Notice>
+          <AppText variant="strong" tone="text">
+            {t('provider.rides.oldTrip.title')}
+          </AppText>
+          <AppText>{t('provider.rides.oldTrip.text')}</AppText>
+        </Notice>
+      </Screen>
+    );
+  }
   const input = inputFromDraft(category, form);
   const photos = existing.photos.length;
   // A place to stay shows check-in and check-out instead of opening hours (Stage F8, Q227): no hours to check.

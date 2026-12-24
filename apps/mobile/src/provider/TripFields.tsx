@@ -77,11 +77,15 @@ export function TripFields({ form, set, error }: TripProps) {
     <>
       <ChoiceList
         label={t('provider.trip.service')}
-        options={TRANSPORT_SERVICES.map((value) => ({
-          value,
-          label: t(`provider.trip.services.${value}`),
-          hint: t(`provider.trip.serviceHints.${value}`),
-        }))}
+        // The new Driver's rides (Stage H) have their own steps, and replace the services booked here before (Q317 A):
+        // only "not booked in the app" is chosen here now (Q336 A), or the service the listing still has.
+        options={TRANSPORT_SERVICES.filter((value) => value === 'not_booked' || value === trip.service).map(
+          (value) => ({
+            value,
+            label: t(`provider.trip.services.${value}`),
+            hint: t(`provider.trip.serviceHints.${value}`),
+          }),
+        )}
         value={trip.service}
         onChange={(service) => setTrip({ service })}
         error={problem('service')}

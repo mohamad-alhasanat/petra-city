@@ -2,6 +2,8 @@
 // same day). The trip: what it offers, its two ends and drive time or its area and hours, the same answers as the
 // driver's step in the app. Price and times: its vehicles, a table of up to 3 with the chosen one's boxes below it.
 // Both edit the listing's `details` (transportForm.ts); the API checks every answer and keeps what the service uses.
+// From Stage H the new Driver's rides (RoutesEditor.tsx) replace the four services booked here before (Q317 A): a
+// listing offers them, or something not booked in the app; one still on an old service keeps it until changed.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlusIcon } from 'lucide-react';
@@ -118,7 +120,7 @@ export function TripEditor({ id, value, onChange, error, disabled = false }: Edi
         <p id={`${id}-service-label`} className="field-label">
           {t('transport.service')}
         </p>
-        {TRANSPORT_SERVICES.map((s) => (
+        {TRANSPORT_SERVICES.filter((s) => s === 'routes' || s === 'not_booked' || s === service).map((s) => (
           <label key={s} className="cancel-choice">
             <input
               type="radio"
@@ -171,6 +173,7 @@ export function TripEditor({ id, value, onChange, error, disabled = false }: Edi
         </div>
       )}
       {kept && <p className="hint block">{kept}</p>}
+      {service !== null && isBookedService(service) && <p className="hint block">{t('transport.oldService')}</p>}
       {service === 'not_booked' && <p className="hint block">{t('transport.notBooked')}</p>}
     </fieldset>
   );
