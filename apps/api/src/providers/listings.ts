@@ -39,6 +39,7 @@ import {
   SaveListingRequestSchema,
   availabilityId,
   canMakeOffers,
+  isBookedService,
   isListingType,
   isUlid,
   listingColumns,
@@ -48,6 +49,7 @@ import {
   newId,
   offerFromRecord,
   petraDate,
+  transportOf,
 } from '@petra-city/shared';
 import type {
   ContentStatus,
@@ -134,13 +136,18 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     ranks?: ReadonlyMap<string, ListingRank>,
   ): Promise<ProviderListing> {
     const record = fromRow<Values>(type, row);
-    const live = record.published_data !== null;
+    // A trip booked the old way (Stage F7) is out of the app until its driver's routes are published (Stage H, Q317 A):
+    // not live, so Provider Mode neither counts it nor calls it in the app (H1 try-out, 2026-12-24).
+    const published = record.published_data as Values | null;
+    const oldTrip = type === 'amenities' && published !== null && isBookedService(transportOf(published)?.service);
+    const live = published !== null && !oldTrip;
     const providerId = typeof record.provider_id === 'string' ? record.provider_id : null;
     const places = ranks ?? (live && providerId ? await ranksOf(providerId) : new Map<string, ListingRank>());
     // Out of the app until a licence document is checked (Stage F6, Q173).
     const paused = live && providerId !== null && (await providerPaused(db, providerId, now()));
     return {
       paused,
+      old_trip: oldTrip,
       photos: await photosOf(type, String(record.id)),
       id: String(record.id),
       type,

@@ -214,6 +214,7 @@ describe('the new Driver’s listing in Provider Mode (Stage H)', () => {
       languages: 1,
       description: typed.description,
       days: 6,
+      visitorPhone: true,
     });
     expect(checks.map((c) => [c.key, c.ok])).toEqual([
       ['rides_both', true],
@@ -236,6 +237,7 @@ describe('the new Driver’s listing in Provider Mode (Stage H)', () => {
       languages: 0,
       description: 'Call 0791234567',
       days: 0,
+      visitorPhone: false,
     });
     expect(empty.filter((c) => !c.ok).map((c) => c.key)).toEqual([
       'routes_lacking',
@@ -245,7 +247,10 @@ describe('the new Driver’s listing in Provider Mode (Stage H)', () => {
       'languages_none',
       'description_contact',
       'hours_none',
+      'phone_none',
     ]);
+    // The phone's line opens Phone for visitors, and stops the sending like the others.
+    expect(empty.at(-1)).toMatchObject({ opens: 'visitor_phone', blocking: true });
   });
 
   it('turns a trip booked the old way into routes, keeping what its driver wrote (Q317 A)', () => {

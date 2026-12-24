@@ -1127,14 +1127,20 @@ export function PinPicker({ start, onChange }: { start: Position | null; onChang
   );
 }
 
+/** How close a point's map opens around the route's other point: a town and its streets. */
+const NEAR_ZOOM = 12;
+
 /**
  * A route's meeting or drop-off point (Stage H, design board 2): the person taps the map where it is, and its A or B
- * pin shows there. On the map of Jordan when it answers (`jordan`, Q330 A), else on the district map. `onMove` gets
- * the map's middle each time it stops moving (a short Plus Code is read near it).
+ * pin shows there. On the map of Jordan when it answers (`jordan`, Q330 A), else on the district map. It opens on the
+ * point, else around the route's other point (`near`), else on the district, where drivers work; the other point shows
+ * too, smaller and faded (H1 try-out, 2026-12-24). `onMove` gets the map's middle each time it stops moving (a short
+ * Plus Code is read near it).
  */
 export function PointPicker({
   jordan,
   start,
+  near = null,
   pin,
   letter,
   onPress,
@@ -1142,6 +1148,7 @@ export function PointPicker({
 }: {
   jordan: StyleSpecification | null;
   start: Position | null;
+  near?: Position | null;
   pin: Position | null;
   letter: 'A' | 'B';
   onPress: (position: Position) => void;
@@ -1150,17 +1157,19 @@ export function PointPicker({
   const { colors } = useTheme();
   const district = useDistrictStyle();
   const style = jordan ?? district.style;
-  const point = useMemo(
-    () =>
-      pin
-        ? {
-            type: 'Feature' as const,
-            geometry: { type: 'Point' as const, coordinates: [pin[0], pin[1]] },
-            properties: { letter },
-          }
-        : null,
-    [pin, letter],
-  );
+  const points = useMemo(() => {
+    const dot = (at: Position, which: 'A' | 'B', other: boolean) => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: [at[0], at[1]] },
+      properties: { letter: which, other },
+    });
+    // The other point first, so this one is drawn over it.
+    const features = [
+      ...(near ? [dot(near, letter === 'A' ? 'B' : 'A', true)] : []),
+      ...(pin ? [dot(pin, letter, false)] : []),
+    ];
+    return features.length > 0 ? { type: 'FeatureCollection' as const, features } : null;
+  }, [pin, near, letter]);
   if (!style) return <Waiting failed={district.failed} />;
   const bounds = jordan ? JORDAN_BOUNDS : districtMapBounds();
   // A little room around the country's outline, so a pin on the border can sit in the middle of the screen.
@@ -1180,22 +1189,26 @@ export function PointPicker({
           initialViewState={
             start
               ? { center: start as [number, number], zoom: jordan ? 15 : 16 }
-              : { bounds: bounds as [number, number, number, number], padding }
+              : near
+                ? { center: near as [number, number], zoom: NEAR_ZOOM }
+                : { bounds: districtMapBounds(), padding }
           }
           minZoom={jordan ? JORDAN_MAP.minViewZoom : DISTRICT_MAP.minViewZoom}
           maxZoom={MAX_ZOOM}
           maxBounds={[bounds[0] - room, bounds[1] - room, bounds[2] + room, bounds[3] + room]}
         />
-        {point && (
-          <GeoJSONSource id="route-point" data={point}>
+        {points && (
+          <GeoJSONSource id="route-point" data={points}>
             <Layer
               id="route-point-dot"
               type="circle"
               paint={{
-                'circle-radius': 16,
-                'circle-color': letter === 'A' ? colors.highlightFill : colors.primary,
-                'circle-stroke-width': 3,
+                'circle-radius': ['case', ['get', 'other'], 12, 16],
+                'circle-color': ['case', ['==', ['get', 'letter'], 'A'], colors.highlightFill, colors.primary],
+                'circle-opacity': ['case', ['get', 'other'], 0.6, 1],
+                'circle-stroke-width': ['case', ['get', 'other'], 2, 3],
                 'circle-stroke-color': colors.bg,
+                'circle-stroke-opacity': ['case', ['get', 'other'], 0.6, 1],
               }}
             />
             <Layer
@@ -1204,11 +1217,14 @@ export function PointPicker({
               layout={{
                 'text-field': ['get', 'letter'],
                 'text-font': [LABEL_FONT],
-                'text-size': 15,
+                'text-size': ['case', ['get', 'other'], 12, 15],
                 'text-allow-overlap': true,
                 'text-ignore-placement': true,
               }}
-              paint={{ 'text-color': letter === 'A' ? colors.onHighlightFill : colors.onPrimary }}
+              paint={{
+                'text-color': ['case', ['==', ['get', 'letter'], 'A'], colors.onHighlightFill, colors.onPrimary],
+                'text-opacity': ['case', ['get', 'other'], 0.8, 1],
+              }}
             />
           </GeoJSONSource>
         )}

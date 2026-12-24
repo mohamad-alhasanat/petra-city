@@ -18,6 +18,8 @@ interface MapModule {
   readonly PointPicker: ComponentType<{
     jordan: StyleSpecification | null;
     start: Position | null;
+    /** The route's other point, where the map opens when this one is not set yet. */
+    near?: Position | null;
     pin: Position | null;
     letter: 'A' | 'B';
     onPress: (position: Position) => void;

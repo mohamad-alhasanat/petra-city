@@ -550,6 +550,7 @@ export function ContentEdit({
                         lists={lists}
                         onChange={set(spec.key)}
                         error={error}
+                        driver={routesTrip}
                       />
                     ))}
                   </fieldset>
@@ -956,6 +957,7 @@ function FormField({
   lists,
   onChange,
   error,
+  driver = false,
 }: {
   spec: FieldSpec;
   value: string;
@@ -963,12 +965,14 @@ function FormField({
   lists: OptionLists | null;
   onChange: (e: { target: { value: string } }) => void;
   error: unknown;
+  /** The new Driver's listing (Stage H): its hours are its working hours. */
+  driver?: boolean;
 }) {
   const { t } = useTranslation();
   const required =
     ((spec.kind === 'text' || spec.kind === 'date') && spec.required) ||
     ((spec.kind === 'choice' || spec.kind === 'option') && !spec.optional);
-  const words = ('label' in spec && spec.label) || spec.key;
+  const words = driver && spec.kind === 'hours' ? 'workHours' : ('label' in spec && spec.label) || spec.key;
   const label = t(`field.${words}`) + (required ? ` ${t('edit.required')}` : '');
   const hint = t(`fieldHint.${words}`, { defaultValue: '' }) || undefined;
   const common = { id: spec.key, label, hint, value, onChange, error: fieldError(error, spec.key) };
@@ -1013,7 +1017,7 @@ function FormField({
     case 'experience':
       return <ExperienceSelect {...common} />;
     case 'hours':
-      return <HoursEditor {...common} />;
+      return <HoursEditor {...common} work={driver} />;
     case 'recurrence':
       return <RecurrenceEditor {...common} />;
     case 'scope':

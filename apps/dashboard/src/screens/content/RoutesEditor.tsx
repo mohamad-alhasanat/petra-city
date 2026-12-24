@@ -125,6 +125,7 @@ export function RoutesEditor({ id, value, onChange, error, lists, disabled = fal
               lat: pin[1],
               label: `${i + 1}${letter}`,
               end,
+              open: i === open,
               name: t('transport.pointName', {
                 n: i + 1,
                 point: t(`transport.${end}`),
@@ -134,7 +135,7 @@ export function RoutesEditor({ id, value, onChange, error, lists, disabled = fal
           ];
         }),
       ),
-    [routes, t],
+    [routes, open, t],
   );
 
   const pick = (lng: number, lat: number) => {

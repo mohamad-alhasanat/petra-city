@@ -20,6 +20,8 @@ export interface RoutePointMark {
   readonly end: 'meeting' | 'dropoff';
   /** Its name for screen readers: "Route 1, meeting point: Arrivals exit". */
   readonly name: string;
+  /** Its route is the one open below the table: drawn above the others, which may share its place. */
+  readonly open?: boolean;
 }
 
 interface Props {
@@ -120,7 +122,9 @@ function PointsMapView({ theme, points, label, onPick, jordan }: Props & { reado
     if (!m) return;
     const list = JSON.parse(shown) as RoutePointMark[];
     for (const old of markers.current) old.remove();
-    markers.current = list.map((point) => {
+    // Drawn in order, so the open route's points come last, on top.
+    const drawn = [...list].sort((a, b) => Number(a.open ?? false) - Number(b.open ?? false));
+    markers.current = drawn.map((point) => {
       const element = document.createElement('span');
       element.className = `map-mark route-point ${point.end === 'meeting' ? 'point-a' : 'point-b'}`;
       element.textContent = point.label;

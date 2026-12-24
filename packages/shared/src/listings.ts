@@ -835,6 +835,11 @@ export interface ProviderListing extends OwnedView {
   readonly rank: ListingRank | null;
   /** Out of the app until one of the business's licence documents is checked (Stage F6, Q173). */
   readonly paused: boolean;
+  /**
+   * Its published version is a trip booked the old way (Stage F7): out of the app, so not live, until its driver's
+   * routes are published (Stage H, Q317 A).
+   */
+  readonly old_trip: boolean;
   /** A place to stay's official rating, set only by Petra City (Stage F8, Q165); null otherwise. */
   readonly official_rating: string | null;
 }

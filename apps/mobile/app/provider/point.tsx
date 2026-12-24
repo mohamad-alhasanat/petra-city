@@ -3,21 +3,26 @@
 // and taps the map where it is: on our map of Jordan when it answers (Q330 A), else on the district map, with "Use where
 // I am" and a pasted Plus Code, coordinates or map link (Q331 A, read on the phone). Visitors see both before they book
 // and can't move them.
+// The map fills the screen like Choose the spot (a map inside a scrolling page fights the scroll), and gives up room to
+// the rest on small phones and while the keyboard is open: what the map says (placed, or a problem) sits above it, and
+// pasting a place hides the words above, so the paste box and its button stay above the keyboard (H1 try-out,
+// 2026-12-24, a 360×800 phone), with the header's height as the keyboard's offset (useKeyboardOffset).
 import { Stack, useRouter } from 'expo-router';
+import { CircleAlert } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { JORDAN_BOUNDS, POINT_WORDS_MAX, inJordan, readPlace, space } from '@petra-city/shared';
+import { JORDAN_BOUNDS, POINT_WORDS_MAX, inJordan, radius, readPlace, space, touchTargetMin } from '@petra-city/shared';
 import type { Position } from '@petra-city/shared';
 import { PointPicker, locateOnce } from '../../src/map';
 import { useJordanStyle } from '../../src/map/jordan';
 import { givePoint, pointOpening } from '../../src/provider/points';
 import { pointProblem } from '../../src/provider/rides';
-import { useTheme } from '../../src/theme';
-import { AppText, Button, Notice, Screen } from '../../src/ui';
+import { fontFamily, useTheme } from '../../src/theme';
+import { AppText, Button, Notice, Screen, useKeyboardOffset } from '../../src/ui';
 import { TextLink } from '../../src/ui/detail';
-import { Problem, TextField } from '../../src/ui/form';
+import { TextField } from '../../src/ui/form';
 
 /** Map points are kept to 6 decimals (about 10 cm), as the pin screen and the dashboard do. */
 const round6 = (value: number) => Math.round(value * 1e6) / 1e6;
@@ -34,7 +39,7 @@ export default function RoutePoint() {
   const jordan = useJordanStyle();
   const [words, setWords] = useState(opening?.point?.words ?? '');
   const [pin, setPin] = useState<Position | null>(opening?.point?.position ?? null);
-  const [centre, setCentre] = useState<Position | null>(opening?.point?.position ?? null);
+  const [centre, setCentre] = useState<Position | null>(opening?.point?.position ?? opening?.near ?? null);
   // Moving the map to a spot (where the phone is, or a pasted place) opens it again centred there.
   const [opened, setOpened] = useState<{ key: number; start: Position | null }>({
     key: 0,
@@ -44,6 +49,7 @@ export default function RoutePoint() {
   const [where, setWhere] = useState<string | null>(null);
   const [pasting, setPasting] = useState(false);
   const [pasted, setPasted] = useState('');
+  const keyboardOffset = useKeyboardOffset();
 
   if (!opening || !PointPicker) {
     return (
@@ -102,6 +108,12 @@ export default function RoutePoint() {
     setPasting(false);
   }
 
+  function closePaste() {
+    setPasting(false);
+    setPasted('');
+    setWhere(null);
+  }
+
   function save() {
     if (problem || !pin) {
       setTried(true);
@@ -123,32 +135,74 @@ export default function RoutePoint() {
       : tried && problem === 'pin'
         ? t('provider.rides.point.pinNeeded')
         : null;
+  // What the map says, above it so it is always in view: a problem first, else whether the pin is placed.
+  const mapProblem = where ?? pinProblem;
 
   return (
     <SafeAreaView edges={['bottom']} style={[styles.fill, { backgroundColor: colors.bg }]}>
       <Stack.Screen options={{ title }} />
-      <KeyboardAvoidingView style={styles.fill} behavior="padding">
-        <View style={styles.top}>
-          <AppText tone="muted">{lede}</AppText>
-          {opening.live && opening.point && (
-            <Notice>
-              <AppText>{t('provider.rides.point.changeNote')}</AppText>
-            </Notice>
-          )}
-          <TextField
-            label={t('provider.rides.point.words')}
-            placeholder={t(`provider.rides.point.${end}Placeholder`)}
-            value={words}
-            onChangeText={setWords}
-            maxLength={POINT_WORDS_MAX}
-            error={wordsProblem}
-          />
+      <KeyboardAvoidingView style={styles.fill} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
+        {!pasting && (
+          <View style={styles.top}>
+            <AppText variant="small" tone="muted">
+              {lede}
+            </AppText>
+            {opening.live && opening.point && (
+              <Notice>
+                <AppText variant="small">{t('provider.rides.point.changeNote')}</AppText>
+              </Notice>
+            )}
+            <TextField
+              label={t('provider.rides.point.words')}
+              placeholder={t(`provider.rides.point.${end}Placeholder`)}
+              value={words}
+              onChangeText={setWords}
+              maxLength={POINT_WORDS_MAX}
+              error={wordsProblem}
+            />
+          </View>
+        )}
+        <View style={styles.head}>
           <AppText variant="strong" tone="text">
             {t('provider.rides.point.map')}
           </AppText>
-          <AppText variant="small" tone={pin ? 'highlight' : 'muted'}>
-            {pin ? t('provider.rides.point.placed') : t(`provider.rides.point.${end}Tap`)}
-          </AppText>
+          {mapProblem ? (
+            <View
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              style={[
+                styles.status,
+                styles.statusProblem,
+                { backgroundColor: colors.surface, borderColor: colors.attention },
+              ]}
+            >
+              <CircleAlert color={colors.attention} size={18} strokeWidth={2} />
+              <AppText variant="small" tone="text" style={styles.statusText}>
+                {mapProblem}
+              </AppText>
+            </View>
+          ) : (
+            <View
+              accessibilityLiveRegion="polite"
+              style={[
+                styles.status,
+                pin
+                  ? { backgroundColor: colors.highlightFill, borderColor: colors.highlightFill }
+                  : { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+            >
+              <AppText
+                variant="small"
+                style={[
+                  styles.statusText,
+                  styles.statusCentred,
+                  { color: pin ? colors.onHighlightFill : colors.textMuted },
+                ]}
+              >
+                {pin ? t('provider.rides.point.placed') : t(`provider.rides.point.${end}Tap`)}
+              </AppText>
+            </View>
+          )}
         </View>
         <View style={[styles.fill, styles.map, { borderColor: colors.border }]}>
           {jordan.state === 'checking' ? (
@@ -161,6 +215,7 @@ export default function RoutePoint() {
               key={`${jordan.state}:${opened.key}`}
               jordan={jordan.style}
               start={opened.start}
+              near={opening.near}
               pin={pin}
               letter={end === 'meeting' ? 'A' : 'B'}
               onPress={(position) => {
@@ -172,24 +227,7 @@ export default function RoutePoint() {
           )}
         </View>
         <View style={[styles.bar, { borderTopColor: colors.border, backgroundColor: colors.bg }]}>
-          {jordan.state === 'offline' && (
-            <AppText variant="small" tone="muted">
-              {t('provider.rides.point.offline')}
-            </AppText>
-          )}
-          <View style={styles.links}>
-            <TextLink label={t('provider.pin.here')} onPress={() => void goToWhereIAm()} />
-            {!pasting && (
-              <TextLink
-                label={t('provider.pin.paste.open')}
-                onPress={() => {
-                  setWhere(null);
-                  setPasting(true);
-                }}
-              />
-            )}
-          </View>
-          {pasting && (
+          {pasting ? (
             <>
               <TextField
                 label={t('provider.pin.paste.label')}
@@ -206,16 +244,38 @@ export default function RoutePoint() {
                 returnKeyType="go"
                 onSubmitEditing={readPasted}
               />
-              <Button
-                kind="outline"
-                label={t('provider.pin.paste.go')}
-                disabled={pasted.trim() === ''}
-                onPress={readPasted}
-              />
+              <View style={styles.row}>
+                <View style={styles.grow}>
+                  <Button
+                    kind="outline"
+                    label={t('provider.pin.paste.go')}
+                    disabled={pasted.trim() === ''}
+                    onPress={readPasted}
+                  />
+                </View>
+                <TextLink label={t('provider.rides.point.pasteClose')} onPress={closePaste} />
+              </View>
+            </>
+          ) : (
+            <>
+              {jordan.state === 'offline' && (
+                <AppText variant="small" tone="muted">
+                  {t('provider.rides.point.offline')}
+                </AppText>
+              )}
+              <View style={styles.links}>
+                <TextLink label={t('provider.pin.here')} onPress={() => void goToWhereIAm()} />
+                <TextLink
+                  label={t('provider.rides.point.pasteOpen')}
+                  onPress={() => {
+                    setWhere(null);
+                    setPasting(true);
+                  }}
+                />
+              </View>
+              <Button label={t('provider.rides.point.save')} onPress={save} />
             </>
           )}
-          <Problem text={where ?? pinProblem} />
-          <Button label={t('provider.rides.point.save')} onPress={save} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -225,14 +285,33 @@ export default function RoutePoint() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', gap: space['3'] },
-  top: { paddingHorizontal: space['4'], paddingTop: space['3'], paddingBottom: space['2'], gap: space['2'] },
-  map: { minHeight: space['16'] * 3, borderTopWidth: StyleSheet.hairlineWidth },
+  top: { paddingHorizontal: space['4'], paddingTop: space['3'], gap: space['2'] },
+  head: { paddingHorizontal: space['4'], paddingTop: space['3'], paddingBottom: space['2'], gap: space['2'] },
+  // The design's line over the map (board 2): what to do, then "Pin placed", in one box a thumb's height tall.
+  status: {
+    minHeight: touchTargetMin,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space['2'],
+    paddingHorizontal: space['3'],
+    paddingVertical: space['2'],
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  statusProblem: { borderWidth: 1 },
+  statusText: { flex: 1 },
+  statusCentred: { textAlign: 'center', fontFamily: fontFamily.uiSemiBold },
+  // The map gives up its room first, so the boxes and buttons below it stay in view on small phones.
+  // Clipped, so its credit line stays inside when the keyboard leaves it only a thin strip.
+  map: { minHeight: 0, overflow: 'hidden', borderTopWidth: StyleSheet.hairlineWidth },
   bar: {
     paddingHorizontal: space['4'],
     paddingTop: space['3'],
     paddingBottom: space['4'],
-    gap: space['2'],
+    gap: space['3'],
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  links: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space['5'] },
+  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: space['4'] },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space['4'] },
+  grow: { flex: 1 },
 });

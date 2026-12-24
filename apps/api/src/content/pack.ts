@@ -247,11 +247,10 @@ export function prepareRecord(type: ContentType, id: string, pd: Values, source:
           `${type}/${id}`,
         ).map((i) => ({ rule: i.rule, detail: i.message }));
   // A trip booked the old way (Stage F7) is replaced by the new Driver's routes (Stage H, Q317 A): out of the app until
-  // its driver adds routes and Petra City publishes them. Its bookings already made still run.
+  // its driver adds routes and Petra City publishes them. Its bookings already made still run. Its reason says it all,
+  // so no detail.
   const oldTrip = type === 'amenities' && isBookedService(transportOf(pd)?.service);
-  const allIssues = oldTrip
-    ? [...issues, { rule: 'old_trip', detail: `${String(transportOf(pd)?.service)}: waits for its routes` }]
-    : issues;
+  const allIssues = oldTrip ? [...issues, { rule: 'old_trip', detail: '' }] : issues;
 
   const record: Values = {};
   for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record[key] = value;

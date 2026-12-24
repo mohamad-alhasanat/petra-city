@@ -45,9 +45,15 @@ export async function pickPhoto(
 export function ListingPhotos({
   listing,
   onChanged,
+  aside,
+  note,
 }: {
   listing: ProviderListing;
   onChanged: (next: ProviderListing) => void;
+  /** Words at the end of the title's line ("2 added", a driver's vehicle step, Stage H). */
+  aside?: string;
+  /** One more line under the hint, for what this listing's photos need. */
+  note?: string;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -90,12 +96,24 @@ export function ListingPhotos({
 
   return (
     <Card style={styles.card}>
-      <AppText variant="strong" tone="text">
-        {t('provider.photos.title')}
-      </AppText>
+      <View style={styles.titleRow}>
+        <AppText variant="strong" tone="text" style={styles.titleText}>
+          {t('provider.photos.title')}
+        </AppText>
+        {aside ? (
+          <AppText variant="small" tone="muted">
+            {aside}
+          </AppText>
+        ) : null}
+      </View>
       <AppText variant="small" tone="muted">
         {t('provider.photos.hint')}
       </AppText>
+      {note ? (
+        <AppText variant="small" tone="muted">
+          {note}
+        </AppText>
+      ) : null}
       {listing.photos.length === 0 && (
         <AppText tone="muted" style={styles.gap}>
           {t('provider.photos.none')}
@@ -147,6 +165,8 @@ export function ListingPhotos({
 
 const styles = StyleSheet.create({
   card: { marginBottom: space['5'], gap: space['2'] },
+  titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: space['3'] },
+  titleText: { flex: 1 },
   gap: { marginTop: space['2'] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space['3'], marginTop: space['2'] },
   item: { width: '47%' },

@@ -1,5 +1,6 @@
 // A route's meeting or drop-off point, set on its own screen (app/provider/point.tsx, Stage H, design board 2): what
 // the screen opens with, and the point handed back to the routes step, as the pin screen does (src/account/pin.ts).
+import type { Position } from '@petra-city/shared';
 import type { PointDraft } from './rides';
 
 /** A route's start (A, where the car waits) or its end (B, where visitors leave the car). */
@@ -15,6 +16,8 @@ export interface PointOpening {
   readonly label: string;
   /** The listing is in the app: a moved point is for new bookings only (his 1A, 2026-12-24). */
   readonly live: boolean;
+  /** The route's other point's pin, if it has one: the map opens around it while this point has none. */
+  readonly near: Position | null;
 }
 
 let opening: PointOpening | null = null;

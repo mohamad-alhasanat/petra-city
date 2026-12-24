@@ -467,10 +467,10 @@ function linesOf(t: TFunction, lists: OptionLists | null, type: string, record: 
   return now.map((line) => ({ ...line, before: before.get(line.key) ?? '' }));
 }
 
-/** How a field shows in the table: hours and a pin as "set", empty as a dash. */
-function shown(t: TFunction, key: string, value: string): string {
+/** How a field shows in the table: hours and a pin as "set", empty as a dash. A driver's hours are its working hours. */
+function shown(t: TFunction, key: string, value: string, driver = false): string {
   if (value === '') return '—';
-  if (key === 'hours') return t('listingsReview.panel.hoursSet');
+  if (key === 'hours') return t(driver ? 'listingsReview.panel.workHoursSet' : 'listingsReview.panel.hoursSet');
   return value;
 }
 
@@ -642,7 +642,9 @@ function Changes({ item, record, photos }: { item: ListingToReview; record: Valu
   const photosBefore = ((published?.media as { gallery?: unknown[] } | undefined)?.gallery ?? []).length;
   const changed = item.live ? lines.filter((l) => l.before !== l.now) : lines.filter((l) => l.now !== '');
   const unchanged = item.live ? lines.length - changed.length : 0;
-  const label = (key: string) => t(`listingsReview.panel.fields.${key}`);
+  // The new Driver's hours (Stage H) are its working hours, as its step says.
+  const driver = isListingType(item.type) && isRoutesService(listingFromRecord(item.type, record).transport?.service);
+  const label = (key: string) => t(`listingsReview.panel.fields.${driver && key === 'hours' ? 'workHours' : key}`);
   // On a phone the table stacks, and each value says which version it is.
   const nowLabel = item.live ? t('listingsReview.panel.now') : t('listingsReview.panel.sent');
   return (
@@ -666,13 +668,13 @@ function Changes({ item, record, photos }: { item: ListingToReview; record: Valu
                   <th scope="row">{label(line.key)}</th>
                   {item.live && (
                     <td className="before pre-line" data-label={t('listingsReview.panel.inApp')}>
-                      {shown(t, line.key, line.before)}
+                      {shown(t, line.key, line.before, driver)}
                     </td>
                   )}
                   <td className="pre-line" data-label={nowLabel}>
                     {line.key === 'hours' && item.live && line.before !== '' && line.now !== ''
                       ? t('listingsReview.panel.hoursChanged')
-                      : shown(t, line.key, line.now)}
+                      : shown(t, line.key, line.now, driver)}
                   </td>
                 </tr>
               ))}

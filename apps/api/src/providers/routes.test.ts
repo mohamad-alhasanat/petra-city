@@ -196,9 +196,11 @@ describe('the new Driver’s listing (Stage H1)', () => {
       },
     });
     expect(await packRecord(api, old.id)).toBeUndefined();
-    // Its driver changes it into routes and sends it; once published, it is back.
+    // Provider Mode doesn't count it as live while it is out of the app.
     const mine = (await send(driver, 'GET', '/account/listings')).body as unknown as { listings: ProviderListing[] };
     const current = mine.listings.find((l) => l.id === old.id)!;
+    expect(current).toMatchObject({ live: false, old_trip: true, state: 'live' });
+    // Its driver changes it into routes and sends it; once published, it is back.
     const sent = (
       await send(driver, 'POST', `/account/listings/${old.type}/${old.id}`, {
         revision: current.revision,
@@ -210,5 +212,7 @@ describe('the new Driver’s listing (Stage H1)', () => {
       200,
     );
     expect(await packRecord(api, old.id)).toMatchObject({ details: { transport: { service: 'routes' } } });
+    const after = (await send(driver, 'GET', '/account/listings')).body as unknown as { listings: ProviderListing[] };
+    expect(after.listings.find((l) => l.id === old.id)).toMatchObject({ live: true, old_trip: false, state: 'live' });
   });
 });

@@ -283,6 +283,8 @@ export interface RidesCheck {
   /** Orange ones stop the sending. */
   readonly blocking: boolean;
   readonly step: RidesStep;
+  /** A line that opens another screen instead of a step: the provider's phone for visitors (C4.1, Q263). */
+  readonly opens?: 'visitor_phone';
 }
 
 /** The lines of Check and send, in the design's order: each says what is there, or what is missing. */
@@ -296,6 +298,8 @@ export function ridesChecks(input: {
   readonly languages: number;
   readonly description: string;
   readonly days: number;
+  /** The provider has a phone for visitors: the API refuses to send a booked listing without it (C4.1, Q263). */
+  readonly visitorPhone: boolean;
 }): RidesCheck[] {
   const { rides } = input;
   const offered = rides.privateRides || rides.sharedRides;
@@ -368,5 +372,18 @@ export function ridesChecks(input: {
       blocking: true,
       step: 'workhours',
     },
+    // Only while it is missing (H1 try-out, 2026-12-24: every line was ticked, then the send was refused for it).
+    ...(input.visitorPhone
+      ? []
+      : [
+          {
+            key: 'phone_none',
+            values: {},
+            ok: false,
+            blocking: true,
+            step: 'check',
+            opens: 'visitor_phone',
+          } satisfies RidesCheck,
+        ]),
   ];
 }

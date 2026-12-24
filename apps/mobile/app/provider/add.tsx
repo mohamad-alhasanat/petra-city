@@ -108,6 +108,8 @@ export default function AddListing() {
   // The new Provider Agreement first (Q209): Send stays off until it is accepted.
   const agreement = useAgreementGate();
   const [step, setStep] = useState(1);
+  // The step a listing opened on: its notes show there too (H1 try-out, 2026-12-24: an old trip opened on Routes).
+  const [openedAt, setOpenedAt] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [hoursChecked, setHoursChecked] = useState(false);
@@ -131,7 +133,9 @@ export default function AddListing() {
       .filter((s): s is number => s !== null);
     // A driver's listing (Stage H) has no name step first: it may stop at its first step.
     const first = routesListing(provider.category, existing.listing.transport) ? 1 : 2;
-    setStep(steps.length > 0 ? Math.max(first, Math.min(...steps)) : addStepsOf(provider.category, service).length);
+    const at = steps.length > 0 ? Math.max(first, Math.min(...steps)) : addStepsOf(provider.category, service).length;
+    setStep(at);
+    setOpenedAt(at);
   }, [existing, id, provider]);
 
   // Android's back button goes one step back.
@@ -244,7 +248,10 @@ export default function AddListing() {
               <AppText variant="strong" tone="text">
                 {t('provider.rides.oldTrip.title')}
               </AppText>
-              <AppText>{t('provider.rides.oldTrip.text')}</AppText>
+              {/* A draft never sent was never in the app: no "no longer shown" (H1 try-out, 2026-12-24). */}
+              <AppText>
+                {existing.old_trip ? t('provider.rides.oldTrip.text') : t('provider.rides.oldTrip.draftText')}
+              </AppText>
             </Notice>
           </View>
         )}
@@ -380,6 +387,7 @@ export default function AddListing() {
         languages: form.languages.length,
         description: form.description,
         days: workingDays(form.week),
+        visitorPhone: provider.visitor_phone !== null,
       })
     : [];
   const covered = new Set(checks.map((c) => c.step));
@@ -484,9 +492,30 @@ export default function AddListing() {
         {stepIntro}
       </AppText>
 
-      {/* A listing sent back, or live, says so on its first step and on Check and send (as Change a listing). */}
-      {routes && existing && (step === 1 || stepId === 'check') && (
+      {/* A listing sent back, live, waiting for review or out of the app says so on its first step, the step it
+          opened on and Check and send (as Change a listing). */}
+      {routes && existing && (step === 1 || step === openedAt || stepId === 'check') && (
         <>
+          {existing.old_trip && existing.state === 'draft' && (
+            <View style={layout.gapBelow}>
+              <Notice>
+                <AppText variant="strong" tone="text">
+                  {t('provider.rides.oldTrip.title')}
+                </AppText>
+                <AppText>{t('provider.rides.oldTrip.text')}</AppText>
+              </Notice>
+            </View>
+          )}
+          {existing.state === 'waiting' && (
+            <View style={layout.gapBelow}>
+              <Notice>
+                <AppText variant="strong" tone="text">
+                  {t('provider.state.waiting')}
+                </AppText>
+                <AppText>{t('provider.rides.waitingNote')}</AppText>
+              </Notice>
+            </View>
+          )}
           {existing.state === 'sent_back' && existing.review_note && (
             <View style={layout.gapBelow}>
               <Notice kind="attention">
@@ -540,18 +569,17 @@ export default function AddListing() {
               (tried.has('check') && form.name.trim() === '' ? t('provider.rides.vehicleNeeded') : null)
             }
           />
-          <View style={[styles.row, styles.part]}>
-            <AppText variant="strong" tone="text" style={styles.grow}>
-              {t('provider.rides.photos')}
-            </AppText>
-            <AppText variant="small" tone="muted">
-              {t('provider.rides.photosAdded', { count: photos })}
-            </AppText>
-          </View>
-          <AppText variant="small" tone="muted" style={layout.gapBelow}>
-            {t('provider.rides.photosHint')}
-          </AppText>
-          {existing && <ListingPhotos listing={existing} onChanged={setExisting} />}
+          {/* One Photos heading: the photo card's own, with the count and what a vehicle's photos need. */}
+          {existing && (
+            <View style={styles.part}>
+              <ListingPhotos
+                listing={existing}
+                onChanged={setExisting}
+                aside={t('provider.rides.photosAdded', { count: photos })}
+                note={t('provider.rides.photosHint')}
+              />
+            </View>
+          )}
           {photos < PHOTOS_TO_SEND && (
             <AppText variant="strong" tone="text">
               {t('provider.addFlow.photosMore', { count: PHOTOS_TO_SEND - photos })}
@@ -586,6 +614,10 @@ export default function AddListing() {
             <RidesCheckList
               checks={allChecks}
               onGo={(c) => {
+                if (c.opens === 'visitor_phone') {
+                  router.push('/provider/visitor-phone');
+                  return;
+                }
                 const at = steps.indexOf(c.step);
                 if (at >= 0) setStep(at + 1);
               }}
@@ -767,14 +799,17 @@ function summaryLines(t: TFunction, form: ListingDraft, lists: OptionLists): str
         : rides.sharedRides
           ? 'shared'
           : 'none';
-  const large = rides.largeBags ?? 0;
-  const small = rides.smallBags ?? 0;
-  const car = t('provider.rides.summaryCar', {
-    count: rides.passengers ?? 0,
-    bags: large + small,
-    large,
-    small,
-  });
+  // Only what is set: a trip turned into routes may have its passengers and no bags yet (H1 try-out, 2026-12-24).
+  const large = rides.largeBags;
+  const small = rides.smallBags;
+  const bags =
+    large === null || small === null
+      ? t('provider.rides.summaryBagsNone')
+      : t('provider.rides.summaryBags', { count: large + small, large, small });
+  const car =
+    rides.passengers === null
+      ? t('provider.rides.summaryCarNone')
+      : t('provider.rides.summaryCar', { count: rides.passengers, bags });
   const languages = form.languages.map((v) => lists.language?.find((o) => o.value === v)?.label ?? v).join(', ');
   const days = t('provider.rides.summaryDays', { count: workingDays(form.week) });
   return [

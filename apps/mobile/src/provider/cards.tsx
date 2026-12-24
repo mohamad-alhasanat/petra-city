@@ -103,8 +103,12 @@ export function listingHref(item?: ProviderListing) {
 export const listingName = (t: TFunction, listing: { readonly name: string }): string =>
   listing.name.trim() || t('documents.untitledListing');
 
-/** A trip booked the old way (Stage F7), left out of the app until its driver adds routes (Stage H, Q317 A). */
-export const oldTrip = (item: ProviderListing): boolean => isBookedService(item.listing.transport?.service);
+/**
+ * A trip booked the old way (Stage F7), left out of the app until its driver adds routes (Stage H, Q317 A): still old,
+ * or out of the app with its routes not sent yet.
+ */
+export const oldTrip = (item: ProviderListing): boolean =>
+  isBookedService(item.listing.transport?.service) || (item.old_trip && item.state === 'draft');
 
 const QUALITY_LOOK: Record<QualityLevel, ChipLook> = { excellent: 'gold', good: 'line', needs_work: 'ember' };
 

@@ -26,6 +26,8 @@ import {
   MAX_CAR_BAGS,
   MAX_CAR_PASSENGERS,
   MAX_ROUTES,
+  MAX_ROUTE_MINUTES,
+  MIN_ROUTE_MINUTES,
   POINT_WORDS_MAX,
   radius,
   space,
@@ -35,7 +37,7 @@ import type { OptionList, OptionLists, OptionView, WeekDay } from '@petra-city/s
 import { fieldProblem } from '../account/api';
 import { fieldText } from '../account/errors';
 import { useTheme } from '../theme';
-import { AppText, Card, Notice } from '../ui';
+import { AppText, Button, Card, Notice } from '../ui';
 import { TextLink } from '../ui/detail';
 import { ChoiceList, MultiChoiceList, Problem, SwitchField, TextField } from '../ui/form';
 import { durationWords } from '../ui/pages';
@@ -184,7 +186,7 @@ function RouteCard({
     >
       <View style={styles.row}>
         <RouteIcon color={colors.highlight} size={20} strokeWidth={2} />
-        <AppText variant="strong" tone="text" style={styles.grow} numberOfLines={2}>
+        <AppText variant="strong" tone="text" style={styles.grow} numberOfLines={3}>
           {label}
         </AppText>
         <TextLink label={t('provider.rides.edit')} onPress={onEdit} />
@@ -336,6 +338,7 @@ export function RoutesFields({
       point: edit[end],
       label: edit.from.trim() && edit.to.trim() ? routeLabel(edit) : '',
       live,
+      near: edit[end === 'meeting' ? 'dropoff' : 'meeting']?.position ?? null,
     });
     router.push('/provider/point');
   }
@@ -352,11 +355,14 @@ export function RoutesFields({
         </AppText>
       </View>
       {routes.length === 0 ? (
-        <Card style={styles.block}>
-          <AppText variant="strong" tone="text">
+        <Card style={[styles.block, styles.empty]}>
+          <RouteIcon color={colors.highlight} size={28} strokeWidth={1.5} />
+          <AppText variant="strong" tone="text" style={styles.centred}>
             {t('provider.rides.noRoutes')}
           </AppText>
-          <AppText tone="muted">{t('provider.rides.noRoutesText')}</AppText>
+          <AppText tone="muted" style={styles.centred}>
+            {t('provider.rides.noRoutesText')}
+          </AppText>
         </Card>
       ) : (
         <View style={styles.list}>
@@ -471,19 +477,12 @@ export function RoutesFields({
             );
           })}
           <Problem text={problem} />
-          <Pressable
+          {/* A second button, as the design's (board 2): the step's one main button is Next, in the footer. */}
+          <Button
+            kind="outline"
+            label={editingSaved ? t('provider.rides.saveRoute') : t('provider.rides.addRoute')}
             onPress={save}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.addButton,
-              { backgroundColor: colors.highlightFill },
-              pressed && styles.pressed,
-            ]}
-          >
-            <AppText variant="strong" style={{ color: colors.onHighlightFill }}>
-              {editingSaved ? t('provider.rides.saveRoute') : t('provider.rides.addRoute')}
-            </AppText>
-          </Pressable>
+          />
           {(editingSaved || routeTyped(edit, undefined)) && (
             <View style={styles.center}>
               <TextLink
@@ -514,7 +513,7 @@ function MinutesStepper({ minutes, onChange }: { minutes: number; onChange: (min
         <StepButton
           icon="minus"
           label={`${t('provider.rides.shorter')}: ${label}`}
-          disabled={minutes <= 30}
+          disabled={minutes <= MIN_ROUTE_MINUTES}
           onPress={() => onChange(stepMinutes(minutes, -1))}
         />
         <AppText variant="title" tone="text" style={styles.stepValue}>
@@ -523,7 +522,7 @@ function MinutesStepper({ minutes, onChange }: { minutes: number; onChange: (min
         <StepButton
           icon="plus"
           label={`${t('provider.rides.longer')}: ${label}`}
-          disabled={minutes >= 720}
+          disabled={minutes >= MAX_ROUTE_MINUTES}
           onPress={() => onChange(stepMinutes(minutes, 1))}
         />
       </View>
@@ -942,6 +941,8 @@ export function RidesCheckList({ checks, onGo }: { checks: readonly RidesCheck[]
 
 const styles = StyleSheet.create({
   grow: { flex: 1 },
+  empty: { alignItems: 'center', paddingVertical: space['6'] },
+  centred: { textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space['2'] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space['2'] },
   block: { gap: space['2'], marginBottom: space['4'] },
@@ -987,13 +988,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addButton: {
-    minHeight: touchTargetMin,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: space['4'],
-  },
   stepButton: {
     width: touchTargetMin,
     height: touchTargetMin,
@@ -1002,7 +996,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepValue: { minWidth: space['16'] + space['8'], textAlign: 'center' },
+  // As wide as its longest words ("11 h 30 min"), so the + button never moves (H1 try-out, 2026-12-24).
+  stepValue: { width: space['24'] + space['10'], textAlign: 'center' },
   countRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space['3'] },
   countIcon: { paddingTop: space['1'] },
   dayCard: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
@@ -1014,8 +1009,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: space['4'],
     paddingVertical: space['2'],
   },
-  dayTimes: { flexDirection: 'row', gap: space['4'], paddingHorizontal: space['4'], paddingBottom: space['3'] },
-  timeBox: { flex: 1, gap: space['1'] },
+  // Starts and Ends side by side when they fit, else one under the other: their buttons never overlap and keep
+  // their full 44 pt (H1 try-out, 2026-12-24, a 360 dp phone).
+  dayTimes: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: space['4'],
+    rowGap: space['3'],
+    paddingHorizontal: space['4'],
+    paddingBottom: space['3'],
+  },
+  timeBox: { flexGrow: 1, minWidth: touchTargetMin * 2 + space['2'] * 3 + space['12'], gap: space['1'] },
   timeValue: { minWidth: space['12'] + space['2'], textAlign: 'center' },
   checks: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   checkRow: {

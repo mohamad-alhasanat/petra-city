@@ -113,7 +113,15 @@ const emptyPeriod = (): Period => ({
   days: Object.fromEntries(WEEK_DAYS.map((d) => [d, null])) as Period['days'],
 });
 
-export function HoursEditor({ id, label, value, onChange, error }: FieldProps) {
+/** Opening hours, or a driver's working hours (`work`, Stage H): the same days and periods. */
+export function HoursEditor({
+  id,
+  label,
+  value,
+  onChange,
+  error,
+  work = false,
+}: FieldProps & { readonly work?: boolean }) {
   const { t } = useTranslation();
   const hours = parse<Hours>(value);
   const set = (next: Hours | null) => emit(onChange, next);
@@ -122,9 +130,9 @@ export function HoursEditor({ id, label, value, onChange, error }: FieldProps) {
     return (
       <div className="field structured" id={id}>
         <span className="field-label">{label}</span>
-        <p className="hint">{t('structured.noHours')}</p>
+        <p className="hint">{t(work ? 'structured.noWorkHours' : 'structured.noHours')}</p>
         <button type="button" className="ghost" onClick={() => set({ periods: [emptyPeriod()], note: null })}>
-          {t('structured.addHours')}
+          {t(work ? 'structured.addWorkHours' : 'structured.addHours')}
         </button>
       </div>
     );
@@ -177,47 +185,49 @@ export function HoursEditor({ id, label, value, onChange, error }: FieldProps) {
                   <tr key={day}>
                     <th scope="row">{t(`structured.day.${day}`)}</th>
                     <td>
-                      <select
-                        className="inline-select"
-                        aria-label={t(`structured.day.${day}`)}
-                        value={state}
-                        onChange={(e) =>
-                          setDay(
-                            i,
-                            day,
-                            e.target.value === 'closed'
-                              ? 'closed'
-                              : e.target.value === 'open'
-                                ? { open: '', close: '' }
-                                : null,
-                          )
-                        }
-                      >
-                        <option value="">{t('edit.unknown')}</option>
-                        <option value="open">{t('structured.open')}</option>
-                        <option value="closed">{t('structured.closed')}</option>
-                      </select>
-                    </td>
-                    <td>
-                      {v !== null && v !== 'closed' && (
-                        <span className="time-range">
-                          <input
-                            type="time"
-                            className="inline-select"
-                            aria-label={t('structured.opens')}
-                            value={v.open}
-                            onChange={(e) => setDay(i, day, { ...v, open: e.target.value })}
-                          />
-                          –
-                          <input
-                            type="time"
-                            className="inline-select"
-                            aria-label={t('structured.closes')}
-                            value={v.close}
-                            onChange={(e) => setDay(i, day, { ...v, close: e.target.value })}
-                          />
-                        </span>
-                      )}
+                      {/* The day's state and its times in one cell: on one line when there is room, else the times
+                          under it, so a narrow column never squeezes the choice or spills past the card. */}
+                      <div className="day-hours">
+                        <select
+                          className="inline-select"
+                          aria-label={t(`structured.day.${day}`)}
+                          value={state}
+                          onChange={(e) =>
+                            setDay(
+                              i,
+                              day,
+                              e.target.value === 'closed'
+                                ? 'closed'
+                                : e.target.value === 'open'
+                                  ? { open: '', close: '' }
+                                  : null,
+                            )
+                          }
+                        >
+                          <option value="">{t('edit.unknown')}</option>
+                          <option value="open">{t('structured.open')}</option>
+                          <option value="closed">{t('structured.closed')}</option>
+                        </select>
+                        {v !== null && v !== 'closed' && (
+                          <span className="time-range">
+                            <input
+                              type="time"
+                              className="inline-select"
+                              aria-label={t('structured.opens')}
+                              value={v.open}
+                              onChange={(e) => setDay(i, day, { ...v, open: e.target.value })}
+                            />
+                            –
+                            <input
+                              type="time"
+                              className="inline-select"
+                              aria-label={t('structured.closes')}
+                              value={v.close}
+                              onChange={(e) => setDay(i, day, { ...v, close: e.target.value })}
+                            />
+                          </span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );
@@ -260,7 +270,7 @@ export function HoursEditor({ id, label, value, onChange, error }: FieldProps) {
           </button>
         )}
         <button type="button" className="text-button" onClick={() => set(null)}>
-          {t('structured.removeHours')}
+          {t(work ? 'structured.removeWorkHours' : 'structured.removeHours')}
         </button>
       </div>
       <TextAreaField

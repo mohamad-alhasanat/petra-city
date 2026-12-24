@@ -2062,12 +2062,13 @@
         "checking": "Opening the map of Jordan…",
         "pasteOutside": "This place is outside Jordan. Place the pin in Jordan.",
         "hereOutside": "You are outside Jordan. Tap the map instead.",
-        "a11yPin": "Pin {{letter}}"
+        "a11yPin": "Pin {{letter}}",
+        "pasteOpen": "Paste a place",
+        "pasteClose": "Cancel"
       },
       "vehicleLabel": "Vehicle type and model",
       "vehiclePlaceholder": "For example Hyundai H1 2022",
       "vehicleNeeded": "Type the vehicle, for example Hyundai H1 2022.",
-      "photos": "Photos",
       "photosAdded_one": "{{count}} added",
       "photosAdded_other": "{{count}} added",
       "photosHint": "At least 3 photos to send it; 5 or more make it Excellent. Your own photos of the vehicle, inside and out.",
@@ -2109,8 +2110,8 @@
         "shared": "Shared rides · prices on each route",
         "none": "No rides turned on yet"
       },
-      "summaryCar_one": "{{count}} passenger, {{bags}} bags ({{large}} large + {{small}} small)",
-      "summaryCar_other": "{{count}} passengers, {{bags}} bags ({{large}} large + {{small}} small)",
+      "summaryCar_one": "{{count}} passenger · {{bags}}",
+      "summaryCar_other": "{{count}} passengers · {{bags}}",
       "summaryLanguages": "{{car}} · {{languages}}",
       "summaryRoutes_one": "{{count}} route · {{days}}",
       "summaryRoutes_other": "{{count}} routes · {{days}}",
@@ -2131,8 +2132,8 @@
         "photos_few": "Photos: {{count}} of the {{needed}} needed",
         "photos_ok_one": "{{count}} photo",
         "photos_ok_other": "{{count}} photos",
-        "features": "{{features}} features · {{included}} included · {{notIncluded}} not included",
-        "capacity_ok": "Up to {{passengers}} passengers and {{bags}} bags: {{large}} large + {{small}} small",
+        "features": "Features: {{features}} · Included: {{included}} · Not included: {{notIncluded}}",
+        "capacity_ok": "Passengers: {{passengers}} · Bags: {{large}} large + {{small}} small",
         "capacity_none": "Capacity: set the passengers and bags",
         "languages_ok_one": "Languages: {{count}} chosen",
         "languages_ok_other": "Languages: {{count}} chosen",
@@ -2143,17 +2144,24 @@
         "hours_ok_one": "Working hours: {{count}} day a week",
         "hours_ok_other": "Working hours: {{count}} days a week",
         "hours_none": "Working hours: turn on at least one day",
-        "other": "Also needed: {{what}}"
+        "other": "Also needed: {{what}}",
+        "phone_none": "Phone for visitors: add it to send this listing"
       },
       "fixOrange": "Fix the steps marked in orange to send it.",
       "sentText": "Petra City checks your listing. You get a notification when it is in the app or needs a change.",
       "oldTrip": {
         "title": "Add your routes",
         "text": "Drivers now set routes A to B with fixed prices. This listing's trips are no longer shown in the app: add your routes, and it comes back once Petra City checks it. Its photos and words are kept. Bookings already made still run as booked.",
+        "draftText": "Drivers now set routes A to B with fixed prices. Choose what this listing offers below: its photos and words are kept.",
         "button": "Add your routes",
         "chip": "Add your routes"
       },
-      "fromPerSeat": "From {{amount}} JOD a seat"
+      "fromPerSeat": "From {{amount}} JOD a seat",
+      "summaryBags_one": "{{count}} bag ({{large}} large + {{small}} small)",
+      "summaryBags_other": "{{count}} bags ({{large}} large + {{small}} small)",
+      "summaryBagsNone": "bags not set",
+      "summaryCarNone": "Passengers and bags not set",
+      "waitingNote": "Petra City checks it, and you get a notification when it is in the app or needs a change. A change you send now replaces the version waiting for review."
     }
   },
   "providerTabs": {

@@ -1977,7 +1977,22 @@ fieldset.card:disabled {
   font-weight: 600;
 }
 .hours-table td {
-  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  padding: var(--space-1) 0;
+}
+/* A day's state and its times: one line when there is room, else the times wrap under the choice. */
+.day-hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.day-hours .time-range {
+  flex-wrap: wrap;
+}
+/* Their own width, not the full width every field box takes. */
+.hours-table .day-hours select,
+.hours-table .day-hours input {
+  width: auto;
 }
 .time-range {
   display: inline-flex;

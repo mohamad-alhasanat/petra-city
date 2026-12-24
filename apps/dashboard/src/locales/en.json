@@ -577,6 +577,8 @@
     "noPlace": "No place",
     "noHours": "No opening hours entered yet.",
     "addHours": "Add opening hours",
+    "noWorkHours": "No working hours entered yet.",
+    "addWorkHours": "Add working hours",
     "hoursHint": "One period for the whole year, or one for each season (for example summer and winter). Type only the times you know; leave a day \"Not known yet\" rather than guess.",
     "periodLabel": "Period name (optional)",
     "periodLabelExample": "Summer",
@@ -591,6 +593,7 @@
     "removePeriod": "Remove this period",
     "addPeriod": "Add a period",
     "removeHours": "Remove the opening hours",
+    "removeWorkHours": "Remove the working hours",
     "hoursNote": "Exceptions",
     "hoursNoteHint": "Holidays, Ramadan hours and other changes, in words.",
     "noRepeat": "Does not repeat.",
@@ -702,6 +705,7 @@
     "descent_m": "Descent",
     "place_id": "Place",
     "hours": "Opening hours",
+    "workHours": "Working hours",
     "recurrence": "Repeats",
     "scope": "Where it applies",
     "gallery": "Photos",
@@ -1855,7 +1859,11 @@
         "images": [
           {
             "src": "transport-step",
-            "alt": "A driver's listing on its step Rides and routes: Private and Shared rides ticked, the routes table with one route open below it, its meeting point A and drop-off point B, and the map of Jordan with the points 1A and 1B."
+            "alt": "A driver's listing on its step Rides and routes: Rides you drive, booked in the app chosen, and Private and Shared rides ticked. Beside it, the preview shows its two routes with their whole-car and seat prices and times, and From 25 JOD with Book."
+          },
+          {
+            "src": "transport-points",
+            "alt": "Further down the same step, route 1 open below the routes table: its drop-off point B in words, Place it on the map, Paste a place, and its longitude and latitude. Under it, the map of Jordan with route 1's meeting point 1A at Wadi Musa and its drop-off point 1B at the airport, south of Amman."
           }
         ]
       },
@@ -2713,6 +2721,7 @@
       "nothingChanged": "No field changed.",
       "photos": "Photos",
       "hoursSet": "Opening hours set",
+      "workHoursSet": "Working hours set",
       "hoursChanged": "Changed: open the full record to see the days",
       "minutes_one": "{{count}} minute",
       "minutes_other": "{{count}} minutes",
@@ -2741,6 +2750,7 @@
         "price": "Price",
         "duration": "How long",
         "hours": "Opening hours",
+        "workHours": "Working hours",
         "location": "Location (longitude, latitude)",
         "included": "What's included",
         "not_included": "Not included",
