@@ -13,7 +13,15 @@ import { lastCharge, paidCharge, radius, space, touchTargetMin } from '@petra-ci
 import type { BookingView, PayStartView } from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { formText } from '../../src/account/errors';
-import { StatusChip, dayMonth, jod, momentWords, useCountWords, bookingWhen } from '../../src/bookings/parts';
+import {
+  StatusChip,
+  bookingWhen,
+  dayMonth,
+  jod,
+  momentWords,
+  rideRouteWords,
+  useCountWords,
+} from '../../src/bookings/parts';
 import { saveBooking, useAccountId, useBooking } from '../../src/bookings/store';
 import { apiUrl } from '../../src/config';
 import { fontFamily, useTheme } from '../../src/theme';
@@ -124,11 +132,16 @@ export default function Pay() {
   }
 
   const paid = paidCharge(payments);
+  // A ride (Stage H2): its route, and the car kept rather than places.
+  const route = rideRouteWords(t, booking.trip);
+  const keptKey = booking.stay ? 'stays.keptUntil' : route ? 'pay.rideKeptUntil' : 'pay.keptUntil';
+  const bookTitle = route ? t('pages.ride.bookRide') : t('bookings.book');
   const summary = (
     <Card style={styles.summary}>
       <AppText variant="title" tone="text">
         {booking.listing_name}
       </AppText>
+      {route && <AppText tone="body">{route}</AppText>}
       <AppText tone="muted">{`${bookingWhen(t, booking)} · ${count(booking)}`}</AppText>
       <View style={styles.totalRow}>
         <AppText tone="muted">{t('bookings.totalLabel')}</AppText>
@@ -149,6 +162,7 @@ export default function Pay() {
         <AppText variant="display" tone="text" style={styles.name}>
           {booking.listing_name}
         </AppText>
+        {route && <AppText tone="body">{route}</AppText>}
         <AppText tone="muted">
           {booking.status === 'waiting' ? t('pay.paidWaitingText') : t('pay.paidConfirmedText')}
         </AppText>
@@ -196,11 +210,13 @@ export default function Pay() {
   if (booking.status === 'unpaid') {
     return (
       <Screen footer={<Button label={t('pay.backToListing')} onPress={() => backToListing(booking)} />}>
-        <Stack.Screen options={{ title: t('bookings.book') }} />
+        <Stack.Screen options={{ title: bookTitle }} />
         <AppText variant="display" tone="text" style={styles.name}>
           {t('pay.lapsedTitle')}
         </AppText>
-        <AppText tone="body">{t(booking.stay ? 'stays.lapsedText' : 'pay.lapsedText')}</AppText>
+        <AppText tone="body">
+          {t(booking.stay ? 'stays.lapsedText' : route ? 'pay.rideLapsedText' : 'pay.lapsedText')}
+        </AppText>
         {summary}
       </Screen>
     );
@@ -248,7 +264,7 @@ export default function Pay() {
         </View>
       }
     >
-      <Stack.Screen options={{ title: t('bookings.book') }} />
+      <Stack.Screen options={{ title: bookTitle }} />
       <View style={[styles.sandbox, { backgroundColor: colors.attention }]}>
         <AppText variant="small" style={[styles.sandboxText, { color: colors.onAttention }]}>
           {t('pay.sandbox')}
@@ -264,13 +280,11 @@ export default function Pay() {
             : t('pay.openTitle')}
       </AppText>
       <AppText tone="body">
-        {ended
-          ? `${t('pay.nothingCharged')} ${t(booking.stay ? 'stays.keptUntil' : 'pay.keptUntil', { time: until })}`
-          : t('pay.openText')}
+        {ended ? `${t('pay.nothingCharged')} ${t(keptKey, { time: until })}` : t('pay.openText')}
       </AppText>
       {!ended && (
         <AppText tone="muted" style={styles.gapTop}>
-          {t(booking.stay ? 'stays.keptUntil' : 'pay.keptUntil', { time: until })}
+          {t(keptKey, { time: until })}
         </AppText>
       )}
       {summary}

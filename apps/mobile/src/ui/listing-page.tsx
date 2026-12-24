@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
   FULL_REFUND_HOURS,
+  ROUTES_SERVICE,
   bookingRulesOf,
   cancellationOf,
   childAgesOf,
@@ -220,6 +221,16 @@ export function priceOfRecord(
   }
   // A transport trip booked in the app (Stage F7, Q201): "From 45 JOD per vehicle", its cheapest vehicle.
   const trip = transportOf(record);
+  // The new Driver (Stage H2): "From 25 JOD for the whole car", its cheapest whole car, else "a seat".
+  if (trip && trip.service === ROUTES_SERVICE) {
+    const cheapest = transportPrice(trip);
+    return cheapest
+      ? {
+          amount: t('pages.fromAmount', { amount: formatJod(cheapest.price_fils) }),
+          unit: t(cheapest.price_unit === 'person' ? 'pages.ride.perSeat' : 'pages.ride.perCar'),
+        }
+      : null;
+  }
   if (trip && isBookedService(trip.service)) {
     const cheapest = transportPrice(trip);
     return cheapest

@@ -668,11 +668,42 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
   - the dashboard: Rides and routes with the routes table and the points map, Working hours, the cancellation on Booking, the preview, Listings to review with the points on the map, Choice lists → Vehicle features, and the Guide;
   - the content pack leaves trips booked the old way out until they have routes;
   - tried on a 360×800 test phone and in the local dashboard (2026-12-24). The fixes from those runs: Check and send lists a missing Phone for visitors; a driver's route prices count as its price; an old trip is not counted as live in Provider Mode; notes for a listing waiting for review and for an old trip; the point screen fits small phones, opens near the other point and shows it faded. For every form in the app, the keyboard no longer hides the footer (it was short by the header's height), and footers keep off the phone's gesture bar. In the dashboard: a driver's hours say Working hours (review and editor), an old trip's left-out line gives its reason only, the open route's points are drawn on top, the hours box fits a narrow column (restaurants too), and the Guide has two new screenshots.
-- [ ] **H2 · Visitors book the whole car**: the driver's page and points, a day and time when the car is free, paying, the bookings, and Transportation's cards and filters. Trip plans are left as they are until their redesign (Q335): with today's trips gone, a plan finds no transfer and says so.
+- [ ] **H2 · Visitors book the whole car**: the driver's page and points, a day and time when the car is free, paying, the bookings, and Transportation's cards and filters. Trip plans are left as they are until their redesign (Q335): with today's trips gone, a plan finds no transfer and says so. Built on branch `feat/h2-whole-car` (no migration):
+  - shared rules: a ride's request (everyone travelling, large and small bags), its checks against the car, one price for the whole car, and a booking's own copy of its route and points (1A); bookings made before it read as before;
+  - the API: pickup times every 30 minutes in the working hours, greyed while the car is out on any of its routes (each ride keeps it for twice the route's time), the whole car booked up to its pickup and confirmed at once, and the emails with the route, both points and their OpenStreetMap links;
+  - the app: the driver's page (its rides, the car's passengers and bags, Routes and prices, Features and services, Working hours, "From" its cheapest whole car and Book a ride); booking in three steps (Your ride, with the route's two points on the map; Your price; Date and pickup time, with the passengers and luggage); a point on its own screen with Open in your maps app; the visitor's booking with its points and Go to the meeting point (the phone's maps app, Q316 B); the driver's booking with Navigate to the meeting point and to the drop-off point; Transportation's cards and filters. Points inside the district use the map in the app, offline; points outside it the map of Jordan, online (Q330 A);
+  - the dashboard: Marketplace → Bookings shows a ride as The ride, with its points as booked and their map;
+  - a shared seat shows "No departures yet" until H3;
+  - tried on 2026-12-24 on the Android test phone (local API: the Hiace's two routes booked, paid in the sandbox and seen by the driver; offline; both themes) and in the local dashboard (desktop and 390 px, both themes). Fixed from it:
+    - booking a ride says it needs a connection when offline;
+    - the driver's page bar is on two lines;
+    - room under step 1's hints, and one filled button on a point's screen and on the driver's booking;
+    - the driver's own words on a point's screen;
+    - a heading over the points on both bookings;
+    - the route on the booking cards and on the payment screen ("Book a ride", "The car is kept for you until …");
+    - the map's edge and room around the points;
+    - Working hours without a second "Opening hours" line, and the filter note names only the filters the sheet shows;
+    - the dashboard's "Kept 09:00–11:00: the ride and the way back" and "25 JOD for the whole car";
+  - left for the Phase 6 design review (older, every booking; Mohamad, 2026-12-25): see Phase 6 → Full design review. On Android, Go and Navigate open the point in the phone's maps app, and its Directions button starts the navigation (Android has no common way to open directions in every maps app);
+  - Q340 B (2026-12-25): only the pickup must be inside the working hours, as built.
+  - Mohamad tries H1–H3 on his own phone once they are live, through an update to the preview app (2026-12-25). Nothing native changed since that app was built (`app.json` and the app's packages are as on 2026-12-12), so `eas update --channel preview` is enough.
 - [ ] **H3 · Shared seats**: departures, seats with their bag allowance, the minimum and deadline with automatic full refunds, and the legal texts.
 
 ### Phase 6 checklist
 - [ ] Full design review
+  - Found in Stage H's try-outs and left for this review (Mohamad, 2026-12-25):
+    - the app:
+      - signing in from a booking returns to Account, so the booking starts again;
+      - after paying, the payment screen shows the booking's code, and its full page is only in My bookings;
+      - a listing's floating Back and heart buttons cover its chips when scrolling;
+      - "Content on this phone" still says "No internet" after the connection comes back;
+      - an extra gap under some screen titles;
+    - the dashboard:
+      - the map's credit line is hard to read in the dark theme;
+      - the listing preview scrolls a little past its part;
+      - the left-out list shows twice right after "Update the app's content now";
+      - the "Recent versions" table spills out of its card at phone width, with raw codes;
+      - Listings to review has no icon or next step when empty.
 - [ ] Full consistency review of all images; store marketing graphics
 - [ ] Performance and battery
 - [ ] Privacy policy and permission texts (and whether store builds keep EAS Update: then the Privacy Policy names Expo's update service, see DEV_SETUP.md → 3, 2026-12-12)

@@ -201,16 +201,30 @@ export function TodayLine({ hours }: { hours: HoursInput | null | undefined }) {
 }
 
 /** The week's hours for the season that covers today, and the exceptions. */
-export function HoursTable({ hours }: { hours: HoursInput | null | undefined }) {
+export function HoursTable({
+  hours,
+  bare = false,
+}: {
+  hours: HoursInput | null | undefined;
+  /** Under its own section title (a driver's working hours): only a period's name, no "Opening hours". */
+  bare?: boolean;
+}) {
   const { t } = useTranslation();
   const period = hours?.periods.find((p) => periodCovers(p, petraDay(new Date()).monthDay));
   if (!hours || !period) return null;
+  const periodName = en(period.label);
   return (
-    <View style={styles.gap}>
-      <AppText variant="eyebrow" tone="muted">
-        {t('record.hours')}
-        {en(period.label) ? ` · ${en(period.label)}` : ''}
-      </AppText>
+    <View style={bare ? undefined : styles.gap}>
+      {!bare ? (
+        <AppText variant="eyebrow" tone="muted">
+          {t('record.hours')}
+          {periodName ? ` · ${periodName}` : ''}
+        </AppText>
+      ) : periodName ? (
+        <AppText variant="eyebrow" tone="muted">
+          {periodName}
+        </AppText>
+      ) : null}
       {WEEK_DAYS.map((day) => {
         const v = period.days[day];
         return (

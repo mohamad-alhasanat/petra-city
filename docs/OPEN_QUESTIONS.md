@@ -275,6 +275,12 @@ Mohamad (2026-12-21) asked for a new Driver (Transportation) listing that does o
 - A. **The canvas's four: Air conditioning, Wi-Fi, USB chargers and Phone holder (Child seat left out, after Q333 C). Mohamad renames, adds or deletes them in Settings → Choice lists; drivers add their own, as today (Q143)** (recommended). B. It starts empty.
 - Answer (2026-12-24): **A**.
 
+#### Q340 · Must a ride end inside the driver's working hours
+- Phase: Stage H2 · Asked 2026-12-24 (found in the H2 try-out) · Answered 2026-12-25
+- Pickups run every 30 minutes from the start of the working hours to 30 minutes before their end, as the old transfers' pickup times. With working hours 07:00–21:00, a ride to the airport (about 3 h 30) can start at 20:30: the driver arrives about 00:00 and the car is kept until about 03:30 (Q324).
+- A. The ride must end by the end of the working hours; the way back may go later (recommended): on that route the last pickup is 17:30. B. The pickup only must be inside the working hours (as built). C. The ride and the way back must both end by then: the last pickup is 14:00.
+- Answer (2026-12-25): **B**. Only the pickup must be inside the working hours, as built: a ride and the way back may end after them, and the car stays kept for them (Q324).
+
 ### Stage G1: the plan's entry ticket line (asked 2026-12-11, answered 2026-12-12)
 
 #### Q302 · The link to the official Petra ticket site

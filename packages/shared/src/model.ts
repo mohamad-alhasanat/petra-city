@@ -1448,8 +1448,42 @@ export type TripDirection = (typeof TRIP_DIRECTIONS)[number];
  * child seats they asked for (Q218); the hours booked (by the hour, Q217); the pickup time back (a return the same day).
  * The passengers are the booking's `guests`, the vehicle its version.
  */
+/**
+ * A ride's point as booked (Stage H2): the driver's words and pin when the visitor booked. The booking keeps its own
+ * copy, so a point the driver moves later is for new bookings only (Mohamad, 2026-12-24, 1A).
+ */
+export const BookedPointSchema = z.object({
+  words: z.string().max(POINT_WORDS_MAX),
+  lng: LngSchema,
+  lat: LatSchema,
+});
+export type BookedPoint = z.infer<typeof BookedPointSchema>;
+
+/** How a ride is booked: the whole car (Stage H2). Seats on a shared departure come with Stage H3. */
+export const RIDE_KINDS = ['car'] as const;
+export type RideKind = (typeof RIDE_KINDS)[number];
+
+/**
+ * The new Driver's ride as booked (Stage H2; design board 16): how it is booked, its route's time (the car is kept for
+ * twice it), its meeting and drop-off points as they were (1A), and the luggage by size (Q325). The route is the
+ * booking's version, its From and To the trip's.
+ */
+export const BookedRideSchema = z.object({
+  kind: z.enum(RIDE_KINDS),
+  minutes: z.int().min(1).max(MAX_ROUTE_MINUTES),
+  meeting: BookedPointSchema,
+  dropoff: BookedPointSchema,
+  large_bags: z.int().min(0).max(MAX_CAR_BAGS),
+  small_bags: z.int().min(0).max(MAX_CAR_BAGS),
+});
+export type BookedRide = z.infer<typeof BookedRideSchema>;
+
+/** The services a booked trip has: the four of Stage F7, and the new Driver's rides (Stage H2). */
+export const BOOKED_TRIP_SERVICES = [...BOOKED_SERVICES, ROUTES_SERVICE] as const;
+export type BookedTripService = (typeof BOOKED_TRIP_SERVICES)[number];
+
 export const BookedTripSchema = z.object({
-  service: z.enum(BOOKED_SERVICES),
+  service: z.enum(BOOKED_TRIP_SERVICES),
   direction: z.enum(TRIP_DIRECTIONS),
   from: z.string().max(TRIP_WORDS_MAX).nullable(),
   to: z.string().max(TRIP_WORDS_MAX).nullable(),
@@ -1460,6 +1494,8 @@ export const BookedTripSchema = z.object({
   child_seats: z.int().min(0).max(MAX_CHILD_SEATS),
   hours: z.int().min(1).max(MAX_DAY_HOURS).nullable(),
   back_time: z.string().regex(START_TIME_PATTERN).nullable(),
+  /** A ride on the new Driver's route (Stage H2); null for the trips of Stage F7. Its pickup and drop-off are its points' words. */
+  ride: BookedRideSchema.nullable().default(null),
 });
 export type BookedTrip = z.infer<typeof BookedTripSchema>;
 

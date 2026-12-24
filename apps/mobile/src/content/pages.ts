@@ -12,6 +12,7 @@
 // Sort gets Price, Budget first.
 import {
   BOOKED_SERVICES,
+  ROUTES_SERVICE,
   FITNESS_LEVELS,
   LISTING_RULES,
   PRICE_LEVELS,
@@ -421,6 +422,14 @@ export function priceOf(listing: Pick<PageListing, 'record'>): { readonly unit: 
 const bookedTrip = (listing: Pick<PageListing, 'trip'>): TransportAnswers | null =>
   listing.trip && (BOOKED_SERVICES as readonly string[]).includes(listing.trip.service ?? '') ? listing.trip : null;
 
+/** The new Driver's listing (Stage H2): rides on its own routes, in one car. */
+const ridesTrip = (listing: Pick<PageListing, 'trip'>): TransportAnswers | null =>
+  listing.trip?.service === ROUTES_SERVICE ? listing.trip : null;
+
+/** A driver's car takes them all: everyone, babies too, and the bags (large and small together). */
+const carFits = (trip: TransportAnswers, f: PageFilters): boolean =>
+  (trip.passengers ?? 0) >= f.passengers && (trip.large_bags ?? 0) + (trip.small_bags ?? 0) >= f.bags;
+
 /** One of the trip's vehicles takes them all (canvas board 8: a listing matches when one of its vehicles fits). */
 const vehicleFits = (trip: TransportAnswers, f: PageFilters): boolean =>
   (trip.vehicles ?? []).some(
@@ -539,6 +548,8 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
   const tours = listings.map((l) => l.tour).filter((tour): tour is ExperienceAnswers => Boolean(tour));
   const trips = listings.map(bookedTrip).filter((trip): trip is TransportAnswers => trip !== null);
   const vehicles = trips.flatMap((trip) => (trip.vehicles ?? []).filter(vehicleReady));
+  // The new Driver's cars (Stage H2).
+  const cars = listings.map(ridesTrip).filter((trip): trip is TransportAnswers => trip !== null);
   return {
     kinds: offered.has('kinds') ? unique(listings.flatMap(kindsOf)) : [],
     units: [...units.values()].sort(
@@ -567,8 +578,12 @@ export function pageOptions(category: RankedCategory, listings: readonly PageLis
     dietary: offered.has('dietary') ? unique(listings.flatMap(listingDietary)) : [],
     handsOn: offered.has('handsOn') && tours.some(handsOn),
     services: offered.has('services') ? BOOKED_SERVICES.filter((s) => trips.some((trip) => trip.service === s)) : [],
-    maxPassengers: offered.has('party') ? Math.max(0, ...vehicles.map((v) => v.seats ?? 0)) : 0,
-    maxBags: offered.has('party') ? Math.max(0, ...vehicles.map((v) => v.bags ?? 0)) : 0,
+    maxPassengers: offered.has('party')
+      ? Math.max(0, ...vehicles.map((v) => v.seats ?? 0), ...cars.map((c) => c.passengers ?? 0))
+      : 0,
+    maxBags: offered.has('party')
+      ? Math.max(0, ...vehicles.map((v) => v.bags ?? 0), ...cars.map((c) => (c.large_bags ?? 0) + (c.small_bags ?? 0)))
+      : 0,
     childSeat: offered.has('childSeat') && vehicles.some((v) => (v.child_seats ?? 0) >= 1),
     wheelchairVehicle:
       offered.has('wheelchairVehicle') &&
@@ -764,10 +779,17 @@ export function passes(listing: PageListing, f: PageFilters, at: Date, ignorePri
   // wheelchair-accessible vehicle, or for a listing not booked in the app, wheelchair users can join.
   const trip = bookedTrip(listing);
   const bookingFilter = f.services.length > 0 || f.passengers > 0 || f.bags > 0 || f.childSeat;
-  if (bookingFilter && !trip) return false;
+  // The new Driver (Stage H2): its car takes who's travelling; it has no services of Stage F7 and no child seats (Q333 C).
+  const car = ridesTrip(listing);
+  if (car) {
+    if (f.services.length > 0 || f.childSeat) return false;
+    if ((f.passengers > 0 || f.bags > 0) && !carFits(car, f)) return false;
+    if (f.wheelchairVehicle && record.wheelchair !== true) return false;
+  }
+  if (bookingFilter && !trip && !car) return false;
   if (trip && f.services.length > 0 && !(f.services as readonly string[]).includes(trip.service ?? '')) return false;
   if (trip && (bookingFilter || f.wheelchairVehicle) && !vehicleFits(trip, f)) return false;
-  if (f.wheelchairVehicle && !trip && record.wheelchair !== true) return false;
+  if (f.wheelchairVehicle && !trip && !car && record.wheelchair !== true) return false;
   // A place to stay's (Stage F8): no official rating is left out while that filter is on (Q166); a stay matches when
   // one of its room types fits (bedrooms, breakfast); every facility chosen.
   const stay = listing.stay ?? null;

@@ -116,11 +116,23 @@ type Counted = { readonly guests: number; readonly price_unit?: string | null } 
   };
 
 /** Who's travelling on a trip (Stage F7, Q218): "5 passengers · 4 bags · 1 child seat". */
+/** A ride's route, "Wadi Musa → Queen Alia Airport" (Stage H2), or null for any other booking. */
+export const rideRouteWords = (t: TFunction, trip: Pick<BookedTrip, 'from' | 'to' | 'ride'> | null | undefined) =>
+  trip?.ride ? t('pages.trip.way', { from: trip.from, to: trip.to }) : null;
+
 export function travellersWords(
   t: TFunction,
   passengers: number,
-  trip: Pick<BookedTrip, 'bags' | 'child_seats'>,
+  trip: Pick<BookedTrip, 'bags' | 'child_seats'> & { readonly ride?: BookedTrip['ride'] },
 ): string {
+  // A ride with the new Driver (Stage H2, design board 16): "2 passengers · Bags: 1 large + 2 small".
+  if (trip.ride) {
+    const { large_bags: large, small_bags: small } = trip.ride;
+    return [
+      t('bookings.trip.passengers', { count: passengers }),
+      large + small > 0 ? t('bookings.ride.bags', { large, small }) : t('bookings.ride.noBags'),
+    ].join(' · ');
+  }
   return [
     t('bookings.trip.passengers', { count: passengers }),
     ...(trip.bags ? [t('bookings.trip.bags', { count: trip.bags })] : []),
@@ -154,7 +166,13 @@ const minutesWords = (t: TFunction, minutes: number) => {
  * One line of a price (Stage F5): "2 adults × 25 JOD", "1 infant", "Your group", "1 h 30 min × 10 JOD an hour"; a
  * transport trip's (Stage F7): "Minivan, the whole vehicle".
  */
-export function lineWords(t: TFunction, line: PriceLine, groupOf?: number, vehicle?: string | null): string {
+export function lineWords(
+  t: TFunction,
+  line: PriceLine,
+  groupOf?: number,
+  vehicle?: string | null,
+  ride = false,
+): string {
   switch (line.kind) {
     // A place to stay's (Stage F9, canvas board 4): "Family apartment · 2 nights × 95 JOD", "Extra bed · 2 nights × 10 JOD".
     case 'room':
@@ -173,6 +191,8 @@ export function lineWords(t: TFunction, line: PriceLine, groupOf?: number, vehic
     case 'group':
       return groupOf ? t('bookings.line.groupOf', { count: groupOf }) : t('bookings.line.group');
     case 'vehicle':
+      // A ride (Stage H2): the whole car.
+      if (ride) return t('bookings.ride.wholeCar');
       return vehicle ? t('bookings.line.vehicle', { name: vehicle }) : t('bookings.line.vehicleOnly');
     case 'hours':
       return t('bookings.line.hours', { length: minutesWords(t, line.count), price: jod(line.price_fils) });
@@ -284,8 +304,12 @@ export function BookingCard({ booking, onPress }: { booking: BookingView; onPres
   const { t } = useTranslation();
   const count = useCountWords();
   const cancellation = cancellationWords(t, booking, new Date());
+  const route = rideRouteWords(t, booking.trip);
   return (
-    <Card onPress={onPress} label={`${booking.listing_name}, ${bookingWhen(t, booking)}, ${statusWords(t, booking)}`}>
+    <Card
+      onPress={onPress}
+      label={[booking.listing_name, route, bookingWhen(t, booking), statusWords(t, booking)].filter(Boolean).join(', ')}
+    >
       <View style={styles.cardTop}>
         <View style={styles.shrink}>
           <StatusChip booking={booking} />
@@ -297,6 +321,7 @@ export function BookingCard({ booking, onPress }: { booking: BookingView; onPres
       <AppText variant="title" tone="text" style={styles.name}>
         {booking.listing_name}
       </AppText>
+      {route && <AppText tone="body">{route}</AppText>}
       <AppText tone="muted">{`${bookingWhen(t, booking)} · ${count(booking)}`}</AppText>
       {cancellation && (
         <AppText variant="small" tone="text" style={styles.cancellation}>

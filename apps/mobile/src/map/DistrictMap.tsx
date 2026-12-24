@@ -1234,6 +1234,137 @@ export function PointPicker({
   );
 }
 
+/** One of a ride's points on its map: A, the meeting point, or B, the drop-off point. */
+export interface RidePoint {
+  readonly letter: 'A' | 'B';
+  readonly at: Position;
+}
+
+/**
+ * A ride's two points (Stage H2, design board 16): the meeting point A and the drop-off point B, as the driver set them
+ * or as a booking keeps them (1A, Q329). On the map of Jordan when it answers (`jordan`, Q330 A), else on the district
+ * map, which shows only the points inside the district (the screen says so). In a card it stays still (`still`); on a
+ * point's own screen it can be moved, opening on that point (`focus`) with the other one faded.
+ */
+export function RidePointsMap({
+  jordan,
+  points,
+  focus = null,
+  still = false,
+  label,
+}: {
+  jordan: StyleSpecification | null;
+  points: readonly RidePoint[];
+  focus?: 'A' | 'B' | null;
+  still?: boolean;
+  label: string;
+}) {
+  const { colors } = useTheme();
+  const district = useDistrictStyle();
+  const style = jordan ?? district.style;
+  const shown = useMemo(
+    () => (jordan ? points : points.filter((p) => containsPosition(PETRA_DISTRICT, [p.at[0], p.at[1]]))),
+    [jordan, points],
+  );
+  const data = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      // The faded point first, so the one in focus is drawn over it.
+      features: [...shown]
+        .sort((a, b) => Number(a.letter === focus) - Number(b.letter === focus))
+        .map((p) => ({
+          type: 'Feature' as const,
+          geometry: { type: 'Point' as const, coordinates: [p.at[0], p.at[1]] },
+          properties: { letter: p.letter, other: focus !== null && p.letter !== focus },
+        })),
+    }),
+    [shown, focus],
+  );
+  const focused = focus ? (shown.find((p) => p.letter === focus) ?? null) : null;
+  const bounds = boundsOf(shown.map((p) => p.at));
+  // Room for the dots and the place names next to them; more at the bottom, over the credits.
+  const padding = { top: space['12'], right: space['10'], bottom: space['12'] + space['6'], left: space['10'] };
+  const one = bounds !== null && bounds[0] === bounds[2] && bounds[1] === bounds[3];
+  const initial = focused
+    ? { center: [focused.at[0], focused.at[1]] as [number, number], zoom: 15 }
+    : bounds && !one
+      ? { bounds, padding }
+      : bounds
+        ? { center: [bounds[0], bounds[1]] as [number, number], zoom: 14 }
+        : { bounds: districtMapBounds(), padding };
+  const limits = jordan ? JORDAN_BOUNDS : districtMapBounds();
+  const room = jordan ? 0.5 : 0;
+  return (
+    <View
+      style={[
+        still ? [styles.rideMap, { borderColor: colors.border }] : styles.fill,
+        { backgroundColor: colors.surface },
+      ]}
+      accessible={still}
+      accessibilityRole={still ? 'image' : undefined}
+      accessibilityLabel={label}
+    >
+      {style ? (
+        <>
+          <MapView
+            style={styles.fill}
+            mapStyle={style}
+            androidView={still ? 'texture' : undefined}
+            attribution={false}
+            logo={false}
+            compass={false}
+            dragPan={!still}
+            touchZoom={!still}
+            doubleTapZoom={!still}
+            doubleTapHoldZoom={!still}
+            touchRotate={false}
+            touchPitch={false}
+          >
+            <Camera
+              initialViewState={initial}
+              minZoom={jordan ? JORDAN_MAP.minViewZoom : DISTRICT_MAP.minViewZoom}
+              maxZoom={MAX_ZOOM}
+              maxBounds={[limits[0] - room, limits[1] - room, limits[2] + room, limits[3] + room]}
+            />
+            <GeoJSONSource id="ride-points" data={data}>
+              <Layer
+                id="ride-point-dot"
+                type="circle"
+                paint={{
+                  'circle-radius': ['case', ['get', 'other'], 12, 16],
+                  'circle-color': ['case', ['==', ['get', 'letter'], 'A'], colors.highlightFill, colors.primary],
+                  'circle-opacity': ['case', ['get', 'other'], 0.6, 1],
+                  'circle-stroke-width': ['case', ['get', 'other'], 2, 3],
+                  'circle-stroke-color': colors.bg,
+                  'circle-stroke-opacity': ['case', ['get', 'other'], 0.6, 1],
+                }}
+              />
+              <Layer
+                id="ride-point-letter"
+                type="symbol"
+                layout={{
+                  'text-field': ['get', 'letter'],
+                  'text-font': [LABEL_FONT],
+                  'text-size': ['case', ['get', 'other'], 12, 15],
+                  'text-allow-overlap': true,
+                  'text-ignore-placement': true,
+                }}
+                paint={{
+                  'text-color': ['case', ['==', ['get', 'letter'], 'A'], colors.onHighlightFill, colors.onPrimary],
+                  'text-opacity': ['case', ['get', 'other'], 0.8, 1],
+                }}
+              />
+            </GeoJSONSource>
+          </MapView>
+          <Credits />
+        </>
+      ) : (
+        <Waiting failed={district.failed} />
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   pickPin: {
@@ -1256,6 +1387,12 @@ const styles = StyleSheet.create({
   trail: { alignSelf: 'center', borderRadius: radius.xl, overflow: 'hidden' },
   pinMap: { height: space['16'] * 2 + space['8'], borderRadius: radius.xl, overflow: 'hidden' },
   tourMap: { height: space['16'] * 3, borderRadius: radius.xl, overflow: 'hidden' },
+  rideMap: {
+    height: space['16'] * 4,
+    borderRadius: radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
   planMap: { height: space['16'] * 4, overflow: 'hidden' },
   gpsSpot: { position: 'absolute', top: space['3'], start: space['3'] },
   gps: {

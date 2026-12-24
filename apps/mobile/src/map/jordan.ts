@@ -36,19 +36,25 @@ async function mapAnswers(): Promise<boolean> {
   }
 }
 
-/** The approved map look for the phone's theme, on the map of Jordan; null while checking or when it does not answer. */
-export function useJordanStyle(): { style: StyleSpecification | null; state: JordanMapState } {
+/**
+ * The approved map look for the phone's theme, on the map of Jordan; null while checking or when it does not answer.
+ * Not `needed` (a ride whose points are all inside the district, Stage H2): nothing is asked, and the bundled district
+ * map is used, offline.
+ */
+export function useJordanStyle(needed = true): { style: StyleSpecification | null; state: JordanMapState } {
   const { name } = useTheme();
-  const [state, setState] = useState<JordanMapState>('checking');
+  const [answer, setAnswer] = useState<JordanMapState>('checking');
   useEffect(() => {
+    if (!needed) return;
     let live = true;
     void mapAnswers().then((ok) => {
-      if (live) setState(ok ? 'online' : 'offline');
+      if (live) setAnswer(ok ? 'online' : 'offline');
     });
     return () => {
       live = false;
     };
-  }, []);
+  }, [needed]);
+  const state: JordanMapState = needed ? answer : 'offline';
   const style = useMemo(() => {
     if (state !== 'online') return null;
     const text = JSON.stringify(name === 'dark' ? dark : light);

@@ -1,7 +1,16 @@
 // A transport listing's trip in plain words and numbers (Stage F7; canvas boards 4 and 8, approved 2026-11-21): its way
 // on a card, its card facts, the drive time rounded, and the prices its vehicles have (the price filter and the "From"
-// price: a listing matches when one of its vehicles fits). Plain data, so it is tested without a phone.
-import { aboutDriveMinutes, isBookedService, isTransfer, mostSeats, transportOf } from '@petra-city/shared';
+// price: a listing matches when one of its vehicles fits). The new Driver (Stage H2, design board 16): its rides in a
+// word, its routes on a card, and its prices: each route's whole car, else each route's seat. Plain data, so it is
+// tested without a phone.
+import {
+  ROUTES_SERVICE,
+  aboutDriveMinutes,
+  isBookedService,
+  isTransfer,
+  mostSeats,
+  transportOf,
+} from '@petra-city/shared';
 import type { TransportAnswers } from '@petra-city/shared';
 import type { TFunction } from 'i18next';
 import { en } from './text';
@@ -13,6 +22,59 @@ export const bookedTripOf = (record: Values): TransportAnswers | null => {
   const trip = transportOf(record);
   return trip && isBookedService(trip.service) ? trip : null;
 };
+
+/** The new Driver's listing (Stage H): rides on its own routes. */
+export const ridesTripOf = (record: Values): TransportAnswers | null => {
+  const trip = transportOf(record);
+  return trip && trip.service === ROUTES_SERVICE ? trip : null;
+};
+
+/** The rides a driver offers, as a key of `pages.ride.rides`: both, private, shared, or none yet. */
+export const ridesKey = (trip: Pick<TransportAnswers, 'private_rides' | 'shared_rides'>) =>
+  trip.private_rides && trip.shared_rides
+    ? 'both'
+    : trip.private_rides
+      ? 'private'
+      : trip.shared_rides
+        ? 'shared'
+        : 'none';
+
+/**
+ * A driver's routes on a card (design board 16): the first one, "Wadi Musa → Queen Alia Airport", with how many more
+ * there are.
+ */
+export function ridesWay(trip: TransportAnswers | null, t: TFunction): string | null {
+  const routes = (trip?.routes ?? []).filter((r) => en(r.from) !== '' && en(r.to) !== '');
+  const first = routes[0];
+  if (!first) return null;
+  const way = t('pages.trip.way', { from: en(first.from), to: en(first.to) });
+  return routes.length > 1 ? t('pages.ride.wayMore', { way, count: routes.length - 1 }) : way;
+}
+
+/** A card's facts for a driver (design board 16): "Private rides · Up to 7". */
+export function ridesCardFacts(trip: TransportAnswers | null, t: TFunction): string[] {
+  if (!trip || trip.service !== ROUTES_SERVICE) return [];
+  const key = ridesKey(trip);
+  return [
+    ...(key === 'none' ? [] : [t(`pages.ride.rides.${key}`)]),
+    ...(trip.passengers ? [t('pages.trip.upToShort', { count: trip.passengers })] : []),
+  ];
+}
+
+/**
+ * A driver's prices (Stage H2): each route's whole car when private rides are offered ("trip"), else each route's seat
+ * ("person"), as the listing's own price is worked out (questions/transport.ts).
+ */
+export function ridePrices(trip: TransportAnswers): { readonly unit: string; readonly fils: number }[] {
+  const routes = trip.routes ?? [];
+  if (trip.private_rides) {
+    return routes.flatMap((r) => (r.car_fils === null ? [] : [{ unit: 'trip', fils: r.car_fils }]));
+  }
+  if (trip.shared_rides) {
+    return routes.flatMap((r) => (r.seat_fils === null ? [] : [{ unit: 'person', fils: r.seat_fils }]));
+  }
+  return [];
+}
 
 /** "3 h", "1 h 30 min", "45 min". */
 const minutesWords = (minutes: number, t: TFunction): string => {
@@ -57,6 +119,8 @@ export function tripCardFacts(trip: TransportAnswers | null, t: TFunction): stri
  * hour, per vehicle ("trip") otherwise (Q159, Q217). Null for every other listing, which keeps its own prices.
  */
 export function tripPrices(record: Values): { readonly unit: string; readonly fils: number }[] | null {
+  const rides = ridesTripOf(record);
+  if (rides) return ridePrices(rides);
   const trip = bookedTripOf(record);
   if (!trip) return null;
   const unit = trip.service === 'by_hour' ? 'hour' : 'trip';

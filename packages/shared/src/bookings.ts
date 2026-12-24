@@ -30,7 +30,7 @@ import type { BookedStay, BookedTrip } from './model.ts';
 import type { BookingContactView, MoneyLineView } from './payouts.ts';
 import type { PaidState, PaymentView } from './payments.ts';
 import { StayRequestSchema } from './questions/stayBooking.ts';
-import { TripRequestSchema } from './questions/transport.ts';
+import { RideRequestSchema, TripRequestSchema } from './questions/transport.ts';
 import type { PriceLine } from './versions.ts';
 
 /** Petra's offset from UTC, all year. */
@@ -269,6 +269,11 @@ export const BookingRequestSchema = z
      */
     trip: TripRequestSchema.optional(),
     /**
+     * A ride on the new Driver's route (Stage H2; questions/transport.ts): the passengers and the luggage by size. Its
+     * route is `version_id`; the whole car is booked.
+     */
+    ride: RideRequestSchema.optional(),
+    /**
      * A place to stay (Stage F9; questions/stayBooking.ts): check-out (the day is check-in), the room types taken, each
      * child's age and the expected arrival; the adults are the booking's adults.
      */
@@ -279,7 +284,7 @@ export const BookingRequestSchema = z
      */
     phone: ContactPhoneSchema.optional(),
   })
-  .refine((b) => b.adults !== undefined || b.guests !== undefined || b.trip !== undefined, {
+  .refine((b) => b.adults !== undefined || b.guests !== undefined || b.trip !== undefined || b.ride !== undefined, {
     path: ['adults'],
     message: 'adult_needed',
   });

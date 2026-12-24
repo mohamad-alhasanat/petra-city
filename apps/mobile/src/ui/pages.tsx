@@ -25,7 +25,7 @@ import type { ContentRecord } from '../content/db';
 import { optionLabel, orderedValues, unitLabel, useOptionLabels } from '../content/options';
 import type { OptionLabels } from '../content/options';
 import { NO_FILTERS, PAGE_FILTERS, QUICK_CHIPS, activeFilters, kindsOf, priceOf } from '../content/pages';
-import { bookedTripOf, tripCardFacts, tripWay } from '../content/trips';
+import { bookedTripOf, ridesCardFacts, ridesTripOf, ridesWay, tripCardFacts, tripWay } from '../content/trips';
 import { distanceLine, stayDistance, stayWithRooms } from '../content/stays';
 import type { StayOrigin } from '../content/stays';
 import type { PageChoice, PageFilters, PageListing, PageOptions, SortKey, Toggle } from '../content/pages';
@@ -83,6 +83,13 @@ export function priceWords(
 ): { readonly amount: string; readonly unit: string } | null {
   const price = priceOf(listing);
   if (!price) return null;
+  // The new Driver (Stage H2): "From" its cheapest whole car, else its cheapest seat.
+  if (ridesTripOf(listing.record)) {
+    return {
+      amount: t('pages.fromAmount', { amount: formatJod(price.fils) }),
+      unit: t(price.unit === 'person' ? 'pages.ride.perSeat' : 'pages.ride.perCar'),
+    };
+  }
   if (bookedTripOf(listing.record)) {
     return {
       amount: t('pages.fromAmount', { amount: formatJod(price.fils) }),
@@ -137,8 +144,10 @@ export function PageCard({
       : null;
   // A transport listing (Stage F7, canvas board 8): its way and facts, or "Not booked in the app".
   const trip = kind === 'amenities' ? bookedTripOf(record) : null;
-  const way = trip ? tripWay(trip, t) : null;
-  const tripFacts = tripCardFacts(trip, t).join(' · ');
+  // The new Driver (Stage H2): its first route and how many more, its rides and its car.
+  const rides = kind === 'amenities' ? ridesTripOf(record) : null;
+  const way = trip ? tripWay(trip, t) : rides ? ridesWay(rides, t) : null;
+  const tripFacts = (rides ? ridesCardFacts(rides, t) : tripCardFacts(trip, t)).join(' · ');
   const notBooked = kind === 'amenities' && !trip && listing.trip?.service === 'not_booked';
   // A place to stay (Stage F8, canvas board 4): its official rating beside its type (only once set, Q166), its distance
   // from the pin, and breakfast when a room type includes it.
