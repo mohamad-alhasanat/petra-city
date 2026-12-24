@@ -68,6 +68,8 @@ export type ProviderStatus =
   | 'cancelled_visitor'
   | 'cancelled_provider'
   | 'cancelled_petra_city'
+  /** A shared departure that did not have its fewest passengers at its deadline (Stage H3): everyone refunded. */
+  | 'cancelled_minimum'
   /** Petra City marked "Provider didn't show" (C4.2, Q255): refunded, not paid out. */
   | 'no_show';
 

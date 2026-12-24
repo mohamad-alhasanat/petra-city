@@ -1,16 +1,21 @@
-// Book the new Driver's whole car (Stage H2; Mohamad, 2026-12-21 to 2026-12-24, Q303–Q339; design approved 2026-12-24,
-// All designs → Transportation, board 16), in the design's three steps:
-//   1 · Your ride: the route (Change shows the driver's others: only these can be booked, Q320), the ride (the whole car;
-//       a shared seat needs a departure, Stage H3) and the route's two points on the map, in the driver's words, each
-//       with "See it on the map" (visitors only see them, Q327). Browsing: no account needed.
+// Book the new Driver's whole car (Stage H2) or seats on a shared departure (Stage H3; Mohamad, 2026-12-21 to
+// 2026-12-24, Q303–Q340; design approved 2026-12-24, All designs → Transportation, boards 16 and 17). The whole car in
+// the design's three steps:
+//   1 · Your ride: the route (Change shows the driver's others: only these can be booked, Q320), the ride (the whole car
+//       or a shared seat) and the route's two points on the map, in the driver's words, each with "See it on the map"
+//       (visitors only see them, Q327). Browsing: no account needed.
 //   2 · Your price: the whole car for the party, all included, paid in the app, one way (Q311), and its cancellation rule
 //       (Q337).
 //   3 · Date and pickup time: a day the driver works, a pickup time every 30 minutes in the working hours, greyed while
 //       the car is busy (each ride keeps it for twice the route's time, Q314, Q324), up to the pickup (Q338); the
 //       passengers (everyone, babies too, Q334) and the luggage by size (Q325); no child seats and no flight (Q333 C);
 //       the phone the driver may call (C4, Q266), then Pay.
-// Paying keeps the car for 15 minutes and goes on in the payment screen (pay/[id]). Booking needs a connection and a
-// signed-in account.
+// A shared seat has four: Your ride, then Seats (src/bookings/SeatsStep.tsx: a departure read live, the passengers and
+// seats for luggage, the bags each seat may bring), Your price (each seat the route's seat price, whoever else books),
+// and the departure's time with the phone, then Pay. Seats are confirmed at once (Stage H3); a departure without its
+// fewest passengers at its deadline is cancelled and everyone refunded in full, automatically (Q312, Q323).
+// Paying keeps the car (or the seats) for 15 minutes and goes on in the payment screen (pay/[id]). Booking needs a
+// connection and a signed-in account.
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,17 +33,29 @@ import {
   radius,
   rideQuote,
   ridesBookable,
+  seatAllowance,
+  seatQuote,
+  seatRouteReady,
   space,
   startTimesOn,
   startsAtOf,
   touchTargetMin,
 } from '@petra-city/shared';
-import type { AvailabilityStatus, BookingTime, BookingTimesView, BookingView, HoursInput } from '@petra-city/shared';
+import type {
+  AvailabilityStatus,
+  BookingTime,
+  BookingTimesView,
+  BookingView,
+  HoursInput,
+  RideDeparturesView,
+} from '@petra-city/shared';
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
 import { fieldText, formText } from '../../src/account/errors';
 import { CancellationLines, ContactPhoneField, Line, MonthButton, StepButton } from '../../src/bookings/bookParts';
 import { jod, shortDay } from '../../src/bookings/parts';
+import { SeatsStep, seatRuleWords } from '../../src/bookings/SeatsStep';
+import { fitSeats, freeSeats, packDeparturesOf, seatBagCaps } from '../../src/bookings/seats';
 import { saveBooking, useAccountId, useBookingsOpenState } from '../../src/bookings/store';
 import { useQuery } from '../../src/content/ContentProvider';
 import { getRecord } from '../../src/content/db';
@@ -55,6 +72,20 @@ import { StepHeader } from '../../src/ui/steps';
 
 /** Refusals that mean the day, the time or the car changed: back to the day and time, with the times read again. */
 const BACK_TO_TIMES = new Set(['day_unavailable', 'time_unavailable', 'too_late', 'car_taken']);
+/** Refusals that mean the departure changed (Stage H3): back to Seats, with the departures read again. */
+const BACK_TO_SEATS = new Set([
+  'departure_unavailable',
+  'departure_cancelled',
+  'too_late',
+  'day_unavailable',
+  'seats_left',
+  'too_many_bags',
+]);
+
+/** The steps of each ride: a shared seat chooses its departure and seats first (design boards 16 and 17). */
+type RideStep = 'ride' | 'seats' | 'price' | 'pay';
+const CAR_STEPS: readonly RideStep[] = ['ride', 'price', 'pay'];
+const SEAT_STEPS: readonly RideStep[] = ['ride', 'seats', 'price', 'pay'];
 
 /** A route's pickup times that day, from the API. */
 const timesOfRoute = (times: BookingTimesView | null, routeId: string): readonly BookingTime[] =>
@@ -72,6 +103,8 @@ export default function BookRide() {
   const bookingsOpen = openState === 'open' ? true : openState === 'closed' ? false : null;
   const record = useQuery((db) => getRecord(db, 'amenities', id), [id]);
   const calendar = useQuery((db) => getRecord(db, 'availability', availabilityId('amenities', id)), [id]);
+  // The driver's departures still to leave, from the content pack (offline): whether a route has any (Stage H3).
+  const packDepartures = useQuery((db) => getRecord(db, 'departures', id), [id]);
 
   const today = petraDate(new Date());
   const last = addDays(today, BOOKING_DAYS_AHEAD);
@@ -86,6 +119,12 @@ export default function BookRide() {
   const [passengers, setPassengers] = useState(1);
   const [large, setLarge] = useState(0);
   const [small, setSmall] = useState(0);
+  // A shared seat (Stage H3): the ride chosen, the departure, its seats read live, and the seats for luggage.
+  const [ride, setRide] = useState<'car' | 'seat' | null>(null);
+  const [departureId, setDepartureId] = useState<string | null>(null);
+  const [seatView, setSeatView] = useState<RideDeparturesView | null>(null);
+  const [seatError, setSeatError] = useState<unknown>(null);
+  const [luggageSeats, setLuggageSeats] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   // The visitor's phone for the contact details (C4, Q266): the one kept in their account to start with.
@@ -114,6 +153,18 @@ export default function BookRide() {
     if (day && accountId) void loadTimes(day);
   }, [day, accountId, loadTimes]);
 
+  const routeKey = route?.id ?? null;
+  const loadSeats = useCallback(async () => {
+    if (!routeKey) return;
+    setSeatView(null);
+    setSeatError(null);
+    try {
+      setSeatView(await authed<RideDeparturesView>(`/bookings/departures?listing=${id}&route=${routeKey}`));
+    } catch (e) {
+      setSeatError(e);
+    }
+  }, [id, routeKey, authed]);
+
   // The days the driver does not work (no pickup times, as the API counts them) are greyed out like a day marked not
   // operating (design board 16).
   const marks = useMemo(() => {
@@ -141,32 +192,75 @@ export default function BookRide() {
   const meeting = pointOf(route.meeting);
   const dropoff = pointOf(route.dropoff);
   const carOk = carRouteReady(trip, route);
-  const quote = carOk ? rideQuote(route) : null;
+  // A shared seat needs the route's seat price, its two points and a departure that takes seats now (Stage H3).
+  const routeDepartures = packDeparturesOf(packDepartures, route.id, new Date());
+  const seatOk = seatRouteReady(trip, route) && routeDepartures.length > 0;
+  // The ride: the one tapped, else the whole car when offered, else a seat.
+  const chosen: 'car' | 'seat' = ride ?? (trip.private_rides ? 'car' : 'seat');
+  const shared = chosen === 'seat';
+  const flow = shared ? SEAT_STEPS : CAR_STEPS;
+  const stepId: RideStep = flow[step - 1] ?? 'ride';
+  const seats = trip.passengers ?? 1;
+  // Seats on the departure chosen, as read live: the party kept within its free seats, its bags within its caps.
+  const departure = seatView?.departures.find((d) => d.id === departureId && freeSeats(d) > 0) ?? null;
+  const fit = departure ? fitSeats(departure, passengers, luggageSeats) : { passengers, luggageSeats };
+  const mySeats = fit.passengers + fit.luggageSeats;
+  const allowance = seatAllowance(trip);
+  const caps = departure
+    ? seatBagCaps(departure, mySeats)
+    : { large: allowance.large * mySeats, small: allowance.small * mySeats };
+  const seatLarge = Math.min(large, caps.large);
+  const seatSmall = Math.min(small, caps.small);
+  const quote = shared ? (seatOk ? seatQuote(route, mySeats) : null) : carOk ? rideQuote(route) : null;
   // Booked in the app when booking is open for this visitor (Q153 A) and the listing has all it needs.
   const bookable = bookingsOpen === true && rules !== null && ridesBookable(trip) && quote !== null;
-  const seats = trip.passengers ?? 1;
   const mostLarge = trip.large_bags ?? 0;
   const mostSmall = trip.small_bags ?? 0;
   const bagsWords = t('pages.ride.bagsCount', { count: mostLarge + mostSmall, large: mostLarge, small: mostSmall });
-  // Why the whole car can't be booked on this route (design board 16's words).
-  const rideProblem = !trip.private_rides
-    ? t('pages.ride.noCar')
-    : route.car_fils === null
-      ? t('pages.ride.noCarPrice')
-      : !meeting || !dropoff
-        ? t('pages.ride.noPoints')
-        : null;
+  // Why the ride chosen can't be booked on this route (design board 16's words).
+  const rideProblem = shared
+    ? !trip.shared_rides
+      ? t('pages.ride.noShared')
+      : route.seat_fils === null
+        ? t('pages.ride.noSeatPrice')
+        : !meeting || !dropoff
+          ? t('pages.ride.noPoints')
+          : routeDepartures.length === 0
+            ? t('pages.ride.noRouteDepartures')
+            : null
+    : !trip.private_rides
+      ? t('pages.ride.noCar')
+      : route.car_fils === null
+        ? t('pages.ride.noCarPrice')
+        : !meeting || !dropoff
+          ? t('pages.ride.noPoints')
+          : null;
 
   const slots = day ? timesOfRoute(times, route.id) : [];
   const slot = time ? slots.find((x) => x.time === time) : undefined;
-  const timeChosen = day !== null && slot !== undefined && slot.closed === null;
-  const ready = bookable && timeChosen && passengers >= 1 && passengers <= seats;
-  const startsAt = day && time ? startsAtOf(day, time) : null;
+  const timeChosen = shared ? departure !== null : day !== null && slot !== undefined && slot.closed === null;
+  const seatsReady = departure !== null && mySeats <= freeSeats(departure) && fit.passengers >= 1;
+  const ready = shared ? bookable && seatsReady : bookable && timeChosen && passengers >= 1 && passengers <= seats;
+  const startsAt = shared
+    ? departure
+      ? new Date(departure.starts_at)
+      : null
+    : day && time
+      ? startsAtOf(day, time)
+      : null;
 
   function pickRoute(next: string) {
     setRouteId(next);
     setChoosing(false);
     setTime(null);
+    setDepartureId(null);
+    setSeatView(null);
+    setError(null);
+  }
+
+  function pickRide(next: 'car' | 'seat') {
+    setRide(next);
+    setDepartureId(null);
     setError(null);
   }
 
@@ -182,24 +276,47 @@ export default function BookRide() {
       return;
     }
     setError(null);
+    // Seats are read live each time the step opens (others book meanwhile).
+    if (flow[step] === 'seats') void loadSeats();
     setStep(step + 1);
   }
 
+  /** Back one step; the step a refusal belongs to. */
+  const stepOf = (id: RideStep) => flow.indexOf(id) + 1;
+
   async function pay() {
-    if (!day || !time || !route || !ready) return;
+    if (!route || !ready) return;
+    const when = shared
+      ? departure
+        ? { day: departure.day, start_time: departure.start_time }
+        : null
+      : day && time
+        ? { day, start_time: time }
+        : null;
+    if (!when) return;
     setBusy(true);
     setError(null);
     try {
-      // The booking waits for its payment, the car kept for 15 minutes; the payment screen opens the page.
+      // The booking waits for its payment, the car (or the seats) kept for 15 minutes; the payment screen opens the
+      // page.
       const booking = await authed<BookingView>('/account/bookings', {
         method: 'POST',
         body: {
           listing_id: id,
           ...(phone.trim() ? { phone: phone.trim() } : {}),
           version_id: route.id,
-          day,
-          start_time: time,
-          ride: { passengers, large_bags: large, small_bags: small },
+          ...when,
+          ...(shared && departure
+            ? {
+                departure_id: departure.id,
+                ride: {
+                  passengers: fit.passengers,
+                  large_bags: seatLarge,
+                  small_bags: seatSmall,
+                  luggage_seats: fit.luggageSeats,
+                },
+              }
+            : { ride: { passengers, large_bags: large, small_bags: small } }),
         },
       });
       if (accountId) saveBooking(accountId, booking);
@@ -212,7 +329,11 @@ export default function BookRide() {
         if (e.fields.some((f) => f.message === 'version_unavailable')) {
           setStep(1);
           setTime(null);
-        } else if (e.fields.some((f) => BACK_TO_TIMES.has(f.message))) {
+          setDepartureId(null);
+        } else if (shared && e.fields.some((f) => BACK_TO_SEATS.has(f.message))) {
+          setStep(stepOf('seats'));
+          void loadSeats();
+        } else if (!shared && day && e.fields.some((f) => BACK_TO_TIMES.has(f.message))) {
           setTime(null);
           void loadTimes(day);
         }
@@ -227,7 +348,7 @@ export default function BookRide() {
   };
 
   const footer =
-    step === 1 ? (
+    stepId === 'ride' ? (
       <View style={styles.footer}>
         {bookingsOpen === false ? (
           <AppText variant="small" tone="muted">
@@ -245,10 +366,12 @@ export default function BookRide() {
             {quote && (
               <View style={styles.summary}>
                 <AppText variant="title" tone="highlight">
-                  {jod(quote.total_fils)}
+                  {shared && route.seat_fils !== null
+                    ? t('pages.ride.perSeatPrice', { amount: formatJod(route.seat_fils) })
+                    : jod(quote.total_fils)}
                 </AppText>
                 <AppText variant="small" tone="muted" style={styles.shrink}>
-                  {t('pages.ride.carSummary', { route: routeWords(route, t) })}
+                  {t(shared ? 'pages.ride.seatSummary' : 'pages.ride.carSummary', { route: routeWords(route, t) })}
                 </AppText>
               </View>
             )}
@@ -260,13 +383,35 @@ export default function BookRide() {
           </>
         )}
       </View>
-    ) : step === 2 ? (
+    ) : stepId === 'seats' ? (
+      <View style={styles.footer}>
+        {departure === null ? (
+          <AppText variant="small" tone="muted">
+            {t('pages.ride.chooseDeparture')}
+          </AppText>
+        ) : (
+          !seatsReady && <Problem text={t('pages.ride.seatsShort')} />
+        )}
+        <View style={styles.buttons}>
+          <View style={styles.back}>
+            <Button kind="outline" label={t('apply.back')} onPress={() => setStep(step - 1)} />
+          </View>
+          <View style={styles.next}>
+            <Button label={t('pages.ride.nextPrice')} onPress={next} disabled={!bookable || !seatsReady} />
+          </View>
+        </View>
+      </View>
+    ) : stepId === 'price' ? (
       <View style={styles.buttons}>
         <View style={styles.back}>
-          <Button kind="outline" label={t('apply.back')} onPress={() => setStep(1)} />
+          <Button kind="outline" label={t('apply.back')} onPress={() => setStep(step - 1)} />
         </View>
         <View style={styles.next}>
-          <Button label={t('pages.ride.nextDate')} onPress={next} disabled={!bookable} />
+          <Button
+            label={t(shared ? 'pages.ride.nextPay' : 'pages.ride.nextDate')}
+            onPress={next}
+            disabled={!bookable || (shared && !seatsReady)}
+          />
         </View>
       </View>
     ) : (
@@ -274,12 +419,16 @@ export default function BookRide() {
         <Problem text={formText(t, error, ['day', 'start_time', 'version_id', 'ride.', 'phone'])} />
         {!timeChosen && (
           <AppText variant="small" tone="muted">
-            {day ? t('pages.ride.chooseTime') : t('pages.ride.chooseDateTime')}
+            {shared
+              ? t('pages.ride.chooseDeparture')
+              : day
+                ? t('pages.ride.chooseTime')
+                : t('pages.ride.chooseDateTime')}
           </AppText>
         )}
         <View style={styles.buttons}>
           <View style={styles.back}>
-            <Button kind="outline" label={t('apply.back')} onPress={() => setStep(2)} disabled={busy} />
+            <Button kind="outline" label={t('apply.back')} onPress={() => setStep(step - 1)} disabled={busy} />
           </View>
           <View style={styles.next}>
             <Button
@@ -329,11 +478,19 @@ export default function BookRide() {
       <Stack.Screen options={{ title: t('pages.ride.bookRide') }} />
       <StepHeader
         step={step}
-        total={3}
-        name={t(step === 1 ? 'pages.ride.step1' : step === 2 ? 'pages.ride.step2' : 'pages.ride.step3')}
+        total={flow.length}
+        name={t(
+          stepId === 'ride'
+            ? 'pages.ride.step1'
+            : stepId === 'seats'
+              ? 'pages.ride.stepSeats'
+              : stepId === 'price'
+                ? 'pages.ride.step2'
+                : 'pages.ride.step3',
+        )}
       />
 
-      {step === 1 && (
+      {stepId === 'ride' && (
         <>
           <AppText variant="display" tone="text" style={styles.title}>
             {t('pages.ride.yourRide')}
@@ -408,8 +565,9 @@ export default function BookRide() {
                       ? t('pages.amount', { amount: formatJod(route.car_fils) })
                       : t('pages.ride.noPrice')
                 }
-                on={carOk}
-                off={!carOk}
+                on={!shared}
+                off={!trip.private_rides}
+                onPress={() => pickRide('car')}
               />
               <RideOption
                 label={t('pages.ride.sharedSeatTitle')}
@@ -418,16 +576,25 @@ export default function BookRide() {
                     ? t('pages.ride.notOffered')
                     : route.seat_fils === null
                       ? t('pages.ride.noPrice')
-                      : t('pages.ride.noDepartures')
+                      : routeDepartures.length > 0
+                        ? t('pages.ride.perSeatPrice', { amount: formatJod(route.seat_fils) })
+                        : t('pages.ride.noDepartures')
                 }
-                on={false}
-                off
+                on={shared}
+                off={!trip.shared_rides}
+                onPress={() => pickRide('seat')}
               />
             </View>
-            {carOk && (
+            {shared ? (
               <AppText variant="small" tone="muted">
-                {t('pages.ride.carHint', { count: seats, bags: bagsWords })}
+                {t('pages.ride.seatHint')}
               </AppText>
+            ) : (
+              carOk && (
+                <AppText variant="small" tone="muted">
+                  {t('pages.ride.carHint', { count: seats, bags: bagsWords })}
+                </AppText>
+              )
             )}
           </View>
 
@@ -443,22 +610,81 @@ export default function BookRide() {
         </>
       )}
 
-      {step === 2 && quote && (
+      {stepId === 'seats' && (
+        <SeatsStep
+          routeWords={routeWords(route, t)}
+          departures={seatView?.departures ?? null}
+          loadError={seatError}
+          onRetry={() => void loadSeats()}
+          chosen={departure}
+          onChoose={(next) => {
+            setDepartureId(next);
+            setError(null);
+          }}
+          seats={seats}
+          passengers={fit.passengers}
+          luggageSeats={fit.luggageSeats}
+          large={seatLarge}
+          small={seatSmall}
+          caps={caps}
+          allowance={departure?.allowance ?? allowance}
+          setPassengers={(n) => {
+            setPassengers(n);
+            setError(null);
+          }}
+          setLuggageSeats={(n) => {
+            setLuggageSeats(n);
+            setError(null);
+          }}
+          setLarge={(n) => {
+            setLarge(n);
+            setError(null);
+          }}
+          setSmall={(n) => {
+            setSmall(n);
+            setError(null);
+          }}
+          error={error}
+        />
+      )}
+
+      {stepId === 'price' && quote && (
         <>
           <AppText variant="display" tone="text" style={styles.title}>
             {t('pages.ride.yourPrice')}
           </AppText>
-          <AppText tone="body">{t('pages.ride.priceRoute', { route: routeWords(route, t) })}</AppText>
+          <AppText tone="body">
+            {t(shared ? 'pages.ride.priceShared' : 'pages.ride.priceRoute', { route: routeWords(route, t) })}
+          </AppText>
           <Card style={[styles.gapTop, styles.details]}>
-            <Line
-              label={t('pages.ride.priceCar', { count: seats })}
-              value={t('pages.amount', { amount: formatJod(quote.total_fils) })}
-              first
-            />
+            {shared && route.seat_fils !== null ? (
+              <>
+                <Line
+                  label={t('pages.ride.priceOneSeat')}
+                  value={t('pages.amount', { amount: formatJod(route.seat_fils) })}
+                  first
+                />
+                <Line label={t('pages.ride.priceSeats')} value={t('pages.ride.times', { count: mySeats })} />
+              </>
+            ) : (
+              <Line
+                label={t('pages.ride.priceCar', { count: seats })}
+                value={t('pages.amount', { amount: formatJod(quote.total_fils) })}
+                first
+              />
+            )}
             <Line label={t('pages.ride.totalAll')} value={jod(quote.total_fils)} strong />
           </Card>
           <AppText tone="muted" style={styles.gapTop}>
-            {t('pages.ride.priceNote', { count: seats, bags: bagsWords })}
+            {shared && route.seat_fils !== null
+              ? fit.luggageSeats > 0
+                ? t('pages.ride.totalNoteLuggage', {
+                    count: mySeats,
+                    price: formatJod(route.seat_fils),
+                    extra: fit.luggageSeats,
+                  })
+                : t('pages.ride.totalNoteSeats', { count: mySeats, price: formatJod(route.seat_fils) })
+              : t('pages.ride.priceNote', { count: seats, bags: bagsWords })}
           </AppText>
           <Card style={styles.gapTop}>
             <AppText tone="body">
@@ -468,7 +694,60 @@ export default function BookRide() {
         </>
       )}
 
-      {step === 3 && quote && (
+      {stepId === 'pay' && shared && quote && departure && startsAt && (
+        <>
+          <AppText variant="display" tone="text" style={styles.title}>
+            {t('pages.ride.dateTitle')}
+          </AppText>
+          <AppText tone="body">{t('pages.ride.sharedDateLede')}</AppText>
+          {/* The departure, its rule and the party's bags (design board 17, step 5). */}
+          <Card style={[styles.gapTop, styles.block]}>
+            <AppText variant="strong" tone="text">
+              {route.minutes !== null
+                ? t('pages.ride.when', {
+                    day: shortDay(departure.day),
+                    time: departure.start_time,
+                    length: durationWords(route.minutes, t),
+                  })
+                : t('pages.ride.departureWhen', { day: shortDay(departure.day), time: departure.start_time })}
+            </AppText>
+            <AppText variant="small" tone="muted">
+              {seatRuleWords(t, departure, mySeats)}
+            </AppText>
+            <AppText variant="small" tone="muted">
+              {fit.luggageSeats > 0
+                ? t('pages.ride.bagsSummarySeats', { count: fit.luggageSeats, large: seatLarge, small: seatSmall })
+                : t('pages.ride.bagsSummary', { large: seatLarge, small: seatSmall })}
+            </AppText>
+          </Card>
+          <Card style={styles.gapTop}>
+            <AppText variant="strong" tone="text">
+              {t('bookings.instant')}
+            </AppText>
+            <CancellationLines cancellation={cancellation} startsAt={startsAt} total={quote.total_fils} />
+          </Card>
+          <Card style={styles.gapTop}>
+            <ContactPhoneField
+              value={phone}
+              onChange={setPhone}
+              error={fieldText(t, error, 'phone')}
+              cancellation={cancellation}
+              startsAt={startsAt}
+            />
+          </Card>
+          <View style={styles.terms}>
+            <AppText variant="small" tone="muted">
+              {t('bookings.terms')}
+            </AppText>
+            <TextLink
+              label={t('bookings.readTerms')}
+              onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })}
+            />
+          </View>
+        </>
+      )}
+
+      {stepId === 'pay' && !shared && quote && (
         <>
           <AppText variant="display" tone="text" style={styles.title}>
             {t('pages.ride.dateTitle')}
@@ -653,22 +932,39 @@ export default function BookRide() {
   );
 }
 
-/** One ride to choose (design board 16): the whole car or a shared seat, with its price or why it can't be booked. */
-function RideOption({ label, sub, on, off }: { label: string; sub: string; on: boolean; off: boolean }) {
+/**
+ * One ride to choose (design board 16): the whole car or a shared seat, with its price or why it can't be booked. One
+ * the driver doesn't offer can't be chosen; one offered without a price or departures shows why under the button.
+ */
+function RideOption({
+  label,
+  sub,
+  on,
+  off,
+  onPress,
+}: {
+  label: string;
+  sub: string;
+  on: boolean;
+  off: boolean;
+  onPress: () => void;
+}) {
   const { colors } = useTheme();
   return (
-    <View
-      accessible
+    <Pressable
+      onPress={onPress}
+      disabled={off}
       accessibilityRole="radio"
       accessibilityState={{ checked: on, disabled: off }}
       accessibilityLabel={`${label}, ${sub}`}
-      style={[
+      style={({ pressed }) => [
         styles.rideOption,
         {
           borderColor: on ? colors.highlight : colors.border,
           backgroundColor: on ? colors.highlightFill : colors.surface,
         },
         off && styles.closed,
+        pressed && styles.pressed,
       ]}
     >
       <AppText variant="strong" style={{ color: on ? colors.onHighlightFill : colors.text }}>
@@ -677,7 +973,7 @@ function RideOption({ label, sub, on, off }: { label: string; sub: string; on: b
       <AppText variant="small" style={{ color: on ? colors.onHighlightFill : colors.textMuted }}>
         {sub}
       </AppText>
-    </View>
+    </Pressable>
   );
 }
 

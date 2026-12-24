@@ -22,6 +22,7 @@ import {
   sortTimes,
 } from './booking.ts';
 import type { Cancellation } from './booking.ts';
+import type { DepartureView } from './bookings.ts';
 import { contactInText } from './contact.ts';
 import { HoursInputSchema, locationInDistrict } from './content.ts';
 import type { FieldProblem } from './content.ts';
@@ -842,6 +843,11 @@ export interface ProviderListing extends OwnedView {
   readonly old_trip: boolean;
   /** A place to stay's official rating, set only by Petra City (Stage F8, Q165); null otherwise. */
   readonly official_rating: string | null;
+  /**
+   * A Driver listing's shared departures still to leave, soonest first, with their seats booked (Stage H3): Provider
+   * Mode's Today and Calendar show them. Missing for every other listing.
+   */
+  readonly departures?: readonly DepartureView[];
 }
 
 export interface ProviderOfferView extends OwnedView {

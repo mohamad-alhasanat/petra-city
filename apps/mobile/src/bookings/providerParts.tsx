@@ -26,6 +26,7 @@ const LOOK: Record<ProviderStatus, 'gold' | 'line' | 'ember'> = {
   cancelled_visitor: 'line',
   cancelled_provider: 'line',
   cancelled_petra_city: 'line',
+  cancelled_minimum: 'line',
   no_show: 'line',
 };
 

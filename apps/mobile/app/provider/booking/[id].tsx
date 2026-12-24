@@ -38,6 +38,7 @@ import { useTheme } from '../../../src/theme';
 import { AppText, Button, Card, MediaImage, Notice, Screen, layout } from '../../../src/ui';
 import { Problem } from '../../../src/ui/form';
 import { Row, RowGroup } from '../../../src/ui/rows';
+import { DepartureSeats } from '../../../src/bookings/departureParts';
 import { PointsCard, openInMaps, pointScreen } from '../../../src/ui/ride';
 import type { PointShown } from '../../../src/ui/ride';
 
@@ -250,6 +251,11 @@ export default function ProviderBooking() {
         </>
       )}
 
+      {/* Seats on a shared departure (Stage H3, design board 10): the departure's seats, this booking's highlighted. */}
+      {b.trip?.departure && (
+        <DepartureSeats departure={b.trip.departure} mine={b.guests + (b.trip.ride?.luggage_seats ?? 0)} />
+      )}
+
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
         {t('providerBookings.details')}
       </AppText>
@@ -260,7 +266,12 @@ export default function ProviderBooking() {
           first
         />
         {ride && (
-          <DetailLine label={t('bookings.ride.route')} value={t('bookings.ride.routeLine', { route: routeLabel })} />
+          <DetailLine
+            label={t('bookings.ride.route')}
+            value={t(ride.kind === 'seat' ? 'bookings.ride.routeLineShared' : 'bookings.ride.routeLine', {
+              route: routeLabel,
+            })}
+          />
         )}
         {b.version_name && (
           <DetailLine label={b.trip ? t('bookings.trip.vehicle') : t('bookings.version')} value={b.version_name} />

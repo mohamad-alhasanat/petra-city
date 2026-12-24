@@ -3,6 +3,8 @@
 // start time in Petra, and how many (in the listing's price unit, Q147 A); the visitor's also the meeting point and the
 // refund rule (Q79). From Part 6, the visitor's receipts (Q103): one for the payment, one for each refund. A place to
 // stay's (Stage F9): its check-in and check-out days and times, nights, rooms, and the guests with the children's ages.
+// Seats on a shared departure (Stage H3): the seats for luggage, whether it runs yet, and its deadline; the emails when
+// it runs, or is cancelled at its deadline with too few passengers (Q312 A).
 import {
   PETRA_TIME_ZONE,
   RECEIPT_ISSUER,
@@ -13,11 +15,17 @@ import {
   freeUntilOf,
   receiptNumber,
 } from '@petra-city/shared';
-import type { BookedStay, Booking, Payment } from '@petra-city/shared';
+import type { BookedStay, Booking, DepartureView, Payment, TransportDeparture } from '@petra-city/shared';
 import type { MailMessage } from '../mail.ts';
 
-/** A booking with its price unit's words ("Per Family"), as the choice list names it now (mailBooking, routes.ts). */
-export type MailBooking = Booking & { readonly unit_label?: string | null };
+/**
+ * A booking with its price unit's words ("Per Family"), as the choice list names it now, and the shared departure of
+ * its seats as it stands (Stage H3) (mailBooking, routes.ts).
+ */
+export type MailBooking = Booking & {
+  readonly unit_label?: string | null;
+  readonly departure?: DepartureView | null;
+};
 
 const SIGNATURE = 'Petra City, your guide to Petra District.';
 
@@ -76,6 +84,8 @@ const count = (b: MailBooking) => {
   if (ride) {
     return [
       plural(b.guests, 'passenger', 'passengers'),
+      // Seats on a shared departure (Stage H3): the seats booked for luggage.
+      ...(ride.luggage_seats ? [plural(ride.luggage_seats, 'seat for luggage', 'seats for luggage')] : []),
       ...(ride.large_bags ? [plural(ride.large_bags, 'large suitcase', 'large suitcases')] : []),
       ...(ride.small_bags ? [plural(ride.small_bags, 'small bag', 'small bags')] : []),
     ].join(', ');
@@ -123,6 +133,7 @@ const meeting = (b: Booking) => {
   if (trip.ride) {
     return [
       ...(trip.from && trip.to ? [`Route: ${trip.from} to ${trip.to}`] : []),
+      ...sharedLines(b),
       `Meeting point: ${trip.ride.meeting.words}`,
       `On the map: ${pointLink(trip.ride.meeting)}`,
       `Drop-off point: ${trip.ride.dropoff.words}`,
@@ -139,6 +150,32 @@ const meeting = (b: Booking) => {
     '',
   ];
 };
+/** A moment's time in Petra, "08:00". */
+const timeOf = (at: string) =>
+  new Date(at).toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: PETRA_TIME_ZONE,
+  });
+
+/** "Friday 26 December 2026 at 08:00" for a moment in Petra, with its time as booked. */
+const longWhen = (at: string, time: string) => `${longDate(new Date(at))} at ${time}`;
+
+/**
+ * A shared ride's state (Stage H3, design board 16): it runs (its fewest passengers booked), or it runs if they book by
+ * its deadline, and otherwise it is cancelled with a full refund (Q312 A).
+ */
+const sharedLines = (b: MailBooking): string[] => {
+  const d = b.departure;
+  if (b.trip?.ride?.kind !== 'seat' || !d || d.status === 'cancelled') return [];
+  return d.status === 'runs'
+    ? [`Shared ride: it runs, with its ${plural(d.min_passengers, 'passenger', 'passengers')}.`]
+    : [
+        `Shared ride: it runs if at least ${plural(d.min_passengers, 'passenger', 'passengers')} book by ${longWhen(d.decides_at, timeOf(d.decides_at))}; ${d.booked} have so far. If not, it is cancelled and you get a full refund, automatically.`,
+      ];
+};
+
 /** A ride's point on OpenStreetMap (Q315 B): its exact pin, as the driver set it. */
 const pointLink = (p: { readonly lng: number; readonly lat: number }) =>
   `https://www.openstreetmap.org/?mlat=${p.lat.toFixed(6)}&mlon=${p.lng.toFixed(6)}#map=17/${p.lat.toFixed(6)}/${p.lng.toFixed(6)}`;
@@ -374,6 +411,80 @@ export const providerCancelledByPetraCity = (to: string, b: MailBooking): MailMe
   ].join('\n'),
 });
 
+// ── Shared departures (Stage H3) ────────────────────────────────────────────────────────────────
+
+/** Your shared ride reached its fewest passengers by its deadline: it runs (design board 16). */
+export const visitorSharedRideRuns = (to: string, b: MailBooking): MailMessage => ({
+  to,
+  subject: `Your shared ride runs: ${b.code}`,
+  text: [
+    what(b),
+    '',
+    'Enough passengers booked this shared ride by its deadline, so it runs.',
+    '',
+    ...codeLines(b),
+    ...meeting(b),
+    refundRule(b),
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** Too few passengers by the deadline: the shared ride is cancelled, and refunded in full, automatically (Q312 A). */
+export const visitorSharedRideCancelled = (to: string, b: MailBooking): MailMessage => ({
+  to,
+  subject: `Your shared ride is cancelled: ${b.code}`,
+  text: [
+    what(b),
+    '',
+    `Too few passengers booked this shared ride by its deadline${b.departure ? ` (it needed ${plural(b.departure.min_passengers, 'passenger', 'passengers')})` : ''}, so it is cancelled. You get a full refund, automatically, with its receipt in a separate email.`,
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** A driver's departure, for its emails and notification: the listing, the route, and its seats paid. */
+export interface MailDeparture {
+  readonly listing_name: string;
+  readonly from: string | null;
+  readonly to: string | null;
+  readonly departure: TransportDeparture;
+  readonly booked: number;
+}
+
+/** "Wadi Musa to Amman, Friday 26 December 2026 at 08:00": a departure's route and when it leaves. */
+export const departureWords = (m: MailDeparture): string =>
+  `${m.from && m.to ? `${m.from} to ${m.to}, ` : ''}${longWhen(m.departure.starts_at, m.departure.start_time)}`;
+
+/** The driver's departure reached its fewest passengers by its deadline: it runs. */
+export const providerDepartureRuns = (to: string, m: MailDeparture): MailMessage => ({
+  to,
+  subject: `Your shared departure runs: ${m.listing_name}`,
+  text: [
+    `${m.listing_name}: ${departureWords(m)}.`,
+    '',
+    `${plural(m.booked, 'seat is', 'seats are')} booked: it has its ${plural(m.departure.min_passengers, 'passenger', 'passengers')}, so it runs. Visitors can still book its free seats until it leaves.`,
+    'Its bookings are in the Petra City app (Provider Mode, Bookings).',
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
+/** The driver's departure had too few passengers by its deadline: cancelled, everyone refunded in full (Q312 A). */
+export const providerDepartureCancelled = (to: string, m: MailDeparture): MailMessage => ({
+  to,
+  subject: `Your shared departure is cancelled: ${m.listing_name}`,
+  text: [
+    `${m.listing_name}: ${departureWords(m)}.`,
+    '',
+    m.booked > 0
+      ? `Only ${plural(m.booked, 'seat was', 'seats were')} booked by its deadline, fewer than its ${plural(m.departure.min_passengers, 'passenger', 'passengers')}, so it is cancelled. Each visitor gets a full refund, automatically. It does not count against you.`
+      : `No seats were booked by its deadline, so it is cancelled. Your car is free again then.`,
+    '',
+    SIGNATURE,
+  ].join('\n'),
+});
+
 export const providerMissed = (to: string, b: MailBooking): MailMessage => ({
   to,
   subject: `A booking was not confirmed in time: ${b.code}`,
@@ -411,6 +522,8 @@ const lineWords = (l: NonNullable<Booking['lines']>[number], b: MailBooking): st
   if (l.kind === 'group') return `One price for the group (${unitWords(b)}): ${jod(l.amount_fils)}`;
   if (l.kind === 'hours') return `${formatLength(l.count)} × ${jod(l.price_fils)} an hour: ${jod(l.amount_fils)}`;
   if (l.kind === 'infant') return `${plural(l.count, 'infant', 'infants')}: free`;
+  // Seats on a shared departure (Stage H3): each the same price, whoever else books.
+  if (l.kind === 'seat') return `${plural(l.count, 'seat', 'seats')} × ${jod(l.price_fils)}: ${jod(l.amount_fils)}`;
   // A transport trip's vehicle (Stage F7), or the new Driver's whole car (Stage H2): one price.
   if (l.kind === 'vehicle') {
     return `One price for the ${b.trip?.ride ? 'whole car' : 'vehicle'}: ${jod(l.amount_fils)}`;
@@ -450,6 +563,7 @@ function refundReason(b: MailBooking): string {
   if (b.status === 'expired') return 'The provider did not confirm the booking in time.';
   if (b.cancelled_by === 'provider') return 'The provider cancelled the booking.';
   if (b.cancelled_by === 'petra_city') return 'Petra City cancelled the booking.';
+  if (b.cancelled_by === 'minimum') return 'Too few passengers booked the shared ride by its deadline.';
   return `You cancelled the booking at least ${freeWords(b) ?? '24 hours'} before ${startWords(b)}.`;
 }
 

@@ -6,23 +6,36 @@ import type { ListingInput } from '../listings.ts';
 import { BookedTripSchema } from '../model.ts';
 import type { TransportAnswers } from '../model.ts';
 import {
+  DepartureRequestSchema,
   NO_TRANSPORT_INPUT,
   RideRequestSchema,
+  bagsLeft,
   carRouteReady,
   carRoutesOf,
+  decidesAtOf,
+  departureOpen,
+  departureProblems,
+  departureRuns,
   mostSeats,
   rideKeptMinutes,
   rideProblems,
   rideQuote,
   ridesBookable,
   routesProblems,
+  seatAllowance,
+  seatBagsCap,
+  seatProblems,
+  seatQuote,
+  seatRouteReady,
+  seatRoutesOf,
+  seatsLeft,
   transportAnswered,
   transportColumns,
   transportInputOf,
   transportPrice,
   transportProblems,
 } from './transport.ts';
-import type { RouteInput, TransportInput } from './transport.ts';
+import type { DepartureRequest, RouteInput, TransportInput } from './transport.ts';
 
 // The new Driver (Stage H; Mohamad, 2026-12-21 to 2026-12-24, Q303–Q339, design approved 2026-12-24). Test values only:
 // no real business, vehicle, price, route or point.
@@ -272,7 +285,7 @@ describe('the whole car on a route (Stage H2)', () => {
     // Seats only: booked with the driver's departures (Stage H3), not as a whole car.
     const seats = answersOf({ ...rides, private_rides: false });
     expect(carRoutesOf(seats)).toEqual([]);
-    expect(ridesBookable(seats)).toBe(false);
+    expect(ridesBookable(seats)).toBe(true);
     expect(ridesBookable(answersOf({ ...rides, service: 'one_way' }))).toBe(false);
   });
 
@@ -296,7 +309,12 @@ describe('the whole car on a route (Stage H2)', () => {
     expect(ride(8)).toEqual(['ride.passengers too_many_passengers']);
     expect(ride(1, 5, 3)).toEqual(['ride.large_bags too_many_bags', 'ride.small_bags too_many_bags']);
     expect(RideRequestSchema.safeParse({ passengers: 0 }).success).toBe(false);
-    expect(RideRequestSchema.parse({ passengers: 2 })).toEqual({ passengers: 2, large_bags: 0, small_bags: 0 });
+    expect(RideRequestSchema.parse({ passengers: 2 })).toEqual({
+      passengers: 2,
+      large_bags: 0,
+      small_bags: 0,
+      luggage_seats: 0,
+    });
   });
 
   it('is kept with its booking as a copy of its points; bookings made before it read without one (1A)', () => {
@@ -322,7 +340,96 @@ describe('the whole car on a route (Stage H2)', () => {
       large_bags: 2,
       small_bags: 1,
     };
-    expect(BookedTripSchema.parse({ ...old, service: 'routes', ride }).ride).toEqual(ride);
+    // A ride booked before Stage H3 reads with no seats for luggage.
+    expect(BookedTripSchema.parse({ ...old, service: 'routes', ride }).ride).toEqual({ ...ride, luggage_seats: 0 });
+  });
+});
+
+describe('seats on a shared departure (Stage H3)', () => {
+  const answers = answersOf(rides);
+  const first = answers.routes![0]!;
+
+  it('are booked on a route with its seat price, its time and both points, while shared rides are offered', () => {
+    expect(seatRoutesOf(answers).map((r) => r.id)).toEqual(['route01', 'route02']);
+    expect(seatRouteReady(answers, { ...first, seat_fils: null })).toBe(false);
+    expect(seatRouteReady(answers, { ...first, minutes: null })).toBe(false);
+    expect(seatRouteReady(answers, { ...first, meeting: null })).toBe(false);
+    // The whole car only: no seats; seats only: still booked.
+    expect(seatRoutesOf(answersOf({ ...rides, shared_rides: false }))).toEqual([]);
+    expect(ridesBookable(answersOf({ ...rides, private_rides: false }))).toBe(true);
+  });
+
+  it('cost the route’s seat price each, babies too, the same whoever else books (Q309, Q334 A)', () => {
+    expect(seatQuote(first, 3)).toEqual({
+      lines: [{ kind: 'seat', count: 3, price_fils: 20000, amount_fils: 60000 }],
+      total_fils: 60000,
+    });
+    expect(seatQuote(first, 0)).toBeNull();
+    expect(seatQuote({ ...first, seat_fils: null }, 1)).toBeNull();
+  });
+
+  it('bring each seat’s share of the bags, rounded up, while the departure has bags left (Q325 A)', () => {
+    // 7 seats, 4 large and 2 small: 1 large + 1 small a seat; 6 seats with 4 large and 2 small, the same.
+    expect(seatAllowance(answers)).toEqual({ large: 1, small: 1 });
+    expect(seatAllowance(answersOf({ ...rides, passengers: 2 }))).toEqual({ large: 2, small: 1 });
+    expect(seatAllowance(answersOf({ ...rides, large_bags: 0, small_bags: 0 }))).toEqual({ large: 0, small: 0 });
+    const load = { seats: 7, large_bags: 4, small_bags: 2, booked: 3, paid: 2, large_booked: 3, small_booked: 0 };
+    expect(seatsLeft(load)).toBe(4);
+    expect(bagsLeft(load)).toEqual({ large: 1, small: 2 });
+    // Two seats may bring 2 large and 2 small, but the departure has only 1 large suitcase left.
+    expect(seatBagsCap(answers, load, 2)).toEqual({ large: 1, small: 2 });
+    const ask = (passengers: number, large_bags = 0, small_bags = 0, luggage_seats = 0) =>
+      seatProblems(answers, load, RideRequestSchema.parse({ passengers, large_bags, small_bags, luggage_seats })).map(
+        (p) => `${p.field} ${p.message}`,
+      );
+    expect(ask(2, 1, 2)).toEqual([]);
+    expect(ask(2, 2)).toEqual(['ride.large_bags too_many_bags']);
+    expect(ask(1, 0, 2)).toEqual(['ride.small_bags too_many_bags']);
+    expect(ask(5)).toEqual(['ride.passengers seats_left']);
+    // A seat for luggage is a paid seat with its own allowance (Mohamad's note, 2026-12-23).
+    expect(ask(1, 0, 2, 1)).toEqual([]);
+    expect(ask(3, 0, 0, 2)).toEqual(['ride.luggage_seats seats_left']);
+  });
+
+  it('run with their fewest passengers paid by the deadline, hours before they leave (Q312 A, Q323 A)', () => {
+    const starts = new Date('2026-11-05T06:00:00.000Z');
+    const deadline = decidesAtOf(starts, 24);
+    expect(deadline.toISOString()).toBe('2026-11-04T06:00:00.000Z');
+    expect(departureRuns(3, 2)).toBe(false);
+    expect(departureRuns(3, 3)).toBe(true);
+    const d = { status: 'scheduled', starts_at: starts.toISOString(), decides_at: deadline.toISOString() };
+    expect(departureOpen(d, new Date('2026-11-04T05:59:00.000Z'))).toBe(true);
+    // After its deadline it takes no new seats until it runs; then up to when it leaves (Q338).
+    expect(departureOpen(d, deadline)).toBe(false);
+    expect(departureOpen({ ...d, status: 'runs' }, new Date('2026-11-05T05:59:00.000Z'))).toBe(true);
+    expect(departureOpen({ ...d, status: 'runs' }, starts)).toBe(false);
+    expect(departureOpen({ ...d, status: 'cancelled' }, new Date('2026-11-03T00:00:00.000Z'))).toBe(false);
+  });
+
+  it('are added on a route with seats, for no more passengers than the car takes, before their deadline', () => {
+    const at = new Date('2026-11-03T10:00:00.000Z');
+    const deadline = new Date('2026-11-04T06:00:00.000Z');
+    const request = DepartureRequestSchema.parse({
+      route_id: 'route01',
+      day: '2026-11-05',
+      start_time: '09:00',
+      min_passengers: 3,
+      decide_hours: 24,
+    });
+    const problems = (r: DepartureRequest, by = deadline, a: TransportAnswers = answers) =>
+      departureProblems(a, r, by, at).map((p) => `${p.field} ${p.message}`);
+    expect(problems(request)).toEqual([]);
+    expect(problems({ ...request, route_id: 'nosuchroute' })).toEqual(['route_id route_no_seats']);
+    expect(problems(request, deadline, answersOf({ ...rides, shared_rides: false }))).toEqual([
+      'route_id route_no_seats',
+    ]);
+    expect(problems({ ...request, min_passengers: 8 })).toEqual(['min_passengers number_too_big']);
+    expect(problems(request, at)).toEqual(['decide_hours deadline_passed']);
+    // Its deadline is 6 to 72 hours before it leaves, in steps of 6.
+    for (const decide_hours of [0, 5, 10, 78]) {
+      expect(DepartureRequestSchema.safeParse({ ...request, decide_hours }).success).toBe(false);
+    }
+    expect(DepartureRequestSchema.safeParse({ ...request, min_passengers: 0 }).success).toBe(false);
   });
 });
 

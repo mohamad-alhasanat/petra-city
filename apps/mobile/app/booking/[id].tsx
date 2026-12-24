@@ -54,6 +54,7 @@ import { QrCode } from '../../src/ui/qr';
 import { Row, RowGroup } from '../../src/ui/rows';
 import { aboutWords } from '../../src/content/trips';
 import { durationWords } from '../../src/ui/pages';
+import { DepartureNote } from '../../src/bookings/departureParts';
 import { PointsCard, openInMaps, pointScreen } from '../../src/ui/ride';
 import type { PointShown } from '../../src/ui/ride';
 
@@ -277,6 +278,9 @@ export default function Booking() {
         </>
       )}
 
+      {/* Seats on a shared departure (Stage H3): whether it runs, or what it still needs by its deadline. */}
+      {booking.trip?.departure && active && <DepartureNote departure={booking.trip.departure} />}
+
       <AppText variant="eyebrow" tone="highlight" style={styles.heading}>
         {t('bookings.details')}
       </AppText>
@@ -285,7 +289,13 @@ export default function Booking() {
           // A ride with the new Driver (Stage H2, design board 16): the route and the whole car, when and about how
           // long, who's travelling and their bags.
           <>
-            <Line label={t('bookings.ride.route')} value={t('bookings.ride.routeLine', { route: routeLabel })} first />
+            <Line
+              label={t('bookings.ride.route')}
+              value={t(ride.kind === 'seat' ? 'bookings.ride.routeLineShared' : 'bookings.ride.routeLine', {
+                route: routeLabel,
+              })}
+              first
+            />
             <Line
               label={t('bookings.when')}
               value={t('bookings.ride.when', {

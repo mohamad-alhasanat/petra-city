@@ -9,6 +9,8 @@
 //                                             left and price, the rooms suggested for the party and their total
 //   POST /plans/check                         a trip plan's bookings checked in one request (Stage G1, no account):
 //                                             times and places left, a stay's rooms, prices for the party
+//   GET  /bookings/departures?listing=&route= a route's shared departures that take seats now (Stage H3), with the
+//                                             seats and bags left, read live
 //   POST /account/bookings                    book: a listing, a day, a start time and how many; it waits for its
 //                                             payment, its places kept for 15 minutes (Q152 A)
 //   POST /account/bookings/:id/pay            the payment page for it (the sandbox's, payments/sandbox.ts); a new page
@@ -80,6 +82,11 @@ import {
   keptMinutes,
   mostSeats,
   carRoutesOf,
+  departureOpen,
+  departureRuns,
+  seatProblems,
+  seatQuote,
+  seatRoutesOf,
   rideKeptMinutes,
   rideProblems,
   rideQuote,
@@ -109,9 +116,11 @@ import type {
   BookingView,
   BookingsOpenView,
   ContactView,
+  DepartureView,
   FieldProblem,
   HoursInput,
   KeptWindow,
+  ListingType,
   LocalizedText,
   MyBookingsView,
   NotificationKind,
@@ -121,6 +130,8 @@ import type {
   PlanCheckItem,
   PlanCheckView,
   Payment,
+  RideDeparturesView,
+  TransportDeparture,
   RoomPick,
   Route,
   StayAnswers,
@@ -134,6 +145,7 @@ import type {
 import { notify } from '../accounts/notifications.ts';
 import { myAccount, requireAccount, signedInAccount } from '../accounts/sessions.ts';
 import type { SignedInAccount } from '../accounts/sessions.ts';
+import type { PackBuilder } from '../content/pack.ts';
 import { fromRow, parseJson, toRow } from '../content/rows.ts';
 import { readBody, sendError } from '../http.ts';
 import type { Mailer, MailMessage } from '../mail.ts';
@@ -149,6 +161,17 @@ import { providerPaused } from '../providers/paused.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 import * as emails from './emails.ts';
 import type { MailBooking } from './emails.ts';
+import {
+  KEEPS_CAR,
+  NO_SEATS_HELD,
+  carAnswersOf,
+  departureView,
+  departureViews,
+  departureWindows,
+  heldSeats,
+  loadOf,
+  readDeparture,
+} from './departures.ts';
 import { closedPlaces, roomLeft, roomsKept, roomsTaken, stayOffer } from './stays.ts';
 import type { StayListing } from './stays.ts';
 
@@ -163,6 +186,8 @@ export interface BookingDependencies {
   readonly open: boolean;
   /** The accounts (emails, lower case) that can book and pay in the sandbox while booking is off (Q153 A). */
   readonly testers?: readonly string[];
+  /** The content pack: its shared departures file follows each departure decided at its deadline (Stage H3). */
+  readonly pack?: PackBuilder | null;
 }
 
 /** A listing that can be booked now, with what a booking keeps from its published copy. */
@@ -295,7 +320,11 @@ async function bookable(db: Knex, listingId: string, now: Date): Promise<Bookabl
 }
 
 /** The day is marked sold out or not operating in the provider's calendar (B2). */
-async function dayMarked(db: Knex, listing: Pick<Bookable, 'id' | 'type'>, day: string): Promise<boolean> {
+export async function dayMarked(
+  db: Knex,
+  listing: { readonly id: string; readonly type: ListingType },
+  day: string,
+): Promise<boolean> {
   const mark = await db('listing_availability')
     .where({ listing_type: listing.type, listing_id: listing.id, day })
     .first();
@@ -345,9 +374,9 @@ const clockMinutes = (time: string): number => Number(time.slice(0, 2)) * 60 + N
 /**
  * The windows keeping one of a listing's vehicles (Q216): its bookings that hold it (being paid for, for 15 minutes;
  * waiting for the driver; confirmed; checked in) and overlap [from, to). With no vehicle named, the new Driver's one car
- * (Stage H2): every booking of the listing, whatever its route.
+ * (Stage H2): every booking of the listing, whatever its route, and its shared departures, booked or not (Stage H3).
  */
-async function keptWindows(
+export async function keptWindows(
   db: Knex,
   listingId: string,
   vehicleId: string | null,
@@ -365,10 +394,11 @@ async function keptWindows(
     .andWhere('starts_at', '<', toDbTime(to))
     .andWhere('ends_at', '>', toDbTime(from))
     .select('starts_at', 'ends_at')) as { starts_at: unknown; ends_at: unknown }[];
-  return rows.map((r) => ({
+  const kept = rows.map((r) => ({
     start: Date.parse(fromDbTime(String(r.starts_at))),
     end: Date.parse(fromDbTime(String(r.ends_at))),
   }));
+  return vehicleId === null ? [...kept, ...(await departureWindows(db, listingId, from, to))] : kept;
 }
 
 /** What a trip's times depend on: its direction, its hours (by the hour, Q217), and a return's time out. */
@@ -473,7 +503,7 @@ async function newCode(db: Knex): Promise<string> {
  * A booking's version and who's coming, as booked, with the last moment to cancel for free (Stage F5), and a transport
  * booking's trip with when its vehicle is free again (Stage F7).
  */
-export const partyView = (b: Booking): BookedParty => ({
+export const partyView = (b: Booking, departure: DepartureView | null = null): BookedParty => ({
   version_name: b.version_name,
   adults: b.adults,
   children: b.children,
@@ -481,7 +511,8 @@ export const partyView = (b: Booking): BookedParty => ({
   lines: b.lines,
   cancellation: b.cancellation,
   free_until: freeUntilOf(b.cancellation, new Date(b.starts_at))?.toISOString() ?? null,
-  trip: b.trip ? { ...b.trip, kept_until: b.ends_at } : null,
+  // Seats on a shared departure (Stage H3): the departure as it stands now.
+  trip: b.trip ? { ...b.trip, kept_until: b.ends_at, ...(b.departure_id ? { departure } : {}) } : null,
   stay: b.stay,
 });
 
@@ -489,8 +520,9 @@ export const bookingView = (
   b: Booking,
   payments: readonly Payment[] = [],
   contact: ContactView | null = null,
+  departure: DepartureView | null = null,
 ): BookingView => ({
-  ...partyView(b),
+  ...partyView(b, departure),
   id: b.id,
   code: b.code,
   status: b.status,
@@ -521,6 +553,31 @@ export const bookingView = (
 });
 
 export const readBooking = (row: Record<string, unknown>) => fromRow<Booking>('bookings', row);
+
+/**
+ * The shared departures of these bookings' seats (Stage H3), by id, each as it stands now: its status, its seats and
+ * bags booked and left, read with the listing's car as visitors book it.
+ */
+export async function departuresOf(db: Knex, bookings: readonly Booking[]): Promise<Map<string, DepartureView>> {
+  const ids = [...new Set(bookings.map((b) => b.departure_id).filter((id): id is string => id !== null))];
+  const views = new Map<string, DepartureView>();
+  if (ids.length === 0) return views;
+  const departures = ((await db('transport_departures').whereIn('id', ids).select('*')) as Row[]).map(readDeparture);
+  const listings = (await db('amenities')
+    .whereIn('id', [...new Set(departures.map((d) => d.listing_id))])
+    .select('id', 'details', 'published_data')) as Row[];
+  const answers = new Map(listings.map((r) => [String(r.id), carAnswersOf(r)]));
+  const held = await heldSeats(db, ids);
+  for (const d of departures) {
+    const car = answers.get(d.listing_id);
+    if (car) views.set(d.id, departureView(d, car, held.get(d.id) ?? NO_SEATS_HELD));
+  }
+  return views;
+}
+
+/** A booking's departure among these, or null (every booking but seats). */
+const departureIn = (departures: ReadonlyMap<string, DepartureView>, b: Booking): DepartureView | null =>
+  b.departure_id ? (departures.get(b.departure_id) ?? null) : null;
 
 /**
  * The provider's side of bookings' contact details, while they show (C4, Q262–Q264): the name the booking keeps and
@@ -564,7 +621,12 @@ export async function forgetVisitorPhones(db: Knex, at: Date): Promise<void> {
 
 /** One booking as its visitor sees it, with its payments and, once they open, the provider's contact details. */
 const visitorView = async (db: Knex, b: Booking, at: Date): Promise<BookingView> =>
-  bookingView(b, await paymentsOfBooking(db, b.id), (await providerContacts(db, [b], at)).get(b.id) ?? null);
+  bookingView(
+    b,
+    await paymentsOfBooking(db, b.id),
+    (await providerContacts(db, [b], at)).get(b.id) ?? null,
+    departureIn(await departuresOf(db, [b]), b),
+  );
 
 /** Sends an email when there is a mail program; a failure is logged, never shown to the person. */
 export async function send(mailer: Mailer | null | undefined, message: MailMessage | null): Promise<void> {
@@ -590,10 +652,13 @@ const providerAccountOf = async (db: Knex, providerId: string | null): Promise<s
 
 /** The booking with its price unit's words, as the choice list names it now ("Per Family"), for its emails. */
 export async function mailBooking(db: Knex, b: Booking): Promise<MailBooking> {
-  if (!b.price_unit) return b;
+  // Seats on a shared departure (Stage H3): whether it runs yet, its fewest passengers and its deadline.
+  const departure = b.departure_id ? departureIn(await departuresOf(db, [b]), b) : null;
+  const withDeparture = departure ? { departure } : {};
+  if (!b.price_unit) return { ...b, ...withDeparture };
   const row = (await db('options').where({ list: 'price_unit', value: b.price_unit }).first('label')) as
     { label: unknown } | undefined;
-  return { ...b, unit_label: row ? english(parseJson(row.label)) : null };
+  return { ...b, unit_label: row ? english(parseJson(row.label)) : null, ...withDeparture };
 }
 
 /** Leaves a booking notification in an account's inbox, with the provider's reason if any; it opens the booking. */
@@ -688,12 +753,21 @@ export async function lapseUnpaid(db: Knex, at: Date): Promise<number> {
 
 /**
  * Expires the bookings the provider did not answer in time (Q107): cancelled with a full refund; the visitor and the
- * provider are told. Also ends the bookings not paid in time (lapseUnpaid). Run before bookings are read, and at most
- * once a minute on other requests.
+ * provider are told. Also ends the bookings not paid in time (lapseUnpaid), and decides the shared departures whose
+ * deadline has come (settleDepartures, Stage H3; the content pack's departures file follows when `pack` is given).
+ * Run before bookings are read, and at most once a minute on other requests. Returns how many bookings expired and
+ * departures were decided.
  */
-export async function expireBookings(db: Knex, at: Date, mailer?: Mailer | null): Promise<number> {
+export async function expireBookings(
+  db: Knex,
+  at: Date,
+  mailer?: Mailer | null,
+  pack?: PackBuilder | null,
+): Promise<number> {
   await lapseUnpaid(db, at);
   await forgetVisitorPhones(db, at);
+  const decided = await settleDepartures(db, at, mailer);
+  if (decided > 0 && pack) await pack.refreshDepartures();
   const due = (await db('bookings')
     .where({ status: 'waiting' })
     .andWhere('reply_by', '<=', toDbTime(at))
@@ -717,12 +791,178 @@ export async function expireBookings(db: Knex, at: Date, mailer?: Mailer | null)
     await send(mailer, providerEmail ? emails.providerMissed(providerEmail, mail) : null);
     await refundAndTell(db, b, at, mailer);
   }
-  return expired;
+  return expired + decided;
+}
+
+// ── Shared departures (Stage H3) ────────────────────────────────────────────────────────────────
+
+const isMysql = (db: Knex): boolean => (db.client as { dialect?: string }).dialect === 'mysql';
+
+/** A departure's seats, and what its cancellation did to them. */
+export interface DepartureCancelled {
+  /** The paid seats it cancelled, each refunded in full. */
+  readonly bookings: readonly Booking[];
+  /** Each one's refunds, by booking. */
+  readonly refunds: ReadonlyMap<string, readonly Payment[]>;
+}
+
+/**
+ * Cancels a shared departure inside the caller's transaction (the listing locked): by the driver (Q332 A, with their
+ * reason) or at its deadline with too few passengers (Q312 A). Its seats still being paid for are left (nothing was
+ * charged; their payment pages close), and every paid seat that has not started is cancelled and refunded in full.
+ */
+export async function cancelDepartureIn(
+  trx: Knex,
+  d: TransportDeparture,
+  by: 'provider' | 'minimum',
+  reason: string | null,
+  at: Date,
+): Promise<DepartureCancelled> {
+  await trx('transport_departures')
+    .where({ id: d.id })
+    .update({ status: 'cancelled', cancelled_by: by, decided_at: toDbTime(at), updated_at: toDbTime(at) });
+  const rows = (await trx('bookings')
+    .where({ departure_id: d.id })
+    .whereIn('status', ['paying', 'waiting', 'confirmed'])
+    .select('*')) as Row[];
+  const bookings: Booking[] = [];
+  const refunds = new Map<string, readonly Payment[]>();
+  for (const row of rows) {
+    const before = readBooking(row);
+    if (before.status === 'paying') {
+      await trx('bookings')
+        .where({ id: before.id, status: 'paying' })
+        .update({ status: 'unpaid', ended_at: toDbTime(at), updated_at: toDbTime(at) });
+      await cancelPending(trx, before.id, at);
+      continue;
+    }
+    const changed = await trx('bookings')
+      .where({ id: before.id, status: before.status })
+      .update({
+        status: 'cancelled',
+        cancelled_by: by,
+        cancel_reason: reason,
+        refund: 'full',
+        ended_at: toDbTime(at),
+        updated_at: toDbTime(at),
+      });
+    if (changed !== 1) continue;
+    const b: Booking = {
+      ...before,
+      status: 'cancelled',
+      cancelled_by: by,
+      cancel_reason: reason,
+      refund: 'full',
+      ended_at: at.toISOString(),
+      updated_at: at.toISOString(),
+    };
+    bookings.push(b);
+    refunds.set(b.id, await refundBooking(trx, b.id, at));
+  }
+  return { bookings, refunds };
+}
+
+/** The listing's name, its driver's account and the route's From and To, for a departure's notifications and emails. */
+async function departureListing(db: Knex, d: TransportDeparture) {
+  const row = (await db('amenities')
+    .where({ id: d.listing_id })
+    .first('name', 'provider_id', 'details', 'published_data')) as Row | undefined;
+  const answers = row ? carAnswersOf(row) : null;
+  const route = (answers?.routes ?? []).find((r) => r.id === d.route_id) ?? null;
+  return {
+    name: row ? (english(parseJson(row.name)) ?? '') : '',
+    providerAccount: await providerAccountOf(db, row ? ((row.provider_id as string | null) ?? null) : null),
+    route: { from: route ? english(route.from) : null, to: route ? english(route.to) : null },
+  };
+}
+
+/** Tells a departure's driver it runs or was cancelled at its deadline: in Notifications (opens the listing) and by email. */
+async function tellDriver(
+  db: Knex,
+  d: TransportDeparture,
+  runs: boolean,
+  booked: number,
+  at: Date,
+  mailer: Mailer | null | undefined,
+): Promise<void> {
+  const listing = await departureListing(db, d);
+  if (!listing.providerAccount) return;
+  const mail: emails.MailDeparture = { listing_name: listing.name, ...listing.route, departure: d, booked };
+  await notify(
+    db,
+    listing.providerAccount,
+    {
+      kind: runs ? 'departure_runs' : 'departure_cancelled',
+      subject: listing.name,
+      note: emails.departureWords(mail),
+      target_type: 'amenities',
+      target_id: d.listing_id,
+    },
+    at,
+  );
+  const email = await emailOf(db, listing.providerAccount);
+  await send(
+    mailer,
+    email ? (runs ? emails.providerDepartureRuns : emails.providerDepartureCancelled)(email, mail) : null,
+  );
+}
+
+/**
+ * The shared departures whose deadline has come (Q312 A, Q323 A), decided: one whose paid seats reach its fewest
+ * passengers runs, and its visitors and its driver are told; one that cannot reach them even with its seats still being
+ * paid for is cancelled (cancelDepartureIn: every paid seat refunded in full), and they are told too. One whose seats
+ * being paid for could still make it run waits for them (15 minutes at most, Q152 A). The listing is locked as when
+ * seats are booked, so none is booked or paid meanwhile. Returns how many were decided.
+ */
+export async function settleDepartures(db: Knex, at: Date, mailer?: Mailer | null): Promise<number> {
+  const due = (
+    (await db('transport_departures')
+      .where({ status: 'scheduled' })
+      .andWhere('decides_at', '<=', toDbTime(at))
+      .orderBy('decides_at')
+      .select('*')) as Row[]
+  ).map(readDeparture);
+  let decided = 0;
+  for (const d of due) {
+    const outcome = await db.transaction(async (trx) => {
+      if (isMysql(trx)) await trx('amenities').where({ id: d.listing_id }).forUpdate().first('id');
+      if (!(await trx('transport_departures').where({ id: d.id, status: 'scheduled' }).first('id'))) return null;
+      const held = (await heldSeats(trx, [d.id])).get(d.id) ?? NO_SEATS_HELD;
+      if (departureRuns(d.min_passengers, held.paid)) {
+        await trx('transport_departures')
+          .where({ id: d.id })
+          .update({ status: 'runs', decided_at: toDbTime(at), updated_at: toDbTime(at) });
+        const paid = (await trx('bookings')
+          .where({ departure_id: d.id })
+          .whereIn('status', ['waiting', 'confirmed'])
+          .select('*')) as Row[];
+        return { runs: true as const, booked: held.paid, bookings: paid.map(readBooking) };
+      }
+      // Its seats being paid for may still make it run.
+      if (held.booked >= d.min_passengers) return null;
+      return { runs: false as const, booked: held.paid, ...(await cancelDepartureIn(trx, d, 'minimum', null, at)) };
+    });
+    if (!outcome) continue;
+    decided += 1;
+    for (const b of outcome.bookings) {
+      await tell(db, b.account_id, outcome.runs ? 'shared_ride_runs' : 'shared_ride_cancelled', b, at);
+      const email = await emailOf(db, b.account_id);
+      const mail = await mailBooking(db, b);
+      await send(
+        mailer,
+        email ? (outcome.runs ? emails.visitorSharedRideRuns : emails.visitorSharedRideCancelled)(email, mail) : null,
+      );
+      if (!outcome.runs) await emailRefunds(db, b, outcome.refunds.get(b.id) ?? [], mailer);
+    }
+    await tellDriver(db, d, outcome.runs, outcome.booked, at, mailer);
+  }
+  return decided;
 }
 
 /**
  * Runs the expiry at most once a minute (per API process), on the requests that use the database. `onExpired` runs when
- * bookings expired (the ranking file is written again: they count against their providers, Stage F1).
+ * bookings expired (the ranking file is written again: they count against their providers, Stage F1) or shared
+ * departures were decided (the departures file is written with it, Stage H3).
  */
 export function minuteExpiry(db: Knex, now: () => Date, mailer?: Mailer | null, onExpired?: () => Promise<unknown>) {
   let last = 0;
@@ -830,7 +1070,14 @@ async function leaveUnpaid(db: Knex, id: string, at: Date): Promise<boolean> {
   return true;
 }
 
-export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: BookingDependencies): Router {
+export function bookingRoutes({
+  db,
+  now,
+  mailer = null,
+  open,
+  testers = [],
+  pack = null,
+}: BookingDependencies): Router {
   const router = express.Router();
   const tester = new Set(testers.map((email) => email.toLowerCase()));
 
@@ -841,6 +1088,31 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
   router.get('/bookings/open', (_req, res) => {
     // Only the sandbox for now (Q102): every payment is pretend.
     const result: BookingsOpenView = { open: canBook(signedInAccount(res)), sandbox: true };
+    res.json(result);
+  });
+
+  router.get('/bookings/departures', async (req, res) => {
+    if (!canBook(signedInAccount(res))) return sendError(res, 403, 'bookings_closed');
+    const listing = await bookable(db, String(req.query.listing ?? ''), now());
+    const answers = listing?.transport ?? null;
+    if (!listing || !answers || !isRoutesService(answers.service)) return sendError(res, 404, 'not_found');
+    const route = seatRoutesOf(answers).find((r) => r.id === String(req.query.route ?? ''));
+    if (!route) return sendError(res, 404, 'not_found');
+    const at = now();
+    // Seats kept for a payment that did not come go back, and departures whose deadline came are decided, first.
+    await expireBookings(db, at, mailer, pack);
+    const rows = (await db('transport_departures')
+      .where({ listing_id: listing.id, route_id: route.id })
+      .whereIn('status', [...KEEPS_CAR])
+      .andWhere('starts_at', '>', toDbTime(at))
+      .orderBy('starts_at')
+      .select('*')) as Row[];
+    const open: TransportDeparture[] = [];
+    for (const d of rows.map(readDeparture)) {
+      // One calendar for the whole listing (Q200): a day marked closes its departures too.
+      if (departureOpen(d, at) && !(await dayMarked(db, listing, d.day))) open.push(d);
+    }
+    const result: RideDeparturesView = { route_id: route.id, departures: await departureViews(db, open, answers) };
     res.json(result);
   });
 
@@ -1168,6 +1440,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
         contacts_close_at: closeAt,
         no_show_at: null,
         no_show_by: null,
+        departure_id: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString(),
       };
@@ -1319,6 +1592,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
         contacts_close_at: closeAt,
         no_show_at: null,
         no_show_by: null,
+        departure_id: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString(),
       };
@@ -1368,6 +1642,8 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
       problems.push({ field: 'start_time', message: 'too_late' });
     }
     problems.push(...rideProblems(answers, ride));
+    // Seats for luggage are a shared ride's (Stage H3): the whole car is the visitors' already.
+    if (ride.luggage_seats > 0) problems.push({ field: 'ride.luggage_seats', message: 'value_invalid' });
     if (problems.length > 0) return sendError(res, 400, 'invalid_request', { fields: problems });
 
     const startsAt = startsAtOf(body.day, body.start_time);
@@ -1439,6 +1715,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
             dropoff,
             large_bags: ride.large_bags,
             small_bags: ride.small_bags,
+            luggage_seats: 0,
           },
         },
         stay: null,
@@ -1456,6 +1733,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
         contacts_close_at: closeAt,
         no_show_at: null,
         no_show_by: null,
+        departure_id: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString(),
       };
@@ -1466,6 +1744,146 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
       return sendError(res, 400, 'invalid_request', { fields: [{ field: 'start_time', message: 'car_taken' }] });
     }
     res.status(201).json(bookingView(made));
+  }
+
+  /**
+   * Books seats on one of the new Driver's shared departures (Stage H3; design boards 15 and 16): the departure, on its
+   * route (the booking's version); the passengers (everyone, babies too, Q334 A) and any seats for luggage (Mohamad's
+   * note, 2026-12-23), each at the route's seat price, all included; the luggage by size, within the seats' allowance
+   * and the bags the departure has left (Q325 A). The seats and bags left are counted again in the transaction that
+   * books them, with the listing locked, so the last seat is never sold twice. It keeps the departure's time (twice the
+   * route's, Q324) and its own copy of the route's points (1A). Confirmed at once once paid; bookable until the
+   * departure's deadline, and once it runs up to when it leaves (Q338).
+   */
+  async function bookSeat(
+    res: Response,
+    accountId: string,
+    phone: string,
+    listing: Bookable,
+    answers: TransportAnswers,
+    body: BookingRequest,
+    at: Date,
+  ) {
+    const ride = body.ride;
+    if (!ride || body.trip) {
+      const field = ride ? 'trip' : 'ride';
+      return sendError(res, 400, 'invalid_request', { fields: [{ field, message: 'value_invalid' }] });
+    }
+    const route = seatRoutesOf(answers).find((r) => r.id === body.version_id) ?? null;
+    const seats = ride.passengers + ride.luggage_seats;
+    const quote = route ? seatQuote(route, seats) : null;
+    if (!route || !route.meeting || !route.dropoff || route.minutes === null || route.seat_fils === null || !quote) {
+      return sendError(res, 400, 'invalid_request', {
+        fields: [{ field: 'version_id', message: 'version_unavailable' }],
+      });
+    }
+    const departureId = String(body.departure_id ?? '');
+    const meeting = { words: english(route.meeting.words) ?? '', lng: route.meeting.lng, lat: route.meeting.lat };
+    const dropoff = { words: english(route.dropoff.words) ?? '', lng: route.dropoff.lng, lat: route.dropoff.lat };
+    const minutes = route.minutes;
+    const seatFils = route.seat_fils;
+    const total = quote.total_fils;
+    type Made = { readonly booking: Booking } | { readonly problems: readonly FieldProblem[] };
+    const made = await db.transaction(async (trx): Promise<Made> => {
+      // One booking of a listing at a time (its row is locked on MySQL; SQLite writes one at a time already).
+      if (isMysql(trx)) await trx('amenities').where({ id: listing.id }).forUpdate().first('id');
+      const row = (await trx('transport_departures')
+        .where({ id: departureId, listing_id: listing.id, route_id: route.id })
+        .first()) as Row | undefined;
+      const refused = (message: string): Made => ({ problems: [{ field: 'departure_id', message }] });
+      if (!row) return refused('departure_unavailable');
+      const d = readDeparture(row);
+      if (d.status === 'cancelled') return refused('departure_cancelled');
+      if (!departureOpen(d, at)) return refused('too_late');
+      // One calendar for the whole listing (Q200): a day marked closes its departures too.
+      if (await dayMarked(trx, listing, d.day)) return refused('day_unavailable');
+      const held = (await heldSeats(trx, [d.id])).get(d.id) ?? NO_SEATS_HELD;
+      const problems = seatProblems(answers, loadOf(answers, held), ride);
+      if (problems.length > 0) return { problems };
+      // It waits for its payment, its seats kept for 15 minutes (Q152 A); the driver hears of it once it is paid.
+      const booking: Booking = {
+        id: newId(at.getTime()),
+        code: await newCode(trx),
+        account_id: accountId,
+        provider_id: listing.provider.id,
+        listing_type: 'amenities',
+        listing_id: listing.id,
+        listing_name: listing.name,
+        provider_name: listing.provider.name,
+        day: d.day,
+        start_time: d.start_time,
+        starts_at: d.starts_at,
+        guests: ride.passengers,
+        price_fils: seatFils,
+        price_unit: 'seat',
+        total_fils: total,
+        ...bookingSplit(total),
+        // Its points are the ride's (below): opened in the phone's maps app, never Go (Q316 B).
+        meeting_point: null,
+        lng: null,
+        lat: null,
+        // A seat is confirmed at once (the plan: shared rides are booked without the driver's answer).
+        instant: true,
+        // The route is its version; its From and To are the trip's.
+        version_id: route.id,
+        version_name: null,
+        adults: null,
+        children: null,
+        infants: null,
+        lines: [...quote.lines],
+        // Its seats: the passengers and the seats for luggage.
+        places_used: seats,
+        cancellation: listing.cancellation,
+        ends_at: d.ends_at,
+        trip: {
+          service: 'routes',
+          direction: 'out',
+          from: english(route.from),
+          to: english(route.to),
+          pickup: meeting.words,
+          dropoff: dropoff.words,
+          flight: null,
+          bags: ride.large_bags + ride.small_bags,
+          child_seats: 0,
+          hours: null,
+          back_time: null,
+          ride: {
+            kind: 'seat',
+            minutes,
+            meeting,
+            dropoff,
+            large_bags: ride.large_bags,
+            small_bags: ride.small_bags,
+            luggage_seats: ride.luggage_seats,
+          },
+        },
+        stay: null,
+        status: 'paying',
+        reply_by: null,
+        cancelled_by: null,
+        cancel_reason: null,
+        refund: null,
+        confirmed_at: null,
+        ended_at: null,
+        checked_in_at: null,
+        payout_id: null,
+        visitor_phone: phone,
+        contacts_open_at: null,
+        // Its contact details close 3 days after the car is free again (C4, Q262–Q264).
+        contacts_close_at: contactsCloseAt(new Date(d.ends_at)).toISOString(),
+        no_show_at: null,
+        no_show_by: null,
+        departure_id: d.id,
+        created_at: at.toISOString(),
+        updated_at: at.toISOString(),
+      };
+      await trx('bookings').insert(toRow('bookings', booking));
+      return { booking };
+    });
+    if ('problems' in made) return sendError(res, 400, 'invalid_request', { fields: [...made.problems] });
+    res
+      .status(201)
+      .json(bookingView(made.booking, [], null, departureIn(await departuresOf(db, [made.booking]), made.booking)));
   }
 
   router.post('/account/bookings', requireAccount, async (req, res) => {
@@ -1495,7 +1913,12 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
     // A transport trip (Stage F7): its own checks, and its vehicle kept for the trip's length.
     // The new Driver's whole car on one of its routes (Stage H2).
     if (listing.transport && isRoutesService(listing.transport.service)) {
+      // Seats on one of its shared departures (Stage H3).
+      if (body.departure_id) return bookSeat(res, account.id, phone, listing, listing.transport, body, at);
       return bookRide(res, account.id, phone, listing, listing.transport, body, at);
+    }
+    if (body.departure_id) {
+      return sendError(res, 400, 'invalid_request', { fields: [{ field: 'departure_id', message: 'value_invalid' }] });
     }
     if (listing.transport) return bookTrip(res, account.id, phone, listing, listing.transport, body, at);
     // A place to stay (Stage F9): its own checks, and its rooms taken night by night.
@@ -1589,6 +2012,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
         contacts_close_at: closeAt,
         no_show_at: null,
         no_show_by: null,
+        departure_id: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString(),
       };
@@ -1631,7 +2055,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
   router.get('/account/bookings', requireAccount, async (_req, res) => {
     const { account } = myAccount(res);
     const at = now();
-    await expireBookings(db, at, mailer);
+    await expireBookings(db, at, mailer, pack);
     const rows = (await db('bookings')
       .where({ account_id: account.id })
       .whereNot({ status: 'unpaid' })
@@ -1644,7 +2068,10 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
       bookings.map((b) => b.id),
     );
     const contacts = await providerContacts(db, bookings, at);
-    const all = bookings.map((b) => bookingView(b, payments.get(b.id) ?? [], contacts.get(b.id) ?? null));
+    const departures = await departuresOf(db, bookings);
+    const all = bookings.map((b) =>
+      bookingView(b, payments.get(b.id) ?? [], contacts.get(b.id) ?? null, departureIn(departures, b)),
+    );
     // The next first (in the order they come), then the rest, newest first.
     const ahead = (b: BookingView) =>
       Date.parse(b.starts_at) > at.getTime() &&
@@ -1655,7 +2082,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
 
   router.get('/account/bookings/:id', requireAccount, async (req, res) => {
     const { account } = myAccount(res);
-    await expireBookings(db, now(), mailer);
+    await expireBookings(db, now(), mailer, pack);
     const b = await ownBooking(account.id, req.params.id);
     if (!b) return sendError(res, 404, 'not_found');
     res.json(await visitorView(db, b, now()));
@@ -1664,7 +2091,7 @@ export function bookingRoutes({ db, now, mailer = null, open, testers = [] }: Bo
   router.post('/account/bookings/:id/cancel', requireAccount, async (req, res) => {
     const { account } = myAccount(res);
     const at = now();
-    await expireBookings(db, at, mailer);
+    await expireBookings(db, at, mailer, pack);
     const before = await ownBooking(account.id, req.params.id);
     if (!before) return sendError(res, 404, 'not_found');
     // Still being paid: left; its places go back at once, and nothing was charged.

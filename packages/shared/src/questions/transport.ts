@@ -19,6 +19,9 @@ import { inJordan } from '../jordan-check.ts';
 import type { FieldProblem } from '../content.ts';
 import {
   BOOKED_SERVICES,
+  DECIDE_HOURS_MAX,
+  DECIDE_HOURS_MIN,
+  DECIDE_HOURS_STEP,
   FLIGHT_PATTERN,
   MAX_CAR_BAGS,
   MAX_CAR_PASSENGERS,
@@ -412,20 +415,29 @@ export const carRouteReady = (answers: TransportAnswers, r: Route): boolean =>
 export const carRoutesOf = (answers: TransportAnswers | null | undefined): Route[] =>
   answers && answers.service === ROUTES_SERVICE ? (answers.routes ?? []).filter((r) => carRouteReady(answers, r)) : [];
 
+/** A route visitors can book seats on (Stage H3): shared rides offered, its seat price, its time and both points. */
+export const seatRouteReady = (answers: TransportAnswers, r: Route): boolean =>
+  answers.shared_rides === true && r.seat_fils !== null && r.minutes !== null && routePointsSet(r);
+
+/** The routes the driver can add shared departures to, and visitors book seats on, in the driver's order. */
+export const seatRoutesOf = (answers: TransportAnswers | null | undefined): Route[] =>
+  answers && answers.service === ROUTES_SERVICE ? (answers.routes ?? []).filter((r) => seatRouteReady(answers, r)) : [];
+
 /**
- * The new Driver's listing as visitors can book it now: ready (routesReady), with a route for the whole car. Seats on
- * shared departures come with Stage H3.
+ * The new Driver's listing as visitors can book it now: ready (routesReady), with a route for the whole car or a route
+ * for seats on shared departures (Stage H3; a seat also needs a departure, which the booking checks).
  */
 export const ridesBookable = (answers: TransportAnswers | null | undefined): answers is TransportAnswers =>
-  routesReady(answers) && carRoutesOf(answers).length > 0;
+  routesReady(answers) && (carRoutesOf(answers).length > 0 || seatRoutesOf(answers).length > 0);
 
 /** How long a ride on this route keeps the car, in minutes. */
 export const rideKeptMinutes = (r: Route): number => RIDE_KEEPS_ROUTES * (r.minutes ?? 0);
 
 /**
  * What a visitor's ride sends with a booking (Stage H2, design board 16): who comes (everyone, babies too, Q334 A) and
- * their luggage by size (Q325). The route is the booking's `version_id`, and the whole car is the only ride until
- * shared seats (H3). No child seats and no flight (Q333 C).
+ * their luggage by size (Q325). The route is the booking's `version_id`. A seat on a shared departure (Stage H3) names
+ * its departure (`departure_id`) and may add seats for luggage: paid seats with their own bag allowance, which count
+ * toward the departure's fewest passengers (Mohamad's note, 2026-12-23). No child seats and no flight (Q333 C).
  */
 export const RideRequestSchema = z.strictObject({
   passengers: z
@@ -434,6 +446,11 @@ export const RideRequestSchema = z.strictObject({
     .max(MAX_CAR_PASSENGERS, 'too_many_passengers'),
   large_bags: z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_CAR_BAGS, 'too_many_bags').default(0),
   small_bags: z.int({ error: 'number_invalid' }).min(0, 'number_invalid').max(MAX_CAR_BAGS, 'too_many_bags').default(0),
+  luggage_seats: z
+    .int({ error: 'number_invalid' })
+    .min(0, 'number_invalid')
+    .max(MAX_CAR_PASSENGERS, 'too_many_passengers')
+    .default(0),
 });
 export type RideRequest = z.infer<typeof RideRequestSchema>;
 
@@ -456,6 +473,137 @@ export function rideQuote(r: Route): { readonly lines: readonly PriceLine[]; rea
     lines: [{ kind: 'vehicle', count: 1, price_fils: r.car_fils, amount_fils: r.car_fils }],
     total_fils: r.car_fils,
   };
+}
+
+// ── Seats on shared departures (Stage H3; design boards 8, 15 and 16) ─────────────────────────────────
+
+/**
+ * What each seat on a shared departure may bring (Q325 A, Mohamad's note of 2026-12-23): the car's large suitcases and
+ * small bags, each ÷ its seats, rounded up (4 large and 2 small with 6 seats: 1 large + 1 small a seat). Bags go first
+ * come, first served, so a departure can run out of bag space before its seats.
+ */
+export function seatAllowance(answers: TransportAnswers): { readonly large: number; readonly small: number } {
+  const seats = answers.passengers ?? 0;
+  if (seats <= 0) return { large: 0, small: 0 };
+  return { large: Math.ceil((answers.large_bags ?? 0) / seats), small: Math.ceil((answers.small_bags ?? 0) / seats) };
+}
+
+/** Seats on a shared departure: the route's seat price for each, all included; the same whoever else books. */
+export function seatQuote(
+  r: Route,
+  seats: number,
+): { readonly lines: readonly PriceLine[]; readonly total_fils: number } | null {
+  if (r.seat_fils === null || seats < 1) return null;
+  const total = r.seat_fils * seats;
+  return { lines: [{ kind: 'seat', count: seats, price_fils: r.seat_fils, amount_fils: total }], total_fils: total };
+}
+
+/**
+ * A departure's seats and bags as booked now (Stage H3): the car's seats (its passengers, Q334 A) and bags, those held
+ * by its bookings (being paid for, confirmed or checked in), and those paid.
+ */
+export interface DepartureLoad {
+  readonly seats: number;
+  readonly large_bags: number;
+  readonly small_bags: number;
+  readonly booked: number;
+  readonly paid: number;
+  readonly large_booked: number;
+  readonly small_booked: number;
+}
+
+/** Seats still free on a departure. */
+export const seatsLeft = (load: DepartureLoad): number => Math.max(0, load.seats - load.booked);
+/** Large suitcases and small bags still free on a departure (first come, first served). */
+export const bagsLeft = (load: DepartureLoad): { readonly large: number; readonly small: number } => ({
+  large: Math.max(0, load.large_bags - load.large_booked),
+  small: Math.max(0, load.small_bags - load.small_booked),
+});
+
+/**
+ * The most bags these seats may bring on this departure: each seat's allowance, while the departure has bags left
+ * (design board 15: "Only 1 large suitcase left on this departure").
+ */
+export function seatBagsCap(
+  answers: TransportAnswers,
+  load: DepartureLoad,
+  seats: number,
+): { readonly large: number; readonly small: number } {
+  const per = seatAllowance(answers);
+  const left = bagsLeft(load);
+  return { large: Math.min(per.large * seats, left.large), small: Math.min(per.small * seats, left.small) };
+}
+
+/**
+ * What seats on a departure ask that it cannot give (Stage H3): more seats than are left (the passengers and the seats
+ * for luggage, Q334 A), or more bags than those seats may bring while it has bags left (Q325 A).
+ */
+export function seatProblems(answers: TransportAnswers, load: DepartureLoad, ride: RideRequest): FieldProblem[] {
+  const problems: FieldProblem[] = [];
+  const seats = ride.passengers + ride.luggage_seats;
+  if (seats > seatsLeft(load)) {
+    problems.push({ field: ride.luggage_seats > 0 ? 'ride.luggage_seats' : 'ride.passengers', message: 'seats_left' });
+    return problems;
+  }
+  const cap = seatBagsCap(answers, load, seats);
+  if (ride.large_bags > cap.large) problems.push({ field: 'ride.large_bags', message: 'too_many_bags' });
+  if (ride.small_bags > cap.small) problems.push({ field: 'ride.small_bags', message: 'too_many_bags' });
+  return problems;
+}
+
+/** A departure runs once its paid seats reach its fewest passengers (a seat for luggage counts, Mohamad 2026-12-23). */
+export const departureRuns = (minPassengers: number, paid: number): boolean => paid >= minPassengers;
+
+/** The moment a departure's fewest passengers must have booked by: its hours before it leaves (Q312 A, Q323 A). */
+export const decidesAtOf = (startsAt: Date, decideHours: number): Date =>
+  new Date(startsAt.getTime() - decideHours * 60 * 60 * 1000);
+
+/**
+ * Seats can be booked on a departure now: until its deadline while it waits for its fewest passengers, and once it
+ * runs up to when it leaves (Q338). After its deadline, one that does not run yet takes no new seats: it is being
+ * decided (its seats still being paid for may make it run) or it is cancelled.
+ */
+export const departureOpen = (
+  d: { readonly status: string; readonly starts_at: string; readonly decides_at: string },
+  at: Date,
+): boolean =>
+  Date.parse(d.starts_at) > at.getTime() &&
+  (d.status === 'runs' || (d.status === 'scheduled' && Date.parse(d.decides_at) > at.getTime()));
+
+/**
+ * A new shared departure as Provider Mode sends it (Stage H3, design board 8): one of the listing's routes, the day and
+ * the time it leaves (Petra), its fewest passengers and its deadline in hours before it leaves.
+ */
+export const DepartureRequestSchema = z.strictObject({
+  route_id: z.string().regex(VERSION_ID_PATTERN, 'value_invalid'),
+  day: z.iso.date({ error: 'date_invalid' }),
+  start_time: z.string().regex(START_TIME_PATTERN, 'time_invalid'),
+  min_passengers: z
+    .int({ error: 'number_invalid' })
+    .min(1, 'number_too_small')
+    .max(MAX_CAR_PASSENGERS, 'too_many_passengers'),
+  decide_hours: z
+    .int({ error: 'number_invalid' })
+    .min(DECIDE_HOURS_MIN, 'number_too_small')
+    .max(DECIDE_HOURS_MAX, 'number_too_big')
+    .refine((h) => h % DECIDE_HOURS_STEP === 0, 'number_invalid'),
+});
+export type DepartureRequest = z.infer<typeof DepartureRequestSchema>;
+
+/**
+ * What stops a new departure, beyond its shape (design board 8): its route takes seats (seatRouteReady), its fewest
+ * passengers fit the car, and its deadline has not passed yet (a departure whose deadline is past would be decided at
+ * once). The day, its working hours and the car being free are the API's checks.
+ */
+export function departureProblems(answers: TransportAnswers, request: DepartureRequest, deadline: Date, at: Date) {
+  const problems: FieldProblem[] = [];
+  const route = (answers.routes ?? []).find((r) => r.id === request.route_id) ?? null;
+  if (!route || !seatRouteReady(answers, route)) problems.push({ field: 'route_id', message: 'route_no_seats' });
+  if (request.min_passengers > (answers.passengers ?? 0)) {
+    problems.push({ field: 'min_passengers', message: 'number_too_big' });
+  }
+  if (deadline.getTime() <= at.getTime()) problems.push({ field: 'decide_hours', message: 'deadline_passed' });
+  return problems;
 }
 
 /** A vehicle visitors can book: its name and every number. */

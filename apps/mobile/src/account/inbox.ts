@@ -31,7 +31,10 @@ export const needsChange = (kind: NotificationKind): boolean =>
   kind === 'listings_paused' ||
   kind === 'document_refused' ||
   // Payouts (C4.2): add your payout details so Petra City can pay you.
-  kind === 'payout_details_needed';
+  kind === 'payout_details_needed' ||
+  // A shared departure without its fewest passengers at its deadline (Stage H3): the visitor's and the driver's.
+  kind === 'shared_ride_cancelled' ||
+  kind === 'departure_cancelled';
 
 /**
  * A decision whose reason is read nowhere else in the app, because the review or the reply it is about is gone (D3):

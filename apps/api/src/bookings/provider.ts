@@ -30,6 +30,7 @@ import {
 import type {
   Booking,
   CheckInsView,
+  DepartureView,
   MoneyLineView,
   ProviderBookingView,
   ProviderBookingsView,
@@ -43,7 +44,17 @@ import { ownership } from '../providers/own.ts';
 import type { ProviderRow } from '../providers/rows.ts';
 import { toDbTime } from '../time.ts';
 import * as emails from './emails.ts';
-import { emailOf, expireBookings, mailBooking, partyView, readBooking, refundAndTell, send, tell } from './routes.ts';
+import {
+  departuresOf,
+  emailOf,
+  expireBookings,
+  mailBooking,
+  partyView,
+  readBooking,
+  refundAndTell,
+  send,
+  tell,
+} from './routes.ts';
 
 export interface ProviderBookingDependencies {
   readonly db: Knex;
@@ -58,14 +69,18 @@ const PAST_SHOWN = 200;
 
 type Row = Record<string, unknown>;
 
-/** A booking as its provider sees it: the visitor's first name and initial, no contact (Q115). */
+/**
+ * A booking as its provider sees it: the visitor's first name and initial, no contact (Q115); seats on a shared
+ * departure with the departure as it stands (Stage H3).
+ */
 const providerView = (
   b: Booking,
   visitorName: string | null,
   at: Date,
   money: MoneyLineView | null = null,
+  departure: DepartureView | null = null,
 ): ProviderBookingView => ({
-  ...partyView(b),
+  ...partyView(b, departure),
   id: b.id,
   code: b.code,
   status: b.status,
@@ -108,8 +123,21 @@ const providerView = (
 });
 
 const visitorNameOf = (row: Row): string | null => (typeof row.visitor_name === 'string' ? row.visitor_name : null);
-const viewOf = (row: Row, at: Date, money: MoneyLineView | null = null): ProviderBookingView =>
-  providerView(readBooking(row), visitorNameOf(row), at, money);
+const viewOf = (
+  row: Row,
+  at: Date,
+  money: MoneyLineView | null = null,
+  departures: ReadonlyMap<string, DepartureView> = new Map(),
+): ProviderBookingView => {
+  const b = readBooking(row);
+  return providerView(
+    b,
+    visitorNameOf(row),
+    at,
+    money,
+    b.departure_id ? (departures.get(b.departure_id) ?? null) : null,
+  );
+};
 
 /** Paid bookings with their visitor's name (the name only): one being paid, or never paid, is not the provider's yet. */
 const withVisitor = (db: Knex) =>
@@ -135,7 +163,7 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
     const provider = await approvedProvider(res);
     if (!provider) return;
     const at = now();
-    await expireBookings(db, at, mailer);
+    await expireBookings(db, at, mailer, pack);
     const today = petraDate(at);
     const coming = (await withVisitor(db)
       .where('bookings.provider_id', provider.id)
@@ -153,8 +181,11 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
       ])
       .limit(PAST_SHOWN)) as Row[];
     const money = await providerMoney(db, provider, at);
+    const departures = await departuresOf(db, [...coming].map(readBooking));
     const result: ProviderBookingsView = {
-      bookings: [...coming, ...past].map((row) => viewOf(row, at, money.byBooking.get(String(row.id)) ?? null)),
+      bookings: [...coming, ...past].map((row) =>
+        viewOf(row, at, money.byBooking.get(String(row.id)) ?? null, departures),
+      ),
     };
     res.json(result);
   });
@@ -163,17 +194,24 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
     const provider = await approvedProvider(res);
     if (!provider) return;
     const at = now();
-    await expireBookings(db, at, mailer);
+    await expireBookings(db, at, mailer, pack);
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, 'not_found');
-    res.json(viewOf(row, at, (await providerMoney(db, provider, at)).byBooking.get(String(row.id)) ?? null));
+    res.json(
+      viewOf(
+        row,
+        at,
+        (await providerMoney(db, provider, at)).byBooking.get(String(row.id)) ?? null,
+        await departuresOf(db, [readBooking(row)]),
+      ),
+    );
   });
 
   router.post('/account/provider/bookings/:id/confirm', requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
     if (!provider) return;
     const at = now();
-    await expireBookings(db, at, mailer);
+    await expireBookings(db, at, mailer, pack);
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, 'not_found');
     const before = readBooking(row);
@@ -213,7 +251,7 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
     const body = readBody(BookingReasonRequestSchema, req, res);
     if (!body) return;
     const at = now();
-    await expireBookings(db, at, mailer);
+    await expireBookings(db, at, mailer, pack);
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, 'not_found');
     const before = readBooking(row);
@@ -255,7 +293,7 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
     const body = readBody(BookingReasonRequestSchema, req, res);
     if (!body) return;
     const at = now();
-    await expireBookings(db, at, mailer);
+    await expireBookings(db, at, mailer, pack);
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, 'not_found');
     const before = readBooking(row);
@@ -299,7 +337,7 @@ export function providerBookingRoutes({ db, now, mailer = null, pack = null }: P
     const body = readBody(CheckInRequestSchema, req, res);
     if (!body) return;
     const at = now();
-    await expireBookings(db, at, mailer);
+    await expireBookings(db, at, mailer, pack);
     const results: CheckInsView['results'][number][] = [];
     for (const item of body.check_ins) {
       // Made on the phone at that moment (without signal, it comes later); a phone clock running ahead counts as now.

@@ -111,6 +111,9 @@ function lineWords(
       });
     case 'group':
       return t('bookingsAdmin.line.group');
+    case 'seat':
+      // Seats on a shared departure (Stage H3): "3 seats × 20.000 JOD".
+      return t('bookingsAdmin.line.seats', { count: line.count, price: jod(line.price_fils) });
     case 'vehicle':
       // The new Driver's whole car (Stage H2): the route is the booking's version, so there is no vehicle name.
       if (ride) return t('bookingsAdmin.line.wholeCar');
@@ -266,7 +269,8 @@ function TripCard({ b }: { b: AdminBookingView }) {
 }
 
 /**
- * The new Driver's ride (Stage H2): its route, the whole car, the pickup, the driver's meeting and drop-off points as
+ * The new Driver's ride (Stage H2): its route, the whole car or seats on a shared departure (Stage H3, with the
+ * departure's seats booked, bags left and whether it runs), the pickup, the driver's meeting and drop-off points as
  * booked (1A) in words and on the map, until when the car is kept (twice the route's time), and who is travelling with
  * their luggage by size.
  */
@@ -281,6 +285,8 @@ function RideCard({
   const theme = useCurrentTheme();
   const trip = b.trip;
   const kept = trip?.kept_until ? petraTime(new Date(trip.kept_until)) : null;
+  // Seats on a shared departure (Stage H3): the departure as it stands now.
+  const departure = trip?.departure ?? null;
   const marks = useMemo<RoutePointMark[]>(
     () =>
       (['meeting', 'dropoff'] as const).map((end) => ({
@@ -294,6 +300,8 @@ function RideCard({
   );
   const who = [
     t('bookingsAdmin.trip.passengers', { count: b.guests }),
+    // Seats on a shared departure (Stage H3) may take extra seats for luggage.
+    ...(ride.luggage_seats ? [t('bookingsAdmin.ride.luggageSeats', { count: ride.luggage_seats })] : []),
     ...(ride.large_bags ? [t('bookingsAdmin.ride.large', { count: ride.large_bags })] : []),
     ...(ride.small_bags ? [t('bookingsAdmin.ride.small', { count: ride.small_bags })] : []),
   ].join(' · ');
@@ -315,6 +323,28 @@ function RideCard({
         <dd>{ride.dropoff.words}</dd>
         <dt>{t('bookingsAdmin.ride.car')}</dt>
         <dd>{kept ? t('bookingsAdmin.ride.kept', { from: b.start_time, to: kept }) : '—'}</dd>
+        {departure && (
+          <>
+            <dt>{t('bookingsAdmin.ride.departure')}</dt>
+            <dd>
+              {t('bookingsAdmin.ride.departureLine', {
+                booked: departure.booked,
+                seats: departure.seats,
+                large: departure.large_left,
+                small: departure.small_left,
+              })}
+              {' · '}
+              {departure.status === 'cancelled'
+                ? t(`bookingsAdmin.ride.departureCancelled.${departure.cancelled_by ?? 'provider'}`)
+                : departure.status === 'runs' || departure.paid >= departure.min_passengers
+                  ? t('bookingsAdmin.ride.departureRuns', { count: departure.min_passengers })
+                  : t('bookingsAdmin.ride.departureNeeds', {
+                      count: departure.min_passengers,
+                      deadline: formatDate(departure.decides_at),
+                    })}
+            </dd>
+          </>
+        )}
         <dt>{t('bookingsAdmin.trip.who')}</dt>
         <dd>{who}</dd>
       </dl>
@@ -797,7 +827,9 @@ export function BookingPage({ id }: { id: string }) {
   const priceFor = b.stay
     ? null
     : b.trip?.ride
-      ? t('bookingsAdmin.ride.price', { price: jod(b.price_fils) })
+      ? t(b.trip.ride.kind === 'seat' ? 'bookingsAdmin.ride.pricePerSeat' : 'bookingsAdmin.ride.price', {
+          price: jod(b.price_fils),
+        })
       : b.trip
         ? t(b.price_unit === 'hour' ? 'bookingsAdmin.trip.perHour' : 'bookingsAdmin.trip.perVehicle', {
             price: jod(b.price_fils),

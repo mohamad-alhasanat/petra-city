@@ -85,7 +85,8 @@ import {
   WorkHoursFields,
   routeTyped,
 } from '../../src/provider/RidesFields';
-import { newRoute, ridesChecks, workingDays } from '../../src/provider/rides';
+import { DeparturesFields, useListingDepartures } from '../../src/provider/DeparturesFields';
+import { bookedOnDepartures, comingDepartures, newRoute, ridesChecks, workingDays } from '../../src/provider/rides';
 import type { RidesCheck, RouteDraft } from '../../src/provider/rides';
 import type { AddStep, ListingDraft } from '../../src/provider/draft';
 import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
@@ -102,9 +103,14 @@ export default function AddListing() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  // `open`: a step to open on (Today and Calendar open a driver's Hours and departures, Stage H3).
+  const { id, open } = useLocalSearchParams<{ id?: string; open?: string }>();
   const { provider, existing, setExisting, form, set, setForm, lists, addOption, loading, loadError, retry, save } =
     useListingEditor(id);
+  // A Driver listing's shared departures (Stage H3), read from the API once it is saved as one.
+  const departures = useListingDepartures(
+    existing && existing.type === 'amenities' && existing.listing.transport?.service === 'routes' ? existing.id : null,
+  );
   // The new Provider Agreement first (Q209): Send stays off until it is accepted.
   const agreement = useAgreementGate();
   const [step, setStep] = useState(1);
@@ -133,10 +139,12 @@ export default function AddListing() {
       .filter((s): s is number => s !== null);
     // A driver's listing (Stage H) has no name step first: it may stop at its first step.
     const first = routesListing(provider.category, existing.listing.transport) ? 1 : 2;
-    const at = steps.length > 0 ? Math.max(first, Math.min(...steps)) : addStepsOf(provider.category, service).length;
+    const all = addStepsOf(provider.category, service);
+    const asked = all.findIndex((s) => s === open) + 1;
+    const at = asked > 0 ? asked : steps.length > 0 ? Math.max(first, Math.min(...steps)) : all.length;
     setStep(at);
     setOpenedAt(at);
-  }, [existing, id, provider]);
+  }, [existing, id, open, provider]);
 
   // Android's back button goes one step back.
   useFocusEffect(
@@ -387,6 +395,7 @@ export default function AddListing() {
         languages: form.languages.length,
         description: form.description,
         days: workingDays(form.week),
+        departures: comingDepartures(departures.view?.departures ?? [], new Date()),
         visitorPhone: provider.visitor_phone !== null,
       })
     : [];
@@ -414,7 +423,9 @@ export default function AddListing() {
       : checks;
   /** The step's name and line: a bookable listing's price step is "Price and booking"; a trip's asks its vehicles. */
   const stepKey = stepId === 'price' && trips ? 'tripPrice' : activity && stepId === 'price' ? 'priceBooking' : stepId;
-  const stepName = routes ? t(`provider.rides.steps.${stepId}`) : t(`provider.addFlow.steps.${stepKey}`);
+  // Step 8 is Hours and departures when shared rides are offered (design board 8).
+  const ridesStep = stepId === 'workhours' && form.rides.sharedRides ? 'workhoursShared' : stepId;
+  const stepName = routes ? t(`provider.rides.steps.${ridesStep}`) : t(`provider.addFlow.steps.${stepKey}`);
   const stepIntro = routes ? t(`provider.rides.intro.${stepId}`) : t(`provider.addFlow.intro.${stepKey}`);
   const hoursError =
     hoursChecked && hoursIssue ? t('provider.form.hoursProblem', { day: t(`days.${hoursIssue}`) }) : null;
@@ -591,7 +602,13 @@ export default function AddListing() {
         <RideFeaturesFields form={form} set={set} error={error} lists={lists} addOption={addOption} />
       )}
       {routes && stepId === 'capacity' && (
-        <CapacityFields form={form} set={set} error={error} tried={tried.has('check')} />
+        <CapacityFields
+          form={form}
+          set={set}
+          error={error}
+          tried={tried.has('check')}
+          booked={bookedOnDepartures(departures.view?.departures ?? [], new Date())}
+        />
       )}
       {routes && stepId === 'languages' && (
         <RideLanguagesFields
@@ -605,11 +622,37 @@ export default function AddListing() {
       )}
       {routes && stepId === 'about' && <RideAboutFields form={form} set={set} error={error} />}
       {routes && stepId === 'workhours' && (
-        <WorkHoursFields form={form} set={set} error={error} tried={tried.has('check')} />
+        <WorkHoursFields
+          form={form}
+          set={set}
+          error={error}
+          tried={tried.has('check')}
+          departures={
+            form.rides.sharedRides ? (
+              <DeparturesFields
+                listingId={existing?.id ?? null}
+                form={form}
+                departures={departures}
+                // Saved first, so the API checks the hours and routes shown; what waits for review stays as sent.
+                beforeAdd={
+                  waiting
+                    ? null
+                    : async () => {
+                        await save(false);
+                      }
+                }
+              />
+            ) : null
+          }
+        />
       )}
       {routes && stepId === 'check' && existing && (
         <>
-          <RidesSummary item={existing} name={listingName(t, input)} lines={summaryLines(t, form, lists)} />
+          <RidesSummary
+            item={existing}
+            name={listingName(t, input)}
+            lines={summaryLines(t, form, lists, comingDepartures(departures.view?.departures ?? [], new Date()))}
+          />
           <View style={styles.part}>
             <RidesCheckList
               checks={allChecks}
@@ -789,7 +832,7 @@ export default function AddListing() {
 }
 
 /** The new Driver's summary lines on Check and send (design board 9). */
-function summaryLines(t: TFunction, form: ListingDraft, lists: OptionLists): string[] {
+function summaryLines(t: TFunction, form: ListingDraft, lists: OptionLists, departures: number): string[] {
   const rides = form.rides;
   const which =
     rides.privateRides && rides.sharedRides
@@ -816,6 +859,8 @@ function summaryLines(t: TFunction, form: ListingDraft, lists: OptionLists): str
     t(`provider.rides.summaryRides.${which}`),
     languages ? t('provider.rides.summaryLanguages', { car, languages }) : car,
     t('provider.rides.summaryRoutes', { count: rides.routes.length, days }),
+    // Shared rides: the departures coming (design board 9).
+    ...(rides.sharedRides ? [t('provider.rides.summaryDepartures', { count: departures })] : []),
   ];
 }
 

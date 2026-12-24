@@ -262,6 +262,14 @@ export async function deleteRecord(
   // Its bookings (migration 021): the upcoming ones are cancelled; every one keeps its record.
   if (isListingType(type) && (await tableExists(trx, 'bookings')))
     bookings.push(...(await releaseBookings(trx, type, id, at)));
+  // Its shared departures (Stage H3, migration 045): deleted with it; their bookings keep their own copy of the ride.
+  if (type === 'amenities' && (await columnExists(trx, 'bookings', 'departure_id'))) {
+    const departures = (await trx('transport_departures').where({ listing_id: id }).pluck('id')) as string[];
+    if (departures.length > 0) {
+      await trx('bookings').whereIn('departure_id', departures).update({ departure_id: null });
+      await trx('transport_departures').whereIn('id', departures).delete();
+    }
+  }
   // Its reviews (migration 023, D1): deleted with it (Q90).
   if (isListingType(type) && (await tableExists(trx, 'reviews'))) {
     await trx('reviews').where({ listing_type: type, listing_id: id }).delete();
