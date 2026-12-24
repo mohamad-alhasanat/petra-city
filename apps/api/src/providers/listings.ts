@@ -259,6 +259,13 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
         ...(await answersKnownProblems(db, experienceColumns(input.experience), 'experience', provider.id)),
       );
     }
+    // A driver's Vehicle features (Stage H, Q339 A): values of their list, their own waiting ones too (Q143).
+    if (rule.questions === 'transport' && input.transport && input.transport.features.length > 0) {
+      const known = await optionValues(db, 'vehicle_feature', provider.id);
+      if (input.transport.features.some((value) => !known.has(value))) {
+        problems.push({ field: 'transport.features', message: 'choice_required' });
+      }
+    }
     // A place to stay's answers (Stage F8): their choices in their lists; its room photos are checked with its gallery.
     if (rule.questions === 'stay' && input.stay) {
       problems.push(...(await stayKnownProblems(db, stayColumns(input.stay), 'stay', null, provider.id)));

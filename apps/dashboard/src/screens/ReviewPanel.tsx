@@ -3,8 +3,9 @@
 // listing's quality (Q94, the rules the provider sees), and Publish or Send back with a reason the provider sees on
 // Today and by email. The full record page stays one link away, for corrections before publishing. A transport
 // listing also shows its trip, its vehicles and its cancellation rule, and its price as "From" its cheapest vehicle
-// (Stage F7).
-import { useEffect, useState } from 'react';
+// (Stage F7). The new Driver's (Stage H) shows its rides, each route with its prices, time and points, its car and
+// features, and its meeting and drop-off points on the map of Jordan.
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,6 +13,7 @@ import {
   formatJod,
   isBookedService,
   isListingType,
+  isRoutesService,
   kindListOf,
   listingFromRecord,
   listingQuality,
@@ -40,7 +42,20 @@ import { api, post } from '../api.ts';
 import { marketplaceChanged } from '../marketplace.ts';
 import { useOptions } from '../options.ts';
 import { providerPath, recordPath, sectionByType } from '../router.ts';
-import { ErrorNotice, TextAreaField, fieldError, fieldLabel, fieldMessage, formatDate } from '../ui.tsx';
+import {
+  ErrorNotice,
+  TextAreaField,
+  fieldError,
+  fieldLabel,
+  fieldMessage,
+  formatDate,
+  useCurrentTheme,
+} from '../ui.tsx';
+import { MapFallback } from '../map/MapFallback.tsx';
+import type { RoutePointMark } from '../map/PointsMap.tsx';
+
+/** The map code (MapLibre) loads only when a map is shown, so the rest of the dashboard stays light. */
+const PointsMap = lazy(() => import('../map/PointsMap.tsx').then((m) => ({ default: m.PointsMap })));
 
 type Values = Record<string, unknown>;
 
@@ -89,9 +104,15 @@ function minutesWords(t: TFunction, minutes: number): string {
  * A transport listing's trip, vehicles and cancellation (Stage F7): "One-way transfer · Test Airport ⇄ Test Town ·
  * 3 h one way"; each vehicle with its room, how many and its price; the rule. Nothing for any other listing.
  */
-function tripLines(t: TFunction, trip: TransportInput | null, cancellation: string | null): Line[] {
+function tripLines(
+  t: TFunction,
+  lists: OptionLists | null,
+  trip: TransportInput | null,
+  cancellation: string | null,
+): Line[] {
   if (!trip) return [];
   const value = (key: string, now: string): Line => ({ key, before: '', now });
+  if (isRoutesService(trip.service)) return routesLines(t, lists, trip, cancellation);
   const service = trip.service ? t(`transport.services.${trip.service}`) : '';
   const way =
     trip.service === 'one_way' || trip.service === 'return'
@@ -137,6 +158,67 @@ function tripLines(t: TFunction, trip: TransportInput | null, cancellation: stri
     value('trip', [service, way, length].filter(Boolean).join(' · ')),
     value('vehicles', vehicles),
     value('cancellation', booked && cancellation ? t(`versions.rule.${cancellation}`) : ''),
+  ];
+}
+
+/** "31.72000, 35.99000" for a pin. */
+const pinWords = (p: { readonly lng: number; readonly lat: number }) => `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`;
+
+/**
+ * The new Driver's answers (Stage H): its rides; each route with its prices, time and both points in words and as a
+ * pin; its car with its bags; its features; its cancellation rule.
+ */
+function routesLines(
+  t: TFunction,
+  lists: OptionLists | null,
+  trip: TransportInput,
+  cancellation: string | null,
+): Line[] {
+  const value = (key: string, now: string): Line => ({ key, before: '', now });
+  const offered = (on: boolean | null | undefined) => on === true;
+  const rides = [
+    offered(trip.private_rides) ? t('transport.privateRides') : null,
+    offered(trip.shared_rides) ? t('transport.sharedRides') : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const point = (end: 'meeting' | 'dropoff', p: TransportInput['routes'][number]['meeting']) =>
+    `  ${end === 'meeting' ? 'A' : 'B'} · ${t(`transport.${end}`)}: ${p ? `${p.words || '—'} (${pinWords(p)})` : '—'}`;
+  const routes = (trip.routes ?? [])
+    .map((r, i) =>
+      [
+        [
+          `${i + 1}. ${r.from || '—'} → ${r.to || '—'}`,
+          offered(trip.private_rides) && r.car_fils !== null
+            ? t('transport.carPrice', { price: formatJod(r.car_fils) })
+            : null,
+          offered(trip.shared_rides) && r.seat_fils !== null
+            ? t('transport.seatPrice', { price: formatJod(r.seat_fils) })
+            : null,
+          r.minutes !== null ? minutesWords(t, r.minutes) : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        point('meeting', r.meeting),
+        point('dropoff', r.dropoff),
+      ].join('\n'),
+    )
+    .join('\n');
+  const car = [
+    trip.passengers !== null && trip.passengers !== undefined
+      ? t('listingsReview.panel.passengers', { count: trip.passengers })
+      : null,
+    trip.large_bags !== null && trip.large_bags !== undefined ? `${t('transport.largeBags')} ${trip.large_bags}` : null,
+    trip.small_bags !== null && trip.small_bags !== undefined ? `${t('transport.smallBags')} ${trip.small_bags}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return [
+    value('rides', rides),
+    value('routes', routes),
+    value('car', car),
+    value('vehicle_features', (trip.features ?? []).map((f) => optionWords(t, lists, 'vehicle_feature', f)).join(', ')),
+    value('cancellation', cancellation ? t(`versions.rule.${cancellation}`) : ''),
   ];
 }
 
@@ -288,15 +370,21 @@ function listingLines(
   const trip = listing.transport ? transportPrice(transportColumns(listing.transport)) : null;
   // A place to stay with its room types: "From" its cheapest per night (Stage F8).
   const rooms = listing.stay ? stayPrice(stayColumns(listing.stay)) : null;
+  const routes = isRoutesService(listing.transport?.service);
   const price = rooms
     ? t('listingsReview.panel.fromPerNight', { amount: formatJod(rooms.price_fils) })
-    : trip
-      ? t(trip.price_unit === 'hour' ? 'listingsReview.panel.fromPerHour' : 'listingsReview.panel.fromPerVehicle', {
+    : trip && routes
+      ? // The new Driver (Stage H): "From" its cheapest whole car, else its cheapest seat.
+        t(trip.price_unit === 'person' ? 'listingsReview.panel.fromPerSeat' : 'listingsReview.panel.fromPerCar', {
           amount: formatJod(trip.price_fils),
         })
-      : listing.price_fils !== null
-        ? `${formatJod(listing.price_fils)} JOD${listing.price_unit ? ` · ${t(`options.price_unit.${listing.price_unit}`, { defaultValue: words(listing.price_unit) })}` : ''}`
-        : (listing.price_info ?? '');
+      : trip
+        ? t(trip.price_unit === 'hour' ? 'listingsReview.panel.fromPerHour' : 'listingsReview.panel.fromPerVehicle', {
+            amount: formatJod(trip.price_fils),
+          })
+        : listing.price_fils !== null
+          ? `${formatJod(listing.price_fils)} JOD${listing.price_unit ? ` · ${t(`options.price_unit.${listing.price_unit}`, { defaultValue: words(listing.price_unit) })}` : ''}`
+          : (listing.price_info ?? '');
   const contact = [listing.phone, listing.whatsapp && `WhatsApp ${listing.whatsapp}`, listing.website]
     .filter(Boolean)
     .join(' · ');
@@ -348,7 +436,7 @@ function listingLines(
     value('who_can_join', whoCanJoin),
     value('booking', booking),
     value('meeting_point', listing.meeting_point ?? ''),
-    ...tripLines(t, listing.transport ?? null, listing.cancellation ?? null),
+    ...tripLines(t, lists, listing.transport ?? null, listing.cancellation ?? null),
     ...stayLines(t, lists, listing.stay ?? null, listing),
     ...restaurantLines(t, lists, listing.restaurant ?? null),
     value('contact', contact),
@@ -374,8 +462,9 @@ function linesOf(t: TFunction, lists: OptionLists | null, type: string, record: 
       : offerLines(offerFromRecord(r));
   const now = read(record);
   if (!published) return now;
-  const before = read(published);
-  return now.map((line, i) => ({ ...line, before: before[i]?.now ?? '' }));
+  // By the field's key: a trip changed into routes (Stage H) has other lines than it had.
+  const before = new Map(read(published).map((line) => [line.key, line.now]));
+  return now.map((line) => ({ ...line, before: before.get(line.key) ?? '' }));
 }
 
 /** How a field shows in the table: hours and a pin as "set", empty as a dash. */
@@ -465,6 +554,7 @@ export function ReviewPanel({ item, onDone }: { item: ListingToReview; onDone: (
       {detail && (
         <>
           <Changes item={item} record={detail.record as unknown as Values} photos={photos} />
+          {listing && <RoutePoints type={item.type} record={detail.record as unknown as Values} />}
 
           <h3>{t('listingsReview.panel.checks')}</h3>
           {detail.problems.length === 0 ? (
@@ -602,6 +692,51 @@ function Changes({ item, record, photos }: { item: ListingToReview; record: Valu
         </div>
       )}
       {unchanged > 0 && <p className="hint">{t('listingsReview.panel.unchanged', { count: unchanged })}</p>}
+    </>
+  );
+}
+
+/**
+ * A driver's meeting and drop-off points (Stage H), as sent now, on the map of Jordan: route 2's are 2A and 2B. Nothing
+ * for any other listing.
+ */
+function RoutePoints({ type, record }: { type: string; record: Values }) {
+  const { t } = useTranslation();
+  const theme = useCurrentTheme();
+  const routes = useMemo(() => {
+    const transport = isListingType(type) ? (listingFromRecord(type, record).transport ?? null) : null;
+    return transport && isRoutesService(transport.service) ? (transport.routes ?? []) : null;
+  }, [type, record]);
+  const marks = useMemo<RoutePointMark[]>(
+    () =>
+      (routes ?? []).flatMap((r, i) =>
+        (['meeting', 'dropoff'] as const).flatMap((end) => {
+          const p = r[end];
+          return p
+            ? [
+                {
+                  lng: p.lng,
+                  lat: p.lat,
+                  label: `${i + 1}${end === 'meeting' ? 'A' : 'B'}`,
+                  end,
+                  name: t('transport.pointName', { n: i + 1, point: t(`transport.${end}`), words: p.words || '—' }),
+                },
+              ]
+            : [];
+        }),
+      ),
+    [routes, t],
+  );
+  if (!routes) return null;
+  return (
+    <>
+      <h3>{t('transport.pointsMap')}</h3>
+      <p className="hint">{t('listingsReview.panel.pointsHint')}</p>
+      <MapFallback>
+        <Suspense fallback={<div className="district-map" aria-busy="true" />}>
+          <PointsMap theme={theme} points={marks} label={t('transport.pointsMap')} />
+        </Suspense>
+      </MapFallback>
     </>
   );
 }

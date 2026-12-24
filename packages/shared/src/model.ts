@@ -285,11 +285,32 @@ export type ExperienceAnswers = z.infer<typeof ExperienceAnswersSchema>;
  * the first four in the app; rentals, buses sold per seat and luggage-only transfers are "not booked in the app" and
  * keep a price, a unit and hours, without Book. Built-in values the booking relies on, never a choice list.
  */
-export const TRANSPORT_SERVICES = ['one_way', 'return', 'by_hour', 'full_day', 'not_booked'] as const;
+export const TRANSPORT_SERVICES = ['one_way', 'return', 'by_hour', 'full_day', 'routes', 'not_booked'] as const;
 export type TransportService = (typeof TRANSPORT_SERVICES)[number];
-/** The services visitors book in the app (Q213). */
+/**
+ * The trips with a driver visitors booked in the app from Stage F7 (Q213). The new Driver (Stage H, `routes`) replaces
+ * them (Q317 A): no new listing chooses one, and their listings wait for their driver's routes.
+ */
 export const BOOKED_SERVICES = ['one_way', 'return', 'by_hour', 'full_day'] as const;
 export type BookedService = (typeof BOOKED_SERVICES)[number];
+/**
+ * The new Driver (Stage H; Mohamad, 2026-12-21 to 2026-12-24, Q303–Q339, design approved 2026-12-24): one vehicle
+ * (Q307), private rides for the whole car and/or seats on shared departures (Q306, Q314), on up to 20 routes (Q319),
+ * each one way (Q311), A to B only (Q318), with a fixed whole-car price and seat price in whole JOD (Q309, Q310), the
+ * time it takes (Q322), and a meeting point and a drop-off point the driver sets in words and as an exact pin, anywhere
+ * in Jordan (Q303, Q327, Q328). Visitors only see the points and book.
+ */
+export const ROUTES_SERVICE = 'routes' satisfies TransportService;
+export const MAX_ROUTES = 20;
+/** A route's time, in 30-minute steps (the design's stepper): from 30 minutes to 12 hours. */
+export const ROUTE_MINUTES_STEP = 30;
+export const MIN_ROUTE_MINUTES = 30;
+export const MAX_ROUTE_MINUTES = 720;
+/** The car's passengers (everyone, babies too, Q334 A) and its luggage space (Q325), as the design's steppers. */
+export const MAX_CAR_PASSENGERS = 50;
+export const MAX_CAR_BAGS = 30;
+/** The words of a meeting or drop-off point, and of a route's From and To. */
+export const POINT_WORDS_MAX = 200;
 /** A transport listing's vehicles, its versions (Q163, Q212): at most 3. */
 export const MAX_VEHICLES = 3;
 export const MAX_VEHICLE_SEATS = 60;
@@ -328,6 +349,34 @@ export const VehicleSchema = z.object({
 export type Vehicle = z.infer<typeof VehicleSchema>;
 
 /**
+ * A route's meeting point (A, where the car waits) or drop-off point (B, where visitors leave it), as the driver set it
+ * (Q327, Q328): their words and the exact pin, anywhere in Jordan (Q303). Never a place on the Map tab or in search.
+ */
+export const RoutePointSchema = z.object({
+  words: LocalizedTextSchema,
+  lng: LngSchema,
+  lat: LatSchema,
+});
+export type RoutePoint = z.infer<typeof RoutePointSchema>;
+
+/**
+ * One of the new Driver's routes (Stage H, Q319, Q322): From and To in the driver's words, the whole-car price and the
+ * seat price in fils (whole JOD, Q310; each only when its ride is offered), the time it takes in minutes, and its two
+ * points. Null is "not said yet" in a draft; sending needs what the rides offered use.
+ */
+export const RouteSchema = z.object({
+  id: z.string().regex(VERSION_ID_PATTERN),
+  from: LocalizedTextSchema.nullable(),
+  to: LocalizedTextSchema.nullable(),
+  car_fils: z.int().min(0).nullable(),
+  seat_fils: z.int().min(0).nullable(),
+  minutes: z.int().min(1).max(MAX_ROUTE_MINUTES).nullable(),
+  meeting: RoutePointSchema.nullable(),
+  dropoff: RoutePointSchema.nullable(),
+});
+export type Route = z.infer<typeof RouteSchema>;
+
+/**
  * A transport listing's own answers (Stage F7; Mohamad, 2026-11-21, Q212–Q218, canvas approved the same day), after
  * Viator's Transport questions, in our own words: the service; a transfer's two ends in words, any place, never a pin
  * (Q158, Q214), and whether it runs both ways; by the hour or for a full day, the area served; the drive time one way
@@ -344,6 +393,15 @@ export const TransportAnswersSchema = z.object({
   min_hours: z.int().min(1).max(MAX_TRIP_HOURS).nullable(),
   day_hours: z.int().min(1).max(MAX_DAY_HOURS).nullable(),
   vehicles: z.array(VehicleSchema).max(MAX_VEHICLES).nullable(),
+  // The new Driver (Stage H, `routes`): the rides offered (Q306, Q314), the routes (Q319), the car's passengers and
+  // luggage space (Q325), and its features (Q339). Missing in a listing saved before Stage H, which reads as not said.
+  private_rides: z.boolean().nullable().optional(),
+  shared_rides: z.boolean().nullable().optional(),
+  routes: z.array(RouteSchema).max(MAX_ROUTES).nullable().optional(),
+  passengers: z.int().min(1).max(MAX_CAR_PASSENGERS).nullable().optional(),
+  large_bags: z.int().min(0).max(MAX_CAR_BAGS).nullable().optional(),
+  small_bags: z.int().min(0).max(MAX_CAR_BAGS).nullable().optional(),
+  features: z.array(z.string()).nullable().optional(),
 });
 export type TransportAnswers = z.infer<typeof TransportAnswersSchema>;
 
@@ -405,6 +463,11 @@ export const FACILITY_OPTIONS = [
   'lift',
   'visitor_centre_shuttle',
 ] as const;
+/**
+ * The first options of a driver's Vehicle features and services (Stage H, Q339 A): the design's four, Child seat left
+ * out (Q333 C). An open list: Mohamad renames, adds to or deletes them, and drivers add their own (Q143); migration 044.
+ */
+export const VEHICLE_FEATURE_OPTIONS = ['air_conditioning', 'wifi', 'usb_chargers', 'phone_holder'] as const;
 export const ROOM_FEATURE_OPTIONS = [
   'private_bathroom',
   'shared_bathroom',

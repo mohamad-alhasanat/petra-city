@@ -19,10 +19,12 @@ import {
   PACK_SCHEMA,
   PETRA_DISTRICT,
   checkRecord,
+  isBookedService,
   newId,
   petraDate,
   roomPhotosIn,
   stayOf,
+  transportOf,
   CONTACT_FIELDS,
 } from '@petra-city/shared';
 import type {
@@ -244,6 +246,12 @@ export function prepareRecord(type: ContentType, id: string, pd: Values, source:
           PETRA_DISTRICT,
           `${type}/${id}`,
         ).map((i) => ({ rule: i.rule, detail: i.message }));
+  // A trip booked the old way (Stage F7) is replaced by the new Driver's routes (Stage H, Q317 A): out of the app until
+  // its driver adds routes and Petra City publishes them. Its bookings already made still run.
+  const oldTrip = type === 'amenities' && isBookedService(transportOf(pd)?.service);
+  const allIssues = oldTrip
+    ? [...issues, { rule: 'old_trip', detail: `${String(transportOf(pd)?.service)}: waits for its routes` }]
+    : issues;
 
   const record: Values = {};
   for (const [key, value] of Object.entries(pd)) if (!INTERNAL.has(key)) record[key] = value;
@@ -269,7 +277,7 @@ export function prepareRecord(type: ContentType, id: string, pd: Values, source:
     record.places = pd.linked_places ?? [];
   }
   const media = ((pd.media as { files?: MediaCopy[] } | undefined)?.files ?? []) as MediaCopy[];
-  return { record, issues, media, route };
+  return { record, issues: allIssues, media, route };
 }
 
 /** A listing in the app: its table, owner and first publish, and its record as the app gets it. */

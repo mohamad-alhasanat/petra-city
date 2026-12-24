@@ -10,6 +10,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeLegalPages } from '../legal/web.ts';
+import { JORDAN_MAP } from '../../packages/shared/src/jordan-map.generated.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const worktree = join(root, '.deploy');
@@ -32,6 +33,14 @@ if (git(['status', '--porcelain', '--untracked-files=no']) !== '') {
   process.exit(1);
 }
 const sourceCommit = git(['rev-parse', '--short', 'HEAD']);
+
+// Our street map of Jordan (Stage H, Q330 A) is kept out of main (pnpm map:jordan makes it, about 51 MB); it goes to the
+// server in the deploy build, next to the content (<content>/map/), where the app and the dashboard read it online.
+const jordanMap = join(root, 'data', 'map-jordan');
+if (!existsSync(join(jordanMap, JORDAN_MAP.file)) || !existsSync(join(jordanMap, 'fonts'))) {
+  console.error(`data/map-jordan/${JORDAN_MAP.file} or its fonts are missing: run pnpm map:jordan first.`);
+  process.exit(1);
+}
 
 console.log('Building the API and the dashboard…');
 run('pnpm', ['--filter', '@petra-city/api', 'build']);
@@ -71,6 +80,11 @@ cpSync(join(root, 'apps', 'dashboard', 'dist'), join(worktree, 'admin'), { recur
 writeLegalPages(join(worktree, 'legal'));
 // The district elevation file (Q57) for trail ascent and descent, read by the API.
 cpSync(join(root, 'data', 'elevation'), join(worktree, 'api', 'elevation'), { recursive: true });
+// The street map of Jordan with its fonts and .htaccess (not its provenance file, map.json).
+cpSync(jordanMap, join(worktree, 'content-map'), {
+  recursive: true,
+  filter: (src) => !src.endsWith('map.json') && !src.endsWith('.part'),
+});
 // Server scripts (run by cPanel cron), with Unix line endings.
 writeFileSync(
   join(worktree, 'api', 'backup-db.sh'),
@@ -131,6 +145,14 @@ rm -rf "$WEB/legal.old"
 if [ -d "$WEB/legal" ]; then mv "$WEB/legal" "$WEB/legal.old"; fi
 mv "$WEB/legal.new" "$WEB/legal"
 rm -rf "$WEB/legal.old"
+# The street map of Jordan (Stage H): added next to the content. Older builds stay, for apps that still read them;
+# removing them is a cleanup Mohamad confirms.
+if [ -d "$SRC/content-map" ]; then
+  mkdir -p "$WEB/content/map"
+  cp -R "$SRC/content-map/." "$WEB/content/map/"
+  find "$WEB/content/map" -type d -exec chmod 755 {} +
+  find "$WEB/content/map" -type f -exec chmod 644 {} +
+fi
 # 3. Restart the API (it migrates the database on start; check /api/health → "schema": "ok").
 touch "$API/tmp/restart.txt"
 echo "Deployed: $(tail -n 1 "$SRC/DEPLOY.md")"

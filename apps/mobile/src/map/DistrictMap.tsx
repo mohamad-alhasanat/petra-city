@@ -16,7 +16,17 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react
 import { MapPin } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { DISTRICT_MAP, PETRA_DISTRICT, containsPosition, districtMapBounds, radius, space } from '@petra-city/shared';
+import {
+  DISTRICT_MAP,
+  JORDAN_BOUNDS,
+  JORDAN_MAP,
+  PETRA_DISTRICT,
+  containsPosition,
+  districtMapBounds,
+  radius,
+  space,
+} from '@petra-city/shared';
+import type { StyleSpecification } from '@maplibre/maplibre-react-native';
 import type { Position, Walk } from '@petra-city/shared';
 import { useTheme } from '../theme';
 import { AppText } from '../ui';
@@ -1112,6 +1122,97 @@ export function PinPicker({ start, onChange }: { start: Position | null; onChang
       <View pointerEvents="none" style={styles.pickPin}>
         <MapPin color={colors.primary} fill={colors.highlight} size={PICK_PIN} strokeWidth={2} />
       </View>
+      <Credits />
+    </View>
+  );
+}
+
+/**
+ * A route's meeting or drop-off point (Stage H, design board 2): the person taps the map where it is, and its A or B
+ * pin shows there. On the map of Jordan when it answers (`jordan`, Q330 A), else on the district map. `onMove` gets
+ * the map's middle each time it stops moving (a short Plus Code is read near it).
+ */
+export function PointPicker({
+  jordan,
+  start,
+  pin,
+  letter,
+  onPress,
+  onMove,
+}: {
+  jordan: StyleSpecification | null;
+  start: Position | null;
+  pin: Position | null;
+  letter: 'A' | 'B';
+  onPress: (position: Position) => void;
+  onMove: (centre: Position) => void;
+}) {
+  const { colors } = useTheme();
+  const district = useDistrictStyle();
+  const style = jordan ?? district.style;
+  const point = useMemo(
+    () =>
+      pin
+        ? {
+            type: 'Feature' as const,
+            geometry: { type: 'Point' as const, coordinates: [pin[0], pin[1]] },
+            properties: { letter },
+          }
+        : null,
+    [pin, letter],
+  );
+  if (!style) return <Waiting failed={district.failed} />;
+  const bounds = jordan ? JORDAN_BOUNDS : districtMapBounds();
+  // A little room around the country's outline, so a pin on the border can sit in the middle of the screen.
+  const room = jordan ? 0.5 : 0;
+  const padding = { top: space['8'], right: space['8'], bottom: space['8'], left: space['8'] };
+  return (
+    <View style={styles.fill}>
+      <MapView
+        style={styles.fill}
+        mapStyle={style}
+        attribution={false}
+        logo={false}
+        onPress={(event) => onPress(event.nativeEvent.lngLat as Position)}
+        onRegionDidChange={(event) => onMove(event.nativeEvent.center as Position)}
+      >
+        <Camera
+          initialViewState={
+            start
+              ? { center: start as [number, number], zoom: jordan ? 15 : 16 }
+              : { bounds: bounds as [number, number, number, number], padding }
+          }
+          minZoom={jordan ? JORDAN_MAP.minViewZoom : DISTRICT_MAP.minViewZoom}
+          maxZoom={MAX_ZOOM}
+          maxBounds={[bounds[0] - room, bounds[1] - room, bounds[2] + room, bounds[3] + room]}
+        />
+        {point && (
+          <GeoJSONSource id="route-point" data={point}>
+            <Layer
+              id="route-point-dot"
+              type="circle"
+              paint={{
+                'circle-radius': 16,
+                'circle-color': letter === 'A' ? colors.highlightFill : colors.primary,
+                'circle-stroke-width': 3,
+                'circle-stroke-color': colors.bg,
+              }}
+            />
+            <Layer
+              id="route-point-letter"
+              type="symbol"
+              layout={{
+                'text-field': ['get', 'letter'],
+                'text-font': [LABEL_FONT],
+                'text-size': 15,
+                'text-allow-overlap': true,
+                'text-ignore-placement': true,
+              }}
+              paint={{ 'text-color': letter === 'A' ? colors.onHighlightFill : colors.onPrimary }}
+            />
+          </GeoJSONSource>
+        )}
+      </MapView>
       <Credits />
     </View>
   );

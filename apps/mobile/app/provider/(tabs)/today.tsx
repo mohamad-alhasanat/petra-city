@@ -24,7 +24,7 @@ import { NotificationRow } from '../../../src/account/notifications';
 import { toConfirm } from '../../../src/bookings/providerRules';
 import { useProviderBookings } from '../../../src/bookings/providerStore';
 import { useNotifications } from '../../../src/account/useNotifications';
-import { BusinessCard, LoadError, Loading, listingHref, stateText } from '../../../src/provider/cards';
+import { BusinessCard, LoadError, Loading, listingHref, listingName, stateText } from '../../../src/provider/cards';
 import { DocumentsCard } from '../../../src/provider/DocumentsCard';
 import { summaryOf } from '../../../src/provider/documents';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
@@ -265,7 +265,7 @@ export default function Today() {
               <Row
                 key={item.id}
                 icon={CircleAlert}
-                title={t('provider.today.needsChange', { name: item.listing.name })}
+                title={t('provider.today.needsChange', { name: listingName(t, item.listing) })}
                 hint={item.review_note ? t('provider.reason', { note: item.review_note }) : null}
                 onPress={() => openListing(item)}
               />
@@ -274,7 +274,7 @@ export default function Today() {
               <Row
                 key={item.id}
                 icon={PencilLine}
-                title={t('provider.today.notSent', { name: item.listing.name })}
+                title={t('provider.today.notSent', { name: listingName(t, item.listing) })}
                 hint={item.live ? t('provider.today.notSentLive') : t('provider.today.continue')}
                 onPress={() => openListing(item)}
               />
@@ -306,7 +306,7 @@ export default function Today() {
                   <Row
                     key={item.id}
                     icon={Clock}
-                    title={item.listing.name}
+                    title={listingName(t, item.listing)}
                     hint={stateText(t, item.state, item.live)}
                     onPress={() => openListing(item)}
                   />

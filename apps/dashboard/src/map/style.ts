@@ -6,8 +6,8 @@
 import type { Flavor } from '@protomaps/basemaps';
 import { layers } from '@protomaps/basemaps';
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
-import type { ThemeName } from '@petra-city/shared';
-import { PETRA_DISTRICT, themes } from '@petra-city/shared';
+import type { AreaGeometry, ThemeName } from '@petra-city/shared';
+import { JORDAN, JORDAN_MAP, PETRA_DISTRICT, themes } from '@petra-city/shared';
 
 /** The brand colours by name (brand/tokens.json), from the theme tokens. */
 const C = {
@@ -160,8 +160,8 @@ interface PolygonFeature {
   geometry: { type: 'Polygon'; coordinates: number[][][] };
 }
 
-/** A frame around the district with the district cut out: it dims everything outside the line. */
-function outsideMask(): PolygonFeature {
+/** A frame around the area with the area cut out: it dims everything outside the line. */
+function outsideMask(area: AreaGeometry = PETRA_DISTRICT): PolygonFeature {
   const world: number[][] = [
     [-180, -85],
     [180, -85],
@@ -169,8 +169,7 @@ function outsideMask(): PolygonFeature {
     [-180, 85],
     [-180, -85],
   ];
-  const holes =
-    PETRA_DISTRICT.type === 'Polygon' ? [PETRA_DISTRICT.coordinates[0]] : PETRA_DISTRICT.coordinates.map((p) => p[0]);
+  const holes = area.type === 'Polygon' ? [area.coordinates[0]] : area.coordinates.map((p) => p[0]);
   return {
     type: 'Feature',
     properties: {},
@@ -218,4 +217,33 @@ export function mapStyle(theme: ThemeName, base: string): StyleSpecification {
       },
     ],
   };
+}
+
+/** As the app names a font on the phone and our hosting keeps it ("Noto Sans Medium" → "noto-sans-medium"). */
+export const fontSlug = (font: string): string => font.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+/**
+ * Our street map of Jordan (Stage H, Q330 A), for drivers' meeting and drop-off points anywhere in Jordan: the district
+ * map's look on the map of Jordan (pnpm map:jordan), with the outside of Jordan dimmed and the district line kept.
+ * `base` is where the map and its fonts are on our hosting (<content>/map/), read online; the fonts are named as there.
+ */
+export function jordanStyle(theme: ThemeName, base: string): StyleSpecification {
+  const district = mapStyle(theme, base);
+  const style: StyleSpecification = {
+    ...district,
+    sources: {
+      ...district.sources,
+      protomaps: { type: 'vector', url: `pmtiles://${base}${JORDAN_MAP.file}`, attribution: ATTRIBUTION },
+      outside: { type: 'geojson', data: outsideMask(JORDAN) },
+    },
+    // Labels only from the zoom the map of Jordan is shown at: its fonts are read for those levels (scripts/map/jordan.ts).
+    layers: district.layers.map((layer) =>
+      layer.type === 'symbol' ? { ...layer, minzoom: Math.max(layer.minzoom ?? 0, JORDAN_MAP.minViewZoom) } : layer,
+    ),
+  };
+  // Every label font (the Protomaps style's Noto Sans), by its name on our hosting.
+  const text = JSON.stringify(style).replace(/"(Noto Sans [A-Za-z ]+)"/g, (_, font: string) =>
+    JSON.stringify(fontSlug(font)),
+  );
+  return JSON.parse(text) as StyleSpecification;
 }

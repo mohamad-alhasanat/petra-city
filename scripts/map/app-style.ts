@@ -5,12 +5,15 @@
 //   Metro bundles them from there), and the map file's fingerprint, so the app refreshes them after `pnpm map:build`.
 // On the phone the font folders get names without spaces ("Noto Sans Medium" → "noto-sans-medium"), and the styles
 // name the fonts the same way, so no address on the phone needs escaping.
-// The map is shipped inside the app and never downloaded (CLAUDE.md → Architecture).
+// - apps/mobile/src/map/style-jordan-dark.json and style-jordan-light.json: the same look on our street map of Jordan
+//   (Stage H, Q330 A, pnpm map:jordan), with "{{JORDAN}}" where the app puts its address on our hosting at run time.
+// The district map is shipped inside the app and never downloaded (CLAUDE.md → Architecture); the map of Jordan is read
+// online, only on the driver's point picker and a listing's or booking's own maps.
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DISTRICT_MAP } from '../../packages/shared/src/district-map.ts';
-import { mapStyle } from '../../apps/dashboard/src/map/style.ts';
+import { jordanStyle, mapStyle } from '../../apps/dashboard/src/map/style.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const mapDir = join(root, 'data/map');
@@ -33,6 +36,8 @@ for (const theme of ['dark', 'light'] as const) {
   let style = JSON.stringify(built);
   for (const font of fonts) style = style.split(JSON.stringify(font)).join(JSON.stringify(slug(font)));
   writeFileSync(join(appDir, `style-${theme}.json`), `${style}\n`);
+  // The map of Jordan (Stage H): its fonts are named as on our hosting already.
+  writeFileSync(join(appDir, `style-jordan-${theme}.json`), `${JSON.stringify(jordanStyle(theme, '{{JORDAN}}/'))}\n`);
 }
 
 function files(dir: string): string[] {

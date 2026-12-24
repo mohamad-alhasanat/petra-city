@@ -20,7 +20,7 @@ import {
 import type { AvailabilityStatus, DayState, ListingAvailabilityView, ListingType } from '@petra-city/shared';
 import { useAccount } from '../../../src/account/AccountProvider';
 import { fieldText, formText } from '../../../src/account/errors';
-import { LoadError, Loading, listingHref } from '../../../src/provider/cards';
+import { LoadError, Loading, listingHref, listingName } from '../../../src/provider/cards';
 import { StayCalendar } from '../../../src/provider/StayCalendar';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
 import { useTheme } from '../../../src/theme';
@@ -183,7 +183,7 @@ export default function Calendar() {
           {listings.length > 1 ? (
             <View style={layout.gapBelow}>
               <Chips
-                items={listings.map((l) => ({ key: l.id, label: l.listing.name }))}
+                items={listings.map((l) => ({ key: l.id, label: listingName(t, l.listing) }))}
                 selected={listing.id}
                 onSelect={(key) => {
                   setListingId(key);
@@ -195,7 +195,7 @@ export default function Calendar() {
             </View>
           ) : (
             <AppText variant="strong" tone="text" style={layout.gapBelow}>
-              {listing.listing.name}
+              {listingName(t, listing.listing)}
             </AppText>
           )}
 
@@ -249,7 +249,7 @@ export default function Calendar() {
                     {longDay(selected)}
                   </AppText>
                   <AppText variant="small" tone="muted">
-                    {all ? t('calendar.allListingsShort') : listing.listing.name}
+                    {all ? t('calendar.allListingsShort') : listingName(t, listing.listing)}
                   </AppText>
                 </View>
                 <Choices

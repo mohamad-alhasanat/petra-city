@@ -7,11 +7,14 @@
 // A bookable listing (C1: Things To Do and Tour Guides) asks its booking rules and meeting point in step 4, "Price and
 // booking". A transport listing answers The trip after the details (Stage F7); booked in the app, its Price and booking
 // step asks its vehicles, when visitors can be picked up and how they book; not booked, today's price and hours. A
-// place to stay answers The stay after the details, then Rooms and prices: its room types (Stage F8).
+// place to stay answers The stay after the details, then Rooms and prices: its room types (Stage F8). A new transport
+// listing first says what it offers (Q336 A): the new Driver's 8 steps and Check and send (Stage H, design approved
+// 2026-12-24), or a listing not booked in the app (its price and hours). A driver's listing opens here whatever its
+// state, and a trip booked the old way is changed into routes here (Q317 A).
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { CircleCheck, ImageOff } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import {
@@ -23,15 +26,17 @@ import {
   listingQuality,
   sendProblems,
   space,
+  routesListing,
   stayColumns,
   stayPrice,
   transportPrice,
   transportColumns,
 } from '@petra-city/shared';
 import type { ListingInput, OptionLists, ProviderCategory, ProviderListing } from '@petra-city/shared';
+import type { TFunction } from 'i18next';
 import { useAccount } from '../../src/account/AccountProvider';
 import { AccountApiError } from '../../src/account/api';
-import { checkAbove, formText } from '../../src/account/errors';
+import { checkAbove, fieldText, formText } from '../../src/account/errors';
 import { weekProblem } from '../../src/content/week';
 import {
   BOXED_FIELDS,
@@ -60,19 +65,35 @@ import {
   addStepsOf,
   bookingTyped,
   inputFromDraft,
+  intoRoutes,
   priceTyped,
   stayTyped,
   stepOfField,
   tripBooked,
   tripTyped,
 } from '../../src/provider/draft';
-import type { AddStep } from '../../src/provider/draft';
+import { listingName } from '../../src/provider/cards';
+import {
+  CapacityFields,
+  RideAboutFields,
+  RideFeaturesFields,
+  RideLanguagesFields,
+  RidesCheckList,
+  RidesChoice,
+  RidesOfferedFields,
+  RoutesFields,
+  WorkHoursFields,
+  routeTyped,
+} from '../../src/provider/RidesFields';
+import { newRoute, ridesChecks, workingDays } from '../../src/provider/rides';
+import type { RidesCheck, RouteDraft } from '../../src/provider/rides';
+import type { AddStep, ListingDraft } from '../../src/provider/draft';
 import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
 import { useListingEditor } from '../../src/provider/useListingEditor';
 import { useTheme } from '../../src/theme';
 import { AppText, Button, Card, Notice, Screen, layout } from '../../src/ui';
 import { TextLink } from '../../src/ui/detail';
-import { Problem } from '../../src/ui/form';
+import { Problem, TextField } from '../../src/ui/form';
 import { ListingPhotos } from '../../src/ui/photos';
 import { Row, RowGroup } from '../../src/ui/rows';
 import { StepHeader } from '../../src/ui/steps';
@@ -82,7 +103,7 @@ export default function AddListing() {
   const router = useRouter();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { provider, existing, setExisting, form, set, lists, addOption, loading, loadError, retry, save } =
+  const { provider, existing, setExisting, form, set, setForm, lists, addOption, loading, loadError, retry, save } =
     useListingEditor(id);
   // The new Provider Agreement first (Q209): Send stays off until it is accepted.
   const agreement = useAgreementGate();
@@ -91,16 +112,26 @@ export default function AddListing() {
   const [error, setError] = useState<unknown>(null);
   const [hoursChecked, setHoursChecked] = useState(false);
   const [sent, setSent] = useState(false);
+  // The new Driver (Stage H): what a new transport listing offers (Q336 A), the steps a Next found incomplete, and the
+  // route being written on Routes and prices.
+  const [offer, setOffer] = useState<'routes' | 'not_booked' | null>(null);
+  const [tried, setTried] = useState<ReadonlySet<string>>(new Set());
+  const [routeEdit, setRouteEdit] = useState<RouteDraft>(() => newRoute());
+  const [routeOpen, setRouteOpen] = useState(false);
+  const fresh = useMemo(() => () => newRoute(), []);
 
   // A draft opened again continues at the first step that still needs something.
   const resumed = useRef(false);
   useEffect(() => {
     if (resumed.current || !id || !existing || !provider) return;
     resumed.current = true;
+    const service = existing.listing.transport?.service ?? null;
     const steps = sendProblems(provider.category, existing.listing, existing.photos.length)
-      .map((p) => stepOfField(p.field, provider.category))
+      .map((p) => stepOfField(p.field, provider.category, service))
       .filter((s): s is number => s !== null);
-    setStep(steps.length > 0 ? Math.max(2, Math.min(...steps)) : addStepsOf(provider.category).length);
+    // A driver's listing (Stage H) has no name step first: it may stop at its first step.
+    const first = routesListing(provider.category, existing.listing.transport) ? 1 : 2;
+    setStep(steps.length > 0 ? Math.max(first, Math.min(...steps)) : addStepsOf(provider.category, service).length);
   }, [existing, id, provider]);
 
   // Android's back button goes one step back.
@@ -126,10 +157,18 @@ export default function AddListing() {
     );
   }
   const category = provider.category;
-  const steps = addStepsOf(category);
-  const total = steps.length;
+  const service = form.trip.service;
+  const transport = LISTING_RULES[category].questions === 'transport';
+  // Q336 A: a transport listing says first what it offers; a trip booked the old way says it again, to be changed.
+  const choosing = transport && service !== 'routes' && service !== 'not_booked';
+  const routes = transport && service === 'routes';
+  const steps = addStepsOf(category, service);
+  // The new Driver's Check and send has no number: its 8 steps do (design board 9).
+  const total = routes ? steps.length - 1 : steps.length;
   const stepId: AddStep = steps[step - 1] ?? 'basics';
   const stepNumber = (id: AddStep) => steps.indexOf(id) + 1;
+  const title = existing && (existing.live || existing.state !== 'draft') ? t('provider.form.edit') : t('provider.add');
+  const waiting = existing?.state === 'waiting' || existing?.state === 'change_waiting';
 
   if (loadError !== null) {
     return (
@@ -170,9 +209,46 @@ export default function AddListing() {
             {t('provider.addFlow.sentTitle')}
           </AppText>
           <AppText tone="muted" style={styles.centerText}>
-            {t('provider.addFlow.sentText')}
+            {routes ? t('provider.rides.sentText') : t('provider.addFlow.sentText')}
           </AppText>
         </View>
+      </Screen>
+    );
+  }
+
+  if (choosing) {
+    /** The listing's steps for what it offers; a trip booked the old way keeps what its driver wrote (intoRoutes). */
+    const choose = () => {
+      if (offer === 'routes') setForm(intoRoutes(form));
+      else if (offer === 'not_booked') set('trip', { ...form.trip, service: 'not_booked' });
+      setStep(1);
+    };
+    return (
+      <Screen
+        footer={
+          <View style={styles.footer}>
+            <Button label={t('provider.rides.choose.next')} onPress={choose} disabled={offer === null} />
+            <View style={styles.later}>
+              <TextLink label={t('provider.addFlow.finishLater')} onPress={() => router.back()} />
+            </View>
+          </View>
+        }
+      >
+        <Stack.Screen options={{ title: t('provider.add') }} />
+        <AppText variant="eyebrow" tone="highlight" style={layout.gapBelow}>
+          {t('provider.rides.eyebrow')}
+        </AppText>
+        {existing && (
+          <View style={layout.gapBelow}>
+            <Notice>
+              <AppText variant="strong" tone="text">
+                {t('provider.rides.oldTrip.title')}
+              </AppText>
+              <AppText>{t('provider.rides.oldTrip.text')}</AppText>
+            </Notice>
+          </View>
+        )}
+        <RidesChoice value={offer} onChange={setOffer} />
       </Screen>
     );
   }
@@ -221,7 +297,32 @@ export default function AddListing() {
     }
   }
 
+  /** A driver's step found incomplete by its Next (design board 1) or by Send (board 9): its problems show. */
+  const tryStep = (id: string) => setTried((s) => new Set([...s, id]));
+
   function next() {
+    if (routes) {
+      if (stepId === 'rides' && !form.rides.privateRides && !form.rides.sharedRides) {
+        tryStep('rides');
+        return;
+      }
+      // A route typed and not added yet would be lost: added or cancelled first.
+      if (
+        stepId === 'routes' &&
+        routeTyped(
+          routeEdit,
+          form.rides.routes.find((r) => r.id === routeEdit.id),
+        )
+      ) {
+        setRouteOpen(true);
+        return;
+      }
+      setRouteOpen(false);
+      // What waits for review stays there until it is sent again (as Change a listing): its steps are not saved.
+      if (waiting) setStep(step + 1);
+      else void saveAndGo(step + 1);
+      return;
+    }
     if ((stepId === 'price' || stepId === 'menu') && hoursIssue) {
       setHoursChecked(true);
       return;
@@ -233,7 +334,10 @@ export default function AddListing() {
 
   /** Finish later: the draft is kept (nothing is made before it has a name). */
   function later() {
-    if (!existing && form.name.trim() === '') router.back();
+    const started = routes
+      ? form.rides.privateRides || form.rides.sharedRides || form.rides.routes.length > 0 || form.name.trim() !== ''
+      : form.name.trim() !== '';
+    if ((!existing && !started) || waiting) router.back();
     else void saveAndGo(null);
   }
 
@@ -254,29 +358,95 @@ export default function AddListing() {
     menu: !hoursIssue,
     price: priceTyped(form) && bookingTyped(form),
     check: problems.length === 0 && !hoursIssue,
+    // The new Driver's steps: Next always goes on; what is missing shows on Check and send (design board 9).
+    rides: true,
+    routes: true,
+    vehicle: true,
+    features: true,
+    capacity: true,
+    languages: true,
+    about: true,
+    workhours: true,
   };
+  // The new Driver's Check and send: its lines, and anything else the API would refuse, on one more line.
+  const checks: RidesCheck[] = routes
+    ? ridesChecks({
+        rides: form.rides,
+        name: form.name,
+        photos,
+        features: form.rides.features.length,
+        included: form.included.length,
+        notIncluded: form.notIncluded.length,
+        languages: form.languages.length,
+        description: form.description,
+        days: workingDays(form.week),
+      })
+    : [];
+  const covered = new Set(checks.map((c) => c.step));
+  const others = routes
+    ? problems.filter((p) => {
+        const at = stepOfField(p.field, category, service);
+        const id = at ? steps[at - 1] : null;
+        return !id || !covered.has(id as RidesCheck['step']) || p.message === 'contact_in_text';
+      })
+    : [];
+  const allChecks: RidesCheck[] =
+    others.length > 0
+      ? [
+          ...checks,
+          {
+            key: 'other',
+            values: { what: [...new Set(others.map((p) => fieldName(t, labels, p.field)))].join(', ') },
+            ok: false,
+            blocking: true,
+            step: (steps[(stepOfField(others[0]?.field ?? '', category, service) ?? 7) - 1] ??
+              'about') as RidesCheck['step'],
+          },
+        ]
+      : checks;
   /** The step's name and line: a bookable listing's price step is "Price and booking"; a trip's asks its vehicles. */
   const stepKey = stepId === 'price' && trips ? 'tripPrice' : activity && stepId === 'price' ? 'priceBooking' : stepId;
+  const stepName = routes ? t(`provider.rides.steps.${stepId}`) : t(`provider.addFlow.steps.${stepKey}`);
+  const stepIntro = routes ? t(`provider.rides.intro.${stepId}`) : t(`provider.addFlow.intro.${stepKey}`);
   const hoursError =
     hoursChecked && hoursIssue ? t('provider.form.hoursProblem', { day: t(`days.${hoursIssue}`) }) : null;
 
+  // A new transport listing goes back to its first choice (Q336 A) until something is saved.
+  const backToChoice = routes && step === 1 && !existing;
+  const nextLabel = routes
+    ? stepId === 'workhours'
+      ? t('provider.rides.nextCheck')
+      : t('provider.rides.next')
+    : t('apply.continue');
   const footer = (
     <View style={styles.footer}>
       {stepId === 'check' && <Problem text={checkAbove(t, error, labels)} />}
+      {stepId === 'check' && routes && tried.has('check') && !ready.check && (
+        <Problem text={t('provider.rides.fixOrange')} />
+      )}
       {stepId === 'check' && <AgreementLine gate={agreement} />}
+      {stepId === 'routes' && routeOpen && <Problem text={t('provider.rides.routeOpen')} />}
       <Problem text={formText(t, error, [...BOXED_FIELDS, 'hours'])} />
       <View style={styles.buttons}>
-        {step > 1 && (
+        {(step > 1 || backToChoice) && (
           <View style={styles.back}>
-            <Button kind="outline" label={t('apply.back')} onPress={() => setStep(step - 1)} disabled={busy} />
+            <Button
+              kind="outline"
+              label={t('apply.back')}
+              onPress={() => (backToChoice ? set('trip', { ...form.trip, service: null }) : setStep(step - 1))}
+              disabled={busy}
+            />
           </View>
         )}
         <View style={styles.next}>
           {stepId !== 'check' ? (
+            <Button label={busy ? t('common.wait') : nextLabel} onPress={next} disabled={busy || !ready[stepId]} />
+          ) : routes ? (
+            // The new Driver (design board 9): Send says what to fix when something is missing.
             <Button
-              label={busy ? t('common.wait') : t('apply.continue')}
-              onPress={next}
-              disabled={busy || !ready[stepId]}
+              label={busy ? t('common.wait') : t('provider.form.send')}
+              onPress={() => (ready.check ? void send() : tryStep('check'))}
+              disabled={busy || agreement.outdated}
             />
           ) : (
             <Button
@@ -297,11 +467,138 @@ export default function AddListing() {
   return (
     // A new step starts at its top.
     <Screen key={step} footer={footer}>
-      <Stack.Screen options={{ title: t('provider.add') }} />
-      <StepHeader step={step} total={total} name={t(`provider.addFlow.steps.${stepKey}`)} />
+      <Stack.Screen options={{ title }} />
+      {routes && stepId === 'check' ? (
+        <View style={styles.checkHead}>
+          <AppText variant="eyebrow" tone="highlight">
+            {t('provider.rides.eyebrow')}
+          </AppText>
+          <AppText variant="title" tone="text">
+            {stepName}
+          </AppText>
+        </View>
+      ) : (
+        <StepHeader step={step} total={total} name={stepName} />
+      )}
       <AppText tone="muted" style={layout.gapBelow}>
-        {t(`provider.addFlow.intro.${stepKey}`)}
+        {stepIntro}
       </AppText>
+
+      {/* A listing sent back, or live, says so on its first step and on Check and send (as Change a listing). */}
+      {routes && existing && (step === 1 || stepId === 'check') && (
+        <>
+          {existing.state === 'sent_back' && existing.review_note && (
+            <View style={layout.gapBelow}>
+              <Notice kind="attention">
+                <AppText variant="strong" tone="onAttention">
+                  {t('provider.state.sent_back')}
+                </AppText>
+                <AppText tone="onAttention">{t('provider.reason', { note: existing.review_note })}</AppText>
+              </Notice>
+            </View>
+          )}
+          {existing.live && (
+            <View style={layout.gapBelow}>
+              <Notice>
+                <AppText>
+                  {existing.state === 'draft' ? t('provider.form.liveDraftNote') : t('provider.form.liveNote')}
+                </AppText>
+              </Notice>
+            </View>
+          )}
+        </>
+      )}
+
+      {/* The new Driver (Stage H, design boards 1 to 9). */}
+      {routes && stepId === 'rides' && (
+        <RidesOfferedFields form={form} set={set} error={error} tried={tried.has('rides')} />
+      )}
+      {routes && stepId === 'routes' && (
+        <RoutesFields
+          form={form}
+          set={set}
+          error={error}
+          edit={routeEdit}
+          setEdit={(r) => {
+            setRouteOpen(false);
+            setRouteEdit(r);
+          }}
+          fresh={fresh}
+          live={existing?.live ?? false}
+        />
+      )}
+      {routes && stepId === 'vehicle' && (
+        <>
+          <TextField
+            label={t('provider.rides.vehicleLabel')}
+            placeholder={t('provider.rides.vehiclePlaceholder')}
+            value={form.name}
+            onChangeText={(v) => set('name', v)}
+            maxLength={200}
+            error={
+              fieldText(t, error, 'name') ??
+              (tried.has('check') && form.name.trim() === '' ? t('provider.rides.vehicleNeeded') : null)
+            }
+          />
+          <View style={[styles.row, styles.part]}>
+            <AppText variant="strong" tone="text" style={styles.grow}>
+              {t('provider.rides.photos')}
+            </AppText>
+            <AppText variant="small" tone="muted">
+              {t('provider.rides.photosAdded', { count: photos })}
+            </AppText>
+          </View>
+          <AppText variant="small" tone="muted" style={layout.gapBelow}>
+            {t('provider.rides.photosHint')}
+          </AppText>
+          {existing && <ListingPhotos listing={existing} onChanged={setExisting} />}
+          {photos < PHOTOS_TO_SEND && (
+            <AppText variant="strong" tone="text">
+              {t('provider.addFlow.photosMore', { count: PHOTOS_TO_SEND - photos })}
+            </AppText>
+          )}
+        </>
+      )}
+      {routes && stepId === 'features' && (
+        <RideFeaturesFields form={form} set={set} error={error} lists={lists} addOption={addOption} />
+      )}
+      {routes && stepId === 'capacity' && (
+        <CapacityFields form={form} set={set} error={error} tried={tried.has('check')} />
+      )}
+      {routes && stepId === 'languages' && (
+        <RideLanguagesFields
+          form={form}
+          set={set}
+          error={error}
+          lists={lists}
+          addOption={addOption}
+          tried={tried.has('check')}
+        />
+      )}
+      {routes && stepId === 'about' && <RideAboutFields form={form} set={set} error={error} />}
+      {routes && stepId === 'workhours' && (
+        <WorkHoursFields form={form} set={set} error={error} tried={tried.has('check')} />
+      )}
+      {routes && stepId === 'check' && existing && (
+        <>
+          <RidesSummary item={existing} name={listingName(t, input)} lines={summaryLines(t, form, lists)} />
+          <View style={styles.part}>
+            <RidesCheckList
+              checks={allChecks}
+              onGo={(c) => {
+                const at = steps.indexOf(c.step);
+                if (at >= 0) setStep(at + 1);
+              }}
+            />
+          </View>
+          <View style={styles.part}>
+            <QualityCard quality={listingQuality(category, input, photos)} />
+          </View>
+          <AppText tone="muted" style={styles.part}>
+            {t('provider.addFlow.free', { percent: COMMISSION_PERCENT })}
+          </AppText>
+        </>
+      )}
 
       {stepId === 'basics' && <BasicsFields {...fieldsProps} />}
 
@@ -408,7 +705,7 @@ export default function AddListing() {
         </>
       )}
 
-      {stepId === 'check' && existing && (
+      {!routes && stepId === 'check' && existing && (
         <>
           <ListingPreview item={existing} input={input} category={category} lists={lists} />
           <View style={styles.part}>
@@ -456,6 +753,71 @@ export default function AddListing() {
         </>
       )}
     </Screen>
+  );
+}
+
+/** The new Driver's summary lines on Check and send (design board 9). */
+function summaryLines(t: TFunction, form: ListingDraft, lists: OptionLists): string[] {
+  const rides = form.rides;
+  const which =
+    rides.privateRides && rides.sharedRides
+      ? 'both'
+      : rides.privateRides
+        ? 'private'
+        : rides.sharedRides
+          ? 'shared'
+          : 'none';
+  const large = rides.largeBags ?? 0;
+  const small = rides.smallBags ?? 0;
+  const car = t('provider.rides.summaryCar', {
+    count: rides.passengers ?? 0,
+    bags: large + small,
+    large,
+    small,
+  });
+  const languages = form.languages.map((v) => lists.language?.find((o) => o.value === v)?.label ?? v).join(', ');
+  const days = t('provider.rides.summaryDays', { count: workingDays(form.week) });
+  return [
+    t(`provider.rides.summaryRides.${which}`),
+    languages ? t('provider.rides.summaryLanguages', { car, languages }) : car,
+    t('provider.rides.summaryRoutes', { count: rides.routes.length, days }),
+  ];
+}
+
+/** The new Driver's listing as it starts in the app: its first photo, the vehicle, and its rides in short. */
+function RidesSummary({ item, name, lines }: { item: ProviderListing; name: string; lines: readonly string[] }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { authedSource } = useAccount();
+  const photo = item.photos[0];
+  return (
+    <Card style={styles.preview}>
+      {photo ? (
+        <Image
+          source={authedSource(photo.url)}
+          style={styles.photo}
+          contentFit="cover"
+          accessibilityLabel={t('provider.photos.first')}
+        />
+      ) : (
+        <View style={[styles.photo, styles.noPhoto, { backgroundColor: colors.bg }]}>
+          <ImageOff color={colors.textMuted} size={28} strokeWidth={2} />
+        </View>
+      )}
+      <View style={styles.previewText}>
+        <AppText variant="eyebrow" tone="highlight">
+          {t('provider.rides.eyebrow')}
+        </AppText>
+        <AppText variant="title" tone="text">
+          {name}
+        </AppText>
+        {lines.map((line) => (
+          <AppText key={line} tone="body">
+            {line}
+          </AppText>
+        ))}
+      </View>
+    </Card>
   );
 }
 
@@ -552,4 +914,7 @@ const styles = StyleSheet.create({
   photo: { width: '100%', aspectRatio: 16 / 9 },
   noPhoto: { alignItems: 'center', justifyContent: 'center' },
   previewText: { padding: space['4'], gap: space['1'] },
+  checkHead: { gap: space['1'], marginBottom: space['4'] },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space['2'] },
+  grow: { flex: 1 },
 });

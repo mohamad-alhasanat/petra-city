@@ -125,6 +125,7 @@ Caching:
     ├── legal/                         Terms of Use and Privacy Policy pages (/legal/terms/, /legal/privacy/)
     └── content/                       Content packs (local storage driver)
         ├── manifest.json
+        ├── map/                       The street map of Jordan and its fonts (Stage H, from the deploy build)
         └── v1/ …
 ```
 
@@ -231,6 +232,12 @@ Done by Claude through the browser, stopping for logins, secrets, payments, and 
 - `public_html/admin/map/`: the district map (1.6 MB) and its label fonts (about 3 MB), deployed with the dashboard. Served as plain files; the map is read in parts (range requests), which Apache and Cloudflare support.
 - `public_html/admin/.htaccess` declares the file types: `.mjs` (the map's worker script, which browsers run only as JavaScript), `.pmtiles`, `.pbf`.
 - Refresh: `pnpm map:build`, then deploy as usual.
+
+### The street map of Jordan (Stage H, Q330 A)
+- `petracity.siqexperiance.com/content/map/`: our own street map of Jordan (`jordan-<build>.pmtiles`, about 51 MB) and its label fonts, for drivers' meeting and drop-off points outside the district. The app's point screen and a listing's or booking's own maps read it online (the manifest's folder + `map/`), and so does the dashboard (in development through Vite's `/content` proxy); without it they fall back to the district map. Inside the district the app keeps its bundled map, offline.
+- Made by `pnpm map:jordan` into `data/map-jordan/` (kept out of main; `--local` also copies it into the local API's content folder for testing). `pnpm deploy:prepare` refuses to build without it, puts it in the deploy build as `content-map/`, and `deploy.sh` copies it into `content/map/`. Its `.htaccess` caches the files for a year: a new build has a new name, so it never changes in place.
+- Older builds stay on the server, for apps that still read them (the file name is built into the app, `packages/shared/src/jordan-map.generated.ts`). Removing one is a cleanup Mohamad confirms, once no app in use reads it.
+- If the content moves to another store (`STORAGE_DRIVER=s3`), `content/map/` moves with it, and the store must allow range requests (and, for the dashboard, its address).
 
 ### Draft photos and audio (task 1.6)
 - `~/petra-uploads/media/` (`UPLOADS_DIR` in `.env` to change it): photos (WebP, converted in the editor's browser) and audio, each stored once under its SHA-256 fingerprint. Private: the API serves them only to signed-in editors.

@@ -78,6 +78,11 @@ import {
   MAX_STOP_MINUTES,
   MAX_TOUR_STOPS,
   MAX_TRIP_HOURS,
+  MAX_CAR_BAGS,
+  MAX_CAR_PASSENGERS,
+  MAX_ROUTE_MINUTES,
+  MAX_ROUTES,
+  MIN_ROUTE_MINUTES,
   MAX_VEHICLE_BAGS,
   MAX_VEHICLE_COUNT,
   MAX_VEHICLE_SEATS,
@@ -90,8 +95,10 @@ import {
   PARTIES_RULES,
   PETS_RULES,
   PLACE_CATEGORIES,
+  POINT_WORDS_MAX,
   PRICE_LEVELS,
   RESERVATION_CHOICES,
+  ROUTES_SERVICE,
   SHADE_LEVELS,
   SMOKING_RULES,
   SOURCE_TYPES,
@@ -324,9 +331,29 @@ const VehicleAnswersInput = z.strictObject({
   price_fils: wholeInput(0, MAX_PRICE_FILS),
 });
 
+/** A route's meeting or drop-off point (Stage H, Q327): the driver's words and its pin, in Jordan when published. */
+const RoutePointAnswersInput = z.strictObject({
+  words: requiredText(POINT_WORDS_MAX),
+  lng: LngInput,
+  lat: LatInput,
+});
+
+/** One of the new Driver's routes (Stage H, Q319): its two places in words, its prices, its time and its points. */
+const RouteAnswersInput = z.strictObject({
+  id: z.string().regex(VERSION_ID_PATTERN, 'value_invalid'),
+  from: optionalText(POINT_WORDS_MAX),
+  to: optionalText(POINT_WORDS_MAX),
+  car_fils: wholeInput(0, MAX_PRICE_FILS),
+  seat_fils: wholeInput(0, MAX_PRICE_FILS),
+  minutes: wholeInput(MIN_ROUTE_MINUTES, MAX_ROUTE_MINUTES),
+  meeting: optional(RoutePointAnswersInput),
+  dropoff: optional(RoutePointAnswersInput),
+});
+
 /**
  * A transport trip's answers (Stage F7, Q212–Q218): filled by the driver in the app, or here. Kept as the app keeps
- * them: only what the service uses (questions/transport.ts, transportColumns).
+ * them: only what the service uses (questions/transport.ts, transportColumns). The new Driver's (Stage H) too: its
+ * rides, routes, car and features.
  */
 const TransportAnswersInput = z
   .strictObject({
@@ -344,6 +371,26 @@ const TransportAnswersInput = z
         .array(VehicleAnswersInput)
         .max(MAX_VEHICLES, 'too_many_vehicles')
         .refine((list) => new Set(list.map((v) => v.id)).size === list.length, 'value_invalid')
+        .nullable(),
+    ),
+    private_rides: optional(z.boolean({ error: 'choice_required' })),
+    shared_rides: optional(z.boolean({ error: 'choice_required' })),
+    routes: z.preprocess(
+      (value) => (value === undefined || (Array.isArray(value) && value.length === 0) ? null : value),
+      z
+        .array(RouteAnswersInput)
+        .max(MAX_ROUTES, 'too_many_routes')
+        .refine((list) => new Set(list.map((r) => r.id)).size === list.length, 'value_invalid')
+        .nullable(),
+    ),
+    passengers: wholeInput(1, MAX_CAR_PASSENGERS),
+    large_bags: wholeInput(0, MAX_CAR_BAGS),
+    small_bags: wholeInput(0, MAX_CAR_BAGS),
+    features: z.preprocess(
+      (value) => (value === undefined || (Array.isArray(value) && value.length === 0) ? null : value),
+      z
+        .array(z.string().trim().min(1, 'choice_required').max(64, 'choice_required'))
+        .max(40, 'choice_required')
         .nullable(),
     ),
   })
@@ -1000,6 +1047,10 @@ export function publishProblems(
       if (typeof record.book_until_hours !== 'number') {
         problems.push({ field: 'book_until_hours', message: 'number_required' });
       }
+    }
+    // The new Driver (Stage H): visitors pick a pickup time in its working hours (design board 8).
+    if (transport.service === ROUTES_SERVICE && isBlank(record.hours)) {
+      problems.push({ field: 'hours', message: 'hours_needed' });
     }
   }
   // A place to stay's answers (Stage F8): check-in and check-out and its room types, no contact details in a provider's

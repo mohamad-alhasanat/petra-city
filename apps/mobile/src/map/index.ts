@@ -4,6 +4,7 @@ import { isRunningInExpoGo } from 'expo';
 import type { ComponentType } from 'react';
 import type { DistrictMapProps, PlanMapLeg, PlanMapStop } from './DistrictMap';
 import type { Position, Walk } from '@petra-city/shared';
+import type { StyleSpecification } from '@maplibre/maplibre-react-native';
 
 interface MapModule {
   readonly DistrictMap: ComponentType<DistrictMapProps>;
@@ -14,6 +15,14 @@ interface MapModule {
   readonly FollowMap: ComponentType<{ line: readonly Position[]; marks: readonly Position[]; shown: Position | null }>;
   readonly GpsStatus: ComponentType<{ enabled: boolean }>;
   readonly PinPicker: ComponentType<{ start: Position | null; onChange: (center: Position) => void }>;
+  readonly PointPicker: ComponentType<{
+    jordan: StyleSpecification | null;
+    start: Position | null;
+    pin: Position | null;
+    letter: 'A' | 'B';
+    onPress: (position: Position) => void;
+    onMove: (centre: Position) => void;
+  }>;
   readonly PlanMap: ComponentType<{
     stops: readonly PlanMapStop[];
     legs: readonly PlanMapLeg[];
@@ -40,6 +49,8 @@ export const FollowMap = maps?.FollowMap ?? null;
 export const GpsStatus = maps?.GpsStatus ?? null;
 /** Choose a spot by moving the map under a pin (Provider Mode, M2.3). */
 export const PinPicker = maps?.PinPicker ?? null;
+/** A route's meeting or drop-off point, tapped on the map (Stage H). */
+export const PointPicker = maps?.PointPicker ?? null;
 /** A trip plan's map (Stage G1). */
 export const PlanMap = maps?.PlanMap ?? null;
 export type { DistrictMapHandle, LocateResult, PlanMapLeg, PlanMapStop } from './DistrictMap';

@@ -110,11 +110,14 @@ export function useListingEditor(id: string | undefined) {
     }, [answers, set]),
   );
 
-  /** Saves the form as a draft, or sends it for review; the listing as saved comes back. A new one is made first. */
+  /**
+   * Saves the form as a draft, or sends it for review; the listing as saved comes back. A new one is made first. `draft`
+   * saves another form than the one shown (a trip changed into routes, Stage H).
+   */
   const save = useCallback(
-    async (send: boolean): Promise<ProviderListing> => {
+    async (send: boolean, draft?: ListingDraft): Promise<ProviderListing> => {
       if (!provider) throw new AccountApiError(403, 'not_a_provider');
-      const data = inputFromDraft(provider.category, form);
+      const data = inputFromDraft(provider.category, draft ?? form);
       const saved = existing
         ? await authed<ProviderListing>(`/account/listings/${existing.type}/${existing.id}`, {
             method: 'POST',
@@ -151,6 +154,7 @@ export function useListingEditor(id: string | undefined) {
     setExisting,
     form,
     set,
+    setForm,
     lists,
     addOption,
     loading: loading || !lists,

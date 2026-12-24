@@ -37,7 +37,7 @@ export const isBookedTrip = (
 export function tripChips(trip: TransportAnswers | null, t: TFunction): FactChip[] {
   if (!trip || !trip.service) return [];
   return [
-    trip.service !== 'not_booked' ? { icon: Car, label: t(`pages.trip.services.${trip.service}`) } : null,
+    isBookedService(trip.service) ? { icon: Car, label: t(`pages.trip.services.${trip.service}`) } : null,
     trip.service === 'one_way' && trip.both_ways ? { icon: ArrowLeftRight, label: t('pages.trip.bothWays') } : null,
     isTransfer(trip.service) && trip.drive_min !== null ? { icon: Clock, label: aboutWords(trip.drive_min, t) } : null,
     trip.service === 'by_hour'

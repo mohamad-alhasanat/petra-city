@@ -1,7 +1,8 @@
 // Paste a place (Part 3; Mohamad's point 7 after testing the app, 2026-11-14): a Plus Code, coordinates or a map link
 // with the numbers in it, read into a spot in Petra District. Read on the device, offline: nothing is looked up on the
 // internet, so a short link (maps.app.goo.gl/…), which holds no numbers, cannot be read. Used by the dashboard's
-// Location card and Safe points page, and by the app's "Choose the spot".
+// Location card and Safe points page, and by the app's "Choose the spot". A driver's meeting and drop-off points (Stage
+// H) may be anywhere in Jordan: read with `within`, and a short Plus Code near where the map is (`near`).
 import { boundingBox, containsPosition } from './boundary.ts';
 import { PETRA_DISTRICT } from './district.ts';
 import type { Position } from './geo.ts';
@@ -89,9 +90,9 @@ function codeStart(lat: number, lng: number, length: number): string {
   return start;
 }
 
-/** The middle of the district: a short code is read as the nearest one to it. */
+/** The middle of the district: a short code is read as the nearest one to it, unless another spot is given. */
 const [WEST, SOUTH, EAST, NORTH] = boundingBox(PETRA_DISTRICT);
-const REFERENCE = { lat: (SOUTH + NORTH) / 2, lng: (WEST + EAST) / 2 };
+const DISTRICT_MIDDLE: Position = [(WEST + EAST) / 2, (SOUTH + NORTH) / 2];
 
 /**
  * A short Plus Code as Google Maps shows it ("8F9J+QH Wadi Musa"): the first characters are left out, so it is read as
@@ -99,7 +100,8 @@ const REFERENCE = { lat: (SOUTH + NORTH) / 2, lng: (WEST + EAST) / 2 };
  * name is not used. Only 4 or 6 characters before the "+": the same 2 characters repeat every 0.05° (about 5 km),
  * which is less than the district's size, so a code that short could be read in the wrong place.
  */
-function shortCodeSpot(code: string): Position | null {
+function shortCodeSpot(code: string, near: Position): Position | null {
+  const REFERENCE = { lat: near[1], lng: near[0] };
   const plus = code.indexOf('+');
   if (plus !== 4 && plus !== 6) return null;
   const missing = SEPARATOR_AT - plus;
@@ -122,14 +124,14 @@ const PLUS_CODE = new RegExp(
   `(?:^|[^0-9A-Z])(${C}{8}\\+(?:${C}{2,7})?|${C}{6}\\+${C}{2,7}|${C}{4}\\+${C}{2,7})(?=$|[^0-9A-Z])`,
 );
 
-function plusCodeSpot(text: string): Position | null {
+function plusCodeSpot(text: string, near: Position): Position | null {
   const code = PLUS_CODE.exec(text.toUpperCase())?.[1];
   if (!code) return null;
   if (code.indexOf('+') === SEPARATOR_AT) {
     const area = plusCodeArea(code);
     return area ? [(area.west + area.east) / 2, (area.south + area.north) / 2] : null;
   }
-  return shortCodeSpot(code);
+  return shortCodeSpot(code, near);
 }
 
 // ---- Coordinates and links ----
@@ -200,7 +202,10 @@ const onEarth = ([lng, lat]: Position) =>
   Number.isFinite(lng) && Number.isFinite(lat) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 
 /** Each way of reading the text, most exact first; the first that finds numbers decides. */
-type Reader = (text: string) => { spots: Position[]; from: 'plus_code' | 'coordinates' | 'link' } | null;
+type Reader = (
+  text: string,
+  near: Position,
+) => { spots: Position[]; from: 'plus_code' | 'coordinates' | 'link' } | null;
 
 const READERS: readonly Reader[] = [
   (text) => {
@@ -209,8 +214,8 @@ const READERS: readonly Reader[] = [
     const embed = EMBED_LINK.exec(text);
     return embed ? { spots: [[Number(embed[1]), Number(embed[2])]], from: 'link' } : null;
   },
-  (text) => {
-    const spot = plusCodeSpot(text);
+  (text, near) => {
+    const spot = plusCodeSpot(text, near);
     return spot ? { spots: [spot], from: 'plus_code' } : null;
   },
   (text) => {
@@ -238,16 +243,24 @@ const READERS: readonly Reader[] = [
   },
 ];
 
-/** Reads a pasted Plus Code, coordinates or map link into a spot inside Petra District. */
-export function readPlace(pasted: string): PlaceReading {
+/** Where a pasted place may be: inside Petra District unless said (`within`), a short Plus Code read `near` a spot. */
+export interface PlaceArea {
+  readonly within?: (spot: Position) => boolean;
+  readonly near?: Position;
+}
+
+/** Reads a pasted Plus Code, coordinates or map link into a spot inside Petra District (or the area given). */
+export function readPlace(pasted: string, area: PlaceArea = {}): PlaceReading {
+  const within = area.within ?? ((spot: Position) => containsPosition(PETRA_DISTRICT, spot));
+  const near = area.near ?? DISTRICT_MIDDLE;
   const text = plain(pasted).trim();
   if (text === '') return { ok: false, problem: 'unreadable' };
   for (const reader of READERS) {
-    const reading = reader(text);
+    const reading = reader(text, near);
     if (!reading) continue;
     const spots = reading.spots.filter(onEarth);
     if (spots.length === 0) continue;
-    const inside = spots.find((spot) => containsPosition(PETRA_DISTRICT, spot));
+    const inside = spots.find(within);
     if (!inside) return { ok: false, problem: 'outside' };
     return { ok: true, position: [round6(inside[0]), round6(inside[1])], from: reading.from };
   }

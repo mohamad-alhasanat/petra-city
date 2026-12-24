@@ -450,8 +450,10 @@
     "problem": {
       "unreadable": "This is not a Plus Code, coordinates or a map link with the numbers in it.",
       "link_without_numbers": "This link has no coordinates in it (short links never do). In Google Maps, copy the place's Plus Code or its coordinates instead.",
-      "outside": "This place is outside Petra District, so the pin stays where it was. Everything in the app lies inside the district line."
-    }
+      "outside": "This place is outside Petra District, so the pin stays where it was. Everything in the app lies inside the district line.",
+      "outsideJordan": "This place is outside Jordan, so the point stays where it was."
+    },
+    "hintJordan": "For example a Plus Code and a town, like XW3C+HG Amman, or coordinates like 31.95, 35.91. Read here, without the internet."
   },
   "map": {
     "label": "Map of Petra District",
@@ -811,6 +813,17 @@
     "direction": "Which way",
     "passengers": "Passengers",
     "back_time": "Pickup time back",
+    "private_rides": "Private rides",
+    "shared_rides": "Shared rides",
+    "routes": "Routes and prices",
+    "car_fils": "Whole car (JOD)",
+    "seat_fils": "One seat (JOD)",
+    "minutes": "Time it takes",
+    "meeting": "Meeting point",
+    "words": "In words",
+    "large_bags": "Large suitcases",
+    "small_bags": "Small bags and carry-ons",
+    "features": "Vehicle features",
     "pickup": "Pickup",
     "dropoff": "Drop-off",
     "flight": "Flight number",
@@ -1429,7 +1442,15 @@
     "mobile_invalid": "Enter a Jordanian mobile number, for example 07X XXX XXXX.",
     "password_required": "Enter the password.",
     "visitor_phone_needed": "The provider has to add their phone for visitors first.",
-    "leaves_before_arriving": "Leave after you arrive."
+    "leaves_before_arriving": "Leave after you arrive.",
+    "too_many_routes": "At most 20 routes.",
+    "rides_needed": "Turn on private rides, shared rides, or both.",
+    "route_needed": "Add at least one route.",
+    "same_place": "The start and the end are the same place.",
+    "route_twice": "This route is there already.",
+    "whole_jod": "Give the price in whole JOD, for example 100.",
+    "point_needed": "Set this point: its words and its pin on the map.",
+    "outside_jordan": "This pin is outside Jordan: place it in Jordan."
   },
   "pack": {
     "title": "App content",
@@ -1479,7 +1500,8 @@
       "tbd": "it still contains [TBD]",
       "provenance": "its source details are incomplete",
       "outside_boundary": "it is outside Petra District",
-      "invalid_coordinates": "it has a location that is not valid"
+      "invalid_coordinates": "it has a location that is not valid",
+      "old_trip": "it is a trip booked the old way: it comes back once its driver adds routes and you publish them"
     },
     "more": "What's in it, and downloads"
   },
@@ -1821,18 +1843,19 @@
       },
       {
         "id": "transport",
-        "title": "Transportation: trips and vehicles",
+        "title": "Transportation: drivers and their routes",
         "paragraphs": [
-          "A Transportation listing offers one service, chosen on its step The trip: a one-way transfer, a return the same day, by the hour or a full day, which visitors book in the app; or something else (a rental, a bus paid per seat, luggage only), which is not booked in the app and keeps its price, unit and hours as before.",
-          "A transfer names its two ends in words (any place, also outside Petra District, never a pin), its drive time one way, and for a one-way whether it runs both ways. By the hour and Full day name the area where the driver picks visitors up, with the fewest hours or the hours of the day. Each booking keeps a vehicle for the trip's length: a one-way twice the drive time, a return from the pickup until the drive back ends, by the hour the hours booked, a full day its hours. Another visitor sees only the times when one of the driver's vehicles is free.",
-          "On Price and times, the Vehicles table lists up to 3 vehicles; Change opens one below it: its name, passengers (babies too), bags, free child seats, air conditioning, wheelchair access, how many of it the driver has, and its price for the whole vehicle (per trip, there and back, per hour or for the day). The listing's price on its card is its cheapest vehicle's. On Booking: any time in its hours (every 30 minutes) or set pickup times, book until, confirm at once, and the cancellation rule.",
-          "Visitors see The trip and the Vehicles on the page, “From” the cheapest vehicle, and Book. Booking asks the way (when it runs both ways), the day, who’s travelling, the hours (by the hour), then a vehicle and a free pickup time, and for a return the time back; then their exact pickup and drop-off in words, without phone numbers or links, and their flight number if they fly. Only the driver and Petra City see these words. Transportation’s page filters on the service, passengers, bags, child seats and a wheelchair-accessible vehicle.",
-          "Marketplace → Bookings shows a trip's way and vehicle in the list, and on the booking The trip: the service and way, the pickup and drop-off as typed, the time back, the flight, the vehicle and until when it is kept, and who's travelling. A visitor who deletes their account takes their typed words with them."
+          "A Transportation listing offers either rides its driver drives, booked in the app, or something not booked in the app (a car rental, a bus paid per seat, luggage only), which keeps its price, unit and hours as before. Providers choose one of the two first when they add a listing in the app; here it is chosen at the top of the step The trip, which a driver’s listing calls Rides and routes.",
+          "A driver's listing has one vehicle: its type and model is the listing's name. On Rides and routes: Private rides (the visitor's party has the whole car), Shared rides (seats on the driver's departures) or both; up to 20 routes; and the car: passengers (babies too), large suitcases, small bags and carry-ons, and its features, from Settings → Choice lists → Vehicle features. Drivers can add a feature of their own; it waits under Suggested by providers.",
+          "Each route has its two places in words (From and To), its price for the whole car and for one seat in whole JOD (only for the rides it offers), the time it takes, and its meeting point A and drop-off point B, each in words and as an exact pin, anywhere in Jordan. Each ride keeps the car for twice the route's time: the trip and the way back. In the table, Change opens a route below it. Set a point with Place it on the map and a click, by pasting a Plus Code, coordinates or a map link, or by typing its numbers. The map shows every route's points: 1A and 1B are route 1's. Visitors see the points and can't move them; a point changed later is for new bookings only.",
+          "Working hours: visitors pick a pickup time only inside them, every 30 minutes. Booking: only the cancellation rule, free until 24 hours before the pickup or non-refundable; a driver's ride can be booked up to its pickup and is confirmed at once. Its card shows “From” its cheapest whole car, or its cheapest seat when it offers shared rides only.",
+          "In Listings to review, a driver's listing shows its rides, each route with its prices, its time and both points (their words and coordinates), the car and its features, and the points on the map of Jordan. Publishing needs at least one route, every route's places, prices, time and both points inside Jordan, the car's passengers and bags, and the working hours. The map of Jordan is read from our hosting; when it can't be reached, the district map shows instead and says that points outside the district are not on it.",
+          "Trips booked the old way (a one-way transfer, a return the same day, by the hour or a full day) left the app with the new Driver: Home → App content lists them as left out, with the reason. Their drivers see Add your routes in Provider Mode, with the listing's photos and words kept; once its routes are sent and you publish them, the listing is back. Bookings already made still run, and Marketplace → Bookings still shows their way and vehicle."
         ],
         "images": [
           {
             "src": "transport-step",
-            "alt": "A Transportation listing on its step The trip: the services, with One-way transfer chosen, and the preview beside it with The trip, its two ends, both ways, and the first vehicle."
+            "alt": "A driver's listing on its step Rides and routes: Private and Shared rides ticked, the routes table with one route open below it, its meeting point A and drop-off point B, and the map of Jordan with the points 1A and 1B."
           }
         ]
       },
@@ -2745,7 +2768,11 @@
         "meals": "Meals served",
         "features": "Seating and features",
         "dietary": "Dietary options",
-        "menu": "Menu"
+        "menu": "Menu",
+        "rides": "Rides",
+        "routes": "Routes and prices",
+        "car": "Car and luggage",
+        "vehicle_features": "Vehicle features"
       },
       "suggested": "{{label}} (suggested by the provider: decide in Choice lists)",
       "wayBoth": "{{from}} ⇄ {{to}}",
@@ -2765,7 +2792,12 @@
       "extraBeds_one": "{{count}} extra bed, {{amount}} JOD per night",
       "extraBeds_other": "Up to {{count}} extra beds, {{amount}} JOD each per night",
       "season": "{{from}} – {{to}}: {{amount}} JOD per night",
-      "placeConfirms": "The place confirms within 24 hours"
+      "placeConfirms": "The place confirms within 24 hours",
+      "fromPerCar": "From {{amount}} JOD for the whole car",
+      "fromPerSeat": "From {{amount}} JOD a seat",
+      "passengers_one": "{{count}} passenger",
+      "passengers_other": "{{count}} passengers",
+      "pointsHint": "As sent now. Route 1's meeting point is 1A and its drop-off point 1B."
     }
   },
   "choiceLists": {
@@ -2787,7 +2819,8 @@
       "dietary": "The dietary needs of Things To Do’s food, of restaurants and of their dishes, and the Dietary filters. Providers may add their own (they wait under Suggested by providers); a dish takes your options only. An option in use can’t be deleted.",
       "restaurant_feature": "A restaurant’s seating and features. Owners pick from this list on their step The restaurant, and the Restaurants page filters on it. They can’t add their own: add the ones they ask for. An option a restaurant uses can’t be deleted.",
       "meal": "The meals a restaurant serves. Built in, so the Restaurants page’s Meals filter always works: rename and reorder them; their meaning stays.",
-      "trip_interest": "The interests visitors pick when they plan their trip (Plan my trip, step 3). Open Includes under each one to say what it takes stops from: the app’s categories, the Things To Do types, the trails. What matches comes first in the visitor’s plan; nothing is ever placed higher for payment. A new interest includes nothing until you say what it includes."
+      "trip_interest": "The interests visitors pick when they plan their trip (Plan my trip, step 3). Open Includes under each one to say what it takes stops from: the app’s categories, the Things To Do types, the trails. What matches comes first in the visitor’s plan; nothing is ever placed higher for payment. A new interest includes nothing until you say what it includes.",
+      "vehicle_feature": "What a driver's car offers, such as air conditioning or Wi-Fi. Drivers pick from this list on their step Features, and add their own (they wait under Suggested by providers). Visitors see them as bullets. An option a listing uses can't be deleted."
     },
     "empty": "No options yet. Add the first one below.",
     "newLabel": "New option",
@@ -2835,7 +2868,8 @@
       "official_rating": "Official ratings",
       "restaurant_feature": "Restaurant features",
       "meal": "Meals",
-      "trip_interest": "Trip interests"
+      "trip_interest": "Trip interests",
+      "vehicle_feature": "Vehicle features"
     },
     "toReview": "To review",
     "countWithNew": "{{count}} · {{waiting}} new",
@@ -3087,7 +3121,9 @@
       "stayBooking": "How guests book this stay: the same answers as the provider’s step in the app.",
       "restaurant": "What it serves and what visitors find there: the same answers as the owner’s step in the app. Every answer is optional: the app shows only what is answered.",
       "menu": "Its sections and dishes as the restaurant’s own menu has them. Prices and dietary tags are optional; visitors see the first dishes on the page and the whole menu a tap away.",
-      "hours": "Its opening hours: the page’s hours and the Open now filter use them."
+      "hours": "Its opening hours: the page’s hours and the Open now filter use them.",
+      "routes": "Its rides, its routes with their prices and points, and its car: the same answers as the driver's steps in the app.",
+      "workHours": "Its working hours: visitors choose a pickup time only inside them, every 30 minutes."
     },
     "preview": "Preview in the app",
     "previewState": {
@@ -3107,7 +3143,9 @@
     "stayBooking": "Booking",
     "restaurant": "The restaurant",
     "menu": "Menu",
-    "hours": "Opening hours"
+    "hours": "Opening hours",
+    "routes": "Rides and routes",
+    "workHours": "Working hours"
   },
   "picks": {
     "title": "Recommended by Petra City",
@@ -3365,7 +3403,27 @@
       "features": "Seating and features",
       "alcohol": "Alcohol",
       "reservations": "Reservations"
-    }
+    },
+    "rides": {
+      "private": "Private rides",
+      "shared": "Shared rides",
+      "both": "Private and shared rides"
+    },
+    "passengers_one": "{{count}} passenger",
+    "passengers_other": "{{count}} passengers",
+    "bags_one": "{{count}} bag: {{large}} large, {{small}} small",
+    "bags_other": "{{count}} bags: {{large}} large, {{small}} small",
+    "seatBags": "Each seat: {{large}} large + {{small}} small",
+    "perCar": "for the whole car",
+    "perSeat": "a seat",
+    "routes": "Routes and prices",
+    "routesHint": "Tap a route to see where it starts and ends, and book it. Only these routes can be booked.",
+    "noRoutes": "No routes yet.",
+    "routeName": "{{from}} → {{to}}",
+    "wholeCar": "Whole car · {{amount}} JOD",
+    "oneSeat": "Seat · {{amount}} JOD",
+    "vehicleFeatures": "Features and services",
+    "workingHours": "Working hours"
   },
   "tour": {
     "questions": "The tour's questions",
@@ -3631,14 +3689,16 @@
       "return": "Return the same day",
       "by_hour": "By the hour",
       "full_day": "Full day",
-      "not_booked": "Something else, not booked in the app"
+      "not_booked": "Something else, not booked in the app",
+      "routes": "Rides you drive, booked in the app"
     },
     "serviceHints": {
       "one_way": "From one place to another. Visitors type their exact pickup and drop-off.",
       "return": "There and back the same day. Visitors choose when to be picked up for the way back.",
       "by_hour": "A vehicle and driver for the hours visitors choose.",
       "full_day": "A vehicle and driver for the whole day.",
-      "not_booked": "A car rental, a bus paid per seat, luggage only…: visitors see the price and hours, with no Book button."
+      "not_booked": "A car rental, a bus paid per seat, luggage only…: visitors see the price and hours, with no Book button.",
+      "routes": "The new Driver: the driver's own routes, each from a meeting point to a drop-off point anywhere in Jordan, at fixed prices for the whole car, a seat on a shared departure, or both."
     },
     "from": "From",
     "to": "To",
@@ -3701,7 +3761,68 @@
     "add": "Add a vehicle",
     "full": "{{max}} vehicles, the most a listing has.",
     "notBookedBooking": "Not booked in the app: visitors see its price and hours, with no Book button. To take bookings, choose a booked service on The trip.",
-    "removeAsk": "Remove vehicle {{n}}? It leaves the listing when you save."
+    "removeAsk": "Remove vehicle {{n}}? It leaves the listing when you save.",
+    "oldService": "This trip is booked the old way: it stays out of the app until its driver adds routes in the app, or you choose Rides you drive and fill them in. Its bookings already made still run.",
+    "routesBooking": "Visitors book any pickup time in its working hours, up to the pickup, and each booking is confirmed at once. Only its cancellation rule is chosen here.",
+    "routesPrice": "Its price comes from its routes: its card shows “From” its cheapest whole car, or its cheapest seat when it offers shared rides only.",
+    "rides": "Rides offered",
+    "ridesHint": "How visitors can book this driver: the whole car, seats on shared departures, or both.",
+    "privateRides": "Private rides",
+    "privateHint": "The visitor's party has the whole car: one price for the whole car on each route.",
+    "sharedRides": "Shared rides",
+    "sharedHint": "Visitors book seats on the driver's departures: one price for a seat on each route.",
+    "routes": "Routes and prices",
+    "routesHint": "Up to {{max}} routes. Each has its prices in whole JOD, the time it takes, and its meeting point A and drop-off point B, anywhere in Jordan. Visitors can book only these routes.",
+    "routeNone": "No routes yet.",
+    "routeCol": "Route",
+    "carCol": "Whole car",
+    "seatCol": "One seat",
+    "timeCol": "Time",
+    "pointsCol": "Points",
+    "pointsBoth": "Both set",
+    "pointsMissing": "To set",
+    "routeUnnamed": "Not named yet",
+    "routeNumber": "Route {{n}}",
+    "routeField": "Route {{n}} · {{field}}",
+    "jodAmount": "{{price}} JOD",
+    "carLabel": "Whole car (JOD)",
+    "seatLabel": "One seat (JOD)",
+    "wholeJodHint": "In whole JOD, for example 100.",
+    "minutesLabel": "Time it takes",
+    "minutesHint": "Each ride keeps the car busy for twice this time: the trip and the way back.",
+    "pointsHint": "Visitors see both points before they book, in these words and on the map, and can't move them. A change is for new bookings only.",
+    "meeting": "Meeting point",
+    "dropoff": "Drop-off point",
+    "pointSet": "set",
+    "pointWords": "In words",
+    "pointWordsHint": "Where it is, in a few words. No phone numbers or links.",
+    "placeOnMap": "Place it on the map",
+    "placing": "Click the map…",
+    "placingHint": {
+      "meeting": "Click the map where route {{n}}'s meeting point is.",
+      "dropoff": "Click the map where route {{n}}'s drop-off point is."
+    },
+    "removeRoute": "Remove route {{n}}",
+    "removeRouteAsk": "Remove route {{n}}, with its prices and points?",
+    "addRoute": "Add a route",
+    "routesFull": "{{max}} routes is the most a listing can have.",
+    "pointsMap": "Meeting and drop-off points",
+    "pointsMapHint": "Route 1's meeting point is 1A and its drop-off point 1B. To set a point, choose Place it on the map under it, or paste it.",
+    "pointName": "Route {{n}}, {{point}}: {{words}}",
+    "outsideJordan": "This spot is outside Jordan, so the point stays where it was.",
+    "jordanOffline": "The map of Jordan could not be loaded, so this is the district map: points outside Petra District are not shown on it.",
+    "car": "The car",
+    "carHint": "One vehicle per listing: its type and model is the listing's name, on Basics.",
+    "passengers": "Passengers",
+    "passengersHint": "The most the car takes on one ride, up to {{max}}. Everyone counts, babies too.",
+    "largeBags": "Large suitcases",
+    "smallBags": "Small bags and carry-ons",
+    "bagsMax": "Up to {{max}}.",
+    "vehicleFeatures": "Vehicle features",
+    "vehicleFeaturesHint": "From Settings → Choice lists → Vehicle features. Visitors see them as bullets.",
+    "waitingOption": "{{label}} (suggested, waiting in Choice lists)",
+    "carPrice": "Whole car {{price}} JOD",
+    "seatPrice": "Seat {{price}} JOD"
   },
   "stay": {
     "label": "The stay",

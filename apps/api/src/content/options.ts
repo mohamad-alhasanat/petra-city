@@ -122,6 +122,8 @@ const PROVIDER_LISTS: readonly OptionList[] = [
   // they cannot add their own.
   'restaurant_feature',
   'meal',
+  // A driver's Vehicle features and services (Stage H, Q339 A): drivers pick from them and add their own (Q143).
+  'vehicle_feature',
 ];
 
 /**

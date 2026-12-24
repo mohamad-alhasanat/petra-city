@@ -1,14 +1,22 @@
 // What every district map in the dashboard shares: our own map file and fonts (Q54), the district line, the bounds and
-// zoom limits, the controls, and MapLibre's words from our English locale.
+// zoom limits, the controls, and MapLibre's words from our English locale. The street map of Jordan (Stage H, Q330 A)
+// shares them too, for drivers' meeting and drop-off points anywhere in Jordan.
 import { AttributionControl, Map as MapLibreMap, NavigationControl, addProtocol, setWorkerUrl } from 'maplibre-gl';
-import type { LngLatBoundsLike } from 'maplibre-gl';
+import type { LngLatBoundsLike, MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 // MapLibre finds its worker next to its own file, which Vite moves; the worker is served from our build instead.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { Protocol } from 'pmtiles';
 import type { Position, ThemeName } from '@petra-city/shared';
-import { DISTRICT_MAP, PETRA_DISTRICT, boundingBox, districtMapBounds } from '@petra-city/shared';
-import { mapStyle } from './style.ts';
+import {
+  DISTRICT_MAP,
+  JORDAN_BOUNDS,
+  JORDAN_MAP,
+  PETRA_DISTRICT,
+  boundingBox,
+  districtMapBounds,
+} from '@petra-city/shared';
+import { jordanStyle, mapStyle } from './style.ts';
 import { mapBase } from './where.ts';
 
 let ready = false;
@@ -52,17 +60,54 @@ export function createDistrictMap(
   t: (key: string) => string,
   opening: MapOpening = {},
 ): MapLibreMap {
-  setUpMapLibre();
   const [w, s, e, n] = districtMapBounds();
-  const map = new MapLibreMap({
-    container,
+  return createMap(container, t, opening, DISTRICT_BOX, {
     style: mapStyle(theme, mapBase()),
-    ...(opening.center ? { center: [opening.center[0], opening.center[1]] as [number, number], zoom: 14 } : {}),
     maxBounds: [
       [w - BOUNDS_ROOM.lng, s - BOUNDS_ROOM.lat],
       [e + BOUNDS_ROOM.lng, n + BOUNDS_ROOM.lat],
     ],
     minZoom: DISTRICT_MAP.minViewZoom,
+  });
+}
+
+/** How far past Jordan's own box the view may go, in degrees. */
+const JORDAN_ROOM = 0.5;
+
+/**
+ * The street map of Jordan (Stage H, Q330 A) in the container, read from `base` on our hosting (jordanMapBase): the
+ * district map's look and controls, the whole country in view.
+ */
+export function createJordanMap(
+  container: HTMLElement,
+  theme: ThemeName,
+  t: (key: string) => string,
+  base: string,
+  opening: MapOpening = {},
+): MapLibreMap {
+  const [w, s, e, n] = JORDAN_BOUNDS;
+  return createMap(container, t, opening, [w, s, e, n], {
+    style: jordanStyle(theme, base),
+    maxBounds: [
+      [w - JORDAN_ROOM, s - JORDAN_ROOM],
+      [e + JORDAN_ROOM, n + JORDAN_ROOM],
+    ],
+    minZoom: JORDAN_MAP.minViewZoom,
+  });
+}
+
+function createMap(
+  container: HTMLElement,
+  t: (key: string) => string,
+  opening: MapOpening,
+  whole: LngLatBoundsLike,
+  own: Pick<MapOptions, 'style' | 'maxBounds' | 'minZoom'>,
+): MapLibreMap {
+  setUpMapLibre();
+  const map = new MapLibreMap({
+    container,
+    ...own,
+    ...(opening.center ? { center: [opening.center[0], opening.center[1]] as [number, number], zoom: 14 } : {}),
     maxZoom: 19,
     attributionControl: false,
     // The map sits in a long form: plain scrolling scrolls the page; Ctrl + scroll (two fingers on a phone) moves the map.
@@ -74,6 +119,6 @@ export function createDistrictMap(
   map.touchZoomRotate.disableRotation();
   map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new AttributionControl({ compact: false }), 'bottom-right');
-  if (!opening.center) map.fitBounds(opening.bounds ?? DISTRICT_BOX, { padding: 24, animate: false });
+  if (!opening.center) map.fitBounds(opening.bounds ?? whole, { padding: 24, animate: false });
   return map;
 }

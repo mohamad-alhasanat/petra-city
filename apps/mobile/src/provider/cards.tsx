@@ -7,8 +7,11 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import {
   LISTING_RULES,
   formatJod,
+  isBookedService,
+  isRoutesService,
   listingQuality,
   radius,
+  routesListing,
   space,
   stayColumns,
   stayPrice,
@@ -85,13 +88,23 @@ export const stateText = (t: TFunction, state: ListingState, live = false): stri
   state === 'draft' && live ? t('provider.state.draftLive') : t(`provider.state.${state}`);
 
 /**
- * Where a listing opens: a new one, or a draft never sent, in Add a listing (its steps, B1); any other in its form.
+ * Where a listing opens: a new one, or a draft never sent, in Add a listing (its steps, B1); any other in its form. A
+ * driver's listing (Stage H) always opens in its steps.
  */
 export function listingHref(item?: ProviderListing) {
   if (!item) return { pathname: '/provider/add' } as const;
-  if (item.state === 'draft' && !item.live) return { pathname: '/provider/add', params: { id: item.id } } as const;
+  if ((item.state === 'draft' && !item.live) || isRoutesService(item.listing.transport?.service)) {
+    return { pathname: '/provider/add', params: { id: item.id } } as const;
+  }
   return { pathname: '/provider/listing', params: { id: item.id } } as const;
 }
+
+/** A listing's name, or "Untitled listing" while a driver's has no vehicle typed yet (Stage H). */
+export const listingName = (t: TFunction, listing: { readonly name: string }): string =>
+  listing.name.trim() || t('documents.untitledListing');
+
+/** A trip booked the old way (Stage F7), left out of the app until its driver adds routes (Stage H, Q317 A). */
+export const oldTrip = (item: ProviderListing): boolean => isBookedService(item.listing.transport?.service);
 
 const QUALITY_LOOK: Record<QualityLevel, ChipLook> = { excellent: 'gold', good: 'line', needs_work: 'ember' };
 
@@ -170,9 +183,10 @@ export function ListingCard({
   const { listing } = item;
   const photo = item.photos[0];
   const quality = listingQuality(category, listing, item.photos.length);
-  // A transport trip booked in the app (Stage F7): "From" its cheapest vehicle.
+  // A transport trip booked in the app (Stage F7): "From" its cheapest vehicle; a driver's (Stage H): its cheapest
+  // whole car, else its cheapest seat.
   const trip =
-    listing.transport && tripBooking(category, listing.transport)
+    listing.transport && (tripBooking(category, listing.transport) || routesListing(category, listing.transport))
       ? transportPrice(transportColumns(listing.transport))
       : null;
   // A place to stay with its room types (Stage F8): "From" its cheapest per night.
@@ -180,9 +194,14 @@ export function ListingCard({
   const price = rooms
     ? t('provider.stay.fromPerNight', { amount: formatJod(rooms.price_fils) })
     : trip
-      ? t(trip.price_unit === 'hour' ? 'provider.trip.fromPerHour' : 'provider.trip.fromPerVehicle', {
-          amount: formatJod(trip.price_fils),
-        })
+      ? t(
+          trip.price_unit === 'hour'
+            ? 'provider.trip.fromPerHour'
+            : trip.price_unit === 'person'
+              ? 'provider.rides.fromPerSeat'
+              : 'provider.trip.fromPerVehicle',
+          { amount: formatJod(trip.price_fils) },
+        )
       : listing.price_fils !== null && listing.price_unit
         ? t('record.priceAmount', {
             amount: formatJod(listing.price_fils),
@@ -198,7 +217,7 @@ export function ListingCard({
   const notInPlans = rule.duration && item.live && !lasts;
   return (
     <View>
-      <Card onPress={onPress} label={listing.name}>
+      <Card onPress={onPress} label={listingName(t, listing)}>
         <View style={styles.listing}>
           {photo ? (
             <Image
@@ -215,7 +234,7 @@ export function ListingCard({
           )}
           <View style={styles.grow}>
             <AppText variant="title" tone="text" numberOfLines={2}>
-              {listing.name}
+              {listingName(t, listing)}
             </AppText>
             {price ? (
               <AppText variant="small" tone="muted" numberOfLines={1}>
@@ -225,6 +244,8 @@ export function ListingCard({
             <View style={styles.chips}>
               {item.paused ? (
                 <Chip label={t('documents.pausedChip')} look="ember" />
+              ) : oldTrip(item) ? (
+                <Chip label={t('provider.rides.oldTrip.chip')} look="ember" />
               ) : (
                 <StateChip state={item.state} live={item.live} />
               )}

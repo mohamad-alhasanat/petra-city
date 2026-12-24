@@ -35,6 +35,7 @@ import {
   ROOM_FEATURE_OPTIONS,
   SHADE_LEVELS,
   TRIP_INTEREST_OPTIONS,
+  VEHICLE_FEATURE_OPTIONS,
 } from './model.ts';
 
 export interface OptionListRule {
@@ -81,6 +82,9 @@ export const OPTION_LISTS = {
   // The trip planner's interests (Stage G1, Q284 A): the G canvas's six, which Mohamad renames, adds to or deletes; each
   // keeps what it includes in the option's `rules` (planner/interests.ts). Visitors never add their own.
   trip_interest: { open: true, builtIn: TRIP_INTEREST_OPTIONS },
+  // A driver's Vehicle features and services (Stage H, Q339 A): the design's four, which Mohamad renames, adds to or
+  // deletes; drivers add their own (Q143). Visitors see them as bullets on the driver's page.
+  vehicle_feature: { open: true, builtIn: VEHICLE_FEATURE_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -149,19 +153,21 @@ export const SUGGESTION_LISTS: readonly OptionList[] = [
   'not_suitable',
   'dietary',
   'led_by',
+  'vehicle_feature',
 ];
 
 /**
  * The lists of a category's own questions a provider may add their own option to (Stages F3, F4, F7, F8, F10), by the
- * questions it asks: a tour's, a Things To Do's, a restaurant's dietary options; a transport trip's and a place to
- * stay's use none (a trip's services are built in, its words are the driver's; a stay picks from Mohamad's lists).
+ * questions it asks: a tour's, a Things To Do's, a restaurant's dietary options, a driver's Vehicle features (Stage H);
+ * a place to stay uses none (it picks from Mohamad's lists).
  */
 export const ANSWER_OPTION_LISTS: Readonly<
   Record<'tour' | 'experience' | 'transport' | 'stay' | 'restaurant', readonly OptionList[]>
 > = {
   tour: ['tour_transport', 'bring_item', 'not_suitable', 'dietary'],
   experience: ['tour_transport', 'bring_item', 'not_suitable', 'dietary', 'led_by'],
-  transport: [],
+  // A driver's Vehicle features (Stage H, Q339 A), with their own (Q143).
+  transport: ['vehicle_feature'],
   // A place to stay's facilities, room features and bed types (Stage F8): providers pick from Mohamad's lists only.
   stay: [],
   // A restaurant's dietary options (Stage F10, Q243): the Things To Do list, with a provider's own (Q143); its features

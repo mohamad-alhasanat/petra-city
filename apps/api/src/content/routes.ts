@@ -48,6 +48,7 @@ import {
   isContentType,
   isOwnedType,
   isBookedService,
+  isRoutesService,
   roomPhotosIn,
   stayOf,
   stayPrice,
@@ -447,7 +448,18 @@ export function contentRoutes({
     if (type === 'amenities' && input.type === 'transport') {
       const answers = transportOf(input);
       const price = transportPrice(answers);
-      if (isBookedService(answers?.service)) {
+      if (isRoutesService(answers?.service)) {
+        // The new Driver (Stage H), as the app sends it: priced from its cheapest whole car, else its cheapest seat;
+        // booked in its working hours, up to the pickup (Q338), and confirmed at once (Q329).
+        Object.assign(input, {
+          price_fils: price?.price_fils ?? null,
+          price_unit: price?.price_unit ?? null,
+          booking_timing: 'opening_hours',
+          start_times: null,
+          book_until_hours: 0,
+          instant_confirm: true,
+        });
+      } else if (isBookedService(answers?.service)) {
         input.price_fils = price?.price_fils ?? null;
         input.price_unit = price?.price_unit ?? null;
       } else {

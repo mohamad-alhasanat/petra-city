@@ -7,7 +7,9 @@
 // its service, its two ends and drive time or its area and hours; booked in the app, its vehicles (each written on its
 // own screen) and how visitors book it, in Price and booking. A place to stay answers The stay (Stage F8): check-in and
 // check-out, what it offers and its house rules; then Rooms and prices, its room types (each written on its own
-// screen). Pure, so it is tested without a phone.
+// screen). The new Driver (Stage H, design approved 2026-12-24) answers its own 8 steps (rides.ts): its rides, routes,
+// vehicle and photos, features, capacity, languages, description and working hours, then Check and send. Pure, so it
+// is tested without a phone.
 import {
   LISTING_RULES,
   NO_EXPERIENCE_INPUT,
@@ -16,6 +18,7 @@ import {
   formatJod,
   newVersionId,
   parseJod,
+  routesListing,
   sortTimes,
   tripBooking,
 } from '@petra-city/shared';
@@ -46,6 +49,8 @@ import type {
 } from '@petra-city/shared';
 import { emptyWeek, hoursFromWeek, weekFromHours } from '../content/week';
 import type { WeekDraft } from '../content/week';
+import { NO_RIDES_DRAFT, RIDES_STEPS, driverWeek, newRoute, ridesDraftOf, routesInput, wholeJodFils } from './rides';
+import type { RidesDraft, RidesStep } from './rides';
 import { hoursAndMinutes, minutesOf } from './versions';
 
 /** Who can join: yes, no, or not said (stored as null). */
@@ -282,6 +287,8 @@ export interface ListingDraft {
   readonly cancellation: BookingCancellation;
   /** A transport listing's trip and vehicles (Stage F7). */
   readonly trip: TripDraft;
+  /** The new Driver's rides, routes and car (Stage H); its vehicle's type and model is the listing's name. */
+  readonly rides: RidesDraft;
   /** A place to stay's answers and room types (Stage F8). */
   readonly stay: StayDraft;
   /** A restaurant's answers and menu (Stage F10). */
@@ -343,6 +350,7 @@ export function emptyDraft(contact: { phone?: string | null; whatsapp?: string |
     childAgeTo: '',
     cancellation: 'free_24h',
     trip: NO_TRIP_DRAFT,
+    rides: NO_RIDES_DRAFT,
     stay: NO_STAY_DRAFT,
     restaurant: NO_RESTAURANT_DRAFT,
   };
@@ -403,6 +411,7 @@ export function draftFromListing(l: ListingInput): ListingDraft {
     childAgeTo: numberText(l.child_age_to),
     cancellation: l.cancellation ?? 'free_24h',
     trip: tripDraftOf(l.transport),
+    rides: ridesDraftOf(l.transport),
     stay: stayDraftOf(l.stay),
     restaurant: restaurantDraftOf(l.restaurant),
   };
@@ -442,18 +451,67 @@ export function driveOf(trip: TripDraft): number | null {
   return minutes === null || minutes === '' || Number(minutes) <= 0 ? null : Number(minutes);
 }
 
-/** The trip as the API takes it: words trimmed, numbers as typed (Stage F7). */
-export function transportFromDraft(trip: TripDraft): TransportInput {
+/**
+ * The trip as the API takes it: words trimmed, numbers as typed (Stage F7). The new Driver (Stage H) sends its rides,
+ * routes and car instead of a trip's ends and vehicles.
+ */
+export function transportFromDraft(trip: TripDraft, rides: RidesDraft = NO_RIDES_DRAFT): TransportInput {
+  const routes = trip.service === 'routes';
   return {
     service: trip.service,
-    from: words(trip.from),
-    to: words(trip.to),
+    from: routes ? null : words(trip.from),
+    to: routes ? null : words(trip.to),
     both_ways: trip.service === 'one_way' ? trip.bothWays : null,
-    area: words(trip.area),
-    drive_min: driveOf(trip),
-    min_hours: wholeNumber(trip.minHours),
-    day_hours: wholeNumber(trip.dayHours),
-    vehicles: trip.vehicles.map(vehicleInput),
+    area: routes ? null : words(trip.area),
+    drive_min: routes ? null : driveOf(trip),
+    min_hours: routes ? null : wholeNumber(trip.minHours),
+    day_hours: routes ? null : wholeNumber(trip.dayHours),
+    vehicles: routes ? [] : trip.vehicles.map(vehicleInput),
+    private_rides: routes ? rides.privateRides : null,
+    shared_rides: routes ? rides.sharedRides : null,
+    routes: routes ? routesInput(rides) : [],
+    passengers: routes ? rides.passengers : null,
+    large_bags: routes ? rides.largeBags : null,
+    small_bags: routes ? rides.smallBags : null,
+    features: routes ? [...rides.features] : [],
+  };
+}
+
+/**
+ * A transport listing turned into the new Driver's (Q336 A; Q317 A: today's booked trips are replaced), keeping what
+ * its driver wrote: its first vehicle's name (else the listing's) as the vehicle, its seats as passengers, air
+ * conditioning as a feature, a transfer's two ends as a route (both ways as two) with its drive time and, in whole
+ * JOD, its first vehicle's price for the whole car; and its hours, or the new Driver's week. Points, bags and anything
+ * else are for the driver to set.
+ */
+export function intoRoutes(d: ListingDraft): ListingDraft {
+  const trip = d.trip;
+  const first = trip.vehicles[0];
+  const ends = (trip.service === 'one_way' || trip.service === 'return') && trip.from.trim() && trip.to.trim();
+  const drive = driveOf(trip);
+  const minutes = drive ? Math.min(720, Math.max(30, Math.ceil(drive / 30) * 30)) : 120;
+  const car = first && wholeJodFils(first.price.trim()) !== null ? first.price.trim() : '';
+  const route = (from: string, to: string) => ({ ...newRoute(), from: from.trim(), to: to.trim(), car, minutes });
+  const routes = ends ? [route(trip.from, trip.to), ...(trip.bothWays ? [route(trip.to, trip.from)] : [])] : [];
+  const seats = first ? wholeNumber(first.seats) : null;
+  return {
+    ...d,
+    name: first?.name.trim() || d.name,
+    trip: { ...trip, service: 'routes' },
+    rides: {
+      ...d.rides,
+      privateRides: d.rides.privateRides || d.rides.sharedRides ? d.rides.privateRides : true,
+      routes: d.rides.routes.length > 0 ? d.rides.routes : routes,
+      passengers: d.rides.passengers ?? (seats !== null && seats >= 1 ? Math.min(50, seats) : null),
+      features:
+        d.rides.features.length > 0
+          ? d.rides.features
+          : trip.vehicles.some((v) => v.airCon)
+            ? ['air_conditioning']
+            : [],
+    },
+    hoursOn: true,
+    week: d.hoursOn ? d.week : driverWeek(),
   };
 }
 
@@ -799,6 +857,8 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
   const activity = activityBooking(rule);
   const trips = tripBooked(category, d);
   const booked = activity || trips;
+  // The new Driver (Stage H): priced by its routes; booked in its working hours, confirmed at once (the API sets them).
+  const routes = routesListing(category, { service: d.trip.service });
   // A place to stay is priced by its room types, and shows check-in and check-out instead of hours (Stage F8).
   const stays = rule.questions === 'stay';
   return {
@@ -813,8 +873,8 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
     whatsapp: d.whatsapp.trim() || null,
     website: d.website.trim() || null,
     hours: stays ? null : hoursFromWeek(d.hoursOn, d.week, d.hoursNote),
-    price_fils: rule.priceInWords || trips || stays ? null : parseJod(d.price),
-    price_unit: rule.priceInWords || trips || stays ? null : d.unit,
+    price_fils: rule.priceInWords || trips || routes || stays ? null : parseJod(d.price),
+    price_unit: rule.priceInWords || trips || routes || stays ? null : d.unit,
     price_info: rule.priceInWords ? d.priceInfo.trim() || null : null,
     duration_min: rule.duration ? durationOf(d) : null,
     included: [...d.included],
@@ -835,12 +895,13 @@ export function inputFromDraft(category: ProviderCategory, d: ListingDraft): Lis
       rule.questions === 'experience'
         ? { ...answersFromDraft(d.experience), venue_info: words(d.experience.venue_info) }
         : null,
-    transport: rule.questions === 'transport' ? transportFromDraft(d.trip) : null,
+    transport: rule.questions === 'transport' ? transportFromDraft(d.trip, d.rides) : null,
     stay: stays ? stayFromDraft(d.stay) : null,
     // A restaurant's answers and menu (Stage F10).
     restaurant: rule.questions === 'restaurant' ? restaurantFromDraft(d.restaurant) : null,
-    // A transport trip booked in the app (Stage F7) or a place to stay (Stage F9): its cancellation rule (Q156).
-    ...(trips || stays ? { cancellation: d.cancellation } : {}),
+    // A transport trip booked in the app (Stage F7), the new Driver (Stage H, Q337 A) or a place to stay (Stage F9):
+    // its cancellation rule (Q156).
+    ...(trips || routes || stays ? { cancellation: d.cancellation } : {}),
     // Versions, children and cancellation (Stage F5): a Things To Do listing or a tour only.
     ...(activity
       ? {
@@ -903,16 +964,27 @@ export const TRIP_ADD_STEPS = ['basics', 'photos', 'details', 'trip', 'price', '
 export const STAY_ADD_STEPS = ['basics', 'photos', 'details', 'stay', 'rooms', 'check'] as const;
 /** A restaurant (Stage F10, canvas boards 4 and 5): The restaurant after Details, then Menu and hours, 6 steps. */
 export const RESTAURANT_ADD_STEPS = ['basics', 'photos', 'details', 'restaurant', 'menu', 'check'] as const;
+/** The new Driver (Stage H, design boards 1 to 9): its 8 steps, then Check and send (rides.ts). */
+export const RIDES_ADD_STEPS = RIDES_STEPS;
 export type AddStep =
+  | RidesStep
   | (typeof RESTAURANT_ADD_STEPS)[number]
   | (typeof TOUR_ADD_STEPS)[number]
   | (typeof EXPERIENCE_ADD_STEPS)[number]
   | (typeof TRIP_ADD_STEPS)[number]
   | (typeof STAY_ADD_STEPS)[number];
 
-/** The steps of Add a listing for the provider's category. */
-export function addStepsOf(category?: ProviderCategory): readonly AddStep[] {
-  if (category && LISTING_RULES[category].questions === 'transport') return TRIP_ADD_STEPS;
+/**
+ * The steps of Add a listing for the provider's category. A transport listing's follow what it offers (Q336 A): the new
+ * Driver's own steps, or a listing not booked in the app as most others (its price and hours, no trip to answer). A
+ * trip booked the old way (Stage F7) keeps its steps until it is changed into routes.
+ */
+export function addStepsOf(category?: ProviderCategory, service?: TransportService | null): readonly AddStep[] {
+  if (category && LISTING_RULES[category].questions === 'transport') {
+    if (service === 'routes') return RIDES_ADD_STEPS;
+    if (service === 'not_booked') return ADD_STEPS;
+    return TRIP_ADD_STEPS;
+  }
   if (category && LISTING_RULES[category].questions === 'stay') return STAY_ADD_STEPS;
   if (category && LISTING_RULES[category].questions === 'restaurant') return RESTAURANT_ADD_STEPS;
   const answers = answersOf(category);
@@ -962,14 +1034,46 @@ const STEP_OF_FIELD: Readonly<Record<string, AddStep>> = {
   restaurant: 'restaurant',
 };
 
+/** The new Driver's step that asks a field (Stage H): its contact boxes show with the description when needed. */
+const RIDES_STEP_OF_FIELD: Readonly<Record<string, RidesStep>> = {
+  'transport.private_rides': 'rides',
+  'transport.shared_rides': 'rides',
+  'transport.routes': 'routes',
+  name: 'vehicle',
+  photos: 'vehicle',
+  'transport.features': 'features',
+  included: 'features',
+  not_included: 'features',
+  'transport.passengers': 'capacity',
+  'transport.large_bags': 'capacity',
+  'transport.small_bags': 'capacity',
+  languages: 'languages',
+  description: 'about',
+  phone: 'about',
+  whatsapp: 'about',
+  website: 'about',
+  hours: 'workhours',
+  cancellation: 'workhours',
+};
+
 /**
  * The step (from 1) that asks a field; a nested field (`hours.periods.0…`, `tour.stops.2.location`) goes by its first
  * part. A Things To Do listing's or a tour's pin is its meeting point, asked with the booking rules in Price and booking
- * (C1); a transport listing's vehicles are asked there too (Stage F7).
+ * (C1); a transport listing's vehicles are asked there too (Stage F7). A transport listing's steps follow its service.
  */
-export function stepOfField(field: string, category?: ProviderCategory): number | null {
-  const steps = addStepsOf(category);
+export function stepOfField(
+  field: string,
+  category?: ProviderCategory,
+  service?: TransportService | null,
+): number | null {
+  const steps = addStepsOf(category, service);
   const first = field.split('.')[0] ?? '';
+  if (steps === RIDES_ADD_STEPS) {
+    const parts = field.split('.');
+    const key = first === 'transport' ? parts.slice(0, 2).join('.') : first;
+    const step = RIDES_STEP_OF_FIELD[key];
+    return step ? steps.indexOf(step) + 1 : null;
+  }
   if (category && activityBooking(LISTING_RULES[category]) && (first === 'lng' || first === 'lat')) {
     return steps.indexOf('price') + 1;
   }

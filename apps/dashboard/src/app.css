@@ -4480,6 +4480,46 @@ dl.facts.money dd {
   cursor: default;
 }
 
+/* A driver's meeting point A (gold) and drop-off point B (primary), numbered by route (Stage H, design board 2). */
+.map-mark.route-point {
+  width: auto;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border-color: var(--color-bg);
+}
+.map-mark.route-point.point-a {
+  background: var(--color-highlight-fill);
+  color: var(--color-on-highlight-fill);
+}
+.map-mark.route-point.point-b {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.version-box-title .map-mark.route-point {
+  display: inline-grid;
+  margin-inline-end: var(--space-2);
+  vertical-align: middle;
+}
+.points-map.picking .maplibregl-canvas {
+  cursor: crosshair;
+}
+.route-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-4);
+}
+.route-point-box {
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.card-subtitle {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 1rem;
+}
+
 /* The preview's tour (Stage F3, canvas screen 4): a sketch of the numbered stops, the stops in order, the trail. */
 .app-tour-sketch {
   position: relative;
