@@ -684,12 +684,26 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
     - the map's edge and room around the points;
     - Working hours without a second "Opening hours" line, and the filter note names only the filters the sheet shows;
     - the dashboard's "Kept 09:00–11:00: the ride and the way back" and "25 JOD for the whole car";
-  - left as they are (older, every booking): signing in from a booking returns to Account; after paying, the payment screen shows the code, and the booking's full page is in My bookings; the floating Back and heart buttons over a listing's chips; the dashboard map credit's contrast in the dark theme. On Android, Go and Navigate open the point in the phone's maps app, and its Directions button starts the navigation (Android has no common way to open directions in every maps app);
-  - open: Q340, must a ride end inside the driver's working hours (built as the old transfers until answered).
+  - left for the Phase 6 design review (older, every booking; Mohamad, 2026-12-25): see Phase 6 → Full design review. On Android, Go and Navigate open the point in the phone's maps app, and its Directions button starts the navigation (Android has no common way to open directions in every maps app);
+  - Q340 B (2026-12-25): only the pickup must be inside the working hours, as built.
+  - Mohamad tries H1–H3 on his own phone once they are live, through an update to the preview app (2026-12-25). Nothing native changed since that app was built (`app.json` and the app's packages are as on 2026-12-12), so `eas update --channel preview` is enough.
 - [ ] **H3 · Shared seats**: departures, seats with their bag allowance, the minimum and deadline with automatic full refunds, and the legal texts.
 
 ### Phase 6 checklist
 - [ ] Full design review
+  - Found in Stage H's try-outs and left for this review (Mohamad, 2026-12-25):
+    - the app:
+      - signing in from a booking returns to Account, so the booking starts again;
+      - after paying, the payment screen shows the booking's code, and its full page is only in My bookings;
+      - a listing's floating Back and heart buttons cover its chips when scrolling;
+      - "Content on this phone" still says "No internet" after the connection comes back;
+      - an extra gap under some screen titles;
+    - the dashboard:
+      - the map's credit line is hard to read in the dark theme;
+      - the listing preview scrolls a little past its part;
+      - the left-out list shows twice right after "Update the app's content now";
+      - the "Recent versions" table spills out of its card at phone width, with raw codes;
+      - Listings to review has no icon or next step when empty.
 - [ ] Full consistency review of all images; store marketing graphics
 - [ ] Performance and battery
 - [ ] Privacy policy and permission texts (and whether store builds keep EAS Update: then the Privacy Policy names Expo's update service, see DEV_SETUP.md → 3, 2026-12-12)
