@@ -78,7 +78,7 @@ On the canvas [Petra City · Account pages](https://claude.ai/artifact/HArNJua4H
 ## Answered
 
 ### Stage H: the new Driver, point to point (asked 2026-12-21 to 2026-12-24; design approved 2026-12-24)
-Mohamad (2026-12-21) asked for a new Driver (Transportation) listing that does one job, point to point, with private and shared rides. It was drawn first as an interactive prototype in a canvas of its own, for both sides (the driver setting it up, the visitor booking it), and was to be integrated only after his "approved". The questions below were asked in five rounds while the prototype was drawn, with the recommended choice marked and the answer in bold. He approved the design on 2026-12-24 ("APPROVED BUILD IT"). It is now row 4 of the canvas Petra City · All designs → [Transportation](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3#page-f7), marked "Not built yet". Plan: PHASES.md → Stage H. Q330–Q335 were asked in the build plan on 2026-12-24 and answered the same day.
+Mohamad (2026-12-21) asked for a new Driver (Transportation) listing that does one job, point to point, with private and shared rides. It was drawn first as an interactive prototype in a canvas of its own, for both sides (the driver setting it up, the visitor booking it), and was to be integrated only after his "approved". The questions below were asked in five rounds while the prototype was drawn, with the recommended choice marked and the answer in bold. He approved the design on 2026-12-24 ("APPROVED BUILD IT"). It is now row 4 of the canvas Petra City · All designs → [Transportation](https://claude.ai/artifact/1zQ92cWfCpdR7zaETeX9M3#page-f7), marked "Not built yet". Plan: PHASES.md → Stage H. Q330–Q335 were asked in the build plan on 2026-12-24, and Q336–Q339 (gaps found when starting H1) right after; all were answered the same day.
 
 #### Q303 · Pins outside Petra District (changes Q158)
 - Phase: Stage H · Asked and answered 2026-12-21
@@ -250,6 +250,30 @@ Mohamad (2026-12-21) asked for a new Driver (Transportation) listing that does o
 - Today a plan's arrival or leaving transfer is one of today's one-way transfers, matched by words (Stage G1). Those listings leave the app with Stage H (Q317).
 - A. A plan's transfer becomes a whole-car ride on a driver's route that ends (arriving) or starts (leaving) inside Petra District, by its pin, and whose other end matches the place the visitor typed. Shared seats are not planned yet (recommended). B. Also a shared seat when a departure leaves at the visitor's time. C. No transfers in plans until later.
 - Answer (2026-12-24), Mohamad: "The trip plan: we will come to it later. There is another plan for it; we will redesign it later." Stage H leaves trip plans as they are. Once today's trips with a driver leave the app (Q317), a plan finds no transfer and says so, as it does today when none fits, until the trip planner is redesigned.
+
+#### Q336 · How a rental, bus seats or luggage only is still added
+- Phase: Stage H1 · Asked and answered 2026-12-24 (gaps found when starting H1)
+- Today a Transportation listing is booked in the app (one-way transfer, return trip, driver by the hour or for a day) or not booked in the app (a car rental, a bus sold per seat, luggage only: visitors see the price but book outside the app). The new Driver replaces the booked kinds; the others stay as today (Q317 A). The design starts at "Rides you offer", so a car rental had no way in.
+- A. **"Add a listing" first asks what it is: "Rides you drive, booked in the app" (the new 8 steps) or "Not booked in the app: car rental, bus seats or luggage only" (today's steps)** (recommended). B. Only the new Driver can be added; those already in the app stay. C. A third choice on step 1, Rides you offer.
+- Answer (2026-12-24): **A** (asked a second time with this explanation, after "Explain what you mean").
+
+#### Q337 · A ride's cancellation rule
+- Phase: Stage H1 · Asked and answered 2026-12-24
+- Every booking has a cancellation rule its provider picks: free cancellation until 24 hours before, or non-refundable (Q156). The design showed none.
+- A. **The driver picks, as today, on step 8. It covers the whole car and seats, and visitors see it before they pay** (recommended). B. Every ride has free cancellation until 24 hours before.
+- Answer (2026-12-24): **A**.
+
+#### Q338 · How late a ride can be booked
+- Phase: Stage H1 · Asked and answered 2026-12-24
+- Today a driver sets "Book until … hours before" the pickup. The design showed none, so a visitor could book a car for 15 minutes from now.
+- A. The driver sets it, as today, on step 8 (recommended). B. One rule for all drivers, set by Mohamad in Settings.
+- Answer (2026-12-24), Mohamad: "They can book any time, but it can't be refunded, because the 24 hours before are already passed." No "Book until": a ride can be booked up to its pickup (a shared seat up to its departure). A booking made after its free cancellation has ended can't be refunded when the visitor cancels (Q156, Q337), and its contact details open at once, as today (Q89).
+
+#### Q339 · The Vehicle features list
+- Phase: Stage H1 · Asked and answered 2026-12-24
+- Step 4's "Vehicle features and services" needs a new Choice list.
+- A. **The canvas's four: Air conditioning, Wi-Fi, USB chargers and Phone holder (Child seat left out, after Q333 C). Mohamad renames, adds or deletes them in Settings → Choice lists; drivers add their own, as today (Q143)** (recommended). B. It starts empty.
+- Answer (2026-12-24): **A**.
 
 ### Stage G1: the plan's entry ticket line (asked 2026-12-11, answered 2026-12-12)
 
