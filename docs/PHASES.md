@@ -730,6 +730,7 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
       - the left-out list shows twice right after "Update the app's content now";
       - the "Recent versions" table spills out of its card at phone width, with raw codes;
       - Listings to review has no icon or next step when empty.
+      - from H3's try-outs: on Bookings at desktop width, "3 passengers" wraps in How many and the longest cancelled statuses wrap onto 3–4 lines; a wide map of a long route shows an empty strip east of where our Jordan map ends; a cancelled departure's line shows its seats as they are now (0 booked); the Guide's contents links scroll a section's heading under the top bar.
 - [ ] Full consistency review of all images; store marketing graphics
 - [ ] Performance and battery
 - [ ] Privacy policy and permission texts (and whether store builds keep EAS Update: then the Privacy Policy names Expo's update service, see DEV_SETUP.md → 3, 2026-12-12)
