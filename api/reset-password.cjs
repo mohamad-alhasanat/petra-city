@@ -68373,6 +68373,120 @@ var CATEGORY_PARTS = {
   ]
 };
 
+// ../../packages/shared/src/map-places.ts
+var PLACE_ICON_KINDS = {
+  accommodation: [
+    "hotel",
+    "hostel",
+    "guest_house",
+    "motel",
+    "camp_site",
+    "caravan_site",
+    "apartment",
+    "chalet",
+    "resort",
+    "beach_resort",
+    "alpine_hut",
+    "wilderness_hut"
+  ],
+  airport: ["aerodrome", "terminal"],
+  transport: ["bus_station", "bus_stop", "station", "halt", "ferry_terminal", "bicycle_rental"],
+  car: ["car_rental", "taxi"],
+  landmark: [
+    "attraction",
+    "museum",
+    "ruins",
+    "archaeological_site",
+    "monument",
+    "memorial",
+    "castle",
+    "fort",
+    "tomb",
+    "city_gate",
+    "arch",
+    "archway",
+    "artwork",
+    "theatre",
+    "gallery",
+    "arts_centre",
+    "theme_park",
+    "water_park",
+    "zoo"
+  ],
+  viewpoint: ["viewpoint"],
+  info: ["information"],
+  pharmacy: ["pharmacy", "chemist"],
+  first_aid: ["hospital", "clinic", "doctors", "dentist"],
+  atm: ["atm", "bank", "bureau_de_change", "money_transfer"],
+  police: ["police"],
+  fuel: ["fuel", "charging_station"],
+  parking: ["parking"],
+  toilet: ["toilets"],
+  water: ["drinking_water", "water_point"],
+  restaurant: [
+    "restaurant",
+    "cafe",
+    "cafe;restaurant",
+    "coffee",
+    "fast_food",
+    "food",
+    "food_court",
+    "bar",
+    "pub",
+    "biergarten",
+    "bakery",
+    "pastry",
+    "confectionery",
+    "chocolate",
+    "ice_cream",
+    "deli"
+  ],
+  shop: [
+    "supermarket",
+    "convenience",
+    "general",
+    "variety_store",
+    "department_store",
+    "mall",
+    "marketplace",
+    "kiosk",
+    "greengrocer",
+    "butcher",
+    "gift",
+    "souvenir",
+    "handicraft",
+    "carpet",
+    "pottery",
+    "clothes",
+    "shoes",
+    "boutique",
+    "jewelry",
+    "books",
+    "stationery",
+    "beauty",
+    "cosmetics",
+    "perfumery",
+    "hairdresser",
+    "mobile_phone",
+    "electronics",
+    "computer",
+    "hardware",
+    "houseware",
+    "furniture",
+    "florist",
+    "optician",
+    "toys",
+    "travel_agency",
+    "laundry",
+    "dry_cleaning"
+  ]
+};
+var PLACE_ICONS = [
+  ...Object.keys(PLACE_ICON_KINDS),
+  "other"
+];
+var GROUPS = Object.entries(PLACE_ICON_KINDS);
+
 // ../../packages/shared/src/network.ts
 var JOIN_DISTANCE_M = 10;
 
