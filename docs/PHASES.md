@@ -718,6 +718,7 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
   - [x] **Fix · Next on Routes and prices** (Q341; merged 2026-12-25, PR #72): Next, and Finish later, add a complete route still in the form, or save the change to one opened with Edit; otherwise Next says what is missing, above Next and in the form. Number boxes read digits typed on an Arabic keyboard (١٠٠ is 100). Only the app changes, so it reaches his phone with `eas update --channel preview`, without a deploy.
   - [x] **H4 · The places around a ride's points** (Q342 A; merged 2026-12-25, PR #73): OpenStreetMap's named places (hotels and other stays, sights and ruins, food, shops and services), each with a small grey icon and its name, on the ride maps only: the driver's point screen, the visitor's meeting and drop-off maps, and the dashboard's points map. The Map tab and Go stay as approved (Q56). Car rentals and taxis get a car icon. Tried on the test phone and in the local dashboard. The app part reaches phones with an EAS update; the dashboard part needs a deploy.
   - No place search, for drivers or visitors (Q343, Q344: "cancel"); Q331 A stays.
+  - **Live 2026-12-25 evening:** the app part reached the preview app with EAS Update `4297e9a1` (from main adb927e); the dashboard part with deploy cb3182b (database backed up first; `/api/health` ok, migration 045 unchanged).
 
 ### Phase 6 checklist
 - [ ] Full design review
