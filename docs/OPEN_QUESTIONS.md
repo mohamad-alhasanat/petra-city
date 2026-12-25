@@ -632,7 +632,7 @@ Asked in five rounds while planning Stage F (PHASES.md → Stage F), where the r
 - Phase: 6 (Stage F7) · Asked and answered 2026-11-18
 - A. Allowed with one end in Petra District; the other end from a list kept in Choice lists, never on the map (recommended). B. Petra District only. C. Any place, typed by the driver.
 - Answer (2026-11-18): **C**. CLAUDE.md and SCOPE.md now say so: typed words only, never a pin or a place on the map.
-- Changed (2026-12-21 and 2026-12-23) by Q303 and Q327, for the new Driver (Stage H): each route's meeting point and drop-off point are set by the driver in words and as exact pins, anywhere in Jordan. Until Stage H is live, today's rule stands.
+- Changed (2026-12-21 and 2026-12-23) by Q303 and Q327, for the new Driver (Stage H): each route's meeting point and drop-off point are set by the driver in words and as exact pins, anywhere in Jordan. Live since 2026-12-25; the typed words of this answer still cover transport listings that are not booked as rides (rentals, bus seats, luggage only).
 
 #### Q159 · How drivers price a trip
 - Phase: 6 (Stage F7) · Asked and answered 2026-11-18

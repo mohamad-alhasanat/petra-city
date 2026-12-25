@@ -707,6 +707,12 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
     - Today and Calendar open step 8 at the Shared departures card;
     - the cancel screen opens without the keyboard; your seats are sand-filled, so they stand apart from booked ones in the light theme too;
     - the notices of what changed in the texts list rides and shared departures;
+- [x] **H1–H3 live** (Mohamad, 2026-12-25: "merge and finish … do what you see right", with his cPanel access): deploy build `20429be` of main `ef8a316`, the database backed up first by `deploy.sh`; migrations `044_vehicle_features` and `045_shared_departures` ran. Checked:
+  - `/api/health` → database, schema, mail and Google ok, migration 045;
+  - the street map of Jordan is served from `content/map/` (51 MB, read in parts; its fonts too);
+  - the live dashboard serves the new build: Choice lists → Vehicle features has its four starting options, no console errors;
+  - content version 38, built with Home → "Update the app's content now", carries the departures file. Versions 37 and 38 hold no provider listing, so no old trip was hidden;
+  - the preview app on Mohamad's phone got the new code: EAS Update `808cc140` on channel `preview` (runtime 0.1.0, Android), sent from a fresh clone of main `ef8a316`. On the phone: open the app, close it fully, open it again.
 
 ### Phase 6 checklist
 - [ ] Full design review
