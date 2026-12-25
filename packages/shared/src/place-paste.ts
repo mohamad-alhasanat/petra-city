@@ -4,6 +4,7 @@
 // Location card and Safe points page, and by the app's "Choose the spot". A driver's meeting and drop-off points (Stage
 // H) may be anywhere in Jordan: read with `within`, and a short Plus Code near where the map is (`near`).
 import { boundingBox, containsPosition } from './boundary.ts';
+import { westernDigits } from './digits.ts';
 import { PETRA_DISTRICT } from './district.ts';
 import type { Position } from './geo.ts';
 
@@ -163,11 +164,7 @@ function plain(text: string): string {
   } catch {
     // Not escaped, or a stray "%": read it as it is.
   }
-  return out
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/٫/g, '.')
-    .replace(/،/g, ',');
+  return westernDigits(out).replace(/٫/g, '.').replace(/،/g, ',');
 }
 
 const latLng = (lat: string, lng: string): Position => [Number(lng), Number(lat)];

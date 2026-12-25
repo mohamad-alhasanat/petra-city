@@ -281,6 +281,31 @@ Mohamad (2026-12-21) asked for a new Driver (Transportation) listing that does o
 - A. The ride must end by the end of the working hours; the way back may go later (recommended): on that route the last pickup is 17:30. B. The pickup only must be inside the working hours (as built). C. The ride and the way back must both end by then: the last pickup is 14:00.
 - Answer (2026-12-25): **B**. Only the pickup must be inside the working hours, as built: a ride and the way back may end after them, and the car stays kept for them (Q324).
 
+### Stage H, from his own phone try-out (asked and answered 2026-12-25)
+Mohamad tried the live new Driver on his phone on 2026-12-25 evening and wrote: on step 2 "save or cancel the route you add first" appeared although both points were set and saved, so he couldn't go to the next step; the map doesn't show the places around, which visitors need to decide whether a point suits them and drivers need to see exactly where; and "add search for the driver and the visitor". Q341–Q344 were asked the same evening in two dialogs.
+
+#### Q341 · Next on Routes and prices
+- Phase: Stage H (fix) · Asked and answered 2026-12-25
+- Found: his two points were saved into the route form, but the route itself was only added to the list by the form's own button, "Add the route"; Next then stopped with "Save or cancel the route you are writing first", though no button is called Save.
+- A. **Next adds a complete route by itself and goes on; when something is missing, Next says exactly what** (recommended). B. Only "Add the route" adds it; the message names that button and the screen scrolls to it.
+- Answer (2026-12-25): "i think there is a error need to fix". Taken as **A**, the fix: Next (and Finish later) adds a complete route, or saves the change to one opened with Edit; otherwise it stays and says what is missing, above Next and in the form, with "To leave it out, tap Cancel the change". Number boxes also read digits typed on an Arabic keyboard (١٠٠ is 100), so a price typed that way is no longer refused.
+
+#### Q342 · The places around a ride's points
+- Phase: Stage H (H4) · Asked 2026-12-25 ("need explain", then asked again with an example) · Answered 2026-12-25
+- Our map file holds OpenStreetMap's named places, but the map's look (Q56) draws only a few kinds and never hotels. Inside the district that leaves out 86 named places to stay (59 hotels, 13 hostels, 7 guest houses, 5 camps, 2 apartments), 45 ruins, sites, tombs and viewpoints, and pharmacies, ATMs, banks, police, a mosque and the bus stations; within 500 m of the Petra Visitor Centre, 20 of them (Mövenpick Resort Petra, Petra Moon Hotel, Crowne Plaza, the JETT bus terminal…). Counted on 2026-12-25 from our Jordan map file (build 20261223).
+- A. **Show them, each with a small grey icon and its name, on the ride maps only: the driver's point screen, the visitor's meeting and drop-off maps, and the dashboard's points map. The Map tab and Go stay as approved** (recommended). B. The same on every map, the Map tab and Go too. C. Keep the maps as they are.
+- Answer (2026-12-25): **A**.
+
+#### Q343 · Searching for a place on the ride maps (asked again after Q331)
+- Phase: Stage H · Asked and answered 2026-12-25
+- A. Our own list of about 16,000 named places in Jordan, made from the same OpenStreetMap map file, with street names and Petra City's own places first: downloaded once (about 0.5 MB) and searched on the phone (recommended). B. OpenStreetMap's Nominatim through our server (one search a second for the whole app, no search as you type). Google's search was not offered: its terms forbid showing its results on a non-Google map and keeping their coordinates longer than 30 days.
+- Answer (2026-12-25): **"cancel the search"**. No search: Q331 A stays (move the map, "Use where I am", or paste a place).
+
+#### Q344 · What the visitor's search would do
+- Phase: Stage H · Asked and answered 2026-12-25
+- A. Find a place on the point map, with the straight-line distance to the point (recommended). B. The same, without the distance. C. Search the rides by place in Explore → Transportation.
+- Answer (2026-12-25): **"cancel"**. No search for visitors either (Q343).
+
 ### Stage G1: the plan's entry ticket line (asked 2026-12-11, answered 2026-12-12)
 
 #### Q302 · The link to the official Petra ticket site

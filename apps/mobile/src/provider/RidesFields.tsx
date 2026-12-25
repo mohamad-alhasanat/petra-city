@@ -51,16 +51,18 @@ import type { PointEnd } from './points';
 import {
   WORK_DAYS,
   bagAllowance,
+  cleanRoute,
   routeLabel,
   routeMissing,
   routeProblem,
+  routeTyped,
   stepMinutes,
   wholeJodFils,
   withDayOn,
   withDayTime,
   withRoute,
 } from './rides';
-import type { RidesCheck, RidesDraft, RouteDraft } from './rides';
+import type { RidesCheck, RidesDraft, RouteDraft, RouteProblem } from './rides';
 
 interface RidesProps {
   readonly form: ListingDraft;
@@ -261,20 +263,10 @@ function PointLine({ letter, text }: { letter: 'A' | 'B'; text: string }) {
   );
 }
 
-/** Something typed in the route form that is not added yet. */
-export const routeTyped = (r: RouteDraft, saved: RouteDraft | undefined): boolean =>
-  saved
-    ? JSON.stringify(saved) !== JSON.stringify(r)
-    : r.from.trim() !== '' ||
-      r.to.trim() !== '' ||
-      r.car.trim() !== '' ||
-      r.seat.trim() !== '' ||
-      !!r.meeting ||
-      !!r.dropoff;
-
 /**
  * Step 2, Routes and prices (design board 2): the routes so far, each with Edit and remove, and the form below them
- * that adds one or saves the one being edited. Each point is set on its own screen (point.tsx).
+ * that adds one or saves the one being edited. Each point is set on its own screen (point.tsx). Next adds a complete
+ * route too (Q341); what it found missing shows in the form as well as above Next (`held`).
  */
 export function RoutesFields({
   form,
@@ -284,6 +276,7 @@ export function RoutesFields({
   setEdit,
   fresh,
   live,
+  held,
 }: RidesProps & {
   /** The route in the form below the list: a new one, or a copy of the one being edited. */
   edit: RouteDraft;
@@ -292,6 +285,8 @@ export function RoutesFields({
   fresh: () => RouteDraft;
   /** The listing is in the app: a moved point is for new bookings only (his 1A, 2026-12-24). */
   live: boolean;
+  /** What Next found missing in the route in the form, until it changes. */
+  held: RouteProblem | null;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -323,8 +318,7 @@ export function RoutesFields({
     }
     setProblem(null);
     setRemoved(null);
-    const clean = { ...edit, from: edit.from.trim(), to: edit.to.trim(), car: edit.car.trim(), seat: edit.seat.trim() };
-    setRides(form, set, { routes: withRoute(routes, edit.id, clean) });
+    setRides(form, set, { routes: withRoute(routes, edit.id, cleanRoute(edit)) });
     setEdit(fresh());
   }
 
@@ -479,7 +473,7 @@ export function RoutesFields({
               </View>
             );
           })}
-          <Problem text={problem} />
+          <Problem text={problem ?? (held ? t(`provider.rides.routeProblems.${held}`) : null)} />
           {/* A second button, as the design's (board 2): the step's one main button is Next, in the footer. */}
           <Button
             kind="outline"

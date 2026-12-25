@@ -2057,7 +2057,7 @@
         "dropoff": "Set the drop-off point: tap Set, name it and place its pin.",
         "full": "You have 20 routes, the most a listing can have. Remove one to add another."
       },
-      "routeOpen": "Save or cancel the route you are writing first.",
+      "routeOpen": "This route isn't added yet. {{problem}} To leave it out, tap Cancel the change.",
       "point": {
         "meetingLede": "{{route}}: where the car waits for visitors at the start.",
         "dropoffLede": "{{route}}: where visitors leave the car at the end.",

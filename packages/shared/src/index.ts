@@ -49,6 +49,7 @@ export * from './questions/stay.ts';
 export * from './questions/restaurant.ts';
 export * from './questions/stayBooking.ts';
 export * from './contact.ts';
+export * from './digits.ts';
 export * from './documents.ts';
 export * from './options.ts';
 export * from './visuals.ts';

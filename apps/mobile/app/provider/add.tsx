@@ -83,11 +83,17 @@ import {
   RidesOfferedFields,
   RoutesFields,
   WorkHoursFields,
-  routeTyped,
 } from '../../src/provider/RidesFields';
 import { DeparturesFields, useListingDepartures } from '../../src/provider/DeparturesFields';
-import { bookedOnDepartures, comingDepartures, newRoute, ridesChecks, workingDays } from '../../src/provider/rides';
-import type { RidesCheck, RouteDraft } from '../../src/provider/rides';
+import {
+  bookedOnDepartures,
+  comingDepartures,
+  newRoute,
+  ridesChecks,
+  routeOnNext,
+  workingDays,
+} from '../../src/provider/rides';
+import type { RidesCheck, RouteDraft, RouteProblem } from '../../src/provider/rides';
 import type { AddStep, ListingDraft } from '../../src/provider/draft';
 import { AgreementLine, useAgreementGate } from '../../src/provider/agreement';
 import { useListingEditor } from '../../src/provider/useListingEditor';
@@ -120,12 +126,12 @@ export default function AddListing() {
   const [error, setError] = useState<unknown>(null);
   const [hoursChecked, setHoursChecked] = useState(false);
   const [sent, setSent] = useState(false);
-  // The new Driver (Stage H): what a new transport listing offers (Q336 A), the steps a Next found incomplete, and the
-  // route being written on Routes and prices.
+  // The new Driver (Stage H): what a new transport listing offers (Q336 A), the steps a Next found incomplete, the
+  // route being written on Routes and prices, and what Next found missing in it (Q341).
   const [offer, setOffer] = useState<'routes' | 'not_booked' | null>(null);
   const [tried, setTried] = useState<ReadonlySet<string>>(new Set());
   const [routeEdit, setRouteEdit] = useState<RouteDraft>(() => newRoute());
-  const [routeOpen, setRouteOpen] = useState(false);
+  const [routeHeld, setRouteHeld] = useState<RouteProblem | null>(null);
   const fresh = useMemo(() => () => newRoute(), []);
 
   // A draft opened again continues at the first step that still needs something.
@@ -276,12 +282,12 @@ export default function AddListing() {
   const labels = fieldLabels(t, category);
   const nameReady = form.name.trim() !== '' && (category !== 'experience' || form.kind !== null);
 
-  /** Saves the draft and moves to a step; a refusal opens the step that asks the field. */
-  async function saveAndGo(next: number | null) {
+  /** Saves the draft (`draft`: a form changed in this same tap) and moves to a step; a refusal opens its step. */
+  async function saveAndGo(next: number | null, draft?: ListingDraft) {
     setBusy(true);
     setError(null);
     try {
-      await save(false);
+      await save(false, draft);
       if (next === null) router.back();
       else setStep(next);
     } catch (e) {
@@ -321,21 +327,25 @@ export default function AddListing() {
         tryStep('rides');
         return;
       }
-      // A route typed and not added yet would be lost: added or cancelled first.
-      if (
-        stepId === 'routes' &&
-        routeTyped(
-          routeEdit,
-          form.rides.routes.find((r) => r.id === routeEdit.id),
-        )
-      ) {
-        setRouteOpen(true);
-        return;
+      // The route in the form (Q341, 2026-12-25): a complete one is added, or its change saved, as "Add the route"
+      // does; one with something missing stays, and says what.
+      let draft: ListingDraft | undefined;
+      if (stepId === 'routes') {
+        const open = routeOnNext(routeEdit, form.rides);
+        if (open.kind === 'problem') {
+          setRouteHeld(open.problem);
+          return;
+        }
+        if (open.kind === 'add') {
+          draft = { ...form, rides: { ...form.rides, routes: open.routes } };
+          setForm(draft);
+          setRouteEdit(newRoute());
+        }
       }
-      setRouteOpen(false);
+      setRouteHeld(null);
       // What waits for review stays there until it is sent again (as Change a listing): its steps are not saved.
       if (waiting) setStep(step + 1);
-      else void saveAndGo(step + 1);
+      else void saveAndGo(step + 1, draft);
       return;
     }
     if ((stepId === 'price' || stepId === 'menu') && hoursIssue) {
@@ -347,13 +357,16 @@ export default function AddListing() {
     else void saveAndGo(step + 1);
   }
 
-  /** Finish later: the draft is kept (nothing is made before it has a name). */
+  /** Finish later: the draft is kept (nothing is made before it has a name), with a complete route still in the form. */
   function later() {
+    const open = routes && stepId === 'routes' ? routeOnNext(routeEdit, form.rides) : null;
+    const draft = open?.kind === 'add' ? { ...form, rides: { ...form.rides, routes: open.routes } } : undefined;
+    const kept = draft ?? form;
     const started = routes
-      ? form.rides.privateRides || form.rides.sharedRides || form.rides.routes.length > 0 || form.name.trim() !== ''
-      : form.name.trim() !== '';
+      ? kept.rides.privateRides || kept.rides.sharedRides || kept.rides.routes.length > 0 || kept.name.trim() !== ''
+      : kept.name.trim() !== '';
     if ((!existing && !started) || waiting) router.back();
-    else void saveAndGo(null);
+    else void saveAndGo(null, draft);
   }
 
   const problems = sendProblems(category, input, photos);
@@ -444,7 +457,9 @@ export default function AddListing() {
         <Problem text={t('provider.rides.fixOrange')} />
       )}
       {stepId === 'check' && <AgreementLine gate={agreement} />}
-      {stepId === 'routes' && routeOpen && <Problem text={t('provider.rides.routeOpen')} />}
+      {stepId === 'routes' && routeHeld && (
+        <Problem text={t('provider.rides.routeOpen', { problem: t(`provider.rides.routeProblems.${routeHeld}`) })} />
+      )}
       <Problem text={formText(t, error, [...BOXED_FIELDS, 'hours'])} />
       <View style={styles.buttons}>
         {(step > 1 || backToChoice) && (
@@ -560,11 +575,12 @@ export default function AddListing() {
           error={error}
           edit={routeEdit}
           setEdit={(r) => {
-            setRouteOpen(false);
+            setRouteHeld(null);
             setRouteEdit(r);
           }}
           fresh={fresh}
           live={existing?.live ?? false}
+          held={routeHeld}
         />
       )}
       {routes && stepId === 'vehicle' && (
