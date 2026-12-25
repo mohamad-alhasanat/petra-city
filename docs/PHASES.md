@@ -713,6 +713,7 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
   - the live dashboard serves the new build: Choice lists → Vehicle features has its four starting options, no console errors;
   - content version 38, built with Home → "Update the app's content now", carries the departures file. Versions 37 and 38 hold no provider listing, so no old trip was hidden;
   - the preview app on Mohamad's phone got the new code: EAS Update `808cc140` on channel `preview` (runtime 0.1.0, Android), sent from a fresh clone of main `ef8a316`. On the phone: open the app, close it fully, open it again.
+  - the dashboard try-out (desktop and 390 px, both themes) passed; its two Guide wordings were fixed (`e99b982`) and went live the same day in a second deploy, `2646a52`, with the dashboard files only. Health checked again, and the live Guide shows the new words. Its layout notes are in Phase 6 → Full design review.
 
 ### Phase 6 checklist
 - [ ] Full design review
