@@ -47,6 +47,14 @@ rm -rf "$WEB/legal.old"
 if [ -d "$WEB/legal" ]; then mv "$WEB/legal" "$WEB/legal.old"; fi
 mv "$WEB/legal.new" "$WEB/legal"
 rm -rf "$WEB/legal.old"
+# The street map of Jordan (Stage H): added next to the content. Older builds stay, for apps that still read them;
+# removing them is a cleanup Mohamad confirms.
+if [ -d "$SRC/content-map" ]; then
+  mkdir -p "$WEB/content/map"
+  cp -R "$SRC/content-map/." "$WEB/content/map/"
+  find "$WEB/content/map" -type d -exec chmod 755 {} +
+  find "$WEB/content/map" -type f -exec chmod 644 {} +
+fi
 # 3. Restart the API (it migrates the database on start; check /api/health → "schema": "ok").
 touch "$API/tmp/restart.txt"
 echo "Deployed: $(tail -n 1 "$SRC/DEPLOY.md")"

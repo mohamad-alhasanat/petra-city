@@ -6018,16 +6018,16 @@ var require_fs_migrations = __commonJS({
           );
         });
       }
-      getMigrationName(migration44) {
-        return migration44.file;
+      getMigrationName(migration46) {
+        return migration46.file;
       }
       getMigration(migrationInfo) {
         return this.getFile(migrationInfo);
       }
     };
     function filterMigrations(migrationSource, migrations, loadExtensions) {
-      return migrations.filter((migration44) => {
-        const migrationName = migrationSource.getMigrationName(migration44);
+      return migrations.filter((migration46) => {
+        const migrationName = migrationSource.getMigrationName(migration46);
         const extension = path.extname(migrationName);
         return loadExtensions.includes(extension);
       });
@@ -6522,8 +6522,8 @@ var require_Migrator = __commonJS({
           completed
         );
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrations.map(async (migration44) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration44);
+          migrations.map(async (migration46) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration46);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6556,8 +6556,8 @@ var require_Migrator = __commonJS({
         const name2 = this.config.name;
         if (name2) {
           if (!completed.map((m) => m.name).includes(name2)) {
-            migrationToRun = newMigrations.find((migration44) => {
-              return this.config.migrationSource.getMigrationName(migration44) === name2;
+            migrationToRun = newMigrations.find((migration46) => {
+              return this.config.migrationSource.getMigrationName(migration46) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" not found.`);
@@ -6602,9 +6602,9 @@ var require_Migrator = __commonJS({
             return value;
           }).then((val) => {
             const [allMigrations, completedMigrations] = val;
-            return all ? allMigrations.filter((migration44) => {
-              return completedMigrations.map((migration45) => migration45.name).includes(
-                this.config.migrationSource.getMigrationName(migration44)
+            return all ? allMigrations.filter((migration46) => {
+              return completedMigrations.map((migration47) => migration47.name).includes(
+                this.config.migrationSource.getMigrationName(migration46)
               );
             }).reverse() : this._getLastBatch(val);
           }).then((migrations) => {
@@ -6621,14 +6621,14 @@ var require_Migrator = __commonJS({
           }
           return value;
         }).then(([all, completed]) => {
-          const completedMigrations = all.filter((migration44) => {
-            return completed.map((migration45) => migration45.name).includes(this.config.migrationSource.getMigrationName(migration44));
+          const completedMigrations = all.filter((migration46) => {
+            return completed.map((migration47) => migration47.name).includes(this.config.migrationSource.getMigrationName(migration46));
           });
           let migrationToRun;
           const name2 = this.config.name;
           if (name2) {
-            migrationToRun = completedMigrations.find((migration44) => {
-              return this.config.migrationSource.getMigrationName(migration44) === name2;
+            migrationToRun = completedMigrations.find((migration46) => {
+              return this.config.migrationSource.getMigrationName(migration46) === name2;
             });
             if (!migrationToRun) {
               throw new Error(`Migration "${name2}" was not run.`);
@@ -6663,20 +6663,20 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration44) => this.config.migrationSource.getMigrationName(migration44) === name2
+          (migration46) => this.config.migrationSource.getMigrationName(migration46) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration44) => {
+        const migrationsToRun = all.slice(0, targetIndex + 1).filter((migration46) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration44)
+            this.config.migrationSource.getMigrationName(migration46)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration44) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration44);
+          migrationsToRun.map(async (migration46) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration46);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6708,7 +6708,7 @@ var require_Migrator = __commonJS({
         }
         const [all, completed] = allAndCompleted;
         const targetIndex = all.findIndex(
-          (migration44) => this.config.migrationSource.getMigrationName(migration44) === name2
+          (migration46) => this.config.migrationSource.getMigrationName(migration46) === name2
         );
         if (targetIndex === -1) {
           throw new Error(`Migration "${name2}" not found.`);
@@ -6717,14 +6717,14 @@ var require_Migrator = __commonJS({
           return [0, []];
         }
         const completedNames = completed.map((m) => m.name);
-        const migrationsToRun = all.slice(0, targetIndex).filter((migration44) => {
+        const migrationsToRun = all.slice(0, targetIndex).filter((migration46) => {
           return !completedNames.includes(
-            this.config.migrationSource.getMigrationName(migration44)
+            this.config.migrationSource.getMigrationName(migration46)
           );
         });
         const transactionForAll = !this.config.disableTransactions && !(await Promise.all(
-          migrationsToRun.map(async (migration44) => {
-            const migrationContents = await this.config.migrationSource.getMigration(migration44);
+          migrationsToRun.map(async (migration46) => {
+            const migrationContents = await this.config.migrationSource.getMigration(migration46);
             return !this._useTransaction(migrationContents);
           })
         )).some((isTransactionUsed) => isTransactionUsed);
@@ -6885,17 +6885,17 @@ var require_Migrator = __commonJS({
       }
       // Validates some migrations by requiring and checking for an `up` and `down`
       // function.
-      async _validateMigrationStructure(migration44) {
-        const migrationName = this.config.migrationSource.getMigrationName(migration44);
+      async _validateMigrationStructure(migration46) {
+        const migrationName = this.config.migrationSource.getMigrationName(migration46);
         const migrationContent = await this.config.migrationSource.getMigration(
-          migration44
+          migration46
         );
         if (typeof migrationContent.up !== "function" || typeof migrationContent.down !== "function") {
           throw new Error(
             `Invalid migration: ${migrationName} must have both an up and down function`
           );
         }
-        return migration44;
+        return migration46;
       }
       // Get the last batch of migrations, by name, ordered by insert id in reverse
       // order.
@@ -6904,9 +6904,9 @@ var require_Migrator = __commonJS({
         const migrationNames = await getTable(this.knex, tableName, schemaName).where("batch", function(qb) {
           qb.max("batch").from(getTableName(tableName, schemaName));
         }).orderBy("id", "desc");
-        const lastBatchMigrations = migrationNames.map((migration44) => {
+        const lastBatchMigrations = migrationNames.map((migration46) => {
           return allMigrations.find((entry) => {
-            return this.config.migrationSource.getMigrationName(entry) === migration44.name;
+            return this.config.migrationSource.getMigrationName(entry) === migration46.name;
           });
         });
         return Promise.all(lastBatchMigrations);
@@ -6931,10 +6931,10 @@ var require_Migrator = __commonJS({
         const { tableName, schemaName, disableTransactions } = this.config;
         let current = Promise.resolve();
         const log = [];
-        migrations.forEach((migration44) => {
-          const name2 = this.config.migrationSource.getMigrationName(migration44);
+        migrations.forEach((migration46) => {
+          const name2 = this.config.migrationSource.getMigrationName(migration46);
           this._activeMigration.fileName = name2;
-          const migrationContent = this.config.migrationSource.getMigration(migration44);
+          const migrationContent = this.config.migrationSource.getMigration(migration46);
           const beforeEach = this.config.beforeEach || (() => {
           });
           const afterEach = this.config.afterEach || (() => {
@@ -6944,24 +6944,24 @@ var require_Migrator = __commonJS({
             if (!trx && this._useTransaction(migrationContent2, disableTransactions)) {
               this.knex.enableProcessing();
               return await this.knex.transaction(async (trx2) => {
-                await beforeEach(trx2, [migration44]);
+                await beforeEach(trx2, [migration46]);
                 const migrationResult2 = await checkPromise(
                   this.knex.client.logger,
                   migrationContent2[direction](trx2),
                   name2
                 );
-                await afterEach(trx2, [migration44]);
+                await afterEach(trx2, [migration46]);
                 return migrationResult2;
               });
             }
             trxOrKnex.enableProcessing();
-            await beforeEach(trxOrKnex, [migration44]);
+            await beforeEach(trxOrKnex, [migration46]);
             const migrationResult = await checkPromise(
               this.knex.client.logger,
               migrationContent2[direction](trxOrKnex),
               name2
             );
-            await afterEach(trxOrKnex, [migration44]);
+            await afterEach(trxOrKnex, [migration46]);
             return migrationResult;
           }).then(() => {
             trxOrKnex.disableProcessing();
@@ -86706,7 +86706,7 @@ var BOOKING_STATUSES = [
   "unpaid"
 ];
 var NOT_PAID = ["paying", "unpaid"];
-var CANCELLED_BY = ["visitor", "provider", "petra_city"];
+var CANCELLED_BY = ["visitor", "provider", "petra_city", "minimum"];
 var REFUNDS = ["full", "none"];
 var PAYOUT_METHODS = ["iban", "cliq_alias", "cliq_mobile"];
 var HOLDS_PLACES = ["paying", "waiting", "confirmed", "checked_in"];
@@ -86735,7 +86735,8 @@ var PRICE_LINE_KINDS = [
   "hours",
   "vehicle",
   "room",
-  "extra_bed"
+  "extra_bed",
+  "seat"
 ];
 
 // ../../packages/shared/src/payments.ts
@@ -86973,8 +86974,20 @@ var ExperienceAnswersSchema = TourAnswersSchema.extend({
   /** Who leads it on the day: a value of the open `led_by` list (Q191). */
   led_by: external_exports.string().max(64).nullable().default(null)
 });
-var TRANSPORT_SERVICES = ["one_way", "return", "by_hour", "full_day", "not_booked"];
+var TRANSPORT_SERVICES = ["one_way", "return", "by_hour", "full_day", "routes", "not_booked"];
 var BOOKED_SERVICES = ["one_way", "return", "by_hour", "full_day"];
+var ROUTES_SERVICE = "routes";
+var MAX_ROUTES = 20;
+var MIN_ROUTE_MINUTES = 30;
+var MAX_ROUTE_MINUTES = 720;
+var MAX_CAR_PASSENGERS = 50;
+var MAX_CAR_BAGS = 30;
+var DECIDE_HOURS_MIN = 6;
+var DECIDE_HOURS_MAX = 72;
+var DECIDE_HOURS_STEP = 6;
+var DEPARTURE_STATUSES = ["scheduled", "runs", "cancelled"];
+var DEPARTURE_CANCELLED_BY = ["provider", "minimum"];
+var POINT_WORDS_MAX = 200;
 var MAX_VEHICLES = 3;
 var MAX_VEHICLE_SEATS = 60;
 var MAX_VEHICLE_BAGS = 60;
@@ -86997,6 +87010,21 @@ var VehicleSchema = external_exports.object({
   count: external_exports.int().min(1).max(MAX_VEHICLE_COUNT).nullable(),
   price_fils: external_exports.int().min(0).nullable()
 });
+var RoutePointSchema = external_exports.object({
+  words: LocalizedTextSchema,
+  lng: LngSchema,
+  lat: LatSchema
+});
+var RouteSchema = external_exports.object({
+  id: external_exports.string().regex(VERSION_ID_PATTERN),
+  from: LocalizedTextSchema.nullable(),
+  to: LocalizedTextSchema.nullable(),
+  car_fils: external_exports.int().min(0).nullable(),
+  seat_fils: external_exports.int().min(0).nullable(),
+  minutes: external_exports.int().min(1).max(MAX_ROUTE_MINUTES).nullable(),
+  meeting: RoutePointSchema.nullable(),
+  dropoff: RoutePointSchema.nullable()
+});
 var TransportAnswersSchema = external_exports.object({
   service: external_exports.enum(TRANSPORT_SERVICES).nullable(),
   from: LocalizedTextSchema.nullable(),
@@ -87006,7 +87034,16 @@ var TransportAnswersSchema = external_exports.object({
   drive_min: external_exports.int().min(1).max(MAX_DRIVE_MIN).nullable(),
   min_hours: external_exports.int().min(1).max(MAX_TRIP_HOURS).nullable(),
   day_hours: external_exports.int().min(1).max(MAX_DAY_HOURS).nullable(),
-  vehicles: external_exports.array(VehicleSchema).max(MAX_VEHICLES).nullable()
+  vehicles: external_exports.array(VehicleSchema).max(MAX_VEHICLES).nullable(),
+  // The new Driver (Stage H, `routes`): the rides offered (Q306, Q314), the routes (Q319), the car's passengers and
+  // luggage space (Q325), and its features (Q339). Missing in a listing saved before Stage H, which reads as not said.
+  private_rides: external_exports.boolean().nullable().optional(),
+  shared_rides: external_exports.boolean().nullable().optional(),
+  routes: external_exports.array(RouteSchema).max(MAX_ROUTES).nullable().optional(),
+  passengers: external_exports.int().min(1).max(MAX_CAR_PASSENGERS).nullable().optional(),
+  large_bags: external_exports.int().min(0).max(MAX_CAR_BAGS).nullable().optional(),
+  small_bags: external_exports.int().min(0).max(MAX_CAR_BAGS).nullable().optional(),
+  features: external_exports.array(external_exports.string()).nullable().optional()
 });
 var BREAKFAST_CHOICES = ["included", "not_served", "paid_there"];
 var CHILDREN_RULES = ["any_age", "from_age", "adults_only"];
@@ -87041,6 +87078,7 @@ var FACILITY_OPTIONS = [
   "lift",
   "visitor_centre_shuttle"
 ];
+var VEHICLE_FEATURE_OPTIONS = ["air_conditioning", "wifi", "usb_chargers", "phone_holder"];
 var ROOM_FEATURE_OPTIONS = [
   "private_bathroom",
   "shared_bathroom",
@@ -87748,7 +87786,14 @@ var NOTIFICATION_KINDS = [
   "document_refused",
   // Payouts (C4.2, migration 041): a payout was sent (it opens its statement); add your payout details.
   "payout_sent",
-  "payout_details_needed"
+  "payout_details_needed",
+  // Shared departures (Stage H3, migration 045): to the visitor, their shared ride runs (it reached its fewest
+  // passengers by its deadline), or it was cancelled with too few and they are refunded in full (Q312 A); to the
+  // driver, the same for their departure.
+  "shared_ride_runs",
+  "shared_ride_cancelled",
+  "departure_runs",
+  "departure_cancelled"
 ];
 var NOTIFICATION_TARGETS = [
   "places",
@@ -87767,8 +87812,24 @@ var NOTIFICATION_TARGETS = [
   "payout"
 ];
 var TRIP_DIRECTIONS = ["out", "back"];
+var BookedPointSchema = external_exports.object({
+  words: external_exports.string().max(POINT_WORDS_MAX),
+  lng: LngSchema,
+  lat: LatSchema
+});
+var RIDE_KINDS = ["car", "seat"];
+var BookedRideSchema = external_exports.object({
+  kind: external_exports.enum(RIDE_KINDS),
+  minutes: external_exports.int().min(1).max(MAX_ROUTE_MINUTES),
+  meeting: BookedPointSchema,
+  dropoff: BookedPointSchema,
+  large_bags: external_exports.int().min(0).max(MAX_CAR_BAGS),
+  small_bags: external_exports.int().min(0).max(MAX_CAR_BAGS),
+  luggage_seats: external_exports.int().min(0).max(MAX_CAR_PASSENGERS).default(0)
+});
+var BOOKED_TRIP_SERVICES = [...BOOKED_SERVICES, ROUTES_SERVICE];
 var BookedTripSchema = external_exports.object({
-  service: external_exports.enum(BOOKED_SERVICES),
+  service: external_exports.enum(BOOKED_TRIP_SERVICES),
   direction: external_exports.enum(TRIP_DIRECTIONS),
   from: external_exports.string().max(TRIP_WORDS_MAX).nullable(),
   to: external_exports.string().max(TRIP_WORDS_MAX).nullable(),
@@ -87778,7 +87839,9 @@ var BookedTripSchema = external_exports.object({
   bags: external_exports.int().min(0).max(MAX_VEHICLE_BAGS),
   child_seats: external_exports.int().min(0).max(MAX_CHILD_SEATS),
   hours: external_exports.int().min(1).max(MAX_DAY_HOURS).nullable(),
-  back_time: external_exports.string().regex(START_TIME_PATTERN).nullable()
+  back_time: external_exports.string().regex(START_TIME_PATTERN).nullable(),
+  /** A ride on the new Driver's route (Stage H2); null for the trips of Stage F7. Its pickup and drop-off are its points' words. */
+  ride: BookedRideSchema.nullable().default(null)
 });
 var BookedStaySchema = external_exports.object({
   check_out: DateSchema,
@@ -87881,6 +87944,26 @@ var BookingSchema = external_exports.strictObject({
   /** "Provider didn't show" (C4.2, Q255, Q258): when Petra City marked it, and who. */
   no_show_at: DateTimeSchema.nullable(),
   no_show_by: IdSchema.nullable(),
+  /** Seats on a shared departure (Stage H3, migration 045): that departure; null for every other booking. */
+  departure_id: IdSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema
+});
+var TransportDepartureSchema = external_exports.strictObject({
+  id: IdSchema,
+  listing_id: IdSchema,
+  route_id: external_exports.string().regex(VERSION_ID_PATTERN),
+  day: DateSchema,
+  start_time: external_exports.string().regex(START_TIME_PATTERN),
+  starts_at: DateTimeSchema,
+  ends_at: DateTimeSchema,
+  min_passengers: external_exports.int().min(1).max(MAX_CAR_PASSENGERS),
+  decide_hours: external_exports.int().min(DECIDE_HOURS_MIN).max(DECIDE_HOURS_MAX),
+  decides_at: DateTimeSchema,
+  status: external_exports.enum(DEPARTURE_STATUSES),
+  cancelled_by: external_exports.enum(DEPARTURE_CANCELLED_BY).nullable(),
+  /** When it was decided at its deadline, or cancelled. */
+  decided_at: DateTimeSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema
 });
@@ -88051,6 +88134,7 @@ var TABLES = {
   room_nights: { schema: RoomNightSchema, extraColumns: [] },
   account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
   bookings: { schema: BookingSchema, extraColumns: [] },
+  transport_departures: { schema: TransportDepartureSchema, extraColumns: [] },
   payments: { schema: PaymentSchema, extraColumns: ["token_hash"] },
   payout_details: { schema: PayoutDetailsSchema, extraColumns: ["sealed"] },
   payouts: { schema: PayoutSchema, extraColumns: [] },
@@ -89292,6 +89376,114 @@ function experienceAnswered(answers, key2) {
   }
 }
 
+// ../../packages/shared/src/geo-math.ts
+var EARTH_RADIUS_M = 63710088e-1;
+var RAD = Math.PI / 180;
+function distanceM(a, b) {
+  const dLat = (b[1] - a[1]) * RAD;
+  const dLng = (b[0] - a[0]) * RAD;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * RAD) * Math.cos(b[1] * RAD) * Math.sin(dLng / 2) ** 2;
+  return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function lineLengthM(coordinates) {
+  let total = 0;
+  for (let i = 1; i < coordinates.length; i++)
+    total += distanceM(coordinates[i - 1], coordinates[i]);
+  return total;
+}
+function toXY(p, origin) {
+  return [
+    (p[0] - origin[0]) * RAD * EARTH_RADIUS_M * Math.cos(origin[1] * RAD),
+    (p[1] - origin[1]) * RAD * EARTH_RADIUS_M
+  ];
+}
+function fromXY(xy, origin) {
+  return [
+    origin[0] + xy[0] / (RAD * EARTH_RADIUS_M * Math.cos(origin[1] * RAD)),
+    origin[1] + xy[1] / (RAD * EARTH_RADIUS_M)
+  ];
+}
+function interpolate(a, b, t) {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+function nearestOnSegment(p, a, b) {
+  const [bx, by] = toXY(b, a);
+  const [px, py] = toXY(p, a);
+  const lengthSq = bx * bx + by * by;
+  const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, (px * bx + py * by) / lengthSq));
+  const point = interpolate(a, b, t);
+  return { t, point, distanceM: distanceM(p, point) };
+}
+function nearestOnLine(p, coordinates) {
+  let best = null;
+  let along = 0;
+  for (let i = 0; i < coordinates.length - 1; i++) {
+    const a = coordinates[i];
+    const b = coordinates[i + 1];
+    const near = nearestOnSegment(p, a, b);
+    const length = distanceM(a, b);
+    if (!best || near.distanceM < best.distanceM) best = { ...near, index: i, alongM: along + near.t * length };
+    along += length;
+  }
+  if (!best) {
+    const only = coordinates[0] ?? p;
+    return { t: 0, point: only, distanceM: distanceM(p, only), index: 0, alongM: 0 };
+  }
+  return best;
+}
+function segmentIntersection(a, b, c2, d) {
+  const [bx, by] = toXY(b, a);
+  const [cx, cy] = toXY(c2, a);
+  const [dx, dy] = toXY(d, a);
+  const ex = dx - cx;
+  const ey = dy - cy;
+  const denominator = bx * ey - by * ex;
+  if (denominator === 0) return null;
+  const t = (cx * ey - cy * ex) / denominator;
+  const u = (cx * by - cy * bx) / denominator;
+  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+  return fromXY([bx * t, by * t], a);
+}
+function splitLine(coordinates, cutsM) {
+  const pieces = [];
+  let current = [coordinates[0]];
+  let travelled = 0;
+  let cut = 0;
+  for (let i = 0; i < coordinates.length - 1; i++) {
+    const a = coordinates[i];
+    const b = coordinates[i + 1];
+    const length = distanceM(a, b);
+    while (cut < cutsM.length && cutsM[cut] <= travelled + length) {
+      const at = interpolate(a, b, length === 0 ? 0 : (cutsM[cut] - travelled) / length);
+      current.push(at);
+      pieces.push(current);
+      current = [at];
+      cut++;
+    }
+    current.push(b);
+    travelled += length;
+  }
+  pieces.push(current);
+  return pieces;
+}
+
+// ../../packages/shared/src/jordan.ts
+var JORDAN = { "type": "Polygon", "coordinates": [[[34.88444, 29.3752], [34.94942, 29.35909], [34.96845, 29.35567], [35.04691, 29.34448], [35.0742, 29.34414], [35.0888, 29.33928], [35.13508, 29.33175], [35.7371, 29.23799], [35.81989, 29.21998], [35.86916, 29.21386], [35.90835, 29.20996], [35.90989, 29.20907], [35.96964, 29.19823], [36.00238, 29.19514], [36.07281, 29.1834], [36.0828, 29.18896], [36.09817, 29.20258], [36.15184, 29.232], [36.17614, 29.2527], [36.21258, 29.28618], [36.2497, 29.31267], [36.2879, 29.33821], [36.31026, 29.35205], [36.33132, 29.37309], [36.33394, 29.37413], [36.34174, 29.38011], [36.34755, 29.38264], [36.37094, 29.39755], [36.38685, 29.40278], [36.397, 29.40139], [36.40933, 29.40573], [36.42329, 29.41339], [36.43084, 29.41999], [36.43715, 29.42073], [36.44934, 29.43037], [36.46008, 29.45246], [36.47406, 29.46432], [36.48033, 29.47297], [36.4923, 29.48532], [36.50769, 29.49841], [36.52001, 29.50732], [36.52729, 29.51433], [36.54728, 29.54624], [36.54847, 29.56053], [36.55038, 29.56364], [36.5669, 29.58179], [36.61597, 29.63178], [36.62446, 29.63686], [36.63924, 29.67379], [36.64382, 29.68738], [36.64312, 29.69203], [36.64412, 29.6944], [36.66769, 29.72779], [36.68092, 29.74941], [36.69023, 29.75505], [36.73608, 29.78899], [36.75987, 29.82045], [36.76319, 29.82924], [36.76477, 29.8378], [36.77578, 29.85204], [36.77876, 29.85846], [36.7849, 29.8679], [36.7882, 29.86873], [36.79204, 29.87153], [36.79686, 29.87088], [36.79876, 29.87209], [36.80445, 29.87254], [36.86498, 29.88561], [37.0002, 29.91062], [37.01416, 29.91219], [37.02083, 29.91433], [37.02595, 29.91456], [37.03728, 29.91712], [37.04964, 29.91687], [37.05324, 29.91806], [37.05475, 29.92003], [37.05716, 29.9193], [37.10074, 29.92898], [37.10475, 29.92857], [37.12222, 29.93084], [37.12311, 29.93221], [37.12503, 29.93233], [37.12647, 29.93142], [37.15815, 29.93738], [37.20711, 29.94791], [37.49606, 29.99849], [37.5055, 30.00077], [37.52084, 30.04247], [37.63639, 30.27669], [37.66556, 30.33262], [37.99715, 30.50066], [37.96146, 30.53769], [37.93279, 30.57627], [37.90354, 30.60644], [37.63361, 30.87807], [37.63079, 30.8797], [37.61103, 30.90035], [37.59631, 30.91335], [37.5742, 30.93712], [37.54633, 30.9611], [37.54361, 30.96553], [37.51802, 30.99311], [37.45915, 31.05002], [37.42624, 31.08564], [37.4125, 31.09817], [37.40191, 31.10905], [37.39109, 31.12173], [37.34517, 31.16415], [37.33356, 31.17603], [37.33004, 31.17819], [37.32491, 31.18514], [37.28281, 31.22781], [37.27732, 31.23561], [37.26707, 31.24488], [37.23987, 31.27842], [37.19223, 31.31709], [37.03922, 31.46887], [37.00617, 31.50064], [37.09221, 31.52186], [37.18048, 31.54582], [37.3818, 31.59464], [37.38893, 31.59769], [37.40327, 31.60172], [37.64004, 31.66346], [37.67873, 31.67209], [37.71111, 31.68122], [37.87126, 31.72159], [37.93901, 31.73771], [37.95963, 31.74359], [37.9713, 31.7451], [37.984, 31.74453], [38.0055, 31.75122], [38.02449, 31.75877], [38.03978, 31.76349], [38.05938, 31.76755], [38.08325, 31.77437], [38.35099, 31.84114], [38.47872, 31.8719], [38.66703, 31.91925], [38.94603, 31.98585], [38.96468, 31.99138], [38.98019, 31.99413], [39.00631, 32.00063], [39.08111, 32.05901], [39.09977, 32.07456], [39.11146, 32.08253], [39.17919, 32.13539], [39.20082, 32.15428], [39.29986, 32.23059], [39.25926, 32.3545], [39.04284, 32.30295], [38.9846, 32.47838], [39.08488, 32.5023], [39.00396, 32.74554], [39.00484, 32.74668], [38.87995, 33.11888], [38.79296, 33.37344], [38.78682, 33.37018], [38.76829, 33.35724], [38.76027, 33.35672], [38.75815, 33.35592], [38.72818, 33.33772], [38.70097, 33.32445], [38.69213, 33.31887], [38.68163, 33.31457], [38.67189, 33.30828], [38.59047, 33.26651], [38.57558, 33.25779], [38.42763, 33.18008], [38.41429, 33.17451], [38.39696, 33.16947], [38.37576, 33.16684], [38.36326, 33.16307], [38.35032, 33.14162], [38.29884, 33.11191], [38.26358, 33.09317], [38.23688, 33.08132], [38.21036, 33.06556], [38.09269, 33.00166], [38.05251, 32.98116], [38.04264, 32.9749], [38.02838, 32.96793], [37.943, 32.92188], [37.90006, 32.89773], [37.88797, 32.89385], [37.8788, 32.88797], [37.85204, 32.87386], [37.84719, 32.87326], [37.84367, 32.86954], [37.79579, 32.8422], [37.79337, 32.83783], [37.78552, 32.8128], [37.77833, 32.80146], [37.7729, 32.79103], [37.76431, 32.78028], [37.76364, 32.77852], [37.75262, 32.77428], [37.7492, 32.77136], [37.74613, 32.76589], [37.74035, 32.7618], [37.73264, 32.76159], [37.72714, 32.76011], [37.72415, 32.76026], [37.71763, 32.75759], [37.70755, 32.75788], [37.70339, 32.75495], [37.69836, 32.75334], [37.68692, 32.74746], [37.68178, 32.74776], [37.65781, 32.74354], [37.64601, 32.74427], [37.63592, 32.74182], [37.615, 32.73964], [37.59392, 32.73516], [37.57801, 32.73314], [37.56698, 32.73329], [37.56538, 32.73199], [37.56239, 32.72685], [37.56274, 32.7245], [37.56217, 32.72427], [37.55004, 32.72432], [37.53364, 32.72146], [37.52053, 32.71756], [37.50944, 32.70132], [37.50428, 32.69709], [37.48537, 32.68957], [37.47671, 32.67502], [37.47325, 32.66577], [37.46717, 32.66074], [37.46518, 32.65815], [37.46233, 32.6571], [37.45936, 32.65461], [37.45656, 32.65396], [37.44748, 32.64465], [37.44444, 32.64325], [37.444, 32.63625], [37.44116, 32.63312], [37.42445, 32.60704], [37.41827, 32.60369], [37.39169, 32.59714], [37.37947, 32.59209], [37.37682, 32.58968], [37.37026, 32.57945], [37.36793, 32.57716], [37.36608, 32.57048], [37.36185, 32.56334], [37.34099, 32.56432], [37.33424, 32.56239], [37.33264, 32.56457], [37.33019, 32.56487], [37.32553, 32.56209], [37.32336, 32.55854], [37.31415, 32.55798], [37.302, 32.56544], [37.29431, 32.56455], [37.2892, 32.56554], [37.28548, 32.56456], [37.28215, 32.56544], [37.27785, 32.56427], [37.26953, 32.56475], [37.26865, 32.56674], [37.26512, 32.56777], [37.26143, 32.57066], [37.25571, 32.57192], [37.24746, 32.56829], [37.2362, 32.56567], [37.22369, 32.56109], [37.21582, 32.56041], [37.20673, 32.55812], [37.1897, 32.54014], [37.18396, 32.5304], [37.17959, 32.52699], [37.16856, 32.52154], [37.16086, 32.51566], [37.14868, 32.50094], [37.13535, 32.48748], [37.12366, 32.47316], [37.11111, 32.46052], [37.10205, 32.45269], [37.09964, 32.45198], [37.09517, 32.44796], [37.09056, 32.44607], [37.08504, 32.4413], [37.08414, 32.43953], [37.08065, 32.43814], [37.0768, 32.43535], [37.07709, 32.43385], [37.07426, 32.43351], [37.07036, 32.43057], [37.06353, 32.42854], [37.03716, 32.42827], [37.0202, 32.42506], [36.93702, 32.37832], [36.92821, 32.37846], [36.92576, 32.37766], [36.91905, 32.37187], [36.91497, 32.36677], [36.86854, 32.34048], [36.83924, 32.31176], [36.78553, 32.32069], [36.76032, 32.31985], [36.75226, 32.32123], [36.74075, 32.32107], [36.73477, 32.31829], [36.72385, 32.3157], [36.72156, 32.31314], [36.70805, 32.3161], [36.70455, 32.31805], [36.70145, 32.32194], [36.69278, 32.32525], [36.68994, 32.33418], [36.68887, 32.33489], [36.68246, 32.33528], [36.66481, 32.33907], [36.65906, 32.33919], [36.6322, 32.34477], [36.59358, 32.3491], [36.58583, 32.34781], [36.54636, 32.35519], [36.51925, 32.35727], [36.5109, 32.35715], [36.50077, 32.35934], [36.49435, 32.36252], [36.49106, 32.36569], [36.48563, 32.367], [36.48441, 32.36666], [36.48124, 32.3689], [36.47618, 32.3707], [36.45074, 32.37284], [36.4381, 32.37115], [36.43656, 32.37271], [36.42964, 32.37403], [36.42832, 32.3734], [36.42632, 32.37412], [36.42586, 32.37519], [36.40501, 32.37747], [36.40108, 32.37901], [36.39771, 32.38435], [36.39137, 32.38591], [36.38483, 32.38939], [36.3801, 32.39474], [36.37266, 32.39864], [36.35775, 32.41172], [36.35433, 32.41599], [36.34899, 32.41988], [36.34559, 32.42369], [36.34178, 32.42598], [36.33961, 32.42981], [36.33385, 32.43211], [36.33109, 32.43562], [36.31673, 32.449], [36.31313, 32.45119], [36.31288, 32.45256], [36.30578, 32.45887], [36.29902, 32.4597], [36.29378, 32.46549], [36.28836, 32.46748], [36.28686, 32.46979], [36.28507, 32.47016], [36.27272, 32.47802], [36.24505, 32.49357], [36.24199, 32.49562], [36.24209, 32.49726], [36.23982, 32.49877], [36.23696, 32.49964], [36.23609, 32.49702], [36.23295, 32.49703], [36.22954, 32.49507], [36.22429, 32.49356], [36.21221, 32.49436], [36.21155, 32.49416], [36.2116, 32.49307], [36.20957, 32.49412], [36.2074, 32.50063], [36.20341, 32.50827], [36.20347, 32.51063], [36.20511, 32.51184], [36.20569, 32.51671], [36.20397, 32.5168], [36.20484, 32.52632], [36.20162, 32.52685], [36.20165, 32.52869], [36.20005, 32.52904], [36.20001, 32.5271], [36.19695, 32.52758], [36.19188, 32.52393], [36.18936, 32.52361], [36.18079, 32.5201], [36.17169, 32.51879], [36.16392, 32.51513], [36.15901, 32.52027], [36.15758, 32.52369], [36.15641, 32.5243], [36.15403, 32.52348], [36.14754, 32.52469], [36.13148, 32.52454], [36.12233, 32.52564], [36.11127, 32.52197], [36.09693, 32.51959], [36.09335, 32.51752], [36.07933, 32.51386], [36.07901, 32.51629], [36.08019, 32.51927], [36.07845, 32.52208], [36.07789, 32.52443], [36.0784, 32.52783], [36.07657, 32.533], [36.07948, 32.53773], [36.08022, 32.54388], [36.0764, 32.54613], [36.07484, 32.54861], [36.07284, 32.55353], [36.07307, 32.55846], [36.06954, 32.56842], [36.06405, 32.57473], [36.06275, 32.57857], [36.05958, 32.57918], [36.05387, 32.58353], [36.04891, 32.58597], [36.04275, 32.59102], [36.03006, 32.59719], [36.02848, 32.60045], [36.02552, 32.60386], [36.02496, 32.60776], [36.02628, 32.60985], [36.02444, 32.61325], [36.02479, 32.61678], [36.02837, 32.63701], [36.02959, 32.63757], [36.02922, 32.64017], [36.02811, 32.64095], [36.02743, 32.65347], [36.02448, 32.65519], [36.02437, 32.65795], [36.02269, 32.65886], [36.0214, 32.65801], [36.01768, 32.65811], [36.00337, 32.66139], [35.98174, 32.66049], [35.96818, 32.66241], [35.96737, 32.66268], [35.9673, 32.66443], [35.96654, 32.66483], [35.96488, 32.66416], [35.96096, 32.66779], [35.95531, 32.67636], [35.94793, 32.68205], [35.94601, 32.68652], [35.94638, 32.6878], [35.94795, 32.68884], [35.94811, 32.69178], [35.94947, 32.69258], [35.9485, 32.6939], [35.94519, 32.69659], [35.94044, 32.69682], [35.94013, 32.69973], [35.93833, 32.69935], [35.93744, 32.69994], [35.93919, 32.70465], [35.93853, 32.70685], [35.93999, 32.70839], [35.93733, 32.71231], [35.93751, 32.71528], [35.93648, 32.71666], [35.93657, 32.71854], [35.93444, 32.72093], [35.93182, 32.71998], [35.93067, 32.72139], [35.92508, 32.72255], [35.92267, 32.72052], [35.91966, 32.72231], [35.91866, 32.72101], [35.91967, 32.71917], [35.91806, 32.71863], [35.91522, 32.71976], [35.913, 32.72303], [35.91188, 32.72347], [35.90478, 32.71941], [35.90441, 32.72054], [35.90593, 32.72327], [35.90502, 32.72415], [35.90397, 32.72404], [35.90173, 32.72194], [35.90161, 32.72039], [35.89985, 32.71838], [35.88815, 32.71808], [35.88643, 32.71913], [35.87651, 32.73244], [35.87448, 32.73368], [35.86669, 32.73417], [35.85793, 32.73129], [35.85336, 32.73216], [35.85254, 32.73061], [35.85291, 32.72881], [35.85659, 32.72636], [35.8555, 32.72493], [35.85411, 32.72493], [35.84831, 32.73033], [35.84468, 32.73187], [35.84215, 32.7308], [35.84101, 32.72829], [35.83522, 32.7268], [35.83389, 32.72828], [35.83004, 32.72987], [35.82577, 32.73407], [35.82083, 32.73529], [35.81037, 32.73576], [35.80932, 32.73687], [35.80904, 32.73902], [35.81073, 32.74076], [35.80903, 32.74178], [35.80671, 32.7408], [35.8056, 32.73777], [35.80382, 32.73592], [35.8007, 32.73625], [35.80032, 32.73998], [35.79896, 32.74259], [35.79487, 32.74374], [35.794, 32.74522], [35.79581, 32.74678], [35.80156, 32.74876], [35.80177, 32.75016], [35.79891, 32.75414], [35.79545, 32.75629], [35.78874, 32.75205], [35.78792, 32.74948], [35.78521, 32.74733], [35.78282, 32.74709], [35.77814, 32.7485], [35.77095, 32.7458], [35.76672, 32.74646], [35.76386, 32.74779], [35.76, 32.74717], [35.7555, 32.74501], [35.75347, 32.74204], [35.75021, 32.74068], [35.74814, 32.73577], [35.74318, 32.73177], [35.74082, 32.73149], [35.73795, 32.73443], [35.73696, 32.73434], [35.7363, 32.73281], [35.73715, 32.7296], [35.7346, 32.72804], [35.73261, 32.72299], [35.72923, 32.72324], [35.72942, 32.72645], [35.72644, 32.72697], [35.7243, 32.72557], [35.72427, 32.72268], [35.72343, 32.72159], [35.72203, 32.72147], [35.72008, 32.72305], [35.71821, 32.72318], [35.71766, 32.72101], [35.71823, 32.7173], [35.7161, 32.71534], [35.7133, 32.71793], [35.71067, 32.71878], [35.70939, 32.71613], [35.70682, 32.71406], [35.70252, 32.71579], [35.70115, 32.71471], [35.70061, 32.71227], [35.69824, 32.71245], [35.69658, 32.71074], [35.69237, 32.70938], [35.69074, 32.70796], [35.68706, 32.70911], [35.67965, 32.70568], [35.6756, 32.70562], [35.67496, 32.70473], [35.67639, 32.70403], [35.67695, 32.70199], [35.67566, 32.69803], [35.67454, 32.69606], [35.67131, 32.69422], [35.67106, 32.69316], [35.67515, 32.6855], [35.67321, 32.68437], [35.67069, 32.68466], [35.66489, 32.68037], [35.66291, 32.68028], [35.65895, 32.6848], [35.65613, 32.68525], [35.65405, 32.68433], [35.64775, 32.67865], [35.64468, 32.67756], [35.64338, 32.6782], [35.64207, 32.68154], [35.63466, 32.68626], [35.62695, 32.6787], [35.62245, 32.67748], [35.61991, 32.67821], [35.61739, 32.68041], [35.60878, 32.67656], [35.60723, 32.67521], [35.60553, 32.67061], [35.60349, 32.66962], [35.60032, 32.66954], [35.59817, 32.66761], [35.60016, 32.66494], [35.60342, 32.66351], [35.60658, 32.66029], [35.60706, 32.65552], [35.60605, 32.65168], [35.59761, 32.65099], [35.59546, 32.65298], [35.5935, 32.65301], [35.58929, 32.64994], [35.59144, 32.64811], [35.59144, 32.64565], [35.58769, 32.64374], [35.58647, 32.64162], [35.58577, 32.64161], [35.58439, 32.64384], [35.58009, 32.64474], [35.57832, 32.64412], [35.57861, 32.64255], [35.57789, 32.64157], [35.57361, 32.64073], [35.57256, 32.64153], [35.57279, 32.64481], [35.57136, 32.64714], [35.56406, 32.64771], [35.56126, 32.6459], [35.56152, 32.64496], [35.56281, 32.64446], [35.56684, 32.64424], [35.56813, 32.64236], [35.56719, 32.63933], [35.56178, 32.63831], [35.56118, 32.6373], [35.56178, 32.63643], [35.56689, 32.63483], [35.56793, 32.63288], [35.5661, 32.62948], [35.56347, 32.62913], [35.56153, 32.62474], [35.56443, 32.62481], [35.56753, 32.62219], [35.57277, 32.61374], [35.57251, 32.60614], [35.56665, 32.60405], [35.56636, 32.60324], [35.56718, 32.59655], [35.56915, 32.59604], [35.57196, 32.59821], [35.57664, 32.59806], [35.57811, 32.59702], [35.57582, 32.58574], [35.578, 32.58033], [35.57646, 32.57078], [35.57688, 32.56854], [35.57551, 32.56593], [35.57431, 32.56557], [35.57234, 32.5668], [35.57096, 32.56659], [35.57045, 32.56543], [35.57688, 32.55718], [35.57628, 32.55508], [35.57697, 32.55262], [35.57345, 32.5493], [35.57199, 32.54959], [35.57131, 32.55082], [35.57174, 32.55183], [35.56942, 32.55197], [35.56873, 32.54937], [35.57036, 32.5493], [35.57208, 32.54669], [35.57045, 32.54438], [35.57079, 32.54003], [35.56942, 32.53888], [35.56581, 32.53953], [35.5653, 32.5438], [35.56418, 32.54495], [35.56144, 32.54488], [35.56118, 32.54372], [35.56324, 32.5417], [35.5635, 32.54018], [35.56041, 32.53736], [35.56075, 32.53475], [35.55989, 32.53128], [35.56332, 32.52998], [35.56443, 32.52667], [35.5667, 32.52655], [35.56645, 32.52727], [35.56718, 32.52734], [35.56705, 32.52516], [35.56475, 32.52138], [35.56152, 32.52064], [35.55541, 32.52129], [35.55447, 32.52007], [35.55571, 32.51911], [35.55566, 32.51709], [35.55251, 32.51475], [35.55384, 32.51319], [35.55758, 32.5119], [35.558, 32.51051], [35.56033, 32.50953], [35.55942, 32.50811], [35.55992, 32.50734], [35.56174, 32.50855], [35.56123, 32.51363], [35.5624, 32.5146], [35.56455, 32.507], [35.56122, 32.50418], [35.55783, 32.50372], [35.55832, 32.50205], [35.56441, 32.50162], [35.56604, 32.49844], [35.5674, 32.49788], [35.57003, 32.49981], [35.57512, 32.49721], [35.57713, 32.49509], [35.58017, 32.48741], [35.57727, 32.48726], [35.57726, 32.48628], [35.57554, 32.48455], [35.56537, 32.48096], [35.56917, 32.4791], [35.56988, 32.4772], [35.56839, 32.47546], [35.56529, 32.47506], [35.56452, 32.47428], [35.56451, 32.47125], [35.56729, 32.47146], [35.5675, 32.46957], [35.5658, 32.46757], [35.56344, 32.46887], [35.56285, 32.4685], [35.56251, 32.4667], [35.56384, 32.46561], [35.5621, 32.46513], [35.56238, 32.46348], [35.56391, 32.46192], [35.56613, 32.46181], [35.56677, 32.46086], [35.56775, 32.46208], [35.56977, 32.46114], [35.57052, 32.46191], [35.57159, 32.46104], [35.5709, 32.46056], [35.57134, 32.46], [35.57385, 32.45875], [35.57111, 32.4556], [35.5707, 32.45328], [35.56642, 32.45294], [35.56697, 32.45018], [35.56631, 32.44725], [35.56714, 32.44519], [35.56478, 32.44182], [35.56578, 32.44136], [35.56707, 32.44232], [35.56833, 32.44129], [35.5659, 32.43724], [35.56582, 32.43579], [35.56356, 32.43401], [35.56163, 32.43374], [35.55809, 32.43621], [35.55639, 32.43086], [35.55553, 32.4309], [35.55568, 32.42942], [35.55729, 32.42758], [35.56196, 32.4257], [35.56224, 32.42393], [35.55293, 32.42601], [35.55177, 32.42237], [35.55151, 32.41992], [35.55259, 32.41862], [35.55795, 32.41947], [35.55912, 32.41849], [35.55812, 32.4182], [35.55655, 32.41529], [35.56133, 32.41148], [35.55984, 32.41016], [35.55808, 32.41056], [35.55881, 32.4083], [35.55742, 32.40753], [35.56063, 32.40116], [35.55442, 32.39978], [35.55329, 32.40026], [35.55412, 32.40278], [35.55107, 32.40401], [35.54632, 32.40058], [35.54876, 32.39859], [35.54862, 32.39731], [35.55004, 32.39523], [35.54956, 32.39312], [35.55377, 32.39178], [35.55546, 32.3881], [35.55874, 32.38586], [35.55979, 32.38652], [35.56107, 32.38609], [35.56339, 32.38385], [35.56177, 32.38044], [35.55917, 32.38092], [35.55884, 32.37933], [35.56037, 32.37774], [35.56302, 32.37869], [35.56298, 32.37643], [35.56384, 32.37477], [35.56323, 32.37131], [35.56389, 32.36931], [35.56124, 32.3636], [35.55916, 32.36431], [35.5565, 32.36687], [35.55291, 32.36623], [35.55431, 32.36403], [35.55356, 32.36119], [35.55395, 32.35905], [35.55633, 32.35796], [35.55697, 32.3568], [35.55469, 32.35484], [35.55959, 32.34829], [35.55933, 32.34739], [35.55709, 32.347], [35.55384, 32.34348], [35.55567, 32.3396], [35.55563, 32.33594], [35.55596, 32.33464], [35.55732, 32.33377], [35.55739, 32.3313], [35.5547, 32.32974], [35.55526, 32.32605], [35.55306, 32.32191], [35.55358, 32.32124], [35.55647, 32.32127], [35.56021, 32.31816], [35.56139, 32.31581], [35.56124, 32.31323], [35.56377, 32.30969], [35.55989, 32.30532], [35.56051, 32.30406], [35.55989, 32.30314], [35.55646, 32.30137], [35.55506, 32.2983], [35.55552, 32.29752], [35.56237, 32.29508], [35.56377, 32.29341], [35.56396, 32.29164], [35.56615, 32.28984], [35.56777, 32.28366], [35.56583, 32.27981], [35.56339, 32.27865], [35.56352, 32.27589], [35.56268, 32.27459], [35.55745, 32.27321], [35.55886, 32.26895], [35.56007, 32.2677], [35.55924, 32.26582], [35.55963, 32.26479], [35.56355, 32.26335], [35.56491, 32.26124], [35.5644, 32.25823], [35.5624, 32.25689], [35.56266, 32.25091], [35.5655, 32.2492], [35.56575, 32.25042], [35.56692, 32.25118], [35.56916, 32.25182], [35.57108, 32.25105], [35.57072, 32.24712], [35.56903, 32.24612], [35.56774, 32.24192], [35.56547, 32.24147], [35.56298, 32.24287], [35.56087, 32.24147], [35.56428, 32.23871], [35.56283, 32.23634], [35.56204, 32.23137], [35.56407, 32.22879], [35.56559, 32.22833], [35.56763, 32.23008], [35.57008, 32.23037], [35.57273, 32.22943], [35.57227, 32.22792], [35.56906, 32.2259], [35.56747, 32.22572], [35.5666, 32.22459], [35.56774, 32.22127], [35.56654, 32.21945], [35.56958, 32.21632], [35.569, 32.21324], [35.57281, 32.21316], [35.57379, 32.21247], [35.5739, 32.21127], [35.57282, 32.20998], [35.57161, 32.20983], [35.56945, 32.21185], [35.56813, 32.21175], [35.56677, 32.20991], [35.56756, 32.20753], [35.56277, 32.20448], [35.56288, 32.203], [35.56507, 32.20184], [35.5656, 32.19898], [35.56686, 32.19703], [35.56979, 32.19779], [35.56993, 32.19537], [35.56875, 32.19329], [35.57033, 32.19166], [35.5683, 32.1893], [35.56679, 32.18879], [35.56622, 32.18722], [35.56469, 32.18675], [35.5613, 32.19017], [35.56018, 32.19018], [35.55855, 32.18862], [35.55886, 32.186], [35.56124, 32.18532], [35.56263, 32.1839], [35.5619, 32.1822], [35.56045, 32.18213], [35.55879, 32.17971], [35.55883, 32.17609], [35.56013, 32.17363], [35.55862, 32.17299], [35.55555, 32.17531], [35.55464, 32.17702], [35.55346, 32.17694], [35.55261, 32.17574], [35.55302, 32.17397], [35.5521, 32.17093], [35.55303, 32.17005], [35.55568, 32.17099], [35.55685, 32.17056], [35.5578, 32.16876], [35.55739, 32.1676], [35.55664, 32.16664], [35.55462, 32.16705], [35.55327, 32.16643], [35.55307, 32.1673], [35.54912, 32.16864], [35.54928, 32.16771], [35.54773, 32.1665], [35.55192, 32.16341], [35.55129, 32.16149], [35.54932, 32.16089], [35.54949, 32.16025], [35.55679, 32.15983], [35.55823, 32.15911], [35.55825, 32.15581], [35.55582, 32.15302], [35.55662, 32.15168], [35.5607, 32.15088], [35.55836, 32.14769], [35.5577, 32.14409], [35.55417, 32.1438], [35.55262, 32.14592], [35.55135, 32.14607], [35.55027, 32.14571], [35.55029, 32.14429], [35.5488, 32.14168], [35.54754, 32.14191], [35.54569, 32.1441], [35.54378, 32.14241], [35.54337, 32.13946], [35.54584, 32.13569], [35.54706, 32.13476], [35.55106, 32.13437], [35.55086, 32.13338], [35.5457, 32.13173], [35.54556, 32.13042], [35.54657, 32.12962], [35.55041, 32.12937], [35.55119, 32.12834], [35.54811, 32.12552], [35.54933, 32.1237], [35.5492, 32.12263], [35.54482, 32.11896], [35.54351, 32.11594], [35.54217, 32.11534], [35.54115, 32.11222], [35.5371, 32.1086], [35.53396, 32.10834], [35.53247, 32.10703], [35.5356, 32.10205], [35.53551, 32.09994], [35.53879, 32.09602], [35.53944, 32.0925], [35.54339, 32.09026], [35.5433, 32.0861], [35.54606, 32.08225], [35.54049, 32.08102], [35.54017, 32.07945], [35.53831, 32.07894], [35.53878, 32.07674], [35.5375, 32.07513], [35.5336, 32.07667], [35.53289, 32.07507], [35.53334, 32.07405], [35.53544, 32.07376], [35.53639, 32.07251], [35.5351, 32.0711], [35.53458, 32.06875], [35.53065, 32.06889], [35.5303, 32.06766], [35.5315, 32.06526], [35.52848, 32.06427], [35.52923, 32.06172], [35.53132, 32.06086], [35.5284, 32.05754], [35.53077, 32.0554], [35.52809, 32.05393], [35.53, 32.0509], [35.52727, 32.04925], [35.52578, 32.05031], [35.52353, 32.0505], [35.52262, 32.04985], [35.52248, 32.0481], [35.51931, 32.04794], [35.51913, 32.0445], [35.52376, 32.04401], [35.52064, 32.04042], [35.52109, 32.03908], [35.51891, 32.03538], [35.52204, 32.03174], [35.5209, 32.02985], [35.52328, 32.0291], [35.52298, 32.0264], [35.52174, 32.02445], [35.52249, 32.02186], [35.52381, 32.0219], [35.52495, 32.0196], [35.52735, 32.02026], [35.52915, 32.01859], [35.52814, 32.01646], [35.52499, 32.01595], [35.52374, 32.01425], [35.52234, 32.01394], [35.52394, 32.01183], [35.52473, 32.01414], [35.52707, 32.01504], [35.52702, 32.00952], [35.52893, 32.00887], [35.528, 32.00666], [35.5257, 32.00513], [35.52655, 32.00341], [35.52541, 32.00275], [35.52918, 31.99993], [35.5306, 32.00017], [35.53081, 32.00125], [35.5321, 32.0011], [35.53164, 31.99855], [35.53367, 31.99956], [35.53373, 32.00064], [35.5325, 32.00178], [35.53419, 32.00173], [35.53572, 32.00019], [35.53472, 31.99785], [35.53883, 31.99595], [35.53868, 31.99476], [35.53521, 31.99276], [35.53578, 31.99171], [35.53725, 31.99153], [35.53471, 31.98877], [35.53706, 31.988], [35.53662, 31.98667], [35.53345, 31.98696], [35.53291, 31.98637], [35.53549, 31.98462], [35.53668, 31.98154], [35.54016, 31.97964], [35.54187, 31.97763], [35.54193, 31.97634], [35.53958, 31.97628], [35.53986, 31.97501], [35.54058, 31.97518], [35.54004, 31.97381], [35.54339, 31.97297], [35.5446, 31.96996], [35.54728, 31.96993], [35.54834, 31.96892], [35.54758, 31.96775], [35.54633, 31.96773], [35.54277, 31.96537], [35.54591, 31.96094], [35.54538, 31.96034], [35.54411, 31.96101], [35.54227, 31.96034], [35.54141, 31.9581], [35.54136, 31.95611], [35.54288, 31.95562], [35.54344, 31.95428], [35.5433, 31.9528], [35.54097, 31.95095], [35.54257, 31.94904], [35.54189, 31.94689], [35.54296, 31.94637], [35.54395, 31.94379], [35.54085, 31.94285], [35.54352, 31.94182], [35.54382, 31.94072], [35.54102, 31.93853], [35.54078, 31.93677], [35.54143, 31.93615], [35.54401, 31.93689], [35.54581, 31.93567], [35.54405, 31.93374], [35.54168, 31.93368], [35.54032, 31.93189], [35.54025, 31.93336], [35.53857, 31.9334], [35.53933, 31.93255], [35.53864, 31.93166], [35.53546, 31.92945], [35.53587, 31.92428], [35.53372, 31.9248], [35.52651, 31.92269], [35.52706, 31.91797], [35.5282, 31.91776], [35.52719, 31.91569], [35.52772, 31.91407], [35.52619, 31.91337], [35.52537, 31.90885], [35.52432, 31.90768], [35.52645, 31.90605], [35.52493, 31.90298], [35.52531, 31.90204], [35.52724, 31.90287], [35.52818, 31.90181], [35.52726, 31.89996], [35.5279, 31.89897], [35.53138, 31.8983], [35.52987, 31.89657], [35.5308, 31.89611], [35.53168, 31.89719], [35.53294, 31.89598], [35.53118, 31.89458], [35.53024, 31.8926], [35.5321, 31.89254], [35.53359, 31.8946], [35.53479, 31.89445], [35.53335, 31.89168], [35.52998, 31.89069], [35.53195, 31.88737], [35.53168, 31.88636], [35.53597, 31.88532], [35.53326, 31.88377], [35.53304, 31.88184], [35.53928, 31.87965], [35.53961, 31.87417], [35.54453, 31.87547], [35.54662, 31.87328], [35.54801, 31.87307], [35.54743, 31.87383], [35.54816, 31.87416], [35.54987, 31.87273], [35.54518, 31.8709], [35.54755, 31.8678], [35.5472, 31.86629], [35.54821, 31.86649], [35.54883, 31.86562], [35.54684, 31.86488], [35.54584, 31.86605], [35.54462, 31.86618], [35.54684, 31.86383], [35.54379, 31.86464], [35.54334, 31.86383], [35.5445, 31.86225], [35.54262, 31.86102], [35.54287, 31.85934], [35.54165, 31.85908], [35.54103, 31.86088], [35.53987, 31.86094], [35.53995, 31.85844], [35.53829, 31.85842], [35.53995, 31.85747], [35.53645, 31.85637], [35.53927, 31.8541], [35.54214, 31.85445], [35.54027, 31.85195], [35.53897, 31.85201], [35.54075, 31.85031], [35.5432, 31.85049], [35.54107, 31.84831], [35.54354, 31.8494], [35.54641, 31.84801], [35.54633, 31.84675], [35.5432, 31.84696], [35.54337, 31.84554], [35.54897, 31.84401], [35.54788, 31.84262], [35.54466, 31.84267], [35.54514, 31.84133], [35.54752, 31.84038], [35.54675, 31.83978], [35.54767, 31.83768], [35.54634, 31.83622], [35.54937, 31.83615], [35.54914, 31.83528], [35.54677, 31.8343], [35.54643, 31.83179], [35.54715, 31.83046], [35.54493, 31.83076], [35.5447, 31.83021], [35.54764, 31.82926], [35.54706, 31.827], [35.54867, 31.82498], [35.5487, 31.82368], [35.54557, 31.82251], [35.54313, 31.82264], [35.54222, 31.81997], [35.54005, 31.81895], [35.54191, 31.8188], [35.54319, 31.81708], [35.54027, 31.8178], [35.53895, 31.81622], [35.54224, 31.8152], [35.54101, 31.81425], [35.54114, 31.81306], [35.54441, 31.81356], [35.54258, 31.81099], [35.54352, 31.80972], [35.54288, 31.80491], [35.54586, 31.80241], [35.54722, 31.79967], [35.55152, 31.79652], [35.55035, 31.79354], [35.55134, 31.79052], [35.54727, 31.78362], [35.5492, 31.77825], [35.55195, 31.77382], [35.5557, 31.77217], [35.55576, 31.77009], [35.55327, 31.76827], [35.55298, 31.76698], [35.55835, 31.76528], [35.55958, 31.7623], [35.55826, 31.76213], [35.55827, 31.76117], [35.56024, 31.76059], [35.56133, 31.75859], [35.54468, 31.73858], [35.52775, 31.72152], [35.5023, 31.66083], [35.49611, 31.64028], [35.49152, 31.62109], [35.48496, 31.57681], [35.48123, 31.52204], [35.47906, 31.51333], [35.47601, 31.49312], [35.47593, 31.45782], [35.47484, 31.44573], [35.47218, 31.41957], [35.46966, 31.41127], [35.46867, 31.40156], [35.46696, 31.39814], [35.46755, 31.39376], [35.46393, 31.38385], [35.46069, 31.37166], [35.45669, 31.36241], [35.44409, 31.34124], [35.43802, 31.33249], [35.436, 31.32789], [35.43113, 31.32155], [35.40664, 31.28147], [35.40138, 31.26652], [35.3993, 31.25295], [35.39923, 31.24523], [35.40011, 31.23922], [35.40412, 31.2259], [35.41096, 31.2102], [35.42282, 31.19951], [35.42588, 31.1931], [35.44925, 31.15738], [35.45163, 31.14788], [35.45354, 31.14375], [35.45409, 31.13724], [35.4562, 31.12829], [35.45474, 31.10445], [35.45033, 31.08952], [35.44537, 31.07767], [35.42737, 31.05019], [35.42595, 31.04482], [35.41821, 31.0041], [35.4181, 30.96824], [35.41647, 30.95094], [35.402, 30.93321], [35.39788, 30.9314], [35.39408, 30.92658], [35.38162, 30.92728], [35.37117, 30.92678], [35.35428, 30.9083], [35.34342, 30.8885], [35.33306, 30.86722], [35.33149, 30.86086], [35.32986, 30.84147], [35.33316, 30.82972], [35.33739, 30.81897], [35.3411, 30.81549], [35.3369, 30.79874], [35.3222, 30.79691], [35.31566, 30.79016], [35.31381, 30.76962], [35.30821, 30.76227], [35.29581, 30.76201], [35.29454, 30.73488], [35.28634, 30.72288], [35.29392, 30.71873], [35.29366, 30.71225], [35.2904, 30.70969], [35.28182, 30.71037], [35.27669, 30.70148], [35.27381, 30.69004], [35.26811, 30.68452], [35.27081, 30.68011], [35.26268, 30.67252], [35.26602, 30.66793], [35.26386, 30.66019], [35.26128, 30.65679], [35.23367, 30.6313], [35.22219, 30.6191], [35.21895, 30.60796], [35.21161, 30.59393], [35.20403, 30.58196], [35.2039, 30.5485], [35.19509, 30.53401], [35.19315, 30.4989], [35.18635, 30.4878], [35.1815, 30.47143], [35.16195, 30.44131], [35.16193, 30.41865], [35.16573, 30.40066], [35.18843, 30.3557], [35.19204, 30.34609], [35.16524, 30.31521], [35.15468, 30.30673], [35.14601, 30.28205], [35.1488, 30.26685], [35.15015, 30.25304], [35.14524, 30.24139], [35.1511, 30.21454], [35.1514, 30.2025], [35.14655, 30.18416], [35.1446, 30.16259], [35.15496, 30.155], [35.15101, 30.14359], [35.16092, 30.13444], [35.15777, 30.12865], [35.16219, 30.12249], [35.15749, 30.11421], [35.15322, 30.09422], [35.15157, 30.08261], [35.14584, 30.06276], [35.13071, 30.06156], [35.11271, 30.03919], [35.10086, 30.01225], [35.11039, 30.00921], [35.11024, 30.00311], [35.11676, 30.00125], [35.11623, 29.99523], [35.09889, 29.99148], [35.09438, 29.98144], [35.08818, 29.97263], [35.092, 29.96962], [35.089, 29.96341], [35.07827, 29.95719], [35.07529, 29.95034], [35.08361, 29.94705], [35.08441, 29.93989], [35.07782, 29.93004], [35.07728, 29.92491], [35.08172, 29.92219], [35.08454, 29.88555], [35.07883, 29.87749], [35.07883, 29.87178], [35.06902, 29.8632], [35.0672, 29.85622], [35.06211, 29.8488], [35.05861, 29.84066], [35.04988, 29.81915], [35.05072, 29.81088], [35.04537, 29.80231], [35.04394, 29.78809], [35.03237, 29.77699], [35.02999, 29.77192], [35.01327, 29.71087], [35.01194, 29.6968], [35.02108, 29.67252], [35.01967, 29.65602], [35.0146, 29.63909], [35.00067, 29.62179], [34.99772, 29.61466], [34.99058, 29.60194], [34.98702, 29.59303], [34.98229, 29.58573], [34.97865, 29.57684], [34.97806, 29.5442], [34.96651, 29.51909], [34.93362, 29.46684], [34.92121, 29.45338], [34.90791, 29.43198], [34.90846, 29.42539], [34.89791, 29.39457], [34.89216, 29.3837], [34.88444, 29.3752]]] };
+
+// ../../packages/shared/src/jordan-check.ts
+var JORDAN_EDGE_M = 100;
+var JORDAN_BOUNDS = boundingBox(JORDAN);
+var MARGIN = 0.01;
+function inJordan(position) {
+  if (!isValidPosition(position)) return false;
+  const [west, south, east, north] = JORDAN_BOUNDS;
+  const [lng, lat] = position;
+  if (lng < west - MARGIN || lng > east + MARGIN || lat < south - MARGIN || lat > north + MARGIN) return false;
+  if (containsPosition(JORDAN, position)) return true;
+  const polygons = JORDAN.type === "Polygon" ? [JORDAN.coordinates] : JORDAN.coordinates;
+  return polygons.some((rings) => rings.some((ring) => nearestOnLine(position, ring).distanceM <= JORDAN_EDGE_M));
+}
+
 // ../../packages/shared/src/questions/transport.ts
 var trimmedOrNull4 = (value) => {
   if (value === void 0) return null;
@@ -89312,6 +89504,21 @@ var VehicleInputSchema = external_exports.strictObject({
   count: whole3(1, MAX_VEHICLE_COUNT),
   price_fils: whole3(0, MAX_PRICE_FILS)
 });
+var RoutePointInputSchema = external_exports.strictObject({
+  words: external_exports.string().trim().min(1, "text_required").max(POINT_WORDS_MAX, "text_too_long"),
+  lng: external_exports.number({ error: "number_invalid" }).min(-180, "lng_invalid").max(180, "lng_invalid"),
+  lat: external_exports.number({ error: "number_invalid" }).min(-90, "lat_invalid").max(90, "lat_invalid")
+});
+var RouteInputSchema = external_exports.strictObject({
+  id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
+  from: optional5(external_exports.string().max(POINT_WORDS_MAX, "text_too_long")),
+  to: optional5(external_exports.string().max(POINT_WORDS_MAX, "text_too_long")),
+  car_fils: whole3(0, MAX_PRICE_FILS),
+  seat_fils: whole3(0, MAX_PRICE_FILS),
+  minutes: whole3(MIN_ROUTE_MINUTES, MAX_ROUTE_MINUTES),
+  meeting: RoutePointInputSchema.nullable().default(null),
+  dropoff: RoutePointInputSchema.nullable().default(null)
+});
 var TransportInputSchema = external_exports.strictObject({
   service: optional5(external_exports.enum(TRANSPORT_SERVICES, { error: "choice_required" })),
   from: optional5(external_exports.string().max(TRIP_WORDS_MAX, "text_too_long")),
@@ -89321,12 +89528,22 @@ var TransportInputSchema = external_exports.strictObject({
   drive_min: whole3(1, MAX_DRIVE_MIN),
   min_hours: whole3(1, MAX_TRIP_HOURS),
   day_hours: whole3(1, MAX_DAY_HOURS),
-  vehicles: external_exports.array(VehicleInputSchema).max(MAX_VEHICLES, "too_many_vehicles").default([]).refine((list3) => new Set(list3.map((v) => v.id)).size === list3.length, "value_invalid")
+  vehicles: external_exports.array(VehicleInputSchema).max(MAX_VEHICLES, "too_many_vehicles").default([]).refine((list3) => new Set(list3.map((v) => v.id)).size === list3.length, "value_invalid"),
+  // The new Driver (Stage H): the rides offered, the routes, the car's passengers and bags, its features (values of the
+  // `vehicle_feature` list, checked by the API, Q88). An app made before Stage H sends none of them.
+  private_rides: external_exports.boolean({ error: "choice_required" }).nullable().default(null),
+  shared_rides: external_exports.boolean({ error: "choice_required" }).nullable().default(null),
+  routes: external_exports.array(RouteInputSchema).max(MAX_ROUTES, "too_many_routes").default([]).refine((list3) => new Set(list3.map((r) => r.id)).size === list3.length, "value_invalid"),
+  passengers: whole3(1, MAX_CAR_PASSENGERS),
+  large_bags: whole3(0, MAX_CAR_BAGS),
+  small_bags: whole3(0, MAX_CAR_BAGS),
+  features: external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").default([])
 });
 var NO_TRANSPORT_INPUT = TransportInputSchema.parse({});
 var text4 = (value) => value === null || value === void 0 || value.trim() === "" ? null : { en: value.trim() };
 var english4 = (value) => value?.en ?? null;
 var isBookedService = (service) => typeof service === "string" && BOOKED_SERVICES.includes(service);
+var isRoutesService = (service) => service === ROUTES_SERVICE;
 var isTransfer = (service) => service === "one_way" || service === "return";
 var vehicleColumns = (v) => ({
   id: v.id,
@@ -89339,11 +89556,23 @@ var vehicleColumns = (v) => ({
   count: v.count,
   price_fils: v.price_fils
 });
+var pointColumns = (p) => p ? { words: { en: p.words.trim() }, lng: p.lng, lat: p.lat } : null;
+var routeColumns = (r) => ({
+  id: r.id,
+  from: text4(r.from),
+  to: text4(r.to),
+  car_fils: r.car_fils,
+  seat_fils: r.seat_fils,
+  minutes: r.minutes,
+  meeting: pointColumns(r.meeting),
+  dropoff: pointColumns(r.dropoff)
+});
 function transportColumns(input2) {
   const service = input2.service;
   const draft = service === null;
   const transfer = draft || isTransfer(service);
   const hired = draft || service === "by_hour" || service === "full_day";
+  const routes = draft || service === ROUTES_SERVICE;
   const answers = {
     service,
     from: transfer ? text4(input2.from) : null,
@@ -89354,7 +89583,14 @@ function transportColumns(input2) {
     drive_min: transfer ? input2.drive_min : null,
     min_hours: draft || service === "by_hour" ? input2.min_hours : null,
     day_hours: draft || service === "full_day" ? input2.day_hours : null,
-    vehicles: (draft || isBookedService(service)) && input2.vehicles.length > 0 ? input2.vehicles.map(vehicleColumns) : null
+    vehicles: (draft || isBookedService(service)) && input2.vehicles.length > 0 ? input2.vehicles.map(vehicleColumns) : null,
+    private_rides: routes ? draft ? input2.private_rides : input2.private_rides === true : null,
+    shared_rides: routes ? draft ? input2.shared_rides : input2.shared_rides === true : null,
+    routes: routes && input2.routes.length > 0 ? input2.routes.map(routeColumns) : null,
+    passengers: routes ? input2.passengers : null,
+    large_bags: routes ? input2.large_bags : null,
+    small_bags: routes ? input2.small_bags : null,
+    features: routes && input2.features.length > 0 ? [...input2.features] : null
   };
   return Object.values(answers).every((v) => v === null) ? null : answers;
 }
@@ -89379,9 +89615,26 @@ function transportInputOf(answers) {
       wheelchair: v.wheelchair,
       count: v.count,
       price_fils: v.price_fils
-    }))
+    })),
+    private_rides: answers.private_rides ?? null,
+    shared_rides: answers.shared_rides ?? null,
+    routes: (answers.routes ?? []).map((r) => ({
+      id: r.id,
+      from: english4(r.from),
+      to: english4(r.to),
+      car_fils: r.car_fils,
+      seat_fils: r.seat_fils,
+      minutes: r.minutes,
+      meeting: pointInputOf(r.meeting),
+      dropoff: pointInputOf(r.dropoff)
+    })),
+    passengers: answers.passengers ?? null,
+    large_bags: answers.large_bags ?? null,
+    small_bags: answers.small_bags ?? null,
+    features: [...answers.features ?? []]
   };
 }
+var pointInputOf = (p) => p ? { words: p.words.en, lng: p.lng, lat: p.lat } : null;
 function transportOf(record2) {
   const details = record2?.details;
   const parsed2 = TransportAnswersSchema.safeParse(details?.transport);
@@ -89398,6 +89651,7 @@ function transportProblems(answers, at, { contact = true } = {}) {
     }
   }
   if (service === "not_booked") return problems;
+  if (service === ROUTES_SERVICE) return [...problems, ...routesProblems(answers, at, { contact })];
   if (isTransfer(service)) {
     if (!answers.from) problems.push({ field: `${at}.from`, message: "text_required" });
     if (!answers.to) problems.push({ field: `${at}.to`, message: "text_required" });
@@ -89427,15 +89681,162 @@ function transportProblems(answers, at, { contact = true } = {}) {
   });
   return problems;
 }
+var sameWords = (text8) => text8.trim().replace(/\s+/g, " ").toLowerCase();
+var wholeJod = (fils) => fils > 0 && fils % 1e3 === 0;
+function routesProblems(answers, at, { contact = true } = {}) {
+  const problems = [];
+  const privateRides = answers.private_rides === true;
+  const sharedRides = answers.shared_rides === true;
+  if (!privateRides && !sharedRides) problems.push({ field: `${at}.private_rides`, message: "rides_needed" });
+  const routes = answers.routes ?? [];
+  if (routes.length === 0) problems.push({ field: `${at}.routes`, message: "route_needed" });
+  const seen = /* @__PURE__ */ new Set();
+  routes.forEach((r, i) => {
+    const field = (key2) => `${at}.routes.${i}.${key2}`;
+    const from = r.from?.en.trim() ?? "";
+    const to = r.to?.en.trim() ?? "";
+    for (const [key2, words5] of [
+      ["from", from],
+      ["to", to]
+    ]) {
+      if (words5 === "") problems.push({ field: field(key2), message: "text_required" });
+      else if (contact && contactInText(words5)) problems.push({ field: field(key2), message: "contact_in_text" });
+    }
+    if (from !== "" && to !== "") {
+      const key2 = `${sameWords(from)}\0${sameWords(to)}`;
+      if (sameWords(from) === sameWords(to)) problems.push({ field: field("to"), message: "same_place" });
+      else if (seen.has(key2)) problems.push({ field: field("to"), message: "route_twice" });
+      seen.add(key2);
+    }
+    for (const [key2, offered] of [
+      ["car_fils", privateRides],
+      ["seat_fils", sharedRides]
+    ]) {
+      const price = r[key2];
+      if (!offered) continue;
+      if (price === null) problems.push({ field: field(key2), message: "price_missing" });
+      else if (!wholeJod(price)) problems.push({ field: field(key2), message: "whole_jod" });
+    }
+    if (r.minutes === null) problems.push({ field: field("minutes"), message: "number_required" });
+    for (const key2 of ["meeting", "dropoff"]) {
+      const point = r[key2];
+      if (!point || point.words.en.trim() === "") problems.push({ field: field(key2), message: "point_needed" });
+      else if (!inJordan([point.lng, point.lat])) problems.push({ field: field(key2), message: "outside_jordan" });
+      else if (contact && contactInText(point.words.en)) {
+        problems.push({ field: field(key2), message: "contact_in_text" });
+      }
+    }
+  });
+  for (const key2 of ["passengers", "large_bags", "small_bags"]) {
+    if (answers[key2] === null || answers[key2] === void 0) {
+      problems.push({ field: `${at}.${key2}`, message: "number_required" });
+    }
+  }
+  return problems;
+}
+var routePointsSet = (r) => r.meeting !== null && r.dropoff !== null;
+var routesReady = (answers) => !!answers && answers.service === ROUTES_SERVICE && routesProblems(answers, "transport", { contact: false }).length === 0;
+var RIDE_KEEPS_ROUTES = 2;
+var carRouteReady = (answers, r) => answers.private_rides === true && r.car_fils !== null && r.minutes !== null && routePointsSet(r);
+var carRoutesOf = (answers) => answers && answers.service === ROUTES_SERVICE ? (answers.routes ?? []).filter((r) => carRouteReady(answers, r)) : [];
+var seatRouteReady = (answers, r) => answers.shared_rides === true && r.seat_fils !== null && r.minutes !== null && routePointsSet(r);
+var seatRoutesOf = (answers) => answers && answers.service === ROUTES_SERVICE ? (answers.routes ?? []).filter((r) => seatRouteReady(answers, r)) : [];
+var ridesBookable = (answers) => routesReady(answers) && (carRoutesOf(answers).length > 0 || seatRoutesOf(answers).length > 0);
+var rideKeptMinutes = (r) => RIDE_KEEPS_ROUTES * (r.minutes ?? 0);
+var RideRequestSchema = external_exports.strictObject({
+  passengers: external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_CAR_PASSENGERS, "too_many_passengers"),
+  large_bags: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CAR_BAGS, "too_many_bags").default(0),
+  small_bags: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CAR_BAGS, "too_many_bags").default(0),
+  luggage_seats: external_exports.int({ error: "number_invalid" }).min(0, "number_invalid").max(MAX_CAR_PASSENGERS, "too_many_passengers").default(0)
+});
+function rideProblems(answers, ride) {
+  const problems = [];
+  const most = (n) => n ?? 0;
+  if (ride.passengers > most(answers.passengers)) {
+    problems.push({ field: "ride.passengers", message: "too_many_passengers" });
+  }
+  if (ride.large_bags > most(answers.large_bags)) problems.push({ field: "ride.large_bags", message: "too_many_bags" });
+  if (ride.small_bags > most(answers.small_bags)) problems.push({ field: "ride.small_bags", message: "too_many_bags" });
+  return problems;
+}
+function rideQuote(r) {
+  if (r.car_fils === null) return null;
+  return {
+    lines: [{ kind: "vehicle", count: 1, price_fils: r.car_fils, amount_fils: r.car_fils }],
+    total_fils: r.car_fils
+  };
+}
+function seatAllowance(answers) {
+  const seats = answers.passengers ?? 0;
+  if (seats <= 0) return { large: 0, small: 0 };
+  return { large: Math.ceil((answers.large_bags ?? 0) / seats), small: Math.ceil((answers.small_bags ?? 0) / seats) };
+}
+function seatQuote(r, seats) {
+  if (r.seat_fils === null || seats < 1) return null;
+  const total = r.seat_fils * seats;
+  return { lines: [{ kind: "seat", count: seats, price_fils: r.seat_fils, amount_fils: total }], total_fils: total };
+}
+var seatsLeft = (load) => Math.max(0, load.seats - load.booked);
+var bagsLeft = (load) => ({
+  large: Math.max(0, load.large_bags - load.large_booked),
+  small: Math.max(0, load.small_bags - load.small_booked)
+});
+function seatBagsCap(answers, load, seats) {
+  const per = seatAllowance(answers);
+  const left = bagsLeft(load);
+  return { large: Math.min(per.large * seats, left.large), small: Math.min(per.small * seats, left.small) };
+}
+function seatProblems(answers, load, ride) {
+  const problems = [];
+  const seats = ride.passengers + ride.luggage_seats;
+  if (seats > seatsLeft(load)) {
+    problems.push({ field: ride.luggage_seats > 0 ? "ride.luggage_seats" : "ride.passengers", message: "seats_left" });
+    return problems;
+  }
+  const cap = seatBagsCap(answers, load, seats);
+  if (ride.large_bags > cap.large) problems.push({ field: "ride.large_bags", message: "too_many_bags" });
+  if (ride.small_bags > cap.small) problems.push({ field: "ride.small_bags", message: "too_many_bags" });
+  return problems;
+}
+var departureRuns = (minPassengers, paid) => paid >= minPassengers;
+var decidesAtOf = (startsAt, decideHours) => new Date(startsAt.getTime() - decideHours * 60 * 60 * 1e3);
+var departureOpen = (d, at) => Date.parse(d.starts_at) > at.getTime() && (d.status === "runs" || d.status === "scheduled" && Date.parse(d.decides_at) > at.getTime());
+var DepartureRequestSchema = external_exports.strictObject({
+  route_id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
+  day: external_exports.iso.date({ error: "date_invalid" }),
+  start_time: external_exports.string().regex(START_TIME_PATTERN, "time_invalid"),
+  min_passengers: external_exports.int({ error: "number_invalid" }).min(1, "number_too_small").max(MAX_CAR_PASSENGERS, "too_many_passengers"),
+  decide_hours: external_exports.int({ error: "number_invalid" }).min(DECIDE_HOURS_MIN, "number_too_small").max(DECIDE_HOURS_MAX, "number_too_big").refine((h) => h % DECIDE_HOURS_STEP === 0, "number_invalid")
+});
+function departureProblems(answers, request, deadline, at) {
+  const problems = [];
+  const route = (answers.routes ?? []).find((r) => r.id === request.route_id) ?? null;
+  if (!route || !seatRouteReady(answers, route)) problems.push({ field: "route_id", message: "route_no_seats" });
+  if (request.min_passengers > (answers.passengers ?? 0)) {
+    problems.push({ field: "min_passengers", message: "number_too_big" });
+  }
+  if (deadline.getTime() <= at.getTime()) problems.push({ field: "decide_hours", message: "deadline_passed" });
+  return problems;
+}
 var vehicleReady = (v) => v.name !== null && v.seats !== null && v.bags !== null && v.child_seats !== null && v.count !== null && v.price_fils !== null;
 var transportBookable = (answers) => !!answers && isBookedService(answers.service) && transportProblems(answers, "transport", { contact: false }).length === 0;
 function transportPrice(answers) {
+  if (answers?.service === ROUTES_SERVICE) {
+    const lowest = (key2) => {
+      const prices2 = (answers.routes ?? []).map((r) => r[key2]).filter((p) => p !== null && p > 0);
+      return prices2.length > 0 ? Math.min(...prices2) : null;
+    };
+    const car = answers.private_rides === true ? lowest("car_fils") : null;
+    if (car !== null) return { price_fils: car, price_unit: "trip" };
+    const seat = answers.shared_rides === true ? lowest("seat_fils") : null;
+    return seat !== null ? { price_fils: seat, price_unit: "person" } : null;
+  }
   if (!answers || !isBookedService(answers.service)) return null;
   const prices = (answers.vehicles ?? []).map((v) => v.price_fils).filter((p) => p !== null);
   if (prices.length === 0) return null;
   return { price_fils: Math.min(...prices), price_unit: answers.service === "by_hour" ? "hour" : "trip" };
 }
-var mostSeats = (answers) => Math.max(0, ...(answers?.vehicles ?? []).map((v) => v.seats ?? 0));
+var mostSeats = (answers) => answers?.service === ROUTES_SERVICE ? answers.passengers ?? 0 : Math.max(0, ...(answers?.vehicles ?? []).map((v) => v.seats ?? 0));
 function tripEnds(answers, direction) {
   if (!isTransfer(answers.service)) return { from: english4(answers.area), to: null };
   const from = english4(answers.from);
@@ -89547,6 +89948,19 @@ var TRANSPORT_QUALITY_KEYS = [
 ];
 function transportAnswered(answers, key2) {
   if (!answers) return false;
+  if (answers.service === ROUTES_SERVICE) {
+    const routes = answers.routes ?? [];
+    switch (key2) {
+      case "transport_service":
+        return answers.private_rides === true || answers.shared_rides === true;
+      case "transport_route":
+        return routes.some((r) => r.from !== null && r.to !== null && routePointsSet(r));
+      case "transport_time":
+        return routes.length > 0 && routes.every((r) => r.minutes !== null);
+      case "transport_vehicles":
+        return (answers.passengers ?? null) !== null && (answers.large_bags ?? null) !== null && (answers.small_bags ?? null) !== null;
+    }
+  }
   switch (key2) {
     case "transport_service":
       return answers.service !== null;
@@ -89700,6 +90114,21 @@ var VehicleAnswersInput = external_exports.strictObject({
   count: wholeInput(1, MAX_VEHICLE_COUNT),
   price_fils: wholeInput(0, MAX_PRICE_FILS)
 });
+var RoutePointAnswersInput = external_exports.strictObject({
+  words: requiredText(POINT_WORDS_MAX),
+  lng: LngInput,
+  lat: LatInput
+});
+var RouteAnswersInput = external_exports.strictObject({
+  id: external_exports.string().regex(VERSION_ID_PATTERN, "value_invalid"),
+  from: optionalText(POINT_WORDS_MAX),
+  to: optionalText(POINT_WORDS_MAX),
+  car_fils: wholeInput(0, MAX_PRICE_FILS),
+  seat_fils: wholeInput(0, MAX_PRICE_FILS),
+  minutes: wholeInput(MIN_ROUTE_MINUTES, MAX_ROUTE_MINUTES),
+  meeting: optional6(RoutePointAnswersInput),
+  dropoff: optional6(RoutePointAnswersInput)
+});
 var TransportAnswersInput = external_exports.strictObject({
   service: optional6(choice(TRANSPORT_SERVICES)),
   from: optionalText(TRIP_WORDS_MAX),
@@ -89712,6 +90141,19 @@ var TransportAnswersInput = external_exports.strictObject({
   vehicles: external_exports.preprocess(
     (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
     external_exports.array(VehicleAnswersInput).max(MAX_VEHICLES, "too_many_vehicles").refine((list3) => new Set(list3.map((v) => v.id)).size === list3.length, "value_invalid").nullable()
+  ),
+  private_rides: optional6(external_exports.boolean({ error: "choice_required" })),
+  shared_rides: optional6(external_exports.boolean({ error: "choice_required" })),
+  routes: external_exports.preprocess(
+    (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
+    external_exports.array(RouteAnswersInput).max(MAX_ROUTES, "too_many_routes").refine((list3) => new Set(list3.map((r) => r.id)).size === list3.length, "value_invalid").nullable()
+  ),
+  passengers: wholeInput(1, MAX_CAR_PASSENGERS),
+  large_bags: wholeInput(0, MAX_CAR_BAGS),
+  small_bags: wholeInput(0, MAX_CAR_BAGS),
+  features: external_exports.preprocess(
+    (value) => value === void 0 || Array.isArray(value) && value.length === 0 ? null : value,
+    external_exports.array(external_exports.string().trim().min(1, "choice_required").max(64, "choice_required")).max(40, "choice_required").nullable()
   )
 }).transform((answers) => transportColumns(transportInputOf(answers)));
 var listOf = (item, max, error62) => external_exports.preprocess((value) => value ?? [], external_exports.array(item).max(max, error62));
@@ -90134,6 +90576,9 @@ function publishProblems(type, record2, context) {
         problems.push({ field: "book_until_hours", message: "number_required" });
       }
     }
+    if (transport.service === ROUTES_SERVICE && isBlank(record2.hours)) {
+      problems.push({ field: "hours", message: "hours_needed" });
+    }
   }
   const stay = type === "places" && record2.category === "accommodation" ? stayOf(record2) : null;
   if (stay) problems.push(...stayProblems(stay, "details.stay", { contact: typeof record2.provider_id === "string" }));
@@ -90260,97 +90705,6 @@ function inPart(part, type, record2) {
 }
 function categoryOf(type, record2) {
   return APP_CATEGORIES.find((category) => CATEGORY_PARTS[category].some((part) => inPart(part, type, record2))) ?? null;
-}
-
-// ../../packages/shared/src/geo-math.ts
-var EARTH_RADIUS_M = 63710088e-1;
-var RAD = Math.PI / 180;
-function distanceM(a, b) {
-  const dLat = (b[1] - a[1]) * RAD;
-  const dLng = (b[0] - a[0]) * RAD;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * RAD) * Math.cos(b[1] * RAD) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
-}
-function lineLengthM(coordinates) {
-  let total = 0;
-  for (let i = 1; i < coordinates.length; i++)
-    total += distanceM(coordinates[i - 1], coordinates[i]);
-  return total;
-}
-function toXY(p, origin) {
-  return [
-    (p[0] - origin[0]) * RAD * EARTH_RADIUS_M * Math.cos(origin[1] * RAD),
-    (p[1] - origin[1]) * RAD * EARTH_RADIUS_M
-  ];
-}
-function fromXY(xy, origin) {
-  return [
-    origin[0] + xy[0] / (RAD * EARTH_RADIUS_M * Math.cos(origin[1] * RAD)),
-    origin[1] + xy[1] / (RAD * EARTH_RADIUS_M)
-  ];
-}
-function interpolate(a, b, t) {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-}
-function nearestOnSegment(p, a, b) {
-  const [bx, by] = toXY(b, a);
-  const [px, py] = toXY(p, a);
-  const lengthSq = bx * bx + by * by;
-  const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, (px * bx + py * by) / lengthSq));
-  const point = interpolate(a, b, t);
-  return { t, point, distanceM: distanceM(p, point) };
-}
-function nearestOnLine(p, coordinates) {
-  let best = null;
-  let along = 0;
-  for (let i = 0; i < coordinates.length - 1; i++) {
-    const a = coordinates[i];
-    const b = coordinates[i + 1];
-    const near = nearestOnSegment(p, a, b);
-    const length = distanceM(a, b);
-    if (!best || near.distanceM < best.distanceM) best = { ...near, index: i, alongM: along + near.t * length };
-    along += length;
-  }
-  if (!best) {
-    const only = coordinates[0] ?? p;
-    return { t: 0, point: only, distanceM: distanceM(p, only), index: 0, alongM: 0 };
-  }
-  return best;
-}
-function segmentIntersection(a, b, c2, d) {
-  const [bx, by] = toXY(b, a);
-  const [cx, cy] = toXY(c2, a);
-  const [dx, dy] = toXY(d, a);
-  const ex = dx - cx;
-  const ey = dy - cy;
-  const denominator = bx * ey - by * ex;
-  if (denominator === 0) return null;
-  const t = (cx * ey - cy * ex) / denominator;
-  const u = (cx * by - cy * bx) / denominator;
-  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
-  return fromXY([bx * t, by * t], a);
-}
-function splitLine(coordinates, cutsM) {
-  const pieces = [];
-  let current = [coordinates[0]];
-  let travelled = 0;
-  let cut = 0;
-  for (let i = 0; i < coordinates.length - 1; i++) {
-    const a = coordinates[i];
-    const b = coordinates[i + 1];
-    const length = distanceM(a, b);
-    while (cut < cutsM.length && cutsM[cut] <= travelled + length) {
-      const at = interpolate(a, b, length === 0 ? 0 : (cutsM[cut] - travelled) / length);
-      current.push(at);
-      pieces.push(current);
-      current = [at];
-      cut++;
-    }
-    current.push(b);
-    travelled += length;
-  }
-  pieces.push(current);
-  return pieces;
 }
 
 // ../../packages/shared/src/elevation.ts
@@ -90714,6 +91068,12 @@ var PACK_FILES = [
    */
   "ranking",
   /**
+   * The new Driver's shared departures (Stage H3): each live listing's coming departures, applied at once (Q332 A).
+   * Written again whenever one is added, cancelled or decided; the seats and bags left are read live when booking. App
+   * builds made before keep it unread.
+   */
+  "departures",
+  /**
    * Petra City's settings the app reads (Stage F8): the pin stays' distances are measured from (Q228), when set. App
    * builds made before keep it unread.
    */
@@ -90933,6 +91293,7 @@ var LISTING_RULES = {
 };
 var activityBooking = (rule) => rule.bookable && rule.type === "activities";
 var tripBooking = (category, transport) => LISTING_RULES[category].questions === "transport" && isBookedService(transport?.service);
+var routesListing = (category, transport) => LISTING_RULES[category].questions === "transport" && isRoutesService(transport?.service);
 var OFFER_PROVIDER_CATEGORIES = [
   "restaurant",
   "accommodation",
@@ -91049,11 +91410,16 @@ var ListingInputSchema = external_exports.strictObject({
   cancellation: external_exports.enum(STAY_CANCELLATIONS, { error: "choice_required" }).nullable().optional()
 });
 var ListingDraftSchema = ListingInputSchema.extend({
+  name: external_exports.string().trim().max(200, "text_too_long").default(""),
   description: external_exports.string().trim().max(4e3, "text_too_long").default(""),
   phone: external_exports.preprocess(
     (value) => typeof value === "string" ? value.trim() : value ?? "",
     external_exports.union([external_exports.literal(""), PhoneSchema])
   )
+}).superRefine((input2, ctx) => {
+  if (input2.name === "" && input2.transport?.service !== ROUTES_SERVICE) {
+    ctx.addIssue({ code: "custom", path: ["name"], message: "text_required" });
+  }
 });
 var PHOTOS_TO_SEND = 3;
 function listingProblems(category, input2) {
@@ -91067,6 +91433,7 @@ function listingProblems(category, input2) {
   });
   if (category === "experience" && input2.kind === null) problems.push({ field: "kind", message: "choice_required" });
   const trips = tripBooking(category, input2.transport);
+  const routes = routesListing(category, input2.transport);
   if (input2.lng === null !== (input2.lat === null)) {
     problems.push({ field: input2.lng === null ? "lng" : "lat", message: "location_incomplete" });
   } else if (input2.lng === null) {
@@ -91075,7 +91442,7 @@ function listingProblems(category, input2) {
     problems.push({ field: "lng", message: "outside_boundary" });
   }
   const stays = rule.questions === "stay";
-  if (rule.priceRequired && !trips && !stays) {
+  if (rule.priceRequired && !trips && !routes && !stays) {
     if (input2.price_fils === null) problems.push({ field: "price_fils", message: "price_missing" });
     if (input2.price_unit === null) problems.push({ field: "price_unit", message: "choice_required" });
   }
@@ -91084,6 +91451,11 @@ function listingProblems(category, input2) {
     problems.push(...versionProblems(listingColumns(category, input2)));
   }
   if (trips) problems.push(...bookingProblems(input2, { meetingPoint: false }));
+  if (routes) {
+    if (input2.languages.length === 0) problems.push({ field: "languages", message: "choice_required" });
+    if (!workingDays(input2.hours)) problems.push({ field: "hours", message: "hours_needed" });
+    if (!input2.cancellation) problems.push({ field: "cancellation", message: "choice_required" });
+  }
   if (rule.questions === "transport" && input2.transport) {
     problems.push(...transportProblems(transportColumns(input2.transport), "transport"));
   }
@@ -91120,6 +91492,7 @@ function bookingProblems(input2, { meetingPoint = true } = {}) {
   return problems;
 }
 var text5 = (value) => value === null || value === "" ? null : { en: value };
+var workingDays = (hours) => (hours?.periods ?? []).some((p) => Object.values(p.days).some((d) => d !== null && d !== "closed"));
 var list2 = (values) => values.length === 0 ? null : [...values];
 var kindsOf = (input2) => [
   ...new Set(input2.kinds ?? (input2.kind ? [input2.kind] : []))
@@ -91214,20 +91587,22 @@ function listingColumns(category, input2) {
     };
   }
   const transport = rule.questions === "transport" && input2.transport ? transportColumns(input2.transport) : void 0;
-  const booked = transport !== void 0 && isBookedService(transport?.service);
+  const routes = transport !== void 0 && isRoutesService(transport?.service);
+  const booked = transport !== void 0 && (isBookedService(transport?.service) || routes);
   const tripPrice = booked ? transportPrice(transport) : null;
   return {
     ...shared,
     ...booked ? { price_fils: tripPrice?.price_fils ?? null, price_unit: tripPrice?.price_unit ?? null } : {},
     ...transport === void 0 ? {} : {
       details: transport ? { transport } : null,
-      booking_timing: booked ? input2.booking_timing : null,
-      start_times: booked && input2.booking_timing === "start_times" ? list2(sortTimes(input2.start_times)) : null,
-      book_until_hours: booked ? input2.book_until_hours : null,
-      instant_confirm: booked && input2.instant_confirm,
+      booking_timing: routes ? "opening_hours" : booked ? input2.booking_timing : null,
+      start_times: !routes && booked && input2.booking_timing === "start_times" ? list2(sortTimes(input2.start_times)) : null,
+      book_until_hours: routes ? 0 : booked ? input2.book_until_hours : null,
+      instant_confirm: routes || booked && input2.instant_confirm,
       ...input2.cancellation && tourRule(input2.cancellation) ? { cancellation: input2.cancellation } : {}
     },
-    name: text5(input2.name),
+    // The new Driver's draft may wait for its name (Stage H): the column always holds a text.
+    name: text5(input2.name) ?? { en: "" },
     notes: text5(input2.description),
     type: rule.fixed?.value,
     kind: kinds[0] ?? null,
@@ -91437,6 +91812,13 @@ var BookingRequestSchema = external_exports.strictObject({
    */
   trip: TripRequestSchema.optional(),
   /**
+   * A ride on the new Driver's route (Stage H2; questions/transport.ts): the passengers and the luggage by size. Its
+   * route is `version_id`; the whole car is booked, or seats on the departure named (Stage H3).
+   */
+  ride: RideRequestSchema.optional(),
+  /** Seats on one of the driver's shared departures (Stage H3): the departure, on the route `version_id`. */
+  departure_id: IdSchema.optional(),
+  /**
    * A place to stay (Stage F9; questions/stayBooking.ts): check-out (the day is check-in), the room types taken, each
    * child's age and the expected arrival; the adults are the booking's adults.
    */
@@ -91446,12 +91828,15 @@ var BookingRequestSchema = external_exports.strictObject({
    * for next time. An app made before C4 sends none: the account's is used, and a booking without any is refused.
    */
   phone: ContactPhoneSchema.optional()
-}).refine((b) => b.adults !== void 0 || b.guests !== void 0 || b.trip !== void 0, {
+}).refine((b) => b.adults !== void 0 || b.guests !== void 0 || b.trip !== void 0 || b.ride !== void 0, {
   path: ["adults"],
   message: "adult_needed"
 });
 var BookingReasonRequestSchema = external_exports.strictObject({
   reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long").refine((text8) => !contactInText(text8), "contact_in_text")
+});
+var DepartureCancelRequestSchema = external_exports.strictObject({
+  reason: external_exports.string().trim().max(BOOKING_REASON_MAX, "text_too_long").refine((text8) => !contactInText(text8), "contact_in_text").optional()
 });
 var PetraCityReasonRequestSchema = external_exports.strictObject({
   reason: external_exports.string().trim().min(1, "text_required").max(BOOKING_REASON_MAX, "text_too_long")
@@ -91753,7 +92138,7 @@ var HOURS_FOR_EXCELLENT = ["restaurant", "experience"];
 function listingQuality(category, listing, photos) {
   const inWords = LISTING_RULES[category].priceInWords;
   const characters = listing.description.trim().length;
-  const trip = listing.transport && tripBooking(category, listing.transport) ? listing.transport : null;
+  const trip = listing.transport && (tripBooking(category, listing.transport) || routesListing(category, listing.transport)) ? listing.transport : null;
   const stay = LISTING_RULES[category].questions === "stay" && listing.stay ? listing.stay : null;
   const priced = inWords ? (listing.price_info ?? "").trim() !== "" || (listing.restaurant?.price_level ?? null) !== null : trip ? transportPrice(transportColumns(trip)) !== null : stay ? stayPrice(stayColumns(stay)) !== null : listing.price_fils !== null && listing.price_unit !== null;
   const hours = !HOURS_FOR_EXCELLENT.includes(category) || listing.hours !== null;
@@ -92048,6 +92433,9 @@ var OPTION_LISTS = {
   // The trip planner's interests (Stage G1, Q284 A): the G canvas's six, which Mohamad renames, adds to or deletes; each
   // keeps what it includes in the option's `rules` (planner/interests.ts). Visitors never add their own.
   trip_interest: { open: true, builtIn: TRIP_INTEREST_OPTIONS },
+  // A driver's Vehicle features and services (Stage H, Q339 A): the design's four, which Mohamad renames, adds to or
+  // deletes; drivers add their own (Q143). Visitors see them as bullets on the driver's page.
+  vehicle_feature: { open: true, builtIn: VEHICLE_FEATURE_OPTIONS },
   place_category: { open: false, builtIn: PLACE_CATEGORIES },
   amenity_type: { open: false, builtIn: AMENITY_TYPES },
   alert_type: { open: false, builtIn: ALERT_TYPES },
@@ -92082,12 +92470,14 @@ var SUGGESTION_LISTS = [
   "bring_item",
   "not_suitable",
   "dietary",
-  "led_by"
+  "led_by",
+  "vehicle_feature"
 ];
 var ANSWER_OPTION_LISTS = {
   tour: ["tour_transport", "bring_item", "not_suitable", "dietary"],
   experience: ["tour_transport", "bring_item", "not_suitable", "dietary", "led_by"],
-  transport: [],
+  // A driver's Vehicle features (Stage H, Q339 A), with their own (Q143).
+  transport: ["vehicle_feature"],
   // A place to stay's facilities, room features and bed types (Stage F8): providers pick from Mohamad's lists only.
   stay: [],
   // A restaurant's dietary options (Stage F10, Q243): the Things To Do list, with a provider's own (Q143); its features
@@ -92142,7 +92532,7 @@ var SetVisualRequestSchema = external_exports.strictObject({ media_id: IdSchema 
 
 // ../../packages/shared/src/place-paste.ts
 var [WEST, SOUTH, EAST, NORTH] = boundingBox(PETRA_DISTRICT);
-var REFERENCE = { lat: (SOUTH + NORTH) / 2, lng: (WEST + EAST) / 2 };
+var DISTRICT_MIDDLE = [(WEST + EAST) / 2, (SOUTH + NORTH) / 2];
 var C = "[23456789CFGHJMPQRVWX]";
 var PLUS_CODE = new RegExp(
   `(?:^|[^0-9A-Z])(${C}{8}\\+(?:${C}{2,7})?|${C}{6}\\+${C}{2,7}|${C}{4}\\+${C}{2,7})(?=$|[^0-9A-Z])`
@@ -92159,7 +92549,7 @@ var PAIR = new RegExp(`(${DECIMAL})\\s*[,;\\s]\\s*(${DECIMAL})`);
 var ANY_DECIMAL = new RegExp(DECIMAL, "g");
 
 // ../../packages/shared/src/legal.ts
-var LEGAL_VERSION = "2026-12-02";
+var LEGAL_VERSION = "2026-12-25";
 
 // ../../packages/shared/src/search.ts
 var SEARCH_MIN = 2;
@@ -92516,7 +92906,7 @@ function loadEnvFile() {
 
 // src/app.ts
 var import_node_path4 = require("node:path");
-var import_express31 = __toESM(require_express2(), 1);
+var import_express32 = __toESM(require_express2(), 1);
 
 // src/accounts/routes.ts
 var import_express7 = __toESM(require_express2(), 1);
@@ -94697,6 +95087,16 @@ var count = (b) => {
       ...b.stay.cribs ? [plural2(b.stay.cribs, "crib", "cribs")] : []
     ].join(", ");
   }
+  const ride = b.trip?.ride;
+  if (ride) {
+    return [
+      plural2(b.guests, "passenger", "passengers"),
+      // Seats on a shared departure (Stage H3): the seats booked for luggage.
+      ...ride.luggage_seats ? [plural2(ride.luggage_seats, "seat for luggage", "seats for luggage")] : [],
+      ...ride.large_bags ? [plural2(ride.large_bags, "large suitcase", "large suitcases")] : [],
+      ...ride.small_bags ? [plural2(ride.small_bags, "small bag", "small bags")] : []
+    ].join(", ");
+  }
   if (b.trip) {
     return [
       plural2(b.guests, "passenger", "passengers"),
@@ -94729,6 +95129,17 @@ var meeting = (b) => {
   }
   const trip = b.trip;
   if (!trip) return b.meeting_point ? [`Meeting point: ${b.meeting_point}`, ""] : [];
+  if (trip.ride) {
+    return [
+      ...trip.from && trip.to ? [`Route: ${trip.from} to ${trip.to}`] : [],
+      ...sharedLines(b),
+      `Meeting point: ${trip.ride.meeting.words}`,
+      `On the map: ${pointLink(trip.ride.meeting)}`,
+      `Drop-off point: ${trip.ride.dropoff.words}`,
+      `On the map: ${pointLink(trip.ride.dropoff)}`,
+      ""
+    ];
+  }
   return [
     ...trip.from && trip.to ? [`Trip: ${trip.from} to ${trip.to}`] : trip.from ? [`Area: ${trip.from}`] : [],
     ...trip.pickup ? [`Pickup: ${trip.pickup}`] : [],
@@ -94738,6 +95149,21 @@ var meeting = (b) => {
     ""
   ];
 };
+var timeOf2 = (at) => new Date(at).toLocaleTimeString("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: PETRA_TIME_ZONE
+});
+var longWhen = (at, time5) => `${longDate(new Date(at))} at ${time5}`;
+var sharedLines = (b) => {
+  const d = b.departure;
+  if (b.trip?.ride?.kind !== "seat" || !d || d.status === "cancelled") return [];
+  return d.status === "runs" ? [`Shared ride: it runs, with its ${plural2(d.min_passengers, "passenger", "passengers")}.`] : [
+    `Shared ride: it runs if at least ${plural2(d.min_passengers, "passenger", "passengers")} book by ${longWhen(d.decides_at, timeOf2(d.decides_at))}; ${d.booked} have so far. If not, it is cancelled and you get a full refund, automatically.`
+  ];
+};
+var pointLink = (p) => `https://www.openstreetmap.org/?mlat=${p.lat.toFixed(6)}&mlon=${p.lng.toFixed(6)}#map=17/${p.lat.toFixed(6)}/${p.lng.toFixed(6)}`;
 var showCodeAt = (b) => b.trip ? "to you at pickup" : b.stay ? "at check-in" : "at the meeting point";
 var startWords = (b) => b.stay ? "check-in" : "the start";
 var freeWords = (b) => {
@@ -94921,6 +95347,56 @@ var providerCancelledByPetraCity = (to, b) => ({
     SIGNATURE
   ].join("\n")
 });
+var visitorSharedRideRuns = (to, b) => ({
+  to,
+  subject: `Your shared ride runs: ${b.code}`,
+  text: [
+    what(b),
+    "",
+    "Enough passengers booked this shared ride by its deadline, so it runs.",
+    "",
+    ...codeLines(b),
+    ...meeting(b),
+    refundRule(b),
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var visitorSharedRideCancelled = (to, b) => ({
+  to,
+  subject: `Your shared ride is cancelled: ${b.code}`,
+  text: [
+    what(b),
+    "",
+    `Too few passengers booked this shared ride by its deadline${b.departure ? ` (it needed ${plural2(b.departure.min_passengers, "passenger", "passengers")})` : ""}, so it is cancelled. You get a full refund, automatically, with its receipt in a separate email.`,
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var departureWords = (m) => `${m.from && m.to ? `${m.from} to ${m.to}, ` : ""}${longWhen(m.departure.starts_at, m.departure.start_time)}`;
+var providerDepartureRuns = (to, m) => ({
+  to,
+  subject: `Your shared departure runs: ${m.listing_name}`,
+  text: [
+    `${m.listing_name}: ${departureWords(m)}.`,
+    "",
+    `${plural2(m.booked, "seat is", "seats are")} booked: it has its ${plural2(m.departure.min_passengers, "passenger", "passengers")}, so it runs. Visitors can still book its free seats until it leaves.`,
+    "Its bookings are in the Petra City app (Provider Mode, Bookings).",
+    "",
+    SIGNATURE
+  ].join("\n")
+});
+var providerDepartureCancelled = (to, m) => ({
+  to,
+  subject: `Your shared departure is cancelled: ${m.listing_name}`,
+  text: [
+    `${m.listing_name}: ${departureWords(m)}.`,
+    "",
+    m.booked > 0 ? `Only ${plural2(m.booked, "seat was", "seats were")} booked by its deadline, fewer than its ${plural2(m.departure.min_passengers, "passenger", "passengers")}, so it is cancelled. Each visitor gets a full refund, automatically. It does not count against you.` : `No seats were booked by its deadline, so it is cancelled. Your car is free again then.`,
+    "",
+    SIGNATURE
+  ].join("\n")
+});
 var providerMissed = (to, b) => ({
   to,
   subject: `A booking was not confirmed in time: ${b.code}`,
@@ -94943,7 +95419,10 @@ var lineWords = (l, b) => {
   if (l.kind === "group") return `One price for the group (${unitWords(b)}): ${jod(l.amount_fils)}`;
   if (l.kind === "hours") return `${formatLength(l.count)} \xD7 ${jod(l.price_fils)} an hour: ${jod(l.amount_fils)}`;
   if (l.kind === "infant") return `${plural2(l.count, "infant", "infants")}: free`;
-  if (l.kind === "vehicle") return `One price for the vehicle: ${jod(l.amount_fils)}`;
+  if (l.kind === "seat") return `${plural2(l.count, "seat", "seats")} \xD7 ${jod(l.price_fils)}: ${jod(l.amount_fils)}`;
+  if (l.kind === "vehicle") {
+    return `One price for the ${b.trip?.ride ? "whole car" : "vehicle"}: ${jod(l.amount_fils)}`;
+  }
   if (l.kind === "room" || l.kind === "extra_bed") {
     const what2 = l.kind === "room" ? plural2(l.rooms ?? 1, "room", "rooms") : plural2(l.rooms ?? 1, "extra bed", "extra beds");
     return `${l.label ?? "Room"}, ${what2} \xD7 ${plural2(l.nights ?? 1, "night", "nights")} \xD7 ${jod(l.price_fils)}: ${jod(l.amount_fils)}`;
@@ -94966,6 +95445,7 @@ function refundReason(b) {
   if (b.status === "expired") return "The provider did not confirm the booking in time.";
   if (b.cancelled_by === "provider") return "The provider cancelled the booking.";
   if (b.cancelled_by === "petra_city") return "Petra City cancelled the booking.";
+  if (b.cancelled_by === "minimum") return "Too few passengers booked the shared ride by its deadline.";
   return `You cancelled the booking at least ${freeWords(b) ?? "24 hours"} before ${startWords(b)}.`;
 }
 var receipt = (to, b, paid) => ({
@@ -95012,6 +95492,146 @@ var refundReceipt = (to, b, refund, paidReceiptNo) => ({
     SIGNATURE
   ].join("\n")
 });
+
+// src/bookings/departures.ts
+var KEEPS_CAR = ["scheduled", "runs"];
+var PAID_STATUSES = ["waiting", "confirmed", "checked_in"];
+var readDeparture = (row) => fromRow("transport_departures", row);
+async function departureWindows(db2, listingId, from, to, except = null) {
+  const query = db2("transport_departures").where({ listing_id: listingId }).whereIn("status", [...KEEPS_CAR]).andWhere("starts_at", "<", toDbTime(to)).andWhere("ends_at", ">", toDbTime(from));
+  if (except) query.whereNot({ id: except });
+  const rows = await query.select("starts_at", "ends_at");
+  return rows.map((r) => ({
+    start: Date.parse(fromDbTime(String(r.starts_at))),
+    end: Date.parse(fromDbTime(String(r.ends_at)))
+  }));
+}
+var NO_SEATS_HELD = { booked: 0, paid: 0, large: 0, small: 0 };
+async function heldSeats(db2, ids) {
+  const held = /* @__PURE__ */ new Map();
+  if (ids.length === 0) return held;
+  const rows = await db2("bookings").whereIn("departure_id", [...ids]).whereIn("status", HOLDS_PLACES).select("departure_id", "status", "places_used", "trip");
+  for (const r of rows) {
+    const id2 = String(r.departure_id);
+    const ride = parseJson(r.trip)?.ride;
+    const seats = Number(r.places_used ?? 0);
+    const before = held.get(id2) ?? NO_SEATS_HELD;
+    held.set(id2, {
+      booked: before.booked + seats,
+      paid: before.paid + (PAID_STATUSES.includes(String(r.status)) ? seats : 0),
+      large: before.large + (ride?.large_bags ?? 0),
+      small: before.small + (ride?.small_bags ?? 0)
+    });
+  }
+  return held;
+}
+var loadOf = (answers, held) => ({
+  seats: answers.passengers ?? 0,
+  large_bags: answers.large_bags ?? 0,
+  small_bags: answers.small_bags ?? 0,
+  booked: held.booked,
+  paid: held.paid,
+  large_booked: held.large,
+  small_booked: held.small
+});
+function departureView(d, answers, held) {
+  const load = loadOf(answers, held);
+  return {
+    id: d.id,
+    route_id: d.route_id,
+    day: d.day,
+    start_time: d.start_time,
+    starts_at: d.starts_at,
+    ends_at: d.ends_at,
+    min_passengers: d.min_passengers,
+    decide_hours: d.decide_hours,
+    decides_at: d.decides_at,
+    status: d.status,
+    cancelled_by: d.cancelled_by,
+    seats: load.seats,
+    booked: load.booked,
+    paid: load.paid,
+    large_booked: load.large_booked,
+    small_booked: load.small_booked,
+    large_left: Math.max(0, load.large_bags - load.large_booked),
+    small_left: Math.max(0, load.small_bags - load.small_booked),
+    allowance: seatAllowance(answers)
+  };
+}
+async function departureViews(db2, departures, answers) {
+  const held = await heldSeats(
+    db2,
+    departures.map((d) => d.id)
+  );
+  return departures.map((d) => departureView(d, answers, held.get(d.id) ?? NO_SEATS_HELD));
+}
+function carAnswersOf(row) {
+  const published = row.published_data ? parseJson(row.published_data) : null;
+  return transportOf(published ?? { details: parseJson(row.details) });
+}
+async function comingDepartures(db2, listingId, at) {
+  const rows = await db2("transport_departures").where({ listing_id: listingId }).whereIn("status", [...KEEPS_CAR]).andWhere("starts_at", ">", toDbTime(at)).orderBy("starts_at").select("*");
+  return rows.map(readDeparture);
+}
+async function departureSaveProblems(db2, listingId, answers, at, field) {
+  const coming = await comingDepartures(db2, listingId, at);
+  if (coming.length === 0) return [];
+  const problems = [];
+  if (!answers || answers.shared_rides !== true) {
+    return [{ field: `${field}.shared_rides`, message: "departures_coming" }];
+  }
+  const routes = new Map((answers.routes ?? []).map((r) => [r.id, r]));
+  const takesSeats = (id2) => {
+    const route = routes.get(id2);
+    return route !== void 0 && seatRouteReady(answers, route);
+  };
+  if (coming.some((d) => !takesSeats(d.route_id))) {
+    problems.push({ field: `${field}.routes`, message: "route_has_departures" });
+  }
+  const held = [
+    ...(await heldSeats(
+      db2,
+      coming.map((d) => d.id)
+    )).values()
+  ];
+  const most = (pick3) => Math.max(0, ...held.map(pick3));
+  if ((answers.passengers ?? 0) < most((h) => h.booked)) {
+    problems.push({ field: `${field}.passengers`, message: "seats_booked" });
+  }
+  if ((answers.large_bags ?? 0) < most((h) => h.large)) {
+    problems.push({ field: `${field}.large_bags`, message: "bags_booked" });
+  }
+  if ((answers.small_bags ?? 0) < most((h) => h.small)) {
+    problems.push({ field: `${field}.small_bags`, message: "bags_booked" });
+  }
+  return problems;
+}
+async function packDepartures(db2, at) {
+  const rows = await db2("transport_departures").join("amenities", "amenities.id", "transport_departures.listing_id").whereNotNull("amenities.published_data").whereIn("transport_departures.status", [...KEEPS_CAR]).andWhere("transport_departures.starts_at", ">", toDbTime(at)).orderBy([
+    { column: "transport_departures.listing_id" },
+    { column: "transport_departures.starts_at" },
+    { column: "transport_departures.id" }
+  ]).select("transport_departures.*");
+  const byListing = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    const d = readDeparture(row);
+    const list3 = byListing.get(d.listing_id) ?? [];
+    list3.push({
+      id: d.id,
+      route_id: d.route_id,
+      day: d.day,
+      start_time: d.start_time,
+      starts_at: d.starts_at,
+      ends_at: d.ends_at,
+      min_passengers: d.min_passengers,
+      decide_hours: d.decide_hours,
+      decides_at: d.decides_at,
+      status: d.status === "runs" ? "runs" : "scheduled"
+    });
+    byListing.set(d.listing_id, list3);
+  }
+  return [...byListing].map(([id2, departures]) => ({ id: id2, listing_id: id2, departures }));
+}
 
 // src/bookings/stays.ts
 var key = (listingId, roomId, night) => `${listingId}:${roomId}:${night}`;
@@ -95163,7 +95783,7 @@ async function bookable(db2, listingId, now) {
   const versions = type === "activities" ? versionsOf(pd) : [];
   const transport = type === "amenities" ? transportOf(pd) : null;
   if (type === "activities" && !versions.some(versionReady)) return null;
-  if (type === "amenities" && !transportBookable(transport)) return null;
+  if (type === "amenities" && !transportBookable(transport) && !ridesBookable(transport)) return null;
   const provider = await db2("providers").join("accounts", "accounts.id", "providers.account_id").where("providers.id", row.provider_id).first(
     "providers.id",
     "providers.account_id",
@@ -95225,11 +95845,16 @@ var MINUTE_MS = 6e4;
 var DAY_MS5 = 24 * 60 * MINUTE_MS;
 var clockMinutes = (time5) => Number(time5.slice(0, 2)) * 60 + Number(time5.slice(3, 5));
 async function keptWindows(db2, listingId, vehicleId, from, to) {
-  const rows = await db2("bookings").where({ listing_type: "amenities", listing_id: listingId, version_id: vehicleId }).whereIn("status", HOLDS_PLACES).whereNotNull("ends_at").andWhere("starts_at", "<", toDbTime(to)).andWhere("ends_at", ">", toDbTime(from)).select("starts_at", "ends_at");
-  return rows.map((r) => ({
+  const rows = await db2("bookings").where({
+    listing_type: "amenities",
+    listing_id: listingId,
+    ...vehicleId === null ? {} : { version_id: vehicleId }
+  }).whereIn("status", HOLDS_PLACES).whereNotNull("ends_at").andWhere("starts_at", "<", toDbTime(to)).andWhere("ends_at", ">", toDbTime(from)).select("starts_at", "ends_at");
+  const kept = rows.map((r) => ({
     start: Date.parse(fromDbTime(String(r.starts_at))),
     end: Date.parse(fromDbTime(String(r.ends_at)))
   }));
+  return vehicleId === null ? [...kept, ...await departureWindows(db2, listingId, from, to)] : kept;
 }
 function tripQueryOf(query, answers) {
   const range = hoursRange(answers);
@@ -95267,6 +95892,20 @@ async function tripTimesOf(db2, listing, vehicle, day, at, query) {
   }
   return times;
 }
+async function rideTimesOf(db2, listing, route, day, at) {
+  const kept = rideKeptMinutes(route) * MINUTE_MS;
+  if (kept <= 0) return [];
+  const dayStart = startsAtOf(day, "00:00").getTime();
+  const windows = await keptWindows(db2, listing.id, null, new Date(dayStart - DAY_MS5), new Date(dayStart + 2 * DAY_MS5));
+  const times = [];
+  for (const time5 of startTimesOn(listing.rules, listing.hours, null, day)) {
+    const start = startsAtOf(day, time5).getTime();
+    const left = busiestWithin(windows, start, start + kept) > 0 ? 0 : 1;
+    const late = !stillBookable(new Date(start), listing.rules.book_until_hours, at);
+    times.push({ time: time5, left, closed: late ? "too_late" : left === 0 ? "full" : null });
+  }
+  return times;
+}
 async function newCode(db2) {
   for (let i = 0; i < 20; i += 1) {
     const code = `PC-${Array.from({ length: 4 }, () => BOOKING_CODE_LETTERS[(0, import_node_crypto4.randomInt)(BOOKING_CODE_LETTERS.length)]).join("")}`;
@@ -95274,7 +95913,7 @@ async function newCode(db2) {
   }
   throw new Error("No free booking code after 20 tries");
 }
-var partyView = (b) => ({
+var partyView = (b, departure = null) => ({
   version_name: b.version_name,
   adults: b.adults,
   children: b.children,
@@ -95282,11 +95921,12 @@ var partyView = (b) => ({
   lines: b.lines,
   cancellation: b.cancellation,
   free_until: freeUntilOf(b.cancellation, new Date(b.starts_at))?.toISOString() ?? null,
-  trip: b.trip ? { ...b.trip, kept_until: b.ends_at } : null,
+  // Seats on a shared departure (Stage H3): the departure as it stands now.
+  trip: b.trip ? { ...b.trip, kept_until: b.ends_at, ...b.departure_id ? { departure } : {} } : null,
   stay: b.stay
 });
-var bookingView = (b, payments = [], contact = null) => ({
-  ...partyView(b),
+var bookingView = (b, payments = [], contact = null, departure = null) => ({
+  ...partyView(b, departure),
   id: b.id,
   code: b.code,
   status: b.status,
@@ -95316,6 +95956,21 @@ var bookingView = (b, payments = [], contact = null) => ({
   no_show: b.no_show_at !== null
 });
 var readBooking = (row) => fromRow("bookings", row);
+async function departuresOf(db2, bookings) {
+  const ids = [...new Set(bookings.map((b) => b.departure_id).filter((id2) => id2 !== null))];
+  const views = /* @__PURE__ */ new Map();
+  if (ids.length === 0) return views;
+  const departures = (await db2("transport_departures").whereIn("id", ids).select("*")).map(readDeparture);
+  const listings = await db2("amenities").whereIn("id", [...new Set(departures.map((d) => d.listing_id))]).select("id", "details", "published_data");
+  const answers = new Map(listings.map((r) => [String(r.id), carAnswersOf(r)]));
+  const held = await heldSeats(db2, ids);
+  for (const d of departures) {
+    const car = answers.get(d.listing_id);
+    if (car) views.set(d.id, departureView(d, car, held.get(d.id) ?? NO_SEATS_HELD));
+  }
+  return views;
+}
+var departureIn = (departures, b) => b.departure_id ? departures.get(b.departure_id) ?? null : null;
 async function providerContacts(db2, bookings, at) {
   const shown = bookings.filter((b) => b.provider_id !== null && contactsShown(b, at));
   if (shown.length === 0) return /* @__PURE__ */ new Map();
@@ -95335,7 +95990,12 @@ async function forgetVisitorPhones(db2, at) {
     (q) => q.where("contacts_close_at", "<=", toDbTime(at)).orWhereIn("status", ["cancelled", "declined", "expired", "unpaid"])
   ).update({ visitor_phone: null });
 }
-var visitorView = async (db2, b, at) => bookingView(b, await paymentsOfBooking(db2, b.id), (await providerContacts(db2, [b], at)).get(b.id) ?? null);
+var visitorView = async (db2, b, at) => bookingView(
+  b,
+  await paymentsOfBooking(db2, b.id),
+  (await providerContacts(db2, [b], at)).get(b.id) ?? null,
+  departureIn(await departuresOf(db2, [b]), b)
+);
 async function send(mailer, message2) {
   if (!mailer || !message2) return;
   try {
@@ -95355,9 +96015,11 @@ var providerAccountOf = async (db2, providerId) => {
   return row?.account_id ?? null;
 };
 async function mailBooking(db2, b) {
-  if (!b.price_unit) return b;
+  const departure = b.departure_id ? departureIn(await departuresOf(db2, [b]), b) : null;
+  const withDeparture = departure ? { departure } : {};
+  if (!b.price_unit) return { ...b, ...withDeparture };
   const row = await db2("options").where({ list: "price_unit", value: b.price_unit }).first("label");
-  return { ...b, unit_label: row ? english6(parseJson(row.label)) : null };
+  return { ...b, unit_label: row ? english6(parseJson(row.label)) : null, ...withDeparture };
 }
 var tell = (db2, accountId, kind, b, at, note = null) => accountId ? notify(db2, accountId, { kind, subject: b.listing_name, note, target_type: "booking", target_id: b.id }, at) : null;
 async function tellBooked(db2, b, paid, at, mailer) {
@@ -95404,9 +96066,11 @@ async function lapseUnpaid(db2, at) {
   }
   return lapsed;
 }
-async function expireBookings(db2, at, mailer) {
+async function expireBookings(db2, at, mailer, pack) {
   await lapseUnpaid(db2, at);
   await forgetVisitorPhones(db2, at);
+  const decided = await settleDepartures(db2, at, mailer);
+  if (decided > 0 && pack) await pack.refreshDepartures();
   const due = await db2("bookings").where({ status: "waiting" }).andWhere("reply_by", "<=", toDbTime(at)).select("*");
   let expired = 0;
   for (const row of due) {
@@ -95425,7 +96089,108 @@ async function expireBookings(db2, at, mailer) {
     await send(mailer, providerEmail ? providerMissed(providerEmail, mail) : null);
     await refundAndTell(db2, b, at, mailer);
   }
-  return expired;
+  return expired + decided;
+}
+var isMysql2 = (db2) => db2.client.dialect === "mysql";
+async function cancelDepartureIn(trx, d, by, reason, at) {
+  await trx("transport_departures").where({ id: d.id }).update({ status: "cancelled", cancelled_by: by, decided_at: toDbTime(at), updated_at: toDbTime(at) });
+  const rows = await trx("bookings").where({ departure_id: d.id }).whereIn("status", ["paying", "waiting", "confirmed"]).select("*");
+  const bookings = [];
+  const refunds = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    const before = readBooking(row);
+    if (before.status === "paying") {
+      await trx("bookings").where({ id: before.id, status: "paying" }).update({ status: "unpaid", ended_at: toDbTime(at), updated_at: toDbTime(at) });
+      await cancelPending(trx, before.id, at);
+      continue;
+    }
+    const changed = await trx("bookings").where({ id: before.id, status: before.status }).update({
+      status: "cancelled",
+      cancelled_by: by,
+      cancel_reason: reason,
+      refund: "full",
+      ended_at: toDbTime(at),
+      updated_at: toDbTime(at)
+    });
+    if (changed !== 1) continue;
+    const b = {
+      ...before,
+      status: "cancelled",
+      cancelled_by: by,
+      cancel_reason: reason,
+      refund: "full",
+      ended_at: at.toISOString(),
+      updated_at: at.toISOString()
+    };
+    bookings.push(b);
+    refunds.set(b.id, await refundBooking(trx, b.id, at));
+  }
+  return { bookings, refunds };
+}
+async function departureListing(db2, d) {
+  const row = await db2("amenities").where({ id: d.listing_id }).first("name", "provider_id", "details", "published_data");
+  const answers = row ? carAnswersOf(row) : null;
+  const route = (answers?.routes ?? []).find((r) => r.id === d.route_id) ?? null;
+  return {
+    name: row ? english6(parseJson(row.name)) ?? "" : "",
+    providerAccount: await providerAccountOf(db2, row ? row.provider_id ?? null : null),
+    route: { from: route ? english6(route.from) : null, to: route ? english6(route.to) : null }
+  };
+}
+async function tellDriver(db2, d, listing, runs, booked, at, mailer) {
+  if (!listing.providerAccount) return;
+  const mail = { listing_name: listing.name, ...listing.route, departure: d, booked };
+  await notify(
+    db2,
+    listing.providerAccount,
+    {
+      kind: runs ? "departure_runs" : "departure_cancelled",
+      subject: listing.name,
+      note: departureWords(mail),
+      target_type: "amenities",
+      target_id: d.listing_id
+    },
+    at
+  );
+  const email3 = await emailOf(db2, listing.providerAccount);
+  await send(
+    mailer,
+    email3 ? (runs ? providerDepartureRuns : providerDepartureCancelled)(email3, mail) : null
+  );
+}
+async function settleDepartures(db2, at, mailer) {
+  const due = (await db2("transport_departures").where({ status: "scheduled" }).andWhere("decides_at", "<=", toDbTime(at)).orderBy("decides_at").select("*")).map(readDeparture);
+  let decided = 0;
+  for (const d of due) {
+    const outcome = await db2.transaction(async (trx) => {
+      if (isMysql2(trx)) await trx("amenities").where({ id: d.listing_id }).forUpdate().first("id");
+      if (!await trx("transport_departures").where({ id: d.id, status: "scheduled" }).first("id")) return null;
+      const held = (await heldSeats(trx, [d.id])).get(d.id) ?? NO_SEATS_HELD;
+      if (departureRuns(d.min_passengers, held.paid)) {
+        await trx("transport_departures").where({ id: d.id }).update({ status: "runs", decided_at: toDbTime(at), updated_at: toDbTime(at) });
+        const paid = await trx("bookings").where({ departure_id: d.id }).whereIn("status", ["waiting", "confirmed"]).select("*");
+        return { runs: true, booked: held.paid, bookings: paid.map(readBooking) };
+      }
+      if (held.booked >= d.min_passengers) return null;
+      return { runs: false, booked: held.paid, ...await cancelDepartureIn(trx, d, "minimum", null, at) };
+    });
+    if (!outcome) continue;
+    decided += 1;
+    const listing = await departureListing(db2, d);
+    const words5 = departureWords({ listing_name: listing.name, ...listing.route, departure: d, booked: 0 });
+    for (const b of outcome.bookings) {
+      await tell(db2, b.account_id, outcome.runs ? "shared_ride_runs" : "shared_ride_cancelled", b, at, words5);
+      const email3 = await emailOf(db2, b.account_id);
+      const mail = await mailBooking(db2, b);
+      await send(
+        mailer,
+        email3 ? (outcome.runs ? visitorSharedRideRuns : visitorSharedRideCancelled)(email3, mail) : null
+      );
+      if (!outcome.runs) await emailRefunds(db2, b, outcome.refunds.get(b.id) ?? [], mailer);
+    }
+    await tellDriver(db2, d, listing, outcome.runs, outcome.booked, at, mailer);
+  }
+  return decided;
 }
 function minuteExpiry(db2, now, mailer, onExpired) {
   let last = 0;
@@ -95489,12 +96254,36 @@ async function leaveUnpaid(db2, id2, at) {
   await cancelPending(db2, id2, at);
   return true;
 }
-function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] }) {
+function bookingRoutes({
+  db: db2,
+  now,
+  mailer = null,
+  open: open2,
+  testers = [],
+  pack = null
+}) {
   const router = import_express2.default.Router();
   const tester = new Set(testers.map((email3) => email3.toLowerCase()));
   const canBook = (signed) => open2 || signed !== null && tester.has(signed.account.email.toLowerCase());
   router.get("/bookings/open", (_req, res) => {
     const result = { open: canBook(signedInAccount(res)), sandbox: true };
+    res.json(result);
+  });
+  router.get("/bookings/departures", async (req, res) => {
+    if (!canBook(signedInAccount(res))) return sendError(res, 403, "bookings_closed");
+    const listing = await bookable(db2, String(req.query.listing ?? ""), now());
+    const answers = listing?.transport ?? null;
+    if (!listing || !answers || !isRoutesService(answers.service)) return sendError(res, 404, "not_found");
+    const route = seatRoutesOf(answers).find((r) => r.id === String(req.query.route ?? ""));
+    if (!route) return sendError(res, 404, "not_found");
+    const at = now();
+    await expireBookings(db2, at, mailer, pack);
+    const rows = await db2("transport_departures").where({ listing_id: listing.id, route_id: route.id }).whereIn("status", [...KEEPS_CAR]).andWhere("starts_at", ">", toDbTime(at)).orderBy("starts_at").select("*");
+    const open3 = [];
+    for (const d of rows.map(readDeparture)) {
+      if (departureOpen(d, at) && !await dayMarked(db2, listing, d.day)) open3.push(d);
+    }
+    const result = { route_id: route.id, departures: await departureViews(db2, open3, answers) };
     res.json(result);
   });
   router.get("/bookings/times", async (req, res) => {
@@ -95509,6 +96298,20 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     const at = now();
     await lapseUnpaid(db2, at);
     const dayClosed = !bookableDay(day, petraDate(at)) || await dayMarked(db2, listing, day);
+    if (listing.transport && isRoutesService(listing.transport.service)) {
+      const routes = [];
+      for (const r of carRoutesOf(listing.transport)) {
+        routes.push({ id: r.id, times: dayClosed ? [] : await rideTimesOf(db2, listing, r, day, at) });
+      }
+      const result2 = {
+        day,
+        day_closed: dayClosed,
+        times: routes[0]?.times ?? [],
+        max_guests: listing.transport.passengers ?? 1,
+        versions: routes
+      };
+      return res.json(result2);
+    }
     if (listing.transport) {
       const query = tripQueryOf(req.query, listing.transport);
       const vehicles = [];
@@ -95759,6 +96562,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
         contacts_close_at: closeAt,
         no_show_at: null,
         no_show_by: null,
+        departure_id: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString()
       };
@@ -95783,8 +96587,9 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
   }
   async function bookTrip(res, accountId, phone, listing, answers, body, at) {
     const trip = body.trip;
-    if (!trip) {
-      return sendError(res, 400, "invalid_request", { fields: [{ field: "trip", message: "value_invalid" }] });
+    if (!trip || body.ride) {
+      const field = trip ? "ride" : "trip";
+      return sendError(res, 400, "invalid_request", { fields: [{ field, message: "value_invalid" }] });
     }
     const vehicle = (answers.vehicles ?? []).find((v) => v.id === body.version_id) ?? null;
     const count3 = vehicle?.count ?? null;
@@ -95866,7 +96671,8 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
           bags: trip.bags,
           child_seats: trip.child_seats,
           hours: service === "by_hour" ? trip.hours : service === "full_day" ? answers.day_hours : null,
-          back_time: service === "return" ? trip.back_time : null
+          back_time: service === "return" ? trip.back_time : null,
+          ride: null
         },
         stay: null,
         status: "paying",
@@ -95883,6 +96689,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
         contacts_close_at: closeAt,
         no_show_at: null,
         no_show_by: null,
+        departure_id: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString()
       };
@@ -95893,6 +96700,239 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
       return sendError(res, 400, "invalid_request", { fields: [{ field: "start_time", message: "vehicle_taken" }] });
     }
     res.status(201).json(bookingView(made));
+  }
+  async function bookRide(res, accountId, phone, listing, answers, body, at) {
+    const ride = body.ride;
+    if (!ride || body.trip) {
+      const field = ride ? "trip" : "ride";
+      return sendError(res, 400, "invalid_request", { fields: [{ field, message: "value_invalid" }] });
+    }
+    const route = carRoutesOf(answers).find((r) => r.id === body.version_id) ?? null;
+    const quote = route ? rideQuote(route) : null;
+    if (!route || !route.meeting || !route.dropoff || route.minutes === null || !quote) {
+      return sendError(res, 400, "invalid_request", {
+        fields: [{ field: "version_id", message: "version_unavailable" }]
+      });
+    }
+    const problems = [];
+    if (!bookableDay(body.day, petraDate(at)) || await dayMarked(db2, listing, body.day)) {
+      problems.push({ field: "day", message: "day_unavailable" });
+    } else if (!startTimesOn(listing.rules, listing.hours, null, body.day).includes(body.start_time)) {
+      problems.push({ field: "start_time", message: "time_unavailable" });
+    } else if (!stillBookable(startsAtOf(body.day, body.start_time), listing.rules.book_until_hours, at)) {
+      problems.push({ field: "start_time", message: "too_late" });
+    }
+    problems.push(...rideProblems(answers, ride));
+    if (ride.luggage_seats > 0) problems.push({ field: "ride.luggage_seats", message: "value_invalid" });
+    if (problems.length > 0) return sendError(res, 400, "invalid_request", { fields: problems });
+    const startsAt = startsAtOf(body.day, body.start_time);
+    const endsAt = new Date(startsAt.getTime() + rideKeptMinutes(route) * MINUTE_MS);
+    const total = quote.total_fils;
+    const meeting2 = { words: english6(route.meeting.words) ?? "", lng: route.meeting.lng, lat: route.meeting.lat };
+    const dropoff = { words: english6(route.dropoff.words) ?? "", lng: route.dropoff.lng, lat: route.dropoff.lat };
+    const minutes3 = route.minutes;
+    const closeAt = contactsCloseAt(endsAt).toISOString();
+    const made = await db2.transaction(async (trx) => {
+      if (trx.client.dialect === "mysql") {
+        await trx("amenities").where({ id: listing.id }).forUpdate().first("id");
+      }
+      const windows = await keptWindows(trx, listing.id, null, startsAt, endsAt);
+      if (!vehicleFree(1, windows, startsAt.getTime(), endsAt.getTime())) return null;
+      const booking = {
+        id: newId(at.getTime()),
+        code: await newCode(trx),
+        account_id: accountId,
+        provider_id: listing.provider.id,
+        listing_type: "amenities",
+        listing_id: listing.id,
+        listing_name: listing.name,
+        provider_name: listing.provider.name,
+        day: body.day,
+        start_time: body.start_time,
+        starts_at: startsAt.toISOString(),
+        guests: ride.passengers,
+        price_fils: quote.total_fils,
+        price_unit: "trip",
+        total_fils: total,
+        ...bookingSplit(total),
+        // Its points are the ride's (below): opened in the phone's maps app, never Go (Q316 B).
+        meeting_point: null,
+        lng: null,
+        lat: null,
+        instant: listing.rules.instant_confirm,
+        // The route is its version; its From and To are the trip's.
+        version_id: route.id,
+        version_name: null,
+        adults: null,
+        children: null,
+        infants: null,
+        lines: [...quote.lines],
+        // The whole car (Q196's one place for one price).
+        places_used: 1,
+        cancellation: listing.cancellation,
+        ends_at: endsAt.toISOString(),
+        trip: {
+          service: "routes",
+          direction: "out",
+          from: english6(route.from),
+          to: english6(route.to),
+          pickup: meeting2.words,
+          dropoff: dropoff.words,
+          flight: null,
+          bags: ride.large_bags + ride.small_bags,
+          child_seats: 0,
+          hours: null,
+          back_time: null,
+          ride: {
+            kind: "car",
+            minutes: minutes3,
+            meeting: meeting2,
+            dropoff,
+            large_bags: ride.large_bags,
+            small_bags: ride.small_bags,
+            luggage_seats: 0
+          }
+        },
+        stay: null,
+        status: "paying",
+        reply_by: null,
+        cancelled_by: null,
+        cancel_reason: null,
+        refund: null,
+        confirmed_at: null,
+        ended_at: null,
+        checked_in_at: null,
+        payout_id: null,
+        visitor_phone: phone,
+        contacts_open_at: null,
+        contacts_close_at: closeAt,
+        no_show_at: null,
+        no_show_by: null,
+        departure_id: null,
+        created_at: at.toISOString(),
+        updated_at: at.toISOString()
+      };
+      await trx("bookings").insert(toRow("bookings", booking));
+      return booking;
+    });
+    if (!made) {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "start_time", message: "car_taken" }] });
+    }
+    res.status(201).json(bookingView(made));
+  }
+  async function bookSeat(res, accountId, phone, listing, answers, body, at) {
+    const ride = body.ride;
+    if (!ride || body.trip) {
+      const field = ride ? "trip" : "ride";
+      return sendError(res, 400, "invalid_request", { fields: [{ field, message: "value_invalid" }] });
+    }
+    const route = seatRoutesOf(answers).find((r) => r.id === body.version_id) ?? null;
+    const seats = ride.passengers + ride.luggage_seats;
+    const quote = route ? seatQuote(route, seats) : null;
+    if (!route || !route.meeting || !route.dropoff || route.minutes === null || route.seat_fils === null || !quote) {
+      return sendError(res, 400, "invalid_request", {
+        fields: [{ field: "version_id", message: "version_unavailable" }]
+      });
+    }
+    const departureId = String(body.departure_id ?? "");
+    const meeting2 = { words: english6(route.meeting.words) ?? "", lng: route.meeting.lng, lat: route.meeting.lat };
+    const dropoff = { words: english6(route.dropoff.words) ?? "", lng: route.dropoff.lng, lat: route.dropoff.lat };
+    const minutes3 = route.minutes;
+    const seatFils = route.seat_fils;
+    const total = quote.total_fils;
+    const made = await db2.transaction(async (trx) => {
+      if (isMysql2(trx)) await trx("amenities").where({ id: listing.id }).forUpdate().first("id");
+      const row = await trx("transport_departures").where({ id: departureId, listing_id: listing.id, route_id: route.id }).first();
+      const refused = (message2) => ({ problems: [{ field: "departure_id", message: message2 }] });
+      if (!row) return refused("departure_unavailable");
+      const d = readDeparture(row);
+      if (d.status === "cancelled") return refused("departure_cancelled");
+      if (!departureOpen(d, at)) return refused("too_late");
+      if (await dayMarked(trx, listing, d.day)) return refused("day_unavailable");
+      const held = (await heldSeats(trx, [d.id])).get(d.id) ?? NO_SEATS_HELD;
+      const problems = seatProblems(answers, loadOf(answers, held), ride);
+      if (problems.length > 0) return { problems };
+      const booking = {
+        id: newId(at.getTime()),
+        code: await newCode(trx),
+        account_id: accountId,
+        provider_id: listing.provider.id,
+        listing_type: "amenities",
+        listing_id: listing.id,
+        listing_name: listing.name,
+        provider_name: listing.provider.name,
+        day: d.day,
+        start_time: d.start_time,
+        starts_at: d.starts_at,
+        guests: ride.passengers,
+        price_fils: seatFils,
+        price_unit: "seat",
+        total_fils: total,
+        ...bookingSplit(total),
+        // Its points are the ride's (below): opened in the phone's maps app, never Go (Q316 B).
+        meeting_point: null,
+        lng: null,
+        lat: null,
+        // A seat is confirmed at once (the plan: shared rides are booked without the driver's answer).
+        instant: true,
+        // The route is its version; its From and To are the trip's.
+        version_id: route.id,
+        version_name: null,
+        adults: null,
+        children: null,
+        infants: null,
+        lines: [...quote.lines],
+        // Its seats: the passengers and the seats for luggage.
+        places_used: seats,
+        cancellation: listing.cancellation,
+        ends_at: d.ends_at,
+        trip: {
+          service: "routes",
+          direction: "out",
+          from: english6(route.from),
+          to: english6(route.to),
+          pickup: meeting2.words,
+          dropoff: dropoff.words,
+          flight: null,
+          bags: ride.large_bags + ride.small_bags,
+          child_seats: 0,
+          hours: null,
+          back_time: null,
+          ride: {
+            kind: "seat",
+            minutes: minutes3,
+            meeting: meeting2,
+            dropoff,
+            large_bags: ride.large_bags,
+            small_bags: ride.small_bags,
+            luggage_seats: ride.luggage_seats
+          }
+        },
+        stay: null,
+        status: "paying",
+        reply_by: null,
+        cancelled_by: null,
+        cancel_reason: null,
+        refund: null,
+        confirmed_at: null,
+        ended_at: null,
+        checked_in_at: null,
+        payout_id: null,
+        visitor_phone: phone,
+        contacts_open_at: null,
+        // Its contact details close 3 days after the car is free again (C4, Q262–Q264).
+        contacts_close_at: contactsCloseAt(new Date(d.ends_at)).toISOString(),
+        no_show_at: null,
+        no_show_by: null,
+        departure_id: d.id,
+        created_at: at.toISOString(),
+        updated_at: at.toISOString()
+      };
+      await trx("bookings").insert(toRow("bookings", booking));
+      return { booking };
+    });
+    if ("problems" in made) return sendError(res, 400, "invalid_request", { fields: [...made.problems] });
+    res.status(201).json(bookingView(made.booking, [], null, departureIn(await departuresOf(db2, [made.booking]), made.booking)));
   }
   router.post("/account/bookings", requireAccount, async (req, res) => {
     if (!canBook(signedInAccount(res))) return sendError(res, 403, "bookings_closed");
@@ -95911,10 +96951,17 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
     await lapseUnpaid(db2, at);
     const earlier = await db2("bookings").where({ account_id: account.id, listing_type: listing.type, listing_id: listing.id, status: "paying" }).select("id");
     for (const { id: id2 } of earlier) await leaveUnpaid(db2, id2, at);
+    if (listing.transport && isRoutesService(listing.transport.service)) {
+      if (body.departure_id) return bookSeat(res, account.id, phone, listing, listing.transport, body, at);
+      return bookRide(res, account.id, phone, listing, listing.transport, body, at);
+    }
+    if (body.departure_id) {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "departure_id", message: "value_invalid" }] });
+    }
     if (listing.transport) return bookTrip(res, account.id, phone, listing, listing.transport, body, at);
     if (listing.stay) return bookStay(res, account.id, phone, listing, listing.stay, body, at);
-    if (body.trip || body.stay) {
-      const field = body.trip ? "trip" : "stay";
+    if (body.trip || body.stay || body.ride) {
+      const field = body.trip ? "trip" : body.stay ? "stay" : "ride";
       return sendError(res, 400, "invalid_request", { fields: [{ field, message: "value_invalid" }] });
     }
     const version2 = versionById(listing.versions, body.version_id);
@@ -95992,6 +97039,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
         contacts_close_at: closeAt,
         no_show_at: null,
         no_show_by: null,
+        departure_id: null,
         created_at: at.toISOString(),
         updated_at: at.toISOString()
       };
@@ -96026,7 +97074,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
   router.get("/account/bookings", requireAccount, async (_req, res) => {
     const { account } = myAccount(res);
     const at = now();
-    await expireBookings(db2, at, mailer);
+    await expireBookings(db2, at, mailer, pack);
     const rows = await db2("bookings").where({ account_id: account.id }).whereNot({ status: "unpaid" }).orderBy("starts_at", "asc").limit(500).select("*");
     const bookings = rows.map(readBooking);
     const payments = await paymentsOf(
@@ -96034,14 +97082,17 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
       bookings.map((b) => b.id)
     );
     const contacts = await providerContacts(db2, bookings, at);
-    const all = bookings.map((b) => bookingView(b, payments.get(b.id) ?? [], contacts.get(b.id) ?? null));
+    const departures = await departuresOf(db2, bookings);
+    const all = bookings.map(
+      (b) => bookingView(b, payments.get(b.id) ?? [], contacts.get(b.id) ?? null, departureIn(departures, b))
+    );
     const ahead = (b) => Date.parse(b.starts_at) > at.getTime() && (b.status === "paying" || b.status === "waiting" || b.status === "confirmed");
     const result = { bookings: [...all.filter(ahead), ...all.filter((b) => !ahead(b)).reverse()] };
     res.json(result);
   });
   router.get("/account/bookings/:id", requireAccount, async (req, res) => {
     const { account } = myAccount(res);
-    await expireBookings(db2, now(), mailer);
+    await expireBookings(db2, now(), mailer, pack);
     const b = await ownBooking(account.id, req.params.id);
     if (!b) return sendError(res, 404, "not_found");
     res.json(await visitorView(db2, b, now()));
@@ -96049,7 +97100,7 @@ function bookingRoutes({ db: db2, now, mailer = null, open: open2, testers = [] 
   router.post("/account/bookings/:id/cancel", requireAccount, async (req, res) => {
     const { account } = myAccount(res);
     const at = now();
-    await expireBookings(db2, at, mailer);
+    await expireBookings(db2, at, mailer, pack);
     const before = await ownBooking(account.id, req.params.id);
     if (!before) return sendError(res, 404, "not_found");
     if (before.status === "paying") {
@@ -96317,7 +97368,9 @@ var PROVIDER_LISTS = [
   // A restaurant's seating and features, and the meals it serves (Stage F10, Q241, Q242): providers pick from them;
   // they cannot add their own.
   "restaurant_feature",
-  "meal"
+  "meal",
+  // A driver's Vehicle features and services (Stage H, Q339 A): drivers pick from them and add their own (Q143).
+  "vehicle_feature"
 ];
 var ANSWER_LIST_KEYS = {
   tour_transport: "transport",
@@ -96999,6 +98052,13 @@ async function deleteRecord(trx, type, id2, at = /* @__PURE__ */ new Date()) {
   if (isListingType(type) && await tableExists(trx, "listing_availability")) await deleteDays(trx, type, id2);
   if (isListingType(type) && await tableExists(trx, "bookings"))
     bookings.push(...await releaseBookings(trx, type, id2, at));
+  if (type === "amenities" && await columnExists(trx, "bookings", "departure_id")) {
+    const departures = await trx("transport_departures").where({ listing_id: id2 }).pluck("id");
+    if (departures.length > 0) {
+      await trx("bookings").whereIn("departure_id", departures).update({ departure_id: null });
+      await trx("transport_departures").whereIn("id", departures).delete();
+    }
+  }
   if (isListingType(type) && await tableExists(trx, "reviews")) {
     await trx("reviews").where({ listing_type: type, listing_id: id2 }).delete();
   }
@@ -97059,7 +98119,7 @@ async function deleteProviderListings(trx, providerId, at = /* @__PURE__ */ new 
 
 // src/payouts/money.ts
 var dayOf2 = (v) => String(v).slice(0, 10);
-var timeOf2 = (v) => v === null || v === void 0 ? null : fromDbTime(String(v));
+var timeOf3 = (v) => v === null || v === void 0 ? null : fromDbTime(String(v));
 async function paymentsBy(db2, scope) {
   const query = db2("payments").whereIn("kind", ["charge", "refund", "chargeback"]).select("booking_id", "kind", "status", "amount_fils", "company", "created_at", "updated_at");
   scope(query);
@@ -97075,10 +98135,10 @@ async function paymentsBy(db2, scope) {
     } else if (r.kind === "refund" && r.status === "done") {
       m.refunded += amount;
     } else if (r.kind === "refund" && r.status === "failed") {
-      const at = timeOf2(r.updated_at);
+      const at = timeOf3(r.updated_at);
       if (at && (!m.failedAt || at > m.failedAt)) m.failedAt = at;
     } else if (r.kind === "chargeback" && (r.status === "pending" || r.status === "done")) {
-      const at = timeOf2(r.created_at) ?? "";
+      const at = timeOf3(r.created_at) ?? "";
       m.chargeback = {
         amount_fils: (m.chargeback?.amount_fils ?? 0) + amount,
         at: m.chargeback && m.chargeback.at > at ? m.chargeback.at : at,
@@ -97154,7 +98214,7 @@ async function moneyBook(db2, at, only = {}) {
   const found = [];
   for (const r of bookings) {
     const m = money.get(String(r.id)) ?? { paid: 0, refunded: 0, sandbox: false, chargeback: null, failedAt: null };
-    const startsAt = timeOf2(r.starts_at);
+    const startsAt = timeOf3(r.starts_at);
     const payoutId = r.payout_id ?? null;
     const state = moneyStateOf(
       {
@@ -97183,9 +98243,9 @@ async function moneyBook(db2, at, only = {}) {
       refund: r.refund ?? null,
       cancelled_by: r.cancelled_by ?? null,
       cancellation: r.cancellation,
-      no_show_at: timeOf2(r.no_show_at),
-      checked_in_at: timeOf2(r.checked_in_at),
-      ended_at: timeOf2(r.ended_at),
+      no_show_at: timeOf3(r.no_show_at),
+      checked_in_at: timeOf3(r.checked_in_at),
+      ended_at: timeOf3(r.ended_at),
       total_fils: Number(r.total_fils),
       commission_fils: Number(r.commission_fils),
       provider_fils: Number(r.provider_fils),
@@ -99436,9 +100496,10 @@ var rowView = (b, row, payments) => ({
   shared_cancel: cancelledAfterSharing(b) && b.contacts_open_at && b.ended_at ? { shared_at: b.contacts_open_at, cancelled_at: b.ended_at, reason: b.cancel_reason } : null,
   no_show: b.no_show_at ? { at: b.no_show_at, by: text6(row.no_show_name) } : null
 });
-var detailView = (b, row, payments, providerSharedCancels) => ({
+var detailView = (b, row, payments, providerSharedCancels, departure = null) => ({
   ...rowView(b, row, payments),
-  ...partyView(b),
+  // Seats on a shared departure (Stage H3): the departure as it stands.
+  ...partyView(b, departure),
   visitor_email: b.account_id ? text6(row.visitor_email) : null,
   listing_type: b.listing_type,
   meeting_point: b.meeting_point,
@@ -99615,7 +100676,13 @@ function adminBookingRoutes({ db: db2, now, mailer = null }) {
     if (!row) return sendError(res, 404, "not_found");
     const b = readBooking(row);
     res.json(
-      detailView(b, row, (await paymentsOf(db2, [b.id])).get(b.id) ?? [], await providerSharedCancels(b.provider_id))
+      detailView(
+        b,
+        row,
+        (await paymentsOf(db2, [b.id])).get(b.id) ?? [],
+        await providerSharedCancels(b.provider_id),
+        b.departure_id ? (await departuresOf(db2, [b])).get(b.departure_id) ?? null : null
+      )
     );
   });
   router.post("/marketplace/bookings/:id/cancel", manage, async (req, res) => {
@@ -99667,7 +100734,13 @@ function adminBookingRoutes({ db: db2, now, mailer = null }) {
     await send(mailer, providerEmail ? providerCancelledByPetraCity(providerEmail, mail) : null);
     await refundAndTell(db2, b, at, mailer);
     res.json(
-      detailView(b, row, (await paymentsOf(db2, [b.id])).get(b.id) ?? [], await providerSharedCancels(b.provider_id))
+      detailView(
+        b,
+        row,
+        (await paymentsOf(db2, [b.id])).get(b.id) ?? [],
+        await providerSharedCancels(b.provider_id),
+        b.departure_id ? (await departuresOf(db2, [b])).get(b.departure_id) ?? null : null
+      )
     );
   });
   return router;
@@ -99676,8 +100749,8 @@ function adminBookingRoutes({ db: db2, now, mailer = null }) {
 // src/bookings/provider.ts
 var import_express9 = __toESM(require_express2(), 1);
 var PAST_SHOWN = 200;
-var providerView2 = (b, visitorName, at, money = null) => ({
-  ...partyView(b),
+var providerView2 = (b, visitorName, at, money = null, departure = null) => ({
+  ...partyView(b, departure),
   id: b.id,
   code: b.code,
   status: b.status,
@@ -99717,7 +100790,16 @@ var providerView2 = (b, visitorName, at, money = null) => ({
   } : null
 });
 var visitorNameOf = (row) => typeof row.visitor_name === "string" ? row.visitor_name : null;
-var viewOf = (row, at, money = null) => providerView2(readBooking(row), visitorNameOf(row), at, money);
+var viewOf = (row, at, money = null, departures = /* @__PURE__ */ new Map()) => {
+  const b = readBooking(row);
+  return providerView2(
+    b,
+    visitorNameOf(row),
+    at,
+    money,
+    b.departure_id ? departures.get(b.departure_id) ?? null : null
+  );
+};
 var withVisitor2 = (db2) => db2("bookings").leftJoin("accounts", "accounts.id", "bookings.account_id").whereNotIn("bookings.status", NOT_PAID).select("bookings.*", "accounts.name as visitor_name");
 function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
   const router = import_express9.default.Router();
@@ -99728,7 +100810,7 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
     const provider = await approvedProvider(res);
     if (!provider) return;
     const at = now();
-    await expireBookings(db2, at, mailer);
+    await expireBookings(db2, at, mailer, pack);
     const today = petraDate(at);
     const coming = await withVisitor2(db2).where("bookings.provider_id", provider.id).andWhere("bookings.day", ">=", today).orderBy([
       { column: "bookings.starts_at", order: "asc" },
@@ -99739,8 +100821,11 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
       { column: "bookings.id", order: "desc" }
     ]).limit(PAST_SHOWN);
     const money = await providerMoney(db2, provider, at);
+    const departures = await departuresOf(db2, [...coming].map(readBooking));
     const result = {
-      bookings: [...coming, ...past].map((row) => viewOf(row, at, money.byBooking.get(String(row.id)) ?? null))
+      bookings: [...coming, ...past].map(
+        (row) => viewOf(row, at, money.byBooking.get(String(row.id)) ?? null, departures)
+      )
     };
     res.json(result);
   });
@@ -99748,16 +100833,23 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
     const provider = await approvedProvider(res);
     if (!provider) return;
     const at = now();
-    await expireBookings(db2, at, mailer);
+    await expireBookings(db2, at, mailer, pack);
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, "not_found");
-    res.json(viewOf(row, at, (await providerMoney(db2, provider, at)).byBooking.get(String(row.id)) ?? null));
+    res.json(
+      viewOf(
+        row,
+        at,
+        (await providerMoney(db2, provider, at)).byBooking.get(String(row.id)) ?? null,
+        await departuresOf(db2, [readBooking(row)])
+      )
+    );
   });
   router.post("/account/provider/bookings/:id/confirm", requireAccount, async (req, res) => {
     const provider = await approvedProvider(res);
     if (!provider) return;
     const at = now();
-    await expireBookings(db2, at, mailer);
+    await expireBookings(db2, at, mailer, pack);
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, "not_found");
     const before = readBooking(row);
@@ -99791,7 +100883,7 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
     const body = readBody(BookingReasonRequestSchema, req, res);
     if (!body) return;
     const at = now();
-    await expireBookings(db2, at, mailer);
+    await expireBookings(db2, at, mailer, pack);
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, "not_found");
     const before = readBooking(row);
@@ -99826,7 +100918,7 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
     const body = readBody(BookingReasonRequestSchema, req, res);
     if (!body) return;
     const at = now();
-    await expireBookings(db2, at, mailer);
+    await expireBookings(db2, at, mailer, pack);
     const row = await ownBooking(provider, req.params.id);
     if (!row) return sendError(res, 404, "not_found");
     const before = readBooking(row);
@@ -99863,7 +100955,7 @@ function providerBookingRoutes({ db: db2, now, mailer = null, pack = null }) {
     const body = readBody(CheckInRequestSchema, req, res);
     if (!body) return;
     const at = now();
-    await expireBookings(db2, at, mailer);
+    await expireBookings(db2, at, mailer, pack);
     const results = [];
     for (const item of body.check_ins) {
       const when2 = new Date(Math.min(Date.parse(item.at), at.getTime()));
@@ -100112,7 +101204,7 @@ function payoutRoutes({ db: db2, now, mailer = null, payoutKey = null }) {
 }
 
 // src/payouts/admin.ts
-var isMysql2 = (db2) => db2.client.dialect === "mysql";
+var isMysql3 = (db2) => db2.client.dialect === "mysql";
 var endOfDay = (day) => (/* @__PURE__ */ new Date(`${day}T23:59:59+03:00`)).toISOString();
 var lastServiceDayOf = (payoutDay) => `${payoutDay.slice(0, 7)}-${String(PAYOUT_LAST_SERVICE_DAY).padStart(2, "0")}`;
 var heldOf = (b) => Math.max(0, b.paid_fils - b.refunded_fils - (b.chargeback?.amount_fils ?? 0));
@@ -100701,7 +101793,7 @@ function adminMoneyRoutes({
         const latest = lines.map((b) => b.day).sort().at(-1) ?? plan.open.last_service_day;
         if (body.paid_on > book.today || body.paid_on < latest) return "paid_on";
         const lastQuery = trx("payouts").orderBy("number", "desc");
-        if (isMysql2(trx)) lastQuery.forUpdate();
+        if (isMysql3(trx)) lastQuery.forUpdate();
         const last = await lastQuery.first("number");
         const id2 = newId(at.getTime());
         await trx("payouts").insert({
@@ -101925,12 +103017,189 @@ function availabilityRoutes({ db: db2, now, pack = null }) {
   return router;
 }
 
-// src/providers/updates.ts
+// src/providers/departures.ts
 var import_express18 = __toESM(require_express2(), 1);
+var MINUTE_MS2 = 6e4;
+var isMysql4 = (db2) => db2.client.dialect === "mysql";
+function departureRoutes({ db: db2, now, mailer = null, pack = null }) {
+  const router = import_express18.default.Router();
+  const { approvedProvider, ownListing } = ownership(db2);
+  async function ownRides(provider, idParam, res) {
+    const own2 = await ownListing(provider, "amenities", idParam, res);
+    if (!own2) return null;
+    const saved = transportOf(fromRow("amenities", own2.row));
+    if (own2.row.type !== "transport" || !saved || !isRoutesService(saved.service)) {
+      sendError(res, 404, "not_found");
+      return null;
+    }
+    return { id: own2.id, row: own2.row, saved };
+  }
+  async function listView(listingId, row, at) {
+    const rows = await db2("transport_departures").where({ listing_id: listingId }).andWhere("day", ">=", petraDate(at)).orderBy([{ column: "starts_at" }, { column: "id" }]).select("*");
+    const answers = carAnswersOf(row);
+    if (!answers) return { departures: [] };
+    return { departures: await departureViews(db2, rows.map(readDeparture), answers) };
+  }
+  async function refresh(row) {
+    if (pack && row.published_data !== null && row.published_data !== void 0) await pack.refreshDepartures();
+  }
+  router.get("/account/listings/amenities/:id/departures", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const own2 = await ownRides(provider, req.params.id, res);
+    if (!own2) return;
+    const at = now();
+    await expireBookings(db2, at, mailer, pack);
+    res.json(await listView(own2.id, own2.row, at));
+  });
+  router.post("/account/listings/amenities/:id/departures", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const own2 = await ownRides(provider, req.params.id, res);
+    if (!own2) return;
+    const body = readBody(DepartureRequestSchema, req, res);
+    if (!body) return;
+    const at = now();
+    const today = petraDate(at);
+    const answers = own2.saved;
+    const record2 = fromRow("amenities", own2.row);
+    const rules = bookingRulesOf(record2);
+    const hours = record2.hours ?? null;
+    const startsAt = startsAtOf(body.day, body.start_time);
+    const problems = [];
+    if (!bookableDay(body.day, today)) {
+      problems.push({ field: "day", message: "day_out_of_range" });
+    } else if (await dayMarked(db2, { id: own2.id, type: "amenities" }, body.day)) {
+      problems.push({ field: "day", message: "day_unavailable" });
+    } else {
+      const times = rules ? startTimesOn(rules, hours, null, body.day) : [];
+      if (times.length === 0) problems.push({ field: "day", message: "not_working_day" });
+      else if (!times.includes(body.start_time)) problems.push({ field: "start_time", message: "outside_hours" });
+      else if (startsAt.getTime() <= at.getTime()) problems.push({ field: "start_time", message: "too_late" });
+    }
+    const decidesAt = decidesAtOf(startsAt, body.decide_hours);
+    const timeRefused = problems.length > 0;
+    problems.push(
+      ...departureProblems(answers, body, decidesAt, at).filter((p) => !timeRefused || p.message !== "deadline_passed")
+    );
+    if (problems.length > 0) return sendError(res, 400, "invalid_request", { fields: problems });
+    const route = (answers.routes ?? []).find((r) => r.id === body.route_id);
+    if (!route)
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "route_id", message: "route_no_seats" }] });
+    const endsAt = new Date(startsAt.getTime() + rideKeptMinutes(route) * MINUTE_MS2);
+    const added = await db2.transaction(async (trx) => {
+      if (isMysql4(trx)) await trx("amenities").where({ id: own2.id }).forUpdate().first("id");
+      const windows = await keptWindows(trx, own2.id, null, startsAt, endsAt);
+      if (busiestWithin(windows, startsAt.getTime(), endsAt.getTime()) > 0) return null;
+      const departure = {
+        id: newId(at.getTime()),
+        listing_id: own2.id,
+        route_id: route.id,
+        day: body.day,
+        start_time: body.start_time,
+        starts_at: startsAt.toISOString(),
+        ends_at: endsAt.toISOString(),
+        min_passengers: body.min_passengers,
+        decide_hours: body.decide_hours,
+        decides_at: decidesAt.toISOString(),
+        status: "scheduled",
+        cancelled_by: null,
+        decided_at: null,
+        created_at: at.toISOString(),
+        updated_at: at.toISOString()
+      };
+      await trx("transport_departures").insert(toRow("transport_departures", departure));
+      return departure;
+    });
+    if (!added) {
+      return sendError(res, 400, "invalid_request", { fields: [{ field: "start_time", message: "car_busy" }] });
+    }
+    await writeAudit(
+      db2,
+      {
+        userId: null,
+        action: "listing.departure",
+        entityType: "amenities",
+        entityId: own2.id,
+        after: {
+          route_id: added.route_id,
+          day: added.day,
+          start_time: added.start_time,
+          min_passengers: added.min_passengers,
+          decide_hours: added.decide_hours
+        },
+        note: providerNote(provider)
+      },
+      at
+    );
+    await refresh(own2.row);
+    res.status(201).json(await listView(own2.id, own2.row, at));
+  });
+  router.post("/account/listings/amenities/:id/departures/:dep/cancel", requireAccount, async (req, res) => {
+    const provider = await approvedProvider(res);
+    if (!provider) return;
+    const own2 = await ownRides(provider, req.params.id, res);
+    if (!own2) return;
+    const body = readBody(DepartureCancelRequestSchema, req, res);
+    if (!body) return;
+    const depId = String(req.params.dep);
+    if (!isUlid(depId)) return sendError(res, 404, "not_found");
+    const at = now();
+    await expireBookings(db2, at, mailer, pack);
+    const reason = body.reason && body.reason.length > 0 ? body.reason : null;
+    const done = await db2.transaction(async (trx) => {
+      if (isMysql4(trx)) await trx("amenities").where({ id: own2.id }).forUpdate().first("id");
+      const row = await trx("transport_departures").where({ id: depId, listing_id: own2.id }).first();
+      if (!row) return { error: 404 };
+      const d = readDeparture(row);
+      if (d.status === "cancelled" || Date.parse(d.starts_at) <= at.getTime()) return { error: 409 };
+      const held = (await heldSeats(trx, [d.id])).get(d.id) ?? NO_SEATS_HELD;
+      if (held.booked === 0) {
+        await trx("bookings").where({ departure_id: d.id }).update({ departure_id: null });
+        await trx("transport_departures").where({ id: d.id }).delete();
+        return { removed: true };
+      }
+      if (held.paid > 0 && reason === null) return { problems: [{ field: "reason", message: "text_required" }] };
+      return { removed: false, cancelled: await cancelDepartureIn(trx, d, "provider", reason, at) };
+    });
+    if ("error" in done) return sendError(res, done.error, done.error === 404 ? "not_found" : "not_allowed_now");
+    if ("problems" in done) return sendError(res, 400, "invalid_request", { fields: [...done.problems] });
+    if (!done.removed) {
+      for (const b of done.cancelled.bookings) {
+        await tell(db2, b.account_id, "booking_cancelled", b, at, b.cancel_reason);
+        const email3 = await emailOf(db2, b.account_id);
+        await send(mailer, email3 ? visitorCancelledByProvider(email3, await mailBooking(db2, b)) : null);
+        await emailRefunds(db2, b, done.cancelled.refunds.get(b.id) ?? [], mailer);
+      }
+    }
+    await writeAudit(
+      db2,
+      {
+        userId: null,
+        action: done.removed ? "listing.departure_remove" : "listing.departure_cancel",
+        entityType: "amenities",
+        entityId: own2.id,
+        after: {
+          departure_id: depId,
+          ...done.removed ? {} : { bookings: done.cancelled.bookings.length }
+        },
+        note: providerNote(provider)
+      },
+      at
+    );
+    if (!done.removed && done.cancelled.bookings.length > 0 && pack) await pack.refreshRanking();
+    else await refresh(own2.row);
+    res.json(await listView(own2.id, own2.row, at));
+  });
+  return router;
+}
+
+// src/providers/updates.ts
+var import_express19 = __toESM(require_express2(), 1);
 var SENT_SHOWN = 200;
 var UPDATE_PREVIEW = 300;
 function providerUpdateRoutes({ db: db2, now, mailer = null }) {
-  const router = import_express18.default.Router();
+  const router = import_express19.default.Router();
   const review = requirePermission("providers.review");
   async function providerCounts() {
     const rows = await db2("providers").where({ status: "approved" }).select("category").count({ n: "*" }).groupBy("category");
@@ -102021,7 +103290,7 @@ function providerUpdateRoutes({ db: db2, now, mailer = null }) {
 }
 
 // src/providers/listings.ts
-var import_express21 = __toESM(require_express2(), 1);
+var import_express22 = __toESM(require_express2(), 1);
 
 // src/content/pack.ts
 var import_node_crypto7 = require("node:crypto");
@@ -102193,7 +103462,7 @@ async function listingRanks(db2, listings, at, providerId = null) {
 }
 
 // src/content/planner.ts
-var import_express19 = __toESM(require_express2(), 1);
+var import_express20 = __toESM(require_express2(), 1);
 var TRIP_INTEREST_LIST = "trip_interest";
 async function savedSettings(db2) {
   if (await db2.schema.hasTable("settings") !== true) return null;
@@ -102229,7 +103498,7 @@ async function plannerView(db2) {
   return { settings: saved ?? TRIP_PLANNER_DEFAULTS, saved: saved !== null, left_out: await leftOut(db2) };
 }
 function plannerRoutes({ db: db2, now, pack }) {
-  const router = import_express19.default.Router();
+  const router = import_express20.default.Router();
   router.get("/settings/trip-planner", requireUser, async (_req, res) => {
     res.json(await plannerView(db2));
   });
@@ -102304,7 +103573,7 @@ function plannerRoutes({ db: db2, now, pack }) {
 }
 
 // src/content/stays.ts
-var import_express20 = __toESM(require_express2(), 1);
+var import_express21 = __toESM(require_express2(), 1);
 var STAY_DISTANCE_KEY = "stay_distance_from";
 async function stayKnownProblems(db2, answers, at, gallery, chooser) {
   if (!answers) return [];
@@ -102365,7 +103634,7 @@ async function packSettings(db2) {
   return pin ? [{ id: "stay_distance", name: pin.name, lng: pin.lng, lat: pin.lat }] : [];
 }
 function stayRoutes({ db: db2, now, pack }) {
-  const router = import_express20.default.Router();
+  const router = import_express21.default.Router();
   router.post("/content/places/:id/official-rating", requirePermission("ratings.manage"), async (req, res) => {
     const body = readBody(OfficialRatingRequestSchema, req, res);
     if (!body) return;
@@ -102569,6 +103838,8 @@ function prepareRecord(type, id2, pd, source2) {
     PETRA_DISTRICT,
     `${type}/${id2}`
   ).map((i) => ({ rule: i.rule, detail: i.message }));
+  const oldTrip = type === "amenities" && isBookedService(transportOf(pd)?.service);
+  const allIssues = oldTrip ? [...issues, { rule: "old_trip", detail: "" }] : issues;
   const record2 = {};
   for (const [key2, value] of Object.entries(pd)) if (!INTERNAL.has(key2)) record2[key2] = value;
   if (typeof pd.provider_id === "string") delete record2.official_url;
@@ -102591,7 +103862,7 @@ function prepareRecord(type, id2, pd, source2) {
     record2.places = pd.linked_places ?? [];
   }
   const media = pd.media?.files ?? [];
-  return { record: record2, issues, media, route };
+  return { record: record2, issues: allIssues, media, route };
 }
 async function liveListings(db2, now) {
   const paused = await pausedProviderIds(db2, now);
@@ -102690,7 +103961,8 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
       const entries = [
         await writeAvailability(manifest.version, await packAvailability(db2, petraDate(now()))),
         await writeLive(manifest.version, "reviews", await packReviews(db2)),
-        await writeLive(manifest.version, "ranking", await packRanking(db2, await liveListings(db2, now()), now()))
+        await writeLive(manifest.version, "ranking", await packRanking(db2, await liveListings(db2, now()), now())),
+        await writeLive(manifest.version, "departures", await packDepartures(db2, now()))
       ];
       const changed = entries.filter(
         (entry) => !manifest.files.some((f) => f.name === entry.name && f.sha256 === entry.sha256)
@@ -102705,7 +103977,7 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
       return { ok: true, error: null };
     } catch (error62) {
       const message2 = error62 instanceof Error ? error62.message : String(error62);
-      console.error(`Calendar, reviews or ranking file update failed: ${message2}`);
+      console.error(`Calendar, reviews, ranking or departures file update failed: ${message2}`);
       return { ok: false, error: message2 };
     }
   }
@@ -102836,6 +104108,7 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
       const availability = await packAvailability(db2, petraDate(started));
       const reviews = await packReviews(db2);
       const ranking = await packRanking(db2, await liveListings(db2, started), started);
+      const departures = await packDepartures(db2, started);
       for (const name2 of PACK_FILES) {
         if (name2 === "availability") {
           entries.push(await writeAvailability(n, availability));
@@ -102847,6 +104120,10 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
         }
         if (name2 === "ranking") {
           entries.push(await writeLive(n, "ranking", ranking));
+          continue;
+        }
+        if (name2 === "departures") {
+          entries.push(await writeLive(n, "departures", departures));
           continue;
         }
         const records = name2 === "network" ? files.network : files[name2];
@@ -102926,6 +104203,11 @@ function createPackBuilder({ db: db2, now, uploads, content }) {
       const result = queue.then(() => refresh());
       queue = result.catch(() => void 0);
       return result;
+    },
+    refreshDepartures() {
+      const result = queue.then(() => refresh());
+      queue = result.catch(() => void 0);
+      return result;
     }
   };
 }
@@ -102988,7 +104270,7 @@ var OWN_LIMIT = 500;
 var english11 = (value) => value?.en ?? "";
 var invalid3 = (res, fields) => sendError(res, 400, "invalid_request", { fields });
 function providerListingRoutes({ db: db2, now, uploads = null }) {
-  const router = import_express21.default.Router();
+  const router = import_express22.default.Router();
   const { approvedProvider, ownListing } = ownership(db2);
   function agreementOutdated(provider, res) {
     if (provider.agreement_version === LEGAL_VERSION) return false;
@@ -103008,12 +104290,18 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
   }
   async function listingView(type, row, ranks) {
     const record2 = fromRow(type, row);
-    const live = record2.published_data !== null;
+    const published = record2.published_data;
+    const oldTrip = type === "amenities" && published !== null && isBookedService(transportOf(published)?.service);
+    const live = published !== null && !oldTrip;
     const providerId = typeof record2.provider_id === "string" ? record2.provider_id : null;
     const places = ranks ?? (live && providerId ? await ranksOf(providerId) : /* @__PURE__ */ new Map());
     const paused = live && providerId !== null && await providerPaused(db2, providerId, now());
+    const answers = type === "amenities" ? carAnswersOf(row) : null;
+    const departures = answers && isRoutesService(transportOf(record2)?.service) ? await departureViews(db2, await comingDepartures(db2, String(record2.id), now()), answers) : void 0;
     return {
+      ...departures ? { departures } : {},
       paused,
+      old_trip: oldTrip,
       photos: await photosOf(type, String(record2.id)),
       id: String(record2.id),
       type,
@@ -103104,6 +104392,12 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
       problems.push(
         ...await answersKnownProblems(db2, experienceColumns(input2.experience), "experience", provider.id)
       );
+    }
+    if (rule.questions === "transport" && input2.transport && input2.transport.features.length > 0) {
+      const known = await optionValues3(db2, "vehicle_feature", provider.id);
+      if (input2.transport.features.some((value) => !known.has(value))) {
+        problems.push({ field: "transport.features", message: "choice_required" });
+      }
     }
     if (rule.questions === "stay" && input2.stay) {
       problems.push(...await stayKnownProblems(db2, stayColumns(input2.stay), "stay", null, provider.id));
@@ -103207,6 +104501,11 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
       provider.category,
       keepKinds ? { ...input2, kinds: current.kinds } : input2
     );
+    if (type === "amenities" && columns.details !== void 0) {
+      const answers = transportOf(columns);
+      const held = await departureSaveProblems(db2, id2, answers, now(), "transport");
+      if (held.length > 0) return invalid3(res, held);
+    }
     const changed = Object.keys(columns).filter((key2) => canonical(columns[key2]) !== canonical(current[key2]));
     if (changed.length === 0 && (!send3 || current.status === "in_review")) {
       return res.json(await listingView(type, row));
@@ -103261,7 +104560,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
   router.post(
     "/account/listings/:type/:id/photos",
     requireAccount,
-    import_express21.default.raw({ type: "image/webp", limit: MAX_IMAGE_BYTES }),
+    import_express22.default.raw({ type: "image/webp", limit: MAX_IMAGE_BYTES }),
     async (req, res) => {
       const provider = await approvedProvider(res);
       if (!provider) return;
@@ -103456,7 +104755,7 @@ function providerListingRoutes({ db: db2, now, uploads = null }) {
 }
 
 // src/providers/routes.ts
-var import_express22 = __toESM(require_express2(), 1);
+var import_express23 = __toESM(require_express2(), 1);
 var ITEMS_LIMIT = 500;
 var CLOSED_DAYS_LIMIT = 200;
 var stateOf2 = (record2) => listingState(
@@ -103496,7 +104795,7 @@ function providerReviewRoutes({
   pack = null,
   uploads = null
 }) {
-  const router = import_express22.default.Router();
+  const router = import_express23.default.Router();
   const review = requirePermission("providers.review");
   const joined2 = () => db2("providers").join("accounts", "accounts.id", "providers.account_id").leftJoin("users", "users.id", "providers.reviewed_by").select(
     "providers.*",
@@ -103880,7 +105179,7 @@ function providerReviewRoutes({
 }
 
 // src/auth/routes.ts
-var import_express23 = __toESM(require_express2(), 1);
+var import_express24 = __toESM(require_express2(), 1);
 
 // src/auth/rate-limit.ts
 var LIMIT_WINDOW_MS = 15 * 60 * 1e3;
@@ -103916,7 +105215,7 @@ function tooManyAttempts(res) {
   sendError(res, 429, "too_many_attempts", { retry_after_s: seconds });
 }
 function accessRoutes({ db: db2, config: config3, now }) {
-  const router = import_express23.default.Router();
+  const router = import_express24.default.Router();
   const cookie = { secure: config3.cookieSecure };
   const setupCode = config3.setupCode && config3.setupCode.length >= SETUP_CODE_MIN_LENGTH ? config3.setupCode : null;
   router.get("/auth/status", async (_req, res) => {
@@ -104172,7 +105471,7 @@ function accessRoutes({ db: db2, config: config3, now }) {
 }
 
 // src/content/routes.ts
-var import_express24 = __toESM(require_express2(), 1);
+var import_express25 = __toESM(require_express2(), 1);
 
 // src/content/network-store.ts
 var RouteError = class extends Error {
@@ -104474,7 +105773,7 @@ function contentRoutes({
   mailer = null,
   uploads = null
 }) {
-  const router = import_express24.default.Router();
+  const router = import_express25.default.Router();
   function typeParam(req, res) {
     const type = String(req.params.type ?? "");
     if (isContentType(type)) return type;
@@ -104655,7 +105954,16 @@ function contentRoutes({
     if (type === "amenities" && input2.type === "transport") {
       const answers = transportOf(input2);
       const price = transportPrice(answers);
-      if (isBookedService(answers?.service)) {
+      if (isRoutesService(answers?.service)) {
+        Object.assign(input2, {
+          price_fils: price?.price_fils ?? null,
+          price_unit: price?.price_unit ?? null,
+          booking_timing: "opening_hours",
+          start_times: null,
+          book_until_hours: 0,
+          instant_confirm: true
+        });
+      } else if (isBookedService(answers?.service)) {
         input2.price_fils = price?.price_fils ?? null;
         input2.price_unit = price?.price_unit ?? null;
       } else {
@@ -104772,6 +106080,9 @@ function contentRoutes({
         const rooms = kept?.stay.rooms ?? null;
         problems.push(...await bookedRoomProblems(db2, id2, rooms, petraDate(now()), "details.stay.rooms"));
       }
+    }
+    if (type === "amenities" && id2 && data.details !== void 0) {
+      problems.push(...await departureSaveProblems(db2, id2, transportOf(data), now(), "details.transport"));
     }
     if (type === "places" || type === "activities" || type === "amenities") {
       await check2("price_unit", "price_unit");
@@ -105355,7 +106666,7 @@ function contentRoutes({
 }
 
 // src/content/visuals.ts
-var import_express25 = __toESM(require_express2(), 1);
+var import_express26 = __toESM(require_express2(), 1);
 async function visualViews(db2) {
   const rows = await db2("app_visuals").join("media", "media.id", "app_visuals.media_id").select("app_visuals.slot", "app_visuals.updated_at", "media.id", "media.width", "media.height");
   const bySlot = new Map(rows.map((r) => [r.slot, r]));
@@ -105369,7 +106680,7 @@ async function visualViews(db2) {
   });
 }
 function visualRoutes({ db: db2, now, uploads, pack }) {
-  const router = import_express25.default.Router();
+  const router = import_express26.default.Router();
   const manage = requirePermission("visuals.manage");
   const slotOf2 = (value) => {
     const slot = String(value ?? "");
@@ -105428,7 +106739,7 @@ function visualRoutes({ db: db2, now, uploads, pack }) {
 }
 
 // src/content/pack-routes.ts
-var import_express26 = __toESM(require_express2(), 1);
+var import_express27 = __toESM(require_express2(), 1);
 var notesOf = (value) => {
   try {
     return typeof value === "string" ? JSON.parse(value) : value ?? {};
@@ -105438,7 +106749,7 @@ var notesOf = (value) => {
 };
 var noteLine = (notes) => notes.error ?? notes.reason ?? null;
 function packRoutes({ db: db2, content, pack }) {
-  const router = import_express26.default.Router();
+  const router = import_express27.default.Router();
   async function current() {
     const row = await db2("content_versions").leftJoin("users", "users.id", "content_versions.published_by").where("content_versions.status", "published").orderBy("content_versions.n", "desc").first("content_versions.*", "users.name as by_name");
     if (!row) return null;
@@ -105556,9 +106867,9 @@ function packRoutes({ db: db2, content, pack }) {
 }
 
 // src/content/preview.ts
-var import_express27 = __toESM(require_express2(), 1);
+var import_express28 = __toESM(require_express2(), 1);
 function previewRoutes({ db: db2, now }) {
-  const router = import_express27.default.Router();
+  const router = import_express28.default.Router();
   router.get("/content/:type/:id/preview", requireUser, async (req, res) => {
     const type = String(req.params.type);
     const id2 = String(req.params.id);
@@ -105606,9 +106917,9 @@ function previewRoutes({ db: db2, now }) {
 }
 
 // src/monitoring/routes.ts
-var import_express28 = __toESM(require_express2(), 1);
+var import_express29 = __toESM(require_express2(), 1);
 function storageRoutes(deps) {
-  const router = import_express28.default.Router();
+  const router = import_express29.default.Router();
   router.get("/storage", requireUser, async (_req, res) => {
     res.json(await storageStatus(deps, deps.now()));
   });
@@ -105636,7 +106947,7 @@ function storageRoutes(deps) {
 }
 
 // src/content/trail-parts.ts
-var import_express29 = __toESM(require_express2(), 1);
+var import_express30 = __toESM(require_express2(), 1);
 var MIN_PART_M = 1;
 var textOf = (value) => parseJson(value)?.en ?? "";
 function trailPartRoutes({
@@ -105646,7 +106957,7 @@ function trailPartRoutes({
   pack = null,
   uploads = null
 }) {
-  const router = import_express29.default.Router();
+  const router = import_express30.default.Router();
   async function node2(id2, trx = db2) {
     if (!isUlid(id2)) return null;
     const row = await trx("trail_nodes").where({ id: id2 }).first();
@@ -106131,7 +107442,7 @@ function trailPartRoutes({
 }
 
 // src/content/safe-points.ts
-var import_express30 = __toESM(require_express2(), 1);
+var import_express31 = __toESM(require_express2(), 1);
 var en = (text8) => {
   const words5 = text8?.en?.trim() ?? "";
   return words5 === "" ? null : words5;
@@ -106193,7 +107504,7 @@ async function safePointsView(db2) {
   return { points: points2, on_trails: onTrails };
 }
 function safePointRoutes({ db: db2 }) {
-  const router = import_express30.default.Router();
+  const router = import_express31.default.Router();
   router.get("/safe-points", requireUser, async (_req, res) => {
     res.json(await safePointsView(db2));
   });
@@ -106201,7 +107512,7 @@ function safePointRoutes({ db: db2 }) {
 }
 
 // src/migrations/helpers.ts
-var isMysql3 = (knex2) => knex2.client.dialect === "mysql";
+var isMysql5 = (knex2) => knex2.client.dialect === "mysql";
 async function rebuildSqliteTable(knex2, table2, edit) {
   const current = await knex2("sqlite_master").where({ type: "table", name: table2 }).first("sql");
   const indexes = await knex2("sqlite_master").where({ type: "index", tbl_name: table2 }).whereNotNull("sql").select("sql");
@@ -106223,7 +107534,7 @@ async function rebuildSqliteTable(knex2, table2, edit) {
   }
 }
 async function setEnumValues(knex2, table2, column, values, { nullable: nullable3 = false } = {}) {
-  if (isMysql3(knex2)) {
+  if (isMysql5(knex2)) {
     await knex2.schema.alterTable(table2, (t) => {
       const enu = t.enu(column, [...values]);
       (nullable3 ? enu.nullable() : enu.notNullable()).alter();
@@ -106239,7 +107550,7 @@ async function setEnumValues(knex2, table2, column, values, { nullable: nullable
   });
 }
 async function setIdNullable(knex2, table2, column, nullable3) {
-  if (isMysql3(knex2)) {
+  if (isMysql5(knex2)) {
     await knex2.schema.alterTable(table2, (t) => {
       const c2 = t.specificType(column, "char(26)");
       (nullable3 ? c2.nullable() : c2.notNullable()).alter();
@@ -106254,7 +107565,7 @@ async function setIdNullable(knex2, table2, column, nullable3) {
   );
 }
 async function setColumnText(knex2, table2, column, { length, nullable: nullable3, values }) {
-  if (isMysql3(knex2)) {
+  if (isMysql5(knex2)) {
     await knex2.schema.alterTable(table2, (t) => {
       const c2 = values ? t.enu(column, [...values]) : t.string(column, length);
       (nullable3 ? c2.nullable() : c2.notNullable()).alter();
@@ -106275,7 +107586,7 @@ async function setColumnText(knex2, table2, column, { length, nullable: nullable
 }
 function createTable(knex2, name2, build3) {
   return knex2.schema.createTable(name2, (t) => {
-    if (isMysql3(knex2)) {
+    if (isMysql5(knex2)) {
       t.engine("InnoDB");
       t.charset("utf8mb4");
       t.collate("utf8mb4_unicode_ci");
@@ -107018,7 +108329,7 @@ var STATUS_TABLES = [
   "offers"
 ];
 async function setStatusValues(knex2, table2, values) {
-  if (isMysql3(knex2)) {
+  if (isMysql5(knex2)) {
     await knex2.schema.alterTable(table2, (t) => {
       t.enu("status", [...values]).notNullable().defaultTo("draft").alter();
     });
@@ -108926,6 +110237,157 @@ var migration43 = {
   }
 };
 
+// src/migrations/044_vehicle_features.ts
+var import_node_crypto15 = require("node:crypto");
+var LIST3 = "vehicle_feature";
+var OPTIONS = [
+  ["air_conditioning", "Air conditioning"],
+  ["wifi", "Wi-Fi"],
+  ["usb_chargers", "USB chargers"],
+  ["phone_holder", "Phone holder"]
+];
+function ulid10(at, n) {
+  const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  let time5 = "";
+  let t = at + n;
+  for (let i = 0; i < 10; i++) {
+    time5 = alphabet[t % 32] + time5;
+    t = Math.floor(t / 32);
+  }
+  const bytes = (0, import_node_crypto15.randomBytes)(16);
+  let rand = "";
+  for (let i = 0; i < 16; i++) rand += alphabet[bytes[i] % 32];
+  return time5 + rand;
+}
+var migration44 = {
+  name: "044_vehicle_features",
+  async up(knex2) {
+    if (await knex2("options").where({ list: LIST3 }).first("id") !== void 0) return;
+    const now = /* @__PURE__ */ new Date();
+    const at = now.toISOString().replace("T", " ").replace("Z", "");
+    await knex2("options").insert(
+      OPTIONS.map(([value, label2], position) => ({
+        id: ulid10(now.getTime(), position),
+        list: LIST3,
+        value,
+        label: JSON.stringify({ en: label2 }),
+        position,
+        system: true,
+        providers: false,
+        created_at: at,
+        updated_at: at
+      }))
+    );
+  },
+  async down(knex2) {
+    await knex2("options").where({ list: LIST3 }).delete();
+  }
+};
+
+// src/migrations/045_shared_departures.ts
+var KINDS_BEFORE9 = [
+  "application_approved",
+  "application_rejected",
+  "approval_withdrawn",
+  "listing_live",
+  "listing_sent_back",
+  "offer_live",
+  "offer_sent_back",
+  "profile_live",
+  "profile_sent_back",
+  "update",
+  "booking_waiting",
+  "booking_confirmed",
+  "booking_declined",
+  "booking_expired",
+  "booking_cancelled",
+  "booking_new",
+  "booking_request",
+  "booking_visitor_cancelled",
+  "booking_missed",
+  "booking_petra_city_cancelled",
+  "review_new",
+  "review_replied",
+  "review_removed",
+  "review_report_kept",
+  "review_report_removed",
+  "review_reply_removed",
+  "option_approved",
+  "option_renamed",
+  "option_swapped",
+  "documents_needed",
+  "documents_reminder",
+  "listings_paused",
+  "listings_back",
+  "document_checked",
+  "document_refused",
+  "payout_sent",
+  "payout_details_needed"
+];
+var DEPARTURE_KINDS = ["shared_ride_runs", "shared_ride_cancelled", "departure_runs", "departure_cancelled"];
+var CANCELLED_BY_BEFORE = ["visitor", "provider", "petra_city"];
+var MINIMUM = "minimum";
+async function setValues11(run) {
+  try {
+    await run();
+  } catch (error62) {
+    if (!String(error62).includes("nothing to change")) throw error62;
+  }
+}
+var migration45 = {
+  name: "045_shared_departures",
+  // SQLite rebuilds bookings and account_notifications to widen their allowed values, with foreign keys off: not in a
+  // transaction.
+  config: { transaction: false },
+  async up(knex2) {
+    if (await knex2.schema.hasTable("transport_departures") !== true) {
+      await createTable(knex2, "transport_departures", (t) => {
+        id(t, "id").primary();
+        id(t, "listing_id").notNullable();
+        t.string("route_id", 16).notNullable();
+        t.date("day").notNullable();
+        t.string("start_time", 5).notNullable();
+        time4(t, "starts_at").notNullable();
+        time4(t, "ends_at").notNullable();
+        t.integer("min_passengers").unsigned().notNullable();
+        t.integer("decide_hours").unsigned().notNullable();
+        time4(t, "decides_at").notNullable();
+        t.enu("status", ["scheduled", "runs", "cancelled"]).notNullable();
+        t.enu("cancelled_by", ["provider", "minimum"]).nullable();
+        time4(t, "decided_at").nullable();
+        time4(t, "created_at").notNullable();
+        time4(t, "updated_at").notNullable();
+        t.foreign("listing_id").references("amenities.id").onDelete("CASCADE");
+        t.index(["listing_id", "starts_at"]);
+        t.index(["status", "decides_at"]);
+      });
+    }
+    if (await knex2.schema.hasColumn("bookings", "departure_id") !== true) {
+      await knex2.schema.alterTable("bookings", (t) => {
+        id(t, "departure_id").nullable();
+        t.index(["departure_id", "status"]);
+      });
+    }
+    await setValues11(
+      () => setEnumValues(knex2, "bookings", "cancelled_by", [...CANCELLED_BY_BEFORE, MINIMUM], {
+        nullable: true
+      })
+    );
+    await setValues11(() => setEnumValues(knex2, "account_notifications", "kind", [...KINDS_BEFORE9, ...DEPARTURE_KINDS]));
+  },
+  async down(knex2) {
+    await knex2("account_notifications").whereIn("kind", DEPARTURE_KINDS).delete();
+    await setValues11(() => setEnumValues(knex2, "account_notifications", "kind", KINDS_BEFORE9));
+    await knex2("bookings").where({ cancelled_by: MINIMUM }).update({ cancelled_by: "petra_city" });
+    await setValues11(() => setEnumValues(knex2, "bookings", "cancelled_by", CANCELLED_BY_BEFORE, { nullable: true }));
+    await knex2.schema.alterTable("bookings", (t) => {
+      t.dropIndex(["departure_id", "status"]);
+      t.dropColumn("departure_id");
+    });
+    await knex2.schema.dropTableIfExists("transport_departures");
+  }
+};
+
 // src/migrations/index.ts
 var MIGRATIONS = [
   migration,
@@ -108970,15 +110432,17 @@ var MIGRATIONS = [
   migration40,
   migration41,
   migration42,
-  migration43
+  migration43,
+  migration44,
+  migration45
 ];
 
 // src/migrate.ts
 var NOT_CONFIGURED = { status: "not_configured", latest: null, applied: [] };
 var source = (migrations) => ({
   getMigrations: async () => [...migrations],
-  getMigrationName: (migration44) => migration44.name,
-  getMigration: async (migration44) => migration44
+  getMigrationName: (migration46) => migration46.name,
+  getMigration: async (migration46) => migration46
 });
 var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 async function runMigrations(db2, { migrations = MIGRATIONS, retries = 15, retryDelayMs = 2e3 } = {}) {
@@ -109045,15 +110509,15 @@ function createApp({
   payoutKey = null,
   google = null
 }) {
-  const app = (0, import_express31.default)();
+  const app = (0, import_express32.default)();
   app.disable("x-powered-by");
-  app.use(import_express31.default.json({ limit: "1mb" }));
+  app.use(import_express32.default.json({ limit: "1mb" }));
   app.use(sameSiteJsonOnly);
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
-  const router = import_express31.default.Router();
+  const router = import_express32.default.Router();
   router.get("/health", async (_req, res) => {
     const database = await checkDatabase();
     const schema = database === "ok" ? await schemaStatus() : NOT_CONFIGURED;
@@ -109126,9 +110590,10 @@ function createApp({
     router.use(accountRoutes({ db: db2, config: auth, mailer, now, pack, uploads, google }));
     router.use(providerListingRoutes({ db: db2, now, uploads }));
     router.use(availabilityRoutes({ db: db2, now, pack }));
+    router.use(departureRoutes({ db: db2, now, mailer, pack }));
     router.use(profileRoutes({ db: db2, now, uploads }));
     router.use(notificationRoutes({ db: db2, now }));
-    router.use(bookingRoutes({ db: db2, now, mailer, open: bookingsOpen, testers: bookingTesters }));
+    router.use(bookingRoutes({ db: db2, now, mailer, open: bookingsOpen, testers: bookingTesters, pack }));
     router.use(sandboxPayRoutes({ db: db2, now, mailer, pack }));
     router.use(providerBookingRoutes({ db: db2, now, mailer, pack }));
     router.use(payoutRoutes({ db: db2, now, mailer, payoutKey }));
@@ -109157,7 +110622,7 @@ function createApp({
       );
     }
   }
-  if (localContentRoot) app.use("/content", import_express31.default.static((0, import_node_path4.join)(localContentRoot, "content"), { index: false }));
+  if (localContentRoot) app.use("/content", import_express32.default.static((0, import_node_path4.join)(localContentRoot, "content"), { index: false }));
   app.use("/api", router);
   app.use("/", router);
   app.use((_req, res) => {
