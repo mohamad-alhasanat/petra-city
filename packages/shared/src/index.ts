@@ -15,6 +15,7 @@ export { JORDAN } from './jordan.ts';
 export { JORDAN_BOUNDS, JORDAN_EDGE_M, inJordan } from './jordan-check.ts';
 export { JORDAN_MAP } from './jordan-map.generated.ts';
 export { DISTRICT_MAP, districtMapBounds } from './district-map.ts';
+export * from './map-places.ts';
 export * from './geo-math.ts';
 export * from './clean.ts';
 export * from './elevation.ts';
