@@ -25,6 +25,7 @@ import {
   districtMapBounds,
   radius,
   space,
+  withRidePlaces,
 } from '@petra-city/shared';
 import type { StyleSpecification } from '@maplibre/maplibre-react-native';
 import type { Position, Walk } from '@petra-city/shared';
@@ -1154,9 +1155,11 @@ export function PointPicker({
   onPress: (position: Position) => void;
   onMove: (centre: Position) => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, name } = useTheme();
   const district = useDistrictStyle();
-  const style = jordan ?? district.style;
+  const base = jordan ?? district.style;
+  // The places around the point, each with its icon (Q342 A).
+  const style = useMemo(() => (base ? withRidePlaces(base, name) : null), [base, name]);
   const points = useMemo(() => {
     const dot = (at: Position, which: 'A' | 'B', other: boolean) => ({
       type: 'Feature' as const,
@@ -1228,6 +1231,7 @@ export function PointPicker({
             />
           </GeoJSONSource>
         )}
+        <Images images={PIN_IMAGES} />
       </MapView>
       <Credits />
     </View>
@@ -1259,9 +1263,11 @@ export function RidePointsMap({
   still?: boolean;
   label: string;
 }) {
-  const { colors } = useTheme();
+  const { colors, name } = useTheme();
   const district = useDistrictStyle();
-  const style = jordan ?? district.style;
+  const base = jordan ?? district.style;
+  // The places around the points, each with its icon (Q342 A).
+  const style = useMemo(() => (base ? withRidePlaces(base, name) : null), [base, name]);
   const shown = useMemo(
     () => (jordan ? points : points.filter((p) => containsPosition(PETRA_DISTRICT, [p.at[0], p.at[1]]))),
     [jordan, points],
@@ -1355,6 +1361,7 @@ export function RidePointsMap({
                 }}
               />
             </GeoJSONSource>
+            <Images images={PIN_IMAGES} />
           </MapView>
           <Credits />
         </>

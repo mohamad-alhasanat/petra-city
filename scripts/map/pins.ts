@@ -30,6 +30,13 @@ const PIN_GLYPHS = {
   info: 'info',
   sos: 'siren',
   safe: 'mountain',
+  // The places around a ride's points (Q342 A, packages/shared/src/map-places.ts), with the glyphs above.
+  shop: 'shopping-bag',
+  fuel: 'fuel',
+  parking: 'square-parking',
+  police: 'shield',
+  airport: 'plane',
+  car: 'car',
 } as const;
 
 /** The glyph's size on the map at icon-size 1, in points (the round pin around it is drawn by the map). */

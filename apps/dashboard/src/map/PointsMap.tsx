@@ -9,8 +9,8 @@ import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import type { ThemeName } from '@petra-city/shared';
 import { JORDAN_BOUNDS, PETRA_DISTRICT, containsPosition } from '@petra-city/shared';
 import { createDistrictMap, createJordanMap } from './base.ts';
-import { jordanStyle, mapStyle } from './style.ts';
-import { jordanMapBase, mapBase } from './where.ts';
+import { pointsMapStyle } from './places.ts';
+import { jordanMapBase } from './where.ts';
 
 export interface RoutePointMark {
   readonly lng: number;
@@ -94,9 +94,10 @@ function PointsMapView({ theme, points, label, onPick, jordan }: Props & { reado
 
   useEffect(() => {
     if (!container.current) return;
+    // The places around the points, each with its icon (Q342 A).
     const m = jordan
-      ? createJordanMap(container.current, styled.current, t, jordan)
-      : createDistrictMap(container.current, styled.current, t);
+      ? createJordanMap(container.current, styled.current, t, jordan, { places: true })
+      : createDistrictMap(container.current, styled.current, t, { places: true });
     m.on('click', (event: MapMouseEvent) => pick.current?.(event.lngLat.lng, event.lngLat.lat));
     fit(m, opening.current);
     map.current = m;
@@ -111,7 +112,7 @@ function PointsMapView({ theme, points, label, onPick, jordan }: Props & { reado
   useEffect(() => {
     if (styled.current === theme) return;
     styled.current = theme;
-    map.current?.setStyle(jordan ? jordanStyle(theme, jordan) : mapStyle(theme, mapBase()));
+    map.current?.setStyle(pointsMapStyle(theme, jordan));
   }, [theme, jordan]);
 
   // The marks follow the points (by what they say, not by each new list made while typing); a new point out of view

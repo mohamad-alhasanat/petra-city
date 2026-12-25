@@ -16,6 +16,7 @@ import {
   boundingBox,
   districtMapBounds,
 } from '@petra-city/shared';
+import { placeIcons, pointsMapStyle } from './places.ts';
 import { jordanStyle, mapStyle } from './style.ts';
 import { mapBase } from './where.ts';
 
@@ -51,6 +52,8 @@ export interface MapOpening {
   readonly center?: Position;
   /** …or fit these bounds; otherwise the whole district. */
   readonly bounds?: LngLatBoundsLike;
+  /** A ride's points map: the places around them, each with its icon (Q342 A, ./places.ts). */
+  readonly places?: boolean;
 }
 
 /** A district map in the container, with zoom buttons and the OpenStreetMap credit always visible. */
@@ -62,7 +65,7 @@ export function createDistrictMap(
 ): MapLibreMap {
   const [w, s, e, n] = districtMapBounds();
   return createMap(container, t, opening, DISTRICT_BOX, {
-    style: mapStyle(theme, mapBase()),
+    style: opening.places ? pointsMapStyle(theme, null) : mapStyle(theme, mapBase()),
     maxBounds: [
       [w - BOUNDS_ROOM.lng, s - BOUNDS_ROOM.lat],
       [e + BOUNDS_ROOM.lng, n + BOUNDS_ROOM.lat],
@@ -87,7 +90,7 @@ export function createJordanMap(
 ): MapLibreMap {
   const [w, s, e, n] = JORDAN_BOUNDS;
   return createMap(container, t, opening, [w, s, e, n], {
-    style: jordanStyle(theme, base),
+    style: opening.places ? pointsMapStyle(theme, base) : jordanStyle(theme, base),
     maxBounds: [
       [w - JORDAN_ROOM, s - JORDAN_ROOM],
       [e + JORDAN_ROOM, n + JORDAN_ROOM],
@@ -117,6 +120,7 @@ function createMap(
     pitchWithRotate: false,
   });
   map.touchZoomRotate.disableRotation();
+  if (opening.places) placeIcons(map);
   map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new AttributionControl({ compact: false }), 'bottom-right');
   if (!opening.center) map.fitBounds(opening.bounds ?? whole, { padding: 24, animate: false });

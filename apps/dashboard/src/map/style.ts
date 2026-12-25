@@ -2,7 +2,8 @@
 // greys, sometimes see-through), in a dark and a light version. Approved by Mohamad on 2026-11-05 (Q56).
 //
 // Everything loads from our own hosting: the map file, the label fonts, and the district line. No icon sheet is used,
-// so OpenStreetMap points of interest show as names only.
+// so OpenStreetMap points of interest show as names only. The ride maps alone (Q342 A) show every named place with our
+// own grey pin glyphs: withRidePlaces (packages/shared/src/map-places.ts), in the app and on the dashboard's points map.
 import type { Flavor } from '@protomaps/basemaps';
 import { layers } from '@protomaps/basemaps';
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
