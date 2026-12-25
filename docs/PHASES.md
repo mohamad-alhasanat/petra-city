@@ -687,12 +687,26 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
   - left for the Phase 6 design review (older, every booking; Mohamad, 2026-12-25): see Phase 6 → Full design review. On Android, Go and Navigate open the point in the phone's maps app, and its Directions button starts the navigation (Android has no common way to open directions in every maps app);
   - Q340 B (2026-12-25): only the pickup must be inside the working hours, as built.
   - Mohamad tries H1–H3 on his own phone once they are live, through an update to the preview app (2026-12-25). Nothing native changed since that app was built (`app.json` and the app's packages are as on 2026-12-12), so `eas update --channel preview` is enough.
-- [ ] **H3 · Shared seats**: departures, seats with their bag allowance, the minimum and deadline with automatic full refunds, and the legal texts. Built on branch `feat/h3-shared-seats` (migration `045_shared_departures`; goes live with H1 and H2):
+- [x] **H3 · Shared seats** (merged 2026-12-25, PR #71; goes live with H1 and H2): departures, seats with their bag allowance, the minimum and deadline with automatic full refunds, and the legal texts. Built on branch `feat/h3-shared-seats` (migration `045_shared_departures`):
   - shared rules: a departure's request and checks, each seat's bag allowance (the bags ÷ the seats, rounded up, Q325 A), seats for luggage (paid seats with their own allowance), the seats and bags left, the price per seat for everyone, babies too (Q334 A), and when a departure takes seats: until its deadline, or once it runs up to when it leaves (Q338);
   - the API: the driver's departures (added in the working hours on a working day, at once and without review, Q332 A; never keeping the car while a whole-car ride or another departure does, Q314, Q324); seats booked live and confirmed at once; every minute, and before any booking is read or made, a departure past its deadline runs when its paid seats reach its minimum, waits for seats still being paid for, or is cancelled with everyone refunded in full (`cancelled_by` `minimum`, which never counts against the driver); a driver removes a departure nobody holds a seat on, or cancels one with bookings (with a reason when any are paid), everyone refunded in full; a listing can't lower its seats or bags below what is booked, stop shared rides or remove a route while departures are coming; the content pack's departures file; the emails and notifications (your shared ride runs or is cancelled; your departure runs or is cancelled);
   - the app: Hours and departures at step 8 (add a departure with its route, day, time, minimum and deadline; remove or cancel one, with a reason when seats are paid), Check and send's departures line, and the car's seats and bags kept above what is booked; visitors' Seats step (the departures from the content pack, then live: the seat icons, the allowance, the lap note, seats for luggage, whether it runs); the price per seat; the booking pages (the departure's rule for the visitor, its seats and bags left for the driver); Provider Mode's Today (the next departures, and a listing offering seats with none coming) and Calendar (the day's departures); the four new notifications;
   - the dashboard: a seat booking in Marketplace → Bookings (Shared seats, its seats for luggage, The departure), the price per seat, cancelled with too few passengers, the departures in Changes, and the Guide;
-  - the Terms of Use and the Provider Agreement (rides confirmed at once and booked up to the pickup; shared departures, their seats and bags, the minimum by the deadline with automatic full refunds), `LEGAL_VERSION` 2026-12-25.
+  - the Terms of Use and the Provider Agreement (rides confirmed at once and booked up to the pickup; shared departures, their seats and bags, the minimum by the deadline with automatic full refunds), `LEGAL_VERSION` 2026-12-25;
+  - my choices where the design left it open (listed in PR #71; approved with Mohamad's "merge and finish", 2026-12-25):
+    - a driver who cancels a departure with paid seats gives a reason, and it counts as their cancellation, like any booking they cancel; one cancelled for too few passengers never does;
+    - at its deadline, a departure waits up to 15 minutes for seats still being paid for (the payment window), then runs or is cancelled;
+    - once a departure runs, its free seats can be booked until it leaves (Q338);
+    - a day marked sold out or not operating in Calendar takes no new seats; seats already booked stay;
+    - a new departure starts at 3 passengers, decided 24 hours before it leaves (6 to 72 hours, in steps of 6);
+  - tried on 2026-12-25 on the Android test phone (local API: departures added, refused, removed and cancelled; seats with bags and a seat for luggage booked and paid in the sandbox; deadlines passed, one departure cancelled and refunded, one run; the driver's cancel with a reason; Today and Calendar; both themes) and in the local dashboard (desktop and 390 px, both themes). Fixed from it:
+    - one passenger: "With yours, that's 1 booked" and "1 booked so far"; a departure that runs "has reached its minimum of 3" (seats for luggage count too), in the app and the dashboard;
+    - the visitor's notifications name the departure (route, day and time), as the driver's do; a reason typed without a full stop gets one;
+    - seat bookings: "Your seats are kept for you until …" while paying, the last step "Check and pay", and "No bags.";
+    - step 8: "Departure added" (or why not) is brought into sight; X on a departure nobody booked asks once more in its row, and "Departure removed" shows where the row was; the steppers' words sit above them; the day sheet says days off are crossed out;
+    - Today and Calendar open step 8 at the Shared departures card;
+    - the cancel screen opens without the keyboard; your seats are sand-filled, so they stand apart from booked ones in the light theme too;
+    - the notices of what changed in the texts list rides and shared departures;
 
 ### Phase 6 checklist
 - [ ] Full design review
@@ -703,6 +717,7 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
       - a listing's floating Back and heart buttons cover its chips when scrolling;
       - "Content on this phone" still says "No internet" after the connection comes back;
       - an extra gap under some screen titles;
+      - from H3's try-outs: long status pills on My bookings wrap onto two lines; the listing wizard's "Next: check and send" wraps onto two lines; the Calendar's day cells are narrower than 44 pt on a 360-wide phone; a notification's line is cut after three lines in the list (all of it shows on its page); the home greeting says "Good evening" after midnight; email dates read "Sunday, 3 January 2027" with a comma on newer Node versions;
     - the dashboard:
       - the map's credit line is hard to read in the dark theme;
       - the listing preview scrolls a little past its part;
