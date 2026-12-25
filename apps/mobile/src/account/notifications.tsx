@@ -59,8 +59,10 @@ export function NotificationRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      // Read out as sentences: a line that ends its own sentence gets no second full stop (H3 try-out, 2026-12-25).
       accessibilityLabel={[words.title, words.text, when, item.read ? null : t('notifications.new')]
         .filter(Boolean)
+        .map((part) => String(part).replace(/[.!?…]+$/, ''))
         .join('. ')}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.bg }]}
     >

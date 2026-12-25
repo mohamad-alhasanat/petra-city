@@ -176,12 +176,12 @@ export function DeparturesFields({
   const routeOf = (id: string): RouteDraft | undefined => rides.routes.find((r) => r.id === id);
   const route = seatRoutes.find((r) => r.id === draft.routeId) ?? seatRoutes[0] ?? null;
   const min = Math.min(draft.min, passengers);
+  // "Departure removed" stays until the next add or remove: clearing it here moved the form under the finger.
   const change = (patch: Partial<DepartureDraft>) => {
     setDraft((d) => ({ ...d, ...patch }));
     setProblem(null);
     setError(null);
     setAdded(null);
-    setRemoved(null);
   };
   const loaded = departures.view !== null || departures.error !== null;
   useEffect(() => {
