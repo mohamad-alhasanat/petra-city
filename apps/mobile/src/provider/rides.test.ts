@@ -16,6 +16,7 @@ import {
   NO_RIDES_DRAFT,
   bagAllowance,
   bookedOnDepartures,
+  cleanRoute,
   comingDepartures,
   departureDraftProblem,
   departureTimeOn,
@@ -25,6 +26,7 @@ import {
   pointProblem,
   ridesChecks,
   routeMissing,
+  routeOnNext,
   routeProblem,
   seatRouteDrafts,
   stepCount,
@@ -96,6 +98,28 @@ describe('the new Driver’s route form (Stage H, design board 2)', () => {
     expect(stepMinutes(120, 1)).toBe(150);
     expect(stepMinutes(30, -1)).toBe(30);
     expect(stepMinutes(720, 1)).toBe(720);
+  });
+
+  it('lets Next add a complete route in the form, or say what it lacks (Q341, 2026-12-25)', () => {
+    const rides: RidesDraft = { ...both, routes: [] };
+    // Nothing typed: Next goes on.
+    expect(routeOnNext({ ...newRoute(), id: 'rtest9' }, rides)).toEqual({ kind: 'none' });
+    // Both points saved and the prices typed, but "Add the route" not tapped: Next adds it, its words trimmed.
+    const added = routeOnNext(route({ from: ' Test Airport ' }), rides);
+    expect(added).toEqual({ kind: 'add', routes: [route({ from: 'Test Airport' })] });
+    // Something missing: Next stays and says what.
+    expect(routeOnNext(route({ seat: '' }), rides)).toEqual({ kind: 'problem', problem: 'seat_price' });
+    expect(routeOnNext(route({ dropoff: null }), rides)).toEqual({ kind: 'problem', problem: 'dropoff' });
+    // A saved route opened with Edit: unchanged, Next goes on; changed, Next saves the change in its place.
+    const saved: RidesDraft = { ...both, routes: [route(), route({ id: 'rtest2', to: 'Other Town' })] };
+    expect(routeOnNext(route(), saved)).toEqual({ kind: 'none' });
+    const changed = routeOnNext(route({ car: '90' }), saved);
+    expect(changed.kind === 'add' && changed.routes.map((r) => [r.id, r.car])).toEqual([
+      ['rtest1', '90'],
+      ['rtest2', '80'],
+    ]);
+    expect(routeOnNext(route({ car: '' }), saved)).toEqual({ kind: 'problem', problem: 'car_price' });
+    expect(cleanRoute(route({ car: ' 80 ', to: 'Test Town ' }))).toEqual(route());
   });
 
   it('needs a point’s words and its pin, in Jordan, without contact details', () => {

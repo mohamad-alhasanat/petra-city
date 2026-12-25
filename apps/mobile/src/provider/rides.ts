@@ -138,6 +138,44 @@ export function withRoute(routes: readonly RouteDraft[], id: string, route: Rout
   return routes.map((r, i) => (i === at ? route : r));
 }
 
+/** A route as it is added or saved: its words and prices without spaces around them. */
+export const cleanRoute = (r: RouteDraft): RouteDraft => ({
+  ...r,
+  from: r.from.trim(),
+  to: r.to.trim(),
+  car: r.car.trim(),
+  seat: r.seat.trim(),
+});
+
+/** Something typed in the route form that is not in the list yet: a new route, or a change to a saved one. */
+export const routeTyped = (r: RouteDraft, saved: RouteDraft | undefined): boolean =>
+  saved
+    ? JSON.stringify(saved) !== JSON.stringify(r)
+    : r.from.trim() !== '' ||
+      r.to.trim() !== '' ||
+      r.car.trim() !== '' ||
+      r.seat.trim() !== '' ||
+      !!r.meeting ||
+      !!r.dropoff;
+
+/**
+ * What Next does with the route in the form (Mohamad, 2026-12-25, Q341: his two points were saved, but the route was
+ * still in the form and Next stopped). Nothing typed: it goes on. A complete route: it is added, or its change saved, as
+ * "Add the route" does, and it goes on. Otherwise it stays, with what is missing.
+ */
+export type RouteOnNext =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'add'; readonly routes: RouteDraft[] }
+  | { readonly kind: 'problem'; readonly problem: RouteProblem };
+
+export function routeOnNext(edit: RouteDraft, rides: RidesDraft): RouteOnNext {
+  const saved = rides.routes.find((r) => r.id === edit.id);
+  if (!routeTyped(edit, saved)) return { kind: 'none' };
+  const problem = routeProblem(edit, rides.routes, rides);
+  if (problem) return { kind: 'problem', problem };
+  return { kind: 'add', routes: withRoute(rides.routes, edit.id, cleanRoute(edit)) };
+}
+
 /** Why a point can't be saved (the point screen): its words, its pin, and the pin in Jordan (Q303). */
 export type PointProblem = 'words' | 'contact' | 'pin' | 'outside';
 

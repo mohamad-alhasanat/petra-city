@@ -6,7 +6,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
-import { radius, space, touchTargetMin } from '@petra-city/shared';
+import { radius, space, touchTargetMin, westernDigits } from '@petra-city/shared';
 import { fontFamily, useTheme } from '../theme';
 import { AppText, typeScale } from './index';
 
@@ -24,15 +24,25 @@ export function Problem({ text }: { text: string | null | undefined }) {
   );
 }
 
+/** Keyboards for numbers: what they type is read as 0–9, so an Arabic keyboard's ١٠٠ is 100 (Q341, 2026-12-25). */
+const NUMBER_KEYBOARDS: ReadonlySet<TextInputProps['keyboardType']> = new Set([
+  'number-pad',
+  'decimal-pad',
+  'numeric',
+  'phone-pad',
+]);
+
 export function TextField({
   label,
   hint,
   error,
   style,
   multiline,
+  onChangeText,
   ...input
 }: TextInputProps & { label: string; hint?: string; error?: string | null }) {
   const { colors } = useTheme();
+  const numbers = NUMBER_KEYBOARDS.has(input.keyboardType);
   return (
     <View style={styles.field}>
       <AppText variant="strong" tone="text">
@@ -57,6 +67,7 @@ export function TextField({
           },
           style,
         ]}
+        onChangeText={onChangeText && numbers ? (text) => onChangeText(westernDigits(text)) : onChangeText}
         {...input}
       />
       <Problem text={error} />
