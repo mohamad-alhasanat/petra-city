@@ -7,6 +7,8 @@
 //   content/v{n}/reviews-{sha}.json    visitors' reviews (D1): the same way, each time a review changes
 //   content/v{n}/ranking-{sha}.json    the Petra City order's parts (Stage F1, Q170): the same way, each time a
 //                                      listing, a review or a provider's answer to a booking changes
+//   content/v{n}/departures-{sha}.json the new Driver's shared departures (Stage H3): the same way, each time one is
+//                                      added, cancelled or decided at its deadline (seats left are read live)
 //   content/media/{sha256}.{ext}       photos and audio, stored once by fingerprint (Q34; never changes)
 //
 // The app reads the manifest and downloads only files whose fingerprint it does not have yet. Every URL is built from
@@ -46,6 +48,12 @@ export const PACK_FILES = [
    * before keep it unread and stay A to Z.
    */
   'ranking',
+  /**
+   * The new Driver's shared departures (Stage H3): each live listing's coming departures, applied at once (Q332 A).
+   * Written again whenever one is added, cancelled or decided; the seats and bags left are read live when booking. App
+   * builds made before keep it unread.
+   */
+  'departures',
   /**
    * Petra City's settings the app reads (Stage F8): the pin stays' distances are measured from (Q228), when set. App
    * builds made before keep it unread.
@@ -209,4 +217,28 @@ export interface PackPreview {
   readonly closures: readonly PackClosure[];
   /** A trail's linked places, with their names. */
   readonly places: readonly { readonly id: string; readonly title: string; readonly role: string }[];
+}
+
+/**
+ * A live listing's coming shared departures in the content pack (Stage H3; departures-{sha}.json): open for seats
+ * until their deadline, or running. Their seats and bags left are read live (GET /bookings/departures).
+ */
+export interface PackDepartures {
+  /** The listing's id. */
+  readonly id: string;
+  readonly listing_id: string;
+  readonly departures: readonly PackDeparture[];
+}
+
+export interface PackDeparture {
+  readonly id: string;
+  readonly route_id: string;
+  readonly day: string;
+  readonly start_time: string;
+  readonly starts_at: string;
+  readonly ends_at: string;
+  readonly min_passengers: number;
+  readonly decide_hours: number;
+  readonly decides_at: string;
+  readonly status: 'scheduled' | 'runs';
 }

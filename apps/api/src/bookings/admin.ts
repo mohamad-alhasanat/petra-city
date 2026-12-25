@@ -36,6 +36,7 @@ import {
 import type {
   AdminBookingRow,
   AdminBookingView,
+  DepartureView,
   AdminBookingsView,
   Booking,
   BookingDays,
@@ -52,7 +53,17 @@ import type { Mailer } from '../mail.ts';
 import { paymentViews, paymentsOf } from '../payments/payments.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
 import * as emails from './emails.ts';
-import { emailOf, expireBookings, mailBooking, partyView, readBooking, refundAndTell, send, tell } from './routes.ts';
+import {
+  departuresOf,
+  emailOf,
+  expireBookings,
+  mailBooking,
+  partyView,
+  readBooking,
+  refundAndTell,
+  send,
+  tell,
+} from './routes.ts';
 
 export interface AdminBookingDependencies {
   readonly db: Knex;
@@ -107,9 +118,11 @@ const detailView = (
   row: Row,
   payments: readonly Payment[],
   providerSharedCancels: number,
+  departure: DepartureView | null = null,
 ): AdminBookingView => ({
   ...rowView(b, row, payments),
-  ...partyView(b),
+  // Seats on a shared departure (Stage H3): the departure as it stands.
+  ...partyView(b, departure),
   visitor_email: b.account_id ? text(row.visitor_email) : null,
   listing_type: b.listing_type,
   meeting_point: b.meeting_point,
@@ -373,7 +386,13 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
     if (!row) return sendError(res, 404, 'not_found');
     const b = readBooking(row);
     res.json(
-      detailView(b, row, (await paymentsOf(db, [b.id])).get(b.id) ?? [], await providerSharedCancels(b.provider_id)),
+      detailView(
+        b,
+        row,
+        (await paymentsOf(db, [b.id])).get(b.id) ?? [],
+        await providerSharedCancels(b.provider_id),
+        b.departure_id ? ((await departuresOf(db, [b])).get(b.departure_id) ?? null) : null,
+      ),
     );
   });
 
@@ -434,7 +453,13 @@ export function adminBookingRoutes({ db, now, mailer = null }: AdminBookingDepen
     await send(mailer, providerEmail ? emails.providerCancelledByPetraCity(providerEmail, mail) : null);
     await refundAndTell(db, b, at, mailer);
     res.json(
-      detailView(b, row, (await paymentsOf(db, [b.id])).get(b.id) ?? [], await providerSharedCancels(b.provider_id)),
+      detailView(
+        b,
+        row,
+        (await paymentsOf(db, [b.id])).get(b.id) ?? [],
+        await providerSharedCancels(b.provider_id),
+        b.departure_id ? ((await departuresOf(db, [b])).get(b.departure_id) ?? null) : null,
+      ),
     );
   });
 

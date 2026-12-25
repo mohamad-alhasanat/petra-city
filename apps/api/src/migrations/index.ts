@@ -45,6 +45,7 @@ import { migration as m041 } from './041_payout_notifications.ts';
 import { migration as m042 } from './042_account_google.ts';
 import { migration as m043 } from './043_trip_planner.ts';
 import { migration as m044 } from './044_vehicle_features.ts';
+import { migration as m045 } from './045_shared_departures.ts';
 
 export type { Migration } from './helpers.ts';
 export const MIGRATIONS: readonly Migration[] = [
@@ -92,4 +93,5 @@ export const MIGRATIONS: readonly Migration[] = [
   m042,
   m043,
   m044,
+  m045,
 ];

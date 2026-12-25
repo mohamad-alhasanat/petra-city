@@ -7,12 +7,14 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ArrowLeftRight,
   BadgePercent,
+  CalendarPlus,
   CircleAlert,
   Clock,
   IdCard,
   MessageSquare,
   PencilLine,
   TicketCheck,
+  Users,
 } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +27,7 @@ import { toConfirm } from '../../../src/bookings/providerRules';
 import { useProviderBookings } from '../../../src/bookings/providerStore';
 import { useNotifications } from '../../../src/account/useNotifications';
 import { BusinessCard, LoadError, Loading, listingHref, listingName, stateText } from '../../../src/provider/cards';
+import { departureState, departureWhen } from '../../../src/provider/DeparturesFields';
 import { DocumentsCard } from '../../../src/provider/DocumentsCard';
 import { summaryOf } from '../../../src/provider/documents';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
@@ -38,6 +41,8 @@ import { Row, RowGroup } from '../../../src/ui/rows';
 /** How many days ahead an offer's last day counts as "ends soon". */
 const ENDS_SOON_DAYS = 7;
 
+/** How many shared departures Today shows (Stage H3); each listing's are at Hours and departures. */
+const TODAY_DEPARTURES = 3;
 /** How many of Petra City's latest updates Today shows; Notifications has them all. */
 const TODAY_UPDATES = 3;
 
@@ -122,6 +127,17 @@ export default function Today() {
   const answer = isBookableCategory(provider.category) && bookings.data ? toConfirm(bookings.data, now).length : 0;
   // Reviews waiting for a reply (Q128): one row, opening Reviews on Not replied.
   const toReply = reviews.data?.not_replied ?? 0;
+  // A Driver's shared departures (Stage H3): the next ones, and a live listing offering seats with none coming.
+  const drivers = (data?.listings ?? []).filter((l) => l.departures !== undefined);
+  const nextDepartures = drivers
+    .flatMap((l) => (l.departures ?? []).map((d) => ({ listing: l, d })))
+    .sort((a, b) => Date.parse(a.d.starts_at) - Date.parse(b.d.starts_at))
+    .slice(0, TODAY_DEPARTURES);
+  const noDepartures = drivers.filter(
+    (l) => l.live && l.listing.transport?.shared_rides === true && (l.departures ?? []).length === 0,
+  );
+  const openDepartures = (item: ProviderListing) =>
+    router.push({ pathname: '/provider/add', params: { id: item.id, open: 'workhours' } });
   const attention = sorted
     ? sorted.sentBack.length +
       sorted.drafts.length +
@@ -130,7 +146,8 @@ export default function Today() {
       (profileRow ? 1 : 0) +
       (answer > 0 ? 1 : 0) +
       (documentsDue ? 1 : 0) +
-      (toReply > 0 ? 1 : 0)
+      (toReply > 0 ? 1 : 0) +
+      noDepartures.length
     : 0;
 
   return (
@@ -297,7 +314,39 @@ export default function Today() {
                 onPress={() => openOffer(item.id)}
               />
             ))}
+            {noDepartures.map((item) => (
+              <Row
+                key={item.id}
+                icon={CalendarPlus}
+                title={t('provider.today.noDepartures', { name: listingName(t, item.listing) })}
+                hint={t('provider.today.noDeparturesHint')}
+                onPress={() => openDepartures(item)}
+              />
+            ))}
           </RowGroup>
+
+          {nextDepartures.length > 0 && (
+            <RowGroup title={t('provider.today.departures')} style={styles.section}>
+              {nextDepartures.map(({ listing: item, d }) => {
+                const r = item.listing.transport?.routes.find((x) => x.id === d.route_id);
+                const route = r ? t('pages.trip.way', { from: r.from ?? '', to: r.to ?? '' }) : null;
+                return (
+                  <Row
+                    key={d.id}
+                    icon={Users}
+                    title={[departureWhen(t, d, r?.minutes ?? null), route].filter(Boolean).join(' · ')}
+                    hint={`${t('provider.departures.booked', {
+                      booked: d.booked,
+                      seats: d.seats,
+                      large: d.large_left,
+                      small: d.small_left,
+                    })} · ${departureState(t, d)}`}
+                    onPress={() => openDepartures(item)}
+                  />
+                );
+              })}
+            </RowGroup>
+          )}
 
           {sorted.waiting.length > 0 && (
             <RowGroup title={t('provider.today.waiting')} style={styles.section}>

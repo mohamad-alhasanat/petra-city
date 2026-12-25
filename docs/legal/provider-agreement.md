@@ -1,7 +1,7 @@
-<!-- Petra City legal text, version 2026-12-01 (Q79; listings Q89, deletion Q90; licence documents, the Petra City order and cancellation per listing, Stage F6, Q162, Q170–Q173, Q156, Q161, Q209; payouts, contact details and refunds, C4, Q246–Q268). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
+<!-- Petra City legal text, version 2026-12-01 (Q79; listings Q89, deletion Q90; licence documents, the Petra City order and cancellation per listing, Stage F6, Q162, Q170–Q173, Q156, Q161, Q209; payouts, contact details and refunds, C4, Q246–Q268; rides with a driver and shared departures, Stage H, Q312, Q324, Q327, Q332, Q334). Source of the app's Legal screens: run `pnpm legal:build` after a change. -->
 # Provider Agreement
 
-For every booking whose service has started, Petra City keeps 20% of the listed booking price as its platform commission and pays the provider 80%. This agreement is between SIQ (Siq for Creative Technical Solutions), Wadi Musa, Petra District, Ma'an Governorate, Hashemite Kingdom of Jordan, which runs Petra City ("SIQ" or "Petra City"), and the person or business approved as a provider ("you"). It applies from the day Petra City approves your application. Last updated: 1 December 2026.
+For every booking whose service has started, Petra City keeps 20% of the listed booking price as its platform commission and pays the provider 80%. This agreement is between SIQ (Siq for Creative Technical Solutions), Wadi Musa, Petra District, Ma'an Governorate, Hashemite Kingdom of Jordan, which runs Petra City ("SIQ" or "Petra City"), and the person or business approved as a provider ("you"). It applies from the day Petra City approves your application. Last updated: 25 December 2026.
 
 ### 1. Applying and approval
 
@@ -26,7 +26,8 @@ For every booking whose service has started, Petra City keeps 20% of the listed 
 ### 3. Bookings (when bookings start)
 
 - Each booking is a contract directly between you and the visitor. SIQ, through Petra City, acts only as the booking and payment platform: it takes the booking and the payment, and pays you your share.
-- You confirm or decline a booking within 24 hours.
+- You confirm or decline a booking within 24 hours. A ride on a driver's route is confirmed as soon as the visitor pays: nothing waits for you.
+- **Rides and shared departures (Driver):** your routes, prices, meeting and drop-off points and car go through Petra City's review. Your shared departures (day, time, minimum passengers and deadline) apply at once, without review. Every passenger, babies too, takes a seat at the seat price. Each ride keeps your car for twice its route's time, so it is never booked twice. A departure that has bookings can only be cancelled, and everyone on it is refunded in full.
 - You check the visitor's booking code and deliver the service as listed, at the listed price, with no extra charges unless the listing says so.
 - You never move a booking made through Petra City outside it: for example, by cancelling it in the app and taking payment in cash or elsewhere. You do not ask visitors who found you on Petra City to book or pay outside it.
 - You add a phone for visitors before your listings can take bookings.
@@ -52,7 +53,7 @@ For every booking whose service has started, Petra City keeps 20% of the listed 
 
 - Each listing has its cancellation rule, shown to visitors before they pay: free cancellation until 24 hours before it starts (places to stay: until 1, 3, 7 or 14 days before check-in), or non-refundable. Each booking keeps the rule it was booked with.
 - Once a service has started, nothing is refunded.
-- If you decline a booking, don't answer it within 24 hours, or cancel it, the visitor gets a full refund; so do they if Petra City cancels it before it starts, or your listing leaves Petra City.
+- If you decline a booking, don't answer it within 24 hours, or cancel it, the visitor gets a full refund; so do they if Petra City cancels it before it starts, or your listing leaves Petra City. A shared departure with fewer passengers than its minimum at its deadline is cancelled automatically and everyone on it is refunded in full; this does not count as your cancellation.
 - If you don't come, Petra City may mark the booking "Provider didn't show" until it is paid out: it counts as your cancellation, and the visitor gets a full refund.
 - A booking refunded in full pays no commission and no payout.
 - A visitor's cancellation that its rule doesn't refund, or a visitor who doesn't come, is not refunded; it is paid out as a booking whose service started.

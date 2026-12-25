@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ListingInputSchema, sendProblems } from '@petra-city/shared';
+import type { DepartureView } from '@petra-city/shared';
 import {
   addStepsOf,
   draftFromListing,
@@ -14,21 +15,29 @@ import type { ListingDraft } from './draft';
 import {
   NO_RIDES_DRAFT,
   bagAllowance,
+  bookedOnDepartures,
+  comingDepartures,
+  departureDraftProblem,
+  departureTimeOn,
   driverWeek,
+  firstWorkingDay,
   newRoute,
   pointProblem,
   ridesChecks,
   routeMissing,
   routeProblem,
+  seatRouteDrafts,
   stepCount,
+  stepDepartureTime,
   stepMinutes,
   wholeJodFils,
   withDayOn,
   withDayTime,
   withRoute,
+  workHoursOn,
   workingDays,
 } from './rides';
-import type { RidesDraft, RouteDraft } from './rides';
+import type { DepartureDraft, RidesDraft, RouteDraft } from './rides';
 
 /** Test points: an airport near Amman and a car park near Petra (invented spots inside Jordan, for tests only). */
 const AIRPORT = { words: 'Test arrivals exit', position: [35.99, 31.72] as [number, number] };
@@ -214,6 +223,7 @@ describe('the new Driver’s listing in Provider Mode (Stage H)', () => {
       languages: 1,
       description: typed.description,
       days: 6,
+      departures: 2,
       visitorPhone: true,
     });
     expect(checks.map((c) => [c.key, c.ok])).toEqual([
@@ -226,6 +236,8 @@ describe('the new Driver’s listing in Provider Mode (Stage H)', () => {
       ['languages_ok', true],
       ['description_ok', true],
       ['hours_ok', true],
+      // Shared rides offered: the departures coming (a reminder, not a stop, when none).
+      ['departures_ok', true],
     ]);
     const empty = ridesChecks({
       rides: { ...NO_RIDES_DRAFT, privateRides: true, routes: [route({ car: '' })] },
@@ -237,6 +249,7 @@ describe('the new Driver’s listing in Provider Mode (Stage H)', () => {
       languages: 0,
       description: 'Call 0791234567',
       days: 0,
+      departures: 0,
       visitorPhone: false,
     });
     expect(empty.filter((c) => !c.ok).map((c) => c.key)).toEqual([
@@ -289,5 +302,77 @@ describe('the new Driver’s listing in Provider Mode (Stage H)', () => {
       ['Test Town', 'Test Airport', 180, '60', null],
     ]);
     expect(workingDays(converted.week)).toBe(6);
+  });
+});
+
+describe('shared departures (Stage H3, design board 8)', () => {
+  // Every day 07:00 to 21:00 but Friday. The clock: Tuesday 3 November 2026 at 10:00 UTC, 13:00 in Petra.
+  const week = driverWeek();
+  const at = new Date('2026-11-03T10:00:00.000Z');
+  const draft: DepartureDraft = { routeId: 'rtest1', day: '2026-11-05', time: 9 * 60, min: 3, decide: 24 };
+  // Thursday 09:00 in Petra: it keeps the car until 15:00, twice the route's 3 hours.
+  const view = (patch: Partial<DepartureView> = {}): DepartureView => ({
+    id: 'dtest1',
+    route_id: 'rtest1',
+    day: '2026-11-05',
+    start_time: '09:00',
+    starts_at: '2026-11-05T06:00:00.000Z',
+    ends_at: '2026-11-05T12:00:00.000Z',
+    min_passengers: 3,
+    decide_hours: 24,
+    decides_at: '2026-11-04T06:00:00.000Z',
+    status: 'scheduled',
+    cancelled_by: null,
+    seats: 7,
+    booked: 0,
+    paid: 0,
+    large_booked: 0,
+    small_booked: 0,
+    large_left: 4,
+    small_left: 2,
+    allowance: { large: 1, small: 1 },
+    ...patch,
+  });
+
+  it('are added on the routes with seats, from the next day the driver works, in their hours', () => {
+    const rides = { ...both, routes: [route(), route({ id: 'rtest2', seat: '' })] };
+    expect(seatRouteDrafts(rides).map((r) => r.id)).toEqual(['rtest1']);
+    expect(seatRouteDrafts({ ...rides, sharedRides: false })).toEqual([]);
+    // After Wednesday, Thursday; after Thursday, Saturday (Friday is off).
+    expect(firstWorkingDay(week, '2026-11-04')).toBe('2026-11-05');
+    expect(firstWorkingDay(week, '2026-11-05')).toBe('2026-11-07');
+    expect(workHoursOn(week, '2026-11-06')).toBeNull();
+    expect(workHoursOn(week, '2026-11-05')).toEqual({ from: 7 * 60, to: 21 * 60 });
+    expect(departureTimeOn(week, '2026-11-05')).toBe(7 * 60);
+    expect(stepDepartureTime(0, -1)).toBe(0);
+    expect(stepDepartureTime(23 * 60 + 30, 1)).toBe(23 * 60 + 30);
+  });
+
+  it('are checked on the phone as the API checks them: the route, the day, the hours, the time, the car', () => {
+    const problem = (patch: Partial<DepartureDraft> = {}, departures: DepartureView[] = []) =>
+      departureDraftProblem({ ...draft, ...patch }, week, [route()], departures, at)?.kind ?? null;
+    expect(problem()).toBeNull();
+    expect(problem({ routeId: null })).toBe('no_route');
+    expect(problem({ day: '2026-11-06' })).toBe('not_working_day');
+    expect(problem({ time: 6 * 60 + 30 })).toBe('outside_hours');
+    expect(problem({ time: 21 * 60 })).toBe('outside_hours');
+    // Today at 13:00 in Petra: 12:30 has gone, and 14:00 would be decided 24 hours before, already past.
+    expect(problem({ day: '2026-11-03', time: 12 * 60 + 30 })).toBe('too_late');
+    expect(problem({ day: '2026-11-03', time: 14 * 60 })).toBe('deadline_passed');
+    // The car is out 09:00–15:00: 07:00 and 14:30 can't be back in time, 15:00 can; a cancelled one keeps no car.
+    expect(problem({ time: 7 * 60 }, [view()])).toBe('car_busy');
+    expect(problem({ time: 14 * 60 + 30 }, [view()])).toBe('car_busy');
+    expect(problem({ time: 15 * 60 }, [view()])).toBeNull();
+    expect(problem({ time: 14 * 60 + 30 }, [view({ status: 'cancelled' })])).toBeNull();
+  });
+
+  it('count those still to leave, and what the car can’t go below while they come', () => {
+    const a = view({ booked: 3, large_booked: 2, small_booked: 1 });
+    const b = view({ id: 'b', booked: 5, large_booked: 1, small_booked: 2 });
+    const gone = view({ id: 'c', starts_at: '2026-11-03T09:00:00.000Z', booked: 7, large_booked: 4 });
+    const off = view({ id: 'd', status: 'cancelled', booked: 6 });
+    expect(comingDepartures([a, b, gone, off], at)).toBe(2);
+    expect(bookedOnDepartures([a, b, gone, off], at)).toEqual({ seats: 5, large: 2, small: 2 });
+    expect(bookedOnDepartures([], at)).toEqual({ seats: 0, large: 0, small: 0 });
   });
 });

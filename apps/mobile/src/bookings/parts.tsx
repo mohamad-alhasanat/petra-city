@@ -125,11 +125,18 @@ export function travellersWords(
   passengers: number,
   trip: Pick<BookedTrip, 'bags' | 'child_seats'> & { readonly ride?: BookedTrip['ride'] },
 ): string {
-  // A ride with the new Driver (Stage H2, design board 16): "2 passengers · Bags: 1 large + 2 small".
+  // A ride with the new Driver (Stage H2, design board 16): "2 passengers · Bags: 1 large + 2 small"; seats on a
+  // shared departure (Stage H3) add their seats for luggage: "2 passengers + 1 seat for luggage · …".
   if (trip.ride) {
     const { large_bags: large, small_bags: small } = trip.ride;
+    const luggage = trip.ride.luggage_seats > 0 ? trip.ride.luggage_seats : 0;
     return [
-      t('bookings.trip.passengers', { count: passengers }),
+      luggage > 0
+        ? t('bookings.ride.withLuggageSeats', {
+            passengers: t('bookings.trip.passengers', { count: passengers }),
+            count: luggage,
+          })
+        : t('bookings.trip.passengers', { count: passengers }),
       large + small > 0 ? t('bookings.ride.bags', { large, small }) : t('bookings.ride.noBags'),
     ].join(' · ');
   }
@@ -190,6 +197,9 @@ export function lineWords(
       });
     case 'group':
       return groupOf ? t('bookings.line.groupOf', { count: groupOf }) : t('bookings.line.group');
+    case 'seat':
+      // Seats on a shared departure (Stage H3): "3 seats × 20 JOD".
+      return t('bookings.ride.seats', { count: line.count, price: jod(line.price_fils) });
     case 'vehicle':
       // A ride (Stage H2): the whole car.
       if (ride) return t('bookings.ride.wholeCar');
@@ -254,6 +264,8 @@ export function statusWords(t: TFunction, b: BookingView): string {
   // "Provider didn't show", marked by Petra City (C4.2, Q255).
   if (b.status === 'cancelled' && b.no_show) return t('bookings.cancelledNoShow');
   if (b.status === 'cancelled' && b.cancelled_by === 'provider') return t('bookings.cancelledByProvider');
+  // A shared departure without its fewest passengers at its deadline (Stage H3): everyone refunded in full.
+  if (b.status === 'cancelled' && b.cancelled_by === 'minimum') return t('bookings.cancelledMinimum');
   // Cancelled from the dashboard with a reason (C2.3, Q119); a listing that left Petra City says the refund only.
   if (b.status === 'cancelled' && b.cancelled_by === 'petra_city' && b.cancel_reason) {
     return t('bookings.cancelledByPetraCity');

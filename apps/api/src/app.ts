@@ -18,6 +18,7 @@ import { reviewRoutes } from './reviews/routes.ts';
 import { documentRoutes, hourlyDocumentsCheck } from './providers/documents.ts';
 import { hourlyPurge } from './providers/purge.ts';
 import { availabilityRoutes } from './providers/availability.ts';
+import { departureRoutes } from './providers/departures.ts';
 import { profileRoutes } from './providers/profile.ts';
 import { providerUpdateRoutes } from './providers/updates.ts';
 import { notificationRoutes } from './accounts/notifications.ts';
@@ -204,9 +205,11 @@ export function createApp({
     router.use(accountRoutes({ db, config: auth, mailer, now, pack, uploads, google }));
     router.use(providerListingRoutes({ db, now, uploads }));
     router.use(availabilityRoutes({ db, now, pack }));
+    // The new Driver's shared departures (Stage H3): added and cancelled at once (Q332 A).
+    router.use(departureRoutes({ db, now, mailer, pack }));
     router.use(profileRoutes({ db, now, uploads }));
     router.use(notificationRoutes({ db, now }));
-    router.use(bookingRoutes({ db, now, mailer, open: bookingsOpen, testers: bookingTesters }));
+    router.use(bookingRoutes({ db, now, mailer, open: bookingsOpen, testers: bookingTesters, pack }));
     router.use(sandboxPayRoutes({ db, now, mailer, pack }));
     router.use(providerBookingRoutes({ db, now, mailer, pack }));
     router.use(payoutRoutes({ db, now, mailer, payoutKey }));

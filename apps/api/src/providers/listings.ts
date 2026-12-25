@@ -41,6 +41,7 @@ import {
   canMakeOffers,
   isBookedService,
   isListingType,
+  isRoutesService,
   isUlid,
   listingColumns,
   listingFromRecord,
@@ -77,6 +78,7 @@ import type { Storage } from '../storage/types.ts';
 import { dropUnusedSuggestions, optionValues } from '../content/options.ts';
 import { restaurantKnownProblems } from '../content/restaurants.ts';
 import { stayKnownProblems } from '../content/stays.ts';
+import { carAnswersOf, comingDepartures, departureSaveProblems, departureViews } from '../bookings/departures.ts';
 import { bookedRoomProblems } from '../bookings/stays.ts';
 import { answersKnownProblems } from '../content/tour.ts';
 import { toDbTime } from '../time.ts';
@@ -145,7 +147,14 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
     const places = ranks ?? (live && providerId ? await ranksOf(providerId) : new Map<string, ListingRank>());
     // Out of the app until a licence document is checked (Stage F6, Q173).
     const paused = live && providerId !== null && (await providerPaused(db, providerId, now()));
+    // A Driver listing's shared departures still to leave (Stage H3): Provider Mode's Today and Calendar show them.
+    const answers = type === 'amenities' ? carAnswersOf(row) : null;
+    const departures =
+      answers && isRoutesService(transportOf(record)?.service)
+        ? await departureViews(db, await comingDepartures(db, String(record.id), now()), answers)
+        : undefined;
     return {
+      ...(departures ? { departures } : {}),
       paused,
       old_trip: oldTrip,
       photos: await photosOf(type, String(record.id)),
@@ -391,6 +400,13 @@ export function providerListingRoutes({ db, now, uploads = null }: ProviderListi
       provider.category,
       keepKinds ? { ...input, kinds: current.kinds as string[] } : input,
     );
+    // A driver's coming shared departures keep their route, shared rides, and the car's seats and bags they hold
+    // (Stage H3): those departures are cancelled first.
+    if (type === 'amenities' && columns.details !== undefined) {
+      const answers = transportOf(columns);
+      const held = await departureSaveProblems(db, id, answers, now(), 'transport');
+      if (held.length > 0) return invalid(res, held);
+    }
     const changed = Object.keys(columns).filter((key) => canonical(columns[key]) !== canonical(current[key]));
     // Nothing changed: a draft stays as it is, and so does what already waits for review.
     if (changed.length === 0 && (!send || current.status === 'in_review')) {

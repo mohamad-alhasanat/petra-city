@@ -81,8 +81,12 @@ export type BookingStatus = (typeof BOOKING_STATUSES)[number];
  * of it and never sees it, and its code checks nobody in.
  */
 export const NOT_PAID: readonly BookingStatus[] = ['paying', 'unpaid'];
-/** Who cancelled a booking. Petra City: the listing was deleted, or the provider's approval withdrawn. */
-export const CANCELLED_BY = ['visitor', 'provider', 'petra_city'] as const;
+/**
+ * Who cancelled a booking. Petra City: the listing was deleted, or the provider's approval withdrawn. Minimum: a seat on
+ * a shared departure that had too few passengers at its deadline, cancelled by itself with a full refund (Stage H3,
+ * Q312 A); it never counts against the driver.
+ */
+export const CANCELLED_BY = ['visitor', 'provider', 'petra_city', 'minimum'] as const;
 export type CancelledBy = (typeof CANCELLED_BY)[number];
 /** What the visitor gets back (Q79): everything, or nothing (a late cancellation). Paid back from Part 6 (C3). */
 export const REFUNDS = ['full', 'none'] as const;
@@ -138,7 +142,7 @@ export const FREE_CANCELLATION_HOURS: Readonly<Record<BookingCancellation, numbe
 /**
  * A line of a booking's price, as booked (versions.ts → quoteOf; a transport trip's, questions/transport.ts → tripQuote:
  * the whole vehicle, or its hours; a place to stay's, questions/stayBooking.ts: a room type's nights at one price, or
- * its extra beds).
+ * its extra beds; the new Driver's seats on a shared departure, Stage H3).
  */
 export const PRICE_LINE_KINDS = [
   'adult',
@@ -150,5 +154,6 @@ export const PRICE_LINE_KINDS = [
   'vehicle',
   'room',
   'extra_bed',
+  'seat',
 ] as const;
 export type PriceLineKind = (typeof PRICE_LINE_KINDS)[number];

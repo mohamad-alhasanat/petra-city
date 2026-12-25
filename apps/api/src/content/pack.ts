@@ -52,6 +52,7 @@ import type {
 import { writeAudit } from '../audit.ts';
 import type { Storage } from '../storage/index.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
+import { packDepartures } from '../bookings/departures.ts';
 import { packAvailability } from './availability.ts';
 import { pausedProviderIds } from '../providers/paused.ts';
 import { packHosts } from '../providers/profile.ts';
@@ -356,6 +357,11 @@ export interface PackBuilder {
    * change between versions) written again when it changed.
    */
   refreshRanking(): Promise<{ readonly ok: boolean; readonly error: string | null }>;
+  /**
+   * A driver added or cancelled a shared departure, or one was decided at its deadline (Stage H3, Q332 A: at once):
+   * the departures file (and the other files that change between versions) written again when it changed.
+   */
+  refreshDepartures(): Promise<{ readonly ok: boolean; readonly error: string | null }>;
 }
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -418,10 +424,13 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
     return writeLive(n, 'availability', records);
   }
 
-  /** A file that changes between versions (the calendar, the reviews, the ranking), written under its fingerprint's name. */
+  /**
+   * A file that changes between versions (the calendar, the reviews, the ranking, the shared departures), written under
+   * its fingerprint's name.
+   */
   async function writeLive(
     n: number,
-    name: 'availability' | 'reviews' | 'ranking',
+    name: 'availability' | 'reviews' | 'ranking' | 'departures',
     records: readonly unknown[],
   ): Promise<PackFileEntry> {
     const body = encode({ version: n, records });
@@ -443,11 +452,13 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       // Nothing published yet: the first version takes the days.
       if (!bytes) return { ok: true, error: null };
       const manifest = JSON.parse(new TextDecoder().decode(bytes)) as PackManifest;
-      // The calendar (B2), the reviews (D1) and the ranking (Stage F1): each written again when it changed.
+      // The calendar (B2), the reviews (D1), the ranking (Stage F1) and the shared departures (Stage H3): each written
+      // again when it changed.
       const entries = [
         await writeAvailability(manifest.version, await packAvailability(db, petraDate(now()))),
         await writeLive(manifest.version, 'reviews', await packReviews(db)),
         await writeLive(manifest.version, 'ranking', await packRanking(db, await liveListings(db, now()), now())),
+        await writeLive(manifest.version, 'departures', await packDepartures(db, now())),
       ];
       const changed = entries.filter(
         (entry) => !manifest.files.some((f) => f.name === entry.name && f.sha256 === entry.sha256),
@@ -465,7 +476,7 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       return { ok: true, error: null };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      console.error(`Calendar, reviews or ranking file update failed: ${message}`);
+      console.error(`Calendar, reviews, ranking or departures file update failed: ${message}`);
       return { ok: false, error: message };
     }
   }
@@ -638,6 +649,7 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       const availability = await packAvailability(db, petraDate(started));
       const reviews = await packReviews(db);
       const ranking = await packRanking(db, await liveListings(db, started), started);
+      const departures = await packDepartures(db, started);
       for (const name of PACK_FILES) {
         if (name === 'availability') {
           entries.push(await writeAvailability(n, availability));
@@ -649,6 +661,10 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
         }
         if (name === 'ranking') {
           entries.push(await writeLive(n, 'ranking', ranking));
+          continue;
+        }
+        if (name === 'departures') {
+          entries.push(await writeLive(n, 'departures', departures));
           continue;
         }
         const records = name === 'network' ? files.network : files[name];
@@ -736,6 +752,11 @@ export function createPackBuilder({ db, now, uploads, content }: PackDependencie
       return result;
     },
     refreshRanking() {
+      const result = queue.then(() => refresh());
+      queue = result.catch(() => undefined);
+      return result;
+    },
+    refreshDepartures() {
       const result = queue.then(() => refresh());
       queue = result.catch(() => undefined);
       return result;

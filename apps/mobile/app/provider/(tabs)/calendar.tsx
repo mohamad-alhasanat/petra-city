@@ -21,6 +21,7 @@ import type { AvailabilityStatus, DayState, ListingAvailabilityView, ListingType
 import { useAccount } from '../../../src/account/AccountProvider';
 import { fieldText, formText } from '../../../src/account/errors';
 import { LoadError, Loading, listingHref, listingName } from '../../../src/provider/cards';
+import { departureState, departureWhen } from '../../../src/provider/DeparturesFields';
 import { StayCalendar } from '../../../src/provider/StayCalendar';
 import { useProviderListings } from '../../../src/provider/useProviderListings';
 import { useTheme } from '../../../src/theme';
@@ -96,6 +97,9 @@ export default function Calendar() {
   }
 
   const current: DayState = marks?.[selected] ?? 'available';
+  // A Driver listing's shared departures that day (Stage H3): a day marked takes no new seats on them (Q200).
+  const dayDepartures = (listing?.departures ?? []).filter((d) => d.day === selected);
+  const routeOf = (routeId: string) => listing?.listing.transport?.routes.find((r) => r.id === routeId);
   const shown = choice ?? current;
   const firstMonth = monthOf(today);
   const lastMonth = monthOf(last);
@@ -279,6 +283,36 @@ export default function Calendar() {
                     />
                   </View>
                 )}
+                {dayDepartures.length > 0 && listing && (
+                  <View style={styles.departures}>
+                    <AppText variant="strong" tone="text">
+                      {t('calendar.departures', { count: dayDepartures.length })}
+                    </AppText>
+                    {dayDepartures.map((d) => {
+                      const r = routeOf(d.route_id);
+                      return (
+                        <AppText key={d.id} variant="small" tone="body">
+                          {[
+                            departureWhen(t, d, r?.minutes ?? null),
+                            r ? t('pages.trip.way', { from: r.from ?? '', to: r.to ?? '' }) : null,
+                            departureState(t, d),
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </AppText>
+                      );
+                    })}
+                    <AppText variant="small" tone="muted">
+                      {t('calendar.departuresNote')}
+                    </AppText>
+                    <TextLink
+                      label={t('calendar.departuresOpen')}
+                      onPress={() =>
+                        router.push({ pathname: '/provider/add', params: { id: listing.id, open: 'workhours' } })
+                      }
+                    />
+                  </View>
+                )}
                 <AppText variant="small" tone="muted">
                   {t('calendar.hint')}
                 </AppText>
@@ -328,6 +362,7 @@ const styles = StyleSheet.create({
   centerText: { textAlign: 'center' },
   wide: { alignSelf: 'stretch', marginTop: space['2'] },
   monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space['3'] },
+  departures: { gap: space['1'] },
   monthTitle: { flexDirection: 'row', alignItems: 'center', gap: space['2'] },
   monthButton: {
     width: touchTargetMin,

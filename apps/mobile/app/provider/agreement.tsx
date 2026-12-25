@@ -15,7 +15,8 @@ import { AppText, Button, Card, Screen, layout } from '../../src/ui';
 import { Problem } from '../../src/ui/form';
 import { LegalLink } from '../../src/ui/legal';
 
-const CHANGES = ['payouts', 'contacts', 'outside', 'refunds'] as const;
+// What changed in the agreement of 2026-12-25 (Stage H3): rides and shared departures.
+const CHANGES = ['rides', 'departures'] as const;
 
 export default function NewAgreement() {
   const { t } = useTranslation();

@@ -238,11 +238,11 @@ describe('the new Driver’s whole car (Stage H2)', () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     const driver = await approvedProvider(api, owner, 'transport', 'driver@example.test');
-    // Seats only: booked from Stage H3, with the driver's departures.
+    // Seats only: booked with the driver's departures (Stage H3), never as a whole car.
     const seats = await driverListing(owner, driver, { private_rides: false, shared_rides: true });
     const sara = await visitor(api);
-    expect((await send(sara, 'GET', `/bookings/times?listing=${seats.id}&day=${DAY}`)).status).toBe(404);
-    expect((await bookRide(sara, seats, '09:00')).status).toBe(404);
+    expect((await timesOf(sara, seats)).versions).toEqual([]);
+    expect(fields(await bookRide(sara, seats, '09:00'))).toEqual(['version_id version_unavailable']);
   });
 
   it('keeps its points as booked when the driver moves them; new bookings get the new ones (1A)', async () => {

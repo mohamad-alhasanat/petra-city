@@ -25,6 +25,9 @@ import { needsChange, notificationWords, readInFull, whenLabel } from './inbox';
 export function kindIcon(kind: NotificationKind): LucideIcon {
   if (kind === 'update') return Megaphone;
   if (kind === 'booking_confirmed' || kind === 'booking_new') return CalendarCheck;
+  // A shared departure decided at its deadline (Stage H3).
+  if (kind === 'shared_ride_runs' || kind === 'departure_runs') return CalendarCheck;
+  if (kind === 'shared_ride_cancelled' || kind === 'departure_cancelled') return CalendarX;
   if (kind === 'booking_waiting' || kind === 'booking_request') return CalendarClock;
   if (kind.startsWith('booking_')) return CalendarX;
   if (kind === 'review_new') return Star;
@@ -56,8 +59,10 @@ export function NotificationRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      // Read out as sentences: a line that ends its own sentence gets no second full stop (H3 try-out, 2026-12-25).
       accessibilityLabel={[words.title, words.text, when, item.read ? null : t('notifications.new')]
         .filter(Boolean)
+        .map((part) => String(part).replace(/[.!?…]+$/, ''))
         .join('. ')}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.bg }]}
     >

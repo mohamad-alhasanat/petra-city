@@ -81,7 +81,9 @@ export type ContentKind =
   /** The Petra City order's parts of each listing on the five provider pages (Stage F1, Q170). */
   | 'ranking'
   /** Petra City's settings the app reads (Stage F8): the pin stays' distances are measured from (Q228). */
-  | 'settings';
+  | 'settings'
+  /** The new Driver's shared departures still to leave (Stage H3), by listing: seats left are read live. */
+  | 'departures';
 export type ContentRecord = Readonly<Record<string, unknown>> & { readonly id: string };
 
 export async function listRecords(db: ContentDb, kind: ContentKind): Promise<ContentRecord[]> {

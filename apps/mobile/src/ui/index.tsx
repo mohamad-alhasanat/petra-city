@@ -3,10 +3,10 @@
 import { Image } from 'expo-image';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
-import { useContext } from 'react';
+import { createContext, useCallback, useContext, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { ImageStyle, StyleProp, TextStyle, ViewStyle } from 'react-native';
+import type { ImageStyle, ScrollViewInstance, StyleProp, TextStyle, ViewInstance, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { radius, space, touchTargetMin } from '@petra-city/shared';
 import { mediaFile } from '../content/db';
@@ -90,6 +90,19 @@ export function useKeyboardOffset(): number {
  * its lower edge. `keepPosition`: what is in view stays where it is when something above it grows or shrinks (a form
  * whose quality card changes as it is filled in, F10 try-out).
  */
+/**
+ * Brings a box of the screen into sight; nothing moves when it is in view already. `top`: its top at the top of the
+ * screen (a section opened from elsewhere); otherwise to the nearest edge (a note that just appeared).
+ */
+export type Reveal = (target: ViewInstance | null, place?: 'nearest' | 'top') => void;
+const RevealContext = createContext<Reveal>(() => undefined);
+
+/**
+ * The screen's Reveal, for a note that appears where the visitor can't see it: e.g. under a list that grew above it and
+ * pushed it behind the footer (H3 try-out, 2026-12-25). Call it once the note is laid out (in an effect).
+ */
+export const useReveal = (): Reveal => useContext(RevealContext);
+
 export function Screen({
   eyebrow,
   title,
@@ -111,6 +124,22 @@ export function Screen({
   const keyboardOffset = useKeyboardOffset();
   // The footer keeps off the phone's gesture bar or buttons (H1 try-out, 2026-12-24); above a tab bar, the bar does it.
   const aboveTabBar = useContext(BottomTabBarHeightContext) !== undefined;
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const reveal = useCallback<Reveal>((target, place = 'nearest') => {
+    const scroll = scrollRef.current;
+    const inner = scroll?.getInnerViewRef();
+    if (!target || !scroll || !inner) return;
+    scroll.measureInWindow((_sx, top, _sw, height) => {
+      target.measureInWindow((_x, y, _w, h) => {
+        if (y >= top && y + Math.min(h, height) <= top + height) return;
+        // Where it is in the scrolled page: brought up to the bottom edge, or down to the top edge.
+        target.measureLayout(inner, (_left, at) => {
+          const up = place === 'nearest' && y + h > top + height;
+          scroll.scrollTo({ y: Math.max(0, up ? at + h + space['4'] - height : at - space['4']), animated: true });
+        });
+      });
+    });
+  }, []);
   return (
     <SafeAreaView
       edges={aboveTabBar ? ['top'] : ['top', 'bottom']}
@@ -124,30 +153,37 @@ export function Screen({
         keyboardVerticalOffset={keyboardOffset}
       >
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={hero ? styles.heroScroll : padded ? styles.padded : undefined}
           // Forms (account screens): a tap on a button works while the keyboard is open, and iOS scrolls the box into view.
           keyboardShouldPersistTaps="handled"
           maintainVisibleContentPosition={keepPosition ? { minIndexForVisible: 1 } : undefined}
           automaticallyAdjustKeyboardInsets
         >
-          {hero}
-          {hero ? (
-            <View style={styles.heroBody}>{children}</View>
-          ) : (
-            <>
-              {eyebrow && (
-                <AppText variant="eyebrow" tone="highlight" style={padded ? undefined : styles.headerInset}>
-                  {eyebrow}
-                </AppText>
-              )}
-              {title && (
-                <AppText variant="display" tone="text" style={[styles.title, padded ? undefined : styles.headerInset]}>
-                  {title}
-                </AppText>
-              )}
-              {children}
-            </>
-          )}
+          <RevealContext.Provider value={reveal}>
+            {hero}
+            {hero ? (
+              <View style={styles.heroBody}>{children}</View>
+            ) : (
+              <>
+                {eyebrow && (
+                  <AppText variant="eyebrow" tone="highlight" style={padded ? undefined : styles.headerInset}>
+                    {eyebrow}
+                  </AppText>
+                )}
+                {title && (
+                  <AppText
+                    variant="display"
+                    tone="text"
+                    style={[styles.title, padded ? undefined : styles.headerInset]}
+                  >
+                    {title}
+                  </AppText>
+                )}
+                {children}
+              </>
+            )}
+          </RevealContext.Provider>
         </ScrollView>
         {footer && (
           <View style={[styles.footer, { backgroundColor: colors.bg, borderTopColor: colors.border }]}>{footer}</View>

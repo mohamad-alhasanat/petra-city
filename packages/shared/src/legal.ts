@@ -14,9 +14,12 @@ import { LEGAL_MARKDOWN } from './legal.generated.ts';
  * paid only after the service has started, on the 22nd of each month; no refund once it has started; contact details
  * between the visitor and the provider once the free cancellation has ended; a booking is never moved outside the app.
  * 2026-12-02 (M1.4, Q272–Q275): Google sign-in: what Google shares and the link to the Google account (Privacy Policy
- * §3–§5); keep the Google account you sign in with to yourself (Terms §3).
+ * §3–§5); keep the Google account you sign in with to yourself (Terms §3). 2026-12-25 (Stage H, Q312, Q324, Q325, Q327,
+ * Q332, Q334, Q338): rides with a driver, confirmed at once and bookable up to the pickup; shared departures, their seats
+ * and bags, and their minimum passengers by a deadline, cancelled and refunded in full automatically (Terms §4,
+ * Provider Agreement §3 and §5).
  */
-export const LEGAL_VERSION = '2026-12-02';
+export const LEGAL_VERSION = '2026-12-25';
 
 export const LEGAL_DOCUMENTS = ['terms', 'privacy', 'provider'] as const;
 export type LegalDocument = (typeof LEGAL_DOCUMENTS)[number];

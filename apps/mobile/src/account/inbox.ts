@@ -31,7 +31,10 @@ export const needsChange = (kind: NotificationKind): boolean =>
   kind === 'listings_paused' ||
   kind === 'document_refused' ||
   // Payouts (C4.2): add your payout details so Petra City can pay you.
-  kind === 'payout_details_needed';
+  kind === 'payout_details_needed' ||
+  // A shared departure without its fewest passengers at its deadline (Stage H3): the visitor's and the driver's.
+  kind === 'shared_ride_cancelled' ||
+  kind === 'departure_cancelled';
 
 /**
  * A decision whose reason is read nowhere else in the app, because the review or the reply it is about is gone (D3):
@@ -62,6 +65,18 @@ const PROVIDER_REVIEW_KINDS: readonly NotificationKind[] = [
 /** Licence documents' notices (Stage F6, Q208): their note is the day the listings leave the app. */
 const DATED_KINDS: readonly NotificationKind[] = ['documents_needed', 'documents_reminder'];
 
+/** Reasons followed by another sentence: a reason typed without a full stop gets one (H3 try-out, 2026-12-25). */
+const REASON_THEN_MORE: readonly NotificationKind[] = [
+  'booking_declined',
+  'booking_expired',
+  'booking_cancelled',
+  'booking_petra_city_cancelled',
+];
+const sentence = (words: string): string => {
+  const trimmed = words.trim();
+  return /[.!?…]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+};
+
 /** "Thursday 3 December", in Petra. */
 const dayWords = (iso: string): string =>
   new Date(iso).toLocaleDateString('en-GB', {
@@ -79,7 +94,13 @@ export function notificationWords(t: TFunction, n: AccountNotificationView): { t
   if (n.kind === 'update') {
     return { title: n.subject ?? t('notifications.kinds.update.title'), text: n.note ?? '' };
   }
-  const note = n.note && DATED_KINDS.includes(n.kind) ? dayWords(n.note) : (n.note ?? '');
+  const note = !n.note
+    ? ''
+    : DATED_KINDS.includes(n.kind)
+      ? dayWords(n.note)
+      : REASON_THEN_MORE.includes(n.kind)
+        ? sentence(n.note)
+        : n.note;
   const values = { subject: n.subject ?? '', note };
   const text = n.note
     ? t(`notifications.kinds.${n.kind}.textWithNote`, values)

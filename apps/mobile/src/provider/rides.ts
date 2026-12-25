@@ -7,13 +7,17 @@ import {
   MAX_ROUTES,
   MIN_ROUTE_MINUTES,
   PHOTOS_TO_SEND,
+  RIDE_KEEPS_ROUTES,
   ROUTE_MINUTES_STEP,
   WEEK_DAYS,
+  addDays,
   contactInText,
+  decidesAtOf,
   inJordan,
   newVersionId,
+  startsAtOf,
 } from '@petra-city/shared';
-import type { Position, RouteInput, RoutePointInput, TransportInput, WeekDay } from '@petra-city/shared';
+import type { DepartureView, Position, RouteInput, RoutePointInput, TransportInput, WeekDay } from '@petra-city/shared';
 import type { DayDraft, WeekDraft } from '../content/week';
 
 /** A route's meeting point (A) or drop-off point (B) as the driver set it (Q327): their words and the exact pin. */
@@ -298,6 +302,8 @@ export function ridesChecks(input: {
   readonly languages: number;
   readonly description: string;
   readonly days: number;
+  /** The shared departures coming (Stage H3): none is a reminder, not a stop (design board 9). */
+  readonly departures: number;
   /** The provider has a phone for visitors: the API refuses to send a booked listing without it (C4.1, Q263). */
   readonly visitorPhone: boolean;
 }): RidesCheck[] {
@@ -372,6 +378,18 @@ export function ridesChecks(input: {
       blocking: true,
       step: 'workhours',
     },
+    // Shared rides need departures before visitors can book seats (design board 9): a reminder, not a stop.
+    ...(rides.sharedRides
+      ? [
+          {
+            key: input.departures > 0 ? 'departures_ok' : 'departures_none',
+            values: { count: input.departures },
+            ok: input.departures > 0,
+            blocking: false,
+            step: 'workhours',
+          } satisfies RidesCheck,
+        ]
+      : []),
     // Only while it is missing (H1 try-out, 2026-12-24: every line was ticked, then the send was refused for it).
     ...(input.visitorPhone
       ? []
@@ -386,4 +404,100 @@ export function ridesChecks(input: {
           } satisfies RidesCheck,
         ]),
   ];
+}
+
+// ── Shared departures (design board 8; Stage H3, Q312, Q314, Q323, Q324, Q332, Q340 B) ──────────────────────────────
+
+/** The routes visitors book seats on: shared rides offered, with a seat price, its time and both points. */
+export const seatRouteDrafts = (rides: RidesDraft): RouteDraft[] =>
+  rides.sharedRides
+    ? rides.routes.filter((r) => wholeJodFils(r.seat) !== null && r.meeting !== null && r.dropoff !== null)
+    : [];
+
+/** A new departure as typed: its route, its day, the time it leaves (minutes), its fewest passengers, its deadline. */
+export interface DepartureDraft {
+  readonly routeId: string | null;
+  readonly day: string;
+  readonly time: number;
+  readonly min: number;
+  /** Decided this many hours before it leaves (6 to 72, every 6). */
+  readonly decide: number;
+}
+
+const weekDayOfDay = (day: string): WeekDay => WORK_DAYS[new Date(`${day}T12:00:00Z`).getUTCDay()] ?? 'sun';
+
+/** A day's working hours in minutes, or null when the driver does not work that day (design board 8). */
+export function workHoursOn(week: WeekDraft, day: string): { readonly from: number; readonly to: number } | null {
+  const d = week[weekDayOfDay(day)];
+  const from = minutesOfTime(d.from);
+  const to = minutesOfTime(d.to);
+  return d.open && from !== null && to !== null && to > from ? { from, to } : null;
+}
+
+/** The time a departure leaves, one 30-minute step earlier or later, within the day (00:00 to 23:30). */
+export const stepDepartureTime = (minutes: number, by: 1 | -1): number =>
+  Math.min(LAST_TIME, Math.max(0, minutes + by * 30));
+
+/** A day's first working time for a new departure, or 09:00 when the driver does not work it. */
+export const departureTimeOn = (week: WeekDraft, day: string): number => workHoursOn(week, day)?.from ?? 9 * 60;
+
+/** The next days from tomorrow, the first the driver works: where a new departure starts (null: none in a year). */
+export function firstWorkingDay(week: WeekDraft, today: string): string | null {
+  for (let i = 1; i <= 366; i++) {
+    const day = addDays(today, i);
+    if (workHoursOn(week, day)) return day;
+  }
+  return null;
+}
+
+/** A departure that keeps the car: waiting for its passengers or running (a cancelled one no longer does). */
+export const keepsCar = (d: Pick<DepartureView, 'status'>): boolean => d.status !== 'cancelled';
+
+/** The departures still to leave that keep the car: Check and send counts them (design board 9). */
+export const comingDepartures = (departures: readonly DepartureView[], at: Date): number =>
+  departures.filter((d) => keepsCar(d) && Date.parse(d.starts_at) > at.getTime()).length;
+
+/** Why a new departure can't be added, checked on the phone first in the design's words; the API checks again. */
+export type DepartureProblem =
+  | { readonly kind: 'no_route' }
+  | { readonly kind: 'not_working_day' }
+  | { readonly kind: 'outside_hours'; readonly from: number; readonly to: number }
+  | { readonly kind: 'too_late' }
+  | { readonly kind: 'deadline_passed' }
+  | { readonly kind: 'car_busy'; readonly with: DepartureView };
+
+export function departureDraftProblem(
+  draft: DepartureDraft,
+  week: WeekDraft,
+  routes: readonly RouteDraft[],
+  departures: readonly DepartureView[],
+  at: Date,
+): DepartureProblem | null {
+  const route = routes.find((r) => r.id === draft.routeId);
+  if (!route) return { kind: 'no_route' };
+  const hours = workHoursOn(week, draft.day);
+  if (!hours) return { kind: 'not_working_day' };
+  if (draft.time < hours.from || draft.time >= hours.to) return { kind: 'outside_hours', ...hours };
+  const startsAt = startsAtOf(draft.day, timeOfMinutes(draft.time));
+  if (startsAt.getTime() <= at.getTime()) return { kind: 'too_late' };
+  if (decidesAtOf(startsAt, draft.decide).getTime() <= at.getTime()) return { kind: 'deadline_passed' };
+  // The one car (Q314, Q324): each departure keeps it for twice its route's time, the trip and the way back.
+  const start = startsAt.getTime();
+  const end = start + RIDE_KEEPS_ROUTES * route.minutes * 60_000;
+  const clash = departures.find((d) => keepsCar(d) && Date.parse(d.starts_at) < end && Date.parse(d.ends_at) > start);
+  return clash ? { kind: 'car_busy', with: clash } : null;
+}
+
+/** What the car can't go below while departures are coming (the API refuses it too): their seats and bags booked. */
+export function bookedOnDepartures(
+  departures: readonly DepartureView[],
+  at: Date,
+): {
+  readonly seats: number;
+  readonly large: number;
+  readonly small: number;
+} {
+  const coming = departures.filter((d) => keepsCar(d) && Date.parse(d.starts_at) > at.getTime());
+  const most = (pick: (d: DepartureView) => number) => Math.max(0, ...coming.map(pick));
+  return { seats: most((d) => d.booked), large: most((d) => d.large_booked), small: most((d) => d.small_booked) };
 }

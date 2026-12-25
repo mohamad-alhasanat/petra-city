@@ -103,6 +103,7 @@ import { listingPublished, listingSentBack } from '../accounts/emails.ts';
 import { notifyProvider } from '../accounts/notifications.ts';
 import type { Storage } from '../storage/types.ts';
 import { emailCancelledBookings } from '../bookings/routes.ts';
+import { departureSaveProblems } from '../bookings/departures.ts';
 import { bookedRoomProblems } from '../bookings/stays.ts';
 import { deleteFiles, deleteRecord, logDeleted } from './delete.ts';
 import { optionValues } from './options.ts';
@@ -620,6 +621,11 @@ export function contentRoutes({
         const rooms = kept?.stay.rooms ?? null;
         problems.push(...(await bookedRoomProblems(db, id, rooms, petraDate(now()), 'details.stay.rooms')));
       }
+    }
+    // A driver's coming shared departures (Stage H3) keep their route, shared rides, and the car's seats and bags they
+    // hold: those departures are cancelled first.
+    if (type === 'amenities' && id && data.details !== undefined) {
+      problems.push(...(await departureSaveProblems(db, id, transportOf(data), now(), 'details.transport')));
     }
     if (type === 'places' || type === 'activities' || type === 'amenities') {
       await check('price_unit', 'price_unit');

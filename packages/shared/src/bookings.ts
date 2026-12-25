@@ -26,7 +26,7 @@ import { petraDate } from './events.ts';
 import { todayHours } from './hours.ts';
 import { providerShareFils } from './listings.ts';
 import { IdSchema } from './model.ts';
-import type { BookedStay, BookedTrip } from './model.ts';
+import type { BookedStay, BookedTrip, DepartureCancelledBy, DepartureStatus } from './model.ts';
 import type { BookingContactView, MoneyLineView } from './payouts.ts';
 import type { PaidState, PaymentView } from './payments.ts';
 import { StayRequestSchema } from './questions/stayBooking.ts';
@@ -270,9 +270,11 @@ export const BookingRequestSchema = z
     trip: TripRequestSchema.optional(),
     /**
      * A ride on the new Driver's route (Stage H2; questions/transport.ts): the passengers and the luggage by size. Its
-     * route is `version_id`; the whole car is booked.
+     * route is `version_id`; the whole car is booked, or seats on the departure named (Stage H3).
      */
     ride: RideRequestSchema.optional(),
+    /** Seats on one of the driver's shared departures (Stage H3): the departure, on the route `version_id`. */
+    departure_id: IdSchema.optional(),
     /**
      * A place to stay (Stage F9; questions/stayBooking.ts): check-out (the day is check-in), the room types taken, each
      * child's age and the expected arrival; the adults are the booking's adults.
@@ -303,6 +305,20 @@ export const BookingReasonRequestSchema = z.strictObject({
     .refine((text) => !contactInText(text), 'contact_in_text'),
 });
 export type BookingReasonRequest = z.infer<typeof BookingReasonRequestSchema>;
+
+/**
+ * The driver removes a shared departure (Stage H3, Q332 A): one nobody has booked goes at once; one with bookings is
+ * cancelled, each visitor refunded in full, with a reason they read (as any booking the provider cancels, Q116).
+ */
+export const DepartureCancelRequestSchema = z.strictObject({
+  reason: z
+    .string()
+    .trim()
+    .max(BOOKING_REASON_MAX, 'text_too_long')
+    .refine((text) => !contactInText(text), 'contact_in_text')
+    .optional(),
+});
+export type DepartureCancelRequest = z.infer<typeof DepartureCancelRequestSchema>;
 
 /**
  * POST /marketplace/bookings/:id/cancel (C2.3, Q119): Petra City's reason, which the visitor and the provider read. It
@@ -388,6 +404,55 @@ export interface BookedParty {
  */
 export interface BookedTripView extends BookedTrip {
   readonly kept_until: string | null;
+  /** Seats on a shared departure (Stage H3): the departure as it stands now; null (or missing) for every other trip. */
+  readonly departure?: DepartureView | null;
+}
+
+/**
+ * A shared departure as it stands (Stage H3; design boards 8, 10, 15 and 16): its route, when it leaves, its fewest
+ * passengers and deadline, whether it runs yet, and the car's seats and bags with those booked (being paid for,
+ * confirmed or checked in). Its seats are the car's passengers (Q334 A); each seat's bag allowance is the car's bags ÷
+ * its seats, rounded up (Q325 A).
+ */
+export interface DepartureView {
+  readonly id: string;
+  readonly route_id: string;
+  readonly day: string;
+  readonly start_time: string;
+  readonly starts_at: string;
+  /** Until when it keeps the car: twice the route's time, the trip and the way back (Q324). */
+  readonly ends_at: string;
+  readonly min_passengers: number;
+  readonly decide_hours: number;
+  readonly decides_at: string;
+  readonly status: DepartureStatus;
+  readonly cancelled_by: DepartureCancelledBy | null;
+  readonly seats: number;
+  /** Seats held: paid, or being paid for (kept 15 minutes). */
+  readonly booked: number;
+  /** Seats paid: a driver cancelling a departure with any gives their reason (Q116). */
+  readonly paid: number;
+  /** Bags its bookings bring, and those left (the car’s bags, first come, first served: Q325). */
+  readonly large_booked: number;
+  readonly small_booked: number;
+  readonly large_left: number;
+  readonly small_left: number;
+  /** Each seat's bag allowance. */
+  readonly allowance: { readonly large: number; readonly small: number };
+}
+
+/** GET and POST /account/listings/amenities/:id/departures: the listing's departures from today, soonest first. */
+export interface ListingDeparturesView {
+  readonly departures: readonly DepartureView[];
+}
+
+/**
+ * GET /bookings/departures?listing=&route=: a route's departures visitors can book seats on (Stage H3), soonest
+ * first, read live: the seats and bags left change as others book.
+ */
+export interface RideDeparturesView {
+  readonly route_id: string;
+  readonly departures: readonly DepartureView[];
 }
 
 /** A booking as its visitor sees it (My bookings, A booking): everything needed offline at the meeting point. */

@@ -828,6 +828,11 @@
     "words": "In words",
     "large_bags": "Large suitcases",
     "small_bags": "Small bags and carry-ons",
+    "luggage_seats": "Seats for luggage",
+    "departure_id": "Departure",
+    "route_id": "Route",
+    "min_passengers": "Minimum passengers",
+    "decide_hours": "Decided",
     "features": "Vehicle features",
     "pickup": "Pickup",
     "dropoff": "Drop-off",
@@ -1092,6 +1097,9 @@
         "save": "saved, without sending it yet,",
         "send": "sent for review",
         "calendar": "marked days in the calendar of",
+        "departure": "added a shared departure to",
+        "departure_cancel": "cancelled a shared departure, with its bookings, of",
+        "departure_remove": "removed a shared departure from",
         "photo_add": "added a photo to",
         "photo_remove": "removed a photo from",
         "rooms": "kept back rooms in the calendar of"
@@ -1422,6 +1430,18 @@
     "flight_invalid": "Letters and digits only, for example RJ 183.",
     "vehicle_taken": "That vehicle was just booked at that time. Choose another time.",
     "car_taken": "The car was just booked at that time. Choose another time.",
+    "seats_left": "Not that many seats are left on this departure.",
+    "departure_unavailable": "This departure can no longer be booked. Choose another.",
+    "departure_cancelled": "This departure was cancelled. Choose another.",
+    "route_no_seats": "Choose a route visitors book seats on: shared rides offered, with a seat price, its time and both points.",
+    "deadline_passed": "That deadline has passed already: choose a later day, or fewer hours before.",
+    "not_working_day": "Not a working day (Working hours). Choose another day.",
+    "outside_hours": "That time is outside the working hours that day.",
+    "car_busy": "The car is busy then: another departure or a booked ride keeps it.",
+    "departures_coming": "Shared departures are coming: cancel them before shared rides stop.",
+    "route_has_departures": "A route with coming departures stays, with its seat price, time and both points: cancel those departures first.",
+    "seats_booked": "A departure already has more seats booked than that: the car can’t take fewer passengers.",
+    "bags_booked": "A departure already has more of these bags booked: the car can’t take fewer.",
     "room_needed": "Add at least one room type.",
     "too_many_rooms": "At most 10 room types.",
     "too_many_beds": "At most 6 bed types in one room type.",
@@ -1857,7 +1877,9 @@
           "Working hours: visitors pick a pickup time only inside them, every 30 minutes. Booking: only the cancellation rule, free until 24 hours before the pickup or non-refundable; a driver's ride can be booked up to its pickup and is confirmed at once. Its card shows “From” its cheapest whole car, or its cheapest seat when it offers shared rides only.",
           "In Listings to review, a driver's listing shows its rides, each route with its prices, its time and both points (their words and coordinates), the car and its features, and the points on the map of Jordan. Publishing needs at least one route, every route's places, prices, time and both points inside Jordan, the car's passengers and bags, and the working hours. The map of Jordan is read from our hosting; when it can't be reached, the district map shows instead and says that points outside the district are not on it.",
           "Trips booked the old way (a one-way transfer, a return the same day, by the hour or a full day) left the app with the new Driver: Home → App content lists them as left out, with the reason. Their drivers see Add your routes in Provider Mode, with the listing's photos and words kept; once its routes are sent and you publish them, the listing is back. Bookings already made still run, and Marketplace → Bookings still shows their way and vehicle.",
-          "A ride booked in the app shows in Marketplace → Bookings as The ride: the route and Whole car, the pickup, the meeting and drop-off points as the driver had set them when it was booked, when the car is kept (the ride and the way back), who’s travelling with their bags, and both points on a map. Its price is one price for the whole car. Visitors and the driver get the route and both points, with a map link, in their emails."
+          "A ride booked in the app shows in Marketplace → Bookings as The ride: the route and Whole car, the pickup, the meeting and drop-off points as the driver had set them when it was booked, when the car is kept (the ride and the way back), who’s travelling with their bags, and both points on a map. Its price is one price for the whole car. Visitors and the driver get the route and both points, with a map link, in their emails.",
+          "Shared rides: drivers add their departures themselves in Provider Mode, on Hours and departures (a route, a day, a time, the fewest passengers and a deadline from 6 to 72 hours before it leaves). They apply at once, without review, and phones get them with the calendar. Each seat comes with its share of the car’s bags (the bags ÷ the seats, rounded up), and a visitor may book extra seats for luggage at the seat price; everyone, babies too, takes a seat. Seats are confirmed at once. At the deadline Petra City decides by itself, every minute: with enough passengers booked, the departure runs and everyone is told; with too few, it is cancelled and everyone on it is refunded in full, with an email (it doesn’t count against the driver). A driver can remove a departure with no seats booked, or cancel one with bookings, giving a reason: everyone on it is refunded in full. A departure and a whole-car booking never keep the car at the same time, and a driver can’t lower the car’s seats or bags below what is booked, or remove a route that has departures coming.",
+          "A seat booking shows in Marketplace → Bookings as The ride with Shared seats: its seats, any seats for luggage, the bags, and The departure, with its seats booked, its bags left and whether it runs. Its price is per seat. Changes lists the departures drivers add, remove or cancel."
         ],
         "images": [
           {
@@ -2226,7 +2248,8 @@
     "cancelledBy": {
       "visitor": "Cancelled by the visitor",
       "provider": "Cancelled by the provider",
-      "petra_city": "Cancelled by Petra City"
+      "petra_city": "Cancelled by Petra City",
+      "minimum": "Cancelled: too few passengers by the deadline"
     },
     "refund": {
       "full": "full refund",
@@ -2342,7 +2365,9 @@
       "room": "{{name}}, {{nights}} × {{price}}",
       "extraBed": "Extra bed, {{name}}: {{nights}} × {{price}}",
       "rooms": "{{name}}, {{rooms}} × {{nights}} × {{price}}",
-      "extraBeds": "Extra beds, {{name}}: {{beds}} × {{nights}} × {{price}}"
+      "extraBeds": "Extra beds, {{name}}: {{beds}} × {{nights}} × {{price}}",
+      "seats_one": "{{count}} seat × {{price}}",
+      "seats_other": "{{count}} seats × {{price}}"
     },
     "free": "Free",
     "cancellation": "Cancellation",
@@ -2353,7 +2378,8 @@
       "title": "The ride",
       "route": "Route",
       "kinds": {
-        "car": "Whole car"
+        "car": "Whole car",
+        "seat": "Shared seats"
       },
       "meeting": "Meeting point",
       "dropoff": "Drop-off point",
@@ -2366,7 +2392,20 @@
       "small_other": "{{count}} small bags",
       "pointsMap": "Meeting and drop-off points",
       "pointsHint": "As the driver had set them when this booking was made: A is the meeting point, B the drop-off point.",
-      "pointName": "{{point}}: {{words}}"
+      "pointName": "{{point}}: {{words}}",
+      "pricePerSeat": "{{price}} a seat",
+      "luggageSeats_one": "{{count}} seat for luggage",
+      "luggageSeats_other": "{{count}} seats for luggage",
+      "departure": "The departure",
+      "departureLine": "{{booked}} of {{seats}} seats booked · bags left: {{large}} large, {{small}} small",
+      "departureRuns_one": "runs: it has reached its minimum of {{count}}",
+      "departureRuns_other": "runs: it has reached its minimum of {{count}}",
+      "departureNeeds_one": "runs if {{count}} passenger books by {{deadline}}",
+      "departureNeeds_other": "runs if {{count}} passengers book by {{deadline}}",
+      "departureCancelled": {
+        "minimum": "cancelled: too few passengers",
+        "provider": "cancelled by the driver"
+      }
     },
     "trip": {
       "title": "The trip",

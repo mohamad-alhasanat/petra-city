@@ -309,6 +309,25 @@ export const MAX_ROUTE_MINUTES = 720;
 /** The car's passengers (everyone, babies too, Q334 A) and its luggage space (Q325), as the design's steppers. */
 export const MAX_CAR_PASSENGERS = 50;
 export const MAX_CAR_BAGS = 30;
+/**
+ * A shared departure's deadline (Stage H3, Q312 A, Q323 A; design board 8's "Decided" stepper): how many hours before
+ * it leaves its fewest passengers must have booked, in 6-hour steps from 6 to 72 hours, 24 to start with.
+ */
+export const DECIDE_HOURS_MIN = 6;
+export const DECIDE_HOURS_MAX = 72;
+export const DECIDE_HOURS_STEP = 6;
+export const DECIDE_HOURS_START = 24;
+/** A new departure's fewest passengers to start with (design board 8), never more than the car takes. */
+export const MIN_PASSENGERS_START = 3;
+/**
+ * Where a shared departure stands (Stage H3): open for seats until its deadline; then it runs (its fewest passengers
+ * booked) or it is cancelled (too few: everyone refunded in full, Q312 A; or the driver cancelled it, Q332 A).
+ */
+export const DEPARTURE_STATUSES = ['scheduled', 'runs', 'cancelled'] as const;
+export type DepartureStatus = (typeof DEPARTURE_STATUSES)[number];
+/** Who cancelled a departure: the driver (Q332 A), or its deadline with too few passengers (Q312 A). */
+export const DEPARTURE_CANCELLED_BY = ['provider', 'minimum'] as const;
+export type DepartureCancelledBy = (typeof DEPARTURE_CANCELLED_BY)[number];
 /** The words of a meeting or drop-off point, and of a route's From and To. */
 export const POINT_WORDS_MAX = 200;
 /** A transport listing's vehicles, its versions (Q163, Q212): at most 3. */
@@ -1415,6 +1434,13 @@ export const NOTIFICATION_KINDS = [
   // Payouts (C4.2, migration 041): a payout was sent (it opens its statement); add your payout details.
   'payout_sent',
   'payout_details_needed',
+  // Shared departures (Stage H3, migration 045): to the visitor, their shared ride runs (it reached its fewest
+  // passengers by its deadline), or it was cancelled with too few and they are refunded in full (Q312 A); to the
+  // driver, the same for their departure.
+  'shared_ride_runs',
+  'shared_ride_cancelled',
+  'departure_runs',
+  'departure_cancelled',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -1459,14 +1485,16 @@ export const BookedPointSchema = z.object({
 });
 export type BookedPoint = z.infer<typeof BookedPointSchema>;
 
-/** How a ride is booked: the whole car (Stage H2). Seats on a shared departure come with Stage H3. */
-export const RIDE_KINDS = ['car'] as const;
+/** How a ride is booked: the whole car (Stage H2), or seats on one of the driver's shared departures (Stage H3). */
+export const RIDE_KINDS = ['car', 'seat'] as const;
 export type RideKind = (typeof RIDE_KINDS)[number];
 
 /**
  * The new Driver's ride as booked (Stage H2; design board 16): how it is booked, its route's time (the car is kept for
  * twice it), its meeting and drop-off points as they were (1A), and the luggage by size (Q325). The route is the
- * booking's version, its From and To the trip's.
+ * booking's version, its From and To the trip's. Seats (Stage H3): the passengers are the booking's `guests`, and its
+ * seats (`places_used`) are those and the seats booked for luggage (Mohamad's note, 2026-12-23); its departure is the
+ * booking's `departure_id`.
  */
 export const BookedRideSchema = z.object({
   kind: z.enum(RIDE_KINDS),
@@ -1475,6 +1503,7 @@ export const BookedRideSchema = z.object({
   dropoff: BookedPointSchema,
   large_bags: z.int().min(0).max(MAX_CAR_BAGS),
   small_bags: z.int().min(0).max(MAX_CAR_BAGS),
+  luggage_seats: z.int().min(0).max(MAX_CAR_PASSENGERS).default(0),
 });
 export type BookedRide = z.infer<typeof BookedRideSchema>;
 
@@ -1624,9 +1653,38 @@ export const BookingSchema = z.strictObject({
   /** "Provider didn't show" (C4.2, Q255, Q258): when Petra City marked it, and who. */
   no_show_at: DateTimeSchema.nullable(),
   no_show_by: IdSchema.nullable(),
+  /** Seats on a shared departure (Stage H3, migration 045): that departure; null for every other booking. */
+  departure_id: IdSchema.nullable(),
   created_at: DateTimeSchema,
   updated_at: DateTimeSchema,
 });
+
+/**
+ * One of the new Driver's shared departures (Stage H3, migration 045; Q306 A, Q312 A, Q323 A, Q332 A; design board 8):
+ * a route of the listing, the day and time it leaves (Petra) and that moment, until when it keeps the car (twice the
+ * route's time, the trip and the way back, Q324), the fewest passengers it runs with and its deadline (hours before it
+ * leaves, and that moment). Added and cancelled by the driver at once, without review (Q332 A). At its deadline it runs
+ * or, with too few passengers, it is cancelled and everyone refunded in full.
+ */
+export const TransportDepartureSchema = z.strictObject({
+  id: IdSchema,
+  listing_id: IdSchema,
+  route_id: z.string().regex(VERSION_ID_PATTERN),
+  day: DateSchema,
+  start_time: z.string().regex(START_TIME_PATTERN),
+  starts_at: DateTimeSchema,
+  ends_at: DateTimeSchema,
+  min_passengers: z.int().min(1).max(MAX_CAR_PASSENGERS),
+  decide_hours: z.int().min(DECIDE_HOURS_MIN).max(DECIDE_HOURS_MAX),
+  decides_at: DateTimeSchema,
+  status: z.enum(DEPARTURE_STATUSES),
+  cancelled_by: z.enum(DEPARTURE_CANCELLED_BY).nullable(),
+  /** When it was decided at its deadline, or cancelled. */
+  decided_at: DateTimeSchema.nullable(),
+  created_at: DateTimeSchema,
+  updated_at: DateTimeSchema,
+});
+export type TransportDeparture = z.infer<typeof TransportDepartureSchema>;
 
 /**
  * A provider's payout details (C4, Q247; migration 040; payouts.ts): how they are paid and the last 4 characters of
@@ -1836,6 +1894,7 @@ export const TABLES = {
   room_nights: { schema: RoomNightSchema, extraColumns: [] },
   account_notifications: { schema: AccountNotificationSchema, extraColumns: [] },
   bookings: { schema: BookingSchema, extraColumns: [] },
+  transport_departures: { schema: TransportDepartureSchema, extraColumns: [] },
   payments: { schema: PaymentSchema, extraColumns: ['token_hash'] },
   payout_details: { schema: PayoutDetailsSchema, extraColumns: ['sealed'] },
   payouts: { schema: PayoutSchema, extraColumns: [] },

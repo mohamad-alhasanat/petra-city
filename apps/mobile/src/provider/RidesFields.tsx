@@ -126,7 +126,10 @@ export function RidesOfferedFields({ form, set, error, tried }: RidesProps & { t
       />
       <Problem
         text={
-          (tried && none) || fieldProblem(error, 'transport.private_rides') ? t('provider.rides.ridesNeeded') : null
+          (tried && none) || fieldProblem(error, 'transport.private_rides')
+            ? t('provider.rides.ridesNeeded')
+            : // Shared rides stay on while departures are coming (Stage H3).
+              (fieldText(t, error, 'transport.shared_rides') ?? null)
         }
       />
       <Card style={styles.block}>
@@ -699,15 +702,33 @@ function CountField({
   );
 }
 
-/** Step 5, Capacity (design board 5): passengers, then large and small bags, and a shared seat's allowance. */
-export function CapacityFields({ form, set, error, tried }: RidesProps & { tried: boolean }) {
+/**
+ * Step 5, Capacity (design board 5): passengers, then large and small bags, and a shared seat's allowance. While shared
+ * departures are coming, the car can't go below the seats and bags they have booked (Stage H3: the API refuses it too).
+ */
+export function CapacityFields({
+  form,
+  set,
+  error,
+  tried,
+  booked = { seats: 0, large: 0, small: 0 },
+}: RidesProps & { tried: boolean; booked?: { seats: number; large: number; small: number } }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const rides = form.rides;
-  const problem = (key: 'passengers' | 'largeBags' | 'smallBags', field: string) =>
-    fieldProblem(error, `transport.${field}`) || (tried && rides[key] === null)
-      ? t('provider.rides.numberNeeded')
-      : null;
+  const floorWords = {
+    passengers: t('provider.rides.seatsBooked', { count: booked.seats }),
+    largeBags: t('provider.rides.largeBooked', { count: booked.large }),
+    smallBags: t('provider.rides.smallBooked', { count: booked.small }),
+  };
+  const floor = { passengers: booked.seats, largeBags: booked.large, smallBags: booked.small };
+  const problem = (key: 'passengers' | 'largeBags' | 'smallBags', field: string) => {
+    const code = fieldProblem(error, `transport.${field}`);
+    if (code === 'seats_booked' || code === 'bags_booked') return floorWords[key];
+    if (code || (tried && rides[key] === null)) return t('provider.rides.numberNeeded');
+    // At the floor the minus stops: say why (design board 5).
+    return floor[key] > 0 && rides[key] === floor[key] ? floorWords[key] : null;
+  };
   const large = rides.largeBags ?? 0;
   const small = rides.smallBags ?? 0;
   const allowance = bagAllowance(rides);
@@ -718,7 +739,7 @@ export function CapacityFields({ form, set, error, tried }: RidesProps & { tried
         icon={icon(Users)}
         label={t('provider.rides.passengers')}
         value={rides.passengers}
-        min={1}
+        min={Math.max(1, booked.seats)}
         max={MAX_CAR_PASSENGERS}
         onChange={(passengers) => setRides(form, set, { passengers })}
         error={problem('passengers', 'passengers')}
@@ -728,7 +749,7 @@ export function CapacityFields({ form, set, error, tried }: RidesProps & { tried
         icon={icon(Luggage)}
         label={t('provider.rides.large')}
         value={rides.largeBags}
-        min={0}
+        min={booked.large}
         max={MAX_CAR_BAGS}
         onChange={(largeBags) => setRides(form, set, { largeBags })}
         error={problem('largeBags', 'large_bags')}
@@ -737,7 +758,7 @@ export function CapacityFields({ form, set, error, tried }: RidesProps & { tried
         icon={icon(Backpack)}
         label={t('provider.rides.small')}
         value={rides.smallBags}
-        min={0}
+        min={booked.small}
         max={MAX_CAR_BAGS}
         onChange={(smallBags) => setRides(form, set, { smallBags })}
         error={problem('smallBags', 'small_bags')}
@@ -816,8 +837,17 @@ export function RideAboutFields({ form, set, error }: RidesProps) {
   );
 }
 
-/** Step 8, Working hours (design board 8): each day on or off, from and to in 30-minute steps; then cancellation. */
-export function WorkHoursFields({ form, set, error, tried }: RidesProps & { tried: boolean }) {
+/**
+ * Step 8, Working hours (design board 8): each day on or off, from and to in 30-minute steps; the shared departures
+ * when shared rides are offered (Stage H3, `departures`); then cancellation.
+ */
+export function WorkHoursFields({
+  form,
+  set,
+  error,
+  tried,
+  departures = null,
+}: RidesProps & { tried: boolean; departures?: ReactNode }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const week = form.week;
@@ -895,6 +925,7 @@ export function WorkHoursFields({ form, set, error, tried }: RidesProps & { trie
         })}
       </View>
       <Problem text={(tried && none) || fieldProblem(error, 'hours') ? t('provider.rides.daysNeeded') : null} />
+      {departures}
       <View style={styles.top}>
         <CancellationFields form={form} set={set} error={error} hint={t('provider.rides.cancellationHint')} />
       </View>
@@ -910,6 +941,8 @@ export function RidesCheckList({ checks, onGo }: { checks: readonly RidesCheck[]
     <View style={[styles.checks, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       {checks.map((c, i) => {
         const bad = !c.ok && c.blocking;
+        // Not there yet but not a stop (shared departures, design board 9): the same mark, the sending goes on.
+        const warn = !c.ok;
         const text = t(`provider.rides.check.${c.key}`, c.values);
         return (
           <Pressable
@@ -923,7 +956,7 @@ export function RidesCheckList({ checks, onGo }: { checks: readonly RidesCheck[]
               pressed && { backgroundColor: colors.bg },
             ]}
           >
-            {bad ? (
+            {warn ? (
               <CircleAlert color={colors.attention} size={20} strokeWidth={2} />
             ) : (
               <CircleCheck color={colors.highlight} size={20} strokeWidth={2} />
