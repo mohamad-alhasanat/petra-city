@@ -22,6 +22,7 @@ import pinFuel from '../../assets/map-pins/fuel.png';
 import pinParking from '../../assets/map-pins/parking.png';
 import pinPolice from '../../assets/map-pins/police.png';
 import pinAirport from '../../assets/map-pins/airport.png';
+import pinCar from '../../assets/map-pins/car.png';
 
 export type PinGlyph =
   | 'landmark'
@@ -46,7 +47,8 @@ export type PinGlyph =
   | 'fuel'
   | 'parking'
   | 'police'
-  | 'airport';
+  | 'airport'
+  | 'car';
 
 /** Each pin glyph as an SDF image: the map tints it with the theme's colours. */
 export const PIN_IMAGES: Record<PinGlyph, { source: number; sdf: true }> = {
@@ -73,4 +75,5 @@ export const PIN_IMAGES: Record<PinGlyph, { source: number; sdf: true }> = {
   parking: { source: pinParking, sdf: true },
   police: { source: pinPolice, sdf: true },
   airport: { source: pinAirport, sdf: true },
+  car: { source: pinCar, sdf: true },
 };

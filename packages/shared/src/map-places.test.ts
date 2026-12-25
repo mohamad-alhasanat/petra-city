@@ -60,6 +60,8 @@ describe('the places around a ride’s points (Q342 A, 2026-12-25)', () => {
     expect(matchOf(icon, 'guest_house')).toBe('accommodation');
     expect(matchOf(icon, 'ruins')).toBe('landmark');
     expect(matchOf(icon, 'bus_station')).toBe('transport');
+    expect(matchOf(icon, 'car_rental')).toBe('car');
+    expect(matchOf(icon, 'taxi')).toBe('car');
     expect(matchOf(icon, 'aerodrome')).toBe('airport');
     expect(matchOf(icon, 'pharmacy')).toBe('pharmacy');
     expect(matchOf(icon, 'atm')).toBe('atm');

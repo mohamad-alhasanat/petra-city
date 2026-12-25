@@ -23,7 +23,8 @@ export const PLACE_ICON_KINDS = {
     'wilderness_hut',
   ],
   airport: ['aerodrome', 'terminal'],
-  transport: ['bus_station', 'bus_stop', 'station', 'halt', 'taxi', 'car_rental', 'ferry_terminal', 'bicycle_rental'],
+  transport: ['bus_station', 'bus_stop', 'station', 'halt', 'ferry_terminal', 'bicycle_rental'],
+  car: ['car_rental', 'taxi'],
   landmark: [
     'attraction',
     'museum',
@@ -209,6 +210,7 @@ const PLACE_ORDER: Readonly<Record<PlaceIcon | 'name_only', number>> = {
   accommodation: 1,
   airport: 1,
   transport: 2,
+  car: 2,
   landmark: 2,
   viewpoint: 3,
   info: 3,

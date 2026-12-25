@@ -36,6 +36,7 @@ const PIN_GLYPHS = {
   parking: 'square-parking',
   police: 'shield',
   airport: 'plane',
+  car: 'car',
 } as const;
 
 /** The glyph's size on the map at icon-size 1, in points (the round pin around it is drawn by the map). */
