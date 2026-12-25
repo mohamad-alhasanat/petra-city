@@ -57,6 +57,19 @@ describe('notification words', () => {
     );
   });
 
+  it('end a typed reason with a full stop when another sentence follows it, and name a shared departure', () => {
+    const cancelled = item({ kind: 'booking_cancelled', note: 'Test reason', target_type: 'booking' });
+    expect(notificationWords(t, cancelled).text).toBe('Test Listing. Reason: Test reason. You get a full refund.');
+    const kept = item({ kind: 'booking_cancelled', note: 'Test reason!', target_type: 'booking' });
+    expect(notificationWords(t, kept).text).toBe('Test Listing. Reason: Test reason! You get a full refund.');
+    // Stage H3: the visitor's shared ride is named by its departure, as the driver's is.
+    const runs = item({ kind: 'shared_ride_runs', note: 'Test A to Test B, Tuesday 29 December at 09:00' });
+    expect(notificationWords(t, runs)).toEqual({
+      title: 'Your shared ride runs',
+      text: 'Test Listing, Test A to Test B, Tuesday 29 December at 09:00: enough passengers booked by its deadline, so it runs. Your booking is in My bookings.',
+    });
+  });
+
   it("show an update's own title and the opening of its message", () => {
     const update = item({ kind: 'update', subject: 'Test update', note: 'Test message.', target_type: 'update' });
     expect(notificationWords(t, update)).toEqual({ title: 'Test update', text: 'Test message.' });

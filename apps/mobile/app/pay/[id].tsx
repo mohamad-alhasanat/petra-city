@@ -134,7 +134,15 @@ export default function Pay() {
   const paid = paidCharge(payments);
   // A ride (Stage H2): its route, and the car kept rather than places.
   const route = rideRouteWords(t, booking.trip);
-  const keptKey = booking.stay ? 'stays.keptUntil' : route ? 'pay.rideKeptUntil' : 'pay.keptUntil';
+  // Seats on a shared departure (Stage H3) are kept, not the car.
+  const seats = booking.trip?.ride?.kind === 'seat';
+  const keptKey = booking.stay
+    ? 'stays.keptUntil'
+    : seats
+      ? 'pay.seatsKeptUntil'
+      : route
+        ? 'pay.rideKeptUntil'
+        : 'pay.keptUntil';
   const bookTitle = route ? t('pages.ride.bookRide') : t('bookings.book');
   const summary = (
     <Card style={styles.summary}>
@@ -215,7 +223,15 @@ export default function Pay() {
           {t('pay.lapsedTitle')}
         </AppText>
         <AppText tone="body">
-          {t(booking.stay ? 'stays.lapsedText' : route ? 'pay.rideLapsedText' : 'pay.lapsedText')}
+          {t(
+            booking.stay
+              ? 'stays.lapsedText'
+              : seats
+                ? 'pay.seatsLapsedText'
+                : route
+                  ? 'pay.rideLapsedText'
+                  : 'pay.lapsedText',
+          )}
         </AppText>
         {summary}
       </Screen>

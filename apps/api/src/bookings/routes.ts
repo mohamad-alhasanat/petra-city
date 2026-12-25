@@ -880,12 +880,12 @@ async function departureListing(db: Knex, d: TransportDeparture) {
 async function tellDriver(
   db: Knex,
   d: TransportDeparture,
+  listing: Awaited<ReturnType<typeof departureListing>>,
   runs: boolean,
   booked: number,
   at: Date,
   mailer: Mailer | null | undefined,
 ): Promise<void> {
-  const listing = await departureListing(db, d);
   if (!listing.providerAccount) return;
   const mail: emails.MailDeparture = { listing_name: listing.name, ...listing.route, departure: d, booked };
   await notify(
@@ -944,8 +944,11 @@ export async function settleDepartures(db: Knex, at: Date, mailer?: Mailer | nul
     });
     if (!outcome) continue;
     decided += 1;
+    // Each visitor's notification names the departure, as the driver's does (two seats on one car, H3 try-out).
+    const listing = await departureListing(db, d);
+    const words = emails.departureWords({ listing_name: listing.name, ...listing.route, departure: d, booked: 0 });
     for (const b of outcome.bookings) {
-      await tell(db, b.account_id, outcome.runs ? 'shared_ride_runs' : 'shared_ride_cancelled', b, at);
+      await tell(db, b.account_id, outcome.runs ? 'shared_ride_runs' : 'shared_ride_cancelled', b, at, words);
       const email = await emailOf(db, b.account_id);
       const mail = await mailBooking(db, b);
       await send(
@@ -954,7 +957,7 @@ export async function settleDepartures(db: Knex, at: Date, mailer?: Mailer | nul
       );
       if (!outcome.runs) await emailRefunds(db, b, outcome.refunds.get(b.id) ?? [], mailer);
     }
-    await tellDriver(db, d, outcome.runs, outcome.booked, at, mailer);
+    await tellDriver(db, d, listing, outcome.runs, outcome.booked, at, mailer);
   }
   return decided;
 }

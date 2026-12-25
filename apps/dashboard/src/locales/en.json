@@ -2398,8 +2398,8 @@
       "luggageSeats_other": "{{count}} seats for luggage",
       "departure": "The departure",
       "departureLine": "{{booked}} of {{seats}} seats booked · bags left: {{large}} large, {{small}} small",
-      "departureRuns_one": "runs: it has its {{count}} passenger",
-      "departureRuns_other": "runs: it has its {{count}} passengers",
+      "departureRuns_one": "runs: it has reached its minimum of {{count}}",
+      "departureRuns_other": "runs: it has reached its minimum of {{count}}",
       "departureNeeds_one": "runs if {{count}} passenger books by {{deadline}}",
       "departureNeeds_other": "runs if {{count}} passengers book by {{deadline}}",
       "departureCancelled": {

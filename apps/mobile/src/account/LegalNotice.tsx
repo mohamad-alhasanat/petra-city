@@ -15,7 +15,8 @@ import { Sheet } from '../ui/Sheet';
 import { useAccount } from './AccountProvider';
 
 const SEEN_KEY = 'petra_legal_notice_seen';
-const CHANGES = ['noRefund', 'contacts', 'phone'] as const;
+// What changed in the Terms of Use of 2026-12-25 (Stage H3): rides and shared departures.
+const CHANGES = ['rides', 'shared'] as const;
 
 function seenVersion(): string | null {
   try {

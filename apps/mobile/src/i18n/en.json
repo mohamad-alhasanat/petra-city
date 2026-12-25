@@ -2217,7 +2217,6 @@
       "day": "Day",
       "dayA11y": "Day: {{day}}. Opens the calendar.",
       "chooseDay": "Choose the day",
-      "greyedDays": "Greyed days: you don’t work then (Working hours).",
       "time": "Time",
       "earlier": "Earlier time",
       "later": "Later time",
@@ -2246,7 +2245,11 @@
       "cancelText": "Each visitor gets a full refund, as the Provider Agreement says, and reads your reason in the app and by email. It counts as a cancellation by you.",
       "cancelTextPaying": "Its seats are only being paid for now: nothing is charged, and those visitors are told the departure was cancelled.",
       "reasonOptional": "Your reason (optional)",
-      "cancelYes": "Cancel the departure"
+      "cancelYes": "Cancel the departure",
+      "offDays": "Crossed-out days: you don’t work then (Working hours).",
+      "removeAsk": "Remove this departure? Nobody has booked a seat on it.",
+      "removeYes": "Remove",
+      "removeKeep": "Keep it"
     }
   },
   "providerTabs": {
@@ -2602,10 +2605,10 @@
       "withLuggageSeats_other": "{{passengers}} + {{count}} seats for luggage",
       "seats_one": "{{count}} seat × {{price}}",
       "seats_other": "{{count}} seats × {{price}}",
-      "runs_one": "It runs: it has its {{count}} passenger.",
-      "runs_other": "It runs: it has its {{count}} passengers.",
-      "runsIf_one": "It runs if at least {{count}} passenger books by {{deadline}}; {{booked}} have so far. If not, you’re refunded in full, automatically.",
-      "runsIf_other": "It runs if at least {{count}} passengers book by {{deadline}}; {{booked}} have so far. If not, you’re refunded in full, automatically."
+      "runs_one": "It runs: it has reached its minimum of {{count}}.",
+      "runs_other": "It runs: it has reached its minimum of {{count}}.",
+      "runsIf_one": "It runs if at least {{count}} passenger books by {{deadline}}; {{booked}} booked so far. If not, you’re refunded in full, automatically.",
+      "runsIf_other": "It runs if at least {{count}} passengers book by {{deadline}}; {{booked}} booked so far. If not, you’re refunded in full, automatically."
     },
     "phone": "Your phone",
     "phoneHint": "With your country code, for example +44 7700 900123. Kept in your account for next time.",
@@ -2955,12 +2958,13 @@
       },
       "shared_ride_runs": {
         "title": "Your shared ride runs",
-        "text": "{{subject}}: enough passengers booked by its deadline, so it runs. Your booking is in My bookings."
+        "text": "{{subject}}: enough passengers booked by its deadline, so it runs. Your booking is in My bookings.",
+        "textWithNote": "{{subject}}, {{note}}: enough passengers booked by its deadline, so it runs. Your booking is in My bookings."
       },
       "shared_ride_cancelled": {
         "title": "Your shared ride is cancelled",
         "text": "{{subject}}: too few passengers booked by its deadline, so it is cancelled. You get a full refund, automatically.",
-        "textWithNote": "{{subject}}: too few passengers booked by its deadline, so it is cancelled. Reason: {{note}} You get a full refund, automatically."
+        "textWithNote": "{{subject}}, {{note}}: too few passengers booked by its deadline, so it is cancelled. You get a full refund, automatically."
       },
       "departure_runs": {
         "title": "Your shared departure runs",
@@ -3114,7 +3118,9 @@
     "paidWaitingText": "The provider confirms within 24 hours. If they do not, you get a full refund. We tell you in Notifications and by email.",
     "paidConfirmedText": "Your booking is confirmed. Show your code when you arrive: it works without internet.",
     "myBookings": "My bookings",
-    "seeBooking": "See the booking"
+    "seeBooking": "See the booking",
+    "seatsKeptUntil": "Your seats are kept for you until {{time}}; after that they go back to others.",
+    "seatsLapsedText": "Nothing was charged, and the seats went back to others. You can book again from the listing."
   },
   "receipt": {
     "title": "Receipt",
@@ -3546,12 +3552,12 @@
       "capSeats": "Your {{count}} seats allow {{bags}}.",
       "extraSeat": "Book an extra seat for more.",
       "rule": {
-        "runs_one": "This departure runs: it already has its {{count}} passenger.",
-        "runs_other": "This departure runs: it already has its {{count}} passengers.",
-        "reaches_one": "With your seats, this departure reaches its {{count}} passenger and runs.",
-        "reaches_other": "With your seats, this departure reaches its {{count}} passengers and runs.",
-        "needs_one": "It runs if at least {{count}} passenger books by {{deadline}}. With yours, {{booked}} have. If not, it’s cancelled and you’re refunded in full, automatically.",
-        "needs_other": "It runs if at least {{count}} passengers book by {{deadline}}. With yours, {{booked}} have. If not, it’s cancelled and you’re refunded in full, automatically."
+        "runs_one": "This departure runs: it has already reached its minimum of {{count}}.",
+        "runs_other": "This departure runs: it has already reached its minimum of {{count}}.",
+        "reaches_one": "With your seats, this departure reaches its minimum of {{count}} and runs.",
+        "reaches_other": "With your seats, this departure reaches its minimum of {{count}} and runs.",
+        "needs_one": "It runs if at least {{count}} passenger books by {{deadline}}. With yours, that’s {{booked}} booked. If not, it’s cancelled and you’re refunded in full, automatically.",
+        "needs_other": "It runs if at least {{count}} passengers book by {{deadline}}. With yours, that’s {{booked}} booked. If not, it’s cancelled and you’re refunded in full, automatically."
       },
       "perSeatPrice": "{{amount}} JOD a seat",
       "seatSummary": "{{route}} · shared seats",
@@ -3574,7 +3580,10 @@
       "sharedDateLede": "Shared rides leave at the departure’s time.",
       "bagsSummary": "Your bags: {{large}} large + {{small}} small.",
       "bagsSummarySeats_one": "Your bags: {{large}} large + {{small}} small, with {{count}} seat for luggage.",
-      "bagsSummarySeats_other": "Your bags: {{large}} large + {{small}} small, with {{count}} seats for luggage."
+      "bagsSummarySeats_other": "Your bags: {{large}} large + {{small}} small, with {{count}} seats for luggage.",
+      "stepCheck": "Check and pay",
+      "checkTitle": "Check and pay",
+      "noBagsSummary": "No bags."
     },
     "stay": {
       "metres": "{{amount}} m",
@@ -3941,10 +3950,8 @@
     "lede": "Please read it and accept it before you send or change a listing. Everything else works as usual.",
     "whatChanged": "What changed",
     "changes": {
-      "payouts": "You are paid only after the service has started: on the 22nd of each month, to your IBAN, CliQ alias or CliQ mobile number. Petra City pays the transfer fees.",
-      "contacts": "Add a phone for visitors. Once you confirm a booking and its free cancellation has ended, you and the visitor see each other's name and phone.",
-      "outside": "Never move a booking made through Petra City outside it.",
-      "refunds": "Once a service has started, nothing is refunded. If you don't come, Petra City may refund the visitor in full."
+      "rides": "For drivers: a ride is confirmed as soon as the visitor pays, and every passenger, babies too, takes a seat at the seat price.",
+      "departures": "For drivers: shared departures apply at once, without review. One with too few passengers at its deadline is cancelled and everyone on it is refunded in full; it does not count as the driver’s cancellation."
     },
     "read": "Read the Provider Agreement",
     "agree": "I have read and accept the Provider Agreement",
@@ -3954,11 +3961,10 @@
     "updateApp": "Update Petra City from your app store to read and accept the new Provider Agreement."
   },
   "legalNotice": {
-    "title": "Our Terms of Use and Privacy Policy changed",
+    "title": "Our Terms of Use changed",
     "changes": {
-      "noRefund": "Once a service has started, nothing is refunded.",
-      "contacts": "Once your booking is confirmed and its free cancellation has ended, you and the provider see each other's name and phone, until 3 days after it ends.",
-      "phone": "We ask for your phone when you book, and keep it in your account for next time."
+      "rides": "Rides with a driver: you book the driver’s set routes, and your booking is confirmed as soon as you pay. A booking made after its free cancellation has ended is not refunded if you cancel it.",
+      "shared": "Shared departures: everyone, babies too, takes a seat. If too few passengers book by the departure’s deadline, it is cancelled and you get a full refund, automatically."
     },
     "ok": "OK"
   },

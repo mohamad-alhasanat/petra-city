@@ -1,6 +1,7 @@
 // The new Driver's shared departures, at step 8, Hours and departures (Stage H3; Mohamad, 2026-12-21 to 2026-12-24,
 // Q306, Q312, Q314, Q323, Q324, Q332, Q340 B; design approved 2026-12-24, All designs → Transportation, board 8): each
-// departure with its seats booked, its bags left and whether it runs yet; X removes one nobody has booked, or cancels
+// departure with its seats booked, its bags left and whether it runs yet; X removes one nobody has booked (asked once more
+// in its row, H3 try-out, 2026-12-25), or cancels
 // one with seats booked (each visitor refunded in full and told, with the driver's reason: Q116); and Add a departure:
 // a route visitors book seats on, a day the driver works, a time inside its working hours, the fewest passengers it
 // runs with and how many hours before it leaves that is decided. A change applies at once, without review (Q332 A).
@@ -8,9 +9,10 @@
 // Needs a connection.
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Users, X } from 'lucide-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import type { ViewInstance } from 'react-native';
 import {
   BOOKING_DAYS_AHEAD,
   DECIDE_HOURS_MAX,
@@ -34,7 +36,7 @@ import { formText } from '../account/errors';
 import { MonthButton, StepButton } from '../bookings/bookParts';
 import { momentWords, shortDay } from '../bookings/parts';
 import { useTheme } from '../theme';
-import { AppText, Button, Card } from '../ui';
+import { AppText, Button, Card, useReveal } from '../ui';
 import { addMonths, monthName, monthOf } from '../ui/calendar';
 import { MonthGrid } from '../ui/days';
 import { TextLink } from '../ui/detail';
@@ -126,10 +128,13 @@ export function DeparturesFields({
   form,
   departures,
   beforeAdd,
+  revealOnOpen = false,
 }: {
   listingId: string | null;
   form: ListingDraft;
   departures: DeparturesState;
+  /** Opened from Today or Calendar: the card is brought into sight, below the week's hours. */
+  revealOnOpen?: boolean;
   /** Saves the draft first, so the API checks the same hours and routes the driver sees (none: it waits for review). */
   beforeAdd: (() => Promise<void>) | null;
 }) {
@@ -157,7 +162,15 @@ export function DeparturesFields({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<DepartureProblem | null>(null);
   const [error, setError] = useState<unknown>(null);
-  const [done, setDone] = useState<string | null>(null);
+  // Added: under the Add button, brought into sight (the list above it grew). Removed: where its row was.
+  const [added, setAdded] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<{ readonly index: number; readonly words: string } | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [removeError, setRemoveError] = useState<unknown>(null);
+  const reveal = useReveal();
+  const headRef = useRef<ViewInstance>(null);
+  const messagesRef = useRef<ViewInstance>(null);
+  const revealed = useRef(false);
 
   const list = departures.view?.departures ?? [];
   const routeOf = (id: string): RouteDraft | undefined => rides.routes.find((r) => r.id === id);
@@ -167,8 +180,20 @@ export function DeparturesFields({
     setDraft((d) => ({ ...d, ...patch }));
     setProblem(null);
     setError(null);
-    setDone(null);
+    setAdded(null);
+    setRemoved(null);
   };
+  const loaded = departures.view !== null || departures.error !== null;
+  useEffect(() => {
+    if (!revealOnOpen || revealed.current || !loaded) return;
+    revealed.current = true;
+    reveal(headRef.current, 'top');
+  }, [revealOnOpen, loaded, reveal]);
+  // What Add answered, once it is laid out.
+  const answered = added !== null || problem !== null || error !== null;
+  useEffect(() => {
+    if (answered) reveal(messagesRef.current);
+  }, [answered, added, problem, error, reveal]);
   const weekday = (day: string) =>
     new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
 
@@ -218,7 +243,9 @@ export function DeparturesFields({
     );
     setProblem(found);
     setError(null);
-    setDone(null);
+    setAdded(null);
+    setRemoved(null);
+    setConfirming(null);
     if (found || !route) return;
     setBusy(true);
     try {
@@ -234,7 +261,7 @@ export function DeparturesFields({
         },
       });
       departures.setView(view);
-      setDone(
+      setAdded(
         t('provider.departures.added', {
           when: departureWhen(t, { day: draft.day, start_time: timeOfMinutes(draft.time) }, null),
         }),
@@ -265,10 +292,13 @@ export function DeparturesFields({
       });
       return;
     }
+    const index = list.findIndex((x) => x.id === d.id);
     setBusy(true);
-    setError(null);
+    setRemoveError(null);
     setProblem(null);
-    setDone(null);
+    setError(null);
+    setAdded(null);
+    setRemoved(null);
     try {
       departures.setView(
         await authed<ListingDeparturesView>(`/account/listings/amenities/${listingId}/departures/${d.id}/cancel`, {
@@ -276,14 +306,22 @@ export function DeparturesFields({
           body: {},
         }),
       );
-      setDone(t('provider.departures.removed', { when }));
+      setConfirming(null);
+      setRemoved({ index: Math.max(0, index), words: t('provider.departures.removed', { when }) });
     } catch (e) {
-      setError(e);
+      setRemoveError(e);
     } finally {
       setBusy(false);
     }
   }
 
+  const removedNote = removed && (
+    <View accessibilityLiveRegion="polite" style={[styles.item, { borderTopColor: colors.border }]}>
+      <AppText variant="small" tone="highlight">
+        {removed.words}
+      </AppText>
+    </View>
+  );
   const ruleWords = t('provider.departures.rule', { count: min, hours: draft.decide });
   const stepper = (
     label: string,
@@ -291,8 +329,8 @@ export function DeparturesFields({
     less: { label: string; disabled: boolean; onPress: () => void },
     more: { label: string; disabled: boolean; onPress: () => void },
   ) => (
-    <View style={styles.stepRow}>
-      <AppText tone="body" style={styles.grow}>
+    <View style={styles.gap}>
+      <AppText variant="small" tone="body">
         {label}
       </AppText>
       <View style={styles.stepper}>
@@ -307,7 +345,7 @@ export function DeparturesFields({
 
   return (
     <Card style={styles.card}>
-      <View style={styles.head}>
+      <View ref={headRef} style={styles.head}>
         <Users color={colors.highlight} size={18} strokeWidth={2} />
         <AppText variant="eyebrow" tone="highlight">
           {t('provider.departures.title')}
@@ -324,55 +362,100 @@ export function DeparturesFields({
         </View>
       ) : !departures.view && listingId ? (
         <ActivityIndicator color={colors.highlight} style={styles.gap} />
-      ) : list.length === 0 ? (
-        <AppText tone="text" style={styles.gap}>
-          {t('provider.departures.none')}
-        </AppText>
       ) : (
         <View>
-          {list.map((d) => {
+          {list.map((d, i) => {
             const r = routeOf(d.route_id);
             const when = departureWhen(t, d, r?.minutes ?? null);
             const started = Date.parse(d.starts_at) <= Date.now();
             const canChange = keepsCar(d) && !started;
+            const asking = confirming === d.id;
             return (
-              <View key={d.id} style={[styles.item, { borderTopColor: colors.border }]}>
-                <View style={styles.grow}>
-                  <AppText tone="text">{r ? routeLabel(r) : t('provider.departures.routeGone')}</AppText>
-                  <AppText variant="small" tone="muted">
-                    {when}
-                  </AppText>
-                  {keepsCar(d) && (
-                    <AppText variant="small" tone="muted">
-                      {t('provider.departures.booked', {
-                        booked: d.booked,
-                        seats: d.seats,
-                        large: d.large_left,
-                        small: d.small_left,
-                      })}
-                    </AppText>
-                  )}
-                  <AppText variant="small" tone={d.status === 'cancelled' ? 'muted' : 'highlight'}>
-                    {departureState(t, d)}
-                  </AppText>
-                </View>
-                {canChange && (
-                  <Pressable
-                    onPress={() => void remove(d)}
-                    disabled={busy}
-                    accessibilityRole="button"
-                    accessibilityLabel={t(
-                      d.booked > 0 ? 'provider.departures.cancelA11y' : 'provider.departures.removeA11y',
-                      { when },
+              <Fragment key={d.id}>
+                {removed?.index === i && removedNote}
+                <View style={[styles.item, { borderTopColor: colors.border }]}>
+                  <View style={styles.itemRow}>
+                    <View style={styles.grow}>
+                      <AppText tone="text">{r ? routeLabel(r) : t('provider.departures.routeGone')}</AppText>
+                      <AppText variant="small" tone="muted">
+                        {when}
+                      </AppText>
+                      {keepsCar(d) && (
+                        <AppText variant="small" tone="muted">
+                          {t('provider.departures.booked', {
+                            booked: d.booked,
+                            seats: d.seats,
+                            large: d.large_left,
+                            small: d.small_left,
+                          })}
+                        </AppText>
+                      )}
+                      <AppText variant="small" tone={d.status === 'cancelled' ? 'muted' : 'highlight'}>
+                        {departureState(t, d)}
+                      </AppText>
+                    </View>
+                    {canChange && (
+                      <Pressable
+                        // Seats booked: its own screen. Nobody has booked: asked once more here, X again closes it.
+                        onPress={() => {
+                          if (d.booked > 0) {
+                            void remove(d);
+                            return;
+                          }
+                          setConfirming(asking ? null : d.id);
+                          setRemoveError(null);
+                        }}
+                        disabled={busy}
+                        accessibilityRole="button"
+                        accessibilityLabel={t(
+                          d.booked > 0 ? 'provider.departures.cancelA11y' : 'provider.departures.removeA11y',
+                          { when },
+                        )}
+                        accessibilityState={d.booked > 0 ? undefined : { expanded: asking }}
+                        style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+                      >
+                        <X color={colors.textMuted} size={18} strokeWidth={2} />
+                      </Pressable>
                     )}
-                    style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
-                  >
-                    <X color={colors.textMuted} size={18} strokeWidth={2} />
-                  </Pressable>
-                )}
-              </View>
+                  </View>
+                  {asking && (
+                    <View style={styles.confirm}>
+                      <View accessibilityLiveRegion="polite">
+                        <AppText variant="small" tone="body">
+                          {t('provider.departures.removeAsk')}
+                        </AppText>
+                      </View>
+                      <View style={styles.confirmRow}>
+                        <View style={styles.grow}>
+                          <Button
+                            kind="outline"
+                            label={t('provider.departures.removeKeep')}
+                            onPress={() => setConfirming(null)}
+                            disabled={busy}
+                          />
+                        </View>
+                        <View style={styles.grow}>
+                          <Button
+                            kind="attention"
+                            label={busy ? t('common.wait') : t('provider.departures.removeYes')}
+                            onPress={() => void remove(d)}
+                            disabled={busy}
+                          />
+                        </View>
+                      </View>
+                      <Problem text={formText(t, removeError, [])} />
+                    </View>
+                  )}
+                </View>
+              </Fragment>
             );
           })}
+          {removed && removed.index >= list.length && removedNote}
+          {list.length === 0 && (
+            <AppText tone="text" style={styles.gap}>
+              {t('provider.departures.none')}
+            </AppText>
+          )}
         </View>
       )}
 
@@ -469,13 +552,17 @@ export function DeparturesFields({
             />
           </>
         )}
-        <Problem text={problem ? problemWords(problem) : null} />
-        <Problem text={formText(t, error, [])} />
-        {done && (
-          <View accessibilityLiveRegion="polite">
-            <AppText variant="small" tone="highlight">
-              {done}
-            </AppText>
+        {answered && (
+          <View ref={messagesRef} style={styles.messages}>
+            <Problem text={problem ? problemWords(problem) : null} />
+            <Problem text={formText(t, error, [])} />
+            {added && (
+              <View accessibilityLiveRegion="polite">
+                <AppText variant="small" tone="highlight">
+                  {added}
+                </AppText>
+              </View>
+            )}
           </View>
         )}
       </View>
@@ -547,7 +634,7 @@ export function DeparturesFields({
           blockMarked
         />
         <AppText variant="small" tone="muted" style={styles.gap}>
-          {t('provider.departures.greyedDays')}
+          {t('provider.departures.offDays')}
         </AppText>
       </Sheet>
     </Card>
@@ -591,13 +678,11 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space['2'] },
   grow: { flex: 1 },
   gap: { gap: space['1'], marginTop: space['2'] },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space['3'],
-    paddingVertical: space['3'],
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
+  item: { gap: space['3'], paddingVertical: space['3'], borderTopWidth: StyleSheet.hairlineWidth },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: space['3'] },
+  confirm: { gap: space['2'] },
+  confirmRow: { flexDirection: 'row', gap: space['3'] },
+  messages: { gap: space['2'] },
   iconButton: { minWidth: touchTargetMin, minHeight: touchTargetMin, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.7 },
   addBox: { gap: space['3'], paddingTop: space['3'], marginTop: space['2'], borderTopWidth: StyleSheet.hairlineWidth },
@@ -610,10 +695,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: space['3'] },
+  // Its words above it ("Minimum passengers" broke mid-word beside it on a narrow phone, H3 try-out, 2026-12-25).
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space['2'] },
-  // As wide as its longest words ("72 h before"), so the + button never moves.
-  stepValue: { width: space['24'], textAlign: 'center' },
+  stepValue: { flex: 1, textAlign: 'center' },
   sheetList: { gap: space['2'] },
   option: { borderWidth: 1, borderRadius: radius.xl, padding: space['4'], minHeight: touchTargetMin },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space['2'] },

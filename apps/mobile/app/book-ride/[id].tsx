@@ -486,7 +486,9 @@ export default function BookRide() {
               ? 'pages.ride.stepSeats'
               : stepId === 'price'
                 ? 'pages.ride.step2'
-                : 'pages.ride.step3',
+                : shared
+                  ? 'pages.ride.stepCheck'
+                  : 'pages.ride.step3',
         )}
       />
 
@@ -697,7 +699,7 @@ export default function BookRide() {
       {stepId === 'pay' && shared && quote && departure && startsAt && (
         <>
           <AppText variant="display" tone="text" style={styles.title}>
-            {t('pages.ride.dateTitle')}
+            {t('pages.ride.checkTitle')}
           </AppText>
           <AppText tone="body">{t('pages.ride.sharedDateLede')}</AppText>
           {/* The departure, its rule and the party's bags (design board 17, step 5). */}
@@ -717,7 +719,9 @@ export default function BookRide() {
             <AppText variant="small" tone="muted">
               {fit.luggageSeats > 0
                 ? t('pages.ride.bagsSummarySeats', { count: fit.luggageSeats, large: seatLarge, small: seatSmall })
-                : t('pages.ride.bagsSummary', { large: seatLarge, small: seatSmall })}
+                : seatLarge + seatSmall > 0
+                  ? t('pages.ride.bagsSummary', { large: seatLarge, small: seatSmall })
+                  : t('pages.ride.noBagsSummary')}
             </AppText>
           </Card>
           <Card style={styles.gapTop}>

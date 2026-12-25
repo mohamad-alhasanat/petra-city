@@ -63,7 +63,9 @@ function capWords(t: TFunction, cap: BagCap, size: 'large' | 'small', seats: num
 function Seat({ icon }: { icon: SeatIcon }) {
   const { colors } = useTheme();
   const ink = icon === 'mine' ? colors.highlight : colors.textMuted;
-  return <User color={ink} fill={icon === 'free' ? 'transparent' : ink} size={26} strokeWidth={2} />;
+  // Yours: filled with the sand fill, so it stands apart from the grey booked seats in the light theme too (H3 try-out).
+  const fill = icon === 'free' ? 'transparent' : icon === 'mine' ? colors.highlightFill : ink;
+  return <User color={ink} fill={fill} size={26} strokeWidth={2} />;
 }
 
 /** A departure's seats as icons, read out as one sentence (design boards 10 and 17). */

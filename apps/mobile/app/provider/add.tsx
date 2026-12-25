@@ -633,6 +633,7 @@ export default function AddListing() {
                 listingId={existing?.id ?? null}
                 form={form}
                 departures={departures}
+                revealOnOpen={open === 'workhours'}
                 // Saved first, so the API checks the hours and routes shown; what waits for review stays as sent.
                 beforeAdd={
                   waiting

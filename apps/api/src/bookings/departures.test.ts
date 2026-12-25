@@ -308,6 +308,8 @@ describe('a driver’s shared departures (Stage H3)', () => {
       refund: 'full',
     });
     expect((await inbox(sara))[0]).toMatchObject({ kind: 'shared_ride_cancelled', target_id: few.id });
+    // Named by its departure, as the driver's is (H3 try-out, 2026-12-25).
+    expect((await inbox(sara))[0]?.note).toMatch(/ to .*, .* at \d\d:\d\d$/);
     expect((await inbox(driver))[0]).toMatchObject({ kind: 'departure_cancelled', target_id: listing.id });
     expect(api.mails.map((m) => m.subject)).toEqual(
       expect.arrayContaining([

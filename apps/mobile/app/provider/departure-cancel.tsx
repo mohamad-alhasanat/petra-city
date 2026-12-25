@@ -79,8 +79,8 @@ export default function DepartureCancel() {
         onChangeText={setReason}
         multiline
         maxLength={BOOKING_REASON_MAX}
+        // No keyboard at first: it would hide the departure (H3 try-out, 2026-12-25).
         error={fieldText(t, error, 'reason')}
-        autoFocus={paid > 0}
       />
       <View style={styles.count}>
         <AppText variant="small" tone="muted">
