@@ -1,10 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { themes } from './design-tokens.ts';
-import { PLACE_ICONS, PLACE_ICON_KINDS, PLACE_NAME_ONLY_KINDS, placeColours, withRidePlaces } from './map-places.ts';
+import { PLACE_ICON_KINDS, PLACE_NAME_ONLY_KINDS, placeColours, withRidePlaces } from './map-places.ts';
 
-const root = fileURLToPath(new URL('../../../', import.meta.url));
+// The checks against the app's real map styles and pin files are in scripts/map/places.test.ts.
 
 interface Layer {
   readonly id: string;
@@ -13,9 +11,18 @@ interface Layer {
   readonly paint?: Record<string, unknown>;
 }
 
-/** The app's map of Jordan in a theme, as `pnpm map:app` wrote it. */
-const jordanStyle = (theme: 'dark' | 'light') =>
-  JSON.parse(readFileSync(`${root}apps/mobile/src/map/style-jordan-${theme}.json`, 'utf8')) as { layers: Layer[] };
+/** A map style shaped like ours: a road layer and the base map's places layer (names only, a few kinds). */
+const style = (halo: string): { readonly layers: readonly Layer[] } => ({
+  layers: [
+    { id: 'roads_minor', paint: { 'line-color': '#333333' } },
+    {
+      id: 'pois',
+      filter: ['all', ['in', ['get', 'kind'], ['literal', ['restaurant', 'museum']]], ['>=', ['zoom'], 15]],
+      layout: { 'text-field': ['get', 'name:en'], 'text-font': ['noto-sans-regular'], 'text-size': 12 },
+      paint: { 'text-color': ['case', true, '#1b1d26', '#1b1d26'], 'text-halo-color': halo, 'text-halo-width': 1 },
+    },
+  ],
+});
 
 /** What a `["match", ["get", "kind"], …]` expression gives a place of this kind. */
 function matchOf(expression: unknown, kind: string): unknown {
@@ -34,23 +41,20 @@ describe('the places around a ride’s points (Q342 A, 2026-12-25)', () => {
     expect(new Set(kinds).size).toBe(kinds.length);
   });
 
-  it('change only the map’s places layer, to every named place with its icon, a zoom level earlier', () => {
-    const base = jordanStyle('dark');
+  it('change only the places layer, to every named place with its icon, a zoom level earlier', () => {
+    const base = style('#1b1d26');
     const ride = withRidePlaces(base, 'dark');
-    expect(ride.layers).toHaveLength(base.layers.length);
-    ride.layers.forEach((layer, i) => {
-      if (layer.id !== 'pois') expect(layer).toBe(base.layers[i]);
-    });
-    const pois = ride.layers.find((l) => l.id === 'pois') as Layer;
-    const before = base.layers.find((l) => l.id === 'pois') as Layer;
+    expect(ride.layers[0]).toBe(base.layers[0]);
+    const pois = ride.layers[1] as Layer;
     expect(pois.filter).toEqual([
       'all',
       ['any', ['has', 'name'], ['has', 'name:en'], ['has', 'pgf:name']],
       ['>=', ['zoom'], ['-', ['get', 'min_zoom'], 1]],
     ]);
-    // The names are written and placed as on every map.
-    expect(pois.layout?.['text-field']).toEqual(before.layout?.['text-field']);
-    expect(pois.layout?.['text-font']).toEqual(before.layout?.['text-font']);
+    // The names are written as on every map.
+    expect(pois.layout?.['text-field']).toEqual(['get', 'name:en']);
+    expect(pois.layout?.['text-font']).toEqual(['noto-sans-regular']);
+    expect(pois.layout?.['text-size']).toBe(12);
     const icon = pois.layout?.['icon-image'];
     expect(matchOf(icon, 'hotel')).toBe('accommodation');
     expect(matchOf(icon, 'guest_house')).toBe('accommodation');
@@ -71,25 +75,17 @@ describe('the places around a ride’s points (Q342 A, 2026-12-25)', () => {
   });
 
   it('are grey, from the theme’s tokens, with the halo of the map’s other names', () => {
+    const halos = { dark: '#1b1d26', light: '#f9fafb' } as const;
     for (const theme of ['dark', 'light'] as const) {
-      const pois = withRidePlaces(jordanStyle(theme), theme).layers.find((l) => l.id === 'pois') as Layer;
+      const pois = withRidePlaces(style(halos[theme]), theme).layers[1] as Layer;
       const colours = placeColours(theme);
       expect(colours.text).toBe(themes[theme].textBody);
       expect(colours.icon).toBe(themes[theme].textMuted);
+      expect(colours.halo).toBe(halos[theme]);
       expect(pois.paint?.['text-color']).toBe(colours.text);
       expect(pois.paint?.['icon-color']).toBe(colours.icon);
-      // The base map's own halo for names (Q56).
-      const before = jordanStyle(theme).layers.find((l) => l.id === 'pois') as Layer;
-      expect(pois.paint?.['text-halo-color']).toBe(before.paint?.['text-halo-color']);
-    }
-  });
-
-  it('use only the map’s pin glyphs, which the app and the dashboard both have', () => {
-    const generated = readFileSync(`${root}apps/mobile/src/map/pins.generated.ts`, 'utf8');
-    const glyphs = /export type PinGlyph =([^;]+);/.exec(generated)?.[1] ?? '';
-    for (const icon of PLACE_ICONS) {
-      expect(glyphs, icon).toContain(`'${icon}'`);
-      expect(existsSync(`${root}apps/mobile/assets/map-pins/${icon.replace(/_/g, '-')}@2x.png`), icon).toBe(true);
+      expect(pois.paint?.['text-halo-color']).toBe(colours.halo);
+      expect(pois.paint?.['icon-halo-color']).toBe(colours.halo);
     }
   });
 });
