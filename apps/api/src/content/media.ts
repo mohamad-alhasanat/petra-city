@@ -172,7 +172,6 @@ export const GALLERIES = {
   amenities: { table: 'amenity_media', key: 'amenity_id', audio: false },
 } as const;
 export type GalleryType = keyof typeof GALLERIES;
-export const isGalleryType = (type: string): type is GalleryType => Object.hasOwn(GALLERIES, type);
 
 /** A record's gallery (in order) and, for a place, its audio: for the publish check and the editors. */
 export async function recordMedia(db: Knex, type: GalleryType, id: string): Promise<PlaceMediaView> {
