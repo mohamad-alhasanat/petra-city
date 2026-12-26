@@ -117,7 +117,7 @@ import type { Mailer } from '../mail.ts';
 import { documentsBlockPublish } from '../providers/documents.ts';
 import { pausedProviderIds, providerPaused } from '../providers/paused.ts';
 import { fromDbTime, toDbTime } from '../time.ts';
-import { isGalleryType, recordMedia } from './media.ts';
+import { recordMedia } from './media.ts';
 import { liveListings, snapshotFor } from './pack.ts';
 import { listingRanks } from './ranking.ts';
 import { markedDays } from './availability.ts';
@@ -366,15 +366,11 @@ export function contentRoutes({
   async function problemsFor(type: ContentType, record: ContentRecord): Promise<FieldProblem[]> {
     // Trails: how many segments, and whether the route leaves the district.
     const route = type === 'trails' ? await routeFacts(db, record.id) : {};
-    // Places, experiences and services: the gallery in order, for the photo checks (task 1.6; M2.4).
-    const gallery = isGalleryType(type)
-      ? {
-          gallery: (await recordMedia(db, type, record.id)).gallery.map((m) => ({
-            origin: m.origin,
-            hasAlt: m.alt.trim() !== '',
-          })),
-        }
-      : {};
+    // Places: the gallery in order, for the first-photo check (task 1.6). A photo's description is optional (Q345).
+    const gallery =
+      type === 'places'
+        ? { gallery: (await recordMedia(db, type, record.id)).gallery.map((m) => ({ origin: m.origin })) }
+        : {};
     // Offers: whether the provider is in the app, and today's date in Petra (an ended offer is not published).
     const offer = type === 'offers' ? await offerFacts(record as unknown as Values) : {};
     // A provider's listing on Tour Guides, Transportation or Accommodation: a checked licence document first (Stage F6).

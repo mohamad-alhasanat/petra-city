@@ -952,8 +952,8 @@ export interface PublishContext {
   readonly segmentCount?: number;
   /** Trails only: some point of the route lies outside Petra District. */
   readonly routeOutside?: boolean;
-  /** Places, experiences and services: the gallery in order (task 1.6; M2.4). */
-  readonly gallery?: readonly { readonly origin: string; readonly hasAlt: boolean }[];
+  /** Places only: the gallery in order, for the first-photo check (task 1.6). */
+  readonly gallery?: readonly { readonly origin: string }[];
   /** Offers only: whether the restaurant, place to stay or experience it comes from is in the app. */
   readonly providerLive?: boolean;
   /** Offers only: today's date in Petra (YYYY-MM-DD). */
@@ -1080,15 +1080,12 @@ export function publishProblems(
     problems.push({ field: 'ends_on', message: 'offer_ended' });
   }
   if (context.documentsMissing) problems.push({ field: 'provider_id', message: 'documents_not_checked' });
-  // Every place opens with a real photo (CLAUDE.md: images). Experiences and services may have none (M2.4), but every
-  // photo, wherever it is, has a description for screen readers (Mohamad, 2026-11-07).
-  if (context.gallery) {
-    if (type === 'places') {
-      const first = context.gallery[0];
-      if (!first) problems.push({ field: 'gallery', message: 'photo_missing' });
-      else if (first.origin !== 'real_photo') problems.push({ field: 'gallery', message: 'first_photo_not_real' });
-    }
-    if (context.gallery.some((g) => !g.hasAlt)) problems.push({ field: 'gallery', message: 'alt_missing' });
+  // Every place opens with a real photo (CLAUDE.md: images). Experiences and services may have none (M2.4). A photo's
+  // description is optional (Mohamad, 2026-12-26, Q345): providers add their photos in the app, which has no box for one.
+  if (type === 'places' && context.gallery) {
+    const first = context.gallery[0];
+    if (!first) problems.push({ field: 'gallery', message: 'photo_missing' });
+    else if (first.origin !== 'real_photo') problems.push({ field: 'gallery', message: 'first_photo_not_real' });
   }
   // A provider's own words carry no phone number, link or email: visitors book in the app (Q89).
   if (typeof record.provider_id === 'string') {

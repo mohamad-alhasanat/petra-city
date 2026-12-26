@@ -306,6 +306,13 @@ Mohamad tried the live new Driver on his phone on 2026-12-25 evening and wrote: 
 - A. Find a place on the point map, with the straight-line distance to the point (recommended). B. The same, without the distance. C. Search the rides by place in Explore → Transportation.
 - Answer (2026-12-25): **"cancel"**. No search for visitors either (Q343).
 
+### Photo descriptions, from his publishing (asked and answered 2026-12-26)
+
+#### Q345 · A description on every photo before publishing
+- Phase: Stage H (fix) · Asked and answered 2026-12-26
+- Found: Mohamad could not publish: "Photos: every photo needs a description". Since task 1.6 (places) and M2.4 (experiences and services, 2026-11-07), every photo needed a description for screen readers before publishing. Providers add their photos in the app, which has no box for one: a photo added there takes the listing's name as its description, and only if the listing has a name by then.
+- Answer (2026-12-26): **"make the image desc optional, there is no text box for the provider to add the desc for image"**. A photo's description is optional everywhere; it can still be typed under the photo in the dashboard. A place still needs a first photo that is a real photo. In the app, a photo without a description is read by screen readers as "Photo 1 of 4".
+
 ### Stage G1: the plan's entry ticket line (asked 2026-12-11, answered 2026-12-12)
 
 #### Q302 · The link to the official Petra ticket site
