@@ -87,10 +87,11 @@ export interface Config {
   readonly monitoring: MonitoringConfig;
   readonly mail: MailConfig;
   /**
-   * Booking (C2.1) and paying (Part 6). On the server it stays off for real visitors until the real payment company is
-   * chosen (Q102, Q109): BOOKINGS_OPEN waits for it, since real visitors never pay the sandbox. BOOKING_TESTERS names the
-   * accounts (their emails, separated by commas) that can book and pay in the sandbox meanwhile (Q153 A). Local
-   * development switches booking on for every account.
+   * Booking (C2.1) and paying (Part 6). Payments stay the sandbox until the real payment company is chosen (Q102, Q109).
+   * BOOKINGS_OPEN=true opens booking to every account (Mohamad, 2026-12-27, Q347: while only he has the app); it must be
+   * off before anyone else gets the app, unless the real payment company is connected. Without it, BOOKING_TESTERS names
+   * the accounts (their emails, separated by commas) that can book and pay in the sandbox (Q153 A). Local development
+   * switches booking on for every account.
    */
   readonly bookings: { readonly open: boolean; readonly testers: readonly string[] };
   /**
@@ -194,8 +195,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
       bcryptCost,
     },
     mail: { from: mailFrom(env.MAIL_FROM) },
-    // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
-    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
+    // Booking for every account only with BOOKINGS_OPEN=true (Q347); otherwise only the named accounts book (Q153 A).
+    bookings: { open: env.BOOKINGS_OPEN?.trim().toLowerCase() === 'true', testers: testerEmails(env.BOOKING_TESTERS) },
     payouts: { key: payoutKeyOf(env.PAYOUT_KEY) },
     google: { clientIds: googleClientIds(env.GOOGLE_CLIENT_IDS) },
   };

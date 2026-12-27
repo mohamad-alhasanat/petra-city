@@ -722,8 +722,12 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
 - From Mohamad's publishing (2026-12-26; Q345 in OPEN_QUESTIONS.md):
   - [x] **Fix · Photo descriptions optional** (Q345; merged 2026-12-27, PR #74): publishing a place, an experience or a service no longer needs a description on every photo, since providers add their photos in the app, which has no box for one. A place still needs a first photo that is a real photo. The dashboard's box under each photo says "Optional", and the Guide says the same. In the app, a photo without a description is read by screen readers as "Photo 1 of 4". Tried in the local dashboard: a place whose only photo has no description published with no refusal. The check runs on the server, so it needs a deploy; the app's new words reach phones with an EAS update.
   - **Live 2026-12-27:** deploy 848b941 of main a2dced3 (database backed up first; `/api/health` ok, migration 045 unchanged). On the live dashboard, the provider listing that was refused now shows "Nothing stops publishing". The app's label reached the preview app with EAS Update `58766441`.
+- From Mohamad's booking try-out (2026-12-27; Q346, Q347 in OPEN_QUESTIONS.md):
+  - [ ] **Booking open for every account** (Q347; branch `feat/bookings-open-switch`): `BOOKINGS_OPEN=true` in the server's `.env` opens booking to every account while only Mohamad has the app; payments stay the sandbox. Before, booking on the live server was fixed off for everyone except `BOOKING_TESTERS`.
+  - Q346 (helping people who mistype their email) waits for his answer.
 
 ### Phase 6 checklist
+- [ ] Before anyone but Mohamad gets the app: remove `BOOKINGS_OPEN` from the server's `.env`, unless the real payment company is connected (Q347, Q102).
 - [ ] Full design review
   - Found in Stage H's try-outs and left for this review (Mohamad, 2026-12-25):
     - the app:

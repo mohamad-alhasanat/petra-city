@@ -30,7 +30,7 @@ export async function startServer({
   mailer?: Mailer | null;
   /** Local development: serve the local content pack at /content (the host's web server does it on the server). */
   serveLocalContent?: boolean;
-  /** Booking switched on for everyone (C2.1); off on the server until the real payment company (Q102, Q109). */
+  /** Booking switched on for everyone (C2.1); on the server only with BOOKINGS_OPEN=true (Q347). */
   bookingsOpen?: boolean;
   /** The accounts that can book and pay in the sandbox while booking is off (BOOKING_TESTERS, Q153 A). */
   bookingTesters?: readonly string[];

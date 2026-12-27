@@ -313,6 +313,21 @@ Mohamad tried the live new Driver on his phone on 2026-12-25 evening and wrote: 
 - Found: Mohamad could not publish: "Photos: every photo needs a description". Since task 1.6 (places) and M2.4 (experiences and services, 2026-11-07), every photo needed a description for screen readers before publishing. Providers add their photos in the app, which has no box for one: a photo added there takes the listing's name as its description, and only if the listing has a name by then.
 - Answer (2026-12-26): **"make the image desc optional, there is no text box for the provider to add the desc for image"**. A photo's description is optional everywhere; it can still be typed under the photo in the dashboard. A place still needs a first photo that is a real photo. In the app, a photo without a description is read by screen readers as "Photo 1 of 4".
 
+### From his booking try-out (asked and answered 2026-12-27)
+Mohamad tried to book the published driver listing "Mercedes 2026" on his phone in tourist mode, signed in with the driver account, and stopped at step 1 of 3: "Booking in the app is not open yet". On the live server only the accounts named in `BOOKING_TESTERS` could book while payments are the sandbox (Q153 A), and it named one address. A test account's password codes never arrived: Gmail refused its address as not existing.
+
+#### Q346 · Helping people who mistype their email
+- Phase: Stage H (follow-up) · Asked 2026-12-27
+- Found: an account works only once the 6-digit code from its inbox is typed (M1.3), so a mistyped address never becomes a working account, but the person is not told why no code comes. The server learns that Gmail refused a code only later, from a reply to info@siqexperiance.com, and the app never shows it.
+- A. **The code screen shows the address in large type with "Wrong email? Change it"; before sending, common misspellings are caught ("Did you mean …@gmail.com?") and addresses at domains that cannot receive email are refused** (recommended; no running cost; a typo in the name part still gets through). B. A, plus the app says when the code email bounced ("We couldn't deliver the code to …"): the server reads the "delivery failed" replies sent to info@siqexperiance.com (more work, and the server needs that mailbox's password). C. Keep it as it is.
+- Not offered: asking the other mail server whether an address exists before sending. Most providers do not answer honestly, and it can get the server flagged as a spammer.
+- Answer: open.
+
+#### Q347 · Booking open for every account
+- Phase: Stage H (follow-up) · Asked and answered 2026-12-27
+- Until then, booking on the live server was fixed off for everyone except `BOOKING_TESTERS`, until the real payment company (Q102, Q109, Q153 A).
+- Answer (2026-12-27): **"make it public there is now one have the app exept me"**. A server setting, `BOOKINGS_OPEN=true` in `~/petra-api/.env`, opens booking to every account. Payments stay the sandbox (pretend: no money moves). It must be off (the line removed, then the API restarted) before anyone but Mohamad gets the app, unless the real payment company is connected (Q102). When it is off, `BOOKING_TESTERS` applies again.
+
 ### Stage G1: the plan's entry ticket line (asked 2026-12-11, answered 2026-12-12)
 
 #### Q302 · The link to the official Petra ticket site
