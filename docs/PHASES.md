@@ -724,6 +724,7 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
   - **Live 2026-12-27:** deploy 848b941 of main a2dced3 (database backed up first; `/api/health` ok, migration 045 unchanged). On the live dashboard, the provider listing that was refused now shows "Nothing stops publishing". The app's label reached the preview app with EAS Update `58766441`.
 - From Mohamad's booking try-out (2026-12-27; Q346, Q347 in OPEN_QUESTIONS.md):
   - [x] **Booking open for every account** (Q347; merged 2026-12-27, PR #75): `BOOKINGS_OPEN=true` in the server's `.env` opens booking to every account while only Mohamad has the app; payments stay the sandbox. Before, booking on the live server was fixed off for everyone except `BOOKING_TESTERS`.
+  - **Live 2026-12-27:** deploy b9593ba of main 743cec0 (database backed up first; `/api/health` ok), and `BOOKINGS_OPEN=true` added to the server's `.env` (the file stays private, 600). `/api/bookings/open` now answers open for everyone, with the sandbox.
   - Q346 (helping people who mistype their email) waits for his answer.
 
 ### Phase 6 checklist
