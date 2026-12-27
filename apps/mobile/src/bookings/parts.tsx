@@ -23,6 +23,16 @@ export const shortDay = (day: string): string =>
     timeZone: 'UTC',
   });
 
+/** "Sat 9 Jan 2027" for a day (YYYY-MM-DD): a day of another year in a list (Q348 A). */
+export const shortDayYear = (day: string): string =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
 /** "Tue 10 Nov · 18:30". */
 export const whenWords = (b: Pick<BookingView, 'day' | 'start_time'>): string => `${shortDay(b.day)} · ${b.start_time}`;
 

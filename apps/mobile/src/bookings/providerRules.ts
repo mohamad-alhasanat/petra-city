@@ -1,7 +1,7 @@
 // Provider Mode → Bookings, the rules on the phone (C2.2, Mohamad 2026-11-10; the canvas's P7–P9): which bookings wait
-// for the provider's answer, which are coming (the visitors to welcome) and which are past; the quick days and the
-// search; how each reads; and checking a code without signal from what the phone saved (Q118). Plain TypeScript, tested
-// without a phone.
+// for the provider's answer, which are coming (the visitors to welcome) and which are past; the day pills, the lists by
+// day and the search (Q348 A); how each reads; and checking a code without signal from what the phone saved (Q118).
+// Plain TypeScript, tested without a phone.
 import { addDays, checkInOutcome, petraDate } from '@petra-city/shared';
 import type { CheckInOutcome, ProviderBookingView } from '@petra-city/shared';
 
@@ -32,15 +32,40 @@ export const past = (list: readonly ProviderBookingView[], now: Date): ProviderB
     .filter((b) => !waitingInTime(b, now) && !isComing(b, now))
     .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
 
-/** The quick days over the coming bookings: today, tomorrow, the next 7 days (from today). */
-export const QUICK_DAYS = ['today', 'tomorrow', 'week'] as const;
+/**
+ * The day pills over the coming bookings (Mohamad, 2026-12-27, Q348 A): All, on when the tab opens, so a booking months
+ * ahead is never hidden; today; tomorrow; the next 7 days (from today); and Later, after those 7 days.
+ */
+export const QUICK_DAYS = ['all', 'today', 'tomorrow', 'week', 'later'] as const;
 export type QuickDays = (typeof QUICK_DAYS)[number];
 
 export function onQuickDays(b: ProviderBookingView, days: QuickDays, now: Date): boolean {
   const today = petraDate(now);
+  if (days === 'all') return true;
   if (days === 'today') return b.day === today;
   if (days === 'tomorrow') return b.day === addDays(today, 1);
-  return b.day >= today && b.day <= addDays(today, 6);
+  if (days === 'week') return b.day >= today && b.day <= addDays(today, 6);
+  return b.day > addDays(today, 6);
+}
+
+/** A list as days, in its own order: each day's bookings go under one date line (Q348 A). */
+export function byDay(list: readonly ProviderBookingView[]): { day: string; bookings: ProviderBookingView[] }[] {
+  const days: { day: string; bookings: ProviderBookingView[] }[] = [];
+  for (const b of list) {
+    const last = days[days.length - 1];
+    if (last && last.day === b.day) last.bookings.push(b);
+    else days.push({ day: b.day, bookings: [b] });
+  }
+  return days;
+}
+
+/** How a day's date line reads (Q348 A): today and tomorrow say so, and a day in another year carries its year. */
+export function dayLine(day: string, now: Date): { when: 'today' | 'tomorrow' | null; withYear: boolean } {
+  const today = petraDate(now);
+  return {
+    when: day === today ? 'today' : day === addDays(today, 1) ? 'tomorrow' : null,
+    withYear: day.slice(0, 4) !== today.slice(0, 4),
+  };
 }
 
 /** The search: a booking code (with or without "PC-"), the visitor's name, or the listing. */
