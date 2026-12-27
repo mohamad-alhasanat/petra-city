@@ -89569,8 +89569,8 @@ function readConfig(env = process.env) {
       bcryptCost
     },
     mail: { from: mailFrom(env.MAIL_FROM) },
-    // BOOKINGS_OPEN waits for the real payment company (Q102): until then only the named accounts book (Q153 A).
-    bookings: { open: false, testers: testerEmails(env.BOOKING_TESTERS) },
+    // Booking for every account only with BOOKINGS_OPEN=true (Q347); otherwise only the named accounts book (Q153 A).
+    bookings: { open: env.BOOKINGS_OPEN?.trim().toLowerCase() === "true", testers: testerEmails(env.BOOKING_TESTERS) },
     payouts: { key: payoutKeyOf(env.PAYOUT_KEY) },
     google: { clientIds: googleClientIds(env.GOOGLE_CLIENT_IDS) }
   };
