@@ -111,4 +111,15 @@ describe('readConfig', () => {
     });
     expect(config.database?.socketPath).toBe('/var/lib/mysql/mysql.sock');
   });
+
+  it('opens booking to every account only with BOOKINGS_OPEN=true (Q347); otherwise only BOOKING_TESTERS book', () => {
+    expect(readConfig({}).bookings).toEqual({ open: false, testers: [] });
+    expect(readConfig({ BOOKINGS_OPEN: 'true' }).bookings.open).toBe(true);
+    expect(readConfig({ BOOKINGS_OPEN: ' TRUE ' }).bookings.open).toBe(true);
+    for (const value of ['false', '1', 'yes', ''])
+      expect(readConfig({ BOOKINGS_OPEN: value }).bookings.open).toBe(false);
+    expect(readConfig({ BOOKING_TESTERS: 'Tester@Example.test, not-an-email' }).bookings.testers).toEqual([
+      'tester@example.test',
+    ]);
+  });
 });
