@@ -74,11 +74,13 @@ export function Gallery({ ids, height = 300 }: { ids: readonly string[]; height?
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
       >
-        {ids.map((id) => {
+        {ids.map((id, i) => {
           const m = media.find((x) => x.id === id);
+          // A photo's description is optional (Q345): without one, a screen reader says which photo it is.
+          const alt = en(m?.alt) || t('record.photoOf', { n: i + 1, total: ids.length });
           return (
             <View key={id}>
-              <MediaImage id={id} alt={en(m?.alt)} style={{ width, height }} />
+              <MediaImage id={id} alt={alt} style={{ width, height }} />
             </View>
           );
         })}

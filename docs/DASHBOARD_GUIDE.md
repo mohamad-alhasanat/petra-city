@@ -79,7 +79,7 @@
 - Places, events, services, alerts.
 - Sending an alert also sends an instant push notification through Expo Push.
 - **Built in 1.6 (2026-11-04):**
-  - **Photos and audio** (place page): Add photos converts each photo in the browser (upright, at most 2048 px, WebP) before sending it. The first photo opens the place in the app. Each photo has a description (needed to publish) and a credit; Move earlier / Move later set the order. An optional audio guide (MP3, M4A, AAC, OGG) is sent as recorded. "Remove from this place" keeps the file.
+  - **Photos and audio** (place page): Add photos converts each photo in the browser (upright, at most 2048 px, WebP) before sending it. The first photo opens the place in the app. Each photo has a description for people who cannot see it (optional since 2026-12-26, Q345; it was needed to publish) and a credit; Move earlier / Move later set the order. An optional audio guide (MP3, M4A, AAC, OGG) is sent as recorded. "Remove from this place" keeps the file.
   - **Opening hours** (places and services): Add opening hours, then a period per season or one for the whole year. Each day is Open (with times), Closed, or Not known yet. "Copy Monday to every day" saves typing. Exceptions go in words.
   - **Events:** Place (optional) and Repeats: every day or every week on chosen days, a start time, and an optional end time and date range.
   - **Experiences:** Place (optional).
@@ -101,7 +101,7 @@
 - Export as GeoJSON and JSON.
 
 ### Publishing rules
-- **Every refusal says why** (2026-11-04): when Publish, Save, an upload or removing a point is refused, the red box lists each reason as "Field: reason" and where to fix it (for example "Photos: every photo needs a description: type it under the photo in Photos and audio, then click the Save button under that photo"). The status panel also lists what still stops publishing before you click.
+- **Every refusal says why** (2026-11-04): when Publish, Save, an upload or removing a point is refused, the red box lists each reason as "Field: reason" and where to fix it (for example "Location: add the location: click the map under Location"). The status panel also lists what still stops publishing before you click.
 - Status: `draft` → `in_review` → `published`. **Delete permanently…** (owner, at the bottom of a record) asks once more, then removes the record from the app and the database with its offers and the photos nothing else uses (Q90: there is no archive).
 - Publishing is refused if anything is outside the boundary (from task 1.4) or contains `[TBD]`. No source is needed (Q84). The full list is in `DATA_MODEL.md` → Conventions → Workflow.
 - A change to a published record waits as a draft; the published version stays in the app until the change is published (Q55).

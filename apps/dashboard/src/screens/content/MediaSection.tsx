@@ -1,6 +1,6 @@
 // A place's photos and audio guide (task 1.6). Photos are converted in this browser before upload; the first photo
-// opens the place in the app and must be a real photo (uploads here always are). Each photo needs a description for
-// screen readers before the place can be published.
+// opens the place in the app and must be a real photo (uploads here always are). A photo's description, for screen
+// readers, is optional (Q345).
 import { useCallback, useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -109,7 +109,8 @@ describe("a place's photos and audio", () => {
     const problems = async () =>
       ((await owner.get(`/content/places/${placeId}`)).body as { problems: { field: string; message: string }[] })
         .problems;
-    expect(await problems()).toContainEqual({ field: 'gallery', message: 'alt_missing' });
+    // A photo's description is optional (Q345): the real photos alone pass the photo checks.
+    expect((await problems()).filter((p) => p.field === 'gallery')).toEqual([]);
     for (const m of [a, b]) {
       await owner.post(`/media/${m.id}`, {
         revision: m.revision,
@@ -202,7 +203,7 @@ describe('links between records (task 1.6)', () => {
 });
 
 describe("an experience's or a service's photos (M2.4)", () => {
-  it('are optional, but each one needs a description before publishing', async () => {
+  it('are optional, and so is their description (Q345)', async () => {
     const api = await startApi();
     const owner = await setUpOwner(api);
     const made = await owner.post('/content/activities', {
@@ -216,20 +217,10 @@ describe("an experience's or a service's photos (M2.4)", () => {
     // No photo is fine for an experience (a place needs one).
     expect(await photoProblems()).toEqual([]);
     const photo = media(await owner.upload('/media/upload?kind=image&width=10&height=10', testWebp(3), 'image/webp'));
-    await owner.post(`/activities/${id}/media`, { media_id: photo.id, role: 'gallery' });
-    expect(await photoProblems()).toEqual([{ field: 'gallery', message: 'alt_missing' }]);
-    await owner.post(`/media/${photo.id}`, {
-      revision: photo.revision,
-      data: {
-        alt: { en: 'Test description' },
-        credit: 'Test',
-        source_id: null,
-        source_url: null,
-        verified_by: null,
-        last_verified: null,
-        confidence: 'needs_check',
-      },
-    });
+    const attached = await owner.post(`/activities/${id}/media`, { media_id: photo.id, role: 'gallery' });
+    expect((attached.body as unknown as PlaceMediaView).gallery.map((m) => m.id)).toEqual([photo.id]);
+    // A photo with no description is fine too (Q345): providers' photos come from the app, which has no box for one.
+    expect(photo.alt).toBe('');
     expect(await photoProblems()).toEqual([]);
   });
 });

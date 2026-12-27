@@ -131,7 +131,7 @@
   - **Photos and audio for places.** Photos are turned upright, scaled to at most 2048 px and saved as WebP in the browser. Saving them again also drops hidden camera details such as where the photo was taken. Audio (MP3, M4A, AAC, OGG) is sent as recorded.
     - Each file is stored once, by its SHA-256 fingerprint (Q34), in the private `~/petra-uploads/` folder, and served only to signed-in editors.
     - Gallery order; a description (needed to publish) and a credit for each file. "Remove from this place" keeps the file and its record.
-    - Publishing a place now needs at least one real photo, and a description for every photo.
+    - Publishing a place now needs at least one real photo, and a description for every photo. (The description became optional on 2026-12-26, Q345.)
   - **Opening hours** for places and services: one or more periods (the whole year, or seasons by month and day). Each day is open with times, closed, or not known yet. Exceptions are written in words.
   - **Events:** a linked place, and repeats (every day, or every week on chosen days; a start time, an optional end time and an optional date range). A repeat counts as the start for publishing.
   - **Experiences:** a linked place.
@@ -423,7 +423,7 @@ Mohamad's spec: accounts for visitors and service providers, provider approval, 
     - **Phone:** the development build on an Android 15 emulator installed on `D:\Android`. Sign-up, applying, Provider Mode, a listing, photos from the system photo picker (3000×2000 shrunk to 2048×1365 WebP), removing a photo, the map pin.
     - **Fixed after the test** (PR #14):
       - Withdrawing an approval says first what it deletes, with counts, and after what was deleted.
-      - Every photo of an experience or a service needs a description before publishing, as on places (photos stay optional there).
+      - Every photo of an experience or a service needs a description before publishing, as on places (photos stay optional there). (Optional everywhere since 2026-12-26, Q345.)
       - The change log words the M2 actions (choice lists, app visuals, a provider's changes from the app: "A provider").
       - Choice lists: Petra City's own experience kinds have no "Providers can choose it" box; a refusal shows in the option's row; the delete question no longer squeezes the row.
       - Photo texts on experiences and services no longer say "place".
@@ -719,6 +719,8 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
   - [x] **H4 · The places around a ride's points** (Q342 A; merged 2026-12-25, PR #73): OpenStreetMap's named places (hotels and other stays, sights and ruins, food, shops and services), each with a small grey icon and its name, on the ride maps only: the driver's point screen, the visitor's meeting and drop-off maps, and the dashboard's points map. The Map tab and Go stay as approved (Q56). Car rentals and taxis get a car icon. Tried on the test phone and in the local dashboard. The app part reaches phones with an EAS update; the dashboard part needs a deploy.
   - No place search, for drivers or visitors (Q343, Q344: "cancel"); Q331 A stays.
   - **Live 2026-12-25 evening:** the app part reached the preview app with EAS Update `4297e9a1` (from main adb927e); the dashboard part with deploy cb3182b (database backed up first; `/api/health` ok, migration 045 unchanged).
+- From Mohamad's publishing (2026-12-26; Q345 in OPEN_QUESTIONS.md):
+  - [ ] **Fix · Photo descriptions optional** (Q345; branch `fix/photo-descriptions-optional`): publishing a place, an experience or a service no longer needs a description on every photo, since providers add their photos in the app, which has no box for one. A place still needs a first photo that is a real photo. The dashboard's box under each photo says "Optional", and the Guide says the same. In the app, a photo without a description is read by screen readers as "Photo 1 of 4". The check runs on the server, so it needs a deploy; the app's new words reach phones with an EAS update.
 
 ### Phase 6 checklist
 - [ ] Full design review

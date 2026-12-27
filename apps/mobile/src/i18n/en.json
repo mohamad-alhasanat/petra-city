@@ -881,6 +881,7 @@
   "record": {
     "missing": "This is no longer in the app.",
     "noPhoto": "No photo yet",
+    "photoOf": "Photo {{n}} of {{total}}",
     "audio": "Audio guide",
     "play": "Play",
     "pause": "Pause",
