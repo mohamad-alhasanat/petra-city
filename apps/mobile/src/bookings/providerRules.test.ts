@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ProviderBookingView } from '@petra-city/shared';
 import {
+  QUICK_DAYS,
+  byDay,
   checkOnPhone,
   coming,
+  dayLine,
   hoursLeft,
   markCheckedIn,
   matchesSearch,
@@ -12,6 +15,7 @@ import {
   toConfirm,
   withBooking,
 } from './providerRules';
+import type { QuickDays } from './providerRules';
 
 // Test values only. Now: Tuesday 10 November 2026, 12:00 in Petra (09:00 UTC).
 const NOW = new Date('2026-11-10T09:00:00.000Z');
@@ -113,6 +117,50 @@ describe('Provider Mode → Bookings (C2.2)', () => {
     expect(found('test listing')).toBe(list.length);
     expect(found('  ')).toBe(list.length);
     expect(found('nobody')).toBe(0);
+  });
+
+  it('shows every coming booking under All, and the ones after the next 7 days under Later (Q348 A)', () => {
+    const ahead = [
+      booking('KKKK', { day: '2026-11-10' }),
+      booking('LLLL', { day: '2026-11-11' }),
+      booking('MMMM', { day: '2026-11-16' }), // the 7th day, counting today
+      booking('NNNN', { day: '2026-11-17' }),
+      booking('OOOO', { day: '2026-12-10' }), // a month ahead
+      booking('PPPP', { day: '2027-03-01' }),
+    ];
+    const ids = (d: QuickDays) => ahead.filter((b) => onQuickDays(b, d, NOW)).map((b) => b.id);
+    expect(QUICK_DAYS).toEqual(['all', 'today', 'tomorrow', 'week', 'later']);
+    expect(ids('all')).toEqual(['KKKK', 'LLLL', 'MMMM', 'NNNN', 'OOOO', 'PPPP']);
+    expect(ids('today')).toEqual(['KKKK']);
+    expect(ids('tomorrow')).toEqual(['LLLL']);
+    expect(ids('week')).toEqual(['KKKK', 'LLLL', 'MMMM']);
+    expect(ids('later')).toEqual(['NNNN', 'OOOO', 'PPPP']);
+    // Every coming booking is in exactly one of Next 7 days and Later.
+    for (const b of coming(ahead, NOW)) expect(onQuickDays(b, 'week', NOW)).toBe(!onQuickDays(b, 'later', NOW));
+  });
+
+  it('puts each day’s bookings under one date line, in the list’s order (Q348 A)', () => {
+    const later = [
+      booking('QQQQ', { day: '2026-11-12', start_time: '09:00' }),
+      booking('RRRR', { day: '2026-11-12', start_time: '17:00' }),
+      booking('SSSS', { day: '2027-01-09', start_time: '07:30' }),
+    ];
+    const days = (l: ProviderBookingView[]) => byDay(l).map((d) => [d.day, d.bookings.map((b) => b.id)]);
+    expect(days(coming([...list, ...later], NOW))).toEqual([
+      ['2026-11-10', ['EEEE']],
+      ['2026-11-11', ['DDDD']],
+      ['2026-11-12', ['QQQQ', 'RRRR']],
+      ['2027-01-09', ['SSSS']],
+    ]);
+    // Past runs newest first, and keeps that order.
+    expect(days(past(list, NOW)).map((d) => d[0])).toEqual(['2026-11-14', '2026-11-13', '2026-11-11', '2026-11-09']);
+    expect(byDay([])).toEqual([]);
+    expect(dayLine('2026-11-10', NOW)).toEqual({ when: 'today', withYear: false });
+    expect(dayLine('2026-11-11', NOW)).toEqual({ when: 'tomorrow', withYear: false });
+    expect(dayLine('2026-12-31', NOW)).toEqual({ when: null, withYear: false });
+    expect(dayLine('2027-01-09', NOW)).toEqual({ when: null, withYear: true });
+    // Petra's day, not the phone's: 22:30 UTC on 10 November is already 11 November in Petra.
+    expect(dayLine('2026-11-11', new Date('2026-11-10T22:30:00.000Z')).when).toBe('today');
   });
 
   it('checks a code without signal from what the phone saved (Q118)', () => {

@@ -1,19 +1,25 @@
 // Provider Mode → Bookings (C2.2, Mohamad 2026-11-10; the canvas's P7): the provider's bookings in three views. To
 // confirm: the ones waiting for their answer (within 24 hours, Q107), with Decline (a reason the visitor reads) and
-// Confirm. Upcoming: today's and the coming ones, with Today, Tomorrow and Next 7 days. Past: the rest. A search by code
-// or name, and "Check in a visitor" within thumb reach. Saved on the phone: without signal it shows what the phone
-// saved, and the check-ins made then are sent later (Q118). Things To Do and Tour Guides only for now (Q104).
+// Confirm. Upcoming: today's and the coming ones, however far ahead, with the day pills All (on when the tab opens),
+// Today, Tomorrow, Next 7 days and Later, each with its count, and a date line over each day (Mohamad 2026-12-27, Q348 A;
+// the canvas's Provider Mode board 19). Past: the rest, by day too. A search by code or name, and "Check in a visitor"
+// within thumb reach. Saved on the phone: without signal it shows what the phone saved, and the check-ins made then are
+// sent later (Q118). Only for the kinds visitors can book (Q104).
 import { useRouter } from 'expo-router';
 import { Search, TicketCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { radius, space, touchTargetMin } from '@petra-city/shared';
+import type { ProviderBookingView } from '@petra-city/shared';
+import { shortDay, shortDayYear } from '../../../src/bookings/parts';
 import { bookingErrorText } from '../../../src/bookings/providerParts';
 import { ProviderBookingCard } from '../../../src/bookings/providerParts';
 import {
   QUICK_DAYS,
+  byDay,
   coming,
+  dayLine,
   matchesSearch,
   onQuickDays,
   past,
@@ -39,7 +45,8 @@ export default function Bookings() {
   const act = useBookingAction();
   const open = useBookingsOpen();
   const [picked, setPicked] = useState<Shown | null>(null);
-  const [days, setDays] = useState<QuickDays | null>(null);
+  // All when the tab opens, so a booking months ahead is never hidden (Q348 A).
+  const [days, setDays] = useState<QuickDays>('all');
   const [search, setSearch] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
@@ -53,9 +60,17 @@ export default function Bookings() {
   };
   // Opens on what needs an answer, when something does.
   const view: Shown = picked ?? (lists.confirm.length > 0 ? 'confirm' : 'coming');
-  const filtered = lists[view].filter(
-    (b) => (view !== 'coming' || !days || onQuickDays(b, days, now)) && matchesSearch(b, search),
-  );
+  const inDays = lists[view].filter((b) => view !== 'coming' || onQuickDays(b, days, now));
+  const filtered = inDays.filter((b) => matchesSearch(b, search));
+  // Each pill's count, over all the coming bookings (the search aside).
+  const counts = (d: QuickDays) => lists.coming.filter((b) => onQuickDays(b, d, now)).length;
+
+  /** A day's date line: "Today · Sun 27 Dec", "Thu 31 Dec", "Sat 9 Jan 2027". */
+  function lineOf(day: string): string {
+    const { when, withYear } = dayLine(day, now);
+    const date = withYear ? shortDayYear(day) : shortDay(day);
+    return when ? t(`providerBookings.dayLine.${when}`, { date }) : date;
+  }
 
   const openBooking = (id: string) => router.push({ pathname: '/provider/booking/[id]', params: { id } });
   const decline = (id: string) =>
@@ -73,12 +88,30 @@ export default function Bookings() {
     }
   }
 
+  const card = (b: ProviderBookingView) => (
+    <ProviderBookingCard
+      key={b.id}
+      booking={b}
+      now={now}
+      onPress={() => openBooking(b.id)}
+      onConfirm={() => void confirm(b.id)}
+      onDecline={() => decline(b.id)}
+      busy={busyId === b.id}
+    />
+  );
+
   const emptyTitle = {
     confirm: t('providerBookings.empty.confirm'),
     coming: t('providerBookings.empty.coming'),
     past: t('providerBookings.empty.past'),
   }[view];
   const filteredOut = lists[view].length > 0;
+  // Nothing on the chosen days: Show all; nothing for the search: Clear search (Q348 A).
+  const emptyAction = !filteredOut
+    ? null
+    : inDays.length === 0
+      ? { label: t('providerBookings.empty.showAll'), onPress: () => setDays('all') }
+      : { label: t('providerBookings.empty.clearSearch'), onPress: () => setSearch('') };
 
   return (
     <Screen
@@ -146,8 +179,9 @@ export default function Bookings() {
                 <QuickPill
                   key={d}
                   label={t(`providerBookings.quick.${d}`)}
+                  count={counts(d)}
                   on={days === d}
-                  onPress={() => setDays(days === d ? null : d)}
+                  onPress={() => setDays(d)}
                 />
               ))}
             </View>
@@ -180,20 +214,30 @@ export default function Bookings() {
                     {open === false ? t('providerBookings.empty.closed') : t(`providerBookings.empty.${view}Text`)}
                   </AppText>
                 )}
+                {emptyAction && (
+                  <View style={styles.emptyAction}>
+                    <Button kind="outline" label={emptyAction.label} onPress={emptyAction.onPress} />
+                  </View>
+                )}
               </View>
             </Card>
+          ) : view === 'confirm' ? (
+            <View style={styles.list}>{filtered.map(card)}</View>
           ) : (
-            <View style={styles.list}>
-              {filtered.map((b) => (
-                <ProviderBookingCard
-                  key={b.id}
-                  booking={b}
-                  now={now}
-                  onPress={() => openBooking(b.id)}
-                  onConfirm={() => void confirm(b.id)}
-                  onDecline={() => decline(b.id)}
-                  busy={busyId === b.id}
-                />
+            // Upcoming and Past: each day's bookings under its date line (Q348 A).
+            <View style={styles.days}>
+              {byDay(filtered).map((group) => (
+                <View key={group.day} style={styles.day}>
+                  <View style={styles.dayLine} accessibilityRole="header">
+                    <AppText variant="eyebrow" tone="highlight" style={styles.grow}>
+                      {lineOf(group.day)}
+                    </AppText>
+                    <AppText variant="small" tone="muted">
+                      {t('providerBookings.dayCount', { count: group.bookings.length })}
+                    </AppText>
+                  </View>
+                  {group.bookings.map(card)}
+                </View>
               ))}
             </View>
           )}
@@ -209,13 +253,16 @@ export default function Bookings() {
   );
 }
 
-/** A day filter over the coming bookings: on, or off again with a second tap. */
-function QuickPill({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+/** A day pill over the coming bookings, with how many it holds (Q348 A). */
+function QuickPill({ label, count, on, onPress }: { label: string; count: number; on: boolean; onPress: () => void }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const color = on ? colors.onHighlightFill : colors.textBody;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={t('providerBookings.quickLabel', { label, count })}
       accessibilityState={{ selected: on }}
       style={({ pressed }) => [
         styles.pill,
@@ -225,8 +272,11 @@ function QuickPill({ label, on, onPress }: { label: string; on: boolean; onPress
         pressed && styles.pressed,
       ]}
     >
-      <AppText variant="strong" style={{ color: on ? colors.onHighlightFill : colors.textBody }}>
+      <AppText variant="segment" style={{ color }}>
         {label}
+      </AppText>
+      <AppText variant="segment" style={[styles.pillCount, { color }]}>
+        {t('providerBookings.quickCount', { count })}
       </AppText>
     </Pressable>
   );
@@ -241,9 +291,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: space['3'],
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: space['1'],
   },
+  pillCount: { fontFamily: fontFamily.ui },
   pressed: { opacity: 0.85 },
   search: {
     marginTop: space['4'],
@@ -258,7 +311,12 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, minHeight: touchTargetMin, ...typeScale.body, fontFamily: fontFamily.ui },
   section: { marginTop: space['5'] },
   list: { marginTop: space['5'], gap: space['3'] },
+  days: { marginTop: space['5'], gap: space['5'] },
+  day: { gap: space['3'] },
+  dayLine: { flexDirection: 'row', alignItems: 'baseline', gap: space['3'] },
+  grow: { flex: 1 },
   empty: { alignItems: 'center', gap: space['2'], paddingVertical: space['4'] },
+  emptyAction: { alignSelf: 'stretch', marginTop: space['2'] },
   center: { textAlign: 'center' },
   rule: { marginTop: space['4'], textAlign: 'center' },
   refreshing: { marginTop: space['4'] },

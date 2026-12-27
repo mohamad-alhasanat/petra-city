@@ -2631,10 +2631,21 @@
       "past": "Past"
     },
     "quick": {
+      "all": "All",
       "today": "Today",
       "tomorrow": "Tomorrow",
-      "week": "Next 7 days"
+      "week": "Next 7 days",
+      "later": "Later"
     },
+    "quickCount": "· {{count}}",
+    "quickLabel_one": "{{label}}: {{count}} booking",
+    "quickLabel_other": "{{label}}: {{count}} bookings",
+    "dayLine": {
+      "today": "Today · {{date}}",
+      "tomorrow": "Tomorrow · {{date}}"
+    },
+    "dayCount_one": "{{count}} booking",
+    "dayCount_other": "{{count}} bookings",
     "search": "Booking code or name",
     "status": {
       "waiting": "Waiting for you",
@@ -2669,7 +2680,9 @@
       "past": "No past bookings",
       "pastText": "Bookings show here after their day.",
       "closed": "Visitors cannot book yet. When booking opens, their bookings show here.",
-      "noMatch": "No bookings match."
+      "noMatch": "No bookings match.",
+      "showAll": "Show all",
+      "clearSearch": "Clear search"
     },
     "checkIn": "Check in a visitor",
     "savedOffline": "No connection: showing what this phone saved.",

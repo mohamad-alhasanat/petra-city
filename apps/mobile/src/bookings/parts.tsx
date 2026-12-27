@@ -23,6 +23,12 @@ export const shortDay = (day: string): string =>
     timeZone: 'UTC',
   });
 
+/**
+ * "Sat 9 Jan 2027" for a day (YYYY-MM-DD): a day of another year in a list (Q348 A). Built from shortDay, because the
+ * date words with a year add a comma ("Sat, 9 Jan 2027").
+ */
+export const shortDayYear = (day: string): string => `${shortDay(day)} ${day.slice(0, 4)}`;
+
 /** "Tue 10 Nov · 18:30". */
 export const whenWords = (b: Pick<BookingView, 'day' | 'start_time'>): string => `${shortDay(b.day)} · ${b.start_time}`;
 
