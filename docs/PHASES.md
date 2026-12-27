@@ -726,6 +726,7 @@ Mohamad (2026-12-21): a Driver (Transportation) listing that does one job, point
   - [x] **Booking open for every account** (Q347; merged 2026-12-27, PR #75): `BOOKINGS_OPEN=true` in the server's `.env` opens booking to every account while only Mohamad has the app; payments stay the sandbox. Before, booking on the live server was fixed off for everyone except `BOOKING_TESTERS`.
   - **Live 2026-12-27:** deploy b9593ba of main 743cec0 (database backed up first; `/api/health` ok), and `BOOKINGS_OPEN=true` added to the server's `.env` (the file stays private, 600). `/api/bookings/open` now answers open for everyone, with the sandbox.
   - Q346 (helping people who mistype their email) waits for his answer.
+  - Q348 (Provider Mode → Bookings: bookings further ahead, his "if the book is for month forward it not shown"): three interactive designs on the canvas (Provider Mode page, boards 19–21), waiting for his choice.
 
 ### Phase 6 checklist
 - [ ] Before anyone but Mohamad gets the app: remove `BOOKINGS_OPEN` from the server's `.env`, unless the real payment company is connected (Q347, Q102).

@@ -328,6 +328,16 @@ Mohamad tried to book the published driver listing "Mercedes 2026" on his phone 
 - Until then, booking on the live server was fixed off for everyone except `BOOKING_TESTERS`, until the real payment company (Q102, Q109, Q153 A).
 - Answer (2026-12-27): **"make it public there is now one have the app exept me"**. A server setting, `BOOKINGS_OPEN=true` in `~/petra-api/.env`, opens booking to every account. Payments stay the sandbox (pretend: no money moves). It must be off (the line removed, then the API restarted) before anyone but Mohamad gets the app, unless the real payment company is connected (Q102). When it is off, `BOOKING_TESTERS` applies again.
 
+### From his Provider Mode try-out (asked 2026-12-27)
+
+#### Q348 · Provider Bookings: bookings further ahead
+- Phase: Stage H (follow-up) · Asked 2026-12-27
+- Found: in Provider Mode → Bookings → Upcoming, the pills are Today, Tomorrow and Next 7 days. With no pill on, the list already shows every coming booking, soonest first (the server sends them all), but nothing on the screen says so: there is no "All" pill, no date between bookings, and once a pill is on, later bookings stay hidden until it is tapped again. Mohamad (2026-12-27): "if the book is for month forward it not shown", and he asked for interactive designs with more than one option.
+- Designs: the All designs canvas, Provider Mode page, boards 19–21 (interactive, with sample bookings).
+- A. **An "All" pill, on when the tab opens; "Later" for bookings after the next 7 days; each pill shows its count; a date line over each day's bookings** (recommended: the smallest change, nothing hidden by default, the same for every kind of provider). B. A month calendar on top: days with bookings show their number, a tap shows only that day, and the arrows go up to a year ahead (finds one date fastest, but takes half the screen and looks like the Calendar tab). C. No day pills: the list is grouped by month, with a chip for each month that has bookings (good for places to stay booked months ahead, slower for "who comes today").
+- In every option the tab still opens on To confirm when a booking waits for the provider's answer, and the search stays.
+- Answer: open.
+
 ### Stage G1: the plan's entry ticket line (asked 2026-12-11, answered 2026-12-12)
 
 #### Q302 · The link to the official Petra ticket site
