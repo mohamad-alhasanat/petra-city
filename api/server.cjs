@@ -90602,13 +90602,10 @@ function publishProblems(type, record2, context) {
     problems.push({ field: "ends_on", message: "offer_ended" });
   }
   if (context.documentsMissing) problems.push({ field: "provider_id", message: "documents_not_checked" });
-  if (context.gallery) {
-    if (type === "places") {
-      const first = context.gallery[0];
-      if (!first) problems.push({ field: "gallery", message: "photo_missing" });
-      else if (first.origin !== "real_photo") problems.push({ field: "gallery", message: "first_photo_not_real" });
-    }
-    if (context.gallery.some((g) => !g.hasAlt)) problems.push({ field: "gallery", message: "alt_missing" });
+  if (type === "places" && context.gallery) {
+    const first = context.gallery[0];
+    if (!first) problems.push({ field: "gallery", message: "photo_missing" });
+    else if (first.origin !== "real_photo") problems.push({ field: "gallery", message: "first_photo_not_real" });
   }
   if (typeof record2.provider_id === "string") {
     for (const field of LISTING_TEXT_FIELDS) {
@@ -99100,7 +99097,6 @@ var GALLERIES = {
   activities: { table: "activity_media", key: "activity_id", audio: false },
   amenities: { table: "amenity_media", key: "amenity_id", audio: false }
 };
-var isGalleryType = (type) => Object.hasOwn(GALLERIES, type);
 async function recordMedia(db2, type, id2) {
   const g = GALLERIES[type];
   const rows = await db2(g.table).join("media", "media.id", `${g.table}.media_id`).where({ [`${g.table}.${g.key}`]: id2 }).orderBy(`${g.table}.position`).select("media.*", g.audio ? `${g.table}.role` : db2.raw("'gallery' as role"));
@@ -106000,12 +105996,7 @@ function contentRoutes({
   }
   async function problemsFor(type, record2) {
     const route = type === "trails" ? await routeFacts(db2, record2.id) : {};
-    const gallery = isGalleryType(type) ? {
-      gallery: (await recordMedia(db2, type, record2.id)).gallery.map((m) => ({
-        origin: m.origin,
-        hasAlt: m.alt.trim() !== ""
-      }))
-    } : {};
+    const gallery = type === "places" ? { gallery: (await recordMedia(db2, type, record2.id)).gallery.map((m) => ({ origin: m.origin })) } : {};
     const offer = type === "offers" ? await offerFacts(record2) : {};
     const values = record2;
     const documents = isListingType(type) && typeof values.provider_id === "string" ? {
